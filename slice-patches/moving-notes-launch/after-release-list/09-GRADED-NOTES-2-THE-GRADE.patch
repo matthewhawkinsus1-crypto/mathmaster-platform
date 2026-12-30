@@ -134,7 +134,7 @@ index cf8e826ac..6617269a3 100644
  {"key":"8ac3c29282919eab","at":"+88,3","box":"a","what":"A Recovery or Live Challenge score is not raised by the stored step credit under it (Q755, waits for the owner's yes; notes/recovery-score-and-step-credit.md)."},
  {"key":"c0847a71753f5f46","at":"+187,33","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
 diff --git a/docs/plans/switch-ledger/notes/graded-notes.md b/docs/plans/switch-ledger/notes/graded-notes.md
-index f3cb6be1a..dae7dce7b 100644
+index f3cb6be1a..6b2f82e07 100644
 --- a/docs/plans/switch-ledger/notes/graded-notes.md
 +++ b/docs/plans/switch-ledger/notes/graded-notes.md
 @@ -2,7 +2,9 @@
@@ -148,7 +148,7 @@ index f3cb6be1a..dae7dce7b 100644
  
  - `functions/shared/gradedNotes.mjs` (new): one student's record for one lesson, `grades/{id}.gradedNotesByAssignment.{assignmentId}`. It only goes up.
  - `firestore.rules`, `gradeDocumentAuthority.mjs`: no page may write it. **The rules go live before the switch is on.** They act whatever the switch says. No page has ever written the field, so nothing a page does today is refused.
-@@ -13,4 +15,16 @@ A teacher may mark a lesson's notes "Graded for finishing". The owner's yes: Q73
+@@ -13,4 +15,18 @@ A teacher may mark a lesson's notes "Graded for finishing". The owner's yes: Q73
  
  **Notes a student's plan fills in always earn full credit** (the owner's words: "Always full credit"). It is no setting, and the built-in AI cannot propose a change to it.
  
@@ -164,6 +164,8 @@ index f3cb6be1a..dae7dce7b 100644
 +- `App.jsx`, `useStudentGradeDocument.js`, `assignmentWorkspaceView.jsx`: the student's own page.
 +
 +With the switch off, or on a lesson whose notes are not marked, every sum gets the tracker it had.
++
++Three tests hold the exact lines of the student page that work out a grade. They now hold the new lines, as exactly as before: `questionEngineStableProps`, `reducedWorkloadStudentRuntime`, `sectionRecovery`.
 +
 +Next: 3, the server counts the notes, and the next-lesson rule; 4, the choice in Pre-Flight and what a student is told.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
@@ -1058,3 +1060,58 @@ index 0f3f864b5..c5e666ef0 100644
      ),
      teacherGradeOverridesByAssignment: student.teacherGradeOverridesByAssignment,
    }).entries;
+diff --git a/tests/platform/questionEngineStableProps.test.mjs b/tests/platform/questionEngineStableProps.test.mjs
+index 5b53d54d8..d5368d9f4 100644
+--- a/tests/platform/questionEngineStableProps.test.mjs
++++ b/tests/platform/questionEngineStableProps.test.mjs
+@@ -341,7 +341,7 @@ test('App works out the bell windows, the lifecycle and the grades once per chan
+   assert.match(workspace, /const warmupState = renderMemo\('warmupState', \[assignment, classSchedule, user\?\.classId, user\?\.classPeriod, now\], \(\) => getWarmupState\(\{ assignment, schedule: classSchedule, classId: user\?\.classId \|\| null, classPeriod: user\?\.classPeriod, nowValue: now \}\)\);/);
+   // The grade lines, on the trackers, the assignment, the two profiles, the
+   // Practice Pass and the clock (the reduced workload's revision in effect today).
+-  assert.match(workspace, /const \[gradeSplit, progress, currentSectionGrades, currentSectionOfficialGrades\] = renderMemo\('grades', \[recordedTracker, workingTracker, assignment, officialSupportProfile, workspaceSupportProfile, hasPracticePass, now\], \(\) => \[/);
++  assert.match(workspace, /const \[gradeSplit, progress, currentSectionGrades, currentSectionOfficialGrades\] = renderMemo\('grades', \[gradedTracker, workingTracker, assignment, officialSupportProfile, workspaceSupportProfile, hasPracticePass, now\], \(\) => \[/);
+   assert.equal((workspace.match(/\bsplitGrade(?:sBySection)?\(|calculatePracticeProgress\(|calculateGrade\(/g) || []).length, 4, 'worked out only inside that memo');
+   // No records yet: one object, so the memos above are not defeated by a
+   // fresh `{}` on every render.
+@@ -350,6 +350,8 @@ test('App works out the bell windows, the lifecycle and the grades once per chan
+   assert.match(executableSource(read('src/app/student/noRecords.js')), /\nexport const NO_RECORDS = Object\.freeze\(\{\}\);\n/);
+   assert.match(view, /^import \{ NO_RECORDS \} from '\.\/noRecords\.js';$/m);
+   assert.match(workspace, /const recordedTracker = tracker\[activeAssignmentId\] \|\| NO_RECORDS;/);
++  // With graded Classwork notes (GRADED_NOTES) those records carry the notes' part, one object too; without, they are the records themselves.
++  assert.match(workspace, /const gradedTracker = globalThis\.__GRADED_NOTES__ && !preview\s*\? renderMemo\('gradedTracker', \[recordedTracker, gradeDisplayTracker\?\.\[activeAssignmentId\]\], \(\) => withNotesOf\(recordedTracker, gradeDisplayTracker\?\.\[activeAssignmentId\]\)\)\s*: recordedTracker;/);
+   // Every lesson's Warm-Up window, asked twice a render (the banner and the
+   // workspace's status chip), worked out once per change of what it reads:
+   // the windows on the student, the lessons, the schedule and the clock (not
+diff --git a/tests/platform/reducedWorkloadStudentRuntime.test.mjs b/tests/platform/reducedWorkloadStudentRuntime.test.mjs
+index ebefdfbe9..d1054f1a0 100644
+--- a/tests/platform/reducedWorkloadStudentRuntime.test.mjs
++++ b/tests/platform/reducedWorkloadStudentRuntime.test.mjs
+@@ -163,12 +163,13 @@ test('every student-runtime site reads the closure', () => {
+   // existing workspace treatment (no waiver here, exactly as before).
+   // The recorded grade is calculateGrade's answer, from the workspace's one
+   // split over the official profile (worked out once per change of what it reads).
+-  assert.match(workspace, /\bsplitGrade\(\{ tracker: recordedTracker, assignment, supportProfile: officialSupportProfile \}\)/);
++  assert.match(workspace, /\bsplitGrade\(\{ tracker: gradedTracker, assignment, supportProfile: officialSupportProfile \}\)/);
+   assert.match(workspace, /const recordedGrade = questions\.length \? gradeSplit\.score \?\? 0 : 0;/);
++  // `gradedTracker` is the recorded one, with graded Classwork notes on it where a lesson has them (questionEngineStableProps.test.mjs).
+   // The recorded grade is the real grade in post-deadline Practice Mode too.
+   assert.match(workspace, /const officialSupportProfile = !preview && user\?\.role === 'student' \? user\.profile : null;/);
+   assert.match(workspaceView, /const sectionPosition = studentRequiredSet \? requiredSectionPosition\.get\(index\) : entry\.logicalPosition;/, 'numbering inside a reduced section');
+-  assert.match(workspaceView, /splitGradesBySection\(\{ tracker: recordedTracker, assignment, supportProfile: officialSupportProfile \}\)/);
++  assert.match(workspaceView, /splitGradesBySection\(\{ tracker: gradedTracker, assignment, supportProfile: officialSupportProfile \}\)/);
+ 
+   // Since the App split, createQuestionNavigation owns changeQuestion; App
+   // builds it once and hands it the closure.
+diff --git a/tests/platform/sectionRecovery.test.mjs b/tests/platform/sectionRecovery.test.mjs
+index be2f0123f..90dd2b05b 100644
+--- a/tests/platform/sectionRecovery.test.mjs
++++ b/tests/platform/sectionRecovery.test.mjs
+@@ -888,7 +888,7 @@ test('the Live Challenge Warm-Up grade reaches the student Grade Center and both
+   // The challenge map is passed (then the student's own profile, so a
+   // Recovery never credits an item their reduced-item-count accommodation
+   // omits), and a change to it recomputes the display.
+-  assert.match(display, /projectSectionRecoveriesForDisplay\([\s\S]*warmupChallengeByAssignment,\s*(\/\/[^\n]*\n\s*)*(user\?\.role === 'student' \? user\.profile \|\| null : null,\s*)?\)/);
++  assert.match(display, /projectSectionRecoveriesForDisplay\([\s\S]*warmupChallengeByAssignment,\s*(\/\/[^\n]*\n\s*)*user\?\.role === 'student' \? user\.profile \|\| null : null,\s*\{ gradedNotesByAssignment, teacherGradeOverridesByAssignment, classId: user\?\.classId \|\| null \},\s*\)/);
+   assert.match(display, /\[tracker, teacherGradeOverridesByAssignment, sectionRecoveryByAssignment, assignments, warmupChallengeByAssignment(, [^\]]+)?\]/);
+   // (Kept as it was while the snapshot says the same: keepSame, appRenderWork.test.mjs.)
+   // Since the App split the grade document's listener is

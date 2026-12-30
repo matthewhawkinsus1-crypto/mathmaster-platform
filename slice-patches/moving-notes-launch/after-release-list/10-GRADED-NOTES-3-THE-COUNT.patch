@@ -171,7 +171,7 @@ index e74e6cb59..03a62c315 100644
  {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
  {"key":"8bf0b4d653292147","at":"+900,13","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
 diff --git a/docs/plans/switch-ledger/notes/graded-notes.md b/docs/plans/switch-ledger/notes/graded-notes.md
-index dae7dce7b..2bdb4b758 100644
+index 6b2f82e07..1da7be73f 100644
 --- a/docs/plans/switch-ledger/notes/graded-notes.md
 +++ b/docs/plans/switch-ledger/notes/graded-notes.md
 @@ -2,7 +2,7 @@
@@ -183,14 +183,14 @@ index dae7dce7b..2bdb4b758 100644
  
  ## Step 1: the record
  
-@@ -27,4 +27,15 @@ The gradebook, the student's Grades page, Google Classroom and TEAMS show one Cl
+@@ -29,4 +29,15 @@ With the switch off, or on a lesson whose notes are not marked, every sum gets t
  
- With the switch off, or on a lesson whose notes are not marked, every sum gets the tracker it had.
+ Three tests hold the exact lines of the student page that work out a grade. They now hold the new lines, as exactly as before: `questionEngineStableProps`, `reducedWorkloadStudentRuntime`, `sectionRecovery`.
  
 -Next: 3, the server counts the notes, and the next-lesson rule; 4, the choice in Pre-Flight and what a student is told.
 +## Step 3: the server counts the notes
 +
-+- **No new server function.** `reconcileAssignmentActivityProjection` already lets a student's page ask for their Classwork record to be worked out again, and takes nothing from the page but the lesson's name. The page asks when it saves its time and when the student leaves. So a set of notes is one change to the grade, not one for each blank.
++- **No new server function.** `reconcileAssignmentActivityProjection` already lets a student's page ask for their Classwork record to be worked out again, and takes nothing from the page but the lesson's name. The page asks when it saves the student's time, at most every half minute, and when the student leaves. So the grade record changes a few times for a set of notes, not once for each blank.
 +- `functions/lib/gradedNotesStore.js` (new) reads the student's own backup and counts as the card does. It writes only when more is filled in than was recorded.
 +- **When they were filled in** is when the backup was saved, by the server's clock. Notes saved on time are on time though the page asks later. Notes saved after the lesson closed are not counted. An extension or extra time moves the close.
 +- **Late notes** lose what a late Classwork answer loses, and get it back the same way (`latePoints.mjs`, `studentAssignmentOverrideStore.mjs`, `latePassStore.mjs`, `latePointsReturn.mjs`). Only with `LATE_POINTS` on and a class that takes points off.
@@ -200,6 +200,23 @@ index dae7dce7b..2bdb4b758 100644
 +**One limit:** the backup has one clock for everything in it. If the page never asked before the lesson closed, and the student then saves other work on it, older notes can no longer be shown to be on time, and are not counted.
 +
 +Next: 4, the choice in Pre-Flight and what a student is told.
+diff --git a/firestore.indexes.json b/firestore.indexes.json
+index 70d944f85..e333f82ce 100644
+--- a/firestore.indexes.json
++++ b/firestore.indexes.json
+@@ -761,6 +761,12 @@
+       "ttl": false,
+       "indexes": []
+     },
++    {
++      "collectionGroup": "grades",
++      "fieldPath": "gradedNotesByAssignment",
++      "ttl": false,
++      "indexes": []
++    },
+     {
+       "collectionGroup": "grades",
+       "fieldPath": "dolGradesByAssignment",
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
 index 51eacf36b..77f339e22 100644
 --- a/functions/gradingFunctions.js

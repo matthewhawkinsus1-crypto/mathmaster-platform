@@ -188,10 +188,17 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | `06-MOVING-EXAMPLES-AND-NOTES-ON.patch` | turns on moving examples and notes (yes: Q747, Q748) | `4588f129f66029b9dce188795325ef387ac97df63825e6117e7c338a0ba9bf47` | `96ad3f49c2e7c7926045a0f771f449e00e441a4a` |
 | `07-WATCH-IT-ON.patch` | turns on "Watch it" (yes: Q765) | `764277b9b7ad15549971a476152db8e329758a4d672a1d72e9ec32fd2570990d` | `4c8ca9ab10d19f244e20b585b6657961ed19c85b` |
 | `08-GRADED-NOTES-1-THE-RECORD.patch` | graded notes, step 1 of 4: off, and no grade reads it | `0dd497fd3eef76f2602501db77cffea496a79c29fd92b101fae9452a24a345f9` | `15bbc397fdbe2a34fe244c7120db57240564812b` |
-| `09-GRADED-NOTES-2-THE-GRADE.patch` | step 2: one Classwork grade in all four places, off | `6b7cd39aac75c3fd10e24a91220d483dc225d7194cba6408a5d8bf91e9798972` | `b2c780783c92d8094f67b13b4e1f2bfb422a5822` |
-| `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `50f7dff17c7f00b6df145b3ff197e8a7f9afb3111204f28f344e2e862eb7211b` | `595bf9635c1292364622a57a786dfc5788974472` |
+| `09-GRADED-NOTES-2-THE-GRADE.patch` | step 2: one Classwork grade in all four places, off | `12a735d2bdcb2c7a9052ef16580cd2f99e330ccad34fa8785c330ab49f074581` | `a5b6ef98bb944b42f7c26b7157d55fa9c2608456` |
+| `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `160299355140edf27bc39f9b4940150bb55a7b81b3e73b35d134f4b6016077bf` | `f0fee8771c3cf30e10f5d5fdfc0dccbffc63c9a3` |
+| `11-GRADED-NOTES-4-THE-CHOICE.patch` | step 4: the teacher's choice in Pre-Flight, and what each side is told, off | `a357513519d358973287394b5525f0cc29f0f25a1a0119c8dfffc2663bc85da8` | `12ece941dfdee2cada0f39ba27142593f0e86865` |
 
-"Who finished" and finish-the-example stay off. The whole run is going on the tree after 07. **06 and 07 are not to be placed before it is clean.** 08 to 10 are not finished work: they wait for their audit, for step 4, and for a whole run.
+"Who finished" and finish-the-example stay off. The whole run is going on the tree after 07. **06 and 07 are not to be placed before it is clean.** 08 to 11 are all four steps of graded notes, built and off. **They wait for their audit and for a whole run.**
+
+**Graded notes, in short.** In Pre-Flight a teacher picks "Not graded" (where every lesson starts) or "Graded for finishing". Each blank filled in earns its part, and Show me takes nothing off. All the notes together count as one Classwork question, and never more than 10% of Classwork unless the teacher changes that. The gradebook, the Grades page, Google Classroom and TEAMS show the same grade. It cannot be turned on or off once a student has started the lesson. The server counts, from the notes the student saved; the page sends no count. Notes for a student whose plan fills them in are not built.
+
+**Checked:** new tests for each step; every rules test on the emulator (616 of 616, on step 1); a browser check on laptop, phone, large text and dark; 29 deliberate breaks, each red in the end; first load within its limit. **The first cuts of 09 and 10 are withdrawn** (`6b7cd39a…`, `50f7dff1…`): the wider tests found that 10 left out its line in `firestore.indexes.json`, and that three tests which hold exact lines of the student page had not been told of 09's. **Not tried:** a real server, a real Classroom or TEAMS, a real class or phone.
+
+Turning it on needs `firestore.rules` and the indexes first, then the server's release, then the website's. No switch-on patch is cut.
 
 **The list has since grown by one, 61** (tree `20f132861af7`). All of these go on after it with no clash. After 07 there the tree is `8cd7cb3f71c4e0059b46e200bfb4614faa9cd04a`. No test was run on that tree.
 **`MOVING-ON` is clean** on the tree in the table: 25,417 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. **It does not go on before the owner's yes.**

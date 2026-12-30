@@ -1,0 +1,1221 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 83dfb0dc7..e4c63045c 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -182,7 +182,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | on | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded or kept; opened from the Notes button on a question, it marks the next try as helped (`workedExampleUsed`), as an example the student asks for does | `notesWatchIt.test.mjs` ("on, and the build is told so; off, nothing is stored and no card or teacher is offered it") |
+ | `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish and how often you use Show me."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
+ | `NOTES_EXAMPLES` | `functions/shared/learningDesignSwitches.mjs` (finish the example, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_EXAMPLES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`; the server reads the two constants) | off | let a teacher type an equation in Pre-Flight, have its steps worked out, and tick what students fill in; show it as a note card; count its blanks in who finished the notes |
+-| `GRADED_NOTES` | `functions/shared/learningDesignSwitches.mjs` (notes graded for finishing, `functions/shared/gradedNotes.mjs`; the server asks `gradedNotesOn`, and the build defines `globalThis.__GRADED_NOTES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | the record's name (`grades.gradedNotesByAssignment`, which no page may write) and, with `LESSON_RULES` on too, a teacher's three choices about it on the starting values page; and the notes' part of a Classwork grade in the gradebook, the Grades page, Classroom and TEAMS, on a lesson marked for it; the server's count of the notes into that record (`functions/lib/gradedNotesStore.js`); nothing marks a lesson yet | `gradedNotes.test.mjs` ("it ships off", "off, no teacher is offered a choice about it"), `gradedNotesFourWays.test.mjs` ("off, a graded lesson and a record change no grade anywhere"), `gradedNotesRecorded.test.mjs` ("nothing is recorded on a lesson not marked for it") |
++| `GRADED_NOTES` | `functions/shared/learningDesignSwitches.mjs` (notes graded for finishing, `functions/shared/gradedNotes.mjs`; the server asks `gradedNotesOn`, and the build defines `globalThis.__GRADED_NOTES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | the record's name (`grades.gradedNotesByAssignment`, which no page may write) and, with `LESSON_RULES` on too, a teacher's three choices about it on the starting values page; and the notes' part of a Classwork grade in the gradebook, the Grades page, Classroom and TEAMS, on a lesson marked for it; the server's count of the notes into that record (`functions/lib/gradedNotesStore.js`); the choice in Pre-Flight, its lock once a student has started, and the words for students and teachers | `gradedNotes.test.mjs` ("it ships off", "off, no teacher is offered a choice about it"), `gradedNotesFourWays.test.mjs` ("off, a graded lesson and a record change no grade anywhere"), `gradedNotesRecorded.test.mjs` ("nothing is recorded on a lesson not marked for it") |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 23c552c06..91dea2da8 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -12,6 +12,7 @@
+ {"key":"4253b432ccfb1443","at":"+425","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
+ {"key":"4253b432ccfb1443#2","at":"+1646","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
+ {"key":"44dacb40d4d3d0a2","at":"+560","box":"d","what":"The loader of a lesson's saved records can also select further fields; other callers select what they did (notes/question-repair-on-the-server.md)"},
++{"key":"4c34608da7c5a189","at":"+2268,8","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"558fa1d14a7f1b0b","at":"+300,4","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"57bd3af4e6be627f","at":"+2279,8","box":"b","what":"In the last minutes before a closing, no paused Test goes on and no time is added that runs into it: holdWhileClosed (off: returns at once)"},
+ {"key":"5b2c95a94989bb0b","at":"+568","box":"d","what":"The loader of a lesson's saved records can also carry further fields; other callers unchanged (notes/question-repair-on-the-server.md)"},
+diff --git a/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json b/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
+index 1f7829cc1..195a4e0bc 100644
+--- a/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"9396e4158c305b91","at":"+1,126 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
++{"key":"12e8089add407c42","at":"+10","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"463069c826180db7","at":"+32,5","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"9396e4158c305b91","at":"+1,126 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"bf5c0c183efb433a","at":"+28,2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json b/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
+index fe431a5a2..41bedacf1 100644
+--- a/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
+@@ -8,11 +8,15 @@
+ {"key":"5ae69bb5ccfdc07f","at":"+92","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"62413af535fcc77b","at":"+51,2","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"6b005e7ef072fe8b","at":"+1,48 (added)","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
++{"key":"763e5d7f6e47817d","at":"+98","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"84bc08c98eac595c","at":"+40,3","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"8746df6fef6b78d4","at":"+133,9","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"87c1385ec91f5820","at":"+35","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"8ff5a486ac757b9f","at":"+82","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"b32c842e8542741e","at":"+21","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"bacab381197c7911","at":"+51,74","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"cc32813232dd90fb","at":"+17,3","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"eb11d4a00d6f263f","at":"+87","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"ef2fab76b18e0839","at":"+121","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"f611d5837f003192","at":"+20,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/graded-notes.md b/docs/plans/switch-ledger/notes/graded-notes.md
+index 1da7be73f..2191afaf2 100644
+--- a/docs/plans/switch-ledger/notes/graded-notes.md
++++ b/docs/plans/switch-ledger/notes/graded-notes.md
+@@ -2,7 +2,7 @@
+ 
+ A teacher may mark a lesson's notes "Graded for finishing". The owner's yes: Q734, Q751 to Q753 and Q764, 30 December 2026. The switch: `GRADED_NOTES`, **off as shipped**; it means nothing without `CLASSWORK_NOTES`.
+ 
+-**These are steps 1 to 3 of 4.** No lesson can be marked yet, so nothing is recorded and no grade can change.
++**All four steps are here, and off.** With `GRADED_NOTES` off no lesson can be marked, so nothing is recorded and no grade can change.
+ 
+ ## Step 1: the record
+ 
+@@ -40,4 +40,15 @@ Three tests hold the exact lines of the student page that work out a grade. They
+ 
+ **One limit:** the backup has one clock for everything in it. If the page never asked before the lesson closed, and the student then saves other work on it, older notes can no longer be shown to be on time, and are not counted.
+ 
+-Next: 4, the choice in Pre-Flight and what a student is told.
++## Step 4: the teacher's choice, and what each side is told
++
++- **Pre-Flight** (`ClassworkNotesSetup.jsx`): "Do the notes count?" with "Not graded" (where every lesson starts) and "Graded for finishing". It is stored as `classworkNotes.graded: true`, and only when chosen. A lesson with a Test is not offered it.
++- **It cannot change once a student has started.** `setupEditGuard.js` holds the save, and the server is asked to look at saved work too (`savedWorkToo` in `getAssignmentEvidenceSummary`), because notes filled in while they were not graded are only in the student's backup. An older server's "nobody" is no answer. Any saved work on the lesson counts as started. Taking the notes away, or their last blank, is the same change. Rewording or adding a card is not held: credit already earned stays.
++- **The student** is told on the cards that the notes count, that Show me takes nothing off, and how many blanks are left. The Grades page says how many blanks are filled in, beside Classwork; notes alone are no longer "Not attempted" there. The gradebook says the same to the teacher.
++- **The page asks for the count** when the last blank is saved, and when a student left with some (`askForGradedNotes`, `assignmentActivity.js`). It sends the lesson's name only.
++- **The question editor** says that each Classwork question's share is a little lower than shown.
++- Two more tests hold exact lines that changed, and hold the new lines as exactly: `assignmentExistingSetupEditor`, `classworkNotes`.
++
++Run by hand: `tests/browser/gradedNotes.mjs`, with its own config that turns the switch on.
++
++**Not built:** a plan's filled-in notes. When that support exists, its blanks must count as full credit.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 057f5f2bf..56baa62ce 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -17,6 +17,7 @@
+ {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
+ {"key":"240cca003c4327ab","at":"+1552","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
++{"key":"29ac5b2b85754623","at":"+2860","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"2be1c6c581d79467","at":"+1702","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's setter to useAssignmentListeners; called only with QUERIES_ASK_BY_DISTRICT on"},
+ {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
+ {"key":"35182bcf5c9822aa","at":"+184","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
+@@ -29,6 +30,7 @@
+ {"key":"49fdee3f01091f7b","at":"+3642","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4aba8d83b54625f1","at":"+484","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"4c1eac5359fa8772","at":"+359","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"50ec57d17ee57a72","at":"+497","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 949175ea2..17637a922 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"09678e08750817a8","at":"+40","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+@@ -12,6 +13,7 @@
+ {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
++{"key":"c1b4f908960c2f78","at":"+733","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"eaf45d4405d90d86","at":"+646","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 6115bce45..ec964db7a 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -24,6 +24,7 @@
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"5f6b0ae6b7abc23e","at":"+3201","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentActivity.js.json b/docs/plans/switch-ledger/src/app/student/assignmentActivity.js.json
+new file mode 100644
+index 000000000..8d265368e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/assignmentActivity.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"6e0dc498c2c9b9fc","at":"+14,13","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"97345ab031297240","at":"+9,3","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 58e568af7..70789e07e 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"129740020e479589","at":"+850","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"1532e8d93fb08874","at":"+870","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"2820673a09f73397","at":"+855,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+@@ -24,6 +25,7 @@
+ {"key":"9e44733c1b687729","at":"+717,5","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"a69ac5c60d57d028","at":"+535,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
++{"key":"b089f8846d6d7cff","at":"+53","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+ {"key":"b9342d27cd91c6ef","at":"+1529","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index 5d3a03f50..001823291 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -21,6 +21,8 @@
+ {"key":"a487ef41931958cb","at":"+52,3","box":"a","what":"NEEDS THE OWNER'S YES. F7: the function that does it"},
+ {"key":"a90a57bdc5845ad0","at":"+34","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
+ {"key":"ba640ff30d5c9460","at":"+231","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"c5b9356c4b3c890c","at":"+243","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"d026599f7736d8a5","at":"+25","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"de0e3723ae43c18d","at":"+139","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"e32e3478b611db67","at":"+251","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index c2ad3bb4b..2965177ed 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -43,6 +43,7 @@
+ {"key":"6fab137ccb394394","at":"+1361","box":"d","what":"The browser's own two writes removed: the server writes the lesson and the records in one transaction (notes/question-repair-on-the-server.md)"},
+ {"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"71ed99f696e207c2","at":"+1296","box":"a","what":"The review's heading says the title once, for the owner's yes (notes/review-title-once.md)"},
++{"key":"80ad4bd824c34cb7","at":"+824,3","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -56,6 +57,7 @@
+ {"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"960a341b4f41c8a4","at":"+1262","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"97be677cf807a2e6","at":"+27,2","box":"d","what":"The browser no longer empties any question record: the import goes (notes/question-repair-on-the-server.md)"},
++{"key":"9f14c924eef003d5","at":"+830","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"a00407d8f98e26b1","at":"+604,10","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"a0651661b3b42218","at":"+1349,3","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -79,6 +81,7 @@
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"e35685a7de7b5df3","at":"+1575,3","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): Dates & Classes takes the steps of its class list, after the list is put in the lesson's own order"},
+ {"key":"e7cec56f1003e5ad","at":"+520","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
++{"key":"e859ea431745bde9","at":"+48","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"e8eec75e3d9694a2","at":"+662","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"ec076468762065b2","at":"+645","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"ef213f043571b34f","at":"+967,2","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): the green 'Assignment setup updated' is not said after 'Setup saved, but not for every class'; after a whole save it is said as before"},
+diff --git a/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json b/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
+index ea50ebf67..124f1d16b 100644
+--- a/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"23e519e548bb0580","at":"+100,3","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"289185b084051d07","at":"+29,17","box":"a","what":"NEEDS THE OWNER'S YES: The section shares add up to 100 (polish walk row 339)"},
+-{"key":"6c82e872fbac1053","at":"+54","box":"a","what":"NEEDS THE OWNER'S YES: The section shares add up to 100 (polish walk row 339)"}
++{"key":"57e30d7ffa08f520","at":"+70,2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"6c82e872fbac1053","at":"+54","box":"a","what":"NEEDS THE OWNER'S YES: The section shares add up to 100 (polish walk row 339)"},
++{"key":"d13319e07e8534f7","at":"+2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
+index 119a0c12b..1c2e12943 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
+@@ -1,11 +1,18 @@
+ [
+ {"key":"052d005065e6a425","at":"+20,0","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"079b4e3d8ca228ce","at":"+24,8","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"0938e20351f3ef3b","at":"+19","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"0d6f88dafc237927","at":"+1,65 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { useId, useState } from 'react';"},
+ {"key":"1285056825c3eda4","at":"+42","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"25aa73f23740a072","at":"+51","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"2948d9b5398cd6f0","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"453630f7bd159d75","at":"+3,6","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"4dea9179bb962c81","at":"+36","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"671add1a066506b2","at":"+108","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"6815d272fab6d836","at":"+3,2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"807cb176882221e7","at":"+71,11","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"85c065f97fdf6ce2","at":"+38","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"c38367faebf415fe","at":"+28,4","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"eb939da32c128a56","at":"+55,23","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"fd2db72bd29d2832","at":"+18","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 47f17ee4b..07c6ef547 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -41,6 +41,8 @@
+ {"key":"67ffa0fa18a154ce","at":"+1639,10","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"6c61154700d3920d","at":"+1641","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"6d04e1a101a19926","at":"+110","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"71cf09eff2df0257","at":"+1893","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"730723d3cf21bea6","at":"+261,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+index 54b70c064..b4859a82e 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"10e6789a3079a004","at":"+110","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"1c7b0ac7b5e59eeb","at":"+128","box":"b","what":"The finish-the-example note cards and simpler words, behind CLASSWORK_NOTES and NOTES_EXAMPLES, which are off (Q749); notes/notes-examples.md, notes/simpler-example-words.md"},
+ {"key":"4e653af47e3d8e2a","at":"+164,11","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"7734e4c258ac23e5","at":"+141,20","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+@@ -6,6 +7,7 @@
+ {"key":"886bdfdf8ea354d8","at":"+24,87","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"901f97bcd3e7d0dd","at":"+7","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"},
++{"key":"e4dd200c24f24cc1","at":"+164,5","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"f677ec7f48162825","at":"+120","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"f6fcc1c5e3444e11","at":"+134","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json
+index bb4476980..1653a7d16 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"2a8d75ab197b12ff","at":"+1,64 (added)","box":"b","what":"Classwork notes: +import { Component, Suspense, createElement, lazy, useState } from 'react';"},
++{"key":"30293fe54bffc218","at":"+53","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"da5fa246d440033c","at":"+57","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"dceda8958d0d02f9","at":"+52","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
+index 6c0ce75da..daf56571f 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
++++ b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
+@@ -7,6 +7,7 @@
+ {"key":"51feacef673936c0","at":"+26,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"52e1f37b3233b380","at":"+61,2","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"532b6c26794e453f","at":"+17,9","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"6bb38b79911e44cb","at":"+14,3","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"6c0c08d0c9ac782a","at":"+69,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"86cf7e62a47f5c77","at":"+75","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"abfd1b5d75932475","at":"+55,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json b/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json
+index 5bcc1a4a1..7eb0674d9 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"16a2cdf1e7beb5fb","at":"+1,83 (added)","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"}
++{"key":"04f07bb899c976c7","at":"+38","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"16a2cdf1e7beb5fb","at":"+1,83 (added)","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
++{"key":"2235a11c4c651236","at":"+21","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"777e38759b662282","at":"+36","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"879e1a164706b840","at":"+42,2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"c54de865d1f5101e","at":"+33,2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"c79a3659a82ff92b","at":"+81,5","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+index eb5589c59..29d5c5048 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"08e5f83e60de2ed6","at":"+18","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"211aeb7ea52721e0","at":"+49,2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"850e2cb21bcb610f","at":"+52","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"d8ae33105fd2d12e","at":"+1,110 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+index 6a24a4b68..c353c6e68 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"f3c534f147439f36","at":"+338,0","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"}
++{"key":"539c640d59c0d898","at":"+275,4","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"f3c534f147439f36","at":"+338,0","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"},
++{"key":"f7b67bd06e236a35","at":"+121,2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json b/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json
+index 43a184204..9a97c5ae1 100644
+--- a/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json
++++ b/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"c7044665b876d780","at":"+35","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"c7a0af91fe53cda8","at":"+30,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"}
+ ]
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index 6804885b8..8d4fe3be4 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -2276,7 +2276,14 @@ exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCall
+   if (request.data?.everyStudent === true) {
+     await assertTeacherOfOneAssignedClass(request, snapshot);
+     const { studentsWithWork, scanIncomplete } = await assignmentEvidenceSummary(db, snapshot.id);
+-    return { success: true, assignmentId: snapshot.id, everyStudent: true, hasStudentWork: studentsWithWork > 0 || scanIncomplete };
++    const found = studentsWithWork > 0 || scanIncomplete;
++    // Asked before a lesson's notes are graded, or are no longer: notes a
++    // student filled in while they were not graded are only in their backup.
++    if (request.data?.savedWorkToo === true) {
++      const saved = found || (await db.collection("studentWorkspaceDrafts").where("assignmentId", "==", snapshot.id).select("assignmentId").limit(1).get()).size > 0;
++      return { success: true, assignmentId: snapshot.id, everyStudent: true, savedWorkToo: true, hasStudentWork: saved };
++    }
++    return { success: true, assignmentId: snapshot.id, everyStudent: true, hasStudentWork: found };
+   }
+   await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
+   const summary = await assignmentEvidenceSummary(db, snapshot.id);
+diff --git a/functions/shared/classworkNotes.mjs b/functions/shared/classworkNotes.mjs
+index 531e8080c..42c4b43be 100644
+--- a/functions/shared/classworkNotes.mjs
++++ b/functions/shared/classworkNotes.mjs
+@@ -7,7 +7,7 @@
+  * blank two ways. The browser's own part, and what the notes are, is
+  * src/platform/notes/classworkNotes.js, which hands all of this on.
+  */
+-import { CLASSWORK_NOTES, NOTES_EXAMPLES } from './learningDesignSwitches.mjs';
++import { CLASSWORK_NOTES, gradedNotesOn, NOTES_EXAMPLES } from './learningDesignSwitches.mjs';
+ import { exampleCard, exampleOnAssignment, storedExamples } from './notesExamples.mjs';
+ 
+ export const MAX_NOTE_CARDS = 12;
+@@ -25,8 +25,15 @@ export const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
+  * in order, the id of the lesson question whose moving example it plays, or ''.
+  * With NOTES_EXAMPLES on, and only where there is one, also `examples`: the
+  * finish-the-example cards, which come after the others (notesExamples.mjs).
++ * With GRADED_NOTES on, and only where the teacher chose it, also
++ * `graded: true` (gradedNotes.mjs).
+  */
+ export const classworkNotesSetting = (value) => {
++  const setting = cardsSetting(value);
++  return gradedNotesOn() && value?.graded === true && setting.on ? { ...setting, graded: true } : setting;
++};
++
++const cardsSetting = (value) => {
+   if (examplesOn()) {
+     const words = wordCardsSetting(value);
+     const examples = storedExamples(value?.examples).slice(0, MAX_NOTE_CARDS - words.cards.length);
+diff --git a/functions/shared/gradedNotes.mjs b/functions/shared/gradedNotes.mjs
+index 499d3b498..42d5ab8d5 100644
+--- a/functions/shared/gradedNotes.mjs
++++ b/functions/shared/gradedNotes.mjs
+@@ -79,12 +79,12 @@ export const gradedNotesWeight = (classworkWeight, most) => (classworkWeight > 0
+ 
+ /**
+  * What one student's notes add to a sum over `indices`: { weight, credit,
+- * worked, waiting }, or null when the sum holds no Classwork (a Warm-Up's own
++ * worked, waiting }, with the counts a screen says ({ filled, blanks, late }), or null when the sum holds no Classwork (a Warm-Up's own
+  * grade). The share is of the Classwork this student must do, so a plan with
+  * fewer questions keeps the same limit. `waiting`: they are not finished, and
+  * the lesson says the grade waits for them.
+  */
+-const notesPart = ({ record, zero, classworkIndices, rules }) => {
++const notesPart = ({ record, blanks, zero, classworkIndices, rules }) => {
+   const classwork = new Set(classworkIndices);
+   const credit = gradedNotesCredit(record);
+   const done = gradedNotesDone(record);
+@@ -95,7 +95,7 @@ const notesPart = ({ record, zero, classworkIndices, rules }) => {
+         indices.filter((index) => classwork.has(index)).reduce((sum, index) => sum + weightOf(index), 0), rules.gradedNotesMost,
+       );
+       if (!weight) return null;
+-      return { weight, credit: zero ? 0 : credit, worked: done > 0, waiting: !zero && done < 1 && rules.gradedNotesUnfinished === 'wait' };
++      return { weight, filled: record?.filled ?? 0, blanks: record?.blanks ?? blanks, late: Boolean(record?.latePoints), credit: zero ? 0 : credit, worked: done > 0, waiting: !zero && done < 1 && rules.gradedNotesUnfinished === 'wait' };
+     },
+   });
+ };
+@@ -118,6 +118,7 @@ export const withGradedNotes = ({ tracker = null, assignment = null, assignmentI
+     ...(tracker || {}),
+     [GRADED_NOTES_PART]: notesPart({
+       record,
++      blanks: blanksOf(progressCards(assignment)),
+       zero: gradeData?.teacherGradeOverridesByAssignment?.[assignmentId]?.__sectionIntegrity_classwork?.active === true,
+       classworkIndices: [...classworkIndices],
+       rules: lessonRulesFor(assignment, gradeData?.classId || null),
+diff --git a/src/App.jsx b/src/App.jsx
+index 9e9c3dbde..a8cf5e458 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -356,7 +356,7 @@ import { usePracticeKeptForReturn } from './app/student/usePracticeKeptForReturn
+ import { createGradingControls } from './app/student/gradingControls.js';
+ import { createScratchpadControls } from './app/student/scratchpadControls.js';
+ import { createQuestionNavigation } from './app/student/questionNavigation.js';
+-import { createAssignmentActivityFlush } from './app/student/assignmentActivity.js';
++import { askForGradedNotes, createAssignmentActivityFlush } from './app/student/assignmentActivity.js';
+ import { createStudentOutbox } from './app/student/studentOutbox.js';
+ import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspaceView.jsx';
+ import { createStudentShellViews } from './app/student/studentShellViews.jsx';
+@@ -2857,6 +2857,7 @@ function App() {
+       flush: async ({ document }) => {
+         const result = await drafts.save(document);
+         if (!serverCopyRead) readServerCopy();
++        if (globalThis.__GRADED_NOTES__) void askForGradedNotes({ assignment: assignmentsRef.current.find((item) => item.id === activeAssignmentId), document, left: cancelled });
+         return result;
+       },
+     });
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 585c427f3..236c9a0b4 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -37,6 +37,7 @@ import { PreflightFindingsState, QuestionPreflightFindings } from './components/
+ import { keepRevealedWhileFindingsLand } from './components/teacher/keepRevealedWhileFindingsLand.js';
+ import { analyzeResponseEntryRepair } from './platform/assignment/liveQuestionCorrection.js';
+ import { parseSafeLiveRepairPack, prepareSafeLiveRepairPack } from './platform/assignment/liveRepairPack.js';
++import { notesAreGraded } from '../functions/shared/gradedNotes.mjs';
+ import { normalizeQuestionWeight, questionWeightShares } from './platform/grading/questionWeights.js';
+ import { suggestedQuestionWeight } from './platform/grading/questionWeightSuggestion.js';
+ import { V5_SECTION_TITLES } from './platform/contract/assignmentSchemaV5.js';
+@@ -729,6 +730,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+             <PreflightFindingsState store={preflightStore} source={candidateSource} questions={questions} classSize={preflightClassSize}>
+               <QuestionPreflightFindings store={preflightStore} subject="the whole assignment" />
+             </PreflightFindingsState>
++            {globalThis.__GRADED_NOTES__ && notesAreGraded(assignment) ? <p data-notes-share-note="" style={{ margin: 0, color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>This lesson’s notes are graded for finishing. They count beside the questions, so each Classwork question’s share is a little lower than shown.</p> : null}
+             {questions.map((question, index) => {
+               const excluded = question.teacherExcluded === true;
+               const metadataSummary = getQuestionMetadataSummary(question);
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 6ce148ce7..0083ff852 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -3198,7 +3198,7 @@ function QuestionEngineBody({
+   const classworkNotesCards = classworkNotesOffered ? (
+     <QuestionSupplementBoundary stage="classwork-notes" context={failureContext} resetKey={supplementResetKey}>
+       <Suspense fallback={null}>
+-        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} {...(globalThis.__NOTES_WATCH_IT__ ? { watch: classworkNotes.watch, onWatched: () => { if (!locked) setWorkedExampleUsed(true); } } : {})} />
++        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} {...(globalThis.__GRADED_NOTES__ ? { graded: classworkNotes.graded } : {})} {...(globalThis.__NOTES_WATCH_IT__ ? { watch: classworkNotes.watch, onWatched: () => { if (!locked) setWorkedExampleUsed(true); } } : {})} />
+       </Suspense>
+     </QuestionSupplementBoundary>
+   ) : null;
+diff --git a/src/app/student/assignmentActivity.js b/src/app/student/assignmentActivity.js
+index 4204c49ea..0cf0bd6bd 100644
+--- a/src/app/student/assignmentActivity.js
++++ b/src/app/student/assignmentActivity.js
+@@ -6,8 +6,24 @@
+ import { doc, FieldPath, updateDoc } from 'firebase/firestore';
+ import { db } from '../../firebase';
+ import { getAssignmentLifecycle, recordAssignmentActivity } from '../../assignmentLifecycle';
++import { isNotesDraftEntry } from '../../../functions/shared/classworkNotes.mjs';
++import { notesProgress, progressCards } from '../../../functions/shared/classworkNotesProgress.mjs';
++import { notesAreGraded } from '../../../functions/shared/gradedNotes.mjs';
+ import { reconcileAssignmentActivityProjection } from '../../services/submissionIngestionService.js';
+ 
++/*
++ * GRADED NOTES (GRADED_NOTES) are counted by the server from the notes it
++ * holds, so it is asked once they are saved there: when the last blank is in,
++ * or when the student left with some. In between, the call that follows a save
++ * of the student's time (below) counts them. It sends no count. A failure
++ * leaves it to the next of these.
++ */
++export const askForGradedNotes = async ({ assignment, document, left, ask = reconcileAssignmentActivityProjection }) => {
++  if (!notesAreGraded(assignment) || !(document?.entries || []).some(isNotesDraftEntry)) return;
++  if (!left && notesProgress(progressCards(assignment), document).state !== 'finished') return;
++  try { await ask({ assignmentId: assignment.id }); } catch (error) { console.warn('The notes will be counted at the next save:', error); }
++};
++
+ export function createAssignmentActivityFlush(
+   user, assignments, activeAssignmentId, assignmentActivity, setAssignmentActivity, setClassworkGradesByAssignment,
+   pendingAssignmentSecondsRef,
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index 37a7fe821..1d39cbb9d 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -50,7 +50,7 @@ import {
+   shouldShowWarmupWaitingPanel,
+ } from '../../platform/liveChallenge/warmupChallengeLink.js';
+ import { NO_RECORDS } from './noRecords.js';
+-import { withNotesOf } from '../../../functions/shared/gradedNotes.mjs';
++import { notesAreGraded, withNotesOf } from '../../../functions/shared/gradedNotes.mjs';
+ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
+ import QuestionChooser from './QuestionChooser.jsx';
+ import { db } from '../../firebase.js';
+@@ -867,6 +867,7 @@ export function createAssignmentWorkspaceView(
+       const lines = classworkNotesFor({ assignment, sectionRole: activeQuestionRole, activityRole: runtimeActivityRole });
+       return lines && {
+         lines,
++        ...(globalThis.__GRADED_NOTES__ && notesAreGraded(assignment) ? { graded: true } : {}),
+         // "Watch it" (NOTES_WATCH_IT) is help, so it is nowhere hints are withheld.
+         ...(globalThis.__NOTES_WATCH_IT__ && runtimeQuestionActivityPolicy?.hintsAllowed !== false
+           ? { watch: { ids: classworkNotesSetting(assignment.classworkNotes).watch, questions, lessonSupports: assignment.lessonSupports || null } }
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index 94c99bdaf..2b3a32356 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -22,7 +22,7 @@ import { normalizeQuestionRecord, getQuestionCredit } from '../../attemptPolicy'
+ import { CLASS_PERIODS, questionIsIncluded, studentRequiredQuestions } from '../../assignmentLifecycle';
+ import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
+ import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+-import { splitGrade, splitGradesBySection, COMPARABILITY, explainGrade } from '../../platform/teacher/gradeEvidence.js';
++import { splitGrade, splitGradesBySection, COMPARABILITY, explainGrade, gradedNotesWords } from '../../platform/teacher/gradeEvidence.js';
+ import { describeDeliveredRigor } from '../../platform/teacher/deliveredRigor.js';
+ import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projectedAssignmentTrackerFor } from '../../platform/grading/canonicalGradeProjection.js';
+ import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
+@@ -240,7 +240,7 @@ export function renderGradebookTab(scope) {
+               )}
+ 
+               {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && (
+-                <div id="gradebook-scores" role="region" aria-label="Gradebook scores by student" tabIndex={0} style={{ overflowX: 'auto' }}><table cellPadding={5} style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)', fontSize: 'calc(13 * var(--mm-px))', whiteSpace: 'nowrap' }}><th style={{ padding: '12px' }}>Student</th><th>Overall</th><th>Warm-Up</th><th>Classwork</th><th>Practice</th><th>DOL</th><th style={{ whiteSpace: 'normal' }}>Instructional condition</th><th>Activity</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{gradebookVisibleStudents.map((student) => { const grades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || undefined; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const practicePassRedeemed = gradebookHasPracticePass(student, selectedAssignment); const supportProfile = student.profile || null; const testCycleRow = isTestCycleAssignment(selectedAssignment); /* A Test Cycle's grade is its RECORDED grade (released Test, capped retest), not its Review tracker. */ const score = testCycleRow ? canonicalPresentedAssignmentGrade({ student, assignment: selectedAssignment }) : assignmentOverride ? assignmentOverride.score : grades ? calculateGrade(grades, selectedAssignment, { practicePassRedeemed, supportProfile }) : null; const sectionGrades = splitGradesBySection({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const recoveredSections = completedRecoverySections(student, selectedAssignment.id); const heldSections = heldRecoverySections(student, selectedAssignment.id); const challengeWarmup = warmupChallengeCounts(student, selectedAssignment.id); const recoveredMark = (section) => (<>{section === 'warmup' && challengeWarmup ? <span data-warmup-challenge-mark="true" title="The Warm-Up grade is this student's Live Challenge result. Open Details for the rounds." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>LC</span> : null}{recoveredSections.has(section) ? <span data-recovered-section={section} title="Includes a completed Practice-based Recovery. Open Details for Original, Recovery and Final." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>R</span> : null}{heldSections.has(section) ? <span data-held-recovery-section={section} title={globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? "A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Grade Export waits." : "A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Classroom and Grade Transfer wait."} style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>Held</span> : null}</>); const gradeSplit = splitGrade({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const gradeExplanation = grades ? explainGrade(gradeSplit) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const modified = Boolean(usage.modified || usage.modifications?.length); const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <tr key={student.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><th style={{ padding: '12px', fontWeight: 'normal' }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={teacherLearningProfiles[student.id]} onOpen={setProfileDrawerStudentId} showBadge /><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></th><td><strong style={{ color: modified ? 'var(--mm-accent-text)' : score >= 70 ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>{score === null ? '—' : `${score}%`}</strong>{modified && <span title={`Accommodations: ${(usage.accommodations || []).join(', ') || 'none'}; Modifications: ${(usage.modifications || []).join(', ') || 'none'}`} style={{ marginLeft: '7px', padding: '3px 6px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontWeight: 900, fontSize: 'calc(11 * var(--mm-px))' }}>MOD</span>}
++                <div id="gradebook-scores" role="region" aria-label="Gradebook scores by student" tabIndex={0} style={{ overflowX: 'auto' }}><table cellPadding={5} style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)', fontSize: 'calc(13 * var(--mm-px))', whiteSpace: 'nowrap' }}><th style={{ padding: '12px' }}>Student</th><th>Overall</th><th>Warm-Up</th><th>Classwork</th><th>Practice</th><th>DOL</th><th style={{ whiteSpace: 'normal' }}>Instructional condition</th><th>Activity</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{gradebookVisibleStudents.map((student) => { const grades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || undefined; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const practicePassRedeemed = gradebookHasPracticePass(student, selectedAssignment); const supportProfile = student.profile || null; const testCycleRow = isTestCycleAssignment(selectedAssignment); /* A Test Cycle's grade is its RECORDED grade (released Test, capped retest), not its Review tracker. */ const score = testCycleRow ? canonicalPresentedAssignmentGrade({ student, assignment: selectedAssignment }) : assignmentOverride ? assignmentOverride.score : grades ? calculateGrade(grades, selectedAssignment, { practicePassRedeemed, supportProfile }) : null; const sectionGrades = splitGradesBySection({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const recoveredSections = completedRecoverySections(student, selectedAssignment.id); const heldSections = heldRecoverySections(student, selectedAssignment.id); const challengeWarmup = warmupChallengeCounts(student, selectedAssignment.id); const recoveredMark = (section) => (<>{section === 'warmup' && challengeWarmup ? <span data-warmup-challenge-mark="true" title="The Warm-Up grade is this student's Live Challenge result. Open Details for the rounds." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>LC</span> : null}{recoveredSections.has(section) ? <span data-recovered-section={section} title="Includes a completed Practice-based Recovery. Open Details for Original, Recovery and Final." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>R</span> : null}{heldSections.has(section) ? <span data-held-recovery-section={section} title={globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? "A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Grade Export waits." : "A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Classroom and Grade Transfer wait."} style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>Held</span> : null}</>); const gradeSplit = splitGrade({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const gradeExplanation = grades ? [explainGrade(gradeSplit), globalThis.__GRADED_NOTES__ ? gradedNotesWords(gradeSplit) : ''].filter(Boolean).join(' ') || null : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const modified = Boolean(usage.modified || usage.modifications?.length); const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <tr key={student.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><th style={{ padding: '12px', fontWeight: 'normal' }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={teacherLearningProfiles[student.id]} onOpen={setProfileDrawerStudentId} showBadge /><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></th><td><strong style={{ color: modified ? 'var(--mm-accent-text)' : score >= 70 ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>{score === null ? '—' : `${score}%`}</strong>{modified && <span title={`Accommodations: ${(usage.accommodations || []).join(', ') || 'none'}; Modifications: ${(usage.modifications || []).join(', ') || 'none'}`} style={{ marginLeft: '7px', padding: '3px 6px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontWeight: 900, fontSize: 'calc(11 * var(--mm-px))' }}>MOD</span>}
+                   {/*
+                     COMPLETION AND PERFORMANCE, VISUALLY APART.
+                     The grade above is unchanged. These two lines are what a
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 2d0fc785a..2a121c9da 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -45,7 +45,7 @@ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import { attachTestCycleContract, preflightTestCycleCandidate, updateTestCyclePolicy } from '../../services/testCycleService.js';
+ import { askEveryStudentForWork } from '../../services/assessmentLifecycleService.js';
+ import { TEST_CYCLE_CONTRACT_EDIT, planTestCycleContractEdit } from '../../platform/assessment/testCycleContractEdit.js';
+-import { heldSetupChanges, lessonHasStudentWork, setupCheckFailedMessage, setupHeldMessage } from '../../platform/preflight/setupEditGuard.js';
++import { heldSetupChanges, lessonHasStudentWork, NOTES_GRADING, notesGradingChanges, setupCheckFailedMessage, setupHeldMessage } from '../../platform/preflight/setupEditGuard.js';
+ import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods.js';
+ import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
+ import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
+@@ -821,10 +821,13 @@ export function createAssignmentActions(scope) {
+       reviewedClassIds: assignedClassIds,
+       buildModel: buildAssignmentV5PreflightModel,
+     });
++    // Turning graded notes on or off would move grades students already have.
++    const notesGrading = Boolean(globalThis.__GRADED_NOTES__ && draft.classworkNotes && notesGradingChanges(existing, draft.classworkNotes));
++    if (notesGrading) heldChanges.push(NOTES_GRADING);
+     if (heldChanges.length) {
+       let hasStudentData;
+       try {
+-        hasStudentData = await lessonHasStudentWork({ assignmentId: existing.id, loaded: allStudents, ask: askEveryStudentForWork });
++        hasStudentData = await lessonHasStudentWork({ assignmentId: existing.id, loaded: allStudents, ask: askEveryStudentForWork, ...(notesGrading ? { savedWorkToo: true } : {}) });
+       } catch (checkError) {
+         console.error('Could not check for student work before saving an assignment setup:', checkError);
+         throw new Error(setupCheckFailedMessage(checkError));
+diff --git a/src/components/student/GradeSectionBreakdown.jsx b/src/components/student/GradeSectionBreakdown.jsx
+index 1fb4cf002..9e8cc79f6 100644
+--- a/src/components/student/GradeSectionBreakdown.jsx
++++ b/src/components/student/GradeSectionBreakdown.jsx
+@@ -1,5 +1,5 @@
+ import React from 'react';
+-import { SECTION_GRADE_KEYS } from '../../platform/teacher/gradeEvidence.js';
++import { gradedNotesWords, SECTION_GRADE_KEYS } from '../../platform/teacher/gradeEvidence.js';
+ import { EXIT_TICKET, EXIT_TICKET_SPELLED_OUT } from '../../platform/student/studentWords.js';
+ import HiddenGradeMask from './HiddenGradeMask.jsx';
+ 
+@@ -67,7 +67,8 @@ export default function GradeSectionBreakdown({ sections = {}, shares = null, hi
+     >
+       {present.map(({ key, split }) => {
+         // Attempted nothing is not zero percent. The section says so in words.
+-        const noEvidence = Number(split.attempted) === 0;
++        const noEvidence = Number(split.attempted) === 0 && !(split.notes?.filled > 0);
++        const notes = gradedNotesWords(split);
+         // A Practice Pass waiver is not a completion and not "not attempted" --
+         // it is an excusal, and the label must never read like a correct
+         // answer or a 100%. See functions/shared/classPointRewards.mjs.
+@@ -96,6 +97,9 @@ export default function GradeSectionBreakdown({ sections = {}, shares = null, hi
+                 {split.attempted} of {split.total} answered
+               </div>
+             )}
++            {!hidden && !excused && notes && (
++              <div data-section-notes="" style={{ marginTop: 2, fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>{notes}</div>
++            )}
+           </li>
+         );
+       })}
+diff --git a/src/components/teacher/ClassworkNotesSetup.jsx b/src/components/teacher/ClassworkNotesSetup.jsx
+index a2383a96b..cea9b48d9 100644
+--- a/src/components/teacher/ClassworkNotesSetup.jsx
++++ b/src/components/teacher/ClassworkNotesSetup.jsx
+@@ -1,5 +1,7 @@
+ import { Suspense, lazy, useId, useState } from 'react';
+ import MathText from '../common/MathText.jsx';
++import { blanksOf, progressCards } from '../../../functions/shared/classworkNotesProgress.mjs';
++import { lessonRulesOn } from '../../../functions/shared/teachingSettingsSwitch.mjs';
+ import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings, picksAfterEdit } from '../../platform/notes/classworkNotes.js';
+ 
+ // "Watch it" for the cards (NOTES_WATCH_IT). It plays the lesson's examples to see which move, so it loads once notes are ticked.
+@@ -15,7 +17,7 @@ const LazyExamplesSetup = globalThis.__NOTES_EXAMPLES__ ? lazy(() => import('./N
+  * word makes the blank: typed by hand, or filled in from the tips the lesson
+  * already has. A warning never stops the assignment.
+  */
+-export default function ClassworkNotesSetup({ value, onChange, questions, disabled = false, legendStyle, fieldsetStyle, inputStyle, buttonStyle, lesson = null, assignment = null }) {
++export default function ClassworkNotesSetup({ value, onChange, questions, disabled = false, legendStyle, fieldsetStyle, inputStyle, buttonStyle, lesson = null, assignment = null, gradeable = true }) {
+   const id = useId();
+   const on = value?.on === true;
+   const cards = Array.isArray(value?.cards) ? value.cards : [];
+@@ -24,13 +26,17 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
+   const watch = globalThis.__NOTES_WATCH_IT__ ? { watch: lines.map((_, index) => value?.watch?.[index] || '') } : {};
+   // The finish-the-example cards go along with every change to the others.
+   const examples = globalThis.__NOTES_EXAMPLES__ && Array.isArray(value?.examples) ? value.examples : [];
+-  const kept = globalThis.__NOTES_EXAMPLES__ && examples.length ? { examples } : {};
++  // "Graded for finishing" (GRADED_NOTES) goes along with every change too. A lesson with a Test cannot have it.
++  const graded = globalThis.__GRADED_NOTES__ ? gradeable && value?.graded === true : false;
++  const kept = { ...(globalThis.__NOTES_EXAMPLES__ && examples.length ? { examples } : {}), ...(globalThis.__GRADED_NOTES__ && graded ? { graded } : {}) };
++  const nothingToFill = globalThis.__GRADED_NOTES__ && on && graded && !blanksOf(progressCards({ classworkNotes: { ...value, on: true, cards: lines } }) || []);
+   const write = (next) => {
+     setText(next);
+     onChange({ on, cards: noteLines(next), ...(globalThis.__NOTES_WATCH_IT__ ? { watch: picksAfterEdit(lines, watch.watch, noteLines(next)) } : {}), ...kept });
+   };
+   const fromTips = noteLinesFromTips(questions).filter((line) => !lines.includes(line));
+   const warnings = [
++    ...(nothingToFill ? ['There is no blank to fill in yet, so these notes are not graded.'] : []),
+     ...noteWarnings(lines),
+     ...(String(text).split('\n').filter((line) => line.trim()).length > MAX_NOTE_CARDS ? [`Only the first ${MAX_NOTE_CARDS} cards are used.`] : []),
+     ...(globalThis.__NOTES_EXAMPLES__ && examples.length > MAX_NOTE_CARDS - lines.length ? [`Only ${MAX_NOTE_CARDS} cards are used, so ${examples.length - (MAX_NOTE_CARDS - lines.length) === 1 ? 'the last example is' : `the last ${examples.length - (MAX_NOTE_CARDS - lines.length)} examples are`} left out. Take out a card, or remove an example.`] : []),
+@@ -43,9 +49,32 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
+         <input type="checkbox" data-notes-on="" checked={on} disabled={disabled} onChange={(event) => onChange({ on: event.target.checked, cards: lines, ...watch, ...kept })} />
+         Open Classwork with fill-in-the-word notes
+       </label>
+-      <p style={small}>Not graded. Students work at their own pace and can go to Classwork at any time. The notes stay behind the Notes button in Classwork and Practice, never on a DOL, quiz or test.</p>
++      <p style={small}>{globalThis.__GRADED_NOTES__ && gradeable ? '' : 'Not graded. '}Students work at their own pace and can go to Classwork at any time. The notes stay behind the Notes button in Classwork and Practice, never on a DOL, quiz or test.</p>
+       {on ? (
+         <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
++          {globalThis.__GRADED_NOTES__ && gradeable ? (
++            <div data-notes-grading="" style={{ display: 'grid', gap: 4 }}>
++              <label htmlFor={`${id}-graded`} style={{ fontWeight: 800, color: 'var(--mm-text-strong)' }}>Do the notes count?</label>
++              <select
++                id={`${id}-graded`}
++                data-notes-graded=""
++                aria-describedby={`${id}-graded-note`}
++                value={graded ? 'finishing' : 'no'}
++                disabled={disabled}
++                onChange={(event) => { const { graded: _was, ...rest } = kept; onChange({ on, cards: lines, ...watch, ...rest, ...(event.target.value === 'finishing' ? { graded: true } : {}) }); }}
++                style={{ ...inputStyle, minHeight: 44, maxWidth: 320 }}
++              >
++                <option value="no">Not graded</option>
++                <option value="finishing">Graded for finishing</option>
++              </select>
++              <p id={`${id}-graded-note`} style={{ ...small, margin: 0 }}>
++                {graded
++                  ? `Each blank filled in earns its part. Show me takes nothing off. All the notes together count as one Classwork question, but never more than ${lessonRulesOn() ? 'the limit in your graded notes settings (10% of Classwork unless you changed it)' : '10% of Classwork'}. They are not used to judge skills.`
++                  : 'The notes do not change any grade.'}
++                {' '}You cannot change this once a student has started the lesson.
++              </p>
++            </div>
++          ) : null}
+           <label htmlFor={`${id}-cards`} style={{ fontWeight: 800, color: 'var(--mm-text-strong)' }}>One card on each line. Put [[ ]] around a word to make it a blank.</label>
+           <textarea
+             id={`${id}-cards`}
+@@ -77,7 +106,7 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
+           ) : null}
+           {globalThis.__NOTES_EXAMPLES__ ? (
+             <Suspense fallback={null}>
+-              <LazyExamplesSetup examples={examples} room={MAX_NOTE_CARDS - lines.length} assignment={assignment} disabled={disabled} onChange={(next) => onChange({ on, cards: lines, ...watch, examples: next })} inputStyle={inputStyle} small={small} buttonStyle={buttonStyle} />
++              <LazyExamplesSetup examples={examples} room={MAX_NOTE_CARDS - lines.length} assignment={assignment} disabled={disabled} onChange={(next) => onChange({ on, cards: lines, ...watch, ...kept, examples: next })} inputStyle={inputStyle} small={small} buttonStyle={buttonStyle} />
+             </Suspense>
+           ) : null}
+           {warnings.length ? <ul data-notes-warnings="" role="status" style={{ margin: 0, paddingLeft: 22, color: 'var(--mm-warning-text)', lineHeight: 1.6 }}>{warnings.map((line) => <li key={line}>{line}</li>)}</ul> : null}
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index cc7cced62..6617b815b 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -107,6 +107,7 @@ import { scrollMotion } from '../../motionPreference.js';
+ import { lessonClassesAfterPick } from '../../platform/teacher/lessonClassSave.js';
+ import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
+ import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
++import { lessonKeepsTodaysRules } from '../../../functions/shared/lessonRules.mjs';
+ 
+ const ReviewStartingValues = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/ReviewStartingValues.jsx')) : null;
+ const WarmupCloseMinutes = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/WarmupCloseMinutes.jsx')) : null;
+@@ -1889,6 +1890,7 @@ export const LessonPreflightModal = ({
+           onChange={(classworkNotes) => setDraft((current) => ({ ...current, classworkNotes }))}
+           questions={(workingAssignmentV5?.sections || []).filter((section) => section.role === 'classwork').flatMap((section) => section.questions || [])}
+           {...(globalThis.__NOTES_WATCH_IT__ ? { lesson: workingAssignmentV5 } : {})}
++          {...(globalThis.__GRADED_NOTES__ ? { gradeable: !lessonKeepsTodaysRules(workingAssignmentV5) } : {})}
+           {...(globalThis.__NOTES_EXAMPLES__ ? { assignment: workingAssignmentV5 } : {})}
+           legendStyle={legendStyle}
+           fieldsetStyle={fieldsetStyle}
+diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
+index f46e302db..0e6eedf39 100644
+--- a/src/platform/notes/ClassworkNotes.jsx
++++ b/src/platform/notes/ClassworkNotes.jsx
+@@ -107,7 +107,7 @@ function TypedAnswer({ number, wantsLine, onTry, onSay, showMe }) {
+   );
+ }
+ 
+-export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null, watch = null, onWatched = null }) {
++export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null, watch = null, onWatched = null, graded = false }) {
+   const cards = noteCards(lines);
+   const [stored, setStored] = useLocalDraftState(draftKey, {}, { normalize: (value) => ({ value: notesRecord(value), issues: [] }) });
+   const saved = notesRecord(stored);
+@@ -161,6 +161,11 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
+   return (
+     <section data-classwork-notes="" aria-label="Notes" style={{ display: 'grid', gap: 14, minWidth: 0, textAlign: 'left' }}>
+       <p ref={cardRef} tabIndex={-1} data-notes-place="" style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Notes · {at + 1} of {cards.length}</p>
++      {globalThis.__GRADED_NOTES__ && graded ? (
++        <p data-notes-graded-words="" style={{ margin: 0, lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>
++          {left ? `These notes count in your Classwork grade. Fill in every blank for full credit. Show me takes nothing off. ${left === 1 ? '1 blank' : `${left} blanks`} left.` : 'Your notes are finished. They count in your Classwork grade.'}
++        </p>
++      ) : null}
+       {globalThis.__NOTES_PROGRESS__ ? <p data-notes-seen="" style={{ margin: 0, lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>Your teacher can see when you finish and how often you use Show me.</p> : null}
+       <Card {...(globalThis.__NOTES_WATCH_IT__ ? { question: watchedQuestion(watch, lines, card), watch, onWatched, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
+         {globalThis.__NOTES_EXAMPLES__ && card.rows ? <ExampleRows rows={card.rows} drawPart={drawPart} /> : (
+diff --git a/src/platform/notes/ClassworkNotesOpening.jsx b/src/platform/notes/ClassworkNotesOpening.jsx
+index b7ff33e19..4e68145be 100644
+--- a/src/platform/notes/ClassworkNotesOpening.jsx
++++ b/src/platform/notes/ClassworkNotesOpening.jsx
+@@ -50,10 +50,11 @@ export default function ClassworkNotesOpening({ notes, studentProfile, skip, chi
+             lines: notes.lines,
+             draftKey: notes.draftKey,
+             ...(globalThis.__NOTES_WATCH_IT__ ? { watch: notes.watch } : {}),
++            ...(globalThis.__GRADED_NOTES__ ? { graded: notes.graded } : {}),
+             ...notesSupports(studentProfile),
+             finish: ({ last, left, start }) => (
+               <>
+-                {last && left > 0 ? <span data-notes-left="" style={{ lineHeight: 1.5 }}>{left === 1 ? '1 blank is' : `${left} blanks are`} still empty. You can finish later: press Notes.</span> : null}
++                {last && left > 0 ? <span data-notes-left="" style={{ lineHeight: 1.5 }}>{left === 1 ? '1 blank is' : `${left} blanks are`} still empty. You can finish {globalThis.__GRADED_NOTES__ && notes.graded ? 'any time before the lesson closes' : 'later'}: press Notes.</span> : null}
+                 <button type="button" data-notes-start="" onClick={() => go(start)} style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, marginLeft: 'auto', fontWeight: 800, cursor: 'pointer', border: '1px solid var(--mm-primary)', background: last ? 'var(--mm-primary)' : 'var(--mm-surface)', color: last ? 'var(--mm-on-primary)' : 'var(--mm-primary-text)' }}>{last ? 'Start Classwork' : 'Go to Classwork'}</button>
+               </>
+             ),
+diff --git a/src/platform/notes/classworkNotes.js b/src/platform/notes/classworkNotes.js
+index 78b95d821..4f842d1c0 100644
+--- a/src/platform/notes/classworkNotes.js
++++ b/src/platform/notes/classworkNotes.js
+@@ -11,8 +11,9 @@
+  * the teacher has not turned them on. Pure: no grade, attempt, progress,
+  * mastery or signal function is imported here or by anything that draws a
+  * card, and tests/platform/classworkNotes.test.mjs holds that. The words are
+- * the lesson's own and are not an answer key: notes are never graded, and Show
+- * me gives any of them.
++ * the lesson's own and are not an answer key: a word is never marked right or
++ * wrong for a grade, and Show me gives any of them. A teacher may have the
++ * notes graded for finishing: the server counts them (functions/shared/gradedNotes.mjs).
+  */
+ import {
+   cardText, clean, differentCards, filledWords, insideMath, MAX_NOTE_CARDS, noteCard, notesOf, same,
+diff --git a/src/platform/preflight/setupEditGuard.js b/src/platform/preflight/setupEditGuard.js
+index e29e10ec0..acb57223d 100644
+--- a/src/platform/preflight/setupEditGuard.js
++++ b/src/platform/preflight/setupEditGuard.js
+@@ -18,6 +18,7 @@
+  * nothing.
+  */
+ import { buildPreflightReviewedAssignmentV5 } from '../../components/teacher/preflightV5Review.js';
++import { notesAreGraded } from '../../../functions/shared/gradedNotes.mjs';
+ import { flattenV5Sections } from '../contract/assignmentSchemaV5.js';
+ import { getStoredSectionVariantModes } from '../contract/storedAssignmentV5.js';
+ 
+@@ -29,13 +30,17 @@ const worksIn = (record, assignmentId) => record?.gradesByAssignment?.[assignmen
+  * askEveryStudentForWork), which looks by the lesson and not by the teacher, so
+  * a student who has moved to another teacher still counts. An answer that does
+  * not say it looked at every student (an older server's) is no answer.
++ * `savedWorkToo`: work a student saved and never sent in counts as well. Notes
++ * that are not graded yet are only there.
+  */
+-export const lessonHasStudentWork = async ({ assignmentId, loaded = [], ask }) => {
++export const lessonHasStudentWork = async ({ assignmentId, loaded = [], ask, savedWorkToo = false }) => {
+   if (loaded.some((student) => worksIn(student, assignmentId))) return true;
+-  const answer = await ask({ assignmentId });
++  const answer = await ask({ assignmentId, ...(savedWorkToo ? { savedWorkToo } : {}) });
+   if (answer?.everyStudent !== true || typeof answer.hasStudentWork !== 'boolean') {
+     throw new Error('The server did not say whether every student was checked.');
+   }
++  // "Nobody", from a server that did not look at saved work when it was asked to, is no answer either.
++  if (savedWorkToo && !answer.hasStudentWork && answer.savedWorkToo !== true) throw new Error('The server did not say whether saved work was checked.');
+   return answer.hasStudentWork;
+ };
+ 
+@@ -73,6 +78,11 @@ export const heldSetupChanges = ({ originalV5, reviewedV5, originalClassIds = []
+   ];
+ };
+ 
++/** What a change to whether the notes are graded is called when it is refused. */
++export const NOTES_GRADING = 'graded notes choice';
++/** Would this save turn the grading of the notes on or off? Taking the notes away, or their last blank, does too. */
++export const notesGradingChanges = (existing, classworkNotes) => notesAreGraded(existing) !== notesAreGraded({ ...existing, classworkNotes });
++
+ const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+ 
+ export const setupHeldMessage = (changes) => `Students already have work in this lesson, so its ${listed(changes)} cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change.`;
+diff --git a/src/platform/student/nextView/studentGradesView.js b/src/platform/student/nextView/studentGradesView.js
+index 1bf82355d..166005aac 100644
+--- a/src/platform/student/nextView/studentGradesView.js
++++ b/src/platform/student/nextView/studentGradesView.js
+@@ -15,7 +15,7 @@
+  * entry's status is Pending Grade. Then no cell of that assignment draws a
+  * score, not even a section that marked itself, and the row says who holds it.
+  */
+-import { SECTION_GRADE_KEYS } from '../../teacher/gradeEvidence.js';
++import { gradedNotesWords, SECTION_GRADE_KEYS } from '../../teacher/gradeEvidence.js';
+ import { GRADE_STATUS } from '../studentGradeCenterModel.js';
+ import { STUDENT_SECTION_LABEL } from '../studentWords.js';
+ 
+@@ -46,9 +46,10 @@ export const sectionCellsFor = (entry) => SECTION_GRADE_KEYS.map((key) => {
+   const share = split.excused !== true && Number(entry.sectionShares?.[key]?.possibleWeight) > 0 && Number.isFinite(Number(entry.sectionShares[key].sharePercent))
+     ? `${entry.sectionShares[key].sharePercent}%` : null;
+   if (split.excused === true) return { key, label, kind: 'excused', text: '✓ Pass', share, answered: null };
+-  const answered = `${Number(split.attempted) || 0} of ${total}`;
++  const notes = gradedNotesWords(split);
++  const answered = `${Number(split.attempted) || 0} of ${total}${notes ? `. ${notes}` : ''}`;
+   if (gradeIsHeld(entry)) return { key, label, kind: 'held', text: HELD_BY_TEACHER, share, answered };
+-  if (!(Number(split.attempted) > 0)) return { key, label, kind: 'none', text: '—', share, answered };
++  if (!(Number(split.attempted) > 0) && !(split.notes?.filled > 0)) return { key, label, kind: 'none', text: '—', share, answered };
+   return { key, label, kind: 'score', text: `${split.score}%`, share, answered };
+ });
+ 
+diff --git a/src/platform/teacher/gradeEvidence.js b/src/platform/teacher/gradeEvidence.js
+index 07b9059d3..d2cce4369 100644
+--- a/src/platform/teacher/gradeEvidence.js
++++ b/src/platform/teacher/gradeEvidence.js
+@@ -118,6 +118,8 @@ const splitGradeForIndices = ({ tracker = null, questions = [], indices = [] } =
+     total: included.length,
+     unanswered,
+     creditOnAttempted: weighted.creditOnAttempted,
++    // Classwork notes graded for finishing (gradedNotes.mjs): the counts, for the words below.
++    ...(globalThis.__GRADED_NOTES__ !== false && weighted.notes ? { notes: { filled: weighted.notes.filled, blanks: weighted.notes.blanks, late: weighted.notes.late } } : {}),
+     shape: attempted === 0
+       ? GRADE_SHAPE.NOT_STARTED
+       : unanswered > 0 ? GRADE_SHAPE.INCOMPLETE : GRADE_SHAPE.COMPLETE,
+@@ -270,6 +272,10 @@ export const explainGrade = (split) => {
+   return `${split.attempted} of ${split.total} answered, ${split.creditOnAttempted}% correct on those. The ${split.unanswered} unanswered question${split.unanswered === 1 ? '' : 's'} ${split.unanswered === 1 ? 'is' : 'are'} missing evidence, not wrong evidence.`;
+ };
+ 
++/** What a section's graded notes are, in words for the student and the teacher, or '' when it has none. */
++export const gradedNotesWords = (split) => (globalThis.__GRADED_NOTES__ !== false && split?.notes
++  ? `Notes: ${split.notes.filled} of ${split.notes.blanks} ${split.notes.blanks === 1 ? 'blank' : 'blanks'} filled in${split.notes.late ? ', some of them late' : ''}` : '');
++
+ export const COMPARABILITY = Object.freeze({
+   UNKNOWN: 'unknown',
+   IDENTICAL: 'identical',
+diff --git a/src/services/assessmentLifecycleService.js b/src/services/assessmentLifecycleService.js
+index b5f1c166f..c227535b4 100644
+--- a/src/services/assessmentLifecycleService.js
++++ b/src/services/assessmentLifecycleService.js
+@@ -32,7 +32,7 @@ export const getAssignmentEvidenceSummary = async ({ assignmentId }) => {
+  * `{ everyStudent: true, hasStudentWork }`. Asked in every mode: a sandbox
+  * answers for nobody, so it may not say "no work" either.
+  */
+-export const askEveryStudentForWork = async ({ assignmentId }) => call('getAssignmentEvidenceSummary', { assignmentId, everyStudent: true });
++export const askEveryStudentForWork = async ({ assignmentId, savedWorkToo = false }) => call('getAssignmentEvidenceSummary', { assignmentId, everyStudent: true, ...(savedWorkToo ? { savedWorkToo } : {}) });
+ 
+ export const manageAssignmentLifecycle = async ({ assignmentId, action, confirmTitle = '', acknowledgeClassroom = false }) => {
+   if (!ASSIGNMENT_LIFECYCLE_ACTIONS.includes(action)) throw new Error(`Unsupported assignment action: ${action}`);
+diff --git a/tests/browser/classworkNotesMain.jsx b/tests/browser/classworkNotesMain.jsx
+index 55aa57253..95d85e52d 100644
+--- a/tests/browser/classworkNotesMain.jsx
++++ b/tests/browser/classworkNotesMain.jsx
+@@ -6,6 +6,7 @@
+ //   ?support=read                  a student whose plan has Read aloud
+ //   ?setup=1                       the teacher's side instead
+ //   ?watch=1                       with "Watch it" on the second card (notesWatchIt.mjs)
++//   ?graded=1                      with the notes graded for finishing (gradedNotes.mjs)
+ //   ?examples=1                    with a finish-the-example card last (notesExamples.mjs)
+ //
+ // What the assignment hands the question is worked out here with the same
+@@ -43,7 +44,7 @@ const lesson = { sections: [{ role: 'classwork', questions: [
+ const lessonQuestions = lesson.sections[0].questions.map((question) => ({ ...question, activityRole: 'classwork' }));
+ const watch = params.get('watch') === '1' ? { watch: { ids: assignment.classworkNotes.watch, questions: lessonQuestions, lessonSupports: null } } : {};
+ const lines = classworkNotesFor({ assignment, sectionRole: role, activityRole: role });
+-const notes = lines && { lines, ...watch, generation: 0, opening: params.get('opening') === '1', draftKey: `${key(NOTES_DRAFT_INDEX)}:${NOTES_DRAFT_SUFFIX}` };
++const notes = lines && { lines, ...watch, ...(params.get('graded') === '1' ? { graded: true } : {}), generation: 0, opening: params.get('opening') === '1', draftKey: `${key(NOTES_DRAFT_INDEX)}:${NOTES_DRAFT_SUFFIX}` };
+ // ?ask=plain: a question answered with one number, for a check that submits a try.
+ const question = params.get('ask') === 'plain' ? { questionId: 'q1', activityRole: role, type: 'multiAnswer', prompt: 'What is 2 + 2?', answerFields: [{ id: 'sum', label: 'Sum', type: 'number', answer: '4' }] } : { questionId: 'q1', activityRole: role, type: 'algebra', prompt: 'Solve $2x + 3 = 11$ for $x$.', equation: '2x + 3 = 11', answer: '4' };
+ const profile = params.get('support') === 'read' ? { accommodations: ['text-to-speech'] } : null;
+diff --git a/tests/browser/gradedNotes.mjs b/tests/browser/gradedNotes.mjs
+new file mode 100644
+index 000000000..084fff0ae
+--- /dev/null
++++ b/tests/browser/gradedNotes.mjs
+@@ -0,0 +1,103 @@
++// NOTES GRADED FOR FINISHING (GRADED_NOTES), in the real question engine and
++// Pre-Flight's setup, with the switch on.
++//
++//   npx vite --config tests/browser/gradedNotes.vite.config.mjs --host 127.0.0.1 --port 5196 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5196 node tests/browser/gradedNotes.mjs
++//
++// A student is told the notes count and what is left, before Classwork and
++// behind the Notes button; nothing is sent as an answer. A teacher picks "Not
++// graded" or "Graded for finishing", by keyboard too, and every other change
++// to the cards keeps the choice. A 360 px phone, 200% text and dark.
++//
++// Exits non-zero on any failure. Screenshots: tests/browser/artifacts/gradedNotes.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5196';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/gradedNotes');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail !== '' ? ` — ${String(detail).replace(/\s+/g, ' ')}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const PHONE = { width: 360, height: 740 };
++const open = async (query, { viewport = { width: 1366, height: 768 }, textScale = 1, dark = false } = {}) => {
++  const made = await browser.newContext({ viewport });
++  const page = await made.newPage();
++  page.setDefaultTimeout(60000);
++  page.on('pageerror', (error) => check(false, 'page error', String(error)));
++  if (textScale !== 1) await (await made.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 16 * textScale, fixed: 13 * textScale } });
++  await page.goto(`${ORIGIN}/tests/browser/classworkNotes.html?${query}`, { waitUntil: 'networkidle' });
++  if (dark) await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
++  return { page, close: () => made.close() };
++};
++const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
++const words = (page) => page.locator('[data-notes-graded-words]').innerText();
++
++for (const [where, how] of Object.entries({ laptop: {}, phone: { viewport: PHONE }, 'phone, large text': { viewport: PHONE, textScale: 2 }, dark: { dark: true } })) {
++  const { page, close } = await open('role=classwork&opening=1&graded=1', how);
++  await page.waitForSelector('[data-classwork-notes]');
++  check(/count in your Classwork grade.*Show me takes nothing off\. 4 blanks left/.test(await words(page)), `${where}: the notes say they count`, await words(page));
++  check(!(await wide(page)), `${where}: nothing runs off the side`);
++  await page.screenshot({ path: path.join(ARTIFACTS, `${where.replace(/\W+/g, '-')}.png`) });
++  await close();
++}
++
++{
++  const { page, close } = await open('role=classwork&opening=1&graded=1');
++  await page.locator('[data-notes-word="equation"]').click();
++  check(/3 blanks left/.test(await words(page)), 'a word filled in is one blank fewer', await words(page));
++  while (await page.locator('[data-notes-next]').count()) await page.locator('[data-notes-next]').click();
++  const left = await page.locator('[data-notes-left]').innerText();
++  check(/3 blanks are still empty\. You can finish any time before the lesson closes: press Notes\./.test(left), 'the last card says when they can be finished', left);
++  await page.locator('[data-notes-start]').click();
++  await page.waitForSelector('[data-classwork-notes]', { state: 'detached' });
++  await page.getByRole('button', { name: 'Notes', exact: true }).first().click();
++  check(/3 blanks left/.test(await words(page)), 'behind the Notes button the words are the same', await words(page));
++  for (const word of ['expressions', 'slope', 'solution']) {
++    if (!(await page.locator(`[data-notes-word="${word}"]`).count())) await page.locator('[data-notes-next]').click();
++    await page.locator(`[data-notes-word="${word}"]`).click();
++  }
++  check(/^Your notes are finished\. They count in your Classwork grade\.$/.test(await words(page)), 'with every blank in, they are finished', await words(page));
++  check((await page.evaluate(() => window.__mmGrades.length)) === 0, 'nothing was sent as an answer');
++  await close();
++}
++{
++  const { page, close } = await open('role=classwork&opening=1');
++  await page.waitForSelector('[data-classwork-notes]');
++  check(await page.locator('[data-notes-graded-words]').count() === 0, 'notes that are not graded say nothing of it');
++  await close();
++}
++for (const [where, how] of Object.entries({ 'teacher, laptop': {}, 'teacher, phone, large text': { viewport: PHONE, textScale: 2 } })) {
++  const { page, close } = await open('setup=1', how);
++  const stored = () => page.evaluate(() => window.__mmSetup);
++  await page.locator('[data-notes-on]').check();
++  const pick = page.getByLabel('Do the notes count?');
++  check(await pick.inputValue() === 'no', `${where}: not graded until the teacher says so`);
++  await page.locator('[data-notes-lines]').fill('An [[equation]] shows two equal expressions.');
++  await pick.focus();
++  await page.keyboard.press('ArrowDown');
++  await page.keyboard.press('Enter');
++  if (await pick.inputValue() !== 'finishing') await pick.selectOption('finishing');
++  check((await stored()).graded === true, `${where}: the choice is stored`);
++  check(/Each blank filled in earns its part/.test(await page.locator('[data-notes-grading]').innerText()), `${where}: and explained`);
++  await page.locator('[data-notes-lines]').fill('A [[slope]] says how steep a line is.');
++  check((await stored()).graded === true, `${where}: a change to the cards keeps it`);
++  await page.locator('[data-notes-lines]').fill('No blank here.');
++  check(/no blank to fill in yet, so these notes are not graded/.test(await page.locator('[data-notes-warnings]').innerText()), `${where}: with no blank the teacher is told`);
++  check(!(await wide(page)), `${where}: nothing runs off the side`);
++  const box = await pick.boundingBox();
++  check(box.height >= 43.5, `${where}: the choice is easy to press`, box.height);
++  await page.locator('[data-notes-lines]').fill('A [[slope]] says how steep a line is.');
++  await page.screenshot({ path: path.join(ARTIFACTS, `${where.replace(/\W+/g, '-')}.png`), fullPage: true });
++  await pick.selectOption('no');
++  check(!('graded' in (await stored())), `${where}: and it can be taken back`);
++  await close();
++}
++await browser.close();
++console.log(failures.length ? `${failures.length} FAILED` : 'all passed');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/gradedNotes.vite.config.mjs b/tests/browser/gradedNotes.vite.config.mjs
+new file mode 100644
+index 000000000..360038c68
+--- /dev/null
++++ b/tests/browser/gradedNotes.vite.config.mjs
+@@ -0,0 +1,18 @@
++/*
++ * The app's own Vite config with the two switches graded notes need ON. Used
++ * only by tests/browser/gradedNotes.mjs; the shipped constants are not touched.
++ *
++ *   npx vite --config tests/browser/gradedNotes.vite.config.mjs --host 127.0.0.1 --port 5196 --strictPort
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const on = Object.fromEntries(['CLASSWORK_NOTES', 'GRADED_NOTES'].map((name) => [`globalThis.__${name}__`, 'true']));
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return { ...base, root, cacheDir: path.join(root, 'node_modules/.vite-graded-notes-on'), define: { ...base.define, ...on } };
++});
+diff --git a/tests/platform/assignmentExistingSetupEditor.test.mjs b/tests/platform/assignmentExistingSetupEditor.test.mjs
+index 2d1499b8a..8eb8e3b1b 100644
+--- a/tests/platform/assignmentExistingSetupEditor.test.mjs
++++ b/tests/platform/assignmentExistingSetupEditor.test.mjs
+@@ -75,7 +75,7 @@ test('existing student evidence blocks historical policy or audience rewrites',
+   // Asked of the server, never read off this screen's gradeless roster; the
+   // rules, and that an untouched save passes, are run in setupEditGuard.test.mjs.
+   assert.doesNotMatch(app, /const hasStudentData = allStudents\.some/);
+-  assert.match(app, /hasStudentData = await lessonHasStudentWork\(\{ assignmentId: existing\.id, loaded: allStudents, ask: askEveryStudentForWork \}\);/);
++  assert.match(app, /hasStudentData = await lessonHasStudentWork\(\{ assignmentId: existing\.id, loaded: allStudents, ask: askEveryStudentForWork, \.\.\.\(notesGrading \? \{ savedWorkToo: true \} : \{\}\) \}\);/);
+   assert.match(app, /if \(hasStudentData\) throw new Error\(setupHeldMessage\(heldChanges\)\);/);
+   assert.ok(app.indexOf('throw new Error(setupHeldMessage(heldChanges))') < app.indexOf('...patchWithoutDol,'), 'refused before anything is written');
+ });
+diff --git a/tests/platform/classworkNotes.test.mjs b/tests/platform/classworkNotes.test.mjs
+index 98a280580..11ff6bf5a 100644
+--- a/tests/platform/classworkNotes.test.mjs
++++ b/tests/platform/classworkNotes.test.mjs
+@@ -102,7 +102,7 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
+   const engine = executableSource(read('src/QuestionEngine.jsx'));
+   const gate = executableSource(read('src/QuestionEngineGate.jsx'));
+   assert.match(gate, /<LazyClassworkNotesOpening notes=\{props\.classworkNotes\} studentProfile=\{props\.studentProfile\} skip=\{Boolean\(props\.assignmentLocked\) \|\| \(Number\(props\.questionRecord\?\.totalAttempts\) \|\| 0\) > 0\}>/);
+-  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \{\.\.\.\(globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch, onWatched: \(\) => \{ if \(!locked\) setWorkedExampleUsed\(true\); \} \} : \{\}\)\} \/>/);
++  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \{\.\.\.\(globalThis\.__GRADED_NOTES__ \? \{ graded: classworkNotes\.graded \} : \{\}\)\} \{\.\.\.\(globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch, onWatched: \(\) => \{ if \(!locked\) setWorkedExampleUsed\(true\); \} \} : \{\}\)\} \/>/);
+   // A DOL is refused here as well as by classworkNotesFor, so one slip is not enough to show them.
+   assert.match(engine, /const classworkNotesOffered = globalThis\.__CLASSWORK_NOTES__ && !dolMode && Boolean\(classworkNotes\);/);
+   // Notes that cannot load never stand between a student and the question.
+diff --git a/tests/platform/gradedNotesChoice.test.mjs b/tests/platform/gradedNotesChoice.test.mjs
+new file mode 100644
+index 000000000..959e31aaf
+--- /dev/null
++++ b/tests/platform/gradedNotesChoice.test.mjs
+@@ -0,0 +1,131 @@
++// THE TEACHER'S CHOICE "GRADED FOR FINISHING", AND WHAT EACH SIDE IS TOLD
++// (GRADED_NOTES): Pre-Flight offers it, a lesson a student has started keeps
++// it, and the student's page asks for the count once the notes are saved.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++globalThis.__GRADED_NOTES__ = true;
++const { classworkNotesSetting, noteCards, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, notesRecord, placeWord } = await import('../../src/platform/notes/classworkNotes.js');
++const { lessonHasStudentWork, notesGradingChanges, NOTES_GRADING, setupHeldMessage } = await import('../../src/platform/preflight/setupEditGuard.js');
++const { gradedNotesWords, splitGradesBySection } = await import('../../src/platform/teacher/gradeEvidence.js');
++const { withGradedNotes } = await import('../../functions/shared/gradedNotes.mjs');
++const { sectionCellsFor } = await import('../../src/platform/student/nextView/studentGradesView.js');
++const { buildQuestionDraftKey } = await import('../../src/questionDraftStorage.js');
++const { buildWorkspaceDraftPatch } = await import('../../functions/shared/workspaceDraftSchema.mjs');
++
++// The app's own config folds the shipped constant in, so what is drawn here is built with the switch on.
++const BUILT_ON = { server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__GRADED_NOTES__': 'true' } };
++const LINES = ['An [[equation]] shows two equal [[expressions]].'];
++const NOTES = { on: true, graded: true, cards: LINES };
++const off = (run) => { globalThis.__GRADED_NOTES__ = false; try { return run(); } finally { globalThis.__GRADED_NOTES__ = true; } };
++
++test('the choice is stored only as the teacher made it, and only with the switch on', () => {
++  assert.deepEqual(classworkNotesSetting(NOTES), { on: true, cards: LINES, graded: true });
++  assert.deepEqual(classworkNotesSetting({ on: true, cards: LINES }), { on: true, cards: LINES }, 'not graded is nothing stored');
++  for (const graded of ['yes', 1, 'finishing', null, false]) assert.equal('graded' in classworkNotesSetting({ ...NOTES, graded }), false, String(graded));
++  assert.deepEqual(classworkNotesSetting({ ...NOTES, on: false }), { on: false, cards: LINES }, 'no notes, no grade');
++  assert.deepEqual(off(() => classworkNotesSetting(NOTES)), { on: true, cards: LINES });
++});
++
++test('a save that would start or stop grading the notes is held, and an edit of the cards is not', () => {
++  const lesson = (classworkNotes) => ({ id: 'A1', classworkNotes });
++  const changes = (was, now) => notesGradingChanges(lesson(was), now);
++  const plain = { on: true, cards: LINES };
++  assert.equal(changes(plain, NOTES), true);
++  assert.equal(changes(NOTES, plain), true);
++  assert.equal(changes(undefined, NOTES), true);
++  assert.equal(changes(NOTES, { ...NOTES, on: false }), true, 'taking the notes away stops it too');
++  assert.equal(changes(NOTES, { ...NOTES, cards: ['No blank here.'] }), true, 'and so does taking out the last blank');
++  assert.equal(changes(NOTES, NOTES), false);
++  assert.equal(changes(NOTES, { ...NOTES, cards: [...LINES, 'One more [[card]].'] }), false);
++  assert.equal(changes(plain, { on: true, cards: ['Other [[words]].'] }), false);
++  assert.match(setupHeldMessage([NOTES_GRADING]), /so its graded notes choice cannot change/);
++});
++
++test('saved work is asked about as well, and an older server\'s "nobody" is no answer', async () => {
++  const asked = [];
++  const server = (answer) => async (question) => { asked.push(question); return answer; };
++  const ask = (answer) => lessonHasStudentWork({ assignmentId: 'A1', ask: server(answer), savedWorkToo: true });
++  assert.equal(await ask({ everyStudent: true, savedWorkToo: true, hasStudentWork: true }), true);
++  assert.equal(await ask({ everyStudent: true, savedWorkToo: true, hasStudentWork: false }), false);
++  assert.equal(await ask({ everyStudent: true, hasStudentWork: true }), true, 'work is work, whoever says it');
++  await assert.rejects(ask({ everyStudent: true, hasStudentWork: false }), /saved work/);
++  assert.deepEqual(asked[0], { assignmentId: 'A1', savedWorkToo: true });
++});
++
++const lesson = {
++  id: 'A1', classworkNotes: NOTES, gradingPolicy: {},
++  sections: [{ id: 'cw', role: 'classwork', questions: [1, 2, 3].map((at) => ({ questionId: `q${at}`, type: 'numeric', prompt: 'x', answer: '1', activityRole: 'classwork' })) }],
++};
++const sectionsWith = (record, tracker = null) => splitGradesBySection({
++  assignment: lesson, tracker: withGradedNotes({ tracker, assignment: lesson, gradeData: { classId: 'c1', gradedNotesByAssignment: { A1: record } }, classworkIndices: [0, 1, 2] }),
++});
++
++test('a grade says how much of the notes is done, and notes alone are not "not attempted"', () => {
++  const right = { status: 'correct', attemptCount: 1, totalAttempts: 1 };
++  const { classwork } = sectionsWith({ filled: 1, blanks: 2 }, { 0: right, 1: right, 2: right });
++  assert.equal(gradedNotesWords(classwork), 'Notes: 1 of 2 blanks filled in');
++  assert.equal(gradedNotesWords(sectionsWith(null, { 0: right }).classwork), 'Notes: 0 of 2 blanks filled in', 'a student who has not begun them is told');
++  assert.equal(gradedNotesWords(sectionsWith({ filled: 2, blanks: 2, latePoints: { days: 1, keeps: 90, floor: 0 } }).classwork), 'Notes: 2 of 2 blanks filled in, some of them late');
++  assert.equal(gradedNotesWords(splitGradesBySection({ assignment: lesson, tracker: { 0: right } }).classwork), '');
++  const cell = sectionCellsFor({ sections: sectionsWith({ filled: 2, blanks: 2 }), displayGrade: 9 }).find(({ key }) => key === 'classwork');
++  assert.deepEqual([cell.kind, cell.answered], ['score', '0 of 3. Notes: 2 of 2 blanks filled in']);
++});
++
++test('the page asks for the count when the last blank is saved or the student left, and sends nothing but the lesson', async () => {
++  const { askForGradedNotes } = await import('../../src/app/student/assignmentActivity.js').catch(async () => {
++    const server = await createServer(BUILT_ON);
++    try { return await server.ssrLoadModule('/src/app/student/assignmentActivity.js'); } finally { await server.close(); }
++  });
++  const [card] = noteCards(LINES);
++  const one = placeWord(notesRecord({ started: true }), card, 0, 'equation');
++  const both = placeWord(one, card, 1, 'expressions');
++  const saved = (value, questionIndex = NOTES_DRAFT_INDEX, suffix = NOTES_DRAFT_SUFFIX) => buildWorkspaceDraftPatch({
++    studentId: 's1', assignmentId: 'A1', entries: [{ key: `${buildQuestionDraftKey({ studentId: 's1', assignmentId: 'A1', questionIndex })}:${suffix}`, value, savedAt: 5, questionIndex, variantIndex: 0 }],
++  });
++  const asks = async (given) => { const sent = []; await askForGradedNotes({ assignment: lesson, left: false, ask: async (data) => sent.push(data), ...given }); return sent; };
++  assert.deepEqual(await asks({ document: saved(both) }), [{ assignmentId: 'A1' }]);
++  assert.deepEqual(await asks({ document: saved(one) }), [], 'not at each blank');
++  assert.deepEqual(await asks({ document: saved(one), left: true }), [{ assignmentId: 'A1' }]);
++  assert.deepEqual(await asks({ document: saved('4', 0, 'answer'), left: true }), [], 'a question\'s own draft');
++  assert.deepEqual(await asks({ assignment: { ...lesson, classworkNotes: { on: true, cards: LINES } }, document: saved(both) }), []);
++  assert.deepEqual(await asks({ assignment: undefined, document: saved(both) }), []);
++  await askForGradedNotes({ assignment: lesson, document: saved(both), left: true, ask: async () => { throw new Error('offline'); } });
++});
++
++test('Pre-Flight offers the two choices in words, and the student is told the notes count', async () => {
++  const server = await createServer(BUILT_ON);
++  try {
++    const { default: Setup } = await server.ssrLoadModule('/src/components/teacher/ClassworkNotesSetup.jsx');
++    const setup = (value, more = {}) => renderToStaticMarkup(React.createElement(Setup, { value, onChange() {}, questions: [], ...more }));
++    assert.match(setup({ on: true, cards: LINES }), /Not graded<\/option><option value="finishing">Graded for finishing/);
++    assert.match(setup({ on: true, cards: LINES }), /The notes do not change any grade\./);
++    assert.match(setup(NOTES), /<option value="finishing" selected="">[\s\S]*Show me takes nothing off[\s\S]*cannot change this once a student has started/);
++    assert.match(setup(NOTES), /but never more than 10% of Classwork\./, 'no teacher has a setting for it yet');
++    assert.match(setup({ ...NOTES, cards: ['No blank.'] }), /no blank to fill in yet, so these notes are not graded/);
++    assert.doesNotMatch(setup(NOTES, { gradeable: false }), /data-notes-grading/, 'a lesson with a Test');
++    assert.match(setup(NOTES, { gradeable: false }), />Not graded\. /);
++    assert.doesNotMatch(setup({ ...NOTES, cards: ['No blank.'] }, { gradeable: false }), /no blank to fill in yet/, 'nor told about a grade it cannot have');
++    const { ClassworkNotesCards: Cards } = await server.ssrLoadModule('/src/platform/notes/ClassworkNotes.jsx');
++    const cards = (graded) => renderToStaticMarkup(React.createElement(Cards, { lines: LINES, draftKey: 'graded-words', graded }));
++    assert.match(cards(true), /These notes count in your Classwork grade\. Fill in every blank for full credit\. Show me takes nothing off\. 2 blanks left\./);
++    assert.doesNotMatch(cards(false), /count in your/);
++    const { default: Breakdown } = await server.ssrLoadModule('/src/components/student/GradeSectionBreakdown.jsx');
++    const shown = renderToStaticMarkup(React.createElement(Breakdown, { sections: sectionsWith({ filled: 2, blanks: 2 }) }));
++    assert.match(shown, /Notes: 2 of 2 blanks filled in/);
++    assert.doesNotMatch(shown, /Not attempted/);
++    assert.doesNotMatch(renderToStaticMarkup(React.createElement(Breakdown, { sections: sectionsWith({ filled: 2, blanks: 2 }), hidden: true })), /Notes:/, 'a held or hidden grade hides them too');
++  } finally { await server.close(); }
++});
++
++test('a teacher who can set the limit is told it is theirs', async () => {
++  const server = await createServer({ ...BUILT_ON, define: { ...BUILT_ON.define, 'globalThis.__LESSON_RULES__': 'true' } });
++  try {
++    const { default: Setup } = await server.ssrLoadModule('/src/components/teacher/ClassworkNotesSetup.jsx');
++    const shown = renderToStaticMarkup(React.createElement(Setup, { value: NOTES, onChange() {}, questions: [] }));
++    assert.match(shown, /never more than the limit in your graded notes settings \(10% of Classwork unless you changed it\)\./);
++  } finally { await server.close(); }
++});
+diff --git a/tests/platform/studentWorkAnywhere.test.mjs b/tests/platform/studentWorkAnywhere.test.mjs
+index 83f35a1fb..7b37e0d73 100644
+--- a/tests/platform/studentWorkAnywhere.test.mjs
++++ b/tests/platform/studentWorkAnywhere.test.mjs
+@@ -76,6 +76,17 @@ test('no work anywhere is a plain no: other lessons\' work and an empty entry do
+   assert.equal((await ask(TEACHER)).hasStudentWork, false);
+ });
+ 
++test('work a student saved and never sent in is found only when it is asked about', async () => {
++  const backups = { [`s1__${LESSON}`]: { studentId: 's1', assignmentId: LESSON }, s2__other: { studentId: 's2', assignmentId: 'other' } };
++  const saved = { assignmentId: LESSON, everyStudent: true, savedWorkToo: true };
++  school({ s1: { classId: 'c1' } }, { studentWorkspaceDrafts: backups });
++  assert.deepEqual(await ask(TEACHER), { success: true, assignmentId: LESSON, everyStudent: true, hasStudentWork: false }, 'as it was');
++  assert.deepEqual(await ask(TEACHER, saved), { success: true, assignmentId: LESSON, everyStudent: true, savedWorkToo: true, hasStudentWork: true });
++  school({ s1: { classId: 'c1' } }, { studentWorkspaceDrafts: { s2__other: backups.s2__other } });
++  assert.equal((await ask(TEACHER, saved)).hasStudentWork, false);
++  await assert.rejects(ask('new.teacher@harness.example', saved), (error) => error.code === 'permission-denied');
++});
++
+ test('what could not all be read is not called empty', async () => {
+   school({}, { testCycleRecords: Object.fromEntries(Array.from({ length: 400 }, (_, index) => [`r${index}`, { assignmentId: LESSON }])) });
+   assert.equal((await ask(TEACHER)).hasStudentWork, true);
