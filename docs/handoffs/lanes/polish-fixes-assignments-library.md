@@ -25,6 +25,8 @@ Newest first.
 
 - **30 December, 01:14 UTC: 0103, the calculator, is on; every piece is on the line.** Website end `2d06479e6cf5`, full end `dfe325c7aaab`, ledger 0 at both. The one whole suite is queued on the full end.
 
+- **30 December, 03:35 UTC: THE LINE IS FINAL on full end `dfe325c7aaab`.** Whole suite 25,625 of 25,627, 0 fail, 2 skipped; five browser jobs on it, all pass; what was not run on it is named in the README. Waiting for the lead: READY, and step 2 (new polish, by CLAIM).
+
 **Audit one, 30 December 2026, 01:01 UTC, in full:** "AUDIT ONE: The-Learning-Profile-phone-check-carries-the-district-label.patch, sha256 9bcd0c3df242663f18cf8f0bcaade62c2deb0d8e92c47298b7d79979293c77a8: TAKE. Tests only, nothing loosened. Rebuilt on your line: 6b3a99816a7a, then d15c80a92dc0, ledger 0. Run by me, sealed: without it red, with it 188 checks, exit 0."
 
 **Audit one, 29 December 2026, 21:13 UTC, in full:** "AUDIT ONE: row 59, slice-patches/track-sleek-look/ at 4ee2e8f4f2, 82 files: TAKE AS A WHOLE, on the owner's yeses the README names. All hashes and the six end trees rebuilt (1430d38a3b0a on track 2 after 07, 20283d015529 with 08 and 09), ledger 0 on both. 0026 and the seven ledger files are right; nothing else changed. Run on these 82 over track 2's end of 20:46 (ed53cf905b14): 9,760 of 9,760 near tests, 17 of 17 plain checks. First load after 0082: 138,273 / 663,029 / 787,360, against 138,273 / 663,040 / 789,291 under it. The whole suite, emulator suites and browser jobs stay yours; send their counts to the lead."

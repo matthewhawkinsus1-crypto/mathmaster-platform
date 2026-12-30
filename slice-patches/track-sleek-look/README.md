@@ -2,7 +2,7 @@
 
 **This line sits on track 2's line after its patch 07:** tree `963fba04c65b2bd15da8e084a63ef662b59596b6`. To build it, on commit `c7d76ab2144fbb693adca84636d7f500e1953a82` (`claude/lane-after-release-set`), `git apply --index` files 01 to 07 of `slice-patches/track-first-day/`, on `claude/lane-new-teacher-first-day` at `bb1058190`.
 
-**Track 2's 08 and 09** (its end `e5b67bb346d0`) change no file of this line; with them in first, everything here up to 0102 was applied too, ledger 0. When track 2 moves and touches no file of ours, only the trees are stated again.
+**Track 2's 08, 09 and 10** (its end `90162b98cc7e`) change no file of this line. With them in first, everything here applies, full end `b48eb91fd182`, ledger 0. When track 2 moves and touches no file of ours, only the trees are stated again.
 
 Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into landing order. All of them, the offered WORKFLOW-03 and 04 too, end at `df1de8b5c630`. The switch ledger is measured from `c7d76ab2144f` in one step: 0 at the website end and at the full end.
 
@@ -23,7 +23,13 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 **The order changed at 21:33 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
-**State, 30 December 2026, 02:28 UTC: every piece is on, and the whole suite is green on the full end.** On `dfe325c7aaab`, once: **25,627 tests, 25,625 pass, 0 fail, 2 skipped**; `tests/tools` 2,201 of 2,201; lint 0; ledger 0. **NOT FINAL:** the browser jobs on it are running (`teacher-new-view`, `app-urls`, `teacher-case-review`, and `browser-accessibility-keyboard-and-names`, whose calculator check 0103 changes), and row 30's lane has not reported.
+**State, 30 December 2026, 03:35 UTC: FINAL, every piece on and every run that was asked for green.** It moves only if track 2 changes a file of ours, a red turns up, or an owner's answer takes a piece out. The lanes lead says when it is READY.
+
+**On the full end `dfe325c7aaab`:**
+
+- The whole suite, once: **25,627 tests, 25,625 pass, 0 fail, 2 skipped**; `tests/tools` 2,201 of 2,201; lint 0; ledger 0.
+- Browser jobs, sealed rig at `8590bdb9345e`, once each, no alarm: `teacher-new-view` 4 of 4 steps, `app-urls` 19 of 19, `teacher-case-review` 9 of 9, `browser-accessibility-keyboard-and-names` 25 of 25 (this lane); `student-runtime-2` 8 of 8 (row 30's lane).
+- **Not run on this end:** the other ten jobs run by the lanes, last green one or two steps earlier, below. By this lane's reading of their checks none opens the four-function calculator, the only thing 0103 changes. The emulator suites, last run on `fb27995c347f`: 0098 to 0103 change nothing under `functions/` or in the rules. The rest of CI's browser jobs, left to CI.
 
 **Proved before it, on the ends after 0097:**
 
