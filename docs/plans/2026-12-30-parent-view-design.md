@@ -33,7 +33,7 @@ Each can be answered yes or no. I recommend **yes** to every one. They are poste
 | 1 | Should only the school district decide who is a child's parent, never a teacher, a student or us? | The school holds the court papers and the contact list. |
 | 2 | Should each parent have their own sign-in, using the email the district has on file (a one-time link or Google), with a code shown in person at the school office if they have no email? | There is no password to forget, and no list of codes to lose. A parent never uses the child's own sign-in. |
 | 3 | Should the first parent sign-in show only the lessons and practice given to their child, to look at, with no grades yet? | It is the best fit with the Texas law we found, and it shows the least private information. |
-| 4 | When grades, due dates and missing work are added later, should a parent see only what their child can already see, and never sooner? | Family, student and teacher then see one number, and a grade the teacher is holding stays held. |
+| 4 | When grades, due dates and missing work are added later, should a parent see only the class's due dates and what their child can already see, and never sooner? | Family, student and teacher then see one number, and a grade the teacher is holding stays held. A child's own later date would show extra time. |
 | 5 | Should attendance, conduct, teachers' private notes, messages and test questions stay off the parent's screen, with the words "Ask the school"? | These may name other children, or expose a test still in use. The parent can still ask the school for them. |
 | 6 | Should the parent view be off for every district until that district asks for it, and should the district be able to switch it, or any one parent, off at any time? | A court order may need to take effect the same day. |
 | 7 | Should we keep a parent's name, email and sign-in dates only until 30 days after the school year ends or their last child leaves, then delete them, and never record which pages they opened? | It is new information about adults, so we keep little of it, and not for long. **An attorney should check the 30 days.** |
@@ -89,7 +89,7 @@ How families and districts are kept apart in the rest of the platform: **detail 
 | The families page | Questions 3, 5 and 10 |
 | The district's list of students with no sign-in | Questions 9 and 10 |
 | Grades | Question 4, after the first sign-in works |
-| Due dates and missing work | Question 4, and whose date a parent sees. Until that is settled, the model has no part for them. |
+| Due dates and missing work | Question 4. Until it is answered, the model has no part for them. |
 
 The earlier estimate for the whole sign-in is 55 to 87 working days for one person. It is a judgment, not a measurement, and I have not redone it.
 

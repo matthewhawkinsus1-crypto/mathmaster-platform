@@ -36,7 +36,7 @@ Four new files and no changed one: `functions/shared/parentAccess.mjs`, `tests/p
 
 ## Questions for the owner
 
-The ten are in the design page, in the same words and order as sent. I recommend yes to each. **Held for a second round:** PA1, PA5, PA6, PA9, PA12, PA14 to PA16, PA18's teacher preview and PA20 to PA24 of the 22 December design, and whether parent sign-ins are included in the price.
+The ten are in the design page, in the order they are posted; PV4 was reworded by the lanes lead on 30 December. I recommend yes to each. **Held for a second round:** PA1, PA5, PA6, PA9, PA12, PA14 to PA16, PA18's teacher preview and PA20 to PA24 of the 22 December design, and whether parent sign-ins are included in the price.
 
 ## Files I will need, not touched
 
