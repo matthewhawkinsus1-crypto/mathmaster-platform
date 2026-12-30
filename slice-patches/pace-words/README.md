@@ -21,6 +21,8 @@
 - With the pace setting off, only "Restart round" and the podium change.
 - **Not in it:** a No clock game still pays points for speed. That is the owner's choice; see point 2 of the report.
 
-**Checks.** The full made-up game passes with all three patches on, with no findings and nothing outside this machine asked for. Whole Live Challenge games, the teaching screens and the projector's privacy check pass. Server tests of the pace and the clock: 12 of 12. The whole platform suite is STILL RUNNING. First load is not measured yet.
+**Checks.** The full made-up game passes with all three patches on, with no findings and nothing outside this machine asked for. Whole Live Challenge games, the teaching screens and the projector's privacy check pass. Server tests of the pace and the clock: 12 of 12. The whole platform suite: 25,565 of 25,567 pass, 2 are skipped, none fails.
+
+**First load.** On top of the switch-on: no bytes more as built. Zipped, sign-in 5 more, student Home 31 fewer, teacher Home 20 fewer.
 
 One test was added and none removed. Tests that quoted the old words now quote the new ones. The ledger passes from `c501c212b`.

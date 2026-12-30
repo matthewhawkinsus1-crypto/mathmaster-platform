@@ -46,7 +46,7 @@ Seen and left alone: the end of a game can say "Hardest for this class: 100% cor
 | Suite | On | Result |
 | --- | --- | --- |
 | Platform | the switch-on, one test-only commit before its end | 25,563 of 25,566 pass, 2 skipped, 1 fails: a test of a round's opening that had to follow the clock rule. The next commit mends it. |
-| Platform | all three patches | STILL RUNNING |
+| Platform | all three patches | 25,565 of 25,567 pass, 2 skipped, none fails |
 | Server, on the database stand-in | the switch-on | 839 of 839 |
 | Server, the pace and the clock | all three patches | 12 of 12 |
 | Launch checks: Live Challenge, Graph the Line | the switch-on | 11 of 11, 4 of 4 |
@@ -56,7 +56,7 @@ Seen and left alone: the end of a game can say "Hardest for this class: 100% cor
 | Graph Feature Rush | the switch-on | one scene fails, and fails the same way without the patch: a prompt that takes two lines in the usual fonts takes one in this machine's |
 | Tools; Warm-Up reopening; access rules | the first cut of the switch-on, not run again | 2,165 of 2,165; 1 of 1; 616 of 616 |
 
-One browser run of the whole Live Challenge games failed on the switch-on. The check waited 40 seconds for a round to close, and the question it drew had a longer clock. The clocks of its questions run from 35 to 90 seconds. The check now waits for the question's own clock.
+One browser run of the whole Live Challenge games failed on the switch-on. The check waited 40 seconds for a round to close, and the question it drew had a longer clock. The clocks of its questions run from 35 to 90 seconds. The check now waits for the question's own clock, and the game passed three times running after that.
 
 **What the network was asked.** The full game asked no other machine for anything. In two of the other browser runs the database's own library asked for its connection-test picture from Google (up to 21 times). Every ask was blocked.
 

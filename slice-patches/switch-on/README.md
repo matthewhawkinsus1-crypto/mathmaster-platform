@@ -3,7 +3,7 @@
 **NOT APPLIED. It waits for the owner's yes, by number.** The report with the pictures is [REPORT.md](REPORT.md).
 
 - **What it does:** `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING` and `LIVE_CHALLENGE_PACE` become `true` in `functions/shared/liveChallengeSwitches.mjs`. One rule in the server changes with them, so that a game in progress keeps its clock. Nothing else under `functions/` or `src/` changes but comments. The rest is tests, browser checks, the switch list and the ledger.
-- **Goes on:** the launch line `c501c212b` with the [display patch](../projector-names-and-lobby/README.md) applied. The line's newer commits up to `0a79d6cda` change only its trial list. It does not apply on main.
+- **Goes on:** the launch line `c501c212b` with the [display patch](../projector-names-and-lobby/README.md) applied. The line's newer commits up to `a0f82f1cc` change only its trial list. It does not apply on main.
 - **Goes with:** the [words patch](../pace-words/README.md), which goes on top of this one. My advice is to take the two together.
 - **Patch:** `LC-THREE-SWITCHES-ON.patch`, 11 commits. sha256 `ff32cb215bb5f4cbc4662e3540d3686000b98f79d78dbf5a0bb2ca55bfbe29db`.
 - **Tree:** `079c1ec968700da62c68813b71f51becab23e643`. `git am` gives the same tree, and the switch ledger passes from `c501c212b`.
