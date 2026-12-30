@@ -160,6 +160,25 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:31 UTC: every waiting audit now has a RUNNING stand-in; this table replaces the 17:1x one
+
+At 17:30 none of five idle sessions could be started. A session that has gone idle cannot be restarted while the account is full, so every waiting job is moved to a session that is running.
+
+| Work | Who does it now |
+| --- | --- |
+| Track 5 audit | the exams hints auditor (`…Pa9eSq8DgmWYztEah`) |
+| Track 7 audit | track 4's auditor |
+| Track 8 audit | track 9's auditor (both already read) |
+| Track 10 batch 1 audit | track 1's auditor, after track 1 |
+| Track 11 audit, four patches | track 6's auditor, while track 6 re-cuts |
+| Track 15 Algebra I and the distribution patch | the Algebra II hints auditor |
+| Track 16 patch 1; row 85 on the whole trial; rows 71, N1, 70; track 3's three joined files | audit two |
+| Track 17 second-cut audit | the company sign-in auditor (`…SpA6d3ktb4wW3GaaB`) |
+| Track 18's re-cut (the audit's four changes) | track 17's lane, on its own branch, folder `slice-patches/t18-readiness-counts-second-cut/` |
+| Track 18's re-cut audit | track 19's auditor if it can be started; otherwise I name a running one when the cut arrives |
+
+Not started and not replaceable by a stand-in: the new lanes 8B, 8C, 13b, 13c, 13d. Tracks 8 and 13 therefore go forward on one lane each for now. Row 30's eleven ledger records over track 3's fifth-step end are also waiting (its lane cannot be started); I will ask the finisher after its runs.
+
 ## 30 December 2026, 17:28 UTC: FOUND WHILE LOOKING AT THE HINTS: in My Math Path a question answered in a tool never shows its hint; owner question H8
 
 From track 15's Algebra II lane, seen on the sealed rig, proved, on the final tree `6e2f0f974fa9` with the release files rebuilt; bank published on the emulators with the app's own refresh (1,178 accepted, 0 refused, all 240 Algebra II families with the new hints); made-up students, two misses each, at 1366 x 768 and 390 x 844.
