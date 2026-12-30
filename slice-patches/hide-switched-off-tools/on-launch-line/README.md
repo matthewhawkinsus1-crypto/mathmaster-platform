@@ -45,3 +45,24 @@ The closed lesson's sentence "Opening it again"; "Topic name is missing."; the c
 
 - The title "Grades and Gradebook" is left as the launch line has it until the integrator answers.
 - The `MANIFEST.txt` in a grade export still answers "Overwrite existing grades?" in a district without the sync, as it did before this patch.
+
+# A small patch on top: the MANIFEST.txt of a grade export
+
+`THE-GRADE-EXPORT-MANIFEST-FOLLOWS-THE-DISTRICT.patch`, sha256 `da9de6e3c1b6dda5fda5580b41eec538f94af4dc297274fe24edf884c2bae9b6`. It cures the second point under "Open". For the integrator to take or leave.
+
+**What it does.** In a district without the gradebook sync, with `SCREENS_FOLLOW_DISTRICT` on, the manifest leaves out its line "“Overwrite existing grades?”: YES" or "NO". No new words. The rest of the ZIP does not change. Off as shipped.
+
+| Base | Tree before | Tree after |
+| --- | --- | --- |
+| `82562bd0f8bb7cc16cf3a2dcd4ae847b0948e37a` with trial files 02 to 33 (01 is on that line) | `726df721f45a00a8103da8401f4d88e519b157d3` | `e8da835323f52f7d710ed60eab784592a531187a` |
+| `dbba8e702` with trial files 01 to 33 | `7262228f5c3c166fa4e7f513e691315b642a5d0f` | `257dbcfac8ad821cb3f5aca62754355c4e24e0d4` |
+
+It also applies after 33b, and with it in place 33b to 45 all apply. Four files, +32 −3: `src/platform/gradeTransfer/gradeTransferModel.js`, this lane's own test file (one test more), one ledger record, one sentence of the ledger's note.
+
+**Run, on the first base**
+
+- **The file as today:** one ZIP of a first export, an update and a re-export, made by the base's code, by this code with the switch off, and by this code with the switch on for the current district: the same bytes three times.
+- **Switch off, the build:** all 744 files the base's, byte for byte. First load 133,820 / 628,908 / 758,421, change 0 / 0 / 0.
+- **The new test:** 10 deliberate breaks, each red. **Near tests:** 3,013 in 231 files, 0 fail, none skipped.
+- **Ledger** from `9c9f13f819e7` in one step: exit 0.
+- **Not run:** the whole unit suite and the browser jobs, on this small patch.

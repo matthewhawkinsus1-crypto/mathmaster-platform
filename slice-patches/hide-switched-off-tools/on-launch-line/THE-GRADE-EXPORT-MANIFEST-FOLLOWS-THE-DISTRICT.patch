@@ -1,0 +1,88 @@
+diff --git a/docs/plans/switch-ledger/notes/screens-follow-district.md b/docs/plans/switch-ledger/notes/screens-follow-district.md
+index d1f9be7af..73f059dba 100644
+--- a/docs/plans/switch-ledger/notes/screens-follow-district.md
++++ b/docs/plans/switch-ledger/notes/screens-follow-district.md
+@@ -14,7 +14,7 @@ Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the
+ 
+ **A teacher's last sentences** (patch 8, gap 17): what the screens say of a Test's grade, Recovery, a question's weight, a student's district ID, an integrity review, the lesson check, an evidence report and one guide leaves out TEAMS where the district has no gradebook sync, and Google Classroom where it has none. The preview of a Classroom post and the button that asks for a sync are not drawn there. Each sentence is asked for as it is drawn; the current district's stay word for word.
+ 
+-**The last places** (the owner's HT1 and HT2). Without Google Classroom: a student's closed lesson, "3 missing — not counted in this grade", and the lesson check's "Topic name is missing." Without the Discipline Tracker: the case review's label, note and empty line. Without the AI lesson build: its guide is not offered, and the tooltip of "Repair with AI" names only an outside AI. Without the gradebook sync: Grade Export's review has no row about overwriting. `lacksTracker` and `lacksAiBuild` stand beside `lacksGradebook` and `lacksClassroom` (`src/platform/rewards/practicePassWords.js`).
++**The last places** (the owner's HT1 and HT2). Without Google Classroom: a student's closed lesson, "3 missing — not counted in this grade", and the lesson check's "Topic name is missing." Without the Discipline Tracker: the case review's label, note and empty line. Without the AI lesson build: its guide is not offered, and the tooltip of "Repair with AI" names only an outside AI. Without the gradebook sync: Grade Export's review has no row about overwriting, and the `MANIFEST.txt` in its ZIP no line about it. `lacksTracker` and `lacksAiBuild` stand beside `lacksGradebook` and `lacksClassroom` (`src/platform/rewards/practicePassWords.js`).
+ 
+ It hides screens and guards nothing: the server refuses a tool that is off whatever the screen shows.
+ 
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferModel.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferModel.js.json
+index c3aa05feb..de07df498 100644
+--- a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferModel.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"1bb885d8e3827685","at":"+479,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"7b0f15391cd5f16e","at":"+16","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"964ec65655887d48","at":"+180,3","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+ {"key":"f41a68c524d4643d","at":"+327","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
+ ]
+diff --git a/src/platform/gradeTransfer/gradeTransferModel.js b/src/platform/gradeTransfer/gradeTransferModel.js
+index 89d447381..e114bf48b 100644
+--- a/src/platform/gradeTransfer/gradeTransferModel.js
++++ b/src/platform/gradeTransfer/gradeTransferModel.js
+@@ -13,6 +13,7 @@ import {
+   formatStudentLabel,
+   resolveRosterStudentName,
+ } from '../studentName.js';
++import { lacksGradebook } from '../rewards/practicePassWords.js';
+ 
+ export const TRANSFER_STATE = Object.freeze({
+   WAITING_FOR_FINALIZATION: 'WAITING_FOR_FINALIZATION',
+@@ -475,7 +476,8 @@ export const packageManifest = (units, { gradebook = 'TEAMS' } = {}) => ['MathMa
+   `Export: ${unit.reexport ? 'full re-export of current grades' : unit.exportKind === 'delta' ? 'update' : 'initial'}`,
+   // A re-export may land on top of grades the SIS already holds, so it must
+   // overwrite exactly like an update does.
+-  `${gradebook} “Overwrite existing grades?”: ${unit.exportKind === 'delta' || unit.reexport ? 'YES' : 'NO'}`,
++  // Only a gradebook the sync works with asks that (SCREENS_FOLLOW_DISTRICT).
++  ...(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? [] : [`${gradebook} “Overwrite existing grades?”: ${unit.exportKind === 'delta' || unit.reexport ? 'YES' : 'NO'}`]),
+   // A teacher corrected a district ID after this file was last exported
+   // (gradeTransferHistory.js buildExportPlan). This file sends the grade
+   // under the corrected number; nothing MathMaster sends can remove what an
+diff --git a/tests/platform/screensFollowDistrictLastPlaces.test.mjs b/tests/platform/screensFollowDistrictLastPlaces.test.mjs
+index c539cfee5..b822b9f42 100644
+--- a/tests/platform/screensFollowDistrictLastPlaces.test.mjs
++++ b/tests/platform/screensFollowDistrictLastPlaces.test.mjs
+@@ -4,7 +4,7 @@
+ //   - a student's closed lesson and grades, and the lesson check, without Google Classroom;
+ //   - the case review without the Discipline Tracker;
+ //   - the guide and the tooltip of the AI lesson build, where there is none;
+-//   - Grade Export's review without the question only TEAMS asks.
++//   - Grade Export's review, and the MANIFEST.txt in its ZIP, without the question only TEAMS asks.
+ //
+ // Each case is a page of its own, whose modules start before the sign-in, as the app's do.
+ 
+@@ -100,3 +100,28 @@ test('the four questions ask four switches that exist', async () => {
+     }
+   } finally { delete globalThis.mathmasterDistrict; }
+ });
++
++/** The ZIP a teacher downloads, made by the screen's own words and writer: a first export, an update and a re-export. */
++const zip = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++  globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
++  const { buildGradebookZip } = await import('./src/platform/gradeTransfer/gradeTransferPackage.js');
++  const { gradeExportWords } = await import('./src/platform/gradeTransfer/gradeExportDistrict.js');
++  const { packageUnits, zipEntries } = await import('./tests/platform/helpers/gradePackageFixtures.mjs');
++  globalThis.mathmasterDistrict = ${JSON.stringify(list)};
++  const [unit] = packageUnits();
++  const units = [unit, { ...unit, exportKind: 'delta', reidentified: [{ previousSisStudentId: '1', sisStudentId: '2' }] }, { ...unit, reexport: true }];
++  console.log(JSON.stringify([...zipEntries(buildGradebookZip(units, { words: gradeExportWords() }))]));
++`], { cwd: repo, encoding: 'utf8' }));
++
++test('the MANIFEST.txt of a grade export loses that one line without the gradebook sync, and nothing else in the ZIP changes', () => {
++  const today = zip(null, { on: false });
++  const asks = (entries) => new Map(entries).get('MANIFEST.txt').split('\n').filter((line) => line.includes('Overwrite'));
++  assert.deepEqual(asks(today), ['NO', 'YES', 'YES'].map((answer) => `TEAMS “Overwrite existing grades?”: ${answer}`));
++  assert.deepEqual(zip(null), today, 'on, for the current district');
++  const named = { ...without(), gradebook: { name: 'TEAMS' } };
++  assert.deepEqual(zip(named), today, 'another district that has the sync');
++  assert.deepEqual(zip({ ...without(...DISTRICT_FEATURE_IDS), gradebook: { name: 'TEAMS' } }, { on: false }), today, 'off, whatever is left on the page');
++  const cut = today.map(([name, body]) => [name, name === 'MANIFEST.txt' ? body.split('\n').filter((line) => !line.includes('Overwrite')).join('\n') : body]);
++  assert.deepEqual(zip({ ...without('gradebookSync'), gradebook: { name: 'TEAMS' } }), cut);
++  assert.deepEqual(zip(without('gradebookSync')), cut.map(([name, body]) => [name, name === 'MANIFEST.txt' ? body.replaceAll('TEAMS', 'Gradebook') : body]), 'a district with no word for its gradebook');
++});
