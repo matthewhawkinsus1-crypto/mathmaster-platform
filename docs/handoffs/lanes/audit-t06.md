@@ -10,7 +10,30 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
-## Sixth cut, `66c10da5f863` (30 December 2026). THESE ARE THE CURRENT VERDICTS
+## Piece C3, `7ebcb2602f1c` (30 December 2026): TAKE WITH CHANGES, 17 to 20
+
+`e0cf08e14cc2` on D2-AFTER-C, tree `5e37b169633c`; over the trial `945887513a24`, tree `8b3c3f62d213`; both rebuilt and equal. The seven files passed before are the same bytes, and
+**their TAKEs stand.** Everything below acts only with the switch ON.
+
+17. **The browser files the answer under the district its sign-in names; the server may answer for the district the person's own record names.** Where the two differ, one district's
+    days are kept on the device as another's. Shown on the emulator and with the browser's own module. The answer must say whose it is. (How: with the lane.)
+18. **"The server works out every date that counts" is not so for a teacher's attendance extension: the browser works that date out and it is STORED.** With no answer yet, and a
+    break from 11 to 13 November, an absent student's new due date came out as 11 November, a closed day, where 16 November is right. So, to the lane's second question: do not stop the
+    sign-in; stop that one action, in words, until the calendar is known. The same for the current district when it has a calendar of its own that has not come.
+19. Asking again never ends: it goes on after sign-out, each new sign-in of the same district starts one more round (four sign-ins, four times the calls), and a refusal that will never
+    change is asked for every 30 seconds in every browser of the district. End it at sign-out, keep one at a time, and wait longer each time.
+20. If the small file cannot be fetched at sign-in, the person is signed OUT and shown the browser's own technical sentence. It should be the app's usual "MathMaster was just updated"
+    way. A sign-in page left open over a release is the likely case (by reading; the words were run).
+
+**Looked at and right:** a student reads only their own district's calendar, whatever the request names; an account with no role is refused; one district's copy is not used for another's
+on a shared device, but for 17; blocked storage, a full device, a bad copy and a clock set back are handled; the lane's mend of its own walk is right.
+
+**To put on the list before the switch goes on:** a page left open keeps the calendar it opened with, for days if it is never opened again.
+
+**Seen on it:** built site 0 files different, base and trial; lint 0; ledger 0 on both; this track's emulator suite 21 of 21. **Running:** the whole unit suite on `5e37b169633c`.
+**Not run yet, left for the next cut:** my breaks, the walk on the sealed rig, a student's sign-in in a browser, the other emulator suites.
+
+## Sixth cut, `66c10da5f863` (30 December 2026). THE CURRENT VERDICTS ON A, B, D1, C1, C2, D2
 
 **TAKE, with nothing owed by the lane. My own whole unit suite on the end tree `0ab49328edc7` has ended green (20:05 UTC): 27,767 tests, `tests/tools` among them; 27,765 passed,
 0 failed, 2 skipped by a file that is the base's own.** The lane's 25,602 are the same tests without `tests/tools`. Nine emulator suites on the same tree are green too (below).
