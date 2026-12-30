@@ -160,6 +160,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:16 UTC: track 16: the list's last part (lesson tools) is done; patch 1's whole suite; owner question AC12
+
+`claude/lane-answer-checker-survey` at `861bd6c71`. Nothing is applied.
+
+- **The list, last part.** In the lesson tools, 98 more questions mark a correct written form wrong, on top of the 289: rows T1 to T9 in `docs/handoffs/lanes/answer-checker-survey-track16.md` (32, 33, 22, 18, 5, 5, 8, 2 and 1 questions, with some overlap). Measured by running 295 questions, 946 boxes and 7,300 answers through each tool's own server grader; no browser was opened for this part. Patch 1 reaches none of these, because each tool reads its own boxes. Not covered: what is typed inside a step of Step Algebra or of a system, the slope box when an inequality is built, the data lab, tables with no key.
+- **Patch 1, whole unit suite:** 25,628 tests, 25,625 pass, 1 fail, 2 skipped (they need an emulator); tool tests 2,165, 0 fail. The one failure is the missing switch row. That run was on the withdrawn tree `e3b166a97b8a`; the present cut (`ab4d7399d847`, tree `335cb22daca2`) adds only that row and the test passes on it. Audit two is asked to confirm the two trees differ by that one row and nothing else; if so the run stands. Still running on the present tree: five browser jobs and two emulator suites, switch off then on. NOT READY.
+- Ruling: the tool patches come next, one tool each, stacked on patch 1 under the same switch OTHER_WRITTEN_FORMS (one switch for one idea; they cannot go in before patch 1).
+
+**AC12 (owner).** Should the same number or expression typed another correct way (x², 2,460, 3 1/2) count in every lesson tool? Recommendation: yes; most tools already accept them.
+
+Audit two also takes track 3's three joined files (0052, SERVER-01, SERVER-08), since audit one cannot be started.
+
 ## 30 December 2026, 17:15 UTC: track 15 Algebra I hints: audit TAKE with the whole suite in; who audits what while the session limit holds
 
 **Track 15, Algebra I hints: TAKE** (the Algebra II hints auditor, page `docs/handoffs/lanes/audit-t15b.md` at `8f6f52cd5` on `claude/lane-audit-t15b`). `claude/lane-t15-hints`: patch 1 `bc56231b8c16` (tree `e0e6a530627c` to `d76c2e9a4910`), patch 2 `299b1f388243` (to `a03d0ee31f2b`), base `ad2e1ba374aa`. Whole suite, the lane's run on that tree: 25,572 tests, 25,570 passed, 0 failed, 2 skipped. Ledger 0 with the repository's own command in one step from `9c9f13f819e7`. NOT yet a READY row: the lane's builds, lint, Algebra I certification, first load and seven browser checks have started. OWNER-GATED (the hints questions H1 to H4).
