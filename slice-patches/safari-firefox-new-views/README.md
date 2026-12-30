@@ -45,9 +45,9 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 
 ## 9, on board row 79 (the guided student demo, off)
 
-`9-GUIDED-DEMO-ANSWER-IN-SIGHT.patch`, sha256 `81c0415ca388e559154c51c98b1def2c068937b579abc7b7833cf7e2606e0120`. **It does not stand on the trial list alone:** its base is the walk tree `223c3cfe13e9`, which has row 79; end tree `689561dc1466`, ledger 0, built site byte for byte the same (750 files).
+`9-GUIDED-DEMO-ANSWER-IN-SIGHT.patch`, sha256 `7c265ef5a5e9fabdc1785adce71859a93936a176607cd814a8c660eb63af6566`. **It does not stand on the trial list alone:** its base is the walk tree `223c3cfe13e9`, which has row 79; end tree `ae77b91f03c2`, ledger 0, built site byte for byte the same (750 files).
 
-At step 3 the open hint pushes the answer box under the window's edge and nothing is ringed: real Firefox at 1366x768, 3 of 3 (the Firefox half), and Chromium in a window 660 high. The guide scrolls to the box once, on a laptop only, never after it has been seen or the visitor has scrolled. Its check has a short laptop window more: red without the cure. **This cut has not been run in a browser yet**; the one before it was green on the laptops, and on a phone put the guide's card over the formula, so a phone is left as it was. Not audited.
+At step 3 the open hint pushes the answer box under the window's edge and nothing is ringed: real Firefox at 1366x768, 3 of 3 (the Firefox half), and Chromium in a window 660 high. The guide scrolls to the box once, on a laptop only, never after it has been seen or the visitor has scrolled. Its check has a short laptop window more: red without the cure. **The cut before this one (`81c0415ca388`), by the Firefox half:** without the cure 2 red in Chromium and 3 in Firefox 155, with it 178 of 178 in both, the phone too. It scrolled the box to the middle, which put the strip "Back to the demo" and the hint's first lines out of sight; at its word this cut scrolls only as far as it must. **This cut has not been run yet.** Not audited.
 
 ## 10 and 11, two small ones from Firefox's wider letters
 
