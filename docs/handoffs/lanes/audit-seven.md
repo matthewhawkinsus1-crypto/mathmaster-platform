@@ -451,6 +451,8 @@ Raised only; none of these holds a patch.
 | The blank-submit lane's six on the launch line's list (1 to 3 again, 4 Teacher Review's repair, 5 Test sections, 6 one ledger record) | `81fbe0a9a` | end tree `1030053a3fef` on `cf29e8ada983` | TAKE all six, in order and together. 25 emulator tests pass. Teacher Review's screen passes a correction the server refuses in two cases, and the server is right in both. |
 | The blank-submit lane's four, new rule: one already there may be changed (replaces the six above) | `adff465d0` | end tree `58ca97bc4110` on `e8cce7e568fe` | TAKE all four, in order. 38 emulator tests pass; ten planted faults are all caught. A reworded question can lose its only equation: the upgrade's preview passes it, the save refuses it, nothing is written. |
 
+An answer that a grader never finishes: mend audited, TAKE, sum c5ec1b42c8bf3ff7a3fc7ec37fcfc1b7210c9d2e9525fde29b1e83e7b8b67c7b.
+
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
 From here on, each patch read gets a count of the test names it removes.
