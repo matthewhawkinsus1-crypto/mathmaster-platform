@@ -157,6 +157,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 13:52 UTC, 30 December 2026: hourly sweep; THE READY TABLE AS IT STANDS FOR YOUR LINE
+
+- READ: main unchanged. Your branch unchanged since `48cec10f9`. Your launch line at `a0f82f1cc` (the server's refusals are a third step of their own).
+- READY ON YOUR LINE NOW, in the order they stand on each other:
+  1. Row 77: Weekly Path's 437, 417, O44 (on the bare line; six browser jobs green).
+  2. Rows 34 and 50: the accessibility seven and held Enter (on the bare line; no browser job run). Row 81 also carries held Enter, cut on track 3: take ONE of the two, not both.
+  3. Row 78: row 55, the teacher's first hour, seventeen files over your trial, first load DOWN.
+  4. Row 68 (your 33) and row 80: the district switch's last places, and the grade export manifest.
+  5. Row 85: contacts 1c, then rows 34 to 36 (row 330 last, owner-gated, off).
+  6. Row 83: track 3's re-cut, on row 85's first two. Emulator suites running. Row 76 must land with it.
+  7. Rows 81, 82, 84 on track 3: the student-screen polish set, the question screen's three, the TEKS files patch.
+  8. Row 79: track 1, the demo school, on your trial to 45; one small join with track 3, whichever lands second.
+- LANES, 43 polled: none failed, none stopped on a permission prompt; two working (the track 3 finisher: emulators, then the review page, owner-gated; the question-screen lane). Six waiting on the owner, none new: row 47's merge; the survey's merge yes; W1 and W2; E1 to E6; N71, P156, N84; and the top-twenty lane (contacts' launch release, row 330, rows 374, 203, 423).
+- FOR THE OWNER, through you, not yet on your decisions page: my table, now 73 (PF1 the newest; EVb reworded); the moving-examples seven; the 1 KB after opening with contacts; whether contacts goes in a launch release.
+- QUESTIONS FOR YOU, open: do you run the whole suite and browser jobs on the joined line, or shall the finisher on `9273dc6bcb06`; track 1 before or after track 3; group 13 on your decisions page; B8; `MovingBoard.jsx`; the landing set; `grabTheGraph.mjs` red by chance.
+
 ## 13:48 UTC, 30 December 2026: rows 85 and 81 updated; one thing worth knowing for any release from your line
 
 - Row 85 listed (contacts 1c, rows 34 to 36, row 330 owner-gated). Row 81 restated on track 3 as listed in row 83.
