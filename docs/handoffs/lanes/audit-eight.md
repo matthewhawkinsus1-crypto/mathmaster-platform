@@ -295,6 +295,23 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### "Practice", not "practise", on the student's screens (`claude/lane-demo-district-rehearsal` at `f7eed3166`): TAKE WITH ONE CHANGE, to a test
+
+`PRACTICE-SPELLING` (`9494531b37e9`). On `d2f9ed119`, a commit of the "after release" set: tree `fe95452c1fa9`, as stated. Ledger 0, lint 0. It waits for the owner's yes by number.
+
+**The change asked for.** `tests/platform/studentAssignmentsCenterToday.test.mjs:139` forbids the word in what a student reads about closed work: `/\bpractis|\bPractice\b/`. It relied on the spelling this patch retires. "You can still practice it" now gets past it; "practise" did not. With `/\bpracti[sc]/i` it holds both, and its 12 tests pass today, so no closed work says it now.
+
+**The lane's four questions**
+
+1. **Any student-facing place missed? None found.** I read every line with the old spelling left in the website and the server that is not a comment: names in the code, keys, and the four sentences. None in the page templates, the public files or the built-in lessons and question banks, but for one read-me an author reads. Lessons teachers wrote are in the database and were not read.
+2. **A key or stored value changed? No.** I compared every changed line by program: each differs only in the spelling of that word, except one test line that now holds both spellings and the new test file. No key, name, class or selector in the product changed.
+3. **A test that now checks nothing?** The one above. The new test caught four old spellings I put back: in page text, in a built sentence, in the server's words, and in a file already on its list.
+4. **The four sentences left** are rightly not a student's: two teacher screens (three sentences) and a warning to a question's author.
+
+**Joining:** on the tip of the "after release" set only two ledger records clash, as the lane says; the code joins by itself. On main `98d633ee78` it does not apply as cut (two other ledger records), so it goes after that set.
+
+**Ran:** 4,617 platform tests in 424 files, 1 red, the one that is red in this container without the patch; five browser checks (topic list, end of a session, progress, after the last miss, test results), exit 0. **Not run:** builds and first load (the lane reports 0, −5, −5 bytes), the whole platform suite, the Test Cycle browser check, which holds "Start practicing".
+
 ### The two patches below, recut (`claude/lane-demo-school-administrator` at `143d84dfc`): TAKE both; the calendar only after the "after release" set
 
 The lane reported its full platform run on both together on 29 December (tree `62b02622863b`): 25,073 tests, 0 fail, 2 skipped. I did not run it again. The patches are unchanged at `5b5f27de2`.
