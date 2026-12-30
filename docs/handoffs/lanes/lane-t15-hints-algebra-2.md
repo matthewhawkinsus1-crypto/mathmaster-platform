@@ -8,12 +8,12 @@
 | --- | --- | --- | --- | --- |
 | `1-HINTS-ALGEBRA-2-FIRST-TWELVE` | `a75bb2fce811c0f82d8f264a95f92aed8bb156db4d38a1c64087ba23b7ba7ef9` | `73912a073639` | `854e88dc2589` | with the auditor |
 | `2-HINTS-ALGEBRA-2-FLAGGED` | `7836f377b8e1c97425388f45f44ce85a9e3be2e083cd2730db2a9809cf13b3f3` | `854e88dc2589` | `b41746b3cab3` | with the auditor |
-| `3-HINTS-ALGEBRA-2-READ-BY-HAND` | `01765d1dff1785a4894f44c191d2a7009a4f36994b677c9249b34b2d8ccac194` | `b41746b3cab3` | `85371b4d1959` | with the auditor |
-| `4-HINTS-ALGEBRA-2-LESSON-2-DAY-2` | `39593a12608e618ab71c608a6651920dea46a43afbc2d12b0d18e60f8ad4e804` | `581f79fd49e4` | `520f49f085a3` | with the auditor |
+| `3-HINTS-ALGEBRA-2-READ-BY-HAND` | `67b89b9f005499a924f12172f3fc1f37c4c80d6e4a0763c3f0d7e3443310788f` | `b41746b3cab3` | `1ad4bc09e300` | with the auditor |
+| `4-HINTS-ALGEBRA-2-LESSON-2-DAY-2` | `39593a12608e618ab71c608a6651920dea46a43afbc2d12b0d18e60f8ad4e804` | `832b2567de4c` | `371daa18379e` | with the auditor |
 
 Patch 4's tree before is patches 1 to 3 with the Algebra I lesson patch (`15a1e6f88350`) on top.
 
-**Patches 3 and 4 were cut a second time.** The suite found a test that wanted the old hint of `2C_v2_unrestricted-quadratic-error`; the README says how that check moved. Patch 4 now sits on the Algebra I lane's new cut. No hint changed between the cuts.
+**Patches 3 and 4 were cut again.** The suite found a test that wanted the old hint of `2C_v2_unrestricted-quadratic-error`; the README says how that check moved. Patch 4 now sits on the Algebra I lane's new cut. Patch 3 now also carries a note for the switch ledger. No hint changed between the cuts. The trees above are without the rebuilt files; with them, the release id is `course-path-v2-60e6d4c113d18f7c`.
 
 ## What reading the whole course shows
 
@@ -43,9 +43,11 @@ The first lane's newer check, which also reads what a graph asks for, flags 72 f
 
 - Patch 4's new lesson test: 4 breaks of 4 turn it red.
 
-**In work:** the whole unit suite, on the first cut of all the patches with the release files rebuilt. One failure so far, the one above, now mended and run by itself.
+- The first lane's `rebuild.mjs`, on all four patches: the switch ledger is at 0.
 
-**Not run yet:** the full lint, the build, the first-load figures, the switch ledger, and the browser jobs and emulator suites the planner chooses. No page was opened in a browser, so the fit on a Chromebook rests on the length limits, not on a picture.
+**In work:** the whole unit suite and the full lint, on this cut with the release files rebuilt. A run on the first cut was stopped partway, with one failure, the one above.
+
+**Not run yet:** the build, the first-load figures, and the browser jobs and emulator suites the planner chooses. No page was opened in a browser, so the fit on a Chromebook rests on the length limits, not on a picture.
 
 ## Questions for the owner
 

@@ -1,3 +1,14 @@
+diff --git a/docs/plans/switch-ledger/notes/hints-algebra2-read-by-hand.md b/docs/plans/switch-ledger/notes/hints-algebra2-read-by-hand.md
+new file mode 100644
+index 000000000..759b665f0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/hints-algebra2-read-by-hand.md
+@@ -0,0 +1,5 @@
++# the Algebra II hints, on every version of a question
++
++- **Under `functions/seeds/pathQuestionBank/`.** Box (d), waiting for the owner's yes: hints in 143 Algebra II families are reworded, because they gave an answer away, were over the writing standard, or did not help with a first move. No key, prompt, number, grader or `src/` code changes.
++- **familyVersion** rises by one on each family. It is a stamp on the served question; mastery is scored by standard and family id, so stored evidence counts as before.
++- **When a student sees it.** Nothing changes until a Path release that holds these questions is published.
 diff --git a/drafts/algebra2.json b/drafts/algebra2.json
 index 621f4f86a..4ac8a0a49 100644
 --- a/drafts/algebra2.json

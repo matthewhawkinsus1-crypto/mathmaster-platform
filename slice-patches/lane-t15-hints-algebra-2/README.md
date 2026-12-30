@@ -8,10 +8,10 @@ Base: `225bf1b91d64`, tree `73912a073639`. Apply with `git apply --index`, in th
 | --- | --- | --- | --- |
 | `1-HINTS-ALGEBRA-2-FIRST-TWELVE.patch` | the 12 families whose hint gave an answer away in words | `854e88dc2589` | the question bank is published |
 | `2-HINTS-ALGEBRA-2-FLAGGED.patch` | the other 59 families the program flagged | `b41746b3cab3` | the question bank is published |
-| `3-HINTS-ALGEBRA-2-READ-BY-HAND.patch` | 72 more families, found by reading the other 169 | `85371b4d1959` | the question bank is published |
+| `3-HINTS-ALGEBRA-2-READ-BY-HAND.patch` | 72 more families, found by reading the other 169 | `1ad4bc09e300` | the question bank is published |
 | `4-HINTS-ALGEBRA-2-LESSON-2-DAY-2.patch` | one hint on each of 3 questions of Honors Module 1, Lesson 2 Day 2 | see below | a teacher imports the lesson again |
 
-**Patch 4 goes on top of the Algebra I lesson patch** (`2-HINTS-ALGEBRA-1-LESSON-3.patch`, sha256 `15a1e6f88350`, on `claude/lane-t15-hints`), because both change the same counts in two tests. With it, the tree is `520f49f085a3` after patches 1 to 3, or `a93c51cc53ad` on the base alone.
+**Patch 4 goes on top of the Algebra I lesson patch** (`2-HINTS-ALGEBRA-1-LESSON-3.patch`, sha256 `15a1e6f88350`, on `claude/lane-t15-hints`), because both change the same counts in two tests. With it, the tree is `371daa18379e` after patches 1 to 3, or `a93c51cc53ad` on the base alone.
 
 In the drafts and both copies of the bank, only `supportHints` and `familyVersion` (up by one) change. No prompt, number, key, accepted answer or grader changes.
 
@@ -19,11 +19,11 @@ Patch 3 also moves one check in `algebra2FidelityV2Staged.test.mjs`. It wanted t
 
 ## Owed by whoever joins these
 
-I did not rebuild the files that every bank change rebuilds, as the lanes lead asked. Until they are rebuilt, the tests that compare them with the bank are red.
+No patch carries the files a tool writes, as in all three hint lanes. Until they are rebuilt, the tests that compare them with the bank are red. After applying and committing, run the first lane's script (on `claude/lane-t15-hints`), then commit what it stages:
 
-1. `npm run release:path:build`
-2. `npm run check:writing -- --shrink`. It takes 40 lines off the list of long texts.
-3. The switch-ledger records for the bank copy under `functions/seeds/` and for `pathReleaseManifest.generated.js`, with a note.
+    node slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-ALGEBRA-2
+
+I ran it on all four patches: 143 families, only hints and versions differ, the switch ledger is at 0, and the release id is `course-path-v2-60e6d4c113d18f7c`.
 
 **If PR-10 to PR-12 go in first,** patches 1 to 3 clash with them. Do not join by hand. Run these on top instead. For each patch, the script writes the hints and the second line takes its tests:
 
