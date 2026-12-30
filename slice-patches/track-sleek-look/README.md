@@ -40,6 +40,8 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 **`pass3-student-screens-2` took 44 minutes on that lane's machine; CI stops it at 35.** Row 63 splits that job in two and has to land with this line or before it. It is here as WORKFLOW-03 and 04, as the worksheet lane sent it (`claude/lane-worksheet-whole` at `e43d6e38c2`). Checked on this line: the planner names `pass3-student-screens-2` with 17 steps and the new `pass3-student-screens-3` with 5, and the file's 78 `run: node` lines are the same before and after. Not yet timed here. `pass3-student-screens-3` is a new check name, for the integrator's list of required checks.
 
+**On `fc3d062eb302`, the full end before the calculator** (after 0102), row 60's lane, 30 December, 01:27 UTC: `polish-screens` 28 of 28 steps, `polish-screens-2` 31 of 31, `teacher-new-view` 4 of 4: all **pass**. `teacher-new-view` opens the late answers list (0099) there.
+
 **The red, and its cure.** `learningProfileFitsPhone.mjs`, row 59's own check: "the student has counted work, so the table is there", 20 times. The check adds a lesson of its own to the made-up school, without a district label; the new base's lists ask by district, so the lesson is not listed. The app is right. The cure gives the lesson the school's label (tests only, one line and a comment): 0098. With it the whole job passes, 4 of 4 steps, on full end `06e5fe65c741`; with the student's work taken out, the check is red again, 20 of 20. Audit one, 30 December, 01:01 UTC: TAKE.
 
 **The other 75 are left to CI:** the planner names most of the 88 because `src/App.css` changes. They are too many for these machines; the 13 are the ones that open the screens these rows change.
