@@ -1,8 +1,8 @@
 # Track 16, step 1: questions a checker marks right without the work, and wrong for a correct form
 
-Written 2026-12-30 16:11 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`). Read by program; nothing changed. This page says which questions and what the checker should require. For the first half, how a mark is reached is not written here: detail with the owner.
+Written 2026-12-30 16:11 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`). Read by program; nothing changed. For the first half this page gives counts and what the checker should require: detail with the owner. For the second half it says which questions.
 
-**What was run.** Every My Math Path bank (grades 6, 7, 8, Algebra I, Algebra II, ACT, ASVAB, Digital SAT, TSIA2; three draws of each generated family), both secure test banks, and every lesson in `teacher-import-jsons`. 100,643 answers went to the real server graders, in 3,823 typed boxes. ACT, ASVAB and TSIA2 have choice boxes only. Every key is marked right. Every question in A1 to A4 and A6 was run through the grader too, except where it says so.
+**What was run.** Every My Math Path bank (grades 6, 7, 8, Algebra I, Algebra II, ACT, ASVAB, Digital SAT, TSIA2; three draws of each generated family), both secure test banks, and every lesson in `teacher-import-jsons`. 100,643 answers went to the real server graders, in 3,823 typed boxes. ACT, ASVAB and TSIA2 have choice boxes only. Every key is marked right. The questions of the first half were run through the grader too, except the 11 with no box for the work.
 
 **Test questions are given as counts only.** That covers both secure test banks and the unit test lesson file. The data file leaves them out.
 
@@ -24,116 +24,34 @@ A question can be in more than one row of (b), so its rows add to more than the 
 
 ## (a) Marked right without the work
 
-### A1. Step-by-step equations: 124 (checker: Step Algebra)
+By course and kind, in counts only. Detail with the owner. Two test questions of the fourth kind are not in the table.
 
-The checker should require the recorded steps that lead from the question's equation to the answer. Detail with the owner.
+| Course | Step-by-step equations | Systems by a named method | Sorts asking for a reason | Long division | Work asked for, no box | Form not held to | All |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| My Math Path, Algebra I | 1 |  |  |  | 3 |  | 4 |
+| My Math Path, Algebra II |  |  |  |  |  | 1 | 1 |
+| My Math Path, grade 6 |  |  |  |  |  | 4 | 4 |
+| My Math Path, grade 7 | 3 |  |  |  |  | 5 | 8 |
+| My Math Path, grade 8 | 1 |  |  |  |  | 1 | 2 |
+| algebra1-dol3 |  |  | 4 |  |  |  | 4 |
+| algebra1-dol5 |  | 1 |  |  |  | 6 | 7 |
+| algebra1-module3 | 67 | 22 | 1 |  | 7 | 2 | 99 |
+| algebra1-module4 |  |  | 6 |  |  | 1 | 7 |
+| algebra2-honors-dol2 | 11 | 2 |  |  |  |  | 13 |
+| algebra2-honors-radicals |  |  | 2 |  |  |  | 2 |
+| algebra2-polynomials-radicals |  |  | 6 |  |  |  | 6 |
+| algebra2-polynomials-radicals-honors | 9 |  | 5 | 2 | 1 |  | 17 |
+| thanksgiving-packet | 32 | 11 | 7 |  |  |  | 50 |
+| **All** | **124** | **36** | **31** | **2** | **11** | **20** | **224** |
 
-- Path 7 (3): `mm_gen_7_7_11A_add-equation`, `mm_gen_7_7_11A_subtract-equation`, `mm_gen_7_7_11A_negative-constant`
-- Path 8 (1): `mm_gen_8_8_8C_balance-workspace`
-- Path Alg I (1): `mm_A_5A_v2_balance-workspace`
-- algebra1-module3 · T1_L1_Solving_Linear_Equations (22): `m3l1-wu-1`, `m3l1-wu-2`, `m3l1-cw-3`, `m3l1-cw-4`, `m3l1-cw-6`, `m3l1-cw-7`, `m3l1-cw-9`, `m3l1-cw-11`, `m3l1-cw-12`, `m3l1-cw-13`, `m3l1-pr-1`, `m3l1-pr-2`, `m3l1-pr-3`, `m3l1-pr-4`, `m3l1-pr-5`, `m3l1-pr-6`, `m3l1-pr-7`, `m3l1-pr-13`, `m3l1-pr-14`, `m3l1-pr-15`, `m3l1-dol-1`, `m3l1-dol-2`
-- algebra1-module3 · T1_L1_Solving_Linear_Equations_Honors (18): `m3l1h-wu-1`, `m3l1h-wu-2`, `m3l1h-cw-3`, `m3l1h-cw-4`, `m3l1h-cw-6`, `m3l1h-cw-7`, `m3l1h-cw-9`, `m3l1h-cw-11`, `m3l1h-cw-12`, `m3l1h-pr-1`, `m3l1h-pr-2`, `m3l1h-pr-3`, `m3l1h-pr-4`, `m3l1h-pr-5`, `m3l1h-pr-6`, `m3l1h-pr-7`, `m3l1h-dol-1`, `m3l1h-dol-2`
-- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities (15): `m3l3-wu-3`, `m3l3-cw-9`, `m3l3-cw-14`, `m3l3-cw-17`, `m3l3-cw-19`, `m3l3-pr-1`, `m3l3-pr-2`, `m3l3-pr-3`, `m3l3-pr-4`, `m3l3-pr-7`, `m3l3-pr-8`, `m3l3-pr-9`, `m3l3-pr-10`, `m3l3-pr-14`, `m3l3-dol-1`
-- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors (10): `m3l3h-wu-3`, `m3l3h-cw-7`, `m3l3h-cw-12`, `m3l3h-pr-1`, `m3l3h-pr-2`, `m3l3h-pr-3`, `m3l3h-pr-6`, `m3l3h-pr-7`, `m3l3h-pr-8`, `m3l3h-dol-1`
-- algebra1-module3 · T2_L2_Solving_Systems_by_Substitution (1): `m3t2l2-wu-2`
-- algebra1-module3 · T2_L2_Solving_Systems_by_Substitution_Honors (1): `m3t2l2h-wu-2`
-- algebra2-honors-dol2 · District_DOL2_Absolute_Value_and_3x3_Systems_Review (11): `dol2r-wu-3`, `dol2r-cw-6`, `dol2r-cw-7`, `dol2r-cw-8`, `dol2r-pr-7`, `dol2r-pr-8`, `dol2r-pr-9`, `dol2r-pr-10`, `dol2r-pr-18`, `dol2r-dol-4`, `dol2r-dol-5`
-- algebra2-polynomials-radicals-honors · 5_Solving_Radical_Equations_Honors_Step_Algebra (9): `srh-cw-1`, `srh-cw-2`, `srh-cw-9`, `srh-p-1`, `srh-p-2`, `srh-p-3`, `srh-p-4`, `srh-dol-1`, `srh-dol-3`
-- thanksgiving-packet · Algebra1_Thanksgiving_Packet (12): `tg-u6-q1`, `tg-u6-q2`, `tg-u6-q3`, `tg-u6-q4`, `tg-u6-q5`, `tg-u6-q6`, `tg-u6-q7`, `tg-u7-q2`, `tg-u7-q3`, `tg-u7-q4`, `tg-u7-q5`, `tg-u7-q6`
-- thanksgiving-packet · Algebra1_Thanksgiving_Packet_Honors (14): `tg-u6-q1`, `tg-u6-q2`, `tg-u6-q3`, `tg-u6-q4`, `tg-u6-q5`, `tg-u6-q6`, `tg-u6-q7`, `tg-u6-h1`, `tg-u7-q2`, `tg-u7-q3`, `tg-u7-q4`, `tg-u7-q5`, `tg-u7-q6`, `tg-u7-h1`
-- thanksgiving-packet · Algebra2_Honors_Thanksgiving_Packet (6): `tgp-u4-3`, `tgp-u4-4`, `tgp-u4-6`, `tgp-u4-7`, `tgp-u4-8`, `tgp-u11-2`
+**What each checker should require**
 
-28 of them also ask for a number line, a check of each answer or a solution set. The checker requires those already; it should require the steps as well.
-
-### A2. Systems by substitution or elimination: 36 (checker: Systems Workspace, algebraic)
-
-The checker should require the recorded reduction by the method the question names. Detail with the owner. The other 9 such questions have no solution or many; there the checker already asks for the statement the reduction ends on, so they are not here.
-
-- algebra1-dol5 · Algebra1_DOL5_Review_Honors (1): `dol5-honors-q10`
-- algebra1-module3 · T2_L2_Solving_Systems_by_Substitution (10): `m3t2l2-cw-5`, `m3t2l2-cw-6`, `m3t2l2-cw-16`, `m3t2l2-cw-17`, `m3t2l2-pr-1`, `m3t2l2-pr-2`, `m3t2l2-pr-3`, `m3t2l2-pr-13`, `m3t2l2-pr-15`, `m3t2l2-dol-1`
-- algebra1-module3 · T2_L2_Solving_Systems_by_Substitution_Honors (12): `m3t2l2h-cw-4`, `m3t2l2h-cw-5`, `m3t2l2h-cw-6`, `m3t2l2h-cw-16`, `m3t2l2h-cw-17`, `m3t2l2h-pr-1`, `m3t2l2h-pr-2`, `m3t2l2h-pr-4`, `m3t2l2h-pr-7`, `m3t2l2h-pr-8`, `m3t2l2h-pr-13`, `m3t2l2h-dol-1`
-- algebra2-honors-dol2 · District_DOL2_Absolute_Value_and_3x3_Systems_Review (2): `dol2r-cw-10`, `dol2r-pr-16`
-- thanksgiving-packet · Algebra1_Thanksgiving_Packet (4): `tg-u9-q1`, `tg-u9-q2`, `tg-u9-q3`, `tg-u9-q5`
-- thanksgiving-packet · Algebra1_Thanksgiving_Packet_Honors (4): `tg-u9-q1`, `tg-u9-q2`, `tg-u9-q3`, `tg-u9-q5`
-- thanksgiving-packet · Algebra2_Honors_Thanksgiving_Packet (3): `tgp-u5-1`, `tgp-u5-2`, `tgp-u5-3`
-
-### A3. Sorts that ask for a name and a reason: 31 (checker: Sort Board)
-
-The checker should mark the reason, for example from reasons to choose from, or say on the screen that the reason waits for the teacher. Detail with the owner.
-
-- algebra1-dol3 · Algebra1_DOL3_Review (2): `dol3-review-q10`, `dol3-review-q12`
-- algebra1-dol3 · Algebra1_DOL3_Review_Honors (2): `dol3-review-q10`, `dol3-review-q12`
-- algebra1-module3 · T2_L5_Systems_of_Linear_Inequalities_Honors (1): `m3t2l5h-p-14`
-- algebra1-module4 · T1_L1-2_Properties_of_Integer_Exponents (1): `m4t1l1-cw-5`
-- algebra1-module4 · T1_L1-2_Properties_of_Integer_Exponents_Honors (1): `m4t1l1h-cw-5`
-- algebra1-module4 · T1_L3_Geometric_Sequences_and_Exponential_Functions (1): `m4t1l3-cw-1`
-- algebra1-module4 · T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors (1): `m4t1l3h-cw-1`
-- algebra1-module4 · T1_L4_Rewriting_Square_Roots (1): `m4t1l4-cw-7`
-- algebra1-module4 · T1_L4_Rewriting_Square_Roots_Honors (1): `m4t1l4h-cw-7`
-- algebra2-honors-radicals · L1_nth_Roots (1): `a2r1-cw-2`
-- algebra2-honors-radicals · L2_Operations_with_Radical_Expressions (1): `a2r2-cw-1`
-- algebra2-polynomials-radicals · 1_Factoring_Polynomials (2): `fp-cw-6`, `fp-p-11`
-- algebra2-polynomials-radicals · 3_Radical_Expressions (2): `rx-cw-10`, `rx-p-12`
-- algebra2-polynomials-radicals · 4_Rational_Exponents (2): `re-cw-9`, `re-p-12`
-- algebra2-polynomials-radicals-honors · 1_Factoring_Polynomials_Honors (1): `fph-cw-10`
-- algebra2-polynomials-radicals-honors · 3_Radical_Expressions_Honors (1): `rxh-cw-11`
-- algebra2-polynomials-radicals-honors · 4_Rational_Exponents_Honors (1): `reh-cw-10`
-- algebra2-polynomials-radicals-honors · 5_Solving_Radical_Equations_Honors (1): `srh-cw-10`
-- algebra2-polynomials-radicals-honors · 5_Solving_Radical_Equations_Honors_Step_Algebra (1): `srh-cw-10`
-- thanksgiving-packet · Algebra1_Thanksgiving_Packet (2): `tg-u1-q2`, `tg-u3-q3`
-- thanksgiving-packet · Algebra1_Thanksgiving_Packet_Honors (2): `tg-u1-q2`, `tg-u3-q3`
-- thanksgiving-packet · Algebra2_Honors_Thanksgiving_Packet (3): `tgp-u8-5`, `tgp-u9-1`, `tgp-u10-1`
-
-### A4. Division: 2 (checker: Polynomial Workshop, division)
-
-The checker should require the lines of the division, as its long-division and synthetic modes do, wherever the question names the method.
-
-- algebra2-polynomials-radicals-honors · 2_Remainder_and_Factor_Theorems_Honors (2): `rfh-cw-5`, `rfh-p-10`
-
-Two test questions are of the same kind.
-
-### A5. Work asked for, and no box takes it: 11 (content, or a new box)
-
-| Where | Question | It asks | It should take |
-| --- | --- | --- | --- |
-| Path Alg I | `mm_A_8A_v2_solve-by-factoring` | solve "by FACTORING" | the factored equation |
-| Path Alg I | `mm_A_8A_v2_solve-completing-square` | solve "by COMPLETING THE SQUARE" | the completed square |
-| Path Alg I | `mm_A_8A_v2_solve-quadratic-formula` | "using the QUADRATIC FORMULA" | the values put into the formula |
-| algebra2-polynomials-radicals-honors | `srh-wu-1` | "Solve by factoring" | the factored equation |
-| algebra1-module3 | `m3l1h-pr-10` | "Justify each choice by simplifying the left side first" | the simplified left side |
-| algebra1-module3 | `m3l1h-cw-13` | "explain your reasoning" | a reason, as a choice |
-| algebra1-module3 | `m3t2l2h-cw-11` | "justify each answer with the statement the substitution leaves" | that statement |
-| algebra1-module3 | `m3t2l2h-pr-12` | "choose the most efficient first move ..., and justify it" | a reason, as a choice |
-| algebra1-module3 | `m3t2l4h-p-14` | "decide what happens ..., and justify" | a reason, as a choice |
-| algebra1-module3 | `m3l3-pr-13` | "Solve ... on paper" | the solving steps, or drop the words |
-| algebra1-module3 | `m3l3h-cw-14` | "Solve both ... on paper" | the solving steps, or drop the words |
-
-The program found 382 questions whose words name a method or ask for a reason. I read those with one or two boxes, and every one that says show, explain, justify or prove. In the rest of those a box takes the work, usually a choice for the reason, or the words are part of the story. A longer question that only names a method was not read one by one.
-
-### A6. A form asked for and not held to: 20 boxes (checker: number boxes)
-
-| Where | Question, box | The checker should require |
-| --- | --- | --- |
-| algebra1-module3 | `classwork/m3l3-cw-18 · boundary` | a decimal |
-| algebra1-module3 | `classwork/m3l3h-cw-16 · boundary` | a decimal |
-| Path 6 | `mm_gen_6_6_4E_percent-to-decimal · answer` | a decimal |
-| Path 6 | `mm_gen_6_6_4E_ratio-to-decimal · answer` | a decimal |
-| Path 6 | `mm_gen_6_6_4G_fraction-to-decimal · answer` | a decimal |
-| Path 6 | `mm_gen_6_6_5C_equal-part-count · answer` | a decimal |
-| algebra1-dol5 | `dol5-honors-review-practice/dol5-review-q11 · slope` | a fraction in lowest terms |
-| algebra1-dol5 | `dol5-honors-review-practice/dol5-review-q20 · x` | a fraction in lowest terms |
-| algebra1-dol5 | `dol5-honors-review-practice/dol5-review-q24 · slope` | a fraction in lowest terms |
-| algebra1-dol5 | `dol5-review-practice/dol5-review-q11 · slope` | a fraction in lowest terms |
-| algebra1-dol5 | `dol5-review-practice/dol5-review-q20 · x` | a fraction in lowest terms |
-| algebra1-dol5 | `dol5-review-practice/dol5-review-q24 · slope` | a fraction in lowest terms |
-| algebra1-module4 | `practice/m4t1l1-pr-7 · minusOne` | a fraction, not a decimal |
-| Path Alg II | `mm_A2_4C_v2_combined-symbolic-effects · horizontal-scale` | a fraction, not a decimal |
-| Path 7 | `mm_gen_7_7_3A_divide-fractions · answer` | a fraction, not a decimal |
-| Path 7 | `mm_gen_7_7_6D_compound-independent · answer` | a fraction, not a decimal |
-| Path 7 | `mm_gen_7_7_6D_spinner-favorable · answer` | a fraction, not a decimal |
-| Path 7 | `mm_gen_7_7_6E_simple-complement · answer` | a fraction, not a decimal |
-| Path 7 | `mm_gen_7_7_6I_die-experimental · answer` | a fraction, not a decimal |
-| Path 8 | `mm_gen_8_8_2C_to-standard · answer` | the finished number |
+- **Step-by-step equations** (Step Algebra): the recorded steps from the question's equation to the answer.
+- **Systems by a named method** (Systems Workspace): the recorded reduction by that method.
+- **Sorts asking for a reason** (Sort Board): a marked reason, for example from choices, or a line on the screen that says the teacher marks it.
+- **Long division** (Polynomial Workshop): the lines of the division, as its other modes do.
+- **Work asked for, no box** (content): a box for the work the question asks for, or the words dropped.
+- **Form not held to** (number boxes): the decimal, the fraction or the lowest terms the question asks for.
 
 ## (b) Marked wrong for a correct form
 
@@ -159,8 +77,18 @@ The program found 382 questions whose words name a method or ask for a reason. I
 **Already right everywhere it was tried,** so nothing to do: `x = 2` in a number box, fractions for decimals and decimals for fractions in number boxes, mixed numbers, `.5`, `2.0`, a comma in 1,234, a full stop at the end, an equation with its sides swapped, a set or a union in another order inside its braces or brackets.
 
 **Some of these questions ask for the form in words** ("as a set", "in braces", "as an ordered pair"), and W1 to W5 count them all the same.
-Audit two counted, among the questions whose marking patch 1 would change, 38 of 61 with a set and 25 of 93 with a point in lessons and My
-Math Path, and every one of the test questions. So the owner's question is also this: when the question asks for the braces or brackets, are the
+Of the
+questions whose marking patch 1 would change, these ask for it, in the question or on the box:
+
+| | A set | A point |
+| --- | ---: | ---: |
+| Lessons | 33 of 37 | 18 of 41 |
+| My Math Path | 10 of 12 | 7 of 39 |
+| Tests | 15 of 15 | 1 of 1 |
+
+(A question drawn many times is counted once. Audit two counts 38 of 61 sets and 25 of 93 points in lessons and My Math Path, by its own rule, and
+every test question.) **So it is not true that patch 1 leaves alone a form the question asks for:** that holds for exact values, simplest form and
+decimal places, not for sets and points. So the owner's question is also this: when the question asks for the braces or brackets, are the
 right numbers without them still right, and is the answer the same on a test?
 
 **Not counted as faults:**
@@ -951,4 +879,4 @@ As W7: a rounding rule. Matrix Lab reads three places. Example: `tg-u2-h1`, key 
 - **Three draws of each generated family.** A fault that needs particular numbers can be missed.
 - Which form counts is the owner's ruling, asked through the lanes lead. No row here is a decision.
 
-The same list as data: `answer-checker-survey-track16/list.json`. The programs for (b) are beside it: `TREE=<a checkout with node_modules> node run-forms.mjs rows.jsonl 3`, and `run-scaled.mjs rows.jsonl` for W12, and `OUT=rows.jsonl node run-tools.mjs` for the lesson tools.
+The second half as data: `answer-checker-survey-track16/list.json`. The programs for (b) are beside it: `TREE=<a checkout with node_modules> node run-forms.mjs rows.jsonl 3`, and `run-scaled.mjs rows.jsonl` for W12, and `OUT=rows.jsonl node run-tools.mjs` for the lesson tools.

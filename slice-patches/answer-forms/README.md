@@ -25,8 +25,8 @@ and `x = 6, y = 1` are (6, 1). A wrong, missing or extra value stays wrong. `x =
 An interval box is never read this way, because (-2, 3) there is not a point.
 
 **It does not look at the question's words.** Where a question says "as a set", "in braces" or "as an ordered pair", the right numbers without
-the braces or brackets become right too: 38 of 61 set questions and 25 of 93 point questions in lessons and My Math Path, and every test
-question it changes (audit two's count). Whether they should is the owner's (AC1, AC3). Also not read: `+-5`, which is how a school keyboard
+the braces or brackets become right too. Of the questions it changes: 33 of 37 with a set and 18 of 41 with a point in lessons, 10 of 12
+and 7 of 39 on My Math Path, and all 16 of the test questions. Whether they should is the owner's (AC1, AC3). Also not read: `+-5`, which is how a school keyboard
 types ±5; and three ordered-pair boxes of `mm_A_12C_v2_error-term-number-as-value`, which do not declare their kind.
 
 **How:** one function puts the entry in the key's own brackets, and the comparison the box already has marks that. The lesson
