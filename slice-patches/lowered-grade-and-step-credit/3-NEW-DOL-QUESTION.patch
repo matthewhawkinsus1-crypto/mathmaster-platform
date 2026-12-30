@@ -1,0 +1,168 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
+index 485695549..2f2d5e9e5 100644
+--- a/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"29e382e2f67a7501","at":"+369,2","box":"a","what":"A teacher's grade on a question stands alone; the step credit under it adds nothing (Q754, waits for the owner's yes; notes/teacher-lowered-grade-and-step-credit.md)."},
++{"key":"5e8174767103ff3b","at":"+674,3","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
++{"key":"8c81f4dba564c004","at":"+679","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
+ {"key":"a4c18e293aa355d5","at":"+344,9","box":"a","what":"A teacher's grade on a question stands alone; the step credit under it adds nothing (Q754, waits for the owner's yes; notes/teacher-lowered-grade-and-step-credit.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index fa0d6d18b..483a53475 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"06dc0cb90d3888da","at":"+249,4","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"07373a0c69df0da8","at":"+468","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
+ {"key":"0d904cd24d0236a3","at":"+264","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+@@ -12,10 +13,12 @@
+ {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"afdff803da5e6996","at":"+459","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
+ {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cd0f97af7692cd99","at":"+589,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"ce97a07ef2dfec72","at":"+452,6","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
+ {"key":"cf61c6851efa6343","at":"+541","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"e29fcc4e145b9cf2","at":"+739,6","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"e82b4b7dc648dc89","at":"+53","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"}
+diff --git a/docs/plans/switch-ledger/notes/new-dol-question-and-step-credit.md b/docs/plans/switch-ledger/notes/new-dol-question-and-step-credit.md
+new file mode 100644
+index 000000000..bd3d0d77b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-dol-question-and-step-credit.md
+@@ -0,0 +1,9 @@
++# A new question on a DOL and step credit (Q757)
++
++Box **a**: a grade changes on screen, with no switch. **It waits for the owner's yes** to merge. It goes on after `teacher-lowered-grade-and-step-credit.md`.
++
++A new question on a DOL starts from nothing, however the old record was stored. Practice keeps the best credit so far, as before.
++
++**It stops new cases only.** No stored credit is changed or worked out again.
++
++**Held by:** `tests/platform/newDolQuestionStepCredit.test.mjs`. Four of its eleven tests fail without it.
+diff --git a/functions/shared/attemptPolicy.mjs b/functions/shared/attemptPolicy.mjs
+index 0c3817476..51fb58bdc 100644
+--- a/functions/shared/attemptPolicy.mjs
++++ b/functions/shared/attemptPolicy.mjs
+@@ -671,9 +671,12 @@ export const recordQuestionAttempt = ({
+ export const requestReplacementQuestion = (record, options = {}) => {
+   const current = normalizeQuestionRecord(record);
+   if (current.status !== 'expired') return current;
++  // `stepCredit` is for the old question's steps; what it was worth is already
++  // in `bestPartialCredit`, kept or cleared below.
++  const { stepCredit: _oldQuestionSteps, ...rest } = current;
+ 
+   return {
+-    ...current,
++    ...rest,
+     status: 'unattempted',
+     attemptCount: 0,
+     variantIndex: current.variantIndex + 1,
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index a716aa9d9..1d1e71271 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -449,8 +449,14 @@ export const sanitizeClientAttemptRecord = ({
+   if (resetting) {
+     // The record the replacement policy itself produces, rebuilt on the server
+     // from the server's own canonical row rather than trusted from the wire.
++    // `stepCredit` is for the old question's steps, in the server's record and
++    // in what an older page may still send (attemptPolicy.mjs
++    // requestReplacementQuestion drops it the same way).
++    const { stepCredit: _oldQuestionSteps, ...rest } = canonical;
++    const { stepCredit: _claimedSteps, ...asked } = envelope.record;
++    const claimedBest = normalizeQuestionRecord(asked).bestPartialCredit;
+     return normalizeQuestionRecord({
+-      ...canonical,
++      ...rest,
+       status: 'unattempted',
+       attemptCount: 0,
+       questionDetails: '',
+@@ -459,7 +465,7 @@ export const sanitizeClientAttemptRecord = ({
+       // `clearHistory`/`clearBest` ride together on a DOL replacement; anything
+       // the client did not clear stays at the canonical value.
+       totalAttempts: Math.min(finite(claimed.totalAttempts, 0), finite(canonical.totalAttempts, 0)),
+-      bestPartialCredit: Math.min(finite(claimed.bestPartialCredit, 0), finite(canonical.bestPartialCredit, 0)),
++      bestPartialCredit: Math.min(finite(claimedBest, 0), finite(canonical.bestPartialCredit, 0)),
+       stepGrades: Array.isArray(claimed.stepGrades) && claimed.stepGrades.length === 0 ? [] : canonical.stepGrades,
+       variantIndex: finite(claimed.variantIndex, 0),
+       algebraState: null,
+diff --git a/tests/platform/newDolQuestionStepCredit.test.mjs b/tests/platform/newDolQuestionStepCredit.test.mjs
+new file mode 100644
+index 000000000..15bf22bc5
+--- /dev/null
++++ b/tests/platform/newDolQuestionStepCredit.test.mjs
+@@ -0,0 +1,65 @@
++// A NEW QUESTION ON A DOL, AND STEP CREDIT (Q757).
++//
++// A new question starts from nothing on a DOL, on the student's screen and in
++// what the server saves, however the old record was stored. Practice keeps the
++// best credit so far, as it always has. A record already saved is not touched.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { getQuestionCredit, normalizeQuestionRecord, requestReplacementQuestion } from '../../functions/shared/attemptPolicy.mjs';
++import { mergeQuestionRecord, recordForStorage, splitQuestionRecord } from '../../functions/shared/gradeEntryStorage.mjs';
++import { sanitizeClientAttemptRecord } from '../../functions/shared/submissionIngestion.mjs';
++
++const STEPS = [{
++  variantIndex: 0, equationBefore: '2x+4=8', equationAfter: '2x=4', earned: 90, possible: 100, expectedTotalPoints: 100, accepted: true, productive: true,
++}];
++const WHOLE = {
++  status: 'expired', attemptCount: 3, totalAttempts: 3, variantIndex: 0, partialCredit: 90, bestPartialCredit: 90, stepGrades: STEPS,
++};
++const { summary, detail } = splitQuestionRecord(WHOLE);
++const JOINED = mergeQuestionRecord(summary, detail);
++const DOL = { clearHistory: true, clearBest: true };
++
++const saved = (canonicalRecord, record) => sanitizeClientAttemptRecord({
++  envelope: { kind: 'questionReplacement', record }, canonicalRecord, maximumAttempts: 3,
++});
++// What the record is worth on the screen, as the server saves it, and stored either way.
++const worth = (canonicalRecord, record) => {
++  const server = saved(canonicalRecord, record);
++  return {
++    screen: getQuestionCredit(record), server: getQuestionCredit(server), best: server.bestPartialCredit,
++    storedWhole: getQuestionCredit(recordForStorage(server).summary),
++    storedApart: getQuestionCredit(recordForStorage(server, { splitAll: true }).summary),
++  };
++};
++
++for (const [stored, record] of [['whole', WHOLE], ['in two halves', JOINED], ['in two halves, its second half not loaded', summary]]) {
++  test(`a new DOL question starts from nothing: stored ${stored}`, () => {
++    assert.deepEqual(worth(record, requestReplacementQuestion(record, DOL)), {
++      screen: 0, server: 0, best: 0, storedWhole: 0, storedApart: 0,
++    });
++  });
++
++  test(`a new practice question keeps the best credit so far: stored ${stored}`, () => {
++    assert.deepEqual(worth(record, requestReplacementQuestion(record)), {
++      screen: 0.9, server: 0.9, best: 90, storedWhole: 0.9, storedApart: 0.9,
++    });
++  });
++
++  test(`the old record is not touched: stored ${stored}`, () => {
++    const before = structuredClone(record);
++    saved(record, requestReplacementQuestion(record, DOL));
++    assert.deepEqual(record, before);
++  });
++}
++
++test('the server decides it for a page opened before the release too', () => {
++  const fromAnOlderPage = { ...requestReplacementQuestion(JOINED, DOL), stepCredit: 90 };
++  assert.equal(getQuestionCredit(saved(JOINED, fromAnOlderPage)), 0);
++});
++
++test('steps on the new question earn their own credit', () => {
++  const next = requestReplacementQuestion(JOINED, DOL);
++  assert.equal(getQuestionCredit(normalizeQuestionRecord({ ...next, stepGrades: [{ ...STEPS[0], variantIndex: 1, earned: 30 }] })), 0.3);
++});

@@ -1,15 +1,17 @@
-# Two grades that step credit gets wrong
+# Three grades that step credit gets wrong
 
-**Built and tested. Placed nowhere. Each waits for the owner's yes: Q755 for the first, Q754 for the second. Neither has a switch.**
+**Built and tested. Placed nowhere. Each waits for the owner's yes: Q755 for the first, Q754 for the second, Q757 for the third. None has a switch.**
 
-**They are placed only as a pair, in this order.** The second alone would make Classroom differ from the other three places after a Recovery over a teacher's grade.
+**The first two are placed only as a pair, in this order; the third goes on after them.** The second alone would make Classroom differ from the other three places after a Recovery over a teacher's grade.
 
-| | On `main` today | With the pair |
+| | On `main` today | With the patches |
 | --- | --- | --- |
 | **1. A Recovery or Warm-Up score and step credit** (Q755) | After a Recovery or a Live Challenge Warm-Up, a question can keep its own higher step credit. The part's grade reads too high, the same in all four places. | The recorded score stands. |
 | **2. A teacher's lowered grade and step credit** (Q754) | The teacher gives a question less than its step credit, or a zero for Classwork. Classroom gets the teacher's grade. The gradebook, the student's Grades page and TEAMS keep the step credit. | The teacher's grade stands in all four places. |
 
 The student's steps stay stored, and still show as their work.
+
+**3. A new question on a DOL and step credit** (Q757). Its patch stops new cases only. No stored credit is changed.
 
 ## The numbers
 
@@ -33,7 +35,7 @@ This happens only to a record stored in two halves: every record saved once `spl
 
 ## What changes for work already graded
 
-Neither patch writes to a student's work or regrades a stored record. A grade is worked out again each time it is asked for. Every change is a grade going **down**, and a family can see it with nothing new done.
+None of the patches changes or regrades a stored record. The table is for the first two; the third changes nothing already graded. A grade is worked out again each time it is asked for. Every change is a grade going **down**, and a family can see it with nothing new done.
 
 | Place | 1. Recovery or Warm-Up score | 2. Lowered grade |
 | --- | --- | --- |
@@ -48,14 +50,15 @@ Neither patch writes to a student's work or regrades a stored record. A grade is
 
 ## The patches
 
-The same two files go on both places.
+The same files go on both places.
 
 | Patch | sha256 | Tree on `main` `7ee7fe4b1ead` | Tree on the launch line's base `77a0767025f4` |
 | --- | --- | --- | --- |
 | `1-RECOVERY-SCORE.patch` | `5d55e441483ad8fd017cd786166ae5095e25a1786b0fae8b735580639d117cb6` | `1d9252c11e70489f12472d44ffdb0144afb3c62a` | `031c01edaa8fe9ae79c08dc6040754938e3df3bf` |
 | `2-LOWERED-GRADE.patch`, after 1 | `112ab5909be30f8029b6432a70686f19f691c00f5e2801b6e1d22641c05abb8f` | `29f318209e6aacdf69c6971a930dab1f4ba1083b` | `8c3cbd005810aff209f2febe16611dc072581f1f` |
+| `3-NEW-DOL-QUESTION.patch`, after 2 | `cc227e211405daf99d6fe0b25ba9d5b92e1d7b712fe127ea61030ac364793332` | `95d78bfe90577238a2e1596d7404cf6164b6743e` | `629d2bdcb55bf64dffd9bde60ad7f9756fa7715b` |
 
-They also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.patch`. The end of the after-release list waits for audit four. The earlier `LOWERED-GRADE.patch` (sha256 `1f7812f6…`) is withdrawn: its code is the same as patch 2's, but its test had no Recovery case.
+The first two also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.patch`. The end of the after-release list waits for audit four. The earlier `LOWERED-GRADE.patch` (sha256 `1f7812f6…`) is withdrawn: its code is the same as patch 2's, but its test had no Recovery case.
 
 ## The tests
 
@@ -70,13 +73,13 @@ They also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.patch`. The 
 
 - Both together also pass 45 of 45 on the launch line's base.
 - They cover the same work stored both ways, question values, a question taken out, a plan with fewer questions, a passed due date, zeros and raises, a Recovery or a Challenge over a teacher's grade, and 120 made-up lessons.
-- **The whole run on the pair is not finished.**
+- Related tests on `main` with the pair: 5,133 run, none failed, 2 skipped.
+- **Patch 3 has its own test,** `newDolQuestionStepCredit.test.mjs`: 4 of 11 fail without it, none with it. Related tests on the launch line's base with all three: 937 run, none failed.
+- **The whole run on all three is not finished.**
 
-## A third place, not fixed
+## How many
 
-**A new question on a DOL can keep the old question's step credit, and it is saved.** Found by reading and testing, on `main` and the launch line's base alike. The student runs out of tries on a question worth 90 by its steps, and asks for a new one. The old credit should be cleared. For a record stored in two halves it is not: the new question starts at 90 before the student answers, and the server saves 90 as its credit. A record stored whole starts at 0, as it should.
-
-It is the same forgotten number, in `requestReplacementQuestion` (`functions/shared/attemptPolicy.mjs`) and in the server's copy of that reset (`functions/shared/submissionIngestion.mjs`). Fixing it would stop new cases. The ones already saved would stay as they are. It has no patch, and was seen in the shared code only, not on a page.
+`count-step-credit.mjs` counts the records each one touches, by district, and says whether `splitGradeRecords` is on. It only reads. It has not been run. `COUNT-STEP-CREDIT.md` says what it reads.
 
 ## `functions/lib/retroactiveAccommodation.js`
 
