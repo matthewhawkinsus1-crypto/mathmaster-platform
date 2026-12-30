@@ -1,0 +1,856 @@
+diff --git a/docs/plans/switch-ledger/notes/own-closed-days.md b/docs/plans/switch-ledger/notes/own-closed-days.md
+index 8dcb227a2fe4abc93348c1d842adc941cd75f4f7..fb651286bec947a4d6b6199fd30e7e2f6f479164 100644
+--- a/docs/plans/switch-ledger/notes/own-closed-days.md
++++ b/docs/plans/switch-ledger/notes/own-closed-days.md
+@@ -31,6 +31,12 @@ are left alone (CAL7, not yet answered).
+ teachers open them. The district is the sign-in's; no argument names another. Off, it is deployed and refuses before it reads
+ anything. Functions are released with the website or before it.
+ 
++**Piece C2, the page** "Closed days & courses", a tab of Administration after Classes. The administrator sets the first and last
++day of school, adds and removes closed days, adds the next school year, and ticks the courses the district offers. A closed
++day that is past or less than 14 days off is shown and cannot be changed. The server's refusals are shown in its own words. Off,
++the tab, its address and the page are in no built file. **The words and the page wait for the owner's yes** (CAL1, CAL6 to CAL8).
++Not in it: each browser holding its own district's calendar from the sign-in, which must come before the switch goes on.
++
+ **Not in A:** where a district's calendar is stored, who may change it, the sign-in that holds it, the bell times, the
+ course list, and schools. Nothing can turn the switch on usefully before those. These stay on the shipped days: `studentControlsMigration.js` (the
+ current district's one migration), the two day checks of `scripts/lib/maintenanceMode.mjs` (closing the whole platform),
+@@ -43,4 +49,5 @@ and the pacing calendars, which have a switch of their own (`PACING_BY_DISTRICT`
+ - in a run over several districts, one whose calendar cannot be read does not stop the others' students;
+ - each browser holds its own district's calendar from the sign-in.
+ 
+-Held by `tests/platform/ownCalendar.test.mjs`, `tests/platform/ownCalendarStore.test.mjs`, `tests/platform/ownCourseList.test.mjs` and `npm run test:own-calendar:emulator`.
++Held by `tests/platform/ownCalendar.test.mjs`, `tests/platform/ownCalendarStore.test.mjs`, `tests/platform/ownCourseList.test.mjs`, `tests/platform/districtCalendarScreen.test.mjs`,
++`tests/browser/teacherWorkflow/closedDaysJourneys.mjs` and `npm run test:own-calendar:emulator`.
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index dca2a7b6c0350719544bb906ef34832191d06f2c..cbcb10ae86efa87e4ca14600ba0b41fad6282af9 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1b4e1c2b7c9e185a","at":"+156,6","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"23e146778d81ac41","at":"+245,2","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
+ {"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+diff --git a/docs/plans/switch-ledger/src/app/routes/appUrl.js.json b/docs/plans/switch-ledger/src/app/routes/appUrl.js.json
+index 0d2a276a13cf9595029d1b1701f25f64c54ce35e..0f72b3f0032bcd3db5131160bd9c8023825eb11b 100644
+--- a/docs/plans/switch-ledger/src/app/routes/appUrl.js.json
++++ b/docs/plans/switch-ledger/src/app/routes/appUrl.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"2fc84a3d934954df","at":"+65","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++{"key":"2fc84a3d934954df","at":"+65","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
++{"key":"4f94a3fc2edf3519","at":"+65","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+index ac749793c4d8bd678019e5852be0994c0dccb9f6..93fba91b2aff1514e4bc61a7ccc966d89454028c 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+@@ -3,10 +3,14 @@
+ {"key":"309ad6a99ee0f896","at":"+100,2","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"5d039efb51f09c9b","at":"+77","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
++{"key":"6232fc4de1c5b3ea","at":"+191","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
+ {"key":"631a7b4764ed2dbc","at":"+110","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
+ {"key":"7b92b1c4fed902d5","at":"+84","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"8083040523d5a0ff","at":"+81,2","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
++{"key":"81c9d9f22265f89f","at":"+29,2","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
++{"key":"869d1f4e6632c6be","at":"+111","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
+ {"key":"92980dd29bfdf161","at":"+139","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
++{"key":"a21732b3ee91fd58","at":"+154,2","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
+ {"key":"a786ab5a7d0d3ab9","at":"+21","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json b/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..10ad7f0295a1bda6cbbae7b42fe7e5013520b1d5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"de33d90a703e8f10","at":"+1,180 (added)","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/districtCalendarModel.js.json b/docs/plans/switch-ledger/src/platform/admin/districtCalendarModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb6e8e01c6a6dcf58f76174e8507259641623391
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/districtCalendarModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"635e5e9c01534925","at":"+1,55 (added)","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/districtCalendarStore.js.json b/docs/plans/switch-ledger/src/platform/admin/districtCalendarStore.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a625f969d91395faa0a4a3d98ec0932c1b121de0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/districtCalendarStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"665ca7673e8da814","at":"+1,10 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
++]
+diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
+index 134179f47b4a022a0c74efc1a999327a5bcc838c..8b8a26778ef1687d04f940550341e07e02a7b30c 100644
+--- a/src/app/lazyScreens.js
++++ b/src/app/lazyScreens.js
+@@ -242,6 +242,8 @@ export const AssignmentAiHealth = teacherPanel(() => import('../components/admin
+ export const PlatformHealth = teacherPanel(() => import('../components/admin/PlatformHealth.jsx'));
+ // Administration's "Your school" (platform/admin/yourSchoolSwitch.js), beside Classes & rosters. Off, the statement and its import() fold away.
+ if (globalThis.__YOUR_SCHOOL__) ClassesAdmin.YourSchool = teacherPanel(() => import('../components/admin/YourSchool.jsx'));
++// The same way, "Closed days & courses" (functions/shared/closedDays.mjs, off).
++if (globalThis.__OWN_CALENDAR__) ClassesAdmin.DistrictCalendar = teacherPanel(() => import('../components/admin/DistrictCalendar.jsx'));
+ export const PathCoverageAudit = teacherPanel(() => import('../components/teacher/PathCoverageAudit.jsx'));
+ export const AttendanceHistoryPanel = teacherPanel(() => import('../components/teacher/AttendanceHistoryPanel.jsx'));
+ export const ParentContactCenter = teacherPanel(() => import('../components/teacher/ParentContactCenter.jsx'));
+diff --git a/src/app/routes/appUrl.js b/src/app/routes/appUrl.js
+index e54dc83d9c9011ee631a55ff420da4e7f70bf088..378a8c88570d4e605c226bc8fdf29c265fa2cae3 100644
+--- a/src/app/routes/appUrl.js
++++ b/src/app/routes/appUrl.js
+@@ -62,7 +62,7 @@ export const TEACHER_TABS = Object.freeze([
+   // off the workspace shows Home for one of these (app/teacher/useNewTeacherView.js NEW_VIEW_ONLY_TEACHER_TABS).
+   'rewards',
+ ]);
+-export const TEACHER_ADMIN_TABS = Object.freeze([...(globalThis.__YOUR_SCHOOL__ ? ['school'] : []), 'classes', 'accounts', 'ai', 'coverage', 'reset']);
++export const TEACHER_ADMIN_TABS = Object.freeze([...(globalThis.__OWN_CALENDAR__ ? [...(globalThis.__YOUR_SCHOOL__ ? ['school'] : []), 'calendar'] : globalThis.__YOUR_SCHOOL__ ? ['school'] : []), 'classes', 'accounts', 'ai', 'coverage', 'reset']);
+ 
+ // A section of an assignment, as the workspace names it (activityRole).
+ const SECTION_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
+diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
+index 8383e49ed605eea7af5938cc8d815cdaf98ce737..c942a8e22f4daa57b746260ef764eea5d3b6ebc0 100644
+--- a/src/app/teacher/administrationView.jsx
++++ b/src/app/teacher/administrationView.jsx
+@@ -26,6 +26,8 @@ import { openSetupForm } from '../../platform/roles/openSetupForm.js';
+ // them is a tab panel named by the selected tab. Same keys as Live Class. On a
+ // phone they are one row that scrolls sideways (App.css, .mm-admin-tabs).
+ const ADMIN_SECTIONS =[...(globalThis.__YOUR_SCHOOL__ ? [['school', 'Your school']] : []), ['classes', 'Classes & rosters'], ['accounts', 'Accounts & sign-in'], ['coverage', 'Path content coverage'], ['ai', 'Assignment AI health'], ['reset', 'Pre-production reset']];
++// "Closed days & courses" (OWN_CALENDAR, functions/shared/closedDays.mjs, off: folded away), after Classes.
++if (globalThis.__OWN_CALENDAR__) ADMIN_SECTIONS.splice(ADMIN_SECTIONS.findIndex(([id]) => id === 'classes') + 1, 0, ['calendar', 'Closed days & courses']);
+ // On the live school the reset is not a tab, and at its own address it offers
+ // only the production lock (platform/runtime/liveProject.js).
+ const LIVE_SCHOOL = isLiveProject(app?.options?.projectId);
+@@ -106,7 +108,7 @@ export function renderAdministration(scope) {
+             {/* "Your school" is one arm of this, not a child of its own: with its
+                 switch off (platform/admin/yourSchoolSwitch.js) nothing of it is
+                 left in the build. */}
+-            {globalThis.__YOUR_SCHOOL__ && adminTab === 'school'
++            {globalThis.__OWN_CALENDAR__ && adminTab === 'calendar' ? <ClassesAdmin.DistrictCalendar /> : globalThis.__YOUR_SCHOOL__ && adminTab === 'school'
+               ? <ClassesAdmin.YourSchool onOpenSection={setAdminTab} onOpenScreen={(tab) => { setTeacherWorkspaceMode('teacher'); setTeacherTab(tab); }} />
+               : adminTab === 'classes' && <PlatformHealth><ClassesAdmin /></PlatformHealth>}
+             {adminTab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="admin" onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
+@@ -149,6 +151,8 @@ export function renderAdministration(scope) {
+ // header included, is today's administrator's own (renderAdministration above), with the district's words: one dark
+ // header, written once (scripts/audit-theme-colors.mjs counts it once, as today).
+ const DISTRICT_SECTIONS = [['classes', 'Classes'], ['accounts', 'Accounts']];
++// With OWN_CALENDAR on, their district's closed days and courses too, after Classes (off: folded away).
++if (globalThis.__OWN_CALENDAR__) DISTRICT_SECTIONS.splice(1, 0, ['calendar', 'Closed days & courses']);
+ const districtTab = (adminTab) => (DISTRICT_SECTIONS.some(([id]) => id === adminTab) ? adminTab : 'classes');
+ // The form "Set up your district" sent the person to (platform/roles/districtSetupScreens.js), until they choose a tab.
+ let wantedSetupForm = null;
+@@ -185,7 +189,7 @@ function districtMain({ ClassesAdmin, SignInAccess, adminTab, setAdminTab, refre
+   return (
+           <main id={MAIN_CONTENT_ID} tabIndex={-1} style={{ padding: 'clamp(14px, 4vw, 28px)' }}>
+             <div id={ADMIN_PANEL_ID} role="tabpanel" aria-labelledby={adminTabId(tab)}>
+-            {tab === 'classes' && <ClassesAdmin mode="districtAdmin" {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { onOpenForm: goToSetupForm(setAdminTab) } : null)} />}
++            {globalThis.__OWN_CALENDAR__ && tab === 'calendar' ? <ClassesAdmin.DistrictCalendar /> : tab === 'classes' && <ClassesAdmin mode="districtAdmin" {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { onOpenForm: goToSetupForm(setAdminTab) } : null)} />}
+             {tab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="districtAdmin" {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { openSetupForm: openWantedSetupForm } : null)} onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
+             </div>
+           </main>
+diff --git a/src/components/admin/DistrictCalendar.jsx b/src/components/admin/DistrictCalendar.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d719b569544fd50b9fe85cae7a223038aaeb7c3
+--- /dev/null
++++ b/src/components/admin/DistrictCalendar.jsx
+@@ -0,0 +1,180 @@
++import { useCallback, useEffect, useRef, useState } from 'react';
++import { describeAuthError } from '../../auth/authErrorText.js';
++import { COURSES } from '../../../functions/shared/classModel.mjs';
++import { districtCalendar } from '../../platform/admin/districtCalendarStore.js';
++import {
++  KINDS, calendarOf, closedDayWords, coursesToSave, draftOf, newClosedDay, tickedCourses, toPutRight, yearName, yearToOpen,
++} from '../../platform/admin/districtCalendarModel.js';
++
++/*
++ * "CLOSED DAYS & COURSES", in Administration (OWN_CALENDAR, off: functions/shared/closedDays.mjs). A district's own
++ * administrator says when school starts and ends, which days it is closed, and which courses it offers. The server says
++ * whose calendar it is and what may change; its sentences are shown as they come.
++ */
++const card = { border: '1px solid var(--mm-border)', borderRadius: 12, padding: '18px 20px', marginBottom: 18, background: 'var(--mm-surface)', textAlign: 'left' };
++const heading = { margin: 0, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' };
++const hint = { margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5 };
++const label = { display: 'block', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' };
++const box = { width: '100%', minHeight: 44, marginTop: 4, padding: '0 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontSize: 'calc(15 * var(--mm-px))', boxSizing: 'border-box' };
++const quiet = { minHeight: 44, padding: '0 14px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700, cursor: 'pointer' };
++const primary = { ...quiet, border: '1px solid var(--mm-primary-text)', color: 'var(--mm-primary-text)' };
++const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 12, alignItems: 'end' };
++const fields = { display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'end' };
++const narrow = { ...label, flex: '1 1 165px' };
++/** The call never came back, so nobody can say whether the server saved it. */
++const NO_ANSWER = /^functions\/(internal|unavailable|deadline-exceeded|unknown|cancelled)$/;
++const row = { padding: '12px 0', fontSize: 'calc(15 * var(--mm-px))', borderTop: '1px solid var(--mm-border-soft)' };
++
++export default function DistrictCalendar() {
++  const [stored, setStored] = useState(null);
++  const [at, setAt] = useState(0);
++  const [draft, setDraft] = useState(null);
++  const [ticked, setTicked] = useState([]);
++  const [changed, setChanged] = useState(false);
++  const [busy, setBusy] = useState(false);
++  const [error, setError] = useState('');
++  const [savedUnseen, setSavedUnseen] = useState(false);
++  const [status, setStatus] = useState('');
++  const addRef = useRef(null);
++
++  /** Show a year of what the server holds; `years.length` is a new one. */
++  const show = useCallback((held, index) => {
++    setDraft(draftOf(held.years[index], held.firstToTakeAway));
++    setTicked(tickedCourses(held.courses));
++    setChanged(false);
++    setAt(index);
++    setStored(held);
++  }, []);
++  const open = useCallback(async () => {
++    setBusy(true);
++    setError('');
++    try {
++      const held = await districtCalendar.open();
++      show(held, held.years.length ? yearToOpen(held.years, held.today) : 0);
++    } catch (caught) {
++      setError(describeAuthError(caught));
++    } finally {
++      setBusy(false);
++    }
++  }, [show]);
++  useEffect(() => { open(); }, [open]);
++
++  const change = (next) => { setDraft((current) => ({ ...current, ...next })); setChanged(true); setStatus(''); setError(''); };
++  const changeDay = (key, next) => change({ closedDays: draft.closedDays.map((entry) => (entry.key === key ? { ...entry, ...next } : entry)) });
++  const tick = (id, on) => { setTicked((current) => (on ? [...current, id] : current.filter((course) => course !== id))); setChanged(true); setStatus(''); setError(''); };
++
++  const save = async () => {
++    const wrong = toPutRight(draft, ticked);
++    if (wrong) { setError(`Not saved. ${wrong}`); return; }
++    setBusy(true);
++    setError('');
++    setStatus('');
++    const calendar = calendarOf(draft);
++    try {
++      await districtCalendar.save({ calendar, courses: coursesToSave(ticked), baseRevision: stored.revision });
++    } catch (caught) {
++      setError(`${NO_ANSWER.test(caught?.code) ? 'This may not have been saved.' : 'Not saved.'} ${describeAuthError(caught)}`);
++      setBusy(false);
++      return;
++    }
++    try {
++      const held = await districtCalendar.open();
++      show(held, Math.max(0, held.years.findIndex((year) => year.firstDay === calendar.firstDay)));
++      setStatus('Saved.');
++    } catch {
++      // Saved, and what the page holds is now the old calendar: another change on it would be refused.
++      setStored(null);
++      setSavedUnseen(true);
++    } finally {
++      setBusy(false);
++    }
++  };
++
++  if (!stored) {
++    return (
++      <section style={card} aria-labelledby="district-calendar-title">
++        <h2 id="district-calendar-title" style={heading}>Closed days &amp; courses</h2>
++        {savedUnseen && <p role="status" style={hint}>Your changes are saved. The calendar could not be shown again just now.</p>}
++        {error && <p role="alert" style={{ ...hint, color: 'var(--mm-error-text)' }}>{error}</p>}
++        {savedUnseen || error
++          ? <button type="button" style={{ ...quiet, marginTop: 12 }} onClick={open} disabled={busy}>{error ? 'Try again' : 'Open it again'}</button>
++          : <p role="status" style={hint}>Opening your district&rsquo;s calendar…</p>}
++      </section>
++    );
++  }
++  const fixed = !stored.maySave || busy;
++  const isNew = at >= stored.years.length;
++  return (
++    <div>
++      <section style={card} aria-labelledby="district-calendar-title">
++        <h2 id="district-calendar-title" style={heading}>Closed days</h2>
++        <p style={hint}>A closed day never counts as a late day, or as one of the extra days in a student&rsquo;s plan. Weekends are always closed.</p>
++        {!stored.years.length && <p style={{ ...hint, color: 'var(--mm-warning-text)', fontWeight: 700 }}>Your district has no calendar yet, so only weekends are closed. Add the first and last day of school, then your closed days.</p>}
++        {stored.years.length > 0 && (
++          <div style={{ display: 'flex', gap: 10, alignItems: 'end', flexWrap: 'wrap', marginTop: 14 }}>
++            <label style={{ ...label, flex: '0 1 220px' }}>School year
++              <select style={box} value={at} disabled={busy || changed} onChange={(event) => { setStatus(''); show(stored, Number(event.target.value)); }}>
++                {stored.years.map((year, index) => <option key={year.firstDay} value={index}>{yearName(year)}</option>)}
++                {isNew && <option value={at}>New school year</option>}
++              </select>
++            </label>
++            {stored.maySave && !isNew && <button type="button" style={quiet} disabled={busy || changed} onClick={() => { setStatus(''); show(stored, stored.years.length); }}>Add a school year</button>}
++            {changed && <span style={{ ...hint, margin: 0, alignSelf: 'center' }}>Save or undo your changes to open another year.</span>}
++          </div>
++        )}
++        <div style={{ ...grid, margin: '14px 0' }}>
++          <label style={label}>First day of school<input type="date" style={box} value={draft.firstDay} disabled={fixed} onChange={(event) => change({ firstDay: event.target.value })} /></label>
++          <label style={label}>Last day of school<input type="date" style={box} value={draft.lastDay} disabled={fixed} onChange={(event) => change({ lastDay: event.target.value })} /></label>
++        </div>
++        <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
++          {draft.closedDays.map((entry, index) => (
++            <li key={entry.key} style={row}>
++              {entry.locked || !stored.maySave ? (
++                <>
++                  <strong style={{ color: 'var(--mm-text-strong)' }}>{entry.label}</strong>
++                  <span style={{ color: 'var(--mm-text)' }}> · {closedDayWords(entry)} · {KINDS.find(([id]) => id === entry.kind)?.[1]}</span>
++                </>
++              ) : (
++                <div role="group" aria-label={`Closed day ${index + 1}`} style={fields}>
++                  <label style={{ ...label, flex: '2 1 250px' }}>Name<input style={box} value={entry.label} maxLength={60} disabled={fixed} onChange={(event) => changeDay(entry.key, { label: event.target.value })} /></label>
++                  <label style={narrow}>First closed day<input type="date" style={box} value={entry.start} disabled={fixed} onChange={(event) => changeDay(entry.key, { start: event.target.value })} /></label>
++                  <label style={narrow}>Last closed day, if longer<input type="date" style={box} value={entry.end === entry.start ? '' : entry.end} disabled={fixed} onChange={(event) => changeDay(entry.key, { end: event.target.value })} /></label>
++                  <label style={{ ...label, flex: '1 1 230px' }}>Kind
++                    <select style={box} value={entry.kind} disabled={fixed} onChange={(event) => changeDay(entry.key, { kind: event.target.value })}>{KINDS.map(([id, words]) => <option key={id} value={id}>{words}</option>)}</select>
++                  </label>
++                  <button type="button" style={quiet} disabled={fixed} aria-label={`Remove ${entry.label.trim() || `closed day ${index + 1}`}`} onClick={() => { change({ closedDays: draft.closedDays.filter(({ key }) => key !== entry.key) }); addRef.current?.focus(); }}>Remove</button>
++                </div>
++              )}
++            </li>
++          ))}
++        </ul>
++        {stored.maySave && draft.closedDays.some(({ locked }) => locked) && <p style={hint}>A closed day can be changed or removed only while it is at least 14 days away, so that no student loses time already promised.</p>}
++        {stored.maySave && <button type="button" ref={addRef} style={{ ...quiet, marginTop: 12 }} disabled={fixed} onClick={() => change({ closedDays: [...draft.closedDays, newClosedDay()] })}>Add a closed day</button>}
++      </section>
++
++      <section style={card} aria-labelledby="district-courses-title">
++        <h2 id="district-courses-title" style={heading}>Courses you offer</h2>
++        <p style={hint}>A course you leave off is not offered for a new class or assignment. Classes and work that already use it stay as they are.</p>
++        <div style={{ ...grid, marginTop: 12 }}>
++          {COURSES.map((course) => (
++            <label key={course.id} style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44, color: 'var(--mm-text)', fontSize: 'calc(15 * var(--mm-px))' }}>
++              <input type="checkbox" checked={ticked.includes(course.id)} disabled={fixed} onChange={(event) => tick(course.id, event.target.checked)} />{course.label}
++            </label>
++          ))}
++        </div>
++      </section>
++
++      {/* Beside Save, which is where the person is: at the top of a long year they were out of sight. */}
++      {error && <p role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', margin: '0 0 14px' }}>{error}</p>}
++      {status && <p role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', margin: '0 0 14px' }}>{status}</p>}
++      {stored.maySave
++        ? (
++          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
++            <button type="button" style={{ ...primary, opacity: fixed || !changed ? 0.6 : 1 }} disabled={fixed || !changed} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
++            {(changed || isNew) && stored.years.length > 0 && <button type="button" style={quiet} disabled={busy} onClick={() => { setError(''); setStatus(''); open(); }}>Undo my changes</button>}
++          </div>
++        )
++        : <p style={hint}>Your district&rsquo;s administrator changes these.</p>}
++    </div>
++  );
++}
+diff --git a/src/platform/admin/districtCalendarModel.js b/src/platform/admin/districtCalendarModel.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..758231bc603a578427e9b13e4094f287379d9ac4
+--- /dev/null
++++ b/src/platform/admin/districtCalendarModel.js
+@@ -0,0 +1,55 @@
++/*
++ * "CLOSED DAYS & COURSES": what the page shows and sends (components/admin/DistrictCalendar.jsx). Pure. Reached only with
++ * OWN_CALENDAR on (functions/shared/closedDays.mjs). What may be saved is the server's to say (districtCalendar); its
++ * own sentences are shown.
++ */
++import { COURSES } from '../../../functions/shared/classModel.mjs';
++
++export const KINDS = Object.freeze([['holiday', 'Holiday'], ['break', 'Break'], ['staff', 'Staff day, no students']]);
++
++/** The school year to open on: the one today is in, else the next to come, else the last. */
++export const yearToOpen = (years, today) => {
++  const next = years.findIndex(({ lastDay }) => lastDay >= today);
++  return next < 0 ? years.length - 1 : next;
++};
++
++export const yearName = ({ firstDay, lastDay }) => (firstDay && lastDay ? `${firstDay.slice(0, 4)}\u2013${lastDay.slice(0, 4)}` : 'New school year');
++
++/** "Fri, Oct 9, 2026", or both ends of a longer closing. */
++export const closedDayWords = ({ start, end }) => {
++  const words = (dateKey) => new Date(`${dateKey}T00:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
++  return !end || end === start ? words(start) : `${words(start)} to ${words(end)}`;
++};
++
++let made = 0;
++const row = (entry, locked) => ({ key: `closed-${made += 1}`, start: '', end: '', kind: 'holiday', label: '', ...entry, locked });
++/** One more closed day, still empty. */
++export const newClosedDay = () => row({}, false);
++
++/** What the page edits. A saved closed day whose first date is past or too near to take away is `locked`. No year: a new one. */
++export const draftOf = (year, firstToTakeAway) => ({
++  firstDay: year?.firstDay || '',
++  lastDay: year?.lastDay || '',
++  closedDays: (year?.closedDays || []).map((entry) => row(entry, entry.start < firstToTakeAway)).sort((one, other) => (one.start < other.start ? -1 : 1)),
++});
++
++/** The calendar a draft is saved as: one date alone is both its ends. */
++export const calendarOf = ({ firstDay, lastDay, closedDays }) => ({
++  version: 1,
++  firstDay,
++  lastDay,
++  closedDays: closedDays.map(({ start, end, kind, label }) => ({ start, end: end || start, kind, label: label.trim() })).sort((one, other) => (one.start < other.start ? -1 : 1)),
++});
++
++/** What to put right before it is sent, in words, or ''. */
++export const toPutRight = ({ firstDay, lastDay, closedDays }, courses) => {
++  if (!firstDay || !lastDay) return 'Add the first and last day of school.';
++  const at = closedDays.findIndex(({ start, label }) => !start || !label.trim());
++  if (at >= 0) return `Closed day ${at + 1} needs a date and a name.`;
++  if (!courses.length) return 'Choose at least one course.';
++  return '';
++};
++
++/** Every course ticked is no list: a course added to MathMaster later is then offered too. */
++export const coursesToSave = (ticked) => (COURSES.every(({ id }) => ticked.includes(id)) ? null : COURSES.filter(({ id }) => ticked.includes(id)).map(({ id }) => id));
++export const tickedCourses = (courses) => courses || COURSES.map(({ id }) => id);
+diff --git a/src/platform/admin/districtCalendarStore.js b/src/platform/admin/districtCalendarStore.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d1a3f46cb0a7e779faaad4908c49d238339d8fc0
+--- /dev/null
++++ b/src/platform/admin/districtCalendarStore.js
+@@ -0,0 +1,10 @@
++/* The one callable of "Closed days & courses" (functions/teachingSettingsFunctions.js districtCalendar). */
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../../firebase.js';
++
++const ask = (data) => httpsCallable(functions, 'districtCalendar')(data).then((result) => result.data || {});
++
++export const districtCalendar = {
++  open: () => ask({ action: 'open' }),
++  save: ({ calendar, courses, baseRevision }) => ask({ action: 'save', calendar, courses, baseRevision }),
++};
+diff --git a/tests/browser/teacherWorkflow/closedDaysJourneys.mjs b/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c75475a5893a39e6a1b931acde2969a72fbbc0de
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
+@@ -0,0 +1,107 @@
++// "CLOSED DAYS & COURSES" IN ADMINISTRATION, in a browser (src/components/admin/DistrictCalendar.jsx; OWN_CALENDAR, off as
++// shipped), on the harness that switches it on:
++//
++//   npx vite --config tests/browser/teacherWorkflow/ownCalendar.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort &
++//   node tests/browser/teacherWorkflow/closedDaysJourneys.mjs
++//
++// At a Chromebook and a phone, light and dark: the tab opens by keyboard; a closed day is added, named and saved, and is
++// there after a reload; a past one offers no Remove; a course taken off the list is gone from "Create a class"; what the
++// server refuses is said; a district with no calendar is told so; every control is 44px tall, nothing scrolls sideways,
++// and axe finds nothing.
++import { mkdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5296';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++for (const device of [
++  { name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 },
++  { name: 'laptop, dark', width: 1366, height: 768, dark: true }, { name: 'phone, dark', width: 390, height: 844, dark: true },
++]) {
++  const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height }, colorScheme: device.dark ? 'dark' : 'light', deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await context.newPage();
++  page.setDefaultTimeout(30000);
++  page.on('pageerror', (error) => check(false, `${device.name}: no page error`, error.message));
++  const say = (label) => `${device.name}: ${label}`;
++  const shot = async (name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${device.name.replace(', ', '-')}-${name}.png`), fullPage: true }); };
++  const panel = page.getByRole('tabpanel');
++  const tab = (name) => page.getByRole('tab', { name, exact: true });
++  const toPage = async () => { await page.goto(`${ORIGIN}/teacher/admin/calendar?rootAdmin=1`, { waitUntil: 'domcontentloaded' }); await panel.getByRole('heading', { name: 'Closed days', exact: true }).waitFor(); };
++  const record = (value) => page.evaluate((given) => window.__mmHarnessStore.set('harness/districtCalendar', given), value);
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&rootAdmin=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 90000 });
++    await page.getByRole('button', { name: 'Administration', exact: true }).click();
++    await tab('Classes & rosters').focus();
++    await page.keyboard.press('ArrowRight');
++    await page.keyboard.press('Enter');
++    await panel.getByRole('heading', { name: 'Closed days', exact: true }).waitFor();
++    check(await tab('Closed days & courses').getAttribute('aria-selected') === 'true', say('the tab is after Classes, and opens by keyboard'));
++    check(/Labor Day/.test(await panel.innerText()) && await panel.getByRole('button', { name: 'Remove Labor Day' }).count() === 0, say('a closed day that is past is shown, with no Remove'));
++    check(await panel.getByRole('button', { name: 'Save', exact: true }).isDisabled(), say('nothing to save yet'));
++    await shot('page');
++
++    const heights = await panel.locator('button, select, input:not([type=checkbox])').evaluateAll((nodes) => nodes.filter((node) => node.getBoundingClientRect().height < 44).map((node) => node.outerHTML.slice(0, 80)));
++    check(!heights.length, say('every control is at least 44px tall'), heights.join(' | '));
++    check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), say('no sideways scroll'));
++    await page.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
++    const axe = () => page.evaluate(() => window.axe.run('[role="tabpanel"]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }).then((report) => report.violations.map((rule) => `${rule.id} (${rule.nodes.map((node) => node.target).join(', ')})`)));
++    check(!(await axe()).length, say('axe finds nothing'), (await axe()).join('; '));
++
++    const rows = await panel.getByRole('group', { name: /^Closed day/ }).count();
++    await panel.getByRole('button', { name: 'Add a closed day' }).click();
++    const added = panel.getByRole('group', { name: /^Closed day/ }).nth(rows);
++    await panel.getByRole('button', { name: 'Save', exact: true }).click();
++    check(/Not saved\. Closed day \d+ needs a date and a name\./.test(await panel.getByRole('alert').innerText()), say('a day with no date or name is not sent'));
++    await added.getByLabel('Name').fill('Founders Day');
++    await added.getByLabel('First closed day').fill('2027-05-14');
++    await shot('adding');
++    // The arrow takes about 24px of the box beside its padding.
++    const cut = await panel.locator('select').evaluateAll((nodes) => nodes.flatMap((node) => {
++      const style = getComputedStyle(node);
++      const pen = document.createElement('canvas').getContext('2d');
++      pen.font = style.font;
++      const room = node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 24;
++      return [...node.options].filter((option) => pen.measureText(option.text).width > room).map((option) => `${option.text} (${Math.round(room)}px of room)`);
++    }));
++    check(!cut.length, say('no choice in a menu is cut off'), cut.join(' | '));
++    await panel.getByLabel('Algebra II', { exact: true }).uncheck();
++    await panel.getByRole('button', { name: 'Save', exact: true }).click();
++    await panel.getByRole('status').waitFor();
++    check(await panel.getByRole('status').innerText() === 'Saved.', say('it says "Saved."'));
++    check(await page.evaluate(() => { const box = document.querySelector('[role="tabpanel"] [role="status"]').getBoundingClientRect(); return box.top >= 0 && box.bottom <= window.innerHeight; }), say('and that is where the person can see it'));
++    await shot('saved');
++    await toPage();
++    check(await panel.getByRole('button', { name: 'Remove Founders Day' }).count() === 1 && !(await panel.getByLabel('Algebra II', { exact: true }).isChecked()), say('both are there after a reload'));
++
++    await record({ none: true });
++    await toPage();
++    check(/Your district has no calendar yet, so only weekends are closed\./.test(await panel.innerText()), say('a district with no calendar is told so'));
++    await shot('none-yet');
++    check(!(await axe().catch(async () => { await page.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') }); return axe(); })).length, say('axe finds nothing there either'));
++    await panel.getByLabel('First day of school').fill('2027-08-16');
++    await panel.getByLabel('Last day of school').fill('2027-08-01');
++    await panel.getByRole('button', { name: 'Save', exact: true }).click();
++    await panel.getByRole('alert').waitFor();
++    check(/Not saved\. The last day of school must come after the first\./.test(await panel.getByRole('alert').innerText()), say('what the server refuses is said, and nothing typed is lost'), await panel.getByRole('alert').innerText());
++    check(await panel.getByLabel('First day of school').inputValue() === '2027-08-16', say('and the dates are still there'));
++  } catch (error) {
++    check(false, say('the journey ran to its end'), error.message);
++    await shot('stopped');
++  }
++  await context.close();
++}
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED` : '\nAll passed');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/teacherWorkflow/fakeDistrictCalendar.js b/tests/browser/teacherWorkflow/fakeDistrictCalendar.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..7dc84c1fb5756fb5acc1f7a3113c957083366fda
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/fakeDistrictCalendar.js
+@@ -0,0 +1,31 @@
++/*
++ * The `districtCalendar` callable for the harness, over the server's own rules for a calendar
++ * (functions/shared/ownCalendar.mjs). The store itself (functions/lib/ownCalendarStore.js) is a server file and is held
++ * by tests/integration/ownCalendar. The record is one harness document, so a journey can set it.
++ */
++import { closedDatesOfYears, coursesProblems, holdDistrictCalendar, calendarProblems, withSchoolYear, yearsWithoutOwn } from '../../../functions/shared/ownCalendar.mjs';
++import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
++import { harnessStore } from './fakeFirestore.js';
++
++// What the sign-in holds in the app itself, once it does (the page's own district, with the shipped year).
++if (globalThis.__OWN_CALENDAR__) holdDistrictCalendar(CURRENT_DISTRICT_ID, null);
++const PLACE = 'harness/districtCalendar';
++const refuse = (code, message) => { throw Object.assign(new Error(message), { code: `functions/${code}` }); };
++const daysOn = (dateKey, days) => new Date(Date.parse(`${dateKey}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
++
++export const districtCalendar = (data) => {
++  const record = harnessStore.get(PLACE) || {};
++  const years = record.years ?? (record.none ? [] : yearsWithoutOwn(CURRENT_DISTRICT_ID));
++  const today = new Date().toISOString().slice(0, 10);
++  const firstToTakeAway = daysOn(today, 14);
++  if (data.action === 'open') return { years, own: Boolean(record.years), courses: record.courses ?? null, revision: record.revision ?? 0, maySave: true, today, firstToTakeAway };
++  const problems = [...calendarProblems(data.calendar), ...coursesProblems(data.courses ?? null)];
++  if (problems.length) refuse('invalid-argument', problems.join(' '));
++  if (data.baseRevision !== (record.revision ?? 0)) refuse('aborted', 'Someone else changed the calendar. Open it again, then make your change.');
++  const next = withSchoolYear(years, data.calendar);
++  if (!next) refuse('failed-precondition', 'This school year runs into two others. Check its first and last day.');
++  const kept = closedDatesOfYears(next);
++  if ([...closedDatesOfYears(years)].some((day) => day < firstToTakeAway && !kept.has(day))) refuse('failed-precondition', 'A closed day can be taken away only while it is 14 days off or more.');
++  harnessStore.set(PLACE, { years: next, courses: data.courses ?? null, revision: data.baseRevision + 1 });
++  return {};
++};
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index b82496afce5fd8b5782777d16cdde41048f81dd5..d55dddcd5bac7e40ade54c5336e2131c0ab4dd7b 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -18,6 +18,7 @@ import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '.
+ import { MAINTENANCE_FLAG_PATH, PHASE, maintenanceStateOf } from '../../../functions/shared/maintenance.mjs';
+ import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
+ import { TEACHER_EMAIL } from './fixture.js';
++import { districtCalendar } from './fakeDistrictCalendar.js';
+ import { teachingSettings } from './fakeTeachingSettings.js';
+ import { districtSetupCallables, emptyDistrict, newDistrictStaff } from './fakeDistrictSetup.js';
+ import {
+@@ -1764,6 +1765,8 @@ const handlers = {
+     });
+     return { success: true, applied: true, ignored: false, reportGeneration: generation, summarySchemaVersion };
+   },
++  // A district's own closed days and course list (behind OWN_CALENDAR; fakeDistrictCalendar.js).
++  districtCalendar,
+   // How new lessons start (behind TEACHING_SETTINGS): the server's own code (fakeTeachingSettings.js).
+   teachingSettings,
+   // A device's crash counts (reportClientCrashes, functions/lib/platformHealth.js
+diff --git a/tests/browser/teacherWorkflow/ownCalendar.vite.config.mjs b/tests/browser/teacherWorkflow/ownCalendar.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fe49df2ef5a55480bcbb3654c9f8e45c705baef
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/ownCalendar.vite.config.mjs
+@@ -0,0 +1,14 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs) with a district's own closed days and course list switched ON, for its
++ * browser check (closedDaysJourneys.mjs). Test only: the app's own vite.config.js defines the switch from
++ * functions/shared/closedDays.mjs, which stays false (tests/platform/ownCalendar.test.mjs).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/ownCalendar.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__OWN_CALENDAR__': 'true' },
++  cacheDir: `${base.cacheDir}-own-calendar`,
++};
+diff --git a/tests/platform/districtCalendarScreen.test.mjs b/tests/platform/districtCalendarScreen.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..535e38f6bf97208f474279454bb34b035333f5fd
+--- /dev/null
++++ b/tests/platform/districtCalendarScreen.test.mjs
+@@ -0,0 +1,219 @@
++// "CLOSED DAYS & COURSES" IN ADMINISTRATION (src/components/admin/DistrictCalendar.jsx; OWN_CALENDAR, off). The page is
++// drawn and used as a person uses it, with the server's callable stood in.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++
++import { calendarProblems } from '../../functions/shared/ownCalendar.mjs';
++import { COURSES } from '../../functions/shared/classModel.mjs';
++import { calendarOf, closedDayWords, coursesToSave, draftOf, toPutRight, yearToOpen } from '../../src/platform/admin/districtCalendarModel.js';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const STUB = fileURLToPath(new URL('./helpers/districtCalendarStoreStub.mjs', import.meta.url));
++const YEAR = { version: 1, firstDay: '2026-08-17', lastDay: '2027-06-04', closedDays: [
++  { start: '2026-12-21', end: '2027-01-01', kind: 'break', label: 'Winter break' },
++  { start: '2026-09-07', end: '2026-09-07', kind: 'holiday', label: 'Labor Day' },
++] };
++const NEXT = { ...YEAR, firstDay: '2027-08-16', lastDay: '2028-06-02', closedDays: [] };
++const EVERY = COURSES.map(({ id }) => id);
++
++test('the model: the year to open, locked days, one date for both ends, and no list when every course is ticked', () => {
++  assert.deepEqual(['2026-10-01', '2027-07-01', '2029-01-01'].map((today) => yearToOpen([YEAR, NEXT], today)), [0, 1, 1]);
++  const draft = draftOf(YEAR, '2026-10-15');
++  assert.deepEqual(draft.closedDays.map(({ label, locked }) => [label, locked]), [['Labor Day', true], ['Winter break', false]]);
++  assert.deepEqual(calendarOf(draft).closedDays.map(({ start }) => start), ['2026-09-07', '2026-12-21']);
++  assert.deepEqual(calendarProblems(calendarOf(draft)), [], 'what is sent is what the server takes: no key of the page\'s own');
++  assert.equal(calendarOf({ ...draft, closedDays: [{ start: '2026-11-11', end: '', kind: 'staff', label: ' A day ' }] }).closedDays[0].end, '2026-11-11');
++  assert.equal(calendarOf({ ...draft, closedDays: [{ start: '2026-11-11', end: '', kind: 'staff', label: ' A day ' }] }).closedDays[0].label, 'A day');
++  assert.equal(coursesToSave(EVERY), null);
++  assert.deepEqual(coursesToSave(['algebra2', 'grade6']), ['grade6', 'algebra2']);
++  assert.equal(closedDayWords({ start: '2026-10-09', end: '2026-10-09' }), 'Fri, Oct 9, 2026');
++  assert.equal(toPutRight(draft, EVERY), '');
++  assert.match(toPutRight({ ...draft, firstDay: '' }, EVERY), /first and last day/);
++  assert.match(toPutRight({ ...draft, closedDays: [{ start: '2026-11-11', label: ' ' }] }, EVERY), /Closed day 1 needs/);
++  assert.match(toPutRight(draft, []), /at least one course/);
++});
++
++const all = (node, want, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, want, found));
++  else if (node && typeof node === 'object') { if (want(node)) found.push(node); all(node.props?.children, want, found); }
++  return found;
++};
++const words = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(words).join('') : typeof node === 'object' ? words(node.props?.children) : String(node));
++const settle = async () => { for (let index = 0; index < 8; index += 1) await new Promise((resolve) => { setImmediate(resolve); }); };
++
++let loader; let mount; let server; let DistrictCalendar;
++test.before(async () => {
++  loader = await startRerenderingLoader({ standIns: [{ find: /^.*\/districtCalendarStore\.js$/, replacement: STUB }] });
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ({ server } = await loader.ssrLoadModule(STUB));
++  DistrictCalendar = (await loader.ssrLoadModule('/src/components/admin/DistrictCalendar.jsx')).default;
++});
++test.after(async () => { await loader?.close(); });
++
++const page = async (answer = {}) => {
++  Object.assign(server, { opens: [], saved: [], refuse: null, code: 'failed-precondition', refuseAfterSave: null, answer: { years: [YEAR], own: true, courses: null, revision: 3, maySave: true, today: '2026-10-01', firstToTakeAway: '2026-10-15', ...answer } });
++  const view = mount(DistrictCalendar, {});
++  await settle();
++  const find = (type, name) => {
++    const found = all(view.output, (node) => node.type === type && (node.props['aria-label'] || words(node)) === name)[0]
++      || all(all(view.output, (node) => node.type === 'label' && words(node).startsWith(name)), (node) => node.type === type)[0];
++    assert.ok(found, `${type} "${name}" is on the page`);
++    return found;
++  };
++  return {
++    view,
++    text: () => words(view.output),
++    find,
++    has: (name) => all(view.output, (node) => node.type === 'button' && (node.props['aria-label'] || words(node)) === name).length > 0,
++    type: (name, value) => find('input', name).props.onChange({ target: { value } }),
++    tick: (name, checked) => find('input', name).props.onChange({ target: { checked } }),
++    press: async (name) => { const button = find('button', name); assert.ok(!button.props.disabled, `"${name}" can be pressed`); button.props.onClick(); await settle(); },
++    said: (role) => all(view.output, (node) => node.props?.role === role).map(words).join(' '),
++  };
++};
++
++test('a closed day is added, a far one is removed, a past one cannot be, and exactly that is sent', async () => {
++  const screen = await page();
++  assert.ok(screen.has('Remove Winter break') && !screen.has('Remove Labor Day'));
++  assert.match(screen.text(), /Labor Day · Mon, Sep 7, 2026 · Holiday/);
++  assert.equal(screen.find('button', 'Save').props.disabled, true, 'nothing to save yet');
++  await screen.press('Remove Winter break');
++  await screen.press('Add a closed day');
++  await screen.press('Save');
++  assert.match(screen.said('alert'), /Not saved\. Closed day 2 needs a date and a name/);
++  assert.deepEqual(server.saved, []);
++  screen.type('Name', 'Founders Day');
++  screen.type('First closed day', '2026-11-11');
++  await screen.press('Save');
++  assert.deepEqual(server.saved, [{ calendar: { ...YEAR, closedDays: [YEAR.closedDays[1], { start: '2026-11-11', end: '2026-11-11', kind: 'holiday', label: 'Founders Day' }] }, courses: null, baseRevision: 3 }]);
++  assert.equal(screen.said('status'), 'Saved.');
++  screen.type('Name', 'Founders’ Day');
++  assert.equal(screen.said('status'), '', '"Saved." goes with the next change');
++  await screen.press('Save');
++  assert.equal(server.saved[1].baseRevision, 4);
++});
++
++test('a course is taken off the list; none at all is not sent', async () => {
++  const screen = await page();
++  screen.tick('Algebra II', false);
++  await screen.press('Save');
++  assert.deepEqual(server.saved[0].courses, EVERY.filter((id) => id !== 'algebra2'));
++  for (const { label } of COURSES) screen.tick(label, false);
++  await screen.press('Save');
++  assert.match(screen.said('alert'), /at least one course/);
++  assert.equal(server.saved.length, 1);
++});
++
++test('what the server refuses is said in its words, and what was typed stays', async () => {
++  const screen = await page();
++  await screen.press('Remove Winter break');
++  server.refuse = 'Someone else changed the calendar. Open it again, then make your change.';
++  await screen.press('Save');
++  assert.equal(screen.said('alert'), `Not saved. ${server.refuse}`);
++  assert.ok(!screen.has('Remove Winter break'));
++  server.refuse = null;
++  await screen.press('Undo my changes');
++  assert.ok(screen.has('Remove Winter break'));
++  assert.equal(screen.said('alert'), '');
++});
++
++test('saved, and then it cannot be shown again: the page says it is saved, never "Not saved", and opens it again', async () => {
++  const screen = await page();
++  await screen.press('Remove Winter break');
++  server.refuseAfterSave = 'No answer just now.';
++  await screen.press('Save');
++  assert.equal(server.saved.length, 1);
++  assert.match(screen.said('status'), /^Your changes are saved\./);
++  assert.doesNotMatch(screen.text(), /Not saved/);
++  assert.ok(!screen.has('Save'), 'the old calendar cannot be changed: that would be refused');
++  await screen.press('Open it again');
++  assert.match(screen.said('status'), /^Your changes are saved\./, 'still saved when it cannot be opened a second time');
++  assert.equal(screen.said('alert'), server.refuse);
++  server.refuse = null;
++  await screen.press('Try again');
++  assert.ok(!screen.has('Remove Winter break') && screen.has('Save'));
++  assert.equal(screen.said('status'), '');
++  server.refuseAfterSave = null;
++  await screen.press('Add a closed day');
++  screen.type('Name', 'Founders Day');
++  screen.type('First closed day', '2026-11-11');
++  await screen.press('Save');
++  assert.equal(server.saved[1].baseRevision, 4, 'the next change is made on what was saved');
++  assert.equal(screen.said('status'), 'Saved.');
++});
++
++test('a save that got no answer is not called "Not saved": nobody can say', async () => {
++  for (const code of ['internal', 'unavailable', 'deadline-exceeded']) {
++    const screen = await page();
++    await screen.press('Remove Winter break');
++    Object.assign(server, { refuse: code, code });
++    await screen.press('Save');
++    assert.match(screen.said('alert'), /^This may not have been saved\. /, code);
++    assert.ok(!screen.has('Remove Winter break'), 'what was typed stays');
++  }
++});
++
++test('the page opens on the school year today is in', async () => {
++  const screen = await page({ years: [YEAR, NEXT], today: '2027-09-01', firstToTakeAway: '2027-09-15' });
++  assert.equal(screen.find('input', 'First day of school').props.value, NEXT.firstDay);
++  assert.equal(screen.find('select', 'School year').props.value, 1);
++});
++
++test('a district with no calendar is told so; its first year is saved, and then the next one', async () => {
++  const screen = await page({ years: [], own: false, revision: 0 });
++  assert.match(screen.text(), /no calendar yet, so only weekends are closed/);
++  screen.type('First day of school', '2026-08-17');
++  await screen.press('Save');
++  assert.match(screen.said('alert'), /first and last day of school/);
++  screen.type('Last day of school', '2027-06-04');
++  await screen.press('Save');
++  assert.deepEqual(server.saved[0], { calendar: { version: 1, firstDay: '2026-08-17', lastDay: '2027-06-04', closedDays: [] }, courses: null, baseRevision: 0 });
++  assert.doesNotMatch(screen.text(), /no calendar yet/);
++  await screen.press('Add a school year');
++  screen.type('First day of school', '2027-08-16');
++  screen.type('Last day of school', '2028-06-02');
++  assert.equal(screen.find('select', 'School year').props.disabled, true, 'another year is not opened over changes');
++  await screen.press('Save');
++  assert.equal(server.saved[1].calendar.firstDay, '2027-08-16');
++  assert.equal(screen.find('input', 'First day of school').props.value, '2027-08-16', 'the year just saved stays open');
++});
++
++test('opened, not changed: a teacher sees the days and has nothing to press; a failed opening can be tried again', async () => {
++  const screen = await page({ maySave: false });
++  for (const name of ['Save', 'Add a closed day', 'Add a school year', 'Remove Winter break']) assert.ok(!screen.has(name), name);
++  assert.ok(all(screen.view.output, (node) => node.type === 'input').every((node) => node.props.disabled));
++  assert.match(screen.text(), /Winter break · Mon, Dec 21, 2026 to Fri, Jan 1, 2027 · Break/);
++  Object.assign(server, { refuse: 'A district\'s own calendar is not on yet.', opens: [] });
++  const failed = mount(DistrictCalendar, {});
++  await settle();
++  assert.match(words(failed.output), /not on yet/);
++  server.refuse = null;
++  all(failed.output, (node) => node.type === 'button')[0].props.onClick();
++  await settle();
++  assert.match(words(failed.output), /Courses you offer/);
++});
++
++test('the tab, the page and its import are there only with the switch on', () => {
++  const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++  assert.match(read('src/app/lazyScreens.js'), /\nif \(globalThis\.__OWN_CALENDAR__\) ClassesAdmin\.DistrictCalendar = teacherPanel\(\(\) => import\('\.\.\/components\/admin\/DistrictCalendar\.jsx'\)\);/);
++  const view = read('src/app/teacher/administrationView.jsx');
++  assert.match(view, /\nif \(globalThis\.__OWN_CALENDAR__\) ADMIN_SECTIONS\.splice\(ADMIN_SECTIONS\.findIndex\(\(\[id\]\) => id === 'classes'\) \+ 1, 0, \['calendar', 'Closed days & courses'\]\);/);
++  assert.match(view, /\{globalThis\.__OWN_CALENDAR__ && adminTab === 'calendar' \? <ClassesAdmin\.DistrictCalendar \/> : /);
++});
++
++test('its address is one of Administration\'s with the switch on, and is not with it off', async () => {
++  const before = globalThis.__OWN_CALENDAR__;
++  try {
++    globalThis.__OWN_CALENDAR__ = true;
++    const on = await import('../../src/app/routes/appUrl.js?own-calendar-on');
++    assert.ok(on.TEACHER_ADMIN_TABS.includes('calendar'));
++    assert.equal(on.parseAppPath(on.teacherPathFor({ surface: 'administration', adminTab: 'calendar' })).route.adminTab, 'calendar');
++    globalThis.__OWN_CALENDAR__ = false;
++    const off = await import('../../src/app/routes/appUrl.js?own-calendar-off');
++    assert.ok(!off.TEACHER_ADMIN_TABS.includes('calendar'));
++  } finally {
++    globalThis.__OWN_CALENDAR__ = before;
++  }
++});
+diff --git a/tests/platform/helpers/districtCalendarStoreStub.mjs b/tests/platform/helpers/districtCalendarStoreStub.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b4e98c96ecec5b9b15d52f68bdce4a845d83ac4
+--- /dev/null
++++ b/tests/platform/helpers/districtCalendarStoreStub.mjs
+@@ -0,0 +1,14 @@
++// In place of src/platform/admin/districtCalendarStore.js: answers from `server`, which a test sets, and keeps what was sent.
++export const server = { opens: [], saved: [], answer: null, refuse: null, code: 'failed-precondition', refuseAfterSave: null };
++const refuse = () => { if (server.refuse) throw Object.assign(new Error(server.refuse), { code: `functions/${server.code}` }); };
++export const districtCalendar = {
++  open: async () => { server.opens.push(1); refuse(); return structuredClone(server.answer); },
++  save: async (sent) => {
++    refuse();
++    server.saved.push(structuredClone(sent));
++    const years = [...server.answer.years.filter((year) => year.firstDay !== sent.calendar.firstDay), sent.calendar].sort((one, other) => (one.firstDay < other.firstDay ? -1 : 1));
++    server.answer = { ...server.answer, years, own: true, courses: sent.courses, revision: sent.baseRevision + 1 };
++    server.refuse = server.refuseAfterSave;
++    return {};
++  },
++};
