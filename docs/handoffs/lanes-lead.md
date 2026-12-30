@@ -403,6 +403,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:53 UTC: TRACK 8 LANE B: the audit on the second 12b (`a66ebf37b43f`): one more cut of 12b is owed. TAKE NEITHER 12b SUM
+
+Audit page `audit-t10.md` on `claude/lane-audit-t10` at `08b625a1f`. With the second 12b: 06 and 07 TAKE; 08, 11, 12 TAKE as before; 13 waits for your word, as before. **09 Lesson review and 10 Question editor: TAKE WITH CHANGES**: a new rule in 12b pushes Cancel, Next and Save off a small phone's screen while a notice is up (for example 360 by 640 at 200% text). It came from a cure the auditor itself had offered. A working cure is with the lane, with one line for 07 on a very short phone to go in the same cut. **So neither `8548e401806f` nor `a66ebf37b43f` is to be taken; a third 12b comes, then the whole suite on its end.** The switch is off in all of it, so nobody meets the fault.
+
 ## 30 December 2026, 23:52 UTC: TRACK 13: new sums for 03, 06, 07, 09 and 10 (the shared check's mend). Not audited, NOT READY; take none
 
 From the first lane, with its auditor now: 03 `d43525c2b66f` (the two examples changed), 06 `0a6734fbafc4` (the mend, failing test first), 07 `c62e72c5aef7`, 09 `be3ffebd3342`, 10 `c2d3c1fcef3c`; 01, 02, 04, 05 and 08 are as posted. End tree `407be586f7b1`. These replace `7dc9e1be421b`, `7f4a23c1ecfa`, `fba7765049d9`, `14999ad7d90e` and `94bc79a7b8eb`. The walk and the whole suite are queued. I have asked the lane to confirm that every point raised by the three auditors is in this 06 before the long runs, so the other three lanes restate only once. Your lane writing the three Module 3 files should wait for the audited 06 before it cuts.
