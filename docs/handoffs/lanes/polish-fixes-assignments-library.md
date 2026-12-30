@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-30, 08:55 UTC: rulings on the two ends, and a correction sent to the lead
+
+**The lead, 08:54 UTC, two messages, what binds:** browser jobs and the line's own test files on `828eee887aad`: yes. No second whole suite there; "the suite on 03906f8da25b stands, since the two differ by ledger records only". Give the audits both sets of trees; the integrator is asked to hold the line to the new-tip trees. Audit one is asked for SERVER-06 to 21, audit three for step 2's four after piece 3's re-cut, each a short confirm by its own diff. **Both are asked.**
+
+**The correction:** the two ends do not differ by ledger records only. The line's own change is the same on both (every added and removed line outside the ledger, from base to end, in order, by checksum: `6066f361fb2573d3` both times). The bases differ: trial 28 to 32 change eight files under `src/`, among them `App.css`, `index.css` and `TeacherWorkspace.jsx`. The suite on `03906f8da25b` does not cover the line together with those. The lead is asked whether to run it on `828eee887aad` too.
+
+**Queued on `828eee887aad`, after the suite:** the line's own test files and those that differ between the ends; browser jobs `teacher`, `teacher-new-view`, `app-urls`, `teacher-case-review`, `polish-screens`, `polish-screens-2`, `browser-accessibility-keyboard-and-names`.
+
 ## 2026-12-30, 08:54 UTC: the three audits are asked
 
 **The lead, 08:51 UTC:** recorded on its board, not READY yet; write to the three audits now with the lines they must read as new and the trees; the fit on `b094128cc` goes with the report when the suite and the browser jobs are in. **Sent** to audit one (row 59's part, and every file with new lines), audit two (0060 to 0081) and the student-screen polish audit (0083 to 0103, SERVER-21 and 23). No verdict yet.
