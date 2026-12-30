@@ -2,6 +2,29 @@
 
 By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
 
+## The last cut of 02 and 03
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 02, on 01c | `aabdaa16e564` | `dc9eb97804e2` | **TAKE, after the owner's yes** |
+| 03 | `db21bd52fdd8` | `36fd64a55300` | **TAKE, after the owner's yes** |
+
+All that was asked for is in. One rare case stays as a known limit, by message.
+
+| What ran | Result |
+| --- | --- |
+| Hashes; both trees rebuilt from the files | equal to the lane's |
+| Every line changed since the cut before | read |
+| Built site, switches off, base against the end tree | 745 files, byte for byte the same |
+| Breaks by my own hand in 02 and 03 | 42: 39 caught. The other three are with the lane; none is a reason to wait |
+| My own count, 60 made-up students in each of two lessons, that asked for the last change | 0 and 0 |
+| My own matcher over all 55 lesson files, 3 students | read by hand: only chance matches left, and the known limit. 11 of 3,238 example views have no example now, no practice problem is lost |
+| On the sealed rig, "proved" first, Chromium, the lesson's own screen, switch off beside switch on, 1366 and 360 wide, three questions | what should be held is held, what should play plays, no page error, nothing scrolls sideways |
+| Near tests on the end tree | 174 of 174, nothing skipped |
+| Lint; switch ledger from `9c9f13f819e7` in one step | 0 errors; 0 |
+
+**Not run by me:** the whole suite and `tests/tools` (the lane has them; **not READY until they are in**), CI's browser jobs, a build of 02 without 03.
+
 ## The cut of the evening (01c, 02, 03)
 
 | Patch | sha256 | Tree after | Verdict |
