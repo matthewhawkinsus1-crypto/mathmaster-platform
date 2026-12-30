@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **Track 16, patch 3,** the same branch and commit, the same switch, off**:** synthetic division, `57b0f2aacd09…`, tree `d66d2ee672af`, over the trial `d9c4bd165ae4…`, tree `75071cbef9c5` | **TAKE, once the owner says yes** to AC12 and the lane's whole suite and browser jobs are green |
+| **Track 16, patches 1 and 2,** survey lane, branch `claude/lane-answer-checker-survey` at `60663889ef`, `slice-patches/answer-forms/`, switch `OTHER_WRITTEN_FORMS`, off**:** 1, a set or a point written another way, `ab4d7399d847…`, tree `335cb22daca2`, over the trial `5e0f884b7efd…`, tree `0d411d0630c5`; 2, the Radical Equation workspace, `383e8390786e…`, tree `6900e8d26a67`, over the trial `86a10386d649…`, tree `c152a3f797b3` | **TAKE, both, once the owner says yes** to the forms (AC1 to AC3; AC12 for 2) and the runs still owed are green. One sentence of the lane's page is not so, and it bears on the owner's question |
 | **On the whole trial,** line `3c48a26ae7` with its trial files 02 to 61 (tree `c6e8e9b791d1`)**:** top twenty, row 85, branch `claude/lane-polish-top-twenty` at `18f0496f28`**:** contacts 1d `d8d4c6695f00…`, tree `b412328a94cf`; its joined record 1d2 `58430efc9469…`, tree `4cfea409787b`; row 36 2d `6d58f8786d12…`, tree `5125a5546da3`; row 330 3d `209e40e54bd4…`, tree `265c8cc9e82f` | **1d with 1d2 and 2d: CONFIRMED, TAKE,** once the whole suite and browser jobs are green. **3d CONFIRMED;** it still waits for the owner's yes. The one byte is the measuring tool's |
 | **On track 3's fifth step** (tree `af1c704c6df7`, on the same trial)**:** question screen lane, `slice-patches/on-track-3-fifth-step/`, branch at `07519a4fd0`**:** row 71 `37158ee7e9c3…`, tree `6a490fe8008c`; N1 `13222b0daad9…`, tree `fe1fcc63165a`; row 70 `8686f47e2879…`, tree `30e3951971ab` | **CONFIRMED: records only,** all three. For a line without row 30's eleven |
 | **On step 2's end with row 30's eleven** (tree `076285297981`)**:** question screen lane, row 71 joined, `1-ONE-TRY-SAID-ONCE-AFTER-ROW-30.patch` `b735e7efd1dc…`, tree `a8022ff8b7dd`; then N1 `b6983763f060…`, tree `8201816e5f1a`, and row 70 `fee2977d5754…`, tree `6cbcf63772a7`, both unchanged; branch `claude/lane-polish-fixes-question-screen` at `f025e7adea` | **CONFIRMED: records only.** Use it only where row 30's eleven are; without them, `4d40862a4e17`. Never both |
@@ -563,6 +565,59 @@ Tests near the files, on the end tree: 344 files, 4,175 pass, 0 fail, none skipp
 ### A note on how I read the ledger
 
 A loop of mine printed the wrong exit code for one patch at a time in two of today's sections: contacts 1c, and track 1b's ten on the launch line. I ran each again. What those sections say stands: 0 for each of contacts 1c's three, and 0 from `9c9f13f819e7` after each of track 1's eighteen, on both bases. Measured each from the one before it, three of track 1's that are not mine to read (6, 15 and 16) are 1, on both bases.
+
+### Track 16, patch 3, synthetic division: TAKE, once the owner says yes
+
+**COVERS** the same branch at `60663889ef`: `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY.patch` `57b0f2aacd09a347bd0bdab52fa7c31a43bcfab694c06c67d5978a83d887ad0d` on patch 2's tree, after it `d66d2ee672af`; and over the trial `d9c4bd165ae4929b00c365d5b92ed0ab8abb898b24c56968b77055721ffcfd82` on `c152a3f797b3`, after it `75071cbef9c5`. Applied from scratch, both the lane's trees. Ledger 0 from `9c9f13f819e7` on both. Between the two files only ledger records differ.
+
+- **Off:** 11,436 answers of my own, to the lessons' questions for this tool and 398 made up: the same as on patch 2. The built site is the trial's in every file.
+- **On:** I worked each division myself, then typed it with `²` and with commas. Every right one becomes right. A wrong power, a sign, a value one off, a row with a blank and `24,60` stay wrong. None goes down. Where a box takes a list of coefficients nothing changes.
+- **The two readers now live in one place.** The radical workspace marks my 8,766 answers exactly as under patch 2.
+- Six faults of mine: five red. **One hole in the tests, no fault in the code:** with the small `⁰` and `¹` changed over, all 75 stay green. One case with a tenth power would hold it. It can come with the next cut.
+- Tests near the files: 309 files, 4,190 pass, 0 fail, none skipped.
+
+**Not run by me:** a browser for this one, the whole suite, emulators.
+
+### Track 16, patches 1 and 2: TAKE, both, once the owner says yes
+
+**COVERS** branch `claude/lane-answer-checker-survey` at `60663889ef`, `slice-patches/answer-forms/`. Applied from scratch, every tree the lane's:
+
+| Patch | On | Tree after |
+| --- | --- | --- |
+| 1, `ab4d7399d847a44b7ead7b433482cc723441d0e6da903cf81b98fe1b4c01e2d2` | `225bf1b91d64` | `335cb22daca2` |
+| 1, `5e0f884b7efd36e2e535f5aa8a6c02d3b32e7d98846e75d1bb348c2f1d01e9a9` | `3c48a26ae7` with its trial, `c6e8e9b791d1` | `0d411d0630c5` |
+| 2, `383e8390786e8f22c423637401b5148cba44bd2a48a1e664bc6f6aee8e6e15f7` | patch 1's tree | `6900e8d26a67` |
+| 2, `86a10386d649bdda4c6096b67c9f6a05e52a2e8b9837945e66e8c270517d1304` | `78bd469b42b6` with its trial, `69e988a3885d`, then patch 1, `4a3cf494ddae` | `c152a3f797b3` |
+
+Ledger from `9c9f13f819e7`: 0 on every trial tree, the trial alone too. **The suite run:** the withdrawn tree `e3b166a97b8a`, rebuilt here, and `335cb22daca2` differ by the one row in the switches page and by nothing else. The lane's whole suite stands for it.
+
+**Patch 1, off.** 163,429 answers of my own to every typed box of My Math Path, the test banks and the lessons: every verdict and credit is the base's. The built site is the base's in all 746 files; first load 0 / 0 / 0.
+
+**Patch 1, on.** I made each answer from the key's own values, so I knew before marking whether it was right.
+
+- No answer that is wrong became right, and none that was right became wrong. No credit went down.
+- Every right one became right: any order, with a letter or without, "or" as a word or as the sign, ±.
+- It stays wrong with a value missing, added, off by one or of the other sign; with "and" in a set; with two letters; as an interval, an inequality or ≠; with a point's numbers changed over, or its letters.
+- Work left to do is still not an answer: `-7 ± 1` for {-8, -6} is wrong, as `{-7+1, -7-1}` is today.
+- Typed by keyboard into the app's own boxes at 1366 by 768, sealed: `x=-8 or x=-6` turns into the sign the patch reads, and is right in a lesson and on My Math Path. 13 faults of mine in the code, each red. 338 near test files, 3,882 pass, 0 fail.
+
+**What to correct on the lane's page, and what the owner should be told.** The page says that a form the question asks for is untouched. That is true of exact values, simplest form and decimal places. It is not true of the words "as a set", "in braces" and "as an ordered pair". Of the questions whose marking would change, these ask for the form in words: 38 of 61 with a set and 25 of 93 with a point in lessons and My Math Path, and every one of the test questions.
+
+**Owner (AC1, AC3), in plain words:** when a question says "write it as a set" or "as an ordered pair", should the right numbers without the braces or brackets still be marked right? And is the answer the same on a test?
+
+**Three small things, none a reason to wait.**
+
+- A school keyboard has no ± key. `+-5` is not read, so AC2's yes would help only a student who finds the sign.
+- One My Math Path question has three boxes for ordered pairs that do not say so in their settings; `1, 1` for (1, 1) stays wrong there.
+- The letter is not compared with the question's: `y = -8 or y = -6` is right where the question asks for x.
+
+**Patch 2, off.** 8,766 answers of my own to the 51 equations of the lessons and 298 made up: the same as on patch 1. The site is the same in every file.
+
+**Patch 2, on.** Every right form becomes right and nothing wrong does: braces with a value off, missing, added or of the other sign; `³` for `²`; `2,026` for 2025; a wrong decision beside a right side. None goes down. In a list `2,025` is still 2 and 25. The join with the trial's 57m keeps both: with 57m's line put back as it was, four of its own tests go red. Eight faults of mine in the patch's own lines, each red. 62 near test files, 883 pass, 0 fail. On screen at 1366 by 768, sealed, on a test page: `y²`, `{-1, 4}` and `{4}` open the two checks and are told Correct; `{-1, 5}` is not.
+
+**The list, a first sample.** I worked 35 rows of W1 to W5 by hand from the question: each key is right, and each form it names is the same answer. The rest of the list I have not read yet.
+
+**Not run by me:** the whole suite, emulators, tests/tools for patch 1, CI's browser jobs, and the older base's marking (I marked on the trial's trees). **Owed by the lane:** the browser jobs and the two emulator suites for 1; the whole suite for 2. A stored grade is not marked again by either.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
