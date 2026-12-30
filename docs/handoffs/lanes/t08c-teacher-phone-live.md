@@ -53,7 +53,7 @@ Hashes, trees and what is withdrawn: the README of `slice-patches/t08c-teacher-p
 
 - **Off:** each of the seven trees was built, and each is the launch line's build byte for byte. **First load** 133,820 / 628,908 / 758,421, change 0 / 0 / 0. **Ledger** 0 and **lint** 0 at each.
 - **On, at 601, 768 and 1366:** the same pictures off and on. Files, Attendance, Conduct and the Live room were compared again on the new cuts; the others on the cuts before, whose stylesheets have not changed since (C7's rules for Class settings excepted, compared again). Schedule at 601 and Sync at 1366: see the README; Sync comes out as either of two pictures one shade apart, off and on alike.
-- **Breaks by hand:** 36 on these cuts and the ones before, all red but two: one broke a line that did nothing, now removed; one showed a missing case (a long name), now in the check and red.
+- **Breaks by hand:** 46 on these cuts and the ones before (some on lines since replaced), all red but two: one broke a line that did nothing, now removed; one showed a missing case (a long name), now in the check and red.
 - **LC5's fix:** 12 findings before, none after, at 390, 360 and 700 wide; at 768 and 1366 the same pictures; 3 breaks, 3 red; near tests 73 of 73; ledger 0; first load 0 / 0 / 0. It adds two lines of style to files the new view and TEAMS fetch after opening.
 - **One red not explained for certain:** Failure notices at 360 once did not say the same words as on a laptop, and did in every later run. It was probably still loading; the check now waits up to ten seconds.
 - **Left as they are:** the bell times' table (W7), Google Classroom, Math Tools, Path Simulator, Demo.
