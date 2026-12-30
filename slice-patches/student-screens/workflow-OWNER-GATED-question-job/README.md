@@ -21,8 +21,15 @@ it no longer says to run even if a step before it failed. If it outgrows its job
 ## Minutes
 
 **On this lane's machine, undivided:** 2,127 and 2,169 seconds of steps on two trees (36 minutes), the question frame
-check 1,059 and 1,069 of them. **Divided: being timed now** (30 December, 23:02 UTC, sealed rig, tree `33a7742af94e`);
-the times go here.
+check 1,059 and 1,069 of them. **Divided**, the two side by side
+(30 December, 23:02 to 23:22 UTC, sealed rig, no alarm, tree `33a7742af94e`): `pass3-student-screens` 19 minutes 32
+seconds, `pass3-student-question` 18 minutes 12 seconds.
+
+**One step failed in that run, and is to be run again before this is called ready:** the closing notice and closed screen
+(`maintenanceNotice`), in `pass3-student-screens`: on the phone the closed screen did not come within 30 seconds. The nine
+others and the question frame check passed. The same step passed in all three undivided runs. It starts its own server,
+and its commands and settings are not changed here. The cause is not known yet. It stopped early, so a full run of that
+job is about half a minute longer than the time above.
 
 **On CI's own machine** (eight runs of 28 to 30 December, before the four new steps): the question frame check 542 to 795
 seconds, the other six together 561 to 626, setting up 38 to 65. The four steps the launch list adds
