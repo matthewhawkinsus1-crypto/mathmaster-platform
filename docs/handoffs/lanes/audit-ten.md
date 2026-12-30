@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| An unfinished answer uses no try, six patches on `c24eba13a39c`, end tree `82f7d707b07c`: 1, 2, 4 and the server half of 5 | **TAKE, switch off**, on the lane's full runs | Three things are owed before the switch goes on. 2 waits for the owner's word on one sentence. The screens are audit eight's. |
 | The after-release set, second cut, patches 1 to 10 on `6d31bab28`, end tree `b235a85265a3`; with the second count `5ebb3420c8e0` | **TAKE**, all ten and both counts, on a clean full run | 7 is `031016c31e54`, 7b `60808a3f7cef`, 10 is new, `b7e6e30b49d9`. The other sums are the ones already read. |
 | TEST-SERVER-MARKED-ONLY `409363907d54`, WRITE-IT-AS-A-ROOT `790ba1a5eabb`, CORRECTIONS-ON-HOLD `7c5d602c645c`, on `5e8730b0c765` | **TAKE**, all three, on the lane's full run | The second and third still need the owner's yes. The first and second are the site, the third is Functions. |
 | The after-release set, patches 1 to 9 on `4be36a3b6`, end tree `547d670380e0` | Replaced by the second cut above | One line to follow for the inverse lab. The owner's yes for every one but row 324. Functions with or before Hosting. |
@@ -1385,6 +1386,35 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## An unfinished answer uses no try (30 December): TAKE, switch off; three things owed before it goes on
+
+Folder `slice-patches/unfinished-answer` at `e514c56a3`, on `c24eba13a39c`. Mine: 1, 2, 4 and the server half of 5.
+
+- **Rebuilt:** sums and all six trees are as stated. The ledger is 0 after each of 1 to 5, and 0 over the whole set. 6 alone exits 1, as its page says: it counts from the base. No test is lost: three names change, each for the same check of who asks the rule.
+- **Switch off, the build is the same** as the base in all 784 file names, apart from the build's own date and commit.
+
+**Owed before the switch goes on**
+
+1. **"No corners" from an older screen is refused.** In build-each-inequality with the corners asked, a region with none is finished by pressing that there are none. Only the new screen sends that word, and the server goes live first. Until the page is loaded again, a right and complete answer is handed back every time. Shown on the real submit function: refused as unfinished; with the new word, accepted at 100. The server could let that one part pass when the word is missing, right or wrong. The lessons in this repository all have corners; a teacher's own may not.
+2. **The close's mark outlives a new version on a DOL.** A DOL replacement sets the tries back to 0 and keeps `markedUnfinishedAtClose`. The first answer to the fresh version, right or wrong, is then read as "marked unfinished" and left out of the skill record. Clear the mark when a question is replaced.
+3. **The join with ROW-556.** There the inverse lab takes 1/2 as the chosen x. This rule reads x with `Number`, so with x = 1/2 and an empty inverse box it says "finished", and a try is used. With `2/` as x it names nothing. Read x as the lab does (`inverseLabInputNumber`). Otherwise the two sets join: only three ledger records conflict, and 54 related tests pass on the join.
+
+**The lane's three questions**
+
+- **Excluded values left blank count as an answer: right.** The screen tells the student to leave it blank when there are none, and it is never named when blank, so nothing is given away.
+- **The close: right.** It marks only with no try used, never a blank, and only for an assignment that closed after the switch's date. It writes no skill or mistake record, and the question does not count as done for classwork.
+- **The second button's mark: right.** A blank answer that carries it is still blank. On My Math Path it only skips the check for missing parts, and the missing parts are marked wrong.
+  - **To know:** that skip is in the marking code that a secure Test and a Live Challenge also use, and the design says neither changes. No screen there sends the mark, and it earns nothing. Better asked only on My Math Path and Corrections.
+
+**Is a finished answer ever called unfinished?** I recorded the tool work that the repository's own tests mark, 99,462 pieces in 14 tools, and asked the new rule about each. Of the 75,485 right ones, only four kinds were called unfinished:
+
+- no corners, above;
+- "none of these" in the Sign and Solution Analyzer with its button not pressed, which the grader also calls incomplete;
+- a question with a broken point in it;
+- place-a-point, which was my own script with that switch off. With it on, 0 of 309.
+
+**What I ran on `82f7d707b07c`:** 6,107 related tests, 0 fail; lint 0; twelve faults planted, all red. **Emulator, which the lane could not run:** 394 tests of the functions that take answers and 54 of My Math Path, all passing with the switch off and again with it on. Also an unfinished answer through the real submit function: no try and nothing written with the switch on; one try with it off. **Not run:** the whole suite (the lane's is going), a browser.
 
 ## The after-release set, second cut (30 December): TAKE
 
