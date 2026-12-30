@@ -8,7 +8,7 @@
 
 ## Where it stands: 30 December, late evening
 
-You said yes to Q783 to Q788, Q824 to Q833, Q835, and Q886 to Q888. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
+You said yes to Q783 to Q788, Q824 to Q833, Q835, and Q886 to Q889. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
 
 | | What | Patch (`slice-patches/`) | Its switch |
 |---|---|---|---|
@@ -25,6 +25,17 @@ You said yes to Q783 to Q788, Q824 to Q833, Q835, and Q886 to Q888. Everything b
 ### The weekly count is by hand for the pilots (Q825)
 
 Each pilot's week is counted and stored by hand, each Monday, with a command you run (Q835; `pilot-7-monday-command`). Run plainly, it says what it would store, in counts, and changes nothing. A second command stores it and keeps a receipt. There is no scheduled job. Starting a pilot, once for each, is a command of the same kind (Q888; `pilot-8-start-a-pilot`). **The Monday job is built before a third district starts a pilot.** The reminder is at the foot of `docs/plans/pilot-teacher-steps.md`.
+
+### A student who changes class: one exception (Q889)
+
+A teacher's version of the report shows a student only from the week they joined the class (D10). **You allowed one exception:** if the class they came from was given the same start check, the new teacher sees that student's start check score from before they joined. That one score only. Weeks, answers and finished work from the earlier class stay unseen.
+
+### The two releases
+
+- **Release 1:** minutes on My Math Path, the days opened, and the command that turns on keeping every answer.
+- **Release 2, alone:** the pilot report, the two checks, growth, the Monday command and the command that starts a pilot. `pilotReport` stays off; turning it on for the pilot district is one more line with its own yes and release.
+
+The patches in that order, with sums: `slice-patches/pilots-in-order`. This replaces the tables at the foot of this page where they differ.
 
 ### Two dates for a study's data
 

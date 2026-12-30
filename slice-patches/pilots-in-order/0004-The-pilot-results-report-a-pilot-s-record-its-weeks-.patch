@@ -1,7 +1,7 @@
-From 7471743f8d189c43dc80a43c479a4ce5dda18521 Mon Sep 17 00:00:00 2001
+From 6ef647e79de6aedc462304f258ae62cb91f6dbf8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 20:50:55 +0000
-Subject: [PATCH 2/8] The pilot results report: a pilot's record, its weeks and
+Subject: [PATCH 4/8] The pilot results report: a pilot's record, its weeks and
  the report
 
 Three functions behind pilotReport, off for every district, with no screen and
@@ -108,17 +108,17 @@ index 3f1b1a7f57..7f1443b5a4 100644
    firestore-certifications-classes:
      if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-classes,') }}
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index fa7653c03a..d2106dec61 100644
+index 882a6db0dc..e695a97e0d 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database.
  
  ## Summary
  
--- **179 collections** in all: **164 belong to a district** and **15 belong to the platform**.
--- **112 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 109; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
-+- **182 collections** in all: **167 belong to a district** and **15 belong to the platform**.
-+- **113 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 110; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
+-- **180 collections** in all: **165 belong to a district** and **15 belong to the platform**.
+-- **113 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 110; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
++- **183 collections** in all: **168 belong to a district** and **15 belong to the platform**.
++- **114 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 111; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
  - **No platform collection holds a student's personal data.** A test fails if that stops being true.
  - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
  
@@ -126,8 +126,8 @@ index fa7653c03a..d2106dec61 100644
  - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
  - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
  
--## A district's collections (164)
-+## A district's collections (167)
+-## A district's collections (165)
++## A district's collections (168)
  
  | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
  | --- | --- | --- | --- | --- |
@@ -1834,7 +1834,7 @@ index 95b032031d..8d51bf2bdb 100644
      "test:district-guard:emulator": "firebase emulators:exec --only firestore --project demo-district-guard --config tests/integration/districtGuard/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtGuard/*.test.mjs\"",
      "test:district-backfill:emulator": "firebase emulators:exec --only firestore,auth --project demo-district-backfill --config tests/integration/districtBackfill/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtBackfill/*.test.mjs\"",
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index ab46ed5ac0..6103d4ac4e 100644
+index 7f3d468713..88d631e30c 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
 @@ -36,6 +36,9 @@ export const RETENTION_NOTES = Object.freeze({
@@ -1847,7 +1847,7 @@ index ab46ed5ac0..6103d4ac4e 100644
    liveSpotlightFrames: 'Deleted automatically when they expire; a scheduled job checks every five minutes (deleteExpiredStudentSpotlightFrames).',
    platformHealthDaily: 'Kept 30 days, then deleted automatically (prunePlatformHealth).',
    platformHealthReporters: 'Kept 2 days, then deleted automatically (prunePlatformHealth).',
-@@ -392,6 +395,30 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+@@ -393,6 +396,30 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
      readFrom: 'functions/shared/sharedSettingsDocs.mjs',
      confirmed: true,
    },
@@ -3255,7 +3255,7 @@ index d0625fdfaf..f30e48c3c2 100644
 +  assert.ok(JSON.stringify((await db.doc(members).get()).data()).includes(STUDENT), 'and still in the pilot');
 +});
 diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
-index 77acb627f8..23436d4a5d 100644
+index e5a6cc9f50..276831fc09 100644
 --- a/tests/integration/studentDeletion/studentDeletionSeed.json
 +++ b/tests/integration/studentDeletion/studentDeletionSeed.json
 @@ -373,6 +373,26 @@
@@ -3419,10 +3419,10 @@ index 1d60a743d9..9b1f0e09c0 100644
    assert.equal(plain.features.aiLessonImport, false);
    assert.equal(districtFeatureOn('aiLessonImport', plain), false);
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
-index 62015bb4b0..be15e6f5ee 100644
+index 79749b01f8..ad480cf271 100644
 --- a/tests/platform/districtStamping.test.mjs
 +++ b/tests/platform/districtStamping.test.mjs
-@@ -677,6 +677,7 @@ const NOT_WIRED = Object.freeze({
+@@ -678,6 +678,7 @@ const NOT_WIRED = Object.freeze({
    'functions/lib/scheduledRunRecord.js': 'Its one create is `ref.create(record)`, the record stamped by stampDistrict with the district of the pass it records, which withEachDistrict names (no caller to ask). Proven by tests/platform/scheduledRunRecord.test.mjs.',
    'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
    'functions/lib/aiSpend.js': 'Takes the stamp as an argument: every create and set is `stamp(ref, record)` with the record already naming its district, and the caller (a function behind aiLessonImport) fetches `districtStampFor(request.auth)` and hands it in. Tested with and without a stamp, against the real database (tests/integration/lessonImport).',
@@ -4773,10 +4773,10 @@ index a4f4e9fe20..261c703e5e 100644
    "familyOutreachSettings": "a teacher's outreach settings",
    "latePassClassPolicies": "a class's late-pass policy",
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
-index 74bc59b695..4684ea13d4 100644
+index b350203b01..aea503104f 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
 +++ b/tests/platform/tenancy/tenancyInventory.mjs
-@@ -231,6 +231,12 @@ export const TENANCY_COLLECTIONS = Object.freeze({
+@@ -233,6 +233,12 @@ export const TENANCY_COLLECTIONS = Object.freeze({
    districts: 'districtRecord',
    'districts/settings': 'districtRecord',
    'districts/status': 'districtRecord',
@@ -4789,7 +4789,7 @@ index 74bc59b695..4684ea13d4 100644
  
    // platform (15)
    adminControl: 'platform',
-@@ -323,7 +329,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+@@ -325,7 +331,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
      checkPracticePassUse closeLiveChallengeRound closeOverdueLiveChallengeRounds combineStudentAccounts
      commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade countReleasedResults
      commitTeacherQuestionRepair configureLiveChallengeExperience confirmGradeTransferUploaded
@@ -4798,7 +4798,7 @@ index 74bc59b695..4684ea13d4 100644
      createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun discardLessonImport draftAssignmentFromLesson
      drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
      expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
-@@ -334,7 +340,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+@@ -336,7 +342,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
      getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
      getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
      getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
@@ -4807,7 +4807,7 @@ index 74bc59b695..4684ea13d4 100644
      getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
      getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation getTestItemAnalysis
      getWeeklyPathClassroomSync gradeChallengeDryRunResponse gradeTestCyclePreviewItem
-@@ -376,7 +382,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+@@ -378,7 +384,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
      setTeamsSyncRemoval setTeamsSyncRoute setTeamsSyncSections setTeamsSyncSelection
      setTestCycleReducedItems setWeeklyPathClassroomSync shadowAssignmentKeys
      stampCreatedAskTeacherQuestion startLessonImport startLiveChallenge
@@ -4832,7 +4832,7 @@ index eae3810a8b..d95836b321 100644
    assert.equal(isDistrictCollection('neverHeardOfIt'), false);
    assert.ok(DISTRICT_COLLECTIONS.includes('grades') && !DISTRICT_COLLECTIONS.includes('pathQuestionBank') && !DISTRICT_COLLECTIONS.includes('settings'));
 diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
-index 65ab660c28..c159375aec 100644
+index 19dae91216..25706bd905 100644
 --- a/tests/rules/districtIsolationMatrix.enforced.expected.json
 +++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
 @@ -2114,6 +2114,135 @@
@@ -4972,7 +4972,7 @@ index 65ab660c28..c159375aec 100644
        "scope": "districtRecord",
        "get": {
 diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
-index a3a69a5960..9b6a09d87c 100644
+index 2f818f566e..92efaa8e4d 100644
 --- a/tests/rules/districtIsolationMatrix.expected.json
 +++ b/tests/rules/districtIsolationMatrix.expected.json
 @@ -2114,6 +2114,135 @@
@@ -5112,7 +5112,7 @@ index a3a69a5960..9b6a09d87c 100644
        "scope": "districtRecord",
        "get": {
 diff --git a/tests/rules/helpers/districtIsolationSeeds.mjs b/tests/rules/helpers/districtIsolationSeeds.mjs
-index e7effe475a..fea8bfdb89 100644
+index a842b147da..c7a3693e4c 100644
 --- a/tests/rules/helpers/districtIsolationSeeds.mjs
 +++ b/tests/rules/helpers/districtIsolationSeeds.mjs
 @@ -388,6 +388,11 @@ export const ISOLATION_SEEDS = Object.freeze({

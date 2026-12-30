@@ -1,7 +1,7 @@
-From ed29751a1e163c458a4c16782c5ef9d963e10ff7 Mon Sep 17 00:00:00 2001
+From 0de5a9fec34707f7b17923a375220acc7939048c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 21:51:58 +0000
-Subject: [PATCH 7/8] Which days a student opened MathMaster, behind its own
+Subject: [PATCH 2/8] Which days a student opened MathMaster, behind its own
  switch
 
 One record for a student on a school day: the day and the website's version,
@@ -59,17 +59,17 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 tests/platform/studentUseDays.test.mjs
 
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index e2691de677..9c2dfee67c 100644
+index fa7653c03a..882a6db0dc 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database.
  
  ## Summary
  
--- **182 collections** in all: **167 belong to a district** and **15 belong to the platform**.
--- **113 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 110; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
-+- **183 collections** in all: **168 belong to a district** and **15 belong to the platform**.
-+- **114 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 111; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
+-- **179 collections** in all: **164 belong to a district** and **15 belong to the platform**.
+-- **112 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 109; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
++- **180 collections** in all: **165 belong to a district** and **15 belong to the platform**.
++- **113 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 110; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
  - **No platform collection holds a student's personal data.** A test fails if that stops being true.
  - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
  
@@ -77,12 +77,12 @@ index e2691de677..9c2dfee67c 100644
  - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
  - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
  
--## A district's collections (167)
-+## A district's collections (168)
+-## A district's collections (164)
++## A district's collections (165)
  
  | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
  | --- | --- | --- | --- | --- |
-@@ -165,6 +165,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+@@ -162,6 +162,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
  | `studentSessionSummaries` | A summary of one student work session on one assignment: time active, questions answered and correct, focus losses. Record id: session key (student + assignment + start time). | name, ID, work, grades | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `studentSubmissionReceipts` | A receipt that one submitted action from a student's device was received and how it was handled, with the answer itself when it arrived after the close and waits for the teacher, or the teacher did not count it. Record id: studentId__actionId. | ID, work | class id; the email of the teacher who decided a late answer | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `studentSupportEvents` | One support or intervention event about a student: a platform signal, a teacher note, an attendance or integrity record. Record id: random id. | name, ID, work, messages | teacher emails; teacher summary and note; attendance and integrity incidents | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
@@ -533,10 +533,10 @@ index 0000000000..ab666b30a6
 +  websiteVersion: websiteVersionOf(websiteVersion),
 +});
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index 5fe45f3882..5bd4abbc8b 100644
+index ab46ed5ac0..7f3d468713 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
-@@ -44,6 +44,7 @@ export const RETENTION_NOTES = Object.freeze({
+@@ -41,6 +41,7 @@ export const RETENTION_NOTES = Object.freeze({
    platformHealthReporters: 'Kept 2 days, then deleted automatically (prunePlatformHealth).',
    presence: 'Deleted automatically a few minutes after the student stops being active (expireStaleStudentPresence).',
    scheduledJobRuns: 'Kept 14 days (expireAt), then deleted by a time-to-live policy. The policy is deployed apart from the code (firestore.indexes.json); until it is, records are kept.',
@@ -544,7 +544,7 @@ index 5fe45f3882..5bd4abbc8b 100644
    studentGoalWords: 'Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal\'s end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14).',
  });
  
-@@ -1203,6 +1204,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+@@ -1176,6 +1177,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
      readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
      confirmed: true,
    },
@@ -702,10 +702,10 @@ index 97ed980326..c46aea34cb 100644
      const after = await snapshot();
      assert.deepEqual(after['ahreduce-later'], before['ahreduce-later']);
 diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
-index 23436d4a5d..276831fc09 100644
+index 77acb627f8..e5a6cc9f50 100644
 --- a/tests/integration/studentDeletion/studentDeletionSeed.json
 +++ b/tests/integration/studentDeletion/studentDeletionSeed.json
-@@ -2114,6 +2114,17 @@
+@@ -2094,6 +2094,17 @@
     "summary": "Needed help with slope"
    }
   },
@@ -890,7 +890,7 @@ index 5c9dddae12..088337fcd8 100644
    const db = endedSchool();
    const exportDir = await exportOf(db);
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
-index be15e6f5ee..ad480cf271 100644
+index 62015bb4b0..79749b01f8 100644
 --- a/tests/platform/districtStamping.test.mjs
 +++ b/tests/platform/districtStamping.test.mjs
 @@ -225,6 +225,7 @@ const WIRED = Object.freeze({
@@ -1001,7 +1001,7 @@ index 0000000000..92fa759f5b
 +  assert.match(source, /httpsCallable\(functions, 'syncStudentGrowthRewards'\)\(\{ websiteVersion: getMathMasterBuildInfo\(\)\.gitSha \}\)/);
 +});
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
-index 4684ea13d4..aea503104f 100644
+index 74bc59b695..b350203b01 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
 +++ b/tests/platform/tenancy/tenancyInventory.mjs
 @@ -176,6 +176,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
@@ -1014,10 +1014,10 @@ index 4684ea13d4..aea503104f 100644
    scheduledJobRuns: 'district',
    studentCcmrPlans: 'district',
 diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
-index c159375aec..25706bd905 100644
+index 65ab660c28..19dae91216 100644
 --- a/tests/rules/districtIsolationMatrix.enforced.expected.json
 +++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
-@@ -6801,6 +6801,49 @@
+@@ -6672,6 +6672,49 @@
          "signedOut": { "districtA": "refused", "districtB": "refused" }
        }
      },
@@ -1068,10 +1068,10 @@ index c159375aec..25706bd905 100644
        "scope": "district",
        "get": {
 diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
-index 9b6a09d87c..92efaa8e4d 100644
+index a3a69a5960..2f818f566e 100644
 --- a/tests/rules/districtIsolationMatrix.expected.json
 +++ b/tests/rules/districtIsolationMatrix.expected.json
-@@ -6801,6 +6801,49 @@
+@@ -6672,6 +6672,49 @@
          "signedOut": { "districtA": "refused", "districtB": "refused" }
        }
      },
@@ -1122,10 +1122,10 @@ index 9b6a09d87c..92efaa8e4d 100644
        "scope": "district",
        "get": {
 diff --git a/tests/rules/helpers/districtIsolationSeeds.mjs b/tests/rules/helpers/districtIsolationSeeds.mjs
-index fea8bfdb89..c7a3693e4c 100644
+index e7effe475a..a842b147da 100644
 --- a/tests/rules/helpers/districtIsolationSeeds.mjs
 +++ b/tests/rules/helpers/districtIsolationSeeds.mjs
-@@ -438,6 +438,7 @@ export const ISOLATION_SEEDS = Object.freeze({
+@@ -433,6 +433,7 @@ export const ISOLATION_SEEDS = Object.freeze({
    'studentAccountMerges/parts': generic(SERVER_ONLY),
    studentAliases: generic(SERVER_ONLY),
    studentAnswerHistory: generic(SERVER_ONLY),

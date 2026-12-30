@@ -1,7 +1,7 @@
-From 5951e3f79b355fd744660f4ca4711dce5658ea99 Mon Sep 17 00:00:00 2001
+From 38b37d07c1e2c0c717c21a4b4fabadc3da847878 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:30:19 +0000
-Subject: [PATCH 4/8] The pilot report's growth between the start check and the
+Subject: [PATCH 6/8] The pilot report's growth between the start check and the
  end check
 
 Counted once when the pilot is over, for the students who took both, and
@@ -37,7 +37,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 tests/platform/pilotGrowth.test.mjs
 
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index 36d8e88cdd..e2691de677 100644
+index 4d6dbe9c07..9c2dfee67c 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -69,7 +69,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
@@ -688,10 +688,10 @@ index 5520dfad28..4c63cab7ec 100644
 +  // Growth (pilotGrowth.mjs), the pilot's own figures alone: no class is named.
 +  ...(report.growth ? { growth: { note: report.growth.note, pilot: report.growth.pilot } } : {}) });
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index f9c3368105..5fe45f3882 100644
+index 554fe0b6ce..5bd4abbc8b 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
-@@ -396,7 +396,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+@@ -397,7 +397,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
      confirmed: true,
    },
    'districts/pilots': {

@@ -1,7 +1,7 @@
-From 067c3a967664b9d8d6a95cea5272a8a20a170921 Mon Sep 17 00:00:00 2001
+From 0ed0a16f4dafc47454b2b424f5a1e3c9ebf9209e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:11:17 +0000
-Subject: [PATCH 3/8] The pilots' start check and end check
+Subject: [PATCH 5/8] The pilots' start check and end check
 
 An assessment a teacher can make a start check or an end check, behind
 pilotReport, off for every district. Its score is in no gradebook and no send;
@@ -117,7 +117,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 tests/platform/testCycleChecks.test.mjs
 
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index d2106dec61..36d8e88cdd 100644
+index e695a97e0d..4d6dbe9c07 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -43,7 +43,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
@@ -129,7 +129,7 @@ index d2106dec61..36d8e88cdd 100644
  | `authThrottle` | A counter of recent failed sign-in attempts for one student account, with a lock-out time. Record id: student_ + student id (uppercased). | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `classJoinCodes` | A six-character code a teacher issued so students can join one class; holds the class id, name and period. Record id: the join code. | none | uid of the teacher who created it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `classPointAccounts` | One student's Class Points wallet for one class: the current balance. Record id: length:studentId:classId. | ID, grades | teacher emails authorised to see it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
-@@ -179,7 +179,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+@@ -180,7 +180,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
  | `teamsSyncClasses/reportCard` | A copy of one TEAMS section's report card: each student's posted marking period, exam, semester and final grades. Record id: derived from class id + TEAMS section. | ID, grades | likely student names and SIS ids as shown in TEAMS | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `teamsSyncLedger` | A record of what MathMaster wrote to TEAMS for one lesson section of one class. Record id: derived from class id + section key. | ID, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `teamsSyncTargets` | One set of grades that Grade Transfer published for the extension to send to TEAMS, for one lesson section of a class. Record id: derived from class id + target key. | ID, grades | district SIS ids; teacher who published | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
@@ -1770,10 +1770,10 @@ index 800c8c58a8..a38373529a 100644
      throw new HttpsError("failed-precondition", "An external-original assessment opens retest sessions from the original scores you enter. Use \"Open secure Retest sessions\".");
    }
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index 6103d4ac4e..f9c3368105 100644
+index 88d631e30c..554fe0b6ce 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
-@@ -188,7 +188,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+@@ -189,7 +189,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
      confirmed: true,
    },
    assignments: {
@@ -1782,7 +1782,7 @@ index 6103d4ac4e..f9c3368105 100644
      keyedBy: 'random assignment id',
      studentData: ['ids', 'messages'],
      other: 'teacher identity; legacy per-student fields (deadlines, extensions, excusals, extra attempts, and a recovery audit with the teacher’s typed reason) may remain until the privacy migration strips them; answer keys until the key split completes',
-@@ -1428,7 +1428,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+@@ -1437,7 +1437,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
      confirmed: true,
    },
    testCycleAnswerReleases: {

@@ -1,7 +1,7 @@
-From df58e82d123b9c85ddc61d2b791cd7d7732131b1 Mon Sep 17 00:00:00 2001
+From abe43daae81b1a8390e7d9154b6913f0491420ea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 21:23:23 +0000
-Subject: [PATCH 8/8] A terminal tool for the switches that keep every answer
+Subject: [PATCH 3/8] A terminal tool for the switches that keep every answer
 
 Reads what is on now. A change is a dry run first, one switch at a time, with
 a receipt and a line in the audit log.
@@ -386,7 +386,7 @@ index 0000000000..a6f48c957e
 +  assert.deepEqual(await deploymentProblems({ ...live, execute: false, fetchImpl: answering('d'.repeat(40)) }), []);
 +});
 diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
-index 6b95d11e6d..23d2764790 100644
+index e892ff54a4..b2c1102053 100644
 --- a/tests/platform/operatorToolConfirmProject.test.mjs
 +++ b/tests/platform/operatorToolConfirmProject.test.mjs
 @@ -22,6 +22,7 @@ const WRITES = {
@@ -398,7 +398,7 @@ index 6b95d11e6d..23d2764790 100644
    'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
    'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
-index fd7bad3bca..6ba63c6d4a 100644
+index 11633e24d4..3360448991 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs
 +++ b/tests/platform/operatorToolDefaults.test.mjs
 @@ -88,6 +88,7 @@ export const OPERATOR_TOOLS = Object.freeze({
@@ -407,8 +407,8 @@ index fd7bad3bca..6ba63c6d4a 100644
    'scripts/set-district-messaging-switches.mjs': 'refuses',
 +  'scripts/set-student-data-capture.mjs': 'refuses',
    'scripts/write-demo-people.mjs': 'refuses',
-   'scripts/store-pilot-weeks.mjs': 'refuses',
-   'scripts/start-pilot.mjs': 'refuses',
+ });
+ const NOT_RUN = Object.keys(OPERATOR_TOOLS).filter((file) => OPERATOR_TOOLS[file].endsWith(': not run'));
 -- 
 2.43.0
 

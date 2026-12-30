@@ -11,7 +11,7 @@
 1. The first run says what the record would hold, in counts, and writes nothing. The forms of the command are at the top of `scripts/start-pilot.mjs`.
 2. The same command with `--execute`, the plan's code, your name and a folder for the receipt writes it.
 
-- **The record cannot be changed afterwards,** and the first run says so. A correction is a new pilot that names the one it replaces, with a reason.
+- **The record cannot be changed afterwards,** and the first run says so. A correction is a new pilot that names the one it replaces, with a reason. The reason is kept as typed, so put no person's name in it.
 - **It says counts only:** "class-2: about 15 students now". A class under 10 is said to be one whose weeks would print "not shown". Class IDs are said only when asked, or when one that was typed is wrong.
 - **It refuses** a class that does not exist, is archived or is another district's. The function would take a mistyped class, and every week would then leave it out without a word.
 - It also refuses a skipped week that is not a Monday of the pilot, a pilot already written, and everything the Monday command refuses.

@@ -1,7 +1,7 @@
-From acea922ba3a4126351a35c66daaa0b5477d01ae3 Mon Sep 17 00:00:00 2001
+From cb7ffcb6cd645f4cff930689d36190d4900e0c62 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 23:13:54 +0000
-Subject: [PATCH 5/8] The Monday command: store a pilot's ended weeks from the
+Subject: [PATCH 7/8] The Monday command: store a pilot's ended weeks from the
  terminal
 
 Reads and says what it would store unless told to write. It runs the same code
@@ -718,10 +718,10 @@ index 0000000000..454a474267
 +  assert.ok((await db.doc(PLACE).get()).data().growth);
 +});
 diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
-index e892ff54a4..9f042896b1 100644
+index b2c1102053..e0270efef3 100644
 --- a/tests/platform/operatorToolConfirmProject.test.mjs
 +++ b/tests/platform/operatorToolConfirmProject.test.mjs
-@@ -25,6 +25,7 @@ const WRITES = {
+@@ -26,6 +26,7 @@ const WRITES = {
    'write-demo-people.mjs': ['--execute', '--project', 'demo-x', '--input', out, '--operator-email', 'o@x.org', '--readiness', out, '--out', out, '--plan', 'p', '--operator', 'O', '--confirm', 'c'],
    'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
    'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
@@ -730,12 +730,12 @@ index e892ff54a4..9f042896b1 100644
  };
  
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
-index 11633e24d4..53eae60e41 100644
+index 3360448991..c8b69b2862 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs
 +++ b/tests/platform/operatorToolDefaults.test.mjs
-@@ -89,6 +89,7 @@ export const OPERATOR_TOOLS = Object.freeze({
-   'scripts/write-district-record.mjs': 'plan',
+@@ -90,6 +90,7 @@ export const OPERATOR_TOOLS = Object.freeze({
    'scripts/set-district-messaging-switches.mjs': 'refuses',
+   'scripts/set-student-data-capture.mjs': 'refuses',
    'scripts/write-demo-people.mjs': 'refuses',
 +  'scripts/store-pilot-weeks.mjs': 'refuses',
  });

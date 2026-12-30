@@ -1,7 +1,7 @@
-From bf80d9e8caf229d0af75581a9d43677bbc2ead2e Mon Sep 17 00:00:00 2001
+From 3c9b16518755b5c6bcf5b8f49da94fb8a1ac2f48 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:52:02 +0000
-Subject: [PATCH 6/8] Start a pilot from the terminal
+Subject: [PATCH 8/8] Start a pilot from the terminal
 
 Says what the pilot's record would hold, in counts, and writes it only when
 told to. It writes what the function createPilot writes, and refuses a class
@@ -405,10 +405,10 @@ index 0000000000..fa89cbb48a
 +  assert.match(asked({ reason: 'x' }), /go together/);
 +});
 diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
-index 9f042896b1..6b95d11e6d 100644
+index e0270efef3..23d2764790 100644
 --- a/tests/platform/operatorToolConfirmProject.test.mjs
 +++ b/tests/platform/operatorToolConfirmProject.test.mjs
-@@ -26,6 +26,7 @@ const WRITES = {
+@@ -27,6 +27,7 @@ const WRITES = {
    'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
    'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
    'store-pilot-weeks.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--pilot', 'p', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
@@ -417,11 +417,11 @@ index 9f042896b1..6b95d11e6d 100644
  };
  
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
-index 53eae60e41..fd7bad3bca 100644
+index c8b69b2862..6ba63c6d4a 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs
 +++ b/tests/platform/operatorToolDefaults.test.mjs
-@@ -90,6 +90,7 @@ export const OPERATOR_TOOLS = Object.freeze({
-   'scripts/set-district-messaging-switches.mjs': 'refuses',
+@@ -91,6 +91,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/set-student-data-capture.mjs': 'refuses',
    'scripts/write-demo-people.mjs': 'refuses',
    'scripts/store-pilot-weeks.mjs': 'refuses',
 +  'scripts/start-pilot.mjs': 'refuses',
