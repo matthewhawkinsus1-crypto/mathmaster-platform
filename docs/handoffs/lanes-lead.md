@@ -167,6 +167,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 19:02 UTC: sweep of the lanes for one stopped on a question
+
+78 sessions: 9 running, 64 idle, 5 waiting to start, none failed. Six show a question as their last word; each is already on this board and none is new: the +1 on student Home and the contacts order (row 85, your call); the review page before a lesson is given (the finisher's, RC1 and RC2: it changes with no switch, recommended yes); P156, N71, N84; W1 and W2; E1 to E6; and track 19's LB1 (the owner runs the read-only command on its page, row 86). Track 10's lane also carries B3 (a small space under "Export all contact history" on a phone). No lane is stopped on a permission prompt. The five lanes that never started are tried again at the next sweep.
+
 ## 30 December 2026, 18:59 UTC: HOURLY SWEEP; track 18's fourth cut TAKE; track 10 patch 6 audit
 
 **Read.** Main `23f5bdcca7c9` (unchanged). Your pages at `1179588b23a0`: Q775 to Q777 yes noted; your ruling that moving examples, notes and "Watch it" ON are placed as their own step after the fourth is noted (it bears on track 14, whose pieces 2 and 3 exist for that step: detail with the owner). Your line's tip is now `73b01bb66e4b`; I have not yet seen the end to cut track 3 on posted; I look again each hour and when told.
