@@ -87,6 +87,10 @@ By hand: two imports in `TransformationsLab.jsx`, and the ledger records of `App
 **Waiting for the integrator and the owner's yes (Q746), not on the list:** CI runs the new views' screens, in place of row 45
 (`claude/lane-ci-repair` at `b33409bec`, `a6cb243e91f5`; audit eleven TAKE). It applies on the line's tip and after 45. It changes a workflow.
 
+**Waiting for the integrator's word, not on the list:** moving examples and notes 01 to 03, off (`claude/lane-demo-district-rehearsal` at `5752b8426`,
+`slice-patches/moving-notes-launch/`; audit four TAKE). Tried after 45: tree `e8cce7e568fe`, ledger 0, 562 related tests pass. By hand: the imports of
+`AssignmentHub.jsx`, two test lists (261 callables; the shared class filter's callers) and the ledger records beside them. Nothing from its `not-applied/`.
+
 **Left out:** first day 05 to 07 as first cut (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; 33 replaces them); track 3 (cut again after 33);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
 the integrator's to place). Row 35's `6f25abf7efde` and `566ca184d98d` are on this line already.
