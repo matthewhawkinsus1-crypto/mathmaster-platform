@@ -43,6 +43,12 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 
 **Not run yet:** the whole unit suite with 6 and 7, `tests/tools`, CI's other browser jobs, the emulator suites; 6 in Firefox, where it does nothing. Nobody has seen 2 or 3 in a real Safari.
 
+## 9, on board row 79 (the guided student demo, off)
+
+`9-GUIDED-DEMO-ANSWER-IN-SIGHT.patch`, sha256 `81c0415ca388e559154c51c98b1def2c068937b579abc7b7833cf7e2606e0120`. **It does not stand on the trial list alone:** its base is the walk tree `223c3cfe13e9`, which has row 79; end tree `689561dc1466`, ledger 0, built site byte for byte the same (750 files).
+
+At step 3 the open hint pushes the answer box under the window's edge and nothing is ringed: real Firefox at 1366x768, 3 of 3 (the Firefox half), and Chromium in a window 660 high. The guide scrolls to the box once, on a laptop only, never after it has been seen or the visitor has scrolled. Its check has a short laptop window more: red without the cure. **This cut has not been run in a browser yet**; the one before it was green on the laptops, and on a phone put the guide's card over the formula, so a phone is left as it was. Not audited.
+
 ## 8, asked for by the lanes lead: a check of CI's asks nobody outside (test only)
 
 `8-THE-PIN-CHECK-ASKS-NOBODY-OUTSIDE.patch`, sha256 `0dd73239d7f53b7c9f9aeca21628b7a07e8b021f692f6acfee6cfed345438246`. **One file for both:** on main `23f5bdcca7c9`, tree `e711c8bc2732`; on the integrator's posted end `ae1bfe9d3e2f`, tree `9101dae7abba`. NOT APPLIED; the integrator places it.

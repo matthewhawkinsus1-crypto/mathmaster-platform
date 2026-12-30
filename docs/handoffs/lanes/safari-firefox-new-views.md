@@ -4,6 +4,10 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 21:10 UTC: the Firefox half's walk is done; patch 9 cut, not yet run
+
+418 screens in each browser in CI's fonts, old and new views, Administration, both sizes, the new views also dark and at 200% text: no page error only Firefox has, nothing sideways, no missing words. Two small rows more, from Firefox's wider letters: the arrow of the keypad's "move out →" is cut at 390, and in the new teacher view's Setup at 1366 the last tab is out of sight and "Ctrl K" takes two lines. To be looked at. Patch 9, the guided demo: README.
+
 ## 2026-12-30, 21:05 UTC: the lead's two orders; the guided demo's cure; moving notes
 
 - **CI's student-runtime job, once, on the integrator's end `ae1bfe9d3e2f`:** PASS (988 s). Blocked calls to the live project: 2, one page, `toolFocusAndUndo.html?tool=representationMatch`.

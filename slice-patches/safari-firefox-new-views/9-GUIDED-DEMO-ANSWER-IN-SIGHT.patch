@@ -1,0 +1,158 @@
+diff --git a/docs/plans/switch-ledger/notes/guided-demo-answer-in-sight.md b/docs/plans/switch-ledger/notes/guided-demo-answer-in-sight.md
+new file mode 100644
+index 000000000..b6e106b89
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/guided-demo-answer-in-sight.md
+@@ -0,0 +1 @@
++The guided student demo, off. In Firefox at 1366x768, and in Chromium in a window 660 high, the open hint pushed the answer box under the edge and nothing was ringed. The guide scrolls to it once, on a laptop; never after it has been seen or the visitor has scrolled. A phone is as it was.
+diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json
+new file mode 100644
+index 000000000..085847783
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json
+@@ -0,0 +1,13 @@
++[
++{"key":"11f10ebb0dc007a9","at":"+98,5","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"39567c6f9d3eefda","at":"+56","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"5e2626292a0176d8","at":"+27","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"640d19ae6a47899e","at":"+95,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"a090ea3f4afb322e","at":"+12,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"c3a9adf4c7cc9e3a","at":"+38,3","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"c8fb721d5bece6f7","at":"+22","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"d2cd8916a6bb7fb1","at":"+18","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"db48fb7cc2426a1b","at":"+91,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"f7cfa53a53efd61e","at":"+108,7","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"fa527c7d6eafd585","at":"+80,7","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."}
++]
+diff --git a/src/components/demo/firstFive/FirstFiveGuide.jsx b/src/components/demo/firstFive/FirstFiveGuide.jsx
+index 7cfbfc46b..476c5c80e 100644
+--- a/src/components/demo/firstFive/FirstFiveGuide.jsx
++++ b/src/components/demo/firstFive/FirstFiveGuide.jsx
+@@ -9,19 +9,22 @@ import { FIRST_FIVE_STEPS, FIRST_FIVE_WORDS } from '../../../demo/firstFive/firs
+  * at nor, when there is room, the work. "Leave the guide" and Escape end it.
+  */
+ const GAP = 12;
++// Frames in which nothing has moved: the page has settled, about a third of a second.
++const SETTLED = 20;
+ const EDGE = 12;
+ // A question's Submit and tools: a column beside the work, or a bar under it.
+ const TOOLS = ['.mathmaster-desktop-action-bar', '.portrait-action-bar'];
+ 
+-const boxOf = (selectors) => {
++const partOf = (selectors) => {
+   for (const selector of selectors) {
+     for (const element of document.querySelectorAll(selector)) {
+       const { left, top, right, bottom } = element.getBoundingClientRect();
+-      if (right > left && bottom > top) return { left, top, right, bottom };
++      if (right > left && bottom > top) return { element, box: { left, top, right, bottom } };
+     }
+   }
+   return null;
+ };
++const boxOf = (selectors) => partOf(selectors)?.box || null;
+ 
+ /** Is the target really in sight? A part scrolled under the page's own bars gets no ring over them. The card may be over it. */
+ const inSight = ({ left, top, right, bottom }, selectors) => {
+@@ -32,6 +35,9 @@ const inSight = ({ left, top, right, bottom }, selectors) => {
+   });
+ };
+ 
++/** Is this a column of its own, which the card fits under? On a phone the task is as wide as the page. */
++const isColumn = (near, { width }) => Boolean(near) && near.right - near.left <= width * 1.5;
++
+ const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+ 
+ /**
+@@ -47,7 +53,7 @@ export const placeGuideCard = ({ target, near = null, keep = null, corner: keeps
+   const clampLeft = (left) => Math.max(EDGE, Math.min(left, view.width - width - EDGE));
+   const clampTop = (top) => Math.max(EDGE, Math.min(top, view.height - height - EDGE));
+   const corner = at(view.width - width - EDGE, view.height - height - EDGE);
+-  const nearIsColumn = near && near.right - near.left <= width * 1.5;
++  const nearIsColumn = isColumn(near, card);
+   const choices = [
+     nearIsColumn && at(near.left, Math.max(EDGE, near.bottom + GAP)),
+     keepsToCorner && corner,
+@@ -71,21 +77,41 @@ export default function FirstFiveGuide({ guide, onNext, onSkip }) {
+   useLayoutEffect(() => {
+     let frame;
+     let last = '';
++    let place = '';
++    // An open hint can push what to press out of sight. It is brought back once, when the step opens on it hidden:
++    // never after it has been seen, nor once the visitor has scrolled. Only where the card has a column of its own:
++    // on a phone it would then lie over the work.
++    let still = 0;
++    let seen = false;
++    const visitorScrolls = () => { seen = true; };
+     const measure = () => {
+       const card = cardRef.current?.getBoundingClientRect();
+       if (card) {
+         const { targets, near, corner } = FIRST_FIVE_STEPS[guide.step];
+-        const target = boxOf(targets);
++        const part = partOf(targets);
++        const target = part?.box || null;
+         const ring = target && inSight(target, targets) ? target : null;
+         const view = { width: document.documentElement.clientWidth, height: window.innerHeight };
+-        const next = { ring, card: placeGuideCard({ target: ring, near: near ? boxOf([near]) : null, keep: near ? boxOf(TOOLS) : null, corner, card, view }) };
++        const nearBox = near ? boxOf([near]) : null;
++        const next = { ring, card: placeGuideCard({ target: ring, near: nearBox, keep: near ? boxOf(TOOLS) : null, corner, card, view }) };
+         const key = JSON.stringify(next);
++        const where = JSON.stringify([key, target]);
++        still = where === place ? still + 1 : 0;
++        place = where;
++        if (ring) seen = true;
++        if (part && !seen && still === SETTLED && isColumn(nearBox, card)) { seen = true; part.element.scrollIntoView({ block: 'center' }); }
+         if (key !== last) { last = key; setSpot(next); }
+       }
+       frame = requestAnimationFrame(measure);
+     };
+     measure();
+-    return () => cancelAnimationFrame(frame);
++    window.addEventListener('wheel', visitorScrolls, { passive: true });
++    window.addEventListener('touchmove', visitorScrolls, { passive: true });
++    return () => {
++      cancelAnimationFrame(frame);
++      window.removeEventListener('wheel', visitorScrolls);
++      window.removeEventListener('touchmove', visitorScrolls);
++    };
+   }, [guide.step]);
+ 
+   // Escape is the guide's only when nothing on the page has an Escape of its own to answer.
+diff --git a/tests/browser/demoStudentFirstFive.mjs b/tests/browser/demoStudentFirstFive.mjs
+index 031640784..fb2dc2cac 100644
+--- a/tests/browser/demoStudentFirstFive.mjs
++++ b/tests/browser/demoStudentFirstFive.mjs
+@@ -3,7 +3,7 @@
+  * (src/components/demo/firstFive/), with its switch on
+  * (demoStudentFirstFive.vite.config.mjs; the app's own stays false).
+  *
+- * On a laptop and a phone, the path a visitor takes, and what the guide says:
++ * On a laptop, a short laptop window and a phone, the path a visitor takes, and what the guide says:
+  *   card      the sign-in names the teacher and class of the page it was opened from;
+  *   path      sign-in, Home, the hint, a wrong try, a right one, Home again
+  *             with a better grade, Grades, the end, and back to the demo;
+@@ -81,7 +81,7 @@ const openDemo = async (page) => {
+   await page.getByRole('button', { name: 'See what a student sees' }).waitFor();
+ };
+ 
+-for (const [size, viewport, mobile] of [['laptop', { width: 1366, height: 768 }, false], ['phone', { width: 390, height: 844 }, true]]) {
++for (const [size, viewport, mobile] of [['laptop', { width: 1366, height: 768 }, false], ['short laptop', { width: 1366, height: 660 }, false], ['phone', { width: 390, height: 844 }, true]]) {
+   const context = await newSchoolContext(browser, { viewport, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
+   const page = await context.newPage();
+   page.setDefaultTimeout(20000);
+@@ -150,6 +150,16 @@ for (const [size, viewport, mobile] of [['laptop', { width: 1366, height: 768 },
+   await seen(page, '.mathmaster-hint-panel button').click();
+   await step('answer', { ring: !mobile });
+   const field = seen(page, '.math-tool-workspace math-field');
++  // Once seen it is the visitor's page: scrolled away from, it is not pulled back.
++  if (size === 'short laptop') {
++    const from = (await field.boundingBox()).y;
++    await field.hover();
++    await page.mouse.wheel(0, -700);
++    await wait(300);
++    const left = (await field.boundingBox()).y;
++    await wait(900);
++    says('a visitor who scrolls away is left there', left > from + 40 && Math.abs((await field.boundingBox()).y - left) < 1, `${from}, ${left}, ${(await field.boundingBox()).y}`);
++  }
+   const submit = page.getByRole('button', { name: /^Submit/ }).locator('visible=true').first();
+   const type = async (value) => { await field.click(); await page.keyboard.press('Control+A'); await page.keyboard.type(value); await submit.click(); };
+   await type('29');
