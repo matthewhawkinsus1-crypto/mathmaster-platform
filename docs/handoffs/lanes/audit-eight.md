@@ -295,6 +295,16 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### "Practice", the first patch recut once more (`claude/lane-demo-district-rehearsal` at `17fea5d9a`): TAKE, in place of every earlier cut
+
+`PRACTICE-SPELLING` is now `683a54264c68`: tree `3bf75616ba67` on `d2f9ed119`. The second patch is the same file (`5ea8449adb66`): tree of the pair `93994c2ba334`. Ledger 0 for the pair, lint 0. The only difference from the last cut is one test file: a fingerprint and two comment lines.
+
+**A red I missed.** `assignmentAverageSecureAtMost.test.mjs` pins a fingerprint of what 600 made-up students are told and given. The last cut turned it red, and the lane's whole run found it. My 424 files did not include it: it reaches the changed files through a fixture and names none of them. From now on I also run the tests that pin a fingerprint.
+
+**Is it right to make the fingerprint again? Yes.** With my own script I wrote out everything it reads, before and after: 26,175,632 characters each. 4,702 differ, every one an "s" that became a "c", in three sentences. The old text with only that spelling changed is the new text exactly. So no score, level or grade in it moved.
+
+**Ran on the pair:** that test, the spelling test and the 12 other platform tests that look to pin a fingerprint: 241 tests, 0 red. **Not run:** the whole suites; the lane's run was still going.
+
 ### The four teacher and author sentences, a second patch on top (`claude/lane-demo-district-rehearsal` at `298eb0c58`): TAKE
 
 `PRACTICE-SPELLING-2-TEACHER` (`5ea8449adb66`), on top of the recut below (`8ae2e035fb85`): tree `8872a90e2f8b`, as stated. Ledger 0 for this patch and for the pair; lint 0.
