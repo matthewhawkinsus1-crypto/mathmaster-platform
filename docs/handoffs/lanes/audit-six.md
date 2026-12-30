@@ -21,6 +21,17 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## No exit ticket notice in the new view (polish fixes lane, 30 December)
+
+`slice-patches/new-student-view/after-44/14-NO-EXIT-TICKET-NOTICE.patch`, sha256 `5f8376fcdcb2`, tree `33e9fd2f3f1c`, and `15-RECORDS-IF-13-AND-14-GO-TOGETHER.patch`, `29eeaed6f9c9`, tree `d7127aae9dcd`, at `e1cedff39` after C22. Q821. Switch off. **TAKE WITH CHANGES.**
+
+- **To change: a second lesson's exit ticket can go unsaid.** The bar names one, the first to close, and any exit ticket in the bar holds back every lesson's notice. Two lessons of one class close at the same bell. Measured: the first tried once and not finished, the student on that lesson. Today's view gives the notice for the second. The new view gave none in 40 seconds, and the bar still led to the first. The bar moves on only when the first is finished, so a student who leaves it unfinished is not told. Home does show both. The mend: hold back only the notice of the lesson the bar names.
+- **Before the switch goes on: a screen reader is no longer told.** The notice is read out when it comes. The bar's chip is not in a region that is read out, so the opening goes by in silence.
+- **Both are so for the Warm-Up as well,** in B2 (`0a696fbc41c3`), by its code; I did not see it when I took it. B2 may stay on the list with the switch off. Mend both there too before any device is switched on.
+- Sound: every other case asked about. Bar not drawn, code lost, code on its way, a Warm-Up in the bar that closes sooner, an excused or closed lesson: the notice comes or the bar says it.
+- Trees match; ledger clean for the patch and for the set; lint 0 errors; 266 of 266 tests that reach it; its browser scene, 12 checks. With the switch off, 0 of 745 built files differ. Two faults of mine, each red. The scene with two lessons asks only that no notice comes, so it did not see the gap.
+- Not run: the whole suites, Places, Question.
+
 ## The second set, third cut: B1, B2 and C21 (polish fixes lane, 30 December)
 
 `slice-patches/new-student-view/SECOND-SET.md` at `d35b7afef`. B1 `89fc3fc7142b`, B2 `50c8f82145e2`, C21 `e16313ae1301`; the other sums are as read before. End tree `e5372b201550`. **TAKE, the whole set.**
