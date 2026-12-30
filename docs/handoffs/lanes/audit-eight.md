@@ -295,6 +295,42 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The mended sets (new courses lane, `644117023`)
+
+On `c24eba13a3`. The new files' sha256s and every tree are as stated: unfinished answer `daa6068dd7eb`, new courses `f0bcf58f901a`, the join `c1e41449b1b6`.
+
+| Set | Verdict |
+|---|---|
+| `new-courses`, the screens, 30 patches | **TAKE** |
+| `unfinished-answer`, 11 patches | **TAKE WITH CHANGES**: one import line in two files |
+| `new-courses-and-unfinished-answer` | **TAKE** once it is cut again on that |
+
+**To change: patch 10 turns two existing tests red**, and they stay red in 11 and in the join. Green on the base, 8 and 9.
+- `submitAndFinish.test.mjs`, "every tool button that spends a try goes through the Submit label", for `FunctionOperationsLab.jsx`.
+- `inequalityBuildOutcomePolicy.test.mjs`, "the student-build screen feeds the gate the runtime policy", for `StudentBuildInequalityMode.jsx`.
+
+Both look for `import { … } from '../shared/ToolRuntimeContext';`, and patch 10 put the default import on the same line. The app is right. I put the default import on a line of its own in both files: both tests and `unfinishedAnswerScreen` pass, lint exit 0, and no test needs touching.
+
+**My three points from the section below are mended.**
+1. The marks go out only where an unfinished answer is handed back. In a secure test and a Live Challenge the three tools now send exactly the work they send with the switch off.
+2. `printLoadsAreListed` is green.
+3. `diagramLooks` passes.
+
+**Patch 9, the excluded-values box:** "x = 2 and x = -5", "±2" and "none" are read, and what it cannot read is asked for again without using a try. The marking is audit ten's. Could be better: a student who typed "x = 4 and four" is told "Not finished yet: Excluded x-values (write none if there are none)." It does not say the entry could not be read. Those are the owner's words; a line such as "Use numbers, like 2, -5" would need the owner's yes. The worked solution's new wording already waits for the owner, as the README says.
+
+| Check | Result |
+|---|---|
+| Switched off, built, against the base: both sets and the join | 830 files, none different, all three |
+| Switch ledger: 9, 10, 29, 30 and the join's first, each alone; both sets and the join whole | 0, all eight |
+| Lint, whole tree at the join | exit 0 |
+| `unfinishedAnswer.mjs`; the same with `--new-courses` | 511 and 172 checks, none failed |
+| `diagramLooks`, `newCourseWorksheet` | pass |
+| First load with the new courses on | within the limit: student Home 651.3 KB, teacher Home 774.7 KB |
+| 568 related test files on the join, with all of `tests/tools` | 6,689 tests, 6,685 pass. Red: the two above, and the two the base has here |
+| Planted faults: each of the three marks sent everywhere, the named button ignored, an unreadable value dropped | 5 of 5 red |
+
+**Not run:** the whole suite and `polish-screens` (the lane's), the emulator, a running secure test or Live Challenge with the switch on, Safari, a real screen reader.
+
 ### Unfinished answer second cut, the new courses set, the join, and the brackets hint (new courses lane, `7847486d46`)
 
 All on `c24eba13a3`. I ran most checks on the cut at `6d81dfd37`; at `7847486d46` no screen code of those patches differs (compared file by file). Every sha256 and tree I applied is as stated: unfinished answer `ad3237045ec0`, new courses `e23dd5a43c11`, the join `87d184381ba2`, brackets hint `368e747e4113`.
