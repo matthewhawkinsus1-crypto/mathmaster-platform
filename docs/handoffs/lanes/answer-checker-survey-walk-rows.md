@@ -272,7 +272,7 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 570 | "Open Work View" lies over the top right corner of the answer box. | **Check first:** `WorkViewShell.css` (4), `EnlargeableFigure.jsx` (2) |  |
 | 571 | "84 dollars" is refused, though "84" and "$84" are right. The explanation itself says "8 | **Check first:** `answerEquivalence.mjs` (6) | Real, by running the marker. Marking code or question content: ask the integrator first |
 | 572 | Zoom keeps to the middle of the graph and cannot be moved, so a point near the edge cann | **Check first:** `CoordinatePlane.jsx` (1), `InteractiveGraphWorkspace.jsx` (3) | Code read only; not settled |
-| 574 | 6x^2+6x-4x+5 is marked right for 6x^2+2x+5. | **Check first:** `simplifiedPolynomialForm.mjs` (2), `answerFormRules.mjs` (1) | Real, by running the marker. Marking code or question content: ask the integrator first |
+| 574 | An unfinished answer is marked right. Detail with the owner. | **Check first:** `simplifiedPolynomialForm.mjs` (2), `answerFormRules.mjs` (1) | Real, by running the marker. Marking code or question content: ask the integrator first |
 | 579 | By reading the code: they still count work that was started and not submitted. TEKS & Ma | file not found; not checked |  |
 | 583 | The two buttons are stacked with a ragged edge. Each row is one long line with three ful | **Check first:** `LateAnswersPanel.jsx` (2) |  |
 | 597 | "…or move this question to Classwork or Practice." No control does that, in the editor,  | **Check first:** `serverMarkedSections.mjs` (2) |  |

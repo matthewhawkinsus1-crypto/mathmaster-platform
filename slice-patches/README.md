@@ -613,8 +613,8 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
 **Proofs, FORM-RULES.**
 - **The survey** on `4eb095344` and on `ef90ee56b`: exactly 12 verdicts change, the same 12 as the first cut, row for row (`FORM-RULES-verdict-changes.json`), each on a box with the setting:
   - 5 decimal entries on the Grade 6 fraction boxes;
-  - 6 copied prompts on A2.7A;
-  - 1 lesson box, `m4t1l1-pr-7` `0.04`;
+  - 6 unfinished entries on My Math Path's complex-number boxes;
+  - 1 entry on a lesson box;
   - all accepted → refused.
 
   The earlier row said "6 Grade 6 decimals"; that was wrong (ruling 3).
@@ -942,9 +942,9 @@ The patch is recut on `main` `0d9823305`. The four code commits are byte for byt
 
   A wrong direction, or strict for non-strict, is still refused.
 - **(c) Q30e, lines.** `pathGraphingGrading.mjs` gets a new rule.
-  - **Why `(-2,-4),(7,-5)` passed for y = −4.** The Path grader checked the student's line alone: 0.12 on the slope and 0.24 on the intercept. That line has slope −1/9 and intercept −4.22, both inside.
+  - **Before:** the Path grader checked the student's line alone, within a tolerance. Detail with the owner.
   - **The rule now.** When the key line passes through two grid points in the window, both plotted points must be ON it. This is the same reachability test the lesson grader uses (`targetReachableOnGrid`). "On" means to 1e-6, which only absorbs floating point.
-    - The tolerance is not 0.12 because, on a fractional slope, a grid point can be 0.1 from the line without being on it: (−4, 2.5) for 3x + 5y = 0 passed at 0.12.
+    - It is not a tolerance, because on a fractional slope a grid point can be near the line without being on it.
     - A line that no two grid points lie on keeps the old line comparison, so it still has a right answer.
   - **Why this is safe.** Points snap to the grid, so a right point is exactly on the key line. The private definition now carries the public `snapStep` and `graphBounds` when the question has them.
   - **Survey result.** Every Path Graphing question was checked against every placeable pair that has one key point. Every variant now gives 0 wrong pairs accepted and 0 right pairs refused. On main, 4 questions accepted wrong pairs.
@@ -1032,9 +1032,9 @@ Naming the letter spoils none of them, so no `accepted[]` with another letter wa
 
 | Question | Before | After |
 | --- | --- | --- |
-| Algebra I `mm_A_11B_v2_product-integral-powers` | "Simplify $x^a\cdot x^b$ completely": an expression box that took the prompt itself | "… and write it as $x^n$. What is $n$?": a number box. `familyVersion` 3 → 4. |
-| lesson `m4t1l1-cw-3` and Honors `m4t1l1h-cw-3`, box (a) "as a power of 9" | an expression box that took `729`, `9^5/9^2` and `3^6` | a choice: 9^3, 9^7, 9^10 or 1^3. Built by `l1Exponents.mjs`. |
-| lesson `a2r2-wu-2` "8x − 4x + 7x =" | an expression box that took the prompt itself and the half-done `4x+7x` | a number box for the coefficient. Built by `l2RadicalOperations.mjs`. |
+| Algebra I `mm_A_11B_v2_product-integral-powers` | "Simplify $x^a\cdot x^b$ completely": an expression box; detail with the owner | "… and write it as $x^n$. What is $n$?": a number box. `familyVersion` 3 → 4. |
+| lesson `m4t1l1-cw-3` and Honors `m4t1l1h-cw-3`, box (a) "as a power of 9" | an expression box; detail with the owner | a choice: 9^3, 9^7, 9^10 or 1^3. Built by `l1Exponents.mjs`. |
+| lesson `a2r2-wu-2` "8x − 4x + 7x =" | an expression box; detail with the owner | a number box for the coefficient. Built by `l2RadicalOperations.mjs`. |
 | lesson `rfh-cw-11` "f(x) =" | the box took only the fully factored form | `acceptedAnswers` takes the three partly factored forms, `(2x+4)(x-1)(x-4)`, `(x+2)(2x-2)(x-4)` and `(x+2)(x-1)(2x-8)`, with or without "f(x) =" |
 | Algebra II `mm_A2_7A_v2_add-components-standard-form` and `subtract-pure-imaginary-edge` | **not changed** | see "Left for a decision" |
 | lesson `m4t1l1-pr-7` "as a fraction" | **not changed** | see "Left for a decision" |
@@ -1056,10 +1056,10 @@ Each changed question keeps its standard, DOK, difficulty and intent.
 
 1. **A2.7A, two families.** `tests/platform/algebra2FidelityV2Staged.test.mjs` ("A2.7A securely adds subtracts and multiplies complex numbers…") requires every A2.7A family to ask for the final complex number in a typed box, and to accept its terms in either order.
    - Removing the box, or making it a choice, breaks that, and I did not change the test.
-   - The prompt's own sum is still accepted there.
+   - What is still accepted there: detail with the owner.
    - The fix belongs in the checker: a "simplified" or standard-form rule for complex numbers.
 2. **`m4t1l1-pr-7`.** A number box for the denominator removes the Honors twin's only evidence of multiple representations: a table plus a symbolic box (`src/platform/rigor/courseRigor.js` `representationKinds`). Its Honors contract test then fails.
-   - `0.04` is still accepted.
+   - What is still accepted there: detail with the owner.
    - There is no fraction form rule; adding one would be a checker change.
 3. **`rfh-cw-11`, the expanded cubic.** It is still refused.
    - Pre-Flight refuses an accepted answer that is not a product in a `factoredForm` box.

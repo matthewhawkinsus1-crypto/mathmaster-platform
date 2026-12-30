@@ -2,6 +2,8 @@
 
 **Surveyed on 2026-12-19, on `main` `fb879ab8`, by the answer-checker survey lane (read only). Second version, after the audit of 48ba1fe2 ("confirmed with corrections").** Nothing was changed: no question, no grader, no file under `functions/` or `src/`. **An audit reads this page before the owner does.**
 
+**30 December 2026: counts in place of names.** Where a wrong or unfinished answer is accepted, this page gives counts only. Detail with the owner. Test questions are counts only too.
+
 Every number below comes from one run of `node scripts/survey-answer-checker.mjs --out <new directory>` (about 25 seconds, no Firestore, no network). It answers each question with a fixed set of answers a competent student could write, and records what the **real** server grader says. The grader is the one for the place the question is given:
 
 - **Path, Live Challenge standard rooms, exam simulations and Test Cycle:** `mathPath.buildIssuePlan`, then `gradePathToolResponse`. A Test Cycle item is graded by `secureItems.gradeItem`, which calls the same two.
@@ -18,23 +20,14 @@ None of these fixes has been made. Each is a decision for you.
    - the box tells the student "remove the full stop at the end" before checking, and no try is used.
 2. **The probable faults: 44 questions.** Each has its smallest fix (details in "Each behaviour" below).
    - **3 absolute-value inequalities** refuse the same inequality written the other way round (`15 ≥ |5x+10|`). Fix in the checker, or add the swapped form to each question's accepted answers.
-   - **8 expression and "write the function" questions** mark a non-answer right, or a right answer wrong:
-     - `729` for "as a power of 9";
-     - the prompt's own `x^2·x^4` for "simplify";
-     - the prompt's own sums of complex numbers, 2 questions;
-     - `0.04` for "as a fraction";
-     - `8x - 4x + 7x` for "combine like terms";
-     - the twin of the first lesson question;
-     - "Write the cubic function with zeros −2, 1, 4", which refuses both the expanded cubic and the still-factored `(2x+4)(x-1)(x-4)`.
-
-     Fix in the content, question by question: a choice or number box. A stated form alone does not change the grading: the only form rules are `factoredForm` and `simplestRadicalForm`. For the cubic, the smallest fix is `accepted[]` with the forms a teacher takes.
+   - **8 expression and "write the function" questions** mark a wrong or unfinished answer right, or a right answer wrong. Fix in the content, question by question: a choice or number box, or `accepted[]` with the forms a teacher takes. Detail with the owner.
    - **5 questions** refuse a different letter where the prompt never names one. Fix in the content: name the letter in the prompt.
-   - **28 graph questions** can mark a wrong answer right. 4 accept a line that is not the asked line, and 24 accept a typed slope, axis or intercept 0.25 off. 13 also accept a plotted point one fine grid step off, which is your call. See item 3.
+   - **28 graph questions** can mark a wrong answer right: 4 by their line, 24 by a typed number. 13 also accept a plotted point close to the right one, which is your call. See item 3.
 3. **The graph tolerance.**
-   - **4 "graph the line" questions** accept two points that are not on the line, for example (−2, −4) and (7, −5) for y = −4. Fix in the content: a tighter tolerance on those 4 questions.
-   - **24 graph questions** accept a typed slope, axis or intercept 0.25 away from the right one: 4.25 for a slope of 4. This is low impact, but wrong. Fix in the checker: compare typed numbers exactly.
-   - **13 graph questions** accept a plotted point one grid step (0.25 or 0.1) from the key. That may be fair on those graphs. It is your call, not a fault.
-4. **The 46 questions that need a teacher.** These are model equations that refuse a rearranged equation, lines in letters other than x and y, the solved inequality on two grade 7 questions, and a few more. They are listed in "Every finding except the full stop" below, one row each: the prompt, the key and the refused or accepted answer. Reading that list takes about ten minutes. Mark each row "fine as is" or "accept this answer" and the content fixes follow from it.
+   - **4 "graph the line" questions.** Fix in the content: a tighter tolerance on those 4.
+   - **24 graph questions with a typed number.** Low impact, but wrong. Fix in the checker: compare typed numbers exactly.
+   - **13 graph questions with a plotted point.** That may be fair on those graphs. It is your call, not a fault.
+4. **The 46 questions that need a teacher.** These are model equations that refuse a rearranged equation, lines in letters other than x and y, the solved inequality on two grade 7 questions, and a few more. Those that refuse a right form are listed in "Every finding except the full stop" below; the few that accept a wrong or unfinished one are with the owner. Mark each row "fine as is" or "accept this answer" and the content fixes follow from it.
 
 ## Summary
 
@@ -56,11 +49,11 @@ The ACT, ASVAB, TSIA2 and Digital SAT banks have no such box (all their boxes ar
 | B1 another letter refused | **5** / 4 / 483 | In 483 the prompt or label uses the letter, so refusing another one is intended. In 5 nothing names it. |
 | B2 trailing full stop refused | **835** / 0 / 0 | One behaviour of the checker, not 835 content faults. `y=2x+3.` is marked wrong, with no warning first. |
 | B3 `\lt` refused | not counted | **Dropped.** No student can type it (see B3 below). |
-| B4 model inequality accepts the solved one | 0 / **2** / 0 | Grade 7, 7.10A. Every equivalent inequality is accepted, but a one-letter model equation refuses every rearrangement (B6). |
-| B5 evaluated or copied form accepted | **8** / 3 / 0 | `729` for "as a power of 9"; the prompt's own `x^2\cdot x^4` for "simplify"; the expanded cubic refused where no form is named. |
+| B4 model inequality, another answer accepted | 0 / **2** / 0 | Grade 7. Detail with the owner. |
+| B5 another form accepted, or a right one refused | **8** / 3 / 0 | Detail with the owner. |
 | B6 rearranged, scaled or solved equation refused | 0 / **25** / 22 | One-letter model equations take only the keyed arrangement (with its sides swapped). |
 | B7 a word switches "any form of the line" off | 0 / **14** / 39 | **No case of an innocent word was found.** Six of the 14 are lines in letters other than x and y, which the any-form reading never covers. |
-| B8 graph tolerance | **28** / 2 / 0 | 4 line questions accept points off the line, and 24 questions accept a typed number 0.25 off (low impact). 13 point questions accept a neighbouring grid point; that is a teacher's call, and 11 of those 13 also have a typed-number fault. |
+| B8 graph tolerance | **28** / 2 / 0 | 4 line questions and 24 typed numbers (low impact). 13 point questions are a teacher's call; 11 of those 13 also have a typed-number fault. Detail with the owner. |
 | B9 other (named below) | **3** / 0 / 0 | An absolute-value inequality with its sides swapped is refused. |
 
 So **90 questions** have a finding other than the full stop: 44 with at least one probable fault, and 46 that need only a teacher's judgement.
@@ -68,7 +61,7 @@ So **90 questions** have a finding other than the full stop: 44 with at least on
 **Changed since the audit read 48ba1fe2**, as the audit asked:
 
 - **Shapes added.** 23 more questions are now probed: compound inequalities (`-16\le y` and `y\le9`), set-builder lists, simplified radicals and log equations. They were skipped before. Hence 980 questions, not 957; 835 full stops, not 812; and 483 intended other-letter refusals, not 470.
-- **B5.** `rfh-cw-11` is now a probable fault.
+- **B5.** One more question is now a probable fault.
 - **B8.** Point neighbours moved to a teacher's call. The breakdown in the first version (4 / 14 / 12) counted one example per question. Counted by kind it is 4 lines, 24 typed numbers and 13 point tasks.
 
 ### By course and surface
@@ -98,21 +91,14 @@ questions 980; rows 22853
 | liveChallenge:graphTheLine | algebra1 | 37 | – | – | – | – | – | – | – | – |
 | **all** | | **980** | **5 / 4 / 483** | **835 / 0 / 0** | **0 / 2 / 0** | **8 / 3 / 0** | **0 / 25 / 22** | **0 / 14 / 39** | **28 / 2 / 0** | **3 / 0 / 0** |
 
-### The ten worst
+### The ten worst: three that refuse a right answer
 
-They are ordered by how wrong the mark is and how many students meet it. "Sees" is what the server records. On the Path and in a Live Challenge that is the verdict shown and the one recorded for the attempt. In a lesson the screen's own check gives the same verdict as the server: the two agreed on every lesson row here.
+The other seven accept a wrong or unfinished answer: detail with the owner. The ten are ordered by how wrong the mark is and how many students meet it. "Sees" is what the server records. On the Path and in a Live Challenge that is the verdict shown and the one recorded for the attempt. In a lesson the screen's own check gives the same verdict as the server: the two agreed on every lesson row here.
 
 | # | B | Where | Prompt | Key | Answer | Sees |
 | --: | --- | --- | --- | --- | --- | --- |
-| 1 | B8 | Path Algebra I `mm_A_2G_v2_horizontal-graph` (and 3 lines in A.3C) | "Graph the horizontal line $y=-4$ by plotting two points that have the same y-coordinate." | the line y = −4 | points (−2, −4) and (7, −5) | **correct**, on a line that is not horizontal. The tolerance is 0.12 on slope and 0.24 on intercept. Of all point pairs a student can place with one on the line, 12 wrong pairs pass here; in A.3C, 3, 4 and 9. |
-| 2 | B8 | Path grade 8 `mm_gen_8_8_4C_graph-slope` (24 questions: grade 8 8.4B, 8.4C and 8.5I; Algebra I A.3A, A.3C, A.7A ×5, A.7C, A.9A ×3 and A.9D ×5; Algebra II A2.2A ×3 and A2.5A ×2) | "Graph $y=4x+ 5$ using the points at $x=0$ and $x=3$, then give the slope." | slope 4 | typed `4.25` (also `3.75`) | **correct**. A typed number inside a graphing question is compared with the plotting tolerance, 0.28. Low impact: the student must type a number 0.25 off. |
-| 3 | B8, teacher's judgement | Path Algebra I `mm_A_9D_v2_construct-growth` (13 questions: Algebra I A.9A ×4 and A.9D ×5; Algebra II A2.2A ×3 and A2.2B) | "Construct the growth graph $y=4(3)^x+ 1$ by plotting three requested points…" | point (0, 5) | point (0, 4.75), one grid step away | **correct**. The workspace snaps to 0.25 here and the tolerance is 0.28, so the neighbouring grid point passes. On these graphs one snap step may be a fair plotting tolerance, so this is a teacher's call. |
-| 4 | B5 | Lesson `algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json` `classwork/m4t1l1-cw-3` (and its honors twin) | "Simplify (a) $\dfrac{9^5}{9^2}$ as a power of 9 …"; box "(a) as a power of 9" | `9^3` | `729` | **correct**: the number is accepted where a power was asked for. |
-| 5 | B5 | Path Algebra I `mm_A_11B_v2_product-integral-powers` | "Simplify $x^2\cdot x^4$ completely." | `x^6` | `x^2\cdot x^4` (the prompt, copied) | **correct**. |
-| 6 | B5 | Path Algebra II `mm_A2_7A_v2_add-components-standard-form` (and `subtract-pure-imaginary-edge`) | "Add $(3+(-9)i)+(3+(0)i)$ … write the simplified result in standard $a+bi$ form." | `6-9i` | the prompt's sum, copied | **correct**. |
 | 7 | B2 | 835 questions in every course and lesson folder, for example Path grade 6 `mm_gen_6_6_6B_proportional-table-equation` | "Write an equation …" | `y=2x` | `y=2x.` | **incorrect**. The editor lets the full stop through (MathLive sends `y=2x.`) and nothing on screen warns first. |
 | 8 | B9 | Path Algebra II `mm_A2_6F_v2_negative-outside-and-interval` (and `strict-or-two-rays`, `context-linear-tolerance`) | "Solve $-2\|5x+ 10\|+ 3\ge -27$. Isolate the absolute value …"; box "Isolated absolute-value inequality" | `\|5x+10\|≤15` | `15\ge\left\|5x+10\right\|` | **incorrect**: the same inequality with its sides swapped. A linear inequality with its sides swapped is accepted. |
-| 9 | B5 | Lesson `algebra1-module4` `practice/m4t1l1-pr-7` | "… write $5^{-2}$ as a fraction"; box "5^(−2) as a fraction" | `1/25` | `0.04` | **correct**: a decimal where a fraction was asked for. |
 | 10 | B1 | Path grade 8 `mm_gen_8_8_8A_two-plans-equation` (and `table-model`; grade 7 `7.10A at-least-inequality`) | "Plan A costs 51 plus 12 per use. Plan B costs 9 plus 23 per use. Write an equation for equal cost." | `12x+51=23x+9` | `12n+51=23n+9` | **incorrect**. The prompt names no letter, and only `x` is accepted. |
 
 ## Three proposed checker rules, for the owner to decide
@@ -139,30 +125,9 @@ The terms in either order (`-9i+6`) stay right: `algebra2FidelityV2Staged.test.m
 
 **The key's own spelling must stay right.** The A2.7A keys are written from the template `{{re}}+({{im}})*i`, so the key for 6 − 9i is `6+(-9)*i`. The rule must accept that spelling, and also `6-9i`, `6+-9i`, `-9i+6` and `6+(-9)i`.
 
-**Questions it would touch: 7.**
-- **Path, 5 families of A2.7A (5 boxes, the typed final box of each):**
-  - `add-components-standard-form`;
-  - `subtract-pure-imaginary-edge`;
-  - `multiply-general-components`;
-  - `conjugate-product-minus-real-pure-real`;
-  - `i-square-error-full-repair`. (An earlier count said 6 boxes. Each family has one typed final box.)
-- **Lessons, 2:**
-  - `algebra2-honors-radicals/L1_nth_Roots.json` `a2r1-cw-6` (keys `2i`, `-2i`, `4i`, `-4i`);
-  - `a2r1-p-7` (keys `10i`, `-10i`).
-- **Not affected:** `m4t1l1-cw-3` and its Honors twin key `5i^5`, but there `i` is a variable letter. The rule must apply only to a box that asks for a complex number, never to any `i`.
+**Questions it would touch: 7,** 5 on My Math Path and 2 in lessons. The rule must apply only to a box that asks for a complex number, never to any other `i`. Which unfinished answers are accepted today: detail with the owner.
 
-**Answers accepted today that would become wrong.** All of these are accepted today; examples a teacher would recognise:
-
-| Question | Answer accepted today | Why it is not simplified |
-| --- | --- | --- |
-| add: key 6 − 9i | `(3+(-9)i)+(3+(0)i)` | the prompt's own sum, copied |
-| add | `5+1+(-9)i` | real parts not combined |
-| subtract: key 4i | `(-8+(4)i)-(-8+(0)i)` | the prompt, copied |
-| subtract | `-1+1+4i` | a zero left unsimplified |
-
-The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are not accepted on the multiply questions.
-
-**Recommendation: yes, as a field setting.** The A2.7A boxes say "write the simplified result in standard a+bi form". A form rule like `factoredForm`, set only on those 5 boxes, would end the copied-prompt answer and keep every other box as it is.
+**Recommendation: yes, as a field setting.** The A2.7A boxes say "write the simplified result in standard a+bi form". A form rule like `factoredForm`, set only on those 5 boxes, would end the unfinished answers there and keep every other box as it is.
 
 **As put to the owner (Q51):** a box setting with a sentence on the screen, so an unsimplified answer is held back before it is sent and no try is lost.
 
@@ -173,30 +138,15 @@ The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are n
 **Questions it would touch.**
 - **32 boxes have a fraction key and the word "fraction"** in their label or prompt.
 - **17 of them ask for a fraction outright.**
-- Today a decimal is right in **8** of those 17, every one whose fraction has a terminating decimal:
-
-  | Question | Key | Decimal accepted today |
-  | --- | --- | --- |
-  | grade 6 6.4E `percent-to-fraction` | 12/100 | `0.12` |
-  | grade 6 6.4F `twenty-five-percent`, box "Fraction" | 100/100 | `1` |
-  | DOL 5 review q24, regular and Honors, "Slope" (the prompt asks for a fraction) | 1/4 | `0.25` |
-  | `m4t1l1-pr-7` "5⁻¹ =" | 1/5 | `0.2` |
-  | `m4t1l1-pr-7` "5^(−2) as a fraction" | 1/25 | `0.04` |
-  | `algebra2-honors-radicals` `a2r3-wu-2` "5^(−2) =" | 1/25 | `0.04` |
-  | Thanksgiving `tgp-u10-3` "the reciprocal" | 1/125 | `0.008` |
-
+- Today a decimal is right in **8** of those 17, every one whose fraction has a terminating decimal. Detail with the owner.
 - In the other 9, a rounded decimal (`1.0909`, `-0.7143`) is already refused, because it is not equal to the key.
 
-**What a teacher would notice.** A student who writes `0.04` for 5⁻² gets it marked wrong. On the 6.4F box, `1` for 100/100 becomes wrong.
-
-**Recommendation: yes, as a field setting** on the boxes whose own label asks for a fraction: `m4t1l1-pr-7` "as a fraction" (both lessons), 6.4E, and 6.4F's "Fraction" box. Not as a word-triggered rule: "Slope" or "5⁻¹ =" boxes whose prompt only mentions fractions would start refusing correct decimals.
+**Recommendation: yes, as a field setting** on the boxes whose own label asks for a fraction. Not as a word-triggered rule: other boxes whose prompt only mentions fractions would start refusing correct decimals.
 
 **As put to the owner (Q52):** the same, a box setting with a sentence on the screen, so no try is lost. Whether `1` stays right for 100/100 is the owner's call.
 
 **As built (accepted 2026-12-20):** "fraction" never means lowest terms, so any equal fraction is right.
-- Six boxes have a prompt of their own that asks for "a fraction in simplest form": the Algebra I DOL5 review q11, q20 and q24, and the Honors q11, q20 and q24.
-- On them, `-14/6` and `6/50` stay right, as on `main`.
-- A "simplest form" setting is a possible later one, for the owner. It is not built.
+- Six boxes have a prompt of their own that asks for "a fraction in simplest form". A "simplest form" setting is a possible later one, for the owner. It is not built.
 
 ### Rule 3. The answer may start with the box's own name, "f(x) = …"
 
@@ -204,15 +154,11 @@ The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are n
 
 | Box | Lesson route, on the screen | Lesson route, on the server | Path route (also Live Challenge and Test Cycle) |
 | --- | --- | --- | --- |
-| factoredForm, 4 lesson boxes (`rf-p-13`, `fph-p-11`, `rfh-cw-11`, `rfh-p-1`) | **held back before it is sent**, no try spent: "Write only the expression, without an equals sign. Leave out the part before "="." | accepted, and with **any** name: `g(x)=…` in an `f(x) =` box is accepted too (`NAMED_EXPRESSION_PREFIX` in `answerUtils.mjs` strips any one-letter name, or `y`) | **marked wrong**: in a Path factoredForm field, `f(x)=2(x+2)(x-1)(x-4)` is wrong |
+| factoredForm, 4 lesson boxes (`rf-p-13`, `fph-p-11`, `rfh-cw-11`, `rfh-p-1`) | **held back before it is sent**, no try spent: "Write only the expression, without an equals sign. Leave out the part before "="." | accepted | **marked wrong**: in a Path factoredForm field, `f(x)=2(x+2)(x-1)(x-4)` is wrong |
 | `equivalentExpression`, 10 boxes ("Simplify: t(x) =", algebra1-module2-topic2 L2) | **held back before it is sent**, the same sentence | not reached | (no such Path box today) |
 | no form rule, 2 boxes (`f(x) = 3(4)^x`, M4 T1 L3 and its Honors twin) | (not re-measured with the screen) | accepted | (no such Path box today) |
 
 So on the lesson route no student loses a try: the screen asks for the expression alone. The one real wrong mark is on the **Path route**. Its typed field has no shape guard: `src/platform/path/pathResponseEntry.js` calls only `typedEntryNotice`, so `f(x)=…` is sent and marked wrong.
-
-The server's acceptance of a wrong name (`g(x)=…`) is reached only by an entry the screen did not hold back. It is recorded here and not proposed as a fix.
-
-**The expanded cubic on `rfh-cw-11`.** The prompt, "Write the cubic function with zeros −2, 1 and 4 whose graph passes through (0, 16)", names no form, so `2x^3-6x^2-12x+16` answers it. It stays as on `main` (the integrator's decision on QUESTION-FIXES).
 
 **As put to the owner (Q53), the smaller option:** give the Path typed field the lesson boxes' shape guard, so `f(x)=…` is held back on the screen with the same sentence and no try is spent. No grading change.
 
@@ -241,7 +187,7 @@ None of these fixes has been made. "Content" means a change to the question, "ch
 
 - **Found.**
   - **835 of the 980 questions** refuse `<key>.`. This is **one behaviour of the answer checker**, so one change fixes all of them; it is not 835 faults in the questions.
-  - One more typed box was not probed: Test Cycle `a2h_pr_odd_root_variables`, whose key `2xy root(5)(2x)` is a fifth root the probes do not read.
+  - One more typed box, on a test, was not probed.
   - The editor sends it: in headless Chromium, MathLive 0.110 typed `y=2x+3.` comes out as `y=2x+3.`. The audit confirmed that the keypad's "." and the keyboard both type it, and that it reaches the server unchanged.
   - `typedEntryNotice` (`functions/shared/typedEntryGuard.mjs`) raises nothing for it, so the box submits and is marked wrong.
 - **It is not even consistent.**
@@ -272,7 +218,7 @@ Across every Path and lesson box, a one-letter model **inequality** accepts ever
 | Both sides doubled | 237 / 0 | 8 / 207 |
 | Constant moved (`3x<15`) | 23 / 0 | 1 / 59 |
 
-- **B4 found.** Only **2 questions** (grade 7 7.10A at-most and at-least) both ask for an inequality that models a situation and do not already key the solved form. There `x\le 14` is accepted for `4x+46\le102`. Whether the solved inequality answers "write an inequality for sales $x$" is **a teacher's call**.
+- **B4 found.** Only **2 questions** (grade 7) both ask for an inequality that models a situation and do not already key the solved form. Whether another equivalent inequality answers them is **a teacher's call**.
 - **B6 found.**
   - **25 questions need a teacher**: grade 6 6.8C ×2 and 6.9A ×3, grade 7, grade 8 8.8A ×2, Algebra I A.2G (`x+4=0` for the line `x=-4`), Algebra II asymptote and axis boxes, and lesson horizontal-line boxes. In these, `14x-98=0` or `28x=196` is refused for `14x=98`, and `y+2=0` for `y=-2`.
   - In 22 more the box asks for one step ("Equation after squaring", "Positive case"), so refusal is intended.
@@ -282,21 +228,9 @@ Across every Path and lesson box, a one-letter model **inequality** accepts ever
 
 ### B5: a number or the prompt's own expression where a form is asked
 
-- **8 probable faults** (rows 4, 5, 6 and 9 above, and four more):
-  - Algebra I A.11B: `x^2\cdot x^4` accepted for "simplify";
-  - Algebra II A2.7A ×2: the prompt's sum accepted;
-  - lesson `m4t1l1-cw-3` and its honors twin, "as a power of 9": `729`, `9^5/9^2` and `3^6` are all accepted (the last two found by the audit);
-  - lesson `m4t1l1-pr-7`: `0.04` for "as a fraction";
-  - lesson `algebra2-honors-radicals` `warmup/a2r2-wu-2`, "Combine like terms in $8x - 4x + 7x$": both `8x - 4x + 7x` and the half-done `4x+7x` (found by the audit) are accepted;
-  - lesson `rfh-cw-11`, "Build the polynomial. Write the cubic function with zeros $-2$, $1$ and $4$ whose graph passes through $(0, 16)$": no form is named, yet the expanded cubic is refused. The audit found that the still-factored form is refused too.
-- **3 need a teacher.** Each refuses the expanded form of a factored key where the prompt does not plainly ask for factored form:
-  - Algebra I A.12D: `n+11` for `12+1(n-1)`;
-  - Algebra II A2.6I: the LCD `x^2-3x` for `x(x-3)`;
-  - Honors lesson `fph-p-11`: "V(x) =" for a box whose dimensions are linear expressions.
-- **The integrator's 6.7A row, confirmed.** `24` is accepted for `2^3\cdot3`. No bank question today has that key: the grade 6 bank's 6.7A families key the number. So it matters only for new questions.
+- **8 probable faults and 3 that need a teacher,** on My Math Path (Algebra I and II) and in lessons. Which, and which answers: detail with the owner.
 - **Smallest fix (content).**
   - Path: the form rules that exist are `factoredForm` and `simplestRadicalForm` (`mathPath.js:106`). Neither means "a power of 9" or "simplified", so those questions need a choice box, or a number box when the number is wanted.
-  - `rfh-cw-11`: add the forms a teacher accepts to `accepted[]`.
   - Lessons: give the box a form rule if the lesson grader has one that fits. This survey did not establish which.
 - **The alternative (checker).** A "simplified" rule that refuses an answer that still has an operation to perform.
 
@@ -317,24 +251,17 @@ Across every Path and lesson box, a one-letter model **inequality** accepts ever
 
 Three kinds were found, counted by kind. A question can have more than one kind: 30 questions in all.
 
-- **4 Graphing line questions accept point pairs that are not on the line: probable faults** (row 1).
-  - The questions are A.2G horizontal, and A.3C slope-intercept, point-slope and standard form.
-  - The tolerance is 0.12 on the slope and 0.24 on the intercept.
-  - Graph the Line in Live Challenge is exact. Of every placeable pair in 37 rounds, none was wrongly accepted or refused.
-- **24 graph questions compare a typed number (slope, axis, intercept, asymptote) with the plotting tolerance, 0.28: probable faults, low impact** (row 2).
-  - Function Investigation passes `definition.tolerance` to typed analysis answers (`functions/shared/pathToolContracts.mjs:1124`).
-  - A student has to type a number about 0.25 off for it to matter.
-- **13 point tasks accept a neighbouring grid point: a teacher's judgement** (row 3).
-  - **38 point-plot questions** were run, all on the default tolerance 0.28.
-  - In **34** of them the tolerance is larger than half the snap step: 20 snap to 0.5, 4 to 1, 10 to 0.25, 1 to 0.1, and 3 to two steps.
-  - At a snap of 0.5 or 1 no neighbouring grid point is close enough to pass.
-  - At a snap of 0.25 or 0.1 the neighbour passes. On those graphs one snap step may be a fair plotting tolerance.
+- **4 Graphing line questions: probable faults.** Graph the Line in Live Challenge is exact: of every placeable pair in 37 rounds, none was wrongly accepted or refused.
+- **24 graph questions with a typed number: probable faults, low impact.**
+- **13 point tasks: a teacher's judgement.** 38 point-plot questions were run.
+
+How far off, and where: detail with the owner.
 
 **Smallest fix:**
 
-- Lines (content): `tolerance: 0.05` on the 4 Graphing questions. Their snap is 1 and every right pair is exact. The checker alternative is to compare exactly when the snap is whole.
-- Typed numbers (checker): compare typed analysis answers with 1e-6, as other typed boxes are. Setting `numericTolerance` on the question would also tighten its plotted points.
-- Points, if you decide they are faults (content): `numericTolerance` at most half the snap, for example 0.1. Check first that each key is still within 0.1 of a grid point.
+- Lines (content): a tighter tolerance on the 4 Graphing questions, or compare exactly in the checker.
+- Typed numbers (checker): compare typed analysis answers exactly, as other typed boxes are.
+- Points, if you decide they are faults (content): a tolerance of at most half the snap. Check first that each key is still near enough to a grid point.
 
 ### B9: other behaviours of the same kind
 
@@ -358,12 +285,11 @@ These rows reproduce:
 - `x<5` with `5>x` and `x<10/2` accepted, and `x \lt 5`, `x<=5` and `n<5` refused;
 - the `\le` spellings;
 - every line row, and `f(x)=2x+3` refused;
-- `2^3\cdot3` accepting `24`;
 - the arrow rules (only `\to`);
 - `modelEquation` refusing `3*x+5=20`;
 - the `2(x+3)=14` and one-half spellings, `sidesAsKeyed` not carried, and `c=4h` refused for `y=4x`;
-- the Graphing rows: either order and negatives, extra points ignored, no line means not issued, `type: 'graphing'` not issued, and `(0,0),(2,5.2)` passing for `y=2.5x`;
-- the Function Investigation rows: labelled points matched by id, swapped labels wrong, a missing point wrong, an `isCorrect: true` claim ignored, the 0.28 tolerance (2.75 for 2.5; 0 and −0.5 for −0.25), `numericTolerance: 0.01` tightening it, and rational keys.
+- the Graphing rows, and what each accepts;
+- the Function Investigation rows.
 
 Where the page is wrong or incomplete:
 
@@ -375,8 +301,8 @@ Where the page is wrong or incomplete:
    - "direct variation", "point-slope", "slope-intercept";
    - a blank "$y=$" followed by words.
 4. **The any-form reading never covers a line in letters other than x and y** (B7): `d=17t` is "not a line". The page does not say this.
-5. **The plotting tolerance also grades typed numbers.** In a Function Investigation question, the slope, axis or intercept a student types is compared with 0.28 (B8). The page names only plotted points.
-6. **Graphing accepts wrong point pairs on flat and unit-slope lines** (B8, row 1). The page names the tolerance but not this effect.
+5. **The plotting tolerance reaches further than the page says** (B8). Detail with the owner.
+6. **It has an effect on some lines that the page does not name** (B8). Detail with the owner.
 7. **The trailing full stop is not refused everywhere.** `absoluteLinearRelation` fields and number-like expression keys accept it (B2).
 
 The page's "Not established" items:
@@ -391,7 +317,7 @@ The page's "Not established" items:
 
 ### Every finding except the full stop
 
-These are probable faults and questions that need a teacher, one row per question and behaviour. "Intended" rows are in the script's output (`questions.json`), not here.
+These are probable faults and questions that need a teacher, one row per question and behaviour, where a right form is refused. 43 rows of B4, B5 and B8 are with the owner. "Intended" rows are in the script's output (`questions.json`), not here.
 
 | # | B | Class | Where (surface · course · question) | Prompt (start) | Box | Key | Student answer | Server |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -404,19 +330,6 @@ These are probable faults and questions that need a teacher, one row per questio
 | 7 | B1 | teacher | path · algebra2 · `mm_A2_5B_v2_decay-explicit-and-recursive` | A device is worth $900 initially and loses 30% of its value each year. Formulate the explicit exponential value model AND an equivalent recursive mode… | Recursive initial condition | `V_0=900` | `n_0=900` (other-letter) | refused |
 | 8 | B1 | teacher | path · algebra2 · `mm_A2_5B_v2_table-infer-ratio-models` | The table shows an exponential relationship. Infer the common multiplier from the data, then formulate both the explicit rule and the recursive rule. | Recursive initial condition | `a_0=3` | `m_0=3` (other-letter) | refused |
 | 9 | B1 | teacher | path · algebra2 · `mm_A2_5B_v2_growth-factor-error-repair` | A student models 10% annual growth from 340 by writing $P=340(0.1)^t$ and recursively $P_n=0.1P_(n-1)$. Diagnose the factor error, then write BOTH cor… | Correct recursive initial condition | `P_0=340` | `m_0=340` (other-letter) | refused |
-| 10 | B4 | teacher | path · grade7 · `mm_gen_7_7_10A_at-most-inequality` | A club has $46$ dollars already and earns $4$ dollars per sale. It may collect at most $102$ dollars. Write an inequality for sales $x$. | Answer | `4x+46<=102` | `x\le 14` (solved) | accepted |
-| 11 | B4 | teacher | path · grade7 · `mm_gen_7_7_10A_at-least-inequality` | A fundraiser starts with $43$ dollars and earns $7$ dollars per item. It needs at least $64$ dollars. Write the inequality. | Answer | `7x+43>=64` | `x\ge 3` (solved) | accepted |
-| 12 | B5 | probable fault | lesson · algebra1-module4 · `classwork/m4t1l1-cw-3` | Quotient of Powers. Simplify (a) $\dfrac{9^5}{9^2}$ as a power of 9, (b) $\dfrac{x^8}{x^6}$, (c) $\dfrac{30h^8}{15h^2}$ and (d) $\dfrac{35i^7j^3}{7i^2… | (a) as a power of 9 | `9^3` | `729` (evaluated-number) | accepted |
-| 13 | B5 | probable fault | lesson · algebra1-module4 · `practice/m4t1l1-pr-7` | Are they equal? Complete the table of powers of 5: each row down divides by 5. Then write $ 5^{ -2 } $ as a fraction, and decide which expression equa… | 5^(−2) as a fraction | `1/25` | `0.04` (evaluated-number) | accepted |
-| 14 | B5 | probable fault | lesson · algebra1-module4 · `classwork/m4t1l1h-cw-3` | Quotient of Powers. Simplify (a) $\dfrac{9^5}{9^2}$ as a power of 9, (b) $\dfrac{x^8}{x^6}$, (c) $\dfrac{30h^8}{15h^2}$ and (d) $\dfrac{35i^7j^3}{7i^2… | (a) as a power of 9 | `9^3` | `729` (evaluated-number) | accepted |
-| 15 | B5 | probable fault | lesson · algebra2-honors-radicals · `warmup/a2r2-wu-2` | Like terms become like radicals. Combine like terms in $ 8x - 4x + 7x $. Then combine $ 2\sqrt{ 2 } + 5\sqrt{ 2 } $ the same way. | 8x − 4x + 7x = | `11x` | `8x - 4x + 7x` (prompt-expression-copied) | accepted |
-| 16 | B5 | probable fault | lesson · algebra2-polynomials-radicals-honors · `classwork/rfh-cw-11` | Build the polynomial. Write the cubic function with zeros $-2$, $1$ and $4$ whose graph passes through $(0, 16)$. | f(x) = | `2(x+2)(x-1)(x-4)` | `2x^3-6x^2-12x+16` (expanded-form) | refused |
-| 17 | B5 | probable fault | path · algebra1 · `mm_A_11B_v2_product-integral-powers` | Simplify $x^2\cdot x^4$ completely. | Simplified expression | `x^6` | `x^2\cdot x^4` (prompt-expression-copied) | accepted |
-| 18 | B5 | probable fault | path · algebra2 · `mm_A2_7A_v2_add-components-standard-form` | Add $(3+(-9)i)+(3+(0)i)$. First combine the real parts and the imaginary coefficients separately, then write the simplified result in standard $a+bi$ … | Simplified complex number | `6+(-9)*i` | `(3+(-9)i)+(3+(0)i)` (prompt-expression-copied) | accepted |
-| 19 | B5 | probable fault | path · algebra2 · `mm_A2_7A_v2_subtract-pure-imaginary-edge` | Subtract $(-8+(4)i)-(-8+(0)i)$. Distribute the subtraction, determine the real and imaginary components, and write the result in simplified standard f… | Simplified complex number | `0+(4)*i` | `(-8+(4)i)-(-8+(0)i)` (prompt-expression-copied) | accepted |
-| 20 | B5 | teacher | lesson · algebra2-polynomials-radicals-honors · `practice/fph-p-11` | Modeling. A box has volume $V(x) = x^3 + 3x^2 - 4x - 12$ cubic feet, and each of its dimensions is a linear expression in $x$ with integer coefficient… | V(x) = | `(x+3)(x-2)(x+2)` | `x^3+3x^2-4x-12` (expanded-form) | refused |
-| 21 | B5 | teacher | path · algebra1 · `mm_A_12D_v2_nonconsecutive-terms-to-formula` | The arithmetic sequence has first term 12 and common difference 1. A student writes $f(n)=12+1n$. Diagnose why the rule misses the first term, write t… | Correct right-hand side of f(n) | `12+(1)*(n-1)` | `n+11` (expanded-form) | refused |
-| 22 | B5 | teacher | path · algebra2 · `mm_A2_6I_v2_two-denominator-quadratic` | Solve $\frac{8}{x}+\frac{3}{x-3}=1$. Use the LCD to clear both rational terms, then solve the resulting quadratic and give every real solution. | Least common denominator | `x*(x-3)` | `x^2-3x` (expanded-form) | refused |
 | 23 | B6 | teacher | lesson · algebra1-module2-topic2 · `classwork/l3-cw-11` | Write each equation. | A horizontal line through (2, −1) | `y=-1` | `y+1=0` (all-on-one-side) | refused |
 | 24 | B6 | teacher | lesson · algebra1-module2-topic2 · `practice/l3-pr-8` | A line passes through the point (−4, 3). | The line through (−4, 3) that is perpendicular to … | `y=3` | `y-3=0` (all-on-one-side) | refused |
 | 25 | B6 | teacher | lesson · algebra1-module2-topic2 · `dol/l3-dol-2` | Use the point (3, −2). | The horizontal line through (3, −2) | `y=-2` | `y+2=0` (all-on-one-side) | refused |
@@ -456,36 +369,6 @@ These are probable faults and questions that need a teacher, one row per questio
 | 59 | B7 | teacher | path · algebra2 · `mm_A2_3B_v2_context-gaussian-elimination` | A cafeteria models three meal counts $x,y,z$ with $x+y+z=14$, $2x+3y+4z=47$, and $x+2y+z=21$. Use elimination to reduce the system and determine all t… | Equation from $E_2-2E_1$ | `y+2z=19` | `4z+2y=38` (standard-form-doubled) | refused |
 | 60 | B7 | teacher | path · algebra2 · `mm_A2_3B_v2_gaussian-error-repair` | A student is solving $E_1:x+y+z=5$, $E_2:2x-y+z=21$, $E_3:x+2y-z=-8$ by Gaussian elimination. Analyze the row-operation error, repair it, and finish t… | Corrected new R2 equation | `-3y-z=11` | `z+3y=-11` (standard-form) | refused |
 | 61 | B7 | teacher | path · grade7 · `mm_gen_7_7_4A_distance-equation` | A vehicle travels at 17 miles per hour. Write an equation for distance $d$ after $t$ hours. | Answer | `d=17t` | `17t-d=0` (standard-form) | refused |
-| 62 | B8 | probable fault | path · algebra1 · `mm_A_2G_v2_horizontal-graph` | Graph the horizontal line $y=-4$ by plotting two points that have the same y-coordinate. |  | `{"kind":"slopeIntercept","m":0,"b":-4}` | `4318 pairs` (all grid pairs with one key point) | 12 wrong accepted, 0 right refused |
-| 63 | B8 | probable fault | path · algebra1 · `mm_A_3A_v2_graph-slope` | Plot two points on $y=-3x- 3$, then determine the slope from the graph. | slope | `-3` | `-2.75` (typed-number-off-by-0.25) | accepted |
-| 64 | B8 | probable fault | path · algebra1 · `mm_A_3C_v2_graph-slope-intercept` | Graph $y=1x+ 3$ by constructing the line from two accurate points. |  | `{"kind":"slopeIntercept","m":1,"b":3}` | `3976 pairs` (all grid pairs with one key point) | 3 wrong accepted, 0 right refused |
-| 65 | B8 | probable fault | path · algebra1 · `mm_A_3C_v2_graph-point-slope` | Graph the line through the y-intercept $(0,-1)$ with slope 1. Plot the given point, then use the unit slope to construct a second point. |  | `{"kind":"slopeIntercept","m":1,"b":-1}` | `4260 pairs` (all grid pairs with one key point) | 4 wrong accepted, 0 right refused |
-| 66 | B8 | probable fault | path · algebra1 · `mm_A_3C_v2_graph-standard-form` | Graph the standard-form line $3x+3y=-3$. Construct it from two points or intercepts. |  | `{"kind":"slopeIntercept","m":-1,"b":-1}` | `4608 pairs` (all grid pairs with one key point) | 9 wrong accepted, 0 right refused |
-| 67 | B8 | probable fault | path · algebra1 · `mm_A_3C_v2_multi-feature-intercepts` | For $y=-3x- 6$, plot BOTH axis intercepts, then report the slope. The x-intercept is also the zero of the function. | slope | `-3` | `-2.75` (typed-number-off-by-0.25) | accepted |
-| 68 | B8 | probable fault | path · algebra1 · `mm_A_7A_v2_vertex-form-construct-and-analyze` | Graph $y=3(x-(3))^2+ 5$ by plotting the three requested points and sketching the parabola. Then report the axis of symmetry and whether the vertex is … | axis | `3` | `3.25` (typed-number-off-by-0.25) | accepted |
-| 69 | B8 | probable fault | path · algebra1 · `mm_A_7A_v2_zeros-intercepts-full-attributes` | Construct the graph of $y=-1(x-(-1))^2+ 1$. After the sketch is complete, identify BOTH zeros, the $y$-intercept, the vertex, and the axis of symmetry… | yint | `0` | `0.25` (typed-number-off-by-0.25) | accepted |
-| 70 | B8 | probable fault | path · algebra1 · `mm_A_7A_v2_standard-form-to-graph` | Graph $y=2x^2+ 12x+ 16$. Use the equation to construct the parabola, then identify the vertex and axis of symmetry. | axis | `-3` | `-2.75` (typed-number-off-by-0.25) | accepted |
-| 71 | B8 | probable fault | path · algebra1 · `mm_A_7A_v2_error-vertex-is-yintercept` | A student says, “The vertex of $y=1(x-(-3))^2+ 0$ must also be the $y$-intercept.” Correct the claim by constructing the graph, then report the actual… | yint | `9` | `9.25` (typed-number-off-by-0.25) | accepted |
-| 72 | B8 | probable fault | path · algebra1 · `mm_A_7A_v2_projectile-context-full-features` | A projectile's height is modeled by $h(t)=-2(t-4)^2+25$. Construct the graph for the relevant time interval, then identify the maximum point and the a… | axis | `4` | `4.25` (typed-number-off-by-0.25) | accepted |
-| 73 | B8 | probable fault | path · algebra1 · `mm_A_7C_v2_transform-graph` | Graph $y=1(x-0)^2 - 2$ and identify its vertex. | k | `-2` | `-1.75` (typed-number-off-by-0.25) | accepted |
-| 74 | B8 | probable fault | path · algebra1 · `mm_A_9A_v2_growth-graph-domain-range` | Graph $y=4(3)^x+ 0$ by plotting the requested points. Then use the graph and horizontal asymptote to state the domain and range. | asym | `0` | `0.25` (typed-number-off-by-0.25) | accepted |
-| 75 | B8 | probable fault | path · algebra1 · `mm_A_9A_v2_decay-graph-domain-range` | Graph the exponential decay function $y=8(0.75)^x+ 0$. Plot the requested points, identify the asymptote, and state the domain and range. | asym | `0` | `0.25` (typed-number-off-by-0.25) | accepted |
-| 76 | B8 | probable fault | path · algebra1 · `mm_A_9A_v2_reflected-range-graph` | Graph $y=-4(3)^x+ 3$ using the requested points. Then state its domain and range. | asym | `3` | `3.25` (typed-number-off-by-0.25) | accepted |
-| 77 | B8 | probable fault | path · algebra1 · `mm_A_9D_v2_construct-growth` | Construct the growth graph $y=4(3)^x+ 1$ by plotting three requested points and sketching the exponential curve. Then identify the y-intercept and hor… | yint | `5` | `5.25` (typed-number-off-by-0.25) | accepted |
-| 78 | B8 | probable fault | path · algebra1 · `mm_A_9D_v2_construct-decay` | Construct the decay graph $y=16(0.75)^x+ 3$ using the three requested points. Then identify its y-intercept and horizontal asymptote. | yint | `19` | `19.25` (typed-number-off-by-0.25) | accepted |
-| 79 | B8 | probable fault | path · algebra1 · `mm_A_9D_v2_context-growth-graph` | A quantity starts at 7 and grows by a factor of 1.5 each period. Construct its graph for periods 0, 1, and 2, then identify the y-intercept and horizo… | yint | `7` | `7.25` (typed-number-off-by-0.25) | accepted |
-| 80 | B8 | probable fault | path · algebra1 · `mm_A_9D_v2_context-decay-graph` | A measured quantity starts at 52 and retains 50% each period. Construct the exponential decay graph for periods 0, 1, and 2, then identify its y-inter… | yint | `52` | `52.25` (typed-number-off-by-0.25) | accepted |
-| 81 | B8 | probable fault | path · algebra1 · `mm_A_9D_v2_error-asymptote-shift` | A student says, “Every exponential graph has asymptote $y=0$.” Correct the claim by constructing $y=12(0.5)^x- 4$ and reporting its actual y-intercept… | yint | `8` | `8.25` (typed-number-off-by-0.25) | accepted |
-| 82 | B8 | probable fault | path · algebra2 · `mm_A2_2A_v2_reciprocal-graph-attributes` | Construct the parent reciprocal graph $f(x)=\frac1x$ with both branches, plotting the points at $x=-1$, $x=-0.5$, $x=0.5$, and $x=2$. Then state its v… | vasym | `0` | `0.25` (typed-number-off-by-0.25) | accepted |
-| 83 | B8 | probable fault | path · algebra2 · `mm_A2_2A_v2_exponential-graph-attributes` | Construct the parent exponential graph $f(x)=3^x$. Plot the y-intercept and the points at $x=-1$, $x=1$, and $x=3$, sketch the curve, then state the y… | yint | `1` | `1.25` (typed-number-off-by-0.25) | accepted |
-| 84 | B8 | probable fault | path · algebra2 · `mm_A2_2A_v2_logarithmic-graph-attributes` | Aaliyah claims every logarithmic parent graph has domain all real numbers. Construct $f(x)=\log_2(x)$ to test the claim: plot $x=\frac12$, the x-inter… | xint | `1` | `1.25` (typed-number-off-by-0.25) | accepted |
-| 85 | B8 | probable fault | path · algebra2 · `mm_A2_5A_v2_exponential-reflected-graph-attributes` | Construct the transformed exponential graph $f(x)=-4\cdot 3^{x-(0)}+ 3$. Plot the required points, then determine the horizontal asymptote, domain, ra… | hasym | `3` | `3.25` (typed-number-off-by-0.25) | accepted |
-| 86 | B8 | probable fault | path · algebra2 · `mm_A2_5A_v2_logarithmic-scaled-graph-attributes` | Construct $g(x)=4\log_3(x-(-3))+ 4$. Plot the exact transformed reference points, then determine the vertical asymptote, domain, range, and increasing… | vasym | `-3` | `-2.75` (typed-number-off-by-0.25) | accepted |
-| 87 | B8 | probable fault | path · grade8 · `mm_gen_8_8_4B_plot-proportional` | A proportional relationship is $y=5x$. Plot the origin and the point where $x=2$, then give the unit rate. | rate | `5` | `5.25` (typed-number-off-by-0.25) | accepted |
-| 88 | B8 | probable fault | path · grade8 · `mm_gen_8_8_4C_graph-slope` | Graph $y=4x+ 5$ using the points at $x=0$ and $x=3$, then give the slope. | slope | `4` | `4.25` (typed-number-off-by-0.25) | accepted |
-| 89 | B8 | probable fault | path · grade8 · `mm_gen_8_8_5I_from-graph` | For $y=8x+10$, plot the intercept and the point at $x=1$, then identify the starting value. | intercept | `10` | `10.25` (typed-number-off-by-0.25) | accepted |
-| 90 | B8 | teacher | path · algebra1 · `mm_A_9A_v2_error-decay-domain` | A student claims, “Because $y=6(0.75)^x- 2$ is decay, its domain is $x\ge0$.” Use the graph to correct the claim and report the true domain and range. | Plot x = -1 to test a negative input | `[-1,6]` | `[-1,5.75]` (grid-neighbour) | accepted |
-| 91 | B8 | teacher | path · algebra2 · `mm_A2_2B_v2_table-reflection-write` | Use all four table rows to construct the graph of $f(x)=\frac12x+3$. Reflect the graph across $y=x$, draw $f^{-1}$, and write the inverse equation in … | Plot x=-4 | `[-4,1]` | `[-4,0.75]` (grid-neighbour) | accepted |
 | 92 | B9 | probable fault | path · algebra2 · `mm_A2_6F_v2_negative-outside-and-interval` | Solve $-2\|5x+ 10\|+ 3\ge -27$. Isolate the absolute value carefully, including the inequality reversal, then write the compound inequality and final … | Isolated absolute-value inequality | `abs(5x+ 10)<=15` | `15\ge abs(5x+ 10)` (sides-swapped) | refused |
 | 93 | B9 | probable fault | path · algebra2 · `mm_A2_6F_v2_strict-or-two-rays` | Solve $4\|4x- 4\|+ 1>17$. Isolate the absolute value, write both outside linear inequalities, and give the union in interval notation. | Isolated absolute-value inequality | `abs(4x- 4)>4` | `4<abs(4x- 4)` (sides-swapped) | refused |
 | 94 | B9 | probable fault | path · algebra2 · `mm_A2_6F_v2_context-linear-tolerance` | A reading is $R(t)=3t- 23$. It is acceptable when it stays within 12 units of target 25. Solve the resulting absolute-value inequality for the accepta… | Tolerance inequality | `abs(3t- 48)<=12` | `12\ge abs(3t- 48)` (sides-swapped) | refused |
@@ -501,7 +384,7 @@ Every listed question refuses `<key>.`. The complete list is in `questions.json`
 | path · grade8 | 8 | `y=6x+15` → `y=6x+15.` (`mm_gen_8_8_4C_reverse-equation`) |
 | path · algebra1 | 123 | `-16<=y and y<=9` → `-16<=y and y<=9.` (`mm_A_2A_v2_bounded-range`) |
 | path · algebra2 | 142 | `2-sqrt(x-(-2))` → `2-sqrt(x-(-2)).` (`mm_A2_2C_v2_quadratic-root-domain-range`) |
-| testCycle · algebra2 | 23 | `2x(x+1)(x^2-x+1)` → `2x(x+1)(x^2-x+1).` (`a2h_pr_gcf_cubes`) |
+| testCycle · algebra2 | 23 | counts only |
 | lesson · algebra1-dol5 | 17 | `f(x) = -5x - 2` → `f(x) = -5x - 2.` (`dol5-review-practice/dol5-review-q02`) |
 | lesson · algebra1-module2-topic2 | 33 | `x+3` → `x+3.` (`classwork/l2-cw-3`) |
 | lesson · algebra1-module3 | 107 | `6(5+2x)` → `6(5+2x).` (`classwork/m3l1-cw-16`) |
@@ -524,7 +407,7 @@ Every listed question refuses `<key>.`. The complete list is in `questions.json`
 - **Questions not driven.** These were counted, not answered:
   - Lessons, graphed with the lesson graders: 35 Graphing items, 30 Graph Analysis items, 2 function-graph items and 194 systems workspaces. **B8 is not established for lesson graphs.**
   - **80 Path tool families that reach students were never graded:** data modeling lab 31, systems workspace 30, interval number line 11, Step Algebra (outside Solver Race) 5, relation mapping 3. The 38 Function Investigation and 5 Graphing families were driven.
-  - **Typed fields the first version skipped.** Its key filter read `2sqrt(2)`, `log_8(64)`, `and` and `2xy` as words. That skipped 37 typed fields in 31 families: compound inequalities, set-builder lists, simplified radicals and log equations. The audit counted 14 in 13 on one draw. They are now probed. One remains unprobed: Test Cycle `a2h_pr_odd_root_variables`, key `2xy root(5)(2x)` (a fifth root).
+  - **Typed fields the first version skipped.** Its key filter read `2sqrt(2)`, `log_8(64)`, `and` and `2xy` as words. That skipped 37 typed fields in 31 families: compound inequalities, set-builder lists, simplified radicals and log equations. The audit counted 14 in 13 on one draw. They are now probed. One, on a test, remains unprobed.
   - The three tap-and-draw rush modes of Live Challenge.
   - `drafts/district-dol2/*.json`: lesson files outside `teacher-import-jsons`. They have no equation or expression boxes (choice, number, ordered pair and set only) and one line item, which was not driven.
 - **Only the probes listed.** Each answer is one fixed rewrite, mostly in ASCII (`3x-15=0`), not every LaTeX spelling MathLive could send. The integrator's page and the existing sweep (`scripts/lib/pathBankAnswerSweep.mjs`) show the grader reads both for the forms tested here. Generated families were drawn three times; a behaviour that depends on particular numbers could show in other draws.

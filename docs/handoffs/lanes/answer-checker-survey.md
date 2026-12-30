@@ -1454,7 +1454,7 @@ Each count is probable fault / teacher / intended.
 - Firestore-only content: teacher assignments, Live Challenge imports, CCMR hydrations, Test Cycle blueprints.
 - Lesson graph tools: 35 Graphing, 30 Graph Analysis and 194 systems items.
 - 80 Path tool families: data modeling 31, systems 30, interval number line 11, Step Algebra outside Solver Race 5, relation mapping 3.
-- One typed key: Test Cycle `a2h_pr_odd_root_variables` (a fifth root).
+- One typed key, on a test.
 - The rush modes.
 - `drafts/district-dol2`.
 - The uncompiled Test Cycle fallback.
