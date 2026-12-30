@@ -12,8 +12,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | **On the after-release line `7e54fc738c6c`,** goal lane, branch `claude/lane-goal-setting-build` at `52353f70c`, in this order**:** row 437 `55af4147c7e5…`, tree `21c73fdc8c4a`; row 417 `4c59a409d79b…`, tree `186f24b5a81b`; O44, no count, `c48ee4cde506…`, tree `c314d3cf64dc` | **TAKE, all three.** 437 is a new fix since the one I took (`60d4868a6cd9`) and was read whole; 417 changed in one test; O44 in records only. The owner's yes: Q347, Q388, O44, by the lane's page |
 | **On the after-release line `7e54fc738c6c`,** top twenty, branch `claude/lane-polish-top-twenty` at `b7f0d7f7e`**:** contacts and follow-ups `4b257c42c3ba…`, tree `b3b212f8e73d`; rows 34 to 36, projector and medal `02546d80aa50…`, tree `223b130f040a`; row 330, the progress brief `422f993be340…`, tree `7d5c936f27d8` | **CONFIRMED: TAKE, all three,** once their browser jobs are green; row 330 also once the owner says yes. Replace `b4cd2cf86389`, `c384ed976a26`, `6a176efab6a8` |
 | **On track 3's full end with the calculator patch** (tree `998f821ecd60`)**:** question screen lane, N1, QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2 `b6983763f060…`, tree `4a748397529b`, branch `claude/lane-polish-fixes-question-screen` at `d80d6bdb38` | **CONFIRMED: TAKE once the owner says yes** and the lane's suite is green; after track 3's line. Replaces `266c0c451d96` |
-| **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 07, `07B-NO-TWO-CLASSES-ALIKE` `42034330f789…`, `07C-FOUND-BY-EVERY-SERVER` `c316699f9e5d…`, tree `2810da228b3b`, branch `claude/lane-demo-school-filled` at `a55736a08` | **TAKE,** once the lane's whole suite and browser jobs are green on the new end. Take 07B and 07C with it: 01 to 07 alone turn a check red |
-| **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `6a5a6604a05f` | **TAKE once the owner says yes**, and on the same runs |
+| **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 07, `07B-NO-TWO-CLASSES-ALIKE` `42034330f789…`, `07C-FOUND-BY-EVERY-SERVER` `c316699f9e5d…`, tree `2810da228b3b`, branch `claude/lane-demo-school-filled` at `a55736a08` | **TAKE: my condition is met,** 30 December (section "track 1b, the runs are in"). Take 07B and 07C with it: 01 to 07 alone turn a check red. The student ID box cure goes beside it |
+| **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `6a5a6604a05f` | **TAKE once the owner says yes.** The runs are in |
 | **On `c7d76ab2144f`, track 2's line (Q691):** `10-STARTER-LESSON-STANDARDS-AND-SIGNS` `31bc8e02a023…`, tree `90162b98cc7e`, branch `claude/lane-new-teacher-first-day` at `2746f547b` | **CONFIRMED: TAKE.** Replaces `7c6c85c76fec` |
 | **On `c7d76ab2144f`, track 3's line (Q691):** row 39, the eleven, files 0060 to 0082 of `slice-patches/track-sleek-look/`, tree `ca951fc7cd5f`, branch `claude/lane-polish-fixes-assignments-library` at `bb9a4e875` | **CONFIRMED: my word on `c8f34c47dd21` stands.** No added or removed line differs |
 | **On `c7d76ab2144f`, track 2's line (Q691), second cuts:** 03 `afc90ec31027…`, 04 `4f020f7ca818…`, 08 `5fa1d371d0e9…`, 09 `09-OPENED-THEN-LEFT` `b2b48c0db59b…`; line's end `e5b67bb346d0` | **TAKE, each, once the owner says yes** and the lane's whole suite and browser jobs are green. My changes are in. Replace `709dcf5966a1`, `18360009c880`, `eec0817af7bd`, `485f12447719` |
@@ -459,6 +459,17 @@ One small thing, for a later cut and not a reason to wait: the comment that begi
 
 **Not run by me:** a browser, the whole suite, emulators, tests/tools. Row 330 still waits for the owner's yes.
 
+### Track 1b, the runs are in: my condition is met
+
+**COVERS** the same bytes I took: branch `claude/lane-demo-school-filled`, now at `1230fd9f12`, where only the lane's status page has moved since `a55736a08`; base `c7d76ab2144f`; 01 to 07, 07B and 07C (tree `2810da228b3b`), then 08 (end tree `6a5a6604a05f`).
+
+The lane reports, on the end tree: the whole suite at the normal clock 25,366 pass, 0 fail, 2 skip themselves; `tests/tools` 2,165 of 2,165; 60 browser jobs, 55 pass and 5 red. These are the lane's numbers. What I checked myself is why the five are red:
+
+- **`real-rules-browser`.** Its journey waits for a `pattern` on the student ID box. On the base's own source the box has none; on `main` it has. So the red is the base's, not this lane's. The cure for the box must be beside this track; the lane shows the job green with it (tree `338b0616c0a9`), and the launch line already carries the cure.
+- **The four forced-colours jobs.** I ran `forcedColorsSelfTest.mjs` on the bare base and on the end tree, sealed: the same red on both, in the same place, the color of math under a contrast theme. The files it reads are the same on the two trees. The lane says CI passes it and that the real certification passes in all four jobs; I did not run that certification.
+
+**Still open, and not part of my condition:** the 16 other jobs of CI, being run on the final tree; the lane's evening-clock run, where one file ran out of memory on the base too and has no result; the whole track written again for the launch line, which I will read for what moves. CI on the merge must be green. 08 waits for the owner's yes.
+
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
 **Covers.** Branch `claude/lane-goal-setting-build` at `52353f70c9`, `slice-patches/on-after-release-set/`. Rebuilt here; every tree equals the lane's; ledger from the base 0 after each.
@@ -549,7 +560,7 @@ Mine: the two test files with the computer's clock moved by five different amoun
 
 **Also on the new end:** the demo's and the ledger's tests, 95, 0 fail; the walk of administrator, teacher and student, every step, sealed; first load 138,273 / 663,040 / 789,205, as on the base.
 
-**Owed by the lane:** the whole suite and its browser jobs on `6a5a6604a05f`.
+**Owed by the lane:** the whole suite and its browser jobs on `6a5a6604a05f`. They came in on 30 December: see "track 1b, the runs are in".
 
 ## 30 December, 01:23 UTC: track 2's line, 10 with the line in: CONFIRMED, TAKE
 
