@@ -104,6 +104,43 @@ refuses('a server file moved into docs/', /deletes, moves and retypes no file: .
 refuses('a version written as text', /not a whole number/, () => { edit((family) => { const it = family('2A_v2_bounded-range'); it.familyVersion = String(it.familyVersion); }, SEED, SERVED); commit(); });
 refuses('a hint that is an object with a key in it', /not a list of words/, () => { edit((family) => { family('2A_v2_bounded-range').supportHints = [{ text: 'Look.', expected: '3' }]; }, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.2A.json'); commit(); });
 refuses('a draft left behind by its bank', /drafts\/algebra1\.json, .*does not any more/, () => { git('checkout', BASE, '--', 'drafts/algebra1.json'); commit(); });
+const RECORD = `docs/plans/switch-ledger/${SERVED}.json`;
+refuses('a builder line that begins with ++', /changes in more than its id, hash and time/, () => {
+  git('reset', '-q', '--hard', BASE);
+  const line = 'export default DEPLOYED_COURSE_PATH_RELEASE;\n';
+  swap('scripts/build-course-path-release-v2.mjs', line, `++ globalThis.planted;\n${line}`);
+  commit();
+  const base = git('rev-parse', 'HEAD').trim();
+  git('cherry-pick', patched);
+  return base;
+});
+refuses('an open box of someone else on the base', /open box/, () => {
+  git('reset', '-q', '--hard', BASE);
+  const lines = readFileSync(join(tree, RECORD), 'utf8').split('\n');
+  lines[1] = lines[1].replace(/"box":"\w"/, '"box":null');
+  assert.match(lines[1], /"box":null/);
+  writeFileSync(join(tree, RECORD), lines.join('\n'));
+  commit();
+  const base = git('rev-parse', 'HEAD').trim();
+  git('cherry-pick', patched);
+  return base;
+});
+refuses("a family's hints deleted", /had a hint and has none/, () => { edit((family) => { delete family('2A_v2_bounded-range').supportHints; }, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.2A.json'); commit(); });
+refuses("a version's hints deleted", /had a hint and has none/, () => { edit((family) => { family('2A_v2_table-domain-range').variants[1].supportHints = []; }, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.2A.json'); commit(); });
+
+test('a waiting draft with a hint of its own is allowed, and named for a person to read', () => {
+  git('reset', '-q', '--hard', BASE);
+  edit((family) => { const it = family('2A_v2_bounded-range'); it.familyVersion += 1; it.supportHints = ['A hint for the waiting form.']; }, 'drafts/fidelity-v2/algebra1/A.2A.json');
+  commit();
+  const base = git('rev-parse', 'HEAD').trim();
+  git('checkout', patched, '--', SEED, SERVED, 'drafts', 'tests', 'docs');
+  edit((family) => { const it = family('2A_v2_bounded-range'); it.familyVersion += 1; it.supportHints = ['A hint for the waiting form.']; }, 'drafts/fidelity-v2/algebra1/A.2A.json');
+  commit();
+  const { status, stdout, stderr } = rebuild(base);
+  assert.equal(status, 0, `${stdout}\n${stderr}`);
+  assert.match(stdout, /READ THIS: drafts\/fidelity-v2\/algebra1\/A\.2A\.json, mm_A_2A_v2_bounded-range .*A hint for the waiting form\./);
+});
+
 // Three more of the lane's.
 refuses('a test deleted', /D tests\/platform\/pathBankSeed/, () => { git('rm', '-q', 'tests/platform/pathBankSeed.test.mjs'); commit(); });
 refuses('a waiting draft that is no longer one version ahead', /no longer is/, () => {

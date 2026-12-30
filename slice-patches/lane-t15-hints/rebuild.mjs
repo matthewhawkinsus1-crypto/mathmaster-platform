@@ -50,6 +50,10 @@ if (git('status', '--porcelain').trim()) stop('commit the patches first: the led
 
 /* ------------------------------------------------------------ the guard */
 
+const RECORDS = 'docs/plans/switch-ledger/';
+git('ls-files', '-z', '--', RECORDS).split('\0').filter((file) => file.endsWith('.json')).forEach((file) => {
+  if (/"box"\s*:\s*null/.test(readFileSync(file, 'utf8'))) stop(`${file} already holds an open box. Its owner fills it first`);
+});
 const FUNCTIONS_BANKS = 'functions/seeds/pathQuestionBank';
 const RELEASE = 'src/platform/path/pathReleaseManifest.generated.js';
 const under = spawnSync('git', ['merge-base', '--is-ancestor', base, 'HEAD']);
@@ -95,6 +99,9 @@ const checkFamilies = (file) => {
   return after.documents.filter((family, index) => {
     const old = before.documents[index];
     const moved = hintsOf(old) !== hintsOf(family);
+    [[old, family], ...(old.variants || []).map((variant, at) => [variant, family.variants[at]])].forEach(([was, is]) => {
+      if (was.supportHints?.length && !is.supportHints?.length) stop(`${file}, ${family.id}: a version had a hint and has none`);
+    });
     const steps = family.familyVersion - old.familyVersion;
     // A draft waiting with a hint of its own keeps it, and stays one version above the bank.
     if (!moved && steps === 1 && served.has(family.id)) return false;
@@ -127,6 +134,7 @@ git('ls-files', '-z', '--', 'drafts').split('\0').filter((file) => file.endsWith
     if (wasCopy && hintsOf(family) !== hintsOf(bankAfter.get(id))) stop(`${file}, ${id}: it had the bank's hints and does not any more`);
     const ahead = old.get(id).familyVersion - bankBefore.get(id).familyVersion;
     if (family.familyVersion - bankAfter.get(id).familyVersion !== ahead) stop(`${file}, ${id}: it was ${ahead} version(s) ahead of its bank, and its version ${family.familyVersion} no longer is`);
+    if (!wasCopy) console.log(`READ THIS: ${file}, ${id} waits with a hint of its own: ${hintsOf(family)}`);
   });
 });
 console.log(`${banks.length} bank(s), ${served.size} families, ${drafts.length} drafts: only hints and versions differ from ${base}.`);
@@ -138,13 +146,14 @@ copyFileSync('seed/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json', `${FUNCTI
 run('npm', 'run', '--silent', 'release:path:build');
 run('npm', 'run', '--silent', 'check:writing', '--', '--shrink');
 
-const RECORDS = 'docs/plans/switch-ledger/';
 const BUILT = new Set(['seed/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json', `${FUNCTIONS_BANKS}/PATH_BANK_COVERAGE_MANIFEST.json`, 'functions-path-admin/release/coursePathReleaseV2.manifest.json', RELEASE, 'docs/platform/writing-standard/long-explanations.txt']);
 const wrote = git('status', '--porcelain', '--untracked-files=all').split('\n').filter(Boolean).map((line) => line.slice(3));
 const unexpected = wrote.filter((file) => !BUILT.has(file));
 if (unexpected.length) stop(`the builds also changed ${unexpected.join(', ')}. No box is written`);
 const identity = /^[-+] {2}(?:releaseId|contentHash|builtAt): "[\w.:-]+",$/;
-const odd = git('diff', '-U0', base, '--', RELEASE).split('\n').filter((line) => /^[-+](?![-+]{2} )/.test(line) && !identity.test(line));
+const lines = git('diff', '-U0', base, '--', RELEASE).split('\n');
+const first = lines.findIndex((line) => line.startsWith('@@'));
+const odd = first === -1 ? [] : lines.slice(first).filter((line) => line && !line.startsWith('@@') && !identity.test(line));
 if (odd.length) stop(`${RELEASE} changes in more than its id, hash and time. No box is written:\n${odd.join('\n')}`);
 
 // The ledger reads a commit. This one is on no branch.
