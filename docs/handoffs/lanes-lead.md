@@ -159,6 +159,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:12 UTC: track 16 count corrected; track 15 exams patch 5 and owner question H5
+
+**Track 16 (checkers).** The lane has run the 42 step-by-step questions it had not yet looked at: all 42 belong in the list. The step-by-step count is now 124 (was 82), and part (a) of the list is 224 questions (was 182). AC9 now covers 124 step-by-step questions, 36 systems and 2 long divisions. Page at `38d9e9462` on `claude/lane-answer-checker-survey`. Track 17 ran its version tests over patch 1 (`7b4b17288ed2`): 32 of 32 with the switch off and 32 of 32 with it on; that is not an audit. Patch 1's whole suite is still running. NOT READY.
+
+**Track 15, exams.** Patch 5 cut, OWNER-GATED, NOT APPLIED: `5-SAT-TABLES-PRINT-NO-CODE` on `claude/lane-t15-hints-exams` at `71d8e90c9`; tree before `38dcf19f2b92` (after patches 1 to 4), after `9d1c36a5b2d2`; sha256 in the lane's status file. What it cures: six SAT questions show a piece of raw table code to the student in My Math Path; assignments draw the same tables properly and were never wrong. The cure is in the content of the six prompts only; numbers, keys, choices and spoken words stay; no player file is touched. A new test checks every question in all nine banks: it failed on these six alone and passes after. Before and after pictures from the sealed rig are in the folder. Run: near tests 145 of 145, both SAT release checks. Not run with patch 5: the whole suite, the ledger. The whole suite on patches 1 to 4 is still going, none failed so far. No audit yet (its auditor has not been able to start). NOT READY.
+
+**H5 (owner).** May the six SAT tables lose the raw code they show students, once the audit has passed? Recommendation: yes.
+
 ## 30 December 2026, 16:12 UTC: track 6 (closed days, bell times, course list), pieces A, B and D cut again; every earlier sum for them is withdrawn
 
 Branch `claude/lane-t06-district-calendar` at `db84d1b5870d`, folder `slice-patches/t06-district-calendar/` (its README has the order, full hashes and trees).
