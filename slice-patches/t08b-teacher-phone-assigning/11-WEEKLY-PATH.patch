@@ -1,6 +1,6 @@
-From c08a04f7dd6cd2251bbac78cf87a9a12f85701aa Mon Sep 17 00:00:00 2001
+From 7008d3628b00d88794950a9a173a6a3d5db9d24d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:49:56 +0000
+Date: Wed, 30 Dec 2026 21:58:23 +0000
 Subject: [PATCH] Teacher pages on a phone, piece 11: Weekly Path
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneWeeklyPathJourneys.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
-index 8ffda2669..f22a96e76 100644
+index 5d826dcb3..fb0a7085c 100644
 --- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
 +++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
 @@ -23,3 +23,7 @@ Its notice sits above the buttons at the foot, where it lay over the title, the
@@ -38,13 +38,13 @@ index 000000000..d65845114
 +{"key":"139b37b7d3c0cd35","at":"+1,26 (added)","box":"b","what":"TEACHER-PHONE: Weekly Path's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
-index f2bda4acd..d3f3e1510 100644
+index 793fad7e2..ac1b0ae9c 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"40a6d6cf87995cf0","at":"+1,18 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
-+{"key":"57df8c7781cb4e83","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+-{"key":"552e45d934ecd338","at":"+1,18 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"0080f2f30b2c30ca","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
  ]
 diff --git a/src/components/teacher/phone/weeklyPathPhone.css b/src/components/teacher/phone/weeklyPathPhone.css
 new file mode 100644
@@ -79,12 +79,12 @@ index 000000000..5b4d3aa84
 +  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] td:nth-child(4) button { min-height: 32px !important; }
 +}
 diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
-index cd4eeb478..5bb7be541 100644
+index 03b4641fe..11b5bbb7b 100644
 --- a/src/platform/teacher/phone/phoneLayouts.js
 +++ b/src/platform/teacher/phone/phoneLayouts.js
 @@ -12,6 +12,7 @@ export const PHONE_LAYOUTS = {
-   // The list, and the form that gives a lesson its classes and dates (from the Library, or from a lesson's own menu).
-   assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css')]),
+   // The list, the form that gives a lesson its classes and dates, and the lesson review that form opens.
+   assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css'), import('../../../components/teacher/phone/reviewPhone.css')]),
    library: () => import('../../../components/teacher/phone/libraryPhone.css'),
 +  weeklyPath: () => import('../../../components/teacher/phone/weeklyPathPhone.css'),
  };

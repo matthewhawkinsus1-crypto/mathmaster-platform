@@ -1,6 +1,6 @@
-From 0fe324f9b44299f4bb412d95ab5e449c29566193 Mon Sep 17 00:00:00 2001
+From 21b664bec3bb8068ea295b171cd0cdc03e448298 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:50:05 +0000
+Date: Wed, 30 Dec 2026 21:58:32 +0000
 Subject: [PATCH] Teacher pages on a phone, piece 12: Pacing
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
  create mode 100644 tests/browser/teacherWorkflow/teacherPhonePacingJourneys.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
-index f22a96e76..214e78055 100644
+index fb0a7085c..e66b01ae5 100644
 --- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
 +++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
 @@ -27,3 +27,7 @@ It fills the phone; a question's buttons, 21px high before, are two to a line an
@@ -38,13 +38,13 @@ index 000000000..7e4ea08d4
 +{"key":"0f3ab8e2decb9014","at":"+1,14 (added)","box":"b","what":"TEACHER-PHONE: Pacing's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
-index d3f3e1510..9791f4791 100644
+index ac1b0ae9c..fc2625171 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"57df8c7781cb4e83","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
-+{"key":"d7e9bdc1c7ce3720","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+-{"key":"0080f2f30b2c30ca","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"c769016ca646f748","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
  ]
 diff --git a/src/components/teacher/phone/pacingPhone.css b/src/components/teacher/phone/pacingPhone.css
 new file mode 100644
@@ -67,11 +67,11 @@ index 000000000..21125613d
 +  html[data-teacher-view='new'] .mm-dashboard-content div:has(> input[aria-label='Filter skills']) > div > div > div:has(> button) { flex: 1 1 100%; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(120 * var(--mm-px))), 1fr)); }
 +}
 diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
-index 5bb7be541..3d863a6d9 100644
+index 11b5bbb7b..2d69b151e 100644
 --- a/src/platform/teacher/phone/phoneLayouts.js
 +++ b/src/platform/teacher/phone/phoneLayouts.js
 @@ -13,6 +13,7 @@ export const PHONE_LAYOUTS = {
-   assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css')]),
+   assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css'), import('../../../components/teacher/phone/reviewPhone.css')]),
    library: () => import('../../../components/teacher/phone/libraryPhone.css'),
    weeklyPath: () => import('../../../components/teacher/phone/weeklyPathPhone.css'),
 +  pacing: () => import('../../../components/teacher/phone/pacingPhone.css'),

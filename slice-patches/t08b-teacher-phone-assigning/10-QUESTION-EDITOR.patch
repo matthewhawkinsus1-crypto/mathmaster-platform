@@ -1,6 +1,6 @@
-From fc7b03576c6a92a480c8436d8d9e1ac8fd3cee0e Mon Sep 17 00:00:00 2001
+From e1561de77ac25a1ab5221ed88bc7552439842911 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:49:48 +0000
+Date: Wed, 30 Dec 2026 21:58:14 +0000
 Subject: [PATCH] Teacher pages on a phone, piece 10: the question editor
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
@@ -11,21 +11,21 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
  src/AssignmentQuestionEditor.jsx              |   3 +
  .../teacher/phone/questionEditorPhone.css     |  30 +++++
  .../teacherPhoneQuestionEditorJourneys.mjs    | 120 ++++++++++++++++++
- .../teacherPhoneOverlaySheets.test.mjs        |  33 +++++
- 7 files changed, 194 insertions(+)
+ .../teacherPhoneOverlaySheets.test.mjs        |  32 +++++
+ 7 files changed, 193 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
  create mode 100644 src/components/teacher/phone/questionEditorPhone.css
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
  create mode 100644 tests/platform/teacherPhoneOverlaySheets.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
-index 9f34487aa..8ffda2669 100644
+index a39949b89..5d826dcb3 100644
 --- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
 +++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
 @@ -19,3 +19,7 @@ A lesson is a short line with "Assign to class" beside its name; the folders tak
  ## Piece 4: the lesson review
  
- Its notice sits above the buttons at the foot, where it lay over the title, the way out and the four steps. A class is a whole line to press, every button and box is 44px, and with large text the steps wrap and no date box runs off the screen. No word is changed. The review opens over any tab, so it fetches its own sheet, on one line of `LessonPreflightModal.jsx` that is in no build while the switch is off. Held by `tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs`.
+ Its notice sits above the buttons at the foot, where it lay over the title, the way out and the four steps. A class is a whole line to press, every button and box is 44px, and with large text the steps wrap and no date box runs off the screen. No word is changed. Its sheet comes with the Assignments tab, where "Assign to class" always lands. Held by `tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs`.
 +
 +## Piece 5: the question editor
 +
@@ -226,16 +226,16 @@ index 000000000..81224b056
 +console.log('\nThe question editor fits a phone.');
 diff --git a/tests/platform/teacherPhoneOverlaySheets.test.mjs b/tests/platform/teacherPhoneOverlaySheets.test.mjs
 new file mode 100644
-index 000000000..5ed0ee562
+index 000000000..bc19089e2
 --- /dev/null
 +++ b/tests/platform/teacherPhoneOverlaySheets.test.mjs
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,32 @@
 +// A SCREEN THAT OPENS OVER ANY TAB FETCHES ITS OWN PHONE LAYOUT, AND ONLY BEHIND THE SWITCH.
 +//
-+// phoneLayouts.js goes by the tab. The lesson review and the question editor open over whichever tab is there, so each
-+// asks for its sheet itself. Without the switch's guard, or as an import at the top, that sheet would be in the build a
-+// teacher has today. How they look is in a browser: tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs and
-+// teacherPhoneQuestionEditorJourneys.mjs.
++// phoneLayouts.js goes by the tab. The question editor opens over whichever tab is there, so it asks for its sheet
++// itself. Without the switch's guard, or as an import at the top, that sheet would be in the build a
++// teacher has today. How it looks is in a browser:
++// tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync, readdirSync } from 'node:fs';
@@ -249,9 +249,8 @@ index 000000000..5ed0ee562
 +const askers = files.filter(({ name }) => name !== 'platform/teacher/phone/phoneLayouts.js')
 +  .flatMap(({ name, text }) => text.split('\n').filter((line) => /import\b/.test(line) && SHEETS.some((sheet) => line.includes(`phone/${sheet}`))).map((line) => ({ name, line: line.trim() })));
 +
-+test('the review and the editor each ask for their own sheet', () => {
++test('the editor asks for its own sheet', () => {
 +  const ask = (name) => askers.filter((entry) => entry.name === name).map(({ line }) => /phone\/(\w+\.css)/.exec(line)[1]);
-+  assert.deepEqual(ask('components/teacher/LessonPreflightModal.jsx'), ['reviewPhone.css']);
 +  assert.deepEqual(ask('AssignmentQuestionEditor.jsx'), ['questionEditorPhone.css']);
 +});
 +

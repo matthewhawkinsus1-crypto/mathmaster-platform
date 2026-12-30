@@ -1,23 +1,23 @@
-From 7921d1962bea62b7449108ec55e4f3522e57c85f Mon Sep 17 00:00:00 2001
+From a337f689e25a2bcc949dbdb9c7c010bcf0c05105 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:49:40 +0000
+Date: Wed, 30 Dec 2026 21:58:05 +0000
 Subject: [PATCH] Teacher pages on a phone, piece 9: the lesson review
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
 ---
  .../notes/teacher-phone-assigning.md          |   4 +
- .../teacher/LessonPreflightModal.jsx.json     |   1 +
  .../teacher/phone/reviewPhone.css.json        |   3 +
- .../teacher/LessonPreflightModal.jsx          |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   2 +-
  src/components/teacher/phone/reviewPhone.css  |  22 +++
+ src/platform/teacher/phone/phoneLayouts.js    |   4 +-
  .../teacherPhoneReviewJourneys.mjs            | 129 ++++++++++++++++++
- 6 files changed, 162 insertions(+)
+ 6 files changed, 161 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json
  create mode 100644 src/components/teacher/phone/reviewPhone.css
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
-index 5030c689c..9f34487aa 100644
+index 5030c689c..a39949b89 100644
 --- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
 +++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
 @@ -15,3 +15,7 @@ A lesson's box, name and menu are on one line with its facts under them; "Folder
@@ -27,19 +27,7 @@ index 5030c689c..9f34487aa 100644
 +
 +## Piece 4: the lesson review
 +
-+Its notice sits above the buttons at the foot, where it lay over the title, the way out and the four steps. A class is a whole line to press, every button and box is 44px, and with large text the steps wrap and no date box runs off the screen. No word is changed. The review opens over any tab, so it fetches its own sheet, on one line of `LessonPreflightModal.jsx` that is in no build while the switch is off. Held by `tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs`.
-diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 452ca22f4..4219a5fa2 100644
---- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -20,6 +20,7 @@
- {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
- {"key":"378cb5b6cdf3914c","at":"+2786","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
- {"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
-+{"key":"399d9e3a322cc97a","at":"+114,3","box":"b","what":"TEACHER-PHONE: The line that fetches its phone layout, only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-assigning.md"},
- {"key":"3bfbc2e27f48827f","at":"+1446,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
- {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++Its notice sits above the buttons at the foot, where it lay over the title, the way out and the four steps. A class is a whole line to press, every button and box is 44px, and with large text the steps wrap and no date box runs off the screen. No word is changed. Its sheet comes with the Assignments tab, where "Assign to class" always lands. Held by `tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json
 new file mode 100644
 index 000000000..45aa5efcd
@@ -49,20 +37,15 @@ index 000000000..45aa5efcd
 +[
 +{"key":"70f4d947118ca64b","at":"+1,22 (added)","box":"b","what":"TEACHER-PHONE: The lesson review's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
 +]
-diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 2e72adfcf..a90d2c4b5 100644
---- a/src/components/teacher/LessonPreflightModal.jsx
-+++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -111,6 +111,9 @@ import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
- const ReviewStartingValues = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/ReviewStartingValues.jsx')) : null;
- const WarmupCloseMinutes = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/WarmupCloseMinutes.jsx')) : null;
- 
-+// A phone's own layout for the review (TEACHER_PHONE_LAYOUT, off as shipped: this line is in no build). It opens over any tab.
-+if (globalThis.__TEACHER_PHONE_LAYOUT__) import('./phone/reviewPhone.css').catch(() => {});
-+
- // The full student preview of a Test Cycle mounts the secure question player
- // and every Rich Tool, so it loads only when a teacher opens it.
- const TestCyclePreview = lazy(() => import('./TestCyclePreview.jsx'));
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index f2bda4acd..793fad7e2 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"40a6d6cf87995cf0","at":"+1,18 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"552e45d934ecd338","at":"+1,18 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+ ]
 diff --git a/src/components/teacher/phone/reviewPhone.css b/src/components/teacher/phone/reviewPhone.css
 new file mode 100644
 index 000000000..b206d0fce
@@ -91,6 +74,21 @@ index 000000000..b206d0fce
 +  html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] #preflight-step-classes label:has(> input[type='checkbox']) { flex: 1 1 100%; box-sizing: border-box; min-height: 48px !important; border-radius: 8px !important; }
 +  html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] > footer > div { margin-top: 0 !important; }
 +}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index cd4eeb478..03b4641fe 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -9,8 +9,8 @@ export const PHONE_LAYOUTS = {
+   students: () => import('../../../components/teacher/phone/studentsPhone.css'),
+   standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
+   exams: () => import('../../../components/teacher/phone/testsPhone.css'),
+-  // The list, and the form that gives a lesson its classes and dates (from the Library, or from a lesson's own menu).
+-  assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css')]),
++  // The list, the form that gives a lesson its classes and dates, and the lesson review that form opens.
++  assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css'), import('../../../components/teacher/phone/reviewPhone.css')]),
+   library: () => import('../../../components/teacher/phone/libraryPhone.css'),
+ };
+ 
 diff --git a/tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs
 new file mode 100644
 index 000000000..55b97ec62

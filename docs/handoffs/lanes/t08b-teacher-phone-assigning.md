@@ -38,10 +38,13 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 | Piece | File | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- | --- |
-| 4 | `09-LESSON-REVIEW.patch` | `f6a00bec1cea` | `83057be0f7b8` | `b76dbaeda9b7` |
-| 5 | `10-QUESTION-EDITOR.patch` | `7219aaca8747` | `b76dbaeda9b7` | `370f0b941da8` |
-| 6 | `11-WEEKLY-PATH.patch` | `f6ee24dfef18` | `370f0b941da8` | `532064ebea8f` |
-| 7 | `12-PACING.patch` | `3caef67e52fd` | `532064ebea8f` | `3d9c83ec084f` |
+| 4 | `09-LESSON-REVIEW.patch` | `943d65ec89ba` | `83057be0f7b8` | `32ea9f766db4` |
+| 5 | `10-QUESTION-EDITOR.patch` | `72d80802cca0` | `32ea9f766db4` | `f03abba4f14c` |
+| 6 | `11-WEEKLY-PATH.patch` | `c648dcaaf04d` | `f03abba4f14c` | `8ab2392ce800` |
+| 7 | `12-PACING.patch` | `4bd25e07fd29` | `8ab2392ce800` | `121f107639d8` |
+| 4b | `13-REVIEW-OVER-ANY-TAB.patch`, not before the integrator's word | `48f99868b8cd` | `121f107639d8` | `094d97b1336f` |
+
+**Cut again on the lanes lead's word:** 4 to 7 as first pushed (`f6a00bec1cea`, `7219aaca8747`, `f6ee24dfef18`, `3caef67e52fd`) are withdrawn. The priority list names `LessonPreflightModal.jsx`, so its one line is now 4b, by itself; piece 4 takes its sheet from the Assignments tab. Nothing else changed. Seen on the rig: opened from a lesson's details over Home, the review has the phone layout with 4b and not without it.
 
 **On, on a phone:**
 
@@ -50,15 +53,15 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 6. **Weekly Path.** One block a student: goal, sessions done, profile, grade and engagement in sight, where the last three were off the edge. **A cost to weigh:** a student takes about 112px, 53 today, so the list is about twice as long.
 7. **Pacing.** A skill's four actions are two even lines of 44px buttons. Nothing was out of reach before; this is the smallest gain of the seven.
 
-**Two screens' own files are touched, one line each** (`LessonPreflightModal.jsx`, `AssignmentQuestionEditor.jsx`): both open over any tab, so a line by tab would miss them. `tests/platform/teacherPhoneOverlaySheets.test.mjs` holds each line behind the switch: 3 breaks, 3 red.
+**One screen's own file is touched by piece 5, one line** (`AssignmentQuestionEditor.jsx`), and one by 4b: both screens open over any tab. `tests/platform/teacherPhoneOverlaySheets.test.mjs` holds such a line behind the switch: 3 breaks, 3 red.
 
 **Checked, each piece:**
 
 - **Red first,** switch off: 14, 10, 10 and 4 findings. **On,** 390 light and 360 dark, 100 to 200% text: none; 43, 21, 21 and 21 checks.
-- **Off:** the whole build is the base's, byte for byte, 744 files; first load change 0 / 0 / 0.
+- **Off:** the whole build is the base's, byte for byte, 744 files; first load change 0 / 0 / 0, and with the switch on too.
 - **601, 768, 1366 and the usual view at 390, full page, off against on:** 20 of 20 pictures the same to the pixel (three on a second try, the page still loading on the first).
 - **Broken on purpose:** 18 breaks in the stylesheets, 16 red. The two that stayed green were rules that did nothing; both are taken out.
-- **Ledger** 0 after each, from `eb49e40c08`. **Lint** exit 0. Phone unit tests and `switchLedger` pass on every tree.
+- **Ledger** 0 after each, from `eb49e40c08`. **Lint** exit 0. Phone unit tests and `switchLedger` pass on every tree. After the second cut the checks of pieces 1, 2, 4 and 5 were run again: no finding. The 20 pictures and the breaks are from the first cut; the stylesheets are the same.
 
 **Not seen:** the editor on a lesson students have worked on, or with a replaced question; Weekly Path with a short week, a swap or a mastery band that is a button. No made-up lesson or student here has them.
 

@@ -1,0 +1,84 @@
+From 24757d155976da5441a805a3746b1d8d8784b72f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:58:40 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 13: the lesson review over
+ any tab
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../switch-ledger/notes/teacher-phone-assigning.md    |  4 ++++
+ .../components/teacher/LessonPreflightModal.jsx.json  |  1 +
+ src/components/teacher/LessonPreflightModal.jsx       |  3 +++
+ tests/platform/teacherPhoneOverlaySheets.test.mjs     | 11 ++++++-----
+ 4 files changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+index e66b01ae5..f7f95dd4a 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+@@ -31,3 +31,7 @@ The table is one block a student, each number under the table's own heading; the
+ ## Piece 7: Pacing
+ 
+ A skill's four actions are two even lines of 44px buttons under its name; the other boxes are 44px. Held by `tests/browser/teacherWorkflow/teacherPhonePacingJourneys.mjs`.
++
++## Piece 4b: the lesson review over any tab
++
++A lesson's details can open the review over another tab, where piece 4's sheet has not come. One line of `LessonPreflightModal.jsx`, in no build while the switch is off, fetches it with the review. Apart from piece 4 because other patches are on that file. Held by `tests/platform/teacherPhoneOverlaySheets.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 452ca22f4..4219a5fa2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -20,6 +20,7 @@
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"378cb5b6cdf3914c","at":"+2786","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
++{"key":"399d9e3a322cc97a","at":"+114,3","box":"b","what":"TEACHER-PHONE: The line that fetches its phone layout, only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-assigning.md"},
+ {"key":"3bfbc2e27f48827f","at":"+1446,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 2e72adfcf..a90d2c4b5 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -111,6 +111,9 @@ import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
+ const ReviewStartingValues = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/ReviewStartingValues.jsx')) : null;
+ const WarmupCloseMinutes = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/WarmupCloseMinutes.jsx')) : null;
+ 
++// A phone's own layout for the review (TEACHER_PHONE_LAYOUT, off as shipped: this line is in no build). It opens over any tab.
++if (globalThis.__TEACHER_PHONE_LAYOUT__) import('./phone/reviewPhone.css').catch(() => {});
++
+ // The full student preview of a Test Cycle mounts the secure question player
+ // and every Rich Tool, so it loads only when a teacher opens it.
+ const TestCyclePreview = lazy(() => import('./TestCyclePreview.jsx'));
+diff --git a/tests/platform/teacherPhoneOverlaySheets.test.mjs b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+index bc19089e2..5ed0ee562 100644
+--- a/tests/platform/teacherPhoneOverlaySheets.test.mjs
++++ b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+@@ -1,9 +1,9 @@
+ // A SCREEN THAT OPENS OVER ANY TAB FETCHES ITS OWN PHONE LAYOUT, AND ONLY BEHIND THE SWITCH.
+ //
+-// phoneLayouts.js goes by the tab. The question editor opens over whichever tab is there, so it asks for its sheet
+-// itself. Without the switch's guard, or as an import at the top, that sheet would be in the build a
+-// teacher has today. How it looks is in a browser:
+-// tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs.
++// phoneLayouts.js goes by the tab. The lesson review and the question editor open over whichever tab is there, so each
++// asks for its sheet itself. Without the switch's guard, or as an import at the top, that sheet would be in the build a
++// teacher has today. How they look is in a browser: tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs and
++// teacherPhoneQuestionEditorJourneys.mjs.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync, readdirSync } from 'node:fs';
+@@ -17,8 +17,9 @@ const files = readdirSync(SRC, { recursive: true }).filter((name) => /\.(jsx?|mj
+ const askers = files.filter(({ name }) => name !== 'platform/teacher/phone/phoneLayouts.js')
+   .flatMap(({ name, text }) => text.split('\n').filter((line) => /import\b/.test(line) && SHEETS.some((sheet) => line.includes(`phone/${sheet}`))).map((line) => ({ name, line: line.trim() })));
+ 
+-test('the editor asks for its own sheet', () => {
++test('the review and the editor each ask for their own sheet', () => {
+   const ask = (name) => askers.filter((entry) => entry.name === name).map(({ line }) => /phone\/(\w+\.css)/.exec(line)[1]);
++  assert.deepEqual(ask('components/teacher/LessonPreflightModal.jsx'), ['reviewPhone.css']);
+   assert.deepEqual(ask('AssignmentQuestionEditor.jsx'), ['questionEditorPhone.css']);
+ });
+ 
+-- 
+2.43.0
+
