@@ -403,6 +403,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:42 UTC: HINTS, THE JOIN on `afcb9d8a6ec6`: whole suite GREEN, certification green, both audits in. Still NOT READY (browser jobs and emulator suites to come)
+
+Whole suite with the tools tests: 27,272 tests, 27,270 pass, 0 fail, 2 skipped (callable tests that need the emulator). Algebra I certification: every step passes, 57 of 57 tests, 0 findings, 0 label contradictions. Audits: 05 confirmed by the first Algebra II auditor; 16 and 17 confirmed by audit two. Running, one after another: the lane's own switch-off byte comparison, first load, audits-and-builds, the student-runtime-browser-gates jobs, student-teacher-journeys, then with both switches on keyboard-and-names and the jobs that load the My Math Path screen, then the emulator suites. CI's planner picks 83 browser jobs for this tree; the lane runs those and will list the rest as NOT RUN.
+
 ## 30 December 2026, 23:41 UTC: TRACK 8 LANE B: 12b HAS A NEW SUM, `a66ebf37b43f`; the first 12b `8548e401806f` is WITHDRAWN, and the audit's TAKE was on the first
 
 Lane's branch at `0fe005513`. The new `12b-AFTER-AUDIT.patch`, sha256 `a66ebf37b43f`, tree `121f107639d8` to `059aea60e459`; 13, unchanged, now ends at `240c590841cd` (not `ffd65b628ed5`). It adds one more cure the auditor offered (the keyboard under the notice in 06, 09, 10) to the three already there. 8 breaks, 8 red; switched off the base's byte for byte; ledger 0; lint 0. 06 to 12 keep their sums. **So my "TAKE with 12b" of 23:36 holds for 06 to 12 only; the new 12b is not yet read by the audit.** I keep the form (one file on top, 06, 07, 09 and 10 never without it).
