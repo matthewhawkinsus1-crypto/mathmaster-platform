@@ -295,6 +295,22 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The import mended (new courses lane, `eddac9b337`): TAKE, both sets and the join
+
+On `c24eba13a3`. The new files' sha256s and every tree are as stated: `unfinished-answer` 1 to 13 `d2caee385929`, the join `bf1405700a61`. `new-courses` is the same 30 files.
+
+Patch 12 gives the default import a line of its own in all three tools, and no test was changed for it. The two tests are red in 10 and 11 and green from 12, so 10 to 13 go in together. 12 also reads more ways of saying "none" in the excluded-values box; that is marking, audit ten's. No words on a screen change.
+
+| Check | Result |
+|---|---|
+| Switched off, built, against the base: `unfinished-answer` and the join | 830 files, none different, both |
+| Switch ledger: 12 alone, the join's first alone, `unfinished-answer` whole, the join whole | 0, all four |
+| Lint, whole tree at the join | exit 0 |
+| 244 test files on the join: all of `tests/tools`, and those that name a file 12 touches | 3,125 tests, all pass, the two among them |
+| `unfinishedAnswer.mjs`; the same with `--new-courses` | 511 and 172 checks, none failed |
+
+**Not run:** the whole suite and `polish-screens` (the lane's), the emulator, a running secure test or Live Challenge with the switch on. No new faults planted: 12 changes no screen behaviour of mine.
+
 ### The mended sets (new courses lane, `644117023`)
 
 On `c24eba13a3`. The new files' sha256s and every tree are as stated: unfinished answer `daa6068dd7eb`, new courses `f0bcf58f901a`, the join `c1e41449b1b6`.
