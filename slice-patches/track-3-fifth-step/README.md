@@ -43,6 +43,22 @@ Built again from these files in a fresh checkout: the same end. Hashes: `SHA256S
 
 **The numbers are the old ones.** Not here: `0092` and `SERVER-22` (the "Practice" spelling on the launch line and row 76 replace them), `0082` (nothing left in it). **No switch but Gate Rider's (`SERVER-06` to `21`), off.**
 
+## THE BASE MOVED BY ONE TEST LINE: the trees on `d2941fbe7e47`
+
+The integrator, 20:55 UTC: the fourth step's end is now `d2941fbe7e4735fd6c5717ee00671ca00f8e0e61` (the list 34 to 61 with `53k`, at `0efb9ca4b`, from commit `6899d1248`). It differs from `ae1bfe9d3e2f` by one line in `tests/platform/gradesIndexExemptions.test.mjs`. **These same files, unchanged, go on it plain; use these trees:**
+
+| After | On `d2941fbe7e47` | Was, on `ae1bfe9d3e2f` |
+| --- | --- | --- |
+| `0001` to `0103` | `f469f4c30704ee4766a0a37a4a9aad806fcafb25` | `aaa3f6f3f9c6` |
+| `step-2/01`, `02`, `03` | `4951a838dc96`, `aa54a86f9d63`, `a1d275bf2218` | `edaa24a085b4`, `dcf62ad79469`, `72f56ed97749` |
+| `step-2/04`, step 2's end | `413b9d2aea60e6cadb919481f47180ffcc7e6ae6` | `4877de328a7a` |
+| `SERVER-01` to `23` | `e9685564a730069e90de5cf909c2f5af9aa1a5af` | `3e8476dd1c5a` |
+| `T-ROW-76-20c`, **THE END** | **`48cb80b8d047bef11d339da80d3640375e9b9f7a`** | `88ea35479521` |
+| owner-gated: `WORKFLOW-01` to `04` | `3b4ef9c874fb`, `9775ae5fbc4f`, `832d7c798231`, `59a6b1e15db2` | `68f2cdb92eb8`, `aa69deedaf03`, `743c064922ab`, `952a83485ff4` |
+| owner-gated: the review page (PF1), on THE END | `e865743b58cb21b0b988bd16172c88c66990be8e` | `5ee06f149e3e` |
+
+Ledger from main `23f5bdcca`: 0 on the base, step 2's end, after SERVER, at the end and with the workflow files. After every one of the 138 steps the two lines differ by that one test line only. **The built site is byte for byte the same, 748 files; no file in `functions/` differs.** So what ran on `88ea35479521` stands for this end. `gradesIndexExemptions.test.mjs` here: 27 of 27 (the new line adds two tests); no test imports it. The whole suite was not run again on this end.
+
 ## Ran on the end, `88ea35479521`
 
 | What | Result |
@@ -54,7 +70,7 @@ Built again from these files in a fresh checkout: the same end. Hashes: `SHA256S
 | the whole unit suite, `tests/platform` | 26,451 tests: 26,434 pass, **15 fail**, 2 skipped |
 | `npm run build`, then the budget script | 0, 0 (within baseline) |
 
-**The 15 are the base's own:** all in `gradesIndexExemptions.test.mjs`, the same 15 by name on the bare base `ae1bfe9d3e2f`. The list's 53g adds a grades query the test's exact list does not name. Posted for the integrator; no cure here. Nothing else is red.
+**The 15 are the base's own:** all in `gradesIndexExemptions.test.mjs`, the same 15 by name on the bare base `ae1bfe9d3e2f`. The list's 53g adds a grades query the test's exact list does not name. **Cured by the base's own one-line mend, `53k`.** Nothing else is red.
 
 **STILL TO COME, in this order:** the seven teacher-side browser jobs; CI's 48 emulator suites. The student-side browser jobs are for rows 30 and 39's lanes.
 

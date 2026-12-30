@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 20:58 UTC: the base moved by one test line; the new end is `48cb80b8d047`
+
+**The lead, 20:56 UTC, from the integrator's notes of 20:55 and 21:00, what binds:** "Track 3's base is now tree d2941fbe7e4735fd6c5717ee00671ca00f8e0e61 (step 4's end, list 34 to 61 with 53k, on claude/lane-after-release-set at 0efb9ca4b; rebuild from commit 6899d1248). It was ae1bfe9d3e2f; the only difference is one line in tests/platform/gradesIndexExemptions.test.mjs." "Work already cut on ae1bfe9d3e2f still applies unless it edits that same test file; do not cut again for this." Do not stop the runs on `88ea35479521`; state the new trees; the whole-suite count then reads 26,451 with the 15 cured by the base's own mend.
+
+**Done:** the base rebuilt exactly; every file goes on unchanged. **THE END on it: `48cb80b8d047bef11d339da80d3640375e9b9f7a`**; all trees between are in the cut's README. Ledger 0 throughout. The built site is byte for byte the same as `88ea35479521`'s (748 files), nothing in `functions/` differs, and the mended test is 27 of 27, so its 15 reds are gone. The whole suite was not run again on this end. The browser jobs on `88ea35479521` go on.
+
 ## 2026-12-30, 20:49 UTC: the whole suite on the cut is finished: only the base's own 15 are red
 
 On `88ea35479521`: 26,451 tests, 26,434 pass, **15 fail, 2 skipped**; the 15 are the same by name as on the bare base `ae1bfe9d3e2f`, all in `gradesIndexExemptions.test.mjs`. Nothing else is red. `tests/tools` 2,211 of 2,211; lint 0; `npm run build` 0; the budget script 0. First load, sign-in / student Home / teacher Home: base 133,820 / 629,041 / 758,593, the end 133,820 / 628,921 / 756,567 (0 / -120 / -2,026). Not run yet: the seven teacher-side browser jobs (next), then CI's 48 emulator suites.
