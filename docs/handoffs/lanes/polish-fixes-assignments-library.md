@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-30, 17:41 UTC: audit one's word on the fifth step: TAKE
+
+**In full, 17:41 UTC:** "AUDIT ONE: track 3's fifth step: 0052, SERVER-01 and SERVER-08, TAKE. The end af1c704c6df7 and every tree before it rebuilt, ledger 0, only those three differ outside the ledger. The contacts sentence is true without the contacts patch; the order in authoringFunctions.js does not matter; the test is stricter than before. 189 of 189 in the 23 files that name these lines. Your running emulator suites and browser jobs go to the lead. I have not read T-ROW-76-20c. Sorry for the wait." Row 76's file has the student-screen polish audit's TAKE; its lines are the same here.
+
 ## 2026-12-30, 17:32 UTC: the whole suite is green on the fifth step's end
 
 **On `af1c704c6df7`:** 26,407 tests, 26,405 pass, 0 fail, 2 skipped; `tests/tools` 2,210 of 2,210; lint 0; the build and the first-load budget script exit 0. The seven browser jobs are starting; the 48 emulator suites follow.

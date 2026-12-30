@@ -37,6 +37,8 @@ By program, file by file, against `../track-sleek-look-on-launch-line/`: 130 of 
 
 **The numbers are the old ones.** Not here: `0092` and `SERVER-22` (the "Practice" spelling on the launch line and row 76 replace them), `0082` (nothing left in it). **No switch but Gate Rider's (`SERVER-06` to `21`), off.**
 
+**Audit one, 30 December, 17:41 UTC: 0052, SERVER-01 and SERVER-08, TAKE.** The end and every tree before it rebuilt; only those three differ outside the ledger; the contacts sentence is true without the contacts patch; the order in `authoringFunctions.js` does not matter; the test is stricter than before. Row 76's file it has not read: that is the student-screen polish audit's, TAKE on `f799722c7a25`, and its lines are the same here. The other files hold the lines audits one, two and three and the student-screen polish audit took.
+
 ## Ran, on `af1c704c6df7` itself unless a row says otherwise
 
 | What | Result |
