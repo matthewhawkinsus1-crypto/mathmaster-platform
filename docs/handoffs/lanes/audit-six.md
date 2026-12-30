@@ -21,6 +21,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The second set, third cut: B1, B2 and C21 (polish fixes lane, 30 December)
+
+`slice-patches/new-student-view/SECOND-SET.md` at `d35b7afef`. B1 `89fc3fc7142b`, B2 `50c8f82145e2`, C21 `e16313ae1301`; the other sums are as read before. End tree `e5372b201550`. **TAKE, the whole set.**
+
+- Every sum and tree matches; ledger clean for the set, lint 0 errors.
+- **C21, mended:** the bar sticks. At 375 by 667 and at 360 by 640 Submit is on the screen as the question opens, and with the keypad open the bar waits under its keys. On those two phones it lies over part or all of a Recovery's answer box until the student scrolls; a tap on the box brings it up, with more of its keys in sight than before.
+- **B2, mended:** the notice comes at once where the bar is not drawn, and it comes when the frame's code could not be fetched.
+- **B1:** one platform test follows the new name of a press. No product code changed.
+- **One line of the set's page is no longer so:** with the switch off, B1 and B2 no longer build the same files. `useSchoolClock.js` gains a pair of braces, two bytes in the Home file, and so 610 of 745 files get new names or point to one. Nothing acts differently. To correct on the page, or to fold.
+- Browser checks: Places 504, Frame 136, Question, all pass. 950 of 950 tests that reach the three. Four faults of mine, each red: the engine a scroller again, the bar over the keys, a lost bar taken for one on its way, nobody told when the bar goes.
+- Not run: the whole suites, the emulator jobs, the bytes.
+
 ## The calculator on a short Chromebook window (polish fixes lane, 30 December)
 
 `slice-patches/new-student-view/WAITS-N20-CALCULATOR-SHORT-SCREEN.patch` at `6db11407b`, sha256 `a0afddc0765bec4ccb20ce16f45a620fb3cb14f585e564a9f301bc8da8b1b6c1`. Q744. No switch: today's students see it at release. **TAKE.**
@@ -36,9 +48,8 @@ Raised only; none of these holds a patch unless its row says so.
 
 | | Verdict |
 | --- | --- |
-| A, B1, C1 to C20, C22 | **TAKE** |
-| B2, no Warm-Up notice | **TAKE WITH CHANGES** |
-| C21, Submit in sight on a phone | **TAKE WITH CHANGES** |
+| A, B1, B2, C1 to C22, as cut at `d35b7afef` | **TAKE** |
+| B2 and C21 as first cut | not these: the findings below |
 
 - Every sha256 and tree matches, and the ledger is clean after each patch. A is the calculator as read before. C1 also goes on the base alone. No test name was taken out. B1 and B2 change nothing with the switch off: 745 built files, no difference.
 - **C21, first:** `tests/platform/pathHorizontalViewportLock.test.mjs` is green at C20 and red at C21. It wants the page's wrapper with nothing between `ref` and `style`, where the new mark now stands.
