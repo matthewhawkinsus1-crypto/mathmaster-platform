@@ -99,4 +99,4 @@ A trial build saved 3,496 bytes of student Home, not the 12,650 estimated: other
 
 ## Run, and not run yet
 
-RUNNING, no result yet: the whole unit suite and `tests/tools`, on the three together and then on each patch alone (started again at 18:33 UTC on 30 December, for the new T11-1). Not run: CI's browser jobs, but for the new one above and C5 to C7. Audited (`docs/handoffs/lanes/audit-t11.md` on `claude/lane-audit-t06`): each TAKE once a whole suite ends green, the workflow TAKE after the three. **The new T11-1 is not audited yet.**
+**The three together, `e8adcdba8c8a`: green.** Whole unit suite 26,152 tests, 26,150 pass, 0 fail, 2 skipped; `tests/tools` 2,174 of 2,174; lint, the production build and the first-load budget exit 0. (`npm ci` not run again: the locks are the same.) RUNNING, no result yet: the same on each patch alone. Not run: CI's browser jobs, but for the new one above and C5 to C7. Audited (`docs/handoffs/lanes/audit-t11.md` on `claude/lane-audit-t06`): each TAKE once a whole suite ends green, the workflow TAKE after the three. **The new T11-1 is not audited yet.**
