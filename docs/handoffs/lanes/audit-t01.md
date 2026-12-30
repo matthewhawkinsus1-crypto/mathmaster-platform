@@ -54,7 +54,7 @@ Two made-up districts, Harrowby Vale (every tool off) and Linden Cross (the Disc
 
 Also seen as the list says: the first administrator is refused a teacher, a class and a student (row 1); the current district's calendar in Curriculum Pacing (6); "Marking period" where the district says "trimester" (8); "0 classes today" (14). The minute (15) I read in the code and did not time.
 
-**Names:** the current district's name, short name, id and gradebook, and "Google Classroom", were on none of the 31 teacher and coordinator screens I opened. In the lane's files the only names are made up.
+**Names:** the current district's name, short name, id and gradebook, and "Google Classroom", were on none of the 35 teacher and coordinator screens I opened. In the lane's files the only names are made up.
 
 ## Not run
 
