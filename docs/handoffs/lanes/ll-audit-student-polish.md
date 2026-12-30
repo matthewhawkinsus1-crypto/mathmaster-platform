@@ -14,7 +14,7 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 **Ran:** every test that reads the source folders or names a changed file, 3,551 of 3,551; `pathTopicBrowser.mjs` on the sealed rig ("proved"), all scenes; first load 0 / 0 / 0 against the tip. The old title put back: 5 tests red; "practised" put into another file's words: the new test is red.
 
-**The lane's word:** its whole unit suite, 27,732 run, one red, `deploymentVouches`, from old emulator logs in its own folder, green with them gone. **Owed:** its accessibility job, which was still running.
+**The lane's word:** its whole unit suite, 27,732 run, one red, `deploymentVouches`, from old emulator logs in its own folder, green with them gone. Its accessibility job, in at 07:54 UTC: 25 steps, 0 failed. Nothing more is owed to my word.
 
 ### 30 December 2026, 01:22 UTC: track 1c's sign-in card takes its names from the demo: TAKE. And a test of lane 1b's goes red by the date
 
