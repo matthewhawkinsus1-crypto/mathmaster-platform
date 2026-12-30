@@ -94,7 +94,7 @@ test('built with goals off, the Standards dashboard is exactly what it is withou
   assert.equal(off, await built({ entry: DASHBOARD, goals: false, plugins: [without] }));
   const on = await built({ entry: DASHBOARD, goals: true });
   assert.ok(on.includes('getGoalEvidenceReport') && on.includes('Print or save as PDF'), 'the page and its call');
-  assert.doesNotMatch(off, /getGoalEvidenceReport|goal-evidence|T-TESS/);
+  assert.doesNotMatch(off, /getGoalEvidenceReport|goal-evidence|T-TESS|my appraisal/);
 });
 
 test('the dashboard reaches the page only inside a test of the constant, for the teacher\'s own classes', () => {

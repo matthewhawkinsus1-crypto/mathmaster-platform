@@ -15,8 +15,8 @@
 import { studentLabelForTeks } from '../path/skillLabels.js';
 
 export const NOT_A_RATING = 'These are goals students chose for themselves. This page is not a rating, of a student or of a teacher.';
-/** On the printed copy only (the owner's Q140, item 5): this line and nothing more about T-TESS. */
-export const EVIDENCE_LINE = 'I may use this page as my own evidence, for example for T-TESS. It is not a rating.';
+/** On the printed copy only (the owner's Q140, item 5, in his words of Q216): this line, which names no system, and nothing more about appraisal. */
+export const EVIDENCE_LINE = 'I may use this page as my own evidence for my appraisal. It is not a rating.';
 export const IN_ORDER = 'Shown in the order things happened. It does not say one caused the other.';
 export const SMALL_SKILLS = 'Other skills, fewer than 3 students each';
 export const PAGE_NOTES = Object.freeze([

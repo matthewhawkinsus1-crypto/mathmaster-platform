@@ -561,3 +561,10 @@ its sentence, phone and desk, light and dark, found by what a screen reader is t
 | --- | --- |
 | The sentence left out; a word of it changed; not tied to the box | typed words: a box only where the district turned them on |
 | A second box without it | every box a student can type in |
+
+## E3-EVIDENCE-LINE: the last line of a printed copy, in the owner's words (Q216)
+
+The owner decided on 22 December that a printed copy ends "I may use this page as my own evidence for my appraisal. It is not a rating.", at the January restack, in place of the line that
+named T-TESS (Q140, item 5). It names no system. The checks that looked for "T-TESS" would have passed without checking anything, so they look for
+the new line, and for "appraisal" where nothing about it may be. One is stricter: the line is on the whole page once, on the copy.
+Turned red by: the old line; the line on the screen as well; the line off the copy.

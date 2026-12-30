@@ -6,7 +6,7 @@
 // The reports are the server rule's own answers (functions/shared/goalEvidence.mjs) over made-up goals. WHAT IT CHECKS:
 //   1. The Goals button is there for a class's own teacher, and not for root or anyone else on another's class.
 //   2. PAPER, by the browser's own Print: only the copy; no student until chosen, then initials or names, never an id;
-//      the choice back at No after a print; the PDF's title names the class only; the T-TESS line on paper, not on screen.
+//      the choice back at No after a print; the PDF's title names the class only; the line about the teacher's own evidence on paper, not on screen.
 //   3. A copy without students: a skill fewer than 3 chose is not named; a class of two has no numbers, skills or levels, and
 //      the screen says so beside the choice, before the print, while "No" is chosen.
 //   4. Switching class while the first class's report is on its way never shows its students.
@@ -72,12 +72,12 @@ try {
   await button.click();
   await page.locator('[data-goal-evidence]').getByText('10 students in the class').waitFor();
   const screen = await page.locator('[data-goal-evidence-page]').innerText();
-  check(has(screen, PEOPLE.c1).length === 5 && !has(screen, ids).length && !/T-TESS|%/.test(screen), 'the screen shows the class\'s students, no id, no percentage, and leaves T-TESS to the copy');
+  check(has(screen, PEOPLE.c1).length === 5 && !has(screen, ids).length && !/T-TESS|appraisal|%/.test(screen), 'the screen shows the class\'s students, no id, no percentage, and leaves the line about evidence to the copy');
   check(screen.includes('This page is not a rating, of a student or of a teacher.'), 'the screen says it is not a rating');
 
   let copy = await printed(page, pictures && path.join(pictures, 'copy-without-students.pdf'));
   check(!has(copy.text, [...names, ...ids, 'R. M. L.']).length, `by default no student is on the paper: ${copy.text.slice(0, 120)}…`);
-  check(copy.text.includes('This page is not a rating') && copy.text.includes('I may use this page as my own evidence, for example for T-TESS. It is not a rating.'), 'both "not a rating" lines and the T-TESS line are on the paper');
+  check(copy.text.includes('This page is not a rating') && copy.text.includes('I may use this page as my own evidence for my appraisal. It is not a rating.'), 'both "not a rating" lines and the line about evidence are on the paper');
   check(!/Back to TEKS|Include students|My notes for this copy|Print or save/.test(copy.text), 'nothing of the screen is on the paper');
   check(copy.text.includes('A.3C') && !copy.text.includes('A.5A') && copy.text.includes('Other skills, fewer than 3 students each'), 'a skill 2 students chose is not named');
   check(copy.title === 'Goals: Period 3, Grade 8 Math', `the PDF is titled by the class only: "${copy.title}"`);

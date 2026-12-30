@@ -146,11 +146,11 @@ test('a copy with initials or names is not changed by any of the three', () => {
   }
 });
 
-test('both "not a rating" lines and the one T-TESS line are on the copy, with the teacher\'s notes; no student is in its title', () => {
+test('both "not a rating" lines and the one line about the teacher\'s own evidence are on the copy, with the teacher\'s notes; no student is in its title', () => {
   const copy = copyOf(full(), { include: 'names', notes: '  I regrouped them after this.  ' });
   assert.deepEqual([copy.notARating, copy.evidence, copy.notes], [NOT_A_RATING, EVIDENCE_LINE, 'I regrouped them after this.']);
   assert.match(NOT_A_RATING, /This page is not a rating, of a student or of a teacher\./);
-  assert.equal(EVIDENCE_LINE, 'I may use this page as my own evidence, for example for T-TESS. It is not a rating.');
+  assert.equal(EVIDENCE_LINE, 'I may use this page as my own evidence for my appraisal. It is not a rating.');
   assert.equal(copy.title, 'Goals: Period 3, Grade 8 Math');
   assert.equal(copy.dates, 'Jan 12 to Mar 6, 2027', 'a copy is kept: the year is on it');
   assert.doesNotMatch(JSON.stringify(copy), PERCENT);
@@ -235,13 +235,14 @@ const openPage = (load, props = {}) => {
   };
 };
 
-test('the page shows the report as the server gave it, says it is not a rating, and leaves the T-TESS line to the copy', async () => {
+test('the page shows the report as the server gave it, says it is not a rating, and leaves the line about evidence to the copy', async () => {
   const asked = [];
   const page = openPage(async (request) => { asked.push(request); return full(); });
   await settle();
   assert.deepEqual(asked, [{ classId: 'c1', from: null, to: null }]);
   for (const words of ['10 students in the class. 4 set a goal in these dates.', '1 reached their goal', '3 not yet', 'Rosa Maria Lopez', '8.7C', IN_ORDER, 'Assignments you have unpublished are not listed.']) assert.ok(page.screen.includes(words), `${words} in ${page.screen}`);
-  assert.equal(page.screen.includes('T-TESS'), false);
+  assert.doesNotMatch(page.screen, /T-TESS|appraisal|my own evidence/);
+  assert.equal(textOf(page.tree).split(EVIDENCE_LINE).length - 1, 1, 'once on the whole page: on the copy');
   assert.doesNotMatch(page.screen, PERCENT);
   for (const id of IDS) assert.equal(page.screen.includes(id), false, 'not on the screen either');
   assert.ok(page.copy().includes(EVIDENCE_LINE));
@@ -312,7 +313,7 @@ test('changing the dates takes the old report away, screen and copy, until the n
   const change = all(page.tree, (node) => node.type === 'button' && textOf(node) === 'Change dates')[0].props.onClick;
   change();
   assert.match(textOf(page.tree), /Loading/);
-  assert.doesNotMatch(textOf(page.tree), /Rosa|T-TESS/, 'no screen and no copy of the old dates');
+  assert.doesNotMatch(textOf(page.tree), /Rosa|T-TESS|appraisal/, 'no screen and no copy of the old dates');
   change();
   waiting[2](reportOf({ goals: [goalOf(IDS[1])] }));
   await settle();
