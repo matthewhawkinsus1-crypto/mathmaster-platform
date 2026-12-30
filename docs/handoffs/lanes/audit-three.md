@@ -2,6 +2,74 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 20:36 UTC: track 11, first load, four owner-gated patches and a workflow: TAKE once the owner says yes to each, and once CI's browser jobs are green
+
+**Covers:** `slice-patches/track-11-first-load/`, `claude/track-lightweight` at `066a56cd6`, all as `SHA256SUMS` says, on `3c48a26ae7e4` with its trial 02 to 61, tree `c6e8e9b791d1`. Every tree rebuilt and the lane's; ledger 0 in one step from `9c9f13f819e7`. **None has a switch.** Each still carries `Q____` where the owner's number goes; it must be filled in before landing.
+
+| Patch | sha256 | Tree, alone | Kind | Verdict |
+|---|---|---|---|---|
+| T11-5, answer-keeping comes with the question | `1d78db5434d2` | `bdb8bceded33` | MOVE, and it counts | TAKE once yes |
+| T11-1, math comes when a teacher asks | `1a5fbffa7888` | `21be61b16b4b` | SAVING | TAKE once yes |
+| T11-2, authoring code comes with its screens | `39b7329aeb85` | `ab0c095555c7` | SAVING, with the limit below | TAKE once yes |
+| OFFLINE words | `a64bf31a8320` | `4b5ff7d88ae1` | not about bytes | TAKE once yes |
+| WORKFLOW | `a38f7bafaeed` | `30dd491ef914` on the three | | TAKE after the three; the integrator places it; GitHub has not run it |
+
+The three together `ccd4ec2415f8`; all four `93f22673939f`.
+
+### The bytes, by my own count
+
+| | `measure.mjs`: sign-in / student Home / teacher Home | Really fetched, 30 s after Home: student / teacher |
+|---|---|---|
+| The base | 133,820 / 629,041 / 758,579 | 2,361,428 / 2,363,874 |
+| T11-5 | -515 / -24,507 / -22,985 | +2,044 / +2,474 |
+| T11-1 | 0 / +1 / -9 | +14 / **-227,605** |
+| T11-2 (the cut before; no line of the app moved since) | 0 / +1 / -9 | +22 / **-1,018,212** |
+| The three | -515 / -24,507 / -23,006 | +2,054 / **-1,261,627** |
+
+The 1 byte on student Home was shown by the track's earlier auditor to be other files' names, not code; I did not repeat that proof.
+
+**T11-5 is a move, and Home is drawn sooner.** 1.6 Mbit/s, processor slowed four times, eleven loads each, the two builds in turn: student 6.94 to **6.28** s, teacher 8.83 to **8.22** s, no load of one overlapping the other. At 10 Mbit/s, nine loads each, 2.22 to 2.04 and 3.15 to 2.84, overlapping. The moved files are asked for as Home is drawn, not before. The lane and the earlier auditor measured about a quarter to a third of a second; all three say sooner.
+
+### T11-5: no typed answer can be lost, by reading or by driving
+
+App asks for that code in one place, which only the question screen calls, and that screen imports the code itself. The lane's check, which cuts the line the moment a box shows, passes 20 of 20 on my build. The five changed tests are not loosened: what they held for Home they now hold for the question screen.
+
+### T11-1: what the reversed checks held, and hold
+
+| Check | Before | Now |
+|---|---|---|
+| `firstLoadTeacherHome`, "when its math cannot load" | the failure is thrown, and takes the whole screen | nothing is thrown; the list shows, with the student's own words |
+| the same file, "the questions panel asks before its early returns" | the throw stands where the list needs the code | no throw anywhere in the panel; the wait for code still on its way is held as before |
+| `teacherCodeRecovery.mjs` C6 | "MathMaster was just updated" when the class ends | Home stays, the question shows and says to load the page again; after the reload the mathematics is drawn |
+
+Not loosened: each still demands one exact outcome, and the new one is better for a teacher who pressed nothing.
+
+**Driven, a release while Home is open:** a question arrives, Home stays, and an answer typed there is sent.
+
+### T11-2: the limit on its saving
+
+The megabyte is not fetched while a teacher rests on Home. **But a pointer that only passes over Assignments or the Library fetches it**, and those stand second and third in the menu: moving down to Classes or Grades is enough. Teachers who use the menu will often fetch it. Asking only when the pointer stays a moment would keep more of the saving; a suggestion, not a condition.
+
+**A fault I found, now cured:** the cut before (`7e0fb96c00f8`) turned CI's `teacherCodeRecovery.mjs` red, scene C1. The new file changes that script only. My own form of the cure passed C1 to C3; the lane reports 19 checks passed on its own.
+
+### What a person would see, for the owner
+
+1. **T11-1.** New words, on a student's question whose mathematics could not load: **"Load the page again to see the question."** Words that exist today, now shown as a student is asked to present while the device is offline: "This device is offline. The Spotlight shows when it is back online." On a slow line the first question of a visit shows 1.8 seconds after it arrives.
+2. **T11-1 and T11-2, when a new version was released while the teacher's Home stayed open.** Two things that work today show "MathMaster was just updated" over the whole screen, and the page must be loaded again: the visit's first "Ask to Present", and "Review / edit setup" from an assignment's details on Home. Driven on both builds. A tab left open overnight can meet this.
+3. **T11-2.** The first opening of Assignments in a visit, pressed at once: 0.3 s on a fast line, **1.5 s** at 10 Mbit/s, **4.6 s** at 1.6 Mbit/s.
+4. **OFFLINE, a question:** "This question did not load" / "Check that this device is connected to the internet, then try again. Nothing you did caused this, and your grade is not affected." / "Try again". **A tool in a question:** "This tool could not load" / "Check that this device is connected to the internet, then try again. Your work on this question is saved." / "Try again". Each replaces "MathMaster was just updated". I drove the question: today's button, pressed offline, leaves MathMaster for the browser's error page; the new one waits, and back online brings the question.
+5. **T11-5.** Nothing.
+
+With the Wi-Fi dropped after Home has rested, Assignments and the Library say the same with T11-2 as today.
+
+### Tests
+
+**The whole suite, on the four with the T11-2 before this one (`5e5629cadc0d`):** `tests/platform` 26,157, 26,155 pass, 0 fail, 2 skipped (both need an emulator); `tests/tools` 2,174 of 2,174; lint 0. The final tree differs from it by that one browser script, so I ran on it the 107 test files that name such scripts: 1,148 of 1,148.
+
+**My breaks: 31, thirty red.** Still green: the offline question's words following the connection live, so that they turn to "just updated" as it comes back. The tool's half has a test for that; the question's could have the same line. Not a condition.
+
+**Owed by the lane before anything is READY:** the browser jobs CI would choose, queued on `93f22673939f`. One existing check had gone red unseen, so I hold this to be a condition. **Not run by me:** those jobs, the whole suite on each patch alone, the emulator suites.
+
 ## 30 December 2026, 15:39 UTC: auditor for track 11, first load: ready; how each saving will be counted, and a correction of mine
 
 **Nothing to judge yet:** the lane has cut no patch for this track.
