@@ -1,0 +1,193 @@
+From c0829c96129a041c20db157889f43c3c74601f84 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 16:05:29 +0000
+Subject: [PATCH] The Student Progress Brief says it is the teacher's, not the
+ family's
+
+It says so on the screen and in what is copied, and is shown only for the
+student it was made for. Row 330. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...p-twenty-progress-brief-is-the-teachers.md | 15 ++++++
+ .../teacher/ParentContactCenter.jsx.json      |  6 ++-
+ .../teacher/parentContactCenter.js.json       |  4 +-
+ .../teacher/ParentContactCenter.jsx           |  9 ++--
+ src/platform/teacher/parentContactCenter.js   |  4 +-
+ .../progressBriefIsTheTeachers.test.mjs       | 53 +++++++++++++++++++
+ 6 files changed, 84 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-progress-brief-is-the-teachers.md
+ create mode 100644 tests/platform/progressBriefIsTheTeachers.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-progress-brief-is-the-teachers.md b/docs/plans/switch-ledger/notes/polish-top-twenty-progress-brief-is-the-teachers.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e96311b320f09991f9065c19ec8e9aade1969ba2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-progress-brief-is-the-teachers.md
+@@ -0,0 +1,15 @@
++# The Student Progress Brief says whose it is (lane: polish top twenty, row 330)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** It goes on top of the contacts set.
++
++**Where:** Parent Contacts, "Generate progress brief", in both teacher views.
++
++**What is enforced now:** the brief says, on the screen and in what is copied, that it is for the teacher and not for the family; and it is shown only for the student it was made for.
++
++| Where | Today | Proposed |
++| --- | --- | --- |
++| Above the brief | "Clear factual context for the teacher to review or copy into a drafting tool." | "For you, not for the family: it can hold integrity actions and support history. Copy only what the family should read." |
++| In the brief, the second line, so it is copied too | nothing | "For the teacher only, not for the family: it can hold integrity actions and support history." |
++| In the brief, every time | "Neutral class context: not shown (fewer than 5 values or insufficient data)." | nothing; the line is there only when there is a context to give |
++
++What the brief holds is not changed.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index ec507e9921735cbd8cced7a3fc64c6d9b551c4cc..edf3362a635d7914703838f7da05e41307eb9e57 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -14,12 +14,16 @@
+ {"key":"9c6d192d0f0c8d80","at":"+9,2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b1ad6f21ed26423f","at":"+2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
++{"key":"b7afefab885f09e5","at":"+202","box":"a","what":"NEEDS THE OWNER'S YES: the Student Progress Brief says it is for the teacher and not for the family, and is shown only for the student it was made for (row 330)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"c9716f6da29ee713","at":"+49,2","box":"a","what":"NEEDS THE OWNER'S YES: the Student Progress Brief says it is for the teacher and not for the family, and is shown only for the student it was made for (row 330)"},
+ {"key":"d8260c185d7b29b4","at":"+156,6","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
+ {"key":"e386619d1b042ebe","at":"+146","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"e386619d1b042ebe#2","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"e6df69f9bb762020","at":"+139","box":"a","what":"Q503, new teacher view only (classic is unchanged): Contact's buttons do not repeat the Failure notices tab; notes/new-view-names-and-buttons.md"},
+ {"key":"eb309b7d22d80a63","at":"+246,9","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
+-{"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
++{"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"fb8f277174249f1b","at":"+270","box":"a","what":"NEEDS THE OWNER'S YES: the Student Progress Brief says it is for the teacher and not for the family, and is shown only for the student it was made for (row 330)"},
++{"key":"fd03af319cfe1e08","at":"+192","box":"a","what":"NEEDS THE OWNER'S YES: the Student Progress Brief says it is for the teacher and not for the family, and is shown only for the student it was made for (row 330)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/parentContactCenter.js.json b/docs/plans/switch-ledger/src/platform/teacher/parentContactCenter.js.json
+index d32be4a444d2bb5e192842c406fc98250a54584b..6d95961be2c4f54fb9d5667f2b13ff8d9db2fec3 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/parentContactCenter.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/parentContactCenter.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"5e640a2147c23297","at":"+158,19","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"}
++{"key":"5e640a2147c23297","at":"+158,19","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
++{"key":"e094dfa065f5e635","at":"+144,2","box":"a","what":"NEEDS THE OWNER'S YES: the Student Progress Brief says it is for the teacher and not for the family, and is shown only for the student it was made for (row 330)"},
++{"key":"f14bc9235685aae1","at":"+150","box":"a","what":"NEEDS THE OWNER'S YES: the Student Progress Brief says it is for the teacher and not for the family, and is shown only for the student it was made for (row 330)"}
+ ]
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index 320168b917c8afdeef2b091da1770abd1055f991..bc647fd623455c2267275f87b801ae9176a64623 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -45,7 +45,8 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+   const [studentId, setStudentId] = useState('');
+   const [draft, setDraft] = useState({ occurredAt: localNow(), method: 'phone', category: 'academics', notes: '', outcome: '', followUpDate: '' });
+   const [error, setError] = useState('');
+-  const [briefText, setBriefText] = useState('');
++  // Shown only while the student it was made for is the one chosen.
++  const [brief, setBrief] = useState(null);
+   // The contact waiting on the teacher's answer to "does this complete the follow-up?" (null: not asking).
+   const [asking, setAsking] = useState(null);
+   // One press saves one contact: while it is being saved, a second press for the same one is not taken. Only the
+@@ -186,7 +187,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     const gradeMap = student.gradesByAssignment || {};
+     const gradeEntries = projectProgressBriefGrades({ student, assignments, practicePassKeys });
+     const mine = (rows) => rows.filter((entry) => String(entry.studentId) === studentId);
+-    const brief = buildStudentProgressBrief({
++    const facts = buildStudentProgressBrief({
+       student, gradeEntries, attendance: mine(supportEvents).filter((event) => /Attendance/i.test(event.kind)),
+       extensions: assignments.flatMap((assignment) => {
+         const controls = overrideEntryFor(resolveStudentOverride({ assignment, studentId }));
+@@ -196,7 +197,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+       masteryEvidence: Object.values(masteryProfilesByStudentId[studentId]?.profiles || {}).slice(0, 12), returnCheckIns,
+       sessionSummaries: mine(sessionSummaries),
+     });
+-    setBriefText(progressBriefText(brief));
++    setBrief({ studentId, text: progressBriefText(facts) });
+   };
+ 
+   const exportAll = async () => {
+@@ -264,6 +265,6 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+       </form>
+       <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
+     </div>
+-    {briefText && <div style={{ marginTop: 20 }}><h3>Student Progress Brief</h3><p style={{ color: 'var(--mm-text-muted)' }}>Clear factual context for the teacher to review or copy into a drafting tool.</p><textarea readOnly value={briefText} aria-label="Student progress brief" style={{ width: '100%', minHeight: 260, padding: 12, boxSizing: 'border-box' }} /><button type="button" style={button} onClick={() => navigator.clipboard.writeText(briefText)}>Copy brief</button></div>}
++    {brief?.studentId === studentId && <div style={{ marginTop: 20 }}><h3>Student Progress Brief</h3><p style={{ color: 'var(--mm-text-muted)' }}>For you, not for the family: it can hold integrity actions and support history. Copy only what the family should read.</p><textarea readOnly value={brief.text} aria-label="Student progress brief" style={{ width: '100%', minHeight: 260, padding: 12, boxSizing: 'border-box' }} /><button type="button" style={button} onClick={() => navigator.clipboard.writeText(brief.text)}>Copy brief</button></div>}
+   </section>;
+ }
+diff --git a/src/platform/teacher/parentContactCenter.js b/src/platform/teacher/parentContactCenter.js
+index 8dcc8fd22256241fb00443dd03b9000104b25ad6..9cc9df0c05b051fa614db8735ce3d2450339cbec 100644
+--- a/src/platform/teacher/parentContactCenter.js
++++ b/src/platform/teacher/parentContactCenter.js
+@@ -141,11 +141,13 @@ export const progressBriefText = (brief) => {
+   const summaries = (rows, fallback) => rows.map((entry) => clean(entry.summary || entry.title || entry.assignmentTitle || entry.teksCode || entry.skillId || entry.dateKey || entry.occurredAt)).filter(Boolean).join('; ') || fallback;
+   return [
+     `Student Progress Brief — ${brief.studentName}${brief.studentName === STUDENT_NAME_UNAVAILABLE && brief.studentId ? ` (ID ${brief.studentId})` : ''}`,
++    // In the text itself, so that it goes along with a copy.
++    'For the teacher only, not for the family: it can hold integrity actions and support history.',
+     `Completion: ${brief.completion.completed}/${brief.completion.assigned} (${pct(brief.completion.rate)}); on time: ${brief.timeliness.onTime}; late: ${brief.timeliness.late}.`,
+     `Missing/incomplete: ${brief.missingAssignments.map((entry) => entry.title || entry.assignmentTitle).join(', ') || 'none recorded'}.`,
+     `Attempts: ${brief.attempts}; time on task: ${brief.engagementMinutes} minutes.`,
+     `Recent grades: ${brief.recentGradeTrend.map((entry) => `${entry.assignment}: ${entry.grade}%`).join('; ') || 'not available'}.`,
+-    brief.neutralClassContext ? `Neutral class context: ${brief.neutralClassContext.comparison} (class median ${brief.neutralClassContext.median}%, n=${brief.neutralClassContext.sampleSize}).` : 'Neutral class context: not shown (fewer than 5 values or insufficient data).',
++    ...(brief.neutralClassContext ? [`Neutral class context: ${brief.neutralClassContext.comparison} (class median ${brief.neutralClassContext.median}%, n=${brief.neutralClassContext.sampleSize}).`] : []),
+     `Attendance/absence: ${summaries(brief.attendance, 'none available')}.`,
+     `Extensions or reopened work: ${summaries(brief.extensions, 'none available')}.`,
+     `Teacher grade overrides / academic-integrity actions: ${summaries(brief.overrideActions, 'none available')}.`,
+diff --git a/tests/platform/progressBriefIsTheTeachers.test.mjs b/tests/platform/progressBriefIsTheTeachers.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d0ef9e8817615db8b86482f66f38c917b8465b7
+--- /dev/null
++++ b/tests/platform/progressBriefIsTheTeachers.test.mjs
+@@ -0,0 +1,53 @@
++/*
++ * THE STUDENT PROGRESS BRIEF SAYS WHOSE IT IS.
++ *
++ * It is for the teacher and not for the family, and says so on the screen and
++ * in the text that is copied. It is shown only for the student it was made for.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++import { buildStudentProgressBrief, progressBriefText } from '../../src/platform/teacher/parentContactCenter.js';
++
++const student = { id: 's-1', displayName: 'Arden Fernhill', classId: 'c-1' };
++const NOT_FOR_THE_FAMILY = 'For the teacher only, not for the family: it can hold integrity actions and support history.';
++
++test('the text that is copied says so right under the name, whatever it holds', () => {
++  for (const more of [{}, { overrideActions: [{ summary: 'Integrity action, 12 December.' }], supportHistory: [{ summary: 'Check-in done.' }] }]) {
++    const lines = progressBriefText(buildStudentProgressBrief({ student, ...more })).split('\n');
++    assert.match(lines[0], /^Student Progress Brief — Arden Fernhill/);
++    assert.equal(lines[1], NOT_FOR_THE_FAMILY);
++  }
++});
++
++test('the class context is written only when there is one', () => {
++  const of = (classGradeValues) => progressBriefText(buildStudentProgressBrief({ student, gradeEntries: [{ studentId: 's-1', grade: 80, status: 'complete' }], classGradeValues }));
++  assert.doesNotMatch(of([]), /class context/i);
++  assert.match(of([70, 75, 80, 85, 90]), /\nNeutral class context: near the class median \(class median 80%, n=5\)\.\n/);
++});
++
++test('on the screen: said above the brief, and the button copies the words too', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const Form = (await loader.ssrLoadModule('/src/components/teacher/ParentContactCenter.jsx')).default;
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const copied = []; const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
++  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: (text) => copied.push(text) } } });
++  t.after(() => { if (before) Object.defineProperty(globalThis, 'navigator', before); else delete globalThis.navigator; });
++  const view = mount(Form, { students: [{ ...student, classId: null }, { id: 's-2', displayName: 'Oakley Garza', classId: null }], classes: [], supportEvents: [{ studentId: 's-1', summary: 'Check-in done.' }] });
++  const find = (match) => { let found = null; findElement(view.output, (node) => { if (!found && match(node)) found = node; return false; }); return found; };
++  find((node) => node?.type === 'select').props.onChange({ target: { value: 's-1' } });
++  await find((node) => node?.type === 'button' && node.props.children === 'Generate progress brief').props.onClick();
++  assert.ok(find((node) => node?.type === 'p' && node.props.children === 'For you, not for the family: it can hold integrity actions and support history. Copy only what the family should read.'));
++  find((node) => node?.type === 'button' && node.props.children === 'Copy brief').props.onClick();
++  assert.equal(copied[0].split('\n')[1], NOT_FOR_THE_FAMILY);
++  assert.match(copied[0], /Check-in done\./);
++
++  // Another student is chosen: only their own brief is shown.
++  find((node) => node?.type === 'select').props.onChange({ target: { value: 's-2' } });
++  assert.equal(find((node) => node?.type === 'button' && node.props.children === 'Copy brief'), null);
++  await find((node) => node?.type === 'button' && node.props.children === 'Generate progress brief').props.onClick();
++  find((node) => node?.type === 'button' && node.props.children === 'Copy brief').props.onClick();
++  assert.match(copied[1], /^Student Progress Brief — Oakley Garza/);
++});

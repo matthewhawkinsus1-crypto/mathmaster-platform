@@ -1,0 +1,34 @@
+From 79619ca6a8b9b3381189369c5678a5f6826acf35 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 16:05:28 +0000
+Subject: [PATCH] Contacts: one joined ledger record with the visitor set
+
+Records only. Contacts and the visitor set change neighbouring lines, which are
+one change when read from the district chain.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ .../src/components/teacher/ParentContactCenter.jsx.json        | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index 6271c9f64cef46e07b011bac2199b8cbf2d60ef6..ec507e9921735cbd8cced7a3fc64c6d9b551c4cc 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -2,15 +2,14 @@
+ {"key":"0386965a2e00f92e","at":"+29,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed; a contact is saved with its own words only"},
+ {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"1bcd196ce290b228","at":"+93,13","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
+-{"key":"254810a022b79ed9","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"2b7af366fb551b32","at":"+51,13","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
+ {"key":"3e40e1117192a530","at":"+15","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
++{"key":"4097cdff0736e709","at":"+37,7","box":"a","what":"Two changes on neighbouring lines. One: the owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up. Two: the owner's yes (Q739): in the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"424ec1757576b3fd","at":"+264","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed; a contact is saved with its own words only"},
+ {"key":"446e51efbcf93763","at":"+121,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
+ {"key":"4ac38a63b174061e","at":"+124,22","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
+ {"key":"5ef165c098eaef23","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+-{"key":"7fe359f8ed24ac47","at":"+40,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
+ {"key":"8110e0a5993701f4","at":"+164,5","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
+ {"key":"9c6d192d0f0c8d80","at":"+9,2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
