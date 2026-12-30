@@ -33,6 +33,27 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Log Out waits for the answer a student has just typed (Q777): TAKE WITH CHANGES, both cuts; and it waits for the owner's yes
+
+At `8d8f79f72`. `d4ea2038a651` on main `23f5bdcca7c9`, tree `70e957d622c1`. `f542f9c7bbf0` on the list at `eb49e40c0`, tree `9272dd36de06` after 57z7, `479b064191a2` after 61. The same change in `src` in both.
+
+**It does what it says.** On today's code the lane's new browser check fails: the answer typed just before Log Out is not on the server. With the patch it passes, once on main's cut and twice on the other, and signing out took about 0.3 to 0.4 seconds. A save that is never answered ends the wait at 2.4.
+
+**Owed, one:**
+
+- **The page reloaded during the wait leaves the student signed in.** With the patch, Log Out and then a reload brings the student's own Home back: 3 of 3, both 0.15 seconds after the press and, with a stuck save, a full second after. On today's code it is the sign-in screen, 3 of 3. So a student can press Log Out and still leave the account open for the next one on that Chromebook. Closing the tab and opening a new one gave the sign-in screen each time, for a student signed in by PIN. A sign-in that is kept on the device I did not try. The press should be remembered at once, so that a page opened again finishes signing out; and a browser check should hold it.
+
+**Suggested:**
+
+- **A last save that fails once is not tried again.** The code means to try up to three times, but the lesson's screen has closed by then and the saver has stopped. In a small test the second try came with the lesson open, and never with it closed. Make it try, or change the comment that says it does.
+- The wait has no announcement for a screen reader. The other words on that screen have none either.
+
+**For the owner, with Q777:** the first load grows, compressed, by 27 bytes on sign-in, 208 on student Home and 202 on teacher Home by my measure on the list's end; the lane has 27, 204 and 204. New words: "Saving your work…".
+
+- **Read, and right:** the two-second limit; an edit made while a save is on its way; the student's screens are gone before the wait starts; nothing signs them in again by itself; the two changed tests are fair.
+- **Ran:** the ledger on both cuts and after 61; lint; 2,687 related tests; the new journey and six other real-rules journeys on the list's end. No test name removed, five added.
+- **Not run:** a full suite, the other CI browser jobs, a real Chromebook.
+
 ## Teacher view, "Classic view" is saved as a choice, then the switch on top; and the journeys that wait: TAKE all three
 
 At `51813243f43d`, on the list at `3c48a26ae`.
