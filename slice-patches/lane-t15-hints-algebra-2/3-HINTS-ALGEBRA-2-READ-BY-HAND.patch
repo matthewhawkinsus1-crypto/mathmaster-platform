@@ -6238,6 +6238,29 @@ index abec665da..8e25008ab 100644
        ],
        "generator": {
          "parameters": {
+diff --git a/tests/platform/algebra2FidelityV2Staged.test.mjs b/tests/platform/algebra2FidelityV2Staged.test.mjs
+index 8f0eb6571..6ce3258f1 100644
+--- a/tests/platform/algebra2FidelityV2Staged.test.mjs
++++ b/tests/platform/algebra2FidelityV2Staged.test.mjs
+@@ -299,10 +299,17 @@ test('A2.2C centers quadratic/root and exponential/log inverse relationships wit
+ 
+   const errorFamily = entry.documents.find((doc) => doc.taskType === 'errorAnalysis');
+   const errorSamples = samplePathInstances(errorFamily, 25).map((item) => item.question).filter(Boolean);
++  // The identity is taught in the solution review, in the question's own numbers. The hint held
++  // it too, which gave away the right diagnosis; since track 15 the hint asks for a test instead.
++  assert.ok(errorSamples.length > 0);
+   assert.ok(
+-    stringValues(errorFamily.supportHints).some((value) => value.includes('\\sqrt{u^2}=|u|')),
++    errorSamples.every((question) => stringValues(question.solutionReview).some((value) => /\\sqrt\{.+\^2\}\s*=\s*\|.+\|/.test(value))),
+     'A2.2C error analysis must explicitly preserve the square-root absolute-value identity',
+   );
++  assert.ok(
++    errorSamples.every((question) => stringValues(question.supportHints).every((value) => !value.includes('|'))),
++    'the A2.2C error-analysis hint must not hand over the identity that settles the diagnosis',
++  );
+   assert.ok(
+     errorSamples.every((question) => stringValues(question.solutionReview).some((value) => value.includes('principal square root'))),
+   );
 diff --git a/tests/platform/pathHintsAlgebra2.test.mjs b/tests/platform/pathHintsAlgebra2.test.mjs
 index 9d137eedc..5a700a0e0 100644
 --- a/tests/platform/pathHintsAlgebra2.test.mjs
