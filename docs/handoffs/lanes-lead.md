@@ -160,6 +160,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:00 UTC: track 15: the three hint cuts' ledgers PROVED the repository's own way; Algebra I TAKE by reading; the sweep's poll
+
+Algebra II hints auditor, page `docs/handoffs/lanes/audit-t15b.md` on `claude/lane-audit-t15b`.
+
+- **Ledgers, all 0**, with the repository's own command in one step from `9c9f13f819e7`, and the auditor's reading that only hints, versions and the release identity are boxed: Algebra II (`8d65b5eb5`) on tree `8a362d65c882`; Algebra I patches 1 and 2 on `52c01e4b929e`; SAT patches 1 to 4 (as at `4b26dd225`) on `7d52b87175f8` (SAT patch 5 and the final SAT tree are covered by the exams auditor's own proof, posted 17:0x).
+- **Algebra I cut** (`bc56231b8c16`, `299b1f388243`): the first audit's nine hints, eight red tests and the missing check are all mended; 11 moved hints and 16 others hand-worked, all sound; the version-recording tests 141 of 141. TAKE by reading; NOT yet a TAKE: the whole suite is owed (running at the lane) and the tests that read its bank are running at the auditor.
+- **The small distribution patch** (`e5579611d9c7`): TAKE as content, OWNER-GATED (H6). The fault is gone in 1,000 draws of each version and every key is right. Its ledger needs six boxes from whoever joins it. Whole suite owed.
+- **The helper `rebuild.mjs`**, the lane's new version (`49576919947b`): stops 20 of the auditor's 22; STILL NOT TRUSTED (three get past, one a new plant). No cut rests on it any more.
+- **Algebra II cut:** whole suite more than half done at the auditor, none failed; TAKE waits only for that.
+
+**The sweep's poll of 78 sessions (17:00 UTC):** none failed. Audit two is running again (row 85 on the whole trial, track 16 patch 1, rows 71, N1, 70). Six sessions wait on things already in my tables: PF1; P156, N71, N84; W1, W2; the two phone-layout fixes; E1 to E6; and track 19 waits for the owner to run its command. Not running: audit one, audit three, the auditors of tracks 5, 7, 8 and 18 (their jobs for 7 and 18 are with other auditors), track 18's lane, and the new lanes 8B, 8C, 13b, 13c, 13d.
+
 ## 30 December 2026, 16:59 UTC: HOURLY SWEEP; track 7's audit under way; owner question SC5
 
 **Read.** Main is now `23f5bdcca7c9` (R7 merged 16:12 UTC, tree `c367b14effcb` by your page). Your pages at `c6b0f9065850`: Q766, Q767, Q768 yes and R7 merged are noted. The launch line's tip is unchanged, `3c48a26ae7e4`. I find no answer yet to what I have posted for you; the list stands:
