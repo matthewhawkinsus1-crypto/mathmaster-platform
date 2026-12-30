@@ -1277,12 +1277,12 @@ index 1e45c533d91caf9810202b6016dd1efa6bb5bd07..4882b9624c089ed66865d9e986e1b785
  ]
 diff --git a/docs/plans/switch-ledger/src/components/question/ToolDataNotReady.jsx.json b/docs/plans/switch-ledger/src/components/question/ToolDataNotReady.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..a2aad45602d6888c1b697e305586b8a65fec6bd8
+index 0000000000000000000000000000000000000000..5dd478ed6ea1aebbe54c2ef79cb8ebf35b065850
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/question/ToolDataNotReady.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"33e399cdcc4b0589","at":"+1,82 (added)","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool question lacks its numbers reads \"This question is not ready\" and no tool is mounted. Off, or unread, the tool opens as before; a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs. The same file holds the teacher's \"Example only\" label, a fix that is always on."}
++{"key":"bbf8026693b1539e","at":"+1,80 (added)","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool question lacks its numbers reads \"This question is not ready\" and no tool is mounted. Off, or unread, the tool opens as before; a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs. The same file holds the teacher's \"Example only\" label, a fix that is always on."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
 index 24f740e3485b4d512469f8f1daa831eacd522f5e..b333ba0b5caddd6ce2d79b1d73a888d6d7d01eea 100644
@@ -2625,12 +2625,13 @@ index 5b18c7eb816e24e4b4f08ff38152b893fab4ca4b..72218b1dbc2278ca6accca5f96b5a1b6
    // A fraction question with no answer is a drill and stays valid. A family
 diff --git a/src/components/question/ToolDataNotReady.jsx b/src/components/question/ToolDataNotReady.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..442921cd77991986d8b0bc6cf5d9912f29143525
+index 0000000000000000000000000000000000000000..219f99c0b38cf070ca0b94d4d58baa76194d25a4
 --- /dev/null
 +++ b/src/components/question/ToolDataNotReady.jsx
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,80 @@
 +import { useEffect, useState } from 'react';
 +import RecoveryPanel from '../common/RecoveryPanel.jsx';
++import { readSharedSetting } from '../../platform/district/districtSettings.js';
 +import { refusesToolSamples } from '../../../functions/shared/toolQuestionData.mjs';
 +
 +/*
@@ -2650,10 +2651,7 @@ index 0000000000000000000000000000000000000000..442921cd77991986d8b0bc6cf5d9912f
 +export const TOOL_SAMPLE_SETTING_TIMEOUT_MS = 4000;
 +
 +const readSetting = async () => {
-+  const [{ db }, { readSharedSetting }] = await Promise.all([
-+    import('../../firebase'),
-+    import('../../platform/district/districtSettings.js'),
-+  ]);
++  const { db } = await import('../../firebase');
 +  return refusesToolSamples((await readSharedSetting(db, 'serverGrading')).data());
 +};
 +

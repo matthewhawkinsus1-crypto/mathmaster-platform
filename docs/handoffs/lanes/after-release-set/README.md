@@ -12,10 +12,10 @@ Apply in this order. The third column is the tree after that patch.
 | `4-ROW-556.patch` | `27f09a86ac4e` | `cd337e6e8f90` | A tool's number box takes 2/3; it was turned into 23 |
 | `5-ROW-412-LAPTOP.patch` | `d79138061043` | `1b08c9a5af62` | At 200% text on a laptop the button bar does not cover the answer box |
 | `6-ROW-324.patch` | `33a748beb182` | `0a02d2035b1f` | Refused work is not blamed on a closed assignment |
-| `7-TOOL-SAMPLE-NEVER-GRADED.patch` | `031016c31e54` | `757d9ac3edbf` | Import and Pre-Flight refuse a question whose numbers the tool cannot read. The student's half is behind `refuseToolSamples`, off |
-| `8-ROW-343-TEST.patch` | `39152a57139c` | `d2ace1bc6976` | Nothing: one test |
-| `9-SIGN-ROUNDED-CANDIDATE.patch` | `4d4361a9c707` | `ddd22efb672b` | 0.667 for 2/3 is a solution, not "extraneous" |
-| `10-HALF-TYPED-INPUT.patch` | `b7e6e30b49d9` | `b235a85265a3` | In the inverse lab, a chosen x of "2/" is called not a number yet; no mark changes |
+| `7-TOOL-SAMPLE-NEVER-GRADED.patch` | `416f70ba4b1d` | `2f8aa49873e5` | Import and Pre-Flight refuse a question whose numbers the tool cannot read. The student's half is behind `refuseToolSamples`, off |
+| `8-ROW-343-TEST.patch` | `39152a57139c` | `d0080b6ce297` | Nothing: one test |
+| `9-SIGN-ROUNDED-CANDIDATE.patch` | `4d4361a9c707` | `2a81063614e6` | 0.667 for 2/3 is a solution, not "extraneous" |
+| `10-HALF-TYPED-INPUT.patch` | `b7e6e30b49d9` | `36f286413b13` | In the inverse lab, a chosen x of "2/" is called not a number yet; no mark changes |
 
 Patches 1 to 4, 7, 9 and 10 need a Functions deploy, with or before Hosting.
 
@@ -23,8 +23,8 @@ Patches 1 to 4, 7, 9 and 10 need a Functions deploy, with or before Hosting.
 
 On the same tip: `count-1-stored-questions.patch` (`53b6c3e319dc`, tree `896ac2de9a49`), then `count-2-fraction-sum-keys.patch` (`3e90ffd69251`, tree `d821ef6afec3`). The app loads neither. Only the owner's terminal runs them.
 
-- Patch 7 already holds the first count. If the pair lands first, use `7b-TOOL-SAMPLE-AFTER-THE-COUNTS.patch` (`60808a3f7cef`) in place of 7.
-- Both ways end in the same tree, `5ebb3420c8e0`: the ten and the second count, or the pair, 1 to 6, 7b, 8, 9 and 10.
+- Patch 7 already holds the first count. If the pair lands first, use `7b-TOOL-SAMPLE-AFTER-THE-COUNTS.patch` (`2b52a944bee1`) in place of 7.
+- Both ways end in the same tree, `721a35f35e53`: the ten and the second count, or the pair, 1 to 6, 7b, 8, 9 and 10.
 
 ## What the recut changed
 
@@ -44,8 +44,10 @@ On the same tip: `count-1-stored-questions.patch` (`53b6c3e319dc`, tree `896ac2d
 - **Two were the line's own** (a counter's kind, the goals page's colours). Both are mended on the newer tip, so the set is cut again there.
 - **Six were this machine's:** the provider's package was not installed.
 
-**The full run on the final tree, `5ebb3420c8e0`, is clean:** 25,763 platform tests, 25,761 passed, 0 failed, 2 skipped; the tool tests; emulator 901 of 901; the ledger, the gates, lint and both builds.
+**The full run on tree `5ebb3420c8e0` is clean:** 25,763 platform tests, 25,761 passed, 0 failed, 2 skipped; tool tests 2,170 of 2,170; emulator 901 of 901; the ledger, the gates, lint and both builds.
 
-**First load,** exact bytes against the tip: sign-in 138,273 (no change); a student's Home 663,260 (+225); a teacher's Home 789,444 (+242).
+**Then 7 was made smaller** (7 and 7b only; the end tree is now `721a35f35e53`). `ToolDataNotReady.jsx` loaded the settings file on demand, though Home has it already, and that alone cost 143 bytes. It is a plain import now; what it does is the same. The platform tests are being run again on that tree.
 
-No browser job was run on this tree.
+**First load,** exact bytes against the tip: sign-in 138,273 (no change); a student's Home 663,109 (+74, was +225); a teacher's Home 789,294 (+92, was +242). Patches 1 to 8 alone cost the same.
+
+No browser job was run on these trees.
