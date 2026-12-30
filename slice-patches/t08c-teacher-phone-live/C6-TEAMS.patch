@@ -1,0 +1,159 @@
+From c9347775a3e1be7a682b62188a93db47838a2b2e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:03:16 +0000
+Subject: [PATCH] Teacher pages on a phone, lane C piece 6: the TEAMS tabs with
+ a linked class
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../notes/teacher-phone-live-day.md           |  4 ++
+ .../teacher/phone/teamsPhone.css.json         |  3 +
+ .../teacher/phone/phoneLayouts.js.json        |  2 +-
+ src/components/teacher/phone/teamsPhone.css   | 16 +++++
+ src/platform/teacher/phone/phoneLayouts.js    |  2 +-
+ .../teacherPhoneTeamsJourneys.mjs             | 66 +++++++++++++++++++
+ 6 files changed, 91 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/teamsPhone.css.json
+ create mode 100644 src/components/teacher/phone/teamsPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+index 4e080531f897dd5314dc834bd3df79cabcf3a707..fc0cb7fd34cc1a98bdf7f8ef2f7f0ae851fe08f0 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+@@ -21,3 +21,7 @@ By a stylesheet each. Attendance: the name and "Reason and earlier marks" share
+ ## Live Challenge, the teacher's side
+ 
+ By a stylesheet alone: in the form a short choice stands beside its name; in the lobby, a round and its results every button is a thumb's size and a student's name is never cut short. The projector is not touched. Held by `tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs`.
++
++## The other TEAMS tabs
++
++By a stylesheet alone, fetched with Files'. Every button and choice is a thumb's size, and TEAMS's own table shows more lessons beside the names, which stay while it slides. Held by `tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/teamsPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/teamsPhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e269fdbee39bea1339ab66095025c0c1475fc4b7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/teamsPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9ba15195b11eda61","at":"+1,16 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of the other TEAMS tabs: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index 50472cda4618d1cbf6f2abd200c93ec94f562016..fcefdb53a3c07ec2a554c579367724ae37b94c37 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"8f25bace4de05912","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
++{"key":"58c22c7949f70322","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
+ ]
+diff --git a/src/components/teacher/phone/teamsPhone.css b/src/components/teacher/phone/teamsPhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..1de2ee68ab002db625804b4ae66a8c58fa9af7a6
+--- /dev/null
++++ b/src/components/teacher/phone/teamsPhone.css
+@@ -0,0 +1,16 @@
++/*
++ * THE OTHER TEAMS TABS ON A PHONE: every button and choice a thumb's size, and
++ * more of TEAMS's own table on the screen beside the names. Loaded only behind
++ * TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same cards, moved by this sheet
++ * alone.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content [aria-labelledby='grade-transfer-heading'] .tw-card { padding: 10px 12px; }
++  html[data-teacher-view='new'] .mm-dashboard-content [aria-labelledby='grade-transfer-heading'] [data-teams-sync-class] :is(button, select, summary),
++  html[data-teacher-view='new'] .mm-dashboard-content [aria-labelledby='grade-transfer-heading'] [data-teams-sync-class] input:not([type='checkbox']):not([type='radio']),
++  html[data-teacher-view='new'] .mm-dashboard-content [aria-labelledby='grade-transfer-heading'] .tn-home__head button { min-width: 44px; min-height: 44px !important; box-sizing: border-box; max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content [aria-labelledby='grade-transfer-heading'] .tw-teams-grid :is(th, td) { padding: 4px 5px; }
++  html[data-teacher-view='new'] .mm-dashboard-content [aria-labelledby='grade-transfer-heading'] .tw-teams-grid thead th { max-width: calc(116 * var(--mm-px)); white-space: normal; overflow-wrap: break-word; vertical-align: bottom; line-height: 1.25; }
++  html[data-teacher-view='new'] .mm-dashboard-content [aria-labelledby='grade-transfer-heading'] .tw-teams-grid thead th.tw-teams-grid__strong { max-width: calc(64 * var(--mm-px)); white-space: normal; }
++  html[data-teacher-view='new'] .mm-dashboard-content [aria-labelledby='grade-transfer-heading'] .tw-teams-grid :is(thead th:first-child, tbody th) { min-width: calc(92 * var(--mm-px)); max-width: 40vw; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index 51fdc265345810410eb115c14fffb32622d00546..ef7662d3db50f72685d97c14270dd61bd4179c7d 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -9,7 +9,7 @@ export const PHONE_LAYOUTS = {
+   students: () => import('../../../components/teacher/phone/studentsPhone.css'),
+   standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
+   exams: () => import('../../../components/teacher/phone/testsPhone.css'),
+-  gradeTransfer: () => import('../../../components/teacher/phone/filesPhone.css'),
++  gradeTransfer: () => Promise.all([import('../../../components/teacher/phone/filesPhone.css'), import('../../../components/teacher/phone/teamsPhone.css')]),
+   classesWorkspace: () => import('../../../components/teacher/phone/classPagePhone.css'),
+   attendanceHistory: () => import('../../../components/teacher/phone/attendancePhone.css'),
+   discipline: () => import('../../../components/teacher/phone/conductPhone.css'),
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..31f30a78e74350c1cf687c068ca01e97b36f645b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
+@@ -0,0 +1,66 @@
++// THE OTHER TEAMS TABS, WITH A LINKED CLASS, ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
++//
++// The class is linked, its grades sent and TEAMS read, by the page and the callable the extension uses. At 390 and 360
++// wide, on Sync, Differences, Routes & make-ups, Outlook and TEAMS gradebook: every word whole and on the screen at 100
++// to 200% text, every button a thumb's size; TEAMS's own table shows whole lessons beside the names (two at 390, one at 360), and the names stay
++// while it slides. At 601: as it was. Exit 1 on any finding.
++import { GRADE_EXPORT_SCALE, gradeExportScaleReadback } from './gradeExportScaleFixture.js';
++import { PHONES, check, checkAtTextSizes, chooseClass, finish, goTo, openHome, shot } from './teacherPhonePage.mjs';
++
++const CLASS = 'c-alg2-p3';
++const openLinked = async (width, height, options) => {
++  const opened = await openHome(width, height, options);
++  const { page, sheets } = opened;
++  const onHome = sheets.length;
++  await chooseClass(page);
++  await goTo(page, 'teams', 'Sync');
++  const card = page.locator(`[data-teams-sync-class="${CLASS}"]`);
++  await card.locator('input').first().fill(GRADE_EXPORT_SCALE.teamsSections[CLASS].join(', '));
++  await card.getByRole('button', { name: 'Save sections' }).click();
++  await card.getByText(/Linked to TEAMS/).waitFor({ timeout: 30_000 });
++  await card.getByRole('button', { name: 'Send now' }).click({ timeout: 60_000 });
++  await card.getByText(/Sent \d+ lesson section/).waitFor({ timeout: 60_000 });
++  const studentIds = await page.evaluate((id) => window.__mmHarnessStore.paths('grades/').filter((path) => path.split('/').length === 2 && window.__mmHarnessStore.get(path).classId === id).map((path) => path.split('/')[1]).sort(), CLASS);
++  const readbacks = Object.fromEntries(GRADE_EXPORT_SCALE.teamsSections[CLASS].map((sectionRef) => [sectionRef, gradeExportScaleReadback({ classId: CLASS, sectionRef, studentIds })]));
++  await page.evaluate((payload) => window.__mmHarness.call('teamsSyncStep', payload), { classId: CLASS, readbacks, dryRun: true });
++  return { ...opened, onHome, region: page.locator('section[aria-labelledby="grade-transfer-heading"]') };
++};
++const table = (region) => region.getByRole('region', { name: /^Whole TEAMS gradebook 15003\/03/ });
++/** How many whole columns after the names are on the screen, and whether the names stay while the table slides. */
++const reads = (region) => table(region).evaluate(async (box) => {
++  const shown = () => { const edge = box.getBoundingClientRect(); const name = box.querySelector('tbody th').getBoundingClientRect(); return [...box.querySelectorAll('tbody tr:first-child td')].filter((cell) => { const at = cell.getBoundingClientRect(); return at.left >= name.right - 1 && at.right <= edge.right + 1; }).length; };
++  const at = box.querySelector('tbody th').getBoundingClientRect().left;
++  const columns = shown();
++  box.scrollLeft = 400;
++  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
++  const stays = Math.abs(box.querySelector('tbody th').getBoundingClientRect().left - at) < 2;
++  box.scrollLeft = 0;
++  return { columns, stays };
++});
++
++for (const [width, height, colorScheme] of PHONES) {
++  const { context, page, region, sheets, onHome } = await openLinked(width, height, { colorScheme });
++  check(onHome === 0 && sheets.includes('teamsPhone'), `${width}: the layout is fetched with the page, not with Home`, `${onHome} on Home; ${sheets}`);
++  for (const tab of ['Sync', 'Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
++    await goTo(page, 'teams', tab);
++    await region.getByRole('heading', { name: tab }).first().waitFor({ timeout: 30_000 });
++    await page.waitForTimeout(2500);
++    await shot(page, `teams-${tab.replace(/\W+/g, '-')}-${width}`);
++    if (tab === 'TEAMS gradebook') {
++      const { columns, stays } = await reads(region);
++      const least = width === 390 ? 3 : 2;
++      check(columns >= least && stays, `${width}, ${tab}: the average and ${least - 1} whole lesson${least === 2 ? '' : 's'} stand beside the names, which stay while it slides`, `${columns}, ${stays}`);
++    }
++    await checkAtTextSizes(page, region, `${width}, ${tab}`, { except: 'input[type=checkbox], input[type=radio]' });
++  }
++  await context.close();
++}
++const tablet = await openLinked(601, 844);
++await goTo(tablet.page, 'teams', 'TEAMS gradebook');
++await table(tablet.region).waitFor({ timeout: 30_000 });
++check(await table(tablet.region).evaluate((box) => getComputedStyle(box.querySelector('tbody th')).minWidth) === '120px', '601: TEAMS\'s table as it was');
++await tablet.context.close();
++await finish('The TEAMS tabs fit a phone.');
+-- 
+2.43.0
+

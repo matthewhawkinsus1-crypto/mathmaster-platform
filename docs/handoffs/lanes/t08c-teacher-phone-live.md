@@ -27,6 +27,7 @@ Both are cured in these layouts, so only when the switch is on.
 
 - **LC1** On a phone, may the Live room show the class first and the lesson controls under it (`live-before-after.jpg`)? Recommended: yes.
 - **LC2** On a phone, may Files with "All classes" open with each class folded to one line, opened by a tap? Recommended: yes. Not built; Files is still 41.6 screens without it.
+- **LC4** The other pages on a phone as in `live-day-new.jpg` and `teams-setup-families-new.jpg` (in `slice-patches/t08c-teacher-phone-live/pictures/`)? Nothing is moved to another place or reworded: shorter lines, bigger buttons. Recommended: yes.
 - **LC3** Files on a phone as in `files-before-after.jpg`? Recommended: yes.
 
 ## C1, Files (CSV): cut, NOT READY (audit and whole suite owed)
@@ -48,3 +49,22 @@ Both are cured in these layouts, so only when the switch is on.
 - **Breaks by hand:** 6 in the stylesheet and 3 in the code, 9 red. One stayed green at first (a long name); the check now has that case. **Ledger** 0, **lint** 0, unit 20 of 20.
 - **Keyboard:** Chromium follows the new order (`reading-flow`). A browser that does not know that property goes to the lesson controls first, though they stand below.
 - **Not seen:** a raised hand, a lesson being taught live, a student with a support or a review signal, a real phone.
+
+## C3 to C7: cut, NOT READY (audit owed)
+
+Hashes and trees are in the README of the patch folder. All by stylesheets alone; no page's code changed.
+
+| Piece | Screens at 390 by 844, before and after | Browser checks, sealed rig | Breaks |
+| --- | --- | --- | --- |
+| C3 Class page | 10.5 to 8.4 | 23 of 23 | 3 of 3 red |
+| C4 Attendance, Conduct | 6.6 and 6.1 to at most 5 each | 52 of 52 | 5 of 6 red; the sixth broke a line that did nothing, now removed |
+| C5 Live Challenge | form 4.5 to at most 4.2; lobby, round, results and end were seldom seen before and fitted already but for small buttons and cut names | 59 of 59 | 3 of 3 red |
+| C6 TEAMS, linked | the lists already fitted; buttons were 32px; TEAMS's own table now shows two whole lessons beside the names | 35 of 35 | 3 of 3 red |
+| C7 Setup, Families | Accounts 43.3 to at most 35.5; Schedule's courses no longer slide | 85 of 85 | 4 of 4 red (one by stopping the check, not by a named line) |
+
+- **Off:** the end tree's whole build is the launch line's, byte for byte (built at C1, C2 and C7; not at C3 to C6). First load 0 / 0 / 0.
+- **On, at 601, 768 and 1366:** every page the same picture off and on, **but one: Schedule at 601.** 56 of 1,154,521 pixels differ, by at most 2 shades in 255. Every element's place, size, colour and letter is the same. With the sheet kept from arriving, the pictures are the same, so the sheet's arrival causes it, though none of its rules applies there. Two pictures with the switch off also differ from each other by as much.
+- **Ledger** 0 in one step from `afc3f8d44` at each piece; **lint** exit 0 at each.
+- **One red not explained for certain:** Failure notices at 360 once did not say the same words as on a laptop. It did in every later run. The page has a "Loading" line, the likely cause; the check now waits up to ten seconds and prints what differs.
+- **Left as they are:** the bell times' table (W7), Google Classroom (buttons 35 to 37px; it carries no name a sheet can hold to), Math Tools, Path Simulator, Demo.
+- **Not seen:** a linked class in Outlook with its forecast, "Extensions to decide", families' history with entries, a game against a real server, any engine but Chromium, a real phone.
