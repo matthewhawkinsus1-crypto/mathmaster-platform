@@ -1,0 +1,249 @@
+diff --git a/scripts/lib/districtProfileFile.mjs b/scripts/lib/districtProfileFile.mjs
+index 098f699c8..0380044c5 100644
+--- a/scripts/lib/districtProfileFile.mjs
++++ b/scripts/lib/districtProfileFile.mjs
+@@ -34,11 +34,12 @@
+  * A file naming a district the program's own list already has is refused:
+  * that district's record comes from its checked-in profile (--district).
+  *
+- * WHAT THIS DOES NOT DO: the server knows a district only from the program's
+- * own list until DISTRICT_TENANCY.knownDistrictsFromRecords is on (the
+- * callers' district design, piece 5). Until then, a record written from a file
+- * is INERT: nothing serves that district, signs its people in or stamps its
+- * records. DISTRICT_FROM_FILE_NOTE says so, and the tool prints it.
++ * WHAT THE RECORD DOES depends on DISTRICT_TENANCY.knownDistrictsFromRecords
++ * (the callers' district design, piece 5), on since release R7: the server then
++ * knows the district as soon as its record is written. With that switch off it
++ * knows only the program's own list, and a record written from a file is INERT:
++ * nothing serves that district, signs its people in or stamps its records.
++ * DISTRICT_FROM_FILE_NOTE says which it is in this checkout, and the tool prints it.
+  */
+ 
+ import { createHash } from 'node:crypto';
+@@ -47,15 +48,24 @@ import {
+   DistrictProfileError, buildDistrictProfile, mergeDistrictProfile, resolveDistrictProfile, validateDistrictProfile,
+ } from '../../functions/shared/districtProfile.mjs';
+ import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
++import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+ 
+ export const PROFILE_FILE_REQUIRED = Object.freeze(['id', 'name', 'shortName', 'state']);
+ export const PROFILE_FILE_OPTIONAL = Object.freeze(['version', 'identity', 'rostering', 'gradebook', 'settings', 'features']);
+ /** Fields of the file that mark the record and are not sections of the profile. */
+ export const PROFILE_FILE_MARKS = Object.freeze(['demo']);
+ 
+-export const DISTRICT_FROM_FILE_NOTE = 'NOTE: a record written from a file is INERT for now. The server knows a district only from the '
+-  + 'program\'s own list (functions/shared/districtProfileData.mjs) until DISTRICT_TENANCY.knownDistrictsFromRecords is on: '
+-  + 'until then nothing serves this district, signs its people in or stamps its records.';
++/** What a record written from a file does, by the tenancy switches given. */
++export const districtFromFileNote = ({ knownDistrictsFromRecords } = {}) => (knownDistrictsFromRecords === true
++  ? 'NOTE: once written, the server knows this district from its record (DISTRICT_TENANCY.knownDistrictsFromRecords is on in '
++    + 'this checkout): its people can sign in once they are added, and their records carry it. Next: '
++    + 'scripts/district-readiness.mjs --district <id>, then its first people.'
++  : 'NOTE: a record written from a file is INERT for now. The server knows a district only from the '
++    + 'program\'s own list (functions/shared/districtProfileData.mjs) until DISTRICT_TENANCY.knownDistrictsFromRecords is on: '
++    + 'until then nothing serves this district, signs its people in or stamps its records.');
++
++/** The note for this checkout, which the tool prints. */
++export const DISTRICT_FROM_FILE_NOTE = districtFromFileNote(DISTRICT_TENANCY);
+ 
+ const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+ 
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 9588302d0..e3b8f70b5 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -322,7 +322,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     if (districtTenancy().knownDistrictsFromRecords) setDistrictRecordProfiles(await reader.activeDistrictProfiles());
+     known = { known: callerDistrictId({ uid: 'readiness-check', token: { [DISTRICT_FIELD]: district } }) === district };
+   } catch (error) {
+-    known = { known: false, reason: String(error?.message ?? error) };
++    known = { known: false, reason: String(error?.message ?? error), fromRecords: districtTenancy().knownDistrictsFromRecords === true };
+   }
+   return {
+     district, project, checkedAt: at.toISOString(), profileProblems, expect: { ...expect }, record, others, completeness: completenessFacts,
+@@ -461,6 +461,11 @@ export const ACCOUNTS_CODES = Object.freeze({ NO_ACCOUNTS: 'no-accounts', NOT_JU
+ /** The topic of line 6 for one kind of account ('staff' or 'students'). */
+ export const accountsTopic = (kind) => `accounts: ${kind}`;
+ 
++/** Line 8, why the server does not know a district: by whether it was asked with districts known from their records. */
++export const notKnownWhy = ({ fromRecords } = {}) => (fromRecords === true
++  ? 'the server knows a district that is not on the program\'s own list only from a record that is active and valid (knownDistrictsFromRecords is on in this checkout): line 1 says what is wrong with this one\'s'
++  : 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)');
++
+ /** The lines, from the facts. Pure: the same facts give the same lines. */
+ export const readinessLines = (facts) => {
+   const lines = [];
+@@ -620,7 +625,7 @@ export const readinessLines = (facts) => {
+   lines.push(facts.known?.known
+     ? line(8, 'known to the server', READINESS.READY, 'a sign-in labelled with this district is accepted by the server (this checkout\'s code)')
+     : line(8, 'known to the server', READINESS.NOT_READY, `a sign-in labelled with this district is refused by the server (this checkout's code: ${facts.known?.reason ?? 'not known'}); `
+-      + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)'));
++      + notKnownWhy(facts.known)));
+ 
+   // 9. The scheduled jobs: the switches' own rule, on the active districts and the walked collections' counts.
+   const activeDistricts = [facts.record, ...facts.others].filter((entry) => entry?.found && entry.status === 'active').length;
+diff --git a/scripts/write-district-record.mjs b/scripts/write-district-record.mjs
+index 202591af6..7dfd636b6 100644
+--- a/scripts/write-district-record.mjs
++++ b/scripts/write-district-record.mjs
+@@ -22,8 +22,8 @@
+  *       # (the file's exact contents and the aliases)
+  *   node scripts/write-district-record.mjs --profile <file> --execute --project <project-id> --confirm-project <project-id> --plan <fingerprint> [--completeness <file>]
+  *       # the write, only with the dry run's fingerprint typed back: a file changed since is refused
+- *   A record written from a file is INERT until DISTRICT_TENANCY.knownDistrictsFromRecords is on: the server
+- *   knows a district only from the program's own list until then. The tool says so every time.
++ *   With DISTRICT_TENANCY.knownDistrictsFromRecords on (since release R7) the server knows the district once its
++ *   record is written; off, the record is INERT. The tool says which it is in this checkout, every time.
+  *
+  * WITHOUT --execute NOTHING IS READ OR WRITTEN: the two documents are printed,
+  * with their plan fingerprint. --execute writes them once, and refuses if a
+diff --git a/tests/integration/districtRecords/districtRecords.test.mjs b/tests/integration/districtRecords/districtRecords.test.mjs
+index ccdf60e04..90021b823 100644
+--- a/tests/integration/districtRecords/districtRecords.test.mjs
++++ b/tests/integration/districtRecords/districtRecords.test.mjs
+@@ -164,7 +164,7 @@ test('gap 4: a district the program\'s own list does not have, written from a pr
+   assert.deepEqual(await everything(), before, 'nothing written');
+   fs.copyFileSync(fixture, profileFile);
+ 
+-  // With the dry run's fingerprint: written, exactly the documents its profile makes; and the tool says it is inert.
++  // With the dry run's fingerprint: written, exactly the documents its profile makes; and the tool says what the record does.
+   const written = execute(['--plan', fingerprint]);
+   assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
+   assert.equal(JSON.parse(written.stdout.slice(0, written.stdout.indexOf('\n\nReceipt: '))).outcome, 'written');
+diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+index 907818496..73965e5d7 100644
+--- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
++++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+@@ -56,6 +56,7 @@ import { buildDistrictProfile } from '../../../functions/shared/districtProfile.
+ import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
+ import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/lib/districtClaimsBackfill.mjs';
+ import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
++import { DISTRICT_FROM_FILE_NOTE } from '../../../scripts/lib/districtProfileFile.mjs';
+ import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+ import { gatherReadiness, readinessReport } from '../../../scripts/lib/districtReadiness.mjs';
+ import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+@@ -518,14 +519,14 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
+   const builtIn = tool('scripts/write-district-record.mjs', ['--district', B]);
+   assert.notEqual(builtIn.status, 0);
+   assert.match(builtIn.stderr, new RegExp(`No district profile for "${B}"`));
+-  // Gap 4, closed: B's profile from a file. The dry run prints the two documents, a fingerprint and that the record is inert.
++  // Gap 4, closed: B's profile from a file. The dry run prints the two documents, a fingerprint and what the record does in this checkout.
+   const profileFile = path.join(newOut('profile-b'), 'profile.json');
+   fs.mkdirSync(path.dirname(profileFile), { recursive: true });
+   fs.writeFileSync(profileFile, JSON.stringify({ id: B, name: recordOfB().name, shortName: recordOfB().shortName, state: recordOfB().state }, null, 2));
+   const dry = tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--project', PROJECT]);
+   assert.equal(dry.status, 0, dry.stderr);
+   const fingerprint = new RegExp(`PLAN FINGERPRINT for project ${PROJECT}: ([0-9a-f]{16})`).exec(dry.stdout)[1];
+-  assert.match(dry.stdout, /INERT[\s\S]*knownDistrictsFromRecords/);
++  assert.ok(dry.stdout.includes(DISTRICT_FROM_FILE_NOTE));
+   const writeB = (extra = []) => tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', fingerprint,
+     '--operator', 'Rehearsal Operator', '--out', newOut('record-b-receipt'), ...extra]);
+ 
+@@ -572,7 +573,7 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
+   const records = reader();
+   assert.deepEqual(await records.listActiveDistrictIds(), [B, A].sort());
+   assert.equal((await records.districtAllowsSignIn(B)).allowed, true);
+-  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then refused while the rules\' flag is not enforced (F1 closed), then written by the script with the flag enforced (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
++  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said what the record does; refused until A is complete (gap 8 closed), then refused while the rules\' flag is not enforced (F1 closed), then written by the script with the flag enforced (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
+ });
+ 
+ test('3b. once B has a record, A\'s typed backfill is refused, naming the anchors mode (gap 16: with two districts the backfill runs from anchors); the claims tool still refuses', async () => {
+diff --git a/tests/platform/districtProfileFile.test.mjs b/tests/platform/districtProfileFile.test.mjs
+index 24ccc5f42..5df389bf9 100644
+--- a/tests/platform/districtProfileFile.test.mjs
++++ b/tests/platform/districtProfileFile.test.mjs
+@@ -7,8 +7,8 @@
+ //     a value that looks like a secret; a district the program's own list has is refused; nothing is defaulted
+ //     beyond what the program's own list gets;
+ //   - the plan fingerprint covers the file's exact contents and the aliases;
+-//   - the script: the dry run prints the documents, the fingerprint and the note that the record is INERT until
+-//     knownDistrictsFromRecords; --execute without the fingerprint, or with an old one, is refused before
++//   - the script: the dry run prints the documents, the fingerprint and the note on what the record does in
++//     this checkout; --execute without the fingerprint, or with an old one, is refused before
+ //     anything is opened; --profile with --district is refused; the built-in list's dry run is unchanged.
+ 
+ import assert from 'node:assert/strict';
+@@ -100,15 +100,15 @@ test('the plan fingerprint covers the file\'s exact contents and the aliases', (
+   assert.equal(forProject('demo-a'), forProject('demo-a'));
+ });
+ 
+-test('the script\'s dry run: the documents, the fingerprint and the INERT note; nothing opened', async () => {
++test('the script\'s dry run: the documents, the fingerprint and the note on what the record does; nothing opened', async () => {
+   const dry = script(['--profile', FIXTURE, '--project', 'demo-never-opened']);
+   assert.equal(dry.status, 0, dry.stderr);
+   const printed = JSON.parse(dry.stdout.slice(0, dry.stdout.indexOf('\nPLAN FINGERPRINT')));
+   assert.deepEqual(printed, JSON.parse(JSON.stringify(await writeDistrictRecord({ profile: read(SOUND).profile }))));
+   const fingerprint = /PLAN FINGERPRINT for project demo-never-opened: ([0-9a-f]{16})/.exec(dry.stdout)[1];
+   assert.equal(fingerprint, profileFilePlanFingerprint({ fileFingerprint: read(fs.readFileSync(FIXTURE, 'utf8')).fingerprint, options: { aliases: [] }, project: 'demo-never-opened' }));
+-  assert.ok(dry.stdout.includes(DISTRICT_FROM_FILE_NOTE), 'the record is said to be inert');
+-  assert.match(DISTRICT_FROM_FILE_NOTE, /INERT[\s\S]*knownDistrictsFromRecords/);
++  assert.ok(dry.stdout.includes(DISTRICT_FROM_FILE_NOTE), 'the tool says what the record does in this checkout (newDistrictOperatorWords.test.mjs holds the words)');
++  assert.match(DISTRICT_FROM_FILE_NOTE, /knownDistrictsFromRecords/);
+   // With an alias: another plan.
+   assert.notEqual(/PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--profile', FIXTURE, '--project', 'demo-never-opened', '--alias', 'made-up']).stdout)[1], fingerprint);
+   // Without --project: no fingerprint, and it says why.
+@@ -141,7 +141,8 @@ test('the script\'s refusals, before anything is opened', () => {
+   const changed = fileWith('changed.json', { ...SOUND, name: 'Made Up ISD, renamed' });
+   const old = script(['--profile', changed, '--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', fingerprint, ...keys]);
+   assert.equal(old.status, 1);
+-  assert.match(old.stderr, /--plan does not match what would be written now: the file or the aliases changed since the dry run\. Run the dry run again and read it\. Nothing was read or written\.[\s\S]*INERT/);
++  assert.match(old.stderr, /--plan does not match what would be written now: the file or the aliases changed since the dry run\. Run the dry run again and read it\. Nothing was read or written\./);
++  assert.ok(old.stderr.includes(DISTRICT_FROM_FILE_NOTE), 'and what the record does, again');
+ });
+ 
+ test('the program\'s own list: the dry run prints its plan fingerprint too (audit finding 8), and no note', async () => {
+@@ -151,7 +152,7 @@ test('the program\'s own list: the dry run prints its plan fingerprint too (audi
+   const plan = recordPlanFingerprint(result.writes, 'demo-never-opened');
+   assert.match(plan, /^[0-9a-f]{16}$/);
+   assert.equal(dry.stdout, `${JSON.stringify(result, null, 2)}\n\nPLAN FINGERPRINT for project demo-never-opened: ${plan}\nDry run: nothing was read or written. To write these two documents, add --execute --confirm-project demo-never-opened --plan ${plan}.\n`);
+-  assert.doesNotMatch(dry.stdout, /INERT|^Backend: /m);
++  assert.doesNotMatch(dry.stdout, /^NOTE: |^Backend: /m);
+   // The fingerprint is over exactly the two documents and the project: another alias, or another project, another plan.
+   const withAlias = /PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--project', 'demo-never-opened', '--alias', 'made-up']).stdout)[1];
+   assert.notEqual(withAlias, plan);
+diff --git a/tests/platform/newDistrictOperatorWords.test.mjs b/tests/platform/newDistrictOperatorWords.test.mjs
+new file mode 100644
+index 000000000..11c511cb8
+--- /dev/null
++++ b/tests/platform/newDistrictOperatorWords.test.mjs
+@@ -0,0 +1,40 @@
++// WHAT THE OPERATOR IS TOLD OF A NEW DISTRICT IS TRUE OF THIS CHECKOUT'S SWITCHES.
++//
++// Since release R7 the server knows a district from its record (DISTRICT_TENANCY.knownDistrictsFromRecords). The tool
++// that writes a record from a file went on saying the record does nothing, and the readiness report went on saying the
++// server knows only the program's own list: an operator would have thought a live district was not live yet.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FROM_FILE_NOTE, districtFromFileNote } from '../../scripts/lib/districtProfileFile.mjs';
++import { notKnownWhy } from '../../scripts/lib/districtReadiness.mjs';
++
++test('a record written from a file: with records known, the note says the district is live once written, and what is still to do', () => {
++  const note = districtFromFileNote({ knownDistrictsFromRecords: true });
++  assert.doesNotMatch(note, /INERT|does nothing|only from the program's own list/);
++  assert.match(note, /once written, the server knows this district/);
++  assert.match(note, /its people can sign in/);
++  assert.match(note, /scripts\/district-readiness\.mjs/);
++});
++
++test('with records not known, it says what it always said', () => {
++  for (const switches of [{ knownDistrictsFromRecords: false }, {}]) {
++    const note = districtFromFileNote(switches);
++    assert.match(note, /INERT[\s\S]*knownDistrictsFromRecords is on/);
++    assert.match(note, /until then nothing serves this district, signs its people in or stamps its records\.$/);
++    assert.doesNotMatch(note, /once written/);
++  }
++});
++
++test('the note the tool prints is this checkout\'s', () => {
++  assert.equal(DISTRICT_FROM_FILE_NOTE, districtFromFileNote(DISTRICT_TENANCY));
++});
++
++test('readiness, a district the server does not know: the reason follows the same switch', () => {
++  const on = notKnownWhy({ known: false, fromRecords: true });
++  assert.match(on, /only from a record that is active and valid/);
++  assert.doesNotMatch(on, /own list until/);
++  assert.equal(notKnownWhy({ known: false, fromRecords: false }), 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)');
++  assert.equal(notKnownWhy(undefined), notKnownWhy({ fromRecords: false }));
++});

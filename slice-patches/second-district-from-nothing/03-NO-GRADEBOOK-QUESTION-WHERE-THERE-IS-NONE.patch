@@ -1,0 +1,98 @@
+diff --git a/docs/plans/switch-ledger/src/services/myTeamsGradesService.js.json b/docs/plans/switch-ledger/src/services/myTeamsGradesService.js.json
+new file mode 100644
+index 000000000..60f3b7006
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/myTeamsGradesService.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"ea292e3a0f43152e","at":"+37","box":"b","what":"The device of a student whose district shows no gradebook average does not ask for one, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/second-district-from-nothing.md)"},
++{"key":"faea3b877c3973cb","at":"+30,4","box":"b","what":"The device of a student whose district shows no gradebook average does not ask for one, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/second-district-from-nothing.md)"}
++]
+diff --git a/src/services/myTeamsGradesService.js b/src/services/myTeamsGradesService.js
+index 51d8953b3..aa3644110 100644
+--- a/src/services/myTeamsGradesService.js
++++ b/src/services/myTeamsGradesService.js
+@@ -27,9 +27,14 @@ export const MY_TEAMS_GRADES_WIRED = true;
+  * is answered here exactly as the switch above being off is: "nothing to
+  * show". Grades is then MathMaster's own grades alone: no card, no "did not
+  * load", no gradebook's name. Any other failure is thrown on as before.
++ *
++ * With SCREENS_FOLLOW_DISTRICT on (off as shipped: folded away) a student of
++ * such a district is not asked about at all: their device was told so as they
++ * signed in, and the answer is the same.
+  */
+ const call = async (payload) => {
+   if (!MY_TEAMS_GRADES_WIRED) return null;
++  if (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.studentGradebookView === false) return null;
+   const response = await httpsCallable(functions, 'getMyTeamsGrades')(payload).catch(nothingWhenDistrictHasNone(null));
+   return response?.data || null;
+ };
+diff --git a/tests/platform/myTeamsGradesClient.test.mjs b/tests/platform/myTeamsGradesClient.test.mjs
+index 629eb3fce..00caa07b2 100644
+--- a/tests/platform/myTeamsGradesClient.test.mjs
++++ b/tests/platform/myTeamsGradesClient.test.mjs
+@@ -495,7 +495,8 @@ test('asking the server is behind one switch, and every call obeys it', () => {
+   // One switch, a plain true or false (which, is the change that turns the card on).
+   assert.equal([...service.matchAll(/^export const MY_TEAMS_GRADES_WIRED = (true|false);$/gm)].length, 1);
+   // (Off, nothing is asked: the return comes before the call. The call's own `.catch` is the district's answer, tested below.)
+-  assert.match(service, /if \(!MY_TEAMS_GRADES_WIRED\) return null;\s*const response = await httpsCallable\(functions, 'getMyTeamsGrades'\)\(payload\)/);
++  // Between the two, one more way to ask nothing: a district known to have none (studentGradebookAskFollowsDistrict.test.mjs).
++  assert.match(service, /if \(!MY_TEAMS_GRADES_WIRED\) return null;\s*if \(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && globalThis\.mathmasterDistrict\?\.features\.studentGradebookView === false\) return null;\s*const response = await httpsCallable\(functions, 'getMyTeamsGrades'\)\(payload\)/);
+   // One callable for the grades and for a what-if, and one for "lock it in": behind the same switch.
+   assert.equal([...service.matchAll(/httpsCallable\(/g)].length, 2);
+   assert.match(service, /export const requestMyTeamsSend = async \(\{ classId, key \}\) => \{\s*if \(!MY_TEAMS_GRADES_WIRED\) return null;\s*const response = await httpsCallable\(functions, 'requestMyTeamsSend'\)\(\{ classId, key \}\);\s*return response\?\.data \|\| null;\s*\};/);
+diff --git a/tests/platform/studentGradebookAskFollowsDistrict.test.mjs b/tests/platform/studentGradebookAskFollowsDistrict.test.mjs
+new file mode 100644
+index 000000000..e3bf748c4
+--- /dev/null
++++ b/tests/platform/studentGradebookAskFollowsDistrict.test.mjs
+@@ -0,0 +1,49 @@
++// A STUDENT'S DEVICE ASKS FOR THEIR GRADEBOOK ONLY WHERE THE DISTRICT HAS ONE TO SHOW (SCREENS_FOLLOW_DISTRICT, off as
++// shipped).
++//
++// The server refuses getMyTeamsGrades for a district whose `studentGradebookView` is off, and the screens then draw
++// nothing, rightly. But every student of that district asked at every opening, and was refused every time.
++import test, { after, afterEach, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createServer } from 'vite';
++
++let server;
++let service;
++before(async () => {
++  globalThis.askedOfTheServer = [];
++  server = await createServer({
++    logLevel: 'error', appType: 'custom', configFile: false, ssr: { noExternal: ['firebase'] }, optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null, ws: false },
++    plugins: [{
++      name: 'the-server-stood-in', enforce: 'pre',
++      resolveId: (id) => (id === 'firebase/functions' ? '\0functions' : /\/firebase\.js$/.test(id) ? '\0app' : null),
++      load: (id) => (id === '\0functions'
++        ? 'export const httpsCallable = (_, name) => async (payload) => { globalThis.askedOfTheServer.push([name, payload]); return { data: { classes: ["one"] } }; };'
++        : id === '\0app' ? 'export const functions = {};' : null),
++    }],
++  });
++  service = await server.ssrLoadModule('/src/services/myTeamsGradesService.js');
++});
++after(async () => { await server?.close(); delete globalThis.askedOfTheServer; });
++afterEach(() => { delete globalThis.__SCREENS_FOLLOW_DISTRICT__; delete globalThis.mathmasterDistrict; });
++
++/** What the service answers and what it asked the server, for a student whose district's tools are `features`. */
++const ask = async (features, { on = true, load = () => service.loadMyTeamsGrades() } = {}) => {
++  globalThis.__SCREENS_FOLLOW_DISTRICT__ = on;
++  globalThis.mathmasterDistrict = features ? { features } : null;
++  globalThis.askedOfTheServer.length = 0;
++  const answer = await load();
++  return { answer, asked: globalThis.askedOfTheServer.map(([name]) => name) };
++};
++
++test('a district with nothing to show: nothing is asked, and the answer is "nothing to show"', async () => {
++  assert.deepEqual(await ask({ studentGradebookView: false }), { answer: null, asked: [] });
++  const whatIf = () => service.loadMyTeamsWhatIf({ classId: 'c1', scores: { a: 90 } });
++  assert.deepEqual(await ask({ studentGradebookView: false }, { load: whatIf }), { answer: null, asked: [] }, 'a what-if is the same question');
++});
++
++test('a district that has it, the current district, and the switch off: asked once, as before', async () => {
++  const asBefore = { answer: { classes: ['one'] }, asked: ['getMyTeamsGrades'] };
++  assert.deepEqual(await ask({ studentGradebookView: true }), asBefore);
++  assert.deepEqual(await ask(null), asBefore, 'the current district');
++  assert.deepEqual(await ask({ studentGradebookView: false }, { on: false }), asBefore, 'off, whatever is left on the page');
++});

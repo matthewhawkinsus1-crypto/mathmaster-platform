@@ -1,0 +1,103 @@
+diff --git a/docs/plans/switch-ledger/notes/second-district-from-nothing.md b/docs/plans/switch-ledger/notes/second-district-from-nothing.md
+new file mode 100644
+index 000000000..9827ef2be
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/second-district-from-nothing.md
+@@ -0,0 +1,8 @@
++# A second district, from nothing
++
++Box **b**: the browser, behind `SCREENS_FOLLOW_DISTRICT`, off as shipped. With it off both lines fold away and the built site is the same, file for file.
++
++- **The Action Center** (`src/components/teacher/TeacherActionCenter.jsx`): a teacher whose district has no Discipline Tracker is not offered the three kinds of action only the tracker makes.
++- **A student's gradebook average** (`src/services/myTeamsGradesService.js`): the device of a student whose district shows none does not ask the server for it. The server refused before, and the screen drew nothing, as it does now.
++
++Held by `tests/platform/actionCenterFollowsDistrict.test.mjs` and `tests/platform/studentGradebookAskFollowsDistrict.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+index 2655e3ef0..855e93dc0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"1d74222e1b848717","at":"+55,2","box":"a","what":"Each row of the Action Center names its lesson, for the owner's yes (notes/action-center-names-the-lesson.md)"},
++{"key":"4d2a7189bfee9be3","at":"+17,4","box":"b","what":"A district without the Discipline Tracker is not offered the tracker's three kinds of action, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/second-district-from-nothing.md)"},
++{"key":"7c5e938824a55227","at":"+80","box":"b","what":"A district without the Discipline Tracker is not offered the tracker's three kinds of action, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/second-district-from-nothing.md)"},
+ {"key":"a3264fba2df209aa","at":"+80,2","box":"a","what":"The Action Center's headings stand over their columns, and an empty one does not speak of filters nobody set, for the owner's yes (notes/action-center-table.md, notes/action-center-empty-words.md; the two patches' lines joined)"},
+ {"key":"a9acd9832239efe0","at":"+83,4","box":"a","what":"The Action Center's headings stand over their columns, and each row names its lesson, for the owner's yes (notes/action-center-table.md, notes/action-center-names-the-lesson.md; the two patches' lines joined)"},
+ {"key":"aa1f330cb637b9c1","at":"+65","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
+diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
+index f56100dbd..0fbc6e932 100644
+--- a/src/components/teacher/TeacherActionCenter.jsx
++++ b/src/components/teacher/TeacherActionCenter.jsx
+@@ -14,6 +14,10 @@ const kindLabels = {
+   [TEACHER_ACTION_KIND.FAMILY_MESSAGE]: 'Family message',
+   [TEACHER_ACTION_KIND.PRINCIPAL_REPORT]: 'Principal report',
+ };
++// The kinds only the Discipline Tracker makes (disciplineActionItems.js). A district without the tracker has none of
++// them, so they are not offered there (SCREENS_FOLLOW_DISTRICT, off as shipped: folded away).
++const lacksTracker = () => globalThis.mathmasterDistrict?.features.disciplineTracker === false;
++const isTrackerKind = (kind) => [TEACHER_ACTION_KIND.DISCIPLINE_FORM, TEACHER_ACTION_KIND.FAMILY_MESSAGE, TEACHER_ACTION_KIND.PRINCIPAL_REPORT].includes(kind);
+ // Where each row's own workflow is.
+ const workflowLabel = (item) => {
+   if (item.sourceType === 'discipline') return 'Open Discipline Tracker';
+@@ -73,7 +77,7 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+     {gradeExportsLoading && <p role="status" data-action-grade-exports-loading style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{gradeExportsStale ? 'Updating grade exports…' : 'Checking grade exports…'}</p>}
+     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+       <label style={{ maxWidth: '100%' }}>Class <select className="tw-select" style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
+-      <label style={{ maxWidth: '100%' }}>Action type <select className="tw-select" style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
++      <label style={{ maxWidth: '100%' }}>Action type <select className="tw-select" style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksTracker() ? Object.entries(kindLabels).filter(([value]) => !isTrackerKind(value)) : Object.entries(kindLabels)).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+       <label style={{ maxWidth: '100%' }}>Status <select className="tw-select" style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
+     </div>
+     {/* Not "none" while grade exports may still add rows to these filters. */}
+diff --git a/tests/platform/actionCenterFollowsDistrict.test.mjs b/tests/platform/actionCenterFollowsDistrict.test.mjs
+new file mode 100644
+index 000000000..9943af7c8
+--- /dev/null
++++ b/tests/platform/actionCenterFollowsDistrict.test.mjs
+@@ -0,0 +1,47 @@
++// THE ACTION CENTER OFFERS ONLY THE KINDS OF ACTION A DISTRICT CAN HAVE (SCREENS_FOLLOW_DISTRICT, off as shipped).
++//
++// Three kinds come from the Discipline Tracker alone (disciplineActionItems.js). A teacher of a district without the
++// tracker could still choose them in "Action type", and each led to an empty list.
++import test, { after, afterEach, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++afterEach(() => { delete globalThis.__SCREENS_FOLLOW_DISTRICT__; delete globalThis.mathmasterDistrict; });
++
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const EVERY_KIND = ['All action types', 'Parent follow-up', 'Returned after absence', 'Extension / reopen', 'Grade export / upload', 'Retest / recovery', 'District violation form', 'Family message', 'Principal report'];
++const TRACKERS = ['District violation form', 'Family message', 'Principal report'];
++
++/** The choices of "Action type", as drawn for a teacher whose district's tools are `features` (null: the current district). */
++const kindsFor = async (features, { on = true } = {}) => {
++  globalThis.__SCREENS_FOLLOW_DISTRICT__ = on;
++  globalThis.mathmasterDistrict = features ? { features } : null;
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const { output } = mount(ActionCenter, { nowValue: Date.parse('2026-12-22T15:00:00Z'), projectedItems: [] });
++  const [, kinds] = all(output, (element) => element.type === 'select');
++  return all(kinds, (element) => element.type === 'option').map((option) => option.props.children);
++};
++
++test('a district without the Discipline Tracker is offered none of the tracker\'s kinds, and every other one', async () => {
++  assert.deepEqual(await kindsFor({ disciplineTracker: false }), EVERY_KIND.filter((label) => !TRACKERS.includes(label)));
++});
++
++test('a district with the tracker, the current district, and the switch off: every kind, as before', async () => {
++  assert.deepEqual(await kindsFor({ disciplineTracker: true }), EVERY_KIND);
++  assert.deepEqual(await kindsFor(null), EVERY_KIND);
++  assert.deepEqual(await kindsFor({ disciplineTracker: false }, { on: false }), EVERY_KIND, 'off, whatever is left on the page');
++});
