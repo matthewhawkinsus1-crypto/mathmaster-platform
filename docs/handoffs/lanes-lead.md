@@ -141,6 +141,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:13 UTC, 30 December 2026: the calculator (CL1) has met the owner's condition and is released to track 3's finisher
+
+- Row 39's lane, on `998f821ecd609caa15ca06d12930c90c60112114` (track 3's earlier full end `fb27995c347f` plus `FOUR-FUNCTION-CALCULATOR-LOOK` `a6b0c306aa29…`), ledger 0, no server functions:
+  - whole unit suite 27,826 tests, 0 red, 2 skipped; lint 0; first load 138,273 / 662,949 / 787,243, change 0 / 0 / 0;
+  - 13 of 13 browser jobs, 76 of 76 commands, sealed rig (keyboard-and-names; the six keyboard sweeps; student-runtime-2; pass3-student-screens; pass3-secure-screens; student-teacher-journeys/student; pass3-student-journeys and -2);
+  - inside a secure Test of the made-up school (a course Test and a TSIA2 practice test; today's view and the new view; 1366 by 768 and 390 by 844): 8 walks, 88 checks, 0 failed. "=" fills its row, the move icon shows, the arithmetic is right, Move and Close work, the Test goes on undisturbed.
+- Audit: TAKE (22:14 UTC 29 Dec). Owner: yes to CL1 (23:26 UTC), on the condition now met. The finisher is told to place it LAST on track 3's line as 0103 and run the whole suite once on that end.
+- SEEN BY THE LANE, NOT FROM THIS PATCH, and so on main today: as it opens, the calculator covers part of Next at 1366 wide and most of the question on a phone (on the TSIA2 practice test the answer box too). Move or Close clears it. Filed in the lane's notes; not touched. For the owner's list.
+- Not run: the other browser jobs in the workflows; Safari and Firefox.
+- Pictures on the lane's branch: `row-66-calculator-before-after.jpg`, `row-66-calculator-secure-test.jpg`, in `docs/handoffs/lanes/polish-fixes-question-screen/`.
+
 ## 01:02 UTC, 30 December 2026: track 3, 0098 to 0102 are on the line (nothing run on the new ends yet)
 
 - Audit one (01:01 UTC): TAKE on the tests-only cure `9bcd0c3df242…` (the Learning Profile phone check carries the district label). Without it red, with it 188 checks, exit 0. No program code. Its TAKE of row 59 stands with it.
