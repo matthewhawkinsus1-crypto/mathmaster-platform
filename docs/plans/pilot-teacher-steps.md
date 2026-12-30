@@ -38,4 +38,4 @@ Your students can now see both scores and look over their work. MathMaster will 
 
 ---
 
-**For the owner, not for teachers (Q825):** every Monday of the pilot, and the Monday after its last week, store last week's numbers for each pilot (`storePilotWeeks`): they are counted from that day's class lists, so a late count can miss a student who has left.
+**For the owner, not for teachers (Q825):** every Monday of the pilot, and the Monday after its last week, store last week's numbers for each pilot (`node scripts/store-pilot-weeks.mjs`): they are counted from that day's class lists, so a late count can miss a student who has left.

@@ -1,6 +1,6 @@
-From 27347b1cf4cc1957fc0f1fc6a1c9877d27e9c66b Mon Sep 17 00:00:00 2001
+From 82001d9eea5ad38d34608538ac4f73b7583bf7d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:35:33 +0000
+Date: Wed, 30 Dec 2026 22:11:17 +0000
 Subject: [PATCH] The pilots' start check and end check
 
 An assessment a teacher can make a start check or an end check, behind
@@ -53,7 +53,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  functions/shared/testCyclePolicy.mjs          |  56 ++-
  functions/shared/testCycleRecord.mjs          |   9 +-
  functions/shared/testCycleStages.mjs          |  50 ++-
- functions/testCycleFunctions.js               | 370 +++++++++++++++++-
+ functions/testCycleFunctions.js               | 373 ++++++++++++++++-
  scripts/lib/districtDataMapNotes.mjs          |   4 +-
  src/App.jsx                                   |   1 +
  src/components/assessment/ExamPrepHeader.jsx  |  11 +-
@@ -63,8 +63,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../assessment/StudentSecureExamDashboard.jsx |  11 +-
  .../student/StudentAssignmentsCenter.jsx      |   3 +-
  src/components/student/TestCycleCard.jsx      |   9 +-
- .../teacher/TestCycleCheckSettings.jsx        |  97 +++++
- src/components/teacher/TestCycleControls.jsx  |  84 ++--
+ .../teacher/TestCycleCheckSettings.jsx        |  98 +++++
+ src/components/teacher/TestCycleControls.jsx  |  84 +++-
  .../teacher/TestCycleManagement.jsx           |  47 ++-
  src/components/teacher/TestCyclePreview.jsx   |   8 +-
  .../assessment/secureExamNavigationModel.js   |  20 +-
@@ -80,7 +80,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../teacher/testCycleActionProjection.js      |   9 +-
  src/platform/teacher/testCyclePreviewModel.js |  16 +-
  src/platform/teacher/testCycleTeacherRows.js  |  55 ++-
- tests/integration/testCycleChecks.test.mjs    | 352 +++++++++++++++++
+ tests/integration/testCycleChecks.test.mjs    | 375 ++++++++++++++++++
  .../platform/assignmentChromeWiring.test.mjs  |   2 +-
  .../secureExamNavigationWiring.test.mjs       |   8 +-
  .../secureExamServerNavigation.test.mjs       |   2 +-
@@ -90,7 +90,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../testCycleSecureWorkflowWiring.test.mjs    |  10 +-
  .../testCycleTeacherActionsPanel.test.mjs     |   2 +-
  .../testsAndExamsAssignedTestCycle.test.mjs   |   2 +-
- 80 files changed, 1708 insertions(+), 149 deletions(-)
+ 80 files changed, 1735 insertions(+), 149 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/testCycle.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/testCycleAnswersHold.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/testCycleCheck.mjs.json
@@ -240,10 +240,10 @@ index 0000000000..037edd8a14
 +{"key":"fcd45e2b9dfc5a70","at":"+159,5","box":"b","what":"a check has one stage, its sitting, and is never called a Test; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-index f2af15dc4e..6ab1a0799b 100644
+index f2af15dc4e..2f5ad4f3fe 100644
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-@@ -1,11 +1,16 @@
+@@ -1,11 +1,17 @@
  [
  {"key":"00d341117e962be1","at":"+3212,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"011da6d65d3d9c5b","at":"+2020,2","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
@@ -251,6 +251,7 @@ index f2af15dc4e..6ab1a0799b 100644
  {"key":"06b7f6651796279a","at":"+15","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the item analysis' import"},
  {"key":"07d1c9052a056a38","at":"+5027,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 +{"key":"09c6f59753b9555d","at":"+2390,10","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
++{"key":"0a643e1828b6ed4e","at":"+4786,83","box":"b","what":"a start check waits for its class's end check and for each student's own, and opens without one only for students its teacher confirmed by name; notes/pilot-checks.md"},
  {"key":"0a755cc483af6882","at":"+3900,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
  {"key":"0bd58155ac9de584","at":"+1306,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"10da11cbd923e4ef","at":"+4159","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
@@ -260,7 +261,7 @@ index f2af15dc4e..6ab1a0799b 100644
  {"key":"1738fb21342a4cd7","at":"+3263,0","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"175e70edb7b8c2dc","at":"+2061,4","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"18fef8a3720ecdb0","at":"+2023,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
-@@ -13,9 +18,14 @@
+@@ -13,9 +19,14 @@
  {"key":"1eb6d45e1b569a9a#2","at":"+4423","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"1eb6d45e1b569a9a#3","at":"+4479","box":"a","what":"the Test action knows which teacher asked, so it can leave out students they no longer teach (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"22314daffe816f4d","at":"+3887","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
@@ -275,7 +276,7 @@ index f2af15dc4e..6ab1a0799b 100644
  {"key":"2d86e50f82b45e58","at":"+977","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
  {"key":"2e094056964c0396","at":"+1774,5","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
  {"key":"305eee82d7303f3d","at":"+1319,8","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
-@@ -23,14 +33,17 @@
+@@ -23,14 +34,17 @@
  {"key":"363877bdcd5302d9","at":"+5419,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"363877bdcd5302d9#2","at":"+5507,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"3c836f75da5eefc4","at":"+5130,6","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
@@ -293,7 +294,7 @@ index f2af15dc4e..6ab1a0799b 100644
  {"key":"52e7ee5c3b12d1b7","at":"+1944,8","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"53893b2f3b84b6d5","at":"+2354","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"556f65189d921d7a","at":"+4435,13","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
-@@ -38,24 +51,34 @@
+@@ -38,24 +52,34 @@
  {"key":"5d5b88b37d4c8a5b","at":"+5825","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"6010d88d1c8c96ee","at":"+1979,3","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"63ffe9ea1acc8526","at":"+1974,2","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
@@ -328,7 +329,7 @@ index f2af15dc4e..6ab1a0799b 100644
  {"key":"a8db65d449000c71","at":"+4914","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"a8fa489e3c77fb6d","at":"+642,6","box":"c","what":"The exam simulation names the lowest level, so it issues exactly the version it issued before no level stopped meaning level 0."},
  {"key":"ad32bda09d9aae17","at":"+5819,2","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
-@@ -68,17 +91,27 @@
+@@ -68,17 +92,27 @@
  {"key":"bc05ab9ec6a3ca36","at":"+4019,0","box":"a","what":"a student's correction and Retest plans are read by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"bc518b3bb3c75ef0","at":"+5135","box":"a","what":"a Test's teacher keeps a student the administrator added only when that student came from another teacher's class that day (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"bd9f1de8e2b0f4ed","at":"+3254","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
@@ -356,14 +357,7 @@ index f2af15dc4e..6ab1a0799b 100644
  {"key":"e4cd19ee9b1584aa","at":"+1303","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"e8db0b72b33e71ef","at":"+1298","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
-@@ -89,11 +122,13 @@
- {"key":"f0eaade8a923cb34","at":"+1300","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"f11640842b4430c4","at":"+1329,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"f175e240f75ca993","at":"+2208","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
-+{"key":"f268d0314447b069","at":"+4786,80","box":"b","what":"a start check waits for its class's end check and for each student's own, and opens without one only for students its teacher confirmed by name; notes/pilot-checks.md"},
- {"key":"f36d06e7f92a460b","at":"+13","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
- {"key":"f5d0cc7e45db990c","at":"+5139,0","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"f8a1c3ffe0c591bc","at":"+1337,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+@@ -95,5 +129,6 @@
  {"key":"fa7ab0f8f338787d","at":"+5363,4","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"fcae7edc0b1c09e3","at":"+5883","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"fcd6407caeaf9c50","at":"+5112,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
@@ -569,12 +563,12 @@ index d5c1b280ac..99722028fc 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json
 new file mode 100644
-index 0000000000..eff76d4df7
+index 0000000000..537f5c6f7b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"106f8bfa3b9ce92b","at":"+1,97 (added)","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"}
++{"key":"1766bfb3033a0652","at":"+1,98 (added)","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 index 52192672e2..89ddeda581 100644
@@ -1168,7 +1162,7 @@ index 167f22f125..ddb81da737 100644
    const reviewComplete = normalized.review.complete === true || current !== TEST_CYCLE_STAGE.REVIEW;
    /*
 diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
-index 800c8c58a8..603f525869 100644
+index 800c8c58a8..a38373529a 100644
 --- a/functions/testCycleFunctions.js
 +++ b/functions/testCycleFunctions.js
 @@ -417,6 +417,12 @@ exports.getStudentSecureExamReview = onCall(withCallerDistrict("getStudentSecure
@@ -1603,7 +1597,7 @@ index 800c8c58a8..603f525869 100644
      const examSessionId = record[stage].examSessionId;
      const ref = db.collection("examSessions").doc(examSessionId);
      try {
-@@ -4572,6 +4811,86 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+@@ -4572,6 +4811,89 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
    };
  }));
  
@@ -1668,11 +1662,14 @@ index 800c8c58a8..603f525869 100644
 +  const waitsFor = await startCheckWaitsFor(db, shared, assignmentId, assignment);
 +  let noEndCheck = null;
 +  if (isStartCheck(shared, assignment)) {
-+    const { openedFor, openedAt } = await startCheckRecordOf(db, assignmentId);
++    const { endCheckIds, openedFor, openedAt } = await startCheckRecordOf(db, assignmentId);
 +    const mayOpen = (await startCheckWaitsFor(db, shared, assignmentId, assignment, { withoutEndCheck: true })) === null;
 +    noEndCheck = {
 +      ...(mayOpen ? await studentsWithNoEndCheck(db, shared, { assignmentId, assignment, teacherEmail: callerEmail(request) }) : { studentIds: [], moved: 0 }),
 +      opened: openedFor.size, openedAt,
++      // End checks already made for it: the confirm names them, so it is not opened early by mistake.
++      made: (endCheckIds.length ? await db.getAll(...endCheckIds.map((id) => db.collection("assignments").doc(id)), { fieldMask: ["title", "archived"] }) : [])
++        .filter((doc) => doc.exists && doc.data()?.archived !== true).map((doc) => String(doc.data()?.title || "End check")),
 +    };
 +  }
 +  return {
@@ -1690,7 +1687,7 @@ index 800c8c58a8..603f525869 100644
  /*
   * THE TEACHER'S RETEST POLICY, CHANGED THROUGH ONE DOOR.
   *
-@@ -4588,6 +4907,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+@@ -4588,6 +4910,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
    const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
    const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, ref.id, { allowInvalid: true });
    const requested = request.data?.policy && typeof request.data.policy === "object" ? request.data.policy : {};
@@ -1698,7 +1695,7 @@ index 800c8c58a8..603f525869 100644
  
    const records = await db.collection(TEST_CYCLE_RECORDS).where("assignmentId", "==", assignmentId).limit(400).get();
    const locks = testCyclePolicyLocks(shared, records.docs.map((doc) => doc.data()), { external: Boolean(policy?.externalAssessment) });
-@@ -4633,6 +4953,8 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+@@ -4633,6 +4956,8 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
        changes.correctionsRequiredForRetest = value;
      }
    }
@@ -1707,7 +1704,7 @@ index 800c8c58a8..603f525869 100644
    if (!Object.keys(changes).length) {
      return { success: true, assignmentId, changed: false, policy: shared.grade.describeTestCycleGradePolicy(policy) };
    }
-@@ -4655,9 +4977,24 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+@@ -4655,9 +4980,24 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
        ...(changes.gradeReplacement !== undefined ? { gradeReplacement: changes.gradeReplacement } : {}),
      },
    };
@@ -1733,7 +1730,7 @@ index 800c8c58a8..603f525869 100644
      assessmentPolicy: nextPolicy,
      assessmentPolicyHistory: FieldValue.arrayUnion({
        at: now,
-@@ -4666,6 +5003,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+@@ -4666,6 +5006,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
      }),
      updatedAt: new Date(now).toISOString(),
    });
@@ -1741,7 +1738,7 @@ index 800c8c58a8..603f525869 100644
    return {
      success: true,
      assignmentId,
-@@ -4938,7 +5276,12 @@ exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+@@ -4938,7 +5279,12 @@ exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
    const assignment = snapshot.data() || {};
    const isObjectValue = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
  
@@ -1755,7 +1752,7 @@ index 800c8c58a8..603f525869 100644
    const policy = shared.policy.normalizeTestCyclePolicy(requestedPolicy);
    if (!policy) throw new HttpsError("invalid-argument", 'A Test Cycle contract needs assessmentPolicy.mode "testCycle".');
    const requestedBlueprint = isObjectValue(request.data?.testBlueprint) ? request.data.testBlueprint : null;
-@@ -5535,6 +5878,7 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistr
+@@ -5535,6 +5881,7 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistr
    const assignmentSnapshot = await assignmentForTeacherCall(request, db);
    const { teacherUid, teacherEmail, studentId, gradeData } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
    const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
@@ -1763,7 +1760,7 @@ index 800c8c58a8..603f525869 100644
    const actor = teacherEmail || teacherUid;
    const now = Date.now();
    const SOURCE = shared.record.GRADE_ADJUSTMENT_SOURCE;
-@@ -5895,6 +6239,8 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+@@ -5895,6 +6242,8 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
    if (!availability.open && availability.reason !== shared.availability.ASSESSMENT_AVAILABILITY.SCHEDULED) {
      throw new HttpsError("failed-precondition", "This assessment is archived or paused. Restore it before changing it for a class.");
    }
@@ -2166,10 +2163,10 @@ index 0b92a4410b..0ca75cade8 100644
                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
 diff --git a/src/components/teacher/TestCycleCheckSettings.jsx b/src/components/teacher/TestCycleCheckSettings.jsx
 new file mode 100644
-index 0000000000..3e3faf42ff
+index 0000000000..aea6a60769
 --- /dev/null
 +++ b/src/components/teacher/TestCycleCheckSettings.jsx
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,98 @@
 +import React, { useState } from 'react';
 +
 +/*
@@ -2201,7 +2198,7 @@ index 0000000000..3e3faf42ff
 + */
 +const WithoutEndCheck = ({ noEndCheck, busy, nameOf, onOpen }) => {
 +  const [asking, setAsking] = useState(false);
-+  const { studentIds, moved, opened } = noEndCheck;
++  const { studentIds, moved, opened, made = [] } = noEndCheck;
 +  return (
 +    <>
 +      {opened > 0 && <p data-check-opened="" style={line}>Opened for {students(opened)} with no end check.</p>}
@@ -2213,6 +2210,7 @@ index 0000000000..3e3faf42ff
 +          style={{ display: 'grid', gap: 8, padding: 14, borderRadius: 10, border: '2px solid var(--mm-warning-border)', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>
 +          <strong id="open-without-end-title">Open this start check without an end check?</strong>
 +          <p style={{ ...line, color: 'inherit' }}>Turned it in and have no end check ({studentIds.length}): {studentIds.map(nameOf).join(', ')}.</p>
++          {made.length > 0 && <p data-end-check-made="" style={{ ...line, color: 'inherit', fontWeight: 800 }}>You have already made its end check: {made.map((title) => `“${title}”`).join(', ')}. If these students can still take it, cancel and give them that instead.</p>}
 +          <p style={{ ...line, color: 'inherit' }}>
 +            You can then release their results and answers. Do this only if they will never take the end check: it asks about the same skills, so one taken after this would not show what they learned.
 +            {moved > 0 ? ` It stays closed for ${students(moved)} who ${moved === 1 ? 'has' : 'have'} another teacher now.` : ''} This cannot be undone, and your name and the time are kept.
@@ -3217,10 +3215,10 @@ index 10358938ec..e89cce22f4 100644
      // What a release shows, said beside the button: the score and the
 diff --git a/tests/integration/testCycleChecks.test.mjs b/tests/integration/testCycleChecks.test.mjs
 new file mode 100644
-index 0000000000..a2f1e9ff8f
+index 0000000000..8fe54270c7
 --- /dev/null
 +++ b/tests/integration/testCycleChecks.test.mjs
-@@ -0,0 +1,352 @@
+@@ -0,0 +1,375 @@
 +/*
 + * A PILOT'S START CHECK AND END CHECK, AGAINST THE REAL HANDLERS.
 + *
@@ -3517,7 +3515,7 @@ index 0000000000..a2f1e9ff8f
 +    await give(LATER, CLASS_TWO);
 +    await sit(LATER, CAM, 20);
 +    assert.equal((await refusal(releaseResults(LATER)))?.code, 'failed-precondition', 'shut until the teacher says so');
-+    assert.deepEqual((await listing(LATER)).check.noEndCheck, { studentIds: [CAM], moved: 0, opened: 0, openedAt: null }, 'only who has turned it in');
++    assert.deepEqual((await listing(LATER)).check.noEndCheck, { studentIds: [CAM], moved: 0, opened: 0, openedAt: null, made: [] }, 'only who has turned it in');
 +    assert.match((await refusal(openWithout(LATER, [])))?.message || '', /not on the list you confirmed/, 'a name that was not read stops it');
 +    assert.equal((await refusal(openWithout(LATER, [CAM], OTHER_TEACHER_EMAIL)))?.code, 'permission-denied');
 +    assert.equal((await refusal(openWithout(END, [CAM])))?.code, 'failed-precondition', 'an end check is not opened this way');
@@ -3550,6 +3548,29 @@ index 0000000000..a2f1e9ff8f
 +    assert.ok(await review(LATER, DEE));
 +    await db.doc(`testCycleRecords/${END}__${CAM}`).delete();
 +  } finally { undo?.(); }
++});
++
++test('opened without an end check: one that is made is named to the teacher, and one that is given is waited for', async () => {
++  const undo = withPilots(true);
++  const made = `${LATER}-end`;
++  try {
++    await setCheck(LATER, { kind: 'start' });
++    if (!(await db.doc(`testCycleRecords/${LATER}__${CAM}`).get()).exists) { await give(LATER, CLASS_TWO); await sit(LATER, CAM, 20); }
++    await db.doc(`testCycleAnswerReleases/${LATER}`).set({ endCheckIds: [made], noEndCheck: { openedAt: 1, openedBy: `uid-${TEACHER_EMAIL}`, coveredKeys: [`${CAM}#1`] } }, { merge: true });
++    await db.doc(`assignments/${made}`).set({
++      ...certAssignment({ prefix: PREFIX, assignmentId: made, classIds: [CLASS_TWO] }), title: 'Made-up end check', assessmentPolicy: { mode: 'testCycle', check: { kind: 'end', startCheckId: LATER } },
++    });
++    const { check } = await listing(LATER);
++    assert.deepEqual([check.waitsFor, check.noEndCheck.made], [null, ['Made-up end check']], 'made and given to nobody: named, not waited for');
++    // Given to one student of the class: nobody's start check opens before it is done.
++    await db.doc(`testCycleRecords/${made}__${DEE}`).set({ recordId: `${made}__${DEE}`, assignmentId: made, studentId: DEE, test: { state: 'assigned', examSessionId: 'made-up' } });
++    assert.match((await listing(LATER)).check.waitsFor || '', /The end check is not done yet/);
++    assert.match((await refusal(releaseResults(LATER, { studentIds: [CAM] })))?.message || '', /The end check is not done yet/);
++    assert.match((await refusal(openWithout(LATER, [CAM, DEE])))?.message || '', /The end check is not done yet/);
++  } finally {
++    await Promise.all([db.doc(`assignments/${made}`).delete(), db.doc(`testCycleRecords/${made}__${DEE}`).delete()]);
++    undo?.();
++  }
 +});
 +
 +test('no gradebook has it: no recorded grade, nothing sent to Classroom, no grade set by hand, no publishing', async () => {

@@ -1,0 +1,630 @@
+From 060b5c3ac01058c3c9acfd60e4189fe24504278b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:25:50 +0000
+Subject: [PATCH] The Monday command: store a pilot's ended weeks from the
+ terminal
+
+Reads and says what it would store unless told to write. It runs the same code
+as the function storePilotWeeks, says counts and class keys only, and keeps a
+receipt.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../functions/lib/pilotWeekRun.js.json        |   3 +
+ .../functions/pilotReportFunctions.js.json    |   2 +-
+ .../notes/pilot-monday-command.md             |   7 +
+ functions/lib/pilotWeekRun.js                 |  65 +++++++
+ functions/pilotReportFunctions.js             |  53 +-----
+ scripts/lib/pilotWeekCommand.mjs              |  70 ++++++++
+ scripts/store-pilot-weeks.mjs                 | 131 ++++++++++++++
+ .../integration/pilotReport/pilotReportOn.mjs |   5 +
+ .../storePilotWeeksCommand.test.mjs           | 161 ++++++++++++++++++
+ .../operatorToolConfirmProject.test.mjs       |   1 +
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ 11 files changed, 449 insertions(+), 50 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/pilotWeekRun.js.json
+ create mode 100644 docs/plans/switch-ledger/notes/pilot-monday-command.md
+ create mode 100644 functions/lib/pilotWeekRun.js
+ create mode 100644 scripts/lib/pilotWeekCommand.mjs
+ create mode 100644 scripts/store-pilot-weeks.mjs
+ create mode 100644 tests/integration/pilotReport/pilotReportOn.mjs
+ create mode 100644 tests/integration/pilotReport/storePilotWeeksCommand.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/lib/pilotWeekRun.js.json b/docs/plans/switch-ledger/functions/lib/pilotWeekRun.js.json
+new file mode 100644
+index 0000000000..bc174ac865
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/pilotWeekRun.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"517e870c7e8d8c20","at":"+1,65 (added)","box":"b","what":"the pilot report's own functions and the code they share with the Monday command: they refuse while pilotReport is off; notes/pilot-monday-command.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json b/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json
+index 107988f9a9..387b0b15ef 100644
+--- a/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"ef01a0052ccba336","at":"+1,200 (added)","box":"b","what":"createPilot, storePilotWeeks and getPilotReport: each refuses before it reads anything while pilotReport is off; notes/pilot-report-slice-q.md; growth: notes/pilot-growth.md"}
++{"key":"65dec6297e6f872a","at":"+1,155 (added)","box":"b","what":"the pilot report's own functions and the code they share with the Monday command: they refuse while pilotReport is off; notes/pilot-monday-command.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/pilot-monday-command.md b/docs/plans/switch-ledger/notes/pilot-monday-command.md
+new file mode 100644
+index 0000000000..8bbc5563a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pilot-monday-command.md
+@@ -0,0 +1,7 @@
++# The Monday command: a pilot's weeks stored from the terminal
++
++The owner's yes to Q835 (30 December 2026). `scripts/store-pilot-weeks.mjs` counts a pilot's ended weeks and stores them. The function that does it, `storePilotWeeks`, has no button.
++
++**What a student or teacher sees:** nothing.
++
++- **b:** the body of `storePilotWeeks` moved to `functions/lib/pilotWeekRun.js`, so that the function and the command run the same code. The function answers what it did before. Both refuse while `pilotReport` is off, as it is for every district.
+diff --git a/functions/lib/pilotWeekRun.js b/functions/lib/pilotWeekRun.js
+new file mode 100644
+index 0000000000..716f2c9aaa
+--- /dev/null
++++ b/functions/lib/pilotWeekRun.js
+@@ -0,0 +1,65 @@
++"use strict";
++
++/**
++ * STORING A PILOT'S ENDED WEEKS, AND ITS GROWTH ONCE THEY ARE ALL STORED.
++ *
++ * The one body of storePilotWeeks (functions/pilotReportFunctions.js) and of
++ * the Monday command (scripts/store-pilot-weeks.mjs), so the two read and
++ * write the same records. Each caller has settled who is asking and that the
++ * district's `pilotReport` is on; the store checks the switch again.
++ */
++
++const store = require("./pilotSnapshotStore");
++const { gatherPilotGrowth, gatherPilotWeek, PilotReportRefusal } = require("./pilotReportGatherer");
++
++/**
++ * THE PILOT'S GROWTH, ONCE ITS WEEKS ARE ALL STORED: `counted` (or, on a dry run, that it would be), `already`,
++ * `none` (no class was given a check), or `waits` with each class it waits for and why. A class whose end
++ * check will never be done is named in `leftOut`, and its growth says "not shown".
++ */
++async function countGrowth({ db, district, pilotId, record, weeks, execute, leftOut }) {
++  if (record.growth) return { state: "already" };
++  const stored = await store.readWeekSnapshots({ db, district, pilotId, weeks: weeks.slice(-1) });
++  const lastWeek = stored[weeks[weeks.length - 1]];
++  if (!lastWeek) return { state: "waits", for: [{ why: "weeksNotAllStored" }] };
++  const { waits, growth } = await gatherPilotGrowth({ db, district, pilotId, lastWeek, leftOut });
++  if (waits.length) return { state: "waits", for: waits };
++  if (!growth) return { state: "none" };
++  await store.writePilotGrowth({ db, district, pilotId, growth, execute });
++  return { state: "counted" };
++}
++
++/**
++ * Store every ended week not stored yet, oldest first; a stored week is left as it is (written once). Then the
++ * growth. `snapshots`: what each week stored now holds, counts only, for the command to say.
++ */
++async function storeEndedWeeks({ db, district, pilotId, leftOut = [], nowMs = Date.now(), execute = false }) {
++  const { pilotWeeks, completedPilotWeeks } = await import("../shared/pilotReport.mjs");
++  const pilot = await db.doc(store.pilotPath(district, pilotId)).get();
++  if (!pilot.exists) throw new store.PilotStoreRefusal("not-found", `This district has no pilot ${pilotId}.`);
++  const record = pilot.data() || {};
++  const timeZone = typeof record.timeZone === "string" && record.timeZone.trim() ? record.timeZone.trim() : undefined;
++  const ended = completedPilotWeeks(pilotWeeks(record), nowMs, { timeZone });
++  const already = await store.readWeekSnapshots({ db, district, pilotId, weeks: ended });
++  const stored = [];
++  const notStored = [];
++  const snapshots = {};
++  for (const week of ended.filter((candidate) => !already[candidate])) {
++    try {
++      // eslint-disable-next-line no-await-in-loop
++      const { input } = await gatherPilotWeek({ db, district, pilotId, week, nowMs });
++      // eslint-disable-next-line no-await-in-loop
++      snapshots[week] = (await store.writeWeekSnapshot({ db, district, pilotId, week, input, execute })).stored;
++      stored.push(week);
++    } catch (error) {
++      if (!(error instanceof store.PilotStoreRefusal || error instanceof PilotReportRefusal)) throw error;
++      notStored.push({ week, code: error.code, reason: error.message });
++      // A week that could not be stored stops the run: a later week stored before it would leave it out for good.
++      break;
++    }
++  }
++  const growth = await countGrowth({ db, district, pilotId, record, weeks: pilotWeeks(record), execute, leftOut });
++  return { written: execute, pilotId, alreadyStored: Object.keys(already).sort(), stored, notStored, growth, snapshots };
++}
++
++module.exports = { storeEndedWeeks };
+diff --git a/functions/pilotReportFunctions.js b/functions/pilotReportFunctions.js
+index 2ce6e67eb9..0c13f280c8 100644
+--- a/functions/pilotReportFunctions.js
++++ b/functions/pilotReportFunctions.js
+@@ -29,7 +29,8 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { withCallerDistrict } = require("./lib/districtRequest");
+ const { CLASS_COLLECTION, callerEmail, requireDistrictFeature, requireRootAdmin, requireTeacher } = require("./functionsCommon");
+ const store = require("./lib/pilotSnapshotStore");
+-const { gatherPilotGrowth, gatherPilotReport, gatherPilotWeek, PilotReportRefusal } = require("./lib/pilotReportGatherer");
++const { gatherPilotReport, PilotReportRefusal } = require("./lib/pilotReportGatherer");
++const { storeEndedWeeks } = require("./lib/pilotWeekRun");
+ 
+ const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+ 
+@@ -122,61 +123,15 @@ exports.createPilot = onCall(withCallerDistrict("createPilot", async (request) =
+   return answered(() => store.writePilotRecord({ db, district, pilotId, record, execute: request.data?.dryRun !== true }));
+ }));
+ 
+-/**
+- * THE PILOT'S GROWTH, ONCE ITS WEEKS ARE ALL STORED: `counted` (or, on a dry run, that it would be), `already`,
+- * `none` (no class was given a check), or `waits` with each class it waits for and why. A class whose end
+- * check will never be done is named in `growthWithoutClassIds`, and its growth says "not shown".
+- */
+-async function countGrowth({ db, district, pilotId, record, weeks, execute, leftOut }) {
+-  if (record.growth) return { state: "already" };
+-  const stored = await store.readWeekSnapshots({ db, district, pilotId, weeks: weeks.slice(-1) });
+-  const lastWeek = stored[weeks[weeks.length - 1]];
+-  if (!lastWeek) return { state: "waits", for: [{ why: "weeksNotAllStored" }] };
+-  return answered(async () => {
+-    const { waits, growth } = await gatherPilotGrowth({ db, district, pilotId, lastWeek, leftOut });
+-    if (waits.length) return { state: "waits", for: waits };
+-    if (!growth) return { state: "none" };
+-    await store.writePilotGrowth({ db, district, pilotId, growth, execute });
+-    return { state: "counted" };
+-  });
+-}
+-
+ exports.storePilotWeeks = onCall({ timeoutSeconds: 540 }, withCallerDistrict("storePilotWeeks", async (request) => {
+   await requireTeacher(request);
+   await requireDistrictFeature("pilotReport", request.auth);
+   await requireRootAdmin(request);
+   const district = await callerDistrict(request);
+   const pilotId = pilotIdOf(request.data);
+-  const execute = request.data?.dryRun !== true;
+-  const db = getFirestore();
+-  const nowMs = Date.now();
+-  const { pilotWeeks, completedPilotWeeks } = await calc();
+-  const pilot = await db.doc(store.pilotPath(district, pilotId)).get();
+-  if (!pilot.exists) throw noSuchPilot(pilotId);
+-  const record = pilot.data() || {};
+-  const timeZone = typeof record.timeZone === "string" && record.timeZone.trim() ? record.timeZone.trim() : undefined;
+-  const ended = completedPilotWeeks(pilotWeeks(record), nowMs, { timeZone });
+-  const already = await store.readWeekSnapshots({ db, district, pilotId, weeks: ended });
+-  // In order, oldest first; a week already stored is left as it is (a stored week is written once).
+-  const stored = [];
+-  const notStored = [];
+-  for (const week of ended.filter((candidate) => !already[candidate])) {
+-    try {
+-      // eslint-disable-next-line no-await-in-loop
+-      const { input } = await gatherPilotWeek({ db, district, pilotId, week, nowMs });
+-      // eslint-disable-next-line no-await-in-loop
+-      await store.writeWeekSnapshot({ db, district, pilotId, week, input, execute });
+-      stored.push(week);
+-    } catch (error) {
+-      if (!(error instanceof store.PilotStoreRefusal || error instanceof PilotReportRefusal)) throw error;
+-      notStored.push({ week, code: error.code, reason: error.message });
+-      // A week that could not be stored stops the run: a later week stored before it would leave it out for good.
+-      break;
+-    }
+-  }
+   const leftOut = (Array.isArray(request.data?.growthWithoutClassIds) ? request.data.growthWithoutClassIds : []).filter((id) => typeof id === "string");
+-  const growth = await countGrowth({ db, district, pilotId, record, weeks: pilotWeeks(record), execute, leftOut });
+-  return { written: execute, pilotId, alreadyStored: Object.keys(already).sort(), stored, notStored, growth };
++  const { snapshots: _own, ...answer } = await answered(() => storeEndedWeeks({ db: getFirestore(), district, pilotId, leftOut, execute: request.data?.dryRun !== true }));
++  return answer;
+ }));
+ 
+ exports.getPilotReport = onCall(withCallerDistrict("getPilotReport", async (request) => {
+diff --git a/scripts/lib/pilotWeekCommand.mjs b/scripts/lib/pilotWeekCommand.mjs
+new file mode 100644
+index 0000000000..b82b3256e9
+--- /dev/null
++++ b/scripts/lib/pilotWeekCommand.mjs
+@@ -0,0 +1,70 @@
++// THE MONDAY COMMAND'S OWN PARTS (scripts/store-pilot-weeks.mjs; the owner's yes to Q835, 2026-12-30): what is
++// asked, the plan's fingerprint, and what is said. The counting and the storing are functions/lib/pilotWeekRun.js,
++// which storePilotWeeks runs too.
++//
++// WHAT IT SAYS: counts, as the report prints them (rounded to 5, "fewer than 10"), and classes by their keys
++// (class-1). Never a student, a teacher or a class's name; a class's ID only when asked (--show-class-ids).
++import { createHash } from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { NOT_SHOWN, SMALL_GROUP, roundToFive } from '../../functions/shared/pilotReport.mjs';
++
++export const TOOL_NAME = 'store-pilot-weeks';
++export const RECEIPT_FILE = 'pilot-weeks-receipt.json';
++const CLASS_KEY = /^class-\d+$/;
++
++/** `class-2,class-5` as keys; and what is wrong with it. */
++export const readClassKeys = (given) => {
++  if (given === null) return { keys: [], problems: [] };
++  const keys = [...new Set(given.split(',').map((key) => key.trim()).filter(Boolean))].sort();
++  const problems = keys.length && keys.every((key) => CLASS_KEY.test(key)) ? [] : ['--growth-without takes class keys: class-2, or class-2,class-5.'];
++  return { keys, problems };
++};
++
++/** The class IDs of these keys, from the pilot's own record; and the keys it does not have. */
++export const classIdsOf = (keys, classKeys = {}) => {
++  const byKey = new Map(Object.entries(classKeys).map(([classId, key]) => [key, classId]));
++  return { classIds: keys.filter((key) => byKey.has(key)).map((key) => byKey.get(key)), unknown: keys.filter((key) => !byKey.has(key)) };
++};
++
++/** Over what is asked and what would be stored. Not over the counts: a student who joins between the two runs is no reason to start again. */
++export const fingerprintOf = ({ project, district, pilotId, growthWithout, answer }) => createHash('sha256').update(JSON.stringify({
++  tool: TOOL_NAME, project, district, pilotId, growthWithout,
++  alreadyStored: answer.alreadyStored, store: answer.stored, notStored: answer.notStored.map(({ week, code }) => [week, code]), growth: answer.growth.state,
++})).digest('hex').slice(0, 16);
++
++const count = (number) => (number < SMALL_GROUP ? `fewer than ${SMALL_GROUP}` : `about ${roundToFive(number)}`);
++const plural = (number, one, many = `${one}s`) => `${number} ${number === 1 ? one : many}`;
++/** One stored week, as counts. */
++export const weekWords = (week, snapshot) => {
++  const classes = Object.values(snapshot?.classes || {});
++  const counted = classes.filter((entry) => entry.prints !== false).length;
++  const hidden = classes.length - counted;
++  const who = counted ? `; ${count(snapshot.pilot.enrolledCount)} students enrolled, ${count(snapshot.pilot.activeCount)} active` : '';
++  return `${week}: ${plural(counted, 'class', 'classes')} counted${who}${hidden ? `; ${plural(hidden, 'class', 'classes')} ${NOT_SHOWN}` : ''}`;
++};
++
++const WAITS = {
++  noEndCheck: 'has no end check yet',
++  endCheckNotDone: 'its end check is not done: its teacher has not released its answers, or a student has still to take it',
++  severalChecks: 'was given more than one start check or end check',
++  archivedCheck: 'its start check or end check is archived',
++};
++/** What is said of the growth, a line each. `keyOf` turns a class's ID into its key. */
++export const growthWords = (growth, keyOf, execute) => {
++  if (growth.state === 'already') return ['Growth: already counted. It is counted once.'];
++  if (growth.state === 'none') return ['Growth: no class was given a start check. Nothing to count.'];
++  if (growth.state === 'counted') return [execute ? 'Growth: counted and kept.' : 'Growth: every class is ready. It would be COUNTED AND KEPT NOW, ONCE: it cannot be counted again.'];
++  if (growth.for.some((wait) => wait.why === 'weeksNotAllStored')) return ['Growth: waits until the pilot\'s last week is stored.'];
++  return ['Growth: not counted yet. It waits for:', ...growth.for.map(({ classId, why }) => `  ${keyOf(classId)}: ${WAITS[why] ?? why}`)];
++};
++
++/** A refusal's words with each class's ID said as its key, longest ID first. */
++export const withoutClassIds = (text, classKeys = {}) => Object.entries(classKeys)
++  .sort(([left], [right]) => right.length - left.length).reduce((said, [classId, key]) => said.split(classId).join(key), String(text));
++
++export const writeReceipt = (outDir, receipt) => {
++  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++  fs.writeFileSync(path.join(outDir, RECEIPT_FILE), `${JSON.stringify(receipt, null, 2)}\n`, { mode: 0o600 });
++};
+diff --git a/scripts/store-pilot-weeks.mjs b/scripts/store-pilot-weeks.mjs
+new file mode 100644
+index 0000000000..23d8b0c6cb
+--- /dev/null
++++ b/scripts/store-pilot-weeks.mjs
+@@ -0,0 +1,131 @@
++#!/usr/bin/env node
++/*
++ * THE MONDAY COMMAND: count a pilot's ended weeks and store them.
++ *
++ *   node scripts/store-pilot-weeks.mjs --project <project-id> --confirm-project <project-id> \
++ *        --district <district-id> --pilot <pilot-id>
++ *       # THE DRY RUN, the default. Says which weeks would be stored, in counts, and a PLAN FINGERPRINT. Writes nothing.
++ *
++ *   ... the same command ... --execute --plan <fingerprint> --operator "<your full name>" --out <new folder> \
++ *        --i-understand-this-writes
++ *       # WRITES. A stored week is written once and cannot be changed. A receipt goes in --out.
++ *
++ *   --growth-without class-2     a class whose end check will never be done: its growth says "not shown", for good
++ *   --show-class-ids             which class each key is
++ *
++ * It does what the function storePilotWeeks does (functions/lib/pilotWeekRun.js, which both run), and writes only
++ * under districts/{district}/pilots/{pilot}. Run it each Monday: a week is counted from the rosters as they are when
++ * it runs. A week already stored is left as it is.
++ *
++ * It refuses, before anything is written: while the pilot report is off for the district; a plan that no longer
++ * matches; and, at --execute against a live project, a checkout that is not exactly the commit the deployed functions
++ * run, clean.
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { deploymentVouches, readCheckout } from './lib/deploymentVouches.mjs';
++import { districtFeatureOnFor } from '../functions/shared/districtFeatureGate.mjs';
++import { classIdsOf, fingerprintOf, growthWords, readClassKeys, weekWords, withoutClassIds, writeReceipt } from './lib/pilotWeekCommand.mjs';
++
++const args = readArguments(process.argv.slice(2), {
++  flags: ['--execute', '--i-understand-this-writes', '--show-class-ids'],
++  values: ['--project', '--confirm-project', '--district', '--pilot', '--growth-without', '--plan', '--operator', '--out'],
++});
++const value = (flag) => args.values[flag] ?? null;
++const execute = args.flags.has('--execute');
++const project = value('--project') ?? '';
++const district = value('--district') ?? '';
++const pilotId = value('--pilot') ?? '';
++const { keys: growthWithout, problems: keyProblems } = readClassKeys(value('--growth-without'));
++const problems = [...args.problems, ...keyProblems];
++keepOutputPrivate();
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && value('--confirm-project') !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (!district) problems.push('--district <district-id> is needed.');
++if (!pilotId) problems.push('--pilot <pilot-id> is needed.');
++if (execute) {
++  if (!value('--operator')) problems.push('--execute needs --operator "<your full name>".');
++  if (!value('--plan')) problems.push('--execute needs --plan <fingerprint>, the one the dry run printed.');
++  if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
++  if (!value('--out')) problems.push('--execute needs --out <new folder> for the receipt.');
++  else if (outputPlaceProblem(value('--out'))) problems.push(outputPlaceProblem(value('--out')));
++  else if (fs.existsSync(value('--out')) && fs.readdirSync(value('--out')).length) problems.push(`--out ${value('--out')} is not empty: give a new folder, so no receipt is overwritten.`);
++} else {
++  const meaningless = ['--plan', '--operator', '--out'].filter((flag) => value(flag) !== null);
++  if (meaningless.length) problems.push(`${meaningless.join(', ')} mean nothing without --execute: a dry run writes nothing.`);
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/store-pilot-weeks.mjs for the forms of this command.');
++  process.exit(2);
++}
++const refuse = (reason) => {
++  console.error(`REFUSED. Nothing was written:\n  - ${reason}`);
++  process.exit(1);
++};
++
++let on = false;
++try { on = districtFeatureOnFor('pilotReport', district); } catch (error) { refuse(error.message); }
++if (!on) refuse(`The pilot report is off for ${district} in this checkout. Nothing was read.`);
++const decision = decideBackend({ project, services: ['firestore'] });
++if (decision.problems.length) {
++  decision.problems.forEach((problem) => console.error(problem));
++  process.exit(2);
++}
++if (execute && decision.backend === 'live') {
++  const vouched = await deploymentVouches({ project, ...readCheckout(fileURLToPath(new URL('..', import.meta.url))) });
++  if (!vouched.vouches) refuse(vouched.problem);
++}
++console.log(decision.notice);
++const { db } = openDatabase(project);
++const { storeEndedWeeks } = createRequire(import.meta.url)('../functions/lib/pilotWeekRun.js');
++let classKeys = {};
++try {
++  const pilot = await db.doc(`districts/${district}/pilots/${pilotId}`).get();
++  if (!pilot.exists) refuse(`${district} has no pilot ${pilotId}.`);
++  classKeys = pilot.data().classKeys || {};
++  const { classIds: leftOut, unknown } = classIdsOf(growthWithout, classKeys);
++  if (unknown.length) refuse(`This pilot has no ${unknown.join(', ')}.`);
++  const keyOf = (classId) => classKeys[classId] ?? 'a class of the pilot';
++  if (args.flags.has('--show-class-ids')) console.log(`\nClasses:\n${Object.entries(classKeys).map(([classId, key]) => `  ${key}: ${classId}`).join('\n')}`);
++
++  // The same moment for the plan and the run, so no week ends between them.
++  const run = { db, district, pilotId, leftOut, nowMs: Date.now() };
++  const planned = await storeEndedWeeks({ ...run, execute: false });
++  const say = (answer) => {
++    console.log(`\nAlready stored: ${answer.alreadyStored.join(', ') || 'none'}`);
++    console.log(answer.stored.length ? `${answer.written ? 'STORED' : 'Would be stored'}:\n${answer.stored.map((week) => `  ${weekWords(week, answer.snapshots[week])}`).join('\n')}` : 'No ended week is left to store.');
++    answer.notStored.forEach(({ week, reason }) => console.log(`NOT STORED, and no later week either: ${week}. ${withoutClassIds(reason, classKeys)}`));
++    growthWords(answer.growth, keyOf, answer.written).forEach((words) => console.log(words));
++    if (growthWithout.length) console.log(`Growth is counted without ${growthWithout.join(', ')}: "not shown", for good.`);
++  };
++  const fingerprint = fingerprintOf({ project, district, pilotId, growthWithout, answer: planned });
++  if (!execute) {
++    say(planned);
++    if (planned.stored.length > 1) console.log('More than one week is waiting: each is counted from the rosters as they are now, and who joined or left between them is lost.');
++    const something = planned.stored.length || planned.growth.state === 'counted';
++    console.log(something ? `\nPLAN FINGERPRINT for project ${project}: ${fingerprint}\nDry run: nothing was written.` : '\nNothing to write.');
++  } else {
++    if (value('--plan') !== fingerprint) refuse('--plan does not match the plan made now: what is asked, or what is stored, changed since the dry run. Run the dry run again and read it.');
++    const receipt = {
++      tool: toolVersion('scripts/store-pilot-weeks.mjs'), project, district, pilotId, plan: fingerprint, growthWithout,
++      operator: `${value('--operator')} (${machineUser() || 'unknown machine user'})`, weeks: planned.stored,
++    };
++    writeReceipt(value('--out'), { state: 'pending: begun before the first write', ...receipt });
++    const done = await storeEndedWeeks({ ...run, execute: true });
++    writeReceipt(value('--out'), {
++      state: 'written', ...receipt, weeks: done.stored, alreadyStored: done.alreadyStored,
++      notStored: done.notStored.map((entry) => ({ ...entry, reason: withoutClassIds(entry.reason, classKeys) })), growth: done.growth.state,
++    });
++    say(done);
++    console.log(`\nReceipt in ${value('--out')}.`);
++    if (done.notStored.length) process.exitCode = 1;
++  }
++} catch (error) {
++  console.error(`STOPPED: ${withoutClassIds(error.message, classKeys)}`);
++  process.exit(1);
++}
+diff --git a/tests/integration/pilotReport/pilotReportOn.mjs b/tests/integration/pilotReport/pilotReportOn.mjs
+new file mode 100644
+index 0000000000..5bc87e562c
+--- /dev/null
++++ b/tests/integration/pilotReport/pilotReportOn.mjs
+@@ -0,0 +1,5 @@
++// Loaded before the Monday command by its test alone: the pilot report on, which no district has as shipped.
++import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
++import { currentDistrictFeatures } from '../../../functions/shared/districtFeatures.mjs';
++
++standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: true });
+diff --git a/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs b/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs
+new file mode 100644
+index 0000000000..c4050216cd
+--- /dev/null
++++ b/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs
+@@ -0,0 +1,161 @@
++// THE MONDAY COMMAND (scripts/store-pilot-weeks.mjs), on the Firestore emulator: the real command, run as a person
++// runs it, beside the function it stands in for (storePilotWeeks). Made-up names only.
++//
++//   npm run test:pilot-report:emulator
++import test, { beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
++import { currentDistrictFeatures } from '../../../functions/shared/districtFeatures.mjs';
++import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST && PROJECT.startsWith('demo-'), 'Run through npm run test:pilot-report:emulator.');
++const load = createRequire(path.join(root, 'functions/index.js'));
++const { getApps, initializeApp } = load('firebase-admin/app');
++const { getFirestore } = load('firebase-admin/firestore');
++const db = getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
++const { storePilotWeeks } = load('./pilotReportFunctions.js');
++
++const DISTRICT = resolveDistrictProfile().id;
++const PILOT = 'fall-pilot';
++const WEEKS = pilotWeeks({ firstWeek: '2026-11-02', lastWeek: '2026-11-16' });
++const ON = pathToFileURL(path.join(root, 'tests/integration/pilotReport/pilotReportOn.mjs')).href;
++const ROOT = { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } };
++const PLACE = `districts/${DISTRICT}/pilots/${PILOT}`;
++
++/** Class one: 14 students, 12 of them active. Class two: 6, too few to say anything of. */
++async function seed(more = {}) {
++  const batch = db.batch();
++  for (const [classId, size] of [['rivera-room-1', 14], ['okafor-room-2', 6]]) {
++    batch.set(db.doc(`classes/${classId}`), { classId, name: `Made-up ${classId}`, course: 'Algebra I', teacherOfRecord: 't@example.org', status: 'active' });
++    for (let i = 0; i < size; i += 1) {
++      const studentId = `${classId}-s${String(i).padStart(2, '0')}`;
++      batch.set(db.doc(`grades/${studentId}`), { studentId, classId, firstName: 'Made', lastName: `Up ${studentId}` });
++      if (i < 12) WEEKS.forEach((week, w) => batch.set(db.doc(`grades/${studentId}/evidenceEvents/e${w}`), { studentId, occurredAt: weekRange(week).startMs + 60 * 3600 * 1000 }));
++    }
++  }
++  batch.set(db.doc(PLACE), { firstWeek: WEEKS[0], lastWeek: WEEKS.at(-1), classIds: ['rivera-room-1', 'okafor-room-2'], classKeys: { 'rivera-room-1': 'class-1', 'okafor-room-2': 'class-2' }, district: DISTRICT, pilotId: PILOT, ...more });
++  await batch.commit();
++}
++beforeEach(async () => {
++  const response = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
++  assert.ok(response.ok);
++});
++const everything = async () => {
++  const found = {};
++  const walk = (collections) => Promise.all(collections.map(async (collection) => Promise.all((await collection.listDocuments()).map(async (ref) => {
++    const snapshot = await ref.get();
++    if (snapshot.exists) found[ref.path] = snapshot.data();
++    await walk(await ref.listCollections());
++  }))));
++  await walk(await db.listCollections());
++  return Object.fromEntries(Object.entries(found).sort(([left], [right]) => (left < right ? -1 : 1)));
++};
++const run = (args = [], { on = true, pilot = PILOT } = {}) => {
++  const env = { ...process.env, NODE_OPTIONS: [process.env.NODE_OPTIONS, on ? `--import=${ON}` : ''].filter(Boolean).join(' ') };
++  const done = spawnSync(process.execPath, ['scripts/store-pilot-weeks.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', DISTRICT, '--pilot', pilot, ...args], { cwd: root, encoding: 'utf8', env });
++  return { ...done, all: done.stdout + done.stderr };
++};
++const newFolder = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-weeks-')), 'receipt');
++const execute = (plan, out = newFolder()) => ['--execute', '--plan', plan, '--operator', 'Made-Up Operator', '--out', out, '--i-understand-this-writes'];
++const fingerprintIn = (text) => /PLAN FINGERPRINT for project [\w-]+: ([0-9a-f]{16})/.exec(text)?.[1];
++const NAMES = /rivera|okafor|Made-up|t@example/;
++
++test('while the report is off for the district it refuses, and reads nothing', async () => {
++  await seed();
++  const off = run([], { on: false });
++  assert.equal(off.status, 1, off.all);
++  assert.match(off.stderr, /The pilot report is off[\s\S]*Nothing was read/);
++});
++
++test('the dry run writes nothing and says each week in counts, with no name; the run it plans stores them, with a receipt', async () => {
++  await seed();
++  const before = await everything();
++  const dry = run();
++  assert.equal(dry.status, 0, dry.all);
++  assert.deepEqual(await everything(), before);
++  assert.match(dry.stdout, /2026-11-02: 1 class counted; about 15 students enrolled, about 10 active; 1 class not shown/);
++  assert.match(dry.stdout, /More than one week is waiting/);
++  assert.doesNotMatch(dry.all, NAMES);
++
++  const out = newFolder();
++  const done = run(execute(fingerprintIn(dry.stdout), out));
++  assert.equal(done.status, 0, done.all);
++  assert.doesNotMatch(done.all, NAMES);
++  const receipt = fs.readFileSync(path.join(out, 'pilot-weeks-receipt.json'), 'utf8');
++  assert.deepEqual([JSON.parse(receipt).state, JSON.parse(receipt).weeks], ['written', WEEKS]);
++  assert.doesNotMatch(receipt, NAMES);
++  const after = await everything();
++  assert.deepEqual(Object.keys(after).filter((place) => !Object.hasOwn(before, place)), [`${PLACE}/members/current`, ...WEEKS.map((week) => `${PLACE}/weeks/${week}`)]);
++  Object.keys(before).forEach((place) => assert.deepEqual(after[place], before[place], place));
++
++  const again = run();
++  assert.match(again.stdout, /No ended week is left to store[\s\S]*Nothing to write/);
++  assert.match(run(['--show-class-ids']).stdout, /class-2: okafor-room-2/, 'a class is named only when asked');
++});
++
++test('it leaves exactly what the function leaves', async () => {
++  await seed();
++  assert.equal(run(execute(fingerprintIn(run().stdout))).status, 0);
++  const byCommand = await everything();
++  await db.recursiveDelete(db.collection(`${PLACE}/weeks`));
++  await db.recursiveDelete(db.collection(`${PLACE}/members`));
++  const undo = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: true });
++  try {
++    const answer = await storePilotWeeks.run({ auth: ROOT, data: { pilotId: PILOT } });
++    assert.deepEqual(Object.keys(answer).sort(), ['alreadyStored', 'growth', 'notStored', 'pilotId', 'stored', 'written'], 'the function answers what it did before');
++  } finally { undo(); }
++  assert.deepEqual(await everything(), byCommand);
++});
++
++test('a plan that no longer matches is refused and stores nothing; so is a pilot or a class key there is none of', async () => {
++  await seed();
++  const plan = fingerprintIn(run().stdout);
++  await db.doc(PLACE).update({ lastWeek: '2026-11-09' });
++  const before = await everything();
++  const refused = run(execute(plan));
++  assert.equal(refused.status, 1);
++  assert.match(refused.stderr, /does not match the plan made now/);
++  assert.match(run([], { pilot: 'no-such-pilot' }).stderr, /has no pilot no-such-pilot/);
++  assert.match(run(['--growth-without', 'class-9']).stderr, /This pilot has no class-9/);
++  assert.equal(run(['--growth-without', 'okafor-room-2']).status, 2);
++  assert.deepEqual(await everything(), before);
++});
++
++test('growth: it says which class is waited for by its key, warns before it is counted for good, and leaves out a class by its key', async () => {
++  await seed();
++  const policy = (check) => ({ mode: 'testCycle', check });
++  const both = { assignedClassIds: ['rivera-room-1', 'okafor-room-2'], district: DISTRICT };
++  await db.doc('assignments/start').set({ ...both, assessmentPolicy: policy({ kind: 'start' }) });
++  await db.doc('assignments/end').set({ ...both, assignedClassIds: ['rivera-room-1'], assessmentPolicy: policy({ kind: 'end', startCheckId: 'start' }) });
++  await db.doc('testCycleAnswerReleases/start').set({ endCheckIds: ['end'] });
++  await db.doc('testCycleAnswerReleases/end').set({ test: { releasedAt: '2026-11-20T18:00:00.000Z', coveredKeys: [] } });
++  const students = Array.from({ length: 14 }, (_, i) => `rivera-room-1-s${String(i).padStart(2, '0')}`);
++  await Promise.all(students.flatMap((studentId) => [['start', 40], ['end', 60]].map(([assignmentId, rawScore]) => db.doc(`testCycleRecords/${assignmentId}__${studentId}`).set({ assignmentId, studentId, recordId: `${assignmentId}__${studentId}`, test: { state: 'released', rawScore } }))));
++  assert.match(run().stdout, /Growth: waits until the pilot's last week is stored/);
++  assert.equal(run(execute(fingerprintIn(run().stdout))).status, 0);
++
++  const waits = run();
++  assert.match(waits.stdout, /Growth: not counted yet\. It waits for:\n {2}class-2: has no end check yet/);
++  assert.doesNotMatch(waits.all, NAMES);
++  const without = ['--growth-without', 'class-2'];
++  const ready = run(without);
++  assert.match(ready.stdout, /COUNTED AND KEPT NOW, ONCE/);
++  assert.match(ready.stdout, /without class-2: "not shown", for good/);
++  assert.equal((await db.doc(PLACE).get()).data().growth, undefined);
++  assert.equal(run(execute(fingerprintIn(ready.stdout))).status, 1, 'the plan holds the classes left out');
++  assert.equal(run([...without, ...execute(fingerprintIn(ready.stdout))]).status, 0);
++  const { growth } = (await db.doc(PLACE).get()).data();
++  assert.equal(growth.pilot.growthPoints, 20);
++  assert.match(run().stdout, /Growth: already counted/);
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index e892ff54a4..dba2549fd6 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -22,6 +22,7 @@ const WRITES = {
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
+   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
+   'set-district-messaging-switches.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--family-messaging', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'store-pilot-weeks.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--pilot', 'p', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'write-demo-people.mjs': ['--execute', '--project', 'demo-x', '--input', out, '--operator-email', 'o@x.org', '--readiness', out, '--out', out, '--plan', 'p', '--operator', 'O', '--confirm', 'c'],
+   'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
+   'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 11633e24d4..63b4f94151 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -88,6 +88,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/undo-district-backfill.mjs': 'refuses',
+   'scripts/write-district-record.mjs': 'plan',
+   'scripts/set-district-messaging-switches.mjs': 'refuses',
++  'scripts/store-pilot-weeks.mjs': 'refuses',
+   'scripts/write-demo-people.mjs': 'refuses',
+ });
+ const NOT_RUN = Object.keys(OPERATOR_TOOLS).filter((file) => OPERATOR_TOOLS[file].endsWith(': not run'));
+-- 
+2.43.0
+

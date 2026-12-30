@@ -8,7 +8,7 @@
 
 ## Where it stands: 30 December, late evening
 
-You said yes to Q783 to Q788, and to Q824 to Q829. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
+You said yes to Q783 to Q788, Q824 to Q833, and Q835. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
 
 | | What | Patch (`slice-patches/`) | Its switch |
 |---|---|---|---|
@@ -17,12 +17,13 @@ You said yes to Q783 to Q788, and to Q824 to Q829. Everything below is a patch, 
 | Q785 | The pilot report, alone | `pilot-2-report-functions` | `pilotReport`, off |
 | | The start check and the end check | `pilot-3-start-end-checks` | `pilotReport`, off |
 | | Growth between the two checks | `pilot-5-growth` | `pilotReport`, off |
+| Q835 | The Monday command | `pilot-7-monday-command` | None: it does nothing until you run it, and refuses while `pilotReport` is off |
 | Q787 | One page of steps for pilot teachers | A draft: `docs/plans/pilot-teacher-steps.md` | |
 | Q788 | Keep every answer | The code is on main. `pilot-6-answer-switch-tool` is the way to turn it on | Two live settings |
 
 ### The weekly count is by hand for the pilots (Q825)
 
-Each pilot's week is counted and stored when you run `storePilotWeeks`, each Monday. There is no scheduled job, and **no button or command for it yet either**: it is a server function only the root administrator may call. A small command like the one for keeping every answer would make the Monday count something you can run. **The Monday job is built before a third district starts a pilot.** The reminder is at the foot of `docs/plans/pilot-teacher-steps.md`.
+Each pilot's week is counted and stored by hand, each Monday, with a command you run (Q835; `pilot-7-monday-command`). Run plainly, it says what it would store, in counts, and changes nothing. A second command stores it and keeps a receipt. There is no scheduled job. Starting a pilot (`createPilot`, once for each pilot) has no button or command yet. **The Monday job is built before a third district starts a pilot.** The reminder is at the foot of `docs/plans/pilot-teacher-steps.md`.
 
 ### Two dates for a study's data
 
