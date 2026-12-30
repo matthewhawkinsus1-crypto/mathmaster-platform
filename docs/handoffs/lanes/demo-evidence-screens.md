@@ -2,7 +2,9 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## THE OWNER'S OPEN QUESTIONS, AND WHAT FITS THE AFTER-RELEASE LINE (30 December 2026, 07:15 UTC)
+## THE OWNER'S OPEN QUESTIONS, AND WHAT FITS THE AFTER-RELEASE LINE (30 December 2026, 06:53 UTC)
+
+**The lead's word, 06:54 UTC:** the tip of `origin/claude/lane-after-release-set` is the base for new cuts. This lane cuts once, on top of the fourth set, when the finisher names its end there and the owner has answered. Until then nothing is cut.
 
 Nothing is cut. Tried by fit only on `origin/claude/lane-after-release-set` `7e54fc738c6c`. **The fourth set is neither on `main` `7ee7fe4b1ead` nor in that line,** so neither are the four of this lane's that the owner has approved: Q347, O64, O50 and O51.
 
