@@ -169,6 +169,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 19:08 UTC: track 10, patch 5's later cut: TAKE on the owner's yes
+
+Patch 5, cut `023bc712fbe0` (trees `c12198f5c595` on file 2, `8b70ba2daaa6` after 1 to 5, both rebuilt and matching): **TAKE on the owner's yes, once the owed runs are green.** The second auditor's TAKE WITH CHANGES was on the older cut `8e6ae5708368` and is void; the lane had already cured the iPad widths. 84 window sizes from 1366 to 320 and back, both views: 12 px wherever the button drops, 0 wherever it sits beside the title; the laptop picture is the same pixel for pixel; ledger 0; first load 0 / -1 / -1; near tests 335 of 335; six breaks red; Chromium only, sealed rig "proved". Page `docs/handoffs/lanes/audit-t10.md` at `3c1597d80`. Owed still: the lane's whole suite on `8b70ba2daaa6`, CI's browser jobs, the emulator suites.
+
+**B3, in its final words:** "On Contacts, may the export button get a small gap where it now touches the buttons under it, on phones, iPads and narrow windows?" Recommended yes.
+
 ## 30 December 2026, 19:07 UTC: audit two on reduced choices and on the tool-question hint
 
 **Reduced choices, second cuts** (1 `a8e07025a43a`, tree `202ab3e94079`; 2, the join with track 17, `61e48a4400e4`, tree `d5df85618dce`): audit TAKE, once the owner says yes to CH1 and the lane's whole suite is green. Off is the base in every question, record and file; on, the right choice is kept in every one of 200,000 made-up questions; ledger 0. On adds 18 / 585 / 585 bytes to the first load and must wait for track 17's module with patch 2. Not run by the auditor: the whole suite, CI's browser jobs, emulators, a browser.
