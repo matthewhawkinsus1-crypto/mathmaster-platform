@@ -60,6 +60,7 @@ Track 3's `0052-0-VITE-THREE-SETTINGS` gives the app's build one more file group
 - **A group that takes too much is stopped:** two such groups were tried; each time `gradesDetailsWords.test.mjs` goes red and the build stops on files that import each other.
 - **One gap, harmless today:** a `priority` on the second group would be asked before the plan whatever the order, and both tests stay green. As the group takes only two modules, the build is the same size. One line that closes it was suggested, not required.
 - **The harnesses may keep the plan alone:** they differ from the app by that one small file.
+- **Published and compared:** `0052-0-VITE-THREE-SETTINGS.patch`, sha256 `f0988dd44d8b`, website end `3e585f64aa52`. Against the tree read above only the test file differs: the lines quoted and the `priority` line, so that gap is closed. Red with a priority and with the plan's group gone. **My word stands on this file.**
 
 ## Next
 
