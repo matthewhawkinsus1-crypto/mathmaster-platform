@@ -10,6 +10,14 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
+## Third cut, `db84d1b5870d` (30 December 2026): made before the verdicts below reached the lane
+
+- **A: `3c295d7604f4`, tree `d7c637e68509`; over the trial `6a3a452ae957`, tree `9776220cf66d`. Changes 1 and 2 are done; nothing else is owed. TAKE once my whole unit suite, running on `d7c637e68509`, has ended green.**
+  Re-run on it: sums and trees; every changed line read; built site 0 differences on both bases; lint and ledger 0; the
+  75,862 answers off and 61,238 on equal the base's; my breaks 20 of 20 red; 3,000 mixed look-ups, none crossed.
+- **B `b272307df6de` (tree `8ef29b58cf17`) and D `790cec182f5d` (tree `4edb637849a0`; over the trial `2b7c090fc55b`, `a3867a04db19`):** trees
+  equal. The store and D's own code are as in the cut before, so changes 3 to 9 still stand; my emulator cases fail as before.
+
 ## Verdicts on `080029f80f7e` (30 December 2026)
 
 | Piece | sha256 | Tree after, rebuilt and equal | Verdict |
