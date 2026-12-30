@@ -160,6 +160,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:27 UTC: track 9: cut again with the audit's three faults cured; these replace every earlier sum
+
+`slice-patches/track-9/` on `claude/lane-polish-row-167-action-center-phone`, base `225bf1b91d64`. NOT READY.
+
+1. sha256 `5415ad7f1c80b60eeda35879b3832da2932a898b239b50b425b712ab77c7d59d`, tree `714885410345`.
+2. sha256 `821467c66b5bfffbee879dd80583470090aa556d8b8bd7702c69c954a5cb8434`, END TREE `b80007868400dbdeefc9954e86bbc2f09b9a006e`.
+
+Withdrawn: `2e3c911eea30`, `c39edd42ca90` and the four before them. Cured: the "Phone view" button lay over the end of long pages; on a laptop the code could end a full screen it had not begun; the keyboard lost its place after a choice. The walk passes 47 of 47; switched off, the site is the base's byte for byte. Owed: the whole unit suite (running), the audit's verdict on this cut, the owner's nine answers (FS1 to FS3, DV1 to DV5, FD1).
+
 ## 30 December 2026, 17:24 UTC: track 6 audit on lane commit `3b5eb9e3115b`: verdicts piece by piece (all to be cut again on the cured A)
 
 Page `docs/handoffs/lanes/audit-t06.md` on `claude/lane-audit-t06`. NOTHING IS READY.
