@@ -6,6 +6,8 @@
 
 The order: R4, the first settings release, the mended readiness line 6, the settings copy, **the rules' switch, then R6, then R5, then R7, then R8 (the grader that gives up), then this small set.** After it comes the second settings release, and only then the record of the made-up demo district.
 
+**By when:** live by Monday 4 January 2027, with time left on that day or before it for the second settings release after it.
+
 ## For the owner: what changes
 
 - Three places on the server did not yet ask whose district a record is. With one district that is no fault. With two, one district could have met something of the other.

@@ -8,6 +8,8 @@
 
 It comes after the small set for a second district (`BEFORE-SECOND-DISTRICT-RELEASE-PROMPT.md`) and **before the record of the made-up demo district:** from then on the copy tool refuses.
 
+**By when:** live by Monday 4 January 2027. It turns a switch, and the owner allows no switch change from Tuesday 5 to Friday 8 January (Q102). **On those four days this page is not started: STOP and ask the integrator.** The settings copy in step 3 is not done then either.
+
 ## For the owner: what changes
 
 - Since the first settings release each save of the seven settings (bell schedule, course levels, assignment folders, marking periods, pacing, weekly goals, skill overrides) goes to two places. Everybody still reads the shared one.
