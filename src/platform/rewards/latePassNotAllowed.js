@@ -62,6 +62,7 @@ import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mj
 import { resolveAssignmentGradingPeriod } from '../student/gradingPeriods.js';
 import { declaresTestCycle } from '../../../functions/shared/testCyclePolicy.mjs';
 import { effectiveTeamsMakeupRules } from '../../../functions/shared/teamsMakeupRules.mjs';
+import { lacksGradebook } from './practicePassWords.js';
 
 const text = (value) => String(value ?? '').trim();
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -243,7 +244,7 @@ const readStatus = (read) => (Object.values(READ).includes(read?.status) ? read.
  */
 export const latePassListStatus = (reads = {}) => {
   const names = Object.keys(READ_LABEL);
-  const failed = names.filter((name) => readStatus(reads?.[name]) === READ.FAILED).map((name) => READ_LABEL[name]);
+  const failed = names.filter((name) => readStatus(reads?.[name]) === READ.FAILED).map((name) => (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? READ_LABEL[name].replace('TEAMS ', '') : READ_LABEL[name]));
   if (failed.length) return { status: READ.FAILED, failed };
   return { status: names.every((name) => readStatus(reads?.[name]) === READ.READY) ? READ.READY : READ.LOADING, failed: [] };
 };

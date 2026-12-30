@@ -1262,16 +1262,20 @@ export const LessonPreflightModal = ({
   };
 
   const publishingRepairRequest = (completeAssignment = true) => {
+    const rules = buildContractSlice({
+      sections: CONTRACT_SLICES.publishingPackage,
+      courseId: effectiveAssignmentV5?.assignment?.courseId || null,
+    });
     const instructions = [
       'This request is portable: paste it into ChatGPT, Claude, Gemini, or another capable AI.',
       '',
-      'Create the missing Google Classroom publishing metadata and a substantive TWO-PAGE student notes package for this existing MathMaster lesson.',
+      globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Create a substantive TWO-PAGE student notes package for this existing MathMaster lesson.' : 'Create the missing Google Classroom publishing metadata and a substantive TWO-PAGE student notes package for this existing MathMaster lesson.',
       completeAssignment
         // The old wording explained the internal endpoint's shape requirement to
         // a teacher pasting into an outside chat window, which meant nothing to
         // them and nothing to the AI reading it.
         ? 'Return one complete schemaVersion 5 Assignment V5 JSON object, carrying every section and question through unchanged.'
-        : 'Return one JSON object with ONLY lessonNotesPdf and classroomIntegration. Do not return questions.',
+        : globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Return one JSON object with ONLY lessonNotesPdf. Do not return questions.' : 'Return one JSON object with ONLY lessonNotesPdf and classroomIntegration. Do not return questions.',
       'Do not rewrite, reorder, add, remove, or reinterpret any assignment question.',
       'The student notes must be useful before/during the lesson, not an answer key for this assignment.',
       'REQUIRED OUTPUT CONTRACT: lessonNotesPdf.enabled=true; targetPages=2; learningGoal required; at least two content-bearing sections.',
@@ -1279,18 +1283,14 @@ export const LessonPreflightModal = ({
       'Include a clear learningGoal and at least two content-bearing sections. Prefer 3–4 concise sections when the topic needs it.',
       'Include key ideas/vocabulary and at least one general worked example or reference pattern when mathematically appropriate.',
       'Do not copy an assignment question and solve it verbatim.',
-      'classroomIntegration must include a useful topic, nonblank assignment instructions, a Notes & Resources post, and grade passback enabled/finalized.',
-      'Preserve any teacher-authored Classroom wording already present.',
+      ...(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? [] : ['classroomIntegration must include a useful topic, nonblank assignment instructions, a Notes & Resources post, and grade passback enabled/finalized.', 'Preserve any teacher-authored Classroom wording already present.']),
       '',
       'Never include student names, IDs, grades, attempts, accommodations, or IEP/504/EB information.',
       '',
       'CURRENT CANONICAL ASSIGNMENT:',
       JSON.stringify(effectiveAssignmentV5),
       '',
-      buildContractSlice({
-        sections: CONTRACT_SLICES.publishingPackage,
-        courseId: effectiveAssignmentV5?.assignment?.courseId || null,
-      }),
+      globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? rules.replace(' or Google Classroom.', '.') : rules,
     ];
     return instructions.join('\n');
   };

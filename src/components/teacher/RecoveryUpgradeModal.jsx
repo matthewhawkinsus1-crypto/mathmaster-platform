@@ -191,7 +191,7 @@ export default function RecoveryUpgradeModal({ assignment, onClose, onUpgraded }
             <section aria-label="What stays exactly the same" data-recovery-upgrade-untouched="true" style={{ padding: 12, borderRadius: 10, border: '1px solid var(--mm-border)' }}>
               <strong>What stays exactly the same</strong>
               <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.5 }}>
-                {(report.untouched?.statements || []).map((statement) => <li key={statement}>{statement}</li>)}
+                {(report.untouched?.statements || []).map((statement) => <li key={statement}>{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? statement.replace('Classroom posts and gradebook columns are untouched, and no Classroom grade sync is requested.', 'and gradebook columns are untouched.') : statement}</li>)}
                 <li>{studentRecordsSentence(report.untouched?.studentRecords)}</li>
               </ul>
             </section>

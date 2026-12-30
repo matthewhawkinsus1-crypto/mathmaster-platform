@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { describeAuthError } from '../../auth/authService';
 import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName';
 import { combineStudentAccounts, previewStudentAccountMerge } from '../../platform/admin/studentAccountMergeStore.js';
+import { lacksClassroom, lacksGradebook } from '../../platform/rewards/practicePassWords.js';
 import Dialog from '../../ui/Dialog.jsx';
 
 /*
@@ -159,8 +160,7 @@ export default function CombineAccountsDialog({ keepStudent, students = [], onCl
               </div>
             )}
             <p style={{ lineHeight: 1.55 }}>
-              <strong>District ID:</strong> {plan.districtId?.from !== plan.districtId?.to && <>{keepLabel} changes from {plan.districtId?.from || 'none'} to </>}<strong>{plan.districtId?.to}</strong>.
-              Grade exports and TEAMS use this number.
+              <strong>District ID:</strong> {plan.districtId?.from !== plan.districtId?.to && <>{keepLabel} changes from {plan.districtId?.from || 'none'} to </>}<strong>{plan.districtId?.to}</strong>{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? '. Grade exports use this number.' : '. Grade exports and TEAMS use this number.'}
             </p>
             {plan.nameCarried && (
               <p style={{ lineHeight: 1.55 }}>
@@ -208,7 +208,7 @@ export default function CombineAccountsDialog({ keepStudent, students = [], onCl
               <li>
                 Its sign-in stays with it, not with {keepLabel}: {stays.signInAliases || 0} sign-in ID{stays.signInAliases === 1 ? '' : 's'},
                 {' '}{stays.pinSet ? 'a PIN' : 'no PIN'}, {stays.googleSignIn?.length ? `Google sign-in ${stays.googleSignIn.join(', ')}` : 'no Google sign-in'},
-                {' '}and {stays.classroomRosterLinks || 0} Google Classroom link{stays.classroomRosterLinks === 1 ? '' : 's'}.
+                {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && <> and {stays.classroomRosterLinks || 0} Google Classroom link{stays.classroomRosterLinks === 1 ? '' : 's'}</>}.
               </li>
             </ul>
             {stays.unfinishedAnswers > 0 && (

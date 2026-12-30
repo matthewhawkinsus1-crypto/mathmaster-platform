@@ -22,6 +22,8 @@ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.
 import { DISTRICT_FEATURE_IDS, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 import { SCREENS_FOLLOW_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+import { CONTRACT_SLICES, buildContractSlice } from '../../src/platform/contract/authoringContract.js';
+import { READ, latePassListStatus } from '../../src/platform/rewards/latePassNotAllowed.js';
 import { SCREENS_WAIT_MS, studentScreens } from '../../src/platform/district/studentScreens.js';
 
 const require = createRequire(import.meta.url);
@@ -314,6 +316,11 @@ test('the sentences a teacher reads on the screens ask the district first', () =
     [`${T}caseReview/CaseGradebookTab.jsx`, 'Gradebook', '(TEAMS, Skyward or similar)'],
     [`${T}DistrictIdEditor.jsx`, 'Gradebook', 'DISTRICT_ID_COPY.districtIdHelp'],
     [`${T}StudentPersistenceRecoveryPanel.jsx`, 'Classroom', 'the final Google Classroom passback is released'],
+    ['src/SignInAccess.jsx', 'Classroom', 'supports, and Classroom linkage records.'],
+    ['src/components/admin/CombineAccountsDialog.jsx', 'Gradebook', '. Grade exports and TEAMS use this number.'],
+    [`${T}LessonPreflightModal.jsx`, 'Classroom', 'Create the missing Google Classroom publishing metadata'],
+    [`${T}LessonPreflightModal.jsx`, 'Classroom', 'ONLY lessonNotesPdf and classroomIntegration'],
+    [`${T}LessonPreflightModal.jsx`, 'Classroom', 'Preserve any teacher-authored Classroom wording'],
     ['src/platform/caseReview/sisGradebookImport.js', 'Gradebook', 'grade export (a TEAMS upload file)'],
     ['src/platform/supportEvidence/supportEvidenceReport.js', 'Gradebook', 'a separate gradebook entry in TEAMS'],
     ['src/platform/teacher/testCycleTeacherRows.js', 'Classroom', '(and Google Classroom)'],
@@ -346,4 +353,30 @@ test('without Google Classroom a teacher is offered no post, no topic and no syn
   const review = read('src/components/teacher/RetroactiveAccommodationReview.jsx');
   for (const what of ['<p>Classroom sync:', '<p>Classroom delivery:']) assert.ok(review.includes(hidden + what), what);
   assert.match(review.slice(review.indexOf(`${hidden}<button`)).split('\n')[0], /Request Google Classroom sync<\/button>\}$/);
+});
+
+test('these texts lose only their part about Google Classroom', () => {
+  // The Recovery report's sentences are the server's: the screen swaps the end of one, so that end must be the server's own words.
+  const end = 'Classroom posts and gradebook columns are untouched, and no Classroom grade sync is requested.';
+  const report = read('src/components/teacher/RecoveryUpgradeModal.jsx');
+  assert.ok(report.includes(`{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? statement.replace('${end}', 'and gradebook columns are untouched.') : statement}`));
+  const sentences = read('functions/shared/recoveryContentUpgrade.mjs').split('\n').filter((line) => line.includes('Classroom'));
+  assert.equal(sentences.length, 1);
+  assert.ok(sentences[0].includes(`'Due dates, class assignments, ${end}'`));
+  // The notes request ends with the authoring rules, one text for every district: their one mention is taken out.
+  const mention = 'must never be published to students or Google Classroom.';
+  const rules = buildContractSlice({ sections: CONTRACT_SLICES.publishingPackage, courseId: null });
+  assert.equal(rules.split(mention).length, 2);
+  assert.doesNotMatch(rules.replace(' or Google Classroom.', '.'), /Classroom|TEAMS/);
+  assert.match(read('src/components/teacher/LessonPreflightModal.jsx'), /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? rules\.replace\(' or Google Classroom\.', '\.'\) : rules,/);
+  // What a teacher's list of refused Late Passes says when it could not be read.
+  globalThis.__SCREENS_FOLLOW_DISTRICT__ = true;
+  try {
+    const failed = () => latePassListStatus({ makeups: { status: READ.FAILED }, teams: { status: READ.FAILED } }).failed;
+    assert.deepEqual(failed(), ["this class's TEAMS make-up rules", "this class's TEAMS marking-period dates"]);
+    globalThis.mathmasterDistrict = { features: { gradebookSync: false } };
+    assert.deepEqual(failed(), ["this class's make-up rules", "this class's marking-period dates"]);
+  } finally { delete globalThis.__SCREENS_FOLLOW_DISTRICT__; delete globalThis.mathmasterDistrict; }
+  // Two accounts made one: what stays with the retired one.
+  assert.match(read('src/components/admin/CombineAccountsDialog.jsx'), /\{!\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\)\) && <> and \{stays\.classroomRosterLinks \|\| 0\} Google Classroom link/);
 });
