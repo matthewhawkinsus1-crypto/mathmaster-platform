@@ -159,6 +159,26 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:29 UTC: track 12 (low-memory Chromebook), step 1: the five heaviest screens measured
+
+Base `225bf1b91d64` (tree `73912a073639`), sealed rig `8590bdb9345e`, proved. Demo school at a real teacher's size (8 classes, 170 students, 110 lessons; the student has about 40 lessons). CPU slowed 6 times, 1366 x 768. Timings are the median of three runs; memory is from 1 to 2 runs so far (more running; the full table goes on the lane's status page).
+
+| Screen | Usable after | Memory on opening, then after 5 minutes of use | What makes it heavy |
+| --- | --- | --- | --- |
+| Lesson with the scratchpad | 0.3 s | 33, then **191 MB** | undo keeps up to 60 full copies of every stroke (that run drew about 500 strokes) |
+| Teacher Gradebook | 2.9 s, one 2.1 s freeze | 27, then **174 MB** | (a) every screen change keeps a whole copy of the app's records for the session; (b) the school calendar is counted again for every student, on opening and on every 30-second clock tick |
+| Teacher Live class (Home) | about 4.4 s | 24, then 39 MB | (a) again, and 8,574 page nodes |
+| Student Home | about 2.7 s | 27, then 30 MB | the list of lessons is worked out more than once on opening |
+| Lesson, Step Algebra | 1.1 s, nearly all one 1.0 s freeze | 35, then 41 MB | the worked example is worked out before anyone asks for it |
+
+Everything else opens in 0.2 to 1.3 s and stays within 8 MB. The two Home times leave out the seconds the demo school spends making its made-up data: estimates.
+
+Step 2, cut in scratch, each with a test red first, no switch because nothing a person sees changes: (1) scratchpad strokes kept once; (2) school calendar counted once a day (first load: both Homes 35 bytes smaller, sign-in the same); (3) opening a screen lets the ones before it go (growth over eight rounds of Gradebook use: 21 MB before, 1 MB after). Three before and three after runs, then to its auditor. I have asked for proofs that undo, the day's turn at midnight and a screen's unsaved work are unharmed, and for patch 2 to be checked against track 6's files.
+
+NOT MEASURED: a Live Challenge round (its page needs a server bridge); a real 4 GB machine (slowing the CPU does not limit memory, so the lane cannot say a tab would survive there). A Path practice question and a secure Test were measured on their own test pages, not inside the app.
+
+Ruling: the lane does not touch `normalizeQuestionRecord` in `functions/shared/attemptPolicy.mjs` (marks are read through it); it cuts how often the screens call it, from outside. NOT READY.
+
 ## 30 December 2026, 16:28 UTC: TRACK 3 IS CUT AS THE FIFTH STEP (the integrator's 15:40 ruling); WORKFLOW-01 to 04, one line each for the owner
 
 Folder `slice-patches/track-3-fifth-step/` on `claude/lane-polish-fixes-assignments-library` (README, SHA256SUMS). It replaces `track-sleek-look-on-launch-line/` and row 83. NOT READY: the runs below are going on the exact end tree.
