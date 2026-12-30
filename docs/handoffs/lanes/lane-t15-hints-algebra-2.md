@@ -84,3 +84,17 @@ No hint was offered after the first miss, and there was no page error in any of 
 
 1. May the new Algebra II hints go in, once their audit has passed? Recommendation: yes. They reach students only when the question bank is published.
 2. A graph or other tool question in My Math Path never shows its hint. May a lane mend that screen? Recommendation: yes. It is a fault, and the hints are already written.
+
+## The tool-screen mend (H8): its scope, nothing cut yet
+
+By reading, 30 December 2026.
+
+- Files: `src/components/student/PathSessionPlayer.jsx`, a new switch `src/platform/student/pathToolHintSwitch.js` (off),
+  one line in `vite.config.js`, the switches page row, a ledger note, a new test. Not `QuestionEngine.jsx`, no file on the
+  ask-first list, no functions file.
+- The server records the third try as helped by a hint because the hint was sent, not because it was opened. So a right
+  third try on a tool question is recorded as "hint used" though none was on the screen. The mend gives that record a
+  reason; it changes no past record and not the rule.
+- The same fault is on main. By reading, not in ordinary assignments, test corrections or the teacher's path simulator.
+- Limit: Read aloud and Translate on a tool question sit inside `QuestionEngine.jsx` and would not reach this hint.
+- Order: the two READY rows first, then this.
