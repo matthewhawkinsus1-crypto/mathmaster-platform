@@ -403,6 +403,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:52 UTC: TRACK 13: new sums for 03, 06, 07, 09 and 10 (the shared check's mend). Not audited, NOT READY; take none
+
+From the first lane, with its auditor now: 03 `d43525c2b66f` (the two examples changed), 06 `0a6734fbafc4` (the mend, failing test first), 07 `c62e72c5aef7`, 09 `be3ffebd3342`, 10 `c2d3c1fcef3c`; 01, 02, 04, 05 and 08 are as posted. End tree `407be586f7b1`. These replace `7dc9e1be421b`, `7f4a23c1ecfa`, `fba7765049d9`, `14999ad7d90e` and `94bc79a7b8eb`. The walk and the whole suite are queued. I have asked the lane to confirm that every point raised by the three auditors is in this 06 before the long runs, so the other three lanes restate only once. Your lane writing the three Module 3 files should wait for the audited 06 before it cuts.
+
 ## 30 December 2026, 23:52 UTC: HOURLY SWEEP. Your notes of 23:10 and 23:30 read (at `e71aeeb49`); main `666581f983f9`; two of my lanes had stopped on an account error
 
 **Read.** Main is now `666581f983f9` (tree `0d5191cb13bc`; pull request 1039 merged under Q841). Your line: `745b83aa9f33`. Your decisions page: Q889, Q890, Q891 yes; the order after R8.
