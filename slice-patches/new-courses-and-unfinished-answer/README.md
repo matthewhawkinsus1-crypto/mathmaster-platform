@@ -21,7 +21,7 @@
 | 3 | Reading a wave says what is still missing, behind both switches | `d5f705483a10eb944408ac391b961bc6d7d69611` | `ce22e14e5a724327b1119c374e2f9d626e208a80` | `35609e41d2e0a470b2623d333a9dc96d21b1a7c3c82b77185aa47d0b78ffcad4` |
 | 4 | The two sets together: the switch ledger with reading a wave | `8a5ad1f7e01bb91585ced6c7c2a01fe7ac30aa6f` | `055cc402e7004bdba82359ad6725173ba84f4321` | `5f5e96df2afc8a869db9e6e05a527446b1de3af9da8e3b2304d7cdd656cc78fe` |
 
-Its checks: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser: running. The full suite was not run on this tree.
+Its checks: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 
 The Unit Circle has no rule: a turned side is there or it is not, and how many marks a question wants is part of its answer. A proof's "lines it uses" are never called missing, because a given uses none.
 

@@ -72,7 +72,7 @@ Everything not named here is the audited code, moved.
 | Patch 31: browser | `waveReading.mjs` passes at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 43 questions, student 41 pages, answer key 40, teacher copy 40, nothing cut off |
 | Tool tests (`tests/tools`), patch 32 | 2,165 pass, none fail |
 | Full platform suite, patch 32 | 25,788 tests: 25,783 pass, 2 skipped, 3 fail. One is the base's own `recordsWithoutDistrict.test.mjs`. Two were 31's own: the new driver did not name the server it needs (`newCoursesBrowserCi.test.mjs`), and the new grid file was not on the contrast list (`forcedColorsStylesheet.test.mjs`). Both are mended in these files, in one test and one comment; the 377 tests near them pass. The whole suite was not run again after that |
-| CI job `polish-screens`, patch 32 | running |
+| CI job `polish-screens`, patch 32 | all 59 checks pass, on the cut before the two test repairs |
 | Switches off, built, after each of 1 to 25, and after 27 and 29 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
 | Switches on, built | student Home 651.3 KB (limit 693.0), teacher Home 774.6 KB (limit 809.3) |
 | Switch ledger | exit 0 for each patch against the one below, over 1 to 26, and over the whole set |
