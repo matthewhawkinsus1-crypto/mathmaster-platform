@@ -4,6 +4,18 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 30 December 2026, 07:57 UTC: student screens 20c, "What the colors mean", on the launch line: TAKE
+
+`20c-WHAT-THE-COLORS-MEAN.patch`, `f799722c7a25`, `claude/lane-polish-student-screens` at `dad83eb15`, under the owner's yes S6. Built here on the tip `7e54fc738c6c`: `f096d4bca822`, the lane's, ledger 0. That branch has moved since; on its head as I write, `6d31bab280fc`, the patch applies unchanged: `3117629b0bff`, ledger 0. No switch: students see it as soon as it lands.
+
+**What it is:** one title on My Math Path, and a test that reads every sentence on the student's screens for "practise" and "colour". Five lines in four existing checks look for the new title in place of the old, named by the lane; nothing else in them moves, and each is as strict.
+
+**Is anything of 20 and 20b lost? No.** I looked for every line those two add, code and tests, in the tip with 20c on it. All are there but one fingerprint in `assignmentAverageSecureAtMost.test.mjs` and its two lines of comment: that number is for track 3's other words and does not belong on this line, where the test is green as it stands. I also read every string in all 2,636 files of `src` and `functions`, teachers' screens too: no sentence a person reads says "practise" or "colour".
+
+**Ran:** every test that reads the source folders or names a changed file, 3,551 of 3,551; `pathTopicBrowser.mjs` on the sealed rig ("proved"), all scenes; first load 0 / 0 / 0 against the tip. The old title put back: 5 tests red; "practised" put into another file's words: the new test is red.
+
+**The lane's word:** its whole unit suite, 27,732 run, one red, `deploymentVouches`, from old emulator logs in its own folder, green with them gone. **Owed:** its accessibility job, which was still running.
+
 ### 30 December 2026, 01:22 UTC: track 1c's sign-in card takes its names from the demo: TAKE. And a test of lane 1b's goes red by the date
 
 **`4-SIGN-IN-NAMES-FROM-THE-DEMO.patch`, `a4b43298af73`, `claude/lane-demo-student-five-minutes` at `b921dc224`: TAKE.** Built here: the joined line's 15 to `2a98bc1cfdc7`, then this, `662a74952250`; ledger from `c7d76ab2144f` in one step 0 at both. The student, the class and the teacher on the card are now read from Demo Experience's own data; the guide's words do not change, and "Period 2" leaves the account menu, since the demo's class has no period. Off, the build is the one before it, byte for byte.
