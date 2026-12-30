@@ -26,7 +26,7 @@
 
 - **On each patch's own tree:** the checker, 0 faults; `movingExamplesPlans`, `switchLedger` and `ciPlan`, 50 of 50; the ledger 0 in one step from 01 and from `9c9f13f819e7`.
 - **Under track 13's 02 as well:** the checker, 0 faults (it also compares the Spanish with the English).
-- **Browser:** sealed rig `946e22f43098`, its start ended "proved", with track 13's 02 and 03 under these plans. Every plan was played to its end on a laptop (1366 by 768) and a phone (360 by 740), except three second plans whose made-up student is rightly shown the first one: `find-the-exponent-below-two`, `largest-square-factor-two`, `add-two-roots-two`. It ran in a scratch copy of track 13's driver with the same checks, more pages at once, and powers read aloud ("squared") counted as digits.
+- **Browser:** sealed rig `946e22f43098`, its start ended "proved", with track 13's 02 and 03 under these plans. Every plan was played to its end on a laptop (1366 by 768) and a phone (360 by 740), except three whose made-up student is rightly shown the other plan of the pair: `find-the-exponent-below-two`, `largest-square-factor-two`, `add-two-roots`. It ran in a scratch copy of track 13's driver with the same checks, more pages at once, and powers read aloud ("squared") counted as digits.
 - **One red, explained:** with three test programs running beside it, two card plans in patch 03 showed the card in words, because the question stops waiting after 1.5 seconds. Alone, both passed.
 - **Not run:** the whole unit suite has not finished. No Spanish-speaking teacher has read the Spanish. No Safari or Firefox.
 
