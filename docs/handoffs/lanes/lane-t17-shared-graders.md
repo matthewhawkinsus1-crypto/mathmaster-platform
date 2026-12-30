@@ -50,7 +50,9 @@ The tree before each is the tree after the one above it; before 01, the base's.
 | work-view-browser-matrix | 2 |
 | algebra1-fidelity-v2, answer-acceptance-audit, interactive-capability, live-challenge-option-b, path-tool-browser-contract, question-family-cases-browser, systems-substitution-browser | 1 each |
 
-**Of those, run:** the four unit parts, the switch ledger, and from "Tool tests, audits, builds and lint" the tool tests, a build and lint. **Not run:** every browser job, the emulator suites other than 02's own, and the release checks and audits. The built site is the base's byte for byte, and no server function loads the new module.
+**Of those, run on `4cb8668577ad`:** the four unit parts; every step of "Tool tests, audits, builds and lint" (the tool tests, the Path, Algebra, SAT, ACT, TSIA2 and CCMR release checks, the authoring, theme-colour and answer-acceptance audits, both builds, the first-load budget and lint), each exit 0; the switch ledger, exit 0; and 02's emulator suite, 4 of 4, the only one that loads the new module (02's script is its only caller).
+
+**Not run:** every browser job, and the other emulator suites, whose code does not load the new module.
 
 ## The proof that the built site is the base's
 
