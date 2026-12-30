@@ -7,6 +7,8 @@ The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. W
 | --- | --- | --- | --- |
 | `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY` | `ab4d7399d847a44b7ead7b433482cc723441d0e6da903cf81b98fe1b4c01e2d2` | `335cb22daca2b85a9c42a84dc7dbd5ab1841d54f` | W1 to W5 of the list |
 | `01-….on-trial-3c48a26a` | `5e0f884b7efd36e2e535f5aa8a6c02d3b32e7d98846e75d1bb348c2f1d01e9a9` | `0d411d0630c5f35ef42ff21d39638e1229f7ebf6` | the same, over the integrator's trial |
+| `02-RADICAL-WORKSPACE-FORMS-WRITTEN-ANOTHER-WAY` | `383e8390786e8f22c423637401b5148cba44bd2a48a1e664bc6f6aee8e6e15f7` | `6900e8d26a67296d2e7bd44e643b6de59210fc21` | T1, T3, T6 of the list; on 01 |
+| `02-….on-trial-78bd469b` | `86a10386d649bdda4c6096b67c9f6a05e52a2e8b9837945e66e8c270517d1304` | `c152a3f797b3ab4b6aa9188f6505d816311c2c14` | the same, over the newer trial and 01 |
 
 **WITHDRAWN: `7b4b17288ed2` (tree `e3b166a97b8a`) and `fe52a8e51338` (tree `dada08604f83`).** They lacked the switch's row in
 `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, so `switchLedger.test.mjs` failed. The two above are the same with that
@@ -59,3 +61,42 @@ again later is marked by the rule then in force, so it could go up, never down.
 `launch-trial-other-side/` 02 to 61 applied in file-name order (85 files; 01 is on the line already), tree `c6e8e9b791d1`. The added
 and removed lines are the first cut's; only one ledger record and the places in `vite.config.js` moved. On that tree: ledger 0 in one
 step; own tests 63, 0 fail; off, 267,964 verdicts the same as without it; on, the same 6,981 changes, all from wrong to right.
+
+## 02
+
+**Goes on 01, behind 01's switch `OTHER_WRITTEN_FORMS`.** One tool: the Radical Equation workspace (`signSolutionAnalyzer`, mode
+`radicalSolve`), 32 questions in the lessons. Which forms count is the owner's (AC12, and AC1 for braces).
+
+**On:** `{-7, -2}` and `y = {-7, -2}` are the list `-7, -2`, in the candidates box and the solution box; the check rows then open for each
+value. `x²` typed with the power key is `x^2`. `2,025` is 2025 in a box that takes one number or expression. In a list a comma still
+separates two values, so `2,025` there is 2 and 25, as today. `(-7, -2)`, half a pair of braces and another letter stay unread.
+
+**How:** each reading is tried only on an entry the box could not read at all, so no right answer can become wrong. "No real
+solution" with a list still typed beside it is marked as today.
+
+**Files:** `functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs`, `functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs`,
+two tests with their cases, the switch's table row, the ledger.
+
+**Proof, on both trees**
+
+- **Off:** 142,904 answers (51 lesson equations, 400 made up) are marked as on 01: verdict, credit and completeness the same. The built
+  site is 01's in every file and byte; first load moves by 0 / 0 / 0 bytes.
+- **On:** 4,807 answers change, every one upward. `radical-compare.py` reads the key and the entry with a reader of its own: all 4,807
+  are right. None goes down.
+- **Failing first:** 3 of the first 5 tests failed before the change. **Broken on purpose:** 20 breaks, 20 seen.
+- **Near tests:** 85, 0 fail (`switchLedger.test.mjs`, both patches' tests, `radicalSolveStageRows.test.mjs`). **Lint** 0.
+- **Ledger** 0 in one step on 01. On the trial it is 1 with or without 01 and 02: 8 records of the district releases are out of date
+  there. None is this lane's, and they were left alone.
+
+```
+export TREE=<this tree, with node_modules>
+node radical-verdicts.mjs off.jsonl      # and once on 01's tree, to compare
+node --import $TREE/tests/platform/helpers/otherWrittenFormsSwitchOn.mjs radical-verdicts.mjs on.jsonl
+python3 radical-compare.py off.jsonl on.jsonl
+```
+
+**Over the trial:** `78bd469b42b6` with `launch-trial-other-side/` 02 to the end in file-name order (89 files), tree `69e988a3885d`. 01's
+trial cut applies there unchanged (tree `4a3cf494ddae`), then this one. Joined by hand with `57m`, which changed the same lines so that a
+rounded candidate stands for its exact value: both are kept.
+
+**Not run yet:** the whole unit suite, a browser, and the wider near tests (running). **Stored grades:** as for 01.

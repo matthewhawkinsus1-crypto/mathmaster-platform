@@ -101,6 +101,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 17:36 UTC. Track 16, patch 2 cut: the Radical Equation workspace.** `slice-patches/answer-forms/02-RADICAL-WORKSPACE-FORMS-WRITTEN-ANOTHER-WAY.patch`, `383e8390786e`, on patch 1 and behind its switch, which is off; a second cut over the newer trial, `86a10386d649`. It reads `{-7, -2}`, `x²` and `2,025`. Off: 142,904 answers marked as before, and the site is the same in every byte. On: 4,807 change, all upward, all right. **Not run yet:** the whole suite and a browser. Patch 1's cut applies on the newer trial unchanged. Of patch 1's five browser jobs, two are green with the switch off; the rest are running.
 - **2026-12-30 17:14 UTC. Track 16: the lesson tools are answered, and the whole suite is read.**
   - **List:** 98 more questions mark a correct form wrong, inside the lesson tools (T1 to T9 of `answer-checker-survey-track16.md`; 295 questions, 946 boxes, 7,300 answers). Patch 1 does not reach any of them.
   - **Patch 1, whole unit suite:** 25,628 tests, 25,625 pass, 1 fail, 2 skipped (they need an emulator). The one is `switchLedger.test.mjs`, the missing row. It ran on the withdrawn tree `e3b166a97b8a`; the present cut adds that row and nothing else, and the test passes on it. **Tools tests:** 2,165, 0 fail.
