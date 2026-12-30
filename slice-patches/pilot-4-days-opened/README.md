@@ -4,7 +4,7 @@
 
 | Patch | Tree after it | sha256 |
 |---|---|---|
-| `0001-Which-days-a-student-opened-MathMaster-behind-its-ow.patch` | `171bc2df6f8c9629c96e9cf53aadb4b537f40465` | `74ae94b94faf735e8eaa29e8a62c508431416bfd7b47b640d126086d141ecb14` |
+| `0001-Which-days-a-student-opened-MathMaster-behind-its-ow.patch` | `3241a073066624606790fbb36702d320420281d8` | `09bd461d8ea9e049aed6ac253fb11d51ea4f9f50c773a95e7844c7e242aa817f` |
 
 **What a student or teacher sees:** nothing. No screen shows it.
 
@@ -12,9 +12,13 @@
 
 **The switch:** `studentUseDays` in `platformFlags/studentDataCapture`, a live setting, off. It is separate from the two that keep every answer.
 
-**Two things for the owner:** how long the days are kept (recommended: each school year's are deleted on 31 July after it ends), and who tells families, before it goes on.
+**Kept until 31 July** (Q830): each school year's days are deleted that night. Each record carries its own date. The nightly job that already cuts the answer history does it, whether the switch is on or off, and a missed night is made up the next. A study takes its copy before then.
 
-**First load:** sign-in −1 byte, student Home +11, teacher Home +12 (compressed).
+**A district's export** carries the day and leaves out when the record was written, which would have been a time of day. The purge at the end of a contract still deletes these records.
+
+**Still for the owner:** the words for families and for the data exhibit (Q831; drafts in `docs/plans/pilot-capture-before-22-february.md`). It does not go on before he approves them.
+
+**First load:** sign-in −1 byte, student Home +11, teacher Home +12 (compressed). The owner allowed it (Q833).
 
 **Release:** functions and website, in either order. No rule, index, new function or schedule.
 
@@ -24,9 +28,14 @@
 
 ## Checks
 
-- Against the real function and the database emulator: 7 of 7. Off, nothing is written; on, one record a day with the first opening's version; four tabs at once make one record; a student being deleted is not written back; a failing database costs the student nothing.
+- Against the real function and the database emulator: 8 of 8. Off, nothing is written; on, one record a day with the first opening's version; four tabs at once make one record; a student being deleted is not written back; a failing database costs the student nothing; on 31 July the year's days go for one district, and the night before nothing does.
+- The nightly job itself, and the two switches for keeping answers, against the emulator: 8 of 8. One existing check of those switches now names the new switch too.
+- Export and purge, by the real scripts against the emulator: 6 of 6. New tests: the export has no time, and the purge still deletes the record.
+- Student deletion against the emulator: 78 of 78.
 - Growth rewards, which share the call: every emulator test passes.
 - The platform tests round it pass. Lint: no errors. The data map is up to date. The switch ledger: every hunk has a box.
-- Student deletion, database rules, callable isolation and the full platform suite: running; added here when done.
+- Database rules 590 of 590 and callable isolation 5 of 5, on the earlier cut; neither is touched by this one.
+- All six pilot patches together, in the order 1, 2, 3, 5, 4, 6: only the data map met, as above; the pilot, district and Test Cycle tests pass on the result.
+- The full platform suite: running; added here when done.
 
 No test was skipped or loosened.

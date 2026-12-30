@@ -24,6 +24,11 @@ You said yes to Q783 to Q788, and to Q824 to Q829. Everything below is a patch, 
 
 Each pilot's week is counted and stored when you run `storePilotWeeks`, each Monday. There is no scheduled job, and **no button or command for it yet either**: it is a server function only the root administrator may call. A small command like the one for keeping every answer would make the Monday count something you can run. **The Monday job is built before a third district starts a pilot.** The reminder is at the foot of `docs/plans/pilot-teacher-steps.md`.
 
+### Two dates for a study's data
+
+- **Take the study's answers before 21 May 2027** (Q832). After that day only the first try at each question is left.
+- **Take the study's copy of the days opened before 31 July 2027** (Q830). Each school year's days are deleted that night.
+
 ### Keeping every answer: what turns it on (Q788)
 
 **It is a live setting, not something in the code.** Two switches sit in one settings record, `platformFlags/studentDataCapture`: one for assignments and Recovery (`assignmentAnswerHistory`), one for My Math Path (`pathAnswerHistory`). Each is on only when it says exactly `true`. If the record was never written, both are off. Turning one on needs no release and works within a minute, for every district on the platform.
@@ -37,7 +42,7 @@ To change one, it first shows what it would do and changes nothing. A second com
 **What is kept, exactly.** It is not quite every answer:
 
 - the first try and the latest nine for each question, up to 2 KB each;
-- after the school year ends (21 May 2027), **only the first try**. A study must take its data before then, or that yearly job must change.
+- after the school year ends (21 May 2027), **only the first try**. You decided to leave that yearly job as it is (Q832).
 
 It is kept from the moment it is on. Tries before that are gone.
 
@@ -46,13 +51,22 @@ It is kept from the moment it is on. Tries before that are gone.
 - It is a new dated record about a child. Today MathMaster keeps only the last time a student's app opened, and writes over it.
 - It keeps the day only: no time of day, no count of visits, no device, no place. It does show weekends and holidays.
 - Nobody sees it in MathMaster: not the student, a teacher or an administrator.
-- The database itself notes when any record was written. MathMaster does not read, show or export that, but someone running the database by hand could see it.
+- The database itself notes when any record was written. MathMaster does not read or show that, and leaves it out of a district's export, but someone running the database by hand could see it.
 - Deleting a student deletes their days.
 
-**Before it goes on, two answers are needed from you:**
+- Each school year's days are deleted on 31 July (Q830). A nightly job that already runs does it, so there is no new schedule.
 
-1. **How long is it kept?** Recommended: delete each school year's days on 31 July after it ends. Without an answer it is kept until the district's contract ends. The deletion is a small build, needed by July 2027.
-2. **Who tells families, and in which words?** The pilot agreement or privacy terms may need a line: a question for counsel.
+**Before it goes on, you approve the words** (Q831). It stays off until you do. The drafts:
+
+> **For the family page,** in the list of what we keep about your child: "A list of the days your child opened MathMaster, with no times; each year's list is deleted on 31 July."
+
+**For the data exhibit,** one row:
+
+| Kind of data | What is collected | Why | Required or optional | Kept until |
+|---|---|---|---|---|
+| Application use | The dates on which a student opened the application, with the student's account ID, class and the application's version. No time of day, device, network address or location | To report use of the application to the district, and for a pilot study the district has agreed to | Optional: collected only while switched on | 31 July after the school year; sooner if the student or the district's data is deleted |
+
+The exhibit's own name for this kind of data must be read from the version of the agreement the district sends. Whether families must be told before it goes on is a question for counsel.
 
 ## The answer
 
