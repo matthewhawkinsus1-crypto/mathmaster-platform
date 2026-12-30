@@ -379,10 +379,10 @@ index 2392caca9..4a762f9eb 100644
    const { rosterRowAcceptsEffects } = await studentDeletionMark();
 diff --git a/tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs b/tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs
 new file mode 100644
-index 000000000..f2e63683b
+index 000000000..0d932c283
 --- /dev/null
 +++ b/tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs
-@@ -0,0 +1,321 @@
+@@ -0,0 +1,324 @@
 +// SET-UP CODES ARE EACH DISTRICT'S OWN SETTING, IN THE EMULATORS.
 +//
 +//   npm run test:student-first-sign-in:emulator
@@ -526,7 +526,10 @@ index 000000000..f2e63683b
 +    await withPin(world[MAPLE].students[0], await slipOf(MAPLE));
 +    await withPin(world[CEDAR].students[0], world[CEDAR].classCode);
 +    // The right PIN is not the class code of a district that uses class codes.
-+    assert.equal((await answer(connect(await newGoogle(), world[CEDAR].students[0], '', PIN))).code, here ? 'permission-denied' : 'invalid-argument');
++    const without = await newGoogle();
++    assert.equal((await answer(connect(without, world[CEDAR].students[0], '', PIN))).code, here ? 'permission-denied' : 'invalid-argument');
++    // A refusal counts against the account. No code at all, where one is always asked for, is not a try.
++    assert.equal((await stored(`authThrottle/googleLink_${without.uid}`))?.failures ?? 0, here ? 1 : 0);
 +    assert.equal((await stored(`grades/${world[CEDAR].students[0]}`)).linkedEmail, undefined);
 +    // Each connects by its own way.
 +    const caller = await newGoogle();

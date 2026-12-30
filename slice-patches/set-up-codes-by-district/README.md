@@ -6,7 +6,7 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` on `claude/lane-after-release-s
 | --- | --- | --- | --- |
 | `01-WHETHER-A-DISTRICT-USES-SET-UP-CODES.patch` | A new file that answers whether a district uses set-up codes. Nothing loads it yet. | `f2bc65c773f3f39275bb8d3570a5a48e80a6644913e6a04423d4a68768d2a128` | `d907d1d862d98412b0b64b4c54107ed6cb4b9d0c` |
 | `02-CLASS-CODE-COUNT.patch` | A mend, with no switch. Detail with the owner. | `21b3160bec77fb02382922ad0b1a399a74175c8a79b5602ddfc36645976d2278` | `4cd2dd47d92693ebc9779bd122db6187029c474b` |
-| `03-SET-UP-CODES-BY-DISTRICT-OFF.patch` | The server asks the district's own setting, behind `SETUP_CODES_BY_DISTRICT`, off. | `cde40213eeb5c219be52af434e66eec720f95bacf48f48b41f6884bc62086329` | `56161b74e29a5643edadb300f821cd6fc6d2e025` |
+| `03-SET-UP-CODES-BY-DISTRICT-OFF.patch` | The server asks the district's own setting, behind `SETUP_CODES_BY_DISTRICT`, off. | `29134d5e23d60f1027531cd602f4c5758180f97c4090cc60418d7052dd1b65d8` | `3475e12cbd14598bd811b8acc6e6cfe2d17722c4` |
 
 02 also applies alone on the base (tree `d52fe697cc7b26ebad2bf302fe52374067377cb6`). 03 needs 01 and 02.
 

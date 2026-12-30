@@ -12,11 +12,11 @@ In `slice-patches/set-up-codes-by-district/`; its README says what each does.
 | --- | --- | --- | --- | --- |
 | 01 the setting | `f2bc65c773f3` | `e0e6a530627c` | `d907d1d862d9` | with the auditor |
 | 02 class code count (detail with the owner) | `21b3160bec77` | `d907d1d862d9` | `4cd2dd47d926` | with the auditor; waits for the integrator |
-| 03 by district, off | `cde40213eeb5` | `4cd2dd47d926` | `56161b74e29a` | with the auditor; waits for the integrator |
+| 03 by district, off | `29134d5e23d6` | `4cd2dd47d926` | `3475e12cbd14` | with the auditor; waits for the integrator |
 
 ## What was run
 
-On the end tree `56161b74e29a`, unless it says otherwise.
+On `56161b74e29a`, unless it says otherwise. The end tree `3475e12cbd14` differs from it by four lines in one emulator test file, asked for by the auditor; the set-up codes row and lint of the changed files were run again on it.
 
 | Run | Result |
 | --- | --- |
@@ -26,18 +26,21 @@ On the end tree `56161b74e29a`, unless it says otherwise.
 | All first sign-in emulator tests: 34 + 8 above, today's 39, and the same 39 again with the switch on | 120 of 120 |
 | Other emulator suites: callable isolation 5, callable boundaries 168, roster link 20, account merge 16, record district 16, student deletion 78, student purge 53, export and purge 6, readiness 14, two-district rehearsal 28, district records 7 | All pass |
 | The whole unit suite | Finished: 25,567 of 25,569 pass, none red, 2 skipped (they need an emulator, and skip themselves without one) |
+| CI's audits, both builds, first-load budget and lint, as one job | Passed |
+| The built site, against the untouched base's, with the same build stamp | 830 files each, equal byte for byte |
+| Security rules 616, Live Challenge finish 897, and 21 more emulator suites of CI's list | All pass. The first try was thrown away: a run of mine had emptied the server packages it needs |
 | Lint | Exit 0 |
 | Switch ledger against main | Every hunk of these patches has a box. The base itself has 4 without a box and 8 gone, the same after. |
 
-**Deliberate breaks:** 23 on the first cut, 2 of them unseen until tests were added. 6 on this cut's new lines: 5 red, and the sixth showed a read that was not needed, now removed. The auditor's own break of the count is red now.
+**Deliberate breaks:** 23 on the first cut, 2 of them unseen until tests were added. 6 on this cut's new lines: 5 red, and the sixth showed a read that was not needed, now removed. The auditor's own break of the count is red now. Of the auditor's 28 breaks of this cut 27 were red; the last, a refusal that was not counted, is red with the added lines.
 
 **On the cut before this one** (`cc98baa54e8a`), the whole unit suite was stopped, unfinished, at 18,888 passing and 12 red. All 12 were one cause: a test harness lists what these functions may use, and did not list the new file. A second harness had the same gap (6 more). Both are mended in this cut.
 
-**Withdrawn:** 01 `6b243e60c1c8`, `6597ede55333`. 02 `6e2047fabebe`, `9a2d831f51d0`, `acf0bd91ce3d`. 03 `f9f7b9f7e3f9`, `ecd4c3d5432c`. This cut answers the auditor's first findings.
+**Withdrawn:** 01 `6b243e60c1c8`, `6597ede55333`. 02 `6e2047fabebe`, `9a2d831f51d0`, `acf0bd91ce3d`. 03 `f9f7b9f7e3f9`, `ecd4c3d5432c`, `cde40213eeb5`. This cut answers the auditor's first findings.
 
 ## Going now, no result yet
 
-- The other emulator suites CI's planner chooses for these files, and its job of audits, both builds, first-load budget and lint.
+- The last 5 emulator suites CI's planner chooses for these files.
 - After those, the 8 browser jobs it chooses (17 commands), on the shared sealed rig: the app with the real rules, Live Challenge with class rewards, and six of the student journeys.
 
 ## Questions for the owner (1 to 4 posted by the lanes lead as SC1 to SC4)
