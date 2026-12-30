@@ -74,7 +74,7 @@ Found by running the platform suite with both on. I stopped that run a little ov
 - **Teacher:** under the cards in Pre-Flight, each card has a list: "No Watch it button", or one of the lesson's questions, by name and by the problem it plays. Only questions whose example moves are listed. No card has one until the teacher picks. "Match n cards for me" fills in cards made from tips where the standard matches. A lesson with none says so.
 - **Student:** "▶ Watch it" under the card. The example takes the card's place and starts to play, with Pause, watch again, Slower and No movement. "Back to the note" or Close brings the card back as it was. It is behind the Notes button too.
 - **Never** an item on the assignment. Never on a DOL, quiz or test, nor anywhere hints are withheld.
-- **Nothing** is graded, recorded or kept, and nothing is fetched before the press (checked). The press then loads about 14 KB.
+- **Nothing** is graded, recorded or kept, and nothing is fetched before the press (checked). The press then loads about 11.5 KB.
 - **Its numbers differ** from the example that opens before the first question, so a student does not watch the same one twice.
 - **Its limit:** of the 56 cards the tips make, only 9 match a moving example by question or standard. For most cards the teacher picks by hand, and 40 of 55 lessons have nothing to pick.
 
