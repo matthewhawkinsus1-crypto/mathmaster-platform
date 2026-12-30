@@ -6,6 +6,7 @@ The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. W
 | # | sha256 | Tree after | What |
 | --- | --- | --- | --- |
 | `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY` | `7b4b17288ed25a7c0e655374e917dbe396bdf6e28f5cb187536e4746bb8e6a0d` | `e3b166a97b8af5e8c5c0308ae41e1b5d5ada3395` | W1 to W5 of the list |
+| `01-….on-trial-3c48a26a` | `fe52a8e513387e9edf2645aaf29a5f3f8b4e4a655b9e97020e5814476ce2ce5a` | `dada08604f83395e05944053b2c82cd63307c33b` | the same, over the integrator's trial |
 
 ## 01
 
@@ -47,5 +48,7 @@ again later is marked by the rule then in force, so it could go up, never down.
 
 **To turn it on:** the website and the functions together.
 
-**With the integrator's trial** (`launch-trial-other-side`, 02 to the end, 84 files on this base): two clashes, no grading code. One
-ledger record (`answerEquivalence.mjs.json`) and the import lines of `vite.config.js`. A copy for it when it is wanted.
+**Over the integrator's trial: `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.on-trial-3c48a26a.patch`.** On `3c48a26ae7e4` with
+`launch-trial-other-side/` 02 to 61 applied in file-name order (85 files; 01 is on the line already), tree `c6e8e9b791d1`. The added
+and removed lines are the first cut's; only one ledger record and the places in `vite.config.js` moved. On that tree: ledger 0 in one
+step; own tests 63, 0 fail; off, 267,964 verdicts the same as without it; on, the same 6,981 changes, all from wrong to right.

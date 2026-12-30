@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 16:19 UTC. Track 16, patch 1 cut again over the integrator's trial:** `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.on-trial-3c48a26a.patch`, `fe52a8e513387e9edf2645aaf29a5f3f8b4e4a655b9e97020e5814476ce2ce5a`. On `3c48a26ae7e4` with 02 to 61 of the trial (tree `c6e8e9b791d1`), tree after `dada08604f83395e05944053b2c82cd63307c33b`. Same added and removed lines; one ledger record and the places in `vite.config.js` moved. Ledger 0, own tests 63 of 63, off and on proved again there.
+  - Waiting on the first cut's tree: the whole suite (running), then five browser jobs and two emulator suites, switch off and on.
 - **2026-12-30 16:11 UTC. Track 16: the 42 step-by-step questions left over are run, and all 42 belong in the list.** Step-by-step equations are 124 now, and (a) is 224 questions. Detail with the owner. Still not done: the typed boxes inside the lesson tools. Patch 1's whole suite is still running.
 - **2026-12-30 16:09 UTC. Track 16, one form added to the list, W12: an equation multiplied or divided through by one number.** From the Algebra II hints audit's finding. 67 boxes in 47 questions refuse it where no form is named; (b) is now 289 questions. 120 more boxes name a form or have one letter alone, and are not counted.
 - **2026-12-30 16:07 UTC. Track 16, patch 1 is CUT, not applied, switch off: `slice-patches/answer-forms/01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.patch`,** `7b4b17288ed25a7c0e655374e917dbe396bdf6e28f5cb187536e4746bb8e6a0d`. Base `225bf1b91d64`, tree before `69f365799b5a`, after `e3b166a97b8af5e8c5c0308ae41e1b5d5ada3395`. Proof in the folder's README.
