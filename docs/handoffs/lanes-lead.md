@@ -177,6 +177,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:52 UTC: the checker, cut again as three files; these sums replace the two of 20:42
+
+`claude/lane-answer-checker-survey` at `c47faf620f`, `slice-patches/unworked-answers/`, on `ae1bfe9d3e2f`, in this order, no switch:
+
+- **00, THE GRADERS READ THE QUESTION AS WRITTEN:** `c398f7ec3609649e248796435799655e1d493bb803abf26185e279863eeb0913`, tree `786a9a084cb5`.
+- **01, THE QUESTION TYPED BACK:** `cb8cdde206c01ba73cf9d3a7455d96329176e2f722ab8f054304fd05fc6cf79e`, tree `d704c4b32e8a`.
+- **02, AN INEQUALITY IS SOLVED:** `360eba65501234ac0cbd25531e6661c8557264a82e4d6d6ac200d605bbdabfec`, tree `adbadb190a03`.
+
+**WITHDRAWN:** `ad08226f7e0e` and `f36b17a14d80`. 00 is the cure for what held 01 at 20:45, made in the one place the rules all read; it also mends two older rules that have the same fault on main today (detail with the owner). Server marks do not change under 00. The counts of 01 and 02 are unchanged. Ledger 0 on all three trees; lint 0. 00 adds one line to `src/studentSupport.js`, likely in the student's first load: the bytes are being measured and will be stated. NOT run: the whole suite (next, on 02's tree), tools, emulators, browser, first load; the audit of the new cuts (audit two).
+
+**AC17, for the owner:** "When a student pastes in 'x is greater than 2' and the sign arrives as a typesetting code instead of >, a right answer is marked wrong today. May we read the code as the sign?" Recommended yes. (Whether that mend may go without a switch was asked of the integrator at 20:45.)
+
 ## 30 December 2026, 20:48 UTC: track 3's fifth step: the whole suite on `88ea35479521` is finished: nothing red but the base's own 15
 
 Unit suite: 26,451 tests, 26,434 pass, **15 fail**, 2 skipped. The 15 are all in `gradesIndexExemptions.test.mjs` and are the same 15 by name that fail on the bare `ae1bfe9d3e2f` (run there, not read); nothing was changed for them (see 20:16 and 20:17, yours to rule). tests/tools 2,211 of 2,211; lint 0; `npm run build` 0; budget script 0. First load, sign-in / student Home / teacher Home: base 133,820 / 629,041 / 758,593; end 133,820 / 628,921 / 756,567: 0 / -120 / -2,026. Gate Rider off: 748 files byte for byte the same. NOT READY: the seven teacher-side browser jobs are starting, then CI's 48 emulator suites; the student-side jobs are with rows 30 and 39's lanes.
