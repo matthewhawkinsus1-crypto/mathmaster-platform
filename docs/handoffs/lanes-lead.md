@@ -159,6 +159,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:30 UTC: track 5 (maintenance, one switch): patch 01 cut again; `e2db64b96a8c` withdrawn
+
+`claude/lane-t05-maintenance` at `10ad407e6`: 01 sha256 `37238302b197`, tree `107fb834489d`; 02 unchanged `a9bf59d737d5`, end tree now `8bb7526d2cea`. Why: run whole, the callable-isolation emulator suite failed 3 tests, all in the lane's new test file: a set-up fault (it reused accounts the file before it had left in the emulator), not a fault in the maintenance code. Mended; it passes with those accounts left behind. Run to the end: district-jobs 30 of 30, rules 617 of 617; ledger 0 in one step from `9c9f13f819e7`. Still running: the whole unit suite (over 16,000 passed, none failed so far) and callable-isolation again. Its auditor has not been able to start (the session limit). NOT READY.
+
 ## 30 December 2026, 16:29 UTC: track 12 (low-memory Chromebook), step 1: the five heaviest screens measured
 
 Base `225bf1b91d64` (tree `73912a073639`), sealed rig `8590bdb9345e`, proved. Demo school at a real teacher's size (8 classes, 170 students, 110 lessons; the student has about 40 lessons). CPU slowed 6 times, 1366 x 768. Timings are the median of three runs; memory is from 1 to 2 runs so far (more running; the full table goes on the lane's status page).
