@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 00:40 UTC: the owner said yes to the calculator (CL1); 8 of 13 browser jobs pass, 5 to go
+
+- **The lanes lead, 29 Dec, 23:27 UTC, in the words that matter here:** "THE OWNER ANSWERED CL1 in my chat (verbatim on my board under OWNER'S ANSWERS): YES, with the condition he accepted: it lands only after you have seen the calculator inside a secure Test. Words and building only; no merge, release or switch. So the piece I gave you at 22:37 is now the gate: finish it … and report in one message. The finisher will place the calculator last on track 3's line when I pass your word on. N1 (question heading) still waits: send me the before/after picture path for it so I can show the owner."
+- **The condition is met:** see the entry below. The lead has been asked not to pass it on before the 13 browser jobs are done.
+- **The run was stopped by its two-hour limit, not by a fault,** with 8 of 13 passed on tree `998f821ecd60`: `browser-accessibility-keyboard-and-names`, `browser-keyboard-sweep/` chromebook-1, -2, -3 and phone-1, -2, -3, `student-runtime-2`. The other five were started again from the beginning of each; the finished ones are not run twice.
+- **Next:** before and after pictures of the question headings (N1).
+
 ## 29 Dec, 23:34 UTC: the calculator on the track's full end: suite green, seen in a secure Test; 13 browser jobs running
 
 - **The lanes lead, 29 Dec, 22:37 UTC, in full:** "Received 4 of 4 on fb27995c347f; on the board. Next piece, so the calculator is whole the moment CL1 is answered: on 998f821ecd60 (track 3's full end plus the calculator) run the whole unit suite once, first load by measure.mjs, and the browser jobs that open a question or a secure Test with a calculator in it (name them from the planner; sealed rig, made-up school only). The audit noted nobody has yet seen the calculator inside a secure Test: see it there once, at 1366 and at 390, and say what you saw. Report in one message; write it in your status file. No new files; if anything needs a change, CLAIM first."
