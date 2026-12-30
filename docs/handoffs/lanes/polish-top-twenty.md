@@ -4,7 +4,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-**30 December, 16:17 UTC: cut again on the END of the whole trial (`3c48a26ae7`, 02 to 61, tree `c6e8e9b791d1`): contacts `d8d4c6695f00` with its joined record `58430efc9469`, row 36 `6d58f8786d12`, row 330 `209e40e54bd4` (OWNER-GATED).** `slice-patches/polish-top-twenty/on-whole-trial/README.md`. Rows 34 and 35 are WITHDRAWN: the trial's 58 does both. NOT READY: audit two's read of what moved, the whole suite and the browser jobs. What follows is the cut on the first step, kept.
+**30 December, 16:17 UTC: cut again on the END of the whole trial (`3c48a26ae7`, 02 to 61, tree `c6e8e9b791d1`): contacts `d8d4c6695f00` with its joined record `58430efc9469`, row 36 `6d58f8786d12`, row 330 `209e40e54bd4` (OWNER-GATED).** `slice-patches/polish-top-twenty/on-whole-trial/README.md`. Rows 34 and 35 are WITHDRAWN: the trial's 58 does both. Audit two CONFIRMED all, 17:51 UTC; whole suite 0 fail of 26,205. NOT READY: nine browser jobs are running. What follows is the cut on the first step, kept.
 
 **30 December, 07:41 UTC: contacts (`4b257c42c3ba`), rows 34 to 36 (`02546d80aa50`) and row 330 (`422f993be340`, OWNER-GATED) are cut on `claude/lane-after-release-set` at `7e54fc738c6c`.** Table, what ran and where they meet the fourth set: `slice-patches/polish-top-twenty/on-after-release/README.md`. Whole unit suite 0 fail. Audit two CONFIRMED all three, 07:49 UTC. Browser jobs, 09:11 UTC: 10 asked, 10 ran, 9 passed; the one red is a check that was out of date in the base (see that page).
 

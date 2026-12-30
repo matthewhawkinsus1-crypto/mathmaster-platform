@@ -77,11 +77,13 @@ Another change to any late screen may turn it back to 0, or turn a patch that is
 
 File names are not held still here, so a figure moves by up to about 250 bytes with no change of content. 
 
-**The +1,117 and +1,198 are late-loaded and contacts only.** They are `ParentFollowUpRows.js`, the rows of the Parent Follow-Up list, fetched while the page is idle, after Home is drawn. Not first load.
+**The +1,117 and +1,198 are late-loaded and contacts only.** Most of it (about 955 bytes) is `ParentFollowUpRows.js`, the rows of the Parent Follow-Up list; the rest is small growth and file names in files already fetched. The rows are fetched while the page is idle, after Home is drawn. Not first load.
 **There is no "contacts off":** contacts has no switch, as the owner's yes was to a change with none. The file is fetched for every teacher whose Home opens, with a follow-up waiting or not. Fetching it only when one is waiting was tried on `1c` and not taken: `../on-trial-folder/README.md`.
 
 ## Ran
 
-- Switch ledger: exit 0 for each from the one under it. From the district chain's end `9c9f13f819e7`: the trial alone exit 0, and exit 0 after 2, 3 and 4; after 1 alone it needs 2.
+- Switch ledger. From the district chain's end `9c9f13f819e7`: the trial alone exit 0, and exit 0 after 2, 3 and 4; after 1 alone it needs 2. From the patch under it: 1, 3 and 4 exit 0; **2 exits 1**, measured from 1 alone and also from the trial's own end, because its record is for two hunks that only join when read from the chain's end. So 1 and 2 land together, and the measure that counts is the one from the chain's end.
 - Near tests, 167 files, 1,891 tests: 1,890 passed; the one red was this lane's own pretend page, mended as above and green since (23 of 23 in the two files).
-- **Owed:** the whole suite, the browser jobs that open contacts, audit two's read of what moved.
+- Whole suite on the last tree `265c8cc9e82f`: 26,205 tests, 26,203 passed, 0 failed, 2 skipped. `tests/tools`: 2,174 of 2,174.
+- Audit two, 17:51 UTC: 1, 2 and 3 CONFIRMED, TAKE once the suite and the browser jobs are green; 4 CONFIRMED, still for the owner's yes. Its page: `4d0529b06b`.
+- **Owed:** nine browser jobs on `5125a5546da3` (seven that open contacts, two for row 36), running.
