@@ -44,5 +44,6 @@ In `own-d2b3-fit-by-hand`, a bare `3x+2` with no "y =" is refused. The question 
 - **Audit eight: TAKE both,** and the hints alone too (`docs/handoffs/lanes/audit-eight.md` at `7462dd92b1` on `claude/lane-audit-eight`).
 - **Full suite** on the tree with both sets (`6d2c82de1`): 25,758 tests, 25,756 passed, 0 failed, 2 skipped. Lint, build and writing check pass. First load is within its baseline.
 - **On the line's later tip `0de022c30`,** both files still apply in order. Nothing there changes a question bank or the release identity.
-- **Running on that same tree:** the `polish-screens` commands, the tools job and the emulator tests.
+- **On that same tree, all green:** the 59 `polish-screens` commands, the tools job (2,165 of 2,165, with its audits and builds) and every emulator test.
+- **Still applies:** both files to land apply cleanly, in order, on the launch line's later tip `eb49e40c0b`; nothing added there since the base touches a question bank or the release identity.
 - **On the cut before this one,** the `polish-screens` commands, the tools job and the emulator tests had no failure of these sets' making. The two they had fail on the old base too and pass on the line.
