@@ -43,12 +43,16 @@ sha256 `9651e11a5018`, base `ad2e1ba374aa`, tree `e0e6a530627c` to `6888e83f7572
 | The log's reader that exists today, called as the administrator with a second district present | shows this district's visit lines and not the other's |
 | Built website, base against patch, stamp fixed | 830 files, byte for byte the same; first load 138,273 / 663,035 / 789,202, change 0 / 0 / 0 |
 | Lint; switch ledger from the base in one step | 0; 0 |
-| `test:roster-link-deleted-student` | 20 of 20 |
+| `test:roster-link-deleted-student` | 20 of 20, nothing skipped |
 | On the new cut: ledger, stamping, data map, audit targets and the patch's own unit tests | 40 of 40 |
 | Private words, model names, skipped or loosened tests in the patch | none |
 
-**Still running as this is written:** the whole platform, rules, callable, student deletion and student purge suites. Nothing has failed so far. An earlier start of these was thrown away: two of my emulators met on one port, so its results count for nothing.
+**The long suites, on the withdrawn cut's tree (the same code):** callable boundaries 181 of 181, student deletion 78 of 78, student purge 53 of 53, rules 618 of 618, nothing skipped. The whole platform suite is still running, with no failure in its first 12,926. An earlier start of these was thrown away: two of my emulators met on one port, so its results count for nothing.
 
 **Not run:** the sealed rig on this patch (no page or callable reaches the new code, so there is nothing to drive), CI's browser jobs, `tests/tools`.
 
 **For later pieces, not owed by this one:** the switch-off tool must also end the open visit; today's list shows at most 100 lines, so the district's own list of visits must reach older ones; and a line that fails when a student's record is opened says "the visit was not started".
+
+## Another job
+
+Track 17's second cut, asked by the lanes lead: `docs/handoffs/lanes/audit-t17-second-cut.md`.
