@@ -1,17 +1,17 @@
 # Log Out waits for the answer a student has just typed
 
-**NEEDS THE OWNER'S YES (Q777). Not to be placed before it.** For the end of the launch list's third step. What was found: [WHAT-WAS-FOUND.md](../real-rules-wait/WHAT-WAS-FOUND.md), part 2.
+**The owner's yes: Q777 (the wait), Q791 (the words and the first-load bytes, as they were then).** Audit nine read the first cuts (`d4ea2038a651`, `f542f9c7bbf0`): take with changes. These are the new cuts, for audit nine to read; not to be placed before that. For the end of the launch list's third step. What was found: [WHAT-WAS-FOUND.md](../real-rules-wait/WHAT-WAS-FOUND.md), part 2.
 
 Log Out in a lesson sent the last draft but signed out without waiting, so an answer typed in the last 2.5 seconds was not saved to the server. Now Log Out waits for that save, 2 seconds at most, then signs out whether or not it was saved.
 
-**What a student sees:** the lesson goes at once, as before. If something is still being saved, the screen says **"Saving your work…"**, then the sign-in screen comes. With nothing left to save, and for a teacher, Log Out is as it was. The words are new, and are part of the owner's yes.
+**What a student sees:** the lesson goes at once, as before. If something is still being saved, the screen says **"Saving your work…"**, then the sign-in screen comes. With nothing left to save, and for a teacher, Log Out is as it was.
+
+**If the page goes while it waits** (audit nine's find): in the first cuts, a reload during the wait brought the student's Home back. Now the sign-in is held in that page's memory only from the press on: loaded again, closed, or the lid shut, nobody is signed in, whether or not the sign-in was kept on the device. A save that fails is also really tried again now, up to three times inside the 2 seconds; before, the closing lesson stopped that.
 
 | Patch | sha256 | On | Tree after |
 |---|---|---|---|
-| `LOG-OUT-SAVES-THE-LAST-DRAFT-on-main.patch` | `d4ea2038a651` | main `23f5bdcca7c9` | `70e957d622c1` |
-| `LOG-OUT-SAVES-THE-LAST-DRAFT-for-step-3.patch` | `f542f9c7bbf0` | the third step's end, `313c3a765a16` (list at `afc3f8d44`) | `06c626807dc2`; after 61, `a3bc42248c7e` |
-
-On the list as it is at `eb49e40c0`, one tests-only patch more, it goes on unchanged: `9272dd36de06`; after 61, `479b064191a2`; ledger 0.
+| `LOG-OUT-SAVES-THE-LAST-DRAFT-on-main.patch` | `5fff6bd7ab15` | main `23f5bdcca7c9` | `0e00e98b0796` |
+| `LOG-OUT-SAVES-THE-LAST-DRAFT-for-step-3.patch` | `50f628aac953` | the third step's end, list at `eb49e40c0` | `305e4c9e22f5`; after 58 to 61, `a23a00f27b0a` |
 
 One or the other, never both: the same change in `src/`, joined by hand only in the workflow file and one ledger file. The held new-view switch (`4d8191449905`) still goes on after it.
 
@@ -25,25 +25,29 @@ New journey `npm run test:log-out-saves-browser:emulator`, a ninth step of the C
 | The same answer on another Chromebook | **empty** | there |
 | The next student on that page | own Home, nothing of it | the same |
 | A save that never gets an answer | signed out | signed out in 2.4 s; the answer is still on that Chromebook |
+| The page loaded again 50 ms or 1 s after Log Out, saves stuck | not tried here (audit nine: sign-in screen, 3 of 3) | the sign-in screen; the next sign-in is an ordinary one |
+| A sign-in kept on the device, the page closed while it waits, a new tab | not tried | the sign-in screen, both ways the browser keeps it |
 | Answer submitted, then Log Out at once | graded once | graded once |
 
 Passing with the patch: on the third step, `shared-device-supports`, `shared-device-sign-out`, `late-sign-in-answer`, `stored-copy`, `real-rules`, `student-first-sign-in`; on main, the four of these it has that were run (`shared-device-supports`, `stored-copy`, `real-rules`, `late-sign-in-answer`).
 
 ## First load, built both ways
 
-| Bytes added | As written | As downloaded |
-|---|---|---|
-| Sign-in, main / third step | 48 / 48 | 28 / 27 |
-| Student Home, main / third step | 395 / 384 | 155 / 204 |
-| Teacher Home, main / third step | 395 / 384 | 155 / 204 |
+| Bytes added | As written | As downloaded | In the owner's yes (Q791) |
+|---|---|---|---|
+| Sign-in, main / third step | 136 / 117 | 57 / 72 | 48 and 27 on the third step |
+| Student Home, main / third step | 561 / 537 | 223 / 278 | 384 and 204 |
+| Teacher Home, main / third step | 561 / 537 | 222 / 278 | 384 and 204 |
 
-**This adds to the first load, so it needs the owner's yes too.** The size check passes on the third step.
+**The mend adds to what the owner said yes to:** on the third step 153 bytes more on Home (74 downloaded) and 69 on sign-in (45). The size check passes on both.
 
 ## Checks
 
 - Ledger 0 and lint 0 on all ends; its hunks are boxed (a).
-- Related tests: main 4,819, third step 5,097. Two failed on each for this patch, a pinned line and a count of journeys; both tests are updated and pass. On the third step six built-in AI tests also fail here, with and without the patch: this checkout lacks the package `@anthropic-ai/sdk`.
-- Five new platform tests; four changes that break the wait each turn one red, and a fifth (no limit on tries) never ends. No test name removed. No full run, and the other CI browser jobs were not run.
+- With the mend taken out, the journey's two new cases turn red, and so does the new test of the retry.
+- Journeys: `log-out-saves` on both final cuts. The others on the cut before the last trim of bytes (the same behaviour): on the third step `shared-device-sign-out`, `shared-device-supports`, `late-sign-in-answer`, `stored-copy`, `real-rules`, `student-first-sign-in`; on main the four of these it has that were run.
+- Related tests on the third step: 4,885, six fail, the built-in AI tests that need the package `@anthropic-ai/sdk`, missing in this checkout. After the trim, 3,808 of them again: all pass.
+- No test name removed. No full run.
 
 ## Not covered
 

@@ -1,0 +1,166 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 84a505066..51917b09a 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -75,6 +75,9 @@ name: Student and Teacher Journeys
+ #                          the case review counts them, lists them and puts
+ #                          them on its timeline; never on the projector or a
+ #                          student's screen)
++#   the integrity mark     tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs
++#                          (on the teacher's own tiles, never on the Large
++#                          room tiles, in both teacher views)
+ #   a teacher's code that  tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
+ #   cannot load            (in the teacher job: the authoring code the
+ #                          workspace loads on demand, and a screen's own
+@@ -380,6 +383,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs
++      - name: The integrity review mark is on the teacher's own tiles, never on the projected ones
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs
+       - name: A teacher's code that cannot load reaches "MathMaster was just updated"
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/integrity-mark-not-projected.md b/docs/plans/switch-ledger/notes/integrity-mark-not-projected.md
+new file mode 100644
+index 000000000..1aed0b3cb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/integrity-mark-not-projected.md
+@@ -0,0 +1,9 @@
++# The integrity review mark is not drawn on projected tiles (lane: teacher view)
++
++Box **a**: the owner's yes, Q790 (30 December).
++
++**The rule:** "Integrity review" is for the teacher. While Large room tiles are on, the view a teacher projects, no tile draws it, as "Worth a conversation" on the same tile already did not.
++
++**What a teacher sees:** in both teacher views, their own tiles are as they were, mark and buttons included. The large tiles are as they were but for the mark.
++
++Held in a browser by `tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index b2378dc6c..75de9ff6b 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"235ba50e742a50f2","at":"+985,0","box":"a","what":"Owner Q347, both teacher views: the live room is calm about Not started for the first five minutes after the bell, by row 638's rule, then says it once, with the follow-up buttons behind More; notes/polish-row-48-settling-in.md"},
+ {"key":"28eef8ca5d5f4fee","at":"+814,5","box":"a","what":"PROPOSED, needs the owner's yes: with no class in session, a student in no lesson reads Not in a lesson, with no alarm, in the live room of both teacher views (notes/nobody-late-between-classes.md)"},
+ {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"38fee651cfc5a51e","at":"+1463,2","box":"a","what":"The integrity review mark is not drawn on projected tiles, in both teacher views; the owner's yes, Q790 (notes/integrity-mark-not-projected.md)"},
+ {"key":"3ff6fe0dd602554f","at":"+1008,3","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
+ {"key":"5032d54482619e44","at":"+211,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 8b140a5da..a9f13c978 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -1460,7 +1460,8 @@ export default function LiveClassMonitor({
+               suggestion={suggestions[row.id] || null}
+               roomMode={roomMode && mode === 'room'}
+               showStudentId={!projecting}
+-              integritySignal={integrityByStudentId[row.id] || null}
++              // The teacher's to see, never the room's: no mark while projecting.
++              integritySignal={!projecting && integrityByStudentId[row.id]}
+               onSupportAction={(kind, stage, signal, extra) => handleSupportAction(row, kind, stage, signal, extra)}
+               onRecommendPath={onRecommendPersonalPath ? (teksCode) => onRecommendPersonalPath({ studentId: row.id, studentName: row.nameMissing ? null : row.name, teksCode, classId: activeClassId || row.live?.classId || null, classPeriod: row.classPeriod || row.live?.classPeriod || null, assignmentId: row.live?.assignmentId || null, assignmentTitle: row.live?.assignmentTitle || null }) : null}
+               pathInterventionBusy={pathInterventionBusyStudentId === row.id}
+diff --git a/tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs b/tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs
+new file mode 100644
+index 000000000..797ac1ca3
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs
+@@ -0,0 +1,93 @@
++// THE INTEGRITY REVIEW MARK IS THE TEACHER'S, NEVER THE ROOM'S.
++//
++//   node tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs
++//   (the harness on 5188, as the other teacher journeys; SHOTS=<dir> keeps pictures)
++//
++// A student at work whose answers raise the mark: in today's teacher view and
++// the new one, at laptop and phone width,
++//   1  the teacher's own tile shows "Integrity review"
++//   2  the same tile as a Large room tile, which a teacher projects, does not,
++//      and no large tile says it another way; the student's work is still there
++//   3  back on the teacher's own tiles, the mark is there again
++//
++// Exit code 1 on any finding.
++import path from 'node:path';
++
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const { SHOTS } = process.env;
++const MARK = /integrity/i;
++// Six fast right answers, three of them on harder questions, and four times
++// away from the page (studentSupportSignals.js, buildIntegrityReviewSignal).
++const RAISES_THE_MARK = {
++  answeredCount: 8, correctCount: 8, accuracy: 100, rapidCorrectCount: 6, rapidDeepCorrectCount: 3, timedIndependentCorrectCount: 7, focusLossCount: 4,
++};
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${ok || !detail ? '' : `: ${detail}`}`);
++  if (!ok) failures.push(label);
++};
++const flat = (text) => text.replace(/\s+/g, ' ').trim();
++
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++try {
++  for (const view of ['usual', 'new']) for (const [size, width, height] of [['laptop', 1366, 768], ['phone', 390, 844]]) {
++    const label = `${size}, ${view} view`;
++    const context = await newSchoolContext(browser, { viewport: { width, height } });
++    await context.addInitScript((value) => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', value), view === 'new' ? 'on' : 'off');
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++    await page.goto(`${PAGE}?reset=1&presenceBeat=manual&p3StartMin=20`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
++    if (view === 'new') await page.getByRole('button', { name: 'Live room', exact: true }).first().click({ timeout: 90_000 });
++    await page.locator('[data-live-tile]').first().waitFor({ state: 'attached', timeout: 90_000 });
++
++    const student = await page.evaluate((facts) => {
++      const store = window.__mmHarnessStore;
++      const where = store.paths('presence/').find((entry) => store.get(entry).answeredCount === 2);
++      store.set(where, { ...store.get(where), ...facts });
++      return where.split('/')[1];
++    }, RAISES_THE_MARK);
++    const tile = page.locator(`[data-live-tile="${student}"]`);
++    const mark = tile.getByText('Integrity review', { exact: true });
++    const large = page.getByRole('button', { name: 'Large room tiles' }).first();
++    const shot = async (name) => {
++      if (!SHOTS) return;
++      await tile.scrollIntoViewIfNeeded();
++      await page.screenshot({ path: path.join(SHOTS, `${view}-${size}-${name}.png`) });
++    };
++    const markDrawn = () => mark.waitFor({ timeout: 15_000 }).then(() => true, () => false);
++
++    check(await markDrawn(), `${label}: the teacher's own tile shows the mark`);
++    await shot('own');
++
++    await large.click();
++    await page.waitForFunction(() => [...document.querySelectorAll('button[aria-pressed="true"]')].some((button) => button.textContent === 'Large room tiles'), null, { timeout: 15_000 });
++    await page.waitForTimeout(500);
++    const projected = flat(await tile.innerText());
++    check(/answered/.test(projected), `${label}: the large tile still shows the student's work`, projected);
++    check(!MARK.test(projected), `${label}: the large tile does not show the mark`, projected);
++    const spoken = await page.locator('[data-live-tile]').evaluateAll((tiles) => tiles.map((one) => `${one.innerText} ${[one, ...one.querySelectorAll('[aria-label], [title]')].map((node) => `${node.getAttribute('aria-label') || ''} ${node.getAttribute('title') || ''}`).join(' ')}`).join(' '));
++    check(!MARK.test(spoken), `${label}: and no large tile says it another way, a screen reader's words included`);
++    await shot('large');
++
++    await large.click();
++    check(await markDrawn(), `${label}: back on the teacher's own tiles, it is there again`);
++    await context.close();
++  }
++} finally {
++  await browser.close();
++}
++
++if (failures.length) {
++  console.error(`\n${failures.length} finding(s):\n${failures.map((entry) => `  ✗ ${entry}`).join('\n')}`);
++  process.exit(1);
++}
++console.log('\nThe integrity review mark is on the teacher\'s own tiles and never on the projected ones.');

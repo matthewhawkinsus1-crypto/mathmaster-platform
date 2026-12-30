@@ -27,42 +27,39 @@ index 887e8386a..8b84eb965 100644
    audits-and-builds:
 diff --git a/docs/plans/switch-ledger/notes/log-out-saves-last-draft.md b/docs/plans/switch-ledger/notes/log-out-saves-last-draft.md
 new file mode 100644
-index 000000000..7f6ec9a88
+index 000000000..fcc193fbc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/log-out-saves-last-draft.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,15 @@
 +# Log Out waits for the open lesson's last save (lane: teacher view)
 +
-+Box **a**: needs the owner's yes (Q777).
++Box **a**: the owner's yes, Q777 and Q791 (30 December).
 +
 +**The rule:** what a student typed just before Log Out is on the server before they are signed out. Drafts are sent about 2.5 seconds after the last change; Log Out sent what was left but did not wait, and the server refuses a save whose account has gone.
 +
 +**What a student sees:** the lesson goes at once, as before. If something was still to be saved, the screen says "Saving your work…" until it is, two seconds at most. Then the sign-in screen, whether or not it was saved. With nothing to save, Log Out is as it was.
 +
++**If the page goes meanwhile:** from the press on, the sign-in is in that page's memory only. Loaded again, closed, or the lid shut, nobody is signed in, whether or not the sign-in was kept on the device.
++
++**If the page goes meanwhile:** from the press on, the sign-in is in that page's memory only. Loaded again, closed, or the lid shut, nobody is signed in, whether or not the sign-in was kept on the device.
++
 +**What does not change:** a teacher's Log Out, the question Log Out asks about submitted work not yet sent, a sign-out from another tab or at the end of a visit, and what the next student sees.
 +
 +Held by `logOutSavesLastDraft.test.mjs` and, in a browser, `tests/browser/realRules/logOutSavesDraft.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 13fa9aaa9..973629e62 100644
+index 13fa9aaa9..1b37a39a4 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -3,6 +3,7 @@
- {"key":"011195c64a265181","at":"+960,2","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
- {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
- {"key":"02ddc56068592bfe","at":"+3927","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's value to the student shell; drawn only with QUERIES_ASK_BY_DISTRICT on"},
-+{"key":"048ae5e1a2615fc3","at":"+2534,4","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
- {"key":"070db4fba00097c2","at":"+3791","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
- {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"0830feb567ff3890","at":"+4560","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-@@ -56,9 +57,11 @@
+@@ -56,9 +56,12 @@
  {"key":"83bcae7d6fef490d","at":"+468","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
  {"key":"86b0b9f823133baf","at":"+699,5","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App holds the notice's state; set only with QUERIES_ASK_BY_DISTRICT on (null off)"},
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
-+{"key":"891d3a988b093586","at":"+735,2","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
++{"key":"891d3a988b093586","at":"+735,2","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
  {"key":"8c88196a866cee93","at":"+72","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"8e35b0dde147c60d","at":"+3667","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"9275f1086a554453","at":"+2322","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
-+{"key":"97024ded097ca653","at":"+2570,9","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
++{"key":"97024ded097ca653","at":"+2570,9","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
++{"key":"986be46ead61a391","at":"+2534,8","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
  {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
  {"key":"a8dda14b6b465f07","at":"+3662","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
@@ -70,31 +67,65 @@ index 13fa9aaa9..973629e62 100644
  {"key":"b1127e4fe13a3769","at":"+1546","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"b6601a9f4bf039fd","at":"+1326","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
-+{"key":"b939f525b4702a5c","at":"+4068","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
++{"key":"b939f525b4702a5c","at":"+4068","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
  {"key":"baf8fc53046c18c8","at":"+351","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
  {"key":"bbe39d347621d2a3","at":"+3687","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
-index e2af64165..f2409cbf1 100644
+index e2af64165..b5d1ffb54 100644
 --- a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
 @@ -1,4 +1,6 @@
  [
-+{"key":"29aac1d1665f46e9","at":"+20","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
++{"key":"29aac1d1665f46e9","at":"+20","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
  {"key":"2f126a26c3246ddb","at":"+26,2","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"},
 -{"key":"561ecf9fe7abc302","at":"+29","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"}
 +{"key":"561ecf9fe7abc302","at":"+29","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"},
-+{"key":"7b35bea6282b99d8","at":"+34","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"}
++{"key":"7b35bea6282b99d8","at":"+34","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"}
  ]
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index 4ee0d8827..3b44713a7 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"2a84dc57ddb090f8","at":"+61","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2ac6ec18fa4003dd","at":"+165","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"3d2ce060dd7bcf97","at":"+290,2","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
+ {"key":"5f894c5862f53ff7","at":"+75,3","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"8184574fcd5f4640","at":"+170,7","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
+@@ -17,6 +18,7 @@
+ {"key":"ab83c491062126d4#2","at":"+148","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"ab83c491062126d4#3","at":"+165","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"c1dee0647cd3021a","at":"+63,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"ec1aff4a7d61e9e3","at":"+9","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
+ {"key":"ede5624ac21e9655","at":"+162,16","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"f62a607d1e0805e5","at":"+23","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"f664eb43088adfc1","at":"+126","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/auth/authService.js.json b/docs/plans/switch-ledger/src/auth/authService.js.json
+index 6ab8e1993..c8d79de3c 100644
+--- a/docs/plans/switch-ledger/src/auth/authService.js.json
++++ b/docs/plans/switch-ledger/src/auth/authService.js.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"11b1f06f6088300e","at":"+10","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most, and meanwhile a reload finds nobody signed in (notes/log-out-saves-last-draft.md)"},
+ {"key":"26c9bccbbaa0bbc5","at":"+366,2","box":"d","what":"Fix: the page waits as long as the server has for a deletion, in place of 70 seconds."},
++{"key":"3575e6dd4eb0f773","at":"+387,11","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
+ {"key":"523a28ee671d7f7c","at":"+295,3","box":"d","what":"The browser's name for the new callable repairCollapsedQuestions (notes/question-repair-on-the-server.md)"},
+ {"key":"600f02daa8f889ae","at":"+230,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"78594f738a1f3908","at":"+215,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 diff --git a/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftSync.js.json b/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftSync.js.json
 new file mode 100644
-index 000000000..92a018a67
+index 000000000..905f156e7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftSync.js.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,6 @@
 +[
-+{"key":"4874c3908559a43e","at":"+374,20","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
-+{"key":"858f06a98f35fb8b","at":"+47,7","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"}
++{"key":"39a58054c78d0133","at":"+376,25","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
++{"key":"5d458f62dff32869","at":"+360","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
++{"key":"858f06a98f35fb8b","at":"+47,7","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
++{"key":"955e5229b7b9e1d8","at":"+89,2","box":"a","what":"The owner's yes, Q777 and Q791: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"}
 +]
 diff --git a/package.json b/package.json
 index 53f995afb..74793dc9f 100644
@@ -109,7 +140,7 @@ index 53f995afb..74793dc9f 100644
      "test:shared-device-sign-out-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSignOut.mjs\"",
      "test:student-first-sign-in-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentFirstSignIn.mjs\"",
 diff --git a/src/App.jsx b/src/App.jsx
-index dbbb458bf..617b36647 100644
+index dbbb458bf..8e9db24c1 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -732,6 +732,8 @@ function App() {
@@ -121,18 +152,22 @@ index dbbb458bf..617b36647 100644
    // The open assignment's server copy of its delivery pins (RT15): which
    // version of each personalized question another of this student's devices
    // showed before the first Submit. `known` once that copy has been read, or
-@@ -2529,6 +2531,10 @@ function App() {
+@@ -2529,6 +2531,14 @@ function App() {
  
    const handleLogout = async () => {
      await stopStudentSpotlight?.();
 +    // Held here: the open lesson's sync is let go as its screen goes, below.
 +    const lastDraft = workspaceDraftSyncRef.current;
 +    const savingLastDraft = Boolean(lastDraft?.hasUnsaved());
-+    if (savingLastDraft) setLoggingOutSaves(true);
++    if (savingLastDraft) {
++      setLoggingOutSaves(true);
++      // From the press on, a reload or a shut lid finds nobody signed in.
++      auth.forgetOnReload().catch(console.warn);
++    }
      setUser(null);
      // The Today/Up-next cache holds this student's lessons and controls.
      studentUpNextCacheRef.current = { inputs: null, dashboard: null };
-@@ -2561,7 +2567,15 @@ function App() {
+@@ -2561,7 +2571,15 @@ function App() {
      // The next person on this Chromebook starts at their own Home, not at
      // the address this account left in the bar.
      resetAddressToHome();
@@ -149,7 +184,7 @@ index dbbb458bf..617b36647 100644
    };
  
    const getModuleRecord = (assignmentTracker, index) =>
-@@ -4051,6 +4065,7 @@ function App() {
+@@ -4051,6 +4069,7 @@ function App() {
          authStatus={auth.status}
          hydrationError={sessionHydrationError}
          hydrating={sessionHydrating}
@@ -177,8 +212,59 @@ index 0004038ff..ebae2589f 100644
 -  return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--mm-primary-text)', background: 'var(--mm-surface-sunken)' }}>{hydrating ? 'Loading your MathMaster workspace…' : 'Finishing sign in…'}</div>;
 +  return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--mm-primary-text)', background: 'var(--mm-surface-sunken)' }}>{savingBeforeLogout ? 'Saving your work…' : hydrating ? 'Loading your MathMaster workspace…' : 'Finishing sign in…'}</div>;
  }
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 96058e0d5..ecb245f38 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -6,6 +6,7 @@ import { auth } from '../firebaseApp.js';
+ import {
+   consumeRedirectResult,
+   describeAuthError,
++  forgetOnReload,
+   hasExpiredTemporaryClassroomStudentSession,
+   linkGoogleAccount,
+   promoteTemporaryClassroomStudentSession,
+@@ -286,6 +287,8 @@ export function AuthProvider({ children }) {
+           return result;
+         }),
+ 
++      forgetOnReload,
++
+       signOut: async () => {
+         resolvingRef.current = null;
+         setError(null);
+diff --git a/src/auth/authService.js b/src/auth/authService.js
+index cb2a106cf..4b87b340d 100644
+--- a/src/auth/authService.js
++++ b/src/auth/authService.js
+@@ -7,6 +7,7 @@ import {
+   browserLocalPersistence,
+   browserSessionPersistence,
+   getRedirectResult,
++  inMemoryPersistence,
+   sendPasswordResetEmail,
+   setPersistence,
+   signInWithCustomToken,
+@@ -383,6 +384,17 @@ export const teacherAdmin = {
+     callable('listAdminAuditLog')({ limit }).then((result) => result.data || {}),
+ };
+ 
++/**
++ * Log Out was pressed and one last save is still going. The account stays
++ * signed in for that save, but in this page's memory only: a reload, a closed
++ * tab or a shut lid meanwhile finds nobody signed in, as after the sign-out.
++ * The next sign-in says for itself where it is kept (applyPersistence).
++ */
++export async function forgetOnReload() {
++  clearTemporaryClassroomStudentSessionLease();
++  await setPersistence(auth, inMemoryPersistence);
++}
++
+ export async function signOutSession() {
+   clearTemporaryClassroomStudentSessionLease();
+   // Drafts an account kept in this tab (a case review's next steps) leave
 diff --git a/src/platform/persistence/workspaceDraftSync.js b/src/platform/persistence/workspaceDraftSync.js
-index 208860d79..eb0e863f8 100644
+index 208860d79..95fb9bb2b 100644
 --- a/src/platform/persistence/workspaceDraftSync.js
 +++ b/src/platform/persistence/workspaceDraftSync.js
 @@ -44,6 +44,13 @@ export const WORKSPACE_DRAFT_REREAD_AFTER_HIDDEN_MS = 15_000;
@@ -195,7 +281,25 @@ index 208860d79..eb0e863f8 100644
  /**
   * @param flush  async ({ document }) => void — the only network call.
   *               Injected so the engine is testable without Firestore, and so a
-@@ -364,6 +371,26 @@ export const createWorkspaceDraftSync = ({
+@@ -79,6 +86,8 @@ export const createWorkspaceDraftSync = ({
+   let handle = null;
+   let inFlight = null;
+   let stopped = false;
++  // `finish` is at work and stops this itself: the lesson closing meanwhile must not.
++  let finishing = false;
+   let dirtySinceFlush = false;
+   // `rejected` counts drafts the guard refused, by reason. They are also
+   // `skipped`; the separate tally is what tells a refused record (a tool bug
+@@ -348,7 +357,7 @@ export const createWorkspaceDraftSync = ({
+     /** Used by pagehide and by assignment teardown. Still never blocks a render. */
+     flushNow,
+     stop() {
+-      if (stopped) return;
++      if (stopped || finishing) return;
+       if (handle !== null) { timers.clear(handle); handle = null; }
+       // Edits made while a save was already on its way are still pending:
+       // flushNow hands back that save, and a stopped sync schedules nothing
+@@ -364,6 +373,31 @@ export const createWorkspaceDraftSync = ({
        }
        stopped = true;
      },
@@ -206,17 +310,22 @@ index 208860d79..eb0e863f8 100644
 +     * still on its way when the account signs out is refused, and the edit is
 +     * on this device only). Resolves to whether everything got through; never
 +     * rejects. More than one pass: an edit made while a save was on its way
-+     * goes in the next. A save that fails is tried again only that often.
++     * goes in the next. A save that fails is tried again only that often, the
++     * lesson closed or not: Log Out takes its screen down while this waits.
++     * After it nothing more is sent.
 +     */
 +    async finish(limitMs = LOG_OUT_DRAFT_WAIT_MS) {
 +      let late = false;
 +      let limit;
++      finishing = true;
 +      const save = async () => {
 +        for (let pass = 0; pass < 3 && !late && (inFlight || dirtySinceFlush); pass += 1) await flushNow();
 +      };
 +      await Promise.race([save(), new Promise((resolve) => { limit = timers.set(resolve, limitMs); })]);
 +      late = true;
 +      timers.clear(limit);
++      if (handle !== null) timers.clear(handle);
++      stopped = true;
 +      return !inFlight && !dirtySinceFlush;
 +    },
      pendingKeys: () => [...pending.keys()],
@@ -224,10 +333,10 @@ index 208860d79..eb0e863f8 100644
      snapshotPatch,
 diff --git a/tests/browser/realRules/logOutSavesDraft.mjs b/tests/browser/realRules/logOutSavesDraft.mjs
 new file mode 100644
-index 000000000..8815817b5
+index 000000000..5902160d6
 --- /dev/null
 +++ b/tests/browser/realRules/logOutSavesDraft.mjs
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,205 @@
 +// WHAT A STUDENT TYPED JUST BEFORE LOG OUT IS SAVED, IN A REAL BROWSER.
 +//
 +//   npm run test:log-out-saves-browser:emulator
@@ -240,9 +349,12 @@ index 000000000..8815817b5
 +//              the next student on this page sees nothing of it
 +//   unreached  the save never gets an answer: Log Out goes on all the same, soon,
 +//              and the answer is still on this Chromebook for the student
++//   reloaded   the page is loaded again while Log Out waits: the sign-in screen,
++//              not the student's Home; their next sign-in is an ordinary one
++//   closed     the same with a sign-in kept on the device, and a new tab
 +//   submitted  an answer submitted, then Log Out: its grade is on the server
 +//
-+// LOG_OUT_ONLY=saved|unreached|submitted runs one. Exit code 1 on any finding.
++// LOG_OUT_ONLY=saved|unreached|reloaded|closed|submitted runs one. Exit code 1 on any finding.
 +import { PIN, newSchoolPage, openRealRulesSchool } from './realRulesSchool.mjs';
 +
 +const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -257,6 +369,7 @@ index 000000000..8815817b5
 +const check = (ok, label, detail = '') => {
 +  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
 +  if (!ok) failures.push(label);
++  return ok;
 +};
 +
 +const school = await openRealRulesSchool({ pinStudents: [FIRST, SECOND] });
@@ -295,6 +408,19 @@ index 000000000..8815817b5
 +  await page.keyboard.type('3/4', { delay: 60 });
 +};
 +
++/** Log Out pressed with an answer just typed and saves that are never answered: it is waiting. */
++const waitsAtLogOut = async (page) => {
++  await page.route(/\/documents:commit\b/, () => {});
++  await type(page);
++  await page.getByRole('button', { name: /^Log Out$/i }).first().click({ timeout: 60_000 });
++};
++const nobodyIsIn = async (page) => {
++  const box = loginBox(page);
++  await box.or(page.getByText('Log Out').first()).first().waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(1500);
++  return box.isVisible();
++};
++
 +const CASES = {
 +  saved: async (page) => {
 +    await type(page);
@@ -329,6 +455,43 @@ index 000000000..8815817b5
 +    await openLesson(page);
 +    const shown = await answerBox(page).evaluate((box) => box.value);
 +    check(/frac34/.test(shown), 'the answer is still on this Chromebook', shown);
++  },
++  reloaded: async (page) => {
++    for (const after of [50, 1000]) {
++      await waitsAtLogOut(page);
++      await page.waitForTimeout(after);
++      await page.reload();
++      if (!check(await nobodyIsIn(page), `loaded again ${after} ms after Log Out: nobody is signed in`)) return;
++      await page.unroute(/\/documents:commit\b/);
++      await signIn(page, FIRST);
++      await page.reload();
++      await page.getByText('Log Out').first().waitFor({ timeout: 60_000 }).catch(() => {});
++      check(await page.getByText('Log Out').first().isVisible(), 'and signed in again, a reload keeps them in, as ever');
++      await openLesson(page);
++    }
++  },
++  closed: async (first) => {
++    // Kept on the device, as Google Classroom's links and "Keep me signed in" do. A page loaded again keeps
++    // the sign-in in another of the browser's stores than the one it was put in: both ways are tried.
++    const context = first.context();
++    await logOut(first);
++    let page = first;
++    for (const again of [false, true]) {
++      await page.locator('.mm-login__remember input').check();
++      await signIn(page, FIRST);
++      check(await page.evaluate(() => Object.keys(localStorage).some((key) => key.startsWith('firebase:authUser'))), 'this sign-in is kept on the device');
++      if (again) {
++        await page.reload();
++        await page.getByText('Log Out').first().waitFor({ timeout: 60_000 });
++      }
++      await openLesson(page);
++      await waitsAtLogOut(page);
++      await page.waitForTimeout(150);
++      await page.close();
++      page = await context.newPage();
++      await page.goto(`${school.origin}/`, { timeout: 180_000 });
++      if (!check(await nobodyIsIn(page), `closed while Log Out waited${again ? ', on a page loaded again' : ''}: nobody is signed in, in a new tab`)) return;
++    }
 +  },
 +  submitted: async (page) => {
 +    const attempts = async () => Number((await school.db.doc(`grades/${FIRST}`).get()).data()?.gradesByAssignment?.[LESSON]?.[0]?.totalAttempts) || 0;
@@ -379,6 +542,18 @@ index 000000000..8815817b5
 +
 +console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nWhat was typed just before Log Out is saved, and Log Out never waits long for it.');
 +process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/teacherWorkflow/fakeAuth.js b/tests/browser/teacherWorkflow/fakeAuth.js
+index fa448aa31..e8730e7bd 100644
+--- a/tests/browser/teacherWorkflow/fakeAuth.js
++++ b/tests/browser/teacherWorkflow/fakeAuth.js
+@@ -85,6 +85,7 @@ export const onIdTokenChanged = onAuthStateChanged;
+ export class GoogleAuthProvider { setCustomParameters() {} addScope() {} }
+ export const browserLocalPersistence = { type: 'LOCAL' };
+ export const browserSessionPersistence = { type: 'SESSION' };
++export const inMemoryPersistence = { type: 'NONE' };
+ export const setPersistence = async () => {};
+ const signIn = async () => { current = signedInUser; observers.forEach((fn) => fn(current)); return { user: signedInUser }; };
+ export const signInWithPopup = signIn;
 diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
 index 63c12e9fd..5979eb3be 100644
 --- a/tests/platform/appShellSplit.test.mjs
@@ -394,12 +569,24 @@ index 63c12e9fd..5979eb3be 100644
  });
  
  test('nothing under src/app imports App.jsx back (the shell depends on screens, never the reverse)', () => {
+diff --git a/tests/platform/helpers/authServiceFirebaseStub.mjs b/tests/platform/helpers/authServiceFirebaseStub.mjs
+index 97222c054..705a1acc1 100644
+--- a/tests/platform/helpers/authServiceFirebaseStub.mjs
++++ b/tests/platform/helpers/authServiceFirebaseStub.mjs
+@@ -20,6 +20,7 @@ const refused = (name) => async () => { throw new Error(`${name} is not availabl
+ export class GoogleAuthProvider { setCustomParameters() {} }
+ export const browserLocalPersistence = { type: 'LOCAL' };
+ export const browserSessionPersistence = { type: 'SESSION' };
++export const inMemoryPersistence = { type: 'NONE' };
+ export const getRedirectResult = async () => null;
+ export const sendPasswordResetEmail = refused('sendPasswordResetEmail');
+ export const setPersistence = async () => {};
 diff --git a/tests/platform/logOutSavesLastDraft.test.mjs b/tests/platform/logOutSavesLastDraft.test.mjs
 new file mode 100644
-index 000000000..e0a4d8487
+index 000000000..4d1491823
 --- /dev/null
 +++ b/tests/platform/logOutSavesLastDraft.test.mjs
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,136 @@
 +/*
 + * WHAT A STUDENT TYPED JUST BEFORE LOG OUT REACHES THE SERVER.
 + *
@@ -501,6 +688,28 @@ index 000000000..e0a4d8487
 +  } finally { console.warn = warn; }
 +});
 +
++test('a save that fails is tried again, though the lesson has closed; after it, nothing more is sent', async () => {
++  const warn = console.warn;
++  console.warn = () => {};
++  try {
++    const { sync, saves, timers, type } = open();
++    type('3/4');
++    const finished = sync.finish();
++    void sync.flushNow();
++    sync.stop(); // the lesson's screen goes while the save is on its way
++    saves[0].reject(new Error('refused once'));
++    await turn();
++    assert.equal(saves.length, 2);
++    assert.match(saves[1].sent, /3\/4/);
++    saves[1].resolve();
++    assert.equal(await finished, true);
++    type('later');
++    assert.equal(sync.flushNow(), null);
++    assert.equal(saves.length, 2);
++    assert.equal(timers.size, 0);
++  } finally { console.warn = warn; }
++});
++
 +test('Log Out clears the screens, then waits for that save, then signs out', () => {
 +  const app = executableSource(readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8'));
 +  const logout = region(app, 'const handleLogout = async () => {', '\n  };', 'Log Out');
@@ -508,6 +717,8 @@ index 000000000..e0a4d8487
 +  assert.ok(at('= workspaceDraftSyncRef.current;') < at('setUser(null);'), 'taken before its screen lets it go');
 +  assert.ok(at('setUser(null);') < at('await lastDraft.finish();'), 'no screen of theirs is up while it waits');
 +  assert.ok(at('await lastDraft.finish();') < at('await auth.signOut();'), 'signed out after it');
++  // From the press on, a reload finds nobody signed in (in a browser: the journey's "reloaded" and "closed").
++  assert.ok(at('auth.forgetOnReload()') < at('setUser(null);'));
 +  // With nothing to save (a teacher, or a lesson already saved) there is no wait.
 +  assert.match(logout, /const savingLastDraft = Boolean\(lastDraft\?\.hasUnsaved\(\)\);/);
 +  assert.match(logout, /if \(savingLastDraft\) await lastDraft\.finish\(\);/);
