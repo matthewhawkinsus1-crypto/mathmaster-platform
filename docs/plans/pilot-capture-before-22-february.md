@@ -6,6 +6,50 @@
 
 **Dates:** the pilot starts Monday 22 February 2027, or Monday 22 March as the backup.
 
+## Where it stands: 30 December, late evening
+
+You said yes to Q783 to Q788. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
+
+| | What | Patch (`slice-patches/`) | Its switch |
+|---|---|---|---|
+| Q783 | Minutes on My Math Path | `pilot-1-path-minutes` | None: on with its release |
+| Q784, Q786 | The days a student opened MathMaster, with the website's version | `pilot-4-days-opened` | A live setting, off |
+| Q785 | The pilot report, alone | `pilot-2-report-functions` | `pilotReport`, off |
+| | The start check and the end check | `pilot-3-start-end-checks` | `pilotReport`, off |
+| | Growth between the two checks | `pilot-5-growth` | `pilotReport`, off |
+| Q787 | One page of steps for pilot teachers | A draft: `docs/plans/pilot-teacher-steps.md` | |
+| Q788 | Keep every answer | The code is on main. `pilot-6-answer-switch-tool` is the way to turn it on | Two live settings |
+
+### Keeping every answer: what turns it on (Q788)
+
+**It is a live setting, not something in the code.** Two switches sit in one settings record, `platformFlags/studentDataCapture`: one for assignments and Recovery (`assignmentAnswerHistory`), one for My Math Path (`pathAnswerHistory`). Each is on only when it says exactly `true`. If the record was never written, both are off. Turning one on needs no release and works within a minute, for every district on the platform.
+
+**There is no way to press it today.** The server function that changes it exists, but no screen or command calls it. So I built a command for the terminal. Run plainly, it reads and prints what is on now. That is also how to learn the live state, which I have not looked at:
+
+`node scripts/set-student-data-capture.mjs --project <project> --confirm-project <project>`
+
+To change one, it first shows what it would do and changes nothing. A second command makes the change, keeps a receipt and writes a line in the audit log. The way back is the same command with "off".
+
+**What is kept, exactly.** It is not quite every answer:
+
+- the first try and the latest nine for each question, up to 2 KB each;
+- after the school year ends (21 May 2027), **only the first try**. A study must take its data before then, or that yearly job must change.
+
+It is kept from the moment it is on. Tries before that are gone.
+
+### The day record: what it costs in privacy (Q784)
+
+- It is a new dated record about a child. Today MathMaster keeps only the last time a student's app opened, and writes over it.
+- It keeps the day only: no time of day, no count of visits, no device, no place. It does show weekends and holidays.
+- Nobody sees it in MathMaster: not the student, a teacher or an administrator.
+- The database itself notes when any record was written. MathMaster does not read, show or export that, but someone running the database by hand could see it.
+- Deleting a student deletes their days.
+
+**Before it goes on, two answers are needed from you:**
+
+1. **How long is it kept?** Recommended: delete each school year's days on 31 July after it ends. Without an answer it is kept until the district's contract ends. The deletion is a small build, needed by July 2027.
+2. **Who tells families, and in which words?** The pilot agreement or privacy terms may need a line: a question for counsel.
+
 ## The answer
 
 Minutes on assignments are recorded today for every student. The other five need something before 22 February.
