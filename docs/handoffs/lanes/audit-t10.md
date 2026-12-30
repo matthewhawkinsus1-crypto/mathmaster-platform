@@ -21,7 +21,7 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 
 **The long runs, by the lane:** whole unit suite on 1 to 7 (tree `d2905c6ec976`) 26,142 pass, 0 fail, 2 skipped, the base's own; `tests/tools` 2,174 of 2,174. The lane reports the owner's yes to 5, 6, 10 and 11, in the integrator's record; **4 is not answered.**
 
-**Not READY yet:** CI's browser jobs and the unit suite are running on the ten together. The emulator suites have not been reported.
+**Not READY yet:** CI's browser jobs and the unit suite are running on the ten together. The ten change nothing on the server and no database rule, so I no longer ask for the emulator suites.
 
 ## What was run
 
