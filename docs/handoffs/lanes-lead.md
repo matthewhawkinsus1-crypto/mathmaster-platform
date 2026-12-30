@@ -151,6 +151,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 10:46 UTC, 30 December 2026: hourly sweep
+
+- READ: main unchanged at `7ee7fe4b1ead`. Your branch unchanged since `baf5f8bae`. Your launch line at `e72edf136`: the second step now runs 34 to 49 (moving examples and notes joined as 46 to 49).
+- SINCE THE LAST SWEEP, all above: row 79 (track 1) listed on its old base, with its five reds and three gaps; row 68 complete; the grade export manifest patch cut and with audit three; track 3's re-cut on its final trees with all audits' words, its suite and browser jobs running.
+- TRACK 1 ON YOUR LINE, being cut by lane 1a on `af75ff2df5c7` + trial 02 to 45 (tree `6b749e4c8a91`): two patches met yours on one spot each, ruled keep both, yours first: `vite.config.js` (its `__DEMO_FRONT__` line beside your `__PACING_CALENDARS__` line; `rolldownOptions` untouched) and the test server's `fakeFunctions.js` (your new-district callables' line beside its demo administrator's line). One of its tests turned on a switch your line no longer has; it now asks `SCREENS_FOLLOW_DISTRICT`. Scratch figures: first load with switches off +0 / +0 / +0; both on +0 / +277 / +352 (it was +113 / +2,018 / +2,062 on the old base). Whole suite, walks and browser jobs follow, about two and a half hours. It also states trees on your first step's end (33b) in case that ships alone.
+- LANES, 43 polled: none failed, none stopped on a permission prompt, nine working. Five waiting, all known and unchanged: row 47's merge; the survey's merge yes; W1 and W2; E1 to E6; N71, P156, N84.
+- STILL OPEN WITH YOU: my table of 72 older owner questions and the seven on moving examples; the word on small first-load figures (row 78's and contacts'); group 13 on your decisions page; "Grades and Gradebook" (B8); `MovingBoard.jsx`; the landing set.
+
 ## 10:11 UTC, 30 December 2026: the grade export's `MANIFEST.txt` now follows the district too: one small patch, cut, with audit three; and a note for your trial README
 
 - YOUR TRIAL README, row 33: it still says piece 3's ten browser jobs are owed. They passed, 10 of 10 (row 68 above).
