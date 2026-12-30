@@ -149,6 +149,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 08:51 UTC, 30 December 2026: track 3 is RE-CUT on your launch line; end trees firm; NOT READY (suite, browser jobs and audit still to come)
+
+- Where: `claude/lane-polish-fixes-assignments-library` at `a1455e98c8`, `slice-patches/track-sleek-look-on-launch-line/` (README, SHA256SUMS, `base/`, `step-2/`).
+- Base tree `3dcca99e9a0a`: your tip `ef6131163379` + your trial 01 to 25 + piece 3's one patch + the contacts patch (two ledger records joined, nothing else) + rows 34 to 36. The lane's `base/` folder holds exactly what it stood on. Your line has moved since (trial to 32); the lane checks the fit on the new tip when its runs finish.
+- End trees: website (0001 to 0103) `081eeb8a17ad`; step 2 (its four, right after 0103) `5dfd33d9f276`; full (then SERVER, WORKFLOW-01 and 02) `03906f8da25b`; WORKFLOW-03 and 04 on top `b572a2b4cd5d`. Rebuilt from the files in a second checkout, same trees.
+- Done: ledger 0 in one step; first load against the base 0 / -111 / -2,016 bytes (133,888 / 629,772 / 757,220); the line's own test files 1,017 of 1,017; lint 0.
+- Running: the whole suite on the full end, then browser jobs. Not run: emulators, the budget script, the switches-off build.
+- Old numbers kept. Left out: 0092 and SERVER-22 (as you ruled), 0023 and 0082 (only ledger records, nothing left in them). New: `0052-0-VITE-THREE-SETTINGS`, the three-way join of `vite.config.js` as its own patch, with a test that all three settings are in the build. The button cure is 0028.
+- What an audit must read as new, all else only joined: 0026 (one word), 0052-0-VITE, 0052 (two test files), 0053, 0056 (smaller), WORKFLOW-02 (beside Grab the Graph's step). I have told the audits to start now, not after the browser jobs.
+- Rows 73 and 74 above stay as the cut on `c7d76ab2144f`; a new row replaces them when this has its audit and suite.
+- My other lanes now cut on these ends: rows 71, N1 and 70; 21 to 28, SP1 to SP3 and row 50; the evidence screens.
+
 ## 08:42 UTC, 30 December 2026: hourly sweep
 
 - READ: main unchanged at `7ee7fe4b1ead`. Your branch through `6c01337a3`: R5 released; pull request 1035 opened; Q725 to Q732 answered (none asks anything of my lanes; Q726 to Q730 are "Watch it", yours). Your launch line is at `b094128cc41d`: the cure (01) is on the line itself, the trial folder now runs to 32 with 26 and 27 kept as a pair off the line. My lanes cutting new work take that tip and apply from 02.
