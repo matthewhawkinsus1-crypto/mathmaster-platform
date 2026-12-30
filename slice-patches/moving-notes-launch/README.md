@@ -177,7 +177,7 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 **Whole suites: `03`, which holds 01 and 02, is clean** on the tree in the table: 25,446 passed, 0 failed, 2 skipped (they need the emulators, and are skipped without them); tools 2,165 of 2,165. Audit four: take 01, 02 and 03, nothing owed. **These three can be placed.**
 **`04` is clean** on the tree in the table: 25,459 passed, 0 failed, 2 skipped (the same two); tools 2,165 of 2,165. Audit four's TAKE waited only on this. **It can be placed, after 03.**
 **`ALL-THREE-ON` is clean** on the tree in the table: 25,447 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. Audit four's TAKE on it still waits for the owner's yes to turn things on. **It does not go on before that.** Its whole run was on 03, without 04.
-**`05` is new** (the owner's yes, Q749). It changes only words: choice 6 below. **Three of its four lines are in worked examples students have today, so they show as soon as it is released.** The fourth is in notes, which are off. No stored test value was changed: the test puts the two new sentences back to the old words and gets the same 922 examples. 1,110 related tests, none failed; both browser checks passed (notes; the worked-example player, 454 checks). It goes on after 57 of the after-release list too, tree `7c78d52d5d7add8064aa6994b499d6372614fe43`. No whole run, and audit four has not read it.
+**`05` is new** (the owner's yes, Q749). It changes only words: choice 6 below. **Three of its four lines are in worked examples students have today, so they show as soon as it is released.** The fourth is in notes, which are off. No stored test value was changed: the test puts the two new sentences back to the old words and gets the same 922 examples. 1,110 related tests, none failed; both browser checks passed (notes; the worked-example player, 454 checks). It goes on after 57 of the after-release list too, tree `7c78d52d5d7add8064aa6994b499d6372614fe43`. Audit four: take, nothing owed. **It must go on with 05b** (below), or one test fails.
 **The four in `not-applied/` are replaced.** They were cut below 04 and do not go on after it. Use the ones in `after-release-list/`.
 
 **`after-release-list/`: on the end of that list** (after its 60, tree `2772bcc7a2f4`, list at `225bf1b91`). In this order:
@@ -185,14 +185,23 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | Patch | What it does | sha256 | Tree after it |
 | --- | --- | --- | --- |
 | `05-FOUR-SIMPLER-LINES.patch` (the one above, as it is) | words | `40e71ce6a1ca9ed82fd2eda5c4207999125d1e0ac95816bee383ab289d6f0e9f` | `11432871d072559b7bdc768fef0484deabf315fa` |
-| `06-MOVING-EXAMPLES-AND-NOTES-ON.patch` | turns on moving examples and notes (yes: Q747, Q748) | `4588f129f66029b9dce188795325ef387ac97df63825e6117e7c338a0ba9bf47` | `96ad3f49c2e7c7926045a0f771f449e00e441a4a` |
-| `07-WATCH-IT-ON.patch` | turns on "Watch it" (yes: Q765) | `764277b9b7ad15549971a476152db8e329758a4d672a1d72e9ec32fd2570990d` | `4c8ca9ab10d19f244e20b585b6657961ed19c85b` |
-| `08-GRADED-NOTES-1-THE-RECORD.patch` | graded notes, step 1 of 4: off, and no grade reads it | `0dd497fd3eef76f2602501db77cffea496a79c29fd92b101fae9452a24a345f9` | `15bbc397fdbe2a34fe244c7120db57240564812b` |
-| `09-GRADED-NOTES-2-THE-GRADE.patch` | step 2: one Classwork grade in all four places, off | `12a735d2bdcb2c7a9052ef16580cd2f99e330ccad34fa8785c330ab49f074581` | `a5b6ef98bb944b42f7c26b7157d55fa9c2608456` |
-| `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `160299355140edf27bc39f9b4940150bb55a7b81b3e73b35d134f4b6016077bf` | `f0fee8771c3cf30e10f5d5fdfc0dccbffc63c9a3` |
-| `11-GRADED-NOTES-4-THE-CHOICE.patch` | step 4: the teacher's choice in Pre-Flight, and what each side is told, off | `a357513519d358973287394b5525f0cc29f0f25a1a0119c8dfffc2663bc85da8` | `12ece941dfdee2cada0f39ba27142593f0e86865` |
+| `05b-LIST-OF-LONG-TEXTS.patch` | **goes with 05, never apart**: a list a test checks; no words change | `e5301002ad68fc4401738f2b624b7e9e89e9ddc1382cf71ab60677bfce0ef70e` | `09cdbda2abbde8f3d686fc8f3f6c574d83bd7618` |
+| `06-MOVING-EXAMPLES-AND-NOTES-ON.patch` | turns on moving examples and notes (yes: Q747, Q748) | `4588f129f66029b9dce188795325ef387ac97df63825e6117e7c338a0ba9bf47` | `bf81630d82babfa0364523d204e76186eefacbdf` |
+| `07-WATCH-IT-ON.patch` | turns on "Watch it" (yes: Q765) | `764277b9b7ad15549971a476152db8e329758a4d672a1d72e9ec32fd2570990d` | `d3d30afe7b6d1ab3c03e585be8b66bd06eb6b4c9` |
+| `08-GRADED-NOTES-1-THE-RECORD.patch` | graded notes, step 1 of 4: off, and no grade reads it | `0dd497fd3eef76f2602501db77cffea496a79c29fd92b101fae9452a24a345f9` | `03ebb8717348702adb2ea4962639345874812003` |
+| `09-GRADED-NOTES-2-THE-GRADE.patch` | step 2: one Classwork grade in all four places, off | `12a735d2bdcb2c7a9052ef16580cd2f99e330ccad34fa8785c330ab49f074581` | `4c15b178136b06c825fdb0ee15f9ffe5012fd790` |
+| `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `160299355140edf27bc39f9b4940150bb55a7b81b3e73b35d134f4b6016077bf` | `1b045ab71117abaa727a12cfd2fe5cdd9a7fdcf0` |
+| `11-GRADED-NOTES-4-THE-CHOICE.patch` | step 4: the teacher's choice in Pre-Flight, and what each side is told, off | `a357513519d358973287394b5525f0cc29f0f25a1a0119c8dfffc2663bc85da8` | `f78bc994f5b04e1802f524eedeeeef2083d3c8db` |
 
-"Who finished" and finish-the-example stay off. The whole run is going on the tree after 07. **06 and 07 are not to be placed before it is clean.** 08 to 11 are all four steps of graded notes, built and off. **They wait for their audit and for a whole run.**
+"Who finished" and finish-the-example stay off. 
+
+**The whole run on 05, 06 and 07: one real failure, now fixed by 05b.** 26,133 tests: 26,129 passed, 2 failed, 2 skipped (they need the emulators). Tools: 2,174 of 2,174.
+- **The real one:** 05 made some long worked examples shorter, and the list of texts that are too long was not brought up to date, so `writingStandard.test.mjs` failed. 05b is what `npm run check:writing -- --shrink` writes: 14 lines gone, 44 changed, none longer. With it, all 31 tests that read the list pass.
+- **The other:** the machine ran out of memory and stopped `districtWrappedMathPath.test.mjs`. Run by itself on the same tree, 6 of 6 pass.
+- The whole run was not done again after 05b. It is now going on the tree after 11, which holds all of these.
+- Only `notesWatchIt.test.mjs` differs between the tree with 06 alone and the tree with 07 too.
+
+**06 and 07 are not to be placed before audit four has read them and the integrator asks.** 08 to 11 are all four steps of graded notes, built and off. **They wait for their audit and for a whole run.**
 
 **Graded notes, in short.** In Pre-Flight a teacher picks "Not graded" (where every lesson starts) or "Graded for finishing". Each blank filled in earns its part, and Show me takes nothing off. All the notes together count as one Classwork question, and never more than 10% of Classwork unless the teacher changes that. The gradebook, the Grades page, Google Classroom and TEAMS show the same grade. It cannot be turned on or off once a student has started the lesson. The server counts, from the notes the student saved; the page sends no count. Notes for a student whose plan fills them in are not built.
 
@@ -200,7 +209,7 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 
 Turning it on needs `firestore.rules` and the indexes first, then the server's release, then the website's. No switch-on patch is cut.
 
-**The list has since grown by one, 61** (tree `20f132861af7`). All of these go on after it with no clash. After 07 there the tree is `8cd7cb3f71c4e0059b46e200bfb4614faa9cd04a`. No test was run on that tree.
+**The list has since grown by one, 61** (tree `20f132861af7`). All of these go on after it with no clash. No test was run there.
 **`MOVING-ON` is clean** on the tree in the table: 25,417 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. **It does not go on before the owner's yes.**
 `NOTES-ON` and `BOTH-ON` have had no whole run that finished.
 
