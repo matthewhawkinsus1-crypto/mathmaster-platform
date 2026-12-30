@@ -51,7 +51,7 @@ Needs 01, and track 2's `coordinator-role` 01 and 02 (`claude/lane-coordinator-r
 | Own rules tests | 2 of 2 | in 01's |
 | Breaks made on purpose, the database wiped before each | 45, 44 caught. The other takes out the check of the visit's number and changes no answer: the check of that visit's own line refuses the same. (An earlier "34 of 34" is withdrawn: that run did not wipe between breaks) | 9 of 9 caught |
 | `switchLedger`, stamping, data map and inventory tests | in the whole suite | 49 of 49 |
-| Whole platform suite | 25,571 of 25,573 pass, 0 fail, 2 skipped (the same two on the base) | running |
+| Whole platform suite | 25,571 of 25,573 pass, 0 fail, 2 skipped (two older tests, not of this patch, that skip themselves here) | running |
 | Whole callable suite | 184 of 184 | 188 of 188 |
 | Whole student deletion suite | 78 of 78 | 78 of 78 |
 | Whole student purge, roster link, rules suites | 53 of 53, 20 of 20, 618 of 618 | not run: 02 changes nothing they load |
