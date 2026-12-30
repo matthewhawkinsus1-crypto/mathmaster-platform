@@ -509,3 +509,26 @@ first cut a part dropped and a ten-minute limit on the step. Lint 0. Not run:
 the workflow itself.
 
 Audit seven on the recut 18: TAKE. It still needs the owner's yes, as a workflow change.
+
+## 30 December: the same race red on main twice; rates on three commits
+
+Main's work-view-matrix failed on `69f365799b5a` and `23f5bdcca7c9` after
+passing on `7ee7fe4b1ead`: scene balance-algebra, "closing Work View changed
+the mathematics". It is the race patches 12 and 14 mend, and they are not on
+main. The driver is the same file on all three commits (blob `e709d308b`).
+
+The balance scene alone, 20 runs on each commit at once, under the same load
+(four burners, four runs together), in the browser kind CI uses:
+
+| commit | driver | red of 20 |
+|---|---|---|
+| `7ee7fe4b1ead` (green on GitHub) | as on main | 8 |
+| `69f365799b5a` (red) | as on main | 11 |
+| `23f5bdcca7c9` (red) | as on main | 13 |
+| `23f5bdcca7c9` | with patches 12 and 14 | 0 |
+
+Every red is the same two lines and nothing else. The commit that passed on
+GitHub fails here as often as the two that did not, within chance (8, 11, 13
+of 20): the mends between them did not change what the scene draws. Patches
+12 and 14 apply unchanged on `23f5bdcca7c9`: tree after the two
+`994f0948711532b2a37898dcefb6dd132ec7a494`.
