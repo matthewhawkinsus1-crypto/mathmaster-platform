@@ -1,0 +1,205 @@
+diff --git a/docs/plans/switch-ledger/notes/question-offline-says-so.md b/docs/plans/switch-ledger/notes/question-offline-says-so.md
+new file mode 100644
+index 000000000..dd2612f72
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-offline-says-so.md
+@@ -0,0 +1,7 @@
++# A question opened while offline says to check the connection
++
++Found by track 11. OWNER-GATED (words a student sees): the owner's answer Q____. No switch.
++
++A question, or a tool in one, whose code could not come because the device was offline said "MathMaster was just updated", and its button swapped MathMaster for the browser's own error page. Offline it now says to check the connection, in the words the app has for it elsewhere, and its button waits until the device is back online, as AppErrorBoundary's does. Online nothing changes.
++
++Test: `tests/platform/questionOfflineSaysSo.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionModuleBoundary.jsx.json b/docs/plans/switch-ledger/src/QuestionModuleBoundary.jsx.json
+new file mode 100644
+index 000000000..8d03c629e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/QuestionModuleBoundary.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3add2ae9b13676c9","at":"+70","box":"a","what":"A question or a tool whose code could not come because the device is offline says to check the connection, and does not reload until it is back (notes/question-offline-says-so.md). Test: tests/platform/questionOfflineSaysSo.test.mjs."},
++{"key":"3ae76285b187771b","at":"+147,2","box":"a","what":"A question or a tool whose code could not come because the device is offline says to check the connection, and does not reload until it is back (notes/question-offline-says-so.md). Test: tests/platform/questionOfflineSaysSo.test.mjs."},
++{"key":"ae3204ab887f57db","at":"+155","box":"a","what":"A question or a tool whose code could not come because the device is offline says to check the connection, and does not reload until it is back (notes/question-offline-says-so.md). Test: tests/platform/questionOfflineSaysSo.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/QuestionResolutionBoundary.jsx.json b/docs/plans/switch-ledger/src/QuestionResolutionBoundary.jsx.json
+index 0f57fd0c6..1b36cb986 100644
+--- a/docs/plans/switch-ledger/src/QuestionResolutionBoundary.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionResolutionBoundary.jsx.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"147a89053d031979","at":"+258,9","box":"a","what":"A question or a tool whose code could not come because the device is offline says to check the connection, and does not reload until it is back (notes/question-offline-says-so.md). Test: tests/platform/questionOfflineSaysSo.test.mjs."},
++{"key":"192e095b82967625","at":"+1","box":"a","what":"A question or a tool whose code could not come because the device is offline says to check the connection, and does not reload until it is back (notes/question-offline-says-so.md). Test: tests/platform/questionOfflineSaysSo.test.mjs."},
++{"key":"9940197573417d86","at":"+250,4","box":"a","what":"A question or a tool whose code could not come because the device is offline says to check the connection, and does not reload until it is back (notes/question-offline-says-so.md). Test: tests/platform/questionOfflineSaysSo.test.mjs."},
+ {"key":"be7dcdea04aac064","at":"+163","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"cfe5587883ca6394","at":"+4","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
+ ]
+diff --git a/src/QuestionModuleBoundary.jsx b/src/QuestionModuleBoundary.jsx
+index 96ad9dc27..5fb8f068c 100644
+--- a/src/QuestionModuleBoundary.jsx
++++ b/src/QuestionModuleBoundary.jsx
+@@ -67,7 +67,7 @@ export default class QuestionModuleBoundary extends Component {
+   }
+ 
+   static getDerivedStateFromError(error) {
+-    return { error };
++    return { error, offline: navigator.onLine === false };
+   }
+ 
+   componentDidCatch(error, info) {
+@@ -144,14 +144,15 @@ export default class QuestionModuleBoundary extends Component {
+     // question was set up wrong, and to tell their teacher, sent teachers
+     // hunting for a content error that did not exist.
+     if (isChunkLoadError(this.state.error)) {
+-      const again = recentlyReloadedForChunk();
++      // Offline as it failed, it is the connection, not an update, and a reload waits for it (as AppErrorBoundary).
++      const again = this.state.offline || recentlyReloadedForChunk();
+       return (
+         <RecoveryPanel
+           compact
+           tone={again ? 'offline' : 'updated'}
+           title={again ? 'This tool could not load' : 'MathMaster was just updated'}
+           primaryLabel={again ? 'Try again' : 'Load the new version'}
+-          onPrimary={() => reloadForCurrentBuild()}
++          onPrimary={() => { if (navigator.onLine !== false) reloadForCurrentBuild(); }}
+           offerReport={again}
+           technicalMessage={again ? String(this.state.error?.message || this.state.error) : ''}
+         >
+diff --git a/src/QuestionResolutionBoundary.jsx b/src/QuestionResolutionBoundary.jsx
+index 57d6f39b8..711b5281b 100644
+--- a/src/QuestionResolutionBoundary.jsx
++++ b/src/QuestionResolutionBoundary.jsx
+@@ -1,4 +1,4 @@
+-import { Component, useEffect } from 'react';
++import { Component, useEffect, useState } from 'react';
+ import RecoveryPanel from './components/common/RecoveryPanel.jsx';
+ import { isChunkLoadError, recentlyReloadedForChunk, reloadForCurrentBuild } from './platform/runtime/chunkLoadRecovery.js';
+ import { forOnePerson } from './platform/runtime/personMemory.js';
+@@ -247,11 +247,23 @@ export function QuestionResolutionFailure({
+   const next = nextButton(onNextQuestion, nextQuestionLabel);
+   // A reload that already happened and did not help is offered as a retry:
+   // reloading again in a loop would strand the student on a spinner.
++  // Offline as it failed, code that did not come is the connection, not an
++  // update; and a reload would swap MathMaster for the browser's own error
++  // page, so the button waits for the connection (as AppErrorBoundary).
++  const [offline] = useState(() => navigator.onLine === false);
+   const reloadSpent = recovery === QUESTION_RESOLUTION_RECOVERY.RELOAD && recentlyReloadedForChunk();
+   const effectiveRecovery = reloadSpent ? QUESTION_RESOLUTION_RECOVERY.RETRY : recovery;
+ 
+   let panel;
+-  if (effectiveRecovery === QUESTION_RESOLUTION_RECOVERY.RELOAD) {
++  if (offline && recovery === QUESTION_RESOLUTION_RECOVERY.RELOAD) {
++    panel = {
++      tone: 'offline',
++      title: 'This question did not load',
++      primaryLabel: 'Try again',
++      onPrimary: () => { if (navigator.onLine !== false) reloadForCurrentBuild(); },
++      body: `Check that this device is connected to the internet, then try again. ${savedWork}`,
++    };
++  } else if (effectiveRecovery === QUESTION_RESOLUTION_RECOVERY.RELOAD) {
+     panel = {
+       tone: 'updated',
+       title: 'MathMaster was just updated',
+diff --git a/tests/platform/questionOfflineSaysSo.test.mjs b/tests/platform/questionOfflineSaysSo.test.mjs
+new file mode 100644
+index 000000000..dbb4ff5d0
+--- /dev/null
++++ b/tests/platform/questionOfflineSaysSo.test.mjs
+@@ -0,0 +1,97 @@
++// A QUESTION OPENED WHILE THE DEVICE IS OFFLINE SAYS TO CHECK THE CONNECTION.
++//
++// Its code could not come, and the question said "MathMaster was just updated":
++// not so, and its button swapped MathMaster for the browser's own error page.
++// As AppErrorBoundary already does (chunkLoadRecovery.test.mjs): offline it is
++// the connection, and nothing is reloaded until the device is back online.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let server;
++let Resolution;
++let Module;
++let RECOVERY;
++const replaced = [];
++let device = { onLine: true };
++const storage = new Map();
++const was = {};
++before(async () => {
++  for (const name of ['window', 'navigator']) was[name] = Object.getOwnPropertyDescriptor(globalThis, name);
++  server = await createServer({ configFile: false, root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', esbuild: { jsx: 'automatic' } });
++  Resolution = await server.ssrLoadModule('/src/QuestionResolutionBoundary.jsx');
++  Module = (await server.ssrLoadModule('/src/QuestionModuleBoundary.jsx')).default;
++  RECOVERY = (await server.ssrLoadModule('/src/platform/generation/familyPinReplay.js')).QUESTION_RESOLUTION_RECOVERY;
++  Object.defineProperty(globalThis, 'navigator', { configurable: true, get: () => device });
++  Object.defineProperty(globalThis, 'window', { configurable: true, value: {
++    location: { href: 'https://school.example/assignments/a/classwork/1', replace: (url) => replaced.push(url) },
++    sessionStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
++  } });
++});
++after(async () => {
++  await server.close();
++  for (const [name, descriptor] of Object.entries(was)) { if (descriptor) Object.defineProperty(globalThis, name, descriptor); else delete globalThis[name]; }
++});
++
++const lost = () => new TypeError('Failed to fetch dynamically imported module: https://school.example/assets/tool-x.js');
++const CONNECTION = /Check that this device is connected to the internet, then try again\./;
++/** A question's failure panel, drawn by React, and what its button does. */
++const shown = (failure = { classification: 'chunk-load', recovery: RECOVERY.RELOAD }) => {
++  let panel = null;
++  const Probe = () => {
++    const drawn = Resolution.QuestionResolutionFailure({ failure });
++    panel = drawn.props.children.props;
++    return drawn;
++  };
++  return { markup: renderToStaticMarkup(createElement(Probe)), press: () => panel.onPrimary(), panel: () => panel };
++};
++/** A tool's, inside its question. */
++const toolShown = () => {
++  const boundary = new Module({ children: 'the tool', questionType: 'systemsWorkspace' });
++  boundary.state = { ...boundary.state, ...Module.getDerivedStateFromError(lost()) };
++  const drawn = () => boundary.render();
++  return { markup: renderToStaticMarkup(drawn()), press: () => drawn().props.onPrimary(), again: () => renderToStaticMarkup(drawn()) };
++};
++
++for (const [name, draw] of [['a question', shown], ['a tool in a question', toolShown]]) {
++  test(`${name}, offline: it says to check the connection, and nothing is reloaded until the device is back`, () => {
++    device = { onLine: false };
++    replaced.length = 0;
++    const it = draw();
++    assert.match(it.markup, CONNECTION);
++    assert.match(it.markup, /Try again/);
++    assert.doesNotMatch(it.markup, /just updated|newest version|new version/);
++    it.press();
++    assert.equal(replaced.length, 0, 'the page would be swapped for the browser\'s own error page');
++    device = { onLine: true };
++    it.press();
++    assert.equal(replaced.length, 1, 'back online, its button brings the question');
++  });
++}
++
++test('online, a page from before an update still says so', () => {
++  device = { onLine: true };
++  storage.clear();
++  assert.match(shown().markup, /MathMaster was just updated/);
++  assert.match(shown().markup, /This question needs the newest version of MathMaster\. Loading it brings you right back here\./);
++  assert.match(toolShown().markup, /MathMaster was just updated/);
++});
++
++test('back online while the panel stands, it does not turn into news of an update', () => {
++  device = { onLine: false };
++  storage.clear();
++  const it = toolShown();
++  device = { onLine: true };
++  assert.match(it.again(), CONNECTION, 'what failed was the connection');
++});
++
++test('offline, a question that cannot be prepared for another reason says what it said', () => {
++  device = { onLine: false };
++  for (const recovery of [RECOVERY.NEEDS_REPAIR, RECOVERY.LEGACY_UNSUPPORTED]) {
++    const { markup } = shown({ classification: 'x', recovery });
++    assert.match(markup, /This question needs your teacher/);
++    assert.doesNotMatch(markup, CONNECTION);
++  }
++});

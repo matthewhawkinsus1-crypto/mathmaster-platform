@@ -23,7 +23,16 @@ Base of each: `claude/lane-after-release-set` at `225bf1b91d64fed41e08fc6e86eca7
 - **Fetched in 30 seconds:** student 2,361,418 to 2,363,570; teacher 2,363,884 to 2,366,405. About 2 KB more: it is a move.
 - **Home drawn, 1.6 Mbit/s, processor slowed four times, eleven loads each, median:** student 6.18 to **5.84** s, no load of one overlapping the other (6.10 to 6.23, against 5.76 to 5.98); teacher 8.63 to **8.34** s, overlapping (8.32 to 9.04, against 7.99 to 8.59). At 10 Mbit/s, measured on the trial build, the loads overlap.
 - **A student never reaches a box before it.** `tests/platform/answerKeptBeforeTyping.test.mjs`, written first (4 of 6 red before the change); seven breaks, each red. In the built app, `tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs` cuts the line the moment a box can be typed in: on a slow line, from a link, over a restored draft, what is typed is kept. Offline from Home, before or after the idle fetch, no box is drawn, as today. At 1366 and 390. With the question screen's half taken out of the build it goes red.
-- **Five existing tests in four files change**, only to say what is decided: `firstLoadStudentScreens`, `studentHomeFirstLoad`, `homeWithoutGraders` (two), `sharedGradersStayOutOfStartupBundle`.
+- **Five existing tests in four files change.** What each protected, and why it still does:
+
+  | Test | What it protects | After the patch |
+  |---|---|---|
+  | `firstLoadStudentScreens`, "the walker reaches the first load, and what Home keeps on purpose" | that the walk works, and that the code that saves an answer was not put off by accident | the walk is held by the module App asks through, which Home must reach. That the code is there before a box is held by `answerKeptBeforeTyping` |
+  | `studentHomeFirstLoad`, "switch on: what Home does not show at first is not downloaded before it" | in the new view: "it is here before a student answers anything" | says both: Home reaches how App asks, and not the code. The same words are held, for the question screen, by `answerKeptBeforeTyping` |
+  | `homeWithoutGraders`, "Home holds the code that saves an answer, and no grader" | saving an answer never waits for code; no grader on Home | what Submit sends must be on Home; the two files that left must be reached by the question screen itself; the list of graders kept off Home is untouched |
+  | `homeWithoutGraders`, "whatever asks if a question can be marked has the reader of pair keys, but for Home" | nobody is told "cannot be marked" because a reader has not loaded | the same, for every file as before. The marking list and what it is made of, once excused as part of Home, are held by a new check: every file in `src` that brings them must also bring the reader |
+  | `sharedGradersStayOutOfStartupBundle`, "the student app entry never statically imports the shared grader map" | no grader at startup; one line only proved the walk works | the graders' list is untouched. The proving line names another file, and the marking list may not be at startup again |
+
 - **Marks that could then be lowered:** sign-in by 575, student Home by 25,363, teacher Home by 23,544.
 - A person sees nothing different.
 
@@ -56,6 +65,32 @@ Base of each: `claude/lane-after-release-set` at `225bf1b91d64fed41e08fc6e86eca7
 
 A trial build saved 3,496 bytes of student Home, not the 12,650 estimated: other code Home needs brings the rest. Home drawn on the 1.6 Mbit/s line, fifteen loads each: 6.29 s before and 6.29 s after. No patch.
 
+## OFFLINE: a question opened while the device is offline says so
+
+`OFFLINE-OWNER-GATED-a-question-says-check-the-connection.patch`, cut on the newer base below; words a student sees, so the owner's yes first. Not about first load: found while testing T11-5, and in today's app.
+
+| | A question | A tool in a question |
+|---|---|---|
+| Today, offline | **MathMaster was just updated.** This question needs the newest version of MathMaster. Loading it brings you right back here. Nothing you did caused this, and your grade is not affected. [Load the new version] | **MathMaster was just updated.** This tool changed after this tab was opened. Your work on this question is saved — loading the new version brings you right back to it. [Load the new version] |
+| With the patch, offline | **This question did not load.** Check that this device is connected to the internet, then try again. Nothing you did caused this, and your grade is not affected. [Try again] | **This tool could not load.** Check that this device is connected to the internet, then try again. Your work on this question is saved. [Try again] |
+
+- Every new sentence is one the app already says elsewhere. Online, nothing changes.
+- **Today's button, pressed offline, swaps MathMaster for the browser's own error page.** The new one does nothing until the device is back online, then brings the question.
+- `tests/platform/questionOfflineSaysSo.test.mjs`, written first (3 of 5 red); six breaks, each red. Seen in the built app: the words, the button offline, and the question opening once back online.
+- Student and teacher Home: 1 byte each, which is within the noise.
+
+## On the newer base
+
+`3c48a26ae7e4` with its trial 02 to 61, tree `c6e8e9b791d18888f6b1752fc6754a69767899de`. The same files apply there unchanged; ledger 0 on each.
+
+| Patch | Tree after, alone |
+|---|---|
+| T11-5 | `bdb8bceded33e77504807228f023ffa54549941f` |
+| T11-1 | `0c1d5df943a92a09a797b66b00179dd20254c888` |
+| T11-2 | `3502c11ead1769055dba6bb5804c67cb5f29f19c` |
+| OFFLINE | `4b5ff7d88ae19e622e7776adc26d56aa4cf7b9b4` |
+| All four, in this order | `864d075f9d0382c2cd57696157571f0d55e20b45` |
+
 ## Not run yet, on any
 
-The whole unit suite and `tests/tools` are RUNNING on the three together (`685b8790acb5`), no result yet. CI's browser jobs: not run. The three new browser drivers are in no CI job; that would be a workflow change. The switch ledger is at 0 in one step from `9c9f13f819e7` on each and on the three together.
+The whole unit suite and `tests/tools` are RUNNING on the three together (`685b8790acb5`), then on each patch alone on the newer base; no result yet. CI's browser jobs: not run. The three new browser drivers are in no CI job; that would be a workflow change. The switch ledger is at 0 in one step from `9c9f13f819e7` on each and on the three together.
