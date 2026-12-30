@@ -21,62 +21,62 @@ index 28b86c072..6cc9fa831 100644
  | `pathBankReleases` | A marker of which release of the shared My Math Path question bank has been applied. | Releases of the shared question bank. Not in 2.5: classified with the bank it describes. | none | none | The platform's own. Not part of any district's export or deletion. |
  | `pathContentReleases` | The release manifest saying which content release of each assessment framework is current. | Release manifests of the shared question bank. Not in 2.5: classified with the bank it describes. | none | the administrator’s id who last changed it | The platform's own. Not part of any district's export or deletion. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 658148f29..3f63cef7c 100644
+index 658148f29..86d02436c 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -154,6 +154,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `TEST_BLANK_ANSWER_SWITCHES.useToolRule` | `functions/lib/testBlankAnswer.js` | off | on a secure Test or Retest, read a tool the student never touched as unanswered, by the tool's own rule, where today a value the tool opened with counts as an answer: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and that item writes no mastery evidence at release; no score, and nothing already stored, changes | `secureTestBlankAnswer.test.mjs` ("off as shipped", every tool's score the same off and on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the callables) |
  | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
  | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
-+| `COMPANY_SIGN_IN.visits` | `functions/shared/companyAccount.mjs` (`docs/plans/2026-12-29-company-sign-in.md` on `claude/lane-company-sign-in-design`) | off | let the company's own account start a visit to one district, written first in that district's own log; it also needs an address on `COMPANY_ACCOUNT_FINGERPRINTS`, empty as shipped, and an account record that says it is on, which nothing here writes; no callable reaches it yet | `companyVisits.test.mjs` ("as shipped it is off, and nobody is on the list", "off, or with nobody on the list, every function refuses before it touches the database", "nothing loads the visits") |
++| `COMPANY_SIGN_IN_SWITCHES.visits` | `functions/shared/companyAccount.mjs` (`docs/plans/2026-12-29-company-sign-in.md` on `claude/lane-company-sign-in-design`) | off | let the company's own account start a visit to one district, written first in that district's own log; it also needs an address on `COMPANY_ACCOUNT_FINGERPRINTS`, empty as shipped, and an account record that says it is on, which nothing here writes; no callable reaches it yet | `companyVisits.test.mjs` ("as shipped it is off, and nobody is on the list", "off, or with nobody on the list, every function refuses before it touches the database", "nothing loads the visits") |
  | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
  | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
 diff --git a/docs/plans/switch-ledger/functions/lib/companyVisits.js.json b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
 new file mode 100644
-index 000000000..b567f9bf4
+index 000000000..3e81bc395
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d6f887c86a2cb4e2","at":"+1,232 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded by nothing, and COMPANY_SIGN_IN.visits off refuses before the database is touched"}
++{"key":"f36b1d9746e5a6d7","at":"+1,232 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded by nothing, and COMPANY_SIGN_IN_SWITCHES.visits off refuses before the database is touched"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
-index 2da30cba5..2cc793dfd 100644
+index 2da30cba5..488bdd086 100644
 --- a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
 @@ -17,6 +17,7 @@
  {"key":"b910c8e1001e631a","at":"+74,289","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
  {"key":"c22984d9c0e94ed5","at":"+381,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
  {"key":"d2b182bd54cd54a5","at":"+59,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
-+{"key":"da2c89554ec92db8","at":"+89,6","box":"b","what":"A log line marked company: true keeps who, when and why when its student is deleted with their kept records; no line carries the mark while COMPANY_SIGN_IN.visits is off, so every line is treated as before"},
++{"key":"da2c89554ec92db8","at":"+89,6","box":"b","what":"A log line marked company: true keeps who, when and why when its student is deleted with their kept records; no line carries the mark while COMPANY_SIGN_IN_SWITCHES.visits is off, so every line is treated as before"},
  {"key":"e0147ff0e30a953a","at":"+303,2","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
  {"key":"e0410884f408ddb4","at":"+8,4","box":"d","what":"Header: which records a deletion keeps, and how."},
  {"key":"e59f6a26f8b6bb3d","at":"+44","box":"d","what":"Fix: every audit entry that names a deleted student is kept without them; others in it, a longer id on the roster included, and who did it, stay."}
 diff --git a/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
 new file mode 100644
-index 000000000..ceabf81d8
+index 000000000..6ddbd4f95
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a4d212230a352eb2","at":"+1,127 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list) and the switch COMPANY_SIGN_IN.visits, off"}
++{"key":"3c31efb961b3b388","at":"+1,127 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list) and the switch COMPANY_SIGN_IN_SWITCHES.visits, off"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/company-visits.md b/docs/plans/switch-ledger/notes/company-visits.md
 new file mode 100644
-index 000000000..2980072b3
+index 000000000..9bb7e8707
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/company-visits.md
 @@ -0,0 +1,6 @@
 +# The company's own sign-in, piece 1: the visit and its line
 +
-+Lane `claude/lane-company-sign-in-design` (the owner's Q685 and Q686). Off: `COMPANY_SIGN_IN.visits` is false, nobody is on the list, and nothing loads `functions/lib/companyVisits.js`.
++Lane `claude/lane-company-sign-in-design` (the owner's Q685 and Q686). Off: `COMPANY_SIGN_IN_SWITCHES.visits` is false, nobody is on the list, and nothing loads `functions/lib/companyVisits.js`.
 +
 +- **`functions/shared/companyAccount.mjs`, `functions/lib/companyVisits.js`:** new files, box (b).
 +- **`functions/lib/studentKeptRecords.js`:** a line of the administrative log marked `company: true` is not emptied when a student is deleted with their kept records; it loses the student, as every line does by default. No line carries that mark while the switch is off, so every line there is today is treated exactly as before (`studentDeletion` and `studentPurge` emulator suites, unchanged). Box (b).
 diff --git a/functions/lib/companyVisits.js b/functions/lib/companyVisits.js
 new file mode 100644
-index 000000000..260a57305
+index 000000000..7c6a01898
 --- /dev/null
 +++ b/functions/lib/companyVisits.js
 @@ -0,0 +1,232 @@
@@ -122,7 +122,7 @@ index 000000000..260a57305
 + * later piece, each with its own fields and its own test.
 + *
 + * LOADED BY NOTHING (a test holds it), and off: with
-+ * COMPANY_SIGN_IN.visits off, or nobody on the list, every function here
++ * COMPANY_SIGN_IN_SWITCHES.visits off, or nobody on the list, every function here
 + * refuses before it reads or writes. Nothing here turns an account on.
 + */
 +const crypto = require("node:crypto");
@@ -333,7 +333,7 @@ index 892d05c51..746baaba8 100644
  const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 diff --git a/functions/shared/companyAccount.mjs b/functions/shared/companyAccount.mjs
 new file mode 100644
-index 000000000..1f75748bb
+index 000000000..007e1a5cb
 --- /dev/null
 +++ b/functions/shared/companyAccount.mjs
 @@ -0,0 +1,127 @@
@@ -354,7 +354,7 @@ index 000000000..1f75748bb
 +import { createHash } from 'node:crypto';
 +
 +/** THE SWITCH. Turning it on is the owner's go-ahead, in a change of its own. */
-+export const COMPANY_SIGN_IN = Object.freeze({ visits: false });
++export const COMPANY_SIGN_IN_SWITCHES = Object.freeze({ visits: false });
 +
 +/**
 + * WHO MAY EVER HOLD THE COMPANY ACCOUNT, as fingerprints (the SHA-256 of an
@@ -369,7 +369,7 @@ index 000000000..1f75748bb
 +
 +/** TESTS ONLY: run as if these switches were set, until the returned function is called. */
 +export const standInCompanySignInForTest = (switches) => {
-+  switchesForTest = switches && typeof switches === 'object' ? { ...COMPANY_SIGN_IN, ...switches } : null;
++  switchesForTest = switches && typeof switches === 'object' ? { ...COMPANY_SIGN_IN_SWITCHES, ...switches } : null;
 +  return () => { switchesForTest = null; };
 +};
 +/** TESTS ONLY: run as if the list held these addresses, until the returned function is called. */
@@ -378,7 +378,7 @@ index 000000000..1f75748bb
 +  return () => { fingerprintsForTest = null; };
 +};
 +
-+export const companyVisitsOn = () => (switchesForTest || COMPANY_SIGN_IN).visits === true;
++export const companyVisitsOn = () => (switchesForTest || COMPANY_SIGN_IN_SWITCHES).visits === true;
 +const fingerprints = () => fingerprintsForTest || COMPANY_ACCOUNT_FINGERPRINTS;
 +
 +/** An address's fingerprint, or null for nothing at all. */
@@ -495,10 +495,10 @@ index 30fe1a07f..ba2379378 100644
    classroomPushQueueState: {
 diff --git a/tests/integration/callableBoundaries/companyVisits.test.mjs b/tests/integration/callableBoundaries/companyVisits.test.mjs
 new file mode 100644
-index 000000000..5ebc102e8
+index 000000000..ca740e007
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/companyVisits.test.mjs
-@@ -0,0 +1,247 @@
+@@ -0,0 +1,266 @@
 +/*
 + * A COMPANY VISIT LEAVES A LINE THE DISTRICT CAN READ, OR IT DOES NOT HAPPEN (functions/lib/companyVisits.js; the
 + * owner's Q685 and Q686), against the real database software.
@@ -508,12 +508,12 @@ index 000000000..5ebc102e8
 + * The switch and the list are stood in: both are empty as shipped (tests/platform/companyVisits.test.mjs). Each case
 + * uses districts and accounts of its own. Synthetic identities only.
 + */
-+import test, { after } from 'node:test';
++import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
 +import crypto from 'node:crypto';
 +import { createRequire } from 'node:module';
 +
-+const { changesBetween, db, projectSnapshot, shutdown } = await import('./callableHost.mjs');
++const { NOTHING_CHANGED, changesBetween, db, projectSnapshot, shutdown } = await import('./callableHost.mjs');
 +const { STUDENT_RECORD_MS, VISIT_MS, companyFingerprintOf, standInCompanyAddressesForTest, standInCompanySignInForTest } = await import('../../../functions/shared/companyAccount.mjs');
 +const { districtRecordFromProfile } = await import('../../../functions/shared/districtRecord.mjs');
 +const { buildDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
@@ -524,7 +524,27 @@ index 000000000..5ebc102e8
 +
 +const COMPANY = 'visits.helper@company.example';
 +const undo = [standInCompanySignInForTest({ visits: true }), standInCompanyAddressesForTest([COMPANY])];
-+after(async () => { undo.forEach((back) => back()); await shutdown(); });
++/** Everything this file made: its districts above all. The suite's files share one database, and a second active district changes what the server decides for a caller with no label. */
++const removeWhatWasMade = async () => {
++  for (let n = 1; n <= made; n += 1) {
++    const districts = [`visits-here-${n}`, `visits-elsewhere-${n}`];
++    for (const id of districts) {
++      await db.recursiveDelete(db.doc(`districts/${id}`)); // eslint-disable-line no-await-in-loop
++      const left = await db.collection('adminAuditLog').where('district', '==', id).get(); // eslint-disable-line no-await-in-loop
++      await Promise.all(left.docs.map((entry) => entry.ref.delete())); // eslint-disable-line no-await-in-loop
++    }
++    await Promise.all([`adminControl/companyAccount-visits-company-${n}`, `grades/visits-student-${n}`, `grades/visits-other-${n}`, `grades/visits-unlabelled-${n}`].map((path) => db.doc(path).delete())); // eslint-disable-line no-await-in-loop
++  }
++};
++let made = 0;
++let asFound;
++before(async () => { asFound = await projectSnapshot(); });
++after(async () => {
++  undo.forEach((back) => back());
++  await removeWhatWasMade();
++  assert.deepEqual(changesBetween(asFound, await projectSnapshot()), NOTHING_CHANGED, 'the next file finds the database as this one did');
++  await shutdown();
++});
 +
 +const NOW = Date.UTC(2027, 0, 12, 15, 0, 0);
 +const MINUTE = 60 * 1000;
@@ -532,7 +552,6 @@ index 000000000..5ebc102e8
 +const lines = async (district) => (await db.collection('adminAuditLog').where('district', '==', district).get()).docs.map((entry) => ({ id: entry.id, ...entry.data() })).filter((entry) => entry.company === true);
 +const accountOf = async (uid) => (await db.doc(`adminControl/companyAccount-${uid}`).get()).data();
 +
-+let made = 0;
 +/** Two districts and an account that is on, of this case's own. */
 +const place = async ({ status = 'active', mode = 'audited', on = true, endedAt = null } = {}) => {
 +  made += 1;
@@ -748,7 +767,7 @@ index 000000000..5ebc102e8
 +}
 diff --git a/tests/platform/companyVisits.test.mjs b/tests/platform/companyVisits.test.mjs
 new file mode 100644
-index 000000000..842519f47
+index 000000000..acc04ca7e
 --- /dev/null
 +++ b/tests/platform/companyVisits.test.mjs
 @@ -0,0 +1,123 @@
@@ -764,7 +783,7 @@ index 000000000..842519f47
 +import { fileURLToPath } from 'node:url';
 +
 +import {
-+  COMPANY_ACCOUNT_FINGERPRINTS, COMPANY_SIGN_IN, FRESH_SIGN_IN_MS, NOT_THE_COMPANY_ACCOUNT, REASON_MAX, REASON_MIN, SIGN_IN_AGAIN, STUDENT_RECORD_MS, VISIT_MS,
++  COMPANY_ACCOUNT_FINGERPRINTS, COMPANY_SIGN_IN_SWITCHES, FRESH_SIGN_IN_MS, NOT_THE_COMPANY_ACCOUNT, REASON_MAX, REASON_MIN, SIGN_IN_AGAIN, STUDENT_RECORD_MS, VISIT_MS,
 +  companyFingerprintOf, companyVisitsOn, requireCompanyAccount, standInCompanyAddressesForTest, standInCompanySignInForTest, visitReason, visitSignIn,
 +} from '../../functions/shared/companyAccount.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
@@ -784,9 +803,9 @@ index 000000000..842519f47
 +const refused = (run, message) => assert.throws(run, (error) => error.name === 'CompanyVisitError' && error.message === message);
 +
 +test('as shipped it is off, and nobody is on the list', () => {
-+  assert.deepEqual(COMPANY_SIGN_IN, { visits: false });
++  assert.deepEqual(COMPANY_SIGN_IN_SWITCHES, { visits: false });
 +  assert.deepEqual(COMPANY_ACCOUNT_FINGERPRINTS, []);
-+  assert.ok(Object.isFrozen(COMPANY_SIGN_IN) && Object.isFrozen(COMPANY_ACCOUNT_FINGERPRINTS));
++  assert.ok(Object.isFrozen(COMPANY_SIGN_IN_SWITCHES) && Object.isFrozen(COMPANY_ACCOUNT_FINGERPRINTS));
 +  assert.equal(companyVisitsOn(), false);
 +  refused(() => requireCompanyAccount(signIn(), { nowMs: NOW }), NOT_THE_COMPANY_ACCOUNT);
 +});

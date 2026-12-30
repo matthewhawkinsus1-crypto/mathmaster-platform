@@ -4,11 +4,11 @@ Base: `ad2e1ba374aa`, the tip of `claude/lane-after-release-set` when this was c
 
 | # | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `01-A-VISIT-LEAVES-A-LINE` | `d5d7dbdbdb19316c43c331764e43e8cf51ac644e1d336eb7bffdc54efaad1388` | `e0e6a530627c` | `275a6bc41dd9` | **Cut. NOT READY:** whole suites still running, not yet audited |
+| `01-A-VISIT-LEAVES-A-LINE` | `12cf5f77b992dfe4b2104c8016d07f2f2b66de1597602ecdeb9772dfdd254169` | `e0e6a530627c` | `bd94ff4d2150` | **Cut. NOT READY:** the whole platform suite is being run again on this cut; not yet audited |
 
 ## 01: a visit leaves a line, or it does not happen
 
-Off: `COMPANY_SIGN_IN.visits` is false, nobody is on the list, nothing turns an account on, and nothing loads the new file. No new callable, no rules change, no index, no rule-10 file, nothing under `src/`.
+Off: `COMPANY_SIGN_IN_SWITCHES.visits` is false, nobody is on the list, nothing turns an account on, and nothing loads the new file. No new callable, no rules change, no index, no rule-10 file, nothing under `src/`.
 
 - The line goes in the visited district's own administrative log, with the visit, in one step, before anything is read. Every later read asks for the line again.
 - A line is only ever created. Its end is a second line. No browser reads, changes or removes either.
@@ -19,4 +19,19 @@ Off: `COMPANY_SIGN_IN.visits` is false, nobody is on the list, nothing turns an 
 
 **Waits for the owner (C1 to C10):** the callables, the sign-in for a visit, the district's list, and ending a visit from the district's side. The two hours and 30 minutes are two constants.
 
-**Run:** own unit tests 8, own emulator tests 13, own rules tests 2, all pass; 34 breaks, all caught; ledger 0 in one step. The rest is added when it ends.
+**Run, on this cut unless it says otherwise:**
+
+| What | Result |
+| --- | --- |
+| Own tests: unit 7, database emulator 13, rules 2 | all pass; 34 breaks, all caught (on the first cut; only a switch's name and a test's clean-up changed since) |
+| Whole callable suite (`test:callable-boundaries:emulator`) | 181 of 181, with the clean-up |
+| `test:student-deletion`, `test:student-purge`, `test:roster-link-deleted-student` | 78 of 78, 53 of 53, 20 of 20 (first cut) |
+| Whole rules suite | 618 of 618 (first cut) |
+| `tests/tools` | 2,165 of 2,165 (first cut) |
+| Whole platform suite | first cut: 25,569 pass, 1 fail, mended here (a switch's name must end in `_SWITCHES`). **Running again** |
+| Built website, base against patch, same commit and time stamped | 830 files, all the same, so first load is +0 / +0 / +0 |
+| Lint; switch ledger from the base in one step | 0; 0 |
+
+**What the first cut got wrong:** the switch's name, and an emulator test that left made-up districts behind for the suite's next files. Neither was in the product's code.
+
+**Not run:** CI's browser jobs. The planner names four workflows for these files because it goes by folder; the built website is the same byte for byte and no function loads the new files. No emulator suite but those above.
