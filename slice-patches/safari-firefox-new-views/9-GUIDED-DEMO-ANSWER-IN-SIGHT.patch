@@ -7,25 +7,25 @@ index 000000000..b6e106b89
 +The guided student demo, off. In Firefox at 1366x768, and in Chromium in a window 660 high, the open hint pushed the answer box under the edge and nothing was ringed. The guide scrolls to it once, on a laptop; never after it has been seen or the visitor has scrolled. A phone is as it was.
 diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json
 new file mode 100644
-index 000000000..15f890520
+index 000000000..d579d3441
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json
 @@ -0,0 +1,13 @@
 +[
-+{"key":"39567c6f9d3eefda","at":"+64","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
-+{"key":"55d103ebd598ef93","at":"+106,5","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"39567c6f9d3eefda","at":"+78","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
 +{"key":"5e2626292a0176d8","at":"+27","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
-+{"key":"640d19ae6a47899e","at":"+103,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"640d19ae6a47899e","at":"+112,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"65244ceb04dba9db","at":"+38,25","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"89179a9243fe1646","at":"+115,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
 +{"key":"a090ea3f4afb322e","at":"+12,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
 +{"key":"c8fb721d5bece6f7","at":"+22","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
-+{"key":"cae5ae7626b74c5a","at":"+38,11","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
 +{"key":"d2cd8916a6bb7fb1","at":"+18","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
-+{"key":"db48fb7cc2426a1b","at":"+99,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
-+{"key":"f7cfa53a53efd61e","at":"+116,7","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
-+{"key":"fa527c7d6eafd585","at":"+88,7","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."}
++{"key":"d4c0f3f5b13ba0f8","at":"+102,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"db48fb7cc2426a1b","at":"+108,2","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."},
++{"key":"f7cfa53a53efd61e","at":"+122,7","box":"b","what":"Behind the guided student demo's switch, off: at a step whose answer box is out of sight the page is scrolled to it once, on a laptop only. In no built file a visitor fetches."}
 +]
 diff --git a/src/components/demo/firstFive/FirstFiveGuide.jsx b/src/components/demo/firstFive/FirstFiveGuide.jsx
-index 7cfbfc46b..a2d16b22c 100644
+index 7cfbfc46b..6fa6386d6 100644
 --- a/src/components/demo/firstFive/FirstFiveGuide.jsx
 +++ b/src/components/demo/firstFive/FirstFiveGuide.jsx
 @@ -9,19 +9,22 @@ import { FIRST_FIVE_STEPS, FIRST_FIVE_WORDS } from '../../../demo/firstFive/firs
@@ -53,10 +53,24 @@ index 7cfbfc46b..a2d16b22c 100644
  
  /** Is the target really in sight? A part scrolled under the page's own bars gets no ring over them. The card may be over it. */
  const inSight = ({ left, top, right, bottom }, selectors) => {
-@@ -32,6 +35,17 @@ const inSight = ({ left, top, right, bottom }, selectors) => {
+@@ -32,6 +35,31 @@ const inSight = ({ left, top, right, bottom }, selectors) => {
    });
  };
  
++export const NOT_SEEN_YET = Object.freeze({ place: '', still: 0, seen: false, bring: false });
++
++/**
++ * An open hint can push what to press out of sight. It is brought back once, when the step opens on it hidden and the
++ * page has settled: never after it has been seen, nor once the visitor has scrolled. Only where the card has a column
++ * of its own: on a phone it would then lie over the work.
++ */
++export const sightAfter = (was, { shown, ringed, place, column }) => {
++  const still = place === was.place ? was.still + 1 : 0;
++  const seen = was.seen || ringed;
++  const bring = shown && column && !seen && still >= SETTLED;
++  return { place, still, seen: seen || bring, bring };
++};
++
 +/** No further than it must: the hint stays in sight above the box, with room for the ring under it. */
 +const bringIn = (element) => {
 +  const was = element.style.scrollMarginBlock;
@@ -71,7 +85,7 @@ index 7cfbfc46b..a2d16b22c 100644
  const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
  
  /**
-@@ -47,7 +61,7 @@ export const placeGuideCard = ({ target, near = null, keep = null, corner: keeps
+@@ -47,7 +75,7 @@ export const placeGuideCard = ({ target, near = null, keep = null, corner: keeps
    const clampLeft = (left) => Math.max(EDGE, Math.min(left, view.width - width - EDGE));
    const clampTop = (top) => Math.max(EDGE, Math.min(top, view.height - height - EDGE));
    const corner = at(view.width - width - EDGE, view.height - height - EDGE);
@@ -80,17 +94,12 @@ index 7cfbfc46b..a2d16b22c 100644
    const choices = [
      nearIsColumn && at(near.left, Math.max(EDGE, near.bottom + GAP)),
      keepsToCorner && corner,
-@@ -71,21 +85,41 @@ export default function FirstFiveGuide({ guide, onNext, onSkip }) {
+@@ -71,21 +99,33 @@ export default function FirstFiveGuide({ guide, onNext, onSkip }) {
    useLayoutEffect(() => {
      let frame;
      let last = '';
-+    let place = '';
-+    // An open hint can push what to press out of sight. It is brought back once, when the step opens on it hidden:
-+    // never after it has been seen, nor once the visitor has scrolled. Only where the card has a column of its own:
-+    // on a phone it would then lie over the work.
-+    let still = 0;
-+    let seen = false;
-+    const visitorScrolls = () => { seen = true; };
++    let sight = NOT_SEEN_YET;
++    const visitorScrolls = () => { sight = { ...sight, seen: true }; };
      const measure = () => {
        const card = cardRef.current?.getBoundingClientRect();
        if (card) {
@@ -104,11 +113,8 @@ index 7cfbfc46b..a2d16b22c 100644
 +        const nearBox = near ? boxOf([near]) : null;
 +        const next = { ring, card: placeGuideCard({ target: ring, near: nearBox, keep: near ? boxOf(TOOLS) : null, corner, card, view }) };
          const key = JSON.stringify(next);
-+        const where = JSON.stringify([key, target]);
-+        still = where === place ? still + 1 : 0;
-+        place = where;
-+        if (ring) seen = true;
-+        if (part && !seen && still === SETTLED && isColumn(nearBox, card)) { seen = true; bringIn(part.element); }
++        sight = sightAfter(sight, { shown: Boolean(part), ringed: Boolean(ring), place: JSON.stringify([key, target]), column: isColumn(nearBox, card) });
++        if (sight.bring) bringIn(part.element);
          if (key !== last) { last = key; setSpot(next); }
        }
        frame = requestAnimationFrame(measure);
@@ -164,3 +170,30 @@ index 031640784..fb2dc2cac 100644
    const submit = page.getByRole('button', { name: /^Submit/ }).locator('visible=true').first();
    const type = async (value) => { await field.click(); await page.keyboard.press('Control+A'); await page.keyboard.type(value); await submit.click(); };
    await type('29');
+diff --git a/tests/platform/demoStudentFirstFive.test.mjs b/tests/platform/demoStudentFirstFive.test.mjs
+index f3f7da092..18721daa1 100644
+--- a/tests/platform/demoStudentFirstFive.test.mjs
++++ b/tests/platform/demoStudentFirstFive.test.mjs
+@@ -231,3 +231,22 @@ test('the card covers neither what it points at nor the question\'s Submit', asy
+   // A corner step keeps its corner while it is free.
+   assert.deepEqual([at({ target: box(850, 160, 110, 45), corner: true }).left], [1366 - 276 - 12]);
+ });
++
++test('what to press is brought into sight once, and a visitor is never pulled back to it', async () => {
++  const { NOT_SEEN_YET, sightAfter } = await server.ssrLoadModule('/src/components/demo/firstFive/FirstFiveGuide.jsx');
++  const hidden = { shown: true, ringed: false, place: 'a', column: true };
++  // Frame after frame of the same page: in which frames it is brought in.
++  const brought = (frames, from = NOT_SEEN_YET) => {
++    let sight = from;
++    return frames.flatMap((frame, index) => { sight = sightAfter(sight, frame); return sight.bring ? [index] : []; });
++  };
++  const many = (frame, count = 200) => Array.from({ length: count }, () => frame);
++
++  assert.deepEqual(brought(many(hidden)), [20], 'once, when nothing has moved for 20 frames');
++  assert.deepEqual(brought(Array.from({ length: 200 }, (_, index) => ({ ...hidden, place: `${index}` }))), [], 'not while the page moves');
++  assert.deepEqual(brought([...many(hidden, 15), ...many({ ...hidden, place: 'b' })]), [35], 'counted again from the last move');
++  assert.deepEqual(brought(many({ ...hidden, column: false })), [], 'not on a phone');
++  assert.deepEqual(brought(many({ ...hidden, shown: false })), [], 'not when it is not on the page');
++  assert.deepEqual(brought([{ ...hidden, ringed: true, place: 'seen' }, ...many(hidden)]), [], 'not once it has been seen');
++  assert.deepEqual(brought(many(hidden), { ...NOT_SEEN_YET, seen: true }), [], 'not once the visitor has scrolled');
++});
