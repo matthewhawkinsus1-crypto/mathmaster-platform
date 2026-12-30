@@ -6,6 +6,7 @@
 
 1. Merge one set onto the other. Five files conflict, four of them ledger records. Take the copies in [`resolved/`](resolved/): `toolDraftRender.mjs.txt` is `tests/platform/helpers/toolDraftRender.mjs`; the others go under `docs/plans/switch-ledger/functions/`: `lib/mathPath`, `lib/secureItems`, `shared/submissionIngestion` and `shared/serverGrading/blankRules`. The tree is then `40283c36c704e676bd55f7e1c07c3de811c27d49`.
 2. `git am` the two patches here.
+3. If the Geometry and Precalculus set went in without its 27 and 28, `git am --3way` them now: both apply, the ledger passes, and the tree is `74cbf8e9e134a59670960b0e0da95522b84f2ac4`. The tree in step 1 is with 1 to 26.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|

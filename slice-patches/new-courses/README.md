@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 26 patches, in order
+# Geometry and Precalculus: 28 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 26. Applied in order, they give the last tree below.
-- They merge onto the launch line's tip of 30 December (`d84b42b9a`) with no conflict. No tests were run on that merged tree.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 28. Applied in order, they give the last tree below.
+- **27 and 28 are new since `6d81dfd37`:** the note above each proof, and the ledger count with it. 1 to 26 are the same files.
+- 1 to 26 merge onto the launch line's tip of 30 December (`d84b42b9a`) with no conflict. No tests were run on that merged tree.
 - With "an unfinished answer uses no try" as well: [the joining folder](../new-courses-and-unfinished-answer/README.md).
 
 | # | What it does | Commit | Tree | sha256 of the file |
@@ -34,6 +35,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 24 | Sine and cosine graphs, behind NEW_COURSES | `b1db3162a05efaa7a6a8a2ea4d97484a9bd4131a` | `d86811af49fbaba3b09d16e3370788247e1285ed` | `fc37622b5ca64da93e8f16551850c39586e314d0bc6b0790331456ffb9fc0e7f` |
 | 25 | The numbers on a phone's grid are 12 px or more | `45e8c2c6b1692a2fbb197421b8b23ea42ea25515` | `03e83b0b3d9ce8c1da380ef7aa09b92a357ccd9a` | `214a11223791850f2e26f5370031d7fe047b17a79fdd7207ad506f723447069e` |
 | 26 | Geometry and Precalculus: the switch ledger counted over the whole set | `7ba20a0c1ff14ab62f48678e3e97309ad3a8237d` | `d4becc87306968ee6ca5a289746d4f2c70014f96` | `4b054a37556009cc86675bbe12ec22deed32686fadf867b9ceee0e21bb154ba4` |
+| 27 | Geometry: Pre-Flight says to check each proof before it is assigned | `2e8f6657a5e9ffbcba4ebc647e469988ff8eb870` | `a8cd4bd6141c4bb6c3c214fa28332cf86e9f665c` | `b2919cf623005c208ff62b1e31914e57e8cf3bcd61666d4ea175d7539859c925` |
+| 28 | New courses: the switch ledger counted over the whole set, with the note above each proof | `96b8772ff2ad9834153c49c4d8d6d7a8c57d0330` | `e23dd5a43c11b5c8449f187f7c9c357815328cff` | `902580e13dcd428d59c6e80a832051d53666f332bdc5f976355ccd9180482570` |
 
 ## What is not as the audits read it
 
@@ -47,19 +50,21 @@ Everything not named here is the audited code, moved.
 6. **GEOMETRY-A-TESTS** (2) is in the set. The stack it was cut from had left it out.
 7. **Two graph questions with thousands on the axis** had no wrong-answer case and were not known to the worksheet check. Both added (25).
 
+8. **The note above each proof** (27) is new to both audits. The owner approved its words (Q714). In Pre-Flight's preview, above each proof: "Check this proof before you assign it. Students get credit only for the steps saved in this question. If a student uses a correct step that is not saved, it does not count." Students never see it.
+
 ## Checks
 
 | Check | Result |
 |---|---|
-| Switches off, built, after each of the 25 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
+| Switches off, built, after each of 1 to 25 and after 27 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
 | Switches on, built | student Home 651.4 KB (limit 693.0), teacher Home 774.9 KB (limit 809.3) |
-| Switch ledger | exit 0 for each patch against the one below, and over the whole set with 26 |
+| Switch ledger | exit 0 for each patch against the one below, over 1 to 26, and over the whole set |
 | The set's own tests, on each patch's own tree | all pass |
 | Planted faults, where the recut changed code | 4 of 4 red |
 | Lint | exit 0 |
 | Browser, courses on | Shapes, Proof Builder, exact answers, Unit Circle, piecewise graphs, waves, diagram looks: all pass. Printed worksheet: 40 questions, student 38 pages, answer key 37, teacher copy 37, nothing cut off |
-| Full platform suite, patch 26 | to run |
-| CI job `polish-screens`, patch 26 | to run |
+| Full platform suite, patch 28 | to run |
+| CI job `polish-screens`, patch 28 | to run |
 | Database emulator tests | not run: this container has no emulator |
 
 ## Waits for the owner

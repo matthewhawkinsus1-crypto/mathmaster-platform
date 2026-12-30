@@ -1,0 +1,210 @@
+From 9b58051451ecf6f16fe8e5c92e315e7c46041a55 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 11:01:39 +0000
+Subject: [PATCH] A hint when the brackets round a negative number are missing
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../notes/negative-brackets-hint.md           |  9 ++++
+ .../platform/language/packs/esSupport.js.json |  1 +
+ .../feedback/genericMissChecks.js.json        |  8 +++
+ src/platform/language/packs/esSupport.js      |  2 +
+ .../supports/feedback/genericMissChecks.js    | 21 ++++++++
+ tests/platform/feedbackThatTeaches.test.mjs   |  1 +
+ tests/platform/negativeBracketsHint.test.mjs  | 49 +++++++++++++++++++
+ 7 files changed, 91 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/negative-brackets-hint.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/feedback/genericMissChecks.js.json
+ create mode 100644 tests/platform/negativeBracketsHint.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/negative-brackets-hint.md b/docs/plans/switch-ledger/notes/negative-brackets-hint.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b7a83e0cf61fcae0c8d4defaaeaddab07a52407
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/negative-brackets-hint.md
+@@ -0,0 +1,9 @@
++# A hint when the brackets round a negative number are missing
++
++Box **a**, visible to students. The owner's yes to the hint: Q714, as the lead passed it on. The exact words wait for the lead's answer, so the patch is held until then.
++
++A student who types -2^n where (-2)^n is right is marked wrong, as before. They now read: "Check your brackets. Without them, the power goes with the number only, not with the minus sign." It shows where the platform already tells a student about the form of an answer: an ordinary assignment question whose feedback is open. My Math Path, a Test and Corrections are unchanged.
++
++No mark changes, and nothing new is saved. As for every such message, the next try after it counts as made with help.
++
++Held by `tests/platform/negativeBracketsHint.test.mjs` and `tests/platform/feedbackThatTeaches.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
+index 21502a208431a49884ef6fb9f44f667a15702961..31a968574460aa8a3877b740912240bede710627 100644
+--- a/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
++++ b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
+@@ -42,6 +42,7 @@
+ {"key":"6811f66314a14243","at":"+502,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['If every rate you find is the same, the rate of change is constant; if any two differ, it is not.', 'Si todas las razones de cambio que"},
+ {"key":"68c6d01f3e2e89c6","at":"+1926,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['In {1}, {2} is both inside and outside brackets.', 'En {1}, {2} está dentro y fuera de los paréntesis.'],"},
+ {"key":"6c85a0e08292cf5b","at":"+439,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['Your graph is {1}, where {2} is the parent cubic function {3}.', 'Tu gráfica es {1}, donde {2} es la función cúbica madre {3}.'],"},
++{"key":"71f5791e2fb6ef31","at":"+112,2","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
+ {"key":"75ba6e59c26cb8e4","at":"+486,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['In ({1} ∘ {2}), {3} acts on the input first and {4} acts on g’s output; in ({5} ∘ {6}) the order is reversed.', 'En ({1} ∘ {2}), {3} ac"},
+ {"key":"75e2f240757ca332","at":"+444,0","box":"a","what":"Platform words: -  ['Work from the graph of {1}: positive means the graph is above the x-axis and negative means below it, written with x-values.', 'Trabaja"},
+ {"key":"785f8100f19fd008","at":"+1790,0","box":"a","what":"Platform words: -  ['Check your pair in both {1} and {2}: it has to make each one true.', 'Comprueba tu par en {1} y en {2}: tiene que hacer verdadera cada "},
+diff --git a/docs/plans/switch-ledger/src/platform/supports/feedback/genericMissChecks.js.json b/docs/plans/switch-ledger/src/platform/supports/feedback/genericMissChecks.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..93cb536b95d02f488774460f7aafb79ae960727c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/feedback/genericMissChecks.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"088a0bacc55cb18e","at":"+23,2","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
++{"key":"19bf67c353ac9be3","at":"+53,2","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
++{"key":"36a28feffde9c4d7","at":"+198","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
++{"key":"a1c0d09b632d4c2a","at":"+177,12","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
++{"key":"b9cc5f29e98e701c","at":"+137,3","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
++{"key":"ea08bd98bdab02f6","at":"+114","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"}
++]
+diff --git a/src/platform/language/packs/esSupport.js b/src/platform/language/packs/esSupport.js
+index 1f7767c4157469ff38d0b8a7f03af2cbe0c582aa..346a9ea5910e71084d18ee48c4c9190267a291d7 100644
+--- a/src/platform/language/packs/esSupport.js
++++ b/src/platform/language/packs/esSupport.js
+@@ -109,6 +109,8 @@ const missMessages = [
+   // A square bracket on ∞ (tgp-u1-2): the generic check and the number line's
+   // own message (intervalMath.mjs INFINITY_BRACKET_MESSAGE).
+   ['Infinity always takes a round bracket.', 'El infinito siempre lleva paréntesis, nunca corchete.'],
++  ['Check your brackets.', 'Revisa tus paréntesis.'],
++  ['Without them, the power goes with the number only, not with the minus sign.', 'Sin ellos, el exponente se aplica solo al número, no al signo menos.'],
+ ];
+ 
+ // --- The attempt outcome (QuestionEngine attemptOutcomeText, closedAttemptText)
+diff --git a/src/platform/supports/feedback/genericMissChecks.js b/src/platform/supports/feedback/genericMissChecks.js
+index 3dd97226be9ac1f49f8b65354f80f058eb9cff26..af80aee431140c2163f10478b2c4e4229e1b4ef2 100644
+--- a/src/platform/supports/feedback/genericMissChecks.js
++++ b/src/platform/supports/feedback/genericMissChecks.js
+@@ -20,6 +20,8 @@
+  *   interval-infinity-bracket
+  *                        interval notation with a square bracket on ∞,
+  *                        `[-1, ∞]`, which is never right (tgp-u1-2)
++ *   negative-brackets    -2^n for (-2)^n: the key without the brackets round
++ *                        its negative number (the owner's Q714)
+  *
+  * Each message names the likely error and NEVER the answer: they are fixed
+  * text, and no number from the question reaches them.
+@@ -48,6 +50,8 @@ import {
+   squareBracketOnInfinity,
+ } from '../../../../functions/shared/toolMath/intervalNumberLine/intervalMath.mjs';
+ 
++import { matchesAnyAnswer } from '../../../../functions/shared/answerUtils.mjs';
++
+ const EPSILON = 1e-9;
+ const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= EPSILON * Math.max(1, Math.abs(a), Math.abs(b));
+ 
+@@ -107,6 +111,7 @@ export const GENERIC_MISS_MESSAGES = Object.freeze({
+   'sign-flipped': 'Your answer has the right size but the opposite sign. Look for a step where a negative sign was dropped or added — especially when subtracting or moving a term.',
+   reciprocal: 'Your answer looks like it is upside down — the numerator and denominator may have traded places. Check which quantity goes on top.',
+   'not-simplified': 'Your value is right, but it is not in simplest form. Divide the numerator and denominator by their greatest common factor.',
++  'negative-brackets': 'Check your brackets. Without them, the power goes with the number only, not with the minus sign.',
+ });
+ 
+ /*
+@@ -129,6 +134,9 @@ export const OPEN_ITEM_CHECKS = Object.freeze([
+   // A rule of the notation, true of every interval: it names no value and no
+   // move toward one, only the bracket ∞ takes.
+   'interval-infinity-bracket',
++  // A rule of the notation too: how a power reads without brackets. It is said
++  // only of a -2^n the student typed.
++  'negative-brackets',
+ ]);
+ 
+ // What a math box gives (\le, \infty, \cup), as the interval readers' text.
+@@ -166,6 +174,18 @@ export const notationMiss = (student, expected) => {
+   return sameIntervals(asked, intervals) ? 'inequality-right-value' : 'inequality-asked';
+ };
+ 
++// A negative number in brackets under a power, and the times sign before it.
++const BRACKETED_BASE = /(\*|\\cdot|\\times)?\(-(\d+(?:\.\d+)?)\)(?=\^)/g;
++/** Is this the key with the brackets round a negative base left out: -2^n for (-2)^n, 3-2^n or 3*-2^n for 3(-2)^n? */
++export const droppedNegativeBrackets = (student, expected) => {
++  const key = stripMath(expected);
++  const typed = stripMath(student);
++  if (![...key.matchAll(BRACKETED_BASE)].some(([, , base]) => typed.includes(`-${base}^`))) return false;
++  return ['$1-$2', '-$2', '*-$2'].map((without) => key.replace(BRACKETED_BASE, without).replace(/(^|[=(+])\*/g, '$1'))
++    // An odd whole power is the same number either way: that is not the mistake.
++    .some((dropped) => !matchesAnyAnswer(dropped, [key]) && matchesAnyAnswer(typed, [dropped]));
++};
++
+ export const genericMissCheck = ({ student, expected, open = true } = {}) => {
+   // Open (attempts left) unless the caller says the item has closed — and an
+   // open item gets nothing but a form miss, whichever check would have fired.
+@@ -175,6 +195,7 @@ export const genericMissCheck = ({ student, expected, open = true } = {}) => {
+   try {
+     const notation = notationMiss(student, expected);
+     if (notation) return result(notation);
++    if (droppedNegativeBrackets(student, expected)) return result('negative-brackets');
+     const studentPair = readPair(student);
+     const expectedPair = readPair(expected);
+     if (studentPair && !expectedPair && readNumber(expected)) return result('point-for-value');
+diff --git a/tests/platform/feedbackThatTeaches.test.mjs b/tests/platform/feedbackThatTeaches.test.mjs
+index e61fb648c5782bda7b316894bbd45afda84843a8..18b3e18c41cde8b1a4d8c2e724be2cba92035f81 100644
+--- a/tests/platform/feedbackThatTeaches.test.mjs
++++ b/tests/platform/feedbackThatTeaches.test.mjs
+@@ -190,6 +190,7 @@ test('2. while attempts are left, a miss a generic check explains looks exactly
+     { answer: '(2, 5)', misses: { 'coordinates-swapped': '(5, 2)', 'sign-flipped': '(-2, -5)', 'value-for-point': '2', none: '(1, 1)' } },
+     { answer: '(-\\infty, -3]', misses: { 'interval-notation-right-value': 'x \\le -3', 'interval-notation-asked': 'x \\le -4', 'interval-infinity-bracket': '[-\\infty, -3]', none: '(-\\infty, -4]' } },
+     { answer: 'x \\le -3', misses: { 'inequality-right-value': '(-\\infty, -3]', 'inequality-asked': '(-\\infty, -4]', none: 'x \\le -4' } },
++    { answer: '3(-2)^n', misses: { 'negative-brackets': '3\\cdot-2^{n}', none: '3(2)^n' } },
+   ];
+   const fired = new Set();
+   for (const attemptFeedback of [undefined, ['Look again at your work.', 'Try a different approach.']]) {
+diff --git a/tests/platform/negativeBracketsHint.test.mjs b/tests/platform/negativeBracketsHint.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bac3f29a2a2aa48537d9e69e755511a67529cdd7
+--- /dev/null
++++ b/tests/platform/negativeBracketsHint.test.mjs
+@@ -0,0 +1,49 @@
++// `-2^n` typed where `(-2)^n` is right: the answer stays wrong, and the student
++// is told how a power reads without brackets (the owner's Q714). Asked through
++// the assignment's own grader, so a hint is never tested on an answer it marks right.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { gradeQuestionResponse } from '../../functions/shared/serverGrading/questionResponseGrading.mjs';
++import { diagnoseMiss } from '../../src/platform/supports/feedback/missDiagnosis.js';
++import { droppedNegativeBrackets } from '../../src/platform/supports/feedback/genericMissChecks.js';
++import { missFeedback } from '../../src/platform/supports/feedback/attemptFeedbackPlan.js';
++
++const WORDS = 'Check your brackets. Without them, the power goes with the number only, not with the minus sign.';
++const said = (answer, typed, { attemptsLeft = true, field = {} } = {}) => {
++  const question = { type: 'multiAnswer', prompt: 'Write the rule.', answerFields: [{ id: 'a', label: 'a', type: 'expression', answer, ...field }] };
++  const grading = gradeQuestionResponse({ question, response: { kind: 'fields', type: 'multiAnswer', value: '', fields: [{ id: 'a', value: typed, isComplete: true }] } });
++  assert.deepEqual([grading.graded, grading.isCorrect], [true, false], `${typed} for ${answer} is marked wrong`);
++  const diagnosis = diagnoseMiss({ question, grading, attemptsLeft });
++  return missFeedback({ question, attemptNumber: 1, diagnosis, parts: grading.parts })?.message ?? null;
++};
++
++test('the key without the brackets round its negative number hears the rule, with tries left and after the last', () => {
++  for (const [answer, ...typed] of [
++    ['(-2)^n', '-2^n', '-2^{n}', '− 2^n'],
++    ['\\left(-2\\right)^{n}', '-2^n'],
++    ['(-2)^2', '-2^2', '-2^{2}'],
++    ['3(-2)^n', '3-2^n', '3*-2^n', '3\\cdot-2^{n}'],
++    ['3*(-2)^(n-1)', '3-2^{n-1}', '3*-2^{n-1}'],
++    ['5+(-2)^n', '5-2^n', '5+-2^n'],
++    ['y=(-3)^x', 'y=-3^x'],
++    ['(-0.5)^t', '-0.5^t'],
++  ]) for (const attempt of typed) for (const attemptsLeft of [true, false]) assert.equal(said(answer, attempt, { attemptsLeft }), WORDS, `${attempt} for ${answer}, tries left: ${attemptsLeft}`);
++});
++
++test('nothing else hears it', () => {
++  for (const [answer, ...typed] of [
++    ['(-2)^n', '2^n', '-3^n', '(-3)^n', '-2^m', '-2n'],
++    // Its own brackets are there: what is wrong is elsewhere.
++    ['3(-2)^n', '2(-2)^n', '-3(-2)^n'],
++    // The value alone, with no power typed: nothing shows where it came from.
++    ['(-2)^2', '-4'],
++    // The other way round is another mistake.
++    ['-2^n', '(-2)^n'],
++    // An odd power is the same without them, so that is not what is wrong.
++    ['x+(-2)^3', 'y-2^3'],
++  ]) for (const attempt of typed) assert.notEqual(said(answer, attempt), WORDS, `${attempt} for ${answer}`);
++  // An odd power is the same number without them: never named, whatever a question's own form rule says of it.
++  assert.deepEqual([droppedNegativeBrackets('x-2^3', 'x+(-2)^3'), droppedNegativeBrackets('x-2^4', 'x+(-2)^4')], [false, true]);
++  assert.notEqual(said('(-2)^n', '-2^n', { field: { inputProfile: 'choice', options: ['(-2)^n', '-2^n', '2^n'] } }), WORDS, 'a picked option is told nothing about the key');
++});
+-- 
+2.43.0
+

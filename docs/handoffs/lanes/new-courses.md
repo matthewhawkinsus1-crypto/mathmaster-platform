@@ -85,7 +85,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
   - **It needs the owner's word.** On 4 November 2026 the owner decided "The response checkpoint's grading imports stay" (`NOVEMBER_BUILD_2026-11.md`, line 19). The lead has been told, twice.
   - The code that saves a student's answer must stay in the first load (the owner's call, held by `firstLoadStudentScreens.test.mjs`); this would not change that.
 
-- **No word about brackets:** once `-2^n` is marked wrong for the key `(-2)^n`, a student with tries left reads only "Not quite", unless the question's author wrote more. A sentence about the brackets would help; its words would need the owner's yes.
+- **30 December:** the note above each proof (Q714) is patches 27 and 28 of `slice-patches/new-courses/`. The brackets hint (Q714) is built in `slice-patches/brackets-hint/` and held until the lead has said yes to its words.
+- **No word about brackets** (now built, see the line above)**:** once `-2^n` is marked wrong for the key `(-2)^n`, a student with tries left reads only "Not quite", unless the question's author wrote more. A sentence about the brackets would help; its words would need the owner's yes.
 - **Refused although right, on main (24 December):** `1.5^t*80` for `80(1.5)^t`.
 - **Before the courses are turned on (audit eight):** no workflow runs `diagramLooks.mjs`, `planeFigures.mjs` or `proofBuilder.mjs` (nor `exactAnswers.mjs` or `newCourseWorksheet.mjs`). They should be in CI by then: NEW-COURSES-BROWSER-CHECKS does it.
 - An exact answer ending "where n is an integer." with a full stop, in brackets or with a capital was "not read" (audit ten). Made in PRECALCULUS-E3-ENDINGS. "n is a whole number" stays unread on purpose: whole numbers start at 0.
