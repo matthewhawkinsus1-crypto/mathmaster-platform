@@ -135,10 +135,15 @@ Running here: the test files (168 and more) that read the bank, the drafts or th
 
 Tree `a03d0ee31f2b` to `dc46d0947a52`, rebuilt here. One family, `5A_v2_distribution`; only its number ranges and its version change. Over 1,000 draws of each version: before, the constant was 0 in 65 and 87, and the number in front was 1 in 73 of the first; after, none. My own solution of every draw agrees with its key, before and after. Its new test is red in three of four when the old bank is put back; the fourth guards a fault that version never had. The ledger asks for six boxes, all expected: the version, three ranges and two of the release identity. They are the joiner's to write. The whole suite is owed.
 
-## The ledger helper `rebuild.mjs`: NOT TRUSTED yet
+## The ledger helper `rebuild.mjs`: TRUSTED at `5d8a8d11af60`, with one false stop to mend
 
-**Second round, `49576919947b` (`10c20bf32`):** the same faults planted again. It now stops 20 of the 22 with no box, and a clean patch still ends at 0. **Three things still get past,** and the lane has them: a line beginning `++` written by the release builder; an open box of someone else's on the base; and, planted new this round, a family's hints deleted or emptied in the bank and in its drafts together. The table below is the first round.
+`254dbf3bc` on `claude/lane-t15-hints`. **When this version ends at 0, it can be believed.** All 28 planted faults stop it with no box: the first 22, and six new ones (hints deleted, or emptied, in bank and drafts together; a key written twice; a bank that is a link; a hint moved down to one version; a server file made runnable). Two clean patches end at 0. The lane's own test passes here, 28 of 28.
 
+**The false stop: it refuses the Algebra II cut, which is clean.** In `2B_v2_table-reflection-write` one version's own hint was taken out so that it takes its family's. The script calls that "a version had a hint and has none". The generator gives such a version the family's hint. Cure: compare `variant.supportHints ?? family.supportHints`. Tried on a copy: the Algebra II cut ends at 0 with the same release as before, and the four plants about missing hints still stop. The SAT cut ends at 0 on the helper as it is.
+
+It does not read lesson files, tests or documents, on purpose. Those are for a person.
+
+### The rounds before
 
 Asked by the lanes lead, 30 December 2026. `1d471c27b1be` on `claude/lane-t15-hints` at `f18d26faf`. It should write a switch-ledger box only for hint and version changes in a bank, and for the release id, hash and time; anything else should stop it with no box.
 
@@ -162,4 +167,4 @@ The 11 it stopped: a prompt of a version, `supportHints` in a version's answer b
 
 I tried the first cure, `--no-renames`, the list of text and the whole number on a copy. Five of these faults were planted again and each stopped with no box; the lane's test still passes, 11 of 11. The other cures are not tried.
 
-**What this means for a cut already made:** on a clean patch with its true base the boxes are right. A lane's ledger at 0 is not proof by itself until the helper is mended.
+The second version, `49576919947b`, stopped 20 of the 22. The third, `051bc117306a`, stopped all 22, but boxed a key written twice.
