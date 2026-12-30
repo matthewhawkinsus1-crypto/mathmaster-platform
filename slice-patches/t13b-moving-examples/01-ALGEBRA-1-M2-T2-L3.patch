@@ -1,0 +1,368 @@
+From d133461fb9d82a0ea8bbae6e26afa7b39c3cf464 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:14:12 +0000
+Subject: [PATCH] Moving examples: Algebra 1, Module 2, Topic 2, Lesson 3
+
+22 examples for 44 of the lesson's questions and its Honors copy's. Left out:
+l3-cw-10 in both, which asks for the facts that any flat or upright line shows.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../algebra1/module2-t2-l3.js.json            |   3 +
+ .../movingExamples/algebra1/module2-t2-l3.js  | 334 ++++++++++++++++++
+ 2 files changed, 337 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l3.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l3.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l3.js.json
+new file mode 100644
+index 000000000..142ad5d41
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l3.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"56fb0ce840b04141","at":"+1,334 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l3.js b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l3.js
+new file mode 100644
+index 000000000..c05313746
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l3.js
+@@ -0,0 +1,334 @@
++// Algebra 1, Module 2, Topic 2, Lesson 3: slopes of perpendicular, horizontal and vertical lines. `a` is the lesson, `h` its Honors copy.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { from, doing, gives }, keeps, ...words, ...more });
++const both = (...ids) => ids.flatMap((id) => [`a:l3-${id}`, `h:l3-${id}`]);
++// The slope of a perpendicular line, m, from the slope that is given.
++const turned = (slope, doing, m, say, decir) => line(`${slope} \\cdot m = -1`, doing, `m = ${m}`, 'solutions', w(say, 'The slopes of two perpendicular lines multiply to -1.', decir, 'Las pendientes de dos rectas perpendiculares dan -1 al multiplicarse.'));
++
++export default {
++  lessons: {
++    a: 'algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json',
++    h: 'algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json',
++  },
++  plans: [
++    {
++      id: 'rotate-a-point',
++      covers: both('wu-1'),
++      problem: 'Point $P$ is at $(3, 7)$. Turn it counterclockwise about the origin by $90$, $180$ and $270$ degrees.',
++      es: { problem: 'El punto $P$ está en $(3, 7)$. Gíralo alrededor del origen en sentido contrario al reloj $90$, $180$ y $270$ grados.', answer: '$(-7, 3)$, luego $(-3, -7)$, luego $(7, -3)$.' },
++      steps: [
++        { plane: { points: [[3, 7]], on: ['3y = 7x'], arrows: [[[0, 0], [3, 7]]] }, ...w('Go 3 to the right and 7 up. That is $P$.', 'The arrow from the origin is what turns.', 'Ve 3 a la derecha y 7 hacia arriba. Ese es $P$.', 'La flecha desde el origen es lo que gira.') },
++        { plane: { points: [[-7, 3]], on: ['7y = -3x'], arrows: [[[0, 0], [-7, 3]]] }, ...w('One quarter turn: 7 to the left and 3 up.', 'What was up is now to the left. What was to the right is now up.', 'Un cuarto de giro: 7 a la izquierda y 3 hacia arriba.', 'Lo que iba hacia arriba va a la izquierda. Lo que iba a la derecha va hacia arriba.') },
++        { plane: { points: [[-3, -7]], on: ['3y = 7x'], arrows: [[[0, 0], [-3, -7]]] }, ...w('Another quarter turn: 3 to the left and 7 down.', 'This is a half turn from $P$, so both signs are the opposite.', 'Otro cuarto de giro: 3 a la izquierda y 7 hacia abajo.', 'Es medio giro desde $P$, así que los dos signos son los opuestos.') },
++        { plane: { points: [[7, -3]], on: ['7y = -3x'], arrows: [[[0, 0], [7, -3]]] }, ...w('One more quarter turn: 7 to the right and 3 down.', 'It ends straight across the origin from the first turn.', 'Un cuarto de giro más: 7 a la derecha y 3 hacia abajo.', 'Termina al otro lado del origen, frente al primer giro.') },
++      ],
++      proof: 'words',
++      because: 'a counterclockwise quarter turn sends (x, y) to (-y, x): (3, 7), (-7, 3), (-3, -7), (7, -3)',
++      answer: '(-7, 3), (-3, -7), (7, -3)',
++      answerSays: '$(-7, 3)$, then $(-3, -7)$, then $(7, -3)$.',
++    },
++    {
++      id: 'slopes-after-each-turn',
++      covers: both('wu-2'),
++      problem: 'A segment goes from the origin to $(3, 7)$. Quarter turns take its end to $(-7, 3)$, then $(-3, -7)$. Find the three slopes.',
++      es: { problem: 'Un segmento va del origen a $(3, 7)$. Los cuartos de giro llevan su extremo a $(-7, 3)$ y luego a $(-3, -7)$. Halla las tres pendientes.', answer: 'Las pendientes son $\\frac{7}{3}$, $-\\frac{3}{7}$ y $\\frac{7}{3}$. Compáralas.' },
++      steps: [
++        line('\\frac{7 - 0}{3 - 0}', '\\frac{7}{3}', '\\frac{7}{3}', 'value', w('Before any turn: the change in $y$ over the change in $x$.', 'The segment starts at the origin, so its end gives both changes.', 'Antes de girar: el cambio en $y$ entre el cambio en $x$.', 'El segmento empieza en el origen, así que su extremo da los dos cambios.')),
++        line('\\frac{3 - 0}{-7 - 0}', '\\frac{3}{-7}', '-\\frac{3}{7}', 'value', w('After one quarter turn.', 'The two numbers traded places, and one sign changed.', 'Después de un cuarto de giro.', 'Los dos números cambiaron de lugar, y cambió un signo.')),
++        line('\\frac{-7 - 0}{-3 - 0}', '\\frac{-7}{-3}', '\\frac{7}{3}', 'value', w('After a half turn.', 'A negative divided by a negative is positive.', 'Después de medio giro.', 'Un negativo entre un negativo es positivo.')),
++      ],
++      proof: 'words',
++      because: 'each slope is the end point\'s y over its x: 7/3, 3/(-7), (-7)/(-3)',
++      answer: '7/3, -3/7, 7/3',
++      answerSays: 'The slopes are $\\frac{7}{3}$, $-\\frac{3}{7}$ and $\\frac{7}{3}$. Compare them.',
++    },
++    {
++      id: 'reciprocals',
++      covers: both('wu-3'),
++      problem: 'Find the reciprocal of $7$ and of $-\\frac{1}{9}$. Then find the negative reciprocal of $\\frac{6}{11}$.',
++      es: { problem: 'Halla el recíproco de $7$ y de $-\\frac{1}{9}$. Luego halla el recíproco negativo de $\\frac{6}{11}$.', answer: '$\\frac{1}{7}$, $-9$ y $-\\frac{11}{6}$.' },
++      steps: [
++        line('7', '7 = \\frac{7}{1}', '7 \\cdot \\frac{1}{7} = 1', 'true', w('Write 7 as 7 over 1. Turn it over.', 'A number times its reciprocal is 1.', 'Escribe 7 como 7 sobre 1. Dale la vuelta.', 'Un número por su recíproco es 1.')),
++        line('-\\frac{1}{9}', '-\\frac{9}{1} = -9', '-\\frac{1}{9} \\cdot (-9) = 1', 'true', w('Turn the fraction over. Keep its sign.', 'A negative times a negative is positive, so the product is 1 again.', 'Dale la vuelta a la fracción. Conserva su signo.', 'Un negativo por un negativo es positivo, así que el producto es 1 otra vez.')),
++        line('\\frac{6}{11}', '\\frac{6}{11} \\cdot \\frac{11}{6} = 1', '\\frac{6}{11} \\cdot \\left(-\\frac{11}{6}\\right) = -1', 'true', w('Turn it over. Then change the sign.', 'Negative reciprocals multiply to -1.', 'Dale la vuelta. Luego cambia el signo.', 'Los recíprocos negativos dan -1 al multiplicarse.')),
++      ],
++      proof: 'words',
++      because: '7 times 1/7 is 1; -1/9 times -9 is 1; 6/11 times -11/6 is -1',
++      answer: '1/7, -9, -11/6',
++      answerSays: '$\\frac{1}{7}$, $-9$ and $-\\frac{11}{6}$.',
++    },
++    {
++      id: 'a-line-and-its-quarter-turn',
++      covers: both('cw-1'),
++      problem: 'The line $y = \\frac{2}{5}x - 4$ makes a quarter turn about $(0, -4)$. Find the slope and the equation of its image.',
++      es: { problem: 'La recta $y = \\frac{2}{5}x - 4$ da un cuarto de giro alrededor de $(0, -4)$. Halla la pendiente y la ecuación de su imagen.', answer: 'La pendiente es $-\\frac{5}{2}$ y la imagen es $y = -\\frac{5}{2}x - 4$.' },
++      steps: [
++        { plane: { points: [[0, -4], [5, -2]], on: ['y = \\frac{2}{5}x - 4'], lines: ['y = \\frac{2}{5}x - 4'], arrows: [[[0, -4], [5, -4]], [[5, -4], [5, -2]]] }, ...w('From $(0, -4)$ go 5 right and 2 up.', 'That is the slope of the line, 2/5, drawn as two arrows.', 'Desde $(0, -4)$ ve 5 a la derecha y 2 hacia arriba.', 'Es la pendiente de la recta, 2/5, dibujada con dos flechas.') },
++        { plane: { points: [[-2, 1]], on: ['y = -\\frac{5}{2}x - 4'], lines: ['y = -\\frac{5}{2}x - 4'], arrows: [[[0, -4], [0, 1]], [[0, 1], [-2, 1]]] }, ...w('Turn both arrows: now 5 up and 2 left.', 'The center of the turn stays where it is.', 'Gira las dos flechas: ahora 5 hacia arriba y 2 a la izquierda.', 'El centro del giro se queda en su lugar.') },
++        line('\\frac{1 - (-4)}{-2 - 0}', '\\frac{5}{-2}', '-\\frac{5}{2}', 'value', w('Find the slope of the image.', 'The change in $y$ over the change in $x$.', 'Halla la pendiente de la imagen.', 'El cambio en $y$ entre el cambio en $x$.')),
++        line('\\frac{2}{5} \\cdot \\left(-\\frac{5}{2}\\right)', '-\\frac{2 \\cdot 5}{5 \\cdot 2}', '-\\frac{10}{10}', 'value', w('Multiply the two slopes.', 'The top and the bottom match. Think about what that makes.', 'Multiplica las dos pendientes.', 'Lo de arriba y lo de abajo coinciden. Piensa en cuánto da eso.')),
++        line('y = mx + b', 'y = -\\frac{5}{2}x + (-4)', 'y = -\\frac{5}{2}x - 4', 'words', w('Write the image with its slope and its $y$-intercept.', 'It still crosses the $y$-axis at -4, the center of the turn.', 'Escribe la imagen con su pendiente y su intersección con el eje $y$.', 'Todavía cruza el eje $y$ en -4, el centro del giro.'), { because: 'slope -5/2 and y-intercept -4 are put into y = mx + b' }),
++      ],
++      proof: 'words',
++      because: 'the image passes through (0, -4) and (-2, 1): slope 5/(-2), y-intercept -4',
++      answer: 'y = -5/2 x - 4',
++      answerSays: 'The slope is $-\\frac{5}{2}$, and the image is $y = -\\frac{5}{2}x - 4$.',
++    },
++    {
++      id: 'two-lines-from-their-points',
++      covers: both('cw-2'),
++      problem: 'Lines $R$ and $T$ cross at $(4, 6)$ at a right angle. $R$ passes through $(-8, 3)$ and $T$ through $(5, 2)$. Write both equations.',
++      es: { problem: 'Las rectas $R$ y $T$ se cruzan en $(4, 6)$ en ángulo recto. $R$ pasa por $(-8, 3)$ y $T$ por $(5, 2)$. Escribe las dos ecuaciones.', answer: '$R$ es $y = \\frac{1}{4}x + 5$ y $T$ es $y = -4x + 22$.' },
++      steps: [
++        line('\\frac{6 - 3}{4 - (-8)}', '\\frac{3}{12}', '\\frac{1}{4}', 'value', w('Find the slope of R from its two points.', 'The change in $y$ over the change in $x$.', 'Halla la pendiente de R con sus dos puntos.', 'El cambio en $y$ entre el cambio en $x$.')),
++        line('\\frac{2 - 6}{5 - 4}', '\\frac{-4}{1}', '-4', 'value', w('Find the slope of T from its two points.', 'Take the points in one order, top and bottom.', 'Halla la pendiente de T con sus dos puntos.', 'Toma los puntos en un mismo orden, arriba y abajo.')),
++        line('\\frac{1}{4} \\cdot (-4)', '\\frac{1 \\cdot (-4)}{4}', '-\\frac{4}{4}', 'value', w('Multiply the two slopes.', 'The top and the bottom match. Think about what that makes.', 'Multiplica las dos pendientes.', 'Lo de arriba y lo de abajo coinciden. Piensa en cuánto da eso.')),
++        line('6 = \\frac{1}{4}(4) + b', '6 = 1 + b', 'b = 5', 'solutions', w('Put the crossing point into R. Find $b$.', 'The crossing point is on both lines.', 'Pon el punto de cruce en R. Halla $b$.', 'El punto de cruce está en las dos rectas.')),
++        line('6 = -4(4) + b', '6 = -16 + b', 'b = 22', 'solutions', w('Put the crossing point into T. Find $b$.', 'Each line has its own $b$.', 'Pon el punto de cruce en T. Halla $b$.', 'Cada recta tiene su propia $b$.')),
++        { plane: { points: [[4, 6], [-8, 3], [5, 2]], on: [['y = \\frac{1}{4}x + 5', 'y = -4x + 22'], 'y = \\frac{1}{4}x + 5', 'y = -4x + 22'], lines: ['y = \\frac{1}{4}x + 5', 'y = -4x + 22'] }, ...w('Draw both lines.', 'They cross at $(4, 6)$ and make square corners.', 'Dibuja las dos rectas.', 'Se cruzan en $(4, 6)$ y forman esquinas cuadradas.') },
++      ],
++      proof: 'words',
++      because: 'R: slope 3/12, and 6 = 1 + b; T: slope (-4)/1, and 6 = -16 + b; each equation is true at both of its points',
++      answer: 'y = 1/4 x + 5 and y = -4x + 22',
++      answerSays: '$R$ is $y = \\frac{1}{4}x + 5$, and $T$ is $y = -4x + 22$.',
++    },
++    {
++      id: 'turn-a-point-with-numbers',
++      covers: both('cw-3'),
++      problem: 'Line $p$ passes through the origin and $(5, 2)$. Turn that point a quarter turn clockwise. What is the slope of the new line?',
++      es: { problem: 'La recta $p$ pasa por el origen y por $(5, 2)$. Da a ese punto un cuarto de giro en el sentido del reloj. ¿Cuál es la pendiente de la nueva recta?', answer: 'La nueva pendiente es $-\\frac{5}{2}$. Ahora haz lo mismo con letras.' },
++      steps: [
++        { plane: { points: [[5, 2]], on: ['y = \\frac{2}{5}x'], lines: ['y = \\frac{2}{5}x'], arrows: [[[0, 0], [5, 0]], [[5, 0], [5, 2]]] }, ...w('Draw line $p$: 5 right and 2 up.', 'Its slope is the up part over the right part, 2/5.', 'Dibuja la recta $p$: 5 a la derecha y 2 hacia arriba.', 'Su pendiente es la parte de subir entre la parte de la derecha, 2/5.') },
++        { plane: { points: [[2, -5]], on: ['y = -\\frac{5}{2}x'], lines: ['y = -\\frac{5}{2}x'], arrows: [[[0, 0], [0, -5]], [[0, -5], [2, -5]]] }, ...w('Turn both arrows clockwise: 5 down and 2 right.', 'Right turns to down, and up turns to right.', 'Gira las dos flechas en el sentido del reloj: 5 hacia abajo y 2 a la derecha.', 'La derecha pasa a ser abajo, y arriba pasa a ser la derecha.') },
++        line('\\frac{-5 - 0}{2 - 0}', '\\frac{-5}{2}', '-\\frac{5}{2}', 'value', w('Find the slope of the new line.', 'The change in $y$ over the change in $x$.', 'Halla la pendiente de la nueva recta.', 'El cambio en $y$ entre el cambio en $x$.')),
++        line('\\frac{2}{5} \\cdot \\left(-\\frac{5}{2}\\right)', '-\\frac{2 \\cdot 5}{5 \\cdot 2}', '-\\frac{10}{10}', 'value', w('Multiply the two slopes.', 'The top and the bottom match, whatever two numbers you start with.', 'Multiplica las dos pendientes.', 'Lo de arriba y lo de abajo coinciden, sean cuales sean los dos números.')),
++      ],
++      proof: 'words',
++      because: 'a clockwise quarter turn sends (x, y) to (y, -x): (5, 2) goes to (2, -5), slope -5/2',
++      answer: '-5/2',
++      answerSays: 'The new slope is $-\\frac{5}{2}$. Now do the same with letters.',
++    },
++    {
++      id: 'slope-of-the-perpendicular',
++      covers: both('cw-4'),
++      problem: 'Two lines are perpendicular. Find the second slope, $m$, when the first is $\\frac{7}{2}$. Then find it, $n$, when the first is $-8$.',
++      es: { problem: 'Dos rectas son perpendiculares. Halla la segunda pendiente, $m$, cuando la primera es $\\frac{7}{2}$. Luego hállala, $n$, cuando la primera es $-8$.', answer: '$m = -\\frac{2}{7}$ y $n = \\frac{1}{8}$.' },
++      steps: [
++        line('\\frac{7}{2}', '\\frac{7}{2} \\cdot \\frac{2}{7} = \\frac{14}{14}', '\\frac{7}{2} \\cdot \\left(-\\frac{2}{7}\\right) = -\\frac{14}{14}', 'true', w('Turn 7/2 over. Then change its sign.', 'Now the product is one whole, with a minus sign. That is the test.', 'Dale la vuelta a 7/2. Luego cambia su signo.', 'Ahora el producto es un entero, con signo menos. Esa es la prueba.')),
++        line('-8', '-8 = -\\frac{8}{1}', '-\\frac{8}{1} \\cdot \\frac{1}{8} = -\\frac{8}{8}', 'true', w('Write -8 as a fraction. Turn it over and change its sign.', 'The first slope is negative, so the second one is positive.', 'Escribe -8 como fracción. Dale la vuelta y cambia su signo.', 'La primera pendiente es negativa, así que la segunda es positiva.')),
++      ],
++      proof: 'words',
++      because: '7/2 times -2/7 is -14/14, and -8 times 1/8 is -8/8: both are -1',
++      answer: 'm = -2/7 and n = 1/8',
++      answerSays: '$m = -\\frac{2}{7}$ and $n = \\frac{1}{8}$.',
++    },
++    {
++      id: 'compare-pairs-of-slopes',
++      covers: both('cw-5'),
++      problem: 'One line has slope $\\frac{5}{2}$. Others have slopes $-\\frac{2}{5}$, $2.5$ and $\\frac{2}{5}$. How does each meet the first line?',
++      es: { problem: 'Una recta tiene pendiente $\\frac{5}{2}$. Otras tienen pendientes $-\\frac{2}{5}$, $2.5$ y $\\frac{2}{5}$. ¿Cómo se relaciona cada una con la primera?', answer: 'Perpendicular, luego paralela, luego ninguna de las dos.' },
++      steps: [
++        line('\\frac{5}{2} \\cdot \\left(-\\frac{2}{5}\\right)', '\\frac{5}{2} \\cdot \\left(-\\frac{2}{5}\\right) = -\\frac{10}{10}', '-\\frac{10}{10} = -1', 'true', w('Multiply 5/2 by -2/5.', 'The product is -1, so these lines are perpendicular.', 'Multiplica 5/2 por -2/5.', 'El producto es -1, así que estas rectas son perpendiculares.')),
++        line('\\frac{5}{2}', '\\frac{5}{2} = 5 \\div 2', '\\frac{5}{2} = 2.5', 'true', w('Write 5/2 as a decimal.', 'It is the same number, so these lines are parallel.', 'Escribe 5/2 como decimal.', 'Es el mismo número, así que estas rectas son paralelas.')),
++        line('\\frac{5}{2} \\cdot \\frac{2}{5}', '\\frac{5}{2} \\cdot \\frac{2}{5} = \\frac{10}{10}', '\\frac{10}{10} \\ne -1', 'true', w('Multiply 5/2 by 2/5.', 'They are not equal, and the product is not -1. So it is neither.', 'Multiplica 5/2 por 2/5.', 'No son iguales, y el producto no es -1. Así que no es ninguna de las dos.')),
++      ],
++      proof: 'words',
++      because: '5/2 times -2/5 is -1 (perpendicular); 5/2 is 2.5 (parallel); 5/2 times 2/5 is 1 and they are not equal (neither)',
++      answer: 'perpendicular, parallel, neither',
++      answerSays: 'Perpendicular, then parallel, then neither.',
++    },
++    {
++      id: 'flat-and-upright-lines',
++      covers: both('cw-6', 'cw-7', 'cw-11'),
++      problem: 'One line passes through $(-6, 7)$ and $(3, 7)$. Another passes through $(-6, 7)$ and $(-6, -2)$. Write both equations.',
++      es: { problem: 'Una recta pasa por $(-6, 7)$ y $(3, 7)$. Otra pasa por $(-6, 7)$ y $(-6, -2)$. Escribe las dos ecuaciones.', answer: '$y = 7$ y $x = -6$.' },
++      steps: [
++        { plane: { points: [[-6, 7], [3, 7]], on: ['y = 7'] }, ...w('Plot the first two points. What do they share?', 'Both have $y = 7$. Only $x$ changes.', 'Marca los dos primeros puntos. ¿Qué comparten?', 'Los dos tienen $y = 7$. Solo cambia $x$.') },
++        { plane: { lines: ['y = 7'] }, ...w('Draw the line. Every point on it has $y = 7$.', 'So that is its equation. The line is flat.', 'Dibuja la recta. Todos sus puntos tienen $y = 7$.', 'Así que esa es su ecuación. La recta es horizontal.') },
++        { plane: { points: [[-6, -2]], on: ['x = -6'] }, ...w('Plot the last point. What does it share with the first?', 'Both have $x = -6$. Only $y$ changes.', 'Marca el último punto. ¿Qué comparte con el primero?', 'Los dos tienen $x = -6$. Solo cambia $y$.') },
++        { plane: { lines: ['x = -6'] }, ...w('Draw the line. Every point on it has $x = -6$.', 'So that is its equation. The line goes straight up.', 'Dibuja la recta. Todos sus puntos tienen $x = -6$.', 'Así que esa es su ecuación. La recta es vertical.') },
++      ],
++      proof: 'words',
++      because: 'the first two points have y = 7; the first and last have x = -6',
++      answer: 'y = 7 and x = -6',
++      answerSays: '$y = 7$ and $x = -6$.',
++    },
++    {
++      id: 'beside-an-axis',
++      covers: both('pr-8'),
++      problem: 'Two lines pass through $(7, -5)$. One is perpendicular to the $x$-axis. The other is parallel to it. Write both equations.',
++      es: { problem: 'Dos rectas pasan por $(7, -5)$. Una es perpendicular al eje $x$. La otra es paralela a él. Escribe las dos ecuaciones.', answer: 'Perpendicular: $x = 7$. Paralela: $y = -5$.' },
++      steps: [
++        { plane: { points: [[7, -5]], on: ['x = 7'] }, ...w('Plot the point.', 'Both lines go through it.', 'Marca el punto.', 'Las dos rectas pasan por él.') },
++        { plane: { lines: ['x = 7'], points: [[7, 4]], on: ['x = 7'] }, ...w('Go straight up and down through the point.', 'The $x$-axis is flat, so this line crosses it at a square corner. $x$ stays 7.', 'Sube y baja en línea recta por el punto.', 'El eje $x$ es horizontal, así que esta recta lo cruza en esquina cuadrada. $x$ sigue en 7.') },
++        { plane: { lines: ['y = -5'], points: [[-6, -5]], on: ['y = -5'] }, ...w('Go straight across through the point.', 'This line never meets the $x$-axis. $y$ stays -5.', 'Cruza en línea recta por el punto.', 'Esta recta nunca toca el eje $x$. $y$ sigue en -5.') },
++      ],
++      proof: 'words',
++      because: 'a line perpendicular to the x-axis has one x, 7; a line parallel to it has one y, -5',
++      answer: 'x = 7 and y = -5',
++      answerSays: 'Perpendicular: $x = 7$. Parallel: $y = -5$.',
++    },
++    {
++      id: 'perpendicular-through-a-point',
++      covers: both('pr-1', 'pr-7'),
++      problem: 'Write the line perpendicular to $y = 3x - 8$ that passes through $(6, 7)$.',
++      es: { problem: 'Escribe la recta perpendicular a $y = 3x - 8$ que pasa por $(6, 7)$.', answer: '$y = -\\frac{1}{3}x + 9$' },
++      start: ['3 \\cdot m = -1', '7 = 6m + b'],
++      steps: [
++        turned('3', '\\frac{3m}{3} = \\frac{-1}{3}', '-\\frac{1}{3}', 'The given slope is 3. Turn it over and change its sign.', 'La pendiente dada es 3. Dale la vuelta y cambia su signo.'),
++        line('y = -\\frac{1}{3}x + b', '7 = -\\frac{1}{3}(6) + b', '7 = -2 + b', 'true', w('Put the point in: 6 for $x$ and 7 for $y$.', 'The line must pass through this point.', 'Pon el punto: 6 en lugar de $x$ y 7 en lugar de $y$.', 'La recta debe pasar por este punto.'), { with: { b: 9 } }),
++        line('7 = -2 + b', '7 + 2 = -2 + b + 2', 'b = 9', 'solutions', w('Add 2 to both sides.', 'Now $b$ is alone.', 'Suma 2 a los dos lados.', 'Ahora $b$ está sola.')),
++        { plane: { points: [[6, 7]], on: ['y = -\\frac{1}{3}x + 9'], lines: ['y = 3x - 8', 'y = -\\frac{1}{3}x + 9'] }, ...w('Draw both lines.', 'The new one goes through the point and crosses at a square corner.', 'Dibuja las dos rectas.', 'La nueva pasa por el punto y cruza en esquina cuadrada.') },
++      ],
++      answer: 'm = -\\frac{1}{3}, b = 9',
++      answerSays: '$y = -\\frac{1}{3}x + 9$',
++    },
++    {
++      id: 'perpendicular-to-a-fraction-slope',
++      covers: both('pr-2'),
++      problem: 'Write the line perpendicular to $y = -\\frac{2}{5}x$ that passes through $(6, 8)$.',
++      es: { problem: 'Escribe la recta perpendicular a $y = -\\frac{2}{5}x$ que pasa por $(6, 8)$.', answer: '$y = \\frac{5}{2}x - 7$' },
++      start: ['-\\frac{2}{5} \\cdot m = -1', '8 = 6m + b'],
++      steps: [
++        turned('-\\frac{2}{5}', 'm = -1 \\cdot \\left(-\\frac{5}{2}\\right)', '\\frac{5}{2}', 'Turn -2/5 over and change its sign.', 'Invierte -2/5 y cambia su signo.'),
++        line('y = \\frac{5}{2}x + b', '8 = \\frac{5}{2}(6) + b', '8 = 15 + b', 'true', w('Put the point in: 6 for $x$ and 8 for $y$.', 'Half of 6 is 3, and 5 times 3 is 15.', 'Pon el punto: 6 en lugar de $x$ y 8 en lugar de $y$.', 'La mitad de 6 es 3, y 5 por 3 es 15.'), { with: { b: -7 } }),
++        line('8 = 15 + b', '8 - 15 = 15 + b - 15', 'b = -7', 'solutions', w('Subtract 15 from both sides.', 'Now $b$ is alone.', 'Resta 15 de los dos lados.', 'Ahora $b$ está sola.')),
++        { plane: { points: [[6, 8]], on: ['y = \\frac{5}{2}x - 7'], lines: ['y = -\\frac{2}{5}x', 'y = \\frac{5}{2}x - 7'] }, ...w('Draw both lines.', 'The new one goes through the point and crosses at a square corner.', 'Dibuja las dos rectas.', 'La nueva pasa por el punto y cruza en esquina cuadrada.') },
++      ],
++      answer: 'm = \\frac{5}{2}, b = -7',
++      answerSays: '$y = \\frac{5}{2}x - 7$',
++    },
++    {
++      id: 'perpendicular-to-a-line-through-two-points',
++      covers: both('pr-3', 'pr-4'),
++      problem: 'Write the line through $(-4, 6)$ that is perpendicular to the line through $(1, -6)$ and $(3, 2)$.',
++      es: { problem: 'Escribe la recta que pasa por $(-4, 6)$ y es perpendicular a la recta que pasa por $(1, -6)$ y $(3, 2)$.', answer: '$y = -\\frac{1}{4}x + 5$' },
++      start: ['4 \\cdot m = -1', '6 = -4m + b'],
++      steps: [
++        line('\\frac{2 - (-6)}{3 - 1}', '\\frac{8}{2}', '4', 'value', w('Find the slope between the two points.', 'The change in $y$ over the change in $x$.', 'Halla la pendiente entre los dos puntos.', 'El cambio en $y$ entre el cambio en $x$.')),
++        turned('4', '\\frac{4m}{4} = \\frac{-1}{4}', '-\\frac{1}{4}', 'Turn 4 over and change its sign.', 'Dale la vuelta a 4 y cambia su signo.'),
++        line('y = -\\frac{1}{4}x + b', '6 = -\\frac{1}{4}(-4) + b', '6 = 1 + b', 'true', w('Put the point $(-4, 6)$ in.', 'It is the point the new line must pass through.', 'Pon el punto $(-4, 6)$.', 'Es el punto por el que debe pasar la nueva recta.'), { with: { b: 5 } }),
++        line('6 = 1 + b', '6 - 1 = 1 + b - 1', 'b = 5', 'solutions', w('Subtract 1 from both sides.', 'Now $b$ is alone.', 'Resta 1 de los dos lados.', 'Ahora $b$ está sola.')),
++        { plane: { points: [[1, -6], [3, 2], [-4, 6]], on: ['y = 4x - 10', 'y = 4x - 10', 'y = -\\frac{1}{4}x + 5'], lines: ['y = 4x - 10', 'y = -\\frac{1}{4}x + 5'] }, ...w('Draw both lines.', 'The new one goes through $(-4, 6)$ and crosses at a square corner.', 'Dibuja las dos rectas.', 'La nueva pasa por $(-4, 6)$ y cruza en esquina cuadrada.') },
++      ],
++      answer: 'm = -\\frac{1}{4}, b = 5',
++      answerSays: '$y = -\\frac{1}{4}x + 5$',
++    },
++    {
++      id: 'the-other-of-two-perpendicular-lines',
++      covers: both('pr-5'),
++      problem: 'Two perpendicular lines cross at $(6, 5)$. One also passes through $(2, -1)$. Write the other line.',
++      es: { problem: 'Dos rectas perpendiculares se cruzan en $(6, 5)$. Una también pasa por $(2, -1)$. Escribe la otra recta.', answer: '$y = -\\frac{2}{3}x + 9$' },
++      start: ['\\frac{3}{2} \\cdot m = -1', '5 = 6m + b'],
++      steps: [
++        line('\\frac{5 - (-1)}{6 - 2}', '\\frac{6}{4}', '\\frac{3}{2}', 'value', w('Find the slope of the line with two known points.', 'The change in $y$ over the change in $x$.', 'Halla la pendiente de la recta con dos puntos conocidos.', 'El cambio en $y$ entre el cambio en $x$.')),
++        turned('\\frac{3}{2}', 'm = -1 \\cdot \\frac{2}{3}', '-\\frac{2}{3}', 'Turn 3/2 over and change its sign.', 'Dale la vuelta a 3/2 y cambia su signo.'),
++        line('y = -\\frac{2}{3}x + b', '5 = -\\frac{2}{3}(6) + b', '5 = -4 + b', 'true', w('Put the crossing point in.', 'It is on both lines, so the other line passes through it too.', 'Pon el punto de cruce.', 'Está en las dos rectas, así que la otra recta también pasa por él.'), { with: { b: 9 } }),
++        line('5 = -4 + b', '5 + 4 = -4 + b + 4', 'b = 9', 'solutions', w('Add 4 to both sides.', 'Now $b$ is alone.', 'Suma 4 a los dos lados.', 'Ahora $b$ está sola.')),
++        { plane: { points: [[6, 5], [2, -1]], on: [['y = \\frac{3}{2}x - 4', 'y = -\\frac{2}{3}x + 9'], 'y = \\frac{3}{2}x - 4'], lines: ['y = \\frac{3}{2}x - 4', 'y = -\\frac{2}{3}x + 9'] }, ...w('Draw both lines.', 'They cross at $(6, 5)$ and make square corners.', 'Dibuja las dos rectas.', 'Se cruzan en $(6, 5)$ y forman esquinas cuadradas.') },
++      ],
++      answer: 'm = -\\frac{2}{3}, b = 9',
++      answerSays: '$y = -\\frac{2}{3}x + 9$',
++    },
++    {
++      id: 'lines-against-a-reference-line',
++      covers: ['a:l3-pr-9'],
++      problem: 'The reference line is $y = 3x - 2$. How does each line meet it: $y = 3x + 6$, $y = -\\frac{1}{3}x + 3$, $y = -3x - 4$?',
++      es: { problem: 'La recta de referencia es $y = 3x - 2$. ¿Cómo se relaciona con ella cada recta: $y = 3x + 6$, $y = -\\frac{1}{3}x + 3$, $y = -3x - 4$?', answer: 'Paralela, luego perpendicular, luego ninguna de las dos.' },
++      steps: [
++        { plane: { points: [[0, -2]], on: ['y = 3x - 2'], lines: ['y = 3x - 2'], arrows: [[[0, -2], [1, -2]], [[1, -2], [1, 1]]] }, ...w('Read the slope of the reference line: right 1, up 3.', 'Every other line is compared with this slope.', 'Lee la pendiente de la recta de referencia: 1 a la derecha, 3 hacia arriba.', 'Cada una de las otras rectas se compara con esta pendiente.') },
++        { plane: { points: [[0, 6]], on: ['y = 3x + 6'], lines: ['y = 3x + 6'], arrows: [[[0, 6], [1, 6]], [[1, 6], [1, 9]]] }, ...w('First line: right 1, up 3.', 'The slopes are equal, so these lines are parallel.', 'Primera recta: 1 a la derecha, 3 hacia arriba.', 'Las pendientes son iguales, así que estas rectas son paralelas.') },
++        { plane: { points: [[0, 3]], on: ['y = -\\frac{1}{3}x + 3'], lines: ['y = -\\frac{1}{3}x + 3'], arrows: [[[0, 3], [3, 3]], [[3, 3], [3, 2]]] }, ...w('Second line: right 3, down 1.', '3 times -1/3 is -1, so these lines are perpendicular.', 'Segunda recta: 3 a la derecha, 1 hacia abajo.', '3 por -1/3 es -1, así que estas rectas son perpendiculares.') },
++        { plane: { points: [[0, -4]], on: ['y = -3x - 4'], lines: ['y = -3x - 4'], arrows: [[[0, -4], [1, -4]], [[1, -4], [1, -7]]] }, ...w('Third line: right 1, down 3.', '3 times -3 is -9. The slopes are not equal either, so it is neither.', 'Tercera recta: 1 a la derecha, 3 hacia abajo.', '3 por -3 es -9. Las pendientes tampoco son iguales, así que no es ninguna de las dos.') },
++      ],
++      proof: 'words',
++      because: 'slopes 3 and 3 are equal; 3 times -1/3 is -1; 3 and -3 are not equal and multiply to -9',
++      answer: 'parallel, perpendicular, neither',
++      answerSays: 'Parallel, then perpendicular, then neither.',
++    },
++    {
++      id: 'test-a-right-angle',
++      covers: both('pr-10'),
++      problem: 'One line passes through $(0, 1)$ and $(5, 4)$. Another passes through $(0, 1)$ and $(3, -4)$. Do they meet at a right angle?',
++      es: { problem: 'Una recta pasa por $(0, 1)$ y $(5, 4)$. Otra pasa por $(0, 1)$ y $(3, -4)$. ¿Se cruzan en ángulo recto?', answer: 'Sí, porque aquí el producto es $-1$. Haz la misma prueba con las tuyas.' },
++      steps: [
++        line('\\frac{4 - 1}{5 - 0}', '\\frac{3}{5}', '\\frac{3}{5}', 'value', w('Find the slope of the first line.', 'Slopes come from the numbers, not from how a sketch looks.', 'Halla la pendiente de la primera recta.', 'Las pendientes salen de los números, no de cómo se ve un dibujo.')),
++        line('\\frac{-4 - 1}{3 - 0}', '\\frac{-5}{3}', '-\\frac{5}{3}', 'value', w('Find the slope of the second line.', 'It goes down, so the slope is negative.', 'Halla la pendiente de la segunda recta.', 'Va hacia abajo, así que la pendiente es negativa.')),
++        line('\\frac{3}{5} \\cdot \\left(-\\frac{5}{3}\\right)', '-\\frac{3 \\cdot 5}{5 \\cdot 3}', '-1', 'value', w('Multiply the two slopes.', 'Lines meet at a right angle only when this product is -1.', 'Multiplica las dos pendientes.', 'Las rectas se cruzan en ángulo recto solo cuando este producto es -1.')),
++        { plane: { points: [[0, 1], [5, 4], [3, -4]], on: [['y = \\frac{3}{5}x + 1', 'y = -\\frac{5}{3}x + 1'], 'y = \\frac{3}{5}x + 1', 'y = -\\frac{5}{3}x + 1'], lines: ['y = \\frac{3}{5}x + 1', 'y = -\\frac{5}{3}x + 1'] }, ...w('Draw both on a grid with one scale on both axes.', 'Now the picture agrees with the numbers.', 'Dibuja las dos en una cuadrícula con una sola escala en los dos ejes.', 'Ahora el dibujo coincide con los números.') },
++      ],
++      proof: 'words',
++      because: 'slopes 3/5 and -5/3 multiply to -1',
++      answer: 'yes: the product is -1',
++      answerSays: 'Yes, because here the product is $-1$. Run the same test on yours.',
++    },
++    {
++      id: 'four-sides-and-their-slopes',
++      covers: both('pr-11'),
++      problem: 'A figure has corners $P(-1, 1)$, $Q(5, 3)$, $R(6, 7)$ and $S(0, 5)$. Use slopes to say what kind of figure it is.',
++      es: { problem: 'Una figura tiene esquinas $P(-1, 1)$, $Q(5, 3)$, $R(6, 7)$ y $S(0, 5)$. Usa las pendientes para decir qué tipo de figura es.', answer: 'Un paralelogramo, pero no un rectángulo: ninguna esquina es cuadrada.' },
++      steps: [
++        line('\\frac{3 - 1}{5 - (-1)}', '\\frac{2}{6}', '\\frac{1}{3}', 'value', w('Slope of side $PQ$.', 'The change in $y$ over the change in $x$.', 'Pendiente del lado $PQ$.', 'El cambio en $y$ entre el cambio en $x$.')),
++        line('\\frac{7 - 3}{6 - 5}', '\\frac{4}{1}', '4', 'value', w('Slope of side $QR$.', 'This side shares the corner $Q$ with the side before.', 'Pendiente del lado $QR$.', 'Este lado comparte la esquina $Q$ con el lado anterior.')),
++        line('\\frac{7 - 5}{6 - 0}', '\\frac{2}{6}', '\\frac{1}{3}', 'value', w('Slope of side $RS$.', 'It equals the slope of $PQ$, so these two sides are parallel.', 'Pendiente del lado $RS$.', 'Es igual a la pendiente de $PQ$, así que estos dos lados son paralelos.')),
++        line('\\frac{5 - 1}{0 - (-1)}', '\\frac{4}{1}', '4', 'value', w('Slope of side $SP$.', 'It equals the slope of $QR$, so this is a parallelogram.', 'Pendiente del lado $SP$.', 'Es igual a la pendiente de $QR$, así que es un paralelogramo.')),
++        line('\\frac{1}{3} \\cdot 4', '\\frac{1}{3} \\cdot 4 = \\frac{4}{3}', '\\frac{4}{3} \\ne -1', 'true', w('Test a corner: multiply two sides that touch.', 'A square corner needs -1. This one is not square.', 'Prueba una esquina: multiplica dos lados que se tocan.', 'Una esquina cuadrada necesita -1. Esta no es cuadrada.')),
++        { plane: { points: [[-1, 1, 'P'], [5, 3, 'Q'], [6, 7, 'R'], [0, 5, 'S']], on: ['y = \\frac{1}{3}x + \\frac{4}{3}', 'y = \\frac{1}{3}x + \\frac{4}{3}', 'y = 4x - 17', 'y = 4x + 5'], lines: ['y = \\frac{1}{3}x + \\frac{4}{3}', 'y = 4x - 17', 'y = \\frac{1}{3}x + 5', 'y = 4x + 5'] }, ...w('Draw the four sides, made longer.', 'Opposite sides run together. The corners lean.', 'Dibuja los cuatro lados, alargados.', 'Los lados opuestos van juntos. Las esquinas están inclinadas.') },
++      ],
++      proof: 'words',
++      because: 'slopes 1/3, 4, 1/3, 4: opposite sides are parallel, and 1/3 times 4 is not -1',
++      answer: 'a parallelogram, not a rectangle',
++      answerSays: 'A parallelogram, but not a rectangle: no corner is square.',
++    },
++    {
++      id: 'test-what-someone-says',
++      covers: ['a:l3-pr-12'],
++      problem: 'Someone says a line perpendicular to $y = -6x + 5$ has slope $\\frac{1}{6}$. Test it. Then write that line through the origin.',
++      es: { problem: 'Alguien dice que una recta perpendicular a $y = -6x + 5$ tiene pendiente $\\frac{1}{6}$. Pruébalo. Luego escribe esa recta por el origen.', answer: 'La prueba da $-1$, así que esa pendiente funciona: $y = \\frac{1}{6}x$.' },
++      steps: [
++        line('-6 \\cdot \\frac{1}{6}', '-\\frac{6}{6}', '-1', 'value', w('Multiply the two slopes.', 'For perpendicular lines the product is -1. This one passes the test.', 'Multiplica las dos pendientes.', 'En rectas perpendiculares el producto es -1. Esta pasa la prueba.')),
++        line('y = \\frac{1}{6}x + b', '0 = \\frac{1}{6}(0) + b', '0 = b', 'true', w('Put the origin in: 0 for $x$ and 0 for $y$.', 'A line through the origin has no number added on.', 'Pon el origen: 0 en lugar de $x$ y 0 en lugar de $y$.', 'Una recta por el origen no lleva un número sumado.'), { with: { b: 0 } }),
++        { plane: { points: [[0, 0], [6, 1]], on: ['y = \\frac{1}{6}x'], lines: ['y = -6x + 5', 'y = \\frac{1}{6}x'], arrows: [[[0, 0], [6, 0]], [[6, 0], [6, 1]]] }, ...w('Draw both lines: from the origin, right 6 and up 1.', 'They cross at a square corner.', 'Dibuja las dos rectas: desde el origen, 6 a la derecha y 1 hacia arriba.', 'Se cruzan en esquina cuadrada.') },
++      ],
++      proof: 'words',
++      because: '-6 times 1/6 is -1, and a line through the origin has b = 0',
++      answer: 'y = 1/6 x',
++      answerSays: 'The test gives $-1$, so that slope works: $y = \\frac{1}{6}x$.',
++    },
++    ...[
++      { id: 'find-the-missing-coefficient', a: 5, b: 2, c: 15, k: 4, p: -6 },
++      { id: 'find-the-missing-coefficient-larger', a: 8, b: 7, c: 56, k: 9, p: -49 },
++    ].map(({ id, a, b, c, k, p }) => ({
++      id,
++      covers: ['h:l3-honors-pr-9'],
++      problem: `The lines $${a}x + ${b}y = 0$ and $px + ${c}y = ${k}$ are perpendicular. Find $p$.`,
++      es: { problem: `Las rectas $${a}x + ${b}y = 0$ y $px + ${c}y = ${k}$ son perpendiculares. Halla $p$.` },
++      start: `-\\frac{${a}}{${b}} \\cdot \\left(-\\frac{p}{${c}}\\right) = -1`,
++      steps: [
++        line(`${a}x + ${b}y = 0`, `${b}y = -${a}x`, `y = -\\frac{${a}}{${b}}x`, 'solutions', w('Solve the first equation for $y$.', `The slope is the number in front of $x$, -${a}/${b}.`, 'Despeja $y$ en la primera ecuación.', `La pendiente es el número delante de $x$, -${a}/${b}.`)),
++        line(`px + ${c}y = ${k}`, `${c}y = -px + ${k}`, `y = -\\frac{p}{${c}}x + \\frac{${k}}{${c}}`, 'solutions', w('Solve the second equation for $y$.', `Its slope has $p$ in it, over ${c}.`, 'Despeja $y$ en la segunda ecuación.', `Su pendiente tiene a $p$, sobre ${c}.`)),
++        line(`-\\frac{${a}}{${b}} \\cdot \\left(-\\frac{p}{${c}}\\right) = -1`, `\\frac{${a} \\cdot p}{${b} \\cdot ${c}} = -1`, `\\frac{${a}p}{${b * c}} = -1`, 'solutions', w('Make the product of the slopes equal -1.', 'That is what perpendicular means for slopes.', 'Haz que el producto de las pendientes sea -1.', 'Eso es lo que significa perpendicular para las pendientes.')),
++        line(`\\frac{${a}p}{${b * c}} = -1`, `${a}p = -${b * c}`, `p = ${p}`, 'solutions', w(`Multiply both sides by ${b * c}. Then divide by ${a}.`, 'Now $p$ is alone.', `Multiplica los dos lados por ${b * c}. Luego divide entre ${a}.`, 'Ahora $p$ está sola.')),
++      ],
++      answer: `p = ${p}`,
++    })),
++    ...[
++      { id: 'perpendicular-in-standard-form', a: 2, b: 5, c: 10, x: 4, y: 9, k: 2 },
++      { id: 'perpendicular-in-standard-form-two', a: 4, b: 9, c: 36, x: 8, y: 11, k: 28 },
++    ].map(({ id, a, b, c, x, y, k }) => ({
++      id,
++      covers: ['h:l3-honors-pr-12'],
++      problem: `Write a line perpendicular to $${a}x + ${b}y = ${c}$ through $(${x}, ${y})$, with both letters on one side.`,
++      es: { problem: `Escribe una recta perpendicular a $${a}x + ${b}y = ${c}$ que pase por $(${x}, ${y})$, con las dos letras en un lado.` },
++      start: `y - ${y} = \\frac{${b}}{${a}}(x - ${x})`,
++      steps: [
++        line(`${a}x + ${b}y = ${c}`, `${b}y = -${a}x + ${c}`, `y = -\\frac{${a}}{${b}}x + ${c / b}`, 'solutions', w('Solve the given line for $y$.', `Its slope is -${a}/${b}.`, 'Despeja $y$ en la recta dada.', `Su pendiente es -${a}/${b}.`)),
++        line(`-\\frac{${a}}{${b}} \\cdot m = -1`, `m = -1 \\cdot \\left(-\\frac{${b}}{${a}}\\right)`, `m = \\frac{${b}}{${a}}`, 'solutions', w('Turn the slope over and change its sign.', 'The slopes of two perpendicular lines multiply to -1.', 'Dale la vuelta a la pendiente y cambia su signo.', 'Las pendientes de dos rectas perpendiculares dan -1 al multiplicarse.')),
++        line(`y - ${y} = \\frac{${b}}{${a}}(x - ${x})`, `${a}(y - ${y}) = ${b}(x - ${x})`, `${a}y - ${a * y} = ${b}x - ${b * x}`, 'solutions', w(`Use the point and the new slope. Multiply by ${a}.`, 'This clears the fraction.', `Usa el punto y la nueva pendiente. Multiplica por ${a}.`, 'Esto quita la fracción.')),
++        line(`${a}y - ${a * y} = ${b}x - ${b * x}`, `${b * x} - ${a * y} = ${b}x - ${a}y`, `${b}x - ${a}y = ${k}`, 'solutions', w('Bring both letters to one side.', 'Move a term by doing the opposite to both sides.', 'Lleva las dos letras a un lado.', 'Un término se mueve haciendo lo opuesto en los dos lados.')),
++      ],
++      answer: `${b}x - ${a}y = ${k}`,
++    })),
++  ],
++};
+-- 
+2.43.0
+

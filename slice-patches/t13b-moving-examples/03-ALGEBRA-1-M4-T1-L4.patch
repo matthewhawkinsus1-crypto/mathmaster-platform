@@ -1,0 +1,217 @@
+From f40166cf5ee983bc36701799fa2f7261774846b0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:19:54 +0000
+Subject: [PATCH] Moving examples: Algebra 1, Module 4, Topic 1, Lesson 4
+
+16 examples for 28 of the lesson's questions and its Honors copy's, six of
+them the lesson's own cards, now moving. Nine questions are left out: their
+card is refused once it moves, and no other example may take its place.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../algebra1/module4-t1-l4.js.json            |   3 +
+ .../movingExamples/algebra1/module4-t1-l4.js  | 182 ++++++++++++++++++
+ 2 files changed, 185 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json
+new file mode 100644
+index 000000000..baa2aca99
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"273d932bbbb0a7f2","at":"+1,182 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
+new file mode 100644
+index 000000000..52748567c
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
+@@ -0,0 +1,182 @@
++// Algebra 1, Module 4, Topic 1, Lesson 4: rewriting square roots. `a` is the lesson, `h` its Honors copy.
++// A plan with a `card` is the lesson's own example, moving. The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { ...(from ? { from } : {}), doing, gives }, keeps, ...words, ...more });
++const both = (...ids) => ids.flatMap((id) => [`a:m4t1l4-${id}`, `h:m4t1l4h-${id}`]);
++
++export default {
++  lessons: {
++    a: 'algebra1-module4/T1_L4_Rewriting_Square_Roots.json',
++    h: 'algebra1-module4/T1_L4_Rewriting_Square_Roots_Honors.json',
++  },
++  plans: [
++    {
++      id: 'between-two-whole-numbers',
++      card: 'ex-estimate',
++      covers: both('cw-1'),
++      problem: 'Between which two whole numbers is $\\sqrt{50}$?',
++      es: { problem: '¿Entre qué dos números enteros está $\\sqrt{50}$?', answer: 'Entre $7$ y $8$.' },
++      steps: [
++        line('50', '7 \\cdot 7 < 50 < 8 \\cdot 8', '49 < 50 < 64', 'true', w('Find the perfect squares on each side of 50.', 'Try whole numbers times themselves until you pass 50.', 'Halla los cuadrados perfectos a cada lado de 50.', 'Prueba números enteros por sí mismos hasta pasar 50.')),
++        line('49 < 50 < 64', '\\sqrt{49} < \\sqrt{50} < \\sqrt{64}', '7 < \\sqrt{50} < 8', 'true', w('Take the square root of each.', 'A larger number has a larger square root, so the order stays.', 'Saca la raíz cuadrada de cada uno.', 'Un número mayor tiene una raíz cuadrada mayor, así que el orden se queda.')),
++        line('50 \\div 2 = 25', '25 \\cdot 25 = 625', '\\sqrt{50} \\ne 25', 'true', w('Test half of 50. It is far too large.', 'A square root undoes squaring, not doubling.', 'Prueba la mitad de 50. Es demasiado grande.', 'Una raíz cuadrada deshace elevar al cuadrado, no duplicar.')),
++      ],
++      proof: 'words',
++      because: '7 times 7 is 49 and 8 times 8 is 64, and 50 is between them',
++      answer: '7 < \\sqrt{50} < 8',
++      answerSays: 'Between $7$ and $8$.',
++    },
++    {
++      id: 'multiply-two-roots',
++      card: 'ex-product-root',
++      covers: ['h:m4t1l4h-prh-3'],
++      problem: 'Multiply $\\sqrt{6} \\cdot \\sqrt{10}$ and simplify.',
++      es: { problem: 'Multiplica $\\sqrt{6} \\cdot \\sqrt{10}$ y simplifica.' },
++      start: '\\sqrt{6} \\cdot \\sqrt{10}',
++      steps: [
++        line('', '\\sqrt{6 \\cdot 10}', '\\sqrt{60}', 'value', w('Put both under one root. Multiply.', 'Product Property: one root of the product.', 'Pon los dos bajo una sola raíz. Multiplica.', 'Propiedad del producto: una raíz del producto.')),
++        line('', '\\sqrt{4 \\cdot 15}', '\\sqrt{4} \\cdot \\sqrt{15}', 'value', w('Find a perfect square inside. Split the root there.', '4 is a perfect square factor of 60.', 'Busca un cuadrado perfecto adentro. Separa la raíz ahí.', '4 es un factor de 60 que es un cuadrado perfecto.')),
++        line('', '2 \\cdot \\sqrt{15}', '2\\sqrt{15}', 'value', w('Take the root of the perfect square.', '15 has no perfect square factor, so it stays inside.', 'Saca la raíz del cuadrado perfecto.', '15 no tiene un factor que sea cuadrado perfecto, así que se queda adentro.')),
++      ],
++      answer: '2\\sqrt{15}',
++    },
++    {
++      id: 'take-out-the-perfect-square',
++      card: 'ex-extract',
++      covers: both('cw-3', 'pr-1', 'pr-5'),
++      problem: 'Simplify $\\sqrt{72}$.',
++      es: { problem: 'Simplifica $\\sqrt{72}$.' },
++      start: '\\sqrt{72}',
++      steps: [
++        line('', '\\sqrt{36 \\cdot 2}', '\\sqrt{36} \\cdot \\sqrt{2}', 'value', w('Find the largest perfect square factor. Split the root there.', '36 times 2 is 72, and 36 is a perfect square.', 'Halla el mayor factor que sea cuadrado perfecto. Separa la raíz ahí.', '36 por 2 es 72, y 36 es un cuadrado perfecto.')),
++        line('', '6 \\cdot \\sqrt{2}', '6\\sqrt{2}', 'value', w('Take the root of 36.', 'The perfect square comes out. The other factor stays in.', 'Saca la raíz de 36.', 'El cuadrado perfecto sale. El otro factor se queda adentro.')),
++      ],
++      answer: '6\\sqrt{2}',
++    },
++    {
++      id: 'a-number-in-front',
++      card: 'ex-coefficient',
++      covers: [...both('cw-4', 'pr-2'), 'h:m4t1l4h-prh-2'],
++      problem: 'Simplify $5\\sqrt{12}$.',
++      es: { problem: 'Simplifica $5\\sqrt{12}$.' },
++      start: '5\\sqrt{12}',
++      steps: [
++        line('', '5\\sqrt{4 \\cdot 3}', '5 \\cdot \\sqrt{4} \\cdot \\sqrt{3}', 'value', w('Split 12 at its perfect square. The 5 waits.', '4 times 3 is 12, and 4 is a perfect square.', 'Separa 12 en su cuadrado perfecto. El 5 espera.', '4 por 3 es 12, y 4 es un cuadrado perfecto.')),
++        line('', '5 \\cdot 2 \\cdot \\sqrt{3}', '10\\sqrt{3}', 'value', w('Take the root of 4. Multiply it by the 5.', 'Numbers outside the root multiply together.', 'Saca la raíz de 4. Multiplícala por el 5.', 'Los números de afuera de la raíz se multiplican entre sí.')),
++      ],
++      answer: '10\\sqrt{3}',
++    },
++    {
++      id: 'root-of-a-fraction',
++      card: 'ex-quotient-root',
++      covers: both('cw-6', 'pr-4'),
++      problem: 'Simplify $\\sqrt{\\dfrac{50}{9}}$.',
++      es: { problem: 'Simplifica $\\sqrt{\\dfrac{50}{9}}$.' },
++      start: '\\sqrt{\\frac{50}{9}}',
++      steps: [
++        line('', '\\frac{\\sqrt{50}}{\\sqrt{9}}', '\\frac{\\sqrt{50}}{3}', 'value', w('Take the root of the top and of the bottom.', 'Quotient Property. 9 is a perfect square.', 'Saca la raíz de arriba y la de abajo.', 'Propiedad del cociente. 9 es un cuadrado perfecto.')),
++        line('', '\\frac{\\sqrt{25 \\cdot 2}}{3}', '\\frac{5\\sqrt{2}}{3}', 'value', w('Now simplify the top.', '25 times 2 is 50, and the root of 25 comes out.', 'Ahora simplifica lo de arriba.', '25 por 2 es 50, y la raíz de 25 sale.')),
++      ],
++      answer: '\\frac{5\\sqrt{2}}{3}',
++    },
++    {
++      id: 'is-it-in-simplest-form',
++      card: 'ex-simplest',
++      covers: both('cw-7'),
++      problem: 'Is each in simplest form? $\\;\\sqrt{42},\\;\\; \\sqrt{28},\\;\\; 4\\sqrt{3}$',
++      es: { problem: '¿Está cada una en su forma más simple? $\\;\\sqrt{42},\\;\\; \\sqrt{28},\\;\\; 4\\sqrt{3}$', answer: '$\\sqrt{42}$ y $4\\sqrt{3}$ sí. $\\sqrt{28}$ no: es $2\\sqrt{7}$.' },
++      steps: [
++        line('42', '6 \\cdot 7', '2 \\cdot 3 \\cdot 7', 'value', w('First one: break 42 into primes.', 'No prime comes twice, so nothing can come out. Simplest form.', 'La primera: descompón 42 en primos.', 'Ningún primo se repite, así que nada puede salir. Forma más simple.')),
++        line('\\sqrt{28}', '\\sqrt{4 \\cdot 7}', '2\\sqrt{7}', 'value', w('Second one: look for a perfect square in 28.', '4 is a factor, so a 2 comes out. It was not in simplest form.', 'La segunda: busca un cuadrado perfecto en 28.', '4 es un factor, así que sale un 2. No estaba en su forma más simple.')),
++        line('4\\sqrt{3}', '4\\sqrt{3 \\cdot 1}', '4\\sqrt{3}', 'value', w('Last one: look only inside the root.', '3 has no perfect square factor above 1. Simplest form.', 'La última: mira solo adentro de la raíz.', '3 no tiene un factor cuadrado perfecto mayor que 1. Forma más simple.')),
++      ],
++      proof: 'words',
++      because: '42 is 2, 3 and 7; 28 is 4 times 7; 3 is prime',
++      answer: 'root 42 and 4 root 3 are; root 28 is not',
++      answerSays: '$\\sqrt{42}$ and $4\\sqrt{3}$ are. $\\sqrt{28}$ is not: it is $2\\sqrt{7}$.',
++    },
++    ...[
++      { id: 'square-and-square-root', r: 20, b: 30 },
++      { id: 'square-and-square-root-two', r: 50, b: 40 },
++    ].map(({ id, r, b }) => ({
++      id,
++      covers: both('wu-1'),
++      problem: `Evaluate $\\sqrt{${r * r}}$ and $${b}^2$.`,
++      es: { problem: `Calcula $\\sqrt{${r * r}}$ y $${b}^2$.`, answer: `$${r}$ y $${b * b}$.` },
++      steps: [
++        line(`\\sqrt{${r * r}}`, `\\sqrt{${r} \\cdot ${r}}`, `${r}`, 'value', w(`Which number times itself is ${r * r}?`, 'A square root undoes squaring.', `¿Qué número por sí mismo es ${r * r}?`, 'Una raíz cuadrada deshace elevar al cuadrado.')),
++        line(`${b}^2`, `${b} \\cdot ${b}`, `${b * b}`, 'value', w(`Multiply ${b} by itself.`, 'The exponent counts factors. It does not double the number.', `Multiplica ${b} por sí mismo.`, 'El exponente cuenta factores. No duplica el número.')),
++      ],
++      proof: 'words',
++      because: `${r} times ${r} is ${r * r}; ${b} times ${b} is ${b * b}`,
++      answer: `${r} and ${b * b}`,
++      answerSays: `$${r}$ and $${b * b}$.`,
++    })),
++    ...[
++      { id: 'largest-square-factor', n: 240, f: 4, g: 60, s: 16, left: 15 },
++      { id: 'largest-square-factor-two', n: 1100, f: 4, g: 275, s: 100, left: 11 },
++    ].map(({ id, n, f, g, s, left }) => ({
++      id,
++      covers: both('wu-2'),
++      problem: `Which perfect square is the largest factor of $${n}$? What is left?`,
++      es: { problem: `¿Qué cuadrado perfecto es el mayor factor de $${n}$? ¿Qué queda?`, answer: `$${s}$, y queda $${left}$.` },
++      start: `${n}`,
++      steps: [
++        line('', `${n} \\div ${f} \\cdot ${f}`, `${f} \\cdot ${g}`, 'value', w(`Try a small perfect square: ${f} goes into ${n}.`, `But ${g} still has a perfect square in it. Keep going.`, `Prueba un cuadrado perfecto pequeño: ${f} cabe en ${n}.`, `Pero ${g} todavía tiene un cuadrado perfecto. Sigue.`)),
++        line('', `${f} \\cdot ${s / f} \\cdot ${left}`, `${s} \\cdot ${left}`, 'value', w(`Take ${s / f} out of ${g} too. Join the two squares.`, `${left} has no perfect square in it, so this one is the largest.`, `Saca también ${s / f} de ${g}. Junta los dos cuadrados.`, `${left} no tiene ningún cuadrado perfecto, así que este es el mayor.`)),
++      ],
++      answer: `${s} \\cdot ${left}`,
++      answerSays: `$${s}$, and $${left}$ is left.`,
++    })),
++    ...[
++      { id: 'squares-on-each-side', n: 410, a: 20 },
++      { id: 'squares-on-each-side-two', n: 930, a: 30 },
++    ].map(({ id, n, a }) => ({
++      id,
++      covers: both('wu-3'),
++      problem: `Between which two whole numbers in a row is $\\sqrt{${n}}$?`,
++      es: { problem: `¿Entre qué dos números enteros seguidos está $\\sqrt{${n}}$?`, answer: `Entre $${a}$ y $${a + 1}$.` },
++      steps: [
++        line(`${n}`, `${a} \\cdot ${a} < ${n} < ${a + 1} \\cdot ${a + 1}`, `${a * a} < ${n} < ${(a + 1) ** 2}`, 'true', w(`Find the perfect squares on each side of ${n}.`, `Try ${a} times itself, then the next whole number.`, `Halla los cuadrados perfectos a cada lado de ${n}.`, `Prueba ${a} por sí mismo y luego el siguiente número entero.`)),
++        line(`${a * a} < ${n} < ${(a + 1) ** 2}`, `\\sqrt{${a * a}} < \\sqrt{${n}} < \\sqrt{${(a + 1) ** 2}}`, `${a} < \\sqrt{${n}} < ${a + 1}`, 'true', w('Take the square root of each.', 'A larger number has a larger square root, so the order stays.', 'Saca la raíz cuadrada de cada uno.', 'Un número mayor tiene una raíz cuadrada mayor, así que el orden se queda.')),
++      ],
++      proof: 'words',
++      because: `${a} squared is ${a * a} and ${a + 1} squared is ${(a + 1) ** 2}`,
++      answer: `${a} and ${a + 1}`,
++      answerSays: `Between $${a}$ and $${a + 1}$.`,
++    })),
++    ...[
++      { id: 'a-whole-number-from-two-roots', p: 18, q: 50, half: '9 \\cdot 2 \\cdot 2 \\cdot 25', pair: '9 \\cdot 4 \\cdot 25', r: 30 },
++      { id: 'a-whole-number-from-two-roots-two', p: 27, q: 75, half: '9 \\cdot 3 \\cdot 3 \\cdot 25', pair: '9 \\cdot 9 \\cdot 25', r: 45 },
++    ].map(({ id, p, q, half, pair, r }) => ({
++      id,
++      covers: ['h:m4t1l4h-prh-4'],
++      problem: `Find the value of $\\sqrt{${p}} \\cdot \\sqrt{${q}}$.`,
++      es: { problem: `Halla el valor de $\\sqrt{${p}} \\cdot \\sqrt{${q}}$.` },
++      start: `\\sqrt{${p}} \\cdot \\sqrt{${q}}`,
++      steps: [
++        line('', `\\sqrt{${p} \\cdot ${q}}`, `\\sqrt{${half}}`, 'value', w('Put both under one root. Then factor, do not multiply yet.', 'Small factors are quicker to pair up.', 'Pon los dos bajo una sola raíz. Factoriza; no multipliques todavía.', 'Los factores pequeños se emparejan más rápido.')),
++        line('', `\\sqrt{${pair}}`, pair.split(' \\cdot ').map((each) => `\\sqrt{${each}}`).join(' \\cdot '), 'value', w('Join the matching pair. Now every factor is a perfect square.', 'Two equal factors make a perfect square.', 'Junta la pareja igual. Ahora cada factor es un cuadrado perfecto.', 'Dos factores iguales hacen un cuadrado perfecto.')),
++        line('', pair.split(' \\cdot ').map((each) => Math.sqrt(each)).join(' \\cdot '), `${r}`, 'value', w('Take each root. Multiply.', 'Nothing is left inside, so the answer is a whole number.', 'Saca cada raíz. Multiplica.', 'No queda nada adentro, así que la respuesta es un número entero.')),
++      ],
++      answer: `${r}`,
++    })),
++    ...[
++      { id: 'add-two-roots', a: 4, b: 9, k: 7 },
++      { id: 'add-two-roots-two', a: 6, b: 11, k: 2 },
++    ].map(({ id, a, b, k }) => ({
++      id,
++      covers: ['h:m4t1l4h-prh-5'],
++      problem: `$\\sqrt{${a * a * k}} + \\sqrt{${b * b * k}} = n \\cdot \\sqrt{${k}}$. Find $n$.`,
++      es: { problem: `$\\sqrt{${a * a * k}} + \\sqrt{${b * b * k}} = n \\cdot \\sqrt{${k}}$. Halla $n$.` },
++      start: `\\sqrt{${a * a * k}} + \\sqrt{${b * b * k}} = n \\cdot \\sqrt{${k}}`,
++      steps: [
++        line(`\\sqrt{${a * a * k}}`, `\\sqrt{${a * a} \\cdot ${k}}`, `${a}\\sqrt{${k}}`, 'value', w('Simplify the first root.', `${a * a} is a perfect square, so ${a} comes out.`, 'Simplifica la primera raíz.', `${a * a} es un cuadrado perfecto, así que sale ${a}.`)),
++        line(`\\sqrt{${b * b * k}}`, `\\sqrt{${b * b} \\cdot ${k}}`, `${b}\\sqrt{${k}}`, 'value', w('Simplify the second root.', `${b * b} is a perfect square, so ${b} comes out.`, 'Simplifica la segunda raíz.', `${b * b} es un cuadrado perfecto, así que sale ${b}.`)),
++        line(`${a}\\sqrt{${k}} + ${b}\\sqrt{${k}}`, `(${a} + ${b})\\sqrt{${k}}`, `${a + b}\\sqrt{${k}}`, 'value', w('Add the numbers in front.', 'The roots are alike, so they add like terms. The inside does not change.', 'Suma los números de delante.', 'Las raíces son iguales, así que se suman como términos semejantes. Lo de adentro no cambia.')),
++        line(`n \\cdot \\sqrt{${k}} = ${a + b}\\sqrt{${k}}`, `n = ${a} + ${b}`, `n = ${a + b}`, 'solutions', w('Match the two sides.', 'The roots are the same, so the numbers in front must be equal.', 'Compara los dos lados.', 'Las raíces son iguales, así que los números de delante deben serlo también.')),
++      ],
++      answer: `n = ${a + b}`,
++    })),
++  ],
++};
+-- 
+2.43.0
+

@@ -1,0 +1,235 @@
+From 101da23863c88a4c85b439710e1090caa3afd0db Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:19:23 +0000
+Subject: [PATCH] Moving examples: Algebra 1, Module 4, Topic 1, Lessons 1 and
+ 2
+
+17 examples for 36 of the lesson's questions and its Honors copy's, seven of
+them the lesson's own cards, now moving. Five questions are left out.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../algebra1/module4-t1-l1-2.js.json          |   3 +
+ .../algebra1/module4-t1-l1-2.js               | 200 ++++++++++++++++++
+ 2 files changed, 203 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js.json
+new file mode 100644
+index 000000000..dfe3451d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7aa5e49ea05fad67","at":"+1,200 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js
+new file mode 100644
+index 000000000..45093f659
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js
+@@ -0,0 +1,200 @@
++// Algebra 1, Module 4, Topic 1, Lessons 1 and 2: properties of integer exponents. `a` is the lesson, `h` its Honors copy.
++// A plan with a `card` is the lesson's own example, moving. The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { ...(from ? { from } : {}), doing, gives }, keeps, ...words, ...more });
++const both = (...ids) => ids.flatMap((id) => [`a:m4t1l1-${id}`, `h:m4t1l1h-${id}`]);
++
++export default {
++  lessons: {
++    a: 'algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json',
++    h: 'algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json',
++  },
++  plans: [
++    {
++      id: 'product-of-powers',
++      card: 'ex-product',
++      covers: both('cw-1', 'pr-1'),
++      problem: 'Simplify $3y^2 \\cdot 5y^7$.',
++      es: { problem: 'Simplifica $3y^2 \\cdot 5y^7$.' },
++      start: '3y^2 \\cdot 5y^7',
++      steps: [
++        line('', '(3 \\cdot 5)(y^2 \\cdot y^7)', '15 \\cdot y^2 \\cdot y^7', 'value', w('Group numbers with numbers, and powers with powers.', 'The order does not matter when you multiply.', 'Agrupa los números con los números y las potencias con las potencias.', 'El orden no importa cuando multiplicas.')),
++        line('y^2 \\cdot y^7', 'yy \\cdot yyyyyyy', 'y^9', 'value', w('Write out the factors: 2 of them, then 7 more.', 'Count them all together.', 'Escribe los factores: 2 de ellos y luego 7 más.', 'Cuéntalos todos juntos.')),
++        line('15 \\cdot y^2 \\cdot y^7', '15 \\cdot y^{2 + 7}', '15y^9', 'value', w('So add the exponents. Keep the number in front.', 'Same base, multiplying: exponents add.', 'Así que suma los exponentes. Conserva el número de delante.', 'Misma base, multiplicando: los exponentes se suman.')),
++      ],
++      answer: '15y^9',
++    },
++    {
++      id: 'power-of-a-product',
++      card: 'ex-power',
++      covers: both('cw-2', 'pr-2', 'pr-6'),
++      problem: 'Simplify $(2k^5)^3$.',
++      es: { problem: 'Simplifica $(2k^5)^3$.' },
++      start: '(2k^5)^3',
++      steps: [
++        line('', '(2k^5)(2k^5)(2k^5)', '2^3 \\cdot k^5 \\cdot k^5 \\cdot k^5', 'value', w('Write the group 3 times. Then group what is alike.', 'The 3 applies to every factor inside.', 'Escribe el grupo 3 veces. Luego agrupa lo que es igual.', 'El 3 se aplica a cada factor de adentro.')),
++        line('', '2^3 \\cdot k^{5 \\cdot 3}', '2^3 \\cdot k^{15}', 'value', w('Count the factors of $k$: 5, three times over.', 'Power of a power: multiply the exponents.', 'Cuenta los factores de $k$: 5, tres veces.', 'Potencia de una potencia: multiplica los exponentes.')),
++        line('', '2 \\cdot 2 \\cdot 2 \\cdot k^{15}', '8k^{15}', 'value', w('Work out the number.', 'The number is raised to the power too, not multiplied by it.', 'Calcula el número.', 'El número también se eleva a la potencia; no se multiplica por ella.')),
++      ],
++      answer: '8k^{15}',
++    },
++    {
++      id: 'quotient-of-powers',
++      card: 'ex-quotient',
++      covers: both('cw-3', 'pr-3'),
++      problem: 'Simplify $\\dfrac{24m^9n^4}{6m^3n^4}$.',
++      es: { problem: 'Simplifica $\\dfrac{24m^9n^4}{6m^3n^4}$.' },
++      start: '\\frac{24m^9n^4}{6m^3n^4}',
++      steps: [
++        line('', '\\frac{24}{6} \\cdot \\frac{m^9}{m^3} \\cdot \\frac{n^4}{n^4}', '4 \\cdot \\frac{m^9}{m^3} \\cdot 1', 'value', w('Split it: numbers, then each letter.', 'Anything over itself is 1, so the $n$ part is gone.', 'Sepáralo: los números y luego cada letra.', 'Cualquier cosa entre sí misma es 1, así que la parte de $n$ desaparece.')),
++        line('\\frac{m^9}{m^3}', '\\frac{mmm \\cdot mmmmmm}{mmm}', 'm^6', 'value', w('Write out the factors. Take away the ones that match.', 'Three on the bottom cancel three on top.', 'Escribe los factores. Quita los que se repiten.', 'Tres de abajo se cancelan con tres de arriba.')),
++        line('4 \\cdot \\frac{m^9}{m^3}', '4 \\cdot m^{9 - 3}', '4m^6', 'value', w('So subtract the exponents.', 'Same base, dividing: exponents subtract. The numbers in front divide.', 'Así que resta los exponentes.', 'Misma base, dividiendo: los exponentes se restan. Los números de delante se dividen.')),
++      ],
++      answer: '4m^6',
++    },
++    {
++      id: 'zero-and-negative-exponents',
++      card: 'ex-negative',
++      covers: [...both('cw-4', 'pr-4'), 'h:m4t1l1h-prh-3'],
++      problem: 'Follow the pattern for powers of 3. Then write $w^{-3}$ with a positive exponent.',
++      es: { problem: 'Sigue el patrón de las potencias de 3. Luego escribe $w^{-3}$ con un exponente positivo.' },
++      start: 'w^{-3}',
++      steps: [
++        line('3^2 = 9', '3^1 = \\frac{9}{3}', '3^1 = 3', 'true', w('Go one step down: divide by 3.', 'Each time the exponent drops by 1, the value is divided by 3.', 'Baja un paso: divide entre 3.', 'Cada vez que el exponente baja 1, el valor se divide entre 3.')),
++        line('3^1 = 3', '3^0 = \\frac{3}{3}', '3^0 = 1', 'true', w('One more step down.', '3 divided by 3 is 1.', 'Un paso más abajo.', '3 entre 3 es 1.')),
++        line('3^0 = 1', '3^{-1} = \\frac{1}{3}', '3^{-2} = \\frac{1}{9}', 'true', w('Two more steps down.', 'Keep dividing by 3.', 'Dos pasos más abajo.', 'Sigue dividiendo entre 3.')),
++        line('3^{-2} = \\frac{1}{9}', '3^{-2} = \\frac{1}{3 \\cdot 3}', '3^{-2} = \\frac{1}{3^2}', 'true', w('Write the bottom as a power.', 'A negative exponent means one over the power.', 'Escribe lo de abajo como una potencia.', 'Un exponente negativo significa uno sobre la potencia.')),
++        line('w^{-3}', '\\frac{1}{w \\cdot w \\cdot w}', '\\frac{1}{w^3}', 'value', w('Do the same with $w$.', 'It moves to the bottom, and its exponent turns positive.', 'Haz lo mismo con $w$.', 'Pasa abajo, y su exponente se vuelve positivo.')),
++      ],
++      answer: '\\frac{1}{w^3}',
++    },
++    {
++      id: 'which-are-equal',
++      card: 'ex-sort',
++      covers: both('cw-5'),
++      problem: 'Which of these equal $y^4$? $\\;y \\cdot y^3,\\;\\; (y^2)^2,\\;\\; y^2 + y^2,\\;\\; \\dfrac{y^8}{y^2}$',
++      es: { problem: '¿Cuáles de estas son iguales a $y^4$? $\\;y \\cdot y^3,\\;\\; (y^2)^2,\\;\\; y^2 + y^2,\\;\\; \\dfrac{y^8}{y^2}$', answer: 'Las dos primeras: $y \\cdot y^3$ y $(y^2)^2$.' },
++      steps: [
++        line('y \\cdot y^3', 'y^{1 + 3}', 'y^4', 'value', w('First one: multiplying, so add the exponents.', 'A letter alone has exponent 1. This one is equal.', 'La primera: multiplica, así que suma los exponentes.', 'Una letra sola tiene exponente 1. Esta es igual.')),
++        line('(y^2)^2', 'y^{2 \\cdot 2}', 'y^4', 'value', w('Second one: a power of a power, so multiply.', 'This one is equal too.', 'La segunda: potencia de una potencia, así que multiplica.', 'Esta también es igual.')),
++        line('y^2 + y^2', '(1 + 1)y^2', '2y^2', 'value', w('Third one: adding, so count like terms.', 'Adding is not a power rule. Not equal.', 'La tercera: suma, así que cuenta los términos semejantes.', 'Sumar no es una regla de potencias. No es igual.')),
++        line('\\frac{y^8}{y^2}', 'y^{8 - 2}', 'y^6', 'value', w('Last one: dividing, so subtract the exponents.', 'The exponent is not 4. Not equal.', 'La última: divide, así que resta los exponentes.', 'El exponente no es 4. No es igual.')),
++      ],
++      proof: 'words',
++      because: '1 + 3 = 4 and 2 times 2 = 4; y^2 + y^2 is 2y^2; 8 - 2 = 6',
++      answer: 'y y^3 and (y^2)^2',
++      answerSays: 'The first two: $y \\cdot y^3$ and $(y^2)^2$.',
++    },
++    {
++      id: 'name-each-property',
++      card: 'ex-justify',
++      covers: [...both('cw-6', 'pr-8'), 'h:m4t1l1h-prh-2'],
++      problem: 'Name the property in each step: $\\left(\\dfrac{12m^7}{4m^3}\\right)^2$.',
++      es: { problem: 'Nombra la propiedad de cada paso: $\\left(\\dfrac{12m^7}{4m^3}\\right)^2$.' },
++      start: '\\left(\\frac{12m^7}{4m^3}\\right)^2',
++      steps: [
++        line('', '\\left(\\frac{12}{4} \\cdot m^{7 - 3}\\right)^2', '\\left(3m^4\\right)^2', 'value', w('Work inside first: divide, and subtract exponents.', 'This is the property for a quotient.', 'Trabaja primero adentro: divide y resta los exponentes.', 'Esta es la propiedad de un cociente.')),
++        line('', '(3m^4)(3m^4)', '3^2 \\cdot (m^4)^2', 'value', w('Square each factor.', 'This property sends the outside power to every factor: the number and the letter.', 'Eleva al cuadrado cada factor.', 'Esta propiedad lleva la potencia de afuera a cada factor: el número y la letra.')),
++        line('', '9 \\cdot m^{4 \\cdot 2}', '9m^8', 'value', w('Multiply the exponents.', 'Power of a Power. No zero or negative exponents are left.', 'Multiplica los exponentes.', 'Potencia de una potencia. No quedan exponentes cero ni negativos.')),
++      ],
++      answer: '9m^8',
++    },
++    {
++      id: 'fix-the-mistake',
++      card: 'ex-errors',
++      covers: both('cw-7'),
++      problem: 'Dee wrote $(3p^4)^2 = 6p^8$. Find and fix the mistake.',
++      es: { problem: 'Dee escribió $(3p^4)^2 = 6p^8$. Encuentra y corrige el error.' },
++      start: '(3p^4)^2',
++      steps: [
++        line('', '(3p^4)(3p^4)', '3^2 \\cdot (p^4)^2', 'value', w('Write it out. The 2 goes to the 3 and to $p^4$.', 'A power of a product goes to every factor.', 'Escríbelo completo. El 2 va al 3 y a $p^4$.', 'La potencia de un producto va a cada factor.')),
++        line('3^2', '3 \\cdot 3', '9', 'value', w('Work out the number. Dee wrote 6 here.', 'Dee multiplied 3 by 2 instead of squaring 3.', 'Calcula el número. Dee escribió 6 aquí.', 'Dee multiplicó 3 por 2 en vez de elevar 3 al cuadrado.')),
++        line('(p^4)^2', 'p^{4 \\cdot 2}', 'p^8', 'value', w('Check the power.', 'Power of a Power: this part was right.', 'Revisa la potencia.', 'Potencia de una potencia: esta parte estaba bien.')),
++        line('3^2 \\cdot (p^4)^2', '9 \\cdot p^8', '9p^8', 'value', w('Put the two parts together.', 'Only the number had to change.', 'Junta las dos partes.', 'Solo el número tenía que cambiar.')),
++      ],
++      answer: '9p^8',
++    },
++    ...[
++      { id: 'what-an-exponent-counts', base: 10, times: 3, value: 1000, b: 11, sq: 121 },
++      { id: 'what-an-exponent-counts-two', base: 20, times: 2, value: 400, b: 30, sq: 900 },
++    ].map(({ id, base, times, value, b, sq }) => ({
++      id,
++      covers: both('wu-1'),
++      problem: `Evaluate $${base}^${times}$. Then evaluate $(-${b})^2$ and $-${b}^2$.`,
++      es: { problem: `Calcula $${base}^${times}$. Luego calcula $(-${b})^2$ y $-${b}^2$.`, answer: `$${value}$, $${sq}$ y $-${sq}$.` },
++      steps: [
++        line(`${base}^${times}`, Array(times).fill(base).join(' \\cdot '), `${value}`, 'value', w(`Write ${base} as a factor ${times} times.`, 'The exponent counts factors. It is not multiplied.', `Escribe ${base} como factor ${times} veces.`, 'El exponente cuenta factores. No se multiplica.')),
++        line(`(-${b})^2`, `(-${b})(-${b})`, `${sq}`, 'value', w(`The parentheses hold -${b}, so -${b} is squared.`, 'A negative times a negative is positive.', `Los paréntesis tienen -${b}, así que -${b} se eleva al cuadrado.`, 'Un negativo por un negativo es positivo.')),
++        line(`-${b}^2`, `-(${b} \\cdot ${b})`, `-${sq}`, 'value', w(`No parentheses: only ${b} is squared.`, 'The minus sign waits outside.', `Sin paréntesis: solo ${b} se eleva al cuadrado.`, 'El signo menos espera afuera.')),
++      ],
++      proof: 'words',
++      because: `${base} as a factor ${times} times is ${value}; ${b} times ${b} is ${sq}`,
++      answer: `${value}, ${sq}, -${sq}`,
++      answerSays: `$${value}$, $${sq}$ and $-${sq}$.`,
++    })),
++    ...[
++      { id: 'count-the-factors', m: 8, n: 5 },
++      { id: 'count-the-factors-two', m: 3, n: 8 },
++    ].map(({ id, m, n }) => ({
++      id,
++      covers: both('wu-2'),
++      problem: `Write $t^${m} \\cdot t^${n}$ as one long product. Then write it as one power.`,
++      es: { problem: `Escribe $t^${m} \\cdot t^${n}$ como un solo producto largo. Luego escríbelo como una potencia.` },
++      start: `t^${m} \\cdot t^${n}`,
++      steps: [
++        line('', `(${Array(m).fill('t').join(' \\cdot ')}) \\cdot t^${n}`, `(${Array(m).fill('t').join(' \\cdot ')})(${Array(n).fill('t').join(' \\cdot ')})`, 'value', w('Write each power as its factors.', 'Each exponent says how many factors its own power has.', 'Escribe cada potencia como sus factores.', 'Cada exponente dice cuántos factores tiene su propia potencia.')),
++        line('', `t^{${m} + ${n}}`, `t^{${m + n}}`, 'value', w('Count all the factors.', 'That count is the exponent of the single power.', 'Cuenta todos los factores.', 'Esa cuenta es el exponente de la potencia única.')),
++      ],
++      answer: `t^{${m + n}}`,
++    })),
++    ...[
++      { id: 'cancel-the-pairs', b: 10 },
++      { id: 'cancel-the-pairs-two', b: 12 },
++    ].map(({ id, b }) => ({
++      id,
++      covers: both('wu-3'),
++      problem: `Simplify $\\frac{${b} \\cdot ${b} \\cdot ${b}}{${b}}$ and $\\frac{${b}}{${b} \\cdot ${b} \\cdot ${b}}$.`,
++      es: { problem: `Simplifica $\\frac{${b} \\cdot ${b} \\cdot ${b}}{${b}}$ y $\\frac{${b}}{${b} \\cdot ${b} \\cdot ${b}}$.`, answer: `$${b * b}$ y $\\frac{1}{${b * b}}$.` },
++      steps: [
++        line(`\\frac{${b} \\cdot ${b} \\cdot ${b}}{${b}}`, `\\frac{${b}}{${b}} \\cdot ${b} \\cdot ${b}`, `${b} \\cdot ${b}`, 'value', w(`Pair a ${b} on top with the ${b} on the bottom.`, 'A number over itself is one whole, so the pair goes.', `Empareja un ${b} de arriba con el ${b} de abajo.`, 'Un número entre sí mismo es un entero, así que la pareja se va.')),
++        line(`${b} \\cdot ${b}`, `${b}^2`, `${b * b}`, 'value', w('Multiply what is left on top.', 'What is left is above the bar, so the answer is a whole number.', 'Multiplica lo que queda arriba.', 'Lo que queda está arriba, así que la respuesta es un número entero.')),
++        line(`\\frac{${b}}{${b} \\cdot ${b} \\cdot ${b}}`, `\\frac{${b}}{${b}} \\cdot \\frac{1}{${b} \\cdot ${b}}`, `\\frac{1}{${b * b}}`, 'value', w('Now the second one. Cancel one pair again.', 'What is left is below the bar, so the answer is a fraction.', 'Ahora la segunda. Cancela otra vez una pareja.', 'Lo que queda está abajo, así que la respuesta es una fracción.')),
++      ],
++      proof: 'words',
++      because: `one pair cancels in each: ${b} times ${b} is left, on top and then on the bottom`,
++      answer: `${b * b} and 1/${b * b}`,
++      answerSays: `$${b * b}$ and $\\frac{1}{${b * b}}$.`,
++    })),
++    ...[
++      { id: 'find-the-exponent-below', m: 5, n: 9, r: 11 },
++      { id: 'find-the-exponent-below-two', m: 3, n: 20, r: 8 },
++    ].map(({ id, m, n, r }) => ({
++      id,
++      covers: ['h:m4t1l1h-prh-4'],
++      problem: `For $t \\ne 0$, $\\frac{(t^{${m}})^{${n}}}{t^k} = t^{${r}}$. Find $k$.`,
++      es: { problem: `Para $t \\ne 0$, $\\frac{(t^{${m}})^{${n}}}{t^k} = t^{${r}}$. Halla $k$.` },
++      start: `${m} \\cdot ${n} - k = ${r}`,
++      steps: [
++        line(`(t^{${m}})^{${n}}`, `t^{${m} \\cdot ${n}}`, `t^{${m * n}}`, 'value', w('Simplify the top. Multiply the exponents.', 'It is a power of a power.', 'Simplifica lo de arriba. Multiplica los exponentes.', 'Es una potencia de una potencia.')),
++        line(`${m * n} - k = ${r}`, `t^{${m * n} - k} = t^{${r}}`, `${m * n} - k = ${r}`, 'true', w('Divide: subtract the exponents. Then match both sides.', 'The bases are equal, so the exponents must be equal too.', 'Divide: resta los exponentes. Luego iguala los dos lados.', 'Las bases son iguales, así que los exponentes también deben serlo.'), { with: { t: 2, k: m * n - r } }),
++        line(`${m * n} - k = ${r}`, `${m * n} - ${r} = k`, `k = ${m * n - r}`, 'solutions', w(`Add $k$ to both sides. Subtract ${r}.`, 'Now $k$ is alone.', `Suma $k$ a los dos lados. Resta ${r}.`, 'Ahora $k$ está sola.')),
++      ],
++      answer: `k = ${m * n - r}`,
++    })),
++    ...[
++      { id: 'power-of-a-power', m: 7, n: 11 },
++      { id: 'power-of-a-power-two', m: 13, n: 3 },
++    ].map(({ id, m, n }) => ({
++      id,
++      covers: ['h:m4t1l1h-prh-5'],
++      problem: `For $t \\ne 0$, $(t^{${m}})^{${n}} = t^r$. Find $r$.`,
++      es: { problem: `Para $t \\ne 0$, $(t^{${m}})^{${n}} = t^r$. Halla $r$.` },
++      start: `r = ${m} \\cdot ${n}`,
++      steps: [
++        line(`(t^{${m}})^{${n}}`, `t^{${m}} \\cdot t^{${m}} \\cdot t^{${m}}${n > 3 ? ` \\cdot t^{${m} \\cdot ${n - 3}}` : ''}`, `t^{${m} \\cdot ${n}}`, 'value', w(`The group is a factor ${n} times.`, `Each group brings ${m} factors of $t$.`, `El grupo es factor ${n} veces.`, `Cada grupo trae ${m} factores de $t$.`)),
++        line(`t^r = t^{${m} \\cdot ${n}}`, `r = ${m} \\cdot ${n}`, `r = ${m * n}`, 'true', w('Match the exponents. Then multiply.', 'Power of a power: exponents multiply.', 'Iguala los exponentes. Luego multiplica.', 'Potencia de una potencia: los exponentes se multiplican.'), { with: { t: 2, r: m * n } }),
++      ],
++      answer: `r = ${m * n}`,
++    })),
++  ],
++};
+-- 
+2.43.0
+
