@@ -30,6 +30,6 @@
 - Deleting a student, against the emulator: 83 of 83, before the last wording changes to this patch.
 - The two tables of what another district can reach were made again: only rows for the new records and functions were added.
 - Lint: no errors. The data map is up to date. The switch ledger: every hunk has a box.
-- Database rules and the full platform suite: running; added here when done.
+- Database rules: 592 of 592. The full platform suite: running; added here when done.
 
 No test was skipped or loosened. The counts of functions moved from 256 to 259 and of administrator-only operations from 34 to 36, for the three functions.

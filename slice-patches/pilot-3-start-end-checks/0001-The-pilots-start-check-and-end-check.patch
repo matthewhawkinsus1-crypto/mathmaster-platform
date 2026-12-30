@@ -1,6 +1,6 @@
-From d99e751c6e27806f95422656a545b65194a08b45 Mon Sep 17 00:00:00 2001
+From 4c2d1a460e3a4fcdb2d0e4e507084c30b70013a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 20:55:16 +0000
+Date: Wed, 30 Dec 2026 21:08:32 +0000
 Subject: [PATCH] The pilots' start check and end check
 
 An assessment a teacher can make a start check or an end check, behind
@@ -48,10 +48,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  functions/lib/testCycle.js                    |   5 +-
  functions/lib/testCycleAnswersHold.js         |  12 +-
  functions/shared/testCycleCheck.mjs           |  32 +++
- functions/shared/testCyclePolicy.mjs          |  44 +++-
+ functions/shared/testCyclePolicy.mjs          |  44 ++-
  functions/shared/testCycleRecord.mjs          |   9 +-
  functions/shared/testCycleStages.mjs          |  50 +++-
- functions/testCycleFunctions.js               | 235 ++++++++++++++++-
+ functions/testCycleFunctions.js               | 235 +++++++++++++++-
  scripts/lib/districtDataMapNotes.mjs          |   4 +-
  src/components/assessment/ExamPrepHeader.jsx  |  11 +-
  .../assessment/SecureExamContainer.jsx        |  35 ++-
@@ -76,7 +76,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../teacher/testCycleActionProjection.js      |   9 +-
  src/platform/teacher/testCyclePreviewModel.js |  16 +-
  src/platform/teacher/testCycleTeacherRows.js  |  55 +++-
- tests/integration/testCycleChecks.test.mjs    | 246 ++++++++++++++++++
+ tests/integration/testCycleChecks.test.mjs    | 250 ++++++++++++++++++
  .../platform/assignmentChromeWiring.test.mjs  |   2 +-
  .../secureExamNavigationWiring.test.mjs       |   8 +-
  .../secureExamServerNavigation.test.mjs       |   2 +-
@@ -86,7 +86,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../testCycleSecureWorkflowWiring.test.mjs    |  10 +-
  .../testCycleTeacherActionsPanel.test.mjs     |   2 +-
  .../testsAndExamsAssignedTestCycle.test.mjs   |   2 +-
- 76 files changed, 1373 insertions(+), 143 deletions(-)
+ 76 files changed, 1377 insertions(+), 143 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/testCycle.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/testCycleAnswersHold.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/testCycleCheck.mjs.json
@@ -112,7 +112,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 tests/platform/testCycleChecks.test.mjs
 
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index fba0cc7dd..59c3e0645 100644
+index fba0cc7ddd..59c3e0645d 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -43,7 +43,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
@@ -134,7 +134,7 @@ index fba0cc7dd..59c3e0645 100644
  | `testCycleCorrectionPlans` | The generated corrections plan for one student’s test: the missed skills with their evidence and scores, the questions issued, and the student’s reflection on each fix. Record id: test cycle record id. | ID, work, grades, messages | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `testCycleOperations` | The audit of one class-wide test action: who asked, which action, and what happened for every student. Record id: assignmentId__operationId. | ID | teacher identity; lists students by id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 1f4be199a..a4f9d9474 100644
+index 1f4be199ab..a4f9d9474a 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -197,7 +197,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -147,7 +147,7 @@ index 1f4be199a..a4f9d9474 100644
  | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
  | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
-index d01d91d31..a38c8182f 100644
+index d01d91d319..a38c8182fc 100644
 --- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 @@ -1,10 +1,12 @@
@@ -165,7 +165,7 @@ index d01d91d31..a38c8182f 100644
  {"key":"75aca5a1bc390077","at":"+3047","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
 diff --git a/docs/plans/switch-ledger/functions/lib/testCycle.js.json b/docs/plans/switch-ledger/functions/lib/testCycle.js.json
 new file mode 100644
-index 000000000..7f2f85c18
+index 0000000000..7f2f85c18e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/testCycle.js.json
 @@ -0,0 +1,5 @@
@@ -176,7 +176,7 @@ index 000000000..7f2f85c18
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/testCycleAnswersHold.js.json b/docs/plans/switch-ledger/functions/lib/testCycleAnswersHold.js.json
 new file mode 100644
-index 000000000..828d5a0eb
+index 0000000000..828d5a0eb9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/testCycleAnswersHold.js.json
 @@ -0,0 +1,5 @@
@@ -187,7 +187,7 @@ index 000000000..828d5a0eb
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/testCycleCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/testCycleCheck.mjs.json
 new file mode 100644
-index 000000000..53b081607
+index 0000000000..53b081607d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/testCycleCheck.mjs.json
 @@ -0,0 +1,3 @@
@@ -196,7 +196,7 @@ index 000000000..53b081607
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/testCyclePolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/testCyclePolicy.mjs.json
 new file mode 100644
-index 000000000..b10fde02f
+index 0000000000..b10fde02f9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/testCyclePolicy.mjs.json
 @@ -0,0 +1,7 @@
@@ -208,7 +208,7 @@ index 000000000..b10fde02f
 +{"key":"d265a5239165d1a1","at":"+182,2","box":"c","what":"the one field that makes an assessment a check; a Test's policy keeps its shape; a Test is as it was; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/testCycleRecord.mjs.json b/docs/plans/switch-ledger/functions/shared/testCycleRecord.mjs.json
-index dbf2137c4..cb7800783 100644
+index dbf2137c4a..cb78007834 100644
 --- a/docs/plans/switch-ledger/functions/shared/testCycleRecord.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/testCycleRecord.mjs.json
 @@ -1,4 +1,6 @@
@@ -220,7 +220,7 @@ index dbf2137c4..cb7800783 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/testCycleStages.mjs.json b/docs/plans/switch-ledger/functions/shared/testCycleStages.mjs.json
 new file mode 100644
-index 000000000..037edd8a1
+index 0000000000..037edd8a14
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/testCycleStages.mjs.json
 @@ -0,0 +1,9 @@
@@ -234,7 +234,7 @@ index 000000000..037edd8a1
 +{"key":"fcd45e2b9dfc5a70","at":"+159,5","box":"b","what":"a check has one stage, its sitting, and is never called a Test; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-index f2af15dc4..f635d2f60 100644
+index f2af15dc4e..f635d2f609 100644
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 @@ -1,10 +1,13 @@
@@ -343,7 +343,7 @@ index f2af15dc4..f635d2f60 100644
  {"key":"e8db0b72b33e71ef","at":"+1298","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/notes/pilot-checks.md b/docs/plans/switch-ledger/notes/pilot-checks.md
 new file mode 100644
-index 000000000..a7a81d9b0
+index 0000000000..a7a81d9b09
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pilot-checks.md
 @@ -0,0 +1,26 @@
@@ -374,7 +374,7 @@ index 000000000..a7a81d9b0
 +
 +**Back out:** turn the switch off. Before taking the code out, archive any check: without the code it would read as an ordinary Test, and its score would count.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/ExamPrepHeader.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ExamPrepHeader.jsx.json
-index 6e896ca2a..7853d55b5 100644
+index 6e896ca2a5..7853d55b51 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/ExamPrepHeader.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/ExamPrepHeader.jsx.json
 @@ -1,6 +1,12 @@
@@ -392,7 +392,7 @@ index 6e896ca2a..7853d55b5 100644
 +{"key":"e7f4d1f9920d0566","at":"+114","box":"b","what":"the header's words, said for a check; notes/pilot-checks.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index 175d58086..a0e5b8329 100644
+index 175d580862..a0e5b83294 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 @@ -1,8 +1,10 @@
@@ -451,7 +451,7 @@ index 175d58086..a0e5b8329 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
 new file mode 100644
-index 000000000..161c30343
+index 0000000000..161c30343a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
 @@ -0,0 +1,6 @@
@@ -463,7 +463,7 @@ index 000000000..161c30343
 +]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamSubmitReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamSubmitReview.jsx.json
 new file mode 100644
-index 000000000..e49aa8a7e
+index 0000000000..e49aa8a7e7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamSubmitReview.jsx.json
 @@ -0,0 +1,4 @@
@@ -472,7 +472,7 @@ index 000000000..e49aa8a7e
 +{"key":"391ea721625e406e","at":"+132","box":"c","what":"the submit button's words, said for a check; a Test is as it was; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json
-index 1b968a35b..8959c119a 100644
+index 1b968a35b6..8959c119a7 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json
 @@ -1,7 +1,12 @@
@@ -489,7 +489,7 @@ index 1b968a35b..8959c119a 100644
  {"key":"e1e69a27322bc0d4","at":"+215","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
-index 035ba08d2..f04dcbca8 100644
+index 035ba08d28..f04dcbca8e 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
 @@ -1,9 +1,11 @@
@@ -505,7 +505,7 @@ index 035ba08d2..f04dcbca8 100644
  {"key":"f8792a6c6940f323","at":"+67","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"fdd68b70293435be","at":"+491","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
 diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
-index d5c1b280a..634c6fb7d 100644
+index d5c1b280ac..634c6fb7d1 100644
 --- a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
 @@ -1,6 +1,11 @@
@@ -523,7 +523,7 @@ index d5c1b280a..634c6fb7d 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json
 new file mode 100644
-index 000000000..ca57ba82d
+index 0000000000..ca57ba82dd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json
 @@ -0,0 +1,3 @@
@@ -531,7 +531,7 @@ index 000000000..ca57ba82d
 +{"key":"dc56651ef8f77588","at":"+1,59 (added)","box":"c","what":"the teacher's Pilot check box, loaded only when the server offers it; a Test is as it was; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-index 52192672e..a06297db7 100644
+index 52192672e2..a06297db76 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 @@ -1,15 +1,39 @@
@@ -575,7 +575,7 @@ index 52192672e..a06297db7 100644
  {"key":"fb784f53b2ce6424","at":"+335,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleManagement.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleManagement.jsx.json
-index b19527170..b8b53a68b 100644
+index b19527170e..b8b53a68be 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleManagement.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleManagement.jsx.json
 @@ -1,4 +1,25 @@
@@ -607,7 +607,7 @@ index b19527170..b8b53a68b 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCyclePreview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCyclePreview.jsx.json
 new file mode 100644
-index 000000000..44adf668c
+index 0000000000..44adf668c3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCyclePreview.jsx.json
 @@ -0,0 +1,7 @@
@@ -619,7 +619,7 @@ index 000000000..44adf668c
 +{"key":"f749ef9f1baa8c55","at":"+190","box":"b","what":"the student preview's words, said for a check; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
-index 31518283a..6dd709e6c 100644
+index 31518283ad..6dd709e6c8 100644
 --- a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 @@ -1,6 +1,8 @@
@@ -643,7 +643,7 @@ index 31518283a..6dd709e6c 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamResultsModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamResultsModel.js.json
 new file mode 100644
-index 000000000..ac989d639
+index 0000000000..ac989d639b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamResultsModel.js.json
 @@ -0,0 +1,5 @@
@@ -654,7 +654,7 @@ index 000000000..ac989d639
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/testCycle.js.json b/docs/plans/switch-ledger/src/platform/assessment/testCycle.js.json
 new file mode 100644
-index 000000000..7b1d2acc7
+index 0000000000..7b1d2acc73
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assessment/testCycle.js.json
 @@ -0,0 +1,4 @@
@@ -663,7 +663,7 @@ index 000000000..7b1d2acc7
 +{"key":"7cb721da99f11d0b","at":"+32","box":"b","what":"exports the check's two questions to the browser; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferProjection.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferProjection.js.json
-index a444e6e1c..850d216f0 100644
+index a444e6e1c6..850d216f01 100644
 --- a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferProjection.js.json
 +++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferProjection.js.json
 @@ -1,4 +1,6 @@
@@ -674,7 +674,7 @@ index a444e6e1c..850d216f0 100644
  {"key":"c817dc42f638b300","at":"+190,2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json b/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
-index 8435225d0..a00889daa 100644
+index 8435225d02..a00889daa3 100644
 --- a/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
 +++ b/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
 @@ -1,6 +1,8 @@
@@ -688,7 +688,7 @@ index 8435225d0..a00889daa 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/assignedTestCyclesModel.js.json b/docs/plans/switch-ledger/src/platform/student/assignedTestCyclesModel.js.json
 new file mode 100644
-index 000000000..cbedbe94c
+index 0000000000..cbedbe94c0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/assignedTestCyclesModel.js.json
 @@ -0,0 +1,7 @@
@@ -701,7 +701,7 @@ index 000000000..cbedbe94c
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 new file mode 100644
-index 000000000..19dd91067
+index 0000000000..19dd91067d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 @@ -0,0 +1,4 @@
@@ -711,7 +711,7 @@ index 000000000..19dd91067
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/testCycleDiscovery.js.json b/docs/plans/switch-ledger/src/platform/student/testCycleDiscovery.js.json
 new file mode 100644
-index 000000000..a0a4da5e1
+index 0000000000..a0a4da5e1c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/testCycleDiscovery.js.json
 @@ -0,0 +1,9 @@
@@ -726,7 +726,7 @@ index 000000000..a0a4da5e1
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/testCycleScheduleView.js.json b/docs/plans/switch-ledger/src/platform/student/testCycleScheduleView.js.json
 new file mode 100644
-index 000000000..dd8f1b1fa
+index 0000000000..dd8f1b1fae
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/testCycleScheduleView.js.json
 @@ -0,0 +1,4 @@
@@ -736,7 +736,7 @@ index 000000000..dd8f1b1fa
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCycleActionProjection.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCycleActionProjection.js.json
 new file mode 100644
-index 000000000..03e13948b
+index 0000000000..03e13948b1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/testCycleActionProjection.js.json
 @@ -0,0 +1,4 @@
@@ -746,7 +746,7 @@ index 000000000..03e13948b
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
 new file mode 100644
-index 000000000..a3c34465e
+index 0000000000..a3c34465ed
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
 @@ -0,0 +1,6 @@
@@ -758,7 +758,7 @@ index 000000000..a3c34465e
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCycleTeacherRows.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCycleTeacherRows.js.json
 new file mode 100644
-index 000000000..910d31f92
+index 0000000000..910d31f920
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/testCycleTeacherRows.js.json
 @@ -0,0 +1,7 @@
@@ -770,7 +770,7 @@ index 000000000..910d31f92
 +{"key":"ee731eeebbfd805c","at":"+294","box":"c","what":"a check's row: where the student is, and only the actions a check has; a Test is as it was; notes/pilot-checks.md"}
 +]
 diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
-index 7873ae531..7d0801cdd 100644
+index 7873ae5314..7d0801cdd2 100644
 --- a/functions/classroomFunctions.js
 +++ b/functions/classroomFunctions.js
 @@ -1731,6 +1731,9 @@ async function publishAssignmentBatch(request) {
@@ -793,7 +793,7 @@ index 7873ae531..7d0801cdd 100644
        const isTestCycleAssignment = String(assignment?.assessmentPolicy?.mode || "") === "testCycle";
        const authoritativeOverrides = afterTeacherOverrides[assignmentId] || {};
 diff --git a/functions/lib/testCycle.js b/functions/lib/testCycle.js
-index 829673e5d..1d5689084 100644
+index 829673e5d1..1d56890840 100644
 --- a/functions/lib/testCycle.js
 +++ b/functions/lib/testCycle.js
 @@ -27,7 +27,7 @@ async function shared() {
@@ -818,7 +818,7 @@ index 829673e5d..1d5689084 100644
        timeZone: deadline.SCHOOL_TIME_ZONE,
      };
 diff --git a/functions/lib/testCycleAnswersHold.js b/functions/lib/testCycleAnswersHold.js
-index 707aa8c34..2a2629b81 100644
+index 707aa8c343..2a2629b813 100644
 --- a/functions/lib/testCycleAnswersHold.js
 +++ b/functions/lib/testCycleAnswersHold.js
 @@ -72,8 +72,14 @@ const coveredKeysOf = (release) => new Set(
@@ -850,7 +850,7 @@ index 707aa8c34..2a2629b81 100644
  /**
 diff --git a/functions/shared/testCycleCheck.mjs b/functions/shared/testCycleCheck.mjs
 new file mode 100644
-index 000000000..330d457e2
+index 0000000000..330d457e2e
 --- /dev/null
 +++ b/functions/shared/testCycleCheck.mjs
 @@ -0,0 +1,32 @@
@@ -887,7 +887,7 @@ index 000000000..330d457e2
 +    .replace(/\b(?:secure )?test\b/g, noun);
 +};
 diff --git a/functions/shared/testCyclePolicy.mjs b/functions/shared/testCyclePolicy.mjs
-index a94855568..c8286addb 100644
+index a948555685..c8286addb2 100644
 --- a/functions/shared/testCyclePolicy.mjs
 +++ b/functions/shared/testCyclePolicy.mjs
 @@ -61,6 +61,42 @@ export const GRADE_REPLACEMENT = Object.freeze({
@@ -964,7 +964,7 @@ index a94855568..c8286addb 100644
          ? clean(corrections.strategy)
          : 'performanceTargeted',
 diff --git a/functions/shared/testCycleRecord.mjs b/functions/shared/testCycleRecord.mjs
-index b00d83b31..fb9ab25a0 100644
+index b00d83b319..fb9ab25a03 100644
 --- a/functions/shared/testCycleRecord.mjs
 +++ b/functions/shared/testCycleRecord.mjs
 @@ -23,7 +23,8 @@ import {
@@ -991,7 +991,7 @@ index b00d83b31..fb9ab25a0 100644
      rows.push({ key: 'originalTest', label: 'Original Test', value: `${grade.originalTestGrade}%` });
    } else if (grade.retestWithoutOriginal) {
 diff --git a/functions/shared/testCycleStages.mjs b/functions/shared/testCycleStages.mjs
-index 167f22f12..ddb81da73 100644
+index 167f22f125..ddb81da737 100644
 --- a/functions/shared/testCycleStages.mjs
 +++ b/functions/shared/testCycleStages.mjs
 @@ -50,7 +50,8 @@
@@ -1092,7 +1092,7 @@ index 167f22f12..ddb81da73 100644
    const reviewComplete = normalized.review.complete === true || current !== TEST_CYCLE_STAGE.REVIEW;
    /*
 diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
-index 800c8c58a..6fe41a985 100644
+index 800c8c58a8..6fe41a9855 100644
 --- a/functions/testCycleFunctions.js
 +++ b/functions/testCycleFunctions.js
 @@ -505,6 +505,48 @@ async function cachedTestCycleRosterIds(db, assignment, assignmentId, { fresh =
@@ -1532,7 +1532,7 @@ index 800c8c58a..6fe41a985 100644
      throw new HttpsError("failed-precondition", "An external-original assessment opens retest sessions from the original scores you enter. Use \"Open secure Retest sessions\".");
    }
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index 15ad16b86..a75175341 100644
+index 15ad16b86b..a751753418 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
 @@ -188,7 +188,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
@@ -1554,7 +1554,7 @@ index 15ad16b86..a75175341 100644
      studentData: [],
      other: 'teacher uid',
 diff --git a/src/components/assessment/ExamPrepHeader.jsx b/src/components/assessment/ExamPrepHeader.jsx
-index cb967dbf2..4af14be10 100644
+index cb967dbf28..4af14be10d 100644
 --- a/src/components/assessment/ExamPrepHeader.jsx
 +++ b/src/components/assessment/ExamPrepHeader.jsx
 @@ -43,6 +43,8 @@ export const ExamPrepHeader = ({
@@ -1598,7 +1598,7 @@ index cb967dbf2..4af14be10 100644
    );
  };
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index e10ad844d..43c746b14 100644
+index e10ad844de..43c746b144 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -45,6 +45,8 @@ import {
@@ -1731,7 +1731,7 @@ index e10ad844d..43c746b14 100644
            )}
            <p style={{ color: '#bdc1c6', fontSize: 'calc(14 * var(--mm-px))' }}>This screen continues on its own when your teacher lets you back in.</p>
 diff --git a/src/components/assessment/SecureExamReview.jsx b/src/components/assessment/SecureExamReview.jsx
-index 855c81ddd..ac98cee2d 100644
+index 855c81ddd8..ac98cee2d4 100644
 --- a/src/components/assessment/SecureExamReview.jsx
 +++ b/src/components/assessment/SecureExamReview.jsx
 @@ -1,4 +1,6 @@
@@ -1771,7 +1771,7 @@ index 855c81ddd..ac98cee2d 100644
              const answerRows = result.status === RESULT_STATUS.BLANK ? [] : responseRows(item, followThrough.rules);
              const code = teksKeyOf(item);
 diff --git a/src/components/assessment/SecureExamSubmitReview.jsx b/src/components/assessment/SecureExamSubmitReview.jsx
-index 6da8af7ca..761b2a5d9 100644
+index 6da8af7cad..761b2a5d9e 100644
 --- a/src/components/assessment/SecureExamSubmitReview.jsx
 +++ b/src/components/assessment/SecureExamSubmitReview.jsx
 @@ -62,6 +62,7 @@ export default function SecureExamSubmitReview({
@@ -1792,7 +1792,7 @@ index 6da8af7ca..761b2a5d9 100644
            )}
          </div>
 diff --git a/src/components/assessment/StudentSecureExamDashboard.jsx b/src/components/assessment/StudentSecureExamDashboard.jsx
-index 4700d0588..33ab0730d 100644
+index 4700d05882..33ab0730da 100644
 --- a/src/components/assessment/StudentSecureExamDashboard.jsx
 +++ b/src/components/assessment/StudentSecureExamDashboard.jsx
 @@ -5,6 +5,8 @@ import { listStudentSecureExamSessions } from '../../services/secureExamService.
@@ -1836,7 +1836,7 @@ index 4700d0588..33ab0730d 100644
                        </div>
                        {/*
 diff --git a/src/components/student/StudentAssignmentsCenter.jsx b/src/components/student/StudentAssignmentsCenter.jsx
-index 5bc64f309..5e8fade2e 100644
+index 5bc64f3093..5e8fade2ed 100644
 --- a/src/components/student/StudentAssignmentsCenter.jsx
 +++ b/src/components/student/StudentAssignmentsCenter.jsx
 @@ -15,6 +15,7 @@ import { readAssignmentsView, writeAssignmentsView } from '../../platform/studen
@@ -1857,7 +1857,7 @@ index 5bc64f309..5e8fade2e 100644
                Test Cycle · Review → Test → Corrections → Retest
              </div>
 diff --git a/src/components/student/TestCycleCard.jsx b/src/components/student/TestCycleCard.jsx
-index 0b92a4410..d4c539510 100644
+index 0b92a4410b..d4c5395108 100644
 --- a/src/components/student/TestCycleCard.jsx
 +++ b/src/components/student/TestCycleCard.jsx
 @@ -20,6 +20,7 @@ import {
@@ -1904,7 +1904,7 @@ index 0b92a4410..d4c539510 100644
                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
 diff --git a/src/components/teacher/TestCycleCheckSettings.jsx b/src/components/teacher/TestCycleCheckSettings.jsx
 new file mode 100644
-index 000000000..28dc6b3b7
+index 0000000000..28dc6b3b7c
 --- /dev/null
 +++ b/src/components/teacher/TestCycleCheckSettings.jsx
 @@ -0,0 +1,59 @@
@@ -1968,7 +1968,7 @@ index 000000000..28dc6b3b7
 +
 +export default TestCycleCheckSettings;
 diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
-index 147a9e8b4..3397a789b 100644
+index 147a9e8b42..3397a789b0 100644
 --- a/src/components/teacher/TestCycleControls.jsx
 +++ b/src/components/teacher/TestCycleControls.jsx
 @@ -16,8 +16,9 @@ import {
@@ -2206,7 +2206,7 @@ index 147a9e8b4..3397a789b 100644
                        {actionsOpen && (
                          <tr data-test-cycle-actions-for={row.studentId}>
 diff --git a/src/components/teacher/TestCycleManagement.jsx b/src/components/teacher/TestCycleManagement.jsx
-index c3c5c6916..98589f505 100644
+index c3c5c6916d..98589f505b 100644
 --- a/src/components/teacher/TestCycleManagement.jsx
 +++ b/src/components/teacher/TestCycleManagement.jsx
 @@ -10,6 +10,7 @@ import {
@@ -2374,7 +2374,7 @@ index c3c5c6916..98589f505 100644
          <progress value={counts.total - counts.pending} max={counts.total || 1} aria-label={`${described.actionLabel} progress`} style={{ width: '100%' }} />
        )}
 diff --git a/src/components/teacher/TestCyclePreview.jsx b/src/components/teacher/TestCyclePreview.jsx
-index 58b990206..92e721199 100644
+index 58b990206f..92e721199b 100644
 --- a/src/components/teacher/TestCyclePreview.jsx
 +++ b/src/components/teacher/TestCyclePreview.jsx
 @@ -5,6 +5,8 @@ import ExamPrepHeader from '../assessment/ExamPrepHeader.jsx';
@@ -2421,7 +2421,7 @@ index 58b990206..92e721199 100644
    const [view, setView] = useState('card');
    const [accommodation, setAccommodation] = useState(false);
 diff --git a/src/platform/assessment/secureExamNavigationModel.js b/src/platform/assessment/secureExamNavigationModel.js
-index cdb21ee9c..66cf0db17 100644
+index cdb21ee9c0..66cf0db17d 100644
 --- a/src/platform/assessment/secureExamNavigationModel.js
 +++ b/src/platform/assessment/secureExamNavigationModel.js
 @@ -18,6 +18,8 @@
@@ -2471,7 +2471,7 @@ index cdb21ee9c..66cf0db17 100644
  
  /**
 diff --git a/src/platform/assessment/secureExamResultsModel.js b/src/platform/assessment/secureExamResultsModel.js
-index 6a28d0cde..6b70d4396 100644
+index 6a28d0cde8..6b70d4396c 100644
 --- a/src/platform/assessment/secureExamResultsModel.js
 +++ b/src/platform/assessment/secureExamResultsModel.js
 @@ -196,6 +196,8 @@ export const RESULT_STATUS_LABEL = Object.freeze({
@@ -2502,7 +2502,7 @@ index 6a28d0cde..6b70d4396 100644
  };
  
 diff --git a/src/platform/assessment/testCycle.js b/src/platform/assessment/testCycle.js
-index cad032d6f..62776106b 100644
+index cad032d6ff..62776106b4 100644
 --- a/src/platform/assessment/testCycle.js
 +++ b/src/platform/assessment/testCycle.js
 @@ -23,11 +23,13 @@ export {
@@ -2520,7 +2520,7 @@ index cad032d6f..62776106b 100644
  
  export {
 diff --git a/src/platform/gradeTransfer/gradeTransferProjection.js b/src/platform/gradeTransfer/gradeTransferProjection.js
-index 2959334b1..0cffb6a08 100644
+index 2959334b18..0cffb6a082 100644
 --- a/src/platform/gradeTransfer/gradeTransferProjection.js
 +++ b/src/platform/gradeTransfer/gradeTransferProjection.js
 @@ -1,5 +1,5 @@
@@ -2540,7 +2540,7 @@ index 2959334b1..0cffb6a08 100644
      .map((assignment) => ({ classRecord, assignment })));
    const projectPair = ({ classRecord, assignment }) => {
 diff --git a/src/platform/grading/canonicalGradeProjection.js b/src/platform/grading/canonicalGradeProjection.js
-index ed01193cc..578bcddfb 100644
+index ed01193cc2..578bcddfb5 100644
 --- a/src/platform/grading/canonicalGradeProjection.js
 +++ b/src/platform/grading/canonicalGradeProjection.js
 @@ -1,4 +1,4 @@
@@ -2558,7 +2558,7 @@ index ed01193cc..578bcddfb 100644
    if (assignmentOverride) return assignmentOverride.score;
  
 diff --git a/src/platform/student/assignedTestCyclesModel.js b/src/platform/student/assignedTestCyclesModel.js
-index 52b801ecd..089e76616 100644
+index 52b801ecd0..089e76616b 100644
 --- a/src/platform/student/assignedTestCyclesModel.js
 +++ b/src/platform/student/assignedTestCyclesModel.js
 @@ -21,7 +21,8 @@
@@ -2603,7 +2603,7 @@ index 52b801ecd..089e76616 100644
      finalLateDueAt: due.finalLateDueAt,
    };
 diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
-index 57900dabc..6c5d619f4 100644
+index 57900dabc8..6c5d619f4f 100644
 --- a/src/platform/student/studentGradeCenterModel.js
 +++ b/src/platform/student/studentGradeCenterModel.js
 @@ -14,6 +14,7 @@ import { projectCurrentAssignmentContent } from '../assignments/currentContentPr
@@ -2624,7 +2624,7 @@ index 57900dabc..6c5d619f4 100644
    const buildEntry = (assignment) => {
      const assignmentTracker = tracker?.[assignment.id] || null;
 diff --git a/src/platform/student/testCycleDiscovery.js b/src/platform/student/testCycleDiscovery.js
-index b0321dba0..1677df392 100644
+index b0321dba08..1677df3923 100644
 --- a/src/platform/student/testCycleDiscovery.js
 +++ b/src/platform/student/testCycleDiscovery.js
 @@ -3,8 +3,10 @@ import {
@@ -2709,7 +2709,7 @@ index b0321dba0..1677df392 100644
    };
  };
 diff --git a/src/platform/student/testCycleScheduleView.js b/src/platform/student/testCycleScheduleView.js
-index 085c78990..ffc65578e 100644
+index 085c78990d..ffc65578e2 100644
 --- a/src/platform/student/testCycleScheduleView.js
 +++ b/src/platform/student/testCycleScheduleView.js
 @@ -22,6 +22,8 @@
@@ -2731,7 +2731,7 @@ index 085c78990..ffc65578e 100644
    // home window (open for whoever did sit it) is nothing to them yet: saying
    // "Corrections and Retest: open now" beside "Waiting for a new Test day"
 diff --git a/src/platform/teacher/testCycleActionProjection.js b/src/platform/teacher/testCycleActionProjection.js
-index 5cc275670..999460da4 100644
+index 5cc2756703..999460da41 100644
 --- a/src/platform/teacher/testCycleActionProjection.js
 +++ b/src/platform/teacher/testCycleActionProjection.js
 @@ -1,8 +1,13 @@
@@ -2751,7 +2751,7 @@ index 5cc275670..999460da4 100644
    .map((row) => ({
      id: `${assignment.id || row.assignmentId}:${row.studentId}`,
 diff --git a/src/platform/teacher/testCyclePreviewModel.js b/src/platform/teacher/testCyclePreviewModel.js
-index c3c13eb51..61f3b3850 100644
+index c3c13eb515..61f3b3850d 100644
 --- a/src/platform/teacher/testCyclePreviewModel.js
 +++ b/src/platform/teacher/testCyclePreviewModel.js
 @@ -53,12 +53,25 @@ const EXTERNAL_SCENARIO_LABEL = Object.freeze({
@@ -2792,7 +2792,7 @@ index c3c13eb51..61f3b3850 100644
      delivery: testCycleDeliveryFacts(blueprint),
    };
 diff --git a/src/platform/teacher/testCycleTeacherRows.js b/src/platform/teacher/testCycleTeacherRows.js
-index 10358938e..e89cce22f 100644
+index 10358938ec..e89cce22f4 100644
 --- a/src/platform/teacher/testCycleTeacherRows.js
 +++ b/src/platform/teacher/testCycleTeacherRows.js
 @@ -53,7 +53,31 @@ const EXTERNAL_BUCKET_LABEL = Object.freeze({
@@ -2883,10 +2883,10 @@ index 10358938e..e89cce22f 100644
      // What a release shows, said beside the button: the score and the
 diff --git a/tests/integration/testCycleChecks.test.mjs b/tests/integration/testCycleChecks.test.mjs
 new file mode 100644
-index 000000000..33cf1f48d
+index 0000000000..e23681d109
 --- /dev/null
 +++ b/tests/integration/testCycleChecks.test.mjs
-@@ -0,0 +1,246 @@
+@@ -0,0 +1,250 @@
 +/*
 + * A PILOT'S START CHECK AND END CHECK, AGAINST THE REAL HANDLERS.
 + *
@@ -3059,7 +3059,11 @@ index 000000000..33cf1f48d
 +    const { rows, check } = await listing(START);
 +    assert.deepEqual(rows.map((row) => row.checkScore).sort((a, b) => a - b), [CERT_TEST_SCORE, 80]);
 +    assert.match(check.waitsFor, /end check is not done yet/);
-+    assert.equal(JSON.stringify((await readGradeDoc(STUDENTS[0])).testCycleGrades).includes(String(CERT_TEST_SCORE)), false, 'the student\'s own document does not carry it');
++    // Every number is compared whole: a time written beside it can hold the same two digits.
++    const numbersIn = (value) => (typeof value === 'number' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(numbersIn) : []);
++    const kept = (await readGradeDoc(STUDENTS[0])).testCycleGrades;
++    assert.equal(kept[START]?.stage, 'awaitingRelease');
++    assert.equal(numbersIn(kept).includes(CERT_TEST_SCORE), false, `the student's own document does not carry it: ${JSON.stringify(kept)}`);
 +  } finally { undo?.(); }
 +});
 +
@@ -3134,7 +3138,7 @@ index 000000000..33cf1f48d
 +  } finally { undo?.(); }
 +});
 diff --git a/tests/platform/assignmentChromeWiring.test.mjs b/tests/platform/assignmentChromeWiring.test.mjs
-index 9ee95932c..f248a6083 100644
+index 9ee95932c5..f248a6083f 100644
 --- a/tests/platform/assignmentChromeWiring.test.mjs
 +++ b/tests/platform/assignmentChromeWiring.test.mjs
 @@ -129,7 +129,7 @@ test('RUN-10: a secure test warns at 2:00 and 0:30, never while its clock is sto
@@ -3147,7 +3151,7 @@ index 9ee95932c..f248a6083 100644
  
  test('RUN-14: inside its lesson the Warm-Up is not a toast, and not a banner on a phone', () => {
 diff --git a/tests/platform/secureExamNavigationWiring.test.mjs b/tests/platform/secureExamNavigationWiring.test.mjs
-index 080db45f9..a82fb5d33 100644
+index 080db45f95..a82fb5d33d 100644
 --- a/tests/platform/secureExamNavigationWiring.test.mjs
 +++ b/tests/platform/secureExamNavigationWiring.test.mjs
 @@ -219,11 +219,11 @@ test('a pause covers everything, takes focus, leaves nothing to type into, and r
@@ -3175,7 +3179,7 @@ index 080db45f9..a82fb5d33 100644
    assert.equal((container.match(/if \(integrityWarningDue\((?:started|active)\)\) setIntegrityNotice\(INTEGRITY_WARNING_TEXT\);/g) || []).length, 2);
    assert.match(warning, /<button type="button" onClick=\{returnToFullscreen\}[^>]*>Return to full screen<\/button>/);
 diff --git a/tests/platform/secureExamServerNavigation.test.mjs b/tests/platform/secureExamServerNavigation.test.mjs
-index d1c45a8a8..15f619fcd 100644
+index d1c45a8a83..15f619fcd8 100644
 --- a/tests/platform/secureExamServerNavigation.test.mjs
 +++ b/tests/platform/secureExamServerNavigation.test.mjs
 @@ -311,7 +311,7 @@ test('a course review can hold back the correct answers and worked solutions, an
@@ -3188,7 +3192,7 @@ index d1c45a8a8..15f619fcd 100644
    const action = topLevelDeclaration(functionsIndex, 'exports.releaseTestCycleAnswers');
    assert.match(action, /await assertTeacherMayManageAssignment\(request, assignmentSnapshot\);/);
 diff --git a/tests/platform/secureResultsWiring.test.mjs b/tests/platform/secureResultsWiring.test.mjs
-index 591dfdfc1..7474750d1 100644
+index 591dfdfc1c..7474750d12 100644
 --- a/tests/platform/secureResultsWiring.test.mjs
 +++ b/tests/platform/secureResultsWiring.test.mjs
 @@ -176,7 +176,7 @@ test('the review screen renders nothing unless the server released it', () => {
@@ -3210,7 +3214,7 @@ index 591dfdfc1..7474750d1 100644
    const controls = componentSource('src/components/teacher/TestCycleControls.jsx');
    assert.match(controls, /^  releaseTestCycleAnswers,$/m);
 diff --git a/tests/platform/testCycleAuthoringPreflight.test.mjs b/tests/platform/testCycleAuthoringPreflight.test.mjs
-index c6b42b5d6..d03ca8be7 100644
+index c6b42b5d6c..d03ca8be7d 100644
 --- a/tests/platform/testCycleAuthoringPreflight.test.mjs
 +++ b/tests/platform/testCycleAuthoringPreflight.test.mjs
 @@ -218,7 +218,7 @@ test('authoritative manifest preflight runs before assignment save and Classroom
@@ -3233,7 +3237,7 @@ index c6b42b5d6..d03ca8be7 100644
  });
 diff --git a/tests/platform/testCycleChecks.test.mjs b/tests/platform/testCycleChecks.test.mjs
 new file mode 100644
-index 000000000..f474f8a0c
+index 0000000000..f474f8a0c4
 --- /dev/null
 +++ b/tests/platform/testCycleChecks.test.mjs
 @@ -0,0 +1,142 @@
@@ -3380,7 +3384,7 @@ index 000000000..f474f8a0c
 +  assert.match(center, /\{row\.isTestCycle && !isCheckAssignment\(row\.entry\?\.assignment\) && \(\s*<div[^>]*>\s*Test Cycle · Review → Test → Corrections → Retest/);
 +});
 diff --git a/tests/platform/testCycleSecureWorkflowWiring.test.mjs b/tests/platform/testCycleSecureWorkflowWiring.test.mjs
-index a4cb22a7a..e6a0010fc 100644
+index a4cb22a7ad..e6a0010fcd 100644
 --- a/tests/platform/testCycleSecureWorkflowWiring.test.mjs
 +++ b/tests/platform/testCycleSecureWorkflowWiring.test.mjs
 @@ -179,7 +179,7 @@ test('the windows are enforced where every route into a secure session passes',
@@ -3422,7 +3426,7 @@ index a4cb22a7a..e6a0010fc 100644
  
  /*
 diff --git a/tests/platform/testCycleTeacherActionsPanel.test.mjs b/tests/platform/testCycleTeacherActionsPanel.test.mjs
-index bff0d410c..9ba0fb12f 100644
+index bff0d410cb..9ba0fb12f5 100644
 --- a/tests/platform/testCycleTeacherActionsPanel.test.mjs
 +++ b/tests/platform/testCycleTeacherActionsPanel.test.mjs
 @@ -111,7 +111,7 @@ test('a student\'s actions open as a full-width row pinned inside the visible ta
@@ -3435,7 +3439,7 @@ index bff0d410c..9ba0fb12f 100644
    const nameCell = region(controls, '<th scope="row" style={{ ...cell, ...stickyCell', '</th>', 'student cell');
    assert.match(nameCell, /aria-expanded=\{actionsOpen\}\s*aria-controls=\{panelId\}/);
 diff --git a/tests/platform/testsAndExamsAssignedTestCycle.test.mjs b/tests/platform/testsAndExamsAssignedTestCycle.test.mjs
-index 8a164e606..2dcc20b4d 100644
+index 8a164e6060..2dcc20b4d8 100644
 --- a/tests/platform/testsAndExamsAssignedTestCycle.test.mjs
 +++ b/tests/platform/testsAndExamsAssignedTestCycle.test.mjs
 @@ -128,7 +128,7 @@ test('the screen lists the rows, never offers Start on one, and says "Nothing he

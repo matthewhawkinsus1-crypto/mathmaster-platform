@@ -4,7 +4,7 @@
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-The-pilots-start-check-and-end-check.patch` | `6ebeadf93e14f87880cf8f8cf939064897711425` | `d67a87ced61755ead19eac3b35b33a5bc2506d03` | `88eeea2a5f1f5bb3c9148057295588e333adade39fe27ed45fd535f21ff4ce66` |
+| `0001-The-pilots-start-check-and-end-check.patch` | `6ebeadf93e14f87880cf8f8cf939064897711425` | `16733e9b4d1f6f97c1e34cc3db789e1d69c8de7a` | `4f20cbfe88fd11308e75b1ac4af732d90cc6fbec63324835573fafca62dc18e6` |
 
 **With the switch off, as shipped:** nothing changes for anyone. A Test keeps its screens, words, grades and releases.
 
@@ -38,6 +38,7 @@
 - In a real browser, on a Chromebook and a dark phone: a teacher made both checks, students sat them, and the teacher released them in order. No student screen says "Test"; nothing scrolls sideways.
 - The platform tests round it: 606 of 606.
 - Lint: no errors. The data map is up to date. The switch ledger: every hunk has a box.
-- Every Test Cycle emulator test and the full platform suite: running; added here when done.
+- Every Test Cycle emulator test: 304 of 305 on the first cut. The one red was this patch's own new test: it looked for the digits of the score anywhere in a record, and a time written beside it held the same two digits. It now compares whole numbers, and this file passes 6 of 6. Nothing else in the patch changed, so the sum above is new.
+- The full platform suite: running; added here when done.
 
 No test was skipped or loosened. Tests that hold the exact words of a source line now hold the new line.
