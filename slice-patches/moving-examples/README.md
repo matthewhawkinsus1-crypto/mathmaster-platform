@@ -17,20 +17,20 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | --- | --- | --- | --- |
 | `01-PLAN-FORM-AND-CHECKER.patch` | `10461c354bd9f1075362719f15c716b0a433024e45e9418591933354f768050f` | `6dfb800e415c` | the form a writer fills in, and the program that checks it |
 | `02-THE-PLAYER-SHOWS-ONE.patch` | `a8f3c856fcae40730504e3db102f4aecf9e0c0c2eda227ad71d33fc4485f36d4` | `d6b829a83459` | a question shows the example written for it |
-| `03-ALGEBRA-1-M3-T1-L1.patch` | `7dc9e1be421b586a7c5abf895b32ad3721723d5031dc8a65f3d8c8fa14690c97` | `fcb58bcf5d27` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
+| `03-ALGEBRA-1-M3-T1-L1.patch` | `d43525c2b66ff466c108a6a2c6564626889d3eb8bfeb756a70bfa88ffb5c7d05` | `f68825d3461e` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
 
-**The audit (21:57 UTC): TAKE on 02, 03, 04 and the workflow file, on the sums here; 01 stands.** 05 to 10 are not audited.
+**The audit: TAKE on 01, 02, 04 and the workflow file, on the sums here.** 03 has the two small changes it asked for later and waits for its word, with 05 to 10.
 
 | File | sha256 | Tree after | What it is |
 | --- | --- | --- | --- |
-| `04-TEST-BELOW-MINUS-60.patch` | `0008e4ca0e0f4d6ada05991377f9325f8abba5c436a30037e027b67460b6a97e` | `fd9d02ac502c` | tests only: the gap the audit named |
-| `05-FORM-READS-A-LETTER-BEFORE-A-BRACKET.patch` | `a0472bec8afb4901152bccd8d959d24b0aa6021591c191c72e44d22040188b09` | `07179f4a68ea` | `4x(x - 1)` multiplies. `f`, `g` or `h` before a bracket with no rule is a fault (the audit's change). The checker is no longer slow on roots |
-| `06-A-NUMBER-ONLY-WHERE-IT-IS-ONE.patch` | `7f4a23c1ecfa4c24a6c2d8c4b0d37fb8fa4960925376e92be6372ca3db6e2e48` | `3880981848e4` | **the guard: please read closely.** A number answer is not found in a power, unless the question asks for powers, or in "one over". A lesson's own card is asked what the card in words is asked |
-| `07-WHAT-IS-DRAWN-RIGHT.patch` | `fba7765049d92d6d0e2214b6cd71fb0d417b3ac6969805ce3361a81a7a66a524` | `844df934e304` | matrices stay on one line, fractions do not touch, a half-open interval must be written so that the app draws it right |
-| `08-THE-WALK-SEES-MORE.patch` | `a04a4a662099d5c4aedc23a56f5ef0492f889af4d5c8ccb2031840f667e86677` | `fa6beb68c799` | the browser walk watches examples with powers and fractions, and sees a bracket with no other half. **Not run yet** |
-| `09-SECOND-EXAMPLES-FOR-WARM-UPS.patch` | `14999ad7d90e6abba0b07d279411e038972bf5f484e98bb8ad491ce3f43f5060` | `cf3167aed779` | three more examples: one was not enough for four Warm-Up questions |
-| `10-THE-PARTS-OF-A-PLAN-AGREE.patch` | `94bc79a7b8ebdd0d45e52fe7ee923d501fcc448b30a31d2f727c00197983727d` | `8b8b101641a3` | the checker ties the problem, its working and the spoken answer; tries 60 assignments where a class shares its numbers; follows a borrowed card |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `2942b79e3a35` on 10 | **for the integrator to place, not before 02; needs the owner's yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `04-TEST-BELOW-MINUS-60.patch` | `0008e4ca0e0f4d6ada05991377f9325f8abba5c436a30037e027b67460b6a97e` | `b207024dc7dc` | tests only: the gap the audit named |
+| `05-FORM-READS-A-LETTER-BEFORE-A-BRACKET.patch` | `a0472bec8afb4901152bccd8d959d24b0aa6021591c191c72e44d22040188b09` | `24137b721f5d` | `4x(x - 1)` multiplies. `f`, `g` or `h` before a bracket with no rule is a fault (the audit's change). The checker is no longer slow on roots |
+| `06-A-NUMBER-ONLY-WHERE-IT-IS-ONE.patch` | `0a6734fbafc4488333e8c0830fcf9bf8397b9316da735c78f568eab4d3732b11` | `b87919b2495d` | **the guard: please read closely.** A number answer is not found in a power, unless the question asks for powers, or in "one over". A lesson's own card is asked what the card in words is asked. An answer is found however it is written: a root, a built fraction, a decimal |
+| `07-WHAT-IS-DRAWN-RIGHT.patch` | `c62e72c5aef7ef1f81730081340b0981b4d002587c0c14024eb3c84a5ca7f2dc` | `ffd132339d38` | matrices stay on one line, fractions do not touch, a half-open interval must be written so that the app draws it right |
+| `08-THE-WALK-SEES-MORE.patch` | `a04a4a662099d5c4aedc23a56f5ef0492f889af4d5c8ccb2031840f667e86677` | `b1100744d380` | the browser walk watches examples with powers and fractions, and sees a bracket with no other half. **Not run yet** |
+| `09-SECOND-EXAMPLES-FOR-WARM-UPS.patch` | `be3ffebd334204709a162004c12576e82cdc6c94b6ecfdefbaed450a58429e8d` | `e3afe35454fc` | three more examples: one was not enough for four Warm-Up questions |
+| `10-THE-PARTS-OF-A-PLAN-AGREE.patch` | `c2d3c1fcef3cf4b59371779a919763eeca3bbfc7a7be0ce483f0a88202173edf` | `bbfc6333b9b3` | the checker ties the problem, its working and the spoken answer; tries 60 assignments where a class shares its numbers; follows a borrowed card; keeps an example away from the lines of its own lesson |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `407be586f7b1` on 10 | **for the integrator to place, not before 02; needs the owner's yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
 
 - **Switch:** `MOVING_EXPLANATIONS`, off. **No server function.**
 - **Changed in the app, by 02:** `QuestionEngine.jsx`, `examplePlayer.js`, `WorkedExamplePlayer.jsx`. `MovingBoard.jsx` and `movingStage.js` are not touched. No existing test was changed.
@@ -49,13 +49,20 @@ Audit of track 13, 30 December, 19:17 UTC: TAKE WITH CHANGES on the cuts before 
 
 Its "not conditions" are made too, but for the CI line, which is with the lanes lead.
 
-## Ran on the cuts of 23:20 UTC
+## Ran on the cuts of 23:50 UTC
+
+- The 30 tests of the plans and the player. Ledger 0 after 10 and after the workflow file, from both bases. `git apply --index` and `git am` give the same trees. Each new part was broken once and its test was red.
+- **Every lane's plans on this checker, 537 in 21 files:** eight faults left; each lane is told its own.
+- **On the launch line's posted end** (`d2941fbe7e47`): all apply as they are, `c0718f0f1028` after 10, `65284de127fa` after the workflow file, ledger 0 from main.
+- **Running:** the 224 near test files. **Queued on `407be586f7b1`:** the new walk, `student-replays`, the whole suite with `tests/tools`, the switch-off build.
+
+## Ran on the cuts of 23:20 UTC (before the last changes in 03, 06 and 10)
 
 - **Every test that names a file these patches change:** 224 files, 2,632 of 2,632, before the last line of 10 was mended (the checker looked at an answer that is never drawn). After it: the 28 tests of the plans and the player. Ledger 0 after each file.
 - Each part of 05, 06, 07 and 10 was broken once, and its test was red each time.
 - **Every lane's plans on this checker, 537 in 21 files:** four faults, each real or answered by one word (`notUsed`).
 - **On the launch line's posted end** (`d2941fbe7e47`, `0efb9ca4b`): all apply as they are, `9b8b91820307` after 10, `0cac1333083b` after the workflow file; ledger 0 from `23f5bdcca`, which is main.
-- **Queued, on `2942b79e3a35`:** the new walk (all 37 examples, then a scratch lesson that is wrong on purpose, with the old walk beside it), the whole job `student-replays`, the whole suite with `tests/tools`, and the switch-off build. The switch-off build was the base's, 746 files, on the tree before 05.
+- The switch-off build was the base's, 746 files, on the tree before 05.
 
 ## Ran on the cuts before (03's tree `40b4b467884b`)
 
@@ -68,4 +75,4 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - **Rehearsed on the launch line's posted end** (`ae1bfe9d3e2f`, `eb49e40c0`): all three apply as they are, end tree `5af9fc001816`, ledger 0 from `23f5bdcca`, 58 of 58 near tests. No browser and no whole suite there.
 - **Not run:** emulator suites, Safari, Firefox, the other browser jobs, a signed-in student in the whole app. No Spanish-speaking teacher has read the Spanish.
 
-**Withdrawn:** 01 `5e6276632736`, `628851e9a842`, `b5df0491a1d7`; 02 `a2c52ad39e01`, `e5430a2d6e25`; 03 `62306a5b5cd4`, `09e49fd22aad`, `023cc5802dbf`; workflow `a75c4c924bd2`.
+**Withdrawn:** 01 `5e6276632736`, `628851e9a842`, `b5df0491a1d7`; 02 `a2c52ad39e01`, `e5430a2d6e25`; 03 `62306a5b5cd4`, `09e49fd22aad`, `023cc5802dbf`; workflow `a75c4c924bd2`; 03 `7dc9e1be421b`.

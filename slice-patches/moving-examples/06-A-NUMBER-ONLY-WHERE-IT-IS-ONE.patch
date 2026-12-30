@@ -1,36 +1,47 @@
-From 95eba6e1540f4734f233574b3cff722e32e4f8f3 Mon Sep 17 00:00:00 2001
+From c0c54364f312372656ef9e6ba8ee9a280cda5a04 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:34:24 +0000
+Date: Wed, 30 Dec 2026 23:45:12 +0000
 Subject: [PATCH] Moving examples: a number is an answer only where it is a
  number
 
 Asked for by the lanes that write. A lesson's own card that moves is asked
 what the card in words is asked, and no more. For any other example, a number
 answer is not found in a power (unless the question asks for powers) or in
-"one over". Every other answer is looked for as before.
+"one over". And an answer is found however it is written: as a root, a built
+fraction or a decimal that comes to it.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../movingExamples/planForm.js.json           |  2 +-
- .../workedExample/movingExamples/planForm.js  | 12 ++++-
- .../platform/helpers/movingExamplesCheck.mjs  | 14 +++--
- tests/platform/movingExamplesPlans.test.mjs   | 52 ++++++++++++++++++-
- 4 files changed, 72 insertions(+), 8 deletions(-)
+ .../workedExample/movingExamples/planForm.js  | 42 +++++++++-
+ .../platform/helpers/movingExamplesCheck.mjs  | 14 +++-
+ tests/platform/movingExamplesPlans.test.mjs   | 80 ++++++++++++++++++-
+ 4 files changed, 129 insertions(+), 9 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-index 588d46089d..0911b85811 100644
+index 588d46089d..5fc3832458 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"18466c142a5f949e","at":"+1,235 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
-+{"key":"b09ecb67e4c46f51","at":"+1,243 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"2d020d0da9641837","at":"+1,271 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
  ]
 diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
-index cd80dc4a08..ac90da606a 100644
+index cd80dc4a08..36a4392aba 100644
 --- a/src/platform/supports/workedExample/movingExamples/planForm.js
 +++ b/src/platform/supports/workedExample/movingExamples/planForm.js
-@@ -204,6 +204,7 @@ export const buildMovingExample = (plan) => {
+@@ -15,7 +15,8 @@ import { replayStepAlgebra } from '../stepAlgebraReplay.js';
+ import { withPlaneStages } from '../movingStage.js';
+ import { writtenWordsFor } from './writtenWords.js';
+ import { authoredExampleLeak } from '../authoredExampleGuard.js';
+-import { similarExampleIsSafe } from '../similarProblem.js';
++import { exampleOnlyAnswers, similarExampleIsSafe } from '../similarProblem.js';
++import { questionAnswerValues } from '../../hints/questionHints.js';
+ 
+ const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
+ const fail = (what) => { throw new Error(what); };
+@@ -204,6 +205,7 @@ export const buildMovingExample = (plan) => {
      source: 'written', format: 'replay', id: plan.id, prompt: plan.problem,
      steps: staged.map((step, index) => (steps[index].board.plane ? step : steps[index])),
      answer: plan.answerSays || `$${plan.answer}$`, handOverAfter: fadeLimit, fadeLimit,
@@ -38,7 +49,35 @@ index cd80dc4a08..ac90da606a 100644
      // Each slide's words in Spanish, whole, as Translate asks for them (writtenWords.js).
      es: { problem: plan.es?.problem || '', steps: spanish, answer: plan.answerSays ? (plan.es?.answer ? `Respuesta: ${plan.es.answer}` : '') : `Respuesta: $${plan.answer}$` },
    };
-@@ -217,8 +218,15 @@ export const buildMovingExample = (plan) => {
+@@ -214,11 +216,45 @@ export const buildMovingExample = (plan) => {
+ /* ------------------------------------------------------ is it safe for this student? */
+ 
+ /** What an example would give away on this student's own question, in words, or null. */
++// What a piece comes to, as a lesson types it (5√3, −3/2) or in LaTeX. NaN with a letter or a word in it.
++const POWERS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
++const typed = (piece) => piece.replace(/(√|∛)\s*(\([^()]*\)|\d+(?:\.\d+)?)/g, (_, root, inside) => ` ${root === '√' ? 'sqrt' : 'cbrt'}(${inside})`)
++  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((one) => POWERS.indexOf(one)).join('')}`);
++const worth = (piece) => {
++  try {
++    const plain = piece.replace(/[−–]/g, '-').trim();
++    const expression = plain.includes('\\') ? oneText(plain) : typed(plain);
++    return /[a-z]/i.test(expression.replace(/sqrt|cbrt|nthRoot|abs|pi/g, '')) ? NaN : valueOf(expression);
++  } catch { return NaN; }
++};
++const PIECE = /\\text\{ or \}|\\(?:quad|to)(?![a-z])|\\begin\{[a-z]+\}(?:\{[a-z]*\})?|\\end\{[a-z]+\}|\\\\|\\overset\{\?\}\{=\}|[,;&]/;
++const BUILT = /-?\s*\\frac\{(?:[^{}]|\{[^{}]*\})*\}\{(?:[^{}]|\{[^{}]*\})*\}|\\sqrt(?:\[\d+\])?\{[^{}]*\}|-?\d+(?:\.\d+)?\/\d+/g;
++const piecesOf = (formula) => [...formula.split(PIECE).flatMap((part) => part.split(SIGN).filter((_, index) => index % 2 === 0)), ...(formula.match(BUILT) || [])];
++/** What an example writes that comes to one of the question's number answers, in whatever shape, or null. */
++const sameWorth = (question, example) => {
++  const answers = [...questionAnswerValues(question), ...exampleOnlyAnswers(question)].filter((value) => !value.includes(',')).map((value) => worth(value.replace(/\$/g, '').replace(/^\s*[a-z]\s*=/i, ''))).filter(Number.isFinite);
++  if (!answers.length) return null;
++  const lines = example.steps.flatMap(({ show, why, board }) => [show, why, ...[board?.before, board?.applied, board?.after].map((line) => (typeof line === 'string' ? `$${line}$` : ''))]);
++  const pieces = (line) => [...String(line ?? '').matchAll(/\$([^$]+)\$/g)].flatMap(([, formula]) => piecesOf(formula));
++  const among = (some) => (piece) => some.some((answer) => Math.abs(worth(piece) - answer) <= 1e-9 * Math.max(1, Math.abs(answer)));
++  // Every true line can come to 0 or 1 (a zero checked, a slope times its opposite), so on the way those two are left to the guards that read
++  // what is written. As the example's own answer they count.
++  return lines.flatMap(pieces).find(among(answers.filter((answer) => ![0, 1, -1].includes(answer)))) ?? pieces(example.answer).find(among(answers)) ?? null;
++};
  export const givesAway = (question, example) => {
    const leak = authoredExampleLeak(question, example);
    if (leak) return leak.reason;
@@ -46,6 +85,8 @@ index cd80dc4a08..ac90da606a 100644
 -  return similarExampleIsSafe(question, plain) ? null : 'one of its answers is written in a step';
 +  // The lesson's own card is asked no more than that in words, so no more when it moves.
 +  if (example.card) return null;
++  const written = sameWorth(question, example);
++  if (written !== null) return `it writes ${written.trim()}, the value of this question's answer`;
 +  const steps = example.steps.map(({ show, why }) => `${show} ${why}`);
 +  const safe = (lines) => similarExampleIsSafe(question, { prompt: example.prompt, steps: lines, answer: example.answer });
 +  // The guard above looks for every answer that is no number. A number is looked for where one is written: not in a power,
@@ -99,7 +140,7 @@ index 00918ecee7..bd33e52b01 100644
      });
      if (!left.length) return [];
 diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
-index 9edbbaa390..5d2e7633b6 100644
+index 9edbbaa390..eeb6dd496e 100644
 --- a/tests/platform/movingExamplesPlans.test.mjs
 +++ b/tests/platform/movingExamplesPlans.test.mjs
 @@ -6,8 +6,9 @@
@@ -113,7 +154,7 @@ index 9edbbaa390..5d2e7633b6 100644
  import { buildMovingExample, givesAway, movingExampleFor, readLine, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
  import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
  
-@@ -206,3 +207,52 @@ test('the letters of a line are its own, not those of a root\'s name', () => {
+@@ -206,3 +207,80 @@ test('the letters of a line are its own, not those of a root\'s name', () => {
    assert.deepEqual(letters('2\\sqrt[3]{y} - 5\\left|z\\right| = 3\\pi'), ['y', 'z']);
    assert.deepEqual(letters('x\\sqrt{2x} = a'), ['a', 'x']);
  });
@@ -138,11 +179,39 @@ index 9edbbaa390..5d2e7633b6 100644
 +  assert.equal(givesAway(missing, showing(`$z^{${missing.prompt.match(/= x\^\{ (\d+) \}/)[1] - missing.prompt.match(/x\^\{ (\d+) \}/)[1]}}$`)), WRITTEN, 'its answers are exponents');
 +});
 +
++test('an answer is seen however it is written: as a root, a built fraction or a decimal', () => {
++  const hides = (answer) => ({ questionId: 'made-up', prompt: 'Find the value of $m$.', answer });
++  const MEANS = /the value of this question's answer|is an answer to this question/;
++  // Each has the student's answer in another shape, and none of its digits need be in it.
++  assert.match(givesAway(hides('7'), showing('$k = \\sqrt{49}$')), MEANS);
++  assert.match(givesAway(hides('7'), showing('$k = \\frac{91}{13}$')), MEANS);
++  assert.match(givesAway(hides('3/4'), showing('$k = 0.75$')), MEANS);
++  assert.match(givesAway(hides('-1.5'), showing('$k = -\\frac{12}{8}$')), MEANS);
++  assert.match(givesAway(hides('5√3'), showing('$k = \\sqrt{75}$')), MEANS);
++  assert.match(givesAway(hides('5√3'), showing('$\\sqrt{25} \\cdot \\sqrt{3}$')), MEANS);
++  assert.match(givesAway(hides('√15/8'), showing('$k = \\frac{\\sqrt{60}}{16}$')), MEANS);
++  assert.match(givesAway(hides('x = 4'), showing('$k = \\sqrt[3]{64}$')), MEANS);
++  assert.match(givesAway(hides('\\frac{3}{2}'), showing('$\\frac{9}{6}k + 11$')), MEANS, 'inside a longer line too');
++  assert.match(givesAway(hides('2√5'), showing('$k = 88$', { answer: '$\\sqrt{20}$' })), MEANS, 'and in its answer');
++  // Beside them, not the same.
++  assert.equal(givesAway(hides('7'), showing('$k = \\sqrt{50} + \\frac{92}{13}$')), null);
++  assert.equal(givesAway(hides('3/4'), showing('$k = 0.76$')), null);
++  assert.equal(givesAway(hides('5√3'), showing('$k = \\sqrt{76}$')), null);
++  // A letter's value is not known, and a word is no number.
++  assert.equal(givesAway(hides('7'), showing('$\\sqrt{49k} = e$')), null);
++  assert.equal(givesAway(hides('2.718281828459045'), showing('$k = e$')), null);
++  // A check that comes to 0, or a product to -1, is no answer on the way; as the example's answer it is.
++  assert.equal(givesAway(hides('0'), showing('$k = 38 - 50 + 12$')), null);
++  assert.equal(givesAway(hides('-1'), showing('$\\frac{7}{2} \\cdot \\left(-\\frac{2}{7}\\right)$')), null);
++  assert.match(givesAway(hides('0'), showing('$k = 88$', { answer: '$38 - 50 + 12$' })), MEANS);
++  assert.equal(givesAway(hides('no solution'), showing('$k = \\sqrt{49}$')), null);
++});
++
 +test('one over a number is not the number one', () => {
 +  const table = asked(EXPONENTS, 'm4t1l1-pr-7');
 +  assert.equal(givesAway(table, showing('$3^{-2} \\to \\frac{1}{3^{2}}$')), null);
-+  assert.equal(givesAway(table, showing('$3 \\to 1 \\to \\frac{1}{3}$')), WRITTEN);
-+  assert.equal(givesAway(table, showing('$\\frac{3}{1}$')), WRITTEN);
++  assert.ok(givesAway(table, showing('$3 \\to 1 \\to \\frac{1}{3}$')));
++  assert.ok(givesAway(table, showing('$\\frac{3}{1}$')));
 +});
 +
 +test('a lesson\'s card that moves is asked what the card in words is asked, and no more', () => {

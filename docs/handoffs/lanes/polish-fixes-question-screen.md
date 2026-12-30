@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 23:55 UTC: 03, 06, 07, 09 and 10 cut again for the audit's later word; ME1 answered
+
+- **The owner's answers, from the lanes lead:** ME1: the written examples WAIT (their audit, the owner's own yes, a Spanish-speaking teacher's read). WORKFLOW-05: yes.
+- **Three Module 3 files are free to hand over,** none begun: `module3-t1-l3`, `module3-t2-l1`, `module3-t2-l2`. Mine next: `module3-t2-l4` (48 questions), then `module3-t2-l5` (43).
+- **Track 13, new sums:** 03 `d43525c2b66f`, 06 `0a6734fbafc4`, 07 `c62e72c5aef7`, 09 `be3ffebd3342`, 10 `c2d3c1fcef3c`; 04, 05 and 08 the same files. End `407be586f7b1` with the workflow file. NOT READY.
+
 ## 30 December, 23:30 UTC: a real phone defect found and mended; the checker grown to what four lanes met; track 3's five jobs reported
 
 - **On a phone the number keypad did not open on a tool's number box** once the question's frame was set up again. Found by `resizeLoopJourneys.mjs`, red on track 3's end and on the posted end alone. From trial 57h with an older line in the frame. Mended: `slice-patches/phone-keypad-mark/`, `fa6c699f3fd8`, to `d89425234025` on `d2941fbe7e47`. It should go out with 57h. Not audited.

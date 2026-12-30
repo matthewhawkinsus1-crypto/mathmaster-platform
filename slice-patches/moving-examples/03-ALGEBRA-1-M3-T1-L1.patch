@@ -1,6 +1,6 @@
-From 0f6e6077988d1c6837da0d48521e1a0fb0040cc6 Mon Sep 17 00:00:00 2001
+From 8b366079ac9a413f6621cfc20aab38bb01e30584 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:09:42 +0000
+Date: Wed, 30 Dec 2026 23:43:01 +0000
 Subject: [PATCH] Moving examples: Algebra 1, Module 3, Topic 1, Lesson 1
 
 34 examples for 66 of the lesson's questions and its Honors copy's. One is
@@ -14,16 +14,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  2 files changed, 494 insertions(+), 8 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
-index 8db6977ea5..28fb660331 100644
+index 8db6977ea5..04dbd3866e 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"43ae22f671ae2cb4","at":"+1,39 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +export default {"}
-+{"key":"0e2e9d80ce91bb4a","at":"+1,525 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"7a1bba271db5a1e6","at":"+1,525 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
  ]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
-index 2e2b3ad106..b9a8be4cbf 100644
+index 2e2b3ad106..d3bd77fc6d 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
 @@ -1,4 +1,9 @@
@@ -118,18 +118,18 @@ index 2e2b3ad106..b9a8be4cbf 100644
 +    {
 +      id: 'decimals-on-both-sides',
 +      covers: ['h:m3l1h-cw-6'],
-+      problem: 'Solve $0.3(2x + 10) + 0.1x = 0.5(x + 8)$ for $x$.',
-+      es: { problem: 'Resuelve $0.3(2x + 10) + 0.1x = 0.5(x + 8)$ para $x$.' },
-+      start: '0.3(2x + 10) + 0.1x = 0.5(x + 8)',
++      problem: 'Solve $0.4(2x + 15) + 0.1x = 0.6(x + 40)$ for $x$.',
++      es: { problem: 'Resuelve $0.4(2x + 15) + 0.1x = 0.6(x + 40)$ para $x$.' },
++      start: '0.4(2x + 15) + 0.1x = 0.6(x + 40)',
 +      steps: [
-+        { line: { doing: '0.6x + 3 + 0.1x = 0.5x + 4', gives: '0.7x + 3 = 0.5x + 4' }, keeps: 'solutions', ...w('Multiply into each group. Then add the $x$-terms.', 'On the left, 0.6x and 0.1x make 0.7x.', 'Multiplica en cada grupo. Luego suma los términos con $x$.', 'A la izquierda, 0.6x y 0.1x hacen 0.7x.') },
-+        { line: { doing: '10 \\cdot 0.7x + 10 \\cdot 3 = 10 \\cdot 0.5x + 10 \\cdot 4', gives: '7x + 30 = 5x + 40' }, keeps: 'solutions', ...w('Multiply every term by 10.', 'This moves each decimal point one place, so the decimals are gone.', 'Multiplica cada término por 10.', 'Esto mueve cada punto decimal un lugar, y ya no hay decimales.') },
-+        { move: { do: 'subtract', by: '5x' }, ...w('Subtract 5x from both sides.', 'Now x is on one side only.', 'Resta 5x de los dos lados.', 'Ahora x está en un solo lado.') },
-+        { move: { do: 'subtract', by: '30' }, ...w('Subtract 30 from both sides.', 'Now the $x$-term is alone.', 'Resta 30 de los dos lados.', 'Ahora el término con $x$ está solo.') },
-+        divide('2'),
-+        check('5'),
++        { line: { doing: '0.8x + 6 + 0.1x = 0.6x + 24', gives: '0.9x + 6 = 0.6x + 24' }, keeps: 'solutions', ...w('Multiply into each group. Then add the $x$-terms.', 'On the left, 0.8x and 0.1x make 0.9x.', 'Multiplica en cada grupo. Luego suma los términos con $x$.', 'A la izquierda, 0.8x y 0.1x hacen 0.9x.') },
++        { line: { doing: '10 \\cdot 0.9x + 10 \\cdot 6 = 10 \\cdot 0.6x + 10 \\cdot 24', gives: '9x + 60 = 6x + 240' }, keeps: 'solutions', ...w('Multiply every term by 10.', 'This moves each decimal point one place, so the decimals are gone.', 'Multiplica cada término por 10.', 'Esto mueve cada punto decimal un lugar, y ya no hay decimales.') },
++        { move: { do: 'subtract', by: '6x' }, ...w('Subtract 6x from both sides.', 'Now x is on one side only.', 'Resta 6x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '60' }, ...w('Subtract 60 from both sides.', 'Now the $x$-term is alone.', 'Resta 60 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('3'),
++        check('60'),
 +      ],
-+      answer: 'x = 5',
++      answer: 'x = 60',
 +    },
 +    {
 +      id: 'fractions-with-like-terms',
@@ -226,7 +226,7 @@ index 2e2b3ad106..b9a8be4cbf 100644
 +    },
 +    {
 +      id: 'shorten-both-sides-first',
-+      covers: ['a:m3l1-cw-11', 'a:m3l1-cw-13', 'h:m3l1h-cw-11', 'h:m3l1h-cw-12'],
++      covers: ['a:m3l1-cw-11', 'h:m3l1h-cw-11'],
 +      problem: 'Solve $2x + 4(x - 1) = 3(x + 2) + 5$ for $x$.',
 +      es: { problem: 'Resuelve $2x + 4(x - 1) = 3(x + 2) + 5$ para $x$.' },
 +      start: '2x + 4(x - 1) = 3(x + 2) + 5',
@@ -479,7 +479,7 @@ index 2e2b3ad106..b9a8be4cbf 100644
 +    },
 +    {
 +      id: 'shorten-both-sides-again',
-+      covers: ['a:m3l1-cw-12'],
++      covers: ['a:m3l1-cw-12', 'a:m3l1-cw-13', 'h:m3l1h-cw-12'],
 +      problem: 'Solve $5x + 4(x - 6) = 2(x + 8) + 9$ for $x$.',
 +      es: { problem: 'Resuelve $5x + 4(x - 6) = 2(x + 8) + 9$ para $x$.' },
 +      start: '5x + 4(x - 6) = 2(x + 8) + 9',

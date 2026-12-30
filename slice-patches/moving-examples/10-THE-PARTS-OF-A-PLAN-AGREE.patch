@@ -1,6 +1,6 @@
-From 5f029a70035ea83a77f253227e6ef3df0cac2dbd Mon Sep 17 00:00:00 2001
+From 44463558be794eceec7cdd1b0ae560b8fc9a36e0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:19:30 +0000
+Date: Wed, 30 Dec 2026 23:50:09 +0000
 Subject: [PATCH] Moving examples: the checker holds a plan's parts to each
  other
 
@@ -8,16 +8,19 @@ A number changed in the working and forgotten in the problem was true, and in
 Spanish too, so nothing saw it. Now the problem, its working and the answer
 said in words must agree. Questions that give a whole class one version are
 tried on 60 assignments. A question that borrows a card is held to that card.
+An example must also keep away from the lines of its own lesson.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- ...026-12-30-moving-examples-writers-guide.md | 12 ++-
- .../platform/helpers/movingExamplesCheck.mjs  | 82 +++++++++++++++----
- tests/platform/movingExamplesPlans.test.mjs   | 57 ++++++++++++-
- 3 files changed, 130 insertions(+), 21 deletions(-)
+ ...026-12-30-moving-examples-writers-guide.md |  14 +-
+ .../movingExamples/planForm.js.json           |   2 +-
+ .../workedExample/movingExamples/planForm.js  |   2 +-
+ .../platform/helpers/movingExamplesCheck.mjs  | 127 +++++++++++++++---
+ tests/platform/movingExamplesPlans.test.mjs   |  74 +++++++++-
+ 5 files changed, 194 insertions(+), 25 deletions(-)
 
 diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
-index 46c746720d..16c71c6ed9 100644
+index 46c746720d..f16e828f40 100644
 --- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
 +++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
 @@ -54,9 +54,15 @@ export default {
@@ -37,11 +40,13 @@ index 46c746720d..16c71c6ed9 100644
  - An interval open at one end needs `\left(-2, 4\right]`. Written `(-2, 4]` it is drawn wrong, and the program refuses it.
  - A bar needs `\left|x + 2\right|`; the cube root of a negative is `\sqrt[3]{-8}`.
  
-@@ -75,9 +81,11 @@ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions:
+@@ -75,9 +81,13 @@ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions:
  1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself.
     - **Where each student has their own numbers, write two or three plans that cover the same question,** with numbers far apart. No one example is safe for every student. The player shows the first one that is safe for that student, and none if there is none. The program tries 30 made-up students and says how many have no safe example. Small answers clash most: an answer of 2 is "shown" by any 2 in a step, and by `x = 20`, which begins with it. So make the second plan's numbers and its answer begin with other digits. Whether numbers vary is the platform's own answer (`canGenerateDistinctVariants`), the one track 14 reads.
     - **A number is an answer only where it is a number.** The 2 in `x^{2}` is not the answer 2, unless the question asks about powers. The 1 in `\frac{1}{100}` is not the answer 1.
 +   - **A Warm-Up needs two.** A whole class has the same numbers in it, and each assignment its own, so the program tries 60 assignments.
++   - **An answer counts however it is written.** A root, a built fraction or a decimal that comes to the student's answer is that answer.
++   - **Keep away from the lesson's own lines.** Beside its question, an example must not show one of the student's sides worked out. It must not share a side and an answer with any question of the lesson.
  2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
  3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
 -4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move. It is asked what the card in words is asked, and no more. A student whose own numbers keep the card from them sees today's example.
@@ -50,11 +55,33 @@ index 46c746720d..16c71c6ed9 100644
  5. **Exit tickets and tests show no example,** so nothing is written for them.
  
  Track 14 keeps every `questionId` and changes no question's numbers (its answer, 30 December, 16:00 UTC), so a plan still fits after its work.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+index 2c9c6053db..f13c98b7d7 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"97b5d8d782c743f5","at":"+1,272 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"cb7f3a547f3f839f","at":"+1,272 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
+index 224b09d46e..d051134749 100644
+--- a/src/platform/supports/workedExample/movingExamples/planForm.js
++++ b/src/platform/supports/workedExample/movingExamples/planForm.js
+@@ -221,7 +221,7 @@ export const buildMovingExample = (plan) => {
+ const POWERS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+ const typed = (piece) => piece.replace(/(√|∛)\s*(\([^()]*\)|\d+(?:\.\d+)?)/g, (_, root, inside) => ` ${root === '√' ? 'sqrt' : 'cbrt'}(${inside})`)
+   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((one) => POWERS.indexOf(one)).join('')}`);
+-const worth = (piece) => {
++export const worth = (piece) => {
+   try {
+     const plain = piece.replace(/[−–]/g, '-').trim();
+     const expression = plain.includes('\\') ? oneText(plain) : typed(plain);
 diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
-index e0bfe0b823..b7dfa08ec4 100644
+index e0bfe0b823..243a6f27f7 100644
 --- a/tests/platform/helpers/movingExamplesCheck.mjs
 +++ b/tests/platform/helpers/movingExamplesCheck.mjs
-@@ -10,8 +10,9 @@ import { canGenerateDistinctVariants } from '../../../functions/shared/questionV
+@@ -10,11 +10,12 @@ import { canGenerateDistinctVariants } from '../../../functions/shared/questionV
  import { parseAssignmentBlueprintText } from '../../../src/assignmentBlueprint.js';
  import { getStoredAssignmentQuestions, prepareAssignmentForRuntime } from '../../../src/platform/contract/storedAssignmentV5.js';
  import { teacherWorksheetEntries } from '../../../src/platform/resources/teacherAssignmentWorksheetExport.js';
@@ -64,7 +91,11 @@ index e0bfe0b823..b7dfa08ec4 100644
 +import { questionAnswerValues } from '../../../src/platform/supports/hints/questionHints.js';
  import { authoredTranslationKeepsMath } from '../../../src/platform/language/authoredTranslation.js';
  import { exampleSlides, slideTranslationText } from '../../../src/platform/supports/workedExample/exampleSlides.js';
- import { buildMovingExample, givesAway, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
+-import { buildMovingExample, givesAway, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
++import { buildMovingExample, givesAway, readLine, valueOf, worth } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ 
+ // As a build with the switch on: a move is then handed over in parts, for the picture (stepAlgebraReplay.js reads it when it plays).
+ globalThis.__MOVING_EXPLANATIONS__ = true;
 @@ -105,7 +106,7 @@ const KEEPS = ['solutions', 'value', 'true', 'words'];
  /** Every fault of one plan's mathematics, as sentences. `byEye` counts the lines only a person can check. */
  export const planFaults = (plan) => {
@@ -167,7 +198,7 @@ index e0bfe0b823..b7dfa08ec4 100644
  export const coveredBy = (unit, cover) => { const [lesson, id] = cover.split(':'); return { file: unit.lessons[lesson], id }; };
  /** What is wrong with a plan's problem, and with the questions it names. */
  export const placeFaults = (unit, plan) => {
-@@ -281,28 +326,33 @@ export const placeFaults = (unit, plan) => {
+@@ -281,31 +326,78 @@ export const placeFaults = (unit, plan) => {
  
  /**
   * The questions some student would have no safe example for. Where every
@@ -207,10 +238,72 @@ index e0bfe0b823..b7dfa08ec4 100644
    });
  };
  
++// The sides of the equations a text states, each known by its values, so 3(x - 2) + 2 and 3x - 4 are one side. A lone term is no sign of anything.
++const PLACES = [0.37, 1.9, -2.6];
++const sidesIn = (formulas) => new Map(formulas.flatMap((formula) => {
++  if (!SIGNED.test(formula)) return [];
++  try {
++    return readLine(formula).flatMap(({ sides }) => sides).flatMap((side) => {
++      const names = lettersIn([{ sides: [side] }]);
++      const values = names.length && PLACES.map((x) => valueOf(side, Object.fromEntries(names.map((name, index) => [name, x + index]))));
++      return values && /[+-]\s*[^\s]/.test(side.trim().slice(1)) && values.every(Number.isFinite) ? [[`${names}:${values.map((value) => Number(value.toFixed(7)))}`, side]] : [];
++    });
++  } catch { return []; }
++}));
++const stated = (question) => String(question.prompt || '').replace(/\$/g, ' ').replace(/\\left|\\right/g, '').replace(/(?<![\\A-Za-z])[A-Za-z]{2,}/g, '\u0001').split(/[\u0001;:?,]|\.\s|\.$/).map((piece) => piece.trim()).filter(Boolean);
++/** Where an example's lines come too near a question of its own lesson: any with its answer, exit tickets too, and the one it stands beside. */
++export const nearFaults = (unit, plans) => {
++  const built = plans.flatMap((plan) => { try { return [{ plan, example: buildMovingExample(plan) }]; } catch { return []; } })
++    .map(({ plan, example }) => ({
++      plan,
++      sides: sidesIn([...list(plan.start), ...plan.steps.flatMap(({ line }) => [...list(line?.doing), ...list(line?.gives)]), ...example.steps.map(({ board }) => board.after)].filter((line) => typeof line === 'string')),
++      ends: list(plan.answer).map((answer) => worth(String(answer).replace(/^\s*[a-z]\s*=/i, ''))).filter(Number.isFinite),
++    }));
++  const found = new Map();
++  Object.entries(unit.lessons).forEach(([lesson, file]) => Array.from({ length: VIEWERS }, (_, index) => lessonQuestions(file, `made-up-viewer-${index + 1}`)).forEach((questions) => questions.forEach((question) => {
++    const cover = `${lesson}:${question.questionId}`;
++    let theirs; let answers;
++    built.forEach(({ plan, sides, ends }) => {
++      const key = `${plan.id} ${cover}`;
++      if (plan.card || !sides.size || found.has(key)) return;
++      theirs ??= [...sidesIn(stated(question))];
++      const shared = theirs.filter(([side]) => sides.has(side));
++      if (!shared.length) return;
++      answers ??= questionAnswerValues(question).map((value) => worth(value.replace(/^\s*[a-z]\s*=/i, ''))).filter(Number.isFinite);
++      const same = answers.some((answer) => ends.some((end) => close(answer, end)));
++      // Beside its own question, a side the student has yet to work out: 3x - 4, where theirs says 3(x - 2) + 2. One both write is no news.
++      const worked = plan.covers.includes(cover) && shared.find(([side, own]) => bare(sides.get(side)) !== bare(own));
++      if (same) found.set(key, `${plan.id}: its ${sides.get(shared[0][0])} is a side of ${cover}, and the answers are the same`);
++      else if (worked) found.set(key, `${plan.id}: its ${sides.get(worked[0])} is what a side of ${cover} comes to, the question it stands beside`);
++    });
++  })));
++  return [...found.values()];
++};
++
+ /** Every fault of a unit, as sentences. */
+ export const unitFaults = (unit) => {
+   const twice = unit.plans.map(({ id }) => id).filter((id, index, all) => all.indexOf(id) !== index);
+@@ -313,6 +405,7 @@ export const unitFaults = (unit) => {
+     ...twice.map((id) => `${id}: two plans have this name`),
+     ...unit.plans.flatMap((plan) => [...planFaults(plan).faults, ...wordFaults(plan), ...placeFaults(unit, plan)]),
+     ...safetyFaults(unit, unit.plans),
++    ...nearFaults(unit, unit.plans),
+   ];
+ };
+ 
 diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
-index 6c2d3339e9..7b5ec770a8 100644
+index 99eab999f1..9de8f1c223 100644
 --- a/tests/platform/movingExamplesPlans.test.mjs
 +++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -8,7 +8,7 @@
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import test from 'node:test';
+-import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, sameValue, unitFaults, unitFiles, wordFaults } from './helpers/movingExamplesCheck.mjs';
++import { coveredBy, lessonFiles, lessonQuestions, lettersIn, nearFaults, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, sameValue, unitFaults, unitFiles, wordFaults } from './helpers/movingExamplesCheck.mjs';
+ import { buildMovingExample, givesAway, movingExampleFor, readLine, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
+ 
 @@ -38,8 +38,10 @@ const es = {};
  // The words stand for their own Spanish here: what is asked is that both carry the same numbers.
  const spoken = (plan) => ({ ...plan, es: { problem: plan.problem }, steps: plan.steps.map((step) => (step.es && !step.es.say ? { ...step, es: { say: step.say, why: step.why } } : step)) });
@@ -235,7 +328,7 @@ index 6c2d3339e9..7b5ec770a8 100644
    assert.match(faultsOf((plan) => { plan.problem = question.prompt; }), /its problem is a question in/);
    // An exit ticket's equation, from this same lesson.
    const ticket = lessonQuestions(unit.lessons.a).find(({ questionId }) => questionId === 'm3l1-dol-1');
-@@ -278,4 +281,52 @@ test('an interval open at one end is written so that it is drawn as it is', () =
+@@ -306,4 +309,67 @@ test('an interval open at one end is written so that it is drawn as it is', () =
    assert.match(wordFaults(line).join(), /good, step 1: .*interval/);
    const answer = good(); answer.answerSays = 'From $[0, 4)$.';
    assert.match(wordFaults(answer).join(), /good, the answer: .*interval/);
@@ -287,6 +380,21 @@ index 6c2d3339e9..7b5ec770a8 100644
 +  assert.match(place({ card }), /its problem is not the one on the lesson's card/);
 +  const written = JSON.parse(readFileSync(new URL(`../../teacher-import-jsons/${file}`, import.meta.url), 'utf8')).lessonSupports.examples.find(({ id }) => id === card);
 +  assert.equal(place({ card, problem: written.problem }), '');
++});
++
++test('an example keeps away from the lines of its own lesson', () => {
++  const near = (more) => { const plan = { ...good(), ...more }; return nearFaults({ ...unit, plans: [plan] }, [plan]).join('\n'); };
++  const lines = (gives) => [{ line: { doing: gives, gives }, say: 's' }, { line: { doing: gives, gives }, say: 's' }];
++  const question = (id) => lessonQuestions(unit.lessons.a).find(({ questionId }) => questionId === id).prompt;
++  assert.equal(near({}), '');
++  // The question it stands beside, one side already worked out.
++  assert.match(question('m3l1-cw-9'), /6\(x − 1\) = 3x \+ 9/, 'the question this rests on');
++  assert.match(near({ start: '6x - 6 = 88', answer: 'z = 88', steps: lines('6x - 6 = 88') }), /its 6x - 6 is what a side of a:m3l1-cw-9 comes to, the question it stands beside/);
++  assert.equal(near({ start: '3x + 9 = 88', answer: 'z = 88', steps: lines('3x + 9 = 88') }), '', 'a side both write as it is');
++  // Any question of the lesson, with the same answer.
++  assert.match(question('m3l1-pr-7'), /1\.5\(4x − 2\) = 3x \+ 6/, 'its answer is 3');
++  assert.match(near({ start: '3x + 6 = 15', answer: 'x = 3', steps: lines('3x + 6 = 15') }), /its 3x \+ 6 is a side of a:m3l1-pr-7, and the answers are the same/);
++  assert.equal(near({ start: '3x + 6 = 21', answer: 'x = 5', steps: lines('3x + 6 = 21') }).includes('pr-7'), false, 'another answer');
  });
 -- 
 2.43.0
