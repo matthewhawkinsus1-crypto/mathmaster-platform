@@ -44,16 +44,17 @@ row on the switches page, three ledger boxes and a note, and the new `tests/plat
 
 ## An older fault this found, not mended here
 
-On My Math Path at 1366x768 the result of a try on a tool question is itself off the screen, or under the bar. After Submit the
-engine starts to scroll to it and stops after 2 to 4 pixels (measured in Chromium, headless). On the system workspace a student
-who misses sees nothing change but "last try". It has nothing to do with hints; it is why the line is also in the bar.
+On My Math Path at 1366x768 and 1280x720 the result of a try on a graph or a system workspace is itself off the screen, or under
+the bar; on the data lab it is in view. Confirmed on the base with no patch. Two causes: `PathSessionPlayer.jsx` sets the page's
+`scrollLeft` to 0 at every scroll, even when it is 0, and Chromium then drops the smooth scroll the engine asked for; and the
+Path page keeps no room for its bar. It has nothing to do with hints; it is why the line is also in the bar.
 
 ## Checked
 
 - Switch off, the build is byte for byte the base's: `diff -r` of two builds with a fixed stamp, 830 files. First load
   138,273 / 663,035 / 789,202, change 0 / 0 / 0, off and on. On, only the `PathSessionPlayer` chunk has other code, 2.7 kB more
   before compression; My Math Path loads it, not the first load. Nothing new loads late.
-- The new test: 12 of 12, red before each part; 19 of 19 deliberate breaks turn it red. Lint clean. Putting the line on the page
+- The new test: 12 of 12, red before the change, but for the one that reads the markers in other files; 19 of 19 deliberate breaks turn it red. Lint clean. Putting the line on the page
   is held by the browser check, not by this test, which has no page.
 - Switch ledger: this patch's three hunks are boxed. Four hunks with no box are the base's own, in three district files this
   patch does not touch.
