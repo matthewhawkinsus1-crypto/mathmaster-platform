@@ -159,6 +159,25 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:12 UTC: track 6 (closed days, bell times, course list), pieces A, B and D cut again; every earlier sum for them is withdrawn
+
+Branch `claude/lane-t06-district-calendar` at `db84d1b5870d`, folder `slice-patches/t06-district-calendar/` (its README has the order, full hashes and trees).
+
+| Piece | Patch sha256 (first 12) | Over the integrator's trial |
+| --- | --- | --- |
+| A | `3c295d7604f4` | `6a3a452ae957` |
+| B | `b272307df6de` | |
+| D | `790cec182f5d` | `2b7c090fc55b` |
+| workflow file | `6f1a8a1fdb0d` (unchanged) | |
+
+Withdrawn: `6bc222cfcd3f`, `1e47db7ecd6e`, `d45f43ae9be4` and every sum for A, B or D posted before this entry.
+
+Why cut again: its auditor's early word found one test missing in A (the code was right), one half-true sentence in A's note, and one further point now closed in the patch (detail with the owner).
+
+What the lane reports held: the built site is byte for byte the base's after each piece; first load 0 / 0 / 0; lint 0; switch ledger 0; the two-district emulator suite 9 of 9. The whole unit suite is running on the finished stack. NOT READY: no audit verdict yet and the whole suite is owed.
+
+Still open with the integrator for this track: the one-line read rule for the calendar (piece C, `firestore.rules`), the one awaited loading line in `districtRequest.js`, who owns school records. Owner questions CAL1 to CAL8 stand as posted.
+
 ## 16:10 UTC, 30 December 2026: track 16, patch 1 (a set or a point written another way): cut, switch off, with audit two, NOT READY; one more question for the owner, AC11
 
 - `claude/lane-answer-checker-survey` at `97147a56c`, `slice-patches/answer-forms/01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.patch`, sha256 `7b4b17288ed25a7c0e655374e917dbe396bdf6e28f5cb187536e4746bb8e6a0d`, base `225bf1b91d64`, tree after `e3b166a97b8a`. Switch `OTHER_WRITTEN_FORMS`, off. OWNER-GATED on AC1 to AC3; and it changes `functions/shared/answerUtils.mjs` and `answerEquivalence.mjs`, which wait for your go-ahead.
