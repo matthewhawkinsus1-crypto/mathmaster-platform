@@ -2,6 +2,17 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-30 06:55 UTC: set 1 is cut on the after-release line
+
+Asked by the lanes lead: set 1 has the owner's yes (W1, W2, told to me by the lead on 25 December) and goes on `origin/claude/lane-after-release-set`, tip `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`.
+
+- **File:** `slice-patches/walk-new-teacher-view/on-after-release-7e54fc738/SET-1.patch`, sha256 `5e223e8a0f1316266c8199383a5b78234ebe769b2e05bb51b47c15301de673b2`, tree `bb68af84a813`. Its three parts stand beside it, in order 1, 2, 3.
+- **What moved:** nothing. Every added and removed line is the same as in the last set 1 (`200d031e3947`).
+- **Ledger, one step from that tip:** exit 0. **Edited existing checks:** none. **Server functions touched:** none.
+- **Whole platform suite on `bb68af84a813`:** running.
+- **Not run:** any browser job, by the lead's order.
+- **Sets 2 to 7** wait for the owner and are cut once, after his answers.
+
 ## 2026-12-30 06:52 UTC: fit on the new line, tried and not cut; W3 to W16 are still open
 
 - **New line:** `origin/claude/lane-after-release-set` at `7e54fc738c6c`. All new work is cut from it. It holds neither set 1 nor the lanes' fourth set.
