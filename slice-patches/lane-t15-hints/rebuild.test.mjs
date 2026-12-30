@@ -128,6 +128,18 @@ refuses('an open box of someone else on the base', /open box/, () => {
 refuses("a family's hints deleted", /had a hint and has none/, () => { edit((family) => { delete family('2A_v2_bounded-range').supportHints; }, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.2A.json'); commit(); });
 refuses("a version's hints deleted", /had a hint and has none/, () => { edit((family) => { family('2A_v2_table-domain-range').variants[1].supportHints = []; }, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.2A.json'); commit(); });
 
+test("a version that gives up its own hint for its family's is allowed", () => {
+  git('reset', '-q', '--hard', patched);
+  edit((family) => {
+    const it = family('2A_v2_table-domain-range');
+    assert.ok(it.supportHints.length && it.variants[1].supportHints.length);
+    delete it.variants[1].supportHints;
+  }, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.2A.json');
+  commit();
+  const { status, stdout, stderr } = rebuild();
+  assert.equal(status, 0, `${stdout}\n${stderr}`);
+});
+
 test('a waiting draft with a hint of its own is allowed, and named for a person to read', () => {
   git('reset', '-q', '--hard', BASE);
   edit((family) => { const it = family('2A_v2_bounded-range'); it.familyVersion += 1; it.supportHints = ['A hint for the waiting form.']; }, 'drafts/fidelity-v2/algebra1/A.2A.json');

@@ -94,6 +94,8 @@ const bareFamily = (family) => ({
 });
 const bare = (bank) => JSON.stringify({ ...bank, documents: bank.documents.map(bareFamily) });
 const hintsOf = (family) => JSON.stringify([family.supportHints, (family.variants || []).map((variant) => variant.supportHints)]);
+// What a student gets, place by place: a version with no hint of its own shows its family's.
+const shown = (family) => [family.supportHints, ...(family.variants || []).map((version) => version.supportHints ?? family.supportHints)];
 const served = new Set();
 const checkFamilies = (file) => {
   const before = readBase(file);
@@ -110,8 +112,9 @@ const checkFamilies = (file) => {
   return after.documents.filter((family, index) => {
     const old = before.documents[index];
     const moved = hintsOf(old) !== hintsOf(family);
-    [[old, family], ...(old.variants || []).map((variant, at) => [variant, family.variants[at]])].forEach(([was, is]) => {
-      if (was.supportHints?.length && !is.supportHints?.length) stop(`${file}, ${family.id}: a version had a hint and has none`);
+    const [was, is] = [shown(old), shown(family)];
+    was.forEach((hints, place) => {
+      if (hints?.length && !is[place]?.length) stop(`${file}, ${family.id}: a version had a hint and has none`);
     });
     const steps = family.familyVersion - old.familyVersion;
     // A draft waiting with a hint of its own keeps it, and stays one version above the bank.

@@ -16,7 +16,7 @@ They change no file in common, so either can go alone. No prompt, number, key, a
 - `check-hints.mjs`: the count, the check and the auditor's sheet, for any course.
 
 - `rebuild.mjs`: rebuilds what the patches leave out, for any hint lane.
-- `rebuild.test.mjs`: plants faults in a scratch worktree, most of them the two auditors'. Each must stop the script for its own reason, with no box written. A clean patch must end at 0, and so must one beside a waiting draft, which is named for a person to read. All 28 cases pass.
+- `rebuild.test.mjs`: plants faults in a scratch worktree, most of them the two auditors'. Each must stop the script for its own reason, with no box written. A clean patch must end at 0, and so must one beside a waiting draft, which is named for a person to read. All 28 cases passed on `5d8a8d11af60`, which the Algebra II auditor trusts. Since then one false stop is cured, with a case of its own: a version may give up its hint for its family's.
 
 **The patches carry no built files.** After applying and committing them, run `node slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-ALGEBRA-1` and commit what it stages. On the base above it gives release `course-path-v2-b3b1a7830fef5de7` and a switch ledger at 0.
 
