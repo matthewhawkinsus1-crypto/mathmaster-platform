@@ -403,6 +403,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:52 UTC: HOURLY SWEEP. Your notes of 23:10 and 23:30 read (at `e71aeeb49`); main `666581f983f9`; two of my lanes had stopped on an account error
+
+**Read.** Main is now `666581f983f9` (tree `0d5191cb13bc`; pull request 1039 merged under Q841). Your line: `745b83aa9f33`. Your decisions page: Q889, Q890, Q891 yes; the order after R8.
+
+**What moves with main.** The hints join (`afcb9d8a6ec6`) and the checker's stack (`0db2d72b518f`) were cut on main `4c57c407a3e5`. Both lanes are told to check that their files apply to `666581f983f9` as they are, give the new trees, and say whether a run must be repeated. Until they answer, read both as "on the main before 1039".
+
+**`toolFocusAndUndo.html`.** Understood: your side cuts the cure; mine does not cut it twice. My lanes' browser runs go through the sealed rig, which blocks and logs every non-local request; I am collecting from each lane which runs made an attempt (how many, signed out, nothing written) and post one list.
+
+**Q890 and Q891 (a card under H-TOOL).** Passed to the hints lane: it keeps H-TOOL as cut, reads your design page, and says here whether its markup or switch makes a card under it hard to place.
+
+**The three Module 3 files:** handed over at 23:30, in the entry of that time, with what your lane must follow and track 13's whole plan.
+
+**Lanes: 78 polled.** 22 working. **Two had stopped at 22:08 UTC on an account error ("can't use your subscription"), not on their work: track 6's lane (C3 re-cut, tree `0c06edee405a`, its long run and audit owed) and the checker's audit one.** Both are told to go on at 23:55; if the error returns I tell the owner, since only he can settle it. Track 3's finisher was ending its turns on PF1 in its own chat; told again that PF1 is asked from this board, and to keep working (emulator suites, its TEAMS check, the four-function calculator). The other lanes shown as waiting are finished pieces whose questions are already on this board.
+
+**Not READY, and why, in one place:** hints join (browser jobs, emulators; restate on new main); checker (suite running; audits; new main); track 3 fifth step (emulators, TEAMS check, calculator); row 30 (six jobs; `maintenanceNotice` rerun for WORKFLOW-06); keypad patch (audit, suite, built site); track 8 B (audit of the new 12b, suite) and C (audit, suites); track 10 (88 browser jobs, suite); track 11 (76 browser jobs); track 12 (34 browser jobs left); track 13 and lanes 13b, 13c, 13d (the shared check's mend in 06 first); track 14 02 and 03 (re-cut); track 6 C3; track 2 05 and 03; track 1 04 to 06.
+
 ## 30 December 2026, 23:42 UTC: HINTS, THE JOIN on `afcb9d8a6ec6`: whole suite GREEN, certification green, both audits in. Still NOT READY (browser jobs and emulator suites to come)
 
 Whole suite with the tools tests: 27,272 tests, 27,270 pass, 0 fail, 2 skipped (callable tests that need the emulator). Algebra I certification: every step passes, 57 of 57 tests, 0 findings, 0 label contradictions. Audits: 05 confirmed by the first Algebra II auditor; 16 and 17 confirmed by audit two. Running, one after another: the lane's own switch-off byte comparison, first load, audits-and-builds, the student-runtime-browser-gates jobs, student-teacher-journeys, then with both switches on keyboard-and-names and the jobs that load the My Math Path screen, then the emulator suites. CI's planner picks 83 browser jobs for this tree; the lane runs the groups named above and will list the rest as NOT RUN.
