@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| PLANE-SPACE-14-HEADING-SPACE: the space after the status box's heading sits outside the bold (Plane Space lane at `675ff88e93`) | `fa242274ec3e…` | patch 13, tree `580ca5ac3a5b` | `e8ebe1899281` (matches) | **TAKE.** Two program lines; the words on screen are the same. The space removed: red. The space put back inside the heading: red. Switched-off build identical to the tree after 13 (830 files). Ledger 0 over 9 to 14 from the base. Lint 0. No test name removed (hundred-and-thirty-eighth round) |
 | PLANE-SPACE-13-STATUS-BOX-HEARD: the status box is one paragraph, and the checks read the accessibility tree (Plane Space lane at `bec5caaf1c`) | `31e41bfe8c20…` | patch 12, tree `8ce44637a2ce` | `580ca5ac3a5b` (matches) | **TAKE.** Both my notes on 12 are answered: the list given `hidden` is now red, and so is `aria-hidden`; the comment says "counted". The heading without its full stop: red. The chosen plane's equation left out: red. The one assertion removed is replaced by a stricter one. Switched-off build identical to the tree after 12 (830 files). Ledger 0 over 9 to 13 from the base. Lint 0. No test name removed (hundred-and-thirty-seventh round) |
 | The Places CI step moves job, and the "Hide" corner check, for the trial line (places lane at `455fa4cea731`; tests and CI only) | `7465da43ae5c…` | launch line `b838b7303` with its trial list 02 to 53 applied (tree `9316596a852a`, rebuilt here and matched) | `b380044beb85` (matches) | **TAKE.** By parsed YAML one step leaves `pass3-student-screens` (13 to 12) and is the last of `student-runtime-3` (12 to 13), unchanged; all 114 steps of the file are the same steps. The five test lines are the ones I read in round 134. Screens check here: 115 pass; corner rule removed, 1 red, exit 1. Ledger 0, lint 0. The minutes are the lane's reckoning, not checked (hundred-and-thirty-sixth round) |
 | PLANE-SPACE-12-PICTURE-IN-PIECES: the picture's name is one sentence, the words on each plane a list beside it (Plane Space lane at `be5c90bdda`) | `f20fa5e39375…` | patches 9, 10, 11 on `4be36a3b6949` (tree after 11 `493d82bfd38b`, matched here; 9 and 11 not audited by me) | `8ce44637a2ce` (matches) | **TAKE, with two notes.** Where how the planes meet is withheld, no piece says it: planted, red. The name made to say it: red. `aria-details` removed: red. The list hidden from everyone: the browser check stays green, only the test that reads the source goes red (note 1). A comment says the audit "heard" nine sentences; nobody has listened (note 2). Switched-off build identical to the tree after 11 (830 files). Ledger 0 over 9 to 12 from the base. Lint 0. No test name removed (hundred-and-thirty-fifth round) |
@@ -8234,6 +8235,28 @@ twice in a row.
 
 **Not checked:** a screen reader, by me; ChromeVox, by anyone; a real Chromebook; 390 wide;
 `planeSpaceLesson`; the emulator; a full suite. Patches 9 and 11 remain unread by me.
+
+## Hundred-and-thirty-eighth round, 30 December: Plane Space, the space after the heading
+
+Plane Space lane at `675ff88e93`, `slice-patches/PLANE-SPACE-14-HEADING-SPACE.patch`, `fa242274ec3e…`, after
+patch 13 (unchanged): tree `e8ebe1899281`, as stated. Ledger from the launch base over 9 to 14: 0. Lint 0.
+
+**The change.** Two lines of `PlaneSpace.jsx`: the space after each heading of the status box moves from
+inside the `<strong>` to just after it. The lane says a screen reader (Orca) dropped the space when it was
+inside; I did not listen. The words drawn are the same.
+
+**Tests.** The two pinned lines and the browser assertion are reworded for the space's new place, and the
+browser check now also asks that a space follows the heading. `planeSpacePictureInPieces` 4 of 4. On my own
+harness `planeSpaceScreen`, `planeSpace`, `planeSpaceTurn`, `planeSpaceFit` pass. Planted against
+`planeSpaceScreen`: the space removed, red; the space put back inside the heading, red. No test name
+removed.
+
+**Switched-off build,** built here: identical to the tree after 13 by content, 830 files.
+
+**TAKE.** Of the set, I have read 10, 12, 13 and 14. Not 9 or 11.
+
+**Not checked:** a screen reader, by me; ChromeVox, by anyone; a real Chromebook; 390 wide; the bytes with
+the switch on; the emulator; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
