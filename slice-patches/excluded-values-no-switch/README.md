@@ -14,7 +14,9 @@ In the Function Operations Lab the whole entry in "Excluded x-value(s)" is read.
 | Planted faults | 7 of 7 red, and 6 of 6 for the last words added |
 | Switch ledger against its base, lint | exit 0 |
 | Built | first load the same to a tenth of a KB: sign-in 135.0, student Home 647.6, teacher Home 770.8 |
-| Full platform suite and tool tests | running on this tree |
+| Full platform suite, this tree | 25,761 tests: 25,759 pass, 2 skipped, none fails |
+| Tool tests (`tests/tools`) | 2,170 pass |
+| Audit | audit ten TAKE on this cut |
 | Emulator | not run |
 
 - **Deploy:** the server marks with the same file, so Functions go with or before Hosting.

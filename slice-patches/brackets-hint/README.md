@@ -21,4 +21,6 @@ A student who types -2^n where (-2)^n is right is marked wrong, as before, and n
 | Switch ledger, lint | exit 0 |
 | Built | first load unchanged (135.0, 647.5, 770.7 KB); the question screen is 615 bytes larger before compression, the Spanish words 203 |
 | Real question screen, 1366 and 390 wide | typed `3*-2^n` for 3(-2)^n and read the words on the computer size |
-| Full platform suite | to run |
+| Full platform suite, this tree | 25,566 tests: 25,563 pass, 2 skipped, 1 fails, the base's own `recordsWithoutDistrict.test.mjs` |
+| Tool tests (`tests/tools`) | 2,165 pass |
+| Audits | audit ten TAKE on this cut; audit eight TAKE on the cut before, whose words are the same |
