@@ -88,7 +88,7 @@ The first two also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.pat
 - They cover question values, a question taken out, a plan with fewer questions, a passed due date, zeros and raises, a Recovery or a Challenge over a teacher's grade, and 120 made-up lessons.
 - Related tests on `main` with the pair: 5,133 run, none failed, 2 skipped.
 - **Patch 3 has its own test,** `newDolQuestionStepCredit.test.mjs`: 4 of 11 fail without it, none with it. Related tests on the launch line's base with all three: 937 run, none failed.
-- **Audit four:** take patches 1 and 2, as a pair, once the whole run is clean. It has not yet reported on patch 3 or the script.
+- **Audit four:** take patches 1 and 2, as a pair, once the whole run is clean. Take patch 3 too. The script was changed after its reading, and it reads the change before the owner gets it.
 - **The whole run on all three is not finished.**
 
 ## How many

@@ -10,8 +10,8 @@
  *   [--page-size <n>]   students read at a time (default 25, at most 100)
  *
  * It prints numbers, and the project it opened: no name, student, class, lesson
- * or district id. It
- * writes nothing, to the database or to a file, and has no --execute.
+ * or district id. It writes nothing, to the database or to a file, and has no
+ * --execute.
  *
  * Run only by the owner, or the one person the owner names.
  */
@@ -35,11 +35,17 @@ const NO_DISTRICT = '';
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const number = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 const newRow = () => ({
-  students: 0, records: 0, inTwoHalves: 0, recoveryScore: 0, loweredGrade: 0, newDolCertain: 0, newDolPossible: 0, notWorkedOut: 0,
+  students: 0, records: 0, inTwoHalves: 0, recoveryScore: 0, loweredGrade: 0, newDolNoTry: 0, newDolTried: 0, notWorkedOut: 0,
 });
 
 /** What the steps under a record are worth, stored whole or in two halves. */
 const stepWorth = (record) => Math.max(calculateStepPartialCredit(record.stepGrades, record.variantIndex ?? 0), number(record.stepCredit));
+
+/** The tracker as patch 2 reads it: a teacher's grade with no step credit under it. */
+const teacherAlone = (tracker) => Object.fromEntries(Object.entries(tracker).map(([index, record]) => [
+  index, record?.teacherGradeOverrideDisplay ? { ...record, stepGrades: [], stepCredit: 0 } : record,
+]));
+const partScore = (record) => (record?.sectionRecoveryDisplay || record?.warmupChallengeDisplay || null)?.recordedScore ?? null;
 
 /** The counts for one student's grades document. `assignmentOf(id)` gives a lesson, or null. */
 export const countStudent = (grades, assignmentOf) => {
@@ -51,13 +57,16 @@ export const countStudent = (grades, assignmentOf) => {
     const withTeacher = projectTeacherOverridesForDisplay({ [assignmentId]: tracker }, grades.teacherGradeOverridesByAssignment || {})[assignmentId];
     const assignment = assignmentOf(assignmentId);
     let shown = withTeacher;
+    let shownPatched = withTeacher;
     let questions = [];
     try {
       questions = assignment ? getStoredAssignmentQuestions(assignment) : [];
       if (recovered && assignment) {
-        shown = projectSectionRecoveryForAssignment({
-          tracker: withTeacher, assignment, recoveryByAssignment: grades.sectionRecoveryByAssignment, challengeByAssignment: grades.warmupChallengeByAssignment,
+        const after = (from) => projectSectionRecoveryForAssignment({
+          tracker: from, assignment, recoveryByAssignment: grades.sectionRecoveryByAssignment, challengeByAssignment: grades.warmupChallengeByAssignment,
         }).tracker;
+        shown = after(withTeacher);
+        shownPatched = after(teacherAlone(withTeacher));
       }
     } catch { questions = []; }
     for (const [index, record] of Object.entries(tracker)) {
@@ -67,21 +76,21 @@ export const countStudent = (grades, assignmentOf) => {
       if (split) row.inTwoHalves += 1;
       // Without the lesson, neither a Recovery nor a DOL can be told.
       if ((recovered || split) && !questions.length) row.notWorkedOut += 1;
-      const display = shown?.[index]?.sectionRecoveryDisplay || shown?.[index]?.warmupChallengeDisplay || null;
+      const recorded = partScore(shown?.[index]);
       const override = withTeacher[index]?.teacherGradeOverrideDisplay;
-      if (display) {
-        // 1. The part's recorded score, with a higher stored step credit under it.
-        if (display.recordedScore < 100 && number(record.stepCredit) > display.recordedScore) row.recoveryScore += 1;
-      } else if (override && number(override.score) < 100 && stepWorth(record) > Math.max(0, number(override.score))) {
-        // 2. A teacher's grade lower than the step credit.
-        row.loweredGrade += 1;
-      }
-      // 3. A later DOL question with more credit than its own work can explain.
+      const lowered = override && number(override.score) < 100 && stepWorth(record) > Math.max(0, number(override.score));
+      // 1. The part's recorded score, with a higher stored step credit under it.
+      if (recorded !== null && recorded < 100 && number(record.stepCredit) > recorded) row.recoveryScore += 1;
+      // 2. A teacher's grade lower than the step credit. After a Recovery or a
+      // Challenge it moves something only when the part's score itself moves.
+      if (lowered && (recorded === null || partScore(shownPatched?.[index]) !== recorded)) row.loweredGrade += 1;
+      // 3. A later DOL question with more credit than its own steps earned.
+      // After a try, that credit can be honest part credit: the fields read
+      // here cannot tell the two apart.
       if (split && questions[Number(index)]?.activityRole === 'dol' && number(record.variantIndex) > 0 && record.status !== 'correct'
-        && number(record.bestPartialCredit) > Math.max(stepWorth(record), number(record.totalAttempts) > 0 ? number(record.partialCredit) : 0)) {
-        // With one try or none, no other try can explain it either.
-        if (number(record.totalAttempts) <= 1) row.newDolCertain += 1;
-        else row.newDolPossible += 1;
+        && number(record.bestPartialCredit) > stepWorth(record)) {
+        if (number(record.totalAttempts) === 0) row.newDolNoTry += 1;
+        else row.newDolTried += 1;
       }
     }
   }
@@ -133,8 +142,8 @@ export const lines = ({ splitGradeRecords, rows }) => [
     '', `${label}: ${row.students} students, ${row.records} question records, ${row.inTwoHalves} of them stored in two halves`,
     `  1. a Recovery or Warm-Up score and step credit: ${row.recoveryScore}`,
     `  2. a teacher's lowered grade and step credit:   ${row.loweredGrade}`,
-    `  3. a new question on a DOL and step credit:     ${row.newDolCertain} certain, ${row.newDolPossible} more possible (already saved: the patch changes none)`,
-    `  not worked out for 1 and 3 (the lesson is gone or unreadable): ${row.notWorkedOut}`,
+    `  3. a new question on a DOL and step credit:     ${row.newDolNoTry} certain (no try yet), ${row.newDolTried} possible (tried: honest part credit is in this number too)`,
+    `  UNKNOWN for 1 and 3, and for 2 after a Recovery (the lesson is gone or unreadable): ${row.notWorkedOut}`,
   ]),
 ];
 

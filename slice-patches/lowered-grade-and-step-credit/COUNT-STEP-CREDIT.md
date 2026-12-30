@@ -26,8 +26,13 @@ It says whether `splitGradeRecords` is on, and for each district how many questi
 | Line | Counts |
 | --- | --- |
 | 1. a Recovery or Warm-Up score and step credit | questions whose credit goes down with patch 1 |
-| 2. a teacher's lowered grade and step credit | questions whose credit goes down with patch 2 |
-| 3. a new question on a DOL and step credit | credit already saved. Patch 3 changes none of it. "Certain" has no other explanation in the record; "possible" may have been earned |
-| not worked out | records whose lesson is gone or cannot be read |
+| 2. a teacher's lowered grade and step credit | questions whose credit goes down with patch 2. After a Recovery or a Live Challenge, the ones that lower the part's score |
+| 3. a new question on a DOL and step credit | credit already saved; patch 3 changes none of it. "Certain": the student has not tried the question yet. "Possible": they have, and **this number also holds honest part credit**, which cannot be told apart |
+| UNKNOWN | records whose lesson is gone or cannot be read. They are not in lines 1 and 3. After a Recovery or a Live Challenge, line 2 can be too high for them |
 
-**Where it can be off.** These are questions, not grades: one changed question can leave a rounded grade the same, and a grade for the whole assignment can hide it. A student with a plan for fewer questions can be counted slightly wrong on line 1, because the plan is not read. Line 3 misses a case where the student later got the new question right.
+**Where it can be off**
+
+- These are questions, not grades. One changed question can leave a rounded grade the same, and a grade for the whole assignment can hide it.
+- A question can be on both line 1 and line 2.
+- A student with a plan for fewer questions can be counted slightly wrong on lines 1 and 2, because the plan is not read.
+- Line 3 misses a student who later got the new question right, and a record now stored whole.
