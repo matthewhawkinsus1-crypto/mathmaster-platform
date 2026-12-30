@@ -21,6 +21,15 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The calculator on a short Chromebook window (polish fixes lane, 30 December)
+
+`slice-patches/new-student-view/WAITS-N20-CALCULATOR-SHORT-SCREEN.patch` at `6db11407b`, sha256 `a0afddc0765bec4ccb20ce16f45a620fb3cb14f585e564a9f301bc8da8b1b6c1`. Q744. No switch: today's students see it at release. **TAKE.**
+
+- The step it adds to `pass3-student-screens` was weighed: it runs `newViewsSchoolHeights.mjs`, starts its own server, and took one minute here. The job has 35. The file is on the job's list in `ciAreas.mjs` as well.
+- On the release list the join by `--3way` is sound: 01 to 57v on `6d31bab28` gives `eadd2d82bc7a`, and with the patch `0ca9ac0c6e6a`, no conflict. Its added and removed lines are the patch's own. Ledger clean, lint 0 errors.
+- Joined to the same patches on `3c48a26ae`: the browser check passes, and 842 of 842 tests in the suites that read its files. Without its product code 22 of the 28 browser checks are red.
+- Not run: the whole suites, the emulator jobs, the bytes.
+
 ## The new student view and the fixes to today's screens, second set (polish fixes lane, 30 December)
 
 `slice-patches/new-student-view/SECOND-SET.md`, commit `6db11407b`, on `ad2e1ba374` with its list 02 to 60 (tree `49ded93b210f`). Q741 to Q745.
@@ -37,6 +46,7 @@ Raised only; none of these holds a patch unless its row says so.
 - **B2, first:** in another lesson's question on a phone the notice comes 30 seconds late; before the patch it came at once. The bar goes after the reminder has asked for it, and nothing asks again until the app's next half minute.
 - **B2, second:** if the frame's code never loads, the notice never comes. "Still on its way" and "failed" read the same.
 - **B2, third:** its own browser scene cannot pass. It moves to `a-today-2` in a way that opens no question, and that lesson is made only with `twoToday=1`. So neither fault above was seen.
+- **Cut again at `471702834`,** before these findings reached the lane: only the tests of B2 (`0497562c574f`) and C21 (`89d1afda0bfd`) changed. All trees match, to `e3070266e810`. Mended: C21's red test, no looser than it was, and B2's scene, which now passes and goes red when the notice never comes. B2's note now says "within half a minute", which is true and is accepted. **Still open: C21's bar, and B2 when the frame's code never loads.**
 - C12, a note only: where a tool gives no details, the card is the question itself, and a question with " Responses: " in it would lose its end. No question in the repository has it.
 - 691 test files that reach the set: 6,601 pass, one red (C21's). Undone one by one, 21 patches with unit tests go red; so do seven smaller faults of mine.
 - Browser checks: Places 492, Question 308, and the save-retry, saves-what-is-shown, exit ticket words, tool outcome and Live Challenge keyboard checks pass, and so do the 24 support journeys. Frame: 133 pass, one red (B2's scene). The secure Test: 34 red, all of them font files that my own folder setup refused, nothing else.
