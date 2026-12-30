@@ -26792,7 +26792,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -26849,7 +26849,7 @@
           }
         },
         "derived": {
-          "frac": "a*d-1"
+          "frac": "a*d+1"
         },
         "constraints": [
           "0-a!=0-b",
@@ -149769,7 +149769,7 @@
       },
       "courseId": "grade8",
       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -149825,8 +149825,8 @@
           "m2": "m1+gap",
           "c": "gap*w/(m1+gap)",
           "b1": "gap*u-gap*w-m1*0",
-          "answer": "u-w",
-          "d_forgotFinalStep": "gap*(u-w)",
+          "answer": "u",
+          "d_forgotFinalStep": "gap*u",
           "d_usedGivenValue": "gap*w",
           "d_operationInverted": "u-2*w"
         },
@@ -149834,7 +149834,7 @@
           "gap*w%(m1+gap)==0",
           "u-2*w>2",
           "gap*u-gap*w>0",
-          "abs(gap*w-(u-w))>4",
+          "abs(gap*w-u)>4",
           "u-w>7",
           "answer!=d_forgotFinalStep",
           "answer!=d_usedGivenValue",

@@ -477,6 +477,7 @@ mk('6.2D', 'greatest-of-mixed-forms', {
 });
 
 mk('6.2D', 'least-of-four-negatives', {
+  familyVersion: 3, // 3: the keyed fraction is below -a (2 had it just above)
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'symbolic',
   rankAnalysisNotApplicable: true,
   prompt: 'Which of these negative values is the least?',
@@ -487,7 +488,7 @@ mk('6.2D', 'least-of-four-negatives', {
       c: { type: 'int', min: 2, max: 18 },
       d: { type: 'choice', values: [4, 5, 10] },
     },
-    derived: { frac: 'a*d-1' },
+    derived: { frac: 'a*d+1' },
     constraints: [],
   },
   choices: [

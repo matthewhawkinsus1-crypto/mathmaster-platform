@@ -6698,6 +6698,7 @@ mkc('8.8A', 'claim-about-life-either-side-of-the-crossing', {
 // Solving with the unknown on both sides.
 
 mkc('8.8C', 'solve-across-a-bracket', {
+  familyVersion: 3, // 3: keyed by u, the solution (2 was keyed by u-w)
   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'symbolic', courseId: 'grade8',
   prompt: 'Solve ${{m1}}x + {{b1}} = {{m2}}(x - {{c}})$.',
   generator: {
@@ -6711,15 +6712,16 @@ mkc('8.8C', 'solve-across-a-bracket', {
       m2: 'm1+gap',
       c: 'gap*w/(m1+gap)',
       b1: 'gap*u-gap*w-m1*0',
-      answer: 'u-w',
-      // Stopped at the numerator.
-      d_forgotFinalStep: 'gap*(u-w)',
+      // m1x + b1 = m2x - m2c, so gap*x = b1 + m2c = (gap*u - gap*w) + gap*w = gap*u.
+      answer: 'u',
+      // Stopped at the numerator, b1 + m2c.
+      d_forgotFinalStep: 'gap*u',
       // Answered the amount inside the bracket.
       d_usedGivenValue: 'gap*w',
-      // Took the bracket's contribution off twice.
+      // Took the bracket's contribution off instead of adding it: (b1 - m2c)/gap.
       d_operationInverted: 'u-2*w',
     },
-    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-(u-w))>4', 'u-w>7'],
+    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-u)>4', 'u-w>7'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },

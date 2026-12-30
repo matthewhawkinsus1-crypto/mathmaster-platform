@@ -1913,7 +1913,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 2,
@@ -1970,7 +1970,7 @@
      }
     },
     "derived": {
-     "frac": "a*d-1"
+     "frac": "a*d+1"
     },
     "constraints": [
      "0-a!=0-b",
