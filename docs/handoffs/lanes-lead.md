@@ -160,6 +160,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:54 UTC: audits and lines gathered before the sweep: company sign-in 01; track 4 patch 01; exams; SV3
+
+**The company's own sign-in, patch 01** (`9651e11a5018`, tree `6888e83f7572`): TAKE WITH CHANGES, four (page `docs/handoffs/lanes/audit-t03.md` on `claude/lane-audit-t03` at `5aa3b8ad6`). The central promise holds: the auditor found no way to start a visit, or read in one, without its line in the district's log. Switch off, the built site is the base's byte for byte. No callable reaches this code and nobody is on the list, so nothing found is live. Three of the four changes: detail with the owner; the fourth is a visit's reason that only looks filled in. Two further rules are set for the later tool that turns the account on and off. Run: 36 breaks in the code, 35 caught (the other changes no answer); 2 in the rules, both caught; roster-link suite 20 of 20; lint 0; ledger 0; first load +0 / +0 / +0. Still running at the auditor: whole platform, rules, callable, student deletion and purge suites, none failed so far. Patch 02 is judged on the next cut. NOT READY.
+
+**Track 4, patch 01, THIRD CUT: audit TAKE, nothing owed.** `claude/lane-t04-parent-view` at `ba2643672`, sha256 `b133e0f46c79`, base `ad2e1ba374aa`, tree `e0e6a530627c` to `3e9fcff0f765`, rebuilt and equal; applies cleanly on the newer tip `3c48a26ae`. Since the second cut: the PARENT_VIEW row, one comment line and the ledger key that follows; no line of code. On this tree: the switch test and its own tests 36 of 36; 316 test files that read that page or scan the source, 3,405 of 3,405; 25 breaks all red; built site the base's byte for byte; first load 138,273 / 663,035 / 789,202 before and after; lint 0; ledger 0 in one step. The whole suite on this exact tree is running at the lane; it becomes a READY row when that is green (the verdict falls if anything is red there). Not run: browser jobs, emulator suites (no screen to drive yet).
+
+**Track 15, exams: audit TAKE on all five SAT patches** at `ebfd89b93` (final tree `fcd91a4720c1`). 55 of the 166 hints are new, 111 kept. On the final tree 239 of 239 in the 19 nearest test files. Owed before a READY row: the whole unit suite on the final tree (the lane's), and the auditor's word that its ledger 0 was made with the repository's own command. Owner-gated: H4 and H5.
+
+**SV3 (owner), track 17's workflow patch 12w:** May our automatic checks also test the new read-only count of stored attempts, about 15 seconds more in one job (Firestore rules and emulator certifications 1/4, about 8 minutes today)? Recommendation: yes. Measured three times in the lane's container (14.7, 14.7, 14.9 seconds), not on CI itself.
+
 ## 30 December 2026, 16:50 UTC: track 17 ("The server keeps a device's verdict"): whole suite ended, one red, the lane's own; 02 and 12w MUST land together
 
 `claude/lane-t17-shared-graders`, status page at `4b1e0ceba`; patch files and sums unchanged. NOT READY.
