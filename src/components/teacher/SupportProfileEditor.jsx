@@ -417,10 +417,10 @@ export default function SupportProfileEditor({
             </label>
             <fieldset className="se-fieldset">
               <legend>Status</legend>
-              <label className="tw-row" style={{ gap: 6 }}>
+              <label className="tw-row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                 <input type="radio" name={`status-${studentId}`} checked={draft.status !== 'inactive'} onChange={() => setDraft((current) => ({ ...current, status: 'active' }))} /> Supports on
               </label>
-              <label className="tw-row" style={{ gap: 6 }}>
+              <label className="tw-row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                 <input type="radio" name={`status-${studentId}`} checked={draft.status === 'inactive'} onChange={() => setDraft((current) => ({ ...current, status: 'inactive' }))} /> End supports from this date
               </label>
             </fieldset>

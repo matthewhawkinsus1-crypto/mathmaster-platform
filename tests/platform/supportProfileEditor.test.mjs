@@ -99,3 +99,13 @@ test('the only client writer of grades.profile is the revision store', () => {
   assert.match(roster, /<SupportProfileEditor student=\{selected\} teacherEmail=\{teacherEmail\} onSaved=\{onSupportProfileSaved\} \/>/);
   assert.match(roster, /import SupportProfileEditor from '\.\/SupportProfileEditor\.jsx';/);
 });
+
+test('a choice in the Status box keeps its circle beside its words', () => {
+  // A row wraps as shipped (teacherWorkspace.css .tw-row): in this narrow box "End supports from this date" fell to the
+  // line under its circle, and the circle stood alone.
+  const editor = executableSource(readFileSync(new URL('../../src/components/teacher/SupportProfileEditor.jsx', import.meta.url), 'utf8'));
+  const status = region(editor, '<legend>Status</legend>', '</fieldset>', 'the Status box');
+  const choices = status.match(/<label [^\n]*/g);
+  assert.equal(choices.length, 2);
+  for (const choice of choices) assert.match(choice, /flexWrap: 'nowrap'/);
+});
