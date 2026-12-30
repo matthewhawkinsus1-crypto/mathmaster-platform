@@ -44,6 +44,31 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 
 
 
+## 2026-12-30 08:15 UTC: rows 437, 417 and O44 cut again for the after-release set
+
+Cut on `claude/lane-after-release-set` at `7e54fc738c6c`, in this order. In `slice-patches/on-after-release-set/`:
+
+| | Row | sha256 (was) | Tree after |
+|---|---|---|---|
+| `1-WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS.patch` | 437 | `55af4147c7e5` (`e3b380449bdf`) | `21c73fdc8c4a` |
+| `2-WEEKLY-PATH-NO-EMPTY-CHOICE.patch` | 417 | `4c59a409d79b` (`fe3984b095ae`) | `186f24b5a81b` |
+| `3-TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED.patch` | O44 | `c48ee4cde506` (`92e732f06b3f`) | `c314d3cf64dc` |
+
+- **What changed:** only where our ledger records sit in two record files. No product or test line differs from the old patches, and each record keeps its key and wording.
+- **Tests on the end tree:** own and near 957 of 957 (97 files); whole suite 25,574 tests, 25,572 pass, 0 fail, 2 skipped. No browser job was run.
+- **Ledger from `7e54fc738c6c`:** exit 0 after each patch. **Measured in one step from main it is exit 1, and the set alone gives the same lines:** 4 hunks with no record and 8 records gone, in `functions/shared/districtTenancy.mjs`, `src/platform/district/browserCarriesDistrict.js` and `src/platform/district/ownSettingsSwitch.js`. Not ours, not touched.
+- **The set has since moved** to `ef6131163379`. It shares no file with these three, and all three apply there in order (end tree `11f6ff34f0cd`). Tests and ledger were not run again there.
+- **Audit:** two's line that only records moved is asked for, not yet given.
+
+**Row 26, what a new cut would change (nothing built), beside calendars by district and Q613:**
+
+1. The planner's inputs also carry `weekStartsOn`, so a week made a second time keeps the district's week start.
+2. New ledger records, and the first load measured again: the planner now comes from the teacher kit, so the old note's figures and reason no longer hold.
+3. It would stand after 437, 417 and O44 only, unless the owner says yes to P156.
+4. The sentence's words "or recommended" depend on the owner's answer on N84.
+5. To check, not yet looked at: that goal suggestions never offer a skill with no practice.
+6. Its audit, whole suite and app-urls job would all be run again.
+
 ## 2026-12-30 UTC: fit on the after-release set, and what is still open with the owner
 
 Tried on a scratch tree of `claude/lane-after-release-set` at `7e54fc738c6c`, nothing cut, no test run. No file applies whole: each meets newer ledger records. Code and tests, without the records:
