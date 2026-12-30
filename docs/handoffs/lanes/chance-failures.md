@@ -4,7 +4,20 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (30 December, 02:54): main `98d633ee78cdef3d39b8515d76c349c177ccf8e8`** (tree `7df50e3edc6e`, #1033). Row 35, D3 to D8, applies unchanged, no new cut; every sha256 below stands. **End tree of the six: `ec72c773b2bb49ccac74dcafafd79c9e6b5dfbb7`.**
+**THE BASE NOW (30 December, 03:36): main `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`** (tree `fdfa6f175641`, R5, #1034). Row 35, D3 to D8, applies unchanged, no new cut; every sha256 below stands. **End tree of the six: `de3fe0661261927f18e71608acc0d8fecf16faa7`.**
+
+| Patch | sha256 | Tree on main, alone |
+|---|---|---|
+| D3 | `ab985cbd55e3…` | `c31b634ec119` |
+| D4 | `bc55ca198373…` | `aaec34686648` |
+| D5 | `573448a2eeda…` | `cbf7cde084ee` |
+| D6 | `d20ac2f2205d…` | `610296c07133` |
+| D7 | `58072d77b664…` | `40b408c9603f` |
+| D8 | `e2aec1a8308f…` | `365f7d9d1c18` |
+
+Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,746 pass, 0 fail. **R5 changes one file of the six:** `graphFeatureRushGame.mjs`, which D7 changes too, in other lines (R5 gives the test's callers their district). It changes nothing in `src/` and none of the made-up school's files. **Not run on this main:** the whole suite, any browser test, D7 beside R5's change among them.
+
+**The base before (30 December, 02:54): main `98d633ee78cdef3d39b8515d76c349c177ccf8e8`** (tree `7df50e3edc6e`, #1033). Row 35, D3 to D8, applies unchanged, no new cut; every sha256 below stands. **End tree of the six: `ec72c773b2bb49ccac74dcafafd79c9e6b5dfbb7`.**
 
 | Patch | sha256 | Tree on main, alone |
 |---|---|---|
