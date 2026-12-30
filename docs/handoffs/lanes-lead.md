@@ -160,6 +160,27 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:18 UTC: track 11 (first load): all three cut, OWNER-GATED, NOT APPLIED; T11-4 WITHDRAWN; the three owner questions in their final words
+
+`slice-patches/track-11-first-load/` on `claude/track-lightweight`; its README has every figure. NOT READY: whole suite and tool tests running on the three together; CI's browser jobs not run; no audit yet (audit three cannot be started).
+
+| Patch | sha256 (first 12), tree | Kind | Measured |
+| --- | --- | --- | --- |
+| T11-5 | `1d78db5434d2`, `241c1e9b33f8` | MOVE | as posted 17:0x; with it `measure.mjs` reads student Home 24,508 lighter and teacher Home 22,986 lighter |
+| T11-1 | `8441bbf00ff3`, `e5b3abd98e53` | SAVING | teacher's first 30 s 227,530 bytes less; `measure.mjs` teacher +55 alone |
+| T11-2, assignment-making code | `d89cbb1c6a32`, `b473c8d88fde` | SAVING | teacher's first 30 s 1,036,377 bytes less, counted in a browser; `measure.mjs` +11 student, +144 teacher alone |
+| all three together | `685b8790acb5`, ledger 0 | | a visit to teacher Home fetches 1,084,302 bytes in 30 s instead of 2,363,884; `measure.mjs` 133,305 / 604,542 / 735,800 |
+
+- T11-1 and T11-2 alone read a few bytes MORE on the first-load measure; the lane is asked to bring each alone to 0 or below, or to say they land only together with T11-5. For the integrator's call if it cannot.
+- **T11-4 is WITHDRAWN** and its question comes off the list: timed, it saves 3,496 bytes, not the estimated 12,650, and Home is drawn no sooner (6.29 s both ways, 15 loads each).
+- The 30 KB of the work order: with T11-5, student Home is 24,508 lighter and teacher Home 22,986; the lane found nothing more for student Home that gives a measured gain.
+- The lane's three new browser drivers are in no CI job; that needs a workflow line, which will come as a separate not-applied WORKFLOW patch with the owner's line.
+
+**The owner's three questions, final words (each recommendation: yes):**
+- **T11-5:** May the code that keeps a typed answer safe come with the question screen instead of with Home? It is still always there before a student can type, and Home draws about a third of a second sooner for a student on a slow line.
+- **T11-2:** May Assignments take about 1 second longer to open the first time in a visit (3 to 4 seconds longer on a slow line), so that every visit to teacher Home downloads about 1 MB less? A real trade: a teacher who opens Assignments every visit downloads the same as today and waits. Measured first opening: 0.45 to 1.5 s at 10 Mbit, 1.0 to 4.6 s at 1.6 Mbit; 0.39 and 3.5 s if the pointer rests on it for a second first.
+- **T11-1:** On a slow line, may the first question a student sends to Ask my teacher show about two seconds later, once a visit, so that every visit to teacher Home downloads about 228 KB less?
+
 ## 30 December 2026, 17:18 UTC: audit of tracks 9 and 8: no verdict word yet; both head for TAKE WITH CHANGES
 
 Page `docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`. Both read, built and driven; the whole suites are still running. Both lanes already have the changes.
