@@ -2,6 +2,21 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-30 15:42 UTC: track 17, first read: two TAKE WITH CHANGES
+
+The server keeps a device's verdict: detail with the owner. claude/lane-t17-shared-graders at 597a82f95, base ad2e1ba374aa.
+
+| Patch | sha256 | Tree | Word |
+| --- | --- | --- | --- |
+| 01-SHOWN-VERSION-MODULE | 0fc0f446de787cfe01cca33adcee18c17b33d2af61ba177d715238ac5791f239 | c2ef50033a28 | TAKE WITH CHANGES, loaded by nothing |
+| 02-COUNT-OF-VERDICTS-BY-KIND | 91bae3b5462812380f4ee06125529623911397b1316e594105fd98f41679eb74 | d6c31182bb92 | TAKE WITH CHANGES, not to be run yet |
+| 02w-WORKFLOW | 23e88574bb5c7d638595c16c33471faa51c41bc790977b18ea49c0ec57f6c532 | 9457fe290996 | read right, the integrator's |
+
+- Rebuilt by me, ledger 0. 46 of 46 nearest tests, 17 of 17 plain checks, the count's emulator suite 3 of 3. 40,000 made-up questions of my own through 01.
+- The changes are named to the lane and the lead by message.
+- Tests on main edited: operatorToolDefaults, one line added; 02w adds one to ciFirestoreSplit. Not weakened.
+- Not run by me: the whole suite (the lane's is running), first load, the other emulator suites.
+
 ## 2026-12-30 09:53 UTC: track 3 on the launch line, one file cut again: TAKE
 
 0052-0-VITE-THREE-SETTINGS.patch, sha256 f0988dd44d8b1bbb3be009d0051048f9459e886605a7a6160a27689c3f89b3f1, in place of f0842d1f3b7a, slice-patches/track-sleek-look-on-launch-line/ on claude/lane-polish-fixes-assignments-library at db3265f19c. vite.config.js is as read before; it now also edits one test of the launch line, firstLoadChunks.
