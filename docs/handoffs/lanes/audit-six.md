@@ -21,6 +21,17 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The exit ticket told in the top bar (polish fixes lane, 30 December)
+
+`slice-patches/new-student-view/after-44/14-EXIT-TICKET-TOLD-IN-THE-TOP-BAR.patch`, sha256 `9a74711797c2`, tree `db35d7826575`, and `15`, records only, `233cedb95597`, tree `a730b728f213`, at `5035f987d` after C22. Q821 and Q823. They replace the 14, 15 and 16 of the two sections below. Switch off. **TAKE WITH CHANGES: two small ones, both before any device is switched on.**
+
+- **Mended: the second lesson's exit ticket.** My own case again: the first lesson's tried once and not finished, the student on that lesson. The notice for the second lesson comes, and the bar keeps the first. The Warm-Up has the same mend.
+- **To change: the words for a screen reader are there before anyone listens.** A region that is read out has to be on the page, empty, before its words. When a student opens the app with a section already open, the usual case for a Warm-Up, the region and its words arrive in the same step: three loads of three, and once more on a lesson's page. Many screen readers say nothing then. The unit test starts with nothing open, so it does not see this. The mend: put the words in a moment after the region is drawn. I had no screen reader to hear it with.
+- **To change: the bar's two rows on a lesson's page at 360 wide.** As in the section below: still 101 pixels.
+- Trees match; ledger clean for the patches and for the set; lint 0 errors; the whole Frame run, 170 checks; 324 of 324 tests that reach it. With the switch off, 0 of 745 built files differ.
+- Four faults of mine, each red: the lesson not asked, a section said twice, a section said to a student already on it, the wrong kind asked.
+- Not run: the whole suites, Places, Question.
+
 ## The timer named on a phone (polish fixes lane, 30 December)
 
 `slice-patches/new-student-view/after-44/16-TIMER-NAMED-ON-A-PHONE.patch`, sha256 `0f0b688567a8`, tree `e379ce091c30`, at `350d0577f` after 15. Q823. Switch off. **TAKE WITH CHANGES.**
