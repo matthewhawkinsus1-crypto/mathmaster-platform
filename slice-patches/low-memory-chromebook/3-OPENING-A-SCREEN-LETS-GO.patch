@@ -1,0 +1,178 @@
+diff --git a/docs/plans/switch-ledger/notes/low-memory-screen-opening.md b/docs/plans/switch-ledger/notes/low-memory-screen-opening.md
+new file mode 100644
+index 000000000..b589ba86b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/low-memory-screen-opening.md
+@@ -0,0 +1,5 @@
++# Opening a screen lets the ones before it go (track 12)
++
++Box **d**, a fix; no switch. Each screen a teacher opened stayed in memory with all its records until the tab was closed. The way to the chosen screen is now kept in one place, not one for each time the workspace is drawn. What stays on the page while screens change is untouched.
++
++Held by `screenOpeningLetsGo.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useScreenOpening.js.json b/docs/plans/switch-ledger/src/app/teacher/useScreenOpening.js.json
+index a964fbc2d..2a36b82d1 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useScreenOpening.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/useScreenOpening.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"6d27280c260d9179","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F23: the new file: the transition, the class of the screen on its way, and the words for the status line (WCAG 2.4.3, 4.1.3)"}
++{"key":"6d27280c260d9179","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F23: the new file: the transition, the class of the screen on its way, and the words for the status line (WCAG 2.4.3, 4.1.3)"},
++{"key":"82abdff5b8872a0f","at":"+12,5","box":"d","what":"opening a screen lets the ones before it go (notes/low-memory-screen-opening.md)"},
++{"key":"a6bb28a36a06a306","at":"+22","box":"d","what":"opening a screen lets the ones before it go (notes/low-memory-screen-opening.md)"},
++{"key":"aacdd6f35bfb8091","at":"+29","box":"d","what":"opening a screen lets the ones before it go (notes/low-memory-screen-opening.md)"},
++{"key":"b6967bdc42ed2303","at":"+27","box":"d","what":"opening a screen lets the ones before it go (notes/low-memory-screen-opening.md)"},
++{"key":"ea05a8c03d564adf","at":"+24","box":"d","what":"opening a screen lets the ones before it go (notes/low-memory-screen-opening.md)"},
++{"key":"efb5ad6015fa4b08","at":"+18","box":"d","what":"opening a screen lets the ones before it go (notes/low-memory-screen-opening.md)"}
+ ]
+diff --git a/src/app/teacher/useScreenOpening.js b/src/app/teacher/useScreenOpening.js
+index 3e5a8a207..0a9d060c7 100644
+--- a/src/app/teacher/useScreenOpening.js
++++ b/src/app/teacher/useScreenOpening.js
+@@ -9,18 +9,23 @@
+  *
+  * A class chosen meanwhile is the opening screen's: the screen is opened again
+  * on it (`openOnClass`), where it would otherwise keep the class before.
++ *
++ * The way to the chosen screen is made in one drawing of the workspace and can
++ * see everything in it, so it is kept in one place for every drawing (a ref).
++ * Kept as state, each choice held the drawing before it, and that one the one
++ * before: every screen a teacher had opened stayed in memory, records and all.
+  */
+-import { useState, useTransition } from 'react';
++import { useRef, useTransition } from 'react';
+ 
+ export function useScreenOpening() {
+   const [opening, startOpening] = useTransition();
+-  const [chosen, setChosen] = useState(null);
++  const chosen = useRef(null);
+   // `open` takes the class to open on, or nothing for the one it already has.
+-  const openScreen = (open, onClass) => { setChosen(() => open); startOpening(() => open(onClass)); };
++  const openScreen = (open, onClass) => { chosen.current = open; startOpening(() => open(onClass)); };
+   return {
+     opening,
+-    openingWords: opening ? 'Opening the screen…' : chosen ? 'The screen is open.' : '',
++    openingWords: opening ? 'Opening the screen…' : chosen.current ? 'The screen is open.' : '',
+     openScreen,
+-    openOnClass: (classContext) => { if (opening) openScreen(chosen, classContext || {}); },
++    openOnClass: (classContext) => { if (opening) openScreen(chosen.current, classContext || {}); },
+   };
+ }
+diff --git a/tests/platform/screenOpeningLetsGo.test.mjs b/tests/platform/screenOpeningLetsGo.test.mjs
+new file mode 100644
+index 000000000..0d6ac3c60
+--- /dev/null
++++ b/tests/platform/screenOpeningLetsGo.test.mjs
+@@ -0,0 +1,113 @@
++/*
++ * A SCREEN CHOSEN IN THE NAVIGATION LETS THE SCREENS BEFORE IT GO.
++ *
++ * The workspace draws again for every screen, and what it hands the opening of
++ * a screen reaches everything that drawing held: the whole class's records. The
++ * opening may hold the drawing it was chosen from, and none before it. A small
++ * workspace of the same shape is mounted, a teacher walks through twelve
++ * screens, and the drawings still held are counted after a clean-up.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { setFlagsFromString } from 'node:v8';
++import { runInNewContext } from 'node:vm';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++
++const noStorage = { getItem: () => null, setItem() {}, removeItem() {} };
++const restoreDom = installMinimalDom({ localStorage: noStorage, sessionStorage: noStorage });
++globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++const React = (await import('react')).default;
++const { createRoot } = await import('react-dom/client');
++const { useScreenOpening } = await import('../../src/app/teacher/useScreenOpening.js');
++test.after(() => restoreDom());
++setFlagsFromString('--expose-gc');
++const cleanUp = runInNewContext('gc');
++const { act, createElement, Suspense, use, useEffect, useRef, useState } = React;
++
++// A part of the workspace that stays while screens change: words typed and not saved, how far it is scrolled, a live listener.
++const watch = { opened: 0, open: 0 };
++const Staying = ({ page }) => {
++  const [typed, setTyped] = useState('');
++  const box = useRef(null);
++  useEffect(() => { watch.opened += 1; watch.open += 1; return () => { watch.open -= 1; }; }, []);
++  page.type = setTyped;
++  page.staying = { typed, box: () => box.current };
++  return createElement('div', { ref: box }, typed);
++};
++
++const mounted = async (work) => {
++  const drawings = [];
++  const page = {};
++  const Workspace = () => {
++    const [screen, setScreen] = useState(['home', null]);
++    const { opening, openingWords, openScreen, openOnClass } = useScreenOpening();
++    if (screen[0] === 'slow') use(page.code);
++    const records = { students: new Array(50).fill(screen) };
++    drawings.push(new WeakRef(records));
++    // As the navigation does it: the way to a screen is made in this drawing, and can see all of it.
++    page.choose = (name, onClass) => openScreen((chosen = 'the class it had') => setScreen([name, chosen, records.students.length]), onClass);
++    page.chooseClass = (name) => openOnClass(name);
++    page.now = { screen, opening, openingWords };
++    return createElement('div', null, createElement(Staying, { page }), createElement('p', null, screen[0]));
++  };
++  const box = document.createElement('div');
++  const root = createRoot(box);
++  await act(async () => { root.render(createElement(Suspense, { fallback: null }, createElement(Workspace))); });
++  try { await work({ page, drawings }); } finally { await act(async () => { root.unmount(); }); }
++};
++const rest = () => new Promise((resolve) => { setTimeout(resolve, 10); });
++
++test('twelve screens later, the drawings of the first ones are gone', async () => {
++  await mounted(async ({ page, drawings }) => {
++    for (let index = 0; index < 12; index += 1) await act(async () => { page.choose(`screen ${index}`); });
++    assert.equal(page.now.screen[0], 'screen 11');
++    await rest(); cleanUp(); await rest(); cleanUp();
++    const held = drawings.map((drawing, index) => (drawing.deref() ? index : null)).filter((index) => index !== null);
++    assert.ok(drawings.length > 12, 'the workspace drew at least once a screen');
++    // React keeps the last drawing and the one before it, and the opening keeps the one it was chosen from.
++    assert.ok(held.length <= 6 && held[0] >= drawings.length - 6, `still held: ${held.join(', ')} of ${drawings.length}`);
++  });
++});
++
++test('the words stay as they were: nothing on arrival, then the screen is opening, then open', async () => {
++  await mounted(async ({ page }) => {
++    assert.equal(page.now.openingWords, '');
++    page.chooseClass('Period 2');
++    assert.equal(page.now.screen[0], 'home', 'a class chosen with no screen on its way opens none');
++    await act(async () => {
++      page.choose('grades');
++      await Promise.resolve();
++    });
++    assert.deepEqual([page.now.screen, page.now.opening, page.now.openingWords], [['grades', 'the class it had', 50], false, 'The screen is open.']);
++    await act(async () => { page.chooseClass('Period 9'); });
++    assert.equal(page.now.screen[1], 'the class it had', 'nor does one chosen once the screen is open: that screen follows the class itself');
++  });
++});
++
++test('a class chosen while a screen is on its way is the class that screen opens on', async () => {
++  await mounted(async ({ page }) => {
++    let arrive;
++    page.code = new Promise((resolve) => { arrive = resolve; });
++    await act(async () => { page.choose('slow', 'Period 1'); });
++    assert.deepEqual([page.now.screen[0], page.now.opening, page.now.openingWords], ['home', true, 'Opening the screen…'], 'the screen before stays, and says so');
++    await act(async () => { page.chooseClass('Period 5'); });
++    await act(async () => { arrive('its code'); await page.code; });
++    assert.deepEqual([page.now.screen.slice(0, 2), page.now.openingWords], [['slow', 'Period 5'], 'The screen is open.']);
++  });
++});
++
++test('what stays on the page while screens change is untouched: unsaved words, scroll and its live listener', async () => {
++  const before = watch.opened;
++  await mounted(async ({ page }) => {
++    await act(async () => { page.type('a note not saved yet'); });
++    const box = page.staying.box();
++    box.scrollTop = 420;
++    for (let index = 0; index < 12; index += 1) await act(async () => { page.choose(index % 2 ? 'grades' : 'home'); });
++    assert.equal(page.now.screen[0], 'grades');
++    assert.equal(page.staying.typed, 'a note not saved yet');
++    assert.equal(page.staying.box(), box, 'the same element, not a new one');
++    assert.equal(box.scrollTop, 420);
++    assert.deepEqual([watch.opened - before, watch.open], [1, 1], 'one listener, opened once and still open');
++  });
++  assert.equal(watch.open, 0, 'and closed when the workspace goes');
++});

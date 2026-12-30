@@ -1,0 +1,172 @@
+diff --git a/docs/plans/switch-ledger/notes/low-memory-student-lesson-list.md b/docs/plans/switch-ledger/notes/low-memory-student-lesson-list.md
+new file mode 100644
+index 000000000..e7b0631bd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/low-memory-student-lesson-list.md
+@@ -0,0 +1,5 @@
++# A student's lesson list is worked out once per change (track 12)
++
++Box **d**, a fix; no switch. Home, Assignments and Grades built the list again each time the app was drawn. They now take the kept one the result page already used. It is worked out again when anything it reads changes, the clock included.
++
++Held by `studentLessonListBuiltOnce.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 13fa9aaa9..e560b938b 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -12,6 +12,7 @@
+ {"key":"1237da6f8a4f1d0b","at":"+4646,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"13d5da5f262bbe58","at":"+3779","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"1753b044750132cb","at":"+4369","box":"d","what":"a student's lesson list is worked out once per change (notes/low-memory-student-lesson-list.md)"},
+ {"key":"184b699543f6107f","at":"+3626,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
+ {"key":"240cca003c4327ab","at":"+1552","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+@@ -32,7 +33,9 @@
+ {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"50ec57d17ee57a72","at":"+497","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"5240f365d963e372","at":"+479,2","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"5757bf846414dcc4","at":"+2990,2","box":"d","what":"a student's lesson list is worked out once per change (notes/low-memory-student-lesson-list.md)"},
+ {"key":"57c9004033056e10","at":"+2654,2","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
++{"key":"57ffc40f56de0a16","at":"+4361,3","box":"d","what":"a student's lesson list is worked out once per change (notes/low-memory-student-lesson-list.md)"},
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"61402dc61b05c98a","at":"+317","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"61874cf3d35146c6","at":"+2624","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+@@ -59,6 +62,7 @@
+ {"key":"8c88196a866cee93","at":"+72","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"8e35b0dde147c60d","at":"+3667","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"9275f1086a554453","at":"+2322","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"a0f5b41381a96809","at":"+4401","box":"d","what":"a student's lesson list is worked out once per change (notes/low-memory-student-lesson-list.md)"},
+ {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"a8dda14b6b465f07","at":"+3662","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+@@ -76,6 +80,7 @@
+ {"key":"bf51809bf761539d","at":"+452,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"c04961084f1ac333","at":"+2140","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
++{"key":"c10e2f2cdb9ebeac","at":"+4367","box":"d","what":"a student's lesson list is worked out once per change (notes/low-memory-student-lesson-list.md)"},
+ {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"c937e53ede85d8ac","at":"+2657,2","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
+diff --git a/src/App.jsx b/src/App.jsx
+index dbbb458bf..954f42ca4 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -2993,8 +2993,8 @@ function App() {
+   }, [practiceTracker, activeAssignmentId]);
+ 
+   const assignmentOpenSpanRef = useRef(null);
+-  // Up Next at the end of an assignment, cached per assignment/tracker/minute
+-  // so a finished section does not rebuild the whole dashboard every render.
++  // The student's lesson list, kept until something it reads changes
++  // (studentUpNextDashboard, below).
+   const studentUpNextCacheRef = useRef({ inputs: null, dashboard: null });
+   // A shared Chromebook: the cache holds the student's lessons and their own
+   // controls, so it is dropped the moment the signed-in student changes or
+@@ -4364,15 +4364,15 @@ function App() {
+       },
+     });
+   }
+-  // The workspace's Up Next, the result page and Grades read the same model.
+-  // Cached on the identity of everything it reads (and the minute), so a
+-  // screen that re-renders on every keystroke does not rebuild it each time.
++  // Home, Assignments, Grades, the result page and the workspace's Up Next read
++  // the same model. Kept by the identity of everything it reads (the clock
++  // included), so a screen that is drawn again does not work it out again.
+   // eslint-disable-next-line no-inner-declarations
+   function studentUpNextDashboard() {
+     const inputs = [
+-      Math.floor(now / 60000), user, assignments, gradeDisplayTracker, assignmentActivity,
++      now, user, assignments, gradeDisplayTracker, assignmentActivity,
+       classworkGradesByAssignment, classSchedule, resumeAction, studentClassPoints.redemptionsByAssignment,
+-      testCycleGrades, studentRecoverySummariesNow(),
++      testCycleGrades, studentRecoverySummariesNow(), getSectionAccessState, familyDelivery, familyDeliveriesRef.current.size,
+     ];
+     const cache = studentUpNextCacheRef.current;
+     if (cache.dashboard && cache.inputs?.length === inputs.length && inputs.every((input, index) => input === cache.inputs[index])) {
+@@ -4404,7 +4404,7 @@ function App() {
+     }) : [];
+   }
+   const studentDashboard = user.role === 'student' && activeView === 'dashboard'
+-    ? buildStudentDashboardNow()
++    ? studentUpNextDashboard()
+     : null;
+   studentLateOrMissing = studentDashboard?.lateOrMissingCount || 0;
+ 
+diff --git a/tests/platform/studentLessonListBuiltOnce.test.mjs b/tests/platform/studentLessonListBuiltOnce.test.mjs
+new file mode 100644
+index 000000000..3f0230673
+--- /dev/null
++++ b/tests/platform/studentLessonListBuiltOnce.test.mjs
+@@ -0,0 +1,72 @@
++/*
++ * A STUDENT'S LESSON LIST IS WORKED OUT ONCE PER CHANGE, FOR EVERY SCREEN.
++ *
++ * Home, Assignments, Grades, the result page and Up Next read one list. Home's
++ * was built again each time App drew, with a second one beside it for "ways to
++ * raise": seventeen on opening Home. Now all of them take the kept one, which is
++ * built again when anything it reads has changed, the clock included.
++ *
++ * Node cannot render App.jsx: the function itself is taken from it and run with
++ * what it reads given here.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const app = executableSource(readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8'));
++const body = `${region(app, 'function studentUpNextDashboard() {', '\n  }', 'the kept list')}\n  }`;
++const READ = ['now', 'user', 'assignments', 'gradeDisplayTracker', 'assignmentActivity', 'classworkGradesByAssignment', 'classSchedule', 'resumeAction', 'studentClassPoints', 'testCycleGrades', 'recoverySummaries', 'familyDelivery', 'getSectionAccessState', 'familyDeliveriesRef'];
++
++const screen = () => {
++  const cache = { current: { inputs: null, dashboard: null } };
++  const scope = {
++    now: 1_000_000, user: { id: 's1' }, assignments: [], gradeDisplayTracker: {}, assignmentActivity: {}, classworkGradesByAssignment: {}, classSchedule: {}, resumeAction: null,
++    studentClassPoints: { redemptionsByAssignment: {} }, testCycleGrades: {}, recoverySummaries: {}, familyDelivery: null, getSectionAccessState: () => {}, familyDeliveriesRef: { current: new Map() },
++  };
++  let builds = 0;
++  const run = new Function('studentUpNextCacheRef', 'buildStudentDashboardNow', 'studentRecoverySummariesNow', ...READ, `${body}\nreturn studentUpNextDashboard();`);
++  return { scope, builds: () => builds, draw: () => run(cache, () => { builds += 1; return { list: builds }; }, () => scope.recoverySummaries, ...READ.map((name) => scope[name])) };
++};
++
++test('drawn again with nothing changed, the list is the one already worked out', () => {
++  const { draw, builds } = screen();
++  const first = draw();
++  for (let index = 0; index < 10; index += 1) assert.equal(draw(), first);
++  assert.equal(builds(), 1);
++});
++
++test('anything the list reads, changed, has it worked out again', () => {
++  const changes = {
++    now: 1_000_001, // a section opens at its own second, not at the next minute
++    studentClassPoints: { redemptionsByAssignment: {} },
++    familyDelivery: { arrived: true },
++    getSectionAccessState: () => {},
++  };
++  for (const name of READ.filter((entry) => entry !== 'familyDeliveriesRef')) {
++    const { scope, draw, builds } = screen();
++    draw();
++    scope[name] = name in changes ? changes[name] : { changed: name };
++    draw();
++    assert.equal(builds(), 2, name);
++  }
++  const { scope, draw, builds } = screen();
++  draw();
++  scope.familyDeliveriesRef.current.set('slot|0', {});
++  draw();
++  assert.equal(builds(), 2, 'a question dealt in the lesson the student has just left');
++});
++
++test('every student screen takes the kept list, and nothing builds one beside it', () => {
++  assert.equal(app.split('buildStudentDashboardNow()').length - 1, 2, 'its own definition, and the one call that keeps what it built');
++  assert.match(app, /const studentDashboard = user\.role === 'student' && activeView === 'dashboard'\s*\? studentUpNextDashboard\(\)\s*: null;/);
++});
++
++test('the list reads nothing that is not in what it is kept by', () => {
++  // Everything the build is handed that can change: state, props and what they were made into.
++  const build = region(app, 'function buildStudentDashboardNow() {', 'providers: {', 'the build');
++  const kept = region(body, 'const inputs = [', '];', 'what the list is kept by');
++  const handed = [...build.matchAll(/:\s*([a-zA-Z]+)|^\s*([a-zA-Z]+),$/gm)].map((match) => match[1] || match[2]).filter((name) => !['recoveryStatesFromSummaries', 'null', 'user'].includes(name));
++  assert.ok(handed.length >= 9, handed.join(', '));
++  for (const name of new Set(handed)) assert.match(kept, new RegExp(`\\b${name}\\b`), `${name} is one of the inputs`);
++});

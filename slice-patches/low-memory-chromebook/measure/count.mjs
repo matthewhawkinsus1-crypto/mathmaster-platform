@@ -1,0 +1,7 @@
+// count.mjs <screen> <seconds after ready> <function names,...>: how often each ran while the screen opened, then while it sat still for 65 s
+process.env.LIB='1'; const { SCREENS } = await import('./screens.mjs'); import { chromium } from './engine.mjs';
+const { newSchoolContext } = await import(process.env.TREE + '/tests/browser/teacherWorkflow/schoolClock.mjs'); const s=SCREENS[process.argv[2]], names=process.argv[4].split(',');
+const b=await chromium.launch({args:['--no-sandbox']});const c=await newSchoolContext(b,{viewport:{width:1366,height:768}});const p=await c.newPage();p.setDefaultTimeout(60000);const cdp=await c.newCDPSession(p);await cdp.send('Profiler.enable');
+const take=async()=>{const {result}=await cdp.send('Profiler.takePreciseCoverage');const o={};for(const r of result)for(const f of r.functions)if(names.includes(f.functionName))o[f.functionName]=(o[f.functionName]||0)+f.ranges[0].count;return o};
+if(!s.load){await p.goto(s.at);await p.waitForFunction(()=>document.body.innerText.length>260);await p.waitForTimeout(3500);if(s.prep)await s.prep(p);await p.waitForTimeout(1000);}
+await cdp.send('Profiler.startPreciseCoverage',{callCount:true,detailed:false});if(s.load)await p.goto(s.at);else await s.open(p);await p.waitForFunction(s.ready);await p.waitForTimeout(+process.argv[3]*1000);console.log('opening',JSON.stringify(await take()));await p.waitForTimeout(65000);console.log('65 s at rest',JSON.stringify(await take()));await b.close();

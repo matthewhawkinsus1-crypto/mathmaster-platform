@@ -1,0 +1,198 @@
+diff --git a/docs/plans/switch-ledger/notes/low-memory-teacher-home-lessons.md b/docs/plans/switch-ledger/notes/low-memory-teacher-home-lessons.md
+new file mode 100644
+index 000000000..292d44245
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/low-memory-teacher-home-lessons.md
+@@ -0,0 +1,5 @@
++# A teacher's Home works its lessons out once per change (track 12)
++
++Box **d**, a fix; no switch. Every move of a student in the class had Home describe all its lessons again. The lessons never read a student's live status, so they are made from the class list without it. Every date reads as before.
++
++Held by `teacherHomeLessonsOnce.test.mjs` and `classLessonControls.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index 409f38fe2..e72eb81be 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"03dff7ed595debbd","at":"+166,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"106085f8b6d38ecd","at":"+191,2","box":"a","what":"Home asks for a class only when there is one, for the owner's yes (notes/no-class-to-choose.md)"},
+ {"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"1cadbfde29367e33","at":"+175","box":"d","what":"a teacher's Home works its lessons out once per change (notes/low-memory-teacher-home-lessons.md)"},
+ {"key":"2038c7df09438754","at":"+214","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+@@ -10,6 +11,8 @@
+ {"key":"2ff9ca902034fb5d","at":"+25","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"46f896141d776f92","at":"+158,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"4b7d1f013aca0cd3","at":"+173","box":"d","what":"a teacher's Home works its lessons out once per change (notes/low-memory-teacher-home-lessons.md)"},
++{"key":"4efea069b4373b87","at":"+186,6","box":"d","what":"a teacher's Home works its lessons out once per change (notes/low-memory-teacher-home-lessons.md)"},
+ {"key":"53548e837cc9afaf","at":"+51,2","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"5f4eeb42060f94b5","at":"+194","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+@@ -25,6 +28,7 @@
+ {"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"b78f66b63ed0c65a","at":"+258,4","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"c46826f88a649bed","at":"+169","box":"d","what":"a teacher's Home works its lessons out once per change (notes/low-memory-teacher-home-lessons.md)"},
+ {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"e59a406432ace8a3","at":"+374","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/classLessonControls.js.json b/docs/plans/switch-ledger/src/platform/teacher/classLessonControls.js.json
+index 8a9cbf342..faa460d7f 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/classLessonControls.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/classLessonControls.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"12aa6b4d0a01377e","at":"+199","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."}
++{"key":"0099d806563148aa","at":"+46,3","box":"d","what":"a teacher's Home works its lessons out once per change (notes/low-memory-teacher-home-lessons.md)"},
++{"key":"12aa6b4d0a01377e","at":"+199","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
++{"key":"ef95225fd2099841","at":"+50,3","box":"d","what":"a teacher's Home works its lessons out once per change (notes/low-memory-teacher-home-lessons.md)"}
+ ]
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 0f07e1a4c..b67cb0756 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -166,15 +166,13 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+     ...student,
+     liveStatus: liveToday(presenceById[student.id], dayStartMs),
+   })), studentSessionSummaries, classStartMs), [allStudents, presenceById, dayStartMs, studentSessionSummaries, classStartMs]);
+-  const hasClassInSession = Boolean(currentClass);
+-  const supportRoster = useMemo(() => (hasClassInSession
++  const supportRoster = useMemo(() => (classContextInSession
+     ? studentsInClass({
+       students: monitoredStudents,
+       classes,
+-      classId: classIdInSession,
+-      classPeriod: periodInSession,
++      ...classContextInSession,
+     })
+-    : []), [hasClassInSession, monitoredStudents, classes, classIdInSession, periodInSession]);
++    : []), [monitoredStudents, classes, classIdInSession, periodInSession]);
+   // studentId -> roster row, for screens that name a student from a stored id
+   // (Submission recovery). App hands down the one it builds from the compact
+   // roster; otherwise one is built here from the roster already in hand.
+@@ -185,9 +183,12 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   // One projection of today's Warm-Up / Classwork / Practice / DOL for the class
+   // in session — the same one the class page and the Assignment Hub render —
+   // grouped today first, with earlier lessons folded away but still reachable.
+-  const classLessons = classContextInSession
+-    ? projectClassLessons({ assignments, classContext: classContextInSession, schedule: classSchedule, nowValue, roster: supportRoster })
+-    : null;
++  // Kept until one of these changes. The class list is the one without anybody's
++  // live status, which the lessons never read: a student's every move draws Home again.
++  // The period says whether a class is in session: with none it is "all".
++  const classLessons = useMemo(() => (classContextInSession
++    ? projectClassLessons({ assignments, classContext: classContextInSession, schedule: classSchedule, nowValue, roster: studentsInClass({ students: allStudents, classes, ...classContextInSession }) })
++    : null), [allStudents, classes, classIdInSession, periodInSession, assignments, classSchedule, nowValue]);
+   const liveRef = useRef(null);
+   useEffect(() => {
+     if (liveFocus?.nonce && liveRef.current?.scrollIntoView) liveRef.current.scrollIntoView({ behavior: scrollMotion(), block: 'start' });
+diff --git a/src/platform/teacher/classLessonControls.js b/src/platform/teacher/classLessonControls.js
+index efed68914..0cad32a38 100644
+--- a/src/platform/teacher/classLessonControls.js
++++ b/src/platform/teacher/classLessonControls.js
+@@ -43,10 +43,13 @@ const clock = (value) => (value instanceof Date && Number.isFinite(value.getTime
+   ? value.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+   : '');
+ 
++// Each day's words, once made: making them costs far more than all the rest of a lesson's line.
++const lessonDays = {};
++
+ export const formatLessonDay = (dateKey) => {
+-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) return '';
+-  const [year, month, day] = String(dateKey).split('-').map(Number);
+-  return new Date(year, month - 1, day, 12).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
++  const [, year, month, day] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey || '') || [];
++  if (!year) return '';
++  return lessonDays[dateKey] ??= new Date(year, month - 1, day, 12).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+ };
+ 
+ const minutesLeft = (milliseconds) => Math.max(0, Math.ceil(Number(milliseconds || 0) / 60000));
+diff --git a/tests/platform/classLessonControls.test.mjs b/tests/platform/classLessonControls.test.mjs
+index 3f8162947..69a1c5e5c 100644
+--- a/tests/platform/classLessonControls.test.mjs
++++ b/tests/platform/classLessonControls.test.mjs
+@@ -116,7 +116,7 @@ test('TT30: the DOL control says who still has extra time — a count and a time
+   // teacher has: another class's accommodation is not this DOL's), and the
+   // names render only inside the fold.
+   const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+-  assert.match(source('src/TeacherHome.jsx'), /projectClassLessons\(\{[^}]*roster: supportRoster \}\)/);
++  assert.match(source('src/TeacherHome.jsx'), /projectClassLessons\(\{[^}]*classContext: classContextInSession,[^}]*roster: studentsInClass\(\{ students: allStudents, classes, \.\.\.classContextInSession \}\) \}\)/);
+   assert.match(source('src/ClassesWorkspace.jsx'), /projectClassLessons\(\{[^}]*roster: periodStudents \}\)/);
+   assert.match(source('src/components/teacher/AssignmentHub.jsx'), /const roster = classContext \? studentsInClass\([^\n]*\n\s*const lesson = classContext \? describeClassLesson\(\{[^}]*roster \}\)/);
+   const controls = source('src/components/teacher/ClassLessonControls.jsx');
+diff --git a/tests/platform/teacherHomeLessonsOnce.test.mjs b/tests/platform/teacherHomeLessonsOnce.test.mjs
+new file mode 100644
+index 000000000..e87d33412
+--- /dev/null
++++ b/tests/platform/teacherHomeLessonsOnce.test.mjs
+@@ -0,0 +1,68 @@
++/*
++ * A TEACHER'S HOME WORKS ITS LESSONS OUT ONCE PER CHANGE, AND EACH DAY'S WORDS ONCE.
++ *
++ * Home was drawn ten times in a minute at rest, and each time described every
++ * lesson of the class in session: 2,280 dates, each with a formatter of its
++ * own. The dates read exactly as before.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { formatLessonDay, projectClassLessons } from '../../src/platform/teacher/classLessonControls.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const days = [];
++for (let time = Date.UTC(2026, 7, 1, 12); time < Date.UTC(2027, 6, 1); time += 24 * 60 * 60 * 1000) days.push(new Date(time).toISOString().slice(0, 10));
++
++test('every day of the school year reads as it did', () => {
++  for (const key of days) {
++    const [year, month, day] = key.split('-').map(Number);
++    assert.equal(formatLessonDay(key), new Date(year, month - 1, day, 12).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }));
++  }
++  assert.deepEqual([undefined, null, '', 'soon', '2026-1-2'].map(formatLessonDay), ['', '', '', '', '']);
++});
++
++test('a day already written is not written again', () => {
++  const { DateTimeFormat } = Intl;
++  const { toLocaleDateString } = Date.prototype;
++  let made = 0;
++  Intl.DateTimeFormat = new Proxy(DateTimeFormat, { construct: (target, args) => { made += 1; return new target(...args); } });
++  Date.prototype.toLocaleDateString = function counted(...args) { made += 1; return toLocaleDateString.apply(this, args); };
++  days.forEach(formatLessonDay);
++  made = 0;
++  try { days.forEach(formatLessonDay); } finally { Intl.DateTimeFormat = DateTimeFormat; Date.prototype.toLocaleDateString = toLocaleDateString; }
++  assert.equal(made, 0);
++});
++
++test('Home keeps the lessons until something they are made from changes', () => {
++  const home = executableSource(readFileSync(new URL('../../src/TeacherHome.jsx', import.meta.url), 'utf8'));
++  assert.equal(home.split('projectClassLessons(').length - 1, 1);
++  const kept = region(home, 'const classLessons = useMemo(', ');\n', 'the class\'s lessons');
++  for (const name of ['assignments', 'classIdInSession', 'periodInSession', 'classSchedule', 'nowValue', 'allStudents', 'classes']) {
++    assert.match(kept.slice(kept.lastIndexOf('[')), new RegExp(`\\b${name}\\b`), `${name} is one of the things they are kept by`);
++  }
++  // With no class in session there is no class's period either, so the two it is kept by tell the two apart.
++  assert.match(home, /const periodInSession = currentClass\?\.period \|\| 'all';/);
++  assert.match(region(home, 'const todaysClasses = classOptions', '.filter(Boolean)', 'today\'s classes'), /const window = getPeriodWindow\(classSchedule, period, nowValue\);\s*if \(!window\) return null;/, 'a class of today always has a period');
++  // And by nothing that moves with a student's every step.
++  assert.doesNotMatch(kept, /supportRoster|monitoredStudents|presence/);
++  assert.match(kept, /studentsInClass\(\{ students: allStudents, classes, \.\.\.classContextInSession \}\)/, 'the class in session, and nobody else');
++});
++
++test('a lesson says the same whatever each student is doing now, extra time included', () => {
++  // Monday 31 August 2026, Period 1 from 8:00 to 9:30, its Exit ticket from 9:15 to 9:25 (as in dolExtraTime.test.mjs). It is 9:27.
++  const day = '2026-08-31';
++  const nowValue = new Date(2026, 7, 31, 9, 27).getTime();
++  const schedule = { version: 2, periods: {}, daySchedules: { A: { periods: { 'Period 1': { enabled: true, start: '08:00', end: '09:30' } } } }, weeklyDayTypes: { 1: 'A' }, dayTypeOverrides: {}, modifiedSchedules: {} };
++  const classContext = { classId: 'c1', classPeriod: 'Period 1' };
++  const assignment = {
++    id: 'a1', title: 'A lesson', schemaVersion: 5, assignedClassIds: ['c1'], assignedClasses: ['Period 1'], sections: [{ id: 'dol', role: 'dol', title: 'DOL', questions: [{ questionId: 'd1', activityRole: 'dol', prompt: 'Solve x + 2 = 7.', type: 'freeResponse', expected: '5' }] }],
++    dol: { enabled: true, minutesBeforeEnd: 10, closeMinutesBeforeEnd: 5, instructionDate: day },
++  };
++  const roster = [{ id: 's1', name: 'Made Up', timingProfile: { accommodations: ['extra-time'], modifications: [] } }, { id: 's2', name: 'Also Made Up', timingProfile: null }];
++  const busy = roster.map((student) => ({ ...student, liveStatus: { assignmentId: 'a1', questionIndex: 3, lastSeen: nowValue } }));
++  const said = (list) => JSON.stringify(projectClassLessons({ assignments: [assignment], classContext, schedule, nowValue, roster: list }));
++  assert.equal(said(roster), said(busy));
++  assert.match(said(roster), /Made Up/, 'the student still working with extra time is named');
++  assert.notEqual(said(roster), said([roster[1]]), 'and the list without them says something else');
++});

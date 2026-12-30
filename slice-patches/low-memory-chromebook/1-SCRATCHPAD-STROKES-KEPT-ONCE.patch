@@ -1,0 +1,235 @@
+diff --git a/docs/plans/switch-ledger/notes/low-memory-scratchpad.md b/docs/plans/switch-ledger/notes/low-memory-scratchpad.md
+new file mode 100644
+index 000000000..c090725db
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/low-memory-scratchpad.md
+@@ -0,0 +1,5 @@
++# The scratchpad keeps each stroke once (track 12)
++
++Box **d**, a fix; no switch. Undo kept up to sixty copies of every stroke on the page. A finished stroke never changes, so each step now keeps the strokes themselves. Undo goes back sixty steps, exactly as before.
++
++`useUndoHistory` has a new option, `shared`; only the scratchpad asks for it. Held by `scratchpadStrokesKeptOnce.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ScratchpadOverlay.jsx.json b/docs/plans/switch-ledger/src/ScratchpadOverlay.jsx.json
+new file mode 100644
+index 000000000..72fcffa08
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ScratchpadOverlay.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6a91df0a3cd8984f","at":"+101,2","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/useUndoHistory.js.json b/docs/plans/switch-ledger/src/useUndoHistory.js.json
+new file mode 100644
+index 000000000..3e4dee7a6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/useUndoHistory.js.json
+@@ -0,0 +1,12 @@
++[
++{"key":"1903ea838da9a089","at":"+80","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"},
++{"key":"2923a53f8f13fdea","at":"+23,3","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"},
++{"key":"373694037135525e","at":"+69","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"},
++{"key":"558b78aa95ccd594","at":"+84","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"},
++{"key":"558b78aa95ccd594#2","at":"+91","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"},
++{"key":"5eb1201fd8cb7bef","at":"+67","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"},
++{"key":"8784982755a4f619","at":"+13","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"},
++{"key":"9a1d50868ab89433","at":"+73","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"},
++{"key":"9cf8cc8db75c2bf8","at":"+36","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"},
++{"key":"de98503a0b778738","at":"+88","box":"d","what":"the scratchpad keeps each stroke once (notes/low-memory-scratchpad.md)"}
++]
+diff --git a/src/ScratchpadOverlay.jsx b/src/ScratchpadOverlay.jsx
+index 7c1ea2fa0..1ecfb1c04 100644
+--- a/src/ScratchpadOverlay.jsx
++++ b/src/ScratchpadOverlay.jsx
+@@ -98,7 +98,8 @@ export default function ScratchpadOverlay({
+   const [drawing, setDrawing] = useState(false);
+   const [saving, setSaving] = useState(false);
+   const [message, setMessage] = useState('');
+-  const strokeHistory = useUndoHistory([]);
++  // A finished stroke never changes, so Undo keeps the strokes, not copies of them.
++  const strokeHistory = useUndoHistory([], 60, null, { shared: true });
+   const strokes = strokeHistory.value;
+ 
+   // Pages the student is not currently drawing on are held as flattened images,
+diff --git a/src/useUndoHistory.js b/src/useUndoHistory.js
+index a1f9fed30..f7379a5aa 100644
+--- a/src/useUndoHistory.js
++++ b/src/useUndoHistory.js
+@@ -10,6 +10,7 @@ const cloneValue = (value) => {
+     return JSON.parse(JSON.stringify(value));
+   }
+ };
++const keepValue = (value) => value;
+ 
+ /*
+  * Writes, as useLocalDraftState makes them (PQ-044): the value written back
+@@ -19,6 +20,9 @@ const cloneValue = (value) => {
+  *
+  * The saved value is read back checked, as useLocalDraftState reads it: the
+  * kind of `initialValue` and `options.normalize` (checkedQuestionDraft.js).
++ *
++ * `options.shared`: what is recorded is never changed afterwards, so each step
++ * keeps the value itself and not a copy of all of it.
+  */
+ export default function useUndoHistory(
+   initialValue,
+@@ -29,6 +33,7 @@ export default function useUndoHistory(
+   const initialValueRef = useRef(initialValue);
+   const normalizeRef = useRef(options.normalize || null);
+   normalizeRef.current = options.normalize || null;
++  const copyValue = options.shared ? keepValue : cloneValue;
+   const activeKeyRef = useRef(persistenceKey);
+   const skipNextWriteRef = useRef(false);
+   const inputMarkRef = useRef(0);
+@@ -59,31 +64,31 @@ export default function useUndoHistory(
+     setValueState((current) => {
+       const resolved = typeof nextValue === 'function' ? nextValue(current) : nextValue;
+       if (options.record !== false) {
+-        historyRef.current = [...historyRef.current, cloneValue(current)].slice(-maximumEntries);
++        historyRef.current = [...historyRef.current, copyValue(current)].slice(-maximumEntries);
+       }
+-      const saved = cloneValue(resolved);
++      const saved = copyValue(resolved);
+       writeQuestionDraft(persistenceKey, saved, { edit: typeof options.edit === 'boolean' ? options.edit : studentInputSince(inputMarkRef.current) });
+       return saved;
+     });
+-  }, [maximumEntries, persistenceKey]);
++  }, [maximumEntries, persistenceKey, copyValue]);
+ 
+   const undo = useCallback(() => {
+     const history = historyRef.current;
+     if (!history.length) return false;
+     const previous = history[history.length - 1];
+     historyRef.current = history.slice(0, -1);
+-    const saved = cloneValue(previous);
++    const saved = copyValue(previous);
+     writeQuestionDraft(persistenceKey, saved, { edit: studentInputSince(inputMarkRef.current) });
+     setValueState(saved);
+     return true;
+-  }, [persistenceKey]);
++  }, [persistenceKey, copyValue]);
+ 
+   const reset = useCallback((nextValue = initialValueRef.current) => {
+     historyRef.current = [];
+-    const saved = cloneValue(nextValue);
++    const saved = copyValue(nextValue);
+     writeQuestionDraft(persistenceKey, saved, { edit: studentInputSince(inputMarkRef.current) });
+     setValueState(saved);
+-  }, [persistenceKey]);
++  }, [persistenceKey, copyValue]);
+ 
+   const clearHistory = useCallback(() => {
+     historyRef.current = [];
+diff --git a/tests/platform/scratchpadStrokesKeptOnce.test.mjs b/tests/platform/scratchpadStrokesKeptOnce.test.mjs
+new file mode 100644
+index 000000000..2f0e8c044
+--- /dev/null
++++ b/tests/platform/scratchpadStrokesKeptOnce.test.mjs
+@@ -0,0 +1,108 @@
++/*
++ * A SCRATCHPAD STROKE IS KEPT ONCE.
++ *
++ * A finished stroke never changes, so Undo keeps the same stroke, not a copy of
++ * every stroke for each of its steps. The real scratchpad is mounted, strokes
++ * are drawn through the handlers React put on its paper, and every point any
++ * copy is made of is counted. Undo takes the strokes back one at a time, and a
++ * cleared page comes back whole.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { openToolUndoRenderer } from './helpers/toolUndoRender.mjs';
++
++const renderer = await openToolUndoRenderer({ cacheName: 'scratchpad-strokes' });
++test.after(() => renderer.close());
++
++const all = (node, found = []) => { (node.childNodes || []).forEach((child) => { if (child.nodeType === 1) { found.push(child); all(child, found); } }); return found; };
++const handlers = (node) => node[Object.keys(node).find((name) => name.startsWith('__reactProps$'))];
++const points = (value) => (Array.isArray(value) ? value.reduce((total, stroke) => total + (stroke?.points?.length || 0), 0) : 0);
++
++const withScratchpad = async (work) => {
++  // A paper the size of a Chromebook's, and a pen that only counts.
++  const canvasSize = { left: 0, top: 0, width: 800, height: 600, right: 800, bottom: 600 };
++  const drawn = [];
++  const pen = new Proxy({}, { get: (target, name) => (name in target ? target[name] : (...args) => { drawn.push([name, target.strokeStyle, ...args]); }), set: (target, name, value) => { target[name] = value; return true; } });
++  const create = document.createElement.bind(document);
++  document.createElement = (name, ...rest) => {
++    const node = create(name, ...rest);
++    if (String(name).toLowerCase() === 'canvas') Object.assign(node, { width: 800, height: 600, getContext: () => pen, getBoundingClientRect: () => canvasSize });
++    return node;
++  };
++  const makeCopy = globalThis.structuredClone;
++  let copied = 0;
++  globalThis.structuredClone = (value, ...rest) => { copied += points(value); return makeCopy(value, ...rest); };
++  const opened = await renderer.openModule('/src/ScratchpadOverlay.jsx', { render: ({ Module, h }) => h(Module, { open: true, questionDetails: 'Show your work.', onSave() {}, onClose() {} }) });
++  try {
++    const here = () => all(document.body);
++    const paper = () => here().find((node) => node.localName === 'canvas');
++    const count = () => Number(here().find((node) => node.getAttribute('data-scratchpad-stroke-count') !== null)?.getAttribute('data-scratchpad-stroke-count'));
++    const at = (x, y) => ({ clientX: x, clientY: y, pointerId: 1 });
++    const { act } = (await import('react')).default;
++    const stroke = async (row, length) => {
++      await act(async () => handlers(paper()).onPointerDown(at(10, row)));
++      await act(async () => { for (let step = 1; step < length; step += 1) handlers(paper()).onPointerMove(at(10 + step * 5, row)); });
++      await act(async () => handlers(paper()).onPointerUp(at(10 + length * 5, row)));
++    };
++    const press = async (label) => {
++      const button = here().find((node) => node.localName === 'button' && new RegExp(label).test(node.getAttribute('aria-label') || node.textContent));
++      assert.ok(button, `the ${label} button is there`);
++      await act(async () => handlers(button).onClick({ preventDefault() {}, stopPropagation() {} }));
++    };
++    assert.deepEqual(opened.errors, []);
++    // What the paper shows: every line since it was last wiped, with its colour, point by point.
++    const paperShows = () => {
++      const wiped = drawn.findLastIndex(([name]) => name === 'fillRect');
++      return drawn.slice(wiped).filter(([name]) => name === 'moveTo' || name === 'lineTo').map((entry) => entry.join(' '));
++    };
++    await work({ stroke, count, press, copied: () => copied, paperShows });
++    assert.deepEqual(opened.errors, []);
++  } finally {
++    await opened.close();
++    globalThis.structuredClone = makeCopy;
++    document.createElement = create;
++  }
++};
++
++test('drawing copies no stroke that is already on the page', async () => {
++  await withScratchpad(async ({ stroke, count, copied }) => {
++    for (let index = 0; index < 70; index += 1) await stroke(20 + index * 8, 12);
++    assert.equal(count(), 70, 'every stroke is on the page');
++    assert.equal(copied(), 0, 'and none was copied');
++  });
++});
++
++test('Undo takes back one stroke at a time, sixty steps, and brings a cleared page back whole', async () => {
++  await withScratchpad(async ({ stroke, count, press }) => {
++    for (let index = 0; index < 63; index += 1) await stroke(20 + index * 8, 4);
++    await press('Undo');
++    assert.equal(count(), 62);
++    await press('Undo');
++    assert.equal(count(), 61);
++    await stroke(560, 4);
++    assert.equal(count(), 62, 'a new stroke after an Undo');
++    await press('^Clear');
++    assert.equal(count(), 0);
++    await press('Undo');
++    assert.equal(count(), 62, 'the cleared page is back');
++    for (let step = 0; step < 59; step += 1) await press('Undo');
++    assert.equal(count(), 3, 'Undo goes back sixty steps, as before');
++  });
++});
++
++test('each Undo leaves exactly the lines that were there before the stroke, sixty deep', async () => {
++  await withScratchpad(async ({ stroke, count, press, paperShows }) => {
++    const pages = [paperShows()];
++    for (let index = 0; index < 60; index += 1) {
++      if (index % 7 === 3) await press('^(Blue|Red|Black) ink$'); // another pen for the lines after it
++      await stroke(20 + index * 8, 3 + (index % 5));
++      pages.push(paperShows());
++    }
++    assert.equal(new Set(pages.map((page) => page.length)).size, 61, 'each stroke added its lines');
++    for (let step = 59; step >= 0; step -= 1) {
++      await press('Undo');
++      assert.equal(count(), step);
++      assert.deepEqual(paperShows(), pages[step], `after ${60 - step} of 60`);
++    }
++  });
++});

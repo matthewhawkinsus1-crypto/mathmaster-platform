@@ -1,0 +1,68 @@
+# Track 12: a low-memory Chromebook
+
+Lane `claude/lane-review-student-chromebook-day`. Base `225bf1b91d64`, tree `73912a073639`. No switch: nothing a person sees changes. Box **d** for every hunk.
+
+Apply in number order with `git apply --index`; each also applies alone. Over the integrator's trial (at `78bd469b42b6`, tree `69e988a3885d`) use the two `-OVER-THE-TRIAL` files in place of 4 and 5. Sums: `SHA256SUMS`.
+
+| Patch | Tree, in order | Tree, alone | Tree, over the trial |
+| --- | --- | --- | --- |
+| 1 SCRATCHPAD-STROKES-KEPT-ONCE | `0510f2d5bf54` | `0510f2d5bf54` | |
+| 2 SCHOOL-CALENDAR-COUNTED-ONCE-A-DAY | `f6b022bae826` | `3b9c98badda0` | |
+| 3 OPENING-A-SCREEN-LETS-GO | `142bc09f97b2` | `2dc6b3c9d97d` | `6bdfc191d0c8` |
+| 4 STUDENT-LESSON-LIST-ONCE-PER-CHANGE | `6041fb97d1e5` | `b2ef3c196703` | `6712ef18663d` |
+| 5 TEACHER-HOME-LESSONS-ONCE-PER-CHANGE | `a1a788f586fc` | `83c7586b6940` | `a39cc1e40e96` |
+
+## What each one does, and every app file it touches
+
+None of these files is on rule 10's ask-first list.
+
+1. **Undo on the scratchpad kept up to sixty copies of every stroke.** It keeps the strokes themselves; a finished stroke never changes. `src/ScratchpadOverlay.jsx`, `src/useUndoHistory.js` (a new option only the scratchpad asks for).
+2. **The school calendar was counted again for every student, and again at every tick of the clock.** Once a day now. `src/platform/path/curriculumCalendar.js`, `curriculumPacing.js`, `studentPathOptions.js`, `staticMapProvider.js` (new: moved out so that no student downloads it), `src/components/teacher/PathSimulator.jsx` (its import).
+3. **Every screen a teacher opened stayed in memory, records and all, until the tab was closed.** `src/app/teacher/useScreenOpening.js`.
+4. **A student's lesson list was built again each time the app was drawn:** 17 times on opening Home, 5 now. `src/App.jsx`, one list's inputs and one call. Track 11 may touch other lines of this file.
+5. **Every move of a student had a teacher's Home describe all its lessons again.** 10 times a minute at rest, 2 now; more in a class at work. `src/TeacherHome.jsx`, `src/platform/teacher/classLessonControls.js`.
+
+## Before and after
+
+| Screen | What | Before | After | Patch |
+| --- | --- | --- | --- | --- |
+| Lesson, scratchpad | JS memory after 5 minutes' drawing, about 500 strokes | 210 MB (191 to 214) | **37 MB** (37 to 37) | 1 |
+| Teacher Gradebook | JS memory after 5 minutes' use | 174 MB (174 to 174) | **34 MB** (34 to 35) | 3 |
+| Teacher Live class (Home) | JS memory after 5 minutes' use | 39 MB (38 to 39) | **29 MB** (29 to 29) | 3 |
+| Teacher Gradebook | a class opened, until usable | 3.3 s (2.9 to 3.5) | **1.8 s** (1.8 to 2.0) | 2 |
+| Teacher Gradebook | page blocked, in 95 s left alone | 2.7 s (2.7 to 2.8) | **2.0 s** (1.5 to 2.1) | 2 |
+| Teacher Live class (Home) | page blocked, in 95 s left alone | 4.6 s (4.1 to 5.1) | **2.1 s** (2.0 to 2.4) | 5 |
+| Student Home | page blocked, in 95 s left alone | 1.6 s (1.5 to 1.9) | **1.0 s** (0.9 to 1.1) | 4 |
+| Student Assignments | until usable | 531 ms (518 to 557) | **247 ms** (181 to 261) | 4 |
+| Student Grades | until usable | 775 ms (752 to 783) | **397 ms** (383 to 448) | 4 |
+
+"Blocked" is the sum of the tasks over 50 ms. **No gain claimed:** how soon student Home and teacher Home first open; both are inside their own spread. The memory runs and the student rows were made on patches 1 to 4 with an earlier cut of 2; the teacher's times and blocked times on the finished five.
+
+First load, `slice-patches/first-load-bytes/measure.mjs`, sign-in / student Home / teacher Home: on the base **0 / -110 / -99**; over the trial **0 / -21 / -30**. Nothing new loads late.
+
+## The lead's four questions
+
+- **Track 6** (`slice-patches/t06-district-calendar/`): no file in common with any of its patches. Its piece A before these five or after them gives one tree, `e2a37e39a356`. Patch 2 is about the course calendar behind My Math Path, not a district's closed days for due dates and lateness.
+- **"Once a day" across midnight, and when closed days change:** the answer is kept by the day, the calendar and its closed days. Held on the last millisecond before and the first of twelve of the calendar's own first days, and for closed days changed while the page is open, on a new calendar and on the same one.
+- **Undo restores exactly:** after each of 60 Undos the paper holds, line for line and colour for colour, what it held before that stroke. Red when Undo skips a step, when a kept step is written into, and with one step fewer.
+- **Nothing is lost on coming back to a screen:** words typed and not saved, how far a part is scrolled, its element and its live listener are untouched over twelve screens. A screen that is itself closed when another opens is closed as it was before: this patch does not touch that.
+
+## Tests changed, not only added
+
+- `ccmrPathways`, `prerequisiteGraph`, `recommendationEngine`, `studentPanel`: one import line each, `staticMapProvider`'s new place.
+- `classLessonControls` TT30: it held Home to a variable's name, `roster: supportRoster`. It now holds Home to the class in session's own list. As strict.
+
+22 breaks by hand, each red on the finished tests.
+
+## How it was measured
+
+The shared rig `8590bdb9345e`, "proved" before any page. The built demo school (5420) at a teacher's full load: 8 classes, 170 students, 110 lessons. The student has about 40 lessons. 1366 x 768. Times: CPU slowed 6 times, one page at a time, base and patched in turn. Memory: after a forced clean-up, runs side by side, CPU not slowed. Three runs each; the middle one, then the lowest and highest.
+
+`measure/`: `screens.mjs` (each screen's steps are in it), `rest.mjs` (left alone for 95 s), `count.mjs` (how often a function runs), `kept.mjs` (what holds memory, and by which way). They need `RIG=<the rig's folder>` and `TREE=<a checkout>`, inside the rig's `in.sh`.
+
+## NOT measured
+
+- **A real 4 GB Chromebook.** Slowing the CPU does not limit memory: these runs do not say whether a tab would survive there.
+- **A Live Challenge round:** its page needs a server bridge.
+- **The live app on the emulators:** these are the demo school's builds, whose stand-ins and lessons add to every total. The differences are the app's own.
+- A Path practice question and a secure Test were measured on their own test pages, not inside the app.

@@ -1,0 +1,388 @@
+diff --git a/docs/plans/switch-ledger/notes/low-memory-school-calendar.md b/docs/plans/switch-ledger/notes/low-memory-school-calendar.md
+new file mode 100644
+index 000000000..eb84cc115
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/low-memory-school-calendar.md
+@@ -0,0 +1,5 @@
++# The school calendar is counted once a day, not once a student (track 12)
++
++Box **d**, a fix; no switch. Where a calendar stands on a day is the same for every student, so it is counted once and kept until the day, the calendar or its closed days change. No date and no skill changes place.
++
++`staticMapProvider`, which only the teacher's Path Simulator reads, moves to a file of its own, so no student downloads it. `studentPathOptions.js` no longer fills in defaults that `classifySkillTiming` fills in again. Held by `schoolCalendarCountedOnceADay.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+index d5218580d..b74704cdc 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"02c4677fc9593b63","at":"+14","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"32524e13625467ae","at":"+12","box":"d","what":"the school calendar is counted once a day (notes/low-memory-school-calendar.md)"},
+ {"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"897172b32c010dbc","at":"+1135","box":"a","what":"owner's yes to Q405, 24 December: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
+ {"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/path/curriculumCalendar.js.json b/docs/plans/switch-ledger/src/platform/path/curriculumCalendar.js.json
+new file mode 100644
+index 000000000..4022c0831
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/curriculumCalendar.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"504a3e598ad80296","at":"+347","box":"d","what":"the school calendar is counted once a day (notes/low-memory-school-calendar.md)"},
++{"key":"c2371f8498d01511","at":"+334,4","box":"d","what":"the school calendar is counted once a day (notes/low-memory-school-calendar.md)"},
++{"key":"d0c7895b19e1253e","at":"+320,5","box":"d","what":"the school calendar is counted once a day (notes/low-memory-school-calendar.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/curriculumPacing.js.json b/docs/plans/switch-ledger/src/platform/path/curriculumPacing.js.json
+new file mode 100644
+index 000000000..3bc846ff1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/curriculumPacing.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"59d741d85564dc70","at":"+54,0","box":"d","what":"the school calendar is counted once a day (notes/low-memory-school-calendar.md)"},
++{"key":"680ae64a820d135d","at":"+11","box":"d","what":"the school calendar is counted once a day (notes/low-memory-school-calendar.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/staticMapProvider.js.json b/docs/plans/switch-ledger/src/platform/path/staticMapProvider.js.json
+new file mode 100644
+index 000000000..d693f036b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/staticMapProvider.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ee7d51b717346fb1","at":"+1,21 (added)","box":"d","what":"the school calendar is counted once a day (notes/low-memory-school-calendar.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json b/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json
+index 79654c6ac..55e05e0f4 100644
+--- a/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json
+@@ -3,5 +3,6 @@
+ {"key":"1b1a978284811eed","at":"+42,2","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
+ {"key":"3e5db59abb62a297","at":"+12","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
+ {"key":"8468148119967d69","at":"+136","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
+-{"key":"8f9a0fa1b9f8a0a6","at":"+131","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"}
++{"key":"8f9a0fa1b9f8a0a6","at":"+131","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
++{"key":"d540b7e9ae388134","at":"+75,2","box":"d","what":"the school calendar is counted once a day (notes/low-memory-school-calendar.md)"}
+ ]
+diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
+index 94f7eb192..6107125be 100644
+--- a/src/components/teacher/PathSimulator.jsx
++++ b/src/components/teacher/PathSimulator.jsx
+@@ -9,7 +9,7 @@ import {
+ } from '../../platform/simulation/simulatedLearner';
+ import { buildMasteryBySkillForStudent } from '../../platform/path/masteryAdapter';
+ import { getSkillGraph, teksSkillId } from '../../platform/path/skillGraph';
+-import { staticMapProvider } from '../../platform/path/curriculumPacing';
++import { staticMapProvider } from '../../platform/path/staticMapProvider.js';
+ import { explainLock, listPrerequisiteChoices, simulateInstantMastery } from '../../platform/path/graphInspection';
+ import { benchAssignments, benchQuestionIndices } from '../../platform/simulation/benchAssignments.js';
+ import { REMEDIATION_ACTION, describeBranchImpact, planRemediation } from '../../platform/path/remediationPlan';
+diff --git a/src/platform/path/curriculumCalendar.js b/src/platform/path/curriculumCalendar.js
+index 173e9d75a..0b746d7b6 100644
+--- a/src/platform/path/curriculumCalendar.js
++++ b/src/platform/path/curriculumCalendar.js
+@@ -317,6 +317,11 @@ export const toEngineTiming = (calendarTiming) => ({
+   [CALENDAR_TIMING.FUTURE]: TIMING.FUTURE,
+ }[calendarTiming] || TIMING.CURRENT);
+ 
++// Where a calendar stands on one day is the same for every student: the
++// answers for the calendar and day last asked about are kept, not counted again.
++// Another day, another calendar or other closed days in it are counted afresh.
++let kept = {};
++
+ /**
+  * A pacing provider backed by a real calendar, satisfying the same interface
+  * the provisional one does — so switching a class onto real dates is a
+@@ -326,7 +331,10 @@ export const toEngineTiming = (calendarTiming) => ({
+  * dates themselves, so next year's calendar drops in without touching them.
+  */
+ export const calendarPacingProvider = ({ calendar, skillCurriculumLinks = {}, nowValue = Date.now() } = {}) => {
+-  const loaded = loadCalendar(calendar);
++  const day = +toDate(new Date(nowValue));
++  const closed = calendar?.nonInstructionalRanges;
++  if (kept.calendar !== calendar || kept.day !== day || kept.closed !== closed) kept = { calendar, day, closed, loaded: loadCalendar(calendar), timings: {} };
++  const { loaded, timings } = kept;
+   return {
+     frameworkId: calendar?.calendarId || 'calendar',
+     isProvisional: false,
+@@ -336,7 +344,7 @@ export const calendarPacingProvider = ({ calendar, skillCurriculumLinks = {}, no
+       if (!curriculumId) {
+         return { timing: CALENDAR_TIMING.CURRENT, unmapped: true, recommendationMode: RECOMMENDATION_MODE.NORMAL };
+       }
+-      return getCurriculumTiming(loaded, curriculumId, nowValue);
++      return timings[curriculumId] ??= getCurriculumTiming(loaded, curriculumId, nowValue);
+     },
+   };
+ };
+diff --git a/src/platform/path/curriculumPacing.js b/src/platform/path/curriculumPacing.js
+index cf6bb0500..94b139ffd 100644
+--- a/src/platform/path/curriculumPacing.js
++++ b/src/platform/path/curriculumPacing.js
+@@ -8,7 +8,7 @@
+ // for 272 standards and pass it off as Bluebonnet, pacing is a pluggable
+ // provider with two implementations:
+ //
+-//   staticMapProvider  — reads an authored window map. Empty until real
++//   staticMapProvider  (staticMapProvider.js: no student downloads it) — reads an authored window map. Empty until real
+ //                        Bluebonnet or district data is loaded.
+ //   sequenceProvider   — a PROVISIONAL fallback that spreads a course's skills
+ //                        evenly across its windows in registry order. It is
+@@ -52,26 +52,6 @@ export const normalizeClassPacing = (pacing) => {
+   };
+ };
+ 
+-/**
+- * An authored window map: { [skillId]: { window, earliestWindow } }.
+- * This is the shape real Bluebonnet or district pacing data loads into.
+- */
+-export const staticMapProvider = ({ frameworkId = 'bluebonnet', windowMap = {}, windowCount = DEFAULT_WINDOW_COUNT } = {}) => ({
+-  frameworkId,
+-  isProvisional: false,
+-  windowCount,
+-  getSkillWindow: (skillId) => {
+-    const entry = windowMap[skillId];
+-    if (!entry) return null;
+-    const window = Number(entry.window ?? entry);
+-    if (!Number.isFinite(window)) return null;
+-    return {
+-      window,
+-      earliestWindow: Number(entry.earliestWindow ?? window),
+-    };
+-  },
+-});
+-
+ /**
+  * Provisional fallback. Spreads a course's skills evenly across the year in
+  * registry order so the engine is exercisable before pacing data exists.
+diff --git a/src/platform/path/staticMapProvider.js b/src/platform/path/staticMapProvider.js
+new file mode 100644
+index 000000000..20a36f7c5
+--- /dev/null
++++ b/src/platform/path/staticMapProvider.js
+@@ -0,0 +1,21 @@
++import { DEFAULT_WINDOW_COUNT } from './curriculumPacing.js';
++
++/**
++ * An authored window map: { [skillId]: { window, earliestWindow } }.
++ * This is the shape real Bluebonnet or district pacing data loads into.
++ */
++export const staticMapProvider = ({ frameworkId = 'bluebonnet', windowMap = {}, windowCount = DEFAULT_WINDOW_COUNT } = {}) => ({
++  frameworkId,
++  isProvisional: false,
++  windowCount,
++  getSkillWindow: (skillId) => {
++    const entry = windowMap[skillId];
++    if (!entry) return null;
++    const window = Number(entry.window ?? entry);
++    if (!Number.isFinite(window)) return null;
++    return {
++      window,
++      earliestWindow: Number(entry.earliestWindow ?? window),
++    };
++  },
++});
+diff --git a/src/platform/path/studentPathOptions.js b/src/platform/path/studentPathOptions.js
+index fc287fc3b..1b48b7910 100644
+--- a/src/platform/path/studentPathOptions.js
++++ b/src/platform/path/studentPathOptions.js
+@@ -72,18 +72,8 @@ export const resolvePacingProvider = ({ courseId, skills, pacing, nowValue = Dat
+       getSkillWindow: (skillId) => {
+         const state = provider.getSkillTiming(skillId);
+         if (state.unmapped) return null;
+-        return {
+-          engineTiming: toEngineTiming(state.timing),
+-          calendarTiming: state.timing,
+-          recommendationMode: state.recommendationMode,
+-          instructionalDaysUntilStart: state.instructionalDaysUntilStart ?? 0,
+-          calendarDaysUntilStart: state.calendarDaysUntilStart ?? 0,
+-          reinforcementStatus: state.reinforcementStatus || null,
+-          calendarDaysUntilReinforcement: state.calendarDaysUntilReinforcement ?? 0,
+-          unscheduled: Boolean(state.unscheduled),
+-          embedded: Boolean(state.embedded),
+-          window: state.window,
+-        };
++        // The rest is the calendar's own answer; classifySkillTiming gives each part it leaves out its default.
++        return { ...state, engineTiming: toEngineTiming(state.timing), calendarTiming: state.timing };
+       },
+     };
+   }
+diff --git a/tests/platform/ccmrPathways.test.mjs b/tests/platform/ccmrPathways.test.mjs
+index 95b3c6012..dc202b438 100644
+--- a/tests/platform/ccmrPathways.test.mjs
++++ b/tests/platform/ccmrPathways.test.mjs
+@@ -2,7 +2,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { teksSkillId } from '../../src/platform/path/skillGraph.js';
+ import { getStudentPathOptions } from '../../src/platform/path/recommendationEngine.js';
+-import { staticMapProvider } from '../../src/platform/path/curriculumPacing.js';
++import { staticMapProvider } from '../../src/platform/path/staticMapProvider.js';
+ import { normalizeAssessmentContext, normalizeQuestionAlignments } from '../../src/platform/contract/alignments.js';
+ import {
+   ASSESSMENT_FRAMEWORKS, FRAMEWORK_SCOPE_EXCLUSIONS,
+diff --git a/tests/platform/prerequisiteGraph.test.mjs b/tests/platform/prerequisiteGraph.test.mjs
+index 7bd3941a2..773838e41 100644
+--- a/tests/platform/prerequisiteGraph.test.mjs
++++ b/tests/platform/prerequisiteGraph.test.mjs
+@@ -12,7 +12,7 @@ import {
+ } from '../../src/platform/path/remediationPlan.js';
+ import { explainLock, findOptionRow, listPrerequisiteChoices, simulateInstantMastery } from '../../src/platform/path/graphInspection.js';
+ import { STATUS, evaluatePrerequisites, getStudentPathOptions } from '../../src/platform/path/recommendationEngine.js';
+-import { staticMapProvider } from '../../src/platform/path/curriculumPacing.js';
++import { staticMapProvider } from '../../src/platform/path/staticMapProvider.js';
+ 
+ const skill = (course, code) => getSkillGraph(course).find((entry) => entry.skillId === teksSkillId(code));
+ 
+diff --git a/tests/platform/recommendationEngine.test.mjs b/tests/platform/recommendationEngine.test.mjs
+index 8c693610e..d44037cf0 100644
+--- a/tests/platform/recommendationEngine.test.mjs
++++ b/tests/platform/recommendationEngine.test.mjs
+@@ -1,7 +1,8 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { getSkillGraph, teksSkillId } from '../../src/platform/path/skillGraph.js';
+-import { TIMING, sequenceProvider, staticMapProvider } from '../../src/platform/path/curriculumPacing.js';
++import { TIMING, sequenceProvider } from '../../src/platform/path/curriculumPacing.js';
++import { staticMapProvider } from '../../src/platform/path/staticMapProvider.js';
+ import {
+   EXTENSION_PREREQUISITE_EVIDENCE, MASTERED_THRESHOLD, REASON, STATUS,
+   beginRemediation, evaluatePrerequisites, explainForStudent,
+diff --git a/tests/platform/schoolCalendarCountedOnceADay.test.mjs b/tests/platform/schoolCalendarCountedOnceADay.test.mjs
+new file mode 100644
+index 000000000..741940e24
+--- /dev/null
++++ b/tests/platform/schoolCalendarCountedOnceADay.test.mjs
+@@ -0,0 +1,122 @@
++/*
++ * THE SCHOOL CALENDAR IS COUNTED ONCE A DAY, NOT ONCE A STUDENT.
++ *
++ * A teacher's Grades and Weekly Path screens build every student's Path
++ * options, and build them again with the app's clock. Where the calendar
++ * stands depends on the calendar and the day, not on the student, so the days
++ * are counted for the first student and the answer kept for the rest.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { calendarPacingProvider, getCurriculumTiming, loadCalendar } from '../../src/platform/path/curriculumCalendar.js';
++import { classifySkillTiming } from '../../src/platform/path/curriculumPacing.js';
++import { resolvePacingProvider } from '../../src/platform/path/studentPathOptions.js';
++import { DISTRICT_CALENDAR_COURSES } from '../../src/platform/path/districtUnits.js';
++
++const DAY = 24 * 60 * 60 * 1000;
++const NOW = Date.parse('2026-10-14T16:00:00Z');
++const daysLookedAt = (work) => {
++  const real = Date.prototype.toISOString;
++  let count = 0;
++  Date.prototype.toISOString = function counted() { count += 1; return real.call(this); };
++  try { work(); } finally { Date.prototype.toISOString = real; }
++  return count;
++};
++const everySkill = (courseId, nowValue) => {
++  const provider = resolvePacingProvider({ courseId, skills: [], pacing: null, nowValue });
++  return Object.keys(DISTRICT_CALENDAR_COURSES[courseId].links()).map((skillId) => provider.getSkillWindow(skillId));
++};
++
++for (const [place, courseId] of Object.keys(DISTRICT_CALENDAR_COURSES).entries()) {
++  // A day of its own: two courses may share one calendar.
++  const DAY_ASKED = NOW - (40 + place) * DAY;
++  test(`${courseId}: thirty students cost the calendar what one does, and so do the next ticks of the clock`, () => {
++    const one = daysLookedAt(() => everySkill(courseId, DAY_ASKED));
++    assert.ok(one > 100, 'the first student has the days counted');
++    const rest = daysLookedAt(() => { for (let student = 1; student < 30; student += 1) everySkill(courseId, DAY_ASKED + student * 30000); });
++    assert.equal(rest, 0, 'the others, over a quarter of an hour, count none');
++  });
++
++  test(`${courseId}: what is kept is what a fresh count says, on every school day asked, in any order`, () => {
++    const { calendar, links } = DISTRICT_CALENDAR_COURSES[courseId];
++    const nodes = [...new Set(Object.values(links()))];
++    for (const offset of [0, 1, 45, 1, 120, 0, 200, -30]) {
++      const nowValue = NOW + offset * DAY;
++      const provider = calendarPacingProvider({ calendar, skillCurriculumLinks: Object.fromEntries(nodes.map((node) => [node, node])), nowValue });
++      const fresh = loadCalendar(calendar);
++      nodes.forEach((node) => {
++        assert.deepEqual(provider.getSkillTiming(node), getCurriculumTiming(fresh, node, nowValue), `${node}, ${offset} days on`);
++        assert.deepEqual(provider.getSkillTiming(node), getCurriculumTiming(fresh, node, nowValue), 'and again');
++      });
++    }
++  });
++}
++
++test('a day that is no day is answered, and never kept for a real one', () => {
++  const { calendar } = DISTRICT_CALENDAR_COURSES.algebra1;
++  const node = calendar.windows.find((window) => window.start).curriculumId;
++  const at = (nowValue) => calendarPacingProvider({ calendar, skillCurriculumLinks: { s: node }, nowValue }).getSkillTiming('s');
++  assert.doesNotThrow(() => at(Number.NaN));
++  assert.deepEqual(at(NOW), getCurriculumTiming(loadCalendar(calendar), node, NOW));
++});
++
++test('what the engine is told of each skill is the calendar\'s answer, each part it leaves out given its default', () => {
++  const parts = { calendarDaysUntilReinforcement: 0, calendarDaysUntilStart: 0, embedded: false, instructionalDaysUntilStart: 0, reinforcementStatus: null, unscheduled: false };
++  let left = 0;
++  for (const offset of [0, 60, 150]) {
++    for (const { calendar, links } of Object.values(DISTRICT_CALENDAR_COURSES)) {
++      const courseId = Object.keys(DISTRICT_CALENDAR_COURSES).find((id) => DISTRICT_CALENDAR_COURSES[id].calendar === calendar);
++      const provider = resolvePacingProvider({ courseId, skills: [], pacing: null, nowValue: NOW + offset * DAY });
++      for (const [skillId, node] of Object.entries(links())) {
++        const said = getCurriculumTiming(loadCalendar(calendar), node, NOW + offset * DAY);
++        const told = classifySkillTiming({ skillId, provider, pacing: null });
++        if (said.unmapped) { assert.equal(told.unmapped, true); continue; }
++        for (const [part, otherwise] of Object.entries(parts)) {
++          assert.deepEqual(told[part], said[part] ?? otherwise, `${skillId} ${part}`);
++          if (said[part] === undefined) left += 1;
++        }
++        assert.deepEqual([told.calendarTiming, told.window, told.recommendationMode], [said.timing, said.window, said.recommendationMode]);
++        assert.deepEqual(Object.keys(told).sort(), ['calendarDaysUntilReinforcement', 'calendarDaysUntilStart', 'calendarTiming', 'distance', 'embedded', 'instructionalDaysUntilStart', 'isProvisional', 'recommendationMode', 'reinforcementStatus', 'timing', 'unmapped', 'unscheduled', 'window']);
++      }
++    }
++  }
++  assert.ok(left > 0, 'and some parts are left out');
++});
++
++test('at midnight the day before is let go: the answers are the new day\'s from its first millisecond', () => {
++  const { calendar, links } = DISTRICT_CALENDAR_COURSES.algebra1;
++  const nodes = [...new Set(Object.values(links()))];
++  const at = (nowValue) => { const provider = calendarPacingProvider({ calendar, skillCurriculumLinks: Object.fromEntries(nodes.map((node) => [node, node])), nowValue }); return nodes.map((node) => provider.getSkillTiming(node)); };
++  const fresh = (nowValue) => nodes.map((node) => getCurriculumTiming(loadCalendar(calendar), node, nowValue));
++  // The timing's own day (toDate) turns at midnight UTC. Every window's first day, from the evening before.
++  let changed = 0;
++  for (const { start } of calendar.windows.filter((window) => window.start).slice(0, 12)) {
++    const midnight = Date.parse(`${start}T00:00:00Z`);
++    const [evening, morning] = [at(midnight - 1), at(midnight)];
++    assert.deepEqual(evening, fresh(midnight - 1), `the evening before ${start}`);
++    assert.deepEqual(morning, fresh(midnight), `${start}`);
++    if (JSON.stringify(evening) !== JSON.stringify(morning)) changed += 1;
++  }
++  assert.ok(changed > 0, 'the answers do change over a midnight');
++});
++
++test('a district\'s closed days, changed while the page is open, are counted at once', () => {
++  const open = { calendarId: 'made-up', windows: [{ curriculumId: 'n', start: '2026-11-16', end: '2026-11-20' }], nonInstructionalRanges: [] };
++  const until = (calendar) => calendarPacingProvider({ calendar, skillCurriculumLinks: { s: 'n' }, nowValue: NOW }).getSkillTiming('s').instructionalDaysUntilStart;
++  const before = until(open);
++  const week = [{ start: '2026-11-02', end: '2026-11-06' }];
++  assert.equal(until({ ...open, nonInstructionalRanges: week }), before - 5, 'a new calendar with a closed week');
++  assert.equal(until(open), before, 'and back');
++  open.nonInstructionalRanges = week;
++  assert.equal(until(open), before - 5, 'or the same calendar, given other closed days');
++});
++
++test('two calendars are never mixed, and no calendar is still no calendar', () => {
++  const calendar = (start) => ({ calendarId: start, windows: [{ curriculumId: 'n', start, end: start }] });
++  const links = { s: 'n' };
++  const at = (entry) => calendarPacingProvider({ calendar: entry, skillCurriculumLinks: links, nowValue: NOW }).getSkillTiming('s').timing;
++  const [past, later] = [calendar('2026-09-01'), calendar('2027-03-01')];
++  assert.deepEqual([at(past), at(later), at(past)], ['review', 'future', 'review']);
++  assert.equal(calendarPacingProvider({ nowValue: NOW }).getSkillTiming('s').unmapped, true);
++  assert.equal(calendarPacingProvider({ calendar: null, skillCurriculumLinks: links, nowValue: NOW }).getSkillTiming('s').unmapped, true);
++});
+diff --git a/tests/platform/studentPanel.test.mjs b/tests/platform/studentPanel.test.mjs
+index 0ecda31cc..5ed47625a 100644
+--- a/tests/platform/studentPanel.test.mjs
++++ b/tests/platform/studentPanel.test.mjs
+@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
+ import '../../src/texasStandards.js';
+ import { MAX_CHOICES, curateStudentPanel, resolveChoiceState } from '../../src/platform/path/studentPanel.js';
+ import { getStudentPathOptions } from '../../src/platform/path/recommendationEngine.js';
+-import { staticMapProvider } from '../../src/platform/path/curriculumPacing.js';
++import { staticMapProvider } from '../../src/platform/path/staticMapProvider.js';
+ import { getSkillGraph, teksSkillId } from '../../src/platform/path/skillGraph.js';
+ 
+ const COURSE = 'algebra1';
