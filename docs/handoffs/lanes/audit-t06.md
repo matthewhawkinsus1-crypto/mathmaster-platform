@@ -19,7 +19,7 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - **The rules line, `9ed8b7987d81`** (tree `df1660c8d761`): it does what it says and nothing more. I ran the same 4,353 tries against the base's
   rules and the patched ones: students, teachers, both kinds of administrator, a parent, no role, anonymous and signed-out sign-ins; their own district,
   another, none and malformed ones; the district switch absent, off and on; nine document names, lists, and saves. It opens 18: a
-  person of a district reading that district's own calendar, exactly who reads its bell schedule today. No save, no list, no other document, no
+  person of a district reading that district's own calendar, and only its students, teachers and administrators (narrower than the bell schedule's rule). No save, no list, no other document, no
   other district. Its own 12 tests pass. Not applied; applying it is the integrator's and the owner's.
 
 ## Fourth cut, `1c3efcb3917f` (30 December 2026). THESE ARE THE CURRENT VERDICTS
