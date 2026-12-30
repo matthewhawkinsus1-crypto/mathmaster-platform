@@ -81,6 +81,10 @@ export const TEAMS_MAKEUP_RULE_LIMITS = Object.freeze({
 });
 /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
 export const TEAMS_NO_GRADE_REASON = 'No finalized canonical grade';
+/** What it says of a part never done by a student with only a Recovery on the lesson (gradeTransferProjection.js): blank in TEAMS, no zero sent. */
+export const TEAMS_RECOVERY_ONLY_REASON = 'Only a Recovery is on record: left blank, no zero sent';
+/** The student never did this part, whichever of the two the target says: a finished make-up raises it, and the student's card counts it as not done. */
+export const isTeamsPartNeverDone = (reason) => [TEAMS_NO_GRADE_REASON, TEAMS_RECOVERY_ONLY_REASON].includes(text(reason));
 /** "All of these": every option of the rule is needed. */
 export const TEAMS_MAKEUP_NEED_ALL = 'all';
 /** The part of an assignment an option names; '' is the whole assignment. */
@@ -719,7 +723,7 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
       const graded = new Set(rows.map((row) => text(row.studentId)));
       unresolved = unresolved.filter((entry) => {
         const studentId = text(entry?.studentId);
-        if (!studentId || graded.has(studentId) || text(entry.reason) !== TEAMS_NO_GRADE_REASON) return true;
+        if (!studentId || graded.has(studentId) || !isTeamsPartNeverDone(entry.reason)) return true;
         const option = optionFor(studentId);
         let grade = option.final ? raisedTeamsGrade({ original: 0, score: option.score, cap: rule.cap }) : 0;
         if (grade > 0) {

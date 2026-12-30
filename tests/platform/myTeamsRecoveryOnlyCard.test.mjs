@@ -9,8 +9,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { MY_TEAMS_STATUS as STATUS, planMyTeamsGrades, RECOVERY_ONLY_REASON } from '../../functions/shared/myTeamsGrades.mjs';
-import { applyTeamsMakeupRules } from '../../functions/shared/teamsMakeupRules.mjs';
+import { MY_TEAMS_STATUS as STATUS, planMyTeamsGrades } from '../../functions/shared/myTeamsGrades.mjs';
+import { applyTeamsMakeupRules, TEAMS_RECOVERY_ONLY_REASON } from '../../functions/shared/teamsMakeupRules.mjs';
 import { teamsMakeupKey } from '../../functions/shared/teamsSyncServer.mjs';
 import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/gradeTransferProjection.js';
 
@@ -73,7 +73,7 @@ test('the estimate counts each part never done as 0', () => {
 
 test('the card knows the publish\'s own words for such a part', () => {
   const reasons = targetsFor(RECOVERY_ONLY).filter((target) => !target.key.endsWith('__warmup')).flatMap((target) => target.unresolved.map((entry) => entry.reason));
-  assert.deepEqual(reasons, Array(3).fill(RECOVERY_ONLY_REASON));
+  assert.deepEqual(reasons, Array(3).fill(TEAMS_RECOVERY_ONLY_REASON));
 });
 
 test('work that waits on the teacher is still turned in: a held Recovery, and a grade held for another reason', () => {
@@ -104,7 +104,7 @@ test('the DOL\'s own Recovery is offered up to its cap; a part with none is the 
   assert.deepEqual([part(card, 'classwork').makeup, part(card, 'classwork').whatIf], [null, null]);
 });
 
-test('a teacher\'s make-up is a link on such a part: the card promises no raise the sync will not send', () => {
+test('a teacher\'s make-up is offered on such a part up to its cap, as the sync will send it', () => {
   const key = `${CLASS}__a1__classwork`;
   const column = { id: 'C', name: 'Lesson 1 - classwork', category: 'Daily', markingPeriod: '3', assignedDate: '2026-11-13', dueDate: '2026-11-13', count: 1, max: 100, source: 'created', lessonKey: key };
   const copy = { ...COPY, columns: [...COPY.columns, column] };
@@ -112,12 +112,13 @@ test('a teacher\'s make-up is a link on such a part: the card promises no raise 
   const makeup = (rows) => ({ key: `${CLASS}__m1`, classId: CLASS, name: 'Make-up 1', category: 'Daily', dueDate: '2026-12-01', closed: true, countedWeight: 1, rows, withheld: [], excused: [], unresolved: [] });
   const raisedBySync = (who) => applyTeamsMakeupRules({ classId: CLASS, classState, targets: [...targetsFor(who), makeup([{ studentId: 'u-ada', sisStudentId: '150001', grade: 95 }])] })
     .targets.find((target) => target.key === key).rows.map((row) => row.grade);
-  // The rule is read: the same make-up does raise the part of a student who did nothing at all.
+  // As for a student who did nothing at all.
   assert.deepEqual(raisedBySync(NOTHING_DONE), [70]);
-  assert.deepEqual(raisedBySync(RECOVERY_ONLY), []);
+  assert.deepEqual(raisedBySync(RECOVERY_ONLY), [70]);
   const open = (who) => part(cardOf(who, { copy, classState, targets: [...targetsFor(who), { ...makeup([]), closed: false, dueDate: '2026-12-20' }] }), 'classwork');
-  assert.deepEqual([open(NOTHING_DONE).status, open(NOTHING_DONE).makeup.label, open(NOTHING_DONE).whatIf], [STATUS.MISSING, 'Make-up 1', { min: 0, max: 70 }]);
-  assert.deepEqual([open(RECOVERY_ONLY).status, open(RECOVERY_ONLY).makeup.label, open(RECOVERY_ONLY).whatIf], [STATUS.MISSING, 'Make-up 1', null]);
+  for (const who of [NOTHING_DONE, RECOVERY_ONLY]) {
+    assert.deepEqual([open(who).status, open(who).makeup.label, open(who).whatIf], [STATUS.MISSING, 'Make-up 1', { min: 0, max: 70 }]);
+  }
 });
 
 test('a Late Pass is thought of for such a part as for any missing one', () => {

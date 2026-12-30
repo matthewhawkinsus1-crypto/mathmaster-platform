@@ -37,7 +37,7 @@ import { teamsDay } from './teamsSyncEngine.mjs';
 import { applyTeamsCategories, chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, teamsRoutesInForce, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import {
   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
-  TEAMS_NO_GRADE_REASON, teamsMakeupOptionKeyIn, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
+  isTeamsPartNeverDone, TEAMS_NO_GRADE_REASON, teamsMakeupOptionKeyIn, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
 } from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 import { planTeamsMoves, planTeamsPassUses, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
@@ -105,8 +105,6 @@ export const SEND_REASONS = Object.freeze({
 
 /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
 export const NO_GRADE_REASON = TEAMS_NO_GRADE_REASON;
-/** What it says of a part never done by a student with only a Recovery on the lesson (gradeTransferProjection.js): blank in TEAMS, no zero sent. */
-export const RECOVERY_ONLY_REASON = 'Only a Recovery is on record: left blank, no zero sent';
 
 // 'review': a Unit Test's Review, its own Daily TEAMS assignment beside the
 // Test (owner 2026-12-07; teamsSync.js buildTeamsSyncTargets).
@@ -164,10 +162,8 @@ const rounded = (value) => (value === null ? null : Math.round(Number(value.toFi
 // PAST_DUE: published as open, but its due date has passed. REOPENED: the
 // teacher reopened it for this student, which holds the grade and opens
 // nothing (studentAssignmentOverrides.mjs, resolveStudentDeadlines).
-// LEFT_BLANK: never done, as NOTHING is, but the sync raises it from no
-// make-up (teamsMakeupRules.mjs), so the card offers none as a raise.
 const LESSON = Object.freeze({
-  FINAL: 'final', OPEN: 'open', EXTENDED: 'extended', EXCUSED: 'excused', HELD: 'held', NOTHING: 'nothing', UNKNOWN: 'unknown', PAST_DUE: 'pastDue', REOPENED: 'reopened', LEFT_BLANK: 'leftBlank',
+  FINAL: 'final', OPEN: 'open', EXTENDED: 'extended', EXCUSED: 'excused', HELD: 'held', NOTHING: 'nothing', UNKNOWN: 'unknown', PAST_DUE: 'pastDue', REOPENED: 'reopened',
 });
 /** Why a student is withheld from a closed lesson (gradeTransferModel.js buildTransferUnit). Only an extension opens it again. */
 export const WITHHELD_REASONS = Object.freeze({ EXTENSION: 'Active individual extension', REOPENED: 'Student explicitly reopened' });
@@ -207,8 +203,7 @@ const publishedStateOf = (target, studentId) => {
   const withheld = mine('withheld');
   if (withheld) return { kind: text(withheld.reason) === WITHHELD_REASONS.EXTENSION ? LESSON.EXTENDED : LESSON.REOPENED };
   const unresolved = mine('unresolved');
-  if (unresolved && text(unresolved.reason) === RECOVERY_ONLY_REASON) return { kind: LESSON.LEFT_BLANK };
-  if (unresolved) return { kind: text(unresolved.reason) === NO_GRADE_REASON ? LESSON.NOTHING : LESSON.HELD };
+  if (unresolved) return { kind: isTeamsPartNeverDone(unresolved.reason) ? LESSON.NOTHING : LESSON.HELD };
   return { kind: target.closed === true ? LESSON.UNKNOWN : LESSON.OPEN };
 };
 
@@ -374,7 +369,7 @@ export const planMyTeamsGrades = ({
       // Past due but not yet closed by the publish, or reopened by the
       // teacher: no work the student does now is promised to count.
       status = MY_TEAMS_STATUS.NOT_COUNTED_YET;
-    } else if (state?.kind === LESSON.NOTHING || state?.kind === LESSON.LEFT_BLANK) {
+    } else if (state?.kind === LESSON.NOTHING) {
       status = enrolledBy(dueDate) ? MY_TEAMS_STATUS.MISSING : MY_TEAMS_STATUS.NOT_COUNTED_YET;
     } else if (state) {
       // The lesson is closed and says nothing of this student.
@@ -841,7 +836,7 @@ export const planMyTeamsGrades = ({
       if (!item.lesson || !LATE_PASS_STEP_SECTIONS.includes(text(item.lesson.section))) return false;
       if (!item.weighable || item.decided || item.inBasis === null || !isNumber(item.max) || item.inBasis >= item.max) return false;
       if (state?.kind === LESSON.FINAL) return state.verdict !== true && state.holdRaise !== true;
-      return (state?.kind === LESSON.NOTHING || state?.kind === LESSON.LEFT_BLANK) && item.status === MY_TEAMS_STATUS.MISSING;
+      return state?.kind === LESSON.NOTHING && item.status === MY_TEAMS_STATUS.MISSING;
     }).map((item) => ({
       itemKey: item.key, name: item.name, floor: item.inBasis, ceiling: item.max, max: item.max,
       assignmentId: item.lesson.assignmentId, section: item.lesson.section,
