@@ -8,8 +8,27 @@ Cut again on the integrator's posted end, tree `d2941fbe7e47` (commit `6899d1248
 |---|---|---|
 | `01-THE-ROLE-AS-RULES` | `4f23ef395543` | `432fa0334435` |
 | `02-A-SIGN-IN-HELD-TO-A-SHORT-LIST` | `44cd0db079d8` (same bytes) | `65252f45a2c6` |
+| `05-GIVING-THE-ROLE` | `9e83616fd1ff` | on 02: `1166082309ce` |
+| `03-THE-HOOK` | `d51ac31927b0` | on 02: `46323561170a`. **Not before the integrator's word** on `functions/lib/districtRequest.js` |
 
-05 and 03 follow. **05 as first cut is withdrawn:** its audit wants changes, detail with the owner.
+05 goes on with or without 03 (with 03 under it, the tree after is `9113d4a022cd`). 03's ledger record is joined for one step from `main`: `--base 23f5bdcca` is 0; from its own parent alone it is not. 04, the sign-in, is not here: it waits for the integrator on `functions/accountsFunctions.js` and is not cut on this base yet.
+
+One new server function, `setCoordinator` (05), refused while the switch is off. It writes `teacherDirectory`, `adminAuditLog` and the person's sign-in accounts. No trigger, no rule, no file under `src/`.
+
+**What 05 moves in lists and counts every lane shares (joins):**
+
+| File | Moves |
+|---|---|
+| `functions/index.js` | one line more: loads the new file |
+| `functions/shared/rolePolicy.mjs` | the administrator's own functions: `setCoordinator` added |
+| `tests/platform/rolePolicy.test.mjs` | 35 to 36 |
+| `tests/platform/districtRequestCoverage.test.mjs` | functions and wrapped, 262 to 263; one name |
+| `tests/platform/districtSignInClaims.test.mjs` | calls that write labels, 11 to 12; those that clear them, 2 to 3 |
+| `tests/platform/districtStamping.test.mjs`, `districtStampStoredUnmerged.test.mjs`, `callableIsolationCoverage.test.mjs`, `districtRequest.test.mjs`, `tenancy/tenancyInventory.mjs` | one entry more in each; no count |
+| `tests/integration/callableIsolation/` | one case; the switch stood in as on in the runner; one row in each of the two expected files, measured |
+| `docs/plans/2026-12-11-touched-before-refusing.md` | functions 178 to 179; refused calls 745 to 751 (572 to 577 for who the caller is, 173 to 174 by relationship); one row |
+
+**05 as first cut (`79bdcc80551d`) is withdrawn:** its audit wanted changes, detail with the owner.
 
 # The first cut, on `ad2e1ba37` (kept for reference; do not apply)
 

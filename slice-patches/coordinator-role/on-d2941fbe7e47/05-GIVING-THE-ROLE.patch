@@ -1,0 +1,833 @@
+diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
+index e172fe08d2..922d20e77f 100644
+--- a/docs/plans/2026-12-11-touched-before-refusing.md
++++ b/docs/plans/2026-12-11-touched-before-refusing.md
+@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
+ - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
+ 
+ <!-- generated:touched-before-refusing:start -->
+-178 driven callables; 745 refused calls, 572 of them refused for who the caller is (signed out, or the wrong role), 173 by relationship.
+-Of the 572 refused for who the caller is: 570 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
++179 driven callables; 751 refused calls, 577 of them refused for who the caller is (signed out, or the wrong role), 174 by relationship.
++Of the 577 refused for who the caller is: 575 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+ 
+ ### The five worst (refused for who the caller is, touching something else first)
+ 
+@@ -102,7 +102,7 @@ None.
+ 
+ - get liveChallengeInvites/{caller}: 2 — ensureLiveChallengeFinalStandings (district B's student), ensureLiveChallengeFinalStandings (district A's student)
+ 
+-### Refused by relationship (out of the proposal's scope): what was read to decide (163 refused calls)
++### Refused by relationship (out of the proposal's scope): what was read to decide (164 refused calls)
+ 
+ | callable | refused to | reads/writes/Auth | touched |
+ |---|---|---|---|
+@@ -225,6 +225,7 @@ None.
+ | saveClassRewardCatalog | district B's teacher | 2/0/0 | get classRewardCatalogs/{id}, get classes/{id} |
+ | saveClassroomCourseMapping | district B's teacher | 1/0/0 | get classes/{id} |
+ | saveSecureExamDraft | district B's student | 1/0/0 | get examSessions/{id} |
++| setCoordinator | the administrator (district B) | 3/0/0 | get studentDirectory/{id}, get teacherDirectory/{id}, query classes where teacherOfRecord EQUAL {value} |
+ | setDisciplineIncidentDetail | district B's teacher | 2/0/0 | get classes/{id}, get disciplineIncidents/{id} |
+ | setLatePassClassPolicy | district B's teacher | 2/0/0 | get classes/{id}, get latePassClassPolicies/{id} |
+ | setStudentAssignmentControls | district B's teacher | 5/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get platformFlags/assignmentOverrideStorage, get studentAssignmentOverrides/{id} |
+@@ -339,6 +340,12 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ |---|---|---|---|---|---|---|---|
+ | reconcileClassroomSectionGrades | teacher | 0/0/0* | 2/0/0 | 0/0/0* | 2/0/0 |  | 0/0/0* |
+ 
++#### coordinatorFunctions.js
++
++| callable | for | signed out | district B's teacher | district B's student | the administrator (district B) | district A's teacher | district A's student |
++|---|---|---|---|---|---|---|---|
++| setCoordinator | administrator | 0/0/0* | 0/0/0* | 0/0/0* | 3/0/0 | 0/0/0* | 0/0/0* |
++
+ #### disciplineFunctions.js
+ 
+ | callable | for | signed out | district B's teacher | district B's student | the administrator (district B) | district A's teacher | district A's student |
+diff --git a/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json b/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json
+new file mode 100644
+index 0000000000..c4c55445df
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a9696d42a098f7e3","at":"+1,150 (added)","box":"b","what":"Behind COORDINATOR_SWITCHES.giveRole, off: refused before a record is read; no page calls it."}
++]
+diff --git a/docs/plans/switch-ledger/functions/index.js.json b/docs/plans/switch-ledger/functions/index.js.json
+index d3f4bebef1..d2b156e578 100644
+--- a/docs/plans/switch-ledger/functions/index.js.json
++++ b/docs/plans/switch-ledger/functions/index.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"7100fd8e2536a44a","at":"+84","box":"b","what":"Behind COORDINATOR_SWITCHES.giveRole, off: refused before a record is read; no page calls it."},
+ {"key":"bfd0ebab67e89ee8","at":"+83","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
+index 594f29a151..64c8583b98 100644
+--- a/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
+@@ -8,6 +8,7 @@
+ {"key":"bb5c1cc6e125220e","at":"+20,4","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"cf2b7cc6e222b64d","at":"+52","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"d07213f5c5fb2317","at":"+145","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
++{"key":"d363c01cede030a3","at":"+92,2","box":"b","what":"Behind COORDINATOR_SWITCHES.giveRole, off: refused before a record is read; no page calls it."},
+ {"key":"e1a532efa85e2ead","at":"+48","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"e1b0b04fa0f0b6dc","at":"+160","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"e726f59ae010e7f2","at":"+69,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/notes/coordinator-role-giving.md b/docs/plans/switch-ledger/notes/coordinator-role-giving.md
+new file mode 100644
+index 0000000000..57421f3a9e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/coordinator-role-giving.md
+@@ -0,0 +1,11 @@
++# Giving and taking a coordinator's role, off
++
++**Box b.** `functions/coordinatorFunctions.js`, new: one callable, `setCoordinator`, behind `COORDINATOR_SWITCHES.giveRole` (off; `functions/shared/coordinatorRole.mjs`). It stands on the role's rules alone, and on neither the hook nor the sign-in.
++
++- As shipped: anyone but today's administrator is refused, and the administrator is told it is not on yet, before a record is read. No page calls it.
++- On: today's administrator only, for people of their own district only, for the whole district only.
++- The staff record, the check that the person has no class, and the line in `adminAuditLog` are one transaction. The sign-in account comes after it, and asking again finishes one that was not reached.
++- One who does not teach has the labels and earlier sign-ins of every account of theirs ended at once, both when the role is given and when it is taken. A label left behind would lock out a person later made a teacher.
++- Anyone who has an account, or whose staff record was a teacher's, starts an hour and five minutes later, and never sooner than an earlier giving said. An administrator, of the platform or of a district, is not made a coordinator.
++- `functions/index.js` loads the file. `functions/shared/rolePolicy.mjs` names the function among the administrator's own.
++- Held by `tests/integration/callableBoundaries/setCoordinator.test.mjs` and the callable isolation tables.
+diff --git a/functions/coordinatorFunctions.js b/functions/coordinatorFunctions.js
+new file mode 100644
+index 0000000000..6c3f9385f8
+--- /dev/null
++++ b/functions/coordinatorFunctions.js
+@@ -0,0 +1,153 @@
++"use strict";
++
++/*
++ * GIVING AND TAKING A COORDINATOR'S ROLE (functions/shared/coordinatorRole.mjs; the owner's Q689). One callable, today's
++ * administrator only, refused while COORDINATOR_SWITCHES.giveRole is off (as shipped) before it reads anything.
++ *
++ *   setCoordinator({ email, on: true, teaches })   gives it, for the whole of the administrator's district
++ *   setCoordinator({ email, on: false })           takes it away
++ *
++ * `teaches` is said each time a role is given: true for a teacher who stays one (their sign-in is not touched), false
++ * for a person who does not teach, whose staff record is then not a teacher's. Some schools only is not offered yet.
++ *
++ * The staff record, the check that they have no class, and the line in the administrators' record are one transaction:
++ * the role is never given or taken with no record of it. The sign-in accounts come after it. If that part fails the
++ * answer is an error, and asking again finishes it.
++ *
++ * Nobody is a teacher and a coordinator who does not teach at once: anyone who has an account, or whose staff record was
++ * a teacher's, starts an hour and five minutes later, and never sooner than an earlier giving said.
++ */
++
++const { getAuth } = require("firebase-admin/auth");
++const { FieldValue, getFirestore } = require("firebase-admin/firestore");
++const { onCall, HttpsError } = require("firebase-functions/v2/https");
++
++const authLib = require("./lib/auth");
++const { withCallerDistrict } = require("./lib/districtRequest");
++const { districtStampFor } = require("./lib/districtStamp");
++const { CLASS_COLLECTION, assignClaims, requireRootAdmin, translateAuthError } = require("./functionsCommon");
++
++const NOT_ON_YET = "The coordinator's role is not on yet.";
++const NOT_A_COORDINATOR = "This person is not a coordinator.";
++/**
++ * Added to HOUR_AFTER_TEACHING_MS. The hour is counted from the write of the record, and the labels come off after it in
++ * the same request: a sign-in renewed in between is good for that much longer. A request never lasts this long.
++ */
++const LABELS_COME_OFF_WITHIN_MS = 5 * 60 * 1000;
++/** What the administrator is told, for each reason coordinatorAppointmentProblem can give this function. */
++const PROBLEMS = Object.freeze({
++  no_district: ["permission-denied", "Your account is not assigned to a district."],
++  an_administrator: ["failed-precondition", "That person is an administrator. An administrator cannot also be a coordinator."],
++  a_students_address: ["failed-precondition", "That address is a student's. A coordinator needs a staff address."],
++  another_districts_staff: ["permission-denied", "That record belongs to another district."],
++  not_a_teacher: ["failed-precondition", "That person is not an active teacher. Say that they do not teach, or add them as a teacher first."],
++  still_has_classes: ["failed-precondition", "That person still teaches a class. Give their classes to another teacher first, or say that they teach."],
++});
++const refusalFor = (problem) => {
++  const [code, message] = PROBLEMS[problem] ?? ["invalid-argument", "That coordinator's role cannot be given."];
++  return new HttpsError(code, message);
++};
++
++/** An account as the sign-in service has it, or null when it has none. */
++async function orNobody(looked) {
++  try {
++    return await looked;
++  } catch (error) {
++    if (error?.code === "auth/user-not-found") return null;
++    throw error;
++  }
++}
++
++/** A person's sign-in accounts: the one with their address, and the one their staff record names when that is another. */
++async function accountsOf(email, namedUid) {
++  const byAddress = await orNobody(getAuth().getUserByEmail(email));
++  const isNamed = typeof namedUid === "string" && namedUid !== "" && namedUid !== byAddress?.uid;
++  const named = isNamed ? await orNobody(getAuth().getUser(namedUid)) : null;
++  return [byAddress, named].filter(Boolean);
++}
++
++/** The labels of what they were are taken off at once, and the next sign-in is given its own. */
++async function endSignIn({ uid }) {
++  await assignClaims(uid, {});
++  await getAuth().revokeRefreshTokens(uid);
++}
++
++exports.setCoordinator = onCall(withCallerDistrict("setCoordinator", async (request) => {
++  const actor = await requireRootAdmin(request);
++  const role = await import("./shared/coordinatorRole.mjs");
++  if (role.coordinatorSwitches().giveRole !== true) throw new HttpsError("failed-precondition", NOT_ON_YET);
++
++  let email;
++  try {
++    email = authLib.normalizeEmail(request.data?.email);
++  } catch (error) {
++    throw translateAuthError(error);
++  }
++  const { on, teaches } = request.data;
++  if (typeof on !== "boolean") throw new HttpsError("invalid-argument", "Say whether the role is given or taken away.");
++  if (on && typeof teaches !== "boolean") throw new HttpsError("invalid-argument", "Say whether this person teaches.");
++
++  const { accountDistrictId, requestDistrict } = await import("./shared/districtTenancy.mjs");
++  const { DISTRICT_ADMIN_LABEL, isPlatformAdminEmail, staffRolesOf } = await import("./shared/platformRoles.mjs");
++  const district = requestDistrict(request.auth);
++  const db = getFirestore();
++  const stamp = await districtStampFor(request.auth);
++  const ref = db.collection(authLib.TEACHER_COLLECTION).doc(email);
++  const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
++
++  const done = await db.runTransaction(async (transaction) => {
++    const [snapshot, student, classes] = [
++      await transaction.get(ref),
++      await transaction.get(db.collection(authLib.DIRECTORY_COLLECTION).doc(email)),
++      await transaction.get(db.collection(CLASS_COLLECTION).where("teacherOfRecord", "==", email)),
++    ];
++    const record = snapshot.exists ? snapshot.data() : null;
++    // A record with no label is the current district's, never the asking administrator's because it says nothing.
++    if (record && accountDistrictId(record) !== district) throw refusalFor("another_districts_staff");
++    const before = record?.[role.COORDINATOR_FIELD] ?? null;
++    const accounts = await accountsOf(email, record?.uid);
++    const oneIsA = (kind) => accounts.some((account) => account.customClaims?.role === kind);
++
++    let change;
++    if (on) {
++      const problem = role.coordinatorAppointmentProblem({
++        district, record, teaches, isStudentAddress: student.exists || oneIsA("student"),
++        isAdministrator: authLib.isRootAdminEmail(email) || isPlatformAdminEmail(email) || staffRolesOf(record).includes(DISTRICT_ADMIN_LABEL),
++        classesTaught: classes.docs.filter((entry) => entry.data()?.status !== "archived").length,
++      });
++      if (problem) throw refusalFor(problem);
++      const wasATeacher = Boolean(record) && record.active !== false;
++      const waits = !teaches && (accounts.length > 0 || Boolean(record?.uid) || wasATeacher);
++      change = role.coordinatorAppointment({ teaches, hasSignedInAsTeacher: waits, nowMs: Date.now() + (waits ? LABELS_COME_OFF_WITHIN_MS : 0) });
++      if (!teaches) {
++        const given = change[role.COORDINATOR_FIELD];
++        // Asked again for one who already does not teach, and whose labels are off: the hour is not begun again.
++        const waiting = role.isCoordinatorWhoDoesNotTeach(record) && !oneIsA("teacher") ? role.coordinatorOf(record)?.startsAtMs : null;
++        given.startsAtMs = waiting ?? Math.max(given.startsAtMs, Number(before?.startsAtMs) || 0);
++      }
++    } else {
++      // One already taken away may be asked for again: it finishes a sign-in account that was not reached.
++      if (!before) throw new HttpsError("failed-precondition", NOT_A_COORDINATOR);
++      change = role.coordinatorRemoval();
++    }
++    transaction.set(ref, stamp(ref, {
++      email, ...change, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid,
++    }, { stored: snapshot }), { merge: true });
++    transaction.set(auditRef, stamp(auditRef, {
++      actorUid: actor.uid, actorEmail: actor.email, action: on ? "coordinator_role_given" : "coordinator_role_taken", target: email,
++      details: on ? { teaches, sees: change[role.COORDINATOR_FIELD].sees, startsAtMs: change[role.COORDINATOR_FIELD].startsAtMs } : { taught: record.active !== false, alreadyTaken: before.on !== true },
++      createdAt: FieldValue.serverTimestamp(),
++    }));
++    return { startsAtMs: on ? change[role.COORDINATOR_FIELD].startsAtMs : null, accounts, signInEnds: on ? !teaches : record.active === false };
++  });
++
++  // A teacher who stays one keeps their sign-in as it is.
++  if (done.signInEnds) {
++    for (const account of done.accounts) {
++      // Only the account with their own address may sign in again.
++      if (on && account.disabled && account.email === email) await getAuth().updateUser(account.uid, { disabled: false }); // eslint-disable-line no-await-in-loop
++      await endSignIn(account); // eslint-disable-line no-await-in-loop
++    }
++  }
++  return { email, on, ...(on ? { teaches, startsAtMs: done.startsAtMs } : {}) };
++}));
+diff --git a/functions/index.js b/functions/index.js
+index 44f18e87f0..6c22e95074 100644
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -81,4 +81,5 @@ Object.assign(
+   require("./parentNoticeFunctions"),
+   require("./lessonImportFunctions"),
+   require("./teachingSettingsFunctions"),
++  require("./coordinatorFunctions"),
+ );
+diff --git a/functions/shared/rolePolicy.mjs b/functions/shared/rolePolicy.mjs
+index 346a9e5be2..f7763cbe2f 100644
+--- a/functions/shared/rolePolicy.mjs
++++ b/functions/shared/rolePolicy.mjs
+@@ -89,6 +89,8 @@ export const ADMIN_ONLY_OPERATIONS = /* @__PURE__ */ Object.freeze([
+   'assignStudentToTeacher',
+   'setTeacherAccess',
+   'setAssignmentRepairerAccess',
++  // The coordinator's role (coordinatorFunctions.js), refused while its switch is off.
++  'setCoordinator',
+   'saveClass',
+   'setClassStatus',
+   'migrateClassesFromPeriods',
+diff --git a/tests/integration/callableBoundaries/setCoordinator.test.mjs b/tests/integration/callableBoundaries/setCoordinator.test.mjs
+new file mode 100644
+index 0000000000..42987d9c80
+--- /dev/null
++++ b/tests/integration/callableBoundaries/setCoordinator.test.mjs
+@@ -0,0 +1,267 @@
++/*
++ * GIVING AND TAKING A COORDINATOR'S ROLE (functions/coordinatorFunctions.js), with real sign-ins over HTTP and the real
++ * database and sign-in accounts of the emulators.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ *   - as shipped (the switch off) the administrator is refused, and nothing is read further or written;
++ *   - on, everyone but today's administrator is refused, and nothing is written;
++ *   - given: the staff record, one line in the administrators' record, and no other document; a sign-in that was a
++ *     teacher's loses its labels and is an hour from being a coordinator's;
++ *   - refused, with nothing written: an administrator, a student's address, another district's staff, one who has a
++ *     class, a "teacher" who is not one;
++ *   - asked again after only part was done, it finishes, and never starts the role sooner; every account of the person ends;
++ *   - taken: the role is off, they are not made a teacher, and the labels are off the account.
++ * Made-up people only.
++ */
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { COORDINATOR_FIELD, HOUR_AFTER_TEACHING_MS, coordinatorClaims, coordinatorSignInOf, standInCoordinatorSwitchesForTest } from '../../../functions/shared/coordinatorRole.mjs';
++import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { standInPlatformAdminEmailsForTest } from '../../../functions/shared/platformRoles.mjs';
++import { withSecondDistrict } from '../../platform/helpers/knownDistricts.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++
++const { NOTHING_CHANGED, adminAuth, changesBetween, db, projectSnapshot, refusalOf, shutdown, signedIn } = await import('./callableHost.mjs');
++
++const HERE = resolveDistrictProfile().id;
++const THERE = 'a-second-district';
++const NEW = 'set-coordinator.new@example.test';
++const TEACHER = 'set-coordinator.teacher@example.test';
++const BUSY = 'set-coordinator.busy@example.test';
++const ELSEWHERE = 'set-coordinator.elsewhere@example.test';
++const STUDENT = 'set-coordinator.student@example.test';
++const PEOPLE = [NEW, TEACHER, BUSY, ELSEWHERE, STUDENT, ROOT_ADMIN_EMAIL];
++const staff = db.collection('teacherDirectory');
++const recordOf = async (email) => (await staff.doc(email).get()).data();
++const audit = async () => (await db.collection('adminAuditLog').where('target', 'in', PEOPLE).get()).docs.map((entry) => entry.data());
++const clear = async () => {
++  for (const email of PEOPLE) await staff.doc(email).delete(); // eslint-disable-line no-await-in-loop
++  for (const entry of (await db.collection('adminAuditLog').where('target', 'in', PEOPLE).get()).docs) await entry.ref.delete(); // eslint-disable-line no-await-in-loop
++};
++const removeAccount = (email) => adminAuth.getUserByEmail(email).then((user) => adminAuth.deleteUser(user.uid), () => null);
++const labelsOf = async (uid) => (await adminAuth.getUser(uid)).customClaims ?? {};
++
++let administrator;
++let teacher;
++let undoDistricts;
++/** An hour and five minutes: the labels come off a moment after the record is written, and a sign-in renewed in between lasts that much longer. */
++const WAIT_MS = HOUR_AFTER_TEACHING_MS + 5 * 60 * 1000;
++const inAnHour = (ms, asked) => ms >= asked + WAIT_MS && ms <= Date.now() + WAIT_MS;
++/** Asks with the role's switch on. */
++const ask = async (data, who = administrator, giveRole = true) => {
++  const undo = standInCoordinatorSwitchesForTest({ giveRole });
++  try { return await who.call('setCoordinator', data); } finally { undo(); }
++};
++/** Asks, expects a refusal in these words, and that nothing in the project changed. */
++const refused = async (data, { code, says }, who, giveRole) => {
++  const before_ = await projectSnapshot();
++  const refusal = await refusalOf(ask(data, who, giveRole));
++  assert.equal(refusal?.code, `functions/${code}`, JSON.stringify([data, refusal]));
++  assert.match(refusal.message, says);
++  assert.deepEqual(changesBetween(before_, await projectSnapshot()), NOTHING_CHANGED);
++};
++
++before(async () => {
++  undoDistricts = standInDistrictProfilesForTest({ [THERE]: { name: 'A second district', shortName: 'Second', state: 'TX' } });
++  for (const email of PEOPLE) await removeAccount(email); // eslint-disable-line no-await-in-loop
++  administrator = await signedIn({ label: 'administrator', email: ROOT_ADMIN_EMAIL, claims: { role: 'teacher', admin: true, rootAdmin: true, district: HERE } });
++  await db.collection('classes').doc('set-coordinator-class').set({ name: 'Period 1', status: 'active', teacherOfRecord: BUSY, district: HERE });
++  await db.collection('classes').doc('set-coordinator-old-class').set({ name: 'Period 2', status: 'archived', teacherOfRecord: TEACHER, district: HERE });
++  await db.collection('studentDirectory').doc(STUDENT).set({ email: STUDENT, studentId: 'set-coordinator-s', district: HERE });
++});
++beforeEach(async () => {
++  await clear();
++  await removeAccount(TEACHER);
++  await staff.doc(TEACHER).set({ email: TEACHER, active: true, displayName: 'A Made-Up Teacher', district: HERE });
++  await staff.doc(BUSY).set({ email: BUSY, active: true, district: HERE });
++  await staff.doc(ELSEWHERE).set({ email: ELSEWHERE, active: true, district: THERE });
++  teacher = await signedIn({ label: 'teacher', email: TEACHER, claims: { role: 'teacher', assignmentRepairer: true, district: HERE } });
++  await staff.doc(TEACHER).set({ uid: teacher.uid }, { merge: true });
++});
++after(async () => {
++  await clear();
++  for (const id of ['set-coordinator-class', 'set-coordinator-old-class']) await db.collection('classes').doc(id).delete(); // eslint-disable-line no-await-in-loop
++  await db.collection('studentDirectory').doc(STUDENT).delete();
++  for (const email of PEOPLE) await removeAccount(email); // eslint-disable-line no-await-in-loop
++  undoDistricts();
++  await shutdown();
++});
++
++test('as shipped the administrator is refused: the role is not on yet', () => refused({ email: NEW, on: true, teaches: false }, { code: 'failed-precondition', says: /not on yet/ }, administrator, false));
++
++test('only today\'s administrator may ask, whatever a sign-in says', async () => {
++  const only = { code: 'permission-denied', says: /root administrator/ };
++  await refused({ email: NEW, on: true, teaches: false }, only, teacher);
++  // Where a coordinator's sign-in is held to its own short list (functions/lib/narrowSignIn.js, once the hook that asks it
++  // is in), that refuses a coordinator before this function is reached. Either way: refused, and nothing written.
++  const orByTheirList = { ...only, says: /root administrator|Your sign-in is a coordinator's/ };
++  for (const [label, claims] of Object.entries({
++    student: { role: 'student', studentId: 's-1', district: HERE },
++    coordinator: { ...coordinatorClaims(), district: HERE },
++    'district administrator': { role: 'teacher', districtAdmin: true, district: HERE },
++  })) {
++    const account = await signedIn({ label, email: `set-coordinator.asks.${label.replace(' ', '-')}@example.test`, claims }); // eslint-disable-line no-await-in-loop
++    try { await refused({ email: NEW, on: true, teaches: false }, label === 'coordinator' ? orByTheirList : only, account); } finally { await adminAuth.deleteUser(account.uid); } // eslint-disable-line no-await-in-loop
++  }
++});
++
++test('given to someone new: their staff record, one line in the administrators\' record, and nothing else', async () => {
++  const before_ = await projectSnapshot();
++  const answer = await ask({ email: ` ${NEW.toUpperCase()} `, on: true, teaches: false });
++  assert.deepEqual({ ...answer, startsAtMs: 0 }, { email: NEW, on: true, teaches: false, startsAtMs: 0 });
++  const record = await recordOf(NEW);
++  assert.deepEqual([record.active, record.district, record.updatedBy], [false, HERE, administrator.uid]);
++  assert.deepEqual(record[COORDINATOR_FIELD], { on: true, sees: 'district', schools: [], startsAtMs: answer.startsAtMs });
++  assert.equal(coordinatorSignInOf(record, { switches: { giveRole: true } }).gives, 'coordinator', 'at once: they never signed in as a teacher');
++  const [line, ...more] = await audit();
++  assert.deepEqual(more, []);
++  assert.deepEqual([line.action, line.actorEmail, line.actorUid, line.district, line.details], ['coordinator_role_given', ROOT_ADMIN_EMAIL, administrator.uid, HERE, { teaches: false, sees: 'district', startsAtMs: answer.startsAtMs }]);
++  const { added, removed, changed } = changesBetween(before_, await projectSnapshot());
++  assert.deepEqual([added.map((key) => /adminAuditLog|teacherDirectory/.exec(key)?.[0] ?? key).sort(), removed, changed], [['adminAuditLog', 'teacherDirectory'], [], []]);
++});
++
++test('a teacher who stops teaching: the labels come off at once, and the role starts an hour later; asked again, the hour is not begun again', async () => {
++  // The sign-in service keeps this time in whole seconds.
++  const goodSince = async () => Date.parse((await adminAuth.getUser(teacher.uid)).tokensValidAfterTime);
++  const signedInSince = await goodSince();
++  await new Promise((resolve) => { setTimeout(resolve, 1100); });
++  const asked = Date.now();
++  const answer = await ask({ email: TEACHER, on: true, teaches: false });
++  assert.ok(inAnHour(answer.startsAtMs, asked), 'an hour, and five minutes for the labels to come off');
++  const record = await recordOf(TEACHER);
++  assert.deepEqual([record.active, record.displayName], [false, 'A Made-Up Teacher']);
++  assert.deepEqual(await labelsOf(teacher.uid), {});
++  assert.ok(await goodSince() > signedInSince, 'their earlier sign-ins are ended');
++  assert.equal((await ask({ email: TEACHER, on: true, teaches: false })).startsAtMs, answer.startsAtMs);
++  // One whose access had been turned off, account and all, may sign in again.
++  await staff.doc(TEACHER).set({ active: false, [COORDINATOR_FIELD]: { on: false } }, { merge: true });
++  await adminAuth.updateUser(teacher.uid, { disabled: true });
++  assert.ok((await ask({ email: TEACHER, on: true, teaches: false })).startsAtMs >= asked + WAIT_MS);
++  assert.equal((await adminAuth.getUser(teacher.uid)).disabled, false);
++});
++
++test('a teacher whose staff record does not yet hold their sign-in waits the hour too', async () => {
++  // Nor does it name a district, as one written before records were labelled: the role is written with the district beside it.
++  await staff.doc(TEACHER).set({ email: TEACHER, active: true });
++  assert.ok((await ask({ email: TEACHER, on: true, teaches: false })).startsAtMs > Date.now());
++  assert.equal((await recordOf(TEACHER)).district, HERE);
++});
++
++test('a teacher who stays one: the role is added, and their sign-in is not touched; taken away, they still teach', async () => {
++  const labels = await labelsOf(teacher.uid);
++  await ask({ email: TEACHER, on: true, teaches: true });
++  let record = await recordOf(TEACHER);
++  assert.deepEqual([record.active, record[COORDINATOR_FIELD].on], [true, true]);
++  assert.deepEqual(await ask({ email: TEACHER, on: false }), { email: TEACHER, on: false });
++  record = await recordOf(TEACHER);
++  assert.deepEqual([record.active, record[COORDINATOR_FIELD].on], [true, false]);
++  assert.deepEqual(await labelsOf(teacher.uid), labels);
++  assert.deepEqual((await audit()).map((line) => line.action).sort(), ['coordinator_role_given', 'coordinator_role_taken']);
++});
++
++const startOf = async (email) => (await recordOf(email))[COORDINATOR_FIELD].startsAtMs;
++
++test('asked again when the labels were never taken off: they are now, and the hour is counted from now', async () => {
++  const real = adminAuth.setCustomUserClaims;
++  adminAuth.setCustomUserClaims = async () => { throw new Error('the sign-in service is down'); };
++  try { assert.ok(await refusalOf(ask({ email: TEACHER, on: true, teaches: false })), 'the administrator is told it failed'); } finally { adminAuth.setCustomUserClaims = real; }
++  assert.equal((await labelsOf(teacher.uid)).role, 'teacher');
++  await staff.doc(TEACHER).set({ [COORDINATOR_FIELD]: { startsAtMs: 1 } }, { merge: true });
++  const asked = Date.now();
++  assert.ok(inAnHour((await ask({ email: TEACHER, on: true, teaches: false })).startsAtMs, asked));
++  assert.deepEqual(await labelsOf(teacher.uid), {});
++});
++
++test('the account the staff record names is ended too, when it is not the one with their address', async () => {
++  const labels = await labelsOf(teacher.uid);
++  const moved = 'set-coordinator.moved@example.test';
++  await adminAuth.updateUser(teacher.uid, { email: moved });
++  const other = await signedIn({ label: 'same-address', email: TEACHER, claims: labels });
++  try {
++    for (const on of [true, false]) {
++      await adminAuth.setCustomUserClaims(teacher.uid, labels); // eslint-disable-line no-await-in-loop
++      await adminAuth.setCustomUserClaims(other.uid, labels); // eslint-disable-line no-await-in-loop
++      await adminAuth.updateUser(teacher.uid, { disabled: true }); // eslint-disable-line no-await-in-loop
++      await ask({ email: TEACHER, on, ...(on ? { teaches: false } : {}) }); // eslint-disable-line no-await-in-loop
++      assert.deepEqual([await labelsOf(teacher.uid), await labelsOf(other.uid)], [{}, {}], `on: ${on}`); // eslint-disable-line no-await-in-loop
++      assert.equal((await adminAuth.getUser(teacher.uid)).disabled, true, 'an account with another address is not opened'); // eslint-disable-line no-await-in-loop
++    }
++    // With the address's own account gone, the named one alone is enough to wait the hour, and to be seen as a student's.
++    await adminAuth.deleteUser(other.uid);
++    await staff.doc(TEACHER).set({ email: TEACHER, active: false, uid: 'an-account-that-is-gone', district: HERE });
++    const asked = Date.now();
++    assert.ok(inAnHour((await ask({ email: TEACHER, on: true, teaches: false })).startsAtMs, asked));
++    await staff.doc(TEACHER).set({ email: TEACHER, active: false, uid: teacher.uid, district: HERE });
++    await adminAuth.setCustomUserClaims(teacher.uid, { role: 'student', studentId: 's-3', district: HERE });
++    await refused({ email: TEACHER, on: true, teaches: false }, { code: 'failed-precondition', says: /is a student's/ });
++  } finally {
++    await adminAuth.deleteUser(teacher.uid);
++    await adminAuth.deleteUser(other.uid).catch(() => {});
++  }
++});
++
++test('given, taken and given again: never sooner than it was to start, and an hour for anyone with an account', async () => {
++  // No account and no sign-in on record: only the staff record says they were a teacher.
++  await staff.doc(NEW).set({ email: NEW, active: true, district: HERE });
++  const asked = Date.now();
++  const first = (await ask({ email: NEW, on: true, teaches: false })).startsAtMs;
++  assert.ok(inAnHour(first, asked));
++  await ask({ email: NEW, on: false });
++  assert.equal((await ask({ email: NEW, on: true, teaches: false })).startsAtMs, first);
++  assert.equal(await startOf(NEW), first);
++  // An account and no sign-in on record, the start already gone by.
++  await staff.doc(TEACHER).set({ email: TEACHER, active: true, district: HERE });
++  await ask({ email: TEACHER, on: true, teaches: false });
++  await ask({ email: TEACHER, on: false });
++  await staff.doc(TEACHER).set({ [COORDINATOR_FIELD]: { startsAtMs: 1 } }, { merge: true });
++  const again = Date.now();
++  assert.ok(inAnHour((await ask({ email: TEACHER, on: true, teaches: false })).startsAtMs, again));
++  // One who teaches keeps their sign-in, so nothing is waited for; once they stop teaching, the hour is.
++  await staff.doc(TEACHER).set({ active: true, [COORDINATOR_FIELD]: { on: false } }, { merge: true });
++  assert.ok((await ask({ email: TEACHER, on: true, teaches: true })).startsAtMs <= Date.now());
++  const stops = Date.now();
++  assert.ok(inAnHour((await ask({ email: TEACHER, on: true, teaches: false })).startsAtMs, stops));
++});
++
++test('an administrator of a district is not made a coordinator, teaching or not', async () => {
++  await staff.doc(TEACHER).set({ roles: ['districtAdmin'] }, { merge: true });
++  for (const teaches of [true, false]) await refused({ email: TEACHER, on: true, teaches }, { code: 'failed-precondition', says: /is an administrator/ }); // eslint-disable-line no-await-in-loop
++});
++
++test('taken from one who does not teach: not a teacher, and no label is left on the account; asked again it finishes', async () => {
++  await ask({ email: TEACHER, on: true, teaches: false });
++  for (const alreadyTaken of [false, true]) {
++    await adminAuth.setCustomUserClaims(teacher.uid, { ...coordinatorClaims(), district: HERE }); // eslint-disable-line no-await-in-loop
++    await ask({ email: TEACHER, on: false }); // eslint-disable-line no-await-in-loop
++    const record = await recordOf(TEACHER); // eslint-disable-line no-await-in-loop
++    assert.deepEqual([record.active, record[COORDINATOR_FIELD].on], [false, false]);
++    assert.deepEqual(await labelsOf(teacher.uid), {}); // eslint-disable-line no-await-in-loop
++    assert.ok((await audit()).some((line) => line.action === 'coordinator_role_taken' && line.details.taught === false && line.details.alreadyTaken === alreadyTaken)); // eslint-disable-line no-await-in-loop
++  }
++});
++
++test('refused, and nothing is written', async () => {
++  const not = { teaches: false, on: true };
++  await refused({ email: ROOT_ADMIN_EMAIL, ...not }, { code: 'failed-precondition', says: /is an administrator/ });
++  await refused({ email: ROOT_ADMIN_EMAIL, on: true, teaches: true }, { code: 'failed-precondition', says: /is an administrator/ });
++  const undoList = standInPlatformAdminEmailsForTest([NEW]);
++  try { await refused({ email: NEW, ...not }, { code: 'failed-precondition', says: /is an administrator/ }); } finally { undoList(); }
++  await refused({ email: STUDENT, ...not }, { code: 'failed-precondition', says: /is a student's/ });
++  await refused({ email: ELSEWHERE, ...not }, { code: 'permission-denied', says: /another district/ });
++  await refused({ email: ELSEWHERE, on: false }, { code: 'permission-denied', says: /another district/ });
++  await refused({ email: BUSY, ...not }, { code: 'failed-precondition', says: /still teaches a class/ });
++  await refused({ email: NEW, on: true, teaches: true }, { code: 'failed-precondition', says: /not an active teacher/ });
++  await refused({ email: TEACHER, on: false }, { code: 'failed-precondition', says: /not a coordinator/ });
++  await refused({ email: NEW, on: true }, { code: 'invalid-argument', says: /whether this person teaches/ });
++  await refused({ email: NEW, teaches: false }, { code: 'invalid-argument', says: /given or taken away/ });
++  await refused({ email: 'no address', ...not }, { code: 'invalid-argument', says: /./ });
++  // A staff record that names no district, once a second district is open: nobody's to take by saying nothing.
++  await staff.doc(TEACHER).set({ email: TEACHER, active: true });
++  await withSecondDistrict(() => refused({ email: TEACHER, ...not }, { code: 'permission-denied', says: /not assigned to a district/ }));
++  // A student's sign-in whose address is not in the student directory.
++  const student = await signedIn({ label: 'student', email: NEW, claims: { role: 'student', studentId: 's-2', district: HERE } });
++  try { await refused({ email: NEW, ...not }, { code: 'failed-precondition', says: /is a student's/ }); } finally { await adminAuth.deleteUser(student.uid); }
++});
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 8cd5cc32af..2b99faf262 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -6864,6 +6864,59 @@
+       },
+       "class": "onlyAdministrator"
+     },
++    "setCoordinator": {
++      "module": "coordinatorFunctions.js",
++      "takes": [
++        "email"
++      ],
++      "control": "administrator",
++      "teacher": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "student": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "administrator": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerTeacher": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerStudent": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "class": "refusedToAll"
++    },
+     "setDisciplineIncidentDetail": {
+       "module": "disciplineFunctions.js",
+       "takes": [
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index fbc2cf4a2d..3ae9254c69 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -458,6 +458,8 @@ export const CALLABLES = Object.freeze({
+   setStudentAccountStatus: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student, active: false }), ...ADMIN_TOOL }) },
+   setTeacherAccess: { module: 'accountsFunctions.js', ...drive({ takes: ['email'], data: (A) => ({ email: A.secondTeacherEmail, active: false }), ...ADMIN_TOOL }) },
+   setAssignmentRepairerAccess: { module: 'accountsFunctions.js', ...drive({ takes: ['email'], data: (A) => ({ email: A.secondTeacherEmail, enabled: true }), ...ADMIN_TOOL }) },
++  // Behind COORDINATOR_SWITCHES.giveRole, off as shipped; the runner turns it on, so the administrator's check is what is measured.
++  setCoordinator: { module: 'coordinatorFunctions.js', ...drive({ takes: ['email'], data: (A) => ({ email: A.secondTeacherEmail, on: true, teaches: true }), ...ADMIN_TOOL }) },
+   permanentlyDeleteStudent: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.doomedStudent, confirmation: `DELETE ${A.doomedStudent}` }), ...ADMIN_TOOL }) },
+   combineStudentAccounts: { module: 'accountsFunctions.js', ...drive({
+     takes: ['keepStudentId', 'retireStudentId'],
+diff --git a/tests/integration/callableIsolation/callableIsolationRunner.mjs b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+index d71b895b4d..9df716f2c3 100644
+--- a/tests/integration/callableIsolation/callableIsolationRunner.mjs
++++ b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+@@ -37,6 +37,8 @@ process.env.LINK_ENCRYPTION_KEY ||= 'ab'.repeat(32);
+ // class. Here it is on: whose class it is, is what this measures.
+ globalThis.__TEACHING_SETTINGS__ = true;
+ const host = await import('../callableBoundaries/callableHost.mjs');
++// The coordinator's role, off as shipped, for the same reason: who may give it is what this measures.
++(await import('../../../functions/shared/coordinatorRole.mjs')).standInCoordinatorSwitchesForTest({ giveRole: true });
+ installTouchCounter(host.repo);
+ const { Timestamp } = (await import('node:module')).createRequire(`${host.repo}/functions/package.json`)('firebase-admin/firestore');
+ 
+diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+index 3ee85df141..78d5123d88 100644
+--- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
++++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+@@ -5532,6 +5532,64 @@
+         }
+       }
+     },
++    "setCoordinator": {
++      "module": "coordinatorFunctions.js",
++      "audience": "administrator",
++      "refused": {
++        "signedOut": {
++          "outcome": "refused: unauthenticated",
++          "kind": "signedOut",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "teacher": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "student": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "administrator": {
++          "outcome": "refused: permission-denied",
++          "kind": "relationship",
++          "reads": 3,
++          "writes": 0,
++          "auth": 0,
++          "touched": [
++            "get studentDirectory/{id}",
++            "get teacherDirectory/{id}",
++            "query classes where teacherOfRecord EQUAL {value}"
++          ]
++        },
++        "ownerTeacher": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "ownerStudent": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        }
++      }
++    },
+     "setDisciplineIncidentDetail": {
+       "module": "disciplineFunctions.js",
+       "audience": "teacher",
+diff --git a/tests/platform/callableIsolationCoverage.test.mjs b/tests/platform/callableIsolationCoverage.test.mjs
+index eb62c448cf..10e320c49b 100644
+--- a/tests/platform/callableIsolationCoverage.test.mjs
++++ b/tests/platform/callableIsolationCoverage.test.mjs
+@@ -23,7 +23,7 @@ const DEPLOYED = listDeployableFunctions().functions.filter(({ trigger }) => tri
+ // Where each callable is defined: `exports.NAME =` in a domain module, or a
+ // `NAME = onCall(` the section entry gathers. The first module in this order
+ // that defines it (platformEntry.js re-exports two of classroomFunctions.js).
+-const ORDER = ['accountsFunctions.js', 'authoringFunctions.js', 'classroomFunctions.js', 'disciplineFunctions.js', 'gradingFunctions.js',
++const ORDER = ['accountsFunctions.js', 'authoringFunctions.js', 'classroomFunctions.js', 'coordinatorFunctions.js', 'disciplineFunctions.js', 'gradingFunctions.js',
+   'lessonImportFunctions.js', 'liveChallengeFunctions.js', 'mathPathFunctions.js', 'parentNoticeFunctions.js', 'platformFunctions.js', 'rewardsFunctions.js',
+   'teachingSettingsFunctions.js', 'testCycleFunctions.js', 'entry.js', 'classroomSectionEntry.js'];
+ const SOURCES = Object.fromEntries(readdirSync(new URL('../../functions/', import.meta.url)).filter((file) => ORDER.includes(file))
+diff --git a/tests/platform/districtRequest.test.mjs b/tests/platform/districtRequest.test.mjs
+index 842eed4c1e..d85d633441 100644
+--- a/tests/platform/districtRequest.test.mjs
++++ b/tests/platform/districtRequest.test.mjs
+@@ -438,7 +438,7 @@ test('two requests at once are kept apart; a nested call keeps the outer request
+ });
+ 
+ /** The modules whose functions run under the wrapper (tests/platform/districtRequestCoverage.test.mjs names the functions). */
+-const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/lessonImportFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/teachingSettingsFunctions.js', 'functions/testCycleFunctions.js',
++const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/coordinatorFunctions.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/lessonImportFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/teachingSettingsFunctions.js', 'functions/testCycleFunctions.js',
+   // Wraps nothing: it hands the PIN sign-in its district decision, which the wrapper keeps
+   // (piece 3 of docs/plans/2026-12-11-callers-district-design.md).
+   'functions/lib/districtSignIn.js',
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index c67abf8207..82a08ff0e0 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -53,6 +53,8 @@ export const WRAPPED = Object.freeze([
+   'repairAssignmentQuestionWithAI',
+   // functions/lessonImportFunctions.js: three callables and the daily purge (Create from my lesson, first slice).
+   'discardLessonImport', 'draftAssignmentFromLesson', 'purgeExpiredLessonImports', 'startLessonImport',
++  // functions/coordinatorFunctions.js: one callable (gives and takes a coordinator's role).
++  'setCoordinator',
+   // functions/teachingSettingsFunctions.js: two callables (a teacher's starting values for a new lesson; the built-in AI's proposals for them),
+   // the trigger that writes a class's rules onto a lesson given to it, and the one that gives late points back
+   // when a student's plan gives them more time.
+@@ -193,7 +195,8 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 262, wrapped: 262 },
++    // 262 until setCoordinator (functions/coordinatorFunctions.js).
++    callable: { functions: 263, wrapped: 263 },
+     event: { functions: 12, wrapped: 11 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtSignInClaims.test.mjs b/tests/platform/districtSignInClaims.test.mjs
+index 69176d4f1c..4fe6043b39 100644
+--- a/tests/platform/districtSignInClaims.test.mjs
++++ b/tests/platform/districtSignInClaims.test.mjs
+@@ -213,7 +213,8 @@ test('every caller hands assignClaims the account\'s own record, or clears the a
+       return { file, call: code.slice(match.index, end + 1).replace(/\s+/g, ' ') };
+     });
+   });
+-  assert.equal(calls.length, 11, `the claim-writing calls of the backend:\n${calls.map((entry) => `${entry.file}: ${entry.call}`).join('\n')}`);
++  // 11 until setCoordinator (functions/coordinatorFunctions.js), which adds one: it clears the labels of what a person was.
++  assert.equal(calls.length, 12, `the claim-writing calls of the backend:\n${calls.map((entry) => `${entry.file}: ${entry.call}`).join('\n')}`);
+   const clearing = calls.filter((entry) => /^assignClaims\(uid, \{\}\)$/.test(entry.call));
+   // A platform administrator's labels (resolveSignedInRole, behind issueRoleClaims): exactly { platformAdmin: true },
+   // which signInClaims hands back with no district (platformRoles.test.mjs). Exactly one such call, in one file.
+@@ -221,7 +222,8 @@ test('every caller hands assignClaims the account\'s own record, or clears the a
+   assert.deepEqual(platform.map((entry) => entry.file), ['functions/accountsFunctions.js'], 'the platform administrator\'s one sign-in path');
+   // `decided`: a student's own roster row as its class decides it (studentRecordFromClass, the lead's ruling on R2).
+   const withRecord = calls.filter((entry) => /, (?:record|decided|staffRecord|existing\.data\(\) \?\? null|snapshot\.data\(\) \?\? null)\)$/.test(entry.call));
+-  assert.equal(clearing.length, 2, 'unlinking a Google account, and switching a teacher off');
++  // 2 until setCoordinator.
++  assert.equal(clearing.length, 3, 'unlinking a Google account, switching a teacher off, and giving or taking a coordinator\'s role');
+   assert.deepEqual(calls.filter((entry) => !clearing.includes(entry) && !withRecord.includes(entry) && !platform.includes(entry)), [], 'a call that writes claims without the account\'s record would give every account the current district');
+   assert.equal(count(codeOf('functions/accountsFunctions.js'), /\bmintSignInToken\(uid, claims, record\)/g), 1, 'the PIN token carries what the account was given');
+ });
+diff --git a/tests/platform/districtStampStoredUnmerged.test.mjs b/tests/platform/districtStampStoredUnmerged.test.mjs
+index d615cf9f69..0d30114920 100644
+--- a/tests/platform/districtStampStoredUnmerged.test.mjs
++++ b/tests/platform/districtStampStoredUnmerged.test.mjs
+@@ -87,6 +87,8 @@ const NOT_HELD_UNMERGED = Object.freeze({
+   "functions/liveChallengeFunctions.js :: db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id)": [{ count: 1, kind: 'none', who: 'named' }],
+   "functions/liveChallengeFunctions.js :: privateRef": [{ count: 1, kind: 'new' }],
+   "functions/liveChallengeFunctions.js :: privateRef.collection(\"players\").doc(player.studentId)": [{ count: 1, kind: 'new' }],
++  // The line in the administrators' record of a coordinator's role given or taken (setCoordinator): a new one each time.
++  "functions/coordinatorFunctions.js :: auditRef": [{ count: 1, kind: 'new' }],
+   "functions/liveChallengeFunctions.js :: privateRef.collection(\"rounds\").doc(String(roundIndex))": [{ count: 1, kind: 'under', parent: "liveChallengePrivate/{roomId}", parentHeld: 'same-transaction' }],
+   "functions/liveChallengeFunctions.js :: ref": [{ count: 1, kind: 'new' }, { count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'no' }],
+   "functions/liveChallengeFunctions.js :: reportRef": [{ count: 1, kind: 'none', who: 'named' }],
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 44e3fc7cce..4c30ac3e51 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -253,6 +253,8 @@ const WIRED = Object.freeze({
+   'functions/shared/latePassStore.mjs': ['latePassUses', 'latePassClassPolicies'],
+   'functions/shared/latePassBonus.mjs': ['classPointAccounts'],
+   'functions/shared/rewardGrantStore.mjs': ['rewardGrants'],
++  // A coordinator's role given or taken: the staff record and its line in the administrators' record.
++  'functions/coordinatorFunctions.js': ['teacherDirectory', 'adminAuditLog'],
+   // The smaller writers: entry points, libraries and stores.
+   'functions/entry.js': ['liveChallengeRooms', 'assignmentAiAudit'],
+   'functions/functionsCommon.js': ['adminAuditLog'],
+diff --git a/tests/platform/rolePolicy.test.mjs b/tests/platform/rolePolicy.test.mjs
+index ed86b1f49a..9f49c640fc 100644
+--- a/tests/platform/rolePolicy.test.mjs
++++ b/tests/platform/rolePolicy.test.mjs
+@@ -218,8 +218,8 @@ test('every root-admin callable in the server is declared administrative', async
+   // of the two codebases, so a callable that disappears from either scan, or
+   // loses its gate, fails here as surely as one added without being listed.
+   assert.deepEqual([...guarded, ...pathAdminCallables].sort(), [...ADMIN_ONLY_OPERATIONS].sort());
+-  // 32 in functions/ and 4 in functions-path-admin (2026-12-12); 33 with setStudentDataCaptureSwitch (2026-12-19); 34 with removeTestQuestionsFromPathBank (2026-12-23); 35 with setStudentSetupCodesSwitch (2026-12-29).
+-  assert.equal(guarded.length, 35, `root-admin callables in functions/: ${guarded.join(', ')}`);
++  // 32 in functions/ and 4 in functions-path-admin (2026-12-12); 33 with setStudentDataCaptureSwitch (2026-12-19); 34 with removeTestQuestionsFromPathBank (2026-12-23); 35 with setStudentSetupCodesSwitch (2026-12-29); 36 with setCoordinator (2026-12-30).
++  assert.equal(guarded.length, 36, `root-admin callables in functions/: ${guarded.join(', ')}`);
+   assert.equal(pathAdminCallables.length, 4, `callables in functions-path-admin: ${pathAdminCallables.join(', ')}`);
+ });
+ 
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 6e5fdde698..0ec49b75cd 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -369,7 +369,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     reverseClassPointAward reviewLateAnswers reviewRetroactiveAccommodation revokeRewardGrant runTestCycleBulkAction
+     runWeeklyPathClassroomSyncNow saveClass saveClassRewardCatalog saveClassroomCourseMapping
+     saveDisciplineSettings saveSecureExamDraft saveTeamsNoticeDefault setAssignmentOverrideStorage
+-    setAssignmentReadScope setAssignmentRepairerAccess setClassStatus setDisciplineIncidentDetail
++    setAssignmentReadScope setAssignmentRepairerAccess setClassStatus setCoordinator setDisciplineIncidentDetail
+     setFamilyMessagingMode setLatePassClassPolicy setMyCcmrPlan setMyGoal setStudentAccountStatus
+     setStudentAssignmentControls setStudentClass setStudentName setStudentPathIntervention setStudentSetupCodesSwitch
+     setStudentSisId setTeacherAccess setTeamsLongGameNotices setTeamsNoticeSwitch setTeamsSyncCategory

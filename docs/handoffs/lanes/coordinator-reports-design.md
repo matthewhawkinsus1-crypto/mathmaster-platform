@@ -2,6 +2,23 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 30 December 2026: 05 and 03 are cut on the integrator's posted end, with the auditor
+
+Base, 01 and 02: as in the entry below. Folder: `slice-patches/coordinator-role/on-d2941fbe7e47/`.
+
+| Patch | sha256 | Tree before | Tree after |
+|---|---|---|---|
+| 05 | `9e83616fd1ff` | `65252f45a2c6` | `1166082309ce` |
+| 03, not before the integrator's word | `d51ac31927b0` | `65252f45a2c6` | `46323561170a` |
+
+05 has every change its audit asked for (detail with the owner). 03 has the code lines it had; its ledger record is joined.
+
+**Ran on 01 + 02 + 05, after fresh installs:** `tests/platform` 26,199 of 26,201 (2 skipped, 0 failed); `tests/tools` 2,175 of 2,175; the callable emulator suite 218 of 218, with this piece's 12; the callable isolation suite 5 of 5; 32 of 32 breaks red; lint 0; ledger 0 in one step from `23f5bdcca`; the built site is the base's byte for byte (746 files); first load 133,820 / 629,041 / 758,593, change 0 / 0 / 0.
+
+**Ran with 03 as well:** the callable emulator suite, 222 of 222; 03's own tests 4 of 4; ledger 0 in one step from `23f5bdcca` on 03.
+
+**Not run:** the other emulator suites; any browser job; the whole unit suite with 03.
+
 ## 30 December 2026, 22:30 UTC: 01 and 02 are READY on the integrator's posted end; 05 is being cut again
 
 Base: tree `d2941fbe7e47` (commit `6899d1248` of `claude/lane-after-release-set`, then files 34 to 61 of `slice-patches/launch-trial-other-side/` as at `0efb9ca4b`), rebuilt here with that exact tree. Folder: `slice-patches/coordinator-role/on-d2941fbe7e47/`.
