@@ -5,7 +5,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | Patch | Verdict |
 | --- | --- |
 | **On `225bf1b91d64`** (tree `73912a073639`)**:** track 15, Algebra II lane, the hint on a tool question, `slice-patches/lane-t15-tool-hint/TOOL-HINT.patch` `5216d3ec26e2…`, tree `1f860ff1ff55`, branch `claude/lane-t15-hints-algebra-2` at `e42fd373be`, switch `PATH_TOOL_HINTS`, off | **TAKE WITH CHANGES:** one ledger record, and a cut for today's launch line, where it does not go on. The code is sound as it is. Then the owner's yes |
-| **On the launch line `564ac79e69c6`** (tree `544efecc0c01`)**:** reduced-choices lane, branch `claude/lane-reduced-choices` at `a0189b1ff6`, switch `REDUCED_CHOICES_KEEP_THE_RIGHT_ONE`, off**:** 1 `00a7f415b877…`, tree `741378df108a`; 2, the join with track 17, `d169af2479a6…`, on tree `83b13403f812`, after it `a71673eb066d` | **TAKE WITH CHANGES, both.** 1: with the switch on, the right choice can still be lost where a choice has two names. 2: one check is looser than it was. The exact changes are in the section, tried and green. Then the owner's yes |
+| **On the launch line `564ac79e69c6`** (tree `544efecc0c01`)**:** reduced-choices lane, branch `claude/lane-reduced-choices` at `ef93426e73`, switch `REDUCED_CHOICES_KEEP_THE_RIGHT_ONE`, off, second cuts**:** 1 `a8e07025a43a…`, tree `202ab3e94079`; 2, the join with track 17, `61e48a4400e4…`, on tree `c0c3e2158f27`, after it `d5df85618dce` | **TAKE, both, once the owner says yes** and the lane's whole suite is green. My two changes are in. Replaces `00a7f415b877` and `d169af2479a6` |
 | **Track 16, patch 3,** the same branch and commit, the same switch, off**:** synthetic division, `57b0f2aacd09…`, tree `d66d2ee672af`, over the trial `d9c4bd165ae4…`, tree `75071cbef9c5` | **TAKE, once the owner says yes** to AC12 and the lane's whole suite and browser jobs are green |
 | **Track 16, patches 1 and 2,** survey lane, branch `claude/lane-answer-checker-survey` at `60663889ef`, `slice-patches/answer-forms/`, switch `OTHER_WRITTEN_FORMS`, off**:** 1, a set or a point written another way, `ab4d7399d847…`, tree `335cb22daca2`, over the trial `5e0f884b7efd…`, tree `0d411d0630c5`; 2, the Radical Equation workspace, `383e8390786e…`, tree `6900e8d26a67`, over the trial `86a10386d649…`, tree `c152a3f797b3` | **TAKE, both, once the owner says yes** to the forms (AC1 to AC3; AC12 for 2) and the runs still owed are green. One sentence of the lane's page is not so, and it bears on the owner's question |
 | **On the whole trial,** line `3c48a26ae7` with its trial files 02 to 61 (tree `c6e8e9b791d1`)**:** top twenty, row 85, branch `claude/lane-polish-top-twenty` at `18f0496f28`**:** contacts 1d `d8d4c6695f00…`, tree `b412328a94cf`; its joined record 1d2 `58430efc9469…`, tree `4cfea409787b`; row 36 2d `6d58f8786d12…`, tree `5125a5546da3`; row 330 3d `209e40e54bd4…`, tree `265c8cc9e82f` | **1d with 1d2 and 2d: CONFIRMED, TAKE,** once the whole suite and browser jobs are green. **3d CONFIRMED;** it still waits for the owner's yes. The one byte is the measuring tool's |
@@ -620,6 +620,19 @@ Ledger from `9c9f13f819e7`: 0 on every trial tree, the trial alone too. **The su
 **The list, a first sample.** I worked 35 rows of W1 to W5 by hand from the question: each key is right, and each form it names is the same answer. The rest of the list I have not read yet.
 
 **Not run by me:** the whole suite, emulators, tests/tools for patch 1, CI's browser jobs, and the older base's marking (I marked on the trial's trees). **Owed by the lane:** the browser jobs and the two emulator suites for 1; the whole suite for 2. A stored grade is not marked again by either.
+
+### Fewer answer choices keep the right one, second cuts: TAKE, both, once the owner says yes
+
+**COVERS** branch `claude/lane-reduced-choices` at `ef93426e73`: 1 `a8e07025a43a47535b748dd0db71d7f0ab996c8313e37cd1c331fb9591155106` on `564ac79e69c6`, after it `202ab3e94079`; 2 `61e48a4400e458abe6a1065c8eced41a57bb74e39d16cb4e149a651c5da6c2e7` on 1 with track 17's third cut, tree `c0c3e2158f27`, after it `d5df85618dce`. Applied from scratch; all are the lane's trees. Ledger from `564ac79e69c6`: 0 after 1 and after 2.
+
+- **What moved is what I asked for and nothing else:** the rule reads every name a choice goes by, cuts nothing where the choices are marked themselves, and reads the three other keys; four cases more in the test; and the check in the join names the choices again, off and on.
+- **On:** the same 200,000 made-up questions, the right choice lost in none (565 before). **Off:** the same 14,187 as the base, and the built site the base's in every file.
+- With the switch on the first load grows by 18 / 585 / 585 bytes, measured here. That belongs in the owner's question when it is turned on.
+- The lane drove one number line on its rig and shows a picture. I did not drive it.
+
+**Owner, in plain words:** when a student's plan asks for fewer choices, may we keep the right answer and one other, where today we keep the first two even if neither is right?
+
+**Not run by me:** a browser, the whole suite, emulators. It is not to be turned on before track 17's module is in with patch 2.
 
 ### Fewer answer choices keep the right one: TAKE WITH CHANGES, both patches
 
