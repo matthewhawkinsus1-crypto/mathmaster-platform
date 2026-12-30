@@ -1,0 +1,1222 @@
+diff --git a/drafts/algebra2.json b/drafts/algebra2.json
+index beb51ee63..2f84e0ad0 100644
+--- a/drafts/algebra2.json
++++ b/drafts/algebra2.json
+@@ -3990,7 +3990,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.2D:v2-unrestricted-quadratic-error-analysis",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -4103,7 +4103,7 @@
+         "A single successful composition does not justify an inverse claim when the other direction can fail."
+       ],
+       "supportHints": [
+-        "Test $g(f(x))$ and remember that $\\sqrt{u^2}=|u|$."
++        "Put ${{testX}}$ into $f$, then put the result into $g$. Do you get back the number you started with?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -8174,7 +8174,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.3F:v2-three-constraint-region",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "graphing",
+@@ -8226,7 +8226,7 @@
+         "Do not stop after finding the overlap of two constraints; the third inequality can remove part of that region."
+       ],
+       "supportHints": [
+-        "For the horizontal boundary, use two points with y={{c}} and choose dashed because the inequality is strict."
++        "Which symbols include \"or equal to\"? Then test one point in all three inequalities."
+       ],
+       "generator": {
+         "parameters": {
+@@ -13295,7 +13295,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -13359,7 +13359,7 @@
+         "Do not square while the outside constant is still attached to the radical expression."
+       ],
+       "supportHints": [
+-        "The isolated right side is {{t}}; square that whole value before solving for x."
++        "Cover the root with your hand. What number must it equal to make the equation true?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -13445,7 +13445,7 @@
+             "Do not square while the radical still has an outside coefficient or added constant."
+           ],
+           "supportHints": [
+-            "Isolate the square root completely before squaring."
++            "Undo the number added or subtracted outside the root. Then undo the number multiplying the root."
+           ],
+           "generator": {
+             "parameters": {
+@@ -14667,7 +14667,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4H:v2-standard-form-critical-zeros",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -14710,7 +14710,7 @@
+         "Do not decide the interval before finding both zeros; they are the sign-change boundaries."
+       ],
+       "supportHints": [
+-        "Factor or otherwise solve the related quadratic equation first, then use the sign of an upward-opening parabola."
++        "Set the left side equal to zero and factor it. Then test a number between the two zeros."
+       ],
+       "generator": {
+         "parameters": {
+@@ -14781,7 +14781,7 @@
+             "Use the factor zeros as critical points, then include them because equality is allowed."
+           ],
+           "supportHints": [
+-            "For positive leading coefficient, the sign is negative between two distinct real roots."
++            "Which $x$ makes each factor zero? Then test a number between those two values."
+           ],
+           "generator": {
+             "parameters": {
+@@ -19360,7 +19360,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6A:v2-cube-root-negative-b-point-map",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -19458,7 +19458,7 @@
+         "Track the sign of b in the x-coordinate mapping; it reverses left and right."
+       ],
+       "supportHints": [
+-        "Divide parent input displacement by b, not multiply by b."
++        "Divide each parent input by the number inside, then shift. What did the negative sign do?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -19557,9 +19557,6 @@
+           "attemptFeedback": [
+             "Use x=h+u/b for the parent input u."
+           ],
+-          "supportHints": [
+-            "Here b=-4, so dividing parent inputs by -4 reverses their signs and shrinks their horizontal distances."
+-          ],
+           "generator": {
+             "parameters": {
+               "h": {
+@@ -19740,7 +19737,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6A:v2-cube-root-reverse-parameters",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -19833,7 +19830,7 @@
+         "Use displacement ratios from the center; do not confuse the horizontal scale factor with b itself."
+       ],
+       "supportHints": [
+-        "If horizontal distances double, then $1/|b|=2$."
++        "The center gives you $h$ and $k$. How far, across and up, is each point from its center?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -20498,7 +20495,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6B:v2-square-instead-of-cube-error",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -20571,7 +20568,7 @@
+         "Do not stop after naming the error; carry the corrected work through the final x-value."
+       ],
+       "supportHints": [
+-        "The radical index is 3, so use the third power."
++        "Look at the small number on the root. Which operation undoes that kind of root?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -20676,9 +20673,6 @@
+           "attemptFeedback": [
+             "Match the inverse operation to the radical index."
+           ],
+-          "supportHints": [
+-            "A cube root and a cube undo each other."
+-          ],
+           "generator": {
+             "parameters": {
+               "h": {
+@@ -22167,7 +22161,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6E:v2-two-case-complete",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -22273,9 +22267,6 @@
+           "attemptFeedback": [
+             "Treat the absolute-value equation as two linear equations, then solve each one carefully."
+           ],
+-          "supportHints": [
+-            "The two cases use the same linear expression with right sides +{{D}} and -{{D}}."
+-          ],
+           "generator": {
+             "parameters": {
+               "m": {
+@@ -22324,7 +22315,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6E:v2-scaled-linear-inside",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -22482,7 +22473,7 @@
+             "The two branches differ only in the sign of the isolated positive target."
+           ],
+           "supportHints": [
+-            "For |u|=D with D>0, solve u=D and u=-D."
++            "Undo the numbers outside the bars first. Then ask which two numbers are that far from zero."
+           ],
+           "generator": {
+             "parameters": {
+@@ -28740,7 +28731,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
+-      "familyVersion": 7,
++      "familyVersion": 8,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -28820,7 +28811,7 @@
+         "Repair the i² substitution first, then recompute both final components."
+       ],
+       "supportHints": [
+-        "Only the term containing i² changes sign when you replace i² by -1."
++        "What is $i$ times $i$? Put that value into the FOIL line, then combine."
+       ],
+       "generator": {
+         "parameters": {
+@@ -31186,7 +31177,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7D:v2-synthetic-sign-error-full-repair",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -31307,7 +31298,7 @@
+         "Match the synthetic number to the zero of the written divisor before doing any arithmetic."
+       ],
+       "supportHints": [
+-        "Set x-r=0. The solution r is the number entered in synthetic division."
++        "What $x$ makes the candidate divisor equal zero? Compare it with the number the student used."
+       ],
+       "generator": {
+         "parameters": {
+@@ -35900,7 +35891,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.8A:v2-quadratic-choice-error-full-repair",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -36023,7 +36014,7 @@
+         "Compute the change pattern rather than classifying from 'increasing' alone."
+       ],
+       "supportHints": [
+-        "Calculate the successive changes instead of relying on whether the data increase, then use the pattern in those changes to repair the classification."
++        "Find how much $y$ changes at each step. Does a straight line change that way?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -36179,6 +36170,9 @@
+           },
+           "attemptFeedback": [
+             "Find the second differences before you name the model."
++          ],
++          "supportHints": [
++            "Find how much $y$ changes at each step. Then find how much those changes change."
+           ]
+         }
+       ]
+diff --git a/drafts/fidelity-v2/algebra2/A2.2D.json b/drafts/fidelity-v2/algebra2/A2.2D.json
+index 87df2be15..81a52bf55 100644
+--- a/drafts/fidelity-v2/algebra2/A2.2D.json
++++ b/drafts/fidelity-v2/algebra2/A2.2D.json
+@@ -798,7 +798,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.2D:v2-unrestricted-quadratic-error-analysis",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -911,7 +911,7 @@
+         "A single successful composition does not justify an inverse claim when the other direction can fail."
+       ],
+       "supportHints": [
+-        "Test $g(f(x))$ and remember that $\\sqrt{u^2}=|u|$."
++        "Put ${{testX}}$ into $f$, then put the result into $g$. Do you get back the number you started with?"
+       ],
+       "generator": {
+         "parameters": {
+diff --git a/drafts/fidelity-v2/algebra2/A2.3F.json b/drafts/fidelity-v2/algebra2/A2.3F.json
+index f0565504a..64fdf91f4 100644
+--- a/drafts/fidelity-v2/algebra2/A2.3F.json
++++ b/drafts/fidelity-v2/algebra2/A2.3F.json
+@@ -270,7 +270,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.3F:v2-three-constraint-region",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "graphing",
+@@ -322,7 +322,7 @@
+         "Do not stop after finding the overlap of two constraints; the third inequality can remove part of that region."
+       ],
+       "supportHints": [
+-        "For the horizontal boundary, use two points with y={{c}} and choose dashed because the inequality is strict."
++        "Which symbols include \"or equal to\"? Then test one point in all three inequalities."
+       ],
+       "generator": {
+         "parameters": {
+diff --git a/drafts/fidelity-v2/algebra2/A2.4F.json b/drafts/fidelity-v2/algebra2/A2.4F.json
+index 47677bb2a..ba198c783 100644
+--- a/drafts/fidelity-v2/algebra2/A2.4F.json
++++ b/drafts/fidelity-v2/algebra2/A2.4F.json
+@@ -212,7 +212,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -276,7 +276,7 @@
+         "Do not square while the outside constant is still attached to the radical expression."
+       ],
+       "supportHints": [
+-        "The isolated right side is {{t}}; square that whole value before solving for x."
++        "Cover the root with your hand. What number must it equal to make the equation true?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -362,7 +362,7 @@
+             "Do not square while the radical still has an outside coefficient or added constant."
+           ],
+           "supportHints": [
+-            "Isolate the square root completely before squaring."
++            "Undo the number added or subtracted outside the root. Then undo the number multiplying the root."
+           ],
+           "generator": {
+             "parameters": {
+diff --git a/drafts/fidelity-v2/algebra2/A2.4H.json b/drafts/fidelity-v2/algebra2/A2.4H.json
+index 6d8e2c91d..b579fd025 100644
+--- a/drafts/fidelity-v2/algebra2/A2.4H.json
++++ b/drafts/fidelity-v2/algebra2/A2.4H.json
+@@ -12,7 +12,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4H:v2-standard-form-critical-zeros",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -55,7 +55,7 @@
+         "Do not decide the interval before finding both zeros; they are the sign-change boundaries."
+       ],
+       "supportHints": [
+-        "Factor or otherwise solve the related quadratic equation first, then use the sign of an upward-opening parabola."
++        "Set the left side equal to zero and factor it. Then test a number between the two zeros."
+       ],
+       "generator": {
+         "parameters": {
+@@ -126,7 +126,7 @@
+             "Use the factor zeros as critical points, then include them because equality is allowed."
+           ],
+           "supportHints": [
+-            "For positive leading coefficient, the sign is negative between two distinct real roots."
++            "Which $x$ makes each factor zero? Then test a number between those two values."
+           ],
+           "generator": {
+             "parameters": {
+diff --git a/drafts/fidelity-v2/algebra2/A2.6A.json b/drafts/fidelity-v2/algebra2/A2.6A.json
+index 712c0f3ad..bb8a32f38 100644
+--- a/drafts/fidelity-v2/algebra2/A2.6A.json
++++ b/drafts/fidelity-v2/algebra2/A2.6A.json
+@@ -325,7 +325,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6A:v2-cube-root-negative-b-point-map",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -423,7 +423,7 @@
+         "Track the sign of b in the x-coordinate mapping; it reverses left and right."
+       ],
+       "supportHints": [
+-        "Divide parent input displacement by b, not multiply by b."
++        "Divide each parent input by the number inside, then shift. What did the negative sign do?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -522,9 +522,6 @@
+           "attemptFeedback": [
+             "Use x=h+u/b for the parent input u."
+           ],
+-          "supportHints": [
+-            "Here b=-4, so dividing parent inputs by -4 reverses their signs and shrinks their horizontal distances."
+-          ],
+           "generator": {
+             "parameters": {
+               "h": {
+@@ -705,7 +702,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6A:v2-cube-root-reverse-parameters",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -798,7 +795,7 @@
+         "Use displacement ratios from the center; do not confuse the horizontal scale factor with b itself."
+       ],
+       "supportHints": [
+-        "If horizontal distances double, then $1/|b|=2$."
++        "The center gives you $h$ and $k$. How far, across and up, is each point from its center?"
+       ],
+       "generator": {
+         "parameters": {
+diff --git a/drafts/fidelity-v2/algebra2/A2.6B.json b/drafts/fidelity-v2/algebra2/A2.6B.json
+index ddb0bae47..de670e8c5 100644
+--- a/drafts/fidelity-v2/algebra2/A2.6B.json
++++ b/drafts/fidelity-v2/algebra2/A2.6B.json
+@@ -522,7 +522,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6B:v2-square-instead-of-cube-error",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -595,7 +595,7 @@
+         "Do not stop after naming the error; carry the corrected work through the final x-value."
+       ],
+       "supportHints": [
+-        "The radical index is 3, so use the third power."
++        "Look at the small number on the root. Which operation undoes that kind of root?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -700,9 +700,6 @@
+           "attemptFeedback": [
+             "Match the inverse operation to the radical index."
+           ],
+-          "supportHints": [
+-            "A cube root and a cube undo each other."
+-          ],
+           "generator": {
+             "parameters": {
+               "h": {
+diff --git a/drafts/fidelity-v2/algebra2/A2.6E.json b/drafts/fidelity-v2/algebra2/A2.6E.json
+index cf76ae5cf..efbc97178 100644
+--- a/drafts/fidelity-v2/algebra2/A2.6E.json
++++ b/drafts/fidelity-v2/algebra2/A2.6E.json
+@@ -12,7 +12,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6E:v2-two-case-complete",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -118,9 +118,6 @@
+           "attemptFeedback": [
+             "Treat the absolute-value equation as two linear equations, then solve each one carefully."
+           ],
+-          "supportHints": [
+-            "The two cases use the same linear expression with right sides +{{D}} and -{{D}}."
+-          ],
+           "generator": {
+             "parameters": {
+               "m": {
+@@ -169,7 +166,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6E:v2-scaled-linear-inside",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -327,7 +324,7 @@
+             "The two branches differ only in the sign of the isolated positive target."
+           ],
+           "supportHints": [
+-            "For |u|=D with D>0, solve u=D and u=-D."
++            "Undo the numbers outside the bars first. Then ask which two numbers are that far from zero."
+           ],
+           "generator": {
+             "parameters": {
+diff --git a/drafts/fidelity-v2/algebra2/A2.7A.json b/drafts/fidelity-v2/algebra2/A2.7A.json
+index aacf708ed..5d6609521 100644
+--- a/drafts/fidelity-v2/algebra2/A2.7A.json
++++ b/drafts/fidelity-v2/algebra2/A2.7A.json
+@@ -458,7 +458,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
+-      "familyVersion": 7,
++      "familyVersion": 8,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -538,7 +538,7 @@
+         "Repair the i² substitution first, then recompute both final components."
+       ],
+       "supportHints": [
+-        "Only the term containing i² changes sign when you replace i² by -1."
++        "What is $i$ times $i$? Put that value into the FOIL line, then combine."
+       ],
+       "generator": {
+         "parameters": {
+diff --git a/drafts/fidelity-v2/algebra2/A2.7D.json b/drafts/fidelity-v2/algebra2/A2.7D.json
+index 9172764ca..5fd3cfb26 100644
+--- a/drafts/fidelity-v2/algebra2/A2.7D.json
++++ b/drafts/fidelity-v2/algebra2/A2.7D.json
+@@ -597,7 +597,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7D:v2-synthetic-sign-error-full-repair",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -718,7 +718,7 @@
+         "Match the synthetic number to the zero of the written divisor before doing any arithmetic."
+       ],
+       "supportHints": [
+-        "Set x-r=0. The solution r is the number entered in synthetic division."
++        "What $x$ makes the candidate divisor equal zero? Compare it with the number the student used."
+       ],
+       "generator": {
+         "parameters": {
+diff --git a/drafts/fidelity-v2/algebra2/A2.8A.json b/drafts/fidelity-v2/algebra2/A2.8A.json
+index 09d44951a..283821b32 100644
+--- a/drafts/fidelity-v2/algebra2/A2.8A.json
++++ b/drafts/fidelity-v2/algebra2/A2.8A.json
+@@ -661,7 +661,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.8A:v2-quadratic-choice-error-full-repair",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -784,7 +784,7 @@
+         "Compute the change pattern rather than classifying from 'increasing' alone."
+       ],
+       "supportHints": [
+-        "Calculate the successive changes instead of relying on whether the data increase, then use the pattern in those changes to repair the classification."
++        "Find how much $y$ changes at each step. Does a straight line change that way?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -940,6 +940,9 @@
+           },
+           "attemptFeedback": [
+             "Find the second differences before you name the model."
++          ],
++          "supportHints": [
++            "Find how much $y$ changes at each step. Then find how much those changes change."
+           ]
+         }
+       ]
+diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index a0569db51..8b6108bde 100644
+--- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -3994,7 +3994,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.2D:v2-unrestricted-quadratic-error-analysis",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -4107,7 +4107,7 @@
+         "A single successful composition does not justify an inverse claim when the other direction can fail."
+       ],
+       "supportHints": [
+-        "Test $g(f(x))$ and remember that $\\sqrt{u^2}=|u|$."
++        "Put ${{testX}}$ into $f$, then put the result into $g$. Do you get back the number you started with?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -8178,7 +8178,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.3F:v2-three-constraint-region",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "graphing",
+@@ -8230,7 +8230,7 @@
+         "Do not stop after finding the overlap of two constraints; the third inequality can remove part of that region."
+       ],
+       "supportHints": [
+-        "For the horizontal boundary, use two points with y={{c}} and choose dashed because the inequality is strict."
++        "Which symbols include \"or equal to\"? Then test one point in all three inequalities."
+       ],
+       "generator": {
+         "parameters": {
+@@ -13299,7 +13299,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -13363,7 +13363,7 @@
+         "Do not square while the outside constant is still attached to the radical expression."
+       ],
+       "supportHints": [
+-        "The isolated right side is {{t}}; square that whole value before solving for x."
++        "Cover the root with your hand. What number must it equal to make the equation true?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -13449,7 +13449,7 @@
+             "Do not square while the radical still has an outside coefficient or added constant."
+           ],
+           "supportHints": [
+-            "Isolate the square root completely before squaring."
++            "Undo the number added or subtracted outside the root. Then undo the number multiplying the root."
+           ],
+           "generator": {
+             "parameters": {
+@@ -14671,7 +14671,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4H:v2-standard-form-critical-zeros",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -14714,7 +14714,7 @@
+         "Do not decide the interval before finding both zeros; they are the sign-change boundaries."
+       ],
+       "supportHints": [
+-        "Factor or otherwise solve the related quadratic equation first, then use the sign of an upward-opening parabola."
++        "Set the left side equal to zero and factor it. Then test a number between the two zeros."
+       ],
+       "generator": {
+         "parameters": {
+@@ -14785,7 +14785,7 @@
+             "Use the factor zeros as critical points, then include them because equality is allowed."
+           ],
+           "supportHints": [
+-            "For positive leading coefficient, the sign is negative between two distinct real roots."
++            "Which $x$ makes each factor zero? Then test a number between those two values."
+           ],
+           "generator": {
+             "parameters": {
+@@ -19364,7 +19364,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6A:v2-cube-root-negative-b-point-map",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -19462,7 +19462,7 @@
+         "Track the sign of b in the x-coordinate mapping; it reverses left and right."
+       ],
+       "supportHints": [
+-        "Divide parent input displacement by b, not multiply by b."
++        "Divide each parent input by the number inside, then shift. What did the negative sign do?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -19561,9 +19561,6 @@
+           "attemptFeedback": [
+             "Use x=h+u/b for the parent input u."
+           ],
+-          "supportHints": [
+-            "Here b=-4, so dividing parent inputs by -4 reverses their signs and shrinks their horizontal distances."
+-          ],
+           "generator": {
+             "parameters": {
+               "h": {
+@@ -19744,7 +19741,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6A:v2-cube-root-reverse-parameters",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -19837,7 +19834,7 @@
+         "Use displacement ratios from the center; do not confuse the horizontal scale factor with b itself."
+       ],
+       "supportHints": [
+-        "If horizontal distances double, then $1/|b|=2$."
++        "The center gives you $h$ and $k$. How far, across and up, is each point from its center?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -20502,7 +20499,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6B:v2-square-instead-of-cube-error",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -20575,7 +20572,7 @@
+         "Do not stop after naming the error; carry the corrected work through the final x-value."
+       ],
+       "supportHints": [
+-        "The radical index is 3, so use the third power."
++        "Look at the small number on the root. Which operation undoes that kind of root?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -20680,9 +20677,6 @@
+           "attemptFeedback": [
+             "Match the inverse operation to the radical index."
+           ],
+-          "supportHints": [
+-            "A cube root and a cube undo each other."
+-          ],
+           "generator": {
+             "parameters": {
+               "h": {
+@@ -22171,7 +22165,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6E:v2-two-case-complete",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -22277,9 +22271,6 @@
+           "attemptFeedback": [
+             "Treat the absolute-value equation as two linear equations, then solve each one carefully."
+           ],
+-          "supportHints": [
+-            "The two cases use the same linear expression with right sides +{{D}} and -{{D}}."
+-          ],
+           "generator": {
+             "parameters": {
+               "m": {
+@@ -22328,7 +22319,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6E:v2-scaled-linear-inside",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -22486,7 +22477,7 @@
+             "The two branches differ only in the sign of the isolated positive target."
+           ],
+           "supportHints": [
+-            "For |u|=D with D>0, solve u=D and u=-D."
++            "Undo the numbers outside the bars first. Then ask which two numbers are that far from zero."
+           ],
+           "generator": {
+             "parameters": {
+@@ -28744,7 +28735,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
+-      "familyVersion": 7,
++      "familyVersion": 8,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -28824,7 +28815,7 @@
+         "Repair the i² substitution first, then recompute both final components."
+       ],
+       "supportHints": [
+-        "Only the term containing i² changes sign when you replace i² by -1."
++        "What is $i$ times $i$? Put that value into the FOIL line, then combine."
+       ],
+       "generator": {
+         "parameters": {
+@@ -31190,7 +31181,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7D:v2-synthetic-sign-error-full-repair",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -31311,7 +31302,7 @@
+         "Match the synthetic number to the zero of the written divisor before doing any arithmetic."
+       ],
+       "supportHints": [
+-        "Set x-r=0. The solution r is the number entered in synthetic division."
++        "What $x$ makes the candidate divisor equal zero? Compare it with the number the student used."
+       ],
+       "generator": {
+         "parameters": {
+@@ -35904,7 +35895,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.8A:v2-quadratic-choice-error-full-repair",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -36027,7 +36018,7 @@
+         "Compute the change pattern rather than classifying from 'increasing' alone."
+       ],
+       "supportHints": [
+-        "Calculate the successive changes instead of relying on whether the data increase, then use the pattern in those changes to repair the classification."
++        "Find how much $y$ changes at each step. Does a straight line change that way?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -36183,6 +36174,9 @@
+           },
+           "attemptFeedback": [
+             "Find the second differences before you name the model."
++          ],
++          "supportHints": [
++            "Find how much $y$ changes at each step. Then find how much those changes change."
+           ]
+         }
+       ]
+diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index a0569db51..8b6108bde 100644
+--- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -3994,7 +3994,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.2D:v2-unrestricted-quadratic-error-analysis",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -4107,7 +4107,7 @@
+         "A single successful composition does not justify an inverse claim when the other direction can fail."
+       ],
+       "supportHints": [
+-        "Test $g(f(x))$ and remember that $\\sqrt{u^2}=|u|$."
++        "Put ${{testX}}$ into $f$, then put the result into $g$. Do you get back the number you started with?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -8178,7 +8178,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.3F:v2-three-constraint-region",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "graphing",
+@@ -8230,7 +8230,7 @@
+         "Do not stop after finding the overlap of two constraints; the third inequality can remove part of that region."
+       ],
+       "supportHints": [
+-        "For the horizontal boundary, use two points with y={{c}} and choose dashed because the inequality is strict."
++        "Which symbols include \"or equal to\"? Then test one point in all three inequalities."
+       ],
+       "generator": {
+         "parameters": {
+@@ -13299,7 +13299,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -13363,7 +13363,7 @@
+         "Do not square while the outside constant is still attached to the radical expression."
+       ],
+       "supportHints": [
+-        "The isolated right side is {{t}}; square that whole value before solving for x."
++        "Cover the root with your hand. What number must it equal to make the equation true?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -13449,7 +13449,7 @@
+             "Do not square while the radical still has an outside coefficient or added constant."
+           ],
+           "supportHints": [
+-            "Isolate the square root completely before squaring."
++            "Undo the number added or subtracted outside the root. Then undo the number multiplying the root."
+           ],
+           "generator": {
+             "parameters": {
+@@ -14671,7 +14671,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4H:v2-standard-form-critical-zeros",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -14714,7 +14714,7 @@
+         "Do not decide the interval before finding both zeros; they are the sign-change boundaries."
+       ],
+       "supportHints": [
+-        "Factor or otherwise solve the related quadratic equation first, then use the sign of an upward-opening parabola."
++        "Set the left side equal to zero and factor it. Then test a number between the two zeros."
+       ],
+       "generator": {
+         "parameters": {
+@@ -14785,7 +14785,7 @@
+             "Use the factor zeros as critical points, then include them because equality is allowed."
+           ],
+           "supportHints": [
+-            "For positive leading coefficient, the sign is negative between two distinct real roots."
++            "Which $x$ makes each factor zero? Then test a number between those two values."
+           ],
+           "generator": {
+             "parameters": {
+@@ -19364,7 +19364,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6A:v2-cube-root-negative-b-point-map",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -19462,7 +19462,7 @@
+         "Track the sign of b in the x-coordinate mapping; it reverses left and right."
+       ],
+       "supportHints": [
+-        "Divide parent input displacement by b, not multiply by b."
++        "Divide each parent input by the number inside, then shift. What did the negative sign do?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -19561,9 +19561,6 @@
+           "attemptFeedback": [
+             "Use x=h+u/b for the parent input u."
+           ],
+-          "supportHints": [
+-            "Here b=-4, so dividing parent inputs by -4 reverses their signs and shrinks their horizontal distances."
+-          ],
+           "generator": {
+             "parameters": {
+               "h": {
+@@ -19744,7 +19741,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6A:v2-cube-root-reverse-parameters",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -19837,7 +19834,7 @@
+         "Use displacement ratios from the center; do not confuse the horizontal scale factor with b itself."
+       ],
+       "supportHints": [
+-        "If horizontal distances double, then $1/|b|=2$."
++        "The center gives you $h$ and $k$. How far, across and up, is each point from its center?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -20502,7 +20499,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6B:v2-square-instead-of-cube-error",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -20575,7 +20572,7 @@
+         "Do not stop after naming the error; carry the corrected work through the final x-value."
+       ],
+       "supportHints": [
+-        "The radical index is 3, so use the third power."
++        "Look at the small number on the root. Which operation undoes that kind of root?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -20680,9 +20677,6 @@
+           "attemptFeedback": [
+             "Match the inverse operation to the radical index."
+           ],
+-          "supportHints": [
+-            "A cube root and a cube undo each other."
+-          ],
+           "generator": {
+             "parameters": {
+               "h": {
+@@ -22171,7 +22165,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6E:v2-two-case-complete",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -22277,9 +22271,6 @@
+           "attemptFeedback": [
+             "Treat the absolute-value equation as two linear equations, then solve each one carefully."
+           ],
+-          "supportHints": [
+-            "The two cases use the same linear expression with right sides +{{D}} and -{{D}}."
+-          ],
+           "generator": {
+             "parameters": {
+               "m": {
+@@ -22328,7 +22319,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.6E:v2-scaled-linear-inside",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -22486,7 +22477,7 @@
+             "The two branches differ only in the sign of the isolated positive target."
+           ],
+           "supportHints": [
+-            "For |u|=D with D>0, solve u=D and u=-D."
++            "Undo the numbers outside the bars first. Then ask which two numbers are that far from zero."
+           ],
+           "generator": {
+             "parameters": {
+@@ -28744,7 +28735,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
+-      "familyVersion": 7,
++      "familyVersion": 8,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -28824,7 +28815,7 @@
+         "Repair the i² substitution first, then recompute both final components."
+       ],
+       "supportHints": [
+-        "Only the term containing i² changes sign when you replace i² by -1."
++        "What is $i$ times $i$? Put that value into the FOIL line, then combine."
+       ],
+       "generator": {
+         "parameters": {
+@@ -31190,7 +31181,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7D:v2-synthetic-sign-error-full-repair",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -31311,7 +31302,7 @@
+         "Match the synthetic number to the zero of the written divisor before doing any arithmetic."
+       ],
+       "supportHints": [
+-        "Set x-r=0. The solution r is the number entered in synthetic division."
++        "What $x$ makes the candidate divisor equal zero? Compare it with the number the student used."
+       ],
+       "generator": {
+         "parameters": {
+@@ -35904,7 +35895,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.8A:v2-quadratic-choice-error-full-repair",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -36027,7 +36018,7 @@
+         "Compute the change pattern rather than classifying from 'increasing' alone."
+       ],
+       "supportHints": [
+-        "Calculate the successive changes instead of relying on whether the data increase, then use the pattern in those changes to repair the classification."
++        "Find how much $y$ changes at each step. Does a straight line change that way?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -36183,6 +36174,9 @@
+           },
+           "attemptFeedback": [
+             "Find the second differences before you name the model."
++          ],
++          "supportHints": [
++            "Find how much $y$ changes at each step. Then find how much those changes change."
+           ]
+         }
+       ]
+diff --git a/tests/platform/pathHintsAlgebra2.test.mjs b/tests/platform/pathHintsAlgebra2.test.mjs
+new file mode 100644
+index 000000000..8afd9b420
+--- /dev/null
++++ b/tests/platform/pathHintsAlgebra2.test.mjs
+@@ -0,0 +1,104 @@
++/*
++ * ALGEBRA II: MY MATH PATH HINTS THAT GIVE A FIRST MOVE, NOT THE ANSWER.
++ *
++ * Some of these hints gave a part of the answer ("the isolated right side is 5") or named the
++ * mistake the student was asked to find. Others were longer than the writing standard allows,
++ * or repeated the question. Each family listed here has one hint, or one for each version
++ * where the versions ask different things.
++ *
++ *   - every version of these families offers exactly one hint, inside the writing standard
++ *   - no hint is shared with another family
++ *   - no hint holds an answer, by the bank's check, by the student page's own guard, or with
++ *     the spaces taken out, on any draw tried here; a graph's points and features count too
++ *   - every number the hint quotes from the draw has been filled in
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { effectivePathVariants, generatePathInstanceWithRetries, hasPathGenerator } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { hintRevealsAnswer } from '../../functions/shared/pathSolutionSupport.mjs';
++import { faultInWords, writingFaults } from '../../scripts/lib/writingStandard.mjs';
++import { hintAnswerLeak } from '../../src/platform/supports/hints/hintLeakGuard.js';
++
++const DRAWS = 30;
++const REPAIRED = [
++  'mm_A2_4F_v2_multistep-square-root',
++  'mm_A2_6E_v2_two-case-complete',
++  'mm_A2_6A_v2_cube-root-reverse-parameters',
++  'mm_A2_6A_v2_cube-root-negative-b-point-map',
++  'mm_A2_6B_v2_square-instead-of-cube-error',
++  'mm_A2_6E_v2_scaled-linear-inside',
++  'mm_A2_7A_v2_i-square-error-full-repair',
++  'mm_A2_7D_v2_synthetic-sign-error-full-repair',
++  'mm_A2_8A_v2_quadratic-choice-error-full-repair',
++  'mm_A2_3F_v2_three-constraint-region',
++  'mm_A2_2D_v2_unrestricted-quadratic-error-analysis',
++  'mm_A2_4H_v2_standard-form-critical-zeros',
++];
++
++const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++const families = read('seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json').documents;
++const repaired = families.filter((family) => REPAIRED.includes(family.id));
++const list = (value) => (Array.isArray(value) ? value : []);
++const plain = (value) => String(value ?? '').replace(/[$\\{}]/g, '').replace(/−/g, '-').trim();
++const squeezed = (value) => plain(value).toLowerCase().replace(/\s+/g, '');
++const point = (value) => (Array.isArray(value) && value.length === 2 && value.every((part) => Number.isFinite(Number(part))) ? [`(${value.join(', ')})`] : value);
++
++/** What the student would type, plot or pick: a box, a graph's point, or a graph's feature. */
++const answersOf = (question) => [
++  ...list(question.responseFields).flatMap((field) => {
++    const right = [...list(question.choices), ...list(field.choices)].find((choice) => choice.id === field.expected);
++    return right ? [right.label] : [field.expected, ...list(field.accepted), ...list(field.acceptedAnswers)];
++  }),
++  ...list(question.analysisRequests).flatMap((request) => [...[request.expected].flat(), ...list(request.acceptedAnswers)]),
++  ...list(question.pointTasks).flatMap((task) => point(task.expected)),
++].map(plain).filter(Boolean);
++const shownIn = (question) => [question.prompt, JSON.stringify(question.stimulus ?? ''), ...list(question.responseFields).map((field) => field.label)].join('\n');
++
++const drawsOf = (template) => (hasPathGenerator(template)
++  ? Array.from({ length: DRAWS }, (_, seed) => generatePathInstanceWithRetries(template, `own-hint-${seed}`, 4)?.question).filter(Boolean)
++  : [template]);
++const questions = repaired.flatMap((family) => effectivePathVariants(family).flatMap(({ template }) => {
++  const drawn = drawsOf(template);
++  assert.ok(drawn.length, `${family.id} draws`);
++  return drawn.map((question) => ({ id: family.id, question }));
++}));
++
++/** A number this short is a coincidence in a word such as "x2"; longer text is compared whole. */
++const heldBy = (hint, question) => {
++  const answers = answersOf(question);
++  const leak = hintAnswerLeak(hint, { answers, visibleText: shownIn(question), displayText: shownIn(question) });
++  if (leak) return leak.values.join(' ; ');
++  return answers.find((answer) => hintRevealsAnswer(plain(hint), [answer]))
++    ?? answers.find((answer) => squeezed(answer).length > 3 && squeezed(hint).includes(squeezed(answer)));
++};
++
++test('every version of the repaired Algebra II families offers one hint, inside the writing standard', () => {
++  assert.equal(repaired.length, REPAIRED.length);
++  const wrong = repaired.flatMap((family) => effectivePathVariants(family).flatMap(({ template }) => {
++    const hints = list(template.supportHints);
++    return hints.length === 1
++      ? writingFaults('hint', hints[0]).map((fault) => `${family.id}: ${faultInWords(fault)}: ${hints[0]}`)
++      : [`${family.id} offers ${hints.length} hints`];
++  }));
++  assert.deepEqual(wrong, []);
++});
++
++test('no repaired Algebra II hint is shared with another family', () => {
++  const holders = new Map();
++  families.forEach((family) => effectivePathVariants(family).forEach(({ template }) => list(template.supportHints).forEach((hint) => {
++    holders.set(hint, (holders.get(hint) || new Set()).add(family.id));
++  })));
++  assert.deepEqual([...holders].filter(([, ids]) => ids.size > 1 && [...ids].some((id) => REPAIRED.includes(id))).map(([hint, ids]) => [hint, [...ids]]), []);
++});
++
++test('no repaired Algebra II hint holds its answer or an empty space for a number', () => {
++  const found = questions.flatMap(({ id, question }) => list(question.supportHints).flatMap((hint) => {
++    const held = heldBy(hint, question);
++    return [
++      ...(held === undefined ? [] : [`${id} shows "${hint}", and an answer is ${held}`]),
++      ...(/\{\{|undefined|NaN/.test(hint) ? [`${id} shows "${hint}"`] : []),
++    ];
++  }));
++  assert.deepEqual([...new Set(found)], []);
++});

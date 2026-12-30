@@ -1,0 +1,1066 @@
+# Algebra II hints: each old hint, the new one, and why
+# Numbers the draw fills in stand as {{name}}. "Version" is the version of the question.
+
+## Patch 1, the first twelve: 12 families
+
+A2_4F_v2_multistep-square-root
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: The isolated right side is {{t}}; square that whole value before solving for x.
+    new: Cover the root with your hand. What number must it equal to make the equation true?
+  version 2
+    old: Isolate the square root completely before squaring.
+    new: Undo the number added or subtracted outside the root. Then undo the number multiplying the root.
+
+A2_6E_v2_two-case-complete
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: The inside is that far from zero, on either side. Write one equation for each side.
+    new: (kept)
+  version 2
+    old: The two cases use the same linear expression with right sides +{{D}} and -{{D}}.
+    new: The inside is that far from zero, on either side. Write one equation for each side.
+
+A2_6A_v2_cube-root-reverse-parameters
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: If horizontal distances double, then $1/|b|=2$.
+    new: The center gives you $h$ and $k$. How far, across and up, is each point from its center?
+
+A2_6A_v2_cube-root-negative-b-point-map
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: Divide parent input displacement by b, not multiply by b.
+    new: Divide each parent input by the number inside, then shift. What did the negative sign do?
+  version 2
+    old: Here b=-4, so dividing parent inputs by -4 reverses their signs and shrinks their horizontal distances.
+    new: Divide each parent input by the number inside, then shift. What did the negative sign do?
+
+A2_6B_v2_square-instead-of-cube-error
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: The radical index is 3, so use the third power.
+    new: Look at the small number on the root. Which operation undoes that kind of root?
+  version 2
+    old: A cube root and a cube undo each other.
+    new: Look at the small number on the root. Which operation undoes that kind of root?
+
+A2_6E_v2_scaled-linear-inside
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: Undo the numbers outside the bars before you split. Start with what was added or subtracted.
+    new: (kept)
+  version 2
+    old: For |u|=D with D>0, solve u=D and u=-D.
+    new: Undo the numbers outside the bars first. Then ask which two numbers are that far from zero.
+
+A2_7A_v2_i-square-error-full-repair
+  why: gives an answer, or the reason a box asks for
+  version 1, 2
+    old: Only the term containing i² changes sign when you replace i² by -1.
+    new: What is $i$ times $i$? Put that value into the FOIL line, then combine.
+
+A2_7D_v2_synthetic-sign-error-full-repair
+  why: gives an answer, or the reason a box asks for
+  version 1, 2
+    old: Set x-r=0. The solution r is the number entered in synthetic division.
+    new: What $x$ makes the candidate divisor equal zero? Compare it with the number the student used.
+
+A2_8A_v2_quadratic-choice-error-full-repair
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: Calculate the successive changes instead of relying on whether the data increase, then use the pattern in those changes to repair the classification.
+    new: Find how much $y$ changes at each step. Does a straight line change that way?
+  version 2
+    old: Calculate the successive changes instead of relying on whether the data increase, then use the pattern in those changes to repair the classification.
+    new: Find how much $y$ changes at each step. Then find how much those changes change.
+
+A2_3F_v2_three-constraint-region
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: For the horizontal boundary, use two points with y={{c}} and choose dashed because the inequality is strict.
+    new: Which symbols include "or equal to"? Then test one point in all three inequalities.
+
+A2_2D_v2_unrestricted-quadratic-error-analysis
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: Test $g(f(x))$ and remember that $\sqrt{u^2}=|u|$.
+    new: Put ${{testX}}$ into $f$, then put the result into $g$. Do you get back the number you started with?
+
+A2_4H_v2_standard-form-critical-zeros
+  why: gives an answer, or the reason a box asks for
+  version 1
+    old: Factor or otherwise solve the related quadratic equation first, then use the sign of an upward-opening parabola.
+    new: Set the left side equal to zero and factor it. Then test a number between the two zeros.
+  version 2
+    old: For positive leading coefficient, the sign is negative between two distinct real roots.
+    new: Which $x$ makes each factor zero? Then test a number between those two values.
+
+## Patch 2, the others the program flagged: 59 families
+
+A2_2A_v2_symmetry-family-graph
+  why: the program: 25 words, limit 20; a sentence of 25 words, limit 15
+  version 1
+    old: Compare the outputs at a pair of opposite inputs: equal outputs point to a mirror line, opposite outputs point to a half-turn about a point.
+    new: Compare the heights of the points at $x={{a}}$ and $x={{na}}$. Where could you fold the graph?
+  version 2
+    old: Compare the outputs at a pair of opposite inputs: equal outputs point to a mirror line, opposite outputs point to a half-turn about a point.
+    new: Compare the points at $x={{a}}$ and $x={{na}}$. A half-turn around which point swaps them?
+
+A2_2A_v2_reciprocal-graph-attributes
+  why: the program: a sentence of 19 words, limit 15; 25 words, limit 20; a sentence of 25 words, limit 15
+  version 1
+    old: Ask which input makes the denominator zero, and whether a fraction with a nonzero numerator can ever equal zero.
+    new: Which input makes the bottom of the fraction zero? Can $\frac{1}{x}$ itself ever equal zero?
+  version 2
+    old: Dividing by a number smaller than one in size makes the output larger than one in size, and a negative input gives a negative output.
+    new: To find $1$ divided by a fraction, flip the fraction. Which input has no output at all?
+
+A2_2A_v2_exponential-graph-attributes
+  why: the program: 32 words, limit 20; a sentence of 17 words, limit 15
+  version 1, 2
+    old: To find where the graph crosses the y-axis, evaluate the function at the input where that happens. Then ask whether a power of a positive base can ever be zero or negative.
+    new: What is $x$ on the y-axis? Can a power of a positive number ever reach zero?
+
+A2_2A_v2_logarithmic-graph-attributes
+  why: the program: 25 words, limit 20; a sentence of 21 words, limit 15
+  version 1, 2, 3, 4
+    old: Rewrite $y=\log_b(x)$ as $b^y=x$. Ask which inputs $x$ can be produced by a power of a positive base, and which outputs $y$ can be used.
+    new: $\log_b(x)=y$ means $b^y=x$. Can $b^y$ ever be zero or negative?
+
+A2_2B_v2_restricted-quadratic-inverse
+  why: the program: a sentence of 17 words, limit 15
+  version 1
+    old: A restricted upward quadratic on the right side of its vertex inverts to the principal square root.
+    new: Swap $x$ and $y$, then solve for $y$. Which sign of the root keeps $y\ge {{h}}$?
+  version 2
+    old: Without a branch restriction, x² is not one-to-one.
+    new: Swap $x$ and $y$, then solve for $y$. Which sign of the root keeps $y\ge 0$?
+
+A2_2B_v2_rational-reflection-write
+  why: the program: a sentence of 19 words, limit 15
+  version 1
+    old: For a reciprocal transformation, reflection swaps the vertical asymptote $x=h$ with the horizontal asymptote $y=h$ in the inverse coordinates.
+    new: Swap $x$ and $y$, then get the fraction alone. The two asymptotes trade places too.
+
+A2_2C_v2_quadratic-root-domain-range
+  why: the program: a sentence of 16 words, limit 15
+  version 1
+    old: The inverse's domain is the original function's range, and the inverse's range is the original domain.
+    new: Find the vertex of $f$ first. Its height is the lowest output of $f$.
+  version 2
+    old: The inverse domain is the original range, and the inverse range is the original domain.
+    new: Find the vertex of $f$ first. Its height is the lowest output of $f$.
+
+A2_2C_v2_exponential-log-table
+  why: the program: 22 words, limit 20; a sentence of 22 words, limit 15
+  version 1
+    old: If $b^n=v$, then $\log_b(v)=n$.
+    new: To find $g$ of a number, look for that number under $f(x)$. Which $x$ is beside it?
+  version 2
+    old: Reverse each exponential ordered pair so the original output becomes the inverse input, then read the inverse values from those swapped pairs.
+    new: To find $g$ of a number, look for that number under $f(x)$. Which $x$ is beside it?
+
+A2_2C_v2_exponential-log-features
+  why: the program: a sentence of 17 words, limit 15; a sentence of 18 words, limit 15
+  version 1
+    old: Track how input-output coordinates exchange roles, then compare corresponding points and the orientation of key graph features.
+    new: On an inverse, the $x$ and $y$ of each point trade places. What happens to a level line?
+  version 2
+    old: Track what happens to horizontal and vertical features when the input-output coordinates of an inverse pair trade roles.
+    new: On an inverse, the $x$ and $y$ of each point trade places. What happens to a level line?
+
+A2_2D_v2_right-quadratic-root-composition
+  why: the program: a sentence of 20 words, limit 15
+  version 1
+    old: For the principal square root, $\sqrt{u^2}=|u|$.
+    new: Remember that $\sqrt{u^2}=|u|$. For which inputs can you drop the bars and change nothing?
+  version 2
+    old: Evaluate the composition the student skipped, and test it with a negative input before deciding whether the unrestricted claim works.
+    new: Put $-2$ into $f$, then put the result into $g$. Do you get back the number you started with?
+
+A2_2D_v2_left-quadratic-root-composition
+  why: the program: a sentence of 19 words, limit 15
+  version 1
+    old: On the left branch, determine the sign of the input minus the vertex coordinate before simplifying the absolute-value expression.
+    new: $g$ subtracts a root, so are its outputs above or below ${{h}}$? Those are the inputs $f$ needs.
+
+A2_3B_v2_gaussian-elimination-rows
+  why: the program: a sentence of 17 words, limit 15; may hold its answer: "2"
+  version 1
+    old: The goal of the first two row operations is to remove x from rows 2 and 3.
+    new: Do each row operation one column at a time. The first two new rows should have no $x$.
+  version 2
+    old: Keep the reduced rows aligned by x,y,z columns.
+    new: Do each row operation one column at a time. The first two new rows should have no $x$.
+
+A2_3B_v2_gaussian-error-repair
+  why: the program: may hold its answer: "1"
+  version 1
+    old: Apply $R_2-2R_1$ column by column: x, y, z, then the augmented constant.
+    new: Redo the student's row operation one column at a time. Which term comes out different?
+  version 2
+    old: Recompute R2-2R1 column by column.
+    new: Redo the student's row operation one column at a time. Which term comes out different?
+
+A2_3C_v2_factor-two-intersections
+  why: the program: a sentence of 20 words, limit 15
+  version 1
+    old: Set the line equal to the quadratic, move everything to one side, factor, then substitute each root into the line.
+    new: Move every term to one side, so the other side is zero. Can you factor what you have?
+
+A2_3D_v2_rounded-residual-tolerance
+  why: the program: a sentence of 17 words, limit 15
+  version 1
+    old: Residual means the absolute difference between the candidate y-value and the equation's output at the candidate x.
+    new: Put the candidate's $x$ into the quadratic. How far is the output from the candidate's $y$?
+
+A2_3E_v2_two-resource-capacities
+  why: the program: a sentence of 17 words, limit 15
+  version 1
+    old: Multiply each product count by its per-product resource use, then compare the total with the available amount.
+    new: For each resource, add what both products use. Can that total go over the amount available?
+  version 2
+    old: Write one inequality per resource, then add the two domain constraints.
+    new: For each resource, add what both products use. Can that total go over the amount available?
+
+A2_4C_v2_combined-symbolic-effects
+  why: the program: 3 sentences, limit 2; 22 words, limit 20; a sentence of 22 words, limit 15
+  version 1
+    old: Outside negative → x-axis reflection. Inside negative → horizontal reflection. Horizontal scale is 1/|b|.
+    new: The front number changes heights, and the number multiplying inside changes widths. What does each sign do?
+  version 2
+    old: Use the signs and locations of the inside and outside coefficients to decide direction and reflection, then use their magnitudes for scale.
+    new: The number in front of the root changes heights. Which $x$ makes the inside of the root zero?
+
+A2_4C_v2_graph-horizontal-stretch
+  why: the program: a sentence of 20 words, limit 15
+  version 1
+    old: For a horizontal scale, use the reciprocal of the magnitude of the inside coefficient before comparing distances from the endpoint.
+    new: Find where each curve starts. The number multiplying inside the root scales widths by its reciprocal.
+
+A2_4D_v2_negative-maximum-range
+  why: the program: 24 words, limit 20; a sentence of 24 words, limit 15
+  version 1
+    old: Complete the square first, then interpret the coefficient sign and the vertex relative to the rest of the graph before describing the output set.
+    new: Factor the front number out of the first two terms. What is half the number now beside $x$?
+
+A2_4D_v2_coefficient-table-to-attributes
+  why: the program: a sentence of 19 words, limit 15
+  version 1
+    old: Complete the square carefully, then use the transformed form to interpret symmetry and the vertex relative to nearby outputs.
+    new: Write the function from the table first. Then factor the coefficient of $x^2$ out of both $x$ terms.
+
+A2_4E_v2_square-root-regression-extrapolation
+  why: the program: a sentence of 20 words, limit 15
+  version 1, 2
+    old: Enter all three parameters a, h, and k exactly as the technology reports them, then use the fixed prediction x-value.
+    new: The curve starts at the row with the smallest $x$. What do $h$ and $k$ say about that point?
+
+A2_4F_v2_context-radical-model
+  why: the program: may hold its answer: "6"
+  version 1
+    old: Undo +{{d}} and the factor {{q}} before squaring.
+    new: Put the reading in for $R$. Which two numbers must you undo before the root is alone?
+
+A2_4G_v2_context-candidate-verification
+  why: the program: a sentence of 19 words, limit 15
+  version 1
+    old: Substitute each proposed time into the original relation and compare the two sides before accepting or rejecting a candidate.
+    new: For each time, work out the two sides separately. Can a square root equal a negative number?
+
+A2_4H_v2_downward-opening-strict-between
+  why: the program: 24 words, limit 20; a sentence of 24 words, limit 15; a sentence of 18 words, limit 15
+  version 1
+    old: Locate the boundary values, test one input from each resulting interval, and apply the strictness of the original inequality when writing the solution set.
+    new: Which $x$ makes each binomial zero? Test a number between those values: is the result positive?
+  version 2
+    old: Use the leading coefficient and the two boundary roots to determine where the expression has the required sign.
+    new: Factor out the front number to find the zeros. Then test a number between them.
+
+A2_4H_v2_endpoint-error-repair
+  why: the program: 22 words, limit 20; a sentence of 22 words, limit 15
+  version 1
+    old: Check each boundary in the original inequality, then decide separately which intervals work and whether each boundary belongs in the final set.
+    new: Put each root into the original inequality. Is the statement true there?
+  version 2
+    old: Evaluate the original inequality at each boundary value and decide whether equality is allowed there.
+    new: Put each root into the original inequality. Is the statement true there?
+
+A2_5A_v2_logarithmic-scaled-graph-attributes
+  why: the program: a sentence of 16 words, limit 15
+  version 1, 2
+    old: For log input values 1/base, 1, and base, the parent outputs are -1, 0, and 1.
+    new: Which $x$ makes the inside of the log equal one? What is the log of one?
+
+A2_5A_v2_logarithmic-reflection-combined-effects
+  why: the program: a sentence of 20 words, limit 15
+  version 1
+    old: The log input is still x-h, so the domain boundary remains x=h even after multiplying outputs by a negative number.
+    new: Which $x$ makes the inside of the log zero? Multiplying the outputs does not move that line.
+
+A2_5B_v2_logarithmic-ratio-scale-model
+  why: the program: a sentence of 16 words, limit 15
+  version 1
+    old: Translate the verbal definition in order: ratio first, log base 10 second, multiply by 10 last.
+    new: A ratio is a division. Which intensity goes on the bottom, measured or reference?
+
+A2_5D_v2_same-base-complete-solve
+  why: the program: may hold its answer: "0"
+  version 1
+    old: If $b^u=b^v$ with b>0 and b≠1, then u=v.
+    new: Both sides have the same base. What must be true about the exponents?
+
+A2_5E_v2_common-log-valid-candidate
+  why: the program: may hold its answer: "10"
+  version 1
+    old: Common log uses base 10, so $\log(10^n)=n$.
+    new: Put the candidate in for $x$ inside the log. Which power of ten gives that number?
+  version 2
+    old: For common log, $\log(A)=n$ is equivalent to $10^n=A$.
+    new: Put the candidate in for $x$ inside the log. Which power of ten gives that number?
+
+A2_5E_v2_positive-domain-but-wrong-value
+  why: the program: may hold its answer: "2"
+  version 1
+    old: Find $\log_2$ of the argument. Does it equal the right side?
+    new: Work out the left side as a number. Does it match the right side?
+  version 2
+    old: After confirming the argument is positive, evaluate the original logarithm.
+    new: Work out the left side as a number. Does it match the right side?
+
+A2_5E_v2_two-log-original-check
+  why: the program: may hold its answer: "2"
+  version 1
+    old: Each argument is a power of 2, so you can find each logarithm exactly.
+    new: Put the candidate into each log separately. Can you write each inside number as a power of the base?
+
+A2_6A_v2_cubic-graph-horizontal-stretch
+  why: the program: a sentence of 17 words, limit 15
+  version 1
+    old: Compare horizontal distances from the transformed center separately from vertical distances, using corresponding parent and image points.
+    new: Count how far the outer points are from the center, across and up. Compare with the parent's points.
+
+A2_6G_v2_combined-symbolic-effects
+  why: the program: may hold its answer: "1"
+  version 1
+    old: Which x makes the bottom of the fraction zero? Each scale factor comes from one number, outside or inside.
+    new: (kept)
+  version 2
+    old: Horizontal scale is 1/|b|, not |b|.
+    new: Which x makes the bottom of the fraction zero? Each scale factor comes from one number, outside or inside.
+
+A2_6H_v2_average-speed-equation
+  why: the program: a sentence of 16 words, limit 15
+  version 1
+    old: Find the time for each segment first: distance divided by speed. Then build total distance over v.
+    new: (kept)
+  version 2
+    old: Average speed is not the arithmetic mean of the three speeds; use total distance ÷ total time.
+    new: Find the time for each segment first: distance divided by speed. Then build total distance over v.
+
+A2_6I_v2_shifted-isolate-complete
+  why: the program: 22 words, limit 20; a sentence of 22 words, limit 15
+  version 1
+    old: Work in stages: identify the excluded input, isolate the rational term, and then solve the resulting reciprocal relation while keeping the restriction.
+    new: Which $x$ makes the bottom zero? Once the fraction is alone, what must the bottom equal?
+
+A2_6K_v2_notation-error-full-repair
+  why: the program: a sentence of 17 words, limit 15
+  version 1
+    old: A denominator zero removes a point; a positive reciprocal-square term controls which side of y={{k}} is attainable.
+    new: Which $x$ makes the bottom of the fraction zero? Can the fraction itself ever be negative?
+  version 2
+    old: Squaring a nonzero real input makes the denominator positive.
+    new: Which $x$ makes the bottom of the fraction zero? Can the fraction itself ever be negative?
+
+A2_7A_v2_add-components-standard-form
+  why: the program: may hold its answer: "1"
+  version 1
+    old: Treat 1 and i like separate basis components: add their coefficients independently.
+    new: Treat $i$ like a letter and combine like terms. Which numbers have no $i$?
+
+A2_7B_v2_add-sparse-quartic
+  why: the program: may hold its answer: "3"
+  version 1, 2
+    old: Create columns for x^4, x^3, x^2, x, and constants before combining.
+    new: Add across one row of the table at a time. Watch the sign of each number.
+
+A2_7B_v2_multiply-quadratics-combine
+  why: the program: may hold its answer: "0"
+  version 1
+    old: Organize partial products by resulting exponent: 4, 3, 2, 1, 0.
+    new: Multiply every term in the first factor by every term in the second. Which products have the same power?
+
+A2_7B_v2_multiply-cubic-quadratic-degree5
+  why: the program: may hold its answer: "4"
+  version 1
+    old: Track exponents when multiplying: x^3·x^2=x^5, x^3·x=x^4, and x^3·1=x^3.
+    new: What happens to the exponents when you multiply powers of $x$? Each product has its own box.
+
+A2_7C_v2_cubic-linear-exact
+  why: the program: may hold its answer: "1"
+  version 1
+    old: A degree-3 dividend divided by degree 1 should leave a degree-2 quotient.
+    new: Divide the first terms to get the first coefficient. Then multiply back, subtract, and repeat.
+
+A2_7C_v2_cubic-quadratic-exact
+  why: the program: may hold its answer: "-3"
+  version 1
+    old: Divide leading terms first: {{A3|coef}}x^3 ÷ x^2 gives the first quotient term.
+    new: Divide the first term of the dividend by the first term of the divisor. Long division starts there.
+
+A2_7D_v2_cubic-integer-roots-synthetic
+  why: the program: a sentence of 16 words, limit 15
+  version 1, 2
+    old: Test rational candidates until one reduces the polynomial, then divide and continue factoring the lower-degree quotient.
+    new: Test negative integers first, because you want the least zero. What should $P(x)$ equal at a zero?
+
+A2_7D_v2_quartic-four-integer-roots
+  why: the program: a sentence of 18 words, limit 15
+  version 1
+    old: Use rational candidates to reduce the polynomial one degree at a time, checking each factorization step before continuing.
+    new: Test negative factors of the constant first. Each time you divide, what is left to factor?
+
+A2_7D_v2_cubic-noninteger-rational-root
+  why: the program: may hold its answer: "2"
+  version 1
+    old: For p/q candidates, q must divide the leading coefficient 2.
+    new: The integer zeros are easier to find first. Test one, then divide and factor what is left.
+
+A2_7E_v2_difference-cubes-linear-quadratic
+  why: the program: may hold its answer: "3"
+  version 1
+    old: For a^3-b^3, the quadratic factor uses all positive terms: a^2+ab+b^2.
+    new: Write each term as something cubed. Those two cube roots are $a$ and $b$ in the identity.
+
+A2_7E_v2_quartic-grouping-difference-cubes
+  why: the program: a sentence of 19 words, limit 15
+  version 1
+    old: Group terms to expose a shared factor first, then inspect the remaining lower-degree expression for a standard factoring identity.
+    new: Take the first two terms as one pair and the last two as another. What factors out of each?
+
+A2_7E_v2_quartic-grouping-sign-error-repair
+  why: the program: may hold its answer: "x+2"
+  version 1, 2
+    old: Expand the student's second group to see whether it reproduces the original +{{n3|coef}}x+{{cn3}}.
+    new: Multiply out the student's second group. Does it match the last two terms of the polynomial?
+
+A2_7G_v2_square-root-variable-power
+  why: the program: a sentence of 20 words, limit 15
+  version 1
+    old: Separate the coefficient and variable parts into perfect-square pieces, extract only complete square factors, and verify the simplified form structurally.
+    new: How many pairs of $x$'s are in the power? Each pair sends one $x$ outside.
+
+A2_7G_v2_cube-root-variable-power
+  why: the program: may hold its answer: "3"
+  version 1
+    old: Divide the exponent by 3: the quotient goes outside and the remainder stays inside.
+    new: The table splits the power into two parts. Which part is a perfect cube?
+
+A2_7G_v2_absolute-value-error-full-repair
+  why: the program: a sentence of 18 words, limit 15
+  version 1, 2
+    old: Compare the simplification for positive and negative inputs before removing a square from under a principal square root.
+    new: Try a negative number for $x$ in $\sqrt{x^2}$. Do you get $x$ back?
+
+A2_7H_v2_shifted-cube-root-one-solution
+  why: the program: may hold its answer: "3"
+  version 1
+    old: For an exponent 1/3, cube both sides after isolation.
+    new: Get the power alone first. What kind of root does an exponent of one third mean?
+
+A2_7H_v2_shifted-three-halves-one-solution
+  why: the program: may hold its answer: "3"
+  version 1
+    old: Get the power alone. Then raise both sides to the 2/3 power.
+    new: Get the power alone first. Then take the cube root of both sides and square the result.
+
+A2_7H_v2_two-solutions-two-thirds
+  why: the program: a sentence of 16 words, limit 15
+  version 1
+    old: The cube-root substitution is defined for every real x, so both u branches can be valid.
+    new: Which two numbers square to the right side? Each one gives its own $x$.
+
+A2_7H_v2_square-root-extraneous-full-repair
+  why: the program: a sentence of 19 words, limit 15
+  version 1, 2
+    old: The principal square root is nonnegative; compare that fact with the sign of each candidate on the right side.
+    new: Put each candidate into both sides of the original equation. Can a square root be negative?
+
+A2_8A_v2_quadratic-second-differences
+  why: the program: 24 words, limit 20; a sentence of 24 words, limit 15
+  version 1
+    old: Compute successive changes in the table before choosing a model, and base the classification on the pattern in those changes rather than direction alone.
+    new: Subtract each output from the next one. Then do the same with your answers.
+
+A2_8A_v2_exponential-growth-decay-ratios
+  why: the program: 21 words, limit 20; a sentence of 21 words, limit 15
+  version 1, 2
+    old: Compare each output with the previous output and decide whether the consistent pattern is additive or multiplicative before classifying the data.
+    new: Divide each output by the one before it. Is the answer the same every time?
+
+A2_8B_v2_exponential-regression-decay-noisy
+  why: the program: a sentence of 16 words, limit 15
+  version 1
+    old: A valid decay fit has a positive initial factor and a base between 0 and 1.
+    new: Enter all five rows before you run the regression. For decay, is $b$ above or below $1$?
+
+## Patch 3, found by reading: 72 families
+
+A2_2A_v2_root-family-graph
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Square roots have a natural endpoint; cube roots extend in both directions.
+    new: What is the smallest number that has a real square root? The curve starts there.
+  version 2
+    old: Square roots have a natural endpoint; cube roots extend in both directions.
+    new: Can you take the cube root of a negative number? Try it with one of the given points.
+
+A2_2B_v2_table-reflection-write
+  why: uses a letter or a word the question does not explain
+  version 1
+    old: A row $(x,f(x))$ becomes $(f(x),x)$ on the inverse.
+    new: (kept)
+  version 2
+    old: Undo the +b shift, then undo multiplication by 1/2.
+    new: A row $(x,f(x))$ becomes $(f(x),x)$ on the inverse.
+
+A2_2C_v2_unrestricted-quadratic-error
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: For any real $u$, $\sqrt{u^2}=|u|$.
+    new: Put ${{testX}}$ into $q$, then put the result into $r$. Do you get back the number you started with?
+
+A2_2C_v2_left-quadratic-branch
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Ask whether the inverse outputs must stay at or below the quadratic vertex's x-coordinate.
+    new: The inverse's outputs are the $x$ values that $f$ was allowed to use. Which choice gives only those?
+
+A2_2D_v2_table-counterexample
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: If a composition returns something other than the original x, the inverse claim fails.
+    new: Find the output of the inside function first. Then use that output as the next input.
+  version 2
+    old: For inverse functions, both f(g(x)) and g(f(x)) must equal x.
+    new: Find the output of the inside function first. Then use that output as the next input.
+
+A2_3A_v2_table-to-three-equations
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: A row with coefficients 1, 2, 1 and total T reads $x+2y+z=T$.
+    new: Each column names the letter its numbers go with. Which column goes after the equals sign?
+  version 2
+    old: Write the equations only. Do not solve.
+    new: Each column names the letter its numbers go with. Which column goes after the equals sign?
+
+A2_3C_v2_no-real-solution
+  why: uses a letter or a word the question does not explain
+  version 1
+    old: After reducing the system, compute $b^2-4ac$ for that quadratic equation.
+    new: (kept)
+  version 2
+    old: Factor out the known leading coefficient structure, then substitute both roots into the line.
+    new: Move every term to one side first. Can you divide every term by the same number?
+
+A2_3C_v2_error-finish-ordered-pairs
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: When moving the line to the quadratic side, subtract both ${{m|coef}}x$ and {{b}}.
+    new: Start from the student's first line and move the terms yourself. What happens to the two constants?
+  version 2
+    old: Move the entire line expression, not only its x-term.
+    new: Start from the student's first line and move the terms yourself. What happens to the two constants?
+
+A2_3D_v2_context-domain-rejection
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: A correct algebraic intersection can still be unusable when a variable has a real-world restriction.
+    new: Check the two equations first. Then compare the candidate's $x$ with the condition given for $x$.
+
+A2_3E_v2_strict-boundary-error-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The word “strictly” is the clue that equality must not be included.
+    new: Check each symbol against its words. Is a point on that line inside the region?
+  version 2
+    old: Words like 'on' include equality; 'strictly' excludes it.
+    new: Check each symbol against its words. Is a point on that line inside the region?
+
+A2_3F_v2_union-error-repair
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: Construct all three half-planes, then keep only the region where all three shadings overlap.
+    new: Pick a point in your shading and test it in every inequality. Should it stay?
+  version 2
+    old: Think intersection: points must satisfy inequality 1 AND inequality 2.
+    new: Pick a point in your shading and test it in every inequality. Should it stay?
+
+A2_3F_v2_context-no-solution-policy
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Check the two parallel constraints first. If they already contradict each other, the three-way intersection is empty.
+    new: Draw the first two boundaries and shade each one. What do you notice?
+
+A2_3G_v2_strict-boundary-rejection
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: For > or <, a point exactly on the boundary fails that inequality.
+    new: Put the marked point into the first inequality. Is the statement you get true?
+  version 2
+    old: A point on a dashed boundary fails the strict inequality.
+    new: Put the marked point into the first inequality. Is the statement you get true?
+
+A2_3G_v2_context-infeasible-marked
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: A point can satisfy two constraints and still fail the system because of the third.
+    new: Put the marked plan into each constraint. Write true or false beside each one.
+
+A2_3G_v2_inclusive-boundary-error-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: ≥ and ≤ include the boundary; > and < exclude it.
+    new: Put the marked point into both inequalities. Is each statement you get true?
+  version 2
+    old: ≥ includes equality; > does not.
+    new: Put the marked point into both inequalities. Is each statement you get true?
+
+A2_4A_v2_nonzero-x-coefficient-system
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: For x=-2, the squared term contributes 4a and the linear term contributes -2b.
+    new: Put one point into $y=ax^2+bx+c$ at a time. Use parentheses when you square a negative $x$.
+  version 2
+    old: Build three coefficient equations from the three ordered pairs, then eliminate variables.
+    new: (kept)
+
+A2_4A_v2_error-repair-coefficient-system
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Substitute each point into all three terms of $ax^2+bx+c$.
+    new: Put each point into $y=ax^2+bx+c$ yourself. Compare each result with the student's line.
+
+A2_4B_v2_vertical-down-vertex-directrix
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: For $(x-h)^2=4p(y-k)$, directrix is $y=k-p$.
+    new: (kept)
+  version 2
+    old: The vertex is equidistant from the focus and directrix.
+    new: Find the distance between the focus and the directrix. What does half of it tell you?
+
+A2_4B_v2_horizontal-right-infer-vertex
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: The vertex lies halfway between the focus and the directrix along the axis of symmetry.
+    new: How far is the focus from the directrix? Half of that distance is the size of $p$.
+
+A2_4B_v2_orientation-error-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Vertical axis → square x. Horizontal axis → square y.
+    new: Which way does the axis of this parabola run? Which letter is squared when it runs that way?
+
+A2_4C_v2_point-map-horizontal-reflection
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: A negative b reverses horizontal direction. The magnitude |b|=4 compresses horizontal distances to one fourth.
+    new: Divide each parent $x$ by the number inside, then shift. Do the points keep their order?
+  version 2
+    old: Each parent point $(x,y)$ maps to $(h-x/4,\;k+y/2)$.
+    new: Divide each parent $x$ by the number inside, then shift. Do the points keep their order?
+
+A2_4C_v2_horizontal-factor-error-analysis
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Horizontal factor is reciprocal. A negative inside input changes left/right; a negative outside output changes up/down.
+    new: Which $x$ makes the inside of the root equal one? How far is that from the endpoint?
+  version 2
+    old: Parent x maps to $h+x/4$ for this transformation.
+    new: Which $x$ makes the inside of the root equal one? How far is that from the endpoint?
+
+A2_4D_v2_factoring-error-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Divide both the x² coefficient and the x coefficient by a when factoring a out.
+    new: Multiply out the student's factored line. Does it match the function you started with?
+
+A2_4E_v2_quadratic-regression-table
+  why: says nothing the question does not say, or gives no first move
+  version 1, 2
+    old: Record all three technology outputs a, b, and c before making the prediction.
+    new: Enter all five rows before you run the fit. Which of its three numbers goes with $x^2$?
+
+A2_4E_v2_quadratic-context-interpolation
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: Run regression first, then evaluate the fitted model at the fixed target x={{xp}}.
+    new: Enter all five points, then run the quadratic fit. Put the new $x$ in parentheses when you square it.
+
+A2_4E_v2_square-root-context-interpolation
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: Use the square-root fit first; then evaluate the fitted model at the fixed target.
+    new: Find the row with the smallest $x$, because the curve starts there. How do $h$ and $k$ show it?
+
+A2_4F_v2_isolation-error-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The correct first move makes the square root the only expression on its side.
+    new: Square the student's whole left side in full. Is the square root gone?
+  version 2
+    old: A square root should be alone on one side before squaring.
+    new: What number shares a side with the root? How would you undo it?
+
+A2_4G_v2_domain-is-not-enough
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The principal square root can never be negative.
+    new: Work out both sides of the original equation at the candidate. Are they the same number?
+
+A2_4H_v2_number-line-exterior-inclusive
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Use closed points at both zeros because equality is allowed.
+    new: Test a number between the zeros and one outside them. Then ask whether each zero works too.
+
+A2_4H_v2_no-real-zeros-all-real
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Negative discriminant + positive leading coefficient means the quadratic is always positive.
+    new: Find the discriminant first. If a graph never meets the x-axis, which side of it is the graph on?
+
+A2_5A_v2_exponential-reflected-graph-attributes
+  why: uses a letter or a word the question does not explain
+  version 1, 2
+    old: At x=h, the exponent is 0, so the transformed anchor is $(h,a+k)$.
+    new: Which $x$ makes the exponent zero? Find that point first, then look at the numbers around the power.
+
+A2_5B_v2_growth-explicit-and-recursive
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: For r% growth, the factor is $1+r/100$.
+    new: After one year, what percent of the old amount is there? Write that percent as a decimal.
+
+A2_5B_v2_growth-factor-error-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Growth factor = 1 + rate as a decimal.
+    new: Work out the amount after one year by hand. Does the student's model give that number?
+
+A2_5C_v2_symbolic-expression-role-map
+  why: uses a letter or a word the question does not explain
+  version 1
+    old: Treat $x-h$ as one exponent quantity.
+    new: Does a logarithm equal the base, the exponent or the result? Keep that part whole.
+
+A2_5C_v2_role-error-repair-both-directions
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Use the three-role map: base → base, result → argument, exponent → log value.
+    new: Read the student's log as a power: base, exponent, result. Does it match the given equation?
+
+A2_5D_v2_nonpower-exponential-log-solve
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: For $2^x=r$, take ln of both sides and divide by ln 2.
+    new: The isolated equation asks for an exponent. Which kind of function gives you an exponent?
+
+A2_5D_v2_common-log-affine-argument
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: Common log has base 10.
+    new: Write the log equation as a power. What must the whole inside of the log equal?
+  version 2
+    old: First rewrite $\log_b(A)=n$ as $A=b^n$.
+    new: Write the log equation as a power. What must the whole inside of the log equal?
+
+A2_5D_v2_exponential-error-complete-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The coefficient outside $2^x$ is removed by division.
+    new: Does the power or the multiplication happen first? Undo them in the opposite order.
+  version 2
+    old: The exponential expression should be alone before applying the log rule.
+    new: Does the power or the multiplication happen first? Undo them in the opposite order.
+
+A2_5D_v2_context-noninteger-time
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The target is exactly three times the initial amount, not a power-of-two multiple.
+    new: Get the power alone by undoing the multiplication. Between which two whole hours does the answer fall?
+
+A2_5E_v2_domain-invalid-candidate
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: For a real logarithm, its argument must be strictly greater than zero.
+    new: Work out the inside of the log first. Can a power of a positive number equal that?
+
+A2_5E_v2_context-error-algebra-valid-time-invalid
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Elapsed time cannot be negative even if the logarithmic equation itself is satisfied.
+    new: First check the equation. Then check the time against the condition given for $t$.
+
+A2_6A_v2_cubic-combined-symbolic-effects
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: Outside negative changes y-values; inside negative changes x-direction.
+    new: Which $x$ makes the inside zero? The outside number changes heights, and the inside number changes widths.
+  version 2
+    old: For $a f(b(x-h))+k$, vertical scale is |a| and horizontal scale is 1/|b|.
+    new: Which $x$ makes the inside zero? The outside number changes heights, and the inside number changes widths.
+  version 3
+    old: Point mapping uses x=h+u/b and y=k+a·v.
+    new: Which $x$ makes the inside zero? The outside number changes heights, and the inside number changes widths.
+
+A2_6B_v2_basic-complete-cube-root-solve
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: Cube roots can equal negative values; do not introduce an unnecessary domain restriction.
+    new: What operation undoes a cube root? Do it to the whole of each side.
+
+A2_6B_v2_scaled-linear-radicand
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: The cube root should be alone before the cubing step.
+    new: Cover the cube root with your hand. What must it equal to make the equation true?
+  version 2
+    old: Cube the exact isolated decimal value before solving the linear equation.
+    new: Cover the cube root with your hand. What must it equal to make the equation true?
+
+A2_6B_v2_noninteger-real-cube-root
+  why: uses a letter or a word the question does not explain
+  version 1
+    old: Compute r³, then solve the linear equation in x.
+    new: Write the cube root equal to its value from the table. Then raise both sides to the third power.
+
+A2_6C_v2_combined-effects
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The outside number changes heights, and the inside number changes widths. Find the x that makes the inside 0.
+    new: (kept)
+  version 2
+    old: For $a|b(x-h)|+k$, horizontal scale is $1/|b|$.
+    new: The outside number changes heights, and the inside number changes widths. Find the x that makes the inside 0.
+  version 3
+    old: Use $1/|b|$ for horizontal scale and $|ab|$ for the arm slope magnitude.
+    new: The outside number changes heights, and the inside number changes widths. Find the x that makes the inside 0.
+
+A2_6C_v2_negative-b-point-map
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Set the inside equal to each parent x, and solve for x. Then work out the height.
+    new: (kept)
+  version 2
+    old: Absolute value is even: $|-u|=|u|$.
+    new: Set the inside equal to each parent x, and solve for x. Then work out the height.
+
+A2_6D_v2_missing-absolute-error-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Being a distance from zero allows two values. Which symbol keeps the size and drops the sign?
+    new: (kept)
+  version 2
+    old: Absolute value encodes distance without direction.
+    new: Which two measurements are the right distance away? Does the student's equation give both of them?
+
+A2_6F_v2_and-or-error-repair
+  why: uses a letter or a word the question does not explain
+  version 1
+    old: Test a point between the two boundaries in the inequality. Does it work?
+    new: (kept)
+  version 2
+    old: Ask whether points farther than d from h lie inside or outside the boundary points.
+    new: Test a point between the two boundaries in the inequality. Does it work?
+
+A2_6F_v2_strict-or-two-rays
+  why: uses a letter or a word the question does not explain
+  version 1
+    old: Get the bars alone first. Is the inside farther from zero than the bound, or closer?
+    new: (kept)
+  version 2
+    old: Find h-d and h+d first.
+    new: Is the inside farther from zero than the number on the right, or closer? On how many sides?
+  version 3
+    old: Solve the two linear inequalities independently.
+    new: (kept)
+
+A2_6H_v2_opposing-rates-error-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Ask what each pipe does to the water level in one hour. Do both push it the same way?
+    new: (kept)
+  version 2
+    old: A drain works against a fill pipe, so its contribution is negative.
+    new: Ask what each pipe does to the water level in one hour. Do both push it the same way?
+
+A2_6I_v2_two-denominator-quadratic
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The first denominator contributes x; the second contributes x-3.
+    new: Which expression do both bottoms divide into? Multiply every term on both sides by it.
+
+A2_6I_v2_lcd-error-complete-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: For the term b/(x-3), cancelling x-3 leaves a factor of x.
+    new: Multiply each fraction by the whole LCD yourself. What is left of each one after canceling?
+  version 2
+    old: x(x-3)/(x-3)=x.
+    new: Multiply each fraction by the whole LCD yourself. What is left of each one after canceling?
+
+A2_6J_v2_cleared-root-excluded-original
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: A denominator restriction survives denominator clearing and cancellation.
+    new: Put the candidate into the bottom of the original fraction. What does that tell you?
+
+A2_6J_v2_defined-candidate-missing-substitution-error
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Substitute the candidate into both sides of the original equation.
+    new: Being allowed and being right are different things. What would show that the equation is true?
+  version 2
+    old: Defined does not mean equal; compare the original left and right sides.
+    new: Being allowed and being right are different things. What would show that the equation is true?
+
+A2_6L_v2_direct-variation-error-full-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: Direct variation keeps y/x constant. Inverse variation keeps xy constant.
+    new: In the student's equation, what happens to $y$ when $x$ doubles? Should that happen in inverse variation?
+  version 2
+    old: Inverse variation uses xy=k.
+    new: In the student's equation, what happens to $y$ when $x$ doubles? Should that happen in inverse variation?
+
+A2_7A_v2_subtract-pure-imaginary-edge
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The real components are identical, so focus carefully on the imaginary-coefficient subtraction.
+    new: Subtract across one row of the table at a time. Keep the sign of each number.
+
+A2_7B_v2_subtraction-sign-error-full-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1, 2
+    old: Think of P-Q as P+(-Q). Every coefficient in Q changes sign.
+    new: Subtract each term of $Q$ from the matching term of $P$ yourself. Compare with the student's line.
+
+A2_7C_v2_quartic-linear-remainder
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: The remainder after division by a linear polynomial must be a constant.
+    new: What times $x$ gives the first term of the quartic? Multiply back and subtract before you go on.
+
+A2_7C_v2_quartic-quadratic-linear-remainder
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: A quadratic divisor may leave a linear or constant remainder.
+    new: What times the first term of the divisor gives the first term of the dividend? Multiply back, subtract, repeat.
+
+A2_7C_v2_quartic-quadratic-premature-stop-error
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1, 2
+    old: Keep dividing while the current remainder degree is at least the divisor degree.
+    new: Write what is left after the first step. Can the divisor's first term still divide into it?
+
+A2_7F_v2_sum-rational-degree-variants
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: For two different linear denominators, the LCD contains both factors.
+    new: (kept)
+  version 2
+    old: Multiply the first numerator by x{{neg_t|term}} and the second by x{{neg_s|term}}.
+    new: Which factor of the LCD is each fraction missing? Multiply its top and bottom by that factor.
+  version 3
+    old: Rewrite only the degree-1 denominator fraction.
+    new: (kept)
+
+A2_7F_v2_difference-rational-degree-variants
+  why: uses a letter or a word the question does not explain
+  version 1
+    old: Write A(x-s)-B(x-r) before simplifying.
+    new: Put parentheses around each new numerator before you subtract. What does the minus do to the second one?
+  version 2
+    old: Keep A(x-t)-B(x-s) intact until you distribute.
+    new: Put parentheses around each new numerator before you subtract. What does the minus do to the second one?
+  version 3
+    old: The second fraction is already over the LCD.
+    new: (kept)
+
+A2_7F_v2_product-rational-degree-variants
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The same complete binomial factor x{{neg_b|term}} appears once above and once below.
+    new: Look for a factor that is on a top and also on a bottom. Write the restrictions before you cancel.
+  version 2
+    old: List every original denominator zero before canceling.
+    new: (kept)
+  version 3
+    old: The first denominator factor reappears in the second numerator.
+    new: Look for a factor that is on a top and also on a bottom. Write the restrictions before you cancel.
+
+A2_7F_v2_quotient-restriction-error-full-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1, 2
+    old: For A÷B, B must be both defined and nonzero.
+    new: Go back to the problem before anything cancels. Which values make any step of it impossible?
+
+A2_7I_v2_square-root-lower-bounded-all-notations
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The square-root endpoint is included because a zero radicand is allowed.
+    new: What is the smallest $x$ allowed under the root? Find the output there too.
+
+A2_7I_v2_reflected-square-root-upper-bounded-all-notations
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: The endpoint y={{k}} is included because the function actually reaches it.
+    new: Does the graph reach its starting point? Then ask which way the outputs go from there.
+
+A2_7I_v2_quadratic-range-three-notations
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1
+    old: A minimum means the range starts at that y-value and extends upward.
+    new: What is the lowest output, and does the graph reach it? Which outputs come after that?
+
+A2_7I_v2_notation-error-full-repair
+  why: gives an answer, a part of it, or the reason a box asks for
+  version 1, 2
+    old: At x={{h}}, the square-root term is zero, so the function equals {{k}} exactly.
+    new: Work out the output at the starting $x$ and at one larger $x$. Does the student's range hold both?
+
+A2_8B_v2_linear-regression-noisy
+  why: says nothing the question does not say, or gives no first move
+  version 1, 2
+    old: Enter both regression outputs m and b exactly as technology reports them.
+    new: Enter all five points before you run the fit. Which output is the slope, and which is the intercept?
+
+A2_8B_v2_quadratic-regression-noisy
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: Do not hand-fit three selected points; the extra observations are part of the regression evidence.
+    new: Enter all five points as pairs and count them. Which outputs go with $x^2$ and with $x$?
+
+A2_8B_v2_exponential-regression-growth-noisy
+  why: says nothing the question does not say, or gives no first move
+  version 1
+    old: Both a and b must come from the regression output.
+    new: Enter all five rows, then choose exponential regression. For growth, is $b$ above or below $1$?
+
+## Patch 4, lesson: 3 questions of Module 1, Lesson 2 Day 2
+
+q_warmup-1_1_1
+  old: only the general hint
+  new: What do the two bars tell you to do to x? Then ask which x gives the smallest output.
+
+q_classwork-2_2_2
+  old: only the general hint
+  new: The parent curve starts at the origin. Where does this curve start, and does it rise or fall?
+
+q_practice-3_3_2
+  old: only the general hint
+  new: The parent curve flattens out along the x-axis. What level line does this curve flatten toward?
