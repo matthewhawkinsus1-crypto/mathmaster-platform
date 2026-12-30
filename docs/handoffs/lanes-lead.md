@@ -160,6 +160,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:46 UTC: track 14: three pieces, all cut again (the two switches had no row); these replace the 16:3x sums
+
+`claude/lane-t14-same-numbers` at `4fe1653925cf`, `slice-patches/lane-t14-same-numbers/`. On `ad2e1ba374aa` with trial 02 to 60, in this order. NONE READY.
+
+| Piece | sha256 (first 12) | Tree |
+| --- | --- | --- |
+| `01-ONE-EXAMPLE-FOR-EVERYONE.patch` | `6eb687277e71` | `49ded93b210f` to `6e849c67fbe9` |
+| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `ce95df562566` | `6e849c67fbe9` to `db37a20ceece` |
+| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `22069e2e46ad` | `db37a20ceece` to `98f173360e03` |
+
+Withdrawn: 01 as `75c3fcdc6c22` (and `e75443871e21`), 02 as `896e1bfd6e5f`. The switch test is 14 of 14 on each of the three trees.
+
+**For the integrator: take 02 and 03 together.** The ledger records are right for the two in one step (0 from piece 1 and from `9c9f13f819e7`); counted from 02 alone, 03's would need writing again. Shared lines in 03: `QuestionEngine.jsx`, one import and one line; `PracticeLikeThis.jsx`, one import and the line that draws the problem.
+
+Piece 3, by the lane: with the switch on, 659 questions, three made-up students each, up to three problems in a row, 5,863 draws: none is left with nothing to offer; 148 draws changed. Off, the built site is byte for byte piece 2's. Seven breaks made on purpose, all seven red. Not done: the whole unit suite (restarted on `98f173360e03`); no browser job or emulator suite; nobody has looked at a screen (ordered before READY). WI6 covers 02 and 03 together.
+
 ## 30 December 2026, 16:44 UTC: track 6 audit on lane commit `1c3efcb3917f` (one cut behind the lane's `babdf4f1d76a`)
 
 Page `docs/handoffs/lanes/audit-t06.md` on `claude/lane-audit-t06`. The nine changes first asked for are all really made. NOTHING READY.
