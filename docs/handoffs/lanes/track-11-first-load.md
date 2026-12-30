@@ -59,8 +59,29 @@ So there are two kinds of saving, and the table keeps them apart:
 
 ## Order proposed
 
-4 first: it needs no answer. 1, 2, 3 and 6 each after the owner's yes. 9 only as a question of its own.
+1, 2, 3 and 6 each after the owner's yes. 4 is dropped (below). 9 only as a question of its own.
 
 ## Correction, 30 December 2026
 
 This page first said candidate 1 needed no owner answer. That was wrong. Three tests (`firstLoadStudentScreens`, `studentHomeFirstLoad`, `homeWithoutGraders`) keep the code that saves an answer in the first load, two of them naming it the owner's call. The figures come from a trial build in scratch; nothing of it is delivered. The reason behind the decision, that saving an answer never waits for code, would still hold: only the question screen takes an answer, and it already brings this code with it. But the change is the owner's to allow, and those three tests would have to say so.
+
+## The ruling on moves, and what it does to the list (30 December 2026)
+
+Bytes that only arrive later are a **move**, not a saving. The lanes lead: a move counts toward the 30 KB only if Home is measurably drawn sooner, and never if the file is fetched before Home is drawn anyway.
+
+**Candidate 1, timed.** Trial build against the base, both with the joined first load underneath. The real app on the sealed rig; signed in already, cache empty; HTTP/2 and gzip; processor slowed four times; 1366 wide; seven loads of each, taking turns. Median seconds until Home is drawn, with every load's range:
+
+| Line | Student: today | with 1 | Teacher: today | with 1 |
+|---|---|---|---|---|
+| 1.6 Mbit/s, 150 ms | 6.48 (6.30 to 6.56) | **6.11** (6.00 to 6.40) | 8.87 (8.67 to 9.13) | **8.66** (8.30 to 8.86) |
+| 10 Mbit/s, 40 ms | 2.51 (2.42 to 2.60) | 2.45 (2.37 to 2.58) | 3.55 (3.27 to 3.86) | 3.39 (3.23 to 3.48) |
+
+On the slow line both Homes are drawn sooner: about 0.37 and 0.21 seconds. On the faster line the loads overlap, so nothing is claimed there. The 26 files are not fetched before Home is drawn: 103 files by then today, 77 with it (teacher 150 and 124, on the slow line).
+
+**Candidate 4 is dropped.** 6,750 bytes are about 0.03 seconds on the slow line, too little to measure, and the change would rewire controls whose wiring several tests hold in place on purpose.
+
+**Candidates 2 and 3 are real savings:** bytes most visits would never fetch. **5 and 6 are moves** and would need the same timing.
+
+**Looked for and not proposed:** teacher code in a student's first load. About 9,000 bytes, spread over ten small hooks that `App.jsx` must call on every render whoever is signed in; taking them out is a change to how `App.jsx` is built, for little.
+
+**Nothing is cut yet.** Every candidate left waits for the owner.
