@@ -24,3 +24,25 @@
     position: static !important;
   }
 }
+
+/* The Regression Calculator sets its editor beside its graph, 680px at the least. Beside the Lab's list it has about
+   430, and the graph's right side was cut off. Until its Work View is open it stacks here, as it does on a phone
+   (RegressionCalculator.css). */
+.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"] .regression-calculator {
+  display: flex;
+  flex-direction: column;
+}
+
+.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"] .regression-graph {
+  order: 1;
+  border-left: 0;
+  border-bottom: 1px solid var(--mm-border);
+}
+
+.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"] .regression-toolbar {
+  order: 2;
+}
+
+.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"] .regression-editor {
+  order: 3;
+}

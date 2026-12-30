@@ -530,6 +530,11 @@
   font-family:Georgia, 'Times New Roman', serif;
   font-size:1.15rem;
 }
+/* A teacher's page gives every table 640px (App.css), so a gradebook scrolls in its own box. This box hides what runs
+   over, and the y column was past its edge. */
+.regression-calculator .regression-table {
+  min-width:0;
+}
 .regression-table th:first-child {
   width:32px;
   color:var(--mm-text-subtle);

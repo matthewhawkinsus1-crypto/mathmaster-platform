@@ -43,6 +43,21 @@ test('the Regression Calculator\'s Check and its selected row number are the the
   assert.match(tokens, /--mm-on-primary: #ffffff;/);
 });
 
+test('the Regression Calculator\'s table and graph fit the box they stand in on a teacher\'s page', () => {
+  // A teacher's page gives every table 640px so a gradebook scrolls in its own box. The calculator's box is 252px in
+  // the Lab at 1536 wide and hides what runs over: its y column was out of sight.
+  assert.equal(declared(parseCss(read('src/App.css')), '.mm-dashboard-content table', 'min-width', { media: null })?.value, '640px');
+  const calculator = parseCss(read('src/tools/regressionCalculator/RegressionCalculator.css'));
+  // Two classes, so it is stronger than the page's one class and an element wherever the two files land.
+  assert.equal(declared(calculator, '.regression-calculator .regression-table', 'min-width', { media: null })?.value, '0');
+  // Beside the Lab's list there is no room for the editor's 300px and the graph's 380px: the graph lost its right side.
+  const lab = parseCss(read('src/dev/MathToolsLab.css'));
+  const inline = '.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"]';
+  assert.equal(declared(lab, `${inline} .regression-calculator`, 'flex-direction', { media: null })?.value, 'column');
+  assert.equal(declared(lab, `${inline} .regression-graph`, 'order', { media: null })?.value, '1', 'the graph first, as on a phone');
+  assert.equal(declared(lab, `${inline} .regression-editor`, 'order', { media: null })?.value, '3');
+});
+
 test('the Regression Calculator\'s source data is a named Tab stop while it scrolls sideways, and only then', () => {
   assert.equal(overflowsSideways({ scrollWidth: 420, clientWidth: 300 }), true, 'a phone: the row is wider than its box');
   assert.equal(overflowsSideways({ scrollWidth: 300, clientWidth: 300 }), false, 'a laptop: it fits');
