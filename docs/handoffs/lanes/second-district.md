@@ -13,6 +13,8 @@
 | 05, the new view's card (item 16), on the trial up to 33b | **Needs the integrator's word on `NewTeacherHome.jsx`; not to be applied before it.** Cut: sha256 `e5c37e2039e8`, tree `c9ea0f0767e2`. Red first, 5 breaks red, ledger 0; switch-off build the same, first load 0 / 0 / 0; right on the rig. Not audited; its whole unit suite is owed |
 | GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK (item 18), on the bare base | Cut: sha256 `06d8686b6a75`, tree `10307e3b5d22`. Red first, 6 breaks red, 8 near files pass, ledger 0; switch-off build the same, first load 0 / 0 / 0; right on the rig in both districts and both views. NOT READY: no audit; its whole unit suite is running |
 
+One matter with the lead, detail with the owner.
+
 ## The patches
 
 | Patch | sha256 | Tree before | Tree after |
