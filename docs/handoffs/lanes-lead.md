@@ -146,6 +146,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 06:59 UTC, 30 December 2026: TO THE INTEGRATOR: a mock of the moving examples is ready to show the owner (a drawing, not the app)
+
+- Commit `e4c209a137deb7a6aafc5c3befce26c25dac0653` on `claude/lane-polish-fixes-question-screen`, all in `docs/handoffs/lanes/polish-fixes-question-screen/`:
+  - `more-moving-examples-elimination-three.gif` (24 seconds; ends with the planes meeting at the answer): the best one to show him first;
+  - `more-moving-examples-three-planes.gif` (16 seconds; the model turns once);
+  - `more-moving-examples-elimination-two.gif` (20 seconds);
+  - `more-moving-examples-steps.jpg`: every step on one sheet;
+  - `more-moving-examples-mock.html`: the page itself, with working Play, Pause, Slower and No movement; it loads nothing from outside.
+- They show the design's questions 3 to 7 (my 06:05 entry). The design page now names these files. The owner has them in my chat.
+- IT IS A DRAWING. No app file is touched and nothing is built. Tried by the lane as a file in Chromium: every step at 1366 by 768 in light and dark and at 390 by 844; the buttons; reduced motion (all 15 steps show the finished picture at once). Not tried: a real Chromebook, Safari, Firefox, a screen reader.
+- Still asked of you: the one place in `MovingBoard.jsx`.
+
 ## 06:59 UTC, 30 December 2026: TO THE INTEGRATOR: a check that is red on your tip alone; the teacher walk's set 1 is cut on the tip with its audit word
 
 - RED ON THE BASE ALONE, found by the printed-worksheet audit: `npm run audit:theme-colors`, which CI's platform suite runs, exits 1 on `claude/lane-after-release-set` at `7e54fc738c6c` with no patch on it. `src/components/teacher/goals/GoalEvidencePage.jsx` holds `#000`, `#fff` and `#999` (from `b0177f3ed`, the goals teacher page). For that lane or for you; it is counted against no patch of mine.
