@@ -29,6 +29,10 @@ Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
 | `18-TEAMS-CARD-PART-NEVER-DONE` | `429c19798d7a330cc03f49deb95c92a5a0f2699ff2746d7ca4120da268766541` | `95ae9f0b29ae` | records lane, unchanged; Q711; audit six TAKE | nothing |
+| `19-TEST-SERVER-MARKED-ONLY` | `409363907d54385d8977119f0442252e8317ab161aa00611aeff32684ed62b9c` | `af6f2d296a2c` | built-in AI lane, unchanged; Q262; audit ten TAKE | nothing |
+| `20-WRITE-IT-AS-A-ROOT` | `790ba1a5eabbda57fda39d726688958bd32481642c4dceb673aad54badc11944` | `719bbc37555c` | built-in AI lane, unchanged; Q712; audit ten TAKE | nothing |
+
+Waiting: CORRECTIONS-ON-HOLD `7c5d602c6450` (built-in AI lane, Q712), until audit ten confirms the sha256 it read; its page writes another one. It applies after 20.
 
 **Left out:** first day 05 to 07 (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; they are cut again); track 3 (cut again after them);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
