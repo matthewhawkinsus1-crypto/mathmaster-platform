@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On `225bf1b91d64`** (tree `73912a073639`)**:** track 15, Algebra II lane, the hint on a tool question, `slice-patches/lane-t15-tool-hint/TOOL-HINT.patch` `5216d3ec26e2…`, tree `1f860ff1ff55`, branch `claude/lane-t15-hints-algebra-2` at `e42fd373be`, switch `PATH_TOOL_HINTS`, off | **TAKE WITH CHANGES:** one ledger record, and a cut for today's launch line, where it does not go on. The code is sound as it is. Then the owner's yes |
+| **On `225bf1b91d64` and on the launch line `564ac79e69c6`:** track 15, Algebra II lane, branch `claude/lane-t15-hints-algebra-2` at `7fec259e1`, both off**:** the hint on a tool question, TOOL-HINT `437aada71b86…`, trees `835c66dc1974` and `7dce8851df6c`; the result of a try comes into view, RESULT-IN-VIEW `8d75f603b989…` alone, trees `2ee01feac33e` and `b2a3ffefa40d`, or after TOOL-HINT `45d1c3a46abd…`, trees `106960734594` and `39fc194c8664` | **TAKE, both, once the owner says yes** to each and the lane's whole suite and browser jobs are green. TOOL-HINT replaces `5216d3ec26e2`; my two changes are in |
 | **On the launch line `564ac79e69c6`** (tree `544efecc0c01`)**:** reduced-choices lane, branch `claude/lane-reduced-choices` at `ef93426e73`, switch `REDUCED_CHOICES_KEEP_THE_RIGHT_ONE`, off, second cuts**:** 1 `a8e07025a43a…`, tree `202ab3e94079`; 2, the join with track 17, `61e48a4400e4…`, on tree `c0c3e2158f27`, after it `d5df85618dce` | **TAKE, both, once the owner says yes** and the lane's whole suite is green. My two changes are in. Replaces `00a7f415b877` and `d169af2479a6` |
 | **Track 16, patch 3,** the same branch and commit, the same switch, off**:** synthetic division, `57b0f2aacd09…`, tree `d66d2ee672af`, over the trial `d9c4bd165ae4…`, tree `75071cbef9c5` | **TAKE, once the owner says yes** to AC12 and the lane's whole suite and browser jobs are green |
 | **Track 16, patches 1 and 2,** survey lane, branch `claude/lane-answer-checker-survey` at `60663889ef`, `slice-patches/answer-forms/`, switch `OTHER_WRITTEN_FORMS`, off**:** 1, a set or a point written another way, `ab4d7399d847…`, tree `335cb22daca2`, over the trial `5e0f884b7efd…`, tree `0d411d0630c5`; 2, the Radical Equation workspace, `383e8390786e…`, tree `6900e8d26a67`, over the trial `86a10386d649…`, tree `c152a3f797b3` | **TAKE, both, once the owner says yes** to the forms (AC1 to AC3; AC12 for 2) and the runs still owed are green. One sentence of the lane's page is not so, and it bears on the owner's question |
@@ -677,6 +677,37 @@ With it: 0 of the same 200,000 lost, the lane's own 12 tests green, the right on
 Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 
 **Not run by me:** a browser, the whole suite, emulators, tests/tools. Track 17's patches I applied and did not audit.
+
+### Track 15, Algebra II lane: the hint, cut again, and the result that comes into view: TAKE, both, once the owner says yes
+
+**COVERS** branch `claude/lane-t15-hints-algebra-2` at `7fec259e1`. TOOL-HINT `437aada71b86e47a227a4a0c69aadd0826ea6f224c48d405966da37ab1314a9e`; RESULT-IN-VIEW `8d75f603b9895f5514040910a307bb6c975a9c27045f253236fe483574d825b3`; RESULT-IN-VIEW-AFTER-TOOL-HINT `45d1c3a46abde3749a2e42da12185766f87ffabb7142155047cfa59be7706133`. Applied from scratch, every tree the lane's:
+
+| On | TOOL-HINT | then the result | the result alone |
+| --- | --- | --- | --- |
+| `225bf1b91d64` | `835c66dc1974` | `106960734594` | `2ee01feac33e` |
+| `564ac79e69c6` | `7dce8851df6c` | `39fc194c8664` | `b2a3ffefa40d` |
+
+**Ledger from `9c9f13f819e7`:** 0 on the first base for all. On the launch line it is 1 with and without these patches, by the same six lines, all in `src/platform/path/pathReleaseManifest.generated.js`, which none of them touches. Measured from the launch line itself: 0 for TOOL-HINT, 0 for the result alone.
+
+**TOOL-HINT.** Beside the record and the two places, one style moved: room for one line below the open hint. The section below stands for the rest.
+
+**The result comes into view, off.** With either switch file as shipped, alone or both, the built site on the launch line is the base's in every file. First load with both on: 0 / 0 / 0.
+
+**On, in the browser,** sealed, on a test page that draws the student's own session. The fault shows on a fourth tool, one the lane did not walk: on the interval number line, after a miss, none of the result was in sight at 1366 by 768 or at 1280 by 720; with the switch on, all of it is, 12 pixels above the bar. On the relation map, the data lab and a question with answer boxes nothing moves: the same place to the pixel, off and on.
+
+**The lane's three points.**
+
+- *The sideways guard.* I pushed the page 400 pixels to the side: put back to 0, off and on, on every tool I opened. So it is now seen in a browser too.
+- *The rule in the page's head.* It names the result alone, is there once, and goes with the question.
+- *Demo Experience and the simulator* draw the same component with the same two effects, so they do the same with the switch on. By reading; I opened neither.
+
+**Six faults of mine, each red.** Tests near the files, on `39fc194c8664`: 241 files, 2,567 pass, 0 fail, none skipped.
+
+**One limit.** A tool that shows the result inside itself is not named by the rule. Of the My Math Path tools only the regression calculator does so, and no question of the banks uses it.
+
+**Owner, in plain words:** after a try on a My Math Path question answered with a tool, may the page move so that the student sees the result, which on a Chromebook is off the screen today?
+
+**Not run by me:** a real sign-in, the graph and the system workspace (the lane's own walk), a real screen reader, the whole suite, CI's browser jobs, emulators, Safari and Firefox.
 
 ### The hint on a My Math Path tool question: TAKE WITH CHANGES
 
