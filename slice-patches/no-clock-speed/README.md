@@ -1,6 +1,6 @@
 # A No clock game pays nothing for speed
 
-**NOT APPLIED. It waits for the owner's yes (Q763).** It is a rule and new words, ready in case the answer is yes.
+**Not applied here.** The owner said yes on 30 December 2026 (Q763). It joins the other three as step 4 of 4 once audit nine has read it.
 
 | Patch | Goes on | sha256 | Tree after |
 | --- | --- | --- | --- |

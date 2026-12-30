@@ -1,6 +1,6 @@
 # Live Challenge projector: whole names, and a whole lobby
 
-Not applied. It is a visible change, so it needs the owner's own yes by number. No words change.
+Not applied here. The owner said yes on 30 December 2026 (Q760). It is handed to the after-release lane as step 1 of 4. No words change.
 
 | Patch | Goes on | sha256 | Tree after |
 | --- | --- | --- | --- |

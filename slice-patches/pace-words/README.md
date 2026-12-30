@@ -1,6 +1,6 @@
 # Live Challenge's pace words, put right
 
-**NOT APPLIED. New words a teacher and a student see, so it waits for the owner's yes, by number.** The pictures are in the [switch-on's report](../switch-on/REPORT.md).
+**Not applied here.** The owner said yes on 30 December 2026 (Q762). It is handed to the after-release lane as step 3 of 4. The pictures are in the [switch-on's report](../switch-on/REPORT.md).
 
 | Patch | Goes on | sha256 | Tree after |
 | --- | --- | --- | --- |

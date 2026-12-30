@@ -1,6 +1,6 @@
 # One Live Challenge with the three switches on
 
-30 December 2026. A made-up class of eight on this machine. The real site was not opened. **Nothing is switched on.** Three patches wait for the owner's yes, one by one: the [display fixes](../projector-names-and-lobby/README.md), the [switch-on](README.md) and the [words](../pace-words/README.md). The game was played, and the pictures taken, with all three applied.
+30 December 2026. A made-up class of eight on this machine. The real site was not opened. **Nothing is switched on yet.** The owner said yes on 30 December 2026 to the three patches (Q760 to Q762), and to no speed points in a No clock game (Q763): the [display fixes](../projector-names-and-lobby/README.md), the [switch-on](README.md) and the [words](../pace-words/README.md). The game was played, and the pictures taken, with all three applied.
 
 **What was played.** A ten-question game at Regular, start to finish, with the teacher at 1920 by 1080 and students at 1366 by 768. After it came a short No clock game, a five-round Solver Race at Quick, and one round of Graph Feature Rush, because fair guessing only shows in the Rush games and Graph the Line.
 
@@ -29,7 +29,7 @@
 The first time the game was played, six things read wrong. Five are put right in the [words patch](../pace-words/README.md), and the pictures show them so.
 
 1. **"10 at most" was not always true.** It is the average, not the most. In this game the ten clocks added up to 11 minutes 10 seconds. It now says "About 10 if every clock runs out."
-2. **No clock still pays for speed. This is the owner's choice.** Setup and the practice run say "Speed: up to 200". The points are measured against a time nobody is shown (45 seconds in this game). My advice: no speed points in a No clock game. That is a rule, not words. It is built as [its own patch](../no-clock-speed/README.md) and waits for the owner's yes. The game can be played without it.
+2. **No clock still pays for speed. This is the owner's choice.** Setup and the practice run say "Speed: up to 200". The points are measured against a time nobody is shown (45 seconds in this game). My advice: no speed points in a No clock game. That is a rule, not words. It is built as [its own patch](../no-clock-speed/README.md), and the owner said yes to it. The game can be played without it.
 3. **No clock said "Answer fast"** in the student's lobby and showed a large running time. It now says "Get it right" and "No clock".
 4. **Quick, Regular and More time all said the same thing.** Quick and More time now say how they differ from Regular.
 5. **The practice run's button said "Restart clock" with no clock,** and "Restart timer" with one. It now says "Restart round" in both.
