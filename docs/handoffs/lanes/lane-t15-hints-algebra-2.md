@@ -43,7 +43,7 @@ The first lane's newer check, which also reads what a graph asks for, flags 72 f
 
 - Patch 4's new lesson test: 4 breaks of 4 turn it red.
 
-- The first lane's `rebuild.mjs`, on all four patches: the switch ledger is at 0.
+- **The switch ledger is not proved.** I ran the first lane's `rebuild.mjs` and it ended at 0, but that script has since been put on hold, so its result does not count. The release id comes from the repository's own `release:path:build` and stands. The suite's tree holds the ledger records that script wrote.
 
 **In work:** the whole unit suite and the full lint, on this cut with the release files rebuilt. A run on the first cut was stopped partway, with one failure, the one above.
 

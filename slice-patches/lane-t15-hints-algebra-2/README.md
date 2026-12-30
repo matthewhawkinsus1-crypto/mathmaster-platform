@@ -19,11 +19,11 @@ Patch 3 also moves one check in `algebra2FidelityV2Staged.test.mjs`. It wanted t
 
 ## Owed by whoever joins these
 
-No patch carries the files a tool writes, as in all three hint lanes. Until they are rebuilt, the tests that compare them with the bank are red. After applying and committing, run the first lane's script (on `claude/lane-t15-hints`), then commit what it stages:
+No patch carries the files a tool writes, as in all three hint lanes. Until they are rebuilt, the tests that compare them with the bank are red. After applying and committing:
 
-    node slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-ALGEBRA-2
-
-I ran it on all four patches: 143 families, only hints and versions differ, the switch ledger is at 0, and the release id is `course-path-v2-700cc43f9343f6b4`.
+1. `npm run release:path:build`. The release id I got is `course-path-v2-700cc43f9343f6b4`.
+2. `npm run check:writing -- --shrink`.
+3. The switch-ledger records. **Do not use the first lane's `rebuild.mjs` for this until that lane says it is mended and audited:** its auditor found that it writes boxes for changes it should stop.
 
 **If PR-10 to PR-12 go in first,** patches 1 to 3 clash with them. Do not join by hand. Run these on top instead. For each patch, the script writes the hints and the second line takes its tests:
 
