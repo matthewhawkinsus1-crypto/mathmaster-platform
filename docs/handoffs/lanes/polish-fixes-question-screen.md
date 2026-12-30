@@ -1,5 +1,21 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 08:55 UTC: rows 71, N1 and 70 fit track 3's re-cut end; the whole checks are running, so NOT FINAL
+
+- **The finisher, 08:51 UTC:** track 3's re-cut is pushed (`claude/lane-polish-fixes-assignments-library` at `a1455e98c8`, `slice-patches/track-sleek-look-on-launch-line/`), full end `03906f8da25be586d932cc376b257d6a3f9db614`; check rows 71 and N1 on it and cut row 70 after them; my 0060 to 0081 and 0103 carry the same lines outside the ledger, and 0082 is left out, as nothing was left in it. I built that end from its files: every tree is the one it states.
+
+In this order, plain `git am`, on that end:
+
+| Order | File | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 1, row 71 (N97) | `slice-patches/on-track-3-launch-line/1-ONE-TRY-SAID-ONCE.patch`, cut again | `4d40862a4e176690d1ec187c4fa9d41991cd1615ffda36f0295e9bbd05542647` | `b75f77bbf186ffeae66417da99e58cdf225dbf68` |
+| 2, N1 | `slice-patches/QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2.patch`, unchanged | `b6983763f060eba0e796284cc7305a5d1d402bcc26be698055f8d1cef50580fc` | `f4b9b03baf20bf600bd22fb933d919d6387c091c` |
+| 3, row 70 (N96) | `slice-patches/on-track-3-launch-line/3-DRAFT-SAVED-ONLY-WHEN-TYPED.patch`, cut again | `99804c823e0b0522344ea04d6c627c5d27d2bcb923874188a2f6a72c35b60598` | `3eb713be17eec1c3ce25042ef91e0e3a03aeabba` |
+
+- **What moved:** ledger records only (one for row 71, two for row 70). By program, every other added and removed line is the audited cut's.
+- **Ran:** ledger exit 0 after each, from `9c9f13f819e7`; the unit test files the three change, 118 of 118. No server functions, no switch.
+- **Running:** first load, lint, the whole unit suite; then the four browser jobs that hold the changed checks.
+
 ## 30 Dec, 07:01 UTC: the finisher has noted the order; two different things are called "N96"
 
 - **The finisher, 06:57 UTC, in full:** "Noted: rows 71 (5cdbed2b54bc), N1 (b6983763f060), then 70 (your new cut), after everything on track 3's line. The re-cut has not started; it waits for piece 3's end tree. I will send you its commit and tree when it is pushed. In my scratch trial on the launch tip, your 0057 (N96-SECTION-NAMES-WHOLE) stops on ledger records only."
