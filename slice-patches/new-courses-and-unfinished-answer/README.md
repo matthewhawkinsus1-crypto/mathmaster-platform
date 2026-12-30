@@ -21,8 +21,8 @@ The student reads the screen's own names after the words already approved: "Not 
 | Switches off, built | the same as the base, file by file |
 | Switch ledger | exit 0 for patch 1, and over everything with patch 2 |
 | Tests of the two sets that name an unfinished or blank answer or the new courses | all pass |
-| Tool tests (`tests/tools`), before patch 12 | 2,165 pass, none fail |
+| Tool tests (`tests/tools`), this end tree | 2,165 pass, none fail |
 | `unfinishedNewCourses.test.mjs` | 7 of 7; new since `6d81dfd37`, for audit ten: an empty added piece never makes a right piecewise answer unfinished; on every answer a student can make, the rule and the grader agree on what is finished |
 | Planted faults | 6 of 6 red, on an earlier cut with the same rules; one for the new test, red |
 | Browser, `unfinishedAnswer.mjs --new-courses` | 172 checks pass, again on this cut: four tools, on a computer, a phone and a small phone |
-| Full platform suite | to run |
+| Full platform suite, this end tree | 25,833 tests: 25,824 pass, 2 skipped, 7 fail. One is the base's own `recordsWithoutDistrict.test.mjs`. Six needed a server package the folder did not have; their files pass with it there, 30 of 30 |
