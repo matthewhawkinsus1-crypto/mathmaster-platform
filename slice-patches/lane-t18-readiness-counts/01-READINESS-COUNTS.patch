@@ -1,0 +1,1386 @@
+diff --git a/.gitignore b/.gitignore
+index ddfd60e91..2e84818b3 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -82,3 +82,7 @@ account-purge-journal.json
+ account-purge-plan.json
+ account-deletion-certificate.json
+ account-deletion-certificate.md
++readiness-clean-up-changes.jsonl
++readiness-clean-up-receipt.json
++readiness-clean-up-undo-changes.jsonl
++readiness-clean-up-undo-receipt.json
+diff --git a/docs/handoffs/lanes/lane-t18-owner-page.md b/docs/handoffs/lanes/lane-t18-owner-page.md
+new file mode 100644
+index 000000000..563eaf5b4
+--- /dev/null
++++ b/docs/handoffs/lanes/lane-t18-owner-page.md
+@@ -0,0 +1,69 @@
++# Readiness lines 12, 19 and 22: what to run, what you will see, what to send back
++
++**Nothing here has been run on the live site.** The tools were tested on made-up records only. Steps 1 and 2 change nothing. Step 3 changes records, and only you run it, on the day you decide to.
++
++Run these in Cloud Shell, in the MathMaster folder, on the version that holds these tools. Replace the words in `< >`. Type each command on one line.
++
++## What the three lines are
++
++| Line | It counts | Why it matters |
++| --- | --- | --- |
++| 12 | Students who are in no class, or whose class was deleted | Once a second district is active, they could not sign in |
++| 19 | Students whose record names a different teacher from their class's, or none | The same |
++| 22 | Assignments given to no class | Once a second district is active, their automatic jobs stop unless each says whose it is and the two-district rules are on |
++
++## Step 1. Count (changes nothing)
++
++```
++node scripts/count-readiness-records.mjs --project <project id> --confirm-project <project id> --district <district id>
++```
++
++**You will see** three blocks, one for each line. Each says how many records there are, of what kind, and which kinds the clean-up can put right. Only numbers: no name and no student number.
++
++**Send back** all of it.
++
++## Step 2. The dry run (changes nothing)
++
++One command for each line:
++
++```
++node scripts/clean-up-readiness-records.mjs --line 12 --project <project id> --district <district id>
++node scripts/clean-up-readiness-records.mjs --line 19 --project <project id> --district <district id>
++node scripts/clean-up-readiness-records.mjs --line 22 --project <project id> --district <district id>
++```
++
++**You will see** one `WOULD CHANGE` line for each record, then the counts, then a last line with a number and a code: `WOULD CHANGE: 3 (kinds: ...). CODE: ...`.
++
++**Send back only what is below the list**, from the word `LINE` on. For lines 12 and 19 the list itself holds student numbers: keep it to yourself.
++
++What each would do:
++
++| Line | It would | It would not |
++| --- | --- | --- |
++| 12 | Write down the class of a student who has only a period, when exactly one active class has that period. Every screen already shows them there | Guess for a deleted class, or put back a student someone took out |
++| 19 | Copy the class's teacher onto the student's record. **If the record named another teacher, that teacher stops seeing the student in their list, and the class's teacher starts to** | Choose a teacher for a class that has none |
++| 22 | Write the district on an old assignment, when a teacher it names is in that district, or when it was made before any other district had a record | Turn on the two-district rules. Line 22 also needs those, and they are a separate decision |
++
++It never deletes anything. What it cannot settle is counted as "a person must look".
++
++## Step 3. The change (yours alone, and only on the day you say yes)
++
++Do this outside class hours. It is the same command as step 2, with more on the end. The number and the code are the ones step 2 printed.
++
++```
++node scripts/clean-up-readiness-records.mjs --line <12, 19 or 22> --project <project id> --district <district id> --execute --confirm-project <project id> --count <the number> --plan <the code> --operator "<your full name>" --out <a new folder outside MathMaster's> --i-understand-this-writes
++```
++
++To do only one kind, add `--kinds <the kind's name>` to step 2 and to step 3. For line 19, `--kinds names-no-teacher` fills in only the empty ones.
++
++**You will see** `DONE` and how many were changed. If a record changed after step 2, it stops, or leaves that record, and says so. Run step 2 again.
++
++**Send back** what is on the screen. **Keep the new folder, and send it to nobody:** it is the only way back, and it holds student numbers and teachers' addresses.
++
++## To take it back
++
++```
++node scripts/undo-readiness-clean-up.mjs --from <that folder> --project <project id>
++```
++
++This too only says what it would do, with a number and a code. To do it, add the same ending as in step 3, with a second new folder. A record that someone has changed since is left as it is, and counted.
+diff --git a/scripts/clean-up-readiness-records.mjs b/scripts/clean-up-readiness-records.mjs
+new file mode 100644
+index 000000000..cf3c15cb6
+--- /dev/null
++++ b/scripts/clean-up-readiness-records.mjs
+@@ -0,0 +1,90 @@
++#!/usr/bin/env node
++/*
++ * PUT RIGHT THE RECORDS BEHIND READINESS LINE 12, 19 OR 22, where the platform's own rule gives one answer
++ * (scripts/lib/readinessRecords.mjs says which, and why the rest are left for a person). It deletes nothing.
++ *
++ *   node scripts/clean-up-readiness-records.mjs --line 12|19|22 --project <project-id> --district <id> [--kinds <a,b>]
++ *       # THE DRY RUN. READS ONLY, and writes no file. Prints each record that would change, by its id only, with
++ *       # the names of the fields (never what they hold), then the count and a code. For lines 12 and 19 the ids are
++ *       # student ids: do not send that list to anyone.
++ *       # --kinds: only these kinds, as scripts/count-readiness-records.mjs names them. All that can be put right
++ *       # without it.
++ *
++ *   ... the same command ... --execute --confirm-project <project-id> --count <n> --plan <code> \
++ *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes [--during-closing]
++ *       # WRITES. ONLY THE OWNER RUNS THIS. <n> and <code> are the dry run's own, typed back: it reads everything
++ *       # again and refuses if either is no longer true. Each record is judged once more as it is written.
++ *       # <new-directory> gets the file scripts/undo-readiness-clean-up.mjs takes the run back from.
++ *
++ * --during-closing: work only while MathMaster is closed for data work (scripts/lib/duringClosing.mjs).
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { keepOutputPrivate, machineUser, openAccountsAndDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { beforeStepFor } from './lib/duringClosing.mjs';
++import { applyChanges } from './lib/readinessCleanUp.mjs';
++import { WRITE_FLAGS, WRITE_VALUES, typedBackProblem, writeFlagProblems } from './lib/readinessCleanUpCli.mjs';
++import { LINE_NUMBERS, READINESS_LINES, countText, curableKinds, districtProblem, planChanges, readReadinessRecords } from './lib/readinessRecords.mjs';
++
++const args = readArguments(process.argv.slice(2), { flags: [...WRITE_FLAGS], values: ['--line', '--project', '--district', '--kinds', ...WRITE_VALUES] });
++const execute = args.flags.has('--execute');
++const project = args.values['--project'] ?? '';
++const district = args.values['--district'] ?? '';
++const line = args.values['--line'];
++const problems = [...args.problems];
++keepOutputPrivate();
++if (!LINE_NUMBERS.includes(line)) problems.push(`--line is needed, one of ${LINE_NUMBERS.join(', ')}.`);
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district)) problems.push('--district <id> is needed: lowercase letters, digits and hyphens.');
++let kinds = LINE_NUMBERS.includes(line) ? curableKinds(line) : [];
++if (args.values['--kinds'] !== undefined) {
++  const asked = args.values['--kinds'].split(',').map((name) => name.trim());
++  const unknown = asked.filter((name) => !kinds.includes(name));
++  if (unknown.length) problems.push(`--kinds ${unknown.join(', ')}: the clean-up can put right only ${kinds.join(', ') || '(give --line first)'}.`);
++  kinds = kinds.filter((name) => asked.includes(name));
++}
++problems.push(...writeFlagProblems(args, { project }));
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/clean-up-readiness-records.mjs for the two forms of this command.');
++  process.exit(2);
++}
++
++let writing = false;
++try {
++  const { db, auth } = openAccountsAndDatabase(project);
++  const problem = await districtProblem(db, district);
++  if (problem) throw new Error(problem);
++  const read = await readReadinessRecords({ db, auth, line, district });
++  const { changes, code } = planChanges(read, { project, kinds });
++  if (execute) {
++    const refused = typedBackProblem(args, { count: changes.length, code });
++    if (refused) throw new Error(refused);
++    if (!changes.length) throw new Error('There is nothing to change.');
++    const beforeStep = beforeStepFor({ db, duringClosing: args.flags.has('--during-closing') });
++    if (beforeStep) await beforeStep();
++    const outDir = args.values['--out'];
++    writing = true;
++    const receipt = await applyChanges({
++      db, read, changes, project, kinds, code, outDir, beforeStep,
++      operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`, tool: toolVersion('scripts/clean-up-readiness-records.mjs'),
++    });
++    const { changed, left, stoppedBecause } = receipt.result;
++    console.log(`${stoppedBecause ? 'NOT COMPLETE' : 'DONE'}: line ${line}, ${changed} of ${changes.length} changed.`);
++    Object.entries(left).forEach(([why, count]) => console.log(`  left as they were: ${count} (${why}). Run the dry run again for these.`));
++    if (stoppedBecause) console.error(`It stopped: ${stoppedBecause}`);
++    console.log(`To take this back: node scripts/undo-readiness-clean-up.mjs --from ${outDir} --project ${project}`);
++    console.log(`Keep ${outDir}: it is the only way back, and it is private.`);
++    process.exit(stoppedBecause ? 1 : 0);
++  }
++  console.log(`DRY RUN. Nothing is changed. Project ${project}, district ${district}.\n`);
++  changes.forEach((change) => console.log(`WOULD CHANGE ${change.path}: ${Object.keys(change.set).join(', ')}${change.from ? ` from classes/${change.from}` : ''} (${change.kind})`));
++  if (changes.length) console.log(READINESS_LINES[line].collection === 'grades' ? '\nThe list above holds student ids: keep it to yourself. What is below may be sent.\n' : '');
++  console.log(countText(read));
++  console.log(`\nWOULD CHANGE: ${changes.length} (kinds: ${kinds.join(', ')}). CODE: ${code}`);
++  console.log('Dry run: nothing was changed, and no file was written.');
++} catch (error) {
++  console.error(`REFUSED or stopped: ${String(error?.message ?? error).split('\n')[0].slice(0, 300)}`);
++  console.error(writing ? 'Some records may already be changed: the directory given to --out says which. Run the dry run again.' : 'No change was made by this command.');
++  process.exit(1);
++}
+diff --git a/scripts/count-readiness-records.mjs b/scripts/count-readiness-records.mjs
+new file mode 100644
+index 000000000..0fb44b04e
+--- /dev/null
++++ b/scripts/count-readiness-records.mjs
+@@ -0,0 +1,45 @@
++#!/usr/bin/env node
++/*
++ * COUNT THE RECORDS BEHIND READINESS LINES 12, 19 AND 22, BY KIND. READ ONLY.
++ * (scripts/lib/readinessRecords.mjs says what each kind is.)
++ *
++ *   node scripts/count-readiness-records.mjs --project <project-id> --confirm-project <project-id> --district <id>
++ *       [--line 12|19|22]      # one line only; all three without it
++ *
++ * Prints NUMBERS ONLY: no name, no email, no student or assignment id. It writes nothing, to the database or to a
++ * file, and there is no --execute.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { openAccountsAndDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { LINE_NUMBERS, countText, districtProblem, readReadinessRecords } from './lib/readinessRecords.mjs';
++
++const args = readArguments(process.argv.slice(2), { values: ['--project', '--confirm-project', '--district', '--line'] });
++const project = args.values['--project'] ?? '';
++const district = args.values['--district'] ?? '';
++const line = args.values['--line'];
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district)) problems.push('--district <id> is needed: lowercase letters, digits and hyphens.');
++if (line !== undefined && !LINE_NUMBERS.includes(line)) problems.push(`--line is one of ${LINE_NUMBERS.join(', ')}.`);
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/count-readiness-records.mjs.');
++  process.exit(2);
++}
++
++try {
++  const { db, auth } = openAccountsAndDatabase(project);
++  const problem = await districtProblem(db, district);
++  if (problem) throw new Error(problem);
++  console.log(`READ ONLY. Project ${project}, district ${district}. Nothing was changed.`);
++  for (const number of line ? [line] : LINE_NUMBERS) {
++    // eslint-disable-next-line no-await-in-loop
++    console.log(`\n${countText(await readReadinessRecords({ db, auth, line: number, district }))}`);
++  }
++} catch (error) {
++  console.error(`Stopped: ${String(error?.message ?? error).split('\n')[0].slice(0, 300)}`);
++  console.error('Nothing was changed.');
++  process.exit(1);
++}
+diff --git a/scripts/lib/readinessCleanUp.mjs b/scripts/lib/readinessCleanUp.mjs
+new file mode 100644
+index 000000000..a24bde079
+--- /dev/null
++++ b/scripts/lib/readinessCleanUp.mjs
+@@ -0,0 +1,202 @@
++// MAKING, AND TAKING BACK, THE CHANGES OF A READINESS CLEAN-UP (scripts/clean-up-readiness-records.mjs,
++// scripts/undo-readiness-clean-up.mjs). scripts/lib/readinessRecords.mjs decides what may change; this writes it.
++//
++//   applyChanges    each planned change in a transaction of its own that reads the record (and its class) again,
++//                   judges it again, and writes only when the answer is still the planned one. Only the fields the
++//                   line lists are written, never a whole record, and nothing is deleted.
++//   planUndo        READS ONLY: for each change a run made, whether it can be taken back
++//   applyUndo       puts back exactly what the fields held, only where they still hold what the run wrote
++//
++// THE JOURNAL (<out>/readiness-clean-up-changes.jsonl) has one line before each write ("about to") and one after it.
++// It holds student ids and teacher emails: private (0600), outside the repository, kept and destroyed as an export.
++//
++// A student's row that changes also queues the server's own job (functions/lib/accessMoves.js, in the same commit), so
++// who may read their work follows as it does when an administrator changes a class. The job is told to keep the
++// student's My Path recommendation. A student whose own move is still under way is left for the next run.
++
++import { createHash } from 'node:crypto';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++import { JUDGES, READINESS_LINES, fieldsHold, fieldsBefore } from './readinessRecords.mjs';
++
++const { ACCESS_MOVES_COLLECTION, accessMoveJob } = createRequire(import.meta.url)('../../functions/lib/accessMoves.js');
++
++export const CHANGES_FILE = 'readiness-clean-up-changes.jsonl';
++export const RECEIPT_FILE = 'readiness-clean-up-receipt.json';
++export const RECEIPT_KIND = 'mathmaster-readiness-clean-up-receipt';
++export const UNDO_CHANGES_FILE = 'readiness-clean-up-undo-changes.jsonl';
++export const UNDO_RECEIPT_FILE = 'readiness-clean-up-undo-receipt.json';
++export const LEFT = Object.freeze({
++  CHANGED: 'changed since the dry run',
++  MOVING: 'a change of the student\'s class or teacher is still under way',
++});
++export const UNDO_STATES = Object.freeze({
++  restore: 'would be put back',
++  back: 'holds its old values already',
++  changed: 'changed by someone since: left as it is',
++  gone: 'no longer exists',
++  cutOff: 'the run was cut off at this record, so nothing proves the change is the run\'s: look at it by hand',
++});
++
++const openJournal = (file) => {
++  const handle = fs.openSync(file, 'wx', 0o600);
++  return {
++    line: (entry) => { fs.writeSync(handle, `${JSON.stringify(entry)}\n`); fs.fsyncSync(handle); },
++    close: () => fs.closeSync(handle),
++  };
++};
++const sha256Of = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
++const writeReceipt = (file, receipt, flag) => fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`, { flag, mode: 0o600 });
++const idOf = (documentPath) => documentPath.slice(documentPath.indexOf('/') + 1);
++const isStudent = (documentPath) => documentPath.startsWith('grades/');
++
++/** Queue the server's job for a student whose row this same transaction changes. `job` is the one stored now. */
++const queueMove = (transaction, ref, job, { studentId, district, teacher }) => transaction.set(ref, {
++  ...accessMoveJob(studentId, { keepRecommendation: true }), district,
++  taughtBy: [...new Set([...(job.exists ? job.data().taughtBy ?? [] : []), ...(teacher ? [teacher] : [])])],
++});
++/** A job that is not one of these tools' own: somebody moved the student, and the server is still at it. */
++const movingAlready = (job) => job.exists && job.data().keepRecommendation !== true;
++
++const applyOne = ({ db, line, change, context }) => db.runTransaction(async (transaction) => {
++  const ref = db.doc(change.path);
++  const jobRef = isStudent(change.path) ? db.collection(ACCESS_MOVES_COLLECTION).doc(ref.id) : null;
++  const [row, classDoc, job] = await Promise.all([
++    transaction.get(ref),
++    change.from ? transaction.get(db.collection('classes').doc(change.from)) : null,
++    jobRef ? transaction.get(jobRef) : null,
++  ]);
++  if (!row.exists) return LEFT.CHANGED;
++  let fresh = context;
++  if (change.from) {
++    const classes = new Map(context.classes);
++    if (classDoc.exists) classes.set(change.from, classDoc.data()); else classes.delete(change.from);
++    fresh = { ...context, classes };
++  }
++  const judged = JUDGES[line](row.data(), fresh, row.createTime.toMillis());
++  const asPlanned = judged?.kind === change.kind && JSON.stringify(judged.set) === JSON.stringify(change.set)
++    && JSON.stringify(fieldsBefore(row.data(), change.set)) === JSON.stringify(change.before);
++  if (!asPlanned) return LEFT.CHANGED;
++  if (job && movingAlready(job)) return LEFT.MOVING;
++  transaction.update(ref, change.set);
++  if (jobRef) queueMove(transaction, jobRef, job, { studentId: ref.id, district: context.district, teacher: change.set.assignedTeacherEmail ?? row.data().assignedTeacherEmail });
++  return 'changed';
++});
++
++/** One step after another, journalled. Stops, and says why, when `beforeStep` refuses or a write fails. */
++const runSteps = async ({ steps, journal, write, beforeStep, pauseMs, sleep }) => {
++  const result = { changed: 0, left: {}, stoppedBecause: null };
++  for (const [index, step] of steps.entries()) {
++    /* eslint-disable no-await-in-loop -- one record at a time, on purpose */
++    try {
++      if (beforeStep) await beforeStep();
++      journal.line({ path: step.path, about: true, kind: step.kind, before: step.before, set: step.set });
++      const outcome = await write(step);
++      journal.line({ path: step.path, outcome });
++      if (outcome === 'changed') result.changed += 1; else result.left[outcome] = (result.left[outcome] ?? 0) + 1;
++    } catch (error) {
++      result.stoppedBecause = String(error?.message ?? error).split('\n')[0].slice(0, 300);
++      break;
++    }
++    if (pauseMs && index < steps.length - 1) await sleep(pauseMs);
++    /* eslint-enable no-await-in-loop */
++  }
++  return result;
++};
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++
++const runWithReceipt = async ({ outDir, changesFile, receiptFile, head, steps, write, beforeStep, pauseMs, sleep, now }) => {
++  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++  const place = path.join(outDir, receiptFile);
++  let receipt = { ...head, status: 'pending', planned: steps.length, startedAt: now().toISOString(), finishedAt: null, result: null, changesSha256: null };
++  writeReceipt(place, receipt, 'wx'); // before the first write: a run cut off still leaves its record
++  const journal = openJournal(path.join(outDir, changesFile));
++  let result;
++  try { result = await runSteps({ steps, journal, write, beforeStep, pauseMs, sleep }); } finally { journal.close(); }
++  receipt = { ...receipt, status: result.stoppedBecause ? 'stopped' : 'done', finishedAt: now().toISOString(), result, changesSha256: sha256Of(path.join(outDir, changesFile)) };
++  writeReceipt(place, receipt, 'w');
++  return receipt;
++};
++
++/** Make the planned changes, and keep the file that can take them back. */
++export const applyChanges = ({ db, read, changes, project, kinds, code, operator, tool, outDir, beforeStep = null, pauseMs = 100, sleep = wait, now = () => new Date() }) => runWithReceipt({
++  outDir, changesFile: CHANGES_FILE, receiptFile: RECEIPT_FILE, beforeStep, pauseMs, sleep, now, steps: changes,
++  head: { kind: RECEIPT_KIND, project, line: read.line, district: read.district, kinds, code, operator, tool },
++  write: (change) => applyOne({ db, line: read.line, change, context: read.context }),
++});
++
++/** A run's receipt and changes, checked: { receipt, made, cutOff, problems }. Reads files only. */
++export const readRun = (runDir) => {
++  let receipt;
++  let text;
++  try {
++    receipt = JSON.parse(fs.readFileSync(path.join(runDir, RECEIPT_FILE), 'utf8'));
++    text = fs.readFileSync(path.join(runDir, CHANGES_FILE), 'utf8');
++  } catch {
++    return { problems: [`--from: ${runDir} does not hold a clean-up's receipt and changes.`] };
++  }
++  const table = receipt?.kind === RECEIPT_KIND ? READINESS_LINES[receipt.line] : null;
++  if (!table) return { problems: [`--from: ${runDir} is not a readiness clean-up's.`] };
++  // A run the machine cut off has no sum; its changes are then read as they stand.
++  if (receipt.changesSha256 && receipt.changesSha256 !== createHash('sha256').update(text).digest('hex')) return { problems: ['The file of changes is not the one the run wrote: it was edited. Nothing is undone from it.'] };
++  const about = new Map();
++  const made = [];
++  const lines = text.split('\n');
++  const torn = lines.pop(); // '' unless the machine stopped in the middle of a line
++  if (torn && receipt.changesSha256) return { problems: ['The file of changes is cut short.'] };
++  for (const [index, line] of lines.entries()) {
++    let entry = null;
++    try { entry = JSON.parse(line); } catch { /* refused below */ }
++    const placeOk = typeof entry?.path === 'string' && entry.path.split('/').length === 2 && entry.path.split('/')[0] === table.collection && idOf(entry.path) !== '';
++    const fieldsOk = entry?.about !== true || [entry.set, entry.before].every((fields) => fields && typeof fields === 'object' && Object.keys(fields).length && Object.keys(fields).every((name) => table.fields.includes(name)));
++    if (!placeOk || !fieldsOk || (entry.about !== true && !about.has(entry.path))) return { problems: [`Line ${index + 1} of the file of changes cannot be read.`] };
++    if (entry.about) about.set(entry.path, entry);
++    else {
++      if (entry.outcome === 'changed') made.push(about.get(entry.path));
++      about.delete(entry.path);
++    }
++  }
++  return { receipt, made, cutOff: [...about.values()], problems: [] };
++};
++
++const holdsWritten = (data, set) => fieldsHold(data, Object.fromEntries(Object.entries(set).map(([name, value]) => [name, { value }])));
++const undoState = (snapshot, entry) => {
++  if (!snapshot.exists) return 'gone';
++  if (holdsWritten(snapshot.data(), entry.set)) return 'restore';
++  return fieldsHold(snapshot.data(), entry.before) ? 'back' : 'changed';
++};
++
++/** READS ONLY: each change of a run, and whether it can be taken back: { entries: [{ ...change, state }], code }. */
++export const planUndo = async ({ db, run }) => {
++  const entries = [];
++  for (let start = 0; start < run.made.length; start += 200) {
++    const chunk = run.made.slice(start, start + 200);
++    // eslint-disable-next-line no-await-in-loop
++    const snapshots = await db.getAll(...chunk.map((entry) => db.doc(entry.path)));
++    snapshots.forEach((snapshot, index) => entries.push({ ...chunk[index], state: undoState(snapshot, chunk[index]) }));
++  }
++  run.cutOff.forEach((entry) => entries.push({ ...entry, state: 'cutOff' }));
++  const restore = entries.filter((entry) => entry.state === 'restore');
++  const code = createHash('sha256').update(JSON.stringify(['undo', run.receipt.project, run.receipt.line, restore.map(({ path: where, before, set }) => [where, before, set])])).digest('hex').slice(0, 16);
++  return { entries, restore, code };
++};
++
++const undoOne = ({ db, change, district, deleteField }) => db.runTransaction(async (transaction) => {
++  const ref = db.doc(change.path);
++  const jobRef = isStudent(change.path) ? db.collection(ACCESS_MOVES_COLLECTION).doc(ref.id) : null;
++  const [row, job] = await Promise.all([transaction.get(ref), jobRef ? transaction.get(jobRef) : null]);
++  if (undoState(row, change) !== 'restore') return LEFT.CHANGED;
++  if (job && movingAlready(job)) return LEFT.MOVING;
++  transaction.update(ref, Object.fromEntries(Object.entries(change.before).map(([name, entry]) => [name, entry.absent ? deleteField : entry.value])));
++  if (jobRef) queueMove(transaction, jobRef, job, { studentId: ref.id, district, teacher: change.before.assignedTeacherEmail?.value });
++  return 'changed';
++});
++
++/** Take a run back: only what planUndo said can be. */
++export const applyUndo = ({ db, run, plan, operator, tool, outDir, deleteField, beforeStep = null, pauseMs = 100, sleep = wait, now = () => new Date() }) => runWithReceipt({
++  outDir, changesFile: UNDO_CHANGES_FILE, receiptFile: UNDO_RECEIPT_FILE, beforeStep, pauseMs, sleep, now, steps: plan.restore,
++  head: { kind: `${RECEIPT_KIND}-undo`, project: run.receipt.project, line: run.receipt.line, district: run.receipt.district, undoneRunSha256: run.receipt.changesSha256, code: plan.code, operator, tool },
++  write: (change) => undoOne({ db, change, district: run.receipt.district, deleteField }),
++});
+diff --git a/scripts/lib/readinessCleanUpCli.mjs b/scripts/lib/readinessCleanUpCli.mjs
+new file mode 100644
+index 000000000..055f9e533
+--- /dev/null
++++ b/scripts/lib/readinessCleanUpCli.mjs
+@@ -0,0 +1,35 @@
++// What the readiness clean-up and its undo ask of the command line before anything is written.
++
++import fs from 'node:fs';
++
++import { outputPlaceProblem } from './districtDataCli.mjs';
++
++export const WRITE_FLAGS = Object.freeze(['--execute', '--i-understand-this-writes', '--during-closing']);
++export const WRITE_VALUES = Object.freeze(['--confirm-project', '--count', '--plan', '--operator', '--out']);
++
++/** Every reason the flags that write are not right. Without --execute, none of them may be given. */
++export const writeFlagProblems = (args, { project }) => {
++  const value = (name) => args.values[name];
++  const problems = [];
++  if (!args.flags.has('--execute')) {
++    const given = [...WRITE_FLAGS.filter((name) => args.flags.has(name)), ...WRITE_VALUES.filter((name) => value(name) !== undefined)];
++    return given.length ? [`${given.join(', ')}: only with --execute. Without it this is a dry run, which changes nothing.`] : [];
++  }
++  if (value('--confirm-project') !== project) problems.push('--confirm-project must repeat --project exactly.');
++  if (!/^\d+$/.test(value('--count') ?? '')) problems.push('--count <n> is needed: the number the dry run printed, typed back.');
++  if (!/^[0-9a-f]{16}$/.test(value('--plan') ?? '')) problems.push('--plan <code> is needed: the code the dry run printed, typed back.');
++  if (!(value('--operator') ?? '').trim()) problems.push('--operator "<your full name>" is needed.');
++  if (!args.flags.has('--i-understand-this-writes')) problems.push('--i-understand-this-writes is needed, typed out.');
++  const out = value('--out');
++  if (!out) problems.push('--out <new-directory> is needed: the file that can undo this is written there.');
++  else if (outputPlaceProblem(out)) problems.push(outputPlaceProblem(out));
++  else if (fs.existsSync(out)) problems.push(`--out ${out} is there already: give a new directory.`);
++  return problems;
++};
++
++/** Why what was typed back is not what the dry run says now, or ''. */
++export const typedBackProblem = (args, { count, code }) => {
++  if (Number(args.values['--count']) !== count) return `--count ${args.values['--count']} is not the dry run's count now (${count}). Run the dry run again and read it.`;
++  if (args.values['--plan'] !== code) return 'The records are not the ones the dry run listed (--plan does not match). Run the dry run again and read it.';
++  return '';
++};
+diff --git a/scripts/lib/readinessRecords.mjs b/scripts/lib/readinessRecords.mjs
+new file mode 100644
+index 000000000..a859ac064
+--- /dev/null
++++ b/scripts/lib/readinessRecords.mjs
+@@ -0,0 +1,261 @@
++// THE RECORDS BEHIND READINESS LINES 12, 19 AND 22, BY KIND. READS ONLY.
++//
++// The readiness report (scripts/lib/districtReadiness.mjs) says how many; this says of what kind, and, of each kind,
++// whether a clean-up can put it right by itself or a person must look. Two tools use it:
++//   scripts/count-readiness-records.mjs      prints the counts
++//   scripts/clean-up-readiness-records.mjs   prints, and only when told to twice, makes the changes
++//
++//   12  student records in no class, or whose class was deleted
++//   19  student records whose teacher is not their class's teacher of record
++//   22  assignments in no class
++//
++// WHAT IS COUNTED IS WHAT THE REPORT COUNTS (tests/integration/districtReadiness/readinessRecords.test.mjs holds the
++// two equal). A KIND IS PUT RIGHT ONLY WHERE THE PLATFORM'S OWN RULE GIVES ONE ANSWER:
++//   12  a student with no class and a period that exactly one active class has is already shown in that class on
++//       every screen (functions/shared/classModel.mjs studentsInClass): the clean-up writes that class down. A
++//       deleted class is never replaced by a guess (planPeriodMigration says why), and a student taken out of their
++//       class is left out.
++//   19  "a student is in a class, and the class sets their teacher" (accountsFunctions.js): the class's teacher is
++//       copied onto the record, as saveClass does.
++//   22  the district is written only with proof: a teacher the assignment names is this district's, or it was made
++//       before any other district had a record, when the program's one district was the only one there was.
++// Everything else is counted for a person and never changed. Nothing here deletes anything.
++//
++// NO NAME, EMAIL OR FIELD VALUE leaves this module in a count.
++
++import { createHash } from 'node:crypto';
++import { createRequire } from 'node:module';
++
++import { assignmentClassIds, assignmentTeachers } from '../../functions/shared/assignmentAnchors.mjs';
++import { ACCOUNT_STATUS, CLASS_STATUS, UNASSIGNED_PERIOD } from '../../functions/shared/classModel.mjs';
++import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
++import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtScope.mjs';
++import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
++
++const { districtRecordsFor } = createRequire(import.meta.url)('../../functions/lib/districtRecords.js');
++
++/** `cure: true`: the clean-up can put this kind right. Otherwise a person must look, or nothing is needed (`fine`). */
++const kind = (words, { cure = false, fine = false } = {}) => Object.freeze({ words, cure, fine });
++
++export const READINESS_LINES = Object.freeze({
++  12: Object.freeze({
++    topic: 'student records in no class',
++    collection: 'grades',
++    fields: Object.freeze(['classId', 'assignedTeacherEmail']),
++    kinds: Object.freeze({
++      'one-class-of-their-period': kind('no class is written, but their period has exactly one active class, where every screen already shows them', { cure: true }),
++      'class-deleted': kind('their class no longer exists'),
++      'no-class-no-period': kind('in no class and no period (taken out of their class, or never put in one)'),
++      'period-with-no-class': kind('in a period that has no active class'),
++      'period-with-several-classes': kind('in a period that several active classes have'),
++      'class-has-no-teacher': kind('their period has one active class, but it has no teacher of record'),
++      'class-or-teacher-not-this-districts': kind('their period has one active class, but it, or its teacher, is not known to be this district\'s'),
++      'names-a-different-teacher': kind('their period has one active class, but their record names a different teacher'),
++      'names-another-district': kind('the record names another district'),
++      'combined-account': kind('an account that was combined into another one'),
++      'sign-in-off': kind('an account whose sign-in is turned off'),
++      'odd-value': kind('a field holds something that is not text'),
++    }),
++  }),
++  19: Object.freeze({
++    topic: 'student records not naming their class\'s teacher',
++    collection: 'grades',
++    fields: Object.freeze(['assignedTeacherEmail']),
++    kinds: Object.freeze({
++      'names-no-teacher': kind('the record names no teacher, and the class has one', { cure: true }),
++      'names-a-different-teacher': kind('the record names a teacher other than the class\'s', { cure: true }),
++      'class-has-no-teacher': kind('the class has no teacher of record'),
++      'teacher-not-this-districts': kind('the class\'s teacher is not known to be this district\'s, or the record names another district\'s teacher'),
++      'names-another-district': kind('the record names another district'),
++      'odd-value': kind('a field holds something that is not text'),
++    }),
++  }),
++  22: Object.freeze({
++    topic: 'assignments in no class',
++    collection: 'assignments',
++    fields: Object.freeze([DISTRICT_FIELD]),
++    kinds: Object.freeze({
++      'names-this-districts-teacher': kind('no district is written, and a teacher the assignment names is this district\'s', { cure: true }),
++      'made-before-any-other-district': kind('no district is written, no teacher is named, and it was made before any other district had a record', { cure: true }),
++      'names-another-districts-teacher': kind('no district is written, and a teacher the assignment names is another district\'s'),
++      'nothing-proves-it': kind('no district is written, and nothing proves whose it is'),
++      'carries-this-district': kind('carries this district already: nothing to change', { fine: true }),
++      'carries-another-district': kind('carries another district: nothing to change here', { fine: true }),
++      'odd-value': kind('the district holds something that is not text'),
++    }),
++  }),
++});
++export const LINE_NUMBERS = Object.freeze(Object.keys(READINESS_LINES));
++export const curableKinds = (line) => Object.entries(READINESS_LINES[line].kinds).filter(([, entry]) => entry.cure).map(([name]) => name);
++
++const none = (value) => value === undefined || value === null || value === '';
++const isTextOrNone = (value) => none(value) || typeof value === 'string';
++const same = (a, b) => (a === undefined ? b === undefined : JSON.stringify(a) === JSON.stringify(b));
++const answer = (kindName, set = null, from = null) => ({ kind: kindName, set, from });
++
++/** Whether `email` has a staff record naming the typed district, another one, or neither ('this' | 'another' | null). */
++const staffSide = (email, { district, staff }) => {
++  const named = staff.get(String(email).trim().toLowerCase());
++  if (typeof named !== 'string' || named === '') return null;
++  return named === district ? 'this' : 'another';
++};
++
++/** Line 12: the kind of one student record, and what would be written; null when the line does not count it. Pure. */
++export const judgeStudentInNoClass = (data, context) => {
++  const { classes, district } = context;
++  const [classId] = classIdsOfStudent(data);
++  if (classId && classes.has(classId)) return null;
++  const own = data[DISTRICT_FIELD];
++  if (![data.classId, data.classPeriod, data.assignedTeacherEmail, own].every((value) => isTextOrNone(value) || typeof value === 'number')) return answer('odd-value');
++  if (!none(own) && own !== district) return answer('names-another-district');
++  if (data.mergedInto) return answer('combined-account');
++  if (data.status === ACCOUNT_STATUS.DISABLED) return answer('sign-in-off');
++  if (classId) return answer('class-deleted');
++  const period = data.classPeriod;
++  if (none(period) || period === UNASSIGNED_PERIOD) return answer('no-class-no-period');
++  // Every district's classes are looked at unless the record says it is this district's: "Period 3" alone is not proof.
++  const ofPeriod = [...classes].filter(([, record]) => record.status !== CLASS_STATUS.ARCHIVED && record.period === period
++    && (none(own) || none(record[DISTRICT_FIELD]) || record[DISTRICT_FIELD] === district));
++  if (!ofPeriod.length) return answer('period-with-no-class');
++  if (ofPeriod.length > 1) return answer('period-with-several-classes');
++  const [[id, record]] = ofPeriod;
++  const teacher = teachersOfClass(record)[0]?.email;
++  if (!teacher) return answer('class-has-no-teacher');
++  if (record[DISTRICT_FIELD] !== district || staffSide(teacher, context) !== 'this') return answer('class-or-teacher-not-this-districts');
++  const named = teachersOfStudent(data)[0]?.email;
++  if (named && named !== teacher) return answer('names-a-different-teacher');
++  return answer('one-class-of-their-period', { classId: id, ...(named ? {} : { assignedTeacherEmail: teacher }) }, id);
++};
++
++/** Line 19: the same, for a record in a class (functions/lib/districtRequest.js rowTeacherRefusal's comparison). Pure. */
++export const judgeStudentsTeacher = (data, context) => {
++  const { classes, district } = context;
++  const [classId] = classIdsOfStudent(data);
++  const record = classId ? classes.get(classId) : null;
++  if (!record) return null;
++  const ofClass = record[DISTRICT_FIELD];
++  if (typeof ofClass === 'string' && ofClass !== '' && ofClass !== district) return null; // that district's own report counts it
++  const teacher = teachersOfClass(record)[0]?.email;
++  const named = teachersOfStudent(data)[0]?.email;
++  if (teacher && teacher === named) return null;
++  if (!isTextOrNone(data.assignedTeacherEmail) || !isTextOrNone(data[DISTRICT_FIELD])) return answer('odd-value');
++  if (!none(data[DISTRICT_FIELD]) && data[DISTRICT_FIELD] !== district) return answer('names-another-district');
++  if (!teacher) return answer('class-has-no-teacher');
++  if (ofClass !== district || staffSide(teacher, context) !== 'this' || (named && staffSide(named, context) === 'another')) return answer('teacher-not-this-districts');
++  return answer(named ? 'names-a-different-teacher' : 'names-no-teacher', { assignedTeacherEmail: teacher }, classId);
++};
++
++/** Line 22: the same, for an assignment. `createdAtMs` is when the database made the record. Pure. */
++export const judgeAssignmentInNoClass = (data, context, createdAtMs = NaN) => {
++  const { district, accountEmails, otherDistrictSinceMs, onlyProgramDistrict } = context;
++  if (assignmentClassIds(data).length) return null;
++  const own = data[DISTRICT_FIELD];
++  if (!isTextOrNone(own)) return answer('odd-value');
++  if (!none(own)) return answer(own === district ? 'carries-this-district' : 'carries-another-district');
++  const sides = assignmentTeachers(data).map((person) => {
++    const email = person.kind === 'staff' ? person.value : accountEmails.get(person.value);
++    return email ? staffSide(email, context) : null;
++  });
++  if (sides.includes('another')) return answer('names-another-districts-teacher');
++  if (sides.includes('this')) return answer('names-this-districts-teacher', { [DISTRICT_FIELD]: district });
++  // An unlabelled record is the program's one district's only from the time it was the only one.
++  if (onlyProgramDistrict === district && createdAtMs < otherDistrictSinceMs) return answer('made-before-any-other-district', { [DISTRICT_FIELD]: district });
++  return answer('nothing-proves-it');
++};
++
++export const JUDGES = Object.freeze({ 12: judgeStudentInNoClass, 19: judgeStudentsTeacher, 22: judgeAssignmentInNoClass });
++
++/** Why these tools may not work for `district`: only one with a sound, active record. '' when they may. */
++export const districtProblem = async (db, district) => {
++  const reader = districtRecordsFor(db, { ttlMs: 0 });
++  if (!(await reader.readDistrictRecord(district))) return `There is no record for the district "${district}". Check how it is written.`;
++  const { allowed, reason } = await reader.districtAllowsSignIn(district);
++  return allowed ? '' : `The district "${district}" is not active: ${reason ?? 'its record does not say so'}`;
++};
++
++const mapOf = async (db, collection, fields, valueOf) => new Map((await db.collection(collection).select(...fields).get()).docs.map((doc) => [doc.id, valueOf(doc.data())]));
++
++const emailsOfAccounts = async (auth, uids) => {
++  const found = new Map();
++  for (let start = 0; start < uids.length; start += 100) {
++    // eslint-disable-next-line no-await-in-loop
++    const { users } = await auth.getUsers(uids.slice(start, start + 100).map((uid) => ({ uid })));
++    users.filter((user) => !user.disabled && user.email).forEach((user) => found.set(user.uid, user.email));
++  }
++  return found;
++};
++
++const FIELDS_READ = Object.freeze({
++  grades: ['classId', 'classPeriod', 'assignedTeacherEmail', 'status', 'mergedInto', DISTRICT_FIELD],
++  assignments: ['assignedClassIds', 'ownerEmail', 'teacherEmail', 'archivedBy', 'unpublishedBy', 'lifecycleHistory', 'recoveryContent.history', DISTRICT_FIELD],
++});
++
++/**
++ * READS ONLY: every record a line counts, judged. Answers { line, district, scanned, found: [{ path, kind, set, from,
++ * before }], context }. `before` is what the fields to be written hold now ({ absent: true } or { value }).
++ */
++export const readReadinessRecords = async ({ db, auth, line, district }) => {
++  const { collection } = READINESS_LINES[line];
++  const docs = (await db.collection(collection).select(...FIELDS_READ[collection]).get()).docs;
++  const context = { district, staff: await mapOf(db, 'teacherDirectory', [DISTRICT_FIELD], (data) => data[DISTRICT_FIELD]) };
++  if (collection === 'grades') {
++    context.classes = await mapOf(db, 'classes', ['period', 'status', 'teacherOfRecord', DISTRICT_FIELD], (data) => data);
++  } else {
++    const uids = docs.filter((doc) => !assignmentClassIds(doc.data()).length).flatMap((doc) => assignmentTeachers(doc.data())).filter((person) => person.kind === 'account').map((person) => person.value);
++    context.accountEmails = await emailsOfAccounts(auth, [...new Set(uids)]);
++    const others = (await db.collection('districts').get()).docs.filter((doc) => doc.id !== district);
++    context.otherDistrictSinceMs = Math.min(...others.map((doc) => doc.createTime.toMillis()));
++    context.onlyProgramDistrict = programDistrictIds().length === 1 ? programDistrictIds()[0] : null;
++  }
++  const found = [];
++  for (const doc of docs) {
++    if (isConnectionProbe(collection, doc.id)) continue;
++    const data = doc.data();
++    const judged = JUDGES[line](data, context, doc.createTime.toMillis());
++    if (judged) found.push({ path: doc.ref.path, ...judged, before: fieldsBefore(data, judged.set) });
++  }
++  found.sort((a, b) => (a.path < b.path ? -1 : 1));
++  return { line: String(line), district, scanned: docs.filter((doc) => !isConnectionProbe(collection, doc.id)).length, found, context };
++};
++
++/** What the fields `set` would write hold now. */
++export const fieldsBefore = (data, set) => (set
++  ? Object.fromEntries(Object.keys(set).map((name) => [name, data[name] === undefined ? { absent: true } : { value: data[name] }]))
++  : null);
++
++/** Whether a record's fields hold exactly `wanted` ({ name: { absent } | { value } }). */
++export const fieldsHold = (data, wanted) => Object.entries(wanted).every(([name, entry]) => same(data[name], entry.absent ? undefined : entry.value));
++
++/** The changes a clean-up of these kinds would make, and the code that names exactly those, in this project. */
++export const planChanges = (read, { project, kinds }) => {
++  const changes = read.found.filter((entry) => entry.set && kinds.includes(entry.kind));
++  const code = createHash('sha256').update(JSON.stringify([project, read.line, read.district, [...kinds].sort(), changes.map(({ path, kind: name, set, before }) => [path, name, set, before])])).digest('hex').slice(0, 16);
++  return { changes, code };
++};
++
++/** Counts by kind, in the table's order: { counts, total, curable, person, fine }. */
++export const countByKind = (read) => {
++  const table = READINESS_LINES[read.line].kinds;
++  const counts = Object.fromEntries(Object.keys(table).map((name) => [name, 0]));
++  read.found.forEach((entry) => { counts[entry.kind] += 1; });
++  const sum = (test) => Object.entries(table).filter(([, entry]) => test(entry)).reduce((total, [name]) => total + counts[name], 0);
++  return { counts, total: read.found.length, curable: sum((entry) => entry.cure), fine: sum((entry) => entry.fine), person: sum((entry) => !entry.cure && !entry.fine) };
++};
++
++/** The lines a count prints: numbers and kinds only. */
++export const countText = (read) => {
++  const { topic, kinds, collection } = READINESS_LINES[read.line];
++  const { counts, total, curable, person, fine } = countByKind(read);
++  const group = (heading, test) => {
++    const rows = Object.entries(kinds).filter(([name, entry]) => test(entry) && counts[name]);
++    return rows.length ? [`  ${heading}`, ...rows.map(([name, entry]) => `    ${String(counts[name]).padStart(6)}  ${name}: ${entry.words}`)] : [];
++  };
++  return [
++    `LINE ${read.line}, ${topic}: ${total} of ${read.scanned} ${collection === 'grades' ? 'student records' : 'assignments'}.`,
++    ...group('The clean-up can put these right:', (entry) => entry.cure),
++    ...group('A person must look at these; the clean-up never changes them:', (entry) => !entry.cure && !entry.fine),
++    ...group('Nothing to change:', (entry) => entry.fine),
++    `  TOTALS: clean-up ${curable}, a person ${person}, nothing to change ${fine}.`,
++  ].join('\n');
++};
+diff --git a/scripts/undo-readiness-clean-up.mjs b/scripts/undo-readiness-clean-up.mjs
+new file mode 100644
+index 000000000..097f89deb
+--- /dev/null
++++ b/scripts/undo-readiness-clean-up.mjs
+@@ -0,0 +1,73 @@
++#!/usr/bin/env node
++/*
++ * TAKE BACK ONE RUN of scripts/clean-up-readiness-records.mjs, from the file it wrote. A field is put back only where
++ * it still holds exactly what that run wrote; a record someone has changed since is left, and counted.
++ *
++ *   node scripts/undo-readiness-clean-up.mjs --from <the run's --out> --project <project-id>
++ *       # THE DRY RUN. READS ONLY, and writes no file. Record ids only, then the count and a code.
++ *
++ *   ... the same command ... --execute --confirm-project <project-id> --count <n> --plan <code> \
++ *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes [--during-closing]
++ *       # WRITES. ONLY THE OWNER RUNS THIS. <n> and <code> are the dry run's own, typed back.
++ *
++ * Line 22: the server writes the district on an assignment again when it next saves one itself, so an undone record
++ * may carry it again later.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { beforeStepFor } from './lib/duringClosing.mjs';
++import { UNDO_STATES, applyUndo, planUndo, readRun } from './lib/readinessCleanUp.mjs';
++import { WRITE_FLAGS, WRITE_VALUES, typedBackProblem, writeFlagProblems } from './lib/readinessCleanUpCli.mjs';
++
++const args = readArguments(process.argv.slice(2), { flags: [...WRITE_FLAGS], values: ['--from', '--project', ...WRITE_VALUES] });
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++keepOutputPrivate();
++if (!args.values['--from']) problems.push('--from <directory> is needed: the --out of the run to take back.');
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++problems.push(...writeFlagProblems(args, { project }));
++const run = args.values['--from'] ? readRun(args.values['--from']) : { problems: [] };
++problems.push(...run.problems);
++if (run.receipt && project && run.receipt.project !== project) problems.push(`That run was for project "${run.receipt.project}": the same must be typed.`);
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read from the database or written. See the top of scripts/undo-readiness-clean-up.mjs for the two forms of this command.');
++  process.exit(2);
++}
++
++let writing = false;
++try {
++  const { db } = openDatabase(project);
++  const plan = await planUndo({ db, run });
++  if (args.flags.has('--execute')) {
++    const refused = typedBackProblem(args, { count: plan.restore.length, code: plan.code });
++    if (refused) throw new Error(refused);
++    if (!plan.restore.length) throw new Error('There is nothing to put back.');
++    const beforeStep = beforeStepFor({ db, duringClosing: args.flags.has('--during-closing') });
++    if (beforeStep) await beforeStep();
++    writing = true;
++    const receipt = await applyUndo({
++      db, run, plan, beforeStep, outDir: args.values['--out'], deleteField: firestoreValues().FieldValue.delete(),
++      operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`, tool: toolVersion('scripts/undo-readiness-clean-up.mjs'),
++    });
++    const { changed, left, stoppedBecause } = receipt.result;
++    console.log(`${stoppedBecause ? 'NOT COMPLETE' : 'DONE'}: line ${run.receipt.line}, ${changed} of ${plan.restore.length} put back.`);
++    Object.entries(left).forEach(([why, count]) => console.log(`  left as they are: ${count} (${why}).`));
++    if (stoppedBecause) console.error(`It stopped: ${stoppedBecause}`);
++    process.exit(stoppedBecause ? 1 : 0);
++  }
++  console.log(`DRY RUN. Nothing is changed. Project ${project}, readiness line ${run.receipt.line}.\n`);
++  plan.entries.forEach((entry) => console.log(`${entry.state === 'restore' ? 'WOULD PUT BACK' : 'LEFT'} ${entry.path}: ${Object.keys(entry.set).join(', ')} (${UNDO_STATES[entry.state]})`));
++  console.log('');
++  Object.entries(UNDO_STATES).forEach(([state, words]) => {
++    const count = plan.entries.filter((entry) => entry.state === state).length;
++    if (count) console.log(`${String(count).padStart(6)}  ${words}`);
++  });
++  console.log(`\nWOULD PUT BACK: ${plan.restore.length}. CODE: ${plan.code}`);
++  console.log('Dry run: nothing was changed, and no file was written.');
++} catch (error) {
++  console.error(`REFUSED or stopped: ${String(error?.message ?? error).split('\n')[0].slice(0, 300)}`);
++  console.error(writing ? 'Some records may already be changed: the directory given to --out says which. Run the dry run again.' : 'No change was made by this command.');
++  process.exit(1);
++}
+diff --git a/tests/integration/districtReadiness/readinessRecords.test.mjs b/tests/integration/districtReadiness/readinessRecords.test.mjs
+new file mode 100644
+index 000000000..b3df1b271
+--- /dev/null
++++ b/tests/integration/districtReadiness/readinessRecords.test.mjs
+@@ -0,0 +1,421 @@
++// READINESS LINES 12, 19 AND 22: THE COUNT, THE CLEAN-UP AND ITS UNDO, IN THE EMULATORS
++// (scripts/count-readiness-records.mjs, scripts/clean-up-readiness-records.mjs, scripts/undo-readiness-clean-up.mjs).
++//
++// The real scripts, as the owner would type them, on made-up records with one or more of every kind:
++//   1. the counts are the readiness report's own, and of each kind the number that was made;
++//   2. the count, and the clean-up and undo with nothing but their dry-run words, change NOTHING: every document
++//      (each field as the database stores it, with the times it was made and changed) and every account is the same;
++//   3. the numbers on screen name no person and no field value; the dry run names records by id only;
++//   4. --execute is refused, with nothing changed, without each thing it asks for, with another count, and with
++//      another code; and when the records moved on after the dry run;
++//   5. it writes exactly the records and fields the dry run listed, queues the server's job for each student, and
++//      nothing else; the report's line then counts that many fewer; the undo puts back every field exactly;
++//   6. the undo leaves a record somebody changed since, and refuses an edited file;
++//   7. a record that changes between the reading and its write is left; a closing that is not there stops the run;
++//   8. mixed backends are refused.
++//
++//   npm run test:district-readiness:emulator          EMULATOR ONLY.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawn } from 'node:child_process';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
++import { gatherReadiness } from '../../../scripts/lib/districtReadiness.mjs';
++import { isEmulatorOnlyProject, seedEmulator, testDistrictRecord } from '../../../scripts/lib/districtTestFixture.mjs';
++import { applyChanges, applyUndo, planUndo, readRun } from '../../../scripts/lib/readinessCleanUp.mjs';
++import { READINESS_LINES, countByKind, curableKinds, planChanges, readReadinessRecords } from '../../../scripts/lib/readinessRecords.mjs';
++import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-readiness';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'This test runs only inside the emulators (npm run test:district-readiness:emulator).');
++assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
++
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const app = functionsRequire('firebase-admin/app').initializeApp({ projectId: PROJECT }, 'readiness-records-emulator-test');
++const { FieldValue, getFirestore } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore(app);
++const auth = functionsRequire('firebase-admin/auth').getAuth(app);
++
++const HERE = resolveDistrictProfile().id;
++const THERE = 'made-up-second';
++const T1 = 'teacher.one@made-up.example';
++const T2 = 'teacher.two@made-up.example';
++const T_THERE = 'teacher.there@made-up.example';
++const T_UNKNOWN = 'teacher.unknown@made-up.example';
++const row = (fields) => ({ firstName: 'Madeup', lastName: 'Surname', district: HERE, ...fields });
++
++const BEFORE_THE_SECOND_DISTRICT = {
++  'assignments/a-old-1': { title: 'Secret Title', assignedClassIds: [] },
++  'assignments/a-old-2': { title: 'Secret Title' },
++  'assignments/a-old-names-there': { title: 'Secret Title', ownerEmail: T_THERE },
++};
++const RECORDS = {
++  [`teacherDirectory/${T1}`]: { email: T1, district: HERE, active: true },
++  [`teacherDirectory/${T2}`]: { email: T2, district: HERE, active: true },
++  [`teacherDirectory/${T_THERE}`]: { email: T_THERE, district: THERE, active: true },
++  'classes/c1': { period: 'Period 1', status: 'active', teacherOfRecord: T1, district: HERE },
++  'classes/c2a': { period: 'Period 2', status: 'active', teacherOfRecord: T1, district: HERE },
++  'classes/c2b': { period: 'Period 2', status: 'active', teacherOfRecord: T2, district: HERE },
++  'classes/c3': { period: 'Period 3', status: 'active', teacherOfRecord: null, district: HERE },
++  'classes/c4-archived': { period: 'Period 4', status: 'archived', teacherOfRecord: T1, district: HERE },
++  'classes/c5-unlabelled': { period: 'Period 5', status: 'active', teacherOfRecord: T1 },
++  'classes/c6-unknown-teacher': { period: 'Period 6', status: 'active', teacherOfRecord: T_UNKNOWN, district: HERE },
++  'classes/there-1': { period: 'Period 7', status: 'active', teacherOfRecord: T_THERE, district: THERE },
++  'classes/here-7': { period: 'Period 7', status: 'active', teacherOfRecord: T2, district: HERE },
++  // Line 12.
++  'grades/900001': row({ classPeriod: 'Period 1' }),
++  'grades/900002': row({ classPeriod: 'Period 1', classId: null, assignedTeacherEmail: ` ${T1.toUpperCase()} ` }),
++  'grades/900003': row({ classPeriod: 'Period 7', classId: '', assignedTeacherEmail: null }), // the other district's Period 7 is not theirs
++  'grades/900004': row({ classId: 'c-gone', classPeriod: 'Period 1' }),
++  'grades/900005': row({ classId: null, classPeriod: 'Unassigned' }),
++  'grades/900006': row({}),
++  'grades/900007': row({ classPeriod: 'Period 4' }),
++  'grades/900008': row({ classPeriod: 'Period 2' }),
++  'grades/900009': row({ classPeriod: 'Period 3' }),
++  'grades/900010': row({ classPeriod: 'Period 5' }),
++  'grades/900011': row({ classPeriod: 'Period 6' }),
++  'grades/900012': row({ classPeriod: 'Period 1', assignedTeacherEmail: T2 }),
++  'grades/900013': row({ classPeriod: 'Period 1', district: THERE }),
++  'grades/900014': row({ classPeriod: 'Period 1', mergedInto: '900001', status: 'disabled' }),
++  'grades/900015': row({ classPeriod: 'Period 1', status: 'disabled' }),
++  'grades/900016': row({ classPeriod: 'Period 1', assignedTeacherEmail: { odd: true } }),
++  'grades/900017': { firstName: 'Madeup', lastName: 'Surname', classPeriod: 'Period 7' }, // no district: two classes could be theirs
++  'grades/test_connection': { ok: true },
++  // Line 19.
++  'grades/910001': row({ classId: 'c1', classPeriod: 'Period 1', gradesByAssignment: { a1: { score: 7 } } }),
++  'grades/910002': row({ classId: 'c1', assignedTeacherEmail: null }),
++  'grades/910003': row({ classId: 'c1', assignedTeacherEmail: T2 }),
++  'grades/910004': row({ classId: 'c1', assignedTeacherEmail: ` ${T1.toUpperCase()} ` }), // agrees: not counted
++  'grades/910005': row({ classId: 'c3', assignedTeacherEmail: T1 }),
++  'grades/910006': row({ classId: 'c3' }),
++  'grades/910007': row({ classId: 'c5-unlabelled', assignedTeacherEmail: T2 }),
++  'grades/910008': row({ classId: 'c6-unknown-teacher', assignedTeacherEmail: T1 }),
++  'grades/910009': row({ classId: 'c1', assignedTeacherEmail: T_THERE }),
++  'grades/910010': row({ classId: 'c1', assignedTeacherEmail: T2, district: THERE }),
++  'grades/910011': row({ classId: 'there-1', assignedTeacherEmail: T1, district: THERE }), // the other district's own report's
++  'grades/910012': row({ classId: 'c1', assignedTeacherEmail: 42 }),
++  // Line 22.
++  'assignments/a-in-a-class': { title: 'Secret Title', assignedClassIds: ['c1'] },
++  'assignments/a-named': { title: 'Secret Title', assignedClassIds: [], archivedBy: 'uid-one' },
++  'assignments/a-named-there': { title: 'Secret Title', assignedClassIds: [' '], ownerEmail: T1, teacherEmail: T_THERE },
++  'assignments/a-nobody': { title: 'Secret Title', assignedClassIds: [], archivedBy: 'uid-off' },
++  'assignments/a-here': { title: 'Secret Title', district: HERE },
++  'assignments/a-there': { title: 'Secret Title', district: THERE },
++  'assignments/a-odd': { title: 'Secret Title', district: 7 },
++};
++const EXPECTED = {
++  12: { 'one-class-of-their-period': 3, 'class-deleted': 1, 'no-class-no-period': 2, 'period-with-no-class': 1, 'period-with-several-classes': 2, 'class-has-no-teacher': 1, 'class-or-teacher-not-this-districts': 2, 'names-a-different-teacher': 1, 'names-another-district': 1, 'combined-account': 1, 'sign-in-off': 1, 'odd-value': 1 },
++  19: { 'names-no-teacher': 2, 'names-a-different-teacher': 1, 'class-has-no-teacher': 2, 'teacher-not-this-districts': 3, 'names-another-district': 1, 'odd-value': 1 },
++  22: { 'names-this-districts-teacher': 1, 'made-before-any-other-district': 2, 'names-another-districts-teacher': 2, 'nothing-proves-it': 1, 'carries-this-district': 1, 'carries-another-district': 1, 'odd-value': 1 },
++};
++const WOULD_CHANGE = {
++  12: { 'grades/900001': { classId: 'c1', assignedTeacherEmail: T1 }, 'grades/900002': { classId: 'c1' }, 'grades/900003': { classId: 'here-7', assignedTeacherEmail: T2 } },
++  19: { 'grades/910001': { assignedTeacherEmail: T1 }, 'grades/910002': { assignedTeacherEmail: T1 }, 'grades/910003': { assignedTeacherEmail: T1 } },
++  22: { 'assignments/a-named': { district: HERE }, 'assignments/a-old-1': { district: HERE }, 'assignments/a-old-2': { district: HERE } },
++};
++const LINES = Object.keys(WOULD_CHANGE);
++const PRIVATE = [T1, T2, T_THERE, T_UNKNOWN, 'Madeup', 'Surname', 'Secret Title', 'uid-one', 'uid-off'];
++
++const wipe = async () => {
++  for (const [host, where] of [[process.env.FIRESTORE_EMULATOR_HOST, `emulator/v1/projects/${PROJECT}/databases/(default)/documents`], [process.env.FIREBASE_AUTH_EMULATOR_HOST, `emulator/v1/projects/${PROJECT}/accounts`]]) {
++    const answered = await fetch(`http://${host}/${where}`, { method: 'DELETE' }); // eslint-disable-line no-await-in-loop
++    assert.equal(answered.status, 200, where);
++  }
++};
++const seedAll = async () => {
++  await wipe();
++  assert.equal((await writeDistrictRecord({ db, profile: resolveDistrictProfile(), execute: true, project: PROJECT })).outcome, 'written');
++  await seedEmulator(db, BEFORE_THE_SECOND_DISTRICT, { project: PROJECT });
++  await new Promise((resolve) => { setTimeout(resolve, 20); });
++  const { record, settings } = testDistrictRecord(THERE);
++  await seedEmulator(db, { [`districts/${THERE}`]: record, [`districts/${THERE}/settings/values`]: settings }, { project: PROJECT });
++  await new Promise((resolve) => { setTimeout(resolve, 20); });
++  await seedEmulator(db, RECORDS, { project: PROJECT });
++  await auth.createUser({ uid: 'uid-one', email: T1 });
++  await auth.createUser({ uid: 'uid-off', email: T2, disabled: true });
++};
++
++/** Everything the emulators hold, as stored: each document's own fields and times, and each account. */
++const everything = async () => {
++  const documents = {};
++  const walk = async (collection) => {
++    /* eslint-disable no-await-in-loop */
++    for (const ref of await collection.listDocuments()) {
++      const snapshot = await ref.get();
++      if (snapshot.exists) documents[ref.path] = JSON.stringify([snapshot.createTime, snapshot.updateTime, snapshot._fieldsProto]);
++      for (const sub of await ref.listCollections()) await walk(sub);
++    }
++    /* eslint-enable no-await-in-loop */
++  };
++  for (const collection of await db.listCollections()) await walk(collection); // eslint-disable-line no-await-in-loop
++  return { documents, accounts: JSON.stringify((await auth.listUsers(1000)).users) };
++};
++const differences = (before, after) => [...new Set([...Object.keys(before.documents), ...Object.keys(after.documents)])]
++  .filter((where) => before.documents[where] !== after.documents[where]).sort();
++const fieldsOf = async (paths) => Object.fromEntries((await db.getAll(...paths.map((where) => db.doc(where)))).map((snapshot) => [snapshot.ref.path, snapshot.data()]));
++
++const run = (tool, args) => new Promise((resolve) => {
++  const child = spawn(process.execPath, [`scripts/${tool}.mjs`, ...args], { cwd: repoRoot, env: process.env });
++  const result = { stdout: '', stderr: '' };
++  for (const stream of ['stdout', 'stderr']) child[stream].setEncoding('utf8').on('data', (text) => { result[stream] += text; });
++  child.on('close', (status) => resolve({ status, ...result }));
++});
++/** Commands that write nothing, four at a time. */
++const inFours = async (items, each) => {
++  const results = [];
++  for (let start = 0; start < items.length; start += 4) results.push(...await Promise.all(items.slice(start, start + 4).map(each))); // eslint-disable-line no-await-in-loop
++  return results;
++};
++const COUNT = 'count-readiness-records';
++const CLEAN = 'clean-up-readiness-records';
++const UNDO = 'undo-readiness-clean-up';
++const where = ['--project', PROJECT];
++const dry = (line, more = []) => run(CLEAN, ['--line', line, ...where, '--district', HERE, ...more]);
++const typedBack = (output) => { const [, count, code] = output.match(/^WOULD (?:CHANGE|PUT BACK): (\d+)(?: \(.*\))?\. CODE: ([0-9a-f]{16})$/m); return { count, code }; };
++const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'readiness-records-'));
++let outs = 0;
++const newOut = () => { outs += 1; return path.join(scratch, `out-${outs}`); };
++const writing = ({ count, code }, out) => ['--execute', '--confirm-project', PROJECT, '--count', count, '--plan', code, '--operator', 'Test Operator', '--out', out, '--i-understand-this-writes'];
++const said = (result) => `${result.stdout}\n${result.stderr}`;
++
++test.before(seedAll);
++test.after(async () => { await wipe(); fs.rmSync(scratch, { recursive: true, force: true }); });
++
++test('the counts are the readiness report\'s own, and of each kind the number that was made', async () => {
++  const facts = await gatherReadiness({ db, auth, district: HERE, project: PROJECT });
++  const reads = Object.fromEntries(await Promise.all(LINES.map(async (line) => [line, await readReadinessRecords({ db, auth, line, district: HERE })])));
++  for (const line of LINES) {
++    const counted = countByKind(reads[line]);
++    assert.deepEqual(counted.counts, EXPECTED[line], `line ${line}`);
++    assert.equal(counted.total, counted.curable + counted.person + counted.fine);
++  }
++  assert.equal(countByKind(reads[12]).total, facts.gradesInNoClass.inNoClass, 'line 12');
++  assert.equal(reads[12].found.filter((entry) => entry.kind === 'class-deleted').length, facts.gradesInNoClass.inDeletedClass);
++  assert.equal(countByKind(reads[19]).total, facts.rowsNotNamingClassTeacher.rows, 'line 19');
++  assert.equal(countByKind(reads[22]).total, facts.assignmentsInNoClass.inNoClass, 'line 22');
++  assert.equal(reads[22].found.filter((entry) => !entry.kind.startsWith('carries-')).length, facts.assignmentsInNoClass.noDistrict, 'line 22, no district');
++});
++
++test('the count prints numbers only, for one line or all three, and changes nothing', async () => {
++  const before = await everything();
++  const all = await run(COUNT, [...where, '--confirm-project', PROJECT, '--district', HERE]);
++  assert.equal(all.status, 0, said(all));
++  for (const line of LINES) {
++    for (const [name, count] of Object.entries(EXPECTED[line])) assert.match(all.stdout.split(/^(?=LINE )/m).find((part) => part.startsWith(`LINE ${line},`)), new RegExp(`^ +${count}  ${name}: `, 'm'), `${line} ${name}`);
++  }
++  const one = await run(COUNT, [...where, '--confirm-project', PROJECT, '--district', HERE, '--line', '19']);
++  assert.deepEqual(one.stdout.match(/^LINE \d+/gm), ['LINE 19']);
++  for (const secret of [...PRIVATE, ...Object.keys(RECORDS).map((entry) => entry.split('/')[1])]) assert.ok(!said(all).includes(secret) || secret === HERE, `"${secret}" is on the screen`);
++  const wrongly = [['--district', HERE], ['--confirm-project', PROJECT, '--district', HERE, '--execute'], ['--confirm-project', PROJECT, '--district', HERE, '--line', '13']];
++  for (const refused of await inFours(wrongly, (more) => run(COUNT, [...where, ...more]))) assert.equal(refused.status, 2, said(refused));
++  const misspelt = await run(COUNT, [...where, '--confirm-project', PROJECT, '--district', 'no-such-district']);
++  assert.equal(misspelt.status, 1);
++  assert.match(misspelt.stderr, /There is no record for the district/);
++  assert.deepEqual(await everything(), before);
++});
++
++test('the clean-up\'s dry run lists exactly what it would change, by id and field name only, and changes nothing', async () => {
++  const before = await everything();
++  const filesBefore = fs.readdirSync(scratch);
++  for (const line of LINES) {
++    const result = await dry(line);
++    assert.equal(result.status, 0, said(result));
++    const listed = Object.fromEntries([...result.stdout.matchAll(/^WOULD CHANGE (\S+\/\S+): ([\w, ]+?)(?: from classes\/\S+)? \(/gm)].map(([, record, fields]) => [record, fields.split(', ')]));
++    assert.deepEqual(listed, Object.fromEntries(Object.entries(WOULD_CHANGE[line]).map(([record, set]) => [record, Object.keys(set)])), `line ${line}`);
++    assert.equal(typedBack(result.stdout).count, String(Object.keys(WOULD_CHANGE[line]).length));
++    PRIVATE.forEach((secret) => assert.ok(!said(result).includes(secret), `"${secret}" is on the screen`));
++  }
++  const one = await dry('19', ['--kinds', 'names-no-teacher']);
++  assert.equal(typedBack(one.stdout).count, '2');
++  assert.notEqual(typedBack(one.stdout).code, typedBack((await dry('19')).stdout).code);
++  assert.equal((await dry('19', ['--kinds', 'class-has-no-teacher'])).status, 2, 'a kind for a person cannot be asked for');
++  assert.deepEqual(await everything(), before);
++  assert.deepEqual(fs.readdirSync(scratch), filesBefore);
++});
++
++test('without each thing it asks for, with another count or another code, --execute changes nothing', async () => {
++  const before = await everything();
++  for (const line of LINES) {
++    const right = typedBack((await dry(line)).stdout);
++    const out = newOut();
++    const full = writing(right, out);
++    const flags = ['--execute', '--confirm-project', '--count', '--plan', '--operator', '--out', '--i-understand-this-writes'];
++    const missing = await inFours(flags, (flag) => dry(line, full.toSpliced(full.indexOf(flag), flag === '--execute' || flag === '--i-understand-this-writes' ? 1 : 2)));
++    missing.forEach((result, index) => assert.equal(result.status, 2, `${line} without ${flags[index]}: ${said(result)}`));
++    for (const result of await inFours([{ ...right, count: String(Number(right.count) + 1) }, { ...right, code: '0123456789abcdef' }], (wrong) => dry(line, writing(wrong, out)))) {
++      assert.equal(result.status, 1, said(result));
++      assert.match(result.stderr, /Run the dry run again and read it/);
++    }
++    assert.ok(!fs.existsSync(out));
++  }
++  assert.deepEqual(await everything(), before);
++});
++
++for (const line of LINES) {
++  test(`line ${line}: it writes exactly what was listed, the report counts that many fewer, and the undo puts every field back`, async () => {
++    await seedAll();
++    const paths = Object.keys(WOULD_CHANGE[line]);
++    const before = await everything();
++    const fieldsBefore = await fieldsOf(paths);
++    const out = newOut();
++    const done = await dry(line, writing(typedBack((await dry(line)).stdout), out));
++    assert.equal(done.status, 0, said(done));
++    PRIVATE.forEach((secret) => assert.ok(!said(done).includes(secret), `"${secret}" is on the screen`));
++
++    const students = READINESS_LINES[line].collection === 'grades' ? paths.map((entry) => entry.split('/')[1]) : [];
++    const after = await everything();
++    assert.deepEqual(differences(before, after), [...paths, ...students.map((id) => `accessMoves/${id}`)].sort(), 'these records and no other');
++    assert.equal(after.accounts, before.accounts);
++    const fieldsAfter = await fieldsOf(paths);
++    paths.forEach((entry) => assert.deepEqual(fieldsAfter[entry], { ...fieldsBefore[entry], ...WOULD_CHANGE[line][entry] }, entry));
++    for (const id of students) {
++      const job = (await db.doc(`accessMoves/${id}`).get()).data(); // eslint-disable-line no-await-in-loop
++      assert.equal(job.district, HERE);
++      assert.equal(job.studentId, id);
++      assert.equal(job.keepRecommendation, true);
++      assert.equal(job.taughtBy.length, 1);
++      assert.ok(job.moveId && Number.isFinite(job.nextAtMs));
++    }
++    const left = countByKind(await readReadinessRecords({ db, auth, line, district: HERE }));
++    assert.equal(left.curable, 0);
++    assert.equal(left.person, countByKindOf(line).person, 'what is a person\'s is as it was');
++    // The next dry run finds nothing, and there is nothing to write.
++    assert.equal(typedBack((await dry(line)).stdout).count, '0');
++    for (const file of fs.readdirSync(out)) assert.equal(fs.statSync(path.join(out, file)).mode & 0o777, 0o600, file);
++    assert.equal(fs.statSync(out).mode & 0o777, 0o700);
++
++    // The undo's dry run changes nothing; then everything is put back.
++    const dryUndo = await run(UNDO, ['--from', out, ...where]);
++    assert.equal(dryUndo.status, 0, said(dryUndo));
++    assert.equal(typedBack(dryUndo.stdout).count, String(paths.length));
++    assert.deepEqual(await everything(), after);
++    const wrong = await run(UNDO, ['--from', out, ...where, ...writing({ ...typedBack(dryUndo.stdout), count: '1' }, newOut())]);
++    assert.equal(wrong.status, 1);
++    assert.deepEqual(await everything(), after);
++    const undone = await run(UNDO, ['--from', out, ...where, ...writing(typedBack(dryUndo.stdout), newOut())]);
++    assert.equal(undone.status, 0, said(undone));
++    assert.deepEqual(await fieldsOf(paths), fieldsBefore, 'each field as it was: absent, empty or a value');
++    assert.deepEqual(differences(after, await everything()), [...paths, ...students.map((id) => `accessMoves/${id}`)].sort());
++    assert.match((await run(UNDO, ['--from', out, ...where])).stdout, new RegExp(`${paths.length}  holds its old values already`));
++  });
++}
++const countByKindOf = (line) => ({ person: Object.entries(EXPECTED[line]).filter(([name]) => !READINESS_LINES[line].kinds[name].cure && !READINESS_LINES[line].kinds[name].fine).reduce((sum, [, count]) => sum + count, 0) });
++
++test('records that moved on after the dry run: --execute refuses the old code, with nothing changed', async () => {
++  await seedAll();
++  const right = typedBack((await dry('19')).stdout);
++  // The same number of records, one of them different.
++  await db.doc('grades/910001').update({ assignedTeacherEmail: T1 });
++  await db.doc('grades/910004').update({ assignedTeacherEmail: T2 });
++  const before = await everything();
++  const result = await dry('19', writing(right, newOut()));
++  assert.equal(result.status, 1, said(result));
++  assert.match(result.stderr, /not the ones the dry run listed/);
++  assert.deepEqual(await everything(), before);
++});
++
++test('a record that changes between the reading and its write is left, and so is a student whose own move is under way', async () => {
++  for (const [line, path1, change] of [['12', 'grades/900001', { classId: 'c2a' }], ['19', 'classes/c1', { teacherOfRecord: T2 }], ['22', 'assignments/a-old-1', { assignedClassIds: ['c1'] }]]) {
++    /* eslint-disable no-await-in-loop */
++    await seedAll();
++    const read = await readReadinessRecords({ db, auth, line, district: HERE });
++    const { changes, code } = planChanges(read, { project: PROJECT, kinds: curableKinds(line) });
++    await db.doc(path1).update(change);
++    const moving = line === '12' ? 'accessMoves/900002' : null;
++    if (moving) await db.doc(moving).set({ studentId: '900002', moveId: 'an-administrators', district: HERE });
++    const before = await everything();
++    const receipt = await applyChanges({ db, read, changes, project: PROJECT, kinds: curableKinds(line), code, operator: 'x', tool: {}, outDir: newOut(), pauseMs: 0 });
++    const touched = differences(before, await everything());
++    if (line === '12') {
++      assert.deepEqual(receipt.result, { changed: 1, left: { 'changed since the dry run': 1, 'a change of the student\'s class or teacher is still under way': 1 }, stoppedBecause: null });
++      assert.deepEqual(touched, ['accessMoves/900003', 'grades/900003']);
++    } else if (line === '19') {
++      assert.deepEqual([receipt.result.changed, touched], [0, []], 'their class was given to another teacher: every one is left');
++    } else {
++      assert.deepEqual([receipt.result.changed, touched], [2, ['assignments/a-named', 'assignments/a-old-2']]);
++    }
++    /* eslint-enable no-await-in-loop */
++  }
++});
++
++test('with --during-closing and no closing, it stops before the first record; stopped part-way, its file still takes back what was made', async () => {
++  await seedAll();
++  const before = await everything();
++  const out = newOut();
++  const refused = await dry('22', [...writing(typedBack((await dry('22')).stdout), out), '--during-closing']);
++  assert.equal(refused.status, 1, said(refused));
++  assert.match(refused.stderr, /MathMaster is not closed/);
++  assert.deepEqual(await everything(), before);
++
++  const read = await readReadinessRecords({ db, auth, line: '22', district: HERE });
++  const { changes, code } = planChanges(read, { project: PROJECT, kinds: curableKinds('22') });
++  let steps = 0;
++  const receipt = await applyChanges({ db, read, changes, project: PROJECT, kinds: curableKinds('22'), code, operator: 'x', tool: {}, outDir: out, pauseMs: 0, beforeStep: async () => { steps += 1; if (steps > 1) throw new Error('the closing ends'); } });
++  assert.deepEqual([receipt.status, receipt.result.changed], ['stopped', 1]);
++  assert.equal(typedBack((await run(UNDO, ['--from', out, ...where])).stdout).count, '1');
++});
++
++test('the undo leaves a record somebody changed since, one that is gone, and one the run was cut off at; and refuses an edited file', async () => {
++  await seedAll();
++  const out = newOut();
++  assert.equal((await dry('19', writing(typedBack((await dry('19')).stdout), out))).status, 0);
++  await db.doc('grades/910001').update({ assignedTeacherEmail: T2 });
++  await db.doc('grades/910002').delete();
++  // A new grade is no change to the field the run wrote.
++  await db.doc('grades/910003').update({ 'gradesByAssignment.a9': { score: 1 }, seen: FieldValue.serverTimestamp() });
++  // One that changes between the undo's reading and its write is left too.
++  const early = await planUndo({ db, run: readRun(out) });
++  assert.deepEqual(early.restore.map((entry) => entry.path), ['grades/910003']);
++  await db.doc('grades/910003').update({ assignedTeacherEmail: null });
++  const untouched = await everything();
++  const late = await applyUndo({ db, run: readRun(out), plan: early, operator: 'x', tool: {}, outDir: newOut(), deleteField: FieldValue.delete(), pauseMs: 0 });
++  assert.deepEqual(late.result, { changed: 0, left: { 'changed since the dry run': 1 }, stoppedBecause: null });
++  assert.deepEqual(await everything(), untouched);
++  await db.doc('grades/910003').update({ assignedTeacherEmail: T1 });
++
++  const plan = await run(UNDO, ['--from', out, ...where]);
++  assert.match(plan.stdout, /1 {2}would be put back/);
++  assert.match(plan.stdout, /1 {2}changed by someone since: left as it is/);
++  assert.match(plan.stdout, /1 {2}no longer exists/);
++  assert.equal((await run(UNDO, ['--from', out, ...where, ...writing(typedBack(plan.stdout), newOut())])).status, 0);
++  const now = await fieldsOf(['grades/910001', 'grades/910003']);
++  assert.equal(now['grades/910001'].assignedTeacherEmail, T2);
++  assert.equal(now['grades/910003'].assignedTeacherEmail, T2);
++  assert.deepEqual(now['grades/910003'].gradesByAssignment, { a9: { score: 1 } });
++
++  const file = path.join(out, 'readiness-clean-up-changes.jsonl');
++  const receiptFile = path.join(out, 'readiness-clean-up-receipt.json');
++  const text = fs.readFileSync(file, 'utf8');
++  fs.writeFileSync(file, text.replaceAll('910003', '910004'));
++  assert.match((await run(UNDO, ['--from', out, ...where])).stderr, /it was edited/);
++  // Cut off by the machine: no sum in the receipt, and the last record has no second line.
++  const receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8'));
++  fs.writeFileSync(receiptFile, JSON.stringify({ ...receipt, status: 'pending', changesSha256: null }));
++  fs.writeFileSync(file, `${text.split('\n').slice(0, -2).join('\n')}\n{"path":"gra`);
++  const cut = await run(UNDO, ['--from', out, ...where]);
++  assert.equal(cut.status, 0, said(cut));
++  assert.match(cut.stdout, /1 {2}the run was cut off at this record/);
++  // A file that names another place or another field is refused whole.
++  for (const edited of [text.replaceAll('grades/910003', 'classes/c1'), text.replaceAll('assignedTeacherEmail', 'gradesByAssignment')]) {
++    fs.writeFileSync(file, edited);
++    assert.match((await run(UNDO, ['--from', out, ...where])).stderr, /cannot be read/);
++  }
++});
++
++test('mixed backends are refused by all three, before anything opens', async () => {
++  const before = await everything();
++  const hosts = { firestore: process.env.FIRESTORE_EMULATOR_HOST, auth: process.env.FIREBASE_AUTH_EMULATOR_HOST };
++  for (const testCase of mixedBackendCases({ services: ['firestore', 'auth'], demoProject: PROJECT, hosts })) {
++    assertBackendRefused({ tool: `scripts/${COUNT}.mjs`, args: (project) => ['--project', project, '--confirm-project', project, '--district', HERE], testCase });
++    assertBackendRefused({ tool: `scripts/${CLEAN}.mjs`, args: (project) => ['--line', '12', '--project', project, '--district', HERE], testCase });
++  }
++  assert.deepEqual(await everything(), before);
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index e892ff54a..70f308acd 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -24,6 +24,8 @@ const WRITES = {
+   'set-district-messaging-switches.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--family-messaging', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'write-demo-people.mjs': ['--execute', '--project', 'demo-x', '--input', out, '--operator-email', 'o@x.org', '--readiness', out, '--out', out, '--plan', 'p', '--operator', 'O', '--confirm', 'c'],
+   'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
++  'clean-up-readiness-records.mjs': ['--execute', '--line', '19', '--project', 'demo-x', '--district', 'd', '--count', '1', '--plan', '0123456789abcdef', '--operator', 'O', '--i-understand-this-writes', '--out', out],
++  'undo-readiness-clean-up.mjs': ['--execute', '--from', 'no-such-run', '--project', 'demo-x', '--count', '1', '--plan', '0123456789abcdef', '--operator', 'O', '--i-understand-this-writes', '--out', out],
+   'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'],
+ };
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 6ead753d5..5fd10b679 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -40,6 +40,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/backfill-mastery-scoring.mjs': 'refuses',
+   'scripts/backfill-test-cycle-evidence.mjs': 'refuses',
+   'scripts/copy-district-settings.mjs': 'plan',
++  'scripts/clean-up-readiness-records.mjs': 'refuses',
+   'scripts/count-blank-attempts.mjs': 'refuses',
+   'scripts/count-late-arrivals.mjs': 'refuses',
+   'scripts/district-readiness.mjs': 'refuses',
+@@ -54,6 +55,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/purge-district-data.mjs': 'refuses',
+   'scripts/count-labs-not-named-by-lesson.mjs': 'refuses',
+   'scripts/count-leftover-accounts.mjs': 'refuses',
++  'scripts/count-readiness-records.mjs': 'refuses',
+   'scripts/purge-students.mjs': 'refuses',
+   'scripts/repair-match-recognitions.mjs': 'refuses',
+   // An offline dry run from the lesson file, which writes its report under
+@@ -88,6 +90,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/student-identity-repair.mjs': 'refuses',
+   'scripts/undo-demo-people.mjs': 'refuses',
+   'scripts/undo-district-backfill.mjs': 'refuses',
++  'scripts/undo-readiness-clean-up.mjs': 'refuses',
+   'scripts/write-district-record.mjs': 'plan',
+   'scripts/set-district-messaging-switches.mjs': 'refuses',
+   'scripts/write-demo-people.mjs': 'refuses',
+diff --git a/tests/platform/operatorToolPrivacy.test.mjs b/tests/platform/operatorToolPrivacy.test.mjs
+index 1b185627d..332bb0eed 100644
+--- a/tests/platform/operatorToolPrivacy.test.mjs
++++ b/tests/platform/operatorToolPrivacy.test.mjs
+@@ -36,6 +36,8 @@ const WRITERS = {
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+   'rewrite-record-readers.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-rewrites-readers'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
++  'clean-up-readiness-records.mjs': ['--execute', '--line', '19', '--project', 'demo-x', '--district', 'd', '--count', '1', '--plan', '0123456789abcdef', '--operator', 'O', '--i-understand-this-writes'],
++  'undo-readiness-clean-up.mjs': ['--execute', '--from', 'no-such-run', '--project', 'demo-x', '--count', '1', '--plan', '0123456789abcdef', '--operator', 'O', '--i-understand-this-writes'],
+   'report-roster-file.mjs': ['--folder', 'no-such-folder'],
+ };
+ 
+@@ -78,7 +80,8 @@ test('each writing tool keeps what it writes private before it writes, and the i
+   const umask = spawnSync(process.execPath, ['--input-type=module', '-e', `import { keepOutputPrivate } from './scripts/lib/districtDataCli.mjs'; process.umask(0o022); keepOutputPrivate(); console.log(process.umask().toString(8));`], { cwd: repoRoot, encoding: 'utf8' });
+   assert.equal(umask.stdout.trim(), '77');
+   for (const name of ['backfill-stamped.jsonl', 'backfill-journal.json', 'claims-backfill-journal.json', 'purge-journal.json', 'not-deleted-changed-since-export.txt',
+-    'deletion-certificate.md', 'account-purge-journal.json', 'account-purge-plan.json', 'account-deletion-certificate.md', 'backfill-undo-report.json']) {
++    'deletion-certificate.md', 'account-purge-journal.json', 'account-purge-plan.json', 'account-deletion-certificate.md', 'backfill-undo-report.json',
++    'readiness-clean-up-changes.jsonl', 'readiness-clean-up-receipt.json', 'readiness-clean-up-undo-changes.jsonl', 'readiness-clean-up-undo-receipt.json']) {
+     // check-ignore exits non-zero (and execFileSync throws) when the path is not ignored.
+     assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '--no-index', '-q', `some-run/${name}`], { cwd: repoRoot, stdio: 'ignore' }), name);
+   }
+diff --git a/tests/platform/readinessRecords.test.mjs b/tests/platform/readinessRecords.test.mjs
+new file mode 100644
+index 000000000..aaee4dbc3
+--- /dev/null
++++ b/tests/platform/readinessRecords.test.mjs
+@@ -0,0 +1,60 @@
++// Readiness lines 12, 19 and 22, by kind (scripts/lib/readinessRecords.mjs): what no emulator run here can show. The
++// whole, against the emulators: tests/integration/districtReadiness/readinessRecords.test.mjs.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
++import { LINE_NUMBERS, READINESS_LINES, curableKinds, fieldsHold, judgeAssignmentInNoClass, planChanges } from '../../scripts/lib/readinessRecords.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const source = (file) => executableSource(fs.readFileSync(path.join(repoRoot, file), 'utf8'));
++const FIRST = programDistrictIds()[0];
++const context = (over = {}) => ({ district: FIRST, staff: new Map(), accountEmails: new Map(), otherDistrictSinceMs: 1000, onlyProgramDistrict: FIRST, ...over });
++
++test('an old assignment nobody is named on is only ever the program\'s one district\'s, and only from before there was another', () => {
++  assert.equal(judgeAssignmentInNoClass({}, context(), 999).kind, 'made-before-any-other-district');
++  assert.equal(judgeAssignmentInNoClass({}, context(), 1000).kind, 'nothing-proves-it', 'made at the same moment is not before');
++  assert.equal(judgeAssignmentInNoClass({}, context({ otherDistrictSinceMs: Infinity }), 5000).kind, 'made-before-any-other-district', 'no other district has a record');
++  // The second district typed: the first one's record is the "other", and older assignments are the first one's.
++  assert.equal(judgeAssignmentInNoClass({}, context({ district: 'second' }), 1).set, null);
++  assert.equal(judgeAssignmentInNoClass({}, context({ onlyProgramDistrict: null }), 1).set, null, 'the program lists two');
++  assert.equal(judgeAssignmentInNoClass({}, context()).set, null, 'when it was made is not known');
++});
++
++test('a kind is written only where its table says a clean-up can, and only the fields the line lists', () => {
++  assert.deepEqual(LINE_NUMBERS, ['12', '19', '22']);
++  assert.deepEqual(Object.fromEntries(LINE_NUMBERS.map((line) => [line, curableKinds(line)])), {
++    12: ['one-class-of-their-period'], 19: ['names-no-teacher', 'names-a-different-teacher'], 22: ['names-this-districts-teacher', 'made-before-any-other-district'],
++  });
++  assert.deepEqual(LINE_NUMBERS.map((line) => READINESS_LINES[line].fields), [['classId', 'assignedTeacherEmail'], ['assignedTeacherEmail'], ['district']]);
++});
++
++test('the code changes with the project, the kinds, a record, what it holds and what it would hold', () => {
++  const entry = { path: 'grades/1', kind: 'names-no-teacher', set: { assignedTeacherEmail: 'a@x.example' }, before: { assignedTeacherEmail: { absent: true } } };
++  const code = (over = {}, { project = 'demo-a', kinds = ['names-no-teacher'], district = FIRST } = {}) => planChanges({ line: '19', district, found: [{ ...entry, ...over }] }, { project, kinds }).code;
++  const codes = [code(), code({}, { project: 'demo-b' }), code({}, { kinds: ['names-no-teacher', 'names-a-different-teacher'] }), code({}, { district: 'second' }), code({ path: 'grades/2' }),
++    code({ set: { assignedTeacherEmail: 'b@x.example' } }), code({ before: { assignedTeacherEmail: { value: null } } })];
++  assert.equal(new Set(codes).size, codes.length);
++  assert.equal(code(), code());
++});
++
++test('a field that is absent, one that is null and one that is empty are three things', () => {
++  const holds = (data, wanted) => fieldsHold(data, { classId: wanted });
++  assert.deepEqual([holds({}, { absent: true }), holds({ classId: null }, { absent: true }), holds({}, { value: null }), holds({ classId: null }, { value: null }), holds({ classId: '' }, { value: null })], [true, false, false, true, false]);
++});
++
++test('the count and what it reads with have no way to write, and nothing here deletes a record', () => {
++  const writes = /\.(?:set|update|create|delete|add|batch|bulkWriter|runTransaction|recursiveDelete|setCustomUserClaims|updateUser|deleteUser)\(/;
++  // The account map's own .set and the hash's own .update are no database write.
++  for (const file of ['scripts/count-readiness-records.mjs', 'scripts/lib/readinessRecords.mjs']) {
++    const text = source(file).replaceAll('found.set(user.uid, user.email)', '').replaceAll("createHash('sha256').update(", '');
++    assert.doesNotMatch(text, writes, file);
++    assert.doesNotMatch(text, /readinessCleanUp|node:fs/, file);
++  }
++  assert.doesNotMatch(source('scripts/lib/readinessCleanUp.mjs').replaceAll('classes.delete(change.from)', '').replaceAll('about.delete(entry.path)', ''), /\.(?:delete|recursiveDelete)\(/);
++});
