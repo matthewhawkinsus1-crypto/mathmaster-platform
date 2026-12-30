@@ -112,6 +112,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Unfinished answer, 9 to 11 (`e81512ab480d`, `618f7ab85d36`, `900ee448a17e`), end tree `daa6068dd7eb` | **TAKE, switch off** | One thing owed before the switch goes on: more ways to write "none". One test to change at the join with ROW-555. |
 | Course patches 29 and 30 (`cb243ebf3994`, `697ddec86bc0`), end tree `f0bcf58f901a` | **TAKE, switch off** | Print lists and one line in a browser check. The lane's full suite on the whole course set: 25,777 tests, 1 fails, the base's own. |
 | Course patches 31 and 32, reading a wave (`f72515830793`, `59ad956405a0`), end tree `5d2f44e3399e` | **TAKE, switch off** | Nothing owed. The new words wait for the owner. |
+| Course patches 33 and 34, brackets round a number (`a759f854270c`, `b2972a69f600`), end tree `34b336e1c429`; on the joined tree `35341f53985f` | **TAKE, switch off** | Nothing owed. |
 | The two joined with reading a wave, 1 to 4 (`2a9c3337f8f7`, `adbb1e6d6628`, `35609e41d2e0`, `5f5e96df2afc`), end tree `055cc402e700` | **TAKE, switches off** | Nothing owed. No full suite on this tree yet. |
 | The two joined, third cut (`ab6c52f641a0`, `e1fefba53e56`), end tree `c1e41449b1b6` | **TAKE, switches off** | Only a line number in the ledger differs, beside the new patches under it. |
 | Brackets hint, third cut (`e87e82feb6d8`), tree `8fe34b842d23`, held for its words | **TAKE** once the words are agreed | Silent for `1+2n` too. |
@@ -1545,6 +1546,13 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - **Faults.** Nine of my own, all red.
 - **Numbers.** Ledger exit 0 over the whole joined set; lint 0; 94 test files near it on the joined tree, 1,249 tests, none fail. No test name removed; the edited tests are as strict or stricter. Built with switches off: 784 files, the same but for the date and commit. `waveReading.mjs` in a real browser on the joined tree: exit 0 on a computer, a phone and a small phone.
 - **Not run.** The full suite, on either tree. The lane ran it on 32 before two test-only repairs. `unfinishedAnswer.mjs` in a browser: the lane's, 215 checks. The printed sheet.
+
+### 33 and 34: brackets round one number: TAKE
+
+- Every text of up to seven characters made of 2, 3, minus, brackets, π, / and a space: 2,396,744 texts. 13,038 are read, 2,674 of them newly, and each has the value ordinary arithmetic gives it. Nothing the old reader read is lost or changed.
+- The 168,000 marks again: none different. Four faults of mine, all red, one of them the new test that the typed work is reported.
+- Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
+- Not run: the full suite, a build, a browser.
 
 ## Recovery reads the setting after refusing (30 December): TAKE
 
