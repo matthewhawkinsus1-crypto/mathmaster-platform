@@ -163,6 +163,23 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:33 UTC: track 3's fifth step: WHOLE SUITE GREEN on the exact end; track 5 audit TAKE on both; track 1 patch 01 HELD for the integrator's go-ahead by file
+
+**Track 3, fifth step, on `af1c704c6df7` itself:** whole suite 26,407 tests, 26,405 pass, 0 fail, 2 skipped; tool tests 2,210 of 2,210; lint 0; `npm run build` and the first-load budget script exit 0, under the baseline on all three pages. Starting on the same tree: seven teacher-side browser jobs (about two hours), then CI's 48 emulator suites (about 90 minutes), then `grabTheGraph.mjs` alone three times each on the base and on the end. Open for READY: those; the five student-side jobs (row 39's lane, from about 17:00); the read of the three joined files 0052, SERVER-01, SERVER-08 (now with audit two, since audit one cannot be started). NOT READY.
+
+**Track 5 (maintenance), audit by the exams hints auditor: TAKE on both patches, no change owed** (01 `37238302b197`, 02 `a9bf59d737d5`, at `10ad407e6`; page `docs/handoffs/lanes/audit-t05.md` on `claude/lane-audit-t15c`). Not yet a READY row: the lane's whole unit suite is two of four parts done.
+- Switch off: the built site is the base's byte for byte (830 files, one stamp); as shipped nobody is refused and the closing record is never read.
+- Switch on: every deployed function called with people of two made-up districts: all 260 callables refused them except the two meant to stay open and the one "who am I" question for a teacher already signed in; all 17 jobs waited; on the emulators the whole database was unchanged while closed; the administrator and a listed made-up account worked on.
+- Callable isolation 8 of 8, jobs 30 of 30, rules 617 of 617, the switch test 14 of 14, ledger 0 in one step from `9c9f13f819e7` on base and end; ten breaks of the auditor's own, all caught.
+- The TAKE is for these two patches, not for turning the hold on: the auditor would have the owner's answers to M1 and M3 first (two points, detail with the owner).
+
+**Track 1: patch 01 is HELD.** The lane reports its own mistake: 01 changes district tools under `scripts/`, which the lane rules say need the integrator's written go-ahead by file BEFORE they are changed; it cut 01 without asking. It exists only as a patch file on the lane's branch; nothing more is changed there until you answer; if no, 01 is withdrawn. **For the integrator, by file:**
+1. `scripts/lib/districtProfileFile.mjs`: the header comment, one import, and the note `DISTRICT_FROM_FILE_NOTE`, now worded by the switch.
+2. `scripts/lib/districtReadiness.mjs`: line 8's reason only, and one field on the "not known" fact; no line's judgement changes.
+3. `scripts/write-district-record.mjs`: two lines of its header comment; and, from the audit, two more comments that still say a district is live "as soon as" or "once" its record is written, with one test for that field.
+4. For 04's new-view half: `src/components/teacher/next/NewTeacherHome.jsx`, about lines 227 to 235 (the "No classes yet" card), and possibly one property passed in `src/app/teacher/TeacherWorkspace.jsx` (exact line to be named).
+Meanwhile 02 and 03 (both TAKE, switched off, neither needs 01) are being cut as a pair on the bare base and run whole, to be listed READY on their own.
+
 ## 30 December 2026, 17:32 UTC: THREE READY ROWS (87, 88, 89); the launch line's tip moved; track 1's first audit verdicts; the tool-hint mend's files; one more finding
 
 **READY, listed in the table above:** row 87 (Algebra II, the twelve), row 88 (Algebra II hints, patches 2 to 4), row 89 (track 4, the parent's view, patch 01). All owner-gated or switched off.
