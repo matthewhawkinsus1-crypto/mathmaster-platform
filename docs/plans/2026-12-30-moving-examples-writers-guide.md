@@ -1,7 +1,7 @@
 # Moving examples: the writer's guide
 
 **Date:** 30 December 2026. **For:** the lanes that write moving examples, and their auditors. **Base:** `225bf1b91d` (the launch line's tip) with its trial, 02 to 60.
-**Status:** the form and its checker are built and run on a first unit. They are not on any line yet. The switch, `MOVING_EXPLANATIONS`, is off.
+**Status:** the form and its checker are built, with a first two plans: `slice-patches/moving-examples/01-PLAN-FORM-AND-CHECKER.patch` on `claude/lane-polish-fixes-question-screen`. **Start from that patch.** It is not audited yet, and not on any line. The switch, `MOVING_EXPLANATIONS`, is off.
 
 A **plan** is plain data: one problem like the student's, with other numbers, and the steps that solve it. You write no drawing code. The program builds the picture from the plan, and refuses a plan it cannot build.
 
@@ -80,6 +80,7 @@ Track 14 is finding which questions have the same numbers for every student. We 
 - `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --problems` prints **only the problems** and the questions each covers. **The auditor starts here, and solves each by hand.**
 - `… --working` then prints each step, and marks every line that only a person can check. The auditor compares.
 - `tests/platform/movingExamplesPlans.test.mjs` runs the same checks on every plan file it finds. You add no test. The three ways it must fail (a false step, a wrong answer, the student's answer shown) are already proved red.
+- **The switch ledger:** `node scripts/switch-ledger.mjs --base <your base> --write-pending` makes one record for each new plan file. Its box is `b`, and its note is `notes/moving-examples-plans.md`.
 - **Send one lesson at a time:** one patch, its sha256, its tree, how many questions it covers, and which it leaves out and why.
 
 ## 7. The split

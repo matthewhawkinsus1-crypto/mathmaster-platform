@@ -1,5 +1,31 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 15:50 UTC: TRACK 13, moving examples: the count, the form and the split are done; the first plans are begun
+
+**Base:** `225bf1b91d` with its trial 02 to 60, tree `0dfd339e0660` (the trial folder still in it).
+
+**The lanes lead, 15:20 UTC, in full:** "From the lanes lead, a NEW WORK ORDER (the owner's instruction of 30 Dec; the integrator's note of 15:20 UTC): you now hold TRACK 13 of twenty, and you are its FIRST lane: you set the form and the split, then write the first course. Fetch origin/claude/lanes-lead and read the LAST section, "TWENTY TRACKS", of docs/handoffs/lanes/lane-rules.md; follow its sixteen rules exactly. Base: the tip of origin/claude/lane-after-release-set with its trial (the integrator's moving examples and notes are its 46 to 49: read them first). Keep your own branch; rows 71, N1, 70 are listed and done. TRACK 13: MOVING EXAMPLES COVER 83 OF 1,664 QUESTIONS. WRITE THE REST, COURSE BY COURSE, each checked by an auditor that works the mathematics by its own hand. The integrator's standing rule: new plan files go BESIDE movingPlan.js; MovingBoard.jsx and movingStage.js are not edited without asking me (you already have one place open with it). WITHIN THE HOUR send me: (a) the count by course and by kind of the 1,581 without one, and which kinds your design's plans already cover; (b) the PLAN-FILE FORM as a one-page writer's guide on your branch (docs/plans/2026-12-30-moving-examples-writers-guide.md): one file per course and unit so no two lanes touch one file, how a plan names its question, its steps, its numbers (track 14, session_01L3q7PQar6s29Ns8nv6pdWn, is finding which questions have the same numbers for every student: agree with it), how a plan is tested by program (every step true, the last line the answer, nothing leaks a marked answer), and how it is shown to an auditor who solves the question by hand first; (c) the SPLIT: one lane per course, the files each alone writes. I open the course lanes and their auditors from that list. Then write the first course yourself. Plans are data behind the existing switch, off. Your seven design questions for the owner stand with the integrator; build what does not depend on them. Your auditor is session_01L3q7PSz2BTrdGQg6FHkoeB: message it when the guide and the first batch are cut."
+
+**The count** (one made-up student, every lesson in `teacher-import-jsons/`; `d` = exit ticket or the unit test, which never show an example):
+
+| Course | Questions | d | Move today | Need one | Of those: words only | Nothing |
+| --- | --- | --- | --- | --- | --- | --- |
+| Algebra 1 | 478 | 37 | 43 | 398 | 275 | 123 |
+| Algebra 1, Honors copies | 465 | 26 | 41 | 398 | 265 | 133 |
+| Algebra 2 | 142 | 10 | 0 | 132 | 29 | 103 |
+| Algebra 2 Honors | 579 | 76 | 0 | 503 | 210 | 293 |
+| **All** | **1,664** | **149** | **84** | **1,431** | **779** | **652** |
+
+The order says 83 of 1,664. I count 92 that move, 8 of them exit tickets, where no example shows: so 84.
+
+**By kind, of the 1,431:** answer boxes and choices 829; inequalities and absolute value typed step by step 60; moving a graph 51; polynomial workshop 42; systems by substitution 38; key features of a graph 32; answer formats 32; sorting board 31; sign analysis 31; equations typed step by step 29; matrices 29; reading a graph 27; systems of inequalities 26; number line 21; representations board 20; matching cards 18; systems, method not named 15; two-graph tool 12; relationship model 11; sequences 11; relation mapping 10; radical equations 8; table workbench 8; inverses 8; eleven smaller kinds 32.
+
+**What my design's ten skills reach of it:** inequalities, moving a graph, polynomials, substitution, equations, matrices, number line, radical equations, elimination: about 280, by tool. None of those plans is built. The other 1,150 or so are mostly answer boxes, which the new form's `line` steps can show today.
+
+**The form** (guide: `docs/plans/2026-12-30-moving-examples-writers-guide.md`; patch: `slice-patches/moving-examples/01-PLAN-FORM-AND-CHECKER.patch`, sha256 `5e6276632736`, tree `0dfd339e0660` to `174a1434a989`). Ran: its own test 6 of 6; ten kinds of broken plan, three unsafe ones and a replaced lesson example, each caught; ledger 0; lint 0. Near tests, 1,009: 7 failed. One was mine (a script without the scripts' guard), mended, 39 of 39 after. The other 6, in `anthropicProvider.test.mjs` and `lessonDraftFunction.test.mjs`, fail the same on the base: a server package is not installed in this container's older `node_modules`. **Not run:** the whole suite, a build, first load, any browser. A student cannot see a plan yet: the patch that wires them in is next.
+
+**Track 14:** asked at about 15:30 UTC to agree on names and numbers. No answer yet.
+
 ## 30 December, 13:53 UTC: rows 81 and 82 together: near tests pass, record confirmed, one browser job red on `grabTheGraph.mjs` only
 
 On `6cbcf63772a7` (step 2's end `fcd18f39c50e`, row 30's eleven, row 71's joined file `b735e7efd1dc`, N1, row 70); ledger 0, lint 0:

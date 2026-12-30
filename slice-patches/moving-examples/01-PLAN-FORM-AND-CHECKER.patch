@@ -1,0 +1,862 @@
+From ec353cf5a3076aebc1b1171dbdaf1129dca5475d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 15:38:54 +0000
+Subject: [PATCH 1/3] Moving examples: the plan form, its checker, and a first
+ two plans
+
+A plan is data: a problem like the student's, its steps, its answer. The
+form turns one into the example the player already plays; the checker tries
+every line, the answer, and every covered question's own answers. Nothing in
+the app imports it yet, so the built site is unchanged.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ scripts/check-moving-examples.mjs             |  46 ++++
+ .../movingExamples/algebra1/module3-t1-l1.js  |  39 +++
+ .../workedExample/movingExamples/planForm.js  | 164 +++++++++++
+ .../platform/helpers/movingExamplesCheck.mjs  | 255 ++++++++++++++++++
+ tests/platform/movingExamplesPlans.test.mjs   | 118 ++++++++
+ 5 files changed, 622 insertions(+)
+ create mode 100644 scripts/check-moving-examples.mjs
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
+ create mode 100644 src/platform/supports/workedExample/movingExamples/planForm.js
+ create mode 100644 tests/platform/helpers/movingExamplesCheck.mjs
+ create mode 100644 tests/platform/movingExamplesPlans.test.mjs
+
+diff --git a/scripts/check-moving-examples.mjs b/scripts/check-moving-examples.mjs
+new file mode 100644
+index 0000000000..0a3e8f4ce2
+--- /dev/null
++++ b/scripts/check-moving-examples.mjs
+@@ -0,0 +1,46 @@
++/*
++ * CHECK A FILE OF MOVING EXAMPLES. Reads files only; writes nothing, asks no network.
++ *
++ *   node scripts/check-moving-examples.mjs                              every plan file
++ *   node scripts/check-moving-examples.mjs algebra1/module3-t1-l1       one: its faults, and the questions with no plan yet
++ *   node scripts/check-moving-examples.mjs <unit> --problems            only the problems, for an auditor to solve first
++ *   node scripts/check-moving-examples.mjs <unit> --working             each step, and what only a person can check
++ *
++ * docs/plans/2026-12-30-moving-examples-writers-guide.md says what a plan is.
++ */
++import { coveredBy, lessonQuestions, planFaults, readUnit, safetyFaults, uncovered, unitFiles, wordFaults } from '../tests/platform/helpers/movingExamplesCheck.mjs';
++
++const [name, ...flags] = process.argv.slice(2).sort((a, b) => a.startsWith('--') - b.startsWith('--')).filter((word, index, all) => index || !word.startsWith('--') || all.length === 1);
++const asked = name?.startsWith('--') ? undefined : name;
++const show = [name, ...flags].filter((word) => word?.startsWith('--'));
++const files = unitFiles().filter((file) => !asked || file === `${asked.replace(/\.js$/, '')}.js`);
++if (!files.length) { console.error(`No plan file ${asked || ''}.`); process.exit(2); }
++let faults = 0;
++for (const file of files) {
++  const unit = await readUnit(file);
++  console.log(`\n=== ${file}: ${unit.plans.length} plans, ${new Set(unit.plans.flatMap(({ covers }) => covers)).size} questions`);
++  for (const plan of unit.plans) {
++    const { faults: untrue, byEye, example } = planFaults(plan);
++    if (show.includes('--problems')) {
++      console.log(`\n[${plan.id}] ${plan.problem}`);
++      plan.covers.forEach((cover) => { const { file: lesson, id } = coveredBy(unit, cover); console.log(`    for ${cover}: ${String(lessonQuestions(lesson).find(({ questionId }) => questionId === id)?.prompt || 'NOT FOUND').replace(/\s+/g, ' ').slice(0, 200)}`); });
++      continue;
++    }
++    const all = [...untrue, ...wordFaults(plan), ...(example ? safetyFaults(unit, plan, example) : [])];
++    faults += all.length;
++    all.forEach((fault) => console.log(`  FAULT ${fault}`));
++    if (show.includes('--working') && example) {
++      console.log(`\n[${plan.id}] ${plan.problem}   |   ${plan.es?.problem || ''}`);
++      example.steps.forEach(({ why, board }, index) => {
++        console.log(`  ${index + 1}. ${board.label}  Why: ${why}\n     es: ${plan.steps[index].es?.say || ''}  ${plan.steps[index].es?.why || ''}`);
++        if (board.plane) console.log(`     plane: ${JSON.stringify(plan.steps[index].plane)}`);
++        else console.log(`     ${board.before}   >>   ${board.applied}   >>   ${board.after}`);
++      });
++      console.log(`  Answer: ${example.answer}`);
++      byEye.forEach((line) => console.log(`  BY EYE: ${line}`));
++    }
++  }
++  if (!show.includes('--problems')) { const left = uncovered(unit); console.log(`  no plan yet: ${left.length}${left.length ? ` (${left.join(', ')})` : ''}`); }
++}
++if (!show.includes('--problems')) console.log(`\n${faults} faults.`);
++process.exit(faults ? 1 : 0);
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
+new file mode 100644
+index 0000000000..ab3df0994b
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
+@@ -0,0 +1,39 @@
++// Algebra 1, Module 3, Topic 1, Lesson 1: solving linear equations. `a` is the lesson, `h` its Honors copy.
++export default {
++  lessons: {
++    a: 'algebra1-module3/T1_L1_Solving_Linear_Equations.json',
++    h: 'algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json',
++  },
++  plans: [
++    {
++      id: 'parentheses-one-side',
++      covers: ['a:m3l1-wu-2'],
++      problem: 'Solve $4(x - 9) = -12$ for $x$.',
++      es: { problem: 'Resuelve $4(x - 9) = -12$ para $x$.' },
++      start: '4(x - 9) = -12',
++      steps: [
++        { line: { doing: '4 \\cdot x - 4 \\cdot 9 = -12', gives: '4x - 36 = -12' }, keeps: 'solutions', say: 'Multiply each term inside by 4.', why: 'The 4 multiplies the whole group, so it multiplies both parts.', es: { say: 'Multiplica por 4 cada término de adentro.', why: 'El 4 multiplica todo el grupo, así que multiplica las dos partes.' } },
++        { move: { do: 'add', by: '36' }, say: 'Add 36 to both sides.', why: 'Now the x-term is alone.', es: { say: 'Suma 36 a los dos lados.', why: 'Ahora el término con x está solo.' } },
++        { move: { do: 'divide', by: '4' }, say: 'Divide both sides by 4.', why: 'This undoes the 4 that multiplies x.', es: { say: 'Divide los dos lados entre 4.', why: 'Esto deshace el 4 que multiplica a x.' } },
++        { check: { put: { x: '6' } }, say: 'Check. Put 6 in for x.', why: 'Both sides must come out the same.', es: { say: 'Comprueba. Pon 6 en lugar de x.', why: 'Los dos lados deben dar lo mismo.' } },
++      ],
++      answer: 'x = 6',
++    },
++    {
++      id: 'is-it-a-solution',
++      covers: ['a:m3l1-wu-3', 'h:m3l1h-wu-3'],
++      problem: 'Is $x = 4$ a solution of $3x - 2 = x + 8$?',
++      es: { problem: '¿Es $x = 4$ una solución de $3x - 2 = x + 8$?' },
++      start: '3x - 2 = x + 8',
++      steps: [
++        { line: { from: '3x - 2', doing: '3(4) - 2', gives: '10' }, keeps: 'value', with: { x: 4 }, say: 'Put 4 in for x on the left side.', why: 'A solution must work in the first equation.', es: { say: 'Pon 4 en lugar de x en el lado izquierdo.', why: 'Una solución debe funcionar en la primera ecuación.' } },
++        { line: { from: 'x + 8', doing: '4 + 8', gives: '12' }, keeps: 'value', with: { x: 4 }, say: 'Put 4 in for x on the right side.', why: 'Work each side by itself.', es: { say: 'Pon 4 en lugar de x en el lado derecho.', why: 'Calcula cada lado por separado.' } },
++        { line: { from: '3x - 2 = x + 8', doing: '10 \\overset{?}{=} 12', gives: '10 \\ne 12' }, keeps: 'true', say: 'Compare the two values.', why: 'They are different, so 4 is not a solution here.', es: { say: 'Compara los dos valores.', why: 'Son diferentes, así que aquí 4 no es una solución.' } },
++      ],
++      proof: 'words',
++      because: 'at x = 4 the left side is 10 and the right side is 12',
++      answer: 'x = 4 is not a solution',
++      answerSays: 'The sides are 10 and 12, so $x = 4$ does not work.',
++    },
++  ],
++};
+diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
+new file mode 100644
+index 0000000000..1302de23f2
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/planForm.js
+@@ -0,0 +1,164 @@
++/*
++ * A WRITTEN MOVING EXAMPLE, FROM ITS PLAN (docs/plans/2026-12-30-moving-examples-writers-guide.md).
++ *
++ * A plan is data: a problem like the student's with other numbers, its steps,
++ * and its answer. This turns one into the example the player already plays.
++ * It draws nothing new: every step becomes one of the three stages
++ * MovingBoard.jsx knows (a tile on both sides, a line that becomes another, a
++ * plane). What can be worked out is worked out here, not written: a tile's
++ * move by Step Algebra's own engine, a check by putting the value in, a plane's
++ * lines and shading from their equations. Nothing imports this yet.
++ */
++import { evaluate } from 'mathjs';
++import { latexToExpression, letterRunsAsProducts } from '../../../../../functions/shared/algebra/latexToExpression.mjs';
++import { replayStepAlgebra } from '../stepAlgebraReplay.js';
++import { withPlaneStages } from '../movingStage.js';
++
++const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
++const fail = (what) => { throw new Error(what); };
++
++/* ---------------------------------------------------------- reading a line */
++
++const SIGNS = Object.freeze({ '\\le': '<=', '\\leq': '<=', '≤': '<=', '\\ge': '>=', '\\geq': '>=', '≥': '>=', '\\lt': '<', '\\gt': '>', '\\ne': '!=', '\\neq': '!=', '≠': '!=', '<': '<', '>': '>', '=': '=' });
++const SIGN = /(\\leq?(?![a-z])|\\geq?(?![a-z])|\\neq?(?![a-z])|\\lt(?![a-z])|\\gt(?![a-z])|[=<>≤≥≠])/;
++
++const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
++const oneText = (latex) => {
++  const bars = String(latex).replace(/\\overset\{\?\}\{=\}/g, '=').replace(/−/g, '-').replace(/\\left\s*\|/g, ' abs(').replace(/\\right\s*\|/g, ')').replace(/\\left|\\right/g, '').replace(/\\[,;!: ]/g, ' ');
++  if (/\\text|\\begin|\\pm|\\overline|\|/.test(bars)) fail(`this line cannot be read as mathematics: ${latex}`);
++  return letterRunsAsProducts(latexToExpression(bars), letters);
++};
++
++/** A line as its relations: [{ sides: ['3*x', '15'], signs: ['='] }], one for each part joined by "or". */
++export const readLine = (latex) => String(latex).split(/\\text\{ or \}/).map((part) => {
++  const pieces = part.split(SIGN);
++  return { sides: pieces.filter((_, index) => index % 2 === 0).map((side) => oneText(side.trim())), signs: pieces.filter((_, index) => index % 2).map((sign) => SIGNS[sign]) };
++});
++
++/** A side's value with its letters given. NaN where it has none. */
++export const valueOf = (expression, values = {}, functions = {}) => {
++  const scope = { ...values };
++  Object.entries(functions).forEach(([name, rule]) => { scope[name] = (input) => valueOf(oneText(rule), { ...values, x: input }, functions); });
++  try {
++    const value = evaluate(expression, scope);
++    return typeof value === 'number' ? value : typeof value === 'object' && value && 'toNumber' in value ? value.toNumber() : NaN;
++  } catch { return NaN; }
++};
++
++/* ------------------------------------------------------------- the picture */
++
++const near = (value) => (Math.abs(value - Math.round(value)) < 1e-9 ? Math.round(value) : value);
++const shown = (value) => {
++  const whole = near(value);
++  if (Number.isInteger(whole)) return String(whole);
++  for (let under = 2; under <= 60; under += 1) {
++    const over = near(value * under);
++    if (Number.isInteger(over)) return `${over < 0 ? '-' : ''}\\frac{${Math.abs(over)}}{${under}}`;
++  }
++  return Number(value.toFixed(4)) === value ? String(value) : fail(`a value that is not exact: ${value}`);
++};
++
++// Several relations at once are drawn one under the other.
++const stacked = (lines) => (lines.length === 1 ? lines[0] : `\\begin{array}{l}${lines.join('\\\\')}\\end{array}`);
++// Right after an opening bracket, or first in its line, a value needs no brackets of its own.
++const putIn = (latex, values) => String(latex).replace(/\\[A-Za-z]+|[A-Za-z]/g, (name, at, whole) => (!(name in values) ? name
++  : /(^|\()\s*$/.test(whole.slice(0, at)) && !/^\s*\^/.test(whole.slice(at + 1)) ? values[name] : `(${values[name]})`));
++
++const checkLines = (start, values) => {
++  const numbers = Object.fromEntries(Object.entries(values).map(([name, latex]) => [name, valueOf(oneText(latex))]));
++  return list(start).map((relation) => {
++    const applied = putIn(relation, values);
++    const after = applied.split(SIGN).map((piece, index) => (index % 2 ? piece : shown(valueOf(oneText(piece.trim()), numbers)))).join(' ');
++    return { applied, after };
++  });
++};
++
++const BOUNDS = Object.freeze({ xMin: -10, xMax: 10, yMin: -10, yMax: 10 });
++
++// A line of the plane from its equation: { m, b } or { x }.
++const lineOf = (equation) => {
++  const [{ sides }] = readLine(equation);
++  const gap = (x, y) => valueOf(`(${sides[0]})-(${sides[1]})`, { x, y });
++  const c = gap(0, 0); const a = gap(1, 0) - c; const b = gap(0, 1) - c;
++  if (![a, b, c].every(Number.isFinite) || Math.abs(gap(2, 3) - (2 * a + 3 * b + c)) > 1e-9 || (!a && !b)) fail(`not a straight line: ${equation}`);
++  return b ? { m: near(-a / b), b: near(-c / b) } : { x: near(-c / a) };
++};
++
++// What is left of the plane on the true side of every inequality.
++const regionOf = (inequalities, bounds) => inequalities.reduce((corners, inequality) => {
++  const [{ sides, signs: [sign] }] = readLine(inequality);
++  const inside = ([x, y]) => (sign[0] === '<' ? -1 : 1) * valueOf(`(${sides[0]})-(${sides[1]})`, { x, y });
++  return corners.flatMap((corner, index) => {
++    const next = corners[(index + 1) % corners.length];
++    const [here, there] = [inside(corner), inside(next)];
++    const cut = here * there < 0 ? [[0, 1].map((axis) => corner[axis] + (next[axis] - corner[axis]) * (here / (here - there)))] : [];
++    return [...(here >= 0 ? [corner] : []), ...cut];
++  });
++}, [[bounds.xMin, bounds.yMin], [bounds.xMax, bounds.yMin], [bounds.xMax, bounds.yMax], [bounds.xMin, bounds.yMax]]);
++
++const planeOf = (plane, before) => {
++  const bounds = plane.bounds || before.bounds || BOUNDS;
++  const points = list(plane.points).map(([x, y, label]) => ({ x, y, label: label || `(${String(x).replace('-', '−')}, ${String(y).replace('-', '−')})` }));
++  return {
++    bounds,
++    points: [...(before.points || []), ...points],
++    lines: [...(before.lines || []), ...list(plane.lines).map((line) => ({ ...lineOf(line.is || line), style: line.dashed ? 'dashed' : 'solid' }))],
++    regions: plane.shade ? [{ points: regionOf(list(plane.shade), bounds) }] : before.regions || [],
++    arrows: list(plane.arrows).map(([from, to]) => ({ from, to })),
++  };
++};
++
++/* ------------------------------------------------------------- the example */
++
++const lineStep = (step, from) => {
++  const { gives, doing } = step.line;
++  // The board draws three lines, so the middle one is always there: what is being done.
++  if (!list(doing).length || !list(gives).length) fail('a line needs `doing` (what is being done) and `gives` (what comes of it)');
++  const before = list(step.line.from ?? from);
++  if (!before.length) fail('the first line needs `from`');
++  return { after: list(gives), result: step.keeps === 'value' && list(gives).length === 1 && list(doing).length === 1 ? [`${doing} = ${gives}`] : list(gives), board: { kind: 'move', before: stacked(before), applied: stacked(list(doing)), cancels: [], cancelled: '', after: stacked(list(gives)), stage: { kind: 'lines' } } };
++};
++
++/**
++ * The example a plan makes, as examplePlayer.js hands one over, or an error
++ * that says which step cannot be made:
++ *   { source: 'written', format: 'replay', prompt, steps: [{ show, why, board }], answer, handOverAfter, fadeLimit }
++ */
++export const buildMovingExample = (plan) => {
++  let now = plan.start ?? null;
++  let plane = {};
++  const tiles = plan.steps.filter((step) => step.move);
++  // The tiles are played together, by the engine, from the line they start on to the solved one.
++  let played = null;
++  let tile = 0;
++  const steps = plan.steps.map((step, index) => {
++    const at = (what) => fail(`${plan.id}, step ${index + 1}: ${what}`);
++    let made;
++    try {
++      if (step.move) {
++        if (!played) {
++          played = replayStepAlgebra({ equation: oneText(list(now)[0]), moves: tiles.map(({ move }) => ({ op: move.do, operand: move.by })) });
++          if (!played.ok) fail(played.error);
++        }
++        const { board } = played.steps[tile];
++        tile += 1;
++        made = { after: [board.after], board };
++      } else if (step.check) {
++        const lines = checkLines(step.check.in ?? plan.start, step.check.put);
++        made = { after: list(now), result: lines.map(({ after }) => after), board: { kind: 'check', before: stacked(list(step.check.in ?? plan.start)), applied: stacked(lines.map(({ applied }) => applied)), cancels: [], cancelled: '', after: stacked(lines.map(({ after }) => after)), stage: { kind: 'lines' } } };
++      } else if (step.plane) {
++        plane = planeOf(step.plane, plane);
++        made = { after: list(now), plane: true, board: { kind: 'move', operation: 'plot', lines: [], plane } };
++      } else if (step.line) made = lineStep(step, now);
++      else fail('it has no move, line, check or plane');
++    } catch (error) { at(error.message); }
++    now = made.after;
++    // Read whole by a screen reader: the words, then the line they lead to.
++    const result = made.plane ? '' : ` ${list(made.result ?? made.after).map((latex) => `$${latex}$`).join(', ')}.`;
++    return { show: `${step.say}${result}`, why: step.why || '', board: { ...made.board, label: step.say } };
++  });
++  const { steps: staged } = withPlaneStages({ ok: true, steps });
++  // A faded example stops before the line that gives the answer.
++  const fadeLimit = Math.max(0, Math.min(plan.fade ?? 1, plan.steps.length - 1));
++  return { source: 'written', format: 'replay', id: plan.id, prompt: plan.problem, steps: staged.map((step, index) => (steps[index].board.plane ? step : steps[index])), answer: plan.answerSays || `$${plan.answer}$`, handOverAfter: fadeLimit, fadeLimit };
++};
+diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
+new file mode 100644
+index 0000000000..957afb0cab
+--- /dev/null
++++ b/tests/platform/helpers/movingExamplesCheck.mjs
+@@ -0,0 +1,255 @@
++/*
++ * IS A WRITTEN MOVING EXAMPLE TRUE, AND DOES IT KEEP THE STUDENT'S ANSWER?
++ * One place for both, so the test, the writer's script and the auditor's sheet
++ * ask the same thing (docs/plans/2026-12-30-moving-examples-writers-guide.md).
++ */
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++import { parseAssignmentBlueprintText } from '../../../src/assignmentBlueprint.js';
++import { teacherWorksheetEntries } from '../../../src/platform/resources/teacherAssignmentWorksheetExport.js';
++import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, workedExampleFor } from '../../../src/platform/supports/workedExample/examplePlayer.js';
++import { authoredExampleLeak } from '../../../src/platform/supports/workedExample/authoredExampleGuard.js';
++import { similarExampleIsSafe } from '../../../src/platform/supports/workedExample/similarProblem.js';
++import { buildMovingExample, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
++
++// As a build with the switch on: a move is then handed over in parts, for the picture (stepAlgebraReplay.js reads it when it plays).
++globalThis.__MOVING_EXPLANATIONS__ = true;
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PLANS = path.join(root, 'src/platform/supports/workedExample/movingExamples');
++const LESSONS = path.join(root, 'teacher-import-jsons');
++const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
++const close = (a, b) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(a), Math.abs(b));
++
++/* ------------------------------------------------------------ is it true? */
++
++const COMPARE = { '=': close, '!=': (a, b) => !close(a, b), '<': (a, b) => a < b && !close(a, b), '>': (a, b) => a > b && !close(a, b), '<=': (a, b) => a <= b || close(a, b), '>=': (a, b) => a >= b || close(a, b) };
++const holds = (relations, values, functions) => relations.some(({ sides, signs }) => signs.every((sign, index) => {
++  const [a, b] = [valueOf(sides[index], values, functions), valueOf(sides[index + 1], values, functions)];
++  return Number.isFinite(a) && Number.isFinite(b) && COMPARE[sign](a, b);
++}));
++const lettersIn = (lines, functions = {}) => [...new Set(lines.flatMap(({ sides }) => sides).join(' ').replace(/\b(sqrt|abs|nthRoot|cbrt|pi|log|ln)\b/g, ' ').match(/[A-Za-z]/g) || [])].filter((name) => !(name in functions)).sort();
++
++// Where two sides cross, found by walking and halving, so a wrong root between the walking places is still met.
++const WALK = Array.from({ length: 481 }, (_, index) => -60 + index / 4);
++const crossings = ({ sides }, letter, others, functions) => sides.slice(1).flatMap((side, index) => {
++  const gap = (x) => valueOf(`(${sides[index]})-(${side})`, { ...others, [letter]: x }, functions);
++  return WALK.slice(1).flatMap((right, place) => {
++    let [low, high] = [WALK[place], right];
++    let [atLow, atHigh] = [gap(low), gap(high)];
++    if (atLow === 0) return [low];
++    if (!(atLow * atHigh < 0)) return [];
++    for (let turn = 0; turn < 70; turn += 1) {
++      const middle = (low + high) / 2; const at = gap(middle);
++      if (at === 0) return [middle];
++      if (at * atLow < 0) { high = middle; atHigh = at; } else { low = middle; atLow = at; }
++    }
++    return [low, (low + high) / 2, high];
++  });
++});
++const FIXED = [[1.5, -2.25, 3], [-4, 2.5, 0.75], [7, 1, -3.5]];
++
++/** Whether two lines have the same solutions: at a walk of places, and at every place either one crosses. */
++export const sameSolutions = (one, other, functions = {}) => {
++  const [a, b] = [readLine(one), readLine(other)];
++  const names = lettersIn([...a, ...b], functions);
++  if (!names.length) return holds(a, {}, functions) === holds(b, {}, functions);
++  return names.every((letter) => (names.length === 1 ? [[]] : FIXED).every((fixed) => {
++    const others = Object.fromEntries(names.filter((name) => name !== letter).map((name, index) => [name, fixed[index] ?? 2]));
++    const places = [...WALK, ...[...a, ...b].flatMap((relation) => crossings(relation, letter, others, functions))];
++    return places.every((x) => holds(a, { ...others, [letter]: x }, functions) === holds(b, { ...others, [letter]: x }, functions));
++  }));
++};
++
++/** Whether two expressions have the same value wherever both have one. */
++export const sameValue = (one, other, functions = {}) => {
++  const [[{ sides: [a, ...restA] }], [{ sides: [b, ...restB] }]] = [readLine(one), readLine(other)];
++  if (restA.length || restB.length) return false;
++  const names = lettersIn([{ sides: [a, b] }], functions);
++  const places = names.length ? [0.5, 1, 2, 3, 5, 7.25, -1, -2, -3.5, -6] : [0];
++  const pairs = places.map((x) => Object.fromEntries(names.map((name, index) => [name, index % 2 ? Math.abs(x) + index : x + index * 1.5])))
++    .map((values) => [valueOf(a, values, functions), valueOf(b, values, functions)]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
++  return pairs.length >= Math.min(4, places.length) && pairs.every(([x, y]) => close(x, y));
++};
++
++const isTrue = (line, values, functions) => holds(readLine(line), values, functions);
++const bare = (latex) => String(latex).replace(/\\left|\\right|[\s{}$]/g, '').replace(/−/g, '-');
++const KEEPS = ['solutions', 'value', 'true', 'words'];
++
++/** Every fault of one plan's mathematics, as sentences. `byEye` counts the lines only a person can check. */
++export const planFaults = (plan) => {
++  const faults = [];
++  const byEye = [];
++  const functions = plan.functions || {};
++  const wrong = (place, what) => faults.push(`${plan.id}, ${place}: ${what}`);
++  let example = null;
++  try { example = buildMovingExample(plan); } catch (error) { faults.push(error.message); }
++  let now = list(plan.start);
++  let lost = false;
++  plan.steps.forEach((step, index) => {
++    const at = `step ${index + 1}`;
++    // A plan that cannot be built still has its lines read, up to its first move: the cause is often there.
++    lost ||= !example && Boolean(step.move);
++    if (lost) return;
++    try {
++      if (step.move) { now = [example.steps[index].board.after]; return; }
++      if (step.check) {
++        list(step.check.in ?? plan.start).forEach((relation) => {
++          const values = Object.fromEntries(Object.entries(step.check.put).map(([name, latex]) => [name, valueOf(readLine(latex)[0].sides[0])]));
++          const says = isTrue(relation, values, functions);
++          if (says !== (step.check.fails !== true)) wrong(at, `the check of ${relation} comes out ${says}`);
++        });
++        return;
++      }
++      if (step.plane) {
++        list(step.plane.points).forEach((point, place) => {
++          const on = list(step.plane.on)[place] ?? list(step.plane.on)[0];
++          if (!on) wrong(at, `point ${place + 1} does not say which equation or inequality it is on (\`on\`)`);
++          else if (!list(on).every((relation) => isTrue(relation, { x: point[0], y: point[1] }, functions))) wrong(at, `(${point[0]}, ${point[1]}) is not on ${on}`);
++        });
++        return;
++      }
++      const { keeps, line } = step;
++      if (!KEEPS.includes(keeps)) { wrong(at, `\`keeps\` must be one of ${KEEPS.join(', ')}`); return; }
++      const before = list(line.from ?? now);
++      const after = list(line.gives);
++      const rows = [...list(line.doing), ...after];
++      if (keeps === 'words') {
++        if (!step.because) wrong(at, 'a line no program can check needs `because`: why it is true, for the auditor');
++        byEye.push(`${plan.id}, ${at}: ${step.because || ''}`);
++      } else if (keeps === 'true') {
++        // Under a question mark (\\overset{?}{=}) a line asks; it does not claim.
++        rows.filter((row) => !row.includes('overset')).forEach((row) => { if (!isTrue(row, step.with || {}, functions)) wrong(at, `not true: ${row}`); });
++      } else {
++        // `with`: the line puts these numbers in, so only the value there must stay the same.
++        const there = (one, other) => { const [a, b] = [one, other].map((line_) => valueOf(readLine(line_)[0].sides[0], step.with, functions)); return Number.isFinite(a) && close(a, b); };
++        const same = keeps === 'solutions' ? sameSolutions : step.with ? there : sameValue;
++        if (before.length !== after.length) wrong(at, 'as many lines must come out as went in; use `true` or `words` otherwise');
++        [list(line.doing), after].filter((lines) => lines.length).forEach((lines) => lines.forEach((row, place) => {
++          if (before[place] !== undefined && !same(before[place], row, functions)) wrong(at, `${before[place]} and ${row} do not have the same ${keeps === 'value' ? 'value' : 'solutions'}`);
++        }));
++      }
++      now = after;
++    } catch (error) { wrong(at, error.message); }
++  });
++  if (!example) return { faults, byEye, example };
++  // The end, against the beginning, whatever the steps between said.
++  try {
++    if (plan.proof === 'words') {
++      if (!plan.because) wrong('the answer', 'needs `because`: how an auditor can see it is right');
++      byEye.push(`${plan.id}, the answer: ${plan.because || ''}`);
++    } else {
++      const start = list(plan.start);
++      const answers = list(plan.answer);
++      const values = Object.fromEntries(answers.join(',').split(',').map((part) => part.split('=')).filter((part) => part.length === 2).map(([name, value]) => [name.trim(), valueOf(readLine(value)[0].sides[0])]));
++      const right = start.length > 1 ? start.every((relation) => isTrue(relation, values, functions))
++        : SIGNED.test(start[0]) ? sameSolutions(start[0], answers[0], functions) : sameValue(start[0], answers[0], functions);
++      if (!right) wrong('the answer', `${plan.answer} is not the answer to ${start.join(' and ')}`);
++    }
++    if (plan.proof !== 'words' && !now.concat(example.steps.map(({ show }) => show)).some((line) => bare(line).includes(bare(list(plan.answer)[0].split(',')[0])))) wrong('the answer', 'no step ends on it');
++  } catch (error) { wrong('the answer', error.message); }
++  return { faults, byEye, example };
++};
++const SIGNED = /[=<>≤≥≠]|\\(leq?|geq?|neq?|lt|gt)(?![a-z])/;
++
++/* ---------------------------------------------------- is it written well? */
++
++const MOST = { say: 90, why: 110, steps: 8 };
++export const wordFaults = (plan) => {
++  const faults = [];
++  if (!plan.problem || !plan.es?.problem) faults.push(`${plan.id}: needs its problem, and the problem in Spanish (\`es.problem\`)`);
++  if (plan.steps.length < 2 || plan.steps.length > MOST.steps) faults.push(`${plan.id}: 2 to ${MOST.steps} steps, not ${plan.steps.length}`);
++  plan.steps.forEach((step, index) => {
++    const at = `${plan.id}, step ${index + 1}`;
++    ['say', 'why'].forEach((name) => {
++      if (name === 'say' && !step.say) faults.push(`${at}: needs \`say\``);
++      if (step[name] && !step.es?.[name]) faults.push(`${at}: \`${name}\` has no Spanish`);
++      if ((step[name] || '').length > MOST[name]) faults.push(`${at}: \`${name}\` is ${step[name].length} letters long, at most ${MOST[name]}`);
++      if (/\b(simply|just|obviously|clearly|easy)\b|—/i.test(step[name] || '')) faults.push(`${at}: plain words, please: ${step[name]}`);
++    });
++  });
++  return faults;
++};
++
++/* ------------------------------------------- does it keep the answer safe? */
++
++const lessons = new Map();
++const cards = new Map();
++/** The example a lesson wrote for a question that names one, or undefined. */
++const cardOf = (file, question) => {
++  if (typeof question?.example !== 'string') return undefined;
++  if (!cards.has(file)) cards.set(file, parseAssignmentBlueprintText(readFileSync(path.join(LESSONS, file), 'utf8')).assignmentV5.lessonSupports?.examples || []);
++  return cards.get(file).find(({ id }) => id === question.example);
++};
++/** A lesson's questions as `viewer` is given them. */
++export const lessonQuestions = (file, viewer = 'made-up-viewer-1') => {
++  const key = `${file} ${viewer}`;
++  if (!lessons.has(key)) {
++    const { assignmentV5 } = parseAssignmentBlueprintText(readFileSync(path.join(LESSONS, file), 'utf8'));
++    lessons.set(key, teacherWorksheetEntries({ assignment: { id: path.basename(file, '.json'), ...assignmentV5 }, student: { id: viewer } }).printableEntries.map(({ question }) => question));
++  }
++  return lessons.get(key);
++};
++export const lessonFiles = () => readdirSync(LESSONS, { recursive: true }).filter((name) => name.endsWith('.json')).sort();
++
++const spelled = (value) => bare(value).toLowerCase().replace(/[*.]$/g, '').replace(/\*/g, '');
++let everywhere = null;
++// No example may be a question of ANY lesson: one lesson's practice is another's exit ticket.
++const isAnyQuestion = (plan) => {
++  everywhere ||= lessonFiles().flatMap((file) => [...assignmentProblemKeys(lessonQuestions(file))].map((key) => ({ file, key: spelled(key) })));
++  const wanted = [plan.problem, ...list(plan.start).filter((line) => SIGNED.test(line) || bare(line).length >= 5)].map(spelled);
++  return everywhere.find(({ key }) => wanted.some((problem) => key === problem || (problem.length >= 7 && key.includes(problem))));
++};
++
++export const VIEWERS = 30;
++export const coveredBy = (unit, cover) => { const [lesson, id] = cover.split(':'); return { file: unit.lessons[lesson], id }; };
++export const safetyFaults = (unit, plan, example) => {
++  const faults = [];
++  const taken = plan.card ? null : isAnyQuestion(plan);
++  if (taken) faults.push(`${plan.id}: its problem is a question in ${taken.file}`);
++  plan.covers.forEach((cover) => {
++    const { file, id } = coveredBy(unit, cover);
++    const find = (viewer) => lessonQuestions(file, viewer).find((question) => question.questionId === id);
++    const first = file && find('made-up-viewer-1');
++    if (!first) { faults.push(`${plan.id}: no question ${cover}`); return; }
++    const card = cardOf(file, first);
++    if (card && card.id !== plan.card) faults.push(`${plan.id}: the lesson wrote ${cover} an example of its own, ${card.id}: write that problem and name it (\`card\`)`);
++    if (plan.card && spelled(card?.problem ?? '') !== spelled(plan.problem)) faults.push(`${plan.id}: its problem is not the one on the lesson's card ${plan.card}`);
++    const same = JSON.stringify(first) === JSON.stringify(find('made-up-viewer-2'));
++    for (let viewer = 1; viewer <= (same ? 1 : VIEWERS); viewer += 1) {
++      const question = find(`made-up-viewer-${viewer}`);
++      const leak = authoredExampleLeak(question, example);
++      if (leak || !similarExampleIsSafe(question, { prompt: example.prompt, steps: example.steps.map(({ show, why }) => `${show} ${why}`), answer: example.answer })) {
++        faults.push(`${plan.id}: gives something away on ${cover}${same ? '' : `, version ${viewer}`}: ${leak?.reason || 'one of its answers is written in a step'}`);
++        if (same) break;
++      }
++    }
++  });
++  return faults;
++};
++
++/* ---------------------------------------------------------- the unit files */
++
++export const unitFiles = () => readdirSync(PLANS, { recursive: true }).filter((name) => /[\\/].+\.js$/.test(name)).sort();
++export const readUnit = async (name) => (await import(pathToFileURL(path.join(PLANS, name)).href)).default;
++
++// With the switch on, an example the tool itself plays already moves. The switch is off here, so its kind says it.
++const MOVES = [undefined, 'constructLine', 'graphSystem', 'solveInequalitySystem'];
++const movesToday = (question, assignmentProblems) => {
++  const example = workedExampleFor(question, { seed: 1, sectionRole: question.activityRole, assignmentProblems });
++  return example?.format === 'replay' && MOVES.includes(example.tool);
++};
++
++/** The questions of a unit's lessons that may show an example, do not move today, and have no plan. */
++export const uncovered = (unit) => {
++  const has = new Set(unit.plans.flatMap(({ covers }) => covers));
++  return Object.entries(unit.lessons).flatMap(([lesson, file]) => {
++    const questions = lessonQuestions(file);
++    const problems = assignmentProblemKeys(questions);
++    return questions.filter((question) => !NO_EXAMPLE_SECTION_ROLES.includes(String(question.activityRole).toLowerCase()))
++      .map((question) => `${lesson}:${question.questionId}`)
++      .filter((cover, index, all) => all.indexOf(cover) === index && !has.has(cover))
++      .filter((cover) => !movesToday(questions.find(({ questionId }) => cover === `${lesson}:${questionId}`), problems));
++  });
++};
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+new file mode 100644
+index 0000000000..96ccef0977
+--- /dev/null
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -0,0 +1,118 @@
++/*
++ * EVERY WRITTEN MOVING EXAMPLE IS TRUE, ENDS ON ITS ANSWER, AND KEEPS THE STUDENT'S
++ * (docs/plans/2026-12-30-moving-examples-writers-guide.md).
++ *
++ * Every plan file found is checked, so a lane that writes one adds no test. The
++ * second half breaks a good plan one way at a time: each check must see its own fault.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { coveredBy, lessonQuestions, planFaults, readUnit, safetyFaults, sameSolutions, sameValue, unitFiles, wordFaults } from './helpers/movingExamplesCheck.mjs';
++import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
++
++const files = unitFiles();
++for (const file of files) {
++  test(`${file}: every step is true, the end is the answer, and no student's answer is shown`, async () => {
++    const unit = await readUnit(file);
++    const faults = unit.plans.flatMap((plan) => {
++      const { faults: untrue, example } = planFaults(plan);
++      return [...untrue, ...wordFaults(plan), ...(example ? safetyFaults(unit, plan, example) : [])];
++    });
++    assert.deepEqual(faults, []);
++    const ids = unit.plans.map(({ id }) => id);
++    assert.equal(new Set(ids).size, ids.length, 'one name, one plan');
++    const covers = unit.plans.flatMap((plan) => plan.covers);
++    assert.equal(new Set(covers).size, covers.length, 'one plan for a question');
++  });
++}
++
++test('every step of every plan moves, in few enough beats', async () => {
++  assert.ok(files.length > 0);
++  for (const file of files) {
++    for (const plan of (await readUnit(file)).plans) {
++      planFaults(plan).example.steps.forEach((step, index) => {
++        const beats = beatsOf(step.board.stage).length;
++        assert.ok(beats >= 2 && beats <= 5, `${file} ${plan.id} step ${index + 1}: ${beats} beats`);
++      });
++    }
++  }
++});
++
++/* ------------------------------------------------ the checks see a fault */
++
++const es = { say: 'x', why: 'x' };
++const unit = { lessons: { a: 'algebra1-module3/T1_L1_Solving_Linear_Equations.json' } };
++const good = () => ({
++  id: 'good', covers: ['a:m3l1-wu-2'], problem: 'Solve $4(x - 9) = -12$ for $x$.', es: { problem: 'x' }, start: '4(x - 9) = -12',
++  steps: [
++    { line: { doing: '4 \\cdot x - 4 \\cdot 9 = -12', gives: '4x - 36 = -12' }, keeps: 'solutions', say: 'Multiply.', why: 'It is a group.', es },
++    { move: { do: 'add', by: '36' }, say: 'Add 36.', why: 'Alone.', es },
++    { move: { do: 'divide', by: '4' }, say: 'Divide by 4.', why: 'Undo it.', es },
++    { check: { put: { x: '6' } }, say: 'Check.', why: 'Both match.', es },
++  ],
++  answer: 'x = 6',
++});
++const faultsOf = (change) => {
++  const plan = good(); change(plan);
++  const { faults, example } = planFaults(plan);
++  return [...faults, ...wordFaults(plan), ...(example ? safetyFaults(unit, plan, example) : [])].join('\n');
++};
++
++test('a good plan has no fault, and each broken one is caught for its own reason', () => {
++  assert.equal(faultsOf(() => {}), '');
++  const broken = [
++    ['a false line', (plan) => { plan.steps[0].line.gives = '4x - 9 = -12'; }, /step 1: .* do not have the same solutions/],
++    ['a false middle', (plan) => { plan.steps[0].line.doing = '4 \\cdot x - 9 = -12'; }, /step 1: .* do not have the same solutions/],
++    ['no middle', (plan) => { delete plan.steps[0].line.doing; }, /step 1: a line needs `doing`/],
++    ['a move that does not finish', (plan) => { plan.steps.splice(2, 1); }, /not solved/],
++    ['a wrong check', (plan) => { plan.steps[3].check.put.x = '7'; }, /step 4: the check of .* comes out false/],
++    ['a wrong answer', (plan) => { plan.answer = 'x = 5'; }, /the answer: x = 5 is not the answer/],
++    ['an unsaid reason', (plan) => { plan.steps[0].keeps = 'words'; }, /needs `because`/],
++    ['no Spanish', (plan) => { delete plan.steps[1].es; }, /step 2: `say` has no Spanish/],
++    ['a long sentence', (plan) => { plan.steps[1].say = 'a '.repeat(60); }, /letters long/],
++    ['a question no lesson has', (plan) => { plan.covers = ['a:nothing']; }, /no question a:nothing/],
++  ];
++  broken.forEach(([what, change, reason]) => assert.match(faultsOf(change), reason, what));
++});
++
++test('the student\'s own problem, their answer, and another lesson\'s question are refused', () => {
++  const [question] = lessonQuestions(unit.lessons.a).filter(({ questionId }) => questionId === 'm3l1-wu-2');
++  assert.match(question.prompt, /5\\left\(x - 14\\right\) = -55/, 'the question this rests on');
++  // 5(x - 14) = -55 has the answer 3, and so has 4(x - 6) = -12.
++  const swap = (from, to) => (plan) => { Object.assign(plan, JSON.parse(JSON.stringify(plan).replaceAll(from, to))); };
++  const sameAnswer = (plan) => { swap('x - 9', 'x - 6')(plan); swap('36', '24')(plan); swap('cdot 9', 'cdot 6')(plan); plan.steps[3].check.put.x = '3'; plan.answer = 'x = 3'; };
++  assert.match(faultsOf(sameAnswer), /gives something away on a:m3l1-wu-2/);
++  assert.match(faultsOf((plan) => { plan.problem = question.prompt; }), /its problem is a question in/);
++  // An exit ticket's equation, from this same lesson.
++  const ticket = lessonQuestions(unit.lessons.a).find(({ questionId }) => questionId === 'm3l1-dol-1');
++  assert.match(faultsOf((plan) => { plan.problem = ticket.prompt; }), /its problem is a question in/);
++});
++
++test('a lesson\'s own example is not replaced: the plan must be that problem', async () => {
++  const { lessonFiles } = await import('./helpers/movingExamplesCheck.mjs');
++  const found = lessonFiles().flatMap((file) => lessonQuestions(file).map((question) => ({ file, question }))).find(({ question }) => typeof question.example === 'string');
++  assert.ok(found, 'a lesson that wrote one');
++  const plan = { ...good(), covers: [`a:${found.question.questionId}`] };
++  const its = { lessons: { a: found.file } };
++  assert.match(safetyFaults(its, plan, planFaults(plan).example).join('\n'), /wrote .* an example of its own/);
++  assert.match(safetyFaults(its, { ...plan, card: found.question.example }, planFaults(plan).example).join('\n'), /not the one on the lesson's card/);
++  assert.equal(coveredBy(its, plan.covers[0]).file, found.file);
++});
++
++test('lines and values are compared by what they mean', () => {
++  assert.equal(sameSolutions('2x = 6', 'x = 3'), true);
++  assert.equal(sameSolutions('7x = 1', 'x = \\frac{1}{7}'), true);
++  assert.equal(sameSolutions('7x = 1', 'x = \\frac{1}{8}'), false, 'two answers between the places walked');
++  assert.equal(sameSolutions('-3x < 15', 'x > -5'), true);
++  assert.equal(sameSolutions('-3x < 15', 'x < -5'), false);
++  assert.equal(sameSolutions('x \\le 4', 'x < 4'), false, 'the end point counts');
++  assert.equal(sameSolutions('x^{2} = 9', 'x = 3'), false, 'a lost answer');
++  assert.equal(sameSolutions('x^{2} = 9', 'x = 3 \\text{ or } x = -3'), true);
++  assert.equal(sameSolutions('2x + y = 5', 'y = -2x + 5'), true);
++  assert.equal(sameSolutions('2x + y = 5', 'y = 2x + 5'), false);
++  assert.equal(sameValue('\\sqrt{50}', '5\\sqrt{2}'), true);
++  assert.equal(sameValue('x^{2} \\cdot x^{3}', 'x^{5}'), true);
++  assert.equal(sameValue('x^{2} \\cdot x^{3}', 'x^{6}'), false);
++  assert.equal(sameValue('(x + 2)^{2}', 'x^{2} + 4'), false);
++  assert.equal(sameValue('\\frac{x^{2} - 9}{x - 3}', 'x + 3'), true, 'except where the first has no value');
++});
+-- 
+2.43.0
+
+
+From e2d75e9c2d441d9530f8385fde507e140b1a394a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 15:39:30 +0000
+Subject: [PATCH 2/3] Ledger and guide: moving examples' plan form, box b
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ ...026-12-30-moving-examples-writers-guide.md | 100 ++++++++++++++++++
+ .../notes/moving-examples-plans.md            |   8 ++
+ .../algebra1/module3-t1-l1.js.json            |   3 +
+ .../movingExamples/planForm.js.json           |   3 +
+ 4 files changed, 114 insertions(+)
+ create mode 100644 docs/plans/2026-12-30-moving-examples-writers-guide.md
+ create mode 100644 docs/plans/switch-ledger/notes/moving-examples-plans.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+new file mode 100644
+index 0000000000..6ca14cf2b9
+--- /dev/null
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -0,0 +1,100 @@
++# Moving examples: the writer's guide
++
++**Date:** 30 December 2026. **For:** the lanes that write moving examples, and their auditors. **Base:** `225bf1b91d` (the launch line's tip) with its trial, 02 to 60.
++**Status:** the form and its checker are built and run on a first unit. They are not on any line yet. The switch, `MOVING_EXPLANATIONS`, is off.
++
++A **plan** is plain data: one problem like the student's, with other numbers, and the steps that solve it. You write no drawing code. The program builds the picture from the plan, and refuses a plan it cannot build.
++
++## 1. Where a plan goes
++
++- **One file for each lesson,** with its Honors copy in the same file: `src/platform/supports/workedExample/movingExamples/<course>/<unit>.js`. The split in section 7 says who writes which. No two lanes write one file.
++- **Touch nothing else.** Not `movingPlan.js`, `movingStage.js`, `MovingBoard.jsx`, the form (`planForm.js`), or the checker. If the form cannot say what you need, tell track 13's first lane.
++- **One plan may cover many questions,** when the same steps answer them. Do not stretch it: a student must see their own kind of problem.
++
++## 2. A plan, whole
++
++```js
++export default {
++  lessons: { a: 'algebra1-module3/T1_L1_….json', h: 'algebra1-module3/T1_L1_…_Honors.json' },
++  plans: [{
++    id: 'parentheses-one-side',
++    covers: ['a:m3l1-wu-2'],                      // lesson, then questionId
++    problem: 'Solve $4(x - 9) = -12$ for $x$.',
++    es: { problem: 'Resuelve $4(x - 9) = -12$ para $x$.' },
++    start: '4(x - 9) = -12',                      // the problem's mathematics. Several lines: an array
++    steps: [
++      { line: { doing: '4 \\cdot x - 4 \\cdot 9 = -12', gives: '4x - 36 = -12' }, keeps: 'solutions',
++        say: 'Multiply each term inside by 4.', why: 'The 4 multiplies the whole group.', es: { say: '…', why: '…' } },
++      { move: { do: 'add', by: '36' }, say: 'Add 36 to both sides.', why: '…', es: { … } },
++      { move: { do: 'divide', by: '4' }, say: 'Divide both sides by 4.', why: '…', es: { … } },
++      { check: { put: { x: '6' } }, say: 'Check. Put 6 in for x.', why: '…', es: { … } },
++    ],
++    answer: 'x = 6',
++  }],
++};
++```
++
++**How a question is named:** its lesson file and its `questionId`. The same `questionId` is used in different lessons for different questions (55 of them), so never the id alone.
++
++## 3. The four kinds of step
++
++| Kind | What the student sees | What you write | What the program works out |
++| --- | --- | --- | --- |
++| `move` | A tile lands on both sides. What cancels is struck out. The new line arrives. | `do` (add, subtract, multiply, divide) and `by` | The new line, by Step Algebra's own engine. The moves must be together and end at the solved line. One letter only. |
++| `line` | A line, what is being done to it, the new line | `doing`, `gives`, `keeps`; and `from` when it does not start on the line before | Whether each line is true (below) |
++| `check` | The values drop into the first problem | `put`, the values | Both sides |
++| `plane` | Points, lines, a rise and run, shading, one part at a time | `points: [[x, y]]` with `on` (the equation each is on), `lines: ['y = 2x + 1']` or `{ is, dashed: true }`, `shade: ['y > 2x + 1']`, `arrows: [[[0, 1], [1, 3]]]` | Where each line and the shading go |
++
++**`keeps` says why a `line` is true:**
++
++- `'solutions'`: the lines before and after have the same solutions (equations, inequalities).
++- `'value'`: the same value (expressions). With `with: { x: 4 }`, the same value at those numbers, for putting a number in.
++- `'true'`: each line is a true statement at `with`.
++- `'words'`: no program can check it. Then `because` must say why it is true, for the auditor. Use it last.
++
++Under `\overset{?}{=}` a line asks and does not claim. A function is `functions: { f: '2x + 1' }`. If the answer is in words, write `proof: 'words'`, `because`, and `answerSays`.
++
++**Not possible yet:** a curve, a number line, planes in space, cards that slide, `\hline` in a table. Show such a question with `line` and `plane` steps where they teach it well. Where they do not, leave it out and list it in your status file with the picture it needs. **A poor example is worse than none.**
++
++## 4. The words
++
++- Say one action in a step. Give its reason in `why`.
++- `say` is at most 90 letters, `why` at most 110, and a plan has 2 to 8 steps. A step moves for four seconds at most.
++- Short, plain words, as a teacher says them at the board. Never "simply", "just" or "easy".
++- Every sentence has its Spanish beside it, in `es`.
++- Never say "your problem is…". You do not know it.
++
++## 5. Numbers, and keeping the answer safe
++
++1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself. Where each student has their own numbers, it tries 30 made-up students' versions.
++2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
++3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
++4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move.
++5. **Exit tickets and tests show no example,** so nothing is written for them.
++
++Track 14 is finding which questions have the same numbers for every student. We have asked it to keep each `questionId`, so a plan still fits when a question changes and its check runs again. **Its answer is not in yet.**
++
++## 6. Check it, then hand it over
++
++- `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1` lists every fault, and what is not covered yet. It writes nothing.
++- `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --problems` prints **only the problems** and the questions each covers. **The auditor starts here, and solves each by hand.**
++- `… --working` then prints each step, and marks every line that only a person can check. The auditor compares.
++- `tests/platform/movingExamplesPlans.test.mjs` runs the same checks on every plan file it finds. You add no test. The three ways it must fail (a false step, a wrong answer, the student's answer shown) are already proved red.
++- **Send one lesson at a time:** one patch, its sha256, its tree, how many questions it covers, and which it leaves out and why.
++
++## 7. The split
++
++Counted on this base, for one made-up student. **1,664 questions:** 149 are exit tickets or the unit test and never show an example. Of the other 1,515, 84 move today. **1,431 need one.** 779 of them have an example in words; 652 have nothing.
++
++| Lane | Course and files (`teacher-import-jsons/…`) | Its folder | Questions |
++| --- | --- | --- | --- |
++| **13a** (first lane) | Algebra 1, Module 3: equations, inequalities, systems. `algebra1-module3` | `algebra1/module3-*` | 359 |
++| **13b** | Algebra 1, the rest: `algebra1-dol1`, `-dol3`, `-dol5`, `-module2-topic2`, `-module4`, and the two Algebra 1 files of `thanksgiving-packet` | `algebra1/` all other names | 437 |
++| **13c** | Algebra 2, polynomials and radicals, both levels: `algebra2-polynomials-radicals`, `…-honors`, `algebra2-honors-radicals` | `algebra2/` | 386 |
++| **13d** | Algebra 2 Honors, functions and systems: `algebra2-honors-module1`, `-dol2`, and the Algebra 2 file of `thanksgiving-packet` | `algebra2-honors/` | 249 |
++
++Many are Honors copies or repeats, so there are fewer plans to write than questions: 1,200 different prompts, and one plan often covers several.
++
++## 8. What is not built yet
++
++**A student cannot see a plan yet.** The player must be told to look for one, and to load only the lesson's own file when a question opens, so that nothing joins the first load. The first lane builds that as a separate patch, behind the same switch. How the pictures look on a Chromebook and a phone is checked then.
+diff --git a/docs/plans/switch-ledger/notes/moving-examples-plans.md b/docs/plans/switch-ledger/notes/moving-examples-plans.md
+new file mode 100644
+index 0000000000..cfa9dbc72a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/moving-examples-plans.md
+@@ -0,0 +1,8 @@
++# Moving examples: the plan form and the plan files
++
++Every hunk is box b. The switch is `MOVING_EXPLANATIONS`, off as shipped.
++
++- `movingExamples/planForm.js` turns a written plan into the example the player plays.
++- `movingExamples/<course>/<unit>.js` are plans: data only, one file for each lesson and its Honors copy.
++- Nothing in the app imports either yet, so they are in no build, whatever the switch says. The patch that wires them in keeps them behind the switch.
++- How a plan is written and checked: `docs/plans/2026-12-30-moving-examples-writers-guide.md`.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+new file mode 100644
+index 0000000000..b6814383d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9606f074d0fdf6b5","at":"+1,39 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +export default {"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+new file mode 100644
+index 0000000000..55cfcca7b8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c7233eca63af626b","at":"+1,164 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +import { evaluate } from 'mathjs';"}
++]
+-- 
+2.43.0
+
+
+From 86e5e48a47f00c64cb21fd15cd9c496150fe6d07 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 15:47:52 +0000
+Subject: [PATCH 3/3] The checker's script starts with the scripts' guard
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ scripts/check-moving-examples.mjs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/scripts/check-moving-examples.mjs b/scripts/check-moving-examples.mjs
+index 0a3e8f4ce2..997bff2918 100644
+--- a/scripts/check-moving-examples.mjs
++++ b/scripts/check-moving-examples.mjs
+@@ -1,3 +1,4 @@
++import './lib/operatorLoadGuard.mjs';
+ /*
+  * CHECK A FILE OF MOVING EXAMPLES. Reads files only; writes nothing, asks no network.
+  *
+-- 
+2.43.0
+
