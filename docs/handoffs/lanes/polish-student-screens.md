@@ -1108,6 +1108,23 @@ The longest steps of `pass3-student-screens-2`: `gateRider` 601 s, `stepAlgebraF
 
 **Patches 31 and 33, the looks that were owed** (after row 60, tree `54123633fa30`, 33 as cut again at 23:12 UTC): dark, larger text at 1366, 390 and 360 wide, and a phone sideways. The Grades boxes stand 18px apart each time, My Math Path's notice is whole and under the name bar, nothing runs sideways.
 
+## Eight browser jobs on track 3's full end with 31, 32 and 33 on it (30 December, 03:02 UTC): ALL GREEN
+
+Tree `fc3d062eb302b0cbc1c8e1c9bc259bdb23a15222`, rebuilt here and exact. The owner said yes to SP1, SP2 and SP3; the finisher put patches 31, 32 and 33 on the line as 0100, 0101 and 0102. Sealed rig, "proved" before each batch, each job once, two at a time. **Asked 8, ran 8, 92 steps, 0 failed.**
+
+| Job | Steps | Minutes here |
+| --- | --- | --- |
+| pass3-student-screens | 7 | 26 |
+| pass3-student-screens-2 | 22 | **43**: over CI's 35-minute limit, so it needs row 63 |
+| student-runtime | 15 | 18 |
+| student-runtime-2 | 8 | 25 |
+| browser-accessibility-keyboard-and-names | 25 | 26 |
+| browser-accessibility-ratchet | 5 | 29 |
+| honors-ccmr | 2 | 6 |
+| student-grade-journeys | 8 | 14 |
+
+Not covered: the calculator, which goes on later. If it changes a student screen, these jobs speak only for the tree above.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
