@@ -50,7 +50,21 @@ Its source lines are `3c`'s. Only records and places moved.
 ## Bytes
 
 **First load,** `measure.mjs`, sign-in / student Home / teacher Home, against the whole trial's tree: **0 / +1 / -24** after contacts, and the same after each of the others.
-**The +1 is the tool's, not the patch's.** Every file of student Home is the same, byte for byte, once file names are masked. The tool gives two files named `QuestionEngine`, one script and one style sheet, their steady names in the order the build lists them, and the build lists them by their random letters; that order turned over.
+**The +1 is the tool's, not the patch's, and this patch cannot take it away.** For the integrator to rule on.
+
+- Every file of student Home is the same, byte for byte, once file names are masked.
+- The tool gives each file a steady name by its source. Two files share the source name `QuestionEngine`, one script and one style sheet, and it numbers them in the order the build lists them, which is by their random letters. The script's letters follow every change to any file it names. Before `Clu8Ybbj`, the style sheet's, the figure is one; after it, one byte more.
+- **Proof with no contacts in it:** the trial's own tree, one word of the Parent Contacts screen changed for another of the same length ("All classes" to "Every classes", then to "Whole classes"). First word: 0 on student Home. Second word: +1.
+
+| Build | Script's letters | Student Home |
+| --- | --- | --- |
+| The trial | `BPRJ3Opi`, before | 629,041 |
+| The trial, "Every" | `CitFQq7r`, before | 629,041 (0) |
+| The trial, "Whole" | `DR1_baIY`, after | 629,042 (+1) |
+| With these patches | `D1EPnqBp`, after | 629,042 (+1) |
+| With these patches, the one line moved up (tried once, not taken) | `DyG97d_b`, after | 629,042 (+1) |
+
+Another change to any late screen may turn it back to 0, or turn a patch that is 0 today to +1.
 
 **Really fetched,** gzip, `../on-trial-folder/count/count.mjs`, the harness built as production, sealed rig "proved", 30 s after opening, whole trial against the tree after 3:
 
@@ -61,7 +75,10 @@ Its source lines are `3c`'s. Only records and places moved.
 | Teacher Home, usual view | 2,397,361 | 2,398,478 (+1,117) | `ParentFollowUpRows.js` |
 | Teacher Home, new view | 2,390,935 | 2,392,133 (+1,198) | `ParentFollowUpRows.js` |
 
-File names are not held still here, so a figure moves by up to about 250 bytes with no change of content. The 1 KB is the follow-up list's own file, as on `1c`.
+File names are not held still here, so a figure moves by up to about 250 bytes with no change of content. 
+
+**The +1,117 and +1,198 are late-loaded and contacts only.** They are `ParentFollowUpRows.js`, the rows of the Parent Follow-Up list, fetched while the page is idle, after Home is drawn. Not first load.
+**There is no "contacts off":** contacts has no switch, as the owner's yes was to a change with none. The file is fetched for every teacher whose Home opens, with a follow-up waiting or not. Fetching it only when one is waiting was tried on `1c` and not taken: `../on-trial-folder/README.md`.
 
 ## Ran
 
