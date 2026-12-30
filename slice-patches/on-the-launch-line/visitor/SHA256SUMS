@@ -4,6 +4,7 @@ ba94cc8aec64a8f4e355bce978b24c2839c2090d2ab1aebbe844dc6ae2f9870c  B-which-class.
 5371750503bd9ad501f075325e9ae06ca919292164dfb4201ff03b9096b1366c  D-administration-look.patch
 6f31e3460d18fdb07bdc352b54aef2c73e4e54060953229524e68d3869c1fa3c  E-teams-card-tests.patch
 89892752d5c9ab72d3898e323001c98b4b09a877ac0133a0af21f64b1aa784d3  after-the-visitor-set/HELD-new-view-is-the-standard.patch
+d05b72e99a968863f74b96a397c4f40368394faf07e5a6e5f64e947cc13a2873  after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch
 25674b4e4f3ff3b168131640791f8257bb2fbf73a446f6614c7f7fc957df8083  after-track-3/A-plain-words.patch
 ba94cc8aec64a8f4e355bce978b24c2839c2090d2ab1aebbe844dc6ae2f9870c  after-track-3/B-which-class.patch
 cc4786341a3664a14fcc881e2fb5b3dd79110ea24c8dda8ea1ad9dbe856a8806  after-track-3/C-one-teams-card.patch

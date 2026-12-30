@@ -38,7 +38,9 @@ The integrator's ruling: track 3 goes first. The five files apply unchanged, `gi
 
 On `9273dc6bcb06`: switch ledger 0 over the whole set, lint 0, 948 near platform tests pass, first load the same bytes before and after (432,161 / 132,934; 1,997,687 / 622,094; 2,367,175 / 745,933). Four browser jobs are running there.
 
-**After it, as its own step:** `after-the-visitor-set/HELD-new-view-is-the-standard.patch`, `89892752d5c9`, tree `560c8f467dfa`. **Not ready yet: it is with audit nine, and its browser jobs are running.** Q736 is the owner's yes to it going on the line. Its release is still the owner's own yes, by number. An earlier cut here, `d2111727114e`, was joined from an old copy and must not be used. This one is joined from the audited file `7f9f89c876b2`, and every added and removed line in `src` and `tests` is the same, compared by program. Its notes page keeps both sides and one ledger record is joined. Ledger 0, lint 0, 1,243 related tests pass.
+**After it, as its own step:** `after-the-visitor-set/HELD-new-view-is-the-standard.patch`, `89892752d5c9`, tree `560c8f467dfa`. **Audit nine: TAKE on this sum. Not ready yet: its last browser runs are going.** Q736 is the owner's yes to it going on the line. Its release is still the owner's own yes, by number. An earlier cut here, `d2111727114e`, was joined from an old copy and must not be used. This one is joined from the audited file `7f9f89c876b2`, and every added and removed line in `src` and `tests` is the same, compared by program. Its notes page keeps both sides and one ledger record is joined. Ledger 0, lint 0, 1,243 related tests pass.
+
+**If track 3 is not under it:** the after-release lane placed the plain A to E as 57r to 57v on its list (`3c48a26ae`), without track 3. For that end take `after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `d05b72e99a96`: tree `a0b005f158f3` after 57v, `f80d5713ade7` after 61. The same added and removed lines outside `docs`; ledger 0 on both, lint 0 and 1,236 related tests pass after 61. The audit has not read this cut yet.
 
 ## What each does
 
