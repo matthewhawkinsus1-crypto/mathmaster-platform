@@ -21,7 +21,7 @@ Run on `2f9f1541bc78`: switch off, 830 built files, none differs; first load 138
 | 01 OPERATOR-TOLD-WHAT-THE-RECORD-DOES | `00ccb65ca997` | **TAKE WITH CHANGES** (1 and 2 below) |
 | 02 ACTION-CENTER-KINDS-FOLLOW-THE-DISTRICT | `d9b1be506ae8` | **TAKE**, switched off |
 | 03 NO-GRADEBOOK-QUESTION-WHERE-THERE-IS-NONE | `ba1c93cb80c6` | **TAKE**, switched off |
-| 04 ON-THE-TRIAL-NEW-DISTRICT-SAYS-WHAT-IS-TRUE | `aa7ceb8b8a88` | **TAKE WITH CHANGES** (3 below), and its whole unit suite is still owed |
+| 04 ON-THE-TRIAL-NEW-DISTRICT-SAYS-WHAT-IS-TRUE | `aa7ceb8b8a88` | First **TAKE WITH CHANGES** (3 below); since then **TAKE** for the usual view, see above |
 
 02 and 03 do not need 01's changes: each stands on its own.
 
