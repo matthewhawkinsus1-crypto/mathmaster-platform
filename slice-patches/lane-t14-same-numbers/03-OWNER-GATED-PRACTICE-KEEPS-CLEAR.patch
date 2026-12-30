@@ -1,0 +1,324 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 7690359b9..e2058bbed 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -217,7 +217,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
+ | `NOTES_FIXED_EXAMPLE` | `src/platform/supports/workedExample/fixedExampleSwitch.js` (one example for everyone on a note card, page `docs/plans/2026-12-30-same-numbers-for-watch-it.md`; the build defines `globalThis.__NOTES_FIXED_EXAMPLE__`, `vite.config.js`; nothing asks it yet) | off | let a note card play a moving example that is the same for every student and is no version of any question in the lesson; off changes nothing: `fixedExample.test.mjs` |
+-| `EXAMPLES_KEEP_CLEAR` | `src/platform/supports/workedExample/examplesKeepClearSwitch.js` (notes/examples-keep-clear.md; the build defines `globalThis.__EXAMPLES_KEEP_CLEAR__`, `vite.config.js`) | off | a worked example is never one of the student's own questions: the next one plays; off changes nothing: `examplesKeepClear.test.mjs` |
++| `EXAMPLES_KEEP_CLEAR` | `src/platform/supports/workedExample/examplesKeepClearSwitch.js` (notes/examples-keep-clear.md; the build defines `globalThis.__EXAMPLES_KEEP_CLEAR__`, `vite.config.js`) | off | a worked example, or a problem "Practice one like this" draws, is never one of the student's own questions: the next one is used; off changes nothing: `examplesKeepClear.test.mjs`, `practiceKeepsClear.test.mjs` |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/notes/examples-keep-clear.md b/docs/plans/switch-ledger/notes/examples-keep-clear.md
+index 5aca636d0..46a90781e 100644
+--- a/docs/plans/switch-ledger/notes/examples-keep-clear.md
++++ b/docs/plans/switch-ledger/notes/examples-keep-clear.md
+@@ -1,5 +1,5 @@
+ # A worked example is never one of the student's own questions (track 14)
+ 
+-The switch: `EXAMPLES_KEEP_CLEAR` in `src/platform/supports/workedExample/examplesKeepClearSwitch.js`, **off as shipped**. `vite.config.js` defines `globalThis.__EXAMPLES_KEEP_CLEAR__`. On, an example that would be another of the student's own questions gives way to the next one.
++The switch: `EXAMPLES_KEEP_CLEAR` in `src/platform/supports/workedExample/examplesKeepClearSwitch.js`, **off as shipped**. `vite.config.js` defines `globalThis.__EXAMPLES_KEEP_CLEAR__`. On, a worked example, or a problem drawn by "Practice one like this", that would be another of the student's own questions gives way to the next one.
+ 
+-Every hunk is box **b**. Each use asks the build's constant first, so off, no line of it is in the build. `tests/platform/examplesKeepClear.test.mjs`. Anything more: detail with the owner.
++Every hunk is box **b**. Each use asks the build's constant first, so off, no line of it is in the build. `tests/platform/examplesKeepClear.test.mjs`, `tests/platform/practiceKeepsClear.test.mjs`. Anything more: detail with the owner.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 9e4549acb..1fdd88f31 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -5,7 +5,6 @@
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"0e72846ee462904c","at":"+1166,5","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+-{"key":"179a83fe43b271cc","at":"+182","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -40,6 +39,7 @@
+ {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"9d1705c7f6d3e7ff","at":"+964,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+ {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"a6dbef7173538b16","at":"+3594,2","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+@@ -60,6 +60,7 @@
+ {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"ef2623ad5fa44027","at":"+182,2","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
+ {"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+diff --git a/docs/plans/switch-ledger/src/platform/generation/ownContext.js.json b/docs/plans/switch-ledger/src/platform/generation/ownContext.js.json
+index 92b69fc9b..aa6d0132f 100644
+--- a/docs/plans/switch-ledger/src/platform/generation/ownContext.js.json
++++ b/docs/plans/switch-ledger/src/platform/generation/ownContext.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4a2c9a5ef084d14e","at":"+1,14 (added)","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"8848cbce76e7c6d8","at":"+1,21 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/PracticeLikeThis.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/PracticeLikeThis.jsx.json
+index 9c9ad3da8..f254e5b53 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/PracticeLikeThis.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/PracticeLikeThis.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"46833385eddaecce","at":"+55,2","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"8d724ea2c7a7bd79","at":"+45","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"ba27087d7d2c687d","at":"+7","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"d525e9e87fcb5808","at":"+99","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
+index c89767b91..6a877dec9 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"06e0cf0310f9ec6e","at":"+1,100 (added)","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"b758712d5c48bcb1","at":"+1,135 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
+index 46cf5295a..b6f2ce82a 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d93b358ae6a52776","at":"+1,8 (added)","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"bd893ab43ea50564","at":"+1,10 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
+ ]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 2be15eca2..04aea817a 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -179,7 +179,8 @@ import { useFollowThroughRules } from './platform/interaction/useFollowThroughRu
+ import { KeypadConstantsProvider, keypadConstantsFor } from './platform/interaction/keypadConstants.js';
+ import { readTechniqueSnapshot } from './platform/calculatorTechnique/techniqueObserverBus.js';
+ import { testTheAnswerChoicesEvidence } from '../functions/shared/calculatorTechniques/testTheAnswerChoices.mjs';
+-import { clearExamples } from './platform/supports/workedExample/clearOfOwn.js';
++import { clearExamples, clearPractices } from './platform/supports/workedExample/clearOfOwn.js';
++import { keepClearPractice } from './platform/generation/ownContext.js';
+ 
+ // G9's evidence for an attempt (only called with CALCULATOR_TECHNIQUES on; see attemptSupportUsage).
+ const answerChoicesEvidence = (question) => {
+@@ -3590,6 +3591,8 @@ function QuestionEngineBody({
+     hintsAllowed: toolHintsAllowed,
+     serverGraded,
+   });
++  // The practice drawn below is never one of the student's own other questions (EXAMPLES_KEEP_CLEAR).
++  if (globalThis.__EXAMPLES_KEEP_CLEAR__ && practiceOffered) keepClearPractice(processedQuestion, clearPractices({ questions: lessonQuestions, question, studentProfile: stableStudentProfile }));
+   const practiceLikeThis = practiceOffered ? (
+     <QuestionSupplementBoundary stage="practice-like-this" context={failureContext} draftKey={draftKey} resetKey={supplementResetKey} fallback={null}>
+       {/* The practice is live work beside a closed question: its math boxes
+diff --git a/src/platform/generation/ownContext.js b/src/platform/generation/ownContext.js
+index 8899001f1..c868ac1a5 100644
+--- a/src/platform/generation/ownContext.js
++++ b/src/platform/generation/ownContext.js
+@@ -12,3 +12,10 @@ const known = /* @__PURE__ */ new WeakMap();
+ export const keepOwnContext = (questions, contextOf) => { known.set(questions, contextOf); };
+ 
+ export const ownContextOf = (questions) => (questions && known.get(questions)) || null;
++
++const practices = /* @__PURE__ */ new WeakMap();
++
++/** What "Practice one like this" draws with, for the closed question on screen (clearOfOwn.js clearPractices). */
++export const keepClearPractice = (question, draw) => { practices.set(question, draw); };
++
++export const clearPracticeOf = (question) => (question && practices.get(question)) || null;
+diff --git a/src/platform/supports/workedExample/PracticeLikeThis.jsx b/src/platform/supports/workedExample/PracticeLikeThis.jsx
+index 1491127af..5eb161eca 100644
+--- a/src/platform/supports/workedExample/PracticeLikeThis.jsx
++++ b/src/platform/supports/workedExample/PracticeLikeThis.jsx
+@@ -4,6 +4,7 @@ import { KeypadConstantsProvider } from '../../interaction/keypadConstants.js';
+ import MathText from '../../../components/common/MathText.jsx';
+ import { SupportedTextActions } from '../SupportedText.jsx';
+ import { PRACTICE_VERDICT, buildPracticeLikeThis, checkPracticeAnswers, practiceCheckMessage } from './practiceLikeThis.js';
++import { clearPracticeOf } from '../../generation/ownContext.js';
+ 
+ /*
+  * "PRACTISE ONE LIKE THIS (NO SCORE)" — the unscored sibling after the last
+@@ -51,7 +52,8 @@ export default function PracticeLikeThis({
+   const [solutionShown, setSolutionShown] = useState(false);
+ 
+   const practice = useMemo(
+-    () => buildPracticeLikeThis(question, { seed, avoidPrompts: [...avoidPrompts, ...done] }),
++    // With EXAMPLES_KEEP_CLEAR, never one of the student's own other questions, where the screen left them (ownContext.js).
++    () => ((globalThis.__EXAMPLES_KEEP_CLEAR__ && clearPracticeOf(question)) || buildPracticeLikeThis)(question, { seed, avoidPrompts: [...avoidPrompts, ...done] }),
+     // avoidPrompts is read once per sibling: a parent re-render must not swap the problem.
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+     [question, seed, done],
+diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
+index eb1538476..9b2803c91 100644
+--- a/src/platform/supports/workedExample/clearOfOwn.js
++++ b/src/platform/supports/workedExample/clearOfOwn.js
+@@ -10,6 +10,9 @@
+  *       every one it tries does
+  *   clearExamples({ questions, question, studentProfile })
+  *     → the same, as QuestionEngine asks it in workedExampleFor's place
++ *   clearPracticeFor(question, options, own), clearPractices({ … })
++ *     → the same two for "Practice one like this" (practiceLikeThis.js
++ *       buildPracticeLikeThis): a drawn problem that matches is passed over
+  *
+  * An example matches a question when it states the same equation, or when all
+  * of its lines are in the question (its answers too), or all of the question's
+@@ -23,6 +26,7 @@ import { statedEquations } from '../families/siblingGuard.js';
+ import { workedExampleFor } from './examplePlayer.js';
+ import { lineKeysOf } from './lineReading.js';
+ import { ownContextOf } from '../../generation/ownContext.js';
++import { buildPracticeLikeThis } from './practiceLikeThis.js';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const text = (value) => String(value ?? '');
+@@ -98,3 +102,34 @@ export const clearExamples = ({ questions = null, question = null, studentProfil
+   const contextOf = options.playStepAlgebra === false ? null : ownContextOf(questions);
+   return clearExampleFor(processed, options, contextOf ? ownVersionsOf({ questions, except: questions.indexOf(question), contextOf, studentProfile }) : null);
+ };
++
++// Each start draws from a dozen seeds of its own, and each problem passed over is avoided from then on.
++const PRACTICE_STARTS = 6;
++const MOST_PASSED_OVER = 60;
++
++export const clearPracticeFor = (question, options = {}, own = null) => {
++  const first = buildPracticeLikeThis(question, options);
++  if (!first || !list(own).length) return first;
++  const matches = exampleMatcher(own);
++  if (!matches(first)) return first;
++  const avoidPrompts = [...list(options.avoidPrompts), first.prompt];
++  for (let start = 0; start < PRACTICE_STARTS; start += 1) {
++    while (avoidPrompts.length < MOST_PASSED_OVER) {
++      const next = buildPracticeLikeThis(question, { ...options, seed: (Number(options.seed) || 0) + start * 1009, avoidPrompts });
++      if (!next) break;
++      if (!matches(next)) return next;
++      avoidPrompts.push(next.prompt);
++    }
++  }
++  return null;
++};
++
++/** buildPracticeLikeThis for the closed question on screen. The student's other questions are dealt once, at the first problem drawn. */
++export const clearPractices = ({ questions = null, question = null, studentProfile = null }) => {
++  let own = null;
++  return (processed, options = {}) => {
++    const contextOf = own ? null : ownContextOf(questions);
++    if (contextOf) own = ownVersionsOf({ questions, except: questions.indexOf(question), contextOf, studentProfile });
++    return clearPracticeFor(processed, options, own);
++  };
++};
+diff --git a/src/platform/supports/workedExample/examplesKeepClearSwitch.js b/src/platform/supports/workedExample/examplesKeepClearSwitch.js
+index 9cc923b1f..7c5d7367a 100644
+--- a/src/platform/supports/workedExample/examplesKeepClearSwitch.js
++++ b/src/platform/supports/workedExample/examplesKeepClearSwitch.js
+@@ -1,8 +1,10 @@
+ /*
+- * EXAMPLES_KEEP_CLEAR: a student's worked example is compared with their own
+- * versions of the lesson's other questions (clearOfOwn.js). OFF as shipped.
++ * EXAMPLES_KEEP_CLEAR: a student's worked example, and the problem
++ * "Practice one like this" draws, are compared with their own versions of the
++ * lesson's other questions (clearOfOwn.js). OFF as shipped.
+  * Only the browser reads it: vite.config.js defines
+  * globalThis.__EXAMPLES_KEEP_CLEAR__ from it, so off, no line of it is in the
+- * build. tests/platform/examplesKeepClear.test.mjs holds both states.
++ * build. tests/platform/examplesKeepClear.test.mjs and
++ * practiceKeepsClear.test.mjs hold both states.
+  */
+ export const EXAMPLES_KEEP_CLEAR = false;
+diff --git a/tests/platform/practiceKeepsClear.test.mjs b/tests/platform/practiceKeepsClear.test.mjs
+new file mode 100644
+index 000000000..20495f271
+--- /dev/null
++++ b/tests/platform/practiceKeepsClear.test.mjs
+@@ -0,0 +1,92 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
++import { buildPracticeLikeThis } from '../../src/platform/supports/workedExample/practiceLikeThis.js';
++import { clearPracticeFor, clearPractices, exampleMatcher, ownVersionsOf } from '../../src/platform/supports/workedExample/clearOfOwn.js';
++import { clearPracticeOf, keepClearPractice, keepOwnContext } from '../../src/platform/generation/ownContext.js';
++import { generateQuestion } from '../../src/problemGenerator.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++/* "PRACTICE ONE LIKE THIS" IS NOT ANOTHER OF THE STUDENT'S OWN QUESTIONS (clearOfOwn.js, EXAMPLES_KEEP_CLEAR). */
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const keyFor = (student) => (index) => ({ generationKey: `lesson|student-${student}|${index}|variant:0`, familyContext: null });
++
++const line = { questionId: 'l', type: 'graphing2', mode: 'slopeIntercept', prompt: 'Graph $y = 2x + 1$.', line: { m: 2, b: 1 }, activityRole: 'classwork' };
++const equation = { questionId: 'e', type: 'stepAlgebra', equation: '3x + 5 = 20', prompt: 'Solve 3x + 5 = 20.', activityRole: 'practice' };
++const system = { questionId: 's', type: 'systemsWorkspace', mode: 'linear', interaction: 'construct', prompt: 'Graph $y = 2x + 1$ and $y = -x + 4$.', system: { m1: 2, b1: 1, m2: -1, b2: 4 }, activityRole: 'classwork' };
++const asked = (id, prompt) => ({ questionId: id, type: 'multiAnswer', prompt, answerFields: [] });
++
++for (const [name, question] of [['a line', line], ['an equation', equation], ['a system', system]]) {
++  test(`${name}: a drawn problem that is another of the student's own questions is passed over for the next`, () => {
++    const before = buildPracticeLikeThis(question, { seed: 0 });
++    const own = [asked('one', before.prompt)];
++    assert.ok(exampleMatcher(own)(before), 'control: it is that question');
++    const after = clearPracticeFor(question, { seed: 0 }, own);
++    assert.ok(after && !exampleMatcher(own)(after));
++    const both = [...own, asked('two', after.prompt)];
++    const third = clearPracticeFor(question, { seed: 0 }, both);
++    assert.ok(third && !exampleMatcher(both)(third), 'and the next, where that is one too');
++    assert.ok(Array.isArray(third.parts) && third.steps.length, 'a whole practice problem: its boxes and its solution');
++    // "Another one": what was done is still avoided.
++    const another = clearPracticeFor(question, { seed: 0, avoidPrompts: [after.prompt] }, own);
++    assert.ok(another && another.prompt !== after.prompt && !exampleMatcher(own)(another));
++  });
++}
++
++test('one that is clear is the very one drawn today', () => {
++  for (const question of [line, equation, system]) {
++    const today = buildPracticeLikeThis(question, { seed: 3 });
++    for (const own of [null, [], [asked('far', 'Solve 91x - 17 = 4.')]]) assert.deepEqual(clearPracticeFor(question, { seed: 3 }, own), today);
++  }
++  assert.equal(clearPracticeFor({ questionId: 'n', type: 'numeric', prompt: 'What is 2 + 2?' }, {}, [asked('a', 'Solve x + 1 = 2.')]), null, 'none to draw, none passed over');
++});
++
++test('where every problem it can draw is one of theirs, none is offered', () => {
++  const every = [1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((size) => [size, -size]).flatMap((m) => Array.from({ length: 41 }, (_, step) => ({ type: 'graphing2', prompt: 'Graph it.', line: { m, b: step - 20 } })));
++  assert.equal(clearPracticeFor(line, { seed: 0 }, every), null);
++});
++
++test('the lesson files: no drawn problem is one of the student\'s own questions, and one is there wherever it was', () => {
++  let drawn = 0;
++  for (const file of ['algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json', 'algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json', 'thanksgiving-packet/Algebra1_Thanksgiving_Packet.json']) {
++    const lesson = compileAuthoringIntentV5(JSON.parse(read(`teacher-import-jsons/${file}`))).package;
++    const questions = lesson.sections.flatMap((section) => section.questions.map((question) => ({ ...question, activityRole: section.role })));
++    questions.forEach((question, index) => {
++      if (!['classwork', 'practice'].includes(question.activityRole)) return;
++      const mine = generateQuestion(question, keyFor(1)(index).generationKey);
++      if (!buildPracticeLikeThis(mine, { seed: 0 })) return;
++      const own = ownVersionsOf({ questions, except: index, contextOf: keyFor(1) });
++      const matches = exampleMatcher(own);
++      const done = [];
++      for (let turn = 0; turn < 3; turn += 1) {
++        const practice = clearPracticeFor(mine, { seed: 0, avoidPrompts: done }, own);
++        assert.equal(Boolean(practice), Boolean(buildPracticeLikeThis(mine, { seed: 0, avoidPrompts: done })), `${file}: question ${index + 1}, turn ${turn + 1}`);
++        if (!practice) break;
++        assert.ok(!matches(practice), `${file}: question ${index + 1}, turn ${turn + 1}`);
++        done.push(practice.prompt);
++        drawn += 1;
++      }
++    });
++  }
++  assert.ok(drawn > 150, `${drawn} drawn`);
++});
++
++test('the closed question on screen is asked for with what the assignment left for its lesson', () => {
++  const before = buildPracticeLikeThis(line, { seed: 0 });
++  const questions = [line, asked('other', before.prompt)];
++  const processed = { ...line };
++  assert.equal(clearPracticeOf(processed), null, 'nothing left for it: as today');
++  keepClearPractice(processed, clearPractices({ questions, question: line }));
++  assert.deepEqual(clearPracticeOf(processed)(processed, { seed: 0 }), before, 'a host that leaves no lesson');
++  keepOwnContext(questions, keyFor(1));
++  assert.notEqual(clearPracticeOf(processed)(processed, { seed: 0 }).prompt, before.prompt);
++});
++
++test('off as shipped: every line that uses it asks the build first', () => {
++  for (const [file, place] of [['src/QuestionEngine.jsx', 'keepClearPractice(processedQuestion'], ['src/platform/supports/workedExample/PracticeLikeThis.jsx', 'clearPracticeOf(question)']]) {
++    const [before, ...more] = executableSource(read(file)).split(place);
++    assert.equal(more.length, 1, `${file}: ${place}`);
++    assert.match(before.slice(-70), /globalThis\.__EXAMPLES_KEEP_CLEAR__ && (?:practiceOffered\) )?$/, `${file}: ${place}`);
++  }
++});

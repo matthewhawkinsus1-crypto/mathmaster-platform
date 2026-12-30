@@ -4,33 +4,31 @@ Branch `claude/lane-t14-same-numbers`. Base `ad2e1ba374aa` with the integrator's
 
 ## Where it stands (30 December 2026)
 
-Two pieces are cut and with the auditor. Neither is READY.
+Three pieces are cut and with the auditor. None is READY. In `slice-patches/lane-t14-same-numbers/`:
 
-| Piece | Patch, in `slice-patches/lane-t14-same-numbers/` | Tree before | Tree after | Audit |
-| --- | --- | --- | --- | --- |
-| 1. One example for everyone, clear of every version; switch off | `01-ONE-EXAMPLE-FOR-EVERYONE.patch`, `75c3fcdc6c224dcb613cb08db7c6f7e335e696f70da7359177ab0dce9d1c251a` | `49ded93b210f` | `ce9bb835aeec` | asked |
-| 2. A worked example is never one of the student's own questions; switch off, OWNER-GATED, NOT APPLIED | `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch`, `896e1bfd6e5fcd2ecbc4b6aca10c18958a705a7aa362657ae1713f7507c6149b` | `ce9bb835aeec` | `70dc9d2f2c0a` | asked |
+| Patch | sha256 | Tree before | Tree after |
+| --- | --- | --- | --- |
+| `01-ONE-EXAMPLE-FOR-EVERYONE.patch` | `6eb687277e71e4a10761d5f766c7ce2e1fe106424bcdfb02feefd52cfea9a0d5` | `49ded93b210f` | `6e849c67fbe9` |
+| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `ce95df562566fff76a60286d24f396eba1721b5fa62caad80d36249f279ef866` | `6e849c67fbe9` | `db37a20ceece` |
+| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `22069e2e46adc07170ffc6ecceccf4a4237d4a0b72be9ba501d44c48ab3630cd` | `db37a20ceece` | `98f173360e03` |
 
-**Piece 1.** 67 questions in 12 lessons becomes 96 in 14, with the switch on and the integrator's line. Of today's 67, 7 would lose the button.
-
-**Piece 2.** Detail with the owner.
+1. One example for everyone, clear of every version; switch off. 67 questions in 12 lessons becomes 96 in 14, with the switch on and the integrator's line. Of today's 67, 7 would lose the button.
+2. A worked example is never one of the student's own questions; switch off, OWNER-GATED, NOT APPLIED. Detail with the owner.
+3. The same for "Practice one like this"; the same switch. Detail with the owner.
 
 ## Run
 
 | What | Where | Result |
 | --- | --- | --- |
-| Own tests, and the worked-example player's | both pieces | 46 of 46 |
-| Breaks made on purpose, piece 1 | before its reader was split into two files | 17 tried, 16 turn a test red; the last skips an early exit whose check is made again after it |
-| Breaks made on purpose, piece 2 | before its last shape | 9 tried, 9 turn a test red |
-| Switch ledger, one step | from the tree before, and from `9c9f13f819e7` | 0 and 0 |
-| Built site, both switches off, piece 2 against piece 1 | on the trial | the same, byte for byte |
-| Built site, piece 1 against the base | on the tip alone, before its reader was split | the same, byte for byte |
-| First load (sign-in / student Home / teacher Home) | piece 2 on the trial | 133,820 / 628,928 / 758,441; change 0 / 0 / 0 |
+| Own tests of the three pieces | the files as cut, before the switch table's rows | all pass |
+| `switchLedger.test.mjs` | each of the three trees | 14 of 14 each |
+| Switch ledger, one step | from piece 1, and from `9c9f13f819e7` | 0 and 0; from piece 2 alone it asks for piece 3's records again |
+| Breaks made on purpose | pieces 1 and 2 before their last shape, piece 3 on its last | 17 tried, 16 red (the last changes nothing); 9 of 9; 7 of 7 |
+| Built site, switches off | piece 2 against 1, piece 3 against 2 | the same, byte for byte |
+| Built site, piece 1 against the base | the tip alone, before its reader was split | the same, byte for byte |
 
-Two tests that hold the exact words of the example's call in `QuestionEngine.jsx` are written again in piece 2; each was seen to fail when the behaviour it protects is broken.
-
-**Not run, or not finished:** the whole unit suite (running, on tree `70dc9d2f2c0a`); every browser job and emulator suite. Nothing has been looked at in a browser.
+**Not run, or not finished:** the whole unit suite (running, on tree `98f173360e03`); every browser job and emulator suite. Nothing has been looked at in a browser.
 
 ## Questions for the owner
 
-WI1 to WI5, posted by the lanes lead. Piece 2 waits for the owner's yes.
+WI1 to WI5, and WI6 for pieces 2 and 3 together, posted by the lanes lead.
