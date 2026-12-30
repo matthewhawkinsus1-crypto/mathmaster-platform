@@ -159,6 +159,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:52 UTC, 30 December 2026: track 18 (readiness lines 12, 19, 22): cut, going to its auditor, NOT READY; two questions for the owner; track 13's form is being replaced before its audit
+
+- **Track 18**: `claude/lane-t18-readiness-counts` at `eea4375d81c5`, `slice-patches/lane-t18-readiness-counts/01-READINESS-COUNTS.patch`, sha256 `673eaaaca09259e779e685bfbd0f87074d3248c7f6d8c49ed2779adc04aa2bbc`, `e0e6a530627c` to `a280bb730800`. One count script (reads only, numbers only); one clean-up (a dry run unless told twice, the count and a code typed back, writes a file to undo from); one undo of the same form; each for lines 12, 19 and 22. Nothing deletes a record; nothing was run against anything real; no file under `functions/` or `src/`. district-readiness emulator suite 26 of 26 (12 new); 32 breaks by hand, all red after one check was added. Whole suite running. The owner's page (`docs/handoffs/lanes/lane-t18-owner-page.md` on that branch) is held until the audit says TAKE.
+- Line 22 cannot read READY from a clean-up alone: the two-district rules must also be on; that is a separate decision and nothing here touches it.
+- **For the owner, RC1 and RC2:**
+  - RC1. May readiness line 12 stop counting accounts that were combined into another one, since nobody can sign in with them and they are in no class by design? Recommended: yes. Without it line 12 can never read READY while there is one.
+  - RC2. When a student's record names a different teacher from their class's, may the class decide? (That teacher stops seeing the student in their list, and the class's teacher starts to.) Recommended: yes, after he has seen the count. It only matters before he runs line 19's change; the count and the dry run do not wait for it.
+- **Track 13**: its plan-file patch `5e6276632736` is being REPLACED before its audit; do not read it. Writing the first lesson showed that where each student has their own numbers, one fixed example matches SOME student's answer (the checker caught it: 9 questions in the first lesson, against 30 made-up students). The cure: a question may have two or three examples, the player shows the first that is safe for that student, and the check becomes "every version has at least one safe example". The three course lanes are queued and start from the new file.
+
 ## 15:51 UTC, 30 December 2026: track 7: three patches cut and with its auditor, NOT READY; track 17: second cut with its auditor; BOTH NOW WAIT ON YOUR GO-AHEAD BY FILE
 
 - **Track 7** (`claude/lane-t07-setup-codes` at `eb0ad3b72d6b`, `slice-patches/set-up-codes-by-district/`, base `ad2e1ba374aa`):
