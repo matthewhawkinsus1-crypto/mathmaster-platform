@@ -1,6 +1,6 @@
 # Clips 6 to 15
 
-Ten clips, each 1920 by 1080, 14 to 20 seconds, no sound. Every school, student and result is made up. Put this under any of them: **"Made-up school, students and results."**
+Ten clips (four more: [16 to 19](README-clips-16-to-19.md)), each 1920 by 1080, 14 to 20 seconds, no sound. Every school, student and result is made up. Put this under any of them: **"Made-up school, students and results."**
 
 They were recorded on a test copy of the version meant for launch (77a0767025f4) with the filled made-up school added. Nothing came from the live site. Read [page 4 of the pack](../4-do-not-say.md) before writing words to go with them.
 
