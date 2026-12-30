@@ -25,6 +25,7 @@ Walked on 30 December 2026, on the emulators and the shared sealed rig only, wit
 | 17 | The first administrator | A student number may only be digits. A district whose numbers hold letters cannot enter its students, one at a time or by pasting | dead end | How a new district's students are numbered (X4 of the set-up design). Not touched |
 | 18 | A teacher | The gradebook counts "Below 70%" and colours by it. This district's pass mark is 60 | assumes the current district | **Patch `GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK`**. Other places that say 70: below |
 | 19 | A student | With no bell times set, the Warm-Up and the exit ticket say "Opens in class" and give no day. The new view tells the teacher to set bell times; the usual view does not (14) | missing step | With 14. The calendar and bell times are track 6 |
+| 20 | An administrator who teaches nothing, once the first-day switch and the set-up switch are both on | The first-day card takes the place of the mended ones, in both views: "No classes yet… Only an administrator can create one… ask your administrator", and no button to Administration | wrong words | Found with both on in scratch. Not cut: `TeacherWorkspace.jsx:560` or the card itself, `src/components/teacher/firstDay/FirstDayStep.jsx`; asked |
 
 ## Item 1, exactly
 
