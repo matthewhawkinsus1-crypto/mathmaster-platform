@@ -1,12 +1,13 @@
+eb994a8fe90e64cd9362df7e0d6f93fd00104350c9680e7d1bab077097dad4bb  00-not-connected-screens-load-when-shown.patch
 c01237572d03f13d7308773cb9d96c35cf884832c8aa4717e278a28690924c15  01-export-says-late-answers-wait-3.patch
 bb3c03f9e486447f71e022173b292fad306b88cad23f2b05838c321467373366  02-gradebook-with-no-lessons.patch
 61d8e3f971b534a3bf31abf92a58bab89a6fd95d78f9f9f18ba617a98cb5a946  03-case-skills-plain-words-2.patch
 794615e9dd59f131d556dae6053cf8d409a57c17a0637b2cf8adabccac36c49f  04-sign-in-no-library-text.patch
 228c2edcfe103c665d0bb271ab01d59f4d0bad8629e25b36ff1427b8f93237a6  05-sign-in-numeric-error-code.patch
 d7c350a2a125989a1e9708093e68420e73bfb62d97b4e2f4ac51d5dab8a15a57  06-teacher-form-after-failed-sign-in.patch
-76fcc439c923dec6739ba2f1d50af5a2a66f33cf48030bf11e1eedff9d4b6651  07-password-reset-no-connection.patch
-81031426f5a4e4afa327a961b7b13df8457a1c81d96b5be8b1386f9a1cd7837a  08-slow-sign-in-way-on.patch
-70837128e33af3b411bc68b9547ad0f76492e7d4e3e0ba2e1b782a9f169a5bb0  09-sign-in-storage-refused.patch
+ee5df8a482c343cb8b7073be98c4d831b0f53d0e624fca2b2a344ad48e35c8f3  07-password-reset-no-connection.patch
+16dc019f99d001285bb2f7b7f947f804ea6e813de81f5322f4e5ac7d5ca7c7d8  08-slow-sign-in-way-on.patch
+eb442800cc6c4e899166172d98497943847e948783f0790a5a31562843968146  09-sign-in-storage-refused.patch
 38e36aeff22684002cfe05d2b90cf256c2e8ae3fe18ee9a24394f13f2dcae34c  10-weekly-path-no-class-words.patch
 5759e347f924e3d96e4a94ad6e4b04979a0ef7fd2428ce9505c3d45090a266a9  11-bell-times-not-in-use.patch
 2ad814f52c12cfba4f879f56bdd47094f80e3b29eef9f122c3373ecbed868c20  12-new-view-no-class-says-why-BAR.patch

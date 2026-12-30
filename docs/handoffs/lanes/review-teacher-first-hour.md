@@ -865,6 +865,8 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 **Two notes on the line itself, not from row 55:** `npm run ledger:switches` measured from today's main exits 1 on the bare tip too, because main has moved past it (`ownSettingsSwitch.js` and others); measured from the tip it is 0. `audit:theme-colors` is green here, on the tip and on row 55.
 
+**CUT AGAIN SO THE FIRST LOAD DOES NOT GROW, 09:40 UTC (checks still running):** same folder, end tree `9135e31b5918`, sixteen files: the fifteen and a new 00. **Sign-in -192, student Home -189, teacher Home -70 bytes against the trial.** 08 and 09 load late now. That alone does not reach zero, because the line that fetches a late file costs 45 to 70 bytes, so 00 makes the "Connect your account" and "Your account is not added yet" screens load when shown. This replaces the next paragraph.
+
 **OVER THE INTEGRATOR'S TRIAL, 09:20 UTC:** [`slice-patches/row-55-over-the-trial/`](../../../slice-patches/row-55-over-the-trial/README.md). Base: the line at `d84b42b9a5e7` with trial 02 to 32, without 26 and 27, tree `57992107ffcf`. **End tree `c34cb9b276b9`.** 12 and 13 cut again, ledger records only. 2,020 near tests pass. **There the first load GROWS: sign-in +381, student Home +381, teacher Home +491 bytes.** The savings reported before were the build joining small files; the trial's Lightweight patch does that already. The owner's to accept; the README has the table.
 
 **READY, 30 December, 09:09 UTC, but for the yes to merge.**

@@ -1,0 +1,450 @@
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index eacb5c13c0..d61229fdfc 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"00ad26ad065a8aca","at":"+145","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"032771bde79049ae","at":"+39","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"04a78f80dd9e2a6d","at":"+4","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"0e9d8ee59d40361e","at":"+371","box":"a","what":"NEEDS THE OWNER'S YES. F14: closing email sign-in returns focus to the link that opened it (WCAG 2.4.3)"},
+ {"key":"174713760bf2417d","at":"+77,12","box":"a","what":"NEEDS THE OWNER'S YES. F14: refs and the focus moves for email sign-in"},
+ {"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+@@ -9,14 +10,19 @@
+ {"key":"417166722a613685","at":"+446","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
+ {"key":"4a9a3cfa19c6cca2","at":"+448","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"4f0636b72d523d7e","at":"+379,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
++{"key":"66289fe156c71ac9","at":"+165,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"68c20ae5f34d9b98","at":"+61,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"698d32a8789bf1b2","at":"+81,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"6d988036cacc574b","at":"+4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"6e816966de92d9f4","at":"+464","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"78358f9a55acec0e","at":"+423","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"7cb76acb57633b28","at":"+516","box":"a","what":"NEEDS THE OWNER'S YES. F4, F15a: the error alert has an id and a ref (WCAG 3.3.1)"},
+ {"key":"7f852b55d139b2a3","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the same words, from the constant"},
+ {"key":"8062b07799517524","at":"+55","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"81ffa8868716f414","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES. F14: the email box takes focus when email sign-in opens"},
+ {"key":"86c51fa5d43f7443","at":"+61,10","box":"a","what":"NEEDS THE OWNER'S YES. F4: the alert is scrolled into view after a failed try"},
++{"key":"9f85be7fe8af5a88","at":"+61,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"a9ae726d11a21a29","at":"+267,3","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the repeated PIN box is aria-invalid and described by the alert"},
+ {"key":"ab82529f11ef2bf1","at":"+319","box":"a","what":"NEEDS THE OWNER'S YES. F14: opening email sign-in moves focus into it"},
+ {"key":"af6c6fc391a8e0ea","at":"+452,20","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+@@ -26,8 +32,10 @@
+ {"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"},
+ {"key":"c870d918da66a4e4","at":"+235","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"d3a907b87b6c9f0f","at":"+7,3","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"d54193c4db0e04e0","at":"+85,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"dba6f8400c02c87e","at":"+176,12","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"dcaa5f8886480733","at":"+1","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"e768a1aa82d7a407","at":"+23,3","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"f16edabe4ecccae5","at":"+251","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"f29373d8b88615b9","at":"+23","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
+diff --git a/docs/plans/switch-ledger/src/auth/AccountNotConnected.jsx.json b/docs/plans/switch-ledger/src/auth/AccountNotConnected.jsx.json
+new file mode 100644
+index 0000000000..01384d3a9e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/auth/AccountNotConnected.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"98b483f25dfa88ff","at":"+1,127 (added)","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"}
++]
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 72e8343dcb..c0d38c6c58 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -1,9 +1,12 @@
+-import { useEffect, useRef, useState } from 'react';
++import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+ import './LoginScreen.css';
+ import { useAuth } from './auth/AuthProvider';
+-import { isPinRequired, isSetupRequired, readLoginHints, readRememberDevice, sendTeacherPasswordReset } from './auth/authService';
++import { isSetupRequired, readLoginHints, readRememberDevice, sendTeacherPasswordReset } from './auth/authService';
+ import { exitTicketInSentence } from './platform/student/studentWords.js';
+ 
++// Loaded when it is shown: most people never see it.
++const AccountNotConnected = lazy(() => import('./auth/AccountNotConnected.jsx'));
++
+ const GoogleMark = () => (
+   <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+     <path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.2-.4-4.7H24v8.9h11.8c-.5 2.8-2 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.6-9.5 6.6-16.4z" />
+@@ -56,12 +59,6 @@ export default function LoginScreen({ launchAssignment }) {
+   const [localError, setLocalError] = useState(null);
+ 
+   const linking = auth.status === 'linking';
+-  const [linkStudentId, setLinkStudentId] = useState('');
+-  const [linkClassCode, setLinkClassCode] = useState('');
+-  // Shown once the server says this student has a PIN.
+-  const [linkAsksPin, setLinkAsksPin] = useState(false);
+-  const [linkPasscode, setLinkPasscode] = useState('');
+-  const linkPinRef = useRef(null);
+ 
+   const classCodeRef = useRef(null);
+   const errorMessage = localError || auth.error;
+@@ -82,10 +79,6 @@ export default function LoginScreen({ launchAssignment }) {
+     if (setupMode) classCodeRef.current?.focus();
+   }, [setupMode]);
+ 
+-  useEffect(() => {
+-    if (linkAsksPin) linkPinRef.current?.focus();
+-  }, [linkAsksPin]);
+-
+   // A teacher's two ways in replace each other, and the button pressed goes with
+   // the one it was in: the keyboard goes on to the way chosen (WCAG 2.4.3).
+   const emailRef = useRef(null);
+@@ -170,23 +163,6 @@ export default function LoginScreen({ launchAssignment }) {
+     }
+   };
+ 
+-  const handleLinkSubmit = async (event) => {
+-    event.preventDefault();
+-    resetMessages();
+-    try {
+-      await auth.linkAccount({ studentId: linkStudentId, classCode: linkClassCode, passcode: linkAsksPin ? linkPasscode : '' });
+-    } catch (error) {
+-      if (!isPinRequired(error)) return;
+-      if (!linkAsksPin) {
+-        // Nothing the student did wrong: the box appears, with why.
+-        setLinkAsksPin(true);
+-        auth.clearError();
+-        setNotice('This student ID has a PIN. Type your PIN too, and your Google account is connected.');
+-      }
+-      setLinkPasscode('');
+-    }
+-  };
+-
+   const rememberToggle = (
+     <label className="mm-login__remember">
+       <input
+@@ -401,99 +377,6 @@ export default function LoginScreen({ launchAssignment }) {
+     </>
+   );
+ 
+-  /**
+-   * Shown when someone finishes a Google sign-in that we cannot match to a
+-   * roster entry. Rather than dead-ending them, we ask for the one thing that
+-   * proves which class they belong to.
+-   */
+-  const renderLinkForm = () => (
+-    <>
+-      <p className="mm-login__hint">
+-        You are signed in as <strong>{auth.linkRequest?.email || 'your Google account'}</strong>, but that account is
+-        not connected to a MathMaster student yet. Connect it once and you can use the Google button from now on.
+-      </p>
+-
+-      <form onSubmit={handleLinkSubmit} noValidate>
+-        <label className="mm-login__field">
+-          <span className="mm-login__label">Student ID</span>
+-          <input
+-            className="mm-login__input"
+-            type="text"
+-            value={linkStudentId}
+-            onChange={(event) => { setLinkStudentId(event.target.value); setLinkAsksPin(false); setLinkPasscode(''); }}
+-            placeholder="e.g. S1042"
+-            autoComplete="off"
+-            autoCapitalize="characters"
+-            autoCorrect="off"
+-            spellCheck="false"
+-            enterKeyHint="next"
+-            required
+-          />
+-        </label>
+-
+-        <label className="mm-login__field">
+-          <span className="mm-login__label">Code from your teacher</span>
+-          <input
+-            className="mm-login__input"
+-            type="text"
+-            value={linkClassCode}
+-            onChange={(event) => setLinkClassCode(event.target.value.toUpperCase())}
+-            placeholder="e.g. K7M4QP"
+-            autoComplete="off"
+-            autoCapitalize="characters"
+-            autoCorrect="off"
+-            spellCheck="false"
+-            enterKeyHint={linkAsksPin ? 'next' : 'go'}
+-          />
+-          <p className="mm-login__help">It is on your slip, or your teacher shows it in class. If your teacher gave you none, leave this empty.</p>
+-        </label>
+-
+-        {linkAsksPin && (
+-          <label className="mm-login__field">
+-            <span className="mm-login__label">PIN</span>
+-            <input
+-              ref={linkPinRef}
+-              className="mm-login__input mm-login__pin"
+-              type="password"
+-              name="linkPasscode"
+-              value={linkPasscode}
+-              onChange={(event) => setLinkPasscode(event.target.value.replace(/\D/g, '').slice(0, 8))}
+-              placeholder="••••"
+-              inputMode="numeric"
+-              autoComplete="current-password"
+-              enterKeyHint="go"
+-              required
+-            />
+-            <p className="mm-login__help">The PIN you sign in with. Forgot it? Ask your teacher to reset it.</p>
+-          </label>
+-        )}
+-
+-        <button type="submit" className="mm-login__submit" disabled={auth.busy}>
+-          {auth.busy ? 'Connecting…' : 'Connect my account'}
+-        </button>
+-      </form>
+-
+-      <div className="mm-login__footer-actions">
+-        <button type="button" className="mm-login__link" onClick={() => auth.signOut()}>
+-          Sign in as someone else
+-        </button>
+-      </div>
+-    </>
+-  );
+-
+-  /** The same moment for a teacher: only an administrator can add an email, so there is nothing to fill in. */
+-  const renderTeacherNotAdded = () => (
+-    <>
+-      <p className="mm-login__hint">
+-        You are signed in as <strong>{auth.linkRequest?.email || 'your Google account'}</strong>, but that email does not
+-        have teacher access yet. Ask your school&apos;s MathMaster administrator to add it, then sign in again.
+-      </p>
+-      <button type="button" className="mm-login__submit" onClick={() => auth.signOut()}>
+-        Back to sign in
+-      </button>
+-    </>
+-  );
+-
+   return (
+     <div className="mm-login">
+       <aside className="mm-login__brand">
+@@ -578,7 +461,7 @@ export default function LoginScreen({ launchAssignment }) {
+             )}
+           </div>
+ 
+-          {role === 'student' ? (linking ? renderLinkForm() : renderStudentForm()) : linking ? renderTeacherNotAdded() : renderTeacherForm()}
++          {linking ? <Suspense><AccountNotConnected role={role} resetMessages={resetMessages} setNotice={setNotice} /></Suspense> : role === 'student' ? renderStudentForm() : renderTeacherForm()}
+         </div>
+       </main>
+     </div>
+diff --git a/src/auth/AccountNotConnected.jsx b/src/auth/AccountNotConnected.jsx
+new file mode 100644
+index 0000000000..9b589902d3
+--- /dev/null
++++ b/src/auth/AccountNotConnected.jsx
+@@ -0,0 +1,127 @@
++/*
++ * Shown when someone finishes a Google sign-in that we cannot match to a
++ * roster entry. Rather than dead-ending a student, we ask for the one thing
++ * that proves which class they belong to. LoginScreen.jsx loads this file when
++ * it shows it, so it is in nobody's first load.
++ */
++import { useEffect, useRef, useState } from 'react';
++import { useAuth } from './AuthProvider';
++import { isPinRequired } from './authService';
++
++export default function AccountNotConnected({ role, resetMessages, setNotice }) {
++  const auth = useAuth();
++  const [linkStudentId, setLinkStudentId] = useState('');
++  const [linkClassCode, setLinkClassCode] = useState('');
++  // Shown once the server says this student has a PIN.
++  const [linkAsksPin, setLinkAsksPin] = useState(false);
++  const [linkPasscode, setLinkPasscode] = useState('');
++  const linkPinRef = useRef(null);
++
++  useEffect(() => {
++    if (linkAsksPin) linkPinRef.current?.focus();
++  }, [linkAsksPin]);
++
++  const handleLinkSubmit = async (event) => {
++    event.preventDefault();
++    resetMessages();
++    try {
++      await auth.linkAccount({ studentId: linkStudentId, classCode: linkClassCode, passcode: linkAsksPin ? linkPasscode : '' });
++    } catch (error) {
++      if (!isPinRequired(error)) return;
++      if (!linkAsksPin) {
++        // Nothing the student did wrong: the box appears, with why.
++        setLinkAsksPin(true);
++        auth.clearError();
++        setNotice('This student ID has a PIN. Type your PIN too, and your Google account is connected.');
++      }
++      setLinkPasscode('');
++    }
++  };
++
++  // For a teacher only an administrator can add an email, so there is nothing to fill in.
++  if (role !== 'student') return (
++    <>
++      <p className="mm-login__hint">
++        You are signed in as <strong>{auth.linkRequest?.email || 'your Google account'}</strong>, but that email does not
++        have teacher access yet. Ask your school&apos;s MathMaster administrator to add it, then sign in again.
++      </p>
++      <button type="button" className="mm-login__submit" onClick={() => auth.signOut()}>
++        Back to sign in
++      </button>
++    </>
++  );
++  return (
++    <>
++      <p className="mm-login__hint">
++        You are signed in as <strong>{auth.linkRequest?.email || 'your Google account'}</strong>, but that account is
++        not connected to a MathMaster student yet. Connect it once and you can use the Google button from now on.
++      </p>
++
++      <form onSubmit={handleLinkSubmit} noValidate>
++        <label className="mm-login__field">
++          <span className="mm-login__label">Student ID</span>
++          <input
++            className="mm-login__input"
++            type="text"
++            value={linkStudentId}
++            onChange={(event) => { setLinkStudentId(event.target.value); setLinkAsksPin(false); setLinkPasscode(''); }}
++            placeholder="e.g. S1042"
++            autoComplete="off"
++            autoCapitalize="characters"
++            autoCorrect="off"
++            spellCheck="false"
++            enterKeyHint="next"
++            required
++          />
++        </label>
++
++        <label className="mm-login__field">
++          <span className="mm-login__label">Code from your teacher</span>
++          <input
++            className="mm-login__input"
++            type="text"
++            value={linkClassCode}
++            onChange={(event) => setLinkClassCode(event.target.value.toUpperCase())}
++            placeholder="e.g. K7M4QP"
++            autoComplete="off"
++            autoCapitalize="characters"
++            autoCorrect="off"
++            spellCheck="false"
++            enterKeyHint={linkAsksPin ? 'next' : 'go'}
++          />
++          <p className="mm-login__help">It is on your slip, or your teacher shows it in class. If your teacher gave you none, leave this empty.</p>
++        </label>
++
++        {linkAsksPin && (
++          <label className="mm-login__field">
++            <span className="mm-login__label">PIN</span>
++            <input
++              ref={linkPinRef}
++              className="mm-login__input mm-login__pin"
++              type="password"
++              name="linkPasscode"
++              value={linkPasscode}
++              onChange={(event) => setLinkPasscode(event.target.value.replace(/\D/g, '').slice(0, 8))}
++              placeholder="••••"
++              inputMode="numeric"
++              autoComplete="current-password"
++              enterKeyHint="go"
++              required
++            />
++            <p className="mm-login__help">The PIN you sign in with. Forgot it? Ask your teacher to reset it.</p>
++          </label>
++        )}
++
++        <button type="submit" className="mm-login__submit" disabled={auth.busy}>
++          {auth.busy ? 'Connecting…' : 'Connect my account'}
++        </button>
++      </form>
++
++      <div className="mm-login__footer-actions">
++        <button type="button" className="mm-login__link" onClick={() => auth.signOut()}>
++          Sign in as someone else
++        </button>
++      </div>
++    </>
++  );
++}
+diff --git a/tests/platform/accountNotConnectedLoadsWhenShown.test.mjs b/tests/platform/accountNotConnectedLoadsWhenShown.test.mjs
+new file mode 100644
+index 0000000000..5b58da24fa
+--- /dev/null
++++ b/tests/platform/accountNotConnectedLoadsWhenShown.test.mjs
+@@ -0,0 +1,83 @@
++/*
++ * "CONNECT YOUR ACCOUNT" AND "YOUR ACCOUNT IS NOT ADDED YET" LOAD WHEN THEY ARE SHOWN.
++ *
++ * Most people never see either, so they are in nobody's first load. What they show, and what
++ * pressing does, is as it was inside the sign-in screen. Both are mounted here (rerenderingHookShim.mjs).
++ */
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { readFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { createServer } from 'vite';
++import { findElement, RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const STANDINS = {
++  '\0provider': `export const useAuth = () => ({ linkRequest: { email: 'pat.newton@school.example' }, busy: false,
++    clearError() {}, signOut() { globalThis.seen.push('signOut'); },
++    linkAccount: async (sent) => { globalThis.seen.push(sent); if (globalThis.refusal) throw globalThis.refusal; } });`,
++  '\0service': "export const isPinRequired = (error) => error?.details?.reason === 'needs-pin';",
++};
++let server = null;
++let mount = null;
++let AccountNotConnected = null;
++before(async () => {
++  server = await createServer({
++    configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++    resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++    plugins: [{
++      name: 'standins', enforce: 'pre',
++      resolveId: (id) => (/\/AuthProvider$/.test(id) ? '\0provider' : /\/authService$/.test(id) ? '\0service' : null),
++      load: (id) => STANDINS[id] ?? null,
++    }],
++  });
++  ({ default: AccountNotConnected } = await server.ssrLoadModule('/src/auth/AccountNotConnected.jsx'));
++  ({ mount } = await server.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { delete globalThis.seen; delete globalThis.refusal; await server?.close(); });
++beforeEach(() => { globalThis.seen = []; globalThis.refusal = null; });
++
++const words = (node) => (node == null || typeof node === 'boolean' ? '' : typeof node !== 'object' ? String(node)
++  : Array.isArray(node) ? node.map(words).join('') : words(node.props?.children));
++const show = (role) => {
++  const said = [];
++  return { said, view: mount(AccountNotConnected, { role, resetMessages() {}, setNotice: (text) => said.push(text) }) };
++};
++const box = (view, placeholder) => findElement(view.output, (node) => node.type === 'input' && node.props.placeholder === placeholder);
++
++test('a student connects with an ID and a code, and is asked for a PIN only when the server says there is one', async () => {
++  const { view, said } = show('student');
++  assert.match(words(view.output), /You are signed in as pat\.newton@school\.example, but that account is not connected to a MathMaster student yet\./);
++  assert.equal(box(view, '••••'), null);
++  box(view, 'e.g. S1042').props.onChange({ target: { value: 'S1001' } });
++  box(view, 'e.g. K7M4QP').props.onChange({ target: { value: 'k7m4qp' } });
++  const connect = () => findElement(view.output, (node) => node.type === 'form').props.onSubmit({ preventDefault() {} });
++
++  globalThis.refusal = Object.assign(new Error('needs a PIN'), { details: { reason: 'needs-pin' } });
++  await connect();
++  assert.deepEqual(said, ['This student ID has a PIN. Type your PIN too, and your Google account is connected.']);
++  box(view, '••••').props.onChange({ target: { value: '12a34' } });
++  globalThis.refusal = null;
++  await connect();
++  assert.deepEqual(globalThis.seen, [
++    { studentId: 'S1001', classCode: 'K7M4QP', passcode: '' },
++    { studentId: 'S1001', classCode: 'K7M4QP', passcode: '1234' },
++  ]);
++});
++
++test('a teacher is told who adds an email, with one way back', () => {
++  const { view } = show('teacher');
++  assert.match(words(view.output), /that email does not have teacher access yet\. Ask your school's MathMaster administrator to add it, then sign in again\./);
++  assert.equal(findElement(view.output, (node) => node.type === 'input'), null);
++  findElement(view.output, (node) => node.type === 'button' && words(node) === 'Back to sign in').props.onClick();
++  assert.deepEqual(globalThis.seen, ['signOut']);
++});
++
++test('the sign-in screen loads it only as it shows it', () => {
++  const source = readFileSync(path.join(root, 'src/LoginScreen.jsx'), 'utf8');
++  assert.match(source, /lazy\(\(\) => import\('\.\/auth\/AccountNotConnected\.jsx'\)\)/);
++  assert.doesNotMatch(source, /^import .*AccountNotConnected/m);
++  assert.doesNotMatch(source, /does not\s+have teacher access yet/);
++});
