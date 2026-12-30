@@ -1,5 +1,7 @@
 # Track 3, a sleek, consistent look: the launch list's fifth step
 
+**PROVISIONAL, by the integrator's word of 30 December, 17:00 UTC: this will be cut ONCE more.** The end under it moves tonight (Plane Space 12 to 14, four simpler lines, the calculator mend, and the new teacher view as the standard as a step of its own before this one). Do not build on these trees. The joins, the audits' words and the runs below are the evidence for that cut.
+
 **Use this folder. It takes the place of `../track-sleek-look-on-launch-line/`.** Cut 30 December 2026 by the integrator's ruling of 15:40 UTC: its own step, after the fourth, without contacts and without rows 34 to 36, with row 76 in it. The owner's yes to landing it in the launch releases: Q706; to X6, the Move to Folder sentence, the bytes and row 76: Q710. Each merge, release and switch is its own yes. Applied nowhere by this lane.
 
 ## How to build it
@@ -48,7 +50,7 @@ By program, file by file, against `../track-sleek-look-on-launch-line/`: 130 of 
 | Gate Rider off: the site built without and with `SERVER-06` to `21` | all 748 files byte for byte the same |
 | **the whole suite**, ended by 17:31 UTC | 26,407 tests, 26,405 pass, **0 fail**, 2 skipped; `tests/tools` 2,210 of 2,210; lint 0 |
 | `npm run build` and `check-first-load-budget.mjs` | exit 0; under the baseline on all three pages |
-| the seven teacher-side browser jobs, then CI's 48 emulator suites | **RUNNING**, in this order |
-| the student-side browser jobs | asked of rows 30 and 39's lanes |
+| browser jobs, teacher side | `browser-accessibility-keyboard-and-names` PASS; `teacher` running when the word came; the other five and CI's 48 emulator suites not run: they wait for the last cut |
+| browser jobs, student side, by row 39's lane | `question-editor`, `step-algebra-operand` PASS; `pass3-student-screens-2` RED on `blankSubmit.mjs` alone, by reading from trial 57h, being run on the base without this line |
 
 **What goes after it** (rows 30 and 39's lanes, and the review page, PF1): tried on this end; every stop is a ledger record, no code. Each needs its records cut again here.

@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 17:59 UTC: the fifth step's cut is PROVISIONAL; it is cut once more on the end the integrator posts tonight
+
+**The lead, 17:59 UTC, what binds:** the integrator's ruling of 15:40 stands (track 3 its own step, last, without contacts), but "do not cut on 20f132861af7: that end moves tonight". (1) A browser job now running finishes and is recorded; the 48 emulator suites and further long jobs on `af1c704c6df7` do NOT start. (2) `blankSubmit.mjs` and `grabTheGraph.mjs` run alone on the base `c6e8e9b791d1`, three times each. (3) The folder stays, marked PROVISIONAL, with the joins learned. (4) Wait for the new end.
+
+**The lead, 17:53 UTC, on reds:** track 3 is listed when every job is green except reds SHOWN, by running, to be red on the base alone, each named with its cause; the row says so in its first line, because only the integrator can waive its own rule.
+
 ## 2026-12-30, 17:52 UTC: the first student-side jobs on the fifth step's end; one RED, by reading from the line underneath
 
 **The question screen lane, 17:52 UTC, on `af1c704c6df7`:** `question-editor` PASS; `step-algebra-operand` PASS; **`pass3-student-screens-2` RED on one of its 22 commands, `blankSubmit.mjs`** (`grabTheGraph.mjs` passed there, 73 seconds); `pass3-student-journeys` running, `-2` to come. The red: trial 57h makes the inverse tool's boxes text boxes, and `blankSubmit.mjs` still looks for number boxes, so it times out in all three views on that tool. **Checked here by reading:** track 3 touches neither that test nor the inverse tool (`src/tools/inverseComposition/`). It does share four other files with 57h: `InteractiveGraphWorkspace.jsx`, `MathToolMobileLayout.css`, `MobileViewportContainer.jsx`, `toolStatePersistence.js`. **Not yet run on the base without track 3;** this lane does that when its machine is free. Its three patches have audit two's word on this end.
