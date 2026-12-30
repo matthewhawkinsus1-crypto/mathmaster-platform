@@ -101,6 +101,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 15:45 UTC. TRACK 16 (the lanes lead's order of 15:20 UTC). Step 1, the list, is written:** `answer-checker-survey-track16.md`, data in `answer-checker-survey-track16/list.json`. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`, tree `69f365799b5a`). Nothing in the app changed; no patch yet.
+  - (a) Marked right without the work asked for: 182 questions. Detail with the owner.
+  - (b) Marked wrong for a correct form: 288 questions, twelve forms. The most: `f(x) =` for `y =`, a point or a set written another way.
+  - Not done: typed boxes inside the lesson tools; 42 step-by-step questions with absolute values, radicals or special answers.
+  - Owner questions sent to the lead: which forms count, rounding, and what a question that asks for work must have.
 - **2026-12-30 03:39 UTC. Rows 46 and 36 on main `7ee7fe4b1ead` (#1034, R5, merged): no file changed, ledger 0 in one step, no file shared with R5.** `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc` alone: tree `83583823e003`. `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` alone: `d29692b6f585`. Both, 46 then 36: `5a05f8258c74cfe907b1660657c0e0b0bb4b3f1c`.
   - Own and near tests on both together, once, the tests R5 changed added: 8,375 in 709 files, 8,373 pass, 0 fail, 2 skipped (`retroactiveAccommodationEmulator.test.mjs`, which needs an emulator).
   - On main `98d633ee78cd` (#1033), just before: the same, both together `28773acd90b6c29cd7d40c7efc03e2ca9c674882`; 7,455 tests in 640 files, 7,453 pass, 0 fail, the same 2 skipped. The server's packages were installed fresh from its new lockfile, and the run above uses them too.
