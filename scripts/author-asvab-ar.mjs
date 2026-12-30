@@ -4408,7 +4408,7 @@ ar('6.9C', 'one-step-inequality-limit', {
 // Two-step situations: a fixed charge plus a rate.
 
 ar('7.10C', 'situation-for-a-two-step-equation', {
-  familyVersion: 4,
+  familyVersion: 5,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'symbolic',
   prompt: 'Which situation is described by ${{rate}}x + {{fee}} = {{total}}$?',
   generator: {
@@ -4424,7 +4424,7 @@ ar('7.10C', 'situation-for-a-two-step-equation', {
     { label: 'A repair costs $\\${{fee}}$ to come out plus $\\${{rate}}$ an hour, and the bill came to $\\${{total}}$. How many hours were worked?', correct: true },
     { label: 'A repair costs $\\${{rate}}$ to come out plus $\\${{fee}}$ an hour, and the bill came to $\\${{total}}$. How many hours were worked?', error: 'ratioReversed' },
     { label: 'A repair costs $\\${{rate}}$ an hour for {{fee}} hours. What is the bill?', error: 'operationInverted' },
-    { label: 'A repair bill of $\\${{total}}$ was cut by $\\${{fee}}$ and then split into $\\${{rate}}$ payments. How many payments?', error: 'signError' },
+    { label: 'A repair bill of $\\${{total}}$ was raised by $\\${{fee}}$ and then split into $\\${{rate}}$ payments. How many payments?', error: 'signError' },
   ],
   reasoning: ['The {{fee}} is added once, so it is the service charge.', 'The {{rate}} multiplies the unknown, so it is the hourly rate.'],
   answerSummary: { headline: 'The number that multiplies the unknown is the rate; the one added on is the fixed charge.', text: 'It is $\\${{fee}}$ once and $\\${{rate}}$ for each hour.' },

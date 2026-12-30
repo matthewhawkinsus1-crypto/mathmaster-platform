@@ -109,14 +109,31 @@ test('no table points at the right choice: a new question with a fixed place tur
   for (const name of banks) {
     for (const item of documentsOf(name)) {
       if (item.active === false) continue;
-      for (const version of versionsOf(item)) {
-        if (!authoredTable(version.stimulus)) continue;
-        const rows = new Set(Array.from({ length: 24 }, (unused, seat) => rowOfTheKey(draw(version, `row-${seat}`))));
-        if (rows.size === 1 && !rows.has(null)) fixed.set(item.id, [...rows][0]);
-      }
+      // Every version of the question together: versions with the right choice in
+      // different rows are how a question with fixed choices moves it.
+      const versions = versionsOf(item).filter((version) => authoredTable(version.stimulus));
+      const rows = new Set(versions.flatMap((version) => Array.from({ length: 24 }, (unused, seat) => rowOfTheKey(draw(version, `row-${seat}`)))));
+      if (rows.size === 1 && !rows.has(null)) fixed.set(item.id, [...rows][0]);
     }
   }
   assert.deepEqual([...fixed.keys()].sort(), [...ASVAB_WITH_A_PLACE, ...COURSE_WITH_A_PLACE].sort());
   const places = ASVAB_WITH_A_PLACE.map((id) => fixed.get(id));
   assert.deepEqual([0, 1, 2, 3].map((row) => places.filter((place) => place === row).length), [3, 3, 3, 3], 'questions per row');
+});
+
+test('the lines cross in each gap of the table, and the marked gap is the one they cross in', () => {
+  const item = documentsOf('asvab_pathQuestionBank_seed.json').find((entry) => entry.id === 'mm_asvab_mk_A_3F_between_which_rows_the_lines_cross');
+  const gaps = { 0: 0, 1: 0, 2: 0 };
+  for (let seat = 0; seat < 300; seat += 1) {
+    const question = draw(item, `cross-${seat}`);
+    const rows = authoredTable(question.stimulus).rows.map((row) => row.map(Number));
+    const crossings = [0, 1, 2].filter((at) => rows[at][1] > rows[at][2] && rows[at + 1][1] < rows[at + 1][2]);
+    assert.equal(crossings.length, 1);
+    const [at] = crossings;
+    const key = question.choices.find((choice) => choice.id === question.responseFields[0].expected);
+    assert.deepEqual(key.label.match(/\d+/g).map(Number), [rows[at][0], rows[at + 1][0]]);
+    assert.equal(new Set(question.choices.map((choice) => choice.label)).size, 4);
+    gaps[at] += 1;
+  }
+  assert.ok(Math.min(...Object.values(gaps)) >= 60, JSON.stringify(gaps));
 });

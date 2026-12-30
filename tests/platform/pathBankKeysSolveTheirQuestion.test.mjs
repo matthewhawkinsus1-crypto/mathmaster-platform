@@ -1,4 +1,4 @@
-// Two ASVAB families whose key was wrong in every version a student could get
+// ASVAB families whose key was wrong, or not the only right choice, in every version a student could get
 // (the content-quality check, 2026-12-22: M90 and M91). Each is drawn
 // through the server's own issue and grading functions and solved again here
 // from the words and numbers the student reads, never from the template.
@@ -75,5 +75,26 @@ test('ASVAB 6.2D, least of four negatives: the key is the smallest of the four v
     // "-F is a little below -a": the solution's own sentence is true.
     const [, fraction, whole] = /^(\$-\\frac\{\d+\}\{\d+\}\$) is a little below (\$-\d+\$)\.$/.exec(item.review.reasoning[0]);
     assert.ok(value(fraction) < value(whole), item.review.reasoning[0]);
+  }
+});
+
+test('ASVAB 7.10C, situation for a two-step equation: only the marked story leads to the printed equation', async () => {
+  const money = String.raw`\$\\\$(\d+)\$`;
+  // Each story as the equation it leads to, [each, once, total]: each * x + once = total.
+  // A story with no unknown that is multiplied, or one not listed here, has none.
+  const stories = [
+    [`^A repair costs ${money} to come out plus ${money} an hour, and the bill came to ${money}\\. How many hours were worked\\?$`, ([once, each, total]) => [each, once, total]],
+    [`^A repair bill of ${money} was cut by ${money} and then split into ${money} payments\\. How many payments\\?$`, ([total, once, each]) => [each, once, total]],
+    [`^A repair bill of ${money} was raised by ${money} and then split into ${money} payments\\. How many payments\\?$`, ([total, once, each]) => [each, -once, total]],
+    [`^A repair costs ${money} an hour for (\\d+) hours\\. What is the bill\\?$`, () => null],
+  ].map(([pattern, read]) => [new RegExp(pattern), read]);
+  const equationOf = (label) => {
+    const story = stories.find(([pattern]) => pattern.test(label));
+    assert.ok(story, `a story this test can read: ${label}`);
+    return JSON.stringify(story[1](story[0].exec(label).slice(1).map(Number)));
+  };
+  for (const item of await issued('asvab', 'mm_asvab_ar_7_10C_situation_for_a_two_step_equation')) {
+    const printed = /^Which situation is described by \$(\d+)x \+ (\d+) = (\d+)\$\?$/.exec(item.prompt).slice(1).map(Number);
+    acceptsOnlyTheTruth(item, (label) => equationOf(label) === JSON.stringify(printed));
   }
 });

@@ -12222,7 +12222,7 @@ mk('A.3F', 'the-same-line-written-twice', {
 });
 
 mk('A.3F', 'between-which-rows-the-lines-cross', {
-  familyVersion: 3,
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'table',
   // The crossing deliberately falls between two tabulated values of x: reading
@@ -12239,29 +12239,34 @@ mk('A.3F', 'between-which-rows-the-lines-cross', {
   generator: {
     parameters: {
       x1: { type: 'int', min: 1, max: 5 },
-      lead: { type: 'int', min: 4, max: 9 },
-      gain: { type: 'int', min: 2, max: 8 },
+      // Which of the three gaps in the table holds the crossing.
+      gap: { type: 'int', min: 1, max: 3 },
+      gain: { type: 'int', min: 3, max: 8 },
+      left: { type: 'int', min: 1, max: 7 },
       slow: { type: 'int', min: 1, max: 3 },
     },
     derived: {
       x2: 'x1+1', x3: 'x1+2', x4: 'x1+3',
+      low: 'x1+gap-1', high: 'x1+gap',
+      // The other two gaps, in turn.
+      lowB: 'x1+gap%3', highB: 'x1+gap%3+1', lowC: 'x1+(gap+1)%3', highC: 'x1+(gap+1)%3+1',
       // Line 1 starts ahead by `lead` and gains `slow` a step; line 2 gains
-      // `slow + gain`, so it overtakes somewhere strictly inside the table.
+      // `slow + gain`. At row `gap` line 1 is still ahead by `left`, which is
+      // less than `gain`, so line 2 is ahead at the next row.
+      lead: 'gain*(gap-1)+left',
       p1: '20+lead', p2: '20+lead+slow', p3: '20+lead+2*slow', p4: '20+lead+3*slow',
       q1: '20', q2: '20+slow+gain', q3: '20+2*(slow+gain)', q4: '20+3*(slow+gain)',
     },
-    // The overtake must happen strictly between the second and third rows, so
-    // line 2 is still behind at row 2 and already ahead at row 3.
-    constraints: ['gain<lead', '2*gain>lead'],
+    constraints: ['left<gain'],
   },
   choices: [
-    { label: plain('{{x2}} \\text{ and } {{x3}}'), correct: true },
-    { label: plain('{{x1}} \\text{ and } {{x2}}'), error: 'offByOneStep' },
-    { label: plain('{{x3}} \\text{ and } {{x4}}'), error: 'forgotFinalStep' },
+    { label: plain('{{low}} \\text{ and } {{high}}'), correct: true },
+    { label: plain('{{lowB}} \\text{ and } {{highB}}'), error: 'offByOneStep' },
+    { label: plain('{{lowC}} \\text{ and } {{highC}}'), error: 'forgotFinalStep' },
     { label: plain('{{x1}} \\text{ and } {{x4}}'), error: 'partialTotal' },
   ],
-  reasoning: ['Line 2 is still below line 1 at $x = {{x2}}$ and above it at $x = {{x3}}$.', 'The two must therefore have crossed somewhere in between.'],
-  answerSummary: { headline: 'A crossing sits between the last row where one leads and the first where the other does.', text: 'Between ${{x2}}$ and ${{x3}}$.' },
+  reasoning: ['Line 2 is still below line 1 at $x = {{low}}$ and above it at $x = {{high}}$.', 'The two must therefore have crossed somewhere in between.'],
+  answerSummary: { headline: 'A crossing sits between the last row where one leads and the first where the other does.', text: 'Between ${{low}}$ and ${{high}}$.' },
   hint: 'Where does the column that was behind become the column in front?',
   feedback: 'Check which column is larger in each row before choosing.',
 });

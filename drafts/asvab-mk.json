@@ -48935,7 +48935,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.3F:between-which-rows-the-lines-cross",
-   "familyVersion": 3,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 3,
@@ -48986,10 +48986,10 @@
    "solutionReview": {
     "headline": "A crossing sits between the last row where one leads and the first where the other does.",
     "reasoning": [
-     "Line 2 is still below line 1 at $x = {{x2}}$ and above it at $x = {{x3}}$.",
+     "Line 2 is still below line 1 at $x = {{low}}$ and above it at $x = {{high}}$.",
      "The two must therefore have crossed somewhere in between."
     ],
-    "answerSummary": "Between ${{x2}}$ and ${{x3}}$."
+    "answerSummary": "Between ${{low}}$ and ${{high}}$."
    },
    "attemptFeedback": [
     "Check which column is larger in each row before choosing."
@@ -49004,15 +49004,20 @@
       "min": 1,
       "max": 5
      },
-     "lead": {
+     "gap": {
       "type": "int",
-      "min": 4,
-      "max": 9
+      "min": 1,
+      "max": 3
      },
      "gain": {
       "type": "int",
-      "min": 2,
+      "min": 3,
       "max": 8
+     },
+     "left": {
+      "type": "int",
+      "min": 1,
+      "max": 7
      },
      "slow": {
       "type": "int",
@@ -49024,6 +49029,13 @@
      "x2": "x1+1",
      "x3": "x1+2",
      "x4": "x1+3",
+     "low": "x1+gap-1",
+     "high": "x1+gap",
+     "lowB": "x1+gap%3",
+     "highB": "x1+gap%3+1",
+     "lowC": "x1+(gap+1)%3",
+     "highC": "x1+(gap+1)%3+1",
+     "lead": "gain*(gap-1)+left",
      "p1": "20+lead",
      "p2": "20+lead+slow",
      "p3": "20+lead+2*slow",
@@ -49034,24 +49046,23 @@
      "q4": "20+3*(slow+gain)"
     },
     "constraints": [
-     "gain<lead",
-     "2*gain>lead"
+     "left<gain"
     ]
    },
    "assessmentItemFormat": "multipleChoice",
    "choices": [
     {
      "id": "choice-a",
-     "label": "${{x2}} \\text{ and } {{x3}}$"
+     "label": "${{low}} \\text{ and } {{high}}$"
     },
     {
      "id": "choice-b",
-     "label": "${{x3}} \\text{ and } {{x4}}$",
+     "label": "${{lowC}} \\text{ and } {{highC}}$",
      "error": "forgotFinalStep"
     },
     {
      "id": "choice-c",
-     "label": "${{x1}} \\text{ and } {{x2}}$",
+     "label": "${{lowB}} \\text{ and } {{highB}}$",
      "error": "offByOneStep"
     },
     {
