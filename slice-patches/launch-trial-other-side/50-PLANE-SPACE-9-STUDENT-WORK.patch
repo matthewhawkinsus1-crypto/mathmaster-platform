@@ -1,0 +1,752 @@
+From ec352db243a7164e47c0e13ee21ca3e57bb05418 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 08:00:50 +0000
+Subject: [PATCH] PLANE-SPACE-9-STUDENT-WORK: View Student Work shows the
+ planes and moves a student built
+
+The Gradebook's View Student Work opened the scratchpad alone, so for a
+Plane Space answer a teacher met "No saved scratchpad" and had to know
+to open the Response Inspector (the owner's yes, Q722). The same dialog
+now lists, between its heading and the scratchpad, the three equations
+and how the planes meet, or where a turn started, each move and where it
+ended. It reads the Inspector's own model through the callable that
+decides who may see the answer.
+
+Only in a build with the Plane Space switch on; the switch stays off.
+The dialog's file imports nothing for it and reads the switch only where
+it hands the dialog back, so every file of an off build is the base's,
+byte for byte.
+
+tests/platform/planeSpaceStudentWork.test.mjs holds the reading and the
+mount. tests/integration/planeSpaceServerGrading.test.mjs holds it
+against the real grading function and the real inspector on the
+emulator. tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs
+presses the real button, by mouse and by keyboard.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../switch-ledger/notes/build-plane-space.md  |   4 +
+ .../controls/teacherDialogViews.jsx.json      |   5 +-
+ .../planeSpace/PlaneSpaceStudentWork.jsx.json |   3 +
+ .../planeSpaceStudentWorkFacts.js.json        |   3 +
+ .../planeSpaceStudentWorkMount.jsx.json       |   3 +
+ .../teacher/controls/teacherDialogViews.jsx   |  51 +++-
+ .../planeSpace/PlaneSpaceStudentWork.jsx      |  53 ++++
+ .../planeSpace/planeSpaceStudentWorkFacts.js  |  16 ++
+ .../planeSpace/planeSpaceStudentWorkMount.jsx |  24 ++
+ .../planeSpace.vite.config.mjs                |  18 ++
+ .../planeSpaceStudentWorkJourneys.mjs         | 258 ++++++++++++++++++
+ .../planeSpaceServerGrading.test.mjs          |  48 +++-
+ tests/platform/planeSpaceStudentWork.test.mjs | 103 +++++++
+ 13 files changed, 586 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpaceStudentWork.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceStudentWorkFacts.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceStudentWorkMount.jsx.json
+ create mode 100644 src/tools/planeSpace/PlaneSpaceStudentWork.jsx
+ create mode 100644 src/tools/planeSpace/planeSpaceStudentWorkFacts.js
+ create mode 100644 src/tools/planeSpace/planeSpaceStudentWorkMount.jsx
+ create mode 100644 tests/browser/teacherWorkflow/planeSpace.vite.config.mjs
+ create mode 100644 tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs
+ create mode 100644 tests/platform/planeSpaceStudentWork.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index 637d440ea1..c3a3d16ba5 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -57,3 +57,7 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
+ - `functions/shared/serverGrading/declarations/planeSpace.mjs` gains the `blank` rule and the few lines that read a question's opening planes. The declaration is still built on first use and called only inside the switched registration, so an off build drops all of it. Checked again by the two-build comparison.
+ - The rest of the patch is tests (the emulator suites and `tests/tools/planeSpaceBlank.test.mjs`).
+ - Recorded against PLANE-SPACE-5-TEACHER's tree. The lesson commits that sit between them on the branch change no file under `src/` or `functions/`.
++
++## PLANE-SPACE-9-STUDENT-WORK (the owner's yes, Q722)
++
++The Gradebook's View Student Work dialog (`src/app/teacher/controls/teacherDialogViews.jsx`) gains three hunks, all box b: a helper that is `null` unless `globalThis.__PLANE_SPACE__`, and the two ends of `renderTeacherScratchpadDialog`, which now names what it drew (`const shown = (…)`) and hands back `globalThis.__PLANE_SPACE__ ? withPlaneSpaceStudentWork(shown, teacherScratchpadDialog) : shown`. Off, the build folds the helper away and the hand-back to `return (…)`, as it was. What `createTeacherDialogViews` returns is untouched: the three names App takes, by position (`tests/platform/helpers/appScreens.mjs` holds that, and a first cut that put the switch in that return line broke five tests there). The file gains no import line. Three earlier forms were measured and taken out: `import { Suspense, lazy } from 'react'` left 94 bytes in one teacher chunk of an off build; importing the app's own on-demand helper moved that helper into a chunk of its own; and a `{switch && <holder />}` child inside the dialog's JSX left a `false` (3 bytes). As cut, every file of the off build is the base's, byte for byte. The three new files (`planeSpaceStudentWorkMount.jsx`, `PlaneSpaceStudentWork.jsx`, `planeSpaceStudentWorkFacts.js`) are reached only through the `import()` inside the helper.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/teacherDialogViews.jsx.json b/docs/plans/switch-ledger/src/app/teacher/controls/teacherDialogViews.jsx.json
+index c4a93efbb2..8d4a547aa7 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/teacherDialogViews.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/teacherDialogViews.jsx.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"5001c9a7e567e7e5","at":"+474,3","box":"d","what":"The teacher's scratchpad dialog no longer says no work was saved when the work could not be opened (SCRATCHPAD-READ-FAILED). Test: scratchpadPages.test.mjs."}
++{"key":"13face4ffa883546","at":"+11,48","box":"b","what":"PLANE-SPACE-9-STUDENT-WORK: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The teacher's scratchpad dialog puts a holder for the Plane Space student-work section between its heading and its scratchpad, through a helper that is null unless the switch is on and a hand-back that folds to the function it always was; the file imports nothing for it, so while off no chunk changes. This hunk: +let planeSpaceStudentWorkHolder = null; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"5001c9a7e567e7e5","at":"+474,3","box":"d","what":"The teacher's scratchpad dialog no longer says no work was saved when the work could not be opened (SCRATCHPAD-READ-FAILED). Test: scratchpadPages.test.mjs."},
++{"key":"7ab9e9a4494a308d","at":"+531","box":"b","what":"PLANE-SPACE-9-STUDENT-WORK: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The teacher's scratchpad dialog puts a holder for the Plane Space student-work section between its heading and its scratchpad, through a helper that is null unless the switch is on and a hand-back that folds to the function it always was; the file imports nothing for it, so while off no chunk changes. This hunk: +    return globalThis.__PLANE_SPACE__ ? withPlaneSpaceStudentWork(shown, teacherScratchpadDialog) : shown; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"bec9bb6c564fcb19","at":"+413","box":"b","what":"PLANE-SPACE-9-STUDENT-WORK: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The teacher's scratchpad dialog puts a holder for the Plane Space student-work section between its heading and its scratchpad, through a helper that is null unless the switch is on and a hand-back that folds to the function it always was; the file imports nothing for it, so while off no chunk changes. This hunk: -    return ( Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpaceStudentWork.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpaceStudentWork.jsx.json
+new file mode 100644
+index 0000000000..3cdc2b1766
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpaceStudentWork.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c8536e0df2bbcf93","at":"+1,53 (added)","box":"b","what":"PLANE-SPACE-9-STUDENT-WORK: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the section the Gradebook's View Student Work dialog draws for a Plane Space answer, imported only by the folded lazy import in teacherDialogViews.jsx. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceStudentWorkFacts.js.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceStudentWorkFacts.js.json
+new file mode 100644
+index 0000000000..4291b2f4a2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceStudentWorkFacts.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"000fb43e66ddf831","at":"+1,16 (added)","box":"b","what":"PLANE-SPACE-9-STUDENT-WORK: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: reads the facts to show from the Response Inspector's model; imported only by PlaneSpaceStudentWork.jsx. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceStudentWorkMount.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceStudentWorkMount.jsx.json
+new file mode 100644
+index 0000000000..0ea73799d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceStudentWorkMount.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5e7f8764184955df","at":"+1,24 (added)","box":"b","what":"PLANE-SPACE-9-STUDENT-WORK: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: draws the section into the dialog's holder; reached only through the import() inside the dialog's switched helper. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/src/app/teacher/controls/teacherDialogViews.jsx b/src/app/teacher/controls/teacherDialogViews.jsx
+index 48c1d69919..9fd9ab2e83 100644
+--- a/src/app/teacher/controls/teacherDialogViews.jsx
++++ b/src/app/teacher/controls/teacherDialogViews.jsx
+@@ -8,6 +8,54 @@ import { contentVersionOf } from '../../../platform/assignments/assignmentConten
+ import { buildCurrentContentPortablePackage } from '../../../platform/assignments/currentContentPortableAssignment.js';
+ import { formatStudentName } from '../../../platform/studentName';
+ 
++// What a student built in Plane Space, above the scratchpad (tools/planeSpace/planeSpaceStudentWorkMount.jsx). Only
++// in a build with PLANE_SPACE on (functions/shared/learningDesignSwitches.mjs): while off this is null, and that
++// file and these lines are in no chunk. Two things keep a build with the switch off byte for byte what it was
++// (each measured, each first got wrong):
++//   - this file imports nothing for it. An import here, even one the off build never uses, changes a chunk. The
++//     code is asked for only once the dialog has drawn an empty holder, and draws itself into the holder.
++//   - the holder is not written into the dialog's own JSX, where a child that is never drawn still leaves a
++//     `false` behind. The dialog is drawn as it always was, and the holder is put between its heading and its
++//     scratchpad afterwards, in the one line that hands the drawn dialog back (the end of
++//     renderTeacherScratchpadDialog). What createTeacherDialogViews returns is the three names App takes, as before.
++// One holder for one answer: the same ref while the dialog shows the same answer, so the code is asked once.
++let planeSpaceStudentWorkHolder = null;
++const withPlaneSpaceStudentWork = globalThis.__PLANE_SPACE__
++  ? (shown, answer) => {
++    // `shown` is the backdrop holding the Dialog, whose children are its heading and its scratchpad.
++    const dialog = shown?.props?.children;
++    const parts = dialog?.props?.children;
++    if (!answer || !Array.isArray(parts) || parts.length !== 2) return shown;
++    const { studentId, assignmentId, questionIndex } = answer;
++    const key = `${studentId}|${assignmentId}|${questionIndex}`;
++    if (planeSpaceStudentWorkHolder?.key !== key) {
++      planeSpaceStudentWorkHolder = {
++        key,
++        ref: (node) => {
++          if (!node) return undefined;
++          let gone = false;
++          let remove = null;
++          import('../../../tools/planeSpace/planeSpaceStudentWorkMount.jsx').then((module) => {
++            if (!gone) remove = module.showPlaneSpaceStudentWork(node, { studentId, assignmentId, questionIndex });
++          }, () => {});
++          return () => { gone = true; remove?.(); };
++        },
++      };
++    }
++    const Backdrop = shown.type;
++    const Box = dialog.type;
++    return (
++      <Backdrop {...shown.props}>
++        <Box {...dialog.props}>
++          {parts[0]}
++          <div key={key} ref={planeSpaceStudentWorkHolder.ref} data-plane-space-student-work-holder="" />
++          {parts[1]}
++        </Box>
++      </Backdrop>
++    );
++  }
++  : null;
++
+ export function createTeacherDialogViews(
+   allStudents, setTeacherScratchpadDialog, teacherScratchpadDialog, teacherScratchpadLoading, exportJsonAssignment,
+   exportJsonCopied, deleteDialog, deleteEvidence, deleteClassroomAcknowledged, setDeleteClassroomAcknowledged,
+@@ -362,7 +410,7 @@ export function createTeacherDialogViews(
+ 
+   const renderTeacherScratchpadDialog = () => {
+     if (!teacherScratchpadDialog) return null;
+-    return (
++    const shown = (
+       <div
+         role="presentation"
+         onMouseDown={(event) => {
+@@ -480,6 +528,7 @@ export function createTeacherDialogViews(
+         </Dialog>
+       </div>
+     );
++    return globalThis.__PLANE_SPACE__ ? withPlaneSpaceStudentWork(shown, teacherScratchpadDialog) : shown;
+   };
+   return [renderDeleteAssignmentDialog, renderExportJsonDialog, renderTeacherScratchpadDialog];
+ }
+diff --git a/src/tools/planeSpace/PlaneSpaceStudentWork.jsx b/src/tools/planeSpace/PlaneSpaceStudentWork.jsx
+new file mode 100644
+index 0000000000..0f6542f3ef
+--- /dev/null
++++ b/src/tools/planeSpace/PlaneSpaceStudentWork.jsx
+@@ -0,0 +1,53 @@
++/*
++ * PLANE SPACE IN THE GRADEBOOK'S "VIEW STUDENT WORK".
++ *
++ * The button opens the student's scratchpad. A Plane Space answer is not on
++ * the scratchpad: it is the three planes the student built, or the moves the
++ * student made, and until this file a teacher met "No saved scratchpad" there
++ * and had to know to open the Response Inspector instead.
++ *
++ * This draws, above the scratchpad, what the Inspector already reads for the
++ * same question: the three equations and how the planes meet, or the system
++ * the student started from, each move with the equation it made, and the
++ * system it ended on (functions/shared/toolMath/planeSpace/planeSpaceView.mjs,
++ * through the inspectStudentResponse callable, which decides who may see it).
++ * It asks nothing of the student's device and holds no answer.
++ *
++ * For a question that is not Plane Space, for work not yet submitted, and when
++ * the request fails, it draws nothing: the scratchpad below is then the whole
++ * dialog, as before.
++ *
++ * Loaded only in a build with the Plane Space switch on
++ * (src/app/teacher/controls/teacherDialogViews.jsx); an off build has no
++ * chunk for it.
++ */
++import { useEffect, useState } from 'react';
++import { inspectStudentResponse } from '../../services/responseInspectorService.js';
++import { planeSpaceStudentWorkFacts } from './planeSpaceStudentWorkFacts.js';
++
++export default function PlaneSpaceStudentWork({ studentId, assignmentId, questionIndex }) {
++  const [facts, setFacts] = useState(null);
++  useEffect(() => {
++    let current = true;
++    setFacts(null);
++    inspectStudentResponse({ studentId, assignmentId, questionIndex })
++      .then((model) => { if (current) setFacts(planeSpaceStudentWorkFacts(model)); })
++      .catch(() => { if (current) setFacts(null); });
++    return () => { current = false; };
++  }, [studentId, assignmentId, questionIndex]);
++  if (!facts) return null;
++  return (
++    <section data-plane-space-student-work="" aria-labelledby="plane-space-student-work-title" style={{ padding: '18px 24px 0', textAlign: 'left', color: 'var(--mm-text-strong)' }}>
++      {/* A turn is moves made on a given system, not planes built. */}
++      <h3 id="plane-space-student-work-title" style={{ margin: 0 }}>{facts[0].label === 'Started from' ? 'What the student did' : 'What the student built'}</h3>
++      <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(0, max-content) minmax(0, 1fr)', gap: '6px 14px', margin: '10px 0 0', overflowWrap: 'anywhere' }}>
++        {facts.map((fact, index) => (
++          <div key={index} style={{ display: 'contents' }}>
++            <dt style={{ fontWeight: 700 }}>{fact.label}</dt>
++            <dd style={{ margin: 0, minWidth: 0 }}>{fact.value}</dd>
++          </div>
++        ))}
++      </dl>
++    </section>
++  );
++}
+diff --git a/src/tools/planeSpace/planeSpaceStudentWorkFacts.js b/src/tools/planeSpace/planeSpaceStudentWorkFacts.js
+new file mode 100644
+index 0000000000..ebb7d1ce5b
+--- /dev/null
++++ b/src/tools/planeSpace/planeSpaceStudentWorkFacts.js
+@@ -0,0 +1,16 @@
++/*
++ * What "View Student Work" shows of a Plane Space answer, read from the
++ * Response Inspector's model (PlaneSpaceStudentWork.jsx draws it). Pure, so a
++ * node test can hold it: tests/tools/planeSpaceStudentWork.test.mjs.
++ */
++const TOOL = 'planeSpace';
++const text = (value) => (typeof value === 'string' ? value : value === null || value === undefined ? '' : String(value));
++
++/** The facts to show, or null when this is not a Plane Space answer with something to show. */
++export const planeSpaceStudentWorkFacts = (model) => {
++  const view = model?.view;
++  if (!view || typeof view !== 'object') return null;
++  if (model?.question?.type !== TOOL && view.surface !== TOOL) return null;
++  const facts = (Array.isArray(view.facts) ? view.facts : []).filter((fact) => fact && typeof fact === 'object' && text(fact.label) && text(fact.value));
++  return facts.length ? facts.map((fact) => ({ label: text(fact.label), value: text(fact.value) })) : null;
++};
+diff --git a/src/tools/planeSpace/planeSpaceStudentWorkMount.jsx b/src/tools/planeSpace/planeSpaceStudentWorkMount.jsx
+new file mode 100644
+index 0000000000..ea6d1d9e08
+--- /dev/null
++++ b/src/tools/planeSpace/planeSpaceStudentWorkMount.jsx
+@@ -0,0 +1,24 @@
++import { createRoot } from 'react-dom/client';
++import PlaneSpaceStudentWork from './PlaneSpaceStudentWork.jsx';
++
++/*
++ * DRAWS "WHAT THE STUDENT BUILT" INTO THE HOLDER THE GRADEBOOK'S DIALOG GIVES IT.
++ *
++ * The dialog (src/app/teacher/controls/teacherDialogViews.jsx) may import
++ * nothing for Plane Space: an import there, even an unused one, changes a
++ * chunk of a build with the switch off. So it puts an empty holder between
++ * its heading and its scratchpad, asks for this file when the holder is on
++ * the page, and this file draws the section
++ * (./PlaneSpaceStudentWork.jsx) into it, as a small tree of its own. The
++ * section needs nothing from the app around it: it asks the server and uses
++ * the page's colours.
++ *
++ * Returns what takes it away again. The dialog calls that as React removes
++ * the holder, and React refuses to take one tree down while it is busy with
++ * another, so the taking down waits a moment.
++ */
++export const showPlaneSpaceStudentWork = (holder, { studentId, assignmentId, questionIndex }) => {
++  const root = createRoot(holder);
++  root.render(<PlaneSpaceStudentWork studentId={studentId} assignmentId={assignmentId} questionIndex={questionIndex} />);
++  return () => { setTimeout(() => root.unmount(), 0); };
++};
+diff --git a/tests/browser/teacherWorkflow/planeSpace.vite.config.mjs b/tests/browser/teacherWorkflow/planeSpace.vite.config.mjs
+new file mode 100644
+index 0000000000..a2f2cf152d
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/planeSpace.vite.config.mjs
+@@ -0,0 +1,18 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs, the real app with in-memory
++ * fakes) with the Plane Space build switch defined ON, for the browser check
++ * of what a teacher sees of a Plane Space answer
++ * (planeSpaceStudentWorkJourneys.mjs). Test only: the app's own vite.config.js
++ * defines the switch from functions/shared/learningDesignSwitches.mjs, which
++ * stays false (tests/platform/planeSpaceSwitch.test.mjs).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/planeSpace.vite.config.mjs --host 127.0.0.1 --port 5292 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__PLANE_SPACE__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-plane-space`,
++};
+diff --git a/tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs b/tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs
+new file mode 100644
+index 0000000000..2e4cae7de6
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs
+@@ -0,0 +1,258 @@
++// "VIEW STUDENT WORK" SHOWS WHAT A STUDENT BUILT IN PLANE SPACE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/planeSpace.vite.config.mjs --host 127.0.0.1 --port 5292 --strictPort &
++//   node tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs
++//
++//   (PLANE_SPACE_HARNESS_ORIGIN names another server; PLAYWRIGHT_MODULE and
++//   CHROMIUM_PATH as in journeys.mjs; SHOTS=<dir> keeps a picture of the dialog.)
++//
++// The harness must be the one with the Plane Space switch ON
++// (planeSpace.vite.config.mjs). On the plain harness the lesson's two Plane
++// Space questions are ordinary ones, and this journey stops at the student's
++// first question and says so.
++//
++// One journey on a 1366 x 768 laptop:
++//
++//   - the teacher pastes the 3x3 systems lesson and assigns it to Period 3;
++//   - Devon Mercer builds x = 1, y = 2, z = 3 in "Build it" and submits, then
++//     makes one move in "Turn the planes" and submits that (not yet right);
++//   - the teacher opens Grades, the lesson, Devon's details.
++//
++// What it holds, in the Gradebook's "View Student Work" dialog:
++//
++//   1. "Build it": a section headed "What the student built" lists Plane A,
++//      Plane B, Plane C with the three equations and says how the planes meet
++//      (one point). It is inside the dialog, above the scratchpad, no wider
++//      than the dialog or the screen, with nothing to scroll sideways. The
++//      scratchpad's own message is still below it, and Close still closes.
++//   2. "Turn the planes": the section is headed "What the student did" and
++//      lists "Started from" and "Move 1".
++//   3. A question that is not Plane Space: no such section, two seconds on,
++//      and the scratchpad as before.
++//   4. By keyboard alone: Enter on the button opens the dialog, the section
++//      comes, Escape closes it.
++//   5. No page error anywhere, and no console error but the harness's own.
++//
++// Any failed check throws: exit code 1.
++import assert from 'node:assert/strict';
++import { mkdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.PLANE_SPACE_HARNESS_ORIGIN || 'http://127.0.0.1:5292';
++const HARNESS = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const here = path.dirname(fileURLToPath(import.meta.url));
++const LESSON = readFileSync(path.resolve(here, '../../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json'), 'utf8');
++const LESSON_TITLE = /3×3 Systems/;
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const STUDENT_ID = '910004';
++const NO_SCRATCHPAD = 'No saved scratchpad is available for this question.';
++// The harness's own: callables and screens it does not stand in for, and the fonts it does not serve.
++const HARNESS_ONLY = /is not implemented in the harness|Weekly Path|status of 403/;
++
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const pageErrors = [];
++const consoleErrors = [];
++const ok = (label) => console.log(`ok   ${label}`);
++
++try {
++  // One browser profile: the harness keeps its school in this profile's storage, so the teacher and the student meet the same one.
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1, colorScheme: 'light', reducedMotion: 'reduce' });
++  // Nothing leaves the machine.
++  await context.route('**/*', (route) => {
++    const url = route.request().url();
++    if (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
++    return route.abort();
++  });
++  const open = async (query, who) => {
++    const page = await context.newPage();
++    page.on('pageerror', (error) => pageErrors.push(`${who}: ${error.message}`));
++    page.on('console', (message) => { if (message.type() === 'error' && !HARNESS_ONLY.test(message.text())) consoleErrors.push(`${who}: ${message.text().slice(0, 300)}`); });
++    // The first page waits for the harness to bundle the app.
++    await page.goto(`${HARNESS}?${query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    return page;
++  };
++  /** The student's record of one question of the lesson, as the harness's server saved it. */
++  const saved = (page, questionIndex) => page.evaluate(({ store, studentId, questionIndex: index, title }) => {
++    const rows = JSON.parse(localStorage.getItem(store) || '[]');
++    const lesson = rows.find(([docPath, doc]) => docPath.startsWith('assignments/') && new RegExp(title).test(doc.title || ''));
++    if (!lesson) return null;
++    return rows.find(([docPath]) => docPath === `grades/${studentId}`)?.[1]?.gradesByAssignment?.[lesson[0].split('/')[1]]?.[index] || null;
++  }, { store: STORE, studentId: STUDENT_ID, questionIndex, title: LESSON_TITLE.source });
++
++  // THE HARNESS'S GAP THIS JOURNEY FILLS. Production's ingestion stores, beside the record, the answer exactly as it was
++  // submitted (functions/gradingFunctions.js, grades/{id}/responseInspectionEvidence), and the facts the dialog lists
++  // are read from that (held against the real functions by tests/integration/planeSpaceServerGrading.test.mjs). The harness's server (fakeServer.js) builds the same evidence and does not store it, so the
++  // Inspector there falls back to the recorded parts, which hold no facts. This stores, for one question, what
++  // ingestion would have: the student's own saved answer, captured by the server's own function, keyed to the same try.
++  const keepEvidence = (page, questionIndex) => page.evaluate(async ({ studentId, questionIndex: index, title }) => {
++    const inspector = await import('/functions/shared/responseInspector.mjs');
++    const { buildToolResponse } = await import('/functions/shared/serverGrading/toolResponseContract.mjs');
++    const store = window.__mmHarnessStore;
++    const assignmentId = store.paths('assignments/').find((docPath) => new RegExp(title).test(store.get(docPath).title || '')).split('/')[1];
++    const question = store.get(`assignments/${assignmentId}`).sections.flatMap((section) => section.questions)[index];
++    const record = store.get(`grades/${studentId}`).gradesByAssignment[assignmentId][index];
++    const response = buildToolResponse({ question, toolId: question.type, work: JSON.parse(record.lastResponseKey) });
++    const evidence = inspector.captureAutomaticGradingEvidence({ response, grading: { isCorrect: record.status === 'correct', parts: record.partGrades }, question, submittedAt: record.lastAttemptAt, source: 'ordinarySubmission' });
++    store.set(`grades/${studentId}/responseInspectionEvidence/${inspector.responseInspectionEvidenceDocumentId({ assignmentId, questionIndex: index })}`, {
++      assignmentId, questionIndex: index, submissionId: record.lastSubmissionId, variantIndex: record.variantIndex ?? 0, totalAttempts: record.totalAttempts, evidence,
++    });
++  }, { studentId: STUDENT_ID, questionIndex, title: LESSON_TITLE.source });
++
++  // ---- The teacher pastes the lesson and assigns it to Period 3.
++  let teacher = await open('reset=1&server=1', 'teacher');
++  await teacher.addInitScript((lesson) => { navigator.clipboard.readText = async () => lesson; }, LESSON);
++  await teacher.evaluate((lesson) => { navigator.clipboard.readText = async () => lesson; }, LESSON);
++  await teacher.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await teacher.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first().click();
++  const creator = teacher.locator('details', { has: teacher.locator('summary', { hasText: 'Create and Assign' }) }).first();
++  await creator.locator('summary').first().waitFor({ timeout: 20000 });
++  if (!(await creator.evaluate((node) => node.open))) await creator.locator('summary').first().click();
++  await creator.getByRole('button', { name: /Paste AI Assignment/ }).click();
++  const review = teacher.getByRole('dialog').filter({ hasText: 'Review assignment' }).first();
++  await review.waitFor({ timeout: 30000 });
++  await review.getByText('Algebra II — Period 3', { exact: true }).click();
++  await review.getByRole('button', { name: /Create & Assign/ }).click();
++  await teacher.waitForFunction(({ store, title }) => JSON.parse(localStorage.getItem(store) || '[]')
++    .some(([docPath, doc]) => docPath.startsWith('assignments/') && new RegExp(title).test(doc.title || '') && (doc.assignedClassIds || []).length > 0), { store: STORE, title: LESSON_TITLE.source }, { timeout: 30000 });
++  await review.waitFor({ state: 'hidden', timeout: 30000 });
++  await teacher.close();
++  ok('the lesson is assigned to Period 3');
++
++  // ---- Devon answers the two Plane Space questions.
++  const student = await open(`as=student&studentId=${STUDENT_ID}&classic=1&server=1`, 'student');
++  await student.locator('.mm-student-nav').getByText('Assignments').first().click();
++  await student.getByText(/^Upcoming · /).first().click();
++  await student.locator('article, li, tr, section').filter({ hasText: LESSON_TITLE }).last().getByRole('button', { name: 'Start' }).click();
++  const questions = student.locator('.mathmaster-assignment-unified-nav select').first();
++  const tool = student.locator('.mm-plane-space');
++  const press = async (selector, times = 1) => { for (let n = 0; n < times; n += 1) await tool.locator(selector).click(); };
++  const planes = async () => JSON.parse(await tool.getAttribute('data-plane-space-planes'));
++
++  await questions.selectOption({ label: 'Classwork Q1' });
++  const isPlaneSpace = await tool.locator('canvas').first().waitFor({ timeout: 30000 }).then(() => true, () => false);
++  assert.ok(isPlaneSpace, `Classwork question 1 is not a Plane Space question on ${ORIGIN}: this journey needs the harness with the switch on (planeSpace.vite.config.mjs)`);
++  // Build it: from three stacked floors (z = -3, z = 0, z = 3) to x = 1, y = 2, z = 3. z cannot leave a plane before another letter is in it.
++  await press('[data-plane-space-choose="A"]');
++  await press('[data-plane-space-stepper="x"] [data-step="up"]');
++  await press('[data-plane-space-stepper="z"] [data-step="down"]');
++  await press('[data-plane-space-stepper="d"] [data-step="up"]', 4);
++  await press('[data-plane-space-choose="B"]');
++  await press('[data-plane-space-stepper="y"] [data-step="up"]');
++  await press('[data-plane-space-stepper="z"] [data-step="down"]');
++  await press('[data-plane-space-stepper="d"] [data-step="up"]', 2);
++  assert.deepEqual(await planes(), [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]], 'the student built x = 1, y = 2, z = 3');
++  await press('[data-plane-space-submit]');
++  await assert.doesNotReject(student.waitForFunction(({ store }) => /\\"planes\\":\[\[1,0,0,1\]/.test(localStorage.getItem(store) || ''), { store: STORE }, { timeout: 30000 }), 'the Build it answer was saved');
++  assert.equal((await saved(student, 2))?.status, 'correct', 'the Build it answer was marked correct');
++  await keepEvidence(student, 2);
++
++  // Turn the planes: one legal move (A − 2C), submitted before it is right.
++  await questions.selectOption({ label: 'Practice Q4' });
++  await student.locator('.mm-plane-space[data-plane-space-mode="turn"] canvas').first().waitFor({ timeout: 30000 });
++  await press('[data-plane-space-choose="A"]');
++  await press('[data-plane-space-partner="C"]');
++  await press('[data-plane-space-dial="down"]', 2);
++  await press('[data-plane-space-lock]');
++  assert.equal(await tool.getAttribute('data-plane-space-moves'), '1', 'the student made one move');
++  await press('[data-plane-space-submit]');
++  await assert.doesNotReject(student.waitForFunction(({ store }) => /\\"moves\\":\[\{/.test(localStorage.getItem(store) || ''), { store: STORE }, { timeout: 30000 }), 'the Turn the planes answer was saved');
++  assert.equal((await saved(student, 8))?.attemptCount, 1, 'the unfinished Turn the planes answer was recorded as a try');
++  await keepEvidence(student, 8);
++  await student.close();
++  ok('the student submitted Build it (x = 1, y = 2, z = 3) and one move of Turn the planes');
++
++  // ---- The teacher opens the Gradebook on Devon's work.
++  teacher = await open('server=1', 'teacher');
++  await teacher.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await teacher.locator('nav, aside').getByRole('button', { name: /Grades$/ }).first().click();
++  await teacher.getByRole('group', { name: 'Classes' }).getByRole('button', { name: /Algebra II — Period 3/ }).click();
++  const lessons = teacher.getByLabel('Gradebook assignment');
++  await lessons.selectOption({ label: await lessons.evaluate((select, title) => [...select.options].find((option) => new RegExp(title).test(option.text))?.text, LESSON_TITLE.source) });
++  await teacher.locator('tr', { hasText: 'Mercer, Devon' }).getByRole('button', { name: 'Details' }).click();
++  /** The "View Student Work" button of one question's card, by the card's own heading. */
++  const viewWork = (number, kind) => teacher.getByText(new RegExp(`^Question ${number} · ${kind}`)).first().locator('xpath=following::button[normalize-space()="View Student Work"][1]');
++  const dialog = teacher.getByRole('dialog').filter({ has: teacher.getByRole('button', { name: 'Close', exact: true }) }).last();
++  const section = dialog.locator('[data-plane-space-student-work]');
++  const facts = () => section.locator('dl').evaluate((list) => Object.fromEntries([...list.querySelectorAll('dt')].map((term) => [term.textContent.trim(), term.nextElementSibling?.tagName === 'DD' ? term.nextElementSibling.textContent.trim() : null])));
++  const close = async () => { await dialog.getByRole('button', { name: 'Close', exact: true }).click(); await dialog.waitFor({ state: 'hidden', timeout: 10000 }); };
++
++  // 1. Build it.
++  await viewWork(3, 'planeSpace').click();
++  const opened = Date.now();
++  await section.waitFor({ timeout: 15000 });
++  const appearedAfter = Date.now() - opened;
++  assert.equal((await section.getByRole('heading').innerText()).trim(), 'What the student built');
++  const built = await facts();
++  assert.equal(built['Plane A'], 'x = 1');
++  assert.equal(built['Plane B'], 'y = 2');
++  assert.equal(built['Plane C'], 'z = 3');
++  assert.match(built['How the planes meet'] || '', /one point/i);
++  await dialog.getByText(NO_SCRATCHPAD).waitFor({ timeout: 15000 });
++  const fit = await section.evaluate((node, message) => {
++    const box = (element) => { const rect = element.getBoundingClientRect(); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }; };
++    const scratchpad = [...node.closest('[role="dialog"]').querySelectorAll('*')].filter((element) => element.textContent.trim() === message).pop();
++    return {
++      section: box(node), dialog: box(node.closest('[role="dialog"]')), scratchpad: box(scratchpad),
++      scrollWidth: node.scrollWidth, clientWidth: node.clientWidth,
++      dialogSideways: node.closest('[role="dialog"]').scrollWidth - node.closest('[role="dialog"]').clientWidth,
++      pageSideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, screen: window.innerWidth,
++    };
++  }, NO_SCRATCHPAD);
++  assert.ok(fit.section.left >= fit.dialog.left && fit.section.right <= fit.dialog.right, `the section is inside the dialog: ${JSON.stringify(fit)}`);
++  assert.ok(fit.section.left >= 0 && fit.section.right <= fit.screen && fit.screen === 1366, `the section is inside the 1366 px screen: ${JSON.stringify(fit)}`);
++  assert.ok(fit.scrollWidth <= fit.clientWidth, `nothing in the section scrolls sideways: ${fit.scrollWidth} > ${fit.clientWidth}`);
++  assert.ok(fit.dialogSideways <= 0, `the dialog does not scroll sideways: ${fit.dialogSideways}`);
++  assert.ok(fit.pageSideways <= 0, `the page does not scroll sideways: ${fit.pageSideways}`);
++  assert.ok(fit.section.bottom <= fit.scratchpad.top, `the section is above the scratchpad: ${JSON.stringify(fit)}`);
++  if (SHOTS) await teacher.screenshot({ path: path.join(SHOTS, 'plane-space-student-work-build.png') });
++  await close();
++  ok(`Build it: the three planes and how they meet, above the scratchpad, inside the dialog (shown ${appearedAfter} ms after the click)`);
++
++  // 2. Turn the planes.
++  await viewWork(9, 'planeSpace').click();
++  await section.waitFor({ timeout: 15000 });
++  const turned = await facts();
++  assert.equal((await section.getByRole('heading').innerText()).trim(), 'What the student did');
++  assert.ok(turned['Started from'], `"Started from" is listed: ${JSON.stringify(turned)}`);
++  assert.ok(turned['Move 1'], `"Move 1" is listed: ${JSON.stringify(turned)}`);
++  if (SHOTS) await teacher.screenshot({ path: path.join(SHOTS, 'plane-space-student-work-turn.png') });
++  await close();
++  ok('Turn the planes: where the student started and the move made');
++
++  // 3. A question that is not Plane Space keeps the dialog it had.
++  await viewWork(1, 'systemsWorkspace').click();
++  await dialog.getByText(NO_SCRATCHPAD).waitFor({ timeout: 15000 });
++  await teacher.waitForTimeout(2000);
++  assert.equal(await teacher.locator('[data-plane-space-student-work]').count(), 0, 'no Plane Space section on another kind of question');
++  assert.ok(await dialog.getByText(NO_SCRATCHPAD).isVisible(), 'the scratchpad area is still there');
++  await close();
++  ok('another kind of question: the scratchpad alone, as before');
++
++  // 4. By keyboard alone.
++  await viewWork(3, 'planeSpace').focus();
++  await teacher.keyboard.press('Enter');
++  await section.waitFor({ timeout: 15000 });
++  assert.ok(await dialog.isVisible(), 'Enter on the button opened the dialog');
++  assert.ok(await dialog.evaluate((node) => node.contains(document.activeElement)), 'focus is inside the dialog');
++  await teacher.keyboard.press('Escape');
++  await dialog.waitFor({ state: 'hidden', timeout: 10000 });
++  assert.equal(await teacher.getByRole('dialog').count(), 0, 'Escape closed the dialog');
++  ok('by keyboard: Enter opens, Escape closes');
++
++  // 5.
++  assert.deepEqual(pageErrors, [], 'no page error');
++  assert.deepEqual(consoleErrors, [], 'no console error but the harness\'s own');
++  ok('no page error, and no console error but the harness\'s own');
++} finally {
++  await browser.close();
++}
++console.log('\n"View Student Work" shows what the student built in Plane Space, above the scratchpad, and leaves other questions alone.');
+diff --git a/tests/integration/planeSpaceServerGrading.test.mjs b/tests/integration/planeSpaceServerGrading.test.mjs
+index 94042b3977..1d7f76a853 100644
+--- a/tests/integration/planeSpaceServerGrading.test.mjs
++++ b/tests/integration/planeSpaceServerGrading.test.mjs
+@@ -34,7 +34,8 @@ process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
+ process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
+ globalThis.__PLANE_SPACE__ = true;
+ 
+-const { CLASS_ID, db, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
++const { CLASS_ID, db, fns, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teacherRequest, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
++const { planeSpaceStudentWorkFacts } = await import('../../src/tools/planeSpace/planeSpaceStudentWorkFacts.js');
+ const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
+ const { PLANE_SPACE_ASSIGNMENT_ID: ASSIGNMENT_ID, planeSpaceAssignment, BUILD_START, TURN_SYSTEM } = await import('./support/planeSpaceFixture.mjs');
+ 
+@@ -147,3 +148,48 @@ test('a wrong try can be followed by a right one, and the right one stands', asy
+   const second = await submit(studentId, 1, { moves: EIGHT }, { attempts: Number(first.record.totalAttempts) || 1 });
+   assert.equal(second.record.status, 'correct', JSON.stringify(second.record));
+ });
++
++/*
++ * View Student Work (the owner's yes, Q722). The Gradebook's dialog asks the real inspectStudentResponse
++ * callable, as this student's teacher, and shows what planeSpaceStudentWorkFacts makes of the answer the
++ * real grading function stored. Nothing here is a stand-in for either function.
++ */
++const studentWork = async (studentId, questionIndex) => planeSpaceStudentWorkFacts(
++  await fns.inspectStudentResponse.run(teacherRequest({ studentId, assignmentId: ASSIGNMENT_ID, questionIndex })),
++);
++
++test('View Student Work: a teacher is shown the three planes a student built, right or wrong', async () => {
++  const right = await student();
++  await submit(right, 0, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] });
++  const shown = await studentWork(right, 0);
++  assert.deepEqual(shown.slice(0, 3), [
++    { label: 'Plane A', value: 'x = 1' },
++    { label: 'Plane B', value: 'y = 2' },
++    { label: 'Plane C', value: 'z = 3' },
++  ]);
++  assert.equal(shown[3].label, 'How the planes meet');
++  assert.match(shown[3].value, /one point/);
++
++  const wrong = await student();
++  await submit(wrong, 0, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [1, 1, 0, 3]] });
++  const seen = await studentWork(wrong, 0);
++  assert.deepEqual(seen[2], { label: 'Plane C', value: 'x + y = 3' });
++  assert.match(seen[3].value, /whole line/);
++});
++
++test('View Student Work: a teacher is shown where a turn started, every move, and where it ended', async () => {
++  const studentId = await student();
++  await submit(studentId, 1, { moves: EIGHT });
++  const shown = await studentWork(studentId, 1);
++  assert.equal(shown[0].label, 'Started from');
++  assert.deepEqual(shown.slice(1, 9).map((fact) => fact.label), [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Move ${n}`));
++  assert.match(shown[1].value, /which makes A:/);
++  assert.ok(shown.length >= 10, 'the system it ended on follows the eight moves');
++});
++
++test('View Student Work: nothing is shown before the student has submitted', async () => {
++  const studentId = await student();
++  const untouched = await fns.inspectStudentResponse.run(teacherRequest({ studentId, assignmentId: ASSIGNMENT_ID, questionIndex: 0 })).catch((error) => ({ refused: error.code || String(error) }));
++  // Whether the callable answers with an empty view or refuses, the dialog draws nothing of the tool's.
++  assert.equal(planeSpaceStudentWorkFacts(untouched), null);
++});
+diff --git a/tests/platform/planeSpaceStudentWork.test.mjs b/tests/platform/planeSpaceStudentWork.test.mjs
+new file mode 100644
+index 0000000000..70c9c98679
+--- /dev/null
++++ b/tests/platform/planeSpaceStudentWork.test.mjs
+@@ -0,0 +1,103 @@
++/*
++ * PLANE SPACE IN THE GRADEBOOK'S "VIEW STUDENT WORK" (the owner's yes, Q722).
++ *
++ * The button opened the scratchpad alone, so a teacher met "No saved
++ * scratchpad" for an answer that is three planes or a list of moves. Now the
++ * same dialog shows what the student built, read from the Response Inspector's
++ * own model. Held here:
++ *   - a build is shown as its three equations and how the planes meet, a turn
++ *     as where it started, each move and where it ended, from the very view the
++ *     server builds for the Inspector;
++ *   - a question that is not Plane Space, an answer not yet submitted and a
++ *     model that is not one show nothing, so the scratchpad is the whole dialog;
++ *   - the dialog mounts it only in a build with the switch on, lazily, so an
++ *     off build has no chunk for it and no line of it.
++ * tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs presses the
++ * real button.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__PLANE_SPACE__ = true;
++
++const { buildResponseView } = await import('../../functions/shared/responseInspectorView.mjs');
++const { planeSpaceGrader } = await import('../../functions/shared/serverGrading/tools/planeSpace.mjs');
++const { gradeToolCheck } = await import('../../src/tools/shared/sharedToolGrading.js');
++const { planeSpaceStudentWorkFacts } = await import('../../src/tools/planeSpace/planeSpaceStudentWorkFacts.js');
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++const BUILD = { questionId: 'b', type: 'planeSpace', toolId: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] }, prompt: 'Tilt the planes until all three meet in exactly one point.' };
++const TURN = { questionId: 't', type: 'planeSpace', toolId: 'planeSpace', mode: 'turn', system: { A: [1, 1, 1, 6], B: [2, -1, 1, 3], C: [1, 2, -1, 2] }, prompt: 'Turn the planes until each is a flat wall.' };
++
++// The Inspector's model, as far as this reads it: the question's type and the server's view of the response.
++const modelOf = (question, work) => {
++  const result = gradeToolCheck(planeSpaceGrader(), question, work);
++  return { question: { type: question.type }, view: buildResponseView({ question, response: result.toolResponse, result }) };
++};
++
++test('a build is shown as its three equations and how the planes meet', () => {
++  const facts = planeSpaceStudentWorkFacts(modelOf(BUILD, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] }));
++  assert.deepEqual(facts.slice(0, 3), [
++    { label: 'Plane A', value: 'x = 1' },
++    { label: 'Plane B', value: 'y = 2' },
++    { label: 'Plane C', value: 'z = 3' },
++  ]);
++  assert.equal(facts[3].label, 'How the planes meet');
++  assert.match(facts[3].value, /one point/);
++});
++
++test('a turn is shown as where it started, each move, and where it ended', () => {
++  const facts = planeSpaceStudentWorkFacts(modelOf(TURN, { moves: [{ type: 'add', target: 1, source: 0, k: -2 }] }));
++  assert.equal(facts[0].label, 'Started from');
++  assert.equal(facts[1].label, 'Move 1');
++  assert.match(facts[1].value, /which makes B:/);
++  assert.ok(facts.length >= 3, 'the system it ended on follows the moves');
++});
++
++test('nothing is shown for a question that is not Plane Space, or with nothing to show', () => {
++  const plane = modelOf(BUILD, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] });
++  // Another tool's facts are not this dialog's to show: the Inspector shows them.
++  assert.equal(planeSpaceStudentWorkFacts({ question: { type: 'coordinatePlane' }, view: { ...plane.view, surface: 'coordinatePlane' } }), null);
++  // Not yet submitted: the server's view has no facts.
++  assert.equal(planeSpaceStudentWorkFacts({ question: { type: 'planeSpace' }, view: { surface: 'planeSpace', facts: [] } }), null);
++  for (const model of [null, undefined, {}, { view: null }, { question: { type: 'planeSpace' } }, { question: { type: 'planeSpace' }, view: { facts: 'x' } }, { question: { type: 'planeSpace' }, view: { facts: [null, { label: '', value: 'x' }, { label: 'x', value: '' }] } }]) {
++    assert.equal(planeSpaceStudentWorkFacts(model), null);
++  }
++});
++
++test('a fact that is not text is written as text, and nothing else of the model is passed on', () => {
++  const facts = planeSpaceStudentWorkFacts({ question: { type: 'planeSpace' }, view: { facts: [{ label: 'Moves', value: 3, secret: 'x' }] } });
++  assert.deepEqual(facts, [{ label: 'Moves', value: '3' }]);
++});
++
++test('the dialog draws it only in a build with the switch on, and is otherwise exactly what it was', () => {
++  const dialog = read('src/app/teacher/controls/teacherDialogViews.jsx');
++  // The dialog names one file, once in its note and once in the import() it makes when its holder is on the page.
++  assert.equal(dialog.split('planeSpaceStudentWorkMount.jsx').length - 1, 2);
++  assert.match(dialog, /const withPlaneSpaceStudentWork = globalThis\.__PLANE_SPACE__\s*\? \(shown, answer\) => \{/);
++  assert.match(dialog, /import\('\.\.\/\.\.\/\.\.\/tools\/planeSpace\/planeSpaceStudentWorkMount\.jsx'\)\.then\(/);
++  // No import line for it at all. An unused import is not dropped whole by the build: `import { lazy } from
++  // 'react'` left 94 bytes in one teacher chunk of an off build, and an import of the app's own on-demand helper
++  // moved that helper into a chunk of its own (both measured, both taken out).
++  assert.doesNotMatch(dialog, /^import .*planeSpace/im);
++  assert.doesNotMatch(dialog, /from 'react'|onDemandCode/);
++  // The switch is read where the drawn dialog is handed back, and nowhere inside the dialog's own JSX: there a
++  // child that is never drawn still leaves a `false` in the off build (measured: 3 bytes).
++  assert.match(dialog, /\n {4}return globalThis\.__PLANE_SPACE__ \? withPlaneSpaceStudentWork\(shown, teacherScratchpadDialog\) : shown;\n {2}\};\n/);
++  assert.equal(dialog.split('globalThis.__PLANE_SPACE__').length - 1, 2, 'read twice: the folded helper, and the hand-back');
++  // What the factory returns is still the three names App takes, by position (tests/platform/helpers/appScreens.mjs).
++  assert.match(dialog, /\n {2}return \[renderDeleteAssignmentDialog, renderExportJsonDialog, renderTeacherScratchpadDialog\];\n\}\n$/);
++  // It is given the three things the scratchpad was opened with, and nothing else of the student's.
++  assert.match(dialog, /module\.showPlaneSpaceStudentWork\(node, \{ studentId, assignmentId, questionIndex \}\)/);
++  const mount = read('src/tools/planeSpace/planeSpaceStudentWorkMount.jsx');
++  assert.match(mount, /<PlaneSpaceStudentWork studentId=\{studentId\} assignmentId=\{assignmentId\} questionIndex=\{questionIndex\} \/>/);
++  assert.match(mount, /root\.unmount\(\)/, 'what it drew is taken away with the dialog');
++});
++
++test('it asks the server, which decides who may see the answer, and reads no student document itself', () => {
++  const component = read('src/tools/planeSpace/PlaneSpaceStudentWork.jsx');
++  assert.match(component, /inspectStudentResponse\(\{ studentId, assignmentId, questionIndex \}\)/);
++  assert.doesNotMatch(component, /firebase\/firestore|getDoc|localStorage/);
++});
+-- 
+2.43.0
+

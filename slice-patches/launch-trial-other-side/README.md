@@ -51,7 +51,7 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 
 **Order: by file name, as `LC_ALL=C ls` gives it** (18 before 18b, 33 before 33b).
 
-**The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 49: the new student view's groups 5 to 9, and moving examples and notes**, all off; the first does not wait for it.
+**The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 52: the new student view's groups 5 to 9, moving examples and notes, and Plane Space's student work**, all off; the first does not wait for it.
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
@@ -71,6 +71,9 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 | `47-MOVING-NOTES-WHO-FINISHED` | `7eafdad2d139735825a95d060d219ffcfcb6d7c043c5f8c5ae6b27bb3e3486b9` | `c33359712bbc` | moving examples and notes lane, `53ed41c4d7a2`; off; Q726, Q727, Q729, Q730; audit four TAKE | `AssignmentHub.jsx` imports, two test lists, ledger records |
 | `48-MOVING-NOTES-WATCH-COUNTS-AS-HELP` | `71950d120bd7a11f81a47399c57a1f5902e078e579c6a8f02f58d46c0099adc5` | `eca7127c5f63` | moving examples and notes lane, `d650b38f5285`; off; Q726, Q727, Q729, Q730; audit four TAKE | `QuestionEngine.jsx`'s ledger records |
 | `49-Ledger-joined-record-for-47` | `10dc609cc236b5f69c3302d1fdb4f7e4bbdc64cdaf963ff15b3e99edf1261d97` | `e8cce7e568fe` | this lane's, records only | one record |
+| `50-PLANE-SPACE-9-STUDENT-WORK` | `086d56e75eda18d18c181f800ca6d09e45662482fc1bf58ce3112d0059814018` | `52743c10f897` | Plane Space lane, unchanged; off; Q722; audit ten TAKE | nothing |
+| `51-PLANE-SPACE-10-WORDS` | `0cdc663c734e69b39d0ebb97ef38d3764c6167218b2da7ef720a803daf4047f1` | `32227b04b2a8` | Plane Space lane, unchanged; off; Q226; audit eleven TAKE | nothing |
+| `52-PLANE-SPACE-11-STUDENT-WORK-OWED` | `ae5999a7e881f8ba7187438b17b1927eff14ad3b382889a430ef831c1e8c3547` | `179929fa1614` | Plane Space lane, unchanged; off; owed to 50; audit ten TAKE | nothing |
 
 **47 adds a server function, `getClassNotesProgress`: functions must be released with the website or before it.** It refuses while its switch is off.
 

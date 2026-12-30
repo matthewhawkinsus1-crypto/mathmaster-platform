@@ -1,0 +1,266 @@
+From 9f13102aaf7c2895533990b5b76242a9cf332f0c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:06:29 +0000
+Subject: [PATCH] PLANE-SPACE-11-STUDENT-WORK-OWED: the dialog says when the
+ planes could not be opened, and a test draws it
+
+Two things the grading audit of patch 9 named as owed before the Plane
+Space switch goes on.
+
+When the server could not be asked, the section drew nothing and the
+teacher read "No saved scratchpad" over an answer that may be there.
+It now says that what the student built could not be opened, and to
+close and try again. It cannot know then whether the question is Plane
+Space, so the words say "if".
+
+No workflow saw the section leave the dialog: with one number changed
+in the helper that places the holder, every platform test stayed green.
+tests/platform/planeSpaceStudentWorkDrawn.test.mjs now draws the real
+dialog in node, switch on and switch off, and finds the holder between
+the heading and the scratchpad; with that number changed it fails. The
+browser journey gains the step where the server cannot be asked.
+
+Only in a build with the switch on; the switch stays off, and no
+existing file of the app is touched.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../switch-ledger/notes/build-plane-space.md  |  4 +
+ .../planeSpace/PlaneSpaceStudentWork.jsx.json |  2 +-
+ .../planeSpace/PlaneSpaceStudentWork.jsx      | 22 ++++-
+ .../planeSpaceStudentWorkJourneys.mjs         | 35 ++++++-
+ .../helpers/planeSpaceInspectorStandIn.mjs    |  3 +
+ .../planeSpaceStudentWorkDrawn.test.mjs       | 94 +++++++++++++++++++
+ 6 files changed, 154 insertions(+), 6 deletions(-)
+ create mode 100644 tests/platform/helpers/planeSpaceInspectorStandIn.mjs
+ create mode 100644 tests/platform/planeSpaceStudentWorkDrawn.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index bcec7e56ca..adc05589aa 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -65,3 +65,7 @@ The Gradebook's View Student Work dialog (`src/app/teacher/controls/teacherDialo
+ ## PLANE-SPACE-10-WORDS (the owner, Q226)
+ 
+ Seven hunks in two files the tool already owned, all box b: `planeSitsWords` in `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (where one plane sits in the box, in words), and its three uses in `src/tools/planeSpace/PlaneSpace.jsx`. Both files reach a browser only through the tool's switched loader, so every file of an off build is still the base's. `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` stays `false`: only the note above it is reworded. Lifting it is a later patch, after the screen audit has judged these words.
++
++## PLANE-SPACE-11-STUDENT-WORK-OWED (owed to the grading audit of patch 9)
++
++`src/tools/planeSpace/PlaneSpaceStudentWork.jsx`, a file patch 9 added, box b: when the `inspectStudentResponse` call fails the section now says the planes could not be opened, where it drew nothing. The file is reached only through the `import()` inside the dialog's switched helper, so an off build has no line of it; the off build is again the base's, byte for byte. No existing file of the app is touched. The rest of the patch is tests: `tests/platform/planeSpaceStudentWorkDrawn.test.mjs` draws the real dialog in node with the switch on and off, so the platform suite goes red if the holder leaves the drawn dialog.
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpaceStudentWork.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpaceStudentWork.jsx.json
+index 3cdc2b1766..3afe637ac2 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpaceStudentWork.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpaceStudentWork.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c8536e0df2bbcf93","at":"+1,53 (added)","box":"b","what":"PLANE-SPACE-9-STUDENT-WORK: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the section the Gradebook's View Student Work dialog draws for a Plane Space answer, imported only by the folded lazy import in teacherDialogViews.jsx. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"2528d11aea4c3538","at":"+1,67 (added)","box":"b","what":"PLANE-SPACE-11-STUDENT-WORK-OWED: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The Plane Space student-work section says when the server could not be asked, in place of drawing nothing; the file is still reached only through the dialog's switched import(). Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/src/tools/planeSpace/PlaneSpaceStudentWork.jsx b/src/tools/planeSpace/PlaneSpaceStudentWork.jsx
+index 0f6542f3ef..80bf6e610a 100644
+--- a/src/tools/planeSpace/PlaneSpaceStudentWork.jsx
++++ b/src/tools/planeSpace/PlaneSpaceStudentWork.jsx
+@@ -13,9 +13,13 @@
+  * through the inspectStudentResponse callable, which decides who may see it).
+  * It asks nothing of the student's device and holds no answer.
+  *
+- * For a question that is not Plane Space, for work not yet submitted, and when
+- * the request fails, it draws nothing: the scratchpad below is then the whole
+- * dialog, as before.
++ * For a question that is not Plane Space, and for work not yet submitted, it
++ * draws nothing: the scratchpad below is then the whole dialog, as before.
++ *
++ * When the server cannot be asked it says so. The scratchpad below would
++ * otherwise read "No saved scratchpad" over an answer that may well be there
++ * (the grading audit of patch 9). This file cannot know then whether the
++ * question is Plane Space, so the words say "if".
+  *
+  * Loaded only in a build with the Plane Space switch on
+  * (src/app/teacher/controls/teacherDialogViews.jsx); an off build has no
+@@ -25,17 +29,27 @@ import { useEffect, useState } from 'react';
+ import { inspectStudentResponse } from '../../services/responseInspectorService.js';
+ import { planeSpaceStudentWorkFacts } from './planeSpaceStudentWorkFacts.js';
+ 
++export const PLANE_SPACE_STUDENT_WORK_NOT_OPENED = 'If this is a Plane Space question, what the student built could not be opened, so it is not known whether the student built anything. Close this and try again.';
++
+ export default function PlaneSpaceStudentWork({ studentId, assignmentId, questionIndex }) {
++  // null: nothing to show (yet, or at all). 'failed': the server could not be asked. Otherwise the facts.
+   const [facts, setFacts] = useState(null);
+   useEffect(() => {
+     let current = true;
+     setFacts(null);
+     inspectStudentResponse({ studentId, assignmentId, questionIndex })
+       .then((model) => { if (current) setFacts(planeSpaceStudentWorkFacts(model)); })
+-      .catch(() => { if (current) setFacts(null); });
++      .catch(() => { if (current) setFacts('failed'); });
+     return () => { current = false; };
+   }, [studentId, assignmentId, questionIndex]);
+   if (!facts) return null;
++  if (facts === 'failed') {
++    return (
++      <p data-plane-space-student-work-not-opened="" role="status" style={{ margin: 0, padding: '18px 24px 0', textAlign: 'left', color: 'var(--mm-text-strong)', lineHeight: 1.55 }}>
++        {PLANE_SPACE_STUDENT_WORK_NOT_OPENED}
++      </p>
++    );
++  }
+   return (
+     <section data-plane-space-student-work="" aria-labelledby="plane-space-student-work-title" style={{ padding: '18px 24px 0', textAlign: 'left', color: 'var(--mm-text-strong)' }}>
+       {/* A turn is moves made on a given system, not planes built. */}
+diff --git a/tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs b/tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs
+index 2e4cae7de6..78f24c9cfb 100644
+--- a/tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs
++++ b/tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs
+@@ -248,7 +248,40 @@ try {
+   assert.equal(await teacher.getByRole('dialog').count(), 0, 'Escape closed the dialog');
+   ok('by keyboard: Enter opens, Escape closes');
+ 
+-  // 5.
++  // 5. The server cannot be asked (owed to the grading audit of patch 9): the teacher is told, above the scratchpad's
++  // own "No saved scratchpad", and is not left to read that line as the whole truth. The harness's server is made to
++  // miss the assignment once, on its next read of it, which is the inspector's.
++  await teacher.evaluate((title) => {
++    const store = window.__mmHarnessStore;
++    const assignmentPath = store.paths('assignments/').find((docPath) => new RegExp(title).test(store.get(docPath).title || ''));
++    const get = store.get;
++    store.get = (docPath) => {
++      if (docPath !== assignmentPath) return get(docPath);
++      store.get = get;
++      return null;
++    };
++  }, LESSON_TITLE.source);
++  await viewWork(3, 'planeSpace').click();
++  const notOpened = dialog.locator('[data-plane-space-student-work-not-opened]');
++  await notOpened.waitFor({ timeout: 15000 });
++  assert.match(await notOpened.innerText(), /^If this is a Plane Space question, what the student built could not be opened/);
++  assert.equal(await notOpened.getAttribute('role'), 'status');
++  assert.equal(await section.count(), 0, 'no list of planes when the server could not be asked');
++  const placed = await teacher.evaluate(() => {
++    const note = document.querySelector('[data-plane-space-student-work-not-opened]').getBoundingClientRect();
++    const box = document.querySelector('[data-plane-space-student-work-holder]').parentElement.getBoundingClientRect();
++    return { note: { left: note.left, right: note.right, bottom: note.bottom }, box: { left: box.left, right: box.right }, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
++  });
++  assert.ok(placed.note.left >= placed.box.left && placed.note.right <= placed.box.right && placed.sideways <= 0, `the note is inside the dialog: ${JSON.stringify(placed)}`);
++  await close();
++  // Opened again, the server answers and the planes are there.
++  await viewWork(3, 'planeSpace').click();
++  await section.waitFor({ timeout: 15000 });
++  assert.equal(await notOpened.count(), 0);
++  await close();
++  ok('the server cannot be asked: the dialog says the planes could not be opened; opened again, they are shown');
++
++  // 6.
+   assert.deepEqual(pageErrors, [], 'no page error');
+   assert.deepEqual(consoleErrors, [], 'no console error but the harness\'s own');
+   ok('no page error, and no console error but the harness\'s own');
+diff --git a/tests/platform/helpers/planeSpaceInspectorStandIn.mjs b/tests/platform/helpers/planeSpaceInspectorStandIn.mjs
+new file mode 100644
+index 0000000000..8c894449e9
+--- /dev/null
++++ b/tests/platform/helpers/planeSpaceInspectorStandIn.mjs
+@@ -0,0 +1,3 @@
++// In place of src/services/responseInspectorService.js for tests/platform/planeSpaceStudentWorkDrawn.test.mjs:
++// the test says what the server answers, or that it cannot be asked.
++export const inspectStudentResponse = (request) => globalThis.__planeSpaceInspectorStandIn(request);
+diff --git a/tests/platform/planeSpaceStudentWorkDrawn.test.mjs b/tests/platform/planeSpaceStudentWorkDrawn.test.mjs
+new file mode 100644
+index 0000000000..deb8f1d1bf
+--- /dev/null
++++ b/tests/platform/planeSpaceStudentWorkDrawn.test.mjs
+@@ -0,0 +1,94 @@
++/*
++ * PLANE SPACE IN "VIEW STUDENT WORK": THE DIALOG AS DRAWN (owed to the grading audit of patch 9).
++ *
++ * planeSpaceStudentWork.test.mjs reads the dialog's source. The audit changed
++ * one number in the helper that puts the holder into the drawn dialog, the
++ * section was gone, and every test there stayed green: only the browser
++ * journey saw it, and no workflow runs that. This draws the real dialog in
++ * node, with the switch on and with it off, and looks for the holder where a
++ * teacher would see it: after the heading, before the scratchpad.
++ *
++ * It also holds what the teacher reads when the server cannot be asked.
++ */
++import { test, after } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { startRerenderingLoader, findElement, RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++
++const DIALOG = '/src/app/teacher/controls/teacherDialogViews.jsx';
++const ANSWER = { studentId: 'student-1', assignmentId: 'assignment-1', questionIndex: 2, dataUrl: '', pages: [], missing: true };
++
++// The dialog's module reads the switch once, when it loads: one loader for each setting.
++const loaders = [];
++const drawnWith = async (planeSpace, answer) => {
++  globalThis.__PLANE_SPACE__ = planeSpace;
++  const loader = await startAppModuleLoader({ components: true });
++  loaders.push(loader);
++  const { createTeacherDialogViews } = await loader.ssrLoadModule(DIALOG);
++  const draw = (shownAnswer) => createTeacherDialogViews([], () => {}, shownAnswer, false)[2]();
++  return { draw, drawn: draw(answer) };
++};
++after(async () => { delete globalThis.__PLANE_SPACE__; await Promise.all(loaders.map((loader) => loader.close())); });
++
++const childrenOf = (element) => [element?.props?.children].flat(Infinity).filter((child) => child && typeof child === 'object');
++const isHolder = (element) => element?.props?.['data-plane-space-student-work-holder'] === '';
++const every = (element) => [element, ...childrenOf(element).flatMap(every)];
++
++test('switch on: the holder is in the drawn dialog, after the heading and before the scratchpad', async () => {
++  const { draw, drawn } = await drawnWith(true, ANSWER);
++  const box = childrenOf(drawn)[0];
++  const parts = childrenOf(box);
++  assert.equal(parts.length, 3, 'the heading, the holder, the scratchpad');
++  assert.equal(isHolder(parts[1]), true, 'the holder is the middle part');
++  assert.equal(every(parts[0]).some((element) => element?.props?.id === 'student-work-title'), true, 'the heading comes first');
++  assert.equal(every(drawn).filter(isHolder).length, 1, 'one holder, and no other');
++  assert.equal(typeof (parts[1].ref ?? parts[1].props.ref), 'function', 'the holder asks for the code that fills it');
++  // The same answer drawn again keeps the same holder, so the code is asked for once; another answer gets another.
++  const again = childrenOf(childrenOf(draw(ANSWER))[0])[1];
++  assert.equal(again.key, parts[1].key);
++  const other = childrenOf(childrenOf(draw({ ...ANSWER, questionIndex: 3 }))[0])[1];
++  assert.notEqual(other.key, parts[1].key);
++  assert.equal(draw(null), null, 'no dialog open: nothing drawn');
++});
++
++test('switch off: the drawn dialog has no holder, and its two parts as before', async () => {
++  const { drawn } = await drawnWith(false, ANSWER);
++  assert.equal(every(drawn).filter(isHolder).length, 0);
++  assert.equal(childrenOf(childrenOf(drawn)[0]).length, 2, 'the heading and the scratchpad');
++});
++
++// The section itself, with the server's answer given by the test (helpers/planeSpaceInspectorStandIn.mjs).
++const STAND_IN = path.join(path.dirname(fileURLToPath(import.meta.url)), 'helpers/planeSpaceInspectorStandIn.mjs');
++const sectionAfter = async (answer) => {
++  globalThis.__planeSpaceInspectorStandIn = answer;
++  const loader = await startRerenderingLoader({ standIns: [{ find: /^.*\/responseInspectorService\.js$/, replacement: STAND_IN }] });
++  loaders.push(loader);
++  const module = await loader.ssrLoadModule('/src/tools/planeSpace/PlaneSpaceStudentWork.jsx');
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const view = mount(module.default, { studentId: 'student-1', assignmentId: 'assignment-1', questionIndex: 2 });
++  await new Promise((resolve) => { setTimeout(resolve, 0); });
++  delete globalThis.__planeSpaceInspectorStandIn;
++  return { output: view.output, words: module.PLANE_SPACE_STUDENT_WORK_NOT_OPENED };
++};
++const PLANES = { question: { type: 'planeSpace' }, view: { surface: 'planeSpace', facts: [{ label: 'Plane A', value: 'x = 1' }] } };
++
++test('the server cannot be asked: the teacher is told, and not left with "No saved scratchpad" alone', async () => {
++  const { output, words } = await sectionAfter(() => Promise.reject(new Error('unavailable')));
++  const note = findElement(output, (element) => element.props['data-plane-space-student-work-not-opened'] === '');
++  assert.ok(note, 'a note is drawn');
++  assert.equal(note.props.role, 'status');
++  assert.equal([note.props.children].flat().join('').trim(), words);
++  assert.match(words, /could not be opened/);
++  assert.match(words, /^If this is a Plane Space question/, 'it does not claim to know the question is Plane Space');
++  assert.doesNotMatch(words, /unavailable|Error|internal/, 'the server\'s own words are not shown');
++});
++
++test('the server answers: the planes are drawn, and no note; another kind of question draws nothing', async () => {
++  const planes = await sectionAfter(() => Promise.resolve(PLANES));
++  assert.ok(findElement(planes.output, (element) => element.props['data-plane-space-student-work'] === ''));
++  assert.equal(findElement(planes.output, (element) => element.props['data-plane-space-student-work-not-opened'] === ''), null);
++  const other = await sectionAfter(() => Promise.resolve({ question: { type: 'coordinatePlane' }, view: { facts: [{ label: 'Point', value: '(1, 2)' }] } }));
++  assert.equal(other.output, null);
++});
+-- 
+2.43.0
+

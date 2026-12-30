@@ -1,0 +1,343 @@
+From c90058dc9b60aafeae5d6f8c757618f863fcc791 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 08:01:00 +0000
+Subject: [PATCH] PLANE-SPACE-10-WORDS: the picture in words says where each
+ plane sits, and not how the planes meet
+
+Where verdicts are withheld the tool told a screen reader the three
+equations and which plane was chosen, and nothing of the picture a
+sighted student still has (the owner, Q226). It now says where each
+plane sits in the box: the axes it crosses and where, the axes it does
+not cross, and for a plane through the centre a point or two more. Each
+sentence is about one plane, so none says how two or three of them lie
+against each other.
+
+All three are in the picture's label in every role. Where verdicts are
+withheld the chosen plane's is also said as the student works, and
+after a move that turns a plane, where it now sits.
+
+The tool stays out of one-try checks: PLANE_SPACE_FIT_FOR_GRADED_CHECKS
+is still false and only its note changes. Lifting it is a later patch,
+once the screen audit has judged these words.
+
+tests/tools/planeSpaceMath.test.mjs holds the words and that every place
+they name is on the plane. tests/browser/planeSpaceScreen.mjs holds them
+on the screen, in practice and on an exit ticket. Two checks that pinned
+the old label and the old words after a move now pin the new ones
+(planeSpaceFit.mjs, planeSpaceTurn.mjs).
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../planeSpace/planeSpaceMath.mjs.json        |  4 +-
+ .../switch-ledger/notes/build-plane-space.md  |  4 ++
+ .../src/tools/planeSpace/PlaneSpace.jsx.json  |  7 ++-
+ .../toolMath/planeSpace/planeSpaceMath.mjs    | 51 +++++++++++++++++-
+ src/tools/planeSpace/PlaneSpace.jsx           | 11 ++--
+ tests/browser/planeSpaceFit.mjs               |  2 +-
+ tests/browser/planeSpaceScreen.mjs            | 19 +++++++
+ tests/browser/planeSpaceTurn.mjs              |  2 +-
+ tests/tools/planeSpaceMath.test.mjs           | 54 ++++++++++++++++++-
+ 9 files changed, 145 insertions(+), 9 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+index 05ad5f5c72..0a42d8acae 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"7e13fb5ab2fbade0","at":"+1,562 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"17bde6849e866077","at":"+46,3","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). planeSitsWords and its helpers: where one plane sits in the box, in words. Read only by the tool's component, which only a build with the switch on loads; no top-level effect, so an off build drops it. The constant that keeps the tool out of one-try checks is unchanged (false); only its note is reworded. This hunk: - * Not yet: as the student works it says how the planes meet (the owner, Q226). Pre-Flight reads this, and a Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"7e13fb5ab2fbade0","at":"+1,562 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"bd7d1b0412ff6266","at":"+258,47","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). planeSitsWords and its helpers: where one plane sits in the box, in words. Read only by the tool's component, which only a build with the switch on loads; no top-level effect, so an off build drops it. The constant that keeps the tool out of one-try checks is unchanged (false); only its note is reworded. This hunk: +const listed = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${i Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index c3a3d16ba5..bcec7e56ca 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -61,3 +61,7 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
+ ## PLANE-SPACE-9-STUDENT-WORK (the owner's yes, Q722)
+ 
+ The Gradebook's View Student Work dialog (`src/app/teacher/controls/teacherDialogViews.jsx`) gains three hunks, all box b: a helper that is `null` unless `globalThis.__PLANE_SPACE__`, and the two ends of `renderTeacherScratchpadDialog`, which now names what it drew (`const shown = (…)`) and hands back `globalThis.__PLANE_SPACE__ ? withPlaneSpaceStudentWork(shown, teacherScratchpadDialog) : shown`. Off, the build folds the helper away and the hand-back to `return (…)`, as it was. What `createTeacherDialogViews` returns is untouched: the three names App takes, by position (`tests/platform/helpers/appScreens.mjs` holds that, and a first cut that put the switch in that return line broke five tests there). The file gains no import line. Three earlier forms were measured and taken out: `import { Suspense, lazy } from 'react'` left 94 bytes in one teacher chunk of an off build; importing the app's own on-demand helper moved that helper into a chunk of its own; and a `{switch && <holder />}` child inside the dialog's JSX left a `false` (3 bytes). As cut, every file of the off build is the base's, byte for byte. The three new files (`planeSpaceStudentWorkMount.jsx`, `PlaneSpaceStudentWork.jsx`, `planeSpaceStudentWorkFacts.js`) are reached only through the `import()` inside the helper.
++
++## PLANE-SPACE-10-WORDS (the owner, Q226)
++
++Seven hunks in two files the tool already owned, all box b: `planeSitsWords` in `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (where one plane sits in the box, in words), and its three uses in `src/tools/planeSpace/PlaneSpace.jsx`. Both files reach a browser only through the tool's switched loader, so every file of an off build is still the base's. `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` stays `false`: only the note above it is reworded. Lifting it is a later patch, after the screen audit has judged these words.
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+index 8d334665db..8b710f2ff4 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"2d22013f83a97efa","at":"+1,308 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component, loaded on demand and only through the switched loader. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"00a581377b29e19c","at":"+215","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component says where each plane sits in the picture's label, where the chosen plane sits where verdicts are withheld, and where a turned plane now sits after a move. The file is loaded only through the switched loader. This hunk: -  const picture = `Three planes in a box. ${builtWords.join(' ')} ${tellsHowTheyMeet ? sentences.join(' ') :  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"2940b64d9c1d848d","at":"+277","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component says where each plane sits in the picture's label, where the chosen plane sits where verdicts are withheld, and where a turned plane now sits after a move. The file is loaded only through the switched loader. This hunk: -                  : <>{builtWords.map((words) => <span key={words}>{words} </span>)}<span>Plane {PLANE_NAMES[ Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"2d22013f83a97efa","at":"+1,308 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component, loaded on demand and only through the switched loader. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"7ae5401cff97f88a","at":"+25","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component says where each plane sits in the picture's label, where the chosen plane sits where verdicts are withheld, and where a turned plane now sits after a move. The file is loaded only through the switched loader. This hunk: +  planeSitsWords, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"dc6eea23ec922272","at":"+195,2","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component says where each plane sits in the picture's label, where the chosen plane sits where verdicts are withheld, and where a turned plane now sits after a move. The file is loaded only through the switched loader. This hunk: -    setSaid(`Move ${moves.length + 1}: ${moveText(move)}. Plane ${PLANE_NAMES[move.target]} is now ${equation Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"e2e0d2c4d746f6f5","at":"+161,3","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component says where each plane sits in the picture's label, where the chosen plane sits where verdicts are withheld, and where a turned plane now sits after a move. The file is loaded only through the switched loader. This hunk: +  const sitsWords = shown.map((plane) => planeSitsWords(plane)); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+index 061daf50da..1c0c312fc5 100644
+--- a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
++++ b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+@@ -43,7 +43,9 @@ const QUESTION_ENTRY_LIMIT = 99;
+ 
+ /**
+  * Is the tool fit for a graded check with one try (an Exit Ticket, a Quiz, a Test, a Section Recovery)?
+- * Not yet: as the student works it says how the planes meet (the owner, Q226). Pre-Flight reads this, and a
++ * Not yet (the owner, Q226): it stays out until its screen-reader words describe the picture without saying
++ * how the planes meet. Those words are planeSitsWords below, said where verdicts are withheld; this stays
++ * false until the screen audit has judged them, and changes in a patch of its own. Pre-Flight reads this, and a
+  * test holds the tool's declared capability (toolCapabilities.js, supportsAssessmentMode) equal to it.
+  */
+ export const PLANE_SPACE_FIT_FOR_GRADED_CHECKS = false;
+@@ -253,6 +255,53 @@ export const axisNote = (plane) => {
+   return '';
+ };
+ 
++const listed = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
++const axesText = (indexes) => `the ${listed(indexes.map((index) => `${PLANE_VARIABLES[index]}-axis`))}`;
++/** A place on an axis as it is said aloud: a whole number, a short decimal, or "about" one. */
++const placeText = (numerator, denominator) => {
++  const value = numerator / denominator;
++  const rounded = Math.round(Math.abs(value) * 100) / 100;
++  const exact = (Math.abs(numerator) * 100) % Math.abs(denominator) === 0;
++  return `${exact ? '' : 'about '}${value < 0 ? MINUS : ''}${rounded}`;
++};
++/** A whole-number point in lowest terms, its first number that is not 0 made positive. */
++const tidyPoint = (point) => {
++  const shared = gcdOf(point) || 1;
++  const sign = point.find((value) => value !== 0) < 0 ? -1 : 1;
++  return point.map((value) => (value / shared) * sign || 0);
++};
++
++/**
++ * Where one plane sits in the box, in words: the picture of that plane alone, for a reader who cannot
++ * see it. It says where the plane crosses each axis, which axes it does not cross, and, for a plane
++ * through the centre, a point or two more that it passes through. It is about one plane only, so it
++ * tells nothing of how two or three of them lie against each other (the owner, Q226): the same words
++ * are right where verdicts are withheld. '' for a row that is no plane.
++ */
++export const planeSitsWords = (plane) => {
++  const normal = normalOf(plane);
++  const constant = plane[3];
++  const present = [0, 1, 2].filter((index) => normal[index] !== 0);
++  const absent = [0, 1, 2].filter((index) => normal[index] === 0);
++  if (!present.length) return '';
++  if (constant !== 0) {
++    const crossings = present.map((index) => (
++      `the ${PLANE_VARIABLES[index]}-axis at ${placeText(constant, normal[index])}${Math.abs(constant / normal[index]) > PLANE_SPACE_BOX ? ', outside the box' : ''}`
++    ));
++    return `It crosses ${listed(crossings)}.${absent.length ? ` It does not cross ${axesText(absent).replace(' and ', ' or the ')}.` : ''}`;
++  }
++  const [a, b, c] = normal;
++  if (absent.length === 2) return `It passes through the centre of the box and holds the whole of ${axesText(absent)}.`;
++  if (absent.length === 1) {
++    const [first, second] = present;
++    const point = [0, 0, 0];
++    point[first] = normal[second];
++    point[second] = -normal[first];
++    return `It passes through the centre of the box and the point ${pointText(tidyPoint(point))}, and holds the whole of ${axesText(absent)}.`;
++  }
++  return `It passes through the centre of the box and the points ${pointText(tidyPoint([b, -a, 0]))} and ${pointText(tidyPoint([0, c, -b]))}.`;
++};
++
+ /* --------------------------------------------------- planes on a question */
+ 
+ /**
+diff --git a/src/tools/planeSpace/PlaneSpace.jsx b/src/tools/planeSpace/PlaneSpace.jsx
+index ff17e27b12..636fda51d3 100644
+--- a/src/tools/planeSpace/PlaneSpace.jsx
++++ b/src/tools/planeSpace/PlaneSpace.jsx
+@@ -22,6 +22,7 @@ import {
+   isPlaneTriple,
+   meetingSentences,
+   moveText,
++  planeSitsWords,
+   refusalWords,
+   replayMoves,
+   samePlaneNumbers,
+@@ -157,6 +158,9 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+   const tellsHowTheyMeet = !verdictsWithheld;
+   const sentences = tellsHowTheyMeet ? meetingSentences(shown) : [];
+   const builtWords = shown.map((plane, index) => `Plane ${PLANE_NAMES[index]}: ${equationText(plane)}.`);
++  // The picture of each plane alone, in words (Q226): where it sits in the box. It is about one plane at a
++  // time, so it is said in every role, and tells nothing of how the planes lie against each other.
++  const sitsWords = shown.map((plane) => planeSitsWords(plane));
+   const goal = buildGoalOf(questionData);
+   const star = !turning && goal === 'throughPoint' ? throughPointOf(questionData) : null;
+   const showMeetingPoint = !verdictsWithheld && meeting.all === 'point';
+@@ -188,7 +192,8 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+     play(move.type === 'add' ? 'move' : 'tick');
+     if (move.type !== 'add') setRenamed((last) => ({ index: move.target, count: (last?.count || 0) + 1 }));
+     const alone = soloCount(done.rows);
+-    setSaid(`Move ${moves.length + 1}: ${moveText(move)}. Plane ${PLANE_NAMES[move.target]} is now ${equationText(done.rows[move.target])}.${verdictsWithheld ? '' : ` ${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`}`);
++    // A move that adds turns the plane, so where it now sits is said too (Q226); a rename leaves it where it was.
++    setSaid(`Move ${moves.length + 1}: ${moveText(move)}. Plane ${PLANE_NAMES[move.target]} is now ${equationText(done.rows[move.target])}.${move.type === 'add' ? ` ${planeSitsWords(done.rows[move.target])}` : ''}${verdictsWithheld ? '' : ` ${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`}`);
+   };
+   const startOver = () => {
+     clearFeedback();
+@@ -207,7 +212,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+   };
+ 
+   const shownParts = (feedback?.metadata?.parts || []).filter((part) => part.graded !== false);
+-  const picture = `Three planes in a box. ${builtWords.join(' ')} ${tellsHowTheyMeet ? sentences.join(' ') : `Plane ${PLANE_NAMES[selected]} is chosen.`}`;
++  const picture = `Three planes in a box. ${builtWords.map((words, index) => `${words} ${sitsWords[index]}`.trim()).join(' ')} ${tellsHowTheyMeet ? sentences.join(' ') : `Plane ${PLANE_NAMES[selected]} is chosen.`}`;
+   const alone = turning ? soloCount(rows) : 0;
+ 
+   return (
+@@ -269,7 +274,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+                 <strong>{tellsHowTheyMeet ? 'How the planes meet' : 'What you have built'}</strong>
+                 {tellsHowTheyMeet
+                   ? sentences.map((sentence) => <span key={sentence}>{sentence} </span>)
+-                  : <>{builtWords.map((words) => <span key={words}>{words} </span>)}<span>Plane {PLANE_NAMES[selected]} is chosen.</span></>}
++                  : <>{builtWords.map((words) => <span key={words}>{words} </span>)}<span data-plane-space-sits="">Plane {PLANE_NAMES[selected]} is chosen. {sitsWords[selected]}</span></>}
+               </>
+             )}
+           </div>
+diff --git a/tests/browser/planeSpaceFit.mjs b/tests/browser/planeSpaceFit.mjs
+index 033f6b3d27..fc9823f87a 100644
+--- a/tests/browser/planeSpaceFit.mjs
++++ b/tests/browser/planeSpaceFit.mjs
+@@ -322,7 +322,7 @@ for (const reduced of [false, true]) {
+   const { page, close } = await open('item=onePoint');
+   const canvas = page.locator(`${ROOT} canvas`);
+   assert.equal(await canvas.getAttribute('role'), 'img');
+-  assert.match(await canvas.getAttribute('aria-label'), /^Three planes in a box\. Plane A: z = \u22123\. Plane B: z = 0\. Plane C: z = 3\. A and B are parallel and never meet\..*No point is on all three\.$/s);
++  assert.match(await canvas.getAttribute('aria-label'), /^Three planes in a box\. Plane A: z = \u22123\. It crosses the z-axis at \u22123\. It does not cross the x-axis or the y-axis\. Plane B: z = 0\. It passes through the centre of the box and holds the whole of the x-axis and y-axis\. Plane C: z = 3\. It crosses the z-axis at 3\. It does not cross the x-axis or the y-axis\. A and B are parallel and never meet\..*No point is on all three\.$/s);
+   const region = page.locator('[data-plane-space-description]');
+   assert.equal(await region.getAttribute('role'), 'status');
+   assert.equal(await region.getAttribute('aria-live'), 'polite');
+diff --git a/tests/browser/planeSpaceScreen.mjs b/tests/browser/planeSpaceScreen.mjs
+index 49f93e8c0c..19da9302e6 100644
+--- a/tests/browser/planeSpaceScreen.mjs
++++ b/tests/browser/planeSpaceScreen.mjs
+@@ -25,6 +25,10 @@
+  *   - what is sent is the twelve numbers and nothing else (a list of moves and
+  *     nothing else, for Turn the planes): not which plane was chosen, not the rows.
+  *
++ * And the picture in words (the owner, Q226): where each plane sits in the box (the axes it crosses and where)
++ * is in the picture's label in every role; where verdicts are withheld a screen reader is told where the chosen
++ * plane sits, and after a move that turns a plane, where it now sits. None of it says how the planes meet.
++ *
+  * And, from the audit of Turn the planes: a plane is never its own partner; choosing
+  * another plane or partner puts the multiple back to 0; the forty-first move is
+  * refused on screen and forty are sent.
+@@ -227,6 +231,18 @@ for (const role of ['practice', 'dol']) {
+       assert.match(text, /Plane B is chosen\./, `${role}, ${place}: the chosen plane is named`);
+       assert.doesNotMatch(text, TELLS, `${role}, ${place}: nothing tells how the planes meet`);
+     }
++    // The picture of each plane alone, in words (the owner, Q226): where it sits in the box. All three are in the
++    // picture's label in every role; where verdicts are withheld the chosen plane's is also what a screen reader is told.
++    const SITS = {
++      A: ['x + z = \u22123', 'It crosses the x-axis at \u22123 and the z-axis at \u22123. It does not cross the y-axis.'],
++      B: ['y + z = 0', 'It passes through the centre of the box and the point (0, 1, \u22121), and holds the whole of the x-axis.'],
++      C: ['z = 3', 'It crosses the z-axis at 3. It does not cross the x-axis or the y-axis.'],
++    };
++    for (const [letter, [equation, sits]] of Object.entries(SITS)) {
++      assert.ok(said.label.includes(`Plane ${letter}: ${equation}. ${sits}`), `${role}: the label says where plane ${letter} sits: ${said.label}`);
++      assert.doesNotMatch(sits, TELLS, 'where a plane sits tells nothing of how the planes lie against each other');
++    }
++    if (role !== 'practice') assert.ok(said.words.includes(`Plane B is chosen. ${SITS.B[1]}`), `${role}: a screen reader is told where the chosen plane sits: ${said.words}`);
+     if (role !== 'practice') assert.doesNotMatch(await toolWords(page), TELLS, `${role}: nowhere in the tool before Submit`);
+   }
+   // Drawn in practice; never where verdicts are withheld.
+@@ -291,10 +307,13 @@ for (const role of ['practice', 'dol', 'test']) {
+   await settle(page);
+   const after = await region.innerText();
+   assert.match(after, /Move 1: .* is now /, `${role}: the move is said`);
++  // The move turned the plane, so where it now sits is said as well, in every role (the owner, Q226).
++  assert.match(after, /Move 1: .* is now [^.]+\. It (crosses|passes) /, `${role}: where the turned plane now sits is said: ${after}`);
+   if (withheld) {
+     assert.doesNotMatch(after, COUNT, `${role}, after a move: no count of letters alone`);
+     assert.doesNotMatch(await toolWords(page), TELLS, `${role}, after a move`);
+     assert.doesNotMatch(await page.locator(`${ROOT} canvas`).getAttribute('aria-label'), TELLS, `${role}: the label`);
++    assert.match(await page.locator(`${ROOT} canvas`).getAttribute('aria-label'), /Plane A: [^.]+\. It (crosses|passes) .*Plane B: [^.]+\. It (crosses|passes) .*Plane C: [^.]+\. It (crosses|passes) /, `${role}: the label says where each plane sits`);
+     assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-dot'), 'false');
+   } else assert.match(after, COUNT, 'practice says how many letters stand alone');
+   await page.close();
+diff --git a/tests/browser/planeSpaceTurn.mjs b/tests/browser/planeSpaceTurn.mjs
+index 9870f7b3db..6029255be2 100644
+--- a/tests/browser/planeSpaceTurn.mjs
++++ b/tests/browser/planeSpaceTurn.mjs
+@@ -117,7 +117,7 @@ const keyPress = async (page, selector, times = 1, key = 'Enter') => {
+ 
+   await addMove('B', 'A', -2);
+   assert.equal(await equation(page, 'B'), '\u22123y \u2212 z = \u22129');
+-  assert.match(await said(page), /Move 1: B \u2192 B \u2212 2\u00b7A\. Plane B is now \u22123y \u2212 z = \u22129\. 0 of 3 equations name one letter alone\./);
++  assert.match(await said(page), /Move 1: B \u2192 B \u2212 2\u00b7A\. Plane B is now \u22123y \u2212 z = \u22129\. It crosses the y-axis at 3 and the z-axis at 9, outside the box\. It does not cross the x-axis\. 0 of 3 equations name one letter alone\./);
+   await addMove('C', 'A', -1);
+   assert.equal(await equation(page, 'C'), 'y \u2212 2z = \u22124');
+   await addMove('B', 'C', 3);
+diff --git a/tests/tools/planeSpaceMath.test.mjs b/tests/tools/planeSpaceMath.test.mjs
+index c9b556eaa3..04f093adf2 100644
+--- a/tests/tools/planeSpaceMath.test.mjs
++++ b/tests/tools/planeSpaceMath.test.mjs
+@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
+ import {
+   BUILD_GOALS, BUILD_LIMITS, DEFAULT_BUILD_START, PLANE_SPACE_BOX, TURN_LIMITS,
+   applyMove, axisNote, buildStartOf, commonPointExact, describeMeeting, equationText, exactRank, gcdOf,
+-  isBuildablePlane, isPlane, isPlaneTriple, isSolvedForm, judgeBuild, meetingSentences, moveText,
++  isBuildablePlane, isPlane, isPlaneTriple, isSolvedForm, judgeBuild, meetingSentences, moveText, planeSitsWords,
+   planeSpaceQuestionProblems, planeThroughPoint, planesIdentical, planesParallel, refusalWords, replayMoves,
+   samePlaneNumbers, soloCount, soloVariable, systemText, tidyDivisor, turnSystemOf,
+ } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
+@@ -339,3 +339,55 @@ test('a question may name its planes A, B, C (the form Firestore can store) or l
+     assert.equal(planeSpaceQuestionProblems({ mode: 'build', goal: 'onePoint', startPlanes: bad ?? 'x' }).length, 1);
+   }
+ });
++
++/*
++ * Where one plane sits (the owner, Q226): the picture of a plane, in words, for a reader who cannot see
++ * it. Each sentence is about one plane only, so it may be said where verdicts are withheld.
++ */
++test('where a plane sits: the axes it crosses and where, and the axes it does not cross', () => {
++  assert.equal(planeSitsWords([1, 1, 1, 6]), 'It crosses the x-axis at 6, the y-axis at 6 and the z-axis at 6.');
++  assert.equal(planeSitsWords([1, 0, 1, -3]), 'It crosses the x-axis at \u22123 and the z-axis at \u22123. It does not cross the y-axis.');
++  assert.equal(planeSitsWords([0, 0, 1, 3]), 'It crosses the z-axis at 3. It does not cross the x-axis or the y-axis.');
++  assert.equal(planeSitsWords([2, -1, 1, 3]), 'It crosses the x-axis at 1.5, the y-axis at \u22123 and the z-axis at 3.');
++  assert.equal(planeSitsWords([3, 3, 3, 1]), 'It crosses the x-axis at about 0.33, the y-axis at about 0.33 and the z-axis at about 0.33.');
++  assert.equal(planeSitsWords([1, 0, 0, 15]), 'It crosses the x-axis at 15, outside the box. It does not cross the y-axis or the z-axis.');
++});
++
++test('where a plane sits: a plane through the centre names the axes it holds and a point or two more', () => {
++  assert.equal(planeSitsWords([1, 0, 0, 0]), 'It passes through the centre of the box and holds the whole of the y-axis and z-axis.');
++  assert.equal(planeSitsWords([1, -1, 0, 0]), 'It passes through the centre of the box and the point (1, 1, 0), and holds the whole of the z-axis.');
++  assert.equal(planeSitsWords([2, 3, -1, 0]), 'It passes through the centre of the box and the points (3, \u22122, 0) and (0, 1, 3).');
++  assert.equal(planeSitsWords([0, 0, 0, 1]), '', 'a row that is no plane has no picture');
++});
++
++test('where a plane sits: every place it names is on the plane, for every plane the build controls reach', () => {
++  const numbers = (words) => [...words.matchAll(/\((\u2212?\d+), (\u2212?\d+), (\u2212?\d+)\)/g)].map((found) => found.slice(1).map((n) => Number(n.replace('\u2212', '-'))));
++  let checked = 0;
++  for (let a = -3; a <= 3; a += 1) for (let b = -3; b <= 3; b += 1) for (let c = -3; c <= 3; c += 1) for (const d of [-15, -4, 0, 1, 6]) {
++    if (!a && !b && !c) continue;
++    const plane = [a, b, c, d];
++    const words = planeSitsWords(plane);
++    assert.ok(words, JSON.stringify(plane));
++    for (const point of numbers(words)) {
++      assert.equal(a * point[0] + b * point[1] + c * point[2], d, `${JSON.stringify(plane)}: ${words}`);
++      assert.ok(point.some((value) => value !== 0), 'a point named beside the centre is not the centre');
++      checked += 1;
++    }
++    for (const [, letter, about, place] of words.matchAll(/the ([xyz])-axis at (about )?(\u2212?\d+(?:\.\d+)?)/g)) {
++      const value = Number(place.replace('\u2212', '-'));
++      const exact = d / plane['xyz'.indexOf(letter)];
++      assert.ok(Math.abs(value - exact) <= (about ? 0.005 : 1e-9), `${JSON.stringify(plane)}: ${words}`);
++      checked += 1;
++    }
++  }
++  assert.ok(checked > 3000, `places checked: ${checked}`);
++});
++
++test('where a plane sits: the words are about one plane, and tell nothing of how planes lie against each other', () => {
++  // The same list of telling words the screen check refuses where verdicts are withheld (tests/browser/planeSpaceScreen.mjs).
++  const TELLS = /meet|parallel|same plane|in a line|one point|no point|never/i;
++  for (let a = -3; a <= 3; a += 1) for (let b = -3; b <= 3; b += 1) for (let c = -3; c <= 3; c += 1) for (const d of [-15, 0, 4]) {
++    assert.doesNotMatch(planeSitsWords([a, b, c, d]), TELLS);
++    assert.doesNotMatch(planeSitsWords([a, b, c, d]), /Plane [ABC]|\b[ABC]\b/, 'no other plane is named');
++  }
++});
+-- 
+2.43.0
+
