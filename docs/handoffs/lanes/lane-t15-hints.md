@@ -108,6 +108,12 @@ Run on both patches together, with the rebuilt files:
 
 `slice-patches/path-distribution-two-terms/`, sha256 `e5579611d9c7`, on top of the two patches, tree `a03d0ee31f2b` to `dc46d0947a52`. TAKE from the Algebra II auditor, owner-gated (H6). Its checks are done: whole suite 25,576 tests, 25,574 pass, none fail, two skipped; `audits-and-builds` pass; first load change 0 / 0 / -2 bytes. The auditor ran the Algebra I certification on it: 61 of 61 tests, 0 findings, and says TAKE with nothing owed. Not run on it: any browser job, any emulator suite (it changes only the numbers one question draws).
 
+## On main `4c57c407a3e5`
+
+Both Algebra I patches apply as they are. `rebuild.mjs` gives release `course-path-v2-7aa7e327a2e8a0b3` and a ledger at 0. The 40 test files near the bank, the release and the ledger: 419 of 419 pass. Not run there: the whole suite, the builds, the certification, any browser or emulator job. The Algebra II lane is joining the three hint lanes on this commit.
+
+The lanes lead ruled that the distribution patch needs no browser job and no emulator suite.
+
 ## Questions for the owner
 
 1. (H1, posted) May the finished grade 6 to 8 hints go in, once their last cut has passed its audit? Recommendation: yes.
