@@ -8,6 +8,8 @@
 {"key":"4866e5cae32e3300","at":"+264","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 {"key":"6a5ff3ae8c574eee","at":"+158","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 {"key":"6ef64cbd63d596f2","at":"+127","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+{"key":"851bdb697e54448f","at":"+14","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+{"key":"8db3a3e1a6d32fff","at":"+366","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
 {"key":"8f7843f382c73185","at":"+14,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 {"key":"91d9ed8193fd6d55","at":"+407,2","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
 {"key":"961b1368661d81f7","at":"+75,6","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
@@ -15,5 +17,6 @@
 {"key":"a3c85dc2715d144c","at":"+1","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
 {"key":"bb982b74f521dfc3","at":"+10","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
 {"key":"c8b5e5a1c0b14fb9","at":"+185","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
-{"key":"dad95876288eafd2","at":"+338","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
+{"key":"dad95876288eafd2","at":"+338","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+{"key":"edac03269a9f77d9","at":"+371","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 ]

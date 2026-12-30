@@ -376,7 +376,7 @@ export const missingGradeWarning = (summary = {}) => {
   if (!missing) return null;
   return {
     count: missing,
-    text: `${missing} missing — your Classroom grade may be lower`,
+    text: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? `${missing} missing — not counted in this grade` : `${missing} missing — your Classroom grade may be lower`,
     actionLabel: missing === 1 ? 'Show the missing assignment' : `Show the ${missing} missing assignments`,
   };
 };

@@ -10,6 +10,9 @@
  */
 export const lacksGradebook = () => globalThis.mathmasterDistrict?.features.gradebookSync === false;
 export const lacksClassroom = () => globalThis.mathmasterDistrict?.features.lmsSync === false;
+/** The Discipline Tracker, and the AI lesson build: asked the same way, by the screens that name them. */
+export const lacksTracker = () => globalThis.mathmasterDistrict?.features.disciplineTracker === false;
+export const lacksAiBuild = () => globalThis.mathmasterDistrict?.features.aiAssist === false;
 
 const PLAIN = { practicePass: {
   studentDescription: 'Use it on the Practice (homework) of one assignment, open or closed.',

@@ -14,6 +14,8 @@ Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the 
 
 **A teacher's last sentences** (patch 8, gap 17): what the screens say of a Test's grade, Recovery, a question's weight, a student's district ID, an integrity review, the lesson check, an evidence report and one guide leaves out TEAMS where the district has no gradebook sync, and Google Classroom where it has none. The preview of a Classroom post and the button that asks for a sync are not drawn there. Each sentence is asked for as it is drawn; the current district's stay word for word.
 
+**The last places** (the owner's HT1 and HT2). Without Google Classroom: a student's closed lesson, "3 missing — not counted in this grade", and the lesson check's "Topic name is missing." Without the Discipline Tracker: the case review's label, note and empty line. Without the AI lesson build: its guide is not offered, and the tooltip of "Repair with AI" names only an outside AI. Without the gradebook sync: Grade Export's review has no row about overwriting. `lacksTracker` and `lacksAiBuild` stand beside `lacksGradebook` and `lacksClassroom` (`src/platform/rewards/practicePassWords.js`).
+
 It hides screens and guards nothing: the server refuses a tool that is off whatever the screen shows.
 
-Held by `tests/platform/screensFollowDistrict.test.mjs`, and walked in a browser by `tests/browser/realRules/demoDistrictJourney.mjs`.
+Held by `tests/platform/screensFollowDistrict.test.mjs` and `screensFollowDistrictLastPlaces.test.mjs`, and walked in a browser by `tests/browser/realRules/demoDistrictJourney.mjs`.

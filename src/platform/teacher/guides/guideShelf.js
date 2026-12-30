@@ -8,11 +8,13 @@
 import { TEACHER_PLACES, hasScreen } from '../nextView/teacherPlaces.js';
 import { GUIDE_CHECKS } from './guideChecks.js';
 import { GUIDES } from './guides.js';
-import { lacksClassroom } from '../../rewards/practicePassWords.js';
+import { lacksAiBuild, lacksClassroom } from '../../rewards/practicePassWords.js';
 
 const splitKey = (key) => { const [tabId, view = null] = key.split(':'); return { tabId, view }; };
 
 export const shownGuides = (mode, { places = TEACHER_PLACES, checks = GUIDE_CHECKS } = {}) => GUIDES.filter((entry) => {
+  // The guide to the AI lesson build, where the district has none.
+  if (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksAiBuild() && entry.id === 'build-lesson') return false;
   const { tabId, view } = splitKey(entry.for[0]);
   // "Sync" and, in a district without it, "Files (CSV)" share one address: the place says which it is.
   if (!hasScreen(tabId, view, places) || (tabId === 'gradeTransfer' && !hasScreen('gradeTransfer', 'differences', places))) return false;

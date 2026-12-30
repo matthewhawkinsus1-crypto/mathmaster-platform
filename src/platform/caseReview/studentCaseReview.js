@@ -28,6 +28,7 @@ import {
 import { gradeWeightTotals, splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
 import { isTestCycleAssignment } from '../assessment/testCycle.js';
 import { getStoredAssignmentTypeProjection } from '../contract/storedAssignmentV5.js';
+import { lacksTracker } from '../rewards/practicePassWords.js';
 import { CASE_PROVENANCE, CASE_PROVENANCE_LEGEND, fromSupportProvenance } from './caseProvenance.js';
 import {
   analyzeAssignmentQuestions, attemptEventsForAssignment, describeAttemptSummary, summarizeQuestionOutcomes,
@@ -473,7 +474,7 @@ export const buildStudentCaseReview = ({
     sessionSummaries: sourceStatus({ label: 'Class-session summaries', path: 'studentSessionSummaries', loaded: sessionSummaries !== undefined, count: sessionSummaries === undefined ? null : list(sessionSummaries).length, provenance: CASE_PROVENANCE.LEGACY, note: 'Client-clock times; Practice Mode sessions are not flagged.' }),
     exportHistory: sourceStatus({ label: 'Grade export history', path: 'gradeTransferSnapshots (via listGradeTransferState)', loaded: exportSnapshots !== null, count: Array.isArray(exportSnapshots) ? exportSnapshots.length : null, provenance: CASE_PROVENANCE.DIRECT }),
     sisSnapshot: sourceStatus({ label: 'Official gradebook snapshot', path: sis?.meta.saved ? 'grades/{student}/sisGradebookSnapshots' : 'imported in this session', loaded: Boolean(sis), provenance: CASE_PROVENANCE.SIS }),
-    conductRecords: sourceStatus({ label: 'Conduct records (Discipline Tracker)', path: 'disciplineIncidents (via loadStudentConductEvidence)', loaded: conduct.loaded, count: conduct.loaded ? conduct.total : null, provenance: CASE_PROVENANCE.STAFF, error: conduct.error, note: conduct.truncated.incidents ? CONDUCT_RECORDS_TRUNCATED : 'Undone taps are not records and are left out.' }),
+    conductRecords: sourceStatus({ label: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksTracker() ? 'Conduct records' : 'Conduct records (Discipline Tracker)', path: 'disciplineIncidents (via loadStudentConductEvidence)', loaded: conduct.loaded, count: conduct.loaded ? conduct.total : null, provenance: CASE_PROVENANCE.STAFF, error: conduct.error, note: conduct.truncated.incidents ? CONDUCT_RECORDS_TRUNCATED : 'Undone taps are not records and are left out.' }),
     familyContacts: sourceStatus({ label: 'Family contacts (Parent Contacts)', path: 'parentContactLogs (via loadStudentConductEvidence)', loaded: conduct.loaded, count: conduct.loaded ? conduct.contacts.length : null, provenance: CASE_PROVENANCE.STAFF, error: conduct.error, note: conduct.truncated.contacts ? FAMILY_CONTACTS_TRUNCATED : 'Only the contacts you can read in Parent Contacts.' }),
   };
 

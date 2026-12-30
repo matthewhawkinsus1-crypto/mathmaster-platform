@@ -21,6 +21,7 @@
 import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
 import { VIOLATION_TYPES, violationLabel } from '../../../functions/shared/disciplineTracker.mjs';
 import { CASE_PROVENANCE } from './caseProvenance.js';
+import { lacksTracker } from '../rewards/practicePassWords.js';
 
 const SCHOOL_TIME_ZONE = 'America/Chicago';
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -55,6 +56,8 @@ export const CONTACT_CATEGORY_LABEL = Object.freeze({
 });
 
 export const CONDUCT_RECORDS_NOTE = 'Only what was recorded in MathMaster: the Discipline Tracker and Parent Contacts. A type that is not listed has no record there, which is not evidence that it did not happen. Campus and district records outside MathMaster are not included.';
+/** The same, in a district without the Discipline Tracker (SCREENS_FOLLOW_DISTRICT, off as shipped). */
+export const CONDUCT_RECORDS_NOTE_WITHOUT_TRACKER = 'Only what was recorded in MathMaster: Parent Contacts. A type that is not listed has no record there, which is not evidence that it did not happen. Campus and district records outside MathMaster are not included.';
 export const CONDUCT_RECORDS_TRUNCATED = 'More conduct records exist for this student than were loaded; the section may be incomplete.';
 export const FAMILY_CONTACTS_TRUNCATED = 'More family contacts exist for this student than were loaded; the section may be incomplete.';
 export const TEACHER_AUTHORED_NOTE = 'Teacher-written note';
@@ -64,7 +67,7 @@ const timeOfDay = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'nume
 const emptyConduct = ({ loaded, error = '' }) => ({
   loaded,
   error,
-  note: CONDUCT_RECORDS_NOTE,
+  note: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksTracker() ? CONDUCT_RECORDS_NOTE_WITHOUT_TRACKER : CONDUCT_RECORDS_NOTE,
   total: 0,
   days: 0,
   incidents: [],
@@ -169,7 +172,7 @@ export const buildConductRecords = ({
   const lines = [
     incidents.length
       ? `${plural(incidents.length, 'conduct record')} on ${plural(days, 'school day')}: ${byType.map((entry) => `${entry.label} ${entry.count}`).join(' · ')}.`
-      : 'No conduct records in the Discipline Tracker for this window.',
+      : globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksTracker() ? 'No conduct records for this window.' : 'No conduct records in the Discipline Tracker for this window.',
     ...(incidents.length
       ? [`District form: ${form.submitted} of ${incidents.length} sent${form.waiting ? `, ${form.waiting} waiting to send` : ''}${form.needsCheck ? `, ${form.needsCheck} to check` : ''}${form.testOnly ? `, ${form.testOnly} test-only (never sent)` : ''}.`]
       : []),
@@ -181,7 +184,7 @@ export const buildConductRecords = ({
   return {
     loaded: true,
     error: '',
-    note: CONDUCT_RECORDS_NOTE,
+    note: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksTracker() ? CONDUCT_RECORDS_NOTE_WITHOUT_TRACKER : CONDUCT_RECORDS_NOTE,
     total: incidents.length,
     days,
     incidents,

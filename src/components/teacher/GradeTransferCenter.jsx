@@ -27,6 +27,7 @@ import Dialog from '../../ui/Dialog.jsx';
 import DistrictIdEditor from './DistrictIdEditor.jsx';
 import { buildGradebookZip } from '../../platform/gradeTransfer/gradeTransferPackage.js';
 import { gradeExportWords, gradeExportWriter } from '../../platform/gradeTransfer/gradeExportDistrict.js';
+import { lacksGradebook } from '../../platform/rewards/practicePassWords.js';
 import {
   confirmTransferUploaded,
   loadTeacherGradeTransferState,
@@ -1042,11 +1043,11 @@ export default function GradeTransferCenter({
             <dt>Files</dt><dd>{plan.fileCount} CSV file{plan.fileCount === 1 ? '' : 's'} · {plan.gradeCount} student grade{plan.gradeCount === 1 ? '' : 's'}</dd>
             <dt>Held back</dt><dd>{plan.withheld.length ? `${plan.withheld.length} with an active extension (${plan.withheld.map(personLabel).join(', ')})` : 'None'}</dd>
             {plan.excused.length > 0 && <><dt>Excused</dt><dd>{plan.excused.length} (no numeric grade is sent)</dd></>}
-            <dt>In {EXPORT_WORDS.gradebook}</dt><dd>{!plan.overwrite
+            {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook()) && <dt>In {EXPORT_WORDS.gradebook}</dt>}{!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook()) && <dd>{!plan.overwrite
               ? 'Answer NO to “Overwrite existing grades?” — first export for these files.'
               : plan.overwriteFileCount === plan.fileCount
                 ? 'Answer YES to “Overwrite existing grades?” — this replaces grades already sent.'
-                : `Answer YES to “Overwrite existing grades?” for the ${plan.overwriteFileCount} file${plan.overwriteFileCount === 1 ? '' : 's'} sent before and NO for the ${plan.fileCount - plan.overwriteFileCount} new one${plan.fileCount - plan.overwriteFileCount === 1 ? '' : 's'}. MANIFEST.txt in the ZIP says which is which.`}</dd>
+                : `Answer YES to “Overwrite existing grades?” for the ${plan.overwriteFileCount} file${plan.overwriteFileCount === 1 ? '' : 's'} sent before and NO for the ${plan.fileCount - plan.overwriteFileCount} new one${plan.fileCount - plan.overwriteFileCount === 1 ? '' : 's'}. MANIFEST.txt in the ZIP says which is which.`}</dd>}
             <dt>File name</dt><dd>{gradePackageFileName(plan.packageUnits)}</dd>
             {plan.reidentified.length > 0 && <>
               <dt>District IDs</dt>

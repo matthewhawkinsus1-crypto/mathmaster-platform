@@ -11,6 +11,7 @@ import { resolveAssignmentPathLaunch } from '../../platform/path/assignmentPathL
 import { OPEN_NOTICE, describeOpenNotice } from '../../platform/student/studentOpenGate.js';
 import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
 import ExtensionNote from './ExtensionNote.jsx';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 import { lateAnswerWords } from '../../platform/student/lateAnswerWords.js';
 import useMyLateAnswers from '../../platform/student/useMyLateAnswers.js';
 
@@ -362,12 +363,12 @@ export default function StudentAssignmentResult({
 
         {entry.frozen && !reviewPanel && (
           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
-            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade or your Google Classroom score.
+            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}{'. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade' + (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? '.' : ' or your Google Classroom score.')}
           </p>
         )}
         {entry.frozen && reviewPanel && (
           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
-            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Trying it again changes nothing here — not this grade or your Google Classroom score.
+            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? '. Trying it again changes nothing here — not this grade.' : '. Trying it again changes nothing here — not this grade or your Google Classroom score.'}
           </p>
         )}
 

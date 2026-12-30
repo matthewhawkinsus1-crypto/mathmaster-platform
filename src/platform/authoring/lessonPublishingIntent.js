@@ -165,6 +165,6 @@ export const validateLessonPublishingIntent = ({ classroomPackage, lessonResourc
     const softLimit = Number(notes.targetPages) === 1 ? 360 : 760;
     if (wordEstimate > softLimit) warnings.push(`The notes PDF is about ${wordEstimate} words; shorten it to keep the handout near ${notes.targetPages} page(s).`);
   }
-  if (classroomPackage?.enabled && !clean(classroomPackage?.topic?.name)) errors.push('Classroom topic name is missing.');
+  if (classroomPackage?.enabled && !clean(classroomPackage?.topic?.name)) errors.push(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Topic name is missing.' : 'Classroom topic name is missing.');
   return { errors, warnings };
 };

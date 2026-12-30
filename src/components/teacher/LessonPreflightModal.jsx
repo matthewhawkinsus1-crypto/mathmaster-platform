@@ -94,7 +94,7 @@ import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPo
 import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
 import LatePassAssignmentSwitch from './LatePassAssignmentSwitch.jsx';
 import { REWARD_DEFINITIONS } from '../../../functions/shared/rewardGrants.mjs';
-import { inDistrictWords, lacksClassroom } from '../../platform/rewards/practicePassWords.js';
+import { inDistrictWords, lacksAiBuild, lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 import { buildQuestionRepairRequest, parseQuestionRepairResponse } from '../../platform/contract/questionRepairRequest.js';
 import { CONTRACT_SLICES, buildContractSlice } from '../../platform/contract/authoringContract.js';
 import { parseExternalAiJson } from '../../platform/contract/externalAiJson.js';
@@ -2590,7 +2590,7 @@ export const LessonPreflightModal = ({
                     type="button"
                     onClick={() => beginQuestionRepair(issue.questionIndex)}
                     disabled={!allowQuestionRepair}
-                    title={!allowQuestionRepair ? whyLocked('Duplicate the assignment before rewriting question content because student records already exist.') : 'Repair this question with MathMaster AI, or build a request for an outside AI.'}
+                    title={!allowQuestionRepair ? whyLocked('Duplicate the assignment before rewriting question content because student records already exist.') : globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksAiBuild() ? 'Build a request for an outside AI to repair this question.' : 'Repair this question with MathMaster AI, or build a request for an outside AI.'}
                     style={{ minHeight: 40, padding: '8px 12px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: allowQuestionRepair ? 'var(--mm-primary-text)' : 'var(--mm-text-subtle)', fontWeight: 800, cursor: allowQuestionRepair ? 'pointer' : 'not-allowed' }}
                   >
                     Repair with AI
