@@ -6,6 +6,8 @@
 
 No change is owed. **Before READY:** the closing-notice check (`maintenanceNotice`) went red once in the lane's timing run. Its cause is not known, and the lane runs that job again. This patch does not touch that step or its settings. **Then the owner's yes, by number:** it changes CI and makes a new check name, `pass3-student-question`.
 
+**A second file goes on after it: TAKE.** `WORKFLOW-SPLIT-THEN-ONE-TEST-LINE.patch`, sha256 `880be3d11fdc`, at `eb9f2fcc3a`. One test line, which closes the gap named under "Worth knowing": all thirteen breaks are red with it. The four ends with both files, rebuilt here: `0287d7674bee`, `50075240b592`, `c050f491495e`, `59cfdde520a7`. The two tests pass on each.
+
 ## What I ran
 
 - **Trees, built from the files,** from commit `6899d1248` with the launch list 34 to 61 (tree `d2941fbe7e47`), track 3's end `48cb80b8d047`, and row 30's end `f8e9426c8788`. All four ends are the lane's: `196fead7adcc`, `ea509bcd0b4b`, `9a20a4bd5ac4`, `33a7742af94e`.
@@ -15,6 +17,6 @@ No change is owed. **Before READY:** the closing-notice check (`maintenanceNotic
 
 ## Worth knowing
 
-- **Two of my breaks are not red:** `if: false` on the new job, or on its one step. The check would then never run and nothing would say so. One line in the new test would hold it: the job and its step carry no `if`. Not a condition.
+- **Two of my breaks are not red:** `if: false` on the new job, or on its one step. The check would then never run and nothing would say so. One line in the new test would hold it: the job and its step carry no `if`. Not a condition. **Closed since by the second file.**
 - **The empty `servers` list is not weaker here.** The test at the end of the file holds that the server is there and comes first, and the other test holds its port. Taking the server out turns two tests red.
 - The minutes are the lane's own. I did not run the browser checks, and nothing here has run on CI.
