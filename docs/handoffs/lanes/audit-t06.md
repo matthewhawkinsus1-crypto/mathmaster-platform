@@ -10,6 +10,18 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
+## Small re-cut, `babdf4f1d76a` (30 December 2026)
+
+- B `eec435bd15ad` (tree `47bcdd4e1258`; over the trial `b7f1aed13380`), D1 `a28bc6ac5bef` (`68494cb1503a`), D1 over the trial `310aae63966e`
+  (`a8bd87a4681f`), D2 `3920ba8cce09` (`2bdd4290c695`; over the trial `73f56223075e`). All rebuilt and equal. Only the store, its emulator test and
+  its ledger record differ from the cut before: the calendar no longer says who saved it. Emulator suite 15 of 15, ledger 0.
+- **The verdicts of the table below carry over to these sums: B TAKE WITH CHANGES 10 and 11 (it was made before they arrived), D1 and D2 owe nothing.**
+- **The rules line, `9ed8b7987d81`** (tree `df1660c8d761`): it does what it says and nothing more. I ran the same 4,353 tries against the base's
+  rules and the patched ones: students, teachers, both kinds of administrator, a parent, no role, anonymous and signed-out sign-ins; their own district,
+  another, none and malformed ones; the district switch absent, off and on; nine document names, lists, and saves. It opens 18: a
+  person of a district reading that district's own calendar, exactly who reads its bell schedule today. No save, no list, no other document, no
+  other district. Its own 12 tests pass. Not applied; applying it is the integrator's and the owner's.
+
 ## Fourth cut, `1c3efcb3917f` (30 December 2026). THESE ARE THE CURRENT VERDICTS
 
 | Piece | sha256 | Tree after: base / trial, rebuilt and equal | Verdict |
