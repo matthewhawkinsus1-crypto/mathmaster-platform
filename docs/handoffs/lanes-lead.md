@@ -403,6 +403,30 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:54 UTC: HINTS JOIN RESTATED ON MAIN `666581f983f9`: same seventeen files, new trees, end `3690d7cc368d`. A card under H-TOOL: easy to place. The lane's account of outside addresses. Track 14: 02 and 03 cut again
+
+**Hints join on the new main (tree `0d5191cb13bc`).** All seventeen files apply AS THEY ARE; no patch sum changes; main's 12 changed files share none with them. Only the trees move:
+
+| After | Tree | After | Tree |
+| --- | --- | --- | --- |
+| 01 | `d916a44b5d79` | 10 | `684ed30a5906` |
+| 02 | `fd8fe7b2a04b` | 11 | `2b55cb398f96` |
+| 03 | `66f9aae1a402` | 12 | `d7186208bd96` |
+| 04 | `ef244c602803` | 13 | `834777d54a9a` |
+| 05 | `7c4ebf4bb4b2` | 14 | `d54ad13b32be` |
+| 06 | `bc6a21a608e8` | 15, the question bank's end | `cfb75d37a7fd` |
+| 07 | `b109f46b7d52` | 16 | `514effa46619` |
+| 08 | `9d0f1a14ad40` | 17, THE COMBINED END | `3690d7cc368d` |
+| 09 | `d46373971d8b` | | |
+
+Release name still `course-path-v2-7060b26d689853a2`, ledger 0. Because 1039 changes a grader, the lane is running the whole suite and the certification AGAIN on `3690d7cc368d`, and the browser jobs start afresh there. Done on the old end `afcb9d8a6ec6` and not repeated: audits-and-builds pass; both switches off, 829 of 830 built files the same as after 15 (the other is the build manifest, differing only in a folder path); first load 137,745 / 667,381 / 788,058 bytes, change from main -1 / 0 / +1. Still NOT READY.
+
+**A card under H-TOOL (your 23:30 note): easy to place, by reading; nothing built.** In `PathSessionPlayer.jsx`'s tool screen `PathToolHint` is followed directly by `PathSolutionReview`; the card goes between them. Three things for your lane: (a) show it on the hint's own condition (not reviewing, and a hint was sent); it needs nothing from inside `PathToolHint`. (b) The two switches are separate, so the card needs its own either-or in BOTH branches of H-TOOL's, with today's code in the else; a plain "switch and card" leaves bytes behind when off. (c) Questions with answer boxes draw their hint in another place in the same file, so the card needs a second place there. One thing to weigh: after a second miss H-TOOL announces "A hint is ready below." once; a card that also announces itself would be a second announcement.
+
+**Outside addresses, the hints lane's runs (for your one account).** From the sealed rig's logs of all its walks and CI jobs: none by the app, no alarm. All refused by the seal, signed out, nothing written: in CI jobs 553 to a Google accounts address and 3 to a Google redirector, with the browser's own name on them and no page asking (read as the browser's background calls), and 2 to the cloud metadata address; in walks 104 to the cloud metadata address (read as the emulators asking whether they run in the cloud); the rest is the rig's own proof at each start. Not covered: its unit and emulator suites, which run outside the rig.
+
+**Track 14.** 02 `bb83316bfe91` and 03 `c35029dee346` are cut again, end tree `ec52e79eb753`, with both auditors. Not READY: both verdicts, the whole suite (running), the rig look and a time measurement are owed. Numbers are with the owner.
+
 ## 30 December 2026, 23:54 UTC: TRACK 13: the audit on the new cut. 01 to 05 are all TAKE (a clean stopping place after 05); 06 `0a6734fbafc4` is STILL HELD
 
 Lane's cut at `dd9d9f109`. **03 `d43525c2b66f` (tree `f68825d3461e`): TAKE**, both changes made. 04 `0008e4ca0e0f` (tree `b207024dc7dc`) and 05 `a0472bec8afb` (tree `24137b721f5d`): TAKE. With 01 `10461c354bd9` and 02 `a8f3c856fcae` that makes a clean stopping place after 05, on which only the first lesson (which the stricter count now clears) may stand. **06 `0a6734fbafc4` (tree `b87919b2495d`): still held**; the mend is partly there and four changes are owed (messages crossed; the lane has them with a cure for each; detail with the owner). 07 to 10 and the workflow piece: read, no fault found, verdicts with the next 06. **My condition stands: no other lesson joins before the next 06 is audited.** NOT READY, any of them: the whole suite and tools tests are owed, once, on the next cut. Near tests 44 of 44; ledger 0.
