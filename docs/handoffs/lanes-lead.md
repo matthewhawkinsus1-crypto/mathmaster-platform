@@ -167,6 +167,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:53 UTC: track 18: FOURTH cut; `25c9c8cb3989` withdrawn
+
+`slice-patches/t18-readiness-counts-fourth-cut` on `claude/lane-t17-shared-graders`; sha256 `f2cd1acd2c07f70e83d1987a0b201c8062d4d8aaee3f16ecb637b61314599309`; base `ad2e1ba374aa`; tree `57c2cb29a0aa`. Withdrawn: `25c9c8cb3989` and all before. It has the three changes asked on the third cut: an error nobody waited for; codes that could be an id (a fixed list now); the project's name in the undo's refusal. District-readiness emulator suite 34 of 34; operator-tool tests 27 of 27; ledger 0. Back with the exams hints auditor. NOT READY; the owner's page still waits for the TAKE; whole suite after track 17's.
+
+Track 17's whole suite on `4cb8668577ad`: three of four parts done, 18,981 pass, 0 failed; then tool tests and lint.
+
 ## 30 December 2026, 18:52 UTC: track 10: a sixth fault (an iPhone zooms in on the student tools' answer boxes); owner question B4; a second reading of track 18's third cut
 
 **Track 10**, `claude/lane-safari-firefox-new-views`: `slice-patches/safari-firefox-new-views/6-OWNER-GATED-IPHONE-ANSWER-BOXES.patch`, sha256 `707ae965c83a…` (full sum in the folder's SHA256SUMS), tree `95122c04bde2` alone on the trial list, `7b38372e3076` after the five. OWNER-GATED, NOT APPLIED, not audited yet.
