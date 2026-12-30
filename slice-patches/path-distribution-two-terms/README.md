@@ -16,6 +16,14 @@ It also printed `1(x + 6) = 2` in 25 of 400 draws of the first version, and said
 
 The tests were red first: for the 0 on both versions, for the 1 on the first version, the only one that could draw it.
 
-Run: the platform test files that read the Algebra I bank or drafts, with the release identity rebuilt: 723 tests, all pass. Not run: the whole suite, the build, any browser.
+Run: the platform test files that read the Algebra I bank or drafts, with the release identity rebuilt: 723 tests, all pass.
+
+Then, on the fully built tree:
+
+- Whole test suite: 25,576 tests, 25,574 pass, none fail, two skipped (they need a Firestore emulator). It ran in four parts. A time limit stopped part 2 partway, so that part was run again in full.
+- The `audits-and-builds` job: pass.
+- First load (sign-in, student Home, teacher Home): 138,273 / 663,035 / 789,200 bytes. Change from the tree with the two Algebra I patches: 0 / 0 / -2.
+
+**Not run:** any browser job, any emulator suite, and the Algebra I certification, on this patch. Reason: it changes only the numbers one question draws. The two Algebra I patches under it did have six browser jobs, six emulator suites and the certification.
 
 **Withdrawn:** the first cut, sha256 `543a0ade933d`, which left the 1 in.

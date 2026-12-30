@@ -106,7 +106,7 @@ Run on both patches together, with the rebuilt files:
 
 ## Outside the track: the distribution question
 
-`slice-patches/path-distribution-two-terms/`, sha256 `e5579611d9c7`, on top of the two patches, tree `a03d0ee31f2b` to `dc46d0947a52`. TAKE as content from the Algebra II auditor, owner-gated (H6). Its own whole suite is running.
+`slice-patches/path-distribution-two-terms/`, sha256 `e5579611d9c7`, on top of the two patches, tree `a03d0ee31f2b` to `dc46d0947a52`. TAKE as content from the Algebra II auditor, owner-gated (H6). Its checks are done: whole suite 25,576 tests, 25,574 pass, none fail, two skipped; `audits-and-builds` pass; first load change 0 / 0 / -2 bytes. Not run on it: any browser job, any emulator suite, the Algebra I certification (it changes only the numbers one question draws).
 
 ## Questions for the owner
 
