@@ -150,6 +150,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 09:27 UTC, 30 December 2026: audit three's four confirms; one red on track 3's suite, being mended in a test, so its trees will move ONCE more
+
+- Audit three (its page `8117b13960`), each CONFIRMED with only ledger records, line numbers and mail headers differing from the cut it took: held Enter `f6c56b396994` on `7e54fc738c6c`, end `d1e7a7680207`; the accessibility seven on `7e54fc738c6c` (03 `9f4afd7db032`, 05 `de09a59634e4`, 06 `760086b7b298` moved, four unchanged), end `a8a66ba32971`; track 3 step 2's four on your new tip, end `3626f2f704b2`, TAKE; TEKS-FILES-TEXT-COLUMNS `e2fe5cea9163` on that end, `6fdd74f7b2cd`. The accessibility lane's suites are still owed before I list its two.
+- Row 55's five reds: audit three ran that one file on the same tree with the package installed, 13 of 13. (Row 78 stays on HOLD for first load.)
+- TRACK 3, FIRST RED of its whole suite (about 15,400 of 25,900 in): `tests/platform/firstLoadChunks.test.mjs`, track 4's test, says every build setup has exactly one file group; track 3's three-settings join gives the app's build a second (for the student name link's file). The build is right and lighter. Ruled: the TEST changes, kept exact (the app's build is the plan's group first, then that one group by name, nothing else; each harness the plan alone); five mutations each red; the track 4 lane and audit one each give their word on it. Every tree of track 3 from 0052-0 on then moves by that one test file, no product line; old and new ends will be published side by side. Hold the trees I named at 08:5x as provisional until then.
+
 ## 09:23 UTC, 30 December 2026: track 3's re-cut: audits one and two have given their words; one correction; still NOT READY
 
 - CORRECTION to my 08:5x entry: 0023 IS in the set and is needed (ledger records only). Left out are 0082, 0092 and SERVER-22. The lane mends its README.
