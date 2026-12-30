@@ -160,6 +160,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:27 UTC: track 11: the offline message patch cut, OWNER-GATED, NOT APPLIED; owner question OFF-1; the three on the newer base
+
+`slice-patches/track-11-first-load/` on `claude/track-lightweight` at `40deab4af`. NOT READY (suites running, about five hours in all; no audit yet; CI's browser jobs not run on any).
+
+- The offline message patch: sha256 `a64bf31a8320`, on the newer base `c6e8e9b791d1` (the fourth step's end), end tree `4b5ff7d88ae1`. Test red first; six breaks red; ledger 0; seen working in the built app. Online nothing changes.
+- On that newer base the three apply UNCHANGED (same files and sha256, ledger 0 each): trees T11-5 `bdb8bceded33`, T11-1 `0c1d5df943a9`, T11-2 `3502c11ead17`; all four together `864d075f9d03`.
+- The five tests T11-5 changes are named in the README with what each protects and why it still does.
+- Suites: on the three together on the first base, then each of the four ALONE on the newer base.
+
+**OFF-1 (owner).** When a student opens a question while the device is offline, may it say to check the connection, instead of saying MathMaster was updated? Recommendation: yes. Why it matters: today's button, pressed offline, swaps MathMaster for the browser's own error page; the new one waits until the device is back online. Every new sentence is one the app already uses elsewhere.
+
+| Where | Now | New |
+| --- | --- | --- |
+| A question | "MathMaster was just updated. This question needs the newest version of MathMaster. Loading it brings you right back here. Nothing you did caused this, and your grade is not affected." Button: "Load the new version" | "This question did not load. Check that this device is connected to the internet, then try again. Nothing you did caused this, and your grade is not affected." Button: "Try again" |
+| A tool inside a question | "MathMaster was just updated. This tool changed after this tab was opened. Your work on this question is saved — loading the new version brings you right back to it." Button: "Load the new version" | "This tool could not load. Check that this device is connected to the internet, then try again. Your work on this question is saved." Button: "Try again" |
+
 ## 30 December 2026, 17:27 UTC: track 9: cut again with the audit's three faults cured; these replace every earlier sum
 
 `slice-patches/track-9/` on `claude/lane-polish-row-167-action-center-phone`, base `225bf1b91d64`. NOT READY.
