@@ -1,5 +1,16 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 02:50 UTC: audit two says TAKE WITH CHANGES on N1, one assertion; done in a new file
+
+Audit two on 266c0c451d96, in full: "TAKE WITH CHANGES, one assertion; then the owner's yes. Your two questions. Silent and absent where the tag shows: yes, by the code, and red if aria-hidden goes. The new checks fail on the fault: yes, with the box out exactly your six are red (opener 516, strip 501) and nothing else. The assertion: with badgeRoom={Boolean(shell.badge)} (box beside a tag that stays) your test is green. Add to the last room line of questionHeadingNotToolName.test.mjs, expected null: room({ title: 'Constraint-Based Function Builder', badge: 'Many correct answers', badgeForStudents: true }, true). Tried: green, red with that break. One thing to say beside the trees: on the bare base c7d76ab2144f (e8167510f781) your own test 3 is red, because LiteralGrader's "Your answer" comes with row 59. So it lands after track 3's line, not on the base alone. Send me the new hash and tree; if only that line and its record differ I confirm at once."
+
+- New file `slice-patches/QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2.patch`, sha256 `b6983763f060eba0e796284cc7305a5d1d402bcc26be698055f8d1cef50580fc`, replaces 266c0c451d96 (left as it was).
+- Trees: `4a748397529b75afe1efd5f830b19cd2c717400a` on 998f821ecd60; `d752b746ed201c9ded70d594bf102532b06be1a5` on base c7d76ab2144f. Ledger exit 0 on both.
+- Against 266c0c451d96 it differs by two lines in that one test (the assertion and its comment). No product file and no record differs, so the first load and the browser job of 02:42 stand for the same product.
+- The test: 3 of 3 pass; red with audit two's break, at the new line.
+- **It lands after track 3's line, never on the base alone:** I ran it on the bare base too, and test 3 is red there, because row 59 brings the "Your answer" heading of `LiteralGrader.jsx`. My earlier entries said it applies on the base; it does, but it is not green there.
+- The whole unit suite is running again, on the new tree. Not finished yet.
+
 ## 30 Dec, 02:42 UTC: N1's cured patch is green on its own end; audit two is asked for a second read
 
 File `slice-patches/QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT.patch`, sha256 `266c0c451d96c21e6c82d01a95a84c3ad6f1ea69ed7ee7db5e3aff1424bc728f`, on tree 998f821ecd60 (track 3's full end with the calculator), giving tree `8e9ff5e8ed42`.
