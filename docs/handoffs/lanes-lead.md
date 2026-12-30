@@ -159,6 +159,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:52 UTC, 30 December 2026: track 8, piece 1 cut again: use `a40cbcd213c7`; `20afc3e79ccf` is VOID; PH2's figure corrected
+
+- `claude/lane-t08-teacher-phone` at `3b5979bd90a2`, `slice-patches/t08-teacher-phone/01-SWITCH-AND-GRADEBOOK.patch`, sha256 `a40cbcd213c7`, base `ad2e1ba374aa`, end tree `db5e19e5c704`. Why: at large text the first cut broke words in two, and a tap on a mark such as "Held" did nothing; both cured and checked at up to 200% text. Off, the build is the base's byte for byte; first load 0 / 0 / 0; 37 of 37 browser checks; ledger 0; lint 0; applies unchanged on your line at `3c48a26ae`. Owed: its audit (that session is still waiting to start), the whole suite and the teacher-new-view job, both running.
+- **PH2 for the owner, corrected:** the picture is new under the same file name (`slice-patches/t08-teacher-phone/pictures/gradebook-before-after.jpg`) and the blocks are shorter: 30 students take 6.1 screens (not 7.4), against 5.1 for today's sliding table.
+
 ## 15:52 UTC, 30 December 2026: track 18 (readiness lines 12, 19, 22): cut, going to its auditor, NOT READY; two questions for the owner; track 13's form is being replaced before its audit
 
 - **Track 18**: `claude/lane-t18-readiness-counts` at `eea4375d81c5`, `slice-patches/lane-t18-readiness-counts/01-READINESS-COUNTS.patch`, sha256 `673eaaaca09259e779e685bfbd0f87074d3248c7f6d8c49ed2779adc04aa2bbc`, `e0e6a530627c` to `a280bb730800`. One count script (reads only, numbers only); one clean-up (a dry run unless told twice, the count and a code typed back, writes a file to undo from); one undo of the same form; each for lines 12, 19 and 22. Nothing deletes a record; nothing was run against anything real; no file under `functions/` or `src/`. district-readiness emulator suite 26 of 26 (12 new); 32 breaks by hand, all red after one check was added. Whole suite running. The owner's page (`docs/handoffs/lanes/lane-t18-owner-page.md` on that branch) is held until the audit says TAKE.
