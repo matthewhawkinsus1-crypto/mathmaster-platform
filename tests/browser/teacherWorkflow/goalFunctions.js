@@ -7,9 +7,15 @@
  * synthetic student: which skills are offered, what is refused, when a goal ends, how a past one is shown. A goal set
  * here is kept in this tab (sessionStorage), by student, so a reload shows it; `?reset=1` starts again.
  *
+ * The teacher's goal evidence page asks a fourth, getGoalEvidenceReport. ITS ANSWER IS THE SAME MADE-UP CLASS for every teacher
+ * and every class: the twelve students below, who are not in the harness's school, never its own students or the goals set in
+ * the student's panel. The page is the real one and so is the rule that counts; only the class is invented.
+ *
  * `&goals=running` starts the student with a goal under way, `&goals=past` with one running and three ended.
  */
-import { buildGoalRecord, goalChoiceProblem, goalHasEnded, publicGoal, suggestGoals, validateGoalInput } from '../../../functions/shared/studentGoals.mjs';
+import { assignmentEvidence, buildGoalEvidence, evidenceDates, evidenceGoals } from '../../../functions/shared/goalEvidence.mjs';
+import { MASTERY_STATUS_CODE } from '../../../functions/shared/masteryHistory.mjs';
+import { buildGoalRecord, goalChoiceProblem, goalHasEnded, goalLastWeek, publicGoal, suggestGoals, validateGoalInput } from '../../../functions/shared/studentGoals.mjs';
 import { httpsCallable as harnessCallable } from './fakeFunctions.js';
 
 export * from './fakeFunctions.js';
@@ -48,7 +54,35 @@ const refuse = (code, message) => { throw Object.assign(new Error(message), { co
 const shown = (goal) => publicGoal({ id: goal.id, goal, current: { status: 'Developing' }, week: { tries: 7, right: 5, onOwn: 4, withHelp: 1 } });
 const runningIn = (goals) => goals.find((goal) => !goalHasEnded(goal, Date.now())) || null;
 
+// [name, skill, days since the goal was set, its level at the end (null: still running)]. Invented; nobody of the harness's school.
+export const MADE_UP_CLASS = [
+  ['Wrenna Oduya', 'A.3C', 45, 'Secure'], ['Tobiah Lindqvist', 'A.3C', 44, 'Developing'], ['Ximena Farrow', 'A.3C', 44, 'Secure'], ['Idris Kowalczyk', 'A.3C', 43, 'Mastered'],
+  ['Saoirse Whitlock', 'A.5A', 42, 'Secure'], ['Caspian Reyes-Holt', 'A.5A', 42, 'Developing'], ['Anneliese Tran', 'A.5A', 40, 'Developing'],
+  ['Bodhi Marchetti', 'A.5A', 9, null], ['Leocadia Nwosu', 'A.3C', 8, null], ['Fintan Abara', 'A.2B', 41, 'Developing'],
+  ['Marisol Vantongeren', null], ['Quillon Desrosiers', null],
+];
+const MADE_UP_WORK = [['Slope from tables', 'A.3C', 32], ['Graphs that tell a story', 'A.3C', 21], ['Two-step equations', 'A.5A', 27]];
+const goalReport = ({ classId, from, to }) => {
+  const now = Date.now();
+  const students = MADE_UP_CLASS.map(([displayName], index) => ({ id: `made-up-${index + 1}`, displayName, classId }));
+  const levels = {};
+  const set = MADE_UP_CLASS.flatMap(([, standard, daysAgo, level], index) => {
+    if (!standard) return [];
+    const goal = { ...record({ standard, daysAgo }), id: `made-up-goal-${index + 1}`, studentId: students[index].id, classId };
+    if (level) levels[goal.studentId] = { weeks: { [goalLastWeek(goal)]: { skills: { [standard]: [70, MASTERY_STATUS_CODE[level]] } } } };
+    return [goal];
+  });
+  const dates = evidenceDates({ from, to });
+  if (!dates.ok) refuse('invalid-argument', dates.message);
+  return { success: true, classId, ...buildGoalEvidence({
+    now, dates, students, goals: evidenceGoals({ goals: set, students, dates }), histories: levels,
+    profiles: Object.fromEntries(students.map((student) => [student.id, PROFILES])),
+    assignments: MADE_UP_WORK.map(([title, standard, daysAgo], index) => assignmentEvidence({ id: `made-up-work-${index + 1}`, assignment: { title, releaseAt: new Date(now - daysAgo * DAY).toISOString(), sections: [{ questions: [{ standards: { primary: [standard] } }] }] } })),
+  }) };
+};
+
 const GOAL_CALLABLES = {
+  getGoalEvidenceReport: goalReport,
   getMyGoal: () => {
     const goals = read();
     const active = runningIn(goals);
