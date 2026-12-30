@@ -89,6 +89,11 @@ test('only a teacher\'s page asks for waiting records, and only with the switch 
   const persistence = read('src/platform/history/evidencePersistence.js');
   assert.match(persistence, /fetchEvidenceEventsForTeacher = async [^\n]+\n {2}if \(!globalThis\.__HELD_RESULTS_WAIT__\) return fetchStudentEvidenceEvents\(/);
   assert.match(read('src/components/student/MyMathPathApp.jsx'), /globalThis\.__HELD_RESULTS_WAIT__ && readOnly\s+\? fetchEvidenceEventsForTeacher\(/);
+  // My Math Path as a teacher sees it: Practice History shows the teacher's list, and nothing else on the page reads it.
+  const path = read('src/components/student/MyMathPathApp.jsx');
+  assert.match(path, /<StudentPracticeHistory evidenceEvents=\{historyEvents\}/);
+  assert.match(path, /historyEvents=\{globalThis\.__HELD_RESULTS_WAIT__ && teacherHistoryEvents \? teacherHistoryEvents : evidenceEvents\}/);
+  assert.equal(path.match(/=\{historyEvents\}/g).length, 1);
   for (const page of ['src/components/teacher/StudentsRoster.jsx', 'src/app/teacher/controls/gradebookNavigation.js']) {
     assert.match(read(page), /fetchEvidenceEventsForTeacher\(/, page);
     assert.doesNotMatch(read(page), /fetchStudentEvidenceEvents/, page);
