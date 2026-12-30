@@ -244,3 +244,22 @@ Not run: any browser job or emulator suite. No screen or server code changes. St
 - **My breaks:** a false step, a wrong answer, a false value, a point off its line, Spanish with another number, a word that is not plain, and a lesson's own question used as the problem: all red. Two stay green when both languages carry the same mistake: a problem whose number is not the one worked with, and a wrong number in the spoken answer. So those two are compared by hand in every batch until the checker can.
 
 **Not run:** the whole suite (owed on the new cut, before anyone may say TAKE), Safari and Firefox, and a Spanish-speaking teacher's read.
+
+### Batch 1, cut again: the one change is made (30 December 2026, 22:05 UTC)
+
+sha256 `671c6bf3efb9`, tree `c31f56916af9`, the same as the lane's. I compared the two cuts line by line: only the number asked for has changed (problem, Spanish problem, first line) and one ledger key. All 34 examples are now right. **The whole suite is still owed, so this is not yet TAKE.**
+
+## Batch 2: TAKE WITH CHANGES (30 December 2026, 22:05 UTC)
+
+`02-MATRICES-AND-TRANSFORMATIONS.patch`, sha256 `8be37385dd39`: 35 examples for 42 questions of three lessons. Tree `6cf440886767` on batch 1's first cut and `8398e1475a07` on its second, both the same as the lane's.
+
+**Two small changes are needed before it is taken.** One problem asks for more than its answer gives, so the answer is not right for the question as it is written, in both languages. One drawing has three labels on top of each other, on the laptop and on the phone. Every step and every sum in all 35 is true. The lane has both by message. I tried both changes: the checker stays green.
+
+- **By hand:** all 35 solved before the steps were opened, then every step and both languages compared. The matrix lines cannot be read by the lane's checker, so I also worked every product and every solution by a small program of my own: all right.
+- **Nothing given away:** 60 made-up students over 12 assignments, on all seven lessons of batches 1 and 2: 4,980 looks. Two flags, both ordinary words. The matrix questions hand the lane's guard no answers, so I compared those 25 by hand: none given away. No question of these seven lessons changes with the student or the assignment; a lesson that does change was used to show that my students would see it.
+- **Switch off:** byte for byte the build without the two batches (746 files, one fixed stamp).
+- **Ledger:** 0 unexplained and 0 gone, from `9c9f13f819e7` and from the tree under it. Plan tests and ledger tests: all pass.
+- **Played:** 70 of 70 on the sealed rig (it ended in "proved"), laptop and phone. The driver's check of a file that comes late is red on two lessons, because it expects an example that those questions do not have today either. Nothing is lost there.
+- **My breaks:** a wrong sum in a row, a wrong moved x, a moved point off its curve and a wrong output: all red.
+
+**Not run:** the whole suite (owed on the last cut), Safari and Firefox, and a Spanish-speaking teacher's read. The two mended examples will be played again on the next cut.
