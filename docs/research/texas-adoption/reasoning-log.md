@@ -200,6 +200,21 @@
 - **The ten parts I had to judge.** They also have a question in a district test review or a holiday packet. I left them out. Our notes do not tie those files to the state's lessons, but they do not say who wrote each question. Claiming too little can be fixed later. Claiming too much, in front of a district, cannot. The legal lane later confirmed that these files are not among the 39, that it had not cleared them as ours, and that leaving the ten out is right for now.
 - **Why "being built" is a separate column.** Planned questions prove nothing to a reviewer. The column says what is coming, and the counts leave it out.
 
+## 25. The HB 1416 Ratio Waiver List
+
+- **Question.** Are the owner's statements about the list right, and can a product be on it for 2030–31? Page: [hb1416-ratio-waiver.md](hb1416-ratio-waiver.md).
+- **Sources, read 30 December 2026.** TEA's list page and the four 2027–28 files it links (vendor requirements, application preview and guide, math and reading rubric, webinar slides); TEA's HB 1416 questions; Education Code §§28.0211, 31.022 to 31.024, 39.0263; 19 TAC §§104.1001, 67.21 to 67.43; the bill texts of HB 3 (2009), HB 5 (2013) and HB 8 (2025); the Cycle 2027 request; the State Board's November 2026 timeline item.
+- **Study and approval in parallel.** The documents require State Board approval before applying to the list. They require one study. None ties the study's start to the approval. So "then" is not a rule.
+- **350 students and five districts.** The number appears in three places with different force: 2 points on the scoring sheet, a mark of the top tier, and a "must" for the later five-year study. I reported all three.
+- **Two different tests of "more effective".** The law says better than individual or group instruction. The rubric explains that as better than students who did not use the product. A study built on the easier reading could fail the harder one. I did not choose; it is a question for TEA.
+- **The pilot checks.** The current code page shows only the new text of §39.0263. HB 8 says the change starts with 2027–28, so I went to HB 5 (2013) for the text still in force. SB 1418 (2025) changed only the list of college tests in it. I read §39.0262 in a 2009 bill and did not find every later change, so that one is marked.
+- **By grade, not course.** The ban says "in grades three through eight". Other parts of the chapter make exceptions for a grade 8 student in a high school course; this one does not. That is why I read it as covering grade 8 Algebra I. No guidance found.
+- **The math standards rewrite.** The timeline file is marked "Proposed". The chairman's statement of 20 November 2026 says the board adopted an earlier schedule. I treat the dates as planned, not certain.
+- **45 of 49.** 90% of 49 is 44.1, so 45 whole standards. The 32 is from entry 24. TEA does not say how it counts.
+- **The five documents.** They are in my own rubric page. I say they match the owner's words, not that I know they are what he meant.
+- **How quotes were checked.** A script compared the quoted passages on the page with the saved source text.
+- **What could change this.** TEA "reserves the right to change these criteria as needed". Read the files again before any decision.
+
 ---
 
 ## What was not found or not opened
@@ -210,6 +225,7 @@
 | Changes made to the breakouts | `app.smartsheet.com`, linked from the same page |
 | When Cycle 2028 opens | the State Board's "Future IMRA Cycles" page, checked monthly from March 2027 |
 | Whether a supplement must link every part of a standard | TEA's instructional materials help desk |
+| The questions for TEA about the Ratio Waiver List | [listed on that page](hb1416-ratio-waiver.md#questions-to-put-to-tea) |
 | What the SST screen and its reference sheet look like | TEA, when published |
 | SST calculator policy | TEA, when published |
 | Whether the state says TX-RAMP covers districts | `dir.texas.gov`, or a written answer from that agency |
