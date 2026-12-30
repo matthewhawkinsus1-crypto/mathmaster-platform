@@ -186,22 +186,29 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | --- | --- | --- | --- |
 | `05-FOUR-SIMPLER-LINES.patch` (the one above, as it is) | words | `40e71ce6a1ca9ed82fd2eda5c4207999125d1e0ac95816bee383ab289d6f0e9f` | `11432871d072559b7bdc768fef0484deabf315fa` |
 | `05b-LIST-OF-LONG-TEXTS.patch` | **goes with 05, never apart**: a list a test checks; no words change | `e5301002ad68fc4401738f2b624b7e9e89e9ddc1382cf71ab60677bfce0ef70e` | `09cdbda2abbde8f3d686fc8f3f6c574d83bd7618` |
-| `06-MOVING-EXAMPLES-AND-NOTES-ON.patch` | turns on moving examples and notes (yes: Q747, Q748) | `4588f129f66029b9dce188795325ef387ac97df63825e6117e7c338a0ba9bf47` | `bf81630d82babfa0364523d204e76186eefacbdf` |
-| `07-WATCH-IT-ON.patch` | turns on "Watch it" (yes: Q765) | `764277b9b7ad15549971a476152db8e329758a4d672a1d72e9ec32fd2570990d` | `d3d30afe7b6d1ab3c03e585be8b66bd06eb6b4c9` |
-| `08-GRADED-NOTES-1-THE-RECORD.patch` | graded notes, step 1 of 4: off, and no grade reads it | `0dd497fd3eef76f2602501db77cffea496a79c29fd92b101fae9452a24a345f9` | `03ebb8717348702adb2ea4962639345874812003` |
-| `09-GRADED-NOTES-2-THE-GRADE.patch` | step 2: one Classwork grade in all four places, off | `12a735d2bdcb2c7a9052ef16580cd2f99e330ccad34fa8785c330ab49f074581` | `4c15b178136b06c825fdb0ee15f9ffe5012fd790` |
-| `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `160299355140edf27bc39f9b4940150bb55a7b81b3e73b35d134f4b6016077bf` | `1b045ab71117abaa727a12cfd2fe5cdd9a7fdcf0` |
-| `11-GRADED-NOTES-4-THE-CHOICE.patch` | step 4: the teacher's choice in Pre-Flight, and what each side is told, off | `a357513519d358973287394b5525f0cc29f0f25a1a0119c8dfffc2663bc85da8` | `f78bc994f5b04e1802f524eedeeeef2083d3c8db` |
+| `06-MOVING-EXAMPLES-AND-NOTES-ON.patch` | turns on moving examples and notes (yes: Q747, Q748) | `0499b7f68edd505a2c45f0247399a2ead468dc4dc77e603786d5cd5143c742a5` | `2acb046b8493c00f3d3d0b1f84b2ab23f0ee7503` |
+| `07-WATCH-IT-ON.patch` | turns on "Watch it" (yes: Q765) | `35501f71ad52fa32a6d4e6397f15cb981e1e08781f590bad081a4bccb09b4c94` | `dc643cd66196e2c51c55fcd6f39a7df9ff4b3fe8` |
+| `08-GRADED-NOTES-1-THE-RECORD.patch` | graded notes, step 1 of 4: off, and no grade reads it | `5c7d43ce506eaf1b051e44a997a57ad3c096eb84c4c0a97407fb1de8bc211ed1` | `8ad61890804a2bb9a3bf5596fe21ebdcf5cd962e` |
+| `09-GRADED-NOTES-2-THE-GRADE.patch` | step 2: one Classwork grade in all four places, off | `12a735d2bdcb2c7a9052ef16580cd2f99e330ccad34fa8785c330ab49f074581` | `756746938f911d902e8bf357ef0bd3c52fd1aae0` |
+| `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `160299355140edf27bc39f9b4940150bb55a7b81b3e73b35d134f4b6016077bf` | `bb3174c6df365de71790586af67d1fbe08d90df1` |
+| `11-GRADED-NOTES-4-THE-CHOICE.patch` | step 4: the teacher's choice in Pre-Flight, and what each side is told, off | `a357513519d358973287394b5525f0cc29f0f25a1a0119c8dfffc2663bc85da8` | `deb8e5c695c6b7de8154a0fa47ae37be7a5d379f` |
 
 "Who finished" and finish-the-example stay off. 
 
 **The whole run on 05, 06 and 07: one real failure, now fixed by 05b.** 26,133 tests: 26,129 passed, 2 failed, 2 skipped (they need the emulators). Tools: 2,174 of 2,174.
 - **The real one:** 05 made some long worked examples shorter, and the list of texts that are too long was not brought up to date, so `writingStandard.test.mjs` failed. 05b is what `npm run check:writing -- --shrink` writes: 14 lines gone, 44 changed, none longer. With it, all 31 tests that read the list pass.
 - **The other:** the machine ran out of memory and stopped `districtWrappedMathPath.test.mjs`. Run by itself on the same tree, 6 of 6 pass.
-- The whole run was not done again after 05b. It is now going on the tree after 11, which holds all of these.
+- The whole run was not done again after 05b. It is now going on the tree after 11, with the first cuts of 06, 07 and 08.
 - Only `notesWatchIt.test.mjs` differs between the tree with 06 alone and the tree with 07 too.
 
-**06 and 07 are not to be placed before audit four has read them and the integrator asks.** 08 to 11 are all four steps of graded notes, built and off. **They wait for their audit and for a whole run.**
+**Audit four read 06, 07 and 08 on 30 December, and all three were cut again.** The first cuts are withdrawn (06 `4588f129…`, 07 `764277b9…`, 08 `0dd497fd…`). No product code changed, only comments in it.
+- **06: two browser checks would have gone red.** `stepAlgebraReplay.mjs` and `planeReplay.mjs` check the still picture, and with the switch on the picture moves. `npm test` does not run them, so the whole run could not show it. They now run on a server where the switch stands off by name. The two moving checks run on the plain server, on the shipped value. No check was loosened. `ALL-THREE-ON` above has the same gap: do not use it.
+- **07:** its note now says the owner said yes.
+- **08: two tests added.** One holds that a check stored before notes could be graded still matches, by two values worked out with the old code. The other holds that the three choices are not offered without the rules on a lesson. Each goes red when its line is broken.
+- **The switch ledger** is clean from 05b. From the list's own base, audit four and the built-in AI lane both found records to join. That small patch is cut when these are placed, because it depends on what sits under them.
+- **08 changes `firestore.rules`**, so it must go with a rules release.
+
+**06 and 07 are not to be placed before audit four has read the new cuts and the integrator asks.** 08 to 11 are all four steps of graded notes, built and off. **They wait for their audit and for a whole run.**
 
 **Graded notes, in short.** In Pre-Flight a teacher picks "Not graded" (where every lesson starts) or "Graded for finishing". Each blank filled in earns its part, and Show me takes nothing off. All the notes together count as one Classwork question, and never more than 10% of Classwork unless the teacher changes that. The gradebook, the Grades page, Google Classroom and TEAMS show the same grade. It cannot be turned on or off once a student has started the lesson. The server counts, from the notes the student saved; the page sends no count. Notes for a student whose plan fills them in are not built.
 

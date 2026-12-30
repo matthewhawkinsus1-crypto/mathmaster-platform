@@ -362,10 +362,10 @@ index 48711bf93..5a73d137c 100644
  const BY_ID = new Map(TEACHING_SETTINGS_LIST.map((entry) => [entry.id, entry]));
 diff --git a/tests/platform/gradedNotes.test.mjs b/tests/platform/gradedNotes.test.mjs
 new file mode 100644
-index 000000000..292a0dfef
+index 000000000..3c7817dab
 --- /dev/null
 +++ b/tests/platform/gradedNotes.test.mjs
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,120 @@
 +// GRADED FOR FINISHING (functions/shared/gradedNotes.mjs): the record, who may
 +// write it, and the teacher's three choices. No grade reads the record yet.
 +import test from 'node:test';
@@ -378,6 +378,9 @@ index 000000000..292a0dfef
 +globalThis.__LESSON_RULES__ = true;
 +const rulesOnly = { ...await import('../../functions/shared/teachingSettings.mjs?rulesOnly') };
 +globalThis.__GRADED_NOTES__ = true;
++globalThis.__LESSON_RULES__ = false;
++const notesOnly = { ...await import('../../functions/shared/teachingSettings.mjs?notesOnly') };
++globalThis.__LESSON_RULES__ = true;
 +const settings = await import('../../functions/shared/teachingSettings.mjs');
 +const { GRADED_NOTES_FIELD, gradedNotesAfter, gradedNotesCredit, gradedNotesFor, gradedNotesRecord } = await import('../../functions/shared/gradedNotes.mjs');
 +const { LESSON_RULES_LIST, lessonRulesInForce } = await import('../../functions/shared/lessonRules.mjs');
@@ -408,6 +411,12 @@ index 000000000..292a0dfef
 +  try { assert.equal(gradedNotesFor(data, 'A1'), null); } finally { globalThis.__GRADED_NOTES__ = true; }
 +  assert.equal(gradedNotesFor(data, 'A2'), null);
 +  assert.equal(gradedNotesFor(null, 'A1'), null);
++});
++
++test('on, but with no rules copied onto a lesson, the three choices are not offered: nothing would hold what a teacher picked', () => {
++  assert.equal(notesOnly.TEACHING_SETTINGS_LIST.some(({ id }) => IDS.includes(id)), false);
++  assert.equal(notesOnly.TEACHING_SETTING_GROUPS.some(({ id }) => id === 'gradedNotes'), false);
++  assert.deepEqual(notesOnly.TEACHING_SETTINGS_LIST.map(({ id }) => id), off.TEACHING_SETTINGS_LIST.map(({ id }) => id));
 +});
 +
 +test('the credit is the part filled in, and a record of another shape is worth nothing', () => {
@@ -447,6 +456,9 @@ index 000000000..292a0dfef
 +  const plain = { gradesByAssignment: { A1: { 0: { status: 'correct' } } } };
 +  const digest = (gradeData) => gradeInputFingerprint({ assignment, gradeData, practiceWaived: [] });
 +  const before = await digest(plain);
++  // Worked out by the code as it stood before notes could be graded: a digest stored then still matches.
++  assert.equal(before, '84aeb299bd372b070705181f4ff74882a6e1c33e01f4569fc910d53e02ba4a9c');
++  assert.equal(await digest({}), '4bd20eded79d9f6771d7f0fb1f3683d05c933aaaeb44bead9b749aa977f45b3b');
 +  assert.equal(await digest({ ...plain, [GRADED_NOTES_FIELD]: {} }), before);
 +  assert.equal(await digest({ ...plain, [GRADED_NOTES_FIELD]: { A2: { filled: 1, blanks: 2 } } }), before, "another lesson's notes");
 +  const half = await digest({ ...plain, [GRADED_NOTES_FIELD]: { A1: { filled: 1, blanks: 2 } } });

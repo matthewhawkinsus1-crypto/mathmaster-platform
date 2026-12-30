@@ -30,7 +30,7 @@ index 14288035d..e4d519661 100644
 +{"key":"f55a262e72891b71","at":"+62","box":"a","what":"Watch it on a note card, on: only with the owner's yes (Q765); notes/notes-watch-it.md"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/notes-watch-it.md b/docs/plans/switch-ledger/notes/notes-watch-it.md
-index 3642787dd..aef5b9856 100644
+index 3642787dd..09afbcb2d 100644
 --- a/docs/plans/switch-ledger/notes/notes-watch-it.md
 +++ b/docs/plans/switch-ledger/notes/notes-watch-it.md
 @@ -14,3 +14,9 @@ Every hunk is box **b**. Off, the built files are the same, file for file and by
@@ -40,7 +40,7 @@ index 3642787dd..aef5b9856 100644
 +
 +## The switch, on
 +
-+**For the owner's yes (Q765).** It sets `NOTES_WATCH_IT` to true, over the two it needs, which are on already. No card gets a button from it: each teacher picks. A website release, no server change. To turn it back: the constant to false, and a website release; a teacher's picks stay on their assignments, unread.
++**The owner said yes on 30 December 2026 (Q765).** It sets `NOTES_WATCH_IT` to true, over the two it needs, which are on already. No card gets a button from it: each teacher picks. A website release, no server change. To turn it back: the constant to false, and a website release; a teacher's picks stay on their assignments, unread.
 +
 +One test pinned it off, the first in `notesWatchIt.test.mjs`. It now pins on, and still checks that off stores and offers nothing.
 diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
