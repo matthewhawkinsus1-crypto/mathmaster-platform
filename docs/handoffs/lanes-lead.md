@@ -150,6 +150,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 09:52 UTC, 30 December 2026: track 3's re-cut: the first whole suite is in, its one red mended, and the trees have moved for that; THESE are the trees now
+
+- Lane's branch `claude/lane-polish-fixes-assignments-library` at `db3265f19c`, same folder. Only `0052-0-VITE-THREE-SETTINGS` has a new hash: `f0988dd44d8b` in place of `f0842d1f3b7a`. Old and new trees differ by one test file, `tests/platform/firstLoadChunks.test.mjs`.
+- On your tip `b094128cc41d` (base tree `96a469fee9ce`), old to NEW: website end `ca2c2dca8910` to `3e585f64aa52`; step 2 end `3626f2f704b2` to `fcd18f39c50e`; FULL END `828eee887aad` to `04834baf7cde`. On `ef6131163379`: full end `03906f8da25b` to `76475806cc95`. Rebuilt from the files; ledger 0 on `04834baf7cde`.
+- Whole suite on the first form `03906f8da25b`: 26,015 tests, 26,012 pass, 1 fail, 2 skipped; tools 2,201 of 2,201; lint 0. The one red was the test above; there was no other.
+- The test as mended: exact by name; six mutations each red (one closes a gap the track 4 lane found: no priority setting on the new group); the track 4 lane says YES; audit one is reading the new 0052-0 now.
+- Order on the full end, all plain, ledger 0: row 76 (`f799722c7a25`), then row 71, N1, row 70 (`fee2977d5754`, its jobs not in); end `fa624fb908d6`.
+- STILL OWED, running on `04834baf7cde`: own tests, seven teacher-side browser jobs, the whole suite; the student-side jobs from rows 30 and 39's lanes; audit one's word on the new 0052-0. Your line has moved again (`82562bd0f8bb`); the lane checks the fit without stopping its runs.
+
 ## 09:44 UTC, 30 December 2026: hourly sweep
 
 - READ: main unchanged at `7ee7fe4b1ead`. Your branch through `baf5f8bae` (the morning's rulings; Q735 to Q745 asked of the owner; none is mine to act on). Your launch line at `4839db9851c4`: piece 3's one patch is thirty-third in your trial; I saw "what the first day's bytes wait for" (Q740). My table of 70 older questions, now 72 with row 226's two, and the seven on moving examples are not on your decisions page yet.
