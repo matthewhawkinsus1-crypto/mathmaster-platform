@@ -2,7 +2,7 @@
 
 **Built and tested. Placed nowhere. It waits for the owner's yes (Q754).** It has no switch.
 
-**Do not place it alone.** It fixes the fault below, and opens a rarer one: a question with stored step credit, a teacher's grade on it, and then a Recovery or a Live Challenge Warm-Up. All four places are wrong there today, and agree. With this patch alone, three become right and Classroom stays wrong. See "A Recovery over stored step credit". The second fix is not written; it waits for the integrator's word.
+**Do not place it alone.** It fixes the fault below, and opens a rarer one: a question with stored step credit, a teacher's grade on it, and then a Recovery or a Live Challenge Warm-Up. All four places are wrong there today, and in most cases show the same wrong grade. With this patch alone, three become right and Classroom stays wrong. See "A Recovery over stored step credit". The second fix is not written; it waits for the integrator's word.
 
 **The fault, on `main` today.** A student earns step credit on a question. The teacher then gives that question a lower grade, or a zero for Classwork. Google Classroom gets the teacher's grade. The gradebook, the student's Grades page and TEAMS keep the step credit.
 
