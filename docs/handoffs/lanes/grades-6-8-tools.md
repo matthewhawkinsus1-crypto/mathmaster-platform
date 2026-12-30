@@ -1,6 +1,6 @@
 # Lane: grades 6 to 8 tools
 
-> **Not on `main`.** Everything here is on `claude/lane-grades-6-8-tools`, cut on `main` `6542e0864` (piece 5 is still on `d542afea7b2f`). Nothing has been merged, deployed or published.
+> **On `main`** (checked 30 December 2026, `7ee7fe4b1ead`): row 641 and grades 6 to 8 patches 1, 2, 3, 5, 6, 7 and 8, by pull request #1014. The new kinds of question are switched off, and the money questions are inactive. **Not on `main`:** piece 5, the ten 8.10C drafts, which wait for the Shapes on the Plane tool. The status lines below are from before the merge.
 
 The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; deploy later.
 
