@@ -1,102 +1,93 @@
-# A teacher's lowered grade and step credit
+# Two grades that step credit gets wrong
 
-**Built and tested. Placed nowhere. It waits for the owner's yes (Q754).** It has no switch.
+**Built and tested. Placed nowhere. Each waits for the owner's yes: Q755 for the first, Q754 for the second. Neither has a switch.**
 
-**Do not place it alone.** It fixes the fault below, and opens a rarer one: a question with stored step credit, a teacher's grade on it, and then a Recovery or a Live Challenge Warm-Up. All four places are wrong there today, and in most cases show the same wrong grade. With this patch alone, three become right and Classroom stays wrong. See "A Recovery over stored step credit". The second fix is not written; it waits for the integrator's word.
+**They are placed only as a pair, in this order.** The second alone would make Classroom differ from the other three places after a Recovery over a teacher's grade.
 
-**The fault, on `main` today.** A student earns step credit on a question. The teacher then gives that question a lower grade, or a zero for Classwork. Google Classroom gets the teacher's grade. The gradebook, the student's Grades page and TEAMS keep the step credit.
+| | On `main` today | With the pair |
+| --- | --- | --- |
+| **1. A Recovery or Warm-Up score and step credit** (Q755) | After a Recovery or a Live Challenge Warm-Up, a question can keep its own higher step credit. The part's grade reads too high, the same in all four places. | The recorded score stands. |
+| **2. A teacher's lowered grade and step credit** (Q754) | The teacher gives a question less than its step credit, or a zero for Classwork. Classroom gets the teacher's grade. The gradebook, the student's Grades page and TEAMS keep the step credit. | The teacher's grade stands in all four places. |
 
-**The fix.** A teacher's grade on a question stands alone in all four places. The student's steps stay stored, and still show as their work.
+The student's steps stay stored, and still show as their work.
 
-Measured with three Classwork questions, one answered and worth 60 by its steps:
+## The numbers
 
-| The teacher | Classroom | Gradebook, before | Student's page, before | TEAMS, before | All four, after |
-| --- | --- | --- | --- | --- | --- |
-| gives a zero for Classwork | 0 | 20 | 20 | 20 | 0 |
-| lowers the question to 10 | 3 | 20 | 20 | 20 | 3 |
-| gives a grade above the step credit | the same in all four | | | | no change |
+**1.** Two Warm-Up questions, one worth 90 by its steps and one worth 0, so 45 to start. All four places:
 
-The whole assignment's grade had the same fault: 0 against 15, and 3 against 15.
+| What happens | Before | After |
+| --- | --- | --- |
+| Recovery of 100, limit 70 | 80 | 70 |
+| Recovery of 30, which should not help | 68 | 45 |
+| Live Challenge, 5 of 10 | 70 | 50 |
+
+This happens only to a record stored in two halves: every record saved once `splitGradeRecords` is on, and before that a record already split, or one of a student whose grades document is nearly full. A record stored whole reads right. A record can also be split long after its Recovery, and that alone sends nothing to Classroom, so Classroom may still hold the right grade while the other three read too high (read in `functions/lib/classroomTrackerChange.js`, not run). The integrator is finding out whether the setting is on.
+
+**2.** Three Classwork questions, one answered and worth 60 by its steps:
+
+| The teacher | Classroom | The other three, before | All four, after |
+| --- | --- | --- | --- |
+| gives a zero for Classwork | 0 | 20 | 0 |
+| lowers the question to 10 | 3 | 20 | 3 |
+| gives more than the step credit | the same | the same | no change |
 
 ## What changes for work already graded
 
-The patch writes nothing and regrades no stored record. The grade is worked out again each time it is asked for. So:
+Neither patch writes to a student's work or regrades a stored record. A grade is worked out again each time it is asked for. Every change is a grade going **down**, and a family can see it with nothing new done.
 
-- **Gradebook, and the student's Grades page:** the lower grade shows the next time the page opens. Students and families can see a grade go down with nothing new done to it.
-- **Other teacher pages that read the same grade** (parent contact, case review, assignment progress): the same.
-- **TEAMS:** MathMaster also publishes on a schedule, so the lower grade is ready without the teacher pressing anything. The next Sync sends it.
+| Place | 1. Recovery or Warm-Up score | 2. Lowered grade |
+| --- | --- | --- |
+| Gradebook, student's Grades page, and teacher pages that read the same grade | the right grade the next time the page opens | the same |
+| Google Classroom | the grade already sent stays until something next sends that student's grade for the lesson | no change; it is right already |
+| TEAMS | the next Sync replaces a number MathMaster wrote | the same |
+| TEAMS, a number typed by hand | it stays, and the teacher is told the two differ | the same, except that a zero for cheating replaces it, as today |
 
-| What TEAMS holds | After the next Sync |
-| --- | --- |
-| the number MathMaster wrote | the lower grade |
-| a number typed in TEAMS by hand, and the teacher lowered a question | the typed number stays, and the teacher is told the two differ |
-| a number typed in TEAMS by hand, and the teacher gave a zero for cheating | 0, as today |
+- MathMaster also publishes to TEAMS on a schedule, so the teacher need not press anything first.
+- **Release the website and the functions together.** Between the two, the pages and the scheduled TEAMS publish can show different grades.
+- Not known: how many grades either one changes. Nobody has counted on live data.
 
-- **Google Classroom:** no change. It had the teacher's grade already.
-- **A question the student tried again after the teacher graded it:** no change. The student's new work counts, as today.
-- **Release both halves together.** The pages come with the website, and the scheduled TEAMS publish comes with the functions. Between the two, they can show different grades.
+## The patches
 
-Not known: how many grades this changes. That needs a count on live data, and nobody has made one.
+The same two files go on both places.
 
-## The patch
-
-One file goes on both places. It adds one line of rule in `functions/shared/attemptPolicy.mjs`, the test, and its records.
-
-| Patch | Goes on | sha256 | Tree after |
+| Patch | sha256 | Tree on `main` `7ee7fe4b1ead` | Tree on the launch line's base `77a0767025f4` |
 | --- | --- | --- | --- |
-| `LOWERED-GRADE.patch` | `main`, `7ee7fe4b1ead` | `1f7812f6cf627636b2a6eca8c44d5984b090935ff52a7704b3b76e1e7d88749f` | `f2d2384fe0a3f745375f9645aabbf884c5cb0881` |
-| the same file | the launch line's base, `77a0767025f4` | the same | `4d9f95366df440ded35a68abd27c6bad0ca1d3d3` |
+| `1-RECOVERY-SCORE.patch` | `5d55e441483ad8fd017cd786166ae5095e25a1786b0fae8b735580639d117cb6` | `1d9252c11e70489f12472d44ffdb0144afb3c62a` | `031c01edaa8fe9ae79c08dc6040754938e3df3bf` |
+| `2-LOWERED-GRADE.patch`, after 1 | `112ab5909be30f8029b6432a70686f19f691c00f5e2801b6e1d22641c05abb8f` | `29f318209e6aacdf69c6971a930dab1f4ba1083b` | `8c3cbd005810aff209f2febe16611dc072581f1f` |
 
-It also applies after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.patch`, and its test passes there. It was not tried on the end of the after-release list.
+They also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.patch`. The end of the after-release list waits for audit four. The earlier `LOWERED-GRADE.patch` (sha256 `1f7812f6…`) is withdrawn: its code is the same as patch 2's, but its test had no Recovery case.
 
-## The test
+## The tests
 
-`tests/platform/classworkGradeFourWays.test.mjs` works one student's grade out in all four places and compares them. Classroom's comes from the real grade triggers, with a stand-in for Google.
+`recoveryScoreFourWays.test.mjs` and `classworkGradeFourWays.test.mjs` work one student's grade out in all four places and compare them. Classroom's comes from the real grade triggers, with a stand-in for Google.
 
-- **On `main` without the fix:** 6 of 19 fail, all of them a lowered grade over step credit. The other 13 pass.
-- **With the fix:** 19 of 19, on both bases.
-- **Also covered:** question values (also ones outside the limits), a question taken out, a plan with fewer questions, a passed due date, a raise, a zero for the whole assignment, and 120 made-up lessons.
-- **It notices:** 17 deliberate breaks were made, in the server's sum, the browser's sum and the fix. Each turned it red.
-- **Related tests on `main` with the fix:** 3,951 run, none failed, 2 skipped. **The whole run is not finished.**
+| Code on `main` | Pass | Fail |
+| --- | --- | --- |
+| neither fix | 30 | 15 |
+| only 1 | 37 | 8 |
+| only 2 | 36 | 9 |
+| both | 45 | 0 |
+
+- Both together also pass 45 of 45 on the launch line's base.
+- They cover the same work stored both ways, question values, a question taken out, a plan with fewer questions, a passed due date, zeros and raises, a Recovery or a Challenge over a teacher's grade, and 120 made-up lessons.
+- **The whole run on the pair is not finished.**
+
+## A third place, not fixed
+
+**A new question on a DOL can keep the old question's step credit, and it is saved.** Found by reading and testing, on `main` and the launch line's base alike. The student runs out of tries on a question worth 90 by its steps, and asks for a new one. The old credit should be cleared. For a record stored in two halves it is not: the new question starts at 90 before the student answers, and the server saves 90 as its credit. A record stored whole starts at 0, as it should.
+
+It is the same forgotten number, in `requestReplacementQuestion` (`functions/shared/attemptPolicy.mjs`) and in the server's copy of that reset (`functions/shared/submissionIngestion.mjs`). Fixing it would stop new cases. The ones already saved would stay as they are. It has no patch, and was seen in the shared code only, not on a page.
 
 ## `functions/lib/retroactiveAccommodation.js`
 
-It goes both ways, and no grade is wrong because of it.
+- No grade is wrong because of it. Its live part uses the server's own grade, the one Classroom gets.
+- **Do not call `projectCorrectionTracker`** in that file. It has the second fault: a question lowered to 10 over 60 reads 60. Only a test calls it, so it is left alone.
 
-- **The live part** (the approved correction of a past plan) uses the server's own grade, the one Classroom gets.
-- **Do not call `projectCorrectionTracker`** in the same file. It has the fault: a question lowered to 10 over 60 reads 60. Only a test calls it, so the patch leaves it alone. Remove it, or fix it before anything uses it.
-
-## A Recovery over stored step credit
-
-**A second fault, on `main` today. Found by reading and testing. Not fixed here.** After a Recovery, or a Live Challenge Warm-Up, every question in that part is meant to read the part's one recorded score. A question can keep its own higher step credit instead, so the part's grade comes out too high. All four places show the same wrong grade.
-
-Two Warm-Up questions, one worth 90 by its steps and one worth 0, so 45 before anything else:
-
-| What happens | Should read | Reads |
-| --- | --- | --- |
-| Recovery of 100, limit 70 | 70 | 80 |
-| Recovery of 30, which should not help | 45 | 68 |
-| Live Challenge, 5 of 10 | 50 | 70 |
-
-**Why.** `creditedRecord` in `functions/shared/sectionRecoveryProjection.mjs` (1 October) empties a question's steps so they cannot be added again. On 16 November a record could also be stored in two halves, with its step credit kept as one number, `stepCredit`. That number is not emptied.
-
-**When.** Only for a record stored in two halves. That is every record once `splitGradeRecords` is on, and before that a record already split, or one of a student whose grades document is nearly full. A record stored whole reads right. Whether the switch is on in the live project was not looked at.
-
-**With a teacher's grade on the same question** (Classroom / gradebook / student's page / TEAMS):
-
-| The teacher gives 10, then | Should read | `main` | With `LOWERED-GRADE.patch` alone |
-| --- | --- | --- | --- |
-| Recovery of 100, limit 70 | 70 | 80 / 80 / 80 / 80 | 80 / 70 / 70 / 70 |
-| Recovery of 0 | 5 | 48 / 68 / 68 / 68 | 48 / 5 / 5 / 5 |
-| Live Challenge, 5 of 10 | 50 | 70 / 70 / 70 / 70 | 70 / 50 / 50 / 50 |
-
-**The fix would be** to empty `stepCredit` where the steps are emptied. Tried in a scratch copy and thrown away: with it and this patch, all sixteen cases tried read right in all four places. Grades would go down for the students it touches, in Classroom too, so it needs its own yes.
-
-## Seen on the way, and not changed
+## Known, and waiting
 
 - **A very old record stored as one word (`'correct'`).** The whole assignment's Classroom grade sends nothing where the gradebook shows a grade.
 - **A student with an empty record, before the due date.** Classroom gets nothing, and TEAMS shows 0.
 
 ## Not tried
 
-Live data. The real Google Classroom or TEAMS. A real browser: the gradebook and Grades page numbers come from the code those pages use, not from the pages on a screen.
+Live data. The real Google Classroom or TEAMS. A real browser: the page numbers come from the code those pages use, not from a screen. The test harness holds no second document, so a split record is its first half alone, which is what the grade is worked out from.

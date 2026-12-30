@@ -1,0 +1,233 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json
+index ad1bf184f..cf8e826ac 100644
+--- a/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"874d27edcb601292","at":"+92","box":"a","what":"A Recovery or Live Challenge score is not raised by the stored step credit under it (Q755, waits for the owner's yes; notes/recovery-score-and-step-credit.md)."},
++{"key":"8ac3c29282919eab","at":"+88,3","box":"a","what":"A Recovery or Live Challenge score is not raised by the stored step credit under it (Q755, waits for the owner's yes; notes/recovery-score-and-step-credit.md)."},
+ {"key":"c0847a71753f5f46","at":"+187,33","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/recovery-score-and-step-credit.md b/docs/plans/switch-ledger/notes/recovery-score-and-step-credit.md
+new file mode 100644
+index 000000000..848c62a71
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-score-and-step-credit.md
+@@ -0,0 +1,11 @@
++# A Recovery or Warm-Up score and step credit (Q755)
++
++Box **a**: a grade changes on screen, with no switch. **It waits for the owner's yes** to merge. It goes on before `teacher-lowered-grade-and-step-credit.md`, and the two are placed only as a pair.
++
++**Before.** After a Recovery, or a Live Challenge Warm-Up, every question of that part should read the part's one recorded score. A question stored in two halves kept its own higher step credit. A Recovery limited to 70 read 80, and one that did not help still raised the grade. All four places showed the same wrong grade.
++
++**After.** The recorded score stands, however the record is stored. The student's own step credit stays on the stored record.
++
++**What it does not do.** It writes nothing to a student's work, and regrades no stored record.
++
++**Held by:** `tests/platform/recoveryScoreFourWays.test.mjs`. Four of its fourteen tests fail on `main`.
+diff --git a/functions/shared/sectionRecoveryProjection.mjs b/functions/shared/sectionRecoveryProjection.mjs
+index 634d86081..59612a8d5 100644
+--- a/functions/shared/sectionRecoveryProjection.mjs
++++ b/functions/shared/sectionRecoveryProjection.mjs
+@@ -85,8 +85,11 @@ const creditedRecord = (record, recordedScore) => {
+     status: recorded >= 100 ? 'correct' : 'attempted',
+     partialCredit: recorded,
+     bestPartialCredit: recorded,
+-    // Step credit would otherwise be re-derived on top of the recorded score.
++    // Step credit would otherwise be re-derived on top of the recorded score:
++    // from the steps, or from the number a record stored in two halves keeps
++    // for them (gradeEntryStorage.mjs).
+     stepGrades: [],
++    stepCredit: 0,
+   };
+ };
+ 
+diff --git a/tests/platform/helpers/fourWayGrade.mjs b/tests/platform/helpers/fourWayGrade.mjs
+new file mode 100644
+index 000000000..0f3f864b5
+--- /dev/null
++++ b/tests/platform/helpers/fourWayGrade.mjs
+@@ -0,0 +1,119 @@
++/*
++ * ONE STUDENT'S GRADE, IN ALL FOUR PLACES IT IS SHOWN.
++ *
++ * A grade is worked out by two copies of the same sum. Google Classroom gets
++ * the server's (functions/lib/questionWeights.js), here through the real grade
++ * triggers with a stand-in for Google. The gradebook, the student's Grades
++ * page and TEAMS show the browser's (src/platform/grading/questionWeights.js).
++ * A change to one copy, or to what is handed to it, shows a family two grades
++ * for the same work. `fourWays` returns what each place shows.
++ *
++ * The harness holds no second document, so a record stored in two halves is
++ * its first half without the name of the second: that half alone is what a
++ * grade is worked out from.
++ */
++import { fakeGoogle, passbackFirestore, requireFromFunctions, writeGrades } from './sectionPassbackHarness.mjs';
++import {
++  canonicalPresentedAssignmentGrade,
++  canonicalPresentedSectionGrade,
++  projectTeacherOverridesForDisplay,
++} from '../../../src/platform/grading/canonicalGradeProjection.js';
++import { projectSectionRecoveriesForDisplay } from '../../../src/platform/grading/sectionRecoveryGrades.js';
++import { buildStudentGradeCenter } from '../../../src/platform/student/studentGradeCenterModel.js';
++import { buildTeamsSyncTargets } from '../../../src/platform/gradeTransfer/teamsSync.js';
++import { buildGradeOverride } from '../../../functions/shared/responseInspector.mjs';
++
++const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
++
++export const DAY = 86_400_000;
++export const AT = '2026-11-10T15:00:00.000Z';
++export const TEACHER = { uid: 't1', name: 'Teacher' };
++const STUDENT = '1500123';
++const COURSE = 'course-1';
++
++const question = (questionId, activityRole, questionWeight) => ({
++  id: questionId, questionId, activityRole, standard: 'A.5A', dok: 2, ...(questionWeight === undefined ? {} : { questionWeight }),
++});
++// The Warm-Up questions come first; Classwork follows, one question for each value given.
++export const lesson = ({ warmups = 1, values = [1, 1, 1], due = 7 * DAY } = {}) => ({
++  schemaVersion: 5, title: 'Two-step equations', assignedClassIds: ['c1'], dueAt: new Date(Date.now() + due).toISOString(),
++  sections: [
++    { id: 'w', role: 'warmup', questions: Array.from({ length: warmups }, (_, index) => question(`w${index + 1}`, 'warmup')) },
++    { id: 'c', role: 'classwork', questions: values.map((value, index) => question(`c${index + 1}`, 'classwork', value)) },
++  ],
++});
++const link = (sectionKey) => ({
++  schemaVersion: 5, assignmentId: 'A1', status: 'published', publicationKind: sectionKey === 'whole' ? 'assignment' : 'section', sectionKey,
++  courseId: COURSE, courseworkId: `cw-${sectionKey}`, teacherUid: 't1', maxPoints: 100,
++  gradePassbackEnabled: sectionKey === 'whole', sectionGradePassbackEnabled: sectionKey !== 'whole',
++});
++
++/** One answered question. */
++export const answered = (n, status, credit = status === 'correct' ? 100 : 0, extra = {}) => ({
++  status, totalAttempts: 1, attemptCount: 1, variantIndex: 0, lastSubmissionId: `submit-${n}`, lastAttemptAt: AT,
++  partialCredit: credit, bestPartialCredit: credit, ...extra,
++});
++export const teacherGrade = (record, score) => buildGradeOverride({
++  record, score, reason: 'Equivalent answer accepted by teacher', actor: TEACHER, at: AT, source: 'teacher-override',
++}).override;
++
++/** The grade each place shows for one student's work. */
++export const fourWays = async ({ assignment = lesson(), work, overrides = {}, profile = {}, recovery = null, challenge = null }) => {
++  const db = passbackFirestore({
++    assignments: { A1: assignment },
++    classroomLinks: { 'pub-warmup': link('warmup'), 'pub-classwork': link('classwork'), 'pub-whole': link('whole') },
++    classroomRosterLinks: { [rosterLinkDocumentId(COURSE, STUDENT)]: { googleUserId: 'g-1' } },
++    grades: { [STUDENT]: { classId: 'c1', profile, gradesByAssignment: { A1: {} } } },
++  });
++  await writeGrades({
++    db, google: fakeGoogle(), studentId: STUDENT, triggers: ['section', 'whole'],
++    change: (grades) => ({
++      ...grades, gradesByAssignment: { A1: work }, teacherGradeOverridesByAssignment: { A1: overrides },
++      ...(recovery ? { sectionRecoveryByAssignment: { A1: { warmup: recovery } } } : {}),
++      ...(challenge ? { warmupChallengeByAssignment: { A1: challenge } } : {}),
++    }),
++  });
++  const sent = (key) => db.data(`classroomGradeSyncs/${gradeSyncDocumentId(`pub-${key}`, STUDENT)}`)?.grade ?? null;
++
++  const student = { id: STUDENT, displayName: 'Ada Example', ...db.data(`grades/${STUDENT}`) };
++  const lessonRecord = { id: 'A1', ...assignment };
++  // The student's page, from the tracker App.jsx builds for it (gradeDisplayTracker).
++  const [page] = buildStudentGradeCenter({
++    assignments: [lessonRecord], classId: 'c1', studentId: STUDENT, supportProfile: profile,
++    tracker: projectSectionRecoveriesForDisplay(
++      projectTeacherOverridesForDisplay(student.gradesByAssignment, student.teacherGradeOverridesByAssignment),
++      student.sectionRecoveryByAssignment || {}, { A1: lessonRecord }, student.warmupChallengeByAssignment || {}, profile,
++    ),
++    teacherGradeOverridesByAssignment: student.teacherGradeOverridesByAssignment,
++  }).entries;
++  const targets = buildTeamsSyncTargets({
++    classId: 'c1', classes: [{ classId: 'c1', name: 'Algebra I', period: 'P1', teacherOfRecord: 'teacher@example.org' }],
++    assignments: [lessonRecord], students: [student], teacherEmail: 'teacher@example.org',
++  });
++  const section = (key, label) => ({
++    classroom: sent(key),
++    gradebook: canonicalPresentedSectionGrade({ student, assignment: lessonRecord, sectionKey: key }),
++    studentPage: page.sections[key].score,
++    teams: targets.find((target) => target.name.includes(label))?.rows[0]?.grade ?? null,
++  });
++  return {
++    warmup: section('warmup', 'Warm-Up'),
++    classwork: section('classwork', 'Classwork'),
++    whole: {
++      classroom: sent('whole'),
++      gradebook: canonicalPresentedAssignmentGrade({ student, assignment: lessonRecord }),
++      studentPage: page.overall.score,
++    },
++  };
++};
++
++/** One grade for a section in all four places, and one for the whole assignment in its three. */
++export const everywhere = (sectionKey, section, whole) => ({
++  [sectionKey]: { classroom: section, gradebook: section, studentPage: section, teams: section },
++  whole: { classroom: whole, gradebook: whole, studentPage: whole },
++});
++export const only = (sectionKey, grades) => ({ [sectionKey]: grades[sectionKey], whole: grades.whole });
++
++/** A finished Recovery of the Warm-Up, and a Live Challenge Warm-Up result. */
++export const recoveryOf = (rawScore, cap = 70) => ({ section: 'warmup', status: 'completed', type: 'recovery', rawScore, cap });
++export const challengeOf = (correct, roundsAvailable = 10) => ({ assignmentId: 'A1', correct, roundsAvailable });
+diff --git a/tests/platform/recoveryScoreFourWays.test.mjs b/tests/platform/recoveryScoreFourWays.test.mjs
+new file mode 100644
+index 000000000..f08892c69
+--- /dev/null
++++ b/tests/platform/recoveryScoreFourWays.test.mjs
+@@ -0,0 +1,58 @@
++// A RECOVERY OR WARM-UP SCORE, OVER STEP CREDIT, IN ALL FOUR PLACES.
++//
++// After a Recovery, or a Live Challenge Warm-Up, every question of that part
++// reads the part's one recorded score. The steps under it are left out, so
++// they are not added on top. A record stored in two halves keeps the same step
++// credit as one number (`stepCredit`), and that number was not left out: a
++// Recovery limited to 70 read 80, and one that did not help still raised the
++// grade. The same work must read the same however it is stored.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { splitIsFaithful, splitQuestionRecord } from '../../functions/shared/gradeEntryStorage.mjs';
++import { applySectionRecoveriesToTracker } from '../../functions/shared/sectionRecoveryProjection.mjs';
++import { answered, challengeOf, everywhere, fourWays, lesson, only, recoveryOf } from './helpers/fourWayGrade.mjs';
++
++// Worth 90 by its steps, stored whole, and stored in two halves by the real split.
++const WHOLE = answered(0, 'expired', 90, {
++  stepGrades: [{
++    variantIndex: 0, equationBefore: '2x+4=8', equationAfter: '2x=4', earned: 90, possible: 100, expectedTotalPoints: 100, accepted: true, productive: true,
++  }],
++});
++const HALVES = splitQuestionRecord(WHOLE);
++const { detailRef: _detailRef, ...FIRST_HALF } = HALVES.summary;
++// Two Warm-Up questions, 90 and 0, and three Classwork questions all right.
++const work = (first) => ({
++  0: first, 1: answered(1, 'expired'), 2: answered(2, 'correct'), 3: answered(3, 'correct'), 4: answered(4, 'correct'),
++});
++
++test('the split record is one the storage really makes', () => {
++  assert.equal(splitIsFaithful(WHOLE, HALVES), true);
++  assert.equal(FIRST_HALF.stepCredit, 90);
++  assert.equal(FIRST_HALF.stepGrades, undefined);
++});
++
++for (const [name, given, warmup, whole] of [
++  ['no Recovery: the step credit counts', {}, 45, 78],
++  ['a Recovery of 100, limited to 70', { recovery: recoveryOf(100) }, 70, 88],
++  ['a Recovery of 30, which does not help', { recovery: recoveryOf(30) }, 45, 78],
++  ['a Live Challenge, 5 of 10', { challenge: challengeOf(5) }, 50, 80],
++  ['a Live Challenge, 3 of 10, below the Warm-Up', { challenge: challengeOf(3) }, 45, 78],
++  ['a Live Challenge, 5 of 10, then a Recovery of 100 limited to 70', { challenge: challengeOf(5), recovery: recoveryOf(100) }, 70, 88],
++]) {
++  for (const [stored, first] of [['stored whole', WHOLE], ['stored in two halves', FIRST_HALF]]) {
++    test(`${name}, ${stored}`, async () => {
++      const grades = await fourWays({ assignment: lesson({ warmups: 2 }), work: work(first), ...given });
++      assert.deepEqual(only('warmup', grades), everywhere('warmup', warmup, whole));
++    });
++  }
++}
++
++test('the stored record is not touched, and its step credit is still there', () => {
++  const tracker = { 0: structuredClone(FIRST_HALF) };
++  applySectionRecoveriesToTracker({
++    tracker, sectionIndices: { warmup: [0] }, sectionOriginals: { warmup: { score: 90, attempted: 1 } }, recoveries: { warmup: recoveryOf(30) }, assignment: {},
++  });
++  assert.deepEqual(tracker, { 0: FIRST_HALF });
++});
