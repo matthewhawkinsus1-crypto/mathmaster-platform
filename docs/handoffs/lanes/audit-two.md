@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the posted end of the launch line** (tree `ae1bfe9d3e2f`)**:** track 16, unworked answers, survey lane, branch `claude/lane-answer-checker-survey` at `c47faf620f`, no switch, in this order**:** 00 `c398f7ec3609…`, tree `786a9a084cb5`; 01 `cb8cdde206c0…`, tree `d704c4b32e8a`; 02 `360eba655012…`, tree `adbadb190a03` | **00 TAKE WITH ONE CHANGE. 01 NOT YET. 02 TAKE WITH TWO CHANGES.** Each also waits for the owner's yes. The first cuts, `ad08226f7e0e` and `f36b17a14d80`, are withdrawn |
 | **On `225bf1b91d64` and on the launch line `564ac79e69c6`:** track 15, Algebra II lane, branch `claude/lane-t15-hints-algebra-2` at `7fec259e1`, both off**:** the hint on a tool question, TOOL-HINT `437aada71b86…`, trees `835c66dc1974` and `7dce8851df6c`; the result of a try comes into view, RESULT-IN-VIEW `8d75f603b989…` alone, trees `2ee01feac33e` and `b2a3ffefa40d`, or after TOOL-HINT `45d1c3a46abd…`, trees `106960734594` and `39fc194c8664` | **TAKE, both, once the owner says yes** to each and the lane's whole suite and browser jobs are green. TOOL-HINT replaces `5216d3ec26e2`; my two changes are in |
 | **On the launch line `564ac79e69c6`** (tree `544efecc0c01`)**:** reduced-choices lane, branch `claude/lane-reduced-choices` at `ef93426e73`, switch `REDUCED_CHOICES_KEEP_THE_RIGHT_ONE`, off, second cuts**:** 1 `a8e07025a43a…`, tree `202ab3e94079`; 2, the join with track 17, `61e48a4400e4…`, on tree `c0c3e2158f27`, after it `d5df85618dce` | **TAKE, both, once the owner says yes.** The whole suites are in, by the lane's counts: 0 fail on both trees. My two changes are in. Replaces `00a7f415b877` and `d169af2479a6` |
 | **Track 16, patch 3,** the same branch and commit, the same switch, off**:** synthetic division, `57b0f2aacd09…`, tree `d66d2ee672af`, over the trial `d9c4bd165ae4…`, tree `75071cbef9c5` | **TAKE, once the owner says yes** to AC12 and the lane's whole suite and browser jobs are green |
@@ -735,6 +736,29 @@ Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 **Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
 
 **Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
+
+## Track 16, unworked answers, 00 to 02 (30 December)
+
+**Covers:** branch `claude/lane-answer-checker-survey` at `c47faf620f`, `slice-patches/unworked-answers/`. 00 `c398f7ec3609649e248796435799655e1d493bb803abf26185e279863eeb0913`, 01 `cb8cdde206c01ba73cf9d3a7455d96329176e2f722ab8f054304fd05fc6cf79e`, 02 `360eba65501234ac0cbd25531e6661c8557264a82e4d6d6ac200d605bbdabfec`. Base: commit `6899d1248` with its trial files 34 to 61, tree `ae1bfe9d3e2f`. Applied from scratch in order: `786a9a084cb5`, `d704c4b32e8a`, `adbadb190a03`, the lane's trees. Ledger from main (`--base 23f5bdcca`): 0 on each.
+
+The detail of each fault, with its line and the change I tried, went to the lane and the lead by message. It is not on this page. Here are rules and counts.
+
+**00, the marking rules read a question as its author wrote it: TAKE WITH ONE CHANGE.** The screen and the server now give one verdict to a student who reads a translation. The repository holds no authored translation, so I put a made-up one on every question. Before, by the withdrawn cuts, the two differed on 137 answers of 127,032 (prompt) and 139 of 142,100 (scenario). Now 0 and 0. The change: a question with no prompt of its own but a translated one still gets two verdicts. The lane asked for any other text a support can replace that these rules read: I found none.
+
+**01: NOT YET.**
+- It turns one of the platform's own tests red, `tests/platform/fractionQuestion.test.mjs`. Green on the base and on 00. Editing that check needs the lead's go-ahead.
+- Three kinds of right answer go to wrong. One kind is in our own bank; the other two I found with questions of my own.
+- One place it changes, the teacher's reason for a mark, has no test that sees it.
+
+**02: TAKE WITH TWO CHANGES.** Some spellings of a right answer that were taken are now refused, and two boxes that do not ask for solving are held to a solved form.
+
+**All the changes together, tried on the lane's end:** 3,476 near tests, 0 fail, with that one check's expectation turned; as cut, 1 fails. My own answers, 142,100 in 14,824 boxes of the bank, the tests and the lessons: as cut, 52 that were marked right are refused; with the changes, 44, and none that the cut allows. No answer goes from wrong to right.
+
+**Broken on purpose, by me:** 00, 4 ways, 3 seen; the fourth is the change above. 01 and 02, 13 ways, 11 seen. The two not seen: the teacher's reason, and the turning round of a relation.
+
+**First load, by content, names held still:** 00 adds 23 bytes to student Home and to teacher Home, 0 to sign-in. 01 and 02 add none. The owner decides.
+
+**Not run by me:** the whole unit suite, the tools tests, the emulator suites, the browser jobs. They are the lane's.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
