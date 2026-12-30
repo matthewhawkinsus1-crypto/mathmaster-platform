@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `c7d76ab2144f`, track 2's line (Q691):** `10-STARTER-LESSON-STANDARDS-AND-SIGNS` `7c6c85c76fec…`, tree `64ebccec19f1`, branch `claude/lane-new-teacher-first-day` at `b925db779` | **TAKE WITH CHANGES,** one line and its test: question 8 lost half its hints |
 | **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 06 and `07-ACTION-CENTER-WAITS` `c86e4c1a191b…`, tree `a3f55fdd6a25`, branch `claude/lane-demo-school-filled` at `9bc9502b7` | **CONFIRMED: TAKE**, once the lane's whole suite and browser jobs are green |
 | **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `cd27235803d7` | **TAKE once the owner says yes**, and on the same runs |
 | **On `c7d76ab2144f`, track 3's line (Q691):** row 39, the eleven, files 0060 to 0082 of `slice-patches/track-sleek-look/`, tree `ca951fc7cd5f`, branch `claude/lane-polish-fixes-assignments-library` at `bb9a4e875` | **CONFIRMED: my word on `c8f34c47dd21` stands.** No added or removed line differs |
@@ -363,6 +364,27 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 30 December, 00:27 UTC: track 2's line, 10, the starter lesson's standards and signs: TAKE WITH CHANGES
+
+**Covers.** Branch `claude/lane-new-teacher-first-day` at `b925db779`, base `c7d76ab2144f`. 01 to 09 are the bytes I took. `10-STARTER-LESSON-STANDARDS-AND-SIGNS` `7c6c85c76fecee940ec3fd6b1c48341edd71b5a3b0af21f85ea3102c8d50265f` on `e5b67bb346d0` gives `64ebccec19f112d2177f679d5bd1671d579f27a3`: rebuilt here, equal. Ledger from the base in one step 0.
+
+**The change.** Question 8 ("Watch the signs") lost the help that speaks of its own numbers. Before this patch it had six hints, a "Let's back up" step and a worked solution; now it has the three general hints and neither of the others, in all 470 of its versions. Why: `rightExpression: '{{c}}'` is one placeholder and nothing else, so it comes out as a number and not as text, and `linearEquations.js` reads an equation only from text. In `starterLesson.js`, question `starter-pr-2`, after `rightExpression`, add
+
+`equation: '{{a}}x {{b|signed}} = {{c}}',`
+
+Tried: all 470 versions have the help again, the review still has no error and no warning, and the lesson's tests pass. Add a test, since none saw it: for each question with its own numbers, each version has a hint of source `family`, a `backUpQuestion` and a `workedSolution`. Tried: green with the line, red without it at question 8. Drive question 8 once more with the line in.
+
+**The two decisions are right**
+
+- **A.5A first.** This turns round what I asked on the first cut, and the lane's ground holds. `masteryEngine.js` credits the primary standard only and gathers a course's standards by course, so grade 7's code first would have left an Algebra I class's work out of Algebra I. The platform's own two-step family lists A.5A, then 7.11A. The Warm-Up's two questions stay grade 7's.
+- **Question 8 with numbers of its own.** Every version has a negative right side and a whole-number answer. The numbers stay inside the limits the smaller-numbers support sets, so a student with that support loses nothing. With no stored key, the closed question and the teacher's answer key work the answer out from the equation: right in the versions I read.
+
+**Tests:** 18 of 18 in the three nearest files. Four breaks of mine, all red. The edited expectations are stricter than before: each answer is now worked out from what the student is shown and marked by the server's grader, right and one off.
+
+**Not run here:** a browser on this tree, first load, and the whole suite. The lane's: suite 25,371 pass, 0 fail; first load as after 09. A whole hand-in of question 8 through the functions on the emulators has been run by nobody.
+
+**For the owner:** the lesson as a whole (FD3) is still to be answered. The order of the standards (FD3a) has a yes, by the lane's account.
 
 ## 29 December, 22:48 UTC: track 1b, the same line as a patch of its own: CONFIRMED
 
