@@ -1,0 +1,327 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json b/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
+index fdb297da1..e780e3b91 100644
+--- a/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"6a3c5b6271b63c1c","at":"+1,59 (added)","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"}
++{"key":"54fb53ed293f3616","at":"+61","box":"a","what":"CORRECTIONS-ON-HOLD, part of the owner's hold (Q274): while a Test is on hold, a student who never began it gets no Corrections question and reads why"},
++{"key":"6a3c5b6271b63c1c","at":"+1,59 (added)","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"932e9aa4197a8645","at":"+14,2","box":"a","what":"CORRECTIONS-ON-HOLD, part of the owner's hold (Q274): while a Test is on hold, a student who never began it gets no Corrections question and reads why"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index 3eaf96163..a75d45764 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -5,6 +5,7 @@
+ {"key":"07d1c9052a056a38","at":"+5027,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"0a755cc483af6882","at":"+3900,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"0bd58155ac9de584","at":"+1306,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"0ed1b945bfa0c7c5","at":"+2656","box":"a","what":"CORRECTIONS-ON-HOLD, part of the owner's hold (Q274): while a Test is on hold, a student who never began it gets no Corrections question and reads why"},
+ {"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"1738fb21342a4cd7","at":"+3263,0","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"175e70edb7b8c2dc","at":"+2061,4","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+@@ -31,6 +32,7 @@
+ {"key":"4dc05c0e85697811","at":"+2629,12","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"4e6ebd9e12ce0d2a","at":"+1713","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"50d6da89f3d116d9","at":"+6011","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the query without the district, which classDocsOf adds; with no listing district the same query as before"},
++{"key":"5234ce599ef64bf9","at":"+2921","box":"a","what":"CORRECTIONS-ON-HOLD, part of the owner's hold (Q274): while a Test is on hold, a student who never began it gets no Corrections question and reads why"},
+ {"key":"52e7ee5c3b12d1b7","at":"+1944,8","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"53893b2f3b84b6d5","at":"+2354","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"556f65189d921d7a","at":"+4435,13","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+@@ -41,6 +43,7 @@
+ {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"6e2fa5687ecd6567","at":"+1990,0","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6fe1b0c016f4f540","at":"+5171","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"72e941d460b5ca8f","at":"+2874,18","box":"a","what":"CORRECTIONS-ON-HOLD, part of the owner's hold (Q274): while a Test is on hold, a student who never began it gets no Corrections question and reads why"},
+ {"key":"78b8c205b2754ab0","at":"+858,2","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
+ {"key":"7a341470fb9344cb","at":"+5116,4","box":"a","what":"a Test's teacher keeps a student the administrator added only when that student came from another teacher's class that day (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"7f55db682fd16cd1","at":"+3913,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+@@ -57,6 +60,7 @@
+ {"key":"9a601d4d97e24a81","at":"+3527,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"9cdb9517a107e421","at":"+4920","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"a0a5af45d84c30c2","at":"+3753","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
++{"key":"a1d1bcf43028844b","at":"+2669,3","box":"a","what":"CORRECTIONS-ON-HOLD, part of the owner's hold (Q274): while a Test is on hold, a student who never began it gets no Corrections question and reads why"},
+ {"key":"a8db65d449000c71","at":"+4914","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"a8fa489e3c77fb6d","at":"+642,6","box":"c","what":"The exam simulation names the lowest level, so it issues exactly the version it issued before no level stopped meaning level 0."},
+ {"key":"ad32bda09d9aae17","at":"+5819,2","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+@@ -83,6 +87,7 @@
+ {"key":"dd381c5a45c71769","at":"+3772","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"de9a6ea0e0e600f5","at":"+4901,19","box":"a","what":"class-wide operations: counts of everyone; a student on the Test who has another teacher now is not named (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e4cd19ee9b1584aa","at":"+1303","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"e4ed4fde7e4ab725","at":"+2673","box":"a","what":"CORRECTIONS-ON-HOLD, part of the owner's hold (Q274): while a Test is on hold, a student who never began it gets no Corrections question and reads why"},
+ {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"e8db0b72b33e71ef","at":"+1298","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e903ce1a06c775b7","at":"+2031,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+@@ -93,6 +98,7 @@
+ {"key":"f11640842b4430c4","at":"+1329,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f175e240f75ca993","at":"+2208","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"f36d06e7f92a460b","at":"+13","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
++{"key":"f4f62fa0eeabb0f6","at":"+2938,5","box":"a","what":"CORRECTIONS-ON-HOLD, part of the owner's hold (Q274): while a Test is on hold, a student who never began it gets no Corrections question and reads why"},
+ {"key":"f5d0cc7e45db990c","at":"+5139,0","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f8a1c3ffe0c591bc","at":"+1337,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"fa7ab0f8f338787d","at":"+5363,4","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+diff --git a/docs/plans/switch-ledger/notes/test-on-hold.md b/docs/plans/switch-ledger/notes/test-on-hold.md
+index ccc0ece77..1ac905cfb 100644
+--- a/docs/plans/switch-ledger/notes/test-on-hold.md
++++ b/docs/plans/switch-ledger/notes/test-on-hold.md
+@@ -10,6 +10,7 @@ given again until it has new numbers. No switch, because it only refuses.
+   at any time, more time when it is not open.
+ - **What a student cannot do.** Start the Test, on a day already set or any other, or its Retest, however they come to it: after
+   Corrections, after missing the Test, or after joining a class whose Test day has passed.
+-- **What goes on.** Finishing a Test or Retest already started, results, Corrections, and archiving, pausing and restoring.
++- **What goes on.** Finishing a Test or Retest already started, results, and archiving, pausing and restoring. Corrections too, for
++  a student who began the Test. One whose Test a teacher submitted before they ever started it gets no Corrections question.
+ - **When it ends.** By itself, when every version of every question it draws has new numbers in the question bank. A Retest the hold
+   kept from being made is made when the student next opens the card.
+diff --git a/functions/shared/heldSecureQuestions.mjs b/functions/shared/heldSecureQuestions.mjs
+index fda6a7fba..ad0bfbddf 100644
+--- a/functions/shared/heldSecureQuestions.mjs
++++ b/functions/shared/heldSecureQuestions.mjs
+@@ -11,6 +11,8 @@
+ export const TEST_ON_HOLD = 'This Test is on hold until its questions have new numbers, so that no student can have seen them before. No student can start it or its Retest, even on a Test day already set. Please use another Test for now.';
+ /** What a student reads. It does not say why: that would send them looking. */
+ export const TEST_ON_HOLD_STUDENT = 'This Test is on hold, so you cannot start it or its Retest right now. Your teacher will tell you what to do next. All the work you have done is saved.';
++/** What a student reads in place of Corrections, when they never started the Test (heldForAStudentWhoNeverBegan). */
++export const CORRECTIONS_ON_HOLD_STUDENT = 'This Test is on hold, so its Corrections are not open for you right now. Your teacher will tell you what to do next. All the work you have done is saved.';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ /** One spelling for a value, whatever order its fields come back from the database in. */
+@@ -56,4 +58,4 @@ export const cardOffersAStart = (state, record) => {
+   return ['retest', 'retestReady'].includes(state?.stage) && record?.retest?.state !== 'inProgress';
+ };
+ /** The card of a student who cannot start: the stage they have earned, with the hold in place of its button and its times. */
+-export const cardOnHold = (state) => ({ ...state, canEnter: false, actionLabel: 'On hold', detail: TEST_ON_HOLD_STUDENT });
++export const cardOnHold = (state, detail = TEST_ON_HOLD_STUDENT) => ({ ...state, canEnter: false, actionLabel: 'On hold', detail });
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index baf4ff244..bc20279ae 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -2673,7 +2673,7 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
+     }
+   }
+   // A Test whose questions are on hold is not offered. A Retest the hold kept from being made is made here once it ends.
+-  const { cardOffersAStart, cardOnHold } = await import("./shared/heldSecureQuestions.mjs");
++  const { cardOffersAStart, cardOnHold, CORRECTIONS_ON_HOLD_STUDENT } = await import("./shared/heldSecureQuestions.mjs");
+   if (availability.open && cardOffersAStart(state, record)) {
+     if (await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint)))) {
+       state = cardOnHold(state);
+@@ -2686,8 +2686,11 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
+   }
+ 
+   let corrections = null;
++  const correctionsHeld = availability.open && state.stage === shared.stages.TEST_CYCLE_STAGE.CORRECTIONS
++    && await heldForAStudentWhoNeverBegan(db, { assignmentId, blueprint, record, studentId });
++  if (correctionsHeld) state = cardOnHold(state, CORRECTIONS_ON_HOLD_STUDENT);
+   const inCorrections = !preview && state.stage === shared.stages.TEST_CYCLE_STAGE.CORRECTIONS && availability.open;
+-  if (inCorrections) {
++  if (inCorrections && !correctionsHeld) {
+     const planSnapshot = await db.collection(TEST_CYCLE_CORRECTION_PLANS).doc(record.recordId).get();
+     const plan = planSnapshot.exists ? planSnapshot.data()?.plan : null;
+     corrections = plan ? studentVisibleCorrectionPlan(plan) : null;
+@@ -2888,6 +2891,24 @@ function assertCorrectionsOpenFor(shared, record) {
+   }
+ }
+ 
++/*
++ * NO HELD QUESTION BY WAY OF CORRECTIONS (functions/shared/heldSecureQuestions.mjs).
++ *
++ * A teacher can submit the Test of a student who never started it, and release it. Corrections then open, and their questions
++ * come from the Test's own: the student would meet them for the first time. While the Test is on hold, that student gets none.
++ * A student who did start the Test, this one or one a reset replaced, goes on with Corrections. `startedAt` is written only by
++ * the student's own start; an answer proves a start too, on a session older than that rule.
++ */
++async function heldForAStudentWhoNeverBegan(db, { assignmentId, blueprint, record, studentId }) {
++  if (record.test.answeredQuestions > 0) return false;
++  const began = (session) => Number(session?.startedAt) > 0;
++  const current = record.test.examSessionId ? await db.collection("examSessions").doc(record.test.examSessionId).get() : null;
++  if (began(current?.data())) return false;
++  const sessions = await db.collection("examSessions").where("studentId", "==", studentId).get();
++  if (sessions.docs.some((doc) => doc.data().courseTest?.assignmentId === assignmentId && began(doc.data()))) return false;
++  return Boolean(await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint))));
++}
++
+ /**
+  * Is the home window (Corrections and the Retest) open for this student?
+  *
+@@ -2917,7 +2938,7 @@ exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestC
+   const correctionId = String(request.data?.correctionId || "").trim();
+   if (!correctionId) throw new HttpsError("invalid-argument", "A correctionId is required.");
+   const db = getFirestore();
+-  const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, request.data?.assignmentId);
++  const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, request.data?.assignmentId);
+   await assertTestCycleAssessmentOpen(shared, assignment);
+   const correctionsRecord = await readTestCycleRecord(db, assignmentId, studentId, shared);
+   assertCorrectionsOpenFor(shared, correctionsRecord);
+@@ -2934,6 +2955,11 @@ exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestC
+   const target = (stored.plan?.targets || []).find((entry) => entry.correctionId === correctionId);
+   if (!target) throw new HttpsError("not-found", "That correction is not part of your plan.");
+   if (target.complete === true) throw new HttpsError("failed-precondition", "That correction is already complete.");
++  // Once the plan is known to be this student's, and before the question already open: that one may have been issued before the hold.
++  if (await heldForAStudentWhoNeverBegan(db, { assignmentId, blueprint, record: correctionsRecord, studentId })) {
++    const { CORRECTIONS_ON_HOLD_STUDENT } = await import("./shared/heldSecureQuestions.mjs");
++    throw new HttpsError("failed-precondition", CORRECTIONS_ON_HOLD_STUDENT, { reason: "testOnHold" });
++  }
+ 
+   const open = stored.activeQuestions?.[correctionId];
+   if (open) {
+diff --git a/tests/integration/correctionsOfAHeldTest.test.mjs b/tests/integration/correctionsOfAHeldTest.test.mjs
+new file mode 100644
+index 000000000..e1972c70e
+--- /dev/null
++++ b/tests/integration/correctionsOfAHeldTest.test.mjs
+@@ -0,0 +1,129 @@
++/*
++ * WHILE A TEST IS ON HOLD, A STUDENT WHO NEVER BEGAN IT GETS NO CORRECTIONS QUESTION (functions/shared/heldSecureQuestions.mjs).
++ *
++ * HOW TO RUN:  npm run test:challenge-finish   (Firestore emulator; every tests/integration file)
++ *
++ * A teacher can submit the Test of a student who never started it, and release it. Corrections then open, and their questions
++ * come from the Test's own. The real Cloud Functions against a real Firestore, for each file of secure questions in the repository.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { CORRECTIONS_ON_HOLD_STUDENT } from '../../functions/shared/heldSecureQuestions.mjs';
++import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
++import { db, fns, readCorrectionPlan, readRecord, refusal, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
++import { bankHolds, givenBeforeTheHold, publishedSecureFiles, withNewNumbers } from './support/testGivenBeforeTheHold.mjs';
++
++// This file's own namespace (CI08): every integration file shares one emulator.
++const CLASS_ID = 'hold-corrections-class';
++const BEGAN = 'HOLD_CORRECTIONS_BEGAN';
++const NEVER = 'HOLD_CORRECTIONS_NEVER';
++const files = publishedSecureFiles().map((families, index) => ({ families, assignmentId: `hold-corrections-${index}` }));
++
++const assignmentOf = ({ families, assignmentId }) => ({
++  ...certAssignment({ classIds: [CLASS_ID], assignmentId, prefix: 'hold_corrections_' }),
++  title: 'Hold',
++  assessmentPolicy: { ...certAssessmentPolicy(), retest: { ...certAssessmentPolicy().retest, questionCount: families.length } },
++  testBlueprint: {
++    blueprintId: assignmentId, version: 1, title: 'Hold', courseId: families[0].courseId, timeLimitSeconds: 3600,
++    targets: families.map((family, index) => ({
++      targetId: `t${index}`, alignmentKey: family.alignmentKeys[0], label: `Target ${index + 1}`, dok: family.dok, difficultyBand: family.difficultyBand,
++      representation: family.representation, questionCount: 1, anchor: index === 0, familyIds: [family.id],
++    })),
++  },
++});
++const sessionsOf = async (assignmentId) => (await db.collection('examSessions').where('courseTest.assignmentId', '==', assignmentId).get()).docs;
++
++before(async () => {
++  await db.collection('classes').doc(CLASS_ID).set({ name: 'Hold', course: 'algebra1', courseLevel: 'standard', period: 'Period 5', teacherOfRecord: TEACHER_EMAIL, status: 'active' });
++  await Promise.all([BEGAN, NEVER].map((student) => db.collection('grades').doc(student).set({
++    displayName: student, classId: CLASS_ID, classPeriod: 'Period 5', assignedTeacherEmail: TEACHER_EMAIL, status: 'active',
++    gradesByAssignment: Object.fromEntries(files.map(({ assignmentId }) => [assignmentId, { 0: { status: 'correct' }, 1: { status: 'correct' } }])),
++  })));
++  await Promise.all(files.map((file) => db.collection('assignments').doc(file.assignmentId).set(assignmentOf(file))));
++});
++
++after(async () => {
++  for (const { assignmentId } of files) {
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.allSettled([
++      ...(await sessionsOf(assignmentId)).map((session) => db.recursiveDelete(session.ref)),
++      ...['testCycleRecords', 'testCycleCorrectionPlans', 'testCycleRetestPlans'].flatMap((collection) => [BEGAN, NEVER].map((student) => db.collection(collection).doc(`${assignmentId}__${student}`).delete())),
++      db.collection('assignments').doc(assignmentId).delete(),
++    ]);
++  }
++  await Promise.allSettled([db.collection('classes').doc(CLASS_ID).delete(), ...[BEGAN, NEVER].map((id) => db.recursiveDelete(db.collection('grades').doc(id)))]);
++});
++
++files.forEach(({ assignmentId, families }, number) => {
++  const beforeTheHold = (act) => givenBeforeTheHold(db, families.map(({ id }) => id), act);
++  const card = (student, data = {}) => fns.getStudentTestCycle.run(studentRequest(student, { assignmentId, ...data }));
++  const targetOf = async (student) => (await readCorrectionPlan(assignmentId, student)).plan.targets[0].correctionId;
++  const ask = async (student) => fns.issueTestCycleCorrectionQuestion.run(studentRequest(student, { assignmentId, correctionId: await targetOf(student) }));
++  const sessionOf = async (student) => (await readRecord(assignmentId, student)).test.examSessionId;
++  const proctor = (examSessionId, action) => fns.proctorExamAction.run(teacherRequest({ examSessionId, action }));
++  const submittedByTheTeacher = async (student) => {
++    const examSessionId = await sessionOf(student);
++    await proctor(examSessionId, 'forceSubmit');
++    await proctor(examSessionId, 'releaseFeedback');
++    return examSessionId;
++  };
++  const refusedWith = async (student, where) => {
++    const error = await refusal(ask(student));
++    assert.deepEqual([error?.code, error?.message], ['failed-precondition', CORRECTIONS_ON_HOLD_STUDENT], where);
++  };
++
++  test(`question file ${number + 1}: Corrections go on for a student who began the Test, and wait for one who never did`, async () => {
++    await beforeTheHold(() => fns.assignTestCycleSessions.run(teacherRequest({ assignmentId, classId: CLASS_ID })));
++    const examSessionId = await sessionOf(BEGAN);
++    await beforeTheHold(() => fns.startSecureExamSession.run(studentRequest(BEGAN, { examSessionId })));
++    await fns.finalizeSecureExam.run(studentRequest(BEGAN, { examSessionId }));
++    await proctor(examSessionId, 'releaseFeedback');
++    const neverStarted = await submittedByTheTeacher(NEVER);
++
++    // The student who began: Corrections as before.
++    const open = await card(BEGAN);
++    assert.deepEqual([open.stage, open.canEnter], ['corrections', true]);
++    assert.ok(open.corrections.targets.length > 0);
++    assert.ok((await ask(BEGAN)).questionInstance);
++
++    // The student who never did: the card says so, in the list of Tests too, and no question is made.
++    for (const look of [{}, { preview: true }]) {
++      // eslint-disable-next-line no-await-in-loop
++      const { stage, canEnter, actionLabel, detail, corrections } = await card(NEVER, look);
++      assert.deepEqual([stage, canEnter, actionLabel, detail, corrections], ['corrections', false, 'On hold', CORRECTIONS_ON_HOLD_STUDENT, null]);
++    }
++    await refusedWith(NEVER, 'a new question');
++    assert.deepEqual((await readCorrectionPlan(assignmentId, NEVER)).activeQuestions || {}, {});
++
++    // Nor do their results show one.
++    const { review } = await fns.getStudentSecureExamReview.run(studentRequest(NEVER, { examSessionId: neverStarted }));
++    assert.deepEqual(review.items, []);
++
++    // A question opened before the hold is not shown again either.
++    assert.ok((await beforeTheHold(() => ask(NEVER))).questionInstance);
++    assert.equal(Object.keys((await readCorrectionPlan(assignmentId, NEVER)).activeQuestions).length, 1);
++    await refusedWith(NEVER, 'a question already open');
++  });
++
++  test(`question file ${number + 1}: a Test begun, then replaced by the teacher, was still begun`, async () => {
++    await beforeTheHold(() => fns.teacherTestCycleAction.run(teacherRequest({ assignmentId, studentId: BEGAN, action: 'resetSecureSession', stage: 'test' })));
++    const replaced = await submittedByTheTeacher(BEGAN);
++    assert.ok(!((await db.collection('examSessions').doc(replaced).get()).data().startedAt > 0), 'the new one was never started');
++    assert.equal((await card(BEGAN)).canEnter, true);
++    assert.ok((await ask(BEGAN)).questionInstance);
++  });
++
++  test(`question file ${number + 1}: a start in another Test does not count, and new numbers open Corrections`, async () => {
++    const elsewhere = db.collection('examSessions').doc(`hold-corrections-elsewhere-${number}`);
++    await elsewhere.set({ examSessionId: elsewhere.id, studentId: NEVER, status: 'submitted', startedAt: Date.now(), courseTest: { assignmentId: 'hold-corrections-another', cycleStage: 'test' } });
++    try {
++      await refusedWith(NEVER, 'after a start in another Test');
++      const undo = bankHolds(db, families.map(withNewNumbers));
++      try {
++        assert.equal((await card(NEVER)).canEnter, true);
++        assert.ok((await ask(NEVER)).questionInstance);
++      } finally { undo(); }
++    } finally { await elsewhere.delete(); }
++  });
++});
+diff --git a/tests/platform/heldSecureQuestions.test.mjs b/tests/platform/heldSecureQuestions.test.mjs
+index 37cbe5354..00cc15a55 100644
+--- a/tests/platform/heldSecureQuestions.test.mjs
++++ b/tests/platform/heldSecureQuestions.test.mjs
+@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync } from 'node:fs';
+ 
+-import { cardOffersAStart, cardOnHold, TEST_ON_HOLD, isPublishedQuestion, publishedQuestionIndex, testHoldMessage, TEST_ON_HOLD_STUDENT } from '../../functions/shared/heldSecureQuestions.mjs';
++import { cardOffersAStart, cardOnHold, TEST_ON_HOLD, isPublishedQuestion, publishedQuestionIndex, testHoldMessage, TEST_ON_HOLD_STUDENT, CORRECTIONS_ON_HOLD_STUDENT } from '../../functions/shared/heldSecureQuestions.mjs';
+ import { SESSION_STATE } from '../../functions/shared/testCycleRecord.mjs';
+ import { TEST_CYCLE_STAGE } from '../../functions/shared/testCycleStages.mjs';
+ 
+@@ -56,9 +56,9 @@ test('a Test with any held question is held, in one plain sentence; every other
+   assert.equal(testHoldMessage([fresh], index), null);
+   assert.equal(testHoldMessage([], index), null);
+   assert.match(TEST_ON_HOLD, /^This Test is on hold until its questions have new numbers/);
+-  for (const words of [TEST_ON_HOLD, TEST_ON_HOLD_STUDENT]) words.split(/(?<=\.)\s/).forEach((sentence) => assert.ok(sentence.split(' ').length <= 25, sentence));
++  for (const words of [TEST_ON_HOLD, TEST_ON_HOLD_STUDENT, CORRECTIONS_ON_HOLD_STUDENT]) words.split(/(?<=\.)\s/).forEach((sentence) => assert.ok(sentence.split(' ').length <= 25, sentence));
+   // A student is not told why: it would send them looking for the questions.
+-  assert.doesNotMatch(TEST_ON_HOLD_STUDENT, /number|question|seen|publish/i);
++  for (const words of [TEST_ON_HOLD_STUDENT, CORRECTIONS_ON_HOLD_STUDENT]) assert.doesNotMatch(words, /number|question|seen|publish/i);
+ });
+ 
+ test('the server compares with every secure question file in the repository', () => {
