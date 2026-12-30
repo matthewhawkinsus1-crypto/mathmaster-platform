@@ -2,6 +2,28 @@
 
 Branch `claude/lane-audit-t04`. The lane: `claude/lane-t04-parent-view`. Newest first.
 
+## 2026-12-30, 15:32 UTC: PATCH 01, SECOND CUT: TAKE, once the whole suite is green
+
+**Read:** `cccfa4427` on `claude/lane-t04-parent-view`. Patch sha256 `d01bf1b9af3b8408fbcf2c2972d02fcc0ce04dc8b297ec4cc950aa2dc8ff9ff0`; on `ad2e1ba374aa` (tree `e0e6a530627c`) it gives tree `6e4baab3cf93`, the lane's. The launch line has since moved to `225bf1b91`, under `slice-patches/` only.
+
+**All five changes are in, and nothing is owed.** The one condition: the whole unit suite and `tests/tools` end green on this tree. They are running; the result goes here.
+
+| Check | Result |
+| --- | --- |
+| Its own tests | 22 pass, 0 fail, 0 skipped |
+| The lane's 54 breaks, run again | 54 red |
+| My own 25 breaks, the four that stayed green on the first cut among them | 25 red |
+| 400,000 random cases against my own reading of the rule | no difference; 309 allowed |
+| Built site, base against patch | the same, byte for byte, 830 files |
+| First load, sign-in / student Home / teacher Home | 138,273 / 663,035 / 789,202, before and after |
+| Whole lint; switch ledger in one step | 0; 0 |
+
+**Not run:** browser jobs and emulator suites. No screen to drive.
+
+**For the steps built on it, not owed here:** give the model only the one parent's ties, and refuse a tie with an unreadable id when it is loaded; a score is sent with no total, so it must be a percentage.
+
+The design page now names the teacher's preview as held, says quizzes stay hidden until that is answered, and leaves due dates out of the model until the owner has said whose.
+
 ## 2026-12-30, 15:28 UTC: PATCH 01, WHAT A PARENT MAY READ: TAKE WITH CHANGES
 
 **Read:** `claude/lane-t04-parent-view` at `3775feeaf` (patch) and `e6342bbda` (pages). `01-WHAT-A-PARENT-MAY-READ.patch`, sha256 `afb8df3297e62d49c9197015273ab6e8aa4318b4912d2cb4b763ebe0425b8f88`, as the lane gave it. On `ad2e1ba374aa` (tree `e0e6a530627c`, still the line's tip) it applies clean and gives tree `ba583c6a0c26`, the lane's.
@@ -38,7 +60,7 @@ Branch `claude/lane-audit-t04`. The lane: `claude/lane-t04-parent-view`. Newest 
 | First load, sign-in / student Home / teacher Home | 138,273 / 663,035 / 789,202, before and after |
 | Lint; switch ledger from the base in one step | 0; 0 |
 | Who loads the file | its test only |
-| Whole unit suite and `tests/tools` | running; the result goes here |
+| Whole unit suite and `tests/tools` | stopped when the second cut came; counts for nothing |
 
 **Not run:** browser jobs and emulator suites (CI's planner names `answer-acceptance-audit`, `live-challenge-option-b`, `student-pass3-emulator-journeys`, `student-runtime-browser-gates`, `student-teacher-journeys` and the full suite's own emulator jobs). Nothing was driven on the rig: there is no screen.
 
