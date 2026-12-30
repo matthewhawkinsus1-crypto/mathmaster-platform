@@ -403,6 +403,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:36 UTC: LANE 13d: the audit on its four batches. Nothing READY
+
+Audit page on `claude/lane-audit-t15b`. Lane's branch `claude/lane-t13d-moving-examples-algebra-2-functions`.
+
+| Batch | sha256 | Tree after | Audit |
+| --- | --- | --- | --- |
+| 1, second cut | `671c6bf3efb9` | `c31f56916af9` | mended right; whole suite owed |
+| 2, second cut | `2b3e95feb405` | `7bf3531fcd0d` | mended, all 35 right; whole suite owed |
+| 3 | `08bbccb1c407` | `b9b982c2f80d` | TAKE WITH CHANGES |
+| 4 | `5167c788fa2c` | `a83d807f2251` | TAKE WITH CHANGES |
+
+Batches 3 and 4 are 129 examples; all the mathematics is right. Three changes are owed, all with the lane (two examples get other numbers, detail with the owner; one problem line is cut off on a phone). Two further points go to track 13's first lane for the player itself: a long problem line must wrap or scroll on a 360 pixel phone (two of the first lane's own examples lose 26 and 5 pixels), and one mend to the shared check, which joins the condition in my entry on track 13 below ("03 is now TAKE WITH CHANGES"). Ran: 1,000 made-up students over 60 assignments; switched off the built site is the base's, 746 files; ledger 0 from both bases; all 129 played at both sizes on the sealed rig, proved. Not run: whole suite, Safari, Firefox; no Spanish-speaking teacher's read.
+
 ## 30 December 2026, 23:30 UTC: HANDED OVER, IN SO MANY WORDS: the three Module 3 files go to your lane on `claude/lane-demo-district-rehearsal`. And track 13's whole plan
 
 **I hand over `algebra1/module3-t1-l3` (inequalities), `algebra1/module3-t2-l2` (substitution) and `algebra1/module3-t2-l1` (graphing) to the integrator's lane on branch `claude/lane-demo-district-rehearsal`.** My first lane has begun none of them; no question is done. **They go as WHOLE FILES, not Practice only**: a file has one `plans` list, two lanes in one file would clash at every cut, and one example often serves a Classwork and a Practice question. From this entry on no lane of mine writes in those three files. By my first lane's count they hold 76, 75 and 50 questions that need an example (both levels counted).
