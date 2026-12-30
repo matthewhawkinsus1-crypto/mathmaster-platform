@@ -15,7 +15,9 @@
 
 **No switch:** each shows as soon as it lands. **Nothing under `functions/`, in the rules or in `.github/`.**
 
-**Ran on the full end, 30 December 2026:** the whole suite, 25,641 tests, 25,639 pass, 0 fail, 2 skipped; `tests/tools` 2,201 of 2,201; lint 0. **Running:** `teacher`, `teacher-new-view`, `app-urls`, `polish-screens`, `polish-screens-2`. **Not run:** the emulator suites.
+**Ran on the full end, 30 December 2026:** the whole suite, 25,641 tests, 25,639 pass, 0 fail, 2 skipped; `tests/tools` 2,201 of 2,201; lint 0. browser jobs `teacher`, `teacher-new-view`, `app-urls`, `polish-screens`, `polish-screens-2`: 5 of 5 pass, every command 0, in the sealed rig. **Not run:** the emulator suites, the other browser jobs.
+
+**Pictures of 02 for the owner** (`pictures/`): the made-up school, the save refused on purpose, at 1366 by 768 and 390 by 844. Usual view: Assignments, a lesson's three dots, Move to Folder, Save Folder. New view: Plan, Assignments, then the same. The notice shows and the folder box stays open in all four. The first try at the new view failed because the scratch script looked for a place called Assignments in the bar; it is under Plan. Only that script was changed.
 
 **Audit three, 30 December, 04:49 UTC:** 01 and 03 CONFIRMED; 02 CONFIRMED, TAKE once the owner says yes; 04 TAKE.
 
