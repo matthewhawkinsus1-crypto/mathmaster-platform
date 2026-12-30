@@ -1,5 +1,22 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 03:09 UTC: N1 is with the owner; rows 70 and 71 (N96, N97) worded for the lead and tried on track 3's full end
+
+- **Audit two, 02:51 UTC, in full:** "N1, b6983763f060 (tree 4a748397529b), CONFIRMED: TAKE once the owner says yes and your suite is green. Tell me only of a red." The suite on that tree is still running.
+- **The lanes lead, 03:06 UTC, in full:** "N1 is with the owner now, with both pictures. Two older ones of yours are owed to him and I do not have their wording: polish rows 70 and 71 (his questions N96 and N97; your patches ced062a11c09 and 5cdbed2b54bc, audit two TAKE on the yes). Send me, in one message: each question in one sentence exactly as you would ask him, the patch sha256, whether it has a switch, a picture path if there is one, and whether each still applies on track 3's full end dfe325c7aaab (fit only; cut nothing)."
+- **Row 70 (N96), as sent:** "When a student moves to another question, or comes back after a reload, and has typed nothing there, may the line 'Draft saved' stay away until they type, and may the time rule end 'Unfinished answers are not.' in place of 'An answer you have not finished is not.'?" I recommend yes to both. No switch, no picture.
+- **Row 71 (N97), as sent:** "Before the one try of a choice question, may the line say just 'This has one try.', with 'Show a hint' beside it and the hint's cost in small print, and may the button and the cost leave that line while the Hint panel is open, since the panel has both?" I recommend yes. No switch, no picture.
+
+Fit on `dfe325c7aaab`, which I rebuilt from the two tracks' files to the same tree:
+
+| Patch | Applies | Own unit tests there |
+| --- | --- | --- |
+| `ONE-TRY-SAID-ONCE` `5cdbed2b54bc` | as it is, tree `3c94acc36bb0`, ledger 0 | 37 of 37 |
+| `DRAFT-SAVED-ONLY-WHEN-TYPED` `ced062a11c09` | code, tests and note as they are; two ledger records (`App.jsx.json`, `timeLeftAlerts.js.json`) need joining | 72 of 72, records left out |
+| N1's `b6983763f060` | as it is, tree `d140569f8ba4`; also after row 71 | 3 of 3 (after row 71) |
+
+Not run there for any of the three: the whole suite, lint, first load, browser jobs. Nothing was cut.
+
 ## 30 Dec, 02:50 UTC: audit two says TAKE WITH CHANGES on N1, one assertion; done in a new file
 
 Audit two on 266c0c451d96, in full: "TAKE WITH CHANGES, one assertion; then the owner's yes. Your two questions. Silent and absent where the tag shows: yes, by the code, and red if aria-hidden goes. The new checks fail on the fault: yes, with the box out exactly your six are red (opener 516, strip 501) and nothing else. The assertion: with badgeRoom={Boolean(shell.badge)} (box beside a tag that stays) your test is green. Add to the last room line of questionHeadingNotToolName.test.mjs, expected null: room({ title: 'Constraint-Based Function Builder', badge: 'Many correct answers', badgeForStudents: true }, true). Tried: green, red with that break. One thing to say beside the trees: on the bare base c7d76ab2144f (e8167510f781) your own test 3 is red, because LiteralGrader's "Your answer" comes with row 59. So it lands after track 3's line, not on the base alone. Send me the new hash and tree; if only that line and its record differ I confirm at once."
