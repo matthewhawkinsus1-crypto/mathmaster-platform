@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { eachVersion, lessonFacts, lineIsStated, pointIsAnswer } from '../../src/platform/supports/workedExample/lessonLines.js';
 import { canGenerateDistinctVariants } from '../../functions/shared/questionVariability.mjs';
-import { LESSON_FILES, questionsOf, readAgain, versionsOf } from './helpers/secondLineReading.mjs';
+import { questionsIn, readAgain, versionsOf } from './helpers/secondLineReading.mjs';
 
 /* WHAT A LESSON'S QUESTIONS STATE, IN EVERY VERSION (lessonLines.js), against a second reading of the same versions. */
+const LESSON_FILES = new URL('../../teacher-import-jsons/', import.meta.url);
+const questionsOf = (file) => questionsIn(new URL(file, LESSON_FILES));
 test('every version of a question is read, not only the ones a class is dealt', () => {
   // A dealt list ends with its shortest group; the family has far more, and another assignment deals others.
   const { questions } = { questions: questionsOf('algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json') };

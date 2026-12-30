@@ -9,8 +9,8 @@ import { canGenerateDistinctVariants } from '../../../functions/shared/questionV
  * fixedExample.js. It shares none of their code: the platform's own equation
  * reader on a version's prompt and answers, and the numbers its tool holds.
  */
-export const LESSON_FILES = new URL('../../../teacher-import-jsons/', import.meta.url);
-export const questionsOf = (file) => compileAuthoringIntentV5(JSON.parse(readFileSync(new URL(file, LESSON_FILES), 'utf8'))).package
+/** A lesson file's questions, each with its section's role. */
+export const questionsIn = (url) => compileAuthoringIntentV5(JSON.parse(readFileSync(url, 'utf8'))).package
   .sections.flatMap((section) => section.questions.map((question) => ({ ...question, activityRole: section.role })));
 
 export const key = (a, b, c) => { const lead = a || b; return [a / lead, b / lead, c / lead].map((value) => value.toFixed(9).replace('-0.000000000', '0.000000000')).join(' '); };

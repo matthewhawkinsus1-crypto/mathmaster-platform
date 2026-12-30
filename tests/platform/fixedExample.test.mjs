@@ -4,12 +4,14 @@ import { fixedExampleFor, linesOfSibling, playFixedExample } from '../../src/pla
 import { lastBeatOf } from '../../src/platform/supports/workedExample/movingPlan.js';
 import { canGenerateDistinctVariants } from '../../functions/shared/questionVariability.mjs';
 import { NOTES_FIXED_EXAMPLE } from '../../src/platform/supports/workedExample/fixedExampleSwitch.js';
-import { key, questionsOf, readAgain, versionsOf } from './helpers/secondLineReading.mjs';
+import { key, questionsIn, readAgain, versionsOf } from './helpers/secondLineReading.mjs';
 
 /*
  * ONE EXAMPLE FOR EVERY STUDENT THAT IS NO STUDENT'S QUESTION. What a lesson's
  * versions state is read here a second way (helpers/secondLineReading.mjs).
  */
+const LESSON_FILES = new URL('../../teacher-import-jsons/', import.meta.url);
+const questionsOf = (file) => questionsIn(new URL(file, LESSON_FILES));
 const LESSONS = [
   'algebra1-dol5/Algebra1_DOL5_Review.json',
   'algebra1-dol5/Algebra1_DOL5_Review_Honors.json',
