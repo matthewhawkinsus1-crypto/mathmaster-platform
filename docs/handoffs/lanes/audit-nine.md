@@ -33,6 +33,21 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher view, the new view as the standard, for the list without track 3: TAKE `d05b72e99a96`; its release still needs the owner's own yes
+
+At `ad0b5645a0f3`. The after-release lane placed the visitor set on its list without track 3 (`3c48a26ae`), so that end has its own cut. Use this one there, and `89892752d5c9` if track 3 is underneath.
+
+| On | Base tree | Tree after |
+|---|---|---|
+| the list to 57v | `eadd2d82bc7a` | `a0b005f158f3` |
+| the list to 61 | | `f80d5713ade7` |
+
+- **It is the cut I took:** the same 13 files and lines as `7f9f89c876b2`, but for a blank line in the notes page and one joined ledger record.
+- **Also read:** 57r to 57v, 58 and 61 on that list are the files I took, by sum. 59 and 60 have new sums because the lines around them moved; 59 to 61 together make exactly the changes I took.
+- **Ran:** the ledger from `9c9f13f81` on both ends. After 61: lint; 1,733 related tests; the `default` and `unsaved` journeys twice, 8 passes each time; the real-rules journey for a new class.
+- **Not run:** the other real-rules journeys and the CI browser jobs on this end.
+- **Owed:** nothing. One open point covers both cuts: the lane saw one real-rules journey, about a student's draft, go red once with this patch on. It is repeating it with and without the patch. That count should be in before either cut goes on the line.
+
 ## Teacher view, the new view as the standard, joined after the visitor set: TAKE `89892752d5c9`; its release still needs the owner's own yes
 
 Tree `560c8f467dfa`, at `e8b0c5502e`, on the same base (`d28eabf7acee`). It replaces `d2111727114e`, just below, which must not be used.
