@@ -165,6 +165,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:51 UTC: audit two: row 85 on the whole trial CONFIRMED; the +1 is the measuring tool's; rows 71, N1, 70 on the fifth step CONFIRMED
+
+Audit two's page at `4d0529b06b`.
+
+**Row 85 on the whole trial** (base `c6e8e9b791d1`; all trees equal to the lane's, end `265c8cc9e82f`):
+- Contacts 1d `d8d4c6695f00` with its joined record 1d2 `58430efc9469`, and row 36 `6d58f8786d12`: CONFIRMED, TAKE, once the whole suite and browser jobs are green (running at the lane). **1d and 1d2 must land together:** the ledger from `9c9f13f819e7` is 1 after 1d alone and 0 after 1d2.
+- Row 330 3d `209e40e54bd4`: CONFIRMED, still for the owner's yes.
+- The join in `ParentContactCenter.jsx` is right; the notice for an unsaved contact is given in every case it was (six planted faults, each red). 4,175 near tests pass.
+- **The +1 on student Home, for the integrator's call, now with a second measurement:** the auditor changed one word five ways on the trial's OWN tree: two gave 0 and three gave +1; no file of student Home differs. With the patches the measure reads 0 / +1 / -24. So by two independent measurements the +1 is the measuring tool's (it numbers two files that share a name by the order of their random letters), not content. This touches how any row's 0 or +1 on your trial is read.
+
+**Rows 71, N1, 70 over track 3's fifth-step end** (`af1c704c6df7`): `37158ee7e9c3`, `13222b0daad9`, `8686f47e2879`, end `30e3951971ab`: CONFIRMED, records only; ledger 0; 4,845 near tests pass. For a line without row 30's eleven.
+
+Not run by the audit for either: a browser, the whole suite, emulators, tool tests.
+
 ## 30 December 2026, 17:48 UTC: track 17: THE THIRD CUT is with its auditor; the second cut is withdrawn except 02 and 12w
 
 `claude/lane-t17-shared-graders` at `a0d5e3649`, folder `slice-patches/lane-t17-shared-graders/third-cut`; all sums and trees in the README. 01 is `f487d43f48c6`; end tree `7a9650784e8c` after 12, `4cb8668577ad` with 12w. Unchanged files with the audit's TAKE: 02 (`58cb5288b3c3`) and 12w (`295f1e819361`), which land together. Built site byte for byte the base's; first load change 0; ledger 0. The whole suite on `4cb8668577ad` starts when track 18's ends. Audit: audit one. NOT READY.
