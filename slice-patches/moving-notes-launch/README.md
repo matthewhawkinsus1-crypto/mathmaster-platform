@@ -70,7 +70,7 @@ I first reported three. Audit four found the other two, in the part of the suite
 
 ## Part 2. "Watch it" on a note card: `01-WATCH-IT.patch`
 
-**Built, off behind its own switch `NOTES_WATCH_IT`.** Audit four: take with changes. This fifth cut makes them; it has not been read again yet. With it off, every built file is the same as the base's, byte for byte. The same is true with only this switch on: it needs both others.
+**Built, off behind its own switch `NOTES_WATCH_IT`.** Audit four: take, nothing owed. With it off, every built file is the same as the base's, byte for byte. The same is true with only this switch on: it needs both others.
 
 - **Teacher:** under the cards in Pre-Flight, each card has a list: "No Watch it button", or one of the lesson's questions, by name and by the problem it plays. Only questions whose example moves are listed. No card has one until the teacher picks. "Match n cards for me" fills in cards made from tips where the standard matches. A lesson with none says so. If a picked question is later edited, moved to the DOL or
   removed, Pre-Flight drops the pick and names the card that lost it, and the student gets no button once it is out of Classwork and Practice.
@@ -153,7 +153,7 @@ fails when I take the mark out. It also adds the small test audit four suggested
 - **No grade, attempt or mastery,** and no new collection, rule, index or callable. With `NOTES_PROGRESS` on too, turning this on needs the server's release first.
 
 Checked: 13 new tests. One works more than 300 equations through and checks every line has the same answer; one takes the linear equations of the lesson files and finds each refused in its own lesson as written, turned round, and with its terms swapped. A real browser, laptop and phone size, by keyboard for the main steps: 72 of 72. I broke the code 34 ways: 32 turn a test red, one needed a new test, and one was a line not needed, now removed. The "Watch it" and "who finished" browser checks still pass.
-**Audit four on the first cut:** take with changes, four owed. This second cut makes them: the check above (it had missed swapped terms and problems outside four fields), the left-out warning, and the missing tests. Audit four then asked for one more: an equation beside a number, a lone letter or a bracket was missed ("Question 4", "1.", "for $x$."). This third cut finds those too. Still missed: brackets around one side or the letter, as in (2x + 4) = -8. Not read again yet.
+**Audit four on the first cut:** take with changes, four owed. This second cut makes them: the check above (it had missed swapped terms and problems outside four fields), the left-out warning, and the missing tests. Audit four then asked for one more: an equation beside a number, a lone letter or a bracket was missed ("Question 4", "1.", "for $x$."). This third cut finds those too. Still missed: brackets around one side or the letter, as in (2x + 4) = -8, and an equation with no $ around it followed by a number in brackets, as in 2x + 4 = -8 (5 points). Audit four: take, nothing owed.
 **Not tried:** a real phone, a real screen reader, Safari or Firefox, a real server or class, and the whole Pre-Flight window with this switch on (its notes panel was driven by itself).
 
 ## Files, hashes and trees
@@ -173,8 +173,8 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 
 **`ALL-THREE-ON` must not go on without `03`.** Without it, watching from Notes on a question would not be marked as help, against the owner's yes to Q726. It is now cut on top of 03 and does not apply below it. It leaves "who finished the notes" off. Before it goes on: a whole run on its tree, and `tests/browser/notesWatchIt.mjs`, which alone holds two of the ways the mark could be lost.
 
-**Whole suites:** the fourth cut of `01-WATCH-IT` ran whole: 25,429 passed and 1 failed (the names mended in the fifth cut); tools 2,165 of 2,165. 
-`03`, which holds 01 and 02, ran whole on its cut before this one: 25,443 passed, **3 failed**, 2 skipped; tools 2,165 of 2,165. All three came from `02`: two tests pin the order of the parts on the assignment's page, and one page of the docs had not been made again from its table. Mended in this cut: the page's order line is as it was, the docs page is made again, and no test was changed for it. Running again now, whole: `03`, then `04`. Still to run: each switch-on.
+**Whole suites: `03`, which holds 01 and 02, is clean** on the tree in the table: 25,446 passed, 0 failed, 2 skipped (they need the emulators, and are skipped without them); tools 2,165 of 2,165. Audit four: take 01, 02 and 03, nothing owed. **These three can be placed.**
+Audit four also takes `04` and `ALL-THREE-ON`, each once its own whole run is clean. Both are running now. `MOVING-ON`, `NOTES-ON` and `BOTH-ON` have had no whole run.
 
 ## For the owner: seven choices
 
