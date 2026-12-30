@@ -17,11 +17,14 @@ No file of the app and no `vite.config.js`: the three numbers stay 133,888 / 629
 
 ## Offered to the integrator: the workflow change that makes CI open them
 
-`02w-ci-opens-joined-files-WORKFLOW-for-INTEGRATOR.patch`, sha256 `e9ab573e2ebfbcfdea68f4b4150ddafdbbd468335f82c0a19118a0328c97d866`, on top of 02; end tree `edf5a8c4193a9792d2b0629b8c0ea7ec7f79ff6a`. Not applied on this line. Three steps at the end of `district-id` in `student-teacher-journeys.yml`: build the teacher harness as production is built and serve it, then `actionCenterReopenJourneys` (teacher, 1440 and 390) and `dividingPolynomialsPhoneJourneys` (a student, `?questions=dividing`) on it.
+`02w-ci-opens-joined-files-WORKFLOW-for-INTEGRATOR.patch`, sha256 `c2d626d6b960e22635c2e30a84c7365f8ee035c01a7e9ef8b4620b8b9bdec11a`. On top of 02, end tree `e1a57bea4b4650b45056f337e15cfc92002ae4ee`; on top of 02 and 03, `7b1d801d26710a13decc5b8db031c802f2b13c4a`. Not applied on this line. **It replaces two earlier versions (`992bb75e969d`, `e9ab573e2ebf`), which must not be used.**
 
-Run on the rig, the whole job each time: with 02 as it is, 7 of 7 commands pass, the two new ones in 22 and 96 seconds; with everything joined, as in the first cut below, the student's command goes red and the other six pass. The job has 20 minutes and took about seven here. `ciWorkflow`, `ciPlan`, `pass3BrowserDriversInCi` and `workflowTestRunsAreGuarded`: 172 tests, 0 fail. GitHub itself has not run it.
+- `student-teacher-journeys.yml`: one new job, `joined-first-load`. It builds the teacher harness as production is built, serves it, and runs `actionCenterReopenJourneys` (a teacher, 1440 and 390) and `dividingPolynomialsPhoneJourneys` (a student, `?questions=dividing`) on it.
+- `scripts/lib/ciAreas.mjs`: that workflow also starts when `scripts/lib/firstLoadChunks.mjs`, `scripts/lib/modulePreload.mjs` or `scripts/serve-static-spa.mjs` changes. Audit three found that a change to the join alone did not start it.
 
-It also adds three files to the area of `student-teacher-journeys` in `scripts/lib/ciAreas.mjs`: `scripts/lib/firstLoadChunks.mjs`, `scripts/lib/modulePreload.mjs` and `scripts/serve-static-spa.mjs`. Audit three found that without them a pull request that changes only the join would not have started the job that guards it. Added after the rig's run above; the workflow file is the same as in that run.
+On the rig: 2 of 2 commands pass, 24 and 101 seconds; with everything joined, as in the first cut below, the student's goes red. Every platform and tools test file that names a workflow or the CI plan: 788 tests, 0 fail. The whole suite with it: waits its turn, no result yet. GitHub itself has not run it.
+
+The earlier versions put the steps in the job `district-id`, whose five journeys `districtIdJourneyPictures.test.mjs` pins: three platform tests went red.
 
 ## One file is left as it was, and why
 
