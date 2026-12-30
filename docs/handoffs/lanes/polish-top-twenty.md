@@ -4,7 +4,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-**30 December, 07:41 UTC: contacts (`4b257c42c3ba`), rows 34 to 36 (`02546d80aa50`) and row 330 (`422f993be340`, OWNER-GATED) are cut on `claude/lane-after-release-set` at `7e54fc738c6c`.** Table, what ran and where they meet the fourth set: `slice-patches/polish-top-twenty/on-after-release/README.md`. Whole unit suite 0 fail. With audit two. NOT READY: no browser job until the lead says.
+**30 December, 07:41 UTC: contacts (`4b257c42c3ba`), rows 34 to 36 (`02546d80aa50`) and row 330 (`422f993be340`, OWNER-GATED) are cut on `claude/lane-after-release-set` at `7e54fc738c6c`.** Table, what ran and where they meet the fourth set: `slice-patches/polish-top-twenty/on-after-release/README.md`. Whole unit suite 0 fail. Audit two CONFIRMED all three, 07:49 UTC. NOT READY: no browser job until the lead says.
 
 The fit before that cut, tried at 06:52 UTC:
 

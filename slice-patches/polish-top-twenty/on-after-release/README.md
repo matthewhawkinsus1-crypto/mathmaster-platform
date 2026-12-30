@@ -8,6 +8,8 @@ In order (`git am`). **These replace the cuts in `../on-fourth-set/`.** No switc
 | 2 | `2-rows-34-35-36-projector-and-medal.patch` | `02546d80aa50e05606d1e6fd3846e2d2b45b4f843d52180a493a4a052f718af1` | `223b130f040abf32da6c91e59e6bf988a17623ba` | `51e58eabcb92` | yes, 23 December, group 8 |
 | 3 | `3-row-330-progress-brief.patch` | `422f993be340631338183661a2a4ed1f941d624858f02d7653b847f9e43ee492` | `7d5c936f27d8590a37317805b3b4742042662696` | `61a0667f7196` | **OWNER-GATED**; stands on 1 |
 
+**Audit two, 30 December, 07:49 UTC: all three CONFIRMED on both tips. TAKE once their browser jobs are green; 3 also needs the owner's yes.**
+
 **What moved.** The ledger's records and the lines' places. Every added and removed line of source and test is the audited cut's (`b4cd2cf86389`, `c384ed976a26`, `6a176efab6a8`).
 
 **The fourth set is NOT under them.** They were cut and run without it. Where the two meet, by file:
@@ -15,6 +17,7 @@ In order (`git am`). **These replace the cuts in `../on-fourth-set/`.** No switc
 - `src/app/teacher/gradebookTabView.jsx` and its ledger record: patch 1.
 - `src/components/teacher/ParentContactCenter.jsx` and its ledger record: patches 1 and 3.
 - Patch 2 shares no file with it.
+- Audit two, on track 3's whole end `fb27995c347f`: patch 1 is refused at the imports of `src/components/teacher/StudentSupportDashboard.jsx` and in four ledger records, so it needs a new cut there; 2 applies; 3 waits on 1.
 
 The same lines did stand on the fourth set before (`../on-fourth-set/`), with seven browser jobs green there.
 
