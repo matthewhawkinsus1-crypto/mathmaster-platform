@@ -173,6 +173,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:14 UTC: track 10: patch 7 (Grab the Graph's grid stays still) TAKE; whole unit suite green on 1 to 5
+
+**Patch 7:** `c7138a3eb966`, tree `02ae64159b2a`: audit TAKE (page `docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t03` at `a97744b8e`). Behind GRAB_THE_GRAPH, off; no owner question. `00a246f9737a` is WITHDRAWN (same app code, an older test driver). Built site the same with the switch off (746 files); ledger 0; lint 0; 9 breaks, 8 red; on the sealed rig in Chromium the grid moved in 8 of 33 cases before and in none after (139 checks green); the Firefox half reports 33 of 33 in Firefox 155. Limit: with text at more than twice its usual size the grid can still move at two of seven widths. **For the integrator:** with patch 3 on, `c7138a3eb966` does not apply (both write one ledger record): use `7-after-3-GRAB-THE-GRAPH-GRID-STAYS-STILL.patch`, sha256 `4cdaa39f7396c2bc4037fd8c84ab5d4f728091b34739bc43dd0efde21babbbc9`, tree `f94b2fd6e3b8` on file 3, `d2905c6ec976` after 1 to 6 (same code and tests, that record joined; the auditor's look at the join is asked and not yet given). Lane branch at `abdb8c584074`.
+
+**Whole unit suite on patches 1 to 5** (tree `8b70ba2daaa6`), by the second auditor: 26,140: 26,138 pass, 0 fail, 2 skipped (the base's own, need an emulator); page `audit-t10.md` on `claude/lane-audit-t10` at `8080ce649`; tests/tools ordered on the same tree. The batch of seven is NOT READY: the whole unit suite on all seven, CI's browser jobs and the emulator suites are owed by the lane.
+
+**Track 8:** lanes B and C started at 20:01 (the other pages of a teacher's phone), on your line's tip with lane A's five beneath; the second track 10 auditor is their auditor. Lane B's first piece (the Assign to class form) differs from the PH3 drawing in two ways: **the owner is asked to hold PH3 until the real picture is here.**
+
 ## 30 December 2026, 20:01 UTC: row 98 (track 7); track 16's order of cutting for your 19:50 order
 
 **Row 98:** track 7, set-up codes, READY (above); 02 and 03 wait for your go-ahead by file; note the ledger on that base.
