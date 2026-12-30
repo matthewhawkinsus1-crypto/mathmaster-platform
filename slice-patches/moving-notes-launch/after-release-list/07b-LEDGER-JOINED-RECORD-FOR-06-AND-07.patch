@@ -1,0 +1,20 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index e4d519661..0cd90a745 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -1,13 +1,10 @@
+ [
+-{"key":"01628c66b6a513a5","at":"+57","box":"a","what":"Watch it on a note card, on: only with the owner's yes (Q765); notes/notes-watch-it.md"},
+ {"key":"030ae89df18373af","at":"+57,22","box":"b","what":"The two switches, both false, and their readers. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+-{"key":"163c95b84afb0f22","at":"+54,34","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"0d8b273a4556ee1a","at":"+52,35","box":"a","what":"Classwork notes and Watch it, on: the owner's yes (Q747, Q748, Q765); beside them NOTES_PROGRESS and NOTES_EXAMPLES, both still off; notes/classwork-notes.md, notes/notes-watch-it.md, notes/notes-progress.md, notes/notes-examples.md"},
+ {"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
+-{"key":"2ed9fed8a662ecd7","at":"+52","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+ {"key":"4885121dfc025d2f","at":"+35","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+ {"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"},
+ {"key":"b627c6f0884621ce","at":"+41","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+-{"key":"bd3802718913bbc3","at":"+45","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+-{"key":"f55a262e72891b71","at":"+62","box":"a","what":"Watch it on a note card, on: only with the owner's yes (Q765); notes/notes-watch-it.md"}
++{"key":"bd3802718913bbc3","at":"+45","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"}
+ ]

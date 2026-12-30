@@ -233,3 +233,18 @@ Turning it on needs `firestore.rules` and the indexes first, then the server's r
 5. **After the notes, should the example still open by itself before question 1?** Recommended: yes for now, as it uses other numbers.
 6. **Simpler words** for items 5, 6 and 7 above. Recommended: "Not yet. Try another word."; "Move the plain numbers to the other side."; "Put your answer back into the equation. Both sides must match."; "Your question has different numbers. Use the same steps."
 7. **What next?** Recommended, in this order: a "who finished the notes" view for the teacher, then finish-the-example cards, then a grading choice. Moving examples for Algebra II are a separate, larger piece.
+
+## The fifth step of the launch list: 06, 07, 07b
+
+The integrator put 06 and 07 on the launch list as their own step, after the fourth. The after-release lane names the exact place. Cut and checked right after its 61, tree `87e0dc717b2a` (its page at `0de022c30`). **06 and 07 go on unchanged.**
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `06-MOVING-EXAMPLES-AND-NOTES-ON.patch` | `0499b7f68edd` | `b6a2c694a7bf` |
+| `07-WATCH-IT-ON.patch` | `35501f71ad52` | `55a28a0ae69d` |
+| `07b-LEDGER-JOINED-RECORD-FOR-06-AND-07.patch`, records only | `5d4cee81728bb07bcd80d969a25cf87fe1d22e37ce728144a6d6909f90dd02f5` | `00ebca3beae8` |
+
+- 07b is one record. With it the switch ledger passes from main `23f5bdcca`, as the list does at 61. Without it, it does not.
+- **07b is for that main only.** If the list's second step reaches main before this step, leave 07b out: then 06 and 07 pass by their own records, and 07b would turn the check red.
+- The list of long texts passes on the last tree. **A whole run on that tree is still to come.**
+- A website release only: no server and no rules change.
