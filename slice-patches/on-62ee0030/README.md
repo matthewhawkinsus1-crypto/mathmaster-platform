@@ -2,6 +2,8 @@
 
 **What reaches students:** corrected questions and answer keys, only when a lesson or the question bank is next published. The merge and the publish each need the owner's yes.
 
+**Merged on 25 December as `05bd02052`, on the owner's yes Q526.** What follows is the record from before the merge.
+
 ## READY ON MAIN, 25 December
 
 | | |
