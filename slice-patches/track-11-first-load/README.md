@@ -1,6 +1,6 @@
 # Track 11: owner-gated patches, NOT APPLIED
 
-**None of these may be applied before the owner's yes, by number.** Each names its question; the number goes where the patch says `Q____`. (Figures of an earlier cut, on an earlier base, are in this file's history; do not use its T11-1 `8441bbf00ff3` or `81fbe35eb469`, or its T11-2 `d89cbb1c6a32` or `7e0fb96c00f8`.)
+**None of these may be applied before the owner's yes, by number.** Each names its question; the number goes where the patch says `Q____`. (Figures of an earlier cut, on an earlier base, are in this file's history; do not use its T11-1 `8441bbf00ff3` or `81fbe35eb469`, or its T11-2 `d89cbb1c6a32` or `7e0fb96c00f8`, or its OFFLINE `a64bf31a8320`.)
 
 **Base of each:** `claude/lane-after-release-set` at `3c48a26ae7e4eaf10c8701c8b6968be041b7702d` with its trial 02 to 61, tree `c6e8e9b791d18888f6b1752fc6754a69767899de`. The joined first load is in it. `git apply --index`; together, in the order of the table (`--3way` for lines beside another's; no conflict). Switch ledger 0 in one step from `9c9f13f819e7` on each and together.
 
@@ -11,20 +11,21 @@
 | T11-1 math | SAVING | `21be61b16b4b6fac279583b1f600ce0a40c29041` | 133,820 / 629,042 / 758,570 | 2,361,438 / 2,136,274 (the cut before; its code differs by a few lines) |
 | T11-2 authoring | SAVING | `ab0c095555c7df62927e516fbe83b20572a21231` | 133,820 / 629,042 / 758,570 | 2,361,436 / 1,345,673 |
 | **The three together** | | `ccd4ec2415f8dd1e579e7abda1aaecf87836729f` | **133,305 / 604,534 / 735,573** | **2,363,509 / 1,102,293** (the cut before) |
-| OFFLINE words | not about bytes | `4b5ff7d88ae19e622e7776adc26d56aa4cf7b9b4` | 1 more on each Home | |
-| All four | | `93f22673939fbf53892861e5cd6eb1ce94e98b11` | | |
+| OFFLINE words | not about bytes | `cbbea415fcc3c15a13c54c1d59536f8426e2c663` | 1 more on each Home | |
+| All four | | `656d27bcbdb816ddfba3c05867c4dcfbb17f3478` | | |
 
 **Each may land alone:** by itself none adds to Home. The 1 on student Home is not code: with T11-2 its 103 files are the same but for other files' names in them (the auditor found the same).
 
 ## T11-5: the code that keeps an answer comes with the question screen
 
 - **It is a move:** Home is drawn sooner, and about 2 KB more is fetched in all. Without the joined first load the Homes are 24,651 / 23,140 lighter; with `NEW_STUDENT_VIEW` on, 24,642 / 23,134 (earlier base).
-- **Home is drawn about a quarter of a second sooner on a slow line, and single loads overlap.** 1.6 Mbit/s, processor slowed four times, eleven loads each, median (range):
+- **Home is drawn sooner on a slow line: by about a quarter of a second in two of three timings, about six tenths in the third.** Single loads overlap in some. 1.6 Mbit/s, processor slowed four times, eleven loads each, median (range):
 
   | | Student Home, before and after | Teacher Home, before and after |
   |---|---|---|
-  | The auditor's | 5.87 to **5.61** s (5.59 to 6.17, against 5.37 to 5.72) | 8.53 to **8.28** s (8.23 to 8.89, against 8.09 to 8.50) |
+  | Track 6's auditor | 5.87 to **5.61** s (5.59 to 6.17, against 5.37 to 5.72) | 8.53 to **8.28** s (8.23 to 8.89, against 8.09 to 8.50) |
   | Mine | 6.18 to **5.84** s (6.10 to 6.23, against 5.76 to 5.98) | 8.63 to **8.34** s (8.32 to 9.04, against 7.99 to 8.59) |
+  | Audit three | 6.94 to **6.28** s, no overlap | 8.83 to **8.22** s, no overlap |
 
   At 10 Mbit/s, on the trial build, the loads overlap.
 - **A student never reaches a box before it.** `tests/platform/answerKeptBeforeTyping.test.mjs`, written first (4 of 6 red before the change); seven breaks, each red. In the built app, `tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs` cuts the line the moment a box can be typed in: on a slow line, from a link, over a restored draft, what is typed is kept. Offline from Home, before or after the idle fetch, no box is drawn, as today. At 1366 and 390. With the question screen's half taken out of the build it goes red.
@@ -60,7 +61,7 @@
 
 ## T11-2: the code that makes assignments comes as a teacher nears it
 
-- **1,018,197 bytes fewer at every visit to teacher Home.**
+- **1,018,197 bytes fewer on a visit where the teacher never reaches for Assignments or the Library.** The pointer merely passing over either, second and third in the menu, fetches it all the same (audit three). So the saving is on some visits, not every one, and how many has not been measured.
 - **When it is asked for:** the pointer or the keyboard reaches Assignments or the Library, in either navigation; the Library opens, or an assignment's details do; the Assignments screen draws. Never ahead on a device that saves data, nor while offline.
 - **The wait, the first time in a visit that Assignments opens** (built app, processor slowed four times on the two lines; median of three):
 
@@ -91,7 +92,7 @@ A trial build saved 3,496 bytes of student Home, not the 12,650 estimated: other
 
 - Every new sentence is one the app already says elsewhere. Online, nothing changes.
 - **Today's button, pressed offline, swaps MathMaster for the browser's own error page.** The new one does nothing until the device is back online, then brings the question.
-- `tests/platform/questionOfflineSaysSo.test.mjs`, written first (3 of 5 red); six breaks, each red. Seen in the built app: the words, the button offline, and the question opening once back online.
+- `tests/platform/questionOfflineSaysSo.test.mjs`, written first (3 of 5 red); seven breaks, each red (the seventh for a line added at audit three's word: a question's message does not turn into "just updated" as the device comes back online). Seen in the built app: the words, the button offline, and the question opening once back online.
 - Student and teacher Home: 1 byte each, which is within the noise.
 
 ## WORKFLOW, not applied: CI runs the three checks in the built app
@@ -100,4 +101,4 @@ A trial build saved 3,496 bytes of student Home, not the 12,650 estimated: other
 
 ## Run, and not run yet
 
-**The three together, `e8adcdba8c8a` (as now, but for that one browser script): green.** Whole unit suite 26,152 tests, 26,150 pass, 0 fail, 2 skipped; `tests/tools` 2,174 of 2,174; lint, the production build and the first-load budget exit 0. (`npm ci` not run again: the locks are the same.) **T11-1 alone, `21be61b16b4b`: green.** 26,140 tests, 26,138 pass, 0 fail, the same 2 skipped; the rest as above. The 1,002 unit tests in files that name the teacher's browser checks pass on the tree as it is now. RUNNING or waiting, no result yet: the same on each patch alone, and CI's own browser jobs for the teacher's and the student's screens on the four together. Of CI's 76 browser jobs for these files the others are not run and not queued: accessibility but for the teacher sweeps and the new teacher view, themes, large text, work view, and most of the student gates. Audit: track 6's auditor read the first two cuts; audit three is reading these, and its verdict is owed.
+**The three together, `e8adcdba8c8a` (as now, but for that one browser script): green.** Whole unit suite 26,152 tests, 26,150 pass, 0 fail, 2 skipped; `tests/tools` 2,174 of 2,174; lint, the production build and the first-load budget exit 0. (`npm ci` not run again: the locks are the same.) **T11-1 alone, `21be61b16b4b`: green.** 26,140 tests, 26,138 pass, 0 fail, the same 2 skipped; the rest as above. The 1,002 unit tests in files that name the teacher's browser checks pass on the tree as it is now. RUNNING or waiting, no result yet: all 76 browser jobs CI would choose, the 35 for the teacher's and the student's main screens first, on `93f22673939f` (the four together, but for that test line); then the suite on T11-5, OFFLINE and T11-2 alone. Audit three (`audit-three.md`, 30b386e03a): **TAKE** for all four and the workflow at `066a56cd6`, once the owner says yes to each and the browser jobs are green; its own whole suite on the four together: 26,155 pass, 0 fail, 2 skipped. OFFLINE has since gained the test line it suggested, and nothing in `src`.

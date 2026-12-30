@@ -102,10 +102,10 @@ index 57d6f39b8..711b5281b 100644
        title: 'MathMaster was just updated',
 diff --git a/tests/platform/questionOfflineSaysSo.test.mjs b/tests/platform/questionOfflineSaysSo.test.mjs
 new file mode 100644
-index 000000000..dbb4ff5d0
+index 000000000..cc6518c20
 --- /dev/null
 +++ b/tests/platform/questionOfflineSaysSo.test.mjs
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,110 @@
 +// A QUESTION OPENED WHILE THE DEVICE IS OFFLINE SAYS TO CHECK THE CONNECTION.
 +//
 +// Its code could not come, and the question said "MathMaster was just updated":
@@ -114,7 +114,7 @@ index 000000000..dbb4ff5d0
 +// the connection, and nothing is reloaded until the device is back online.
 +import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
-+import { createElement } from 'react';
++import { createElement, useState } from 'react';
 +import { renderToStaticMarkup } from 'react-dom/server';
 +import { createServer } from 'vite';
 +
@@ -193,6 +193,19 @@ index 000000000..dbb4ff5d0
 +  const it = toolShown();
 +  device = { onLine: true };
 +  assert.match(it.again(), CONNECTION, 'what failed was the connection');
++
++  // The question's own: drawn offline, then drawn again, the same panel, back online.
++  device = { onLine: false };
++  const Question = () => {
++    const [drawnBefore, setDrawnBefore] = useState(false);
++    const drawn = Resolution.QuestionResolutionFailure({ failure: { classification: 'chunk-load', recovery: RECOVERY.RELOAD } });
++    if (!drawnBefore) { device = { onLine: true }; setDrawnBefore(true); }
++    return drawn;
++  };
++  const markup = renderToStaticMarkup(createElement(Question));
++  assert.equal(device.onLine, true, 'it was drawn again, online');
++  assert.match(markup, CONNECTION);
++  assert.doesNotMatch(markup, /just updated|new version/);
 +});
 +
 +test('offline, a question that cannot be prepared for another reason says what it said', () => {
