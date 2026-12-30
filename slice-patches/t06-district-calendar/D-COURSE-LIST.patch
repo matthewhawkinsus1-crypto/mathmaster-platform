@@ -32,28 +32,28 @@ index a61482dd435c7c83b579a0520f4843f9709ac5ff..61f5152a5115595cb2892a757f1c7434
  {"key":"d538d901fa98b22c","at":"+10","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
  {"key":"d6a9d3ceabe7bd9a","at":"+572,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 diff --git a/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
-index aafd827e163f110b9e44f14235d752738e25bfc4..ec1529c7b07365dbe5a969f21adde20895f55572 100644
+index b8e2af629d23eedb02a3d338dfe617ffeb9c47bc..af5062e8d9ddbd624a944370742bf2a6a39f0e3a 100644
 --- a/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 @@ -1,3 +1,3 @@
  [
--{"key":"41c78471b4401063","at":"+1,46 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
-+{"key":"eb5124f31124019e","at":"+1,64 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
+-{"key":"29130752cb428c80","at":"+1,52 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
++{"key":"3cd82109653f69df","at":"+1,70 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
-index 33556231e50155f9f274b72e244ca4785fad407a..b301014631f439617f70ce664cd57536c1f3954a 100644
+index fa5ccdef08eb090f0280c6d156da15d50f2c07fe..6c76228398878670d204c230b7ec574dc545ed3c 100644
 --- a/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
 @@ -1,3 +1,3 @@
  [
--{"key":"89ad09dc7fcb5d10","at":"+1,116 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
-+{"key":"a8192551b2e6243d","at":"+1,122 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
+-{"key":"58cc1197d5f2b6ac","at":"+1,116 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
++{"key":"7fa3ac7b1abc0020","at":"+1,122 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/own-closed-days.md b/docs/plans/switch-ledger/notes/own-closed-days.md
-index 1f0bfeed9f0c13bab101ac3663a772ba45fd3cdd..e225d4afe7a0fc8719638c03b25c812750f8a6ff 100644
+index 0ba576b2b55cf6d1a298b0ba8c8803ea359f010a..6d34b5ebba99fe068382d43c56451b7fe3f27207 100644
 --- a/docs/plans/switch-ledger/notes/own-closed-days.md
 +++ b/docs/plans/switch-ledger/notes/own-closed-days.md
-@@ -12,16 +12,22 @@ Lane `claude/lane-t06-district-calendar`, piece A. All boxes are **(b)**. The sw
+@@ -12,13 +12,19 @@ Lane `claude/lane-t06-district-calendar`, piece A. All boxes are **(b)**. The sw
  - `closedDays.mjs` does not import the module that knows the districts (`ownCalendar.mjs`): that one names them, and
    would come into the first load and a worker.
  
@@ -72,9 +72,11 @@ index 1f0bfeed9f0c13bab101ac3663a772ba45fd3cdd..e225d4afe7a0fc8719638c03b25c8127
 +yet answered).
 +
  **Not in A:** where a district's calendar is stored, who may change it, the sign-in that holds it, the bell times, the
- course list, and schools. Nothing can turn the switch on usefully before those. Three readers stay on the shipped days:
- `studentControlsMigration.js` (the current district's one migration), `scripts/lib/maintenanceMode.mjs` (closing the whole
- platform) and the pacing calendars, which have a switch of their own (`PACING_BY_DISTRICT`).
+ course list, and schools. Nothing can turn the switch on usefully before those. These stay on the shipped days: `studentControlsMigration.js` (the
+ current district's one migration), the two day checks of `scripts/lib/maintenanceMode.mjs` (closing the whole platform),
+@@ -31,4 +37,4 @@ and the pacing calendars, which have a switch of their own (`PACING_BY_DISTRICT`
+ - in a run over several districts, one whose calendar cannot be read does not stop the others' students;
+ - each browser holds its own district's calendar from the sign-in.
  
 -Held by `tests/platform/ownCalendar.test.mjs`, `tests/platform/ownCalendarStore.test.mjs` and `npm run test:own-calendar:emulator`.
 +Held by `tests/platform/ownCalendar.test.mjs`, `tests/platform/ownCalendarStore.test.mjs`, `tests/platform/ownCourseList.test.mjs` and `npm run test:own-calendar:emulator`.
@@ -169,10 +171,10 @@ index eec34462a885281880cbfbc461eb54cbb71e2862..fd38a6bcc83960feb7af8a05163d6ba9
    // A class may only be handed to a teacher who can actually sign in, or the
    // roster it owns becomes invisible to everyone.
 diff --git a/functions/shared/closedDays.mjs b/functions/shared/closedDays.mjs
-index 75c1ea81184977c12ba81ab00d956c07144bbea7..0a5ba13d952cff3e5cd226bf039d5d839de941fb 100644
+index 76e23b7d204614db590b4eceab3cfcf09fdcbb77..953359ec493827f489668d5bba292932031be8c6 100644
 --- a/functions/shared/closedDays.mjs
 +++ b/functions/shared/closedDays.mjs
-@@ -44,3 +44,21 @@ export const closedDateKeysFor = (district) => calendarFor(district).closed;
+@@ -50,3 +50,21 @@ export const closedDateKeysFor = (district) => calendarFor(district).closed;
  
  /** Its first and last day of school, { startDate, endDate }; null for a district with no calendar. */
  export const schoolYearFor = (district) => calendarFor(district).year;
@@ -195,7 +197,7 @@ index 75c1ea81184977c12ba81ab00d956c07144bbea7..0a5ba13d952cff3e5cd226bf039d5d83
 +  return offered.some(({ id }) => id === usual) ? usual : offered[0].id;
 +};
 diff --git a/functions/shared/ownCalendar.mjs b/functions/shared/ownCalendar.mjs
-index 4ca261267213e6e802c9c10f84a8452b5511c687..a852f45a647702fe0a407ded1f62269c1d82cef3 100644
+index d01ab04219852dcd744b96c9c7a242bfe1942a68..924af2f7951fd6146aa8cb81eca9795c166bbe11 100644
 --- a/functions/shared/ownCalendar.mjs
 +++ b/functions/shared/ownCalendar.mjs
 @@ -20,6 +20,7 @@
@@ -203,7 +205,7 @@ index 4ca261267213e6e802c9c10f84a8452b5511c687..a852f45a647702fe0a407ded1f62269c
   * shipped, and where every reader asks).
   */
 +import { COURSES } from './classModel.mjs';
- import { answerClosedDays, setOwnCalendarForTest, shippedCalendar } from './closedDays.mjs';
+ import { answerClosedDays, setOwnCalendarForTest, shippedCalendar, unchanging } from './closedDays.mjs';
  import { resolveDistrictProfile } from './districtProfile.mjs';
  
 @@ -44,13 +45,18 @@ const unknownKeys = (value, known) => Object.keys(value).filter((key) => !known.
@@ -230,8 +232,8 @@ index 4ca261267213e6e802c9c10f84a8452b5511c687..a852f45a647702fe0a407ded1f62269c
    if (calendar === null) return keep(district, noneOwn);
    const problems = calendarProblems(calendar);
    if (problems.length) throw new Error(`The calendar is not right: ${problems.join(' ')}`);
--  const kept = Object.freeze({ closed: closedDatesOf(calendar), year: Object.freeze({ startDate: calendar.firstDay, endDate: calendar.lastDay }) });
-+  const kept = Object.freeze({ courses: calendar.courses ? Object.freeze([...calendar.courses]) : null, closed: closedDatesOf(calendar), year: Object.freeze({ startDate: calendar.firstDay, endDate: calendar.lastDay }) });
+-  const kept = Object.freeze({ closed: unchanging(closedDatesOf(calendar)), year: Object.freeze({ startDate: calendar.firstDay, endDate: calendar.lastDay }) });
++  const kept = Object.freeze({ courses: calendar.courses ? Object.freeze([...calendar.courses]) : null, closed: unchanging(closedDatesOf(calendar)), year: Object.freeze({ startDate: calendar.firstDay, endDate: calendar.lastDay }) });
    return keep(district, () => kept);
  };
  

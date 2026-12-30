@@ -12,12 +12,12 @@ index 658148f298ee241d23cd88e46187bae8be3e1772..e903d3e5dfbf26592fe976cfb7f7a912
  | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
 diff --git a/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..03f4720a3519aefac8c3b06357465b13995fa639
+index 0000000000000000000000000000000000000000..436115641471d751e00d5ab14dae28377c4c7339
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1b540a49d9b0b1ea","at":"+1,43 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
++{"key":"c1145edf86fff1c5","at":"+1,49 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json b/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json
 new file mode 100644
@@ -46,12 +46,12 @@ index 7ad81c24c444a4aac1b94e74fa6843e9133feb9c..fda36c9b5af94577e9a744ae82577b12
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..74fb1f5e32eaff3a0b5b4d5f41a639f7d5c683b3
+index 0000000000000000000000000000000000000000..814dbf6028ea6564801daae110f7c60526a608ab
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d24d98e1d2fb44ae","at":"+1,107 (added)","box":"b","what":"OWN_CALENDAR, off: loaded by nothing but its test (notes/own-closed-days.md); ownCalendar.test.mjs"}
++{"key":"af2ca4ca8cb8af1d","at":"+1,107 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json
 new file mode 100644
@@ -66,10 +66,10 @@ index 0000000000000000000000000000000000000000..558a7dcfecd148a2151ffa523b3cfb31
 +]
 diff --git a/docs/plans/switch-ledger/notes/own-closed-days.md b/docs/plans/switch-ledger/notes/own-closed-days.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..7055440bca03d5ca09ad2e52ff1f59ebe9779858
+index 0000000000000000000000000000000000000000..d28a5068068f5852ea73aa44d0154dec6b3f7252
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/own-closed-days.md
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,27 @@
 +# The days school is closed are asked by district
 +
 +Lane `claude/lane-t06-district-calendar`, piece A. All boxes are **(b)**. The switch is `OWN_CALENDAR` (`functions/shared/closedDays.mjs`), off.
@@ -85,9 +85,16 @@ index 0000000000000000000000000000000000000000..7055440bca03d5ca09ad2e52ff1f59eb
 +  would come into the first load and a worker.
 +
 +**Not in it:** where a district's calendar is stored, who may change it, the sign-in that holds it, the bell times, the
-+course list, and schools. Nothing can turn the switch on usefully before those. Three readers stay on the shipped days:
-+`studentControlsMigration.js` (the current district's one migration), `scripts/lib/maintenanceMode.mjs` (closing the whole
-+platform) and the pacing calendars, which have a switch of their own (`PACING_BY_DISTRICT`).
++course list, and schools. Nothing can turn the switch on usefully before those. These stay on the shipped days: `studentControlsMigration.js` (the
++current district's one migration), the two day checks of `scripts/lib/maintenanceMode.mjs` (closing the whole platform),
++and the pacing calendars, which have a switch of their own (`PACING_BY_DISTRICT`).
++
++**Before the switch goes on:**
++
++- every function, trigger and job loads the calendar of each district it works out a due date for;
++- so does `scripts/lib/maintenanceMode.mjs`: its count of students' own deadlines asks by district, and is refused until then;
++- in a run over several districts, one whose calendar cannot be read does not stop the others' students;
++- each browser holds its own district's calendar from the sign-in.
 +
 +Held by `tests/platform/ownCalendar.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
@@ -185,10 +192,10 @@ index 0000000000000000000000000000000000000000..4d74e24ce6a2c765379db7d94d3fcf42
 +]
 diff --git a/functions/shared/closedDays.mjs b/functions/shared/closedDays.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..02a1a79c70e65c42792af4ab99b95e7c76915059
+index 0000000000000000000000000000000000000000..538193f61561bc601530896b868ba426a24473d0
 --- /dev/null
 +++ b/functions/shared/closedDays.mjs
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,49 @@
 +/*
 + * THE DAYS SCHOOL IS CLOSED, ASKED BY DISTRICT: the question every reader asks.
 + *
@@ -209,9 +216,15 @@ index 0000000000000000000000000000000000000000..02a1a79c70e65c42792af4ab99b95e7c
 +
 +export const OWN_CALENDAR = false;
 +
++/** A set of dates nobody can change: one is handed to every caller, for as long as it is held. */
++export const unchanging = (dates) => {
++  const refuse = () => { throw new Error('A district\'s closed days cannot be changed here.'); };
++  return Object.assign(dates, { add: refuse, delete: refuse, clear: refuse });
++};
++
 +let shipped = null;
 +/** The calendar the program ships: its closed dates, and its first and last day. */
-+export const shippedCalendar = () => (shipped ||= Object.freeze({ closed: schoolYearClosedDateKeys(), year: SCHOOL_YEAR_2026_27 }));
++export const shippedCalendar = () => (shipped ||= Object.freeze({ closed: unchanging(schoolYearClosedDateKeys()), year: SCHOOL_YEAR_2026_27 }));
 +
 +let answers = null;
 +/** ownCalendar.mjs's alone: who answers. */
@@ -307,7 +320,7 @@ index fd27ee64c23303dd1eef1a801f465d929f1201b5..309bcdafb220188522a217dd7f6f7457
  });
 diff --git a/functions/shared/ownCalendar.mjs b/functions/shared/ownCalendar.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..57a905d3b9c2e134b6e1b0902e7b388e103c95e9
+index 0000000000000000000000000000000000000000..5d357039176e2771d3ea5338e9984da3fa264f6f
 --- /dev/null
 +++ b/functions/shared/ownCalendar.mjs
 @@ -0,0 +1,107 @@
@@ -333,7 +346,7 @@ index 0000000000000000000000000000000000000000..57a905d3b9c2e134b6e1b0902e7b388e
 + * Loading this module makes it the one that answers (closedDays.mjs, where the switch OWN_CALENDAR is, OFF as
 + * shipped, and where every reader asks).
 + */
-+import { answerClosedDays, setOwnCalendarForTest, shippedCalendar } from './closedDays.mjs';
++import { answerClosedDays, setOwnCalendarForTest, shippedCalendar, unchanging } from './closedDays.mjs';
 +import { resolveDistrictProfile } from './districtProfile.mjs';
 +
 +const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
@@ -381,7 +394,7 @@ index 0000000000000000000000000000000000000000..57a905d3b9c2e134b6e1b0902e7b388e
 +  return problems;
 +};
 +
-+const NO_CALENDAR = Object.freeze({ closed: new Set(), year: null });
++const NO_CALENDAR = Object.freeze({ closed: unchanging(new Set()), year: null });
 +// District -> what answers for it.
 +let held = new Map();
 +const keep = (district, answer) => {
@@ -399,7 +412,7 @@ index 0000000000000000000000000000000000000000..57a905d3b9c2e134b6e1b0902e7b388e
 +  calendar.closedDays.forEach(({ start, end }) => {
 +    for (let day = dayOf(start); day <= dayOf(end); day += DAY_MS) closed.add(new Date(day).toISOString().slice(0, 10));
 +  });
-+  const kept = Object.freeze({ closed, year: Object.freeze({ startDate: calendar.firstDay, endDate: calendar.lastDay }) });
++  const kept = Object.freeze({ closed: unchanging(closed), year: Object.freeze({ startDate: calendar.firstDay, endDate: calendar.lastDay }) });
 +  return keep(district, () => kept);
 +};
 +
@@ -634,10 +647,10 @@ index bff32a41ca04367ac2cf9cd9a2269a920e6d49f6..6282b6712ef26248e649f8222cca3776
    // What the app holds before the recorder loads imports nothing at all.
 diff --git a/tests/platform/ownCalendar.test.mjs b/tests/platform/ownCalendar.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..76aa05a3fb18ef220bca9d8e6edd1cab47a412f4
+index 0000000000000000000000000000000000000000..b68a39e11f9980320c29290545308f84c8a444d6
 --- /dev/null
 +++ b/tests/platform/ownCalendar.test.mjs
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,225 @@
 +// A DISTRICT'S CLOSED DAYS ARE ITS OWN, NEVER ANOTHER DISTRICT'S (functions/shared/ownCalendar.mjs).
 +//
 +// The days school is closed were one constant, read by due dates, late days, the discipline windows and the
@@ -651,8 +664,9 @@ index 0000000000000000000000000000000000000000..76aa05a3fb18ef220bca9d8e6edd1cab
 +import { OWN_CALENDAR, closedDateKeysFor, schoolYearFor } from '../../functions/shared/closedDays.mjs';
 +import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 +import { schoolYearClosedDateKeys, schoolYearNonInstructionalRanges } from '../../functions/shared/schoolYearCalendar.mjs';
++import { TODAY_RULES } from '../../functions/shared/lessonRules.mjs';
 +import { addSchoolDays, withStudentSupportDates } from '../../functions/shared/supportDeadline.mjs';
-+import { latePointsAfterTime } from '../../functions/shared/latePoints.mjs';
++import { latePointsAfterTime, latePointsForAnswer } from '../../functions/shared/latePoints.mjs';
 +import { repeatOffenders, schoolDaysEndingOn } from '../../functions/shared/disciplineTracker.mjs';
 +import { studentClassInSession } from '../../src/platform/supports/askTeacher.js';
 +import { CLASS_TIME_UNKNOWN, classTimeFact } from '../../src/platform/signals/classTimeFact.js';
@@ -768,6 +782,29 @@ index 0000000000000000000000000000000000000000..76aa05a3fb18ef220bca9d8e6edd1cab
 +    assert.equal(daysOf(THIRD), 2);
 +  });
 +});
++
++test('late days, as an answer is marked: the points taken off count the lesson\'s own district\'s school days', () => {
++  globalThis.__LESSON_RULES__ = true;
++  globalThis.__LATE_POINTS__ = true;
++  try {
++    const rules = { ...TODAY_RULES, latePointsEachDay: 10, lateLowestCredit: 50 };
++    const lost = (district) => {
++      const assignment = { ...of(district), lateDueAt: '2026-10-08T22:00:00.000Z', lessonRules: { byClassId: { c1: { version: 1, givenAt: '2026-09-28T15:00:00.000Z', rules } } } };
++      const { days, keeps } = latePointsForAnswer({ assignment, role: 'practice', classId: 'c1', studentId: 's1', profile: null, previous: null, answeredAtMs: Date.parse('2026-10-01T15:00:00.000Z') });
++      return [days, keeps];
++    };
++    assert.deepEqual(lost(SECOND), [2, 80], 'off: the shipped days for everybody');
++    on(() => assert.deepEqual([SECOND, THIRD, CURRENT_DISTRICT_ID].map(lost), [[1, 90], [2, 80], [2, 80]]));
++  } finally { delete globalThis.__LESSON_RULES__; delete globalThis.__LATE_POINTS__; }
++});
++
++test('what is handed out cannot be changed: no caller can move a district\'s days for everybody', () => on(() => {
++  for (const district of [SECOND, THIRD, CURRENT_DISTRICT_ID]) {
++    const days = closedDateKeysFor(district);
++    for (const change of [() => days.add('2026-10-01'), () => days.delete('2026-09-30'), () => days.clear()]) assert.throws(change, /cannot be changed/);
++    assert.equal(closedDateKeysFor(district).has('2026-10-01'), false);
++  }
++}));
 +
 +test('discipline: the last school days are the signed-in teacher\'s own district\'s', () => {
 +  assert.deepEqual(schoolDaysEndingOn('2026-10-01', 2), ['2026-09-30', '2026-10-01']);

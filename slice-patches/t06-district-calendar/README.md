@@ -5,13 +5,13 @@ after B. On the integrator's trial use the two `-OVER-THE-TRIAL` files in place 
 
 | File | sha256 | Applies on | Tree before | Tree after |
 | --- | --- | --- | --- | --- |
-| `A-CLOSED-DAYS-BY-DISTRICT.patch` | `6bc222cfcd3fd240be7dc2f2a7c3eb0b1ec73d32218cec26856efcda8e1e93c6` | the base | `e0e6a530627c` | `f7cadcb27ff7` |
-| `A-OVER-THE-TRIAL.patch` | `5def0903ac3e2a66eae8c5621d28fe46d6f0ecea9b510c1d5f0c56665817c229` | the trial, 02 to 60 | `49ded93b210f` | `49d9691fa7e4` |
-| `B-THE-CALENDAR-STORE.patch` | `1e47db7ecd6ecfc7a7dc03fdafa65450675a157a1a4c5e64d87b664f73a95677` | A | `f7cadcb27ff7` | `2a895fbb83f1` |
-| `B-THE-CALENDAR-STORE.patch` | `1e47db7ecd6ecfc7a7dc03fdafa65450675a157a1a4c5e64d87b664f73a95677` | A over the trial | `49d9691fa7e4` | `bb9ee30355d5` |
-| `D-COURSE-LIST.patch` | `d45f43ae9be46f45183e6f3d170dc0daa6922948314ac8aaa4ad28fa84219527` | B | `2a895fbb83f1` | `2511452f00db` |
-| `D-OVER-THE-TRIAL.patch` | `aff3b6bf220926a7ab66a7fe8bb979aa3f6b42bb5ebfb90dce5896e96ada1cb1` | B over the trial | `bb9ee30355d5` | `f6d7e60d75b7` |
-| `WORKFLOW-B-RUNS-THE-SUITE.patch` | `6f1a8a1fdb0da5d73fe49b03a5fd0b9cf3d5d0e7d5ff15a6906a079098aebead` | B, or B and D | `2a895fbb83f1` | `7d4239023529` |
+| `A-CLOSED-DAYS-BY-DISTRICT.patch` | `3c295d7604f44ea06acf8c16924fd4c1a133955c2d2180f4555767248d4fb252` | the base | `e0e6a530627c` | `d7c637e68509` |
+| `A-OVER-THE-TRIAL.patch` | `6a3a452ae9570bc3092e811ea5020bde9a90aa31881da1828194bfc4c79256d7` | the trial, 02 to 60 | `49ded93b210f` | `9776220cf66d` |
+| `B-THE-CALENDAR-STORE.patch` | `b272307df6def9ff14c27d875db82290faad9066eb43520ad223d0f6ae5e0801` | A | `d7c637e68509` | `8ef29b58cf17` |
+| `B-THE-CALENDAR-STORE.patch` | `b272307df6def9ff14c27d875db82290faad9066eb43520ad223d0f6ae5e0801` | A over the trial | `9776220cf66d` | `c31db921dd6f` |
+| `D-COURSE-LIST.patch` | `790cec182f5dd620c2a3977f7af0db8c4226c6d32990d4d83fdce114a343382e` | B | `8ef29b58cf17` | `4edb637849a0` |
+| `D-OVER-THE-TRIAL.patch` | `2b7c090fc55bf8750c8c7dd7a1e2e7ea3fc8c5a9929f155042929cdfdad4004f` | B over the trial | `c31db921dd6f` | `a3867a04db19` |
+| `WORKFLOW-B-RUNS-THE-SUITE.patch` | `6f1a8a1fdb0da5d73fe49b03a5fd0b9cf3d5d0e7d5ff15a6906a079098aebead` | B, or B and D | `8ef29b58cf17` | `b409c4eb90cb` |
 
 One switch, `OWN_CALENDAR` (`functions/shared/closedDays.mjs`), **off**. Off, the built site is the base's, file for file, after each of A, B and D.
 
