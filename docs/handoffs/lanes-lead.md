@@ -159,6 +159,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:31 UTC: PF1 cut again on track 3's fifth-step end (records only); first results on the end
+
+- PF1, OWNER-GATED: `slice-patches/track-3-fifth-step/after-the-end-OWNER-GATED/` on `claude/lane-polish-fixes-assignments-library` at `d409ba9502`, sha256 `a11344f48028`, base `af1c704c6df7`, tree `0f016be2513e`, ledger 0, its five test files 73 of 73. The same lines as the cut audit three took (`a07ede58eb2d`), with the ledger records cut again. It waits for the owner's answer to PF1.
+- On track 3's end `af1c704c6df7` so far: lint 0; tool tests 2,210 of 2,210; the unit suite is running. The student-side browser jobs (pass3-student-journeys, -2, pass3-student-screens-2, question-editor, step-algebra-operand) are asked of rows 30 and 39's lanes; if neither has begun when the finisher's seven end, the finisher runs them.
+
 ## 30 December 2026, 16:30 UTC: track 5 (maintenance, one switch): patch 01 cut again; `e2db64b96a8c` withdrawn
 
 `claude/lane-t05-maintenance` at `10ad407e6`: 01 sha256 `37238302b197`, tree `107fb834489d`; 02 unchanged `a9bf59d737d5`, end tree now `8bb7526d2cea`. Why: run whole, the callable-isolation emulator suite failed 3 tests, all in the lane's new test file: a set-up fault (it reused accounts the file before it had left in the emulator), not a fault in the maintenance code. Mended; it passes with those accounts left behind. Run to the end: district-jobs 30 of 30, rules 617 of 617; ledger 0 in one step from `9c9f13f819e7`. Still running: the whole unit suite (over 16,000 passed, none failed so far) and callable-isolation again. Its auditor has not been able to start (the session limit). NOT READY.
