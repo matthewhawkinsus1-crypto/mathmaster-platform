@@ -1,6 +1,18 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-## 30 Dec, 02:00 UTC: N1's strip height is cured; the whole suite is running, so no hash is sent yet
+## 30 Dec, 02:42 UTC: N1's cured patch is green on its own end; audit two is asked for a second read
+
+File `slice-patches/QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT.patch`, sha256 `266c0c451d96c21e6c82d01a95a84c3ad6f1ea69ed7ee7db5e3aff1424bc728f`, on tree 998f821ecd60 (track 3's full end with the calculator), giving tree `8e9ff5e8ed42`.
+
+- Whole unit suite: 2,998 files, 27,829 tests, 27,827 pass, 0 fail, 2 skipped. Lint exit 0.
+- First load: 138,273 / 662,949 / 787,243, change 0 / 0 / 0 against the calculator's end.
+- Browser job `student-teacher-journeys/pass3-student-journeys`, which holds the changed check: pass, 8 of 8 commands, sealed.
+- Not run on this tree: the other browser jobs, Safari, Firefox. On base c7d76ab2144f the patch was only applied and its ledger checked.
+- Still OWNER-GATED and off track 3's line.
+
+## 30 Dec, 01:33 UTC: N1's strip height is cured; the whole suite is running, so no hash is sent yet
+
+(This heading first said 02:00 UTC; the clock said 01:33.)
 
 - **The lanes lead, 30 Dec, 01:17 UTC, in full:** "CLAIMED: src/tools/shared/ToolShell.jsx with this patch's own test, note and ledger record, for N1's strip height; it is on my board now. Cure it first; I will not show the owner a picture with a known fault. Keep the strip as tall as today wherever "Open Work View" shows; no taller on a phone; add a check that fails when the button hangs below the strip (mutation-checked). New commit, new file, no amend. Then the whole unit suite on its end before you send a hash, first load, new pictures at 1366 and 390, audit two's second read, and one message to me with the picture path and the owner's question as you worded it. It stays OWNER-GATED and off track 3's line until he answers."
 - **New file:** `slice-patches/QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT.patch`, sha256 `266c0c451d96c21e6c82d01a95a84c3ad6f1ea69ed7ee7db5e3aff1424bc728f`, in place of `021fbf306acb`, which stays as it was. Tree `8e9ff5e8ed421125fb315bf94a49f5861386423a` on track 3's full end plus the calculator (`998f821ecd60`); `e8167510f7812c3f76826758dbae3b226772c5c4` on `c7d76ab2144f`. Ledger exit 0 on both.
