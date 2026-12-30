@@ -2,6 +2,8 @@
 
 **Built and tested. Placed nowhere. It waits for the owner's yes (Q754).** It has no switch.
 
+**Do not place it alone.** It fixes the fault below, and opens a rarer one: a question with stored step credit, a teacher's grade on it, and then a Recovery or a Live Challenge Warm-Up. All four places are wrong there today, and agree. With this patch alone, three become right and Classroom stays wrong. See "A Recovery over stored step credit". The second fix is not written; it waits for the integrator's word.
+
 **The fault, on `main` today.** A student earns step credit on a question. The teacher then gives that question a lower grade, or a zero for Classwork. Google Classroom gets the teacher's grade. The gradebook, the student's Grades page and TEAMS keep the step credit.
 
 **The fix.** A teacher's grade on a question stands alone in all four places. The student's steps stay stored, and still show as their work.
@@ -62,11 +64,36 @@ It also applies after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.patch`, and 
 It goes both ways, and no grade is wrong because of it.
 
 - **The live part** (the approved correction of a past plan) uses the server's own grade, the one Classroom gets.
-- **`projectCorrectionTracker`** in the same file has the fault: a question lowered to 10 over 60 reads 60. Only a test calls it, so the patch leaves it alone. Remove it, or fix it before anything uses it.
+- **Do not call `projectCorrectionTracker`** in the same file. It has the fault: a question lowered to 10 over 60 reads 60. Only a test calls it, so the patch leaves it alone. Remove it, or fix it before anything uses it.
+
+## A Recovery over stored step credit
+
+**A second fault, on `main` today. Found by reading and testing. Not fixed here.** After a Recovery, or a Live Challenge Warm-Up, every question in that part is meant to read the part's one recorded score. A question can keep its own higher step credit instead, so the part's grade comes out too high. All four places show the same wrong grade.
+
+Two Warm-Up questions, one worth 90 by its steps and one worth 0, so 45 before anything else:
+
+| What happens | Should read | Reads |
+| --- | --- | --- |
+| Recovery of 100, limit 70 | 70 | 80 |
+| Recovery of 30, which should not help | 45 | 68 |
+| Live Challenge, 5 of 10 | 50 | 70 |
+
+**Why.** `creditedRecord` in `functions/shared/sectionRecoveryProjection.mjs` (1 October) empties a question's steps so they cannot be added again. On 16 November a record could also be stored in two halves, with its step credit kept as one number, `stepCredit`. That number is not emptied.
+
+**When.** Only for a record stored in two halves. That is every record once `splitGradeRecords` is on, and before that a record already split, or one of a student whose grades document is nearly full. A record stored whole reads right. Whether the switch is on in the live project was not looked at.
+
+**With a teacher's grade on the same question** (Classroom / gradebook / student's page / TEAMS):
+
+| The teacher gives 10, then | Should read | `main` | With `LOWERED-GRADE.patch` alone |
+| --- | --- | --- | --- |
+| Recovery of 100, limit 70 | 70 | 80 / 80 / 80 / 80 | 80 / 70 / 70 / 70 |
+| Recovery of 0 | 5 | 48 / 68 / 68 / 68 | 48 / 5 / 5 / 5 |
+| Live Challenge, 5 of 10 | 50 | 70 / 70 / 70 / 70 | 70 / 50 / 50 / 50 |
+
+**The fix would be** to empty `stepCredit` where the steps are emptied. Tried in a scratch copy and thrown away: with it and this patch, all sixteen cases tried read right in all four places. Grades would go down for the students it touches, in Classroom too, so it needs its own yes.
 
 ## Seen on the way, and not changed
 
-- **A Recovery or a Live Challenge Warm-Up, over step credit kept apart from its steps.** It should record 70 for each question. A question whose stored step credit is 90 still reads 90, so a two-question Warm-Up reads 80. The server's sum and the browser's agree on the 80. Seen in the shared code only; it was not walked on a page.
 - **A very old record stored as one word (`'correct'`).** The whole assignment's Classroom grade sends nothing where the gradebook shows a grade.
 - **A student with an empty record, before the due date.** Classroom gets nothing, and TEAMS shows 0.
 
