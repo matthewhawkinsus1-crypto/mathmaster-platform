@@ -1,0 +1,127 @@
+From 6479c90486d175d331652cc35ed23bde6d4c3657 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 18:46:13 +0000
+Subject: [PATCH] Plane Space: the check on what is withheld runs in a workflow
+
+tests/browser/planeSpaceScreen.mjs is the only check that the meeting
+dot and the words on how the planes meet stay out of an Exit Ticket, a
+Quiz and a Test. It was run by hand. Job polish-screens-2 now serves the
+app with the one switch on and runs it; the area reaches the check's
+own files; a test holds the step. The shipped switch is not touched.
+Owed before PLANE_SPACE goes on (the grading audit of the flip).
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../workflows/student-teacher-journeys.yml    | 16 ++++++
+ scripts/lib/ciAreas.mjs                       |  2 +
+ tests/platform/planeSpaceScreenInCi.test.mjs  | 51 +++++++++++++++++++
+ 3 files changed, 69 insertions(+)
+ create mode 100644 tests/platform/planeSpaceScreenInCi.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 84a505066a..009ec443df 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1093,6 +1093,12 @@ jobs:
+           npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+           for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+           cat /tmp/teacher-harness.log; exit 1
++      # The app with the one switch on, for the Plane Space check at the end of this job.
++      - name: Start the app with Plane Space on
++        run: |
++          npx vite --config tests/browser/planeSpaceOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/plane-space-on.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5198/tests/browser/planeSpace.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/plane-space-on.log; exit 1
+       - name: Find finds a page with "&" in its name
+         if: ${{ !cancelled() }}
+         env:
+@@ -1252,6 +1258,16 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
++      # Plane Space, switch on (the grading audit of the flip): the only check
++      # that the dot and the words on how the planes meet are withheld in an
++      # Exit Ticket, a Quiz and a Test. Served by the app with the one switch
++      # on, started above; the shipped switch is not touched.
++      - name: Plane Space withholds how the planes meet where a student has one try
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5198"
++        run: node tests/browser/planeSpaceScreen.mjs
+ 
+   # Its own runner: the teacher job is near its time limit. A few minutes:
+   # every student screen reloaded, on a Chromebook and a phone.
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 02e83ed720..dd86aac0c2 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -530,6 +530,8 @@ export const CI_AREAS = {
+     'firebase.json',
+     // Polish row 659: its own page, served by the teacher harness (job polish-screens-2).
+     'tests/browser/caseTimelineClosedDays*',
++    // Plane Space with its switch on: what is withheld where a student has one try (job polish-screens-2).
++    'tests/browser/planeSpace*',
+   ],
+   'systems-substitution-browser': [
+     'src/tools/systemsWorkspace/**',
+diff --git a/tests/platform/planeSpaceScreenInCi.test.mjs b/tests/platform/planeSpaceScreenInCi.test.mjs
+new file mode 100644
+index 0000000000..3a6a04f578
+--- /dev/null
++++ b/tests/platform/planeSpaceScreenInCi.test.mjs
+@@ -0,0 +1,51 @@
++/*
++ * THE CHECK ON WHAT PLANE SPACE WITHHOLDS RUNS IN A WORKFLOW (the grading audit of the flip).
++ *
++ * tests/browser/planeSpaceScreen.mjs is the only check that the meeting dot and the words on how the planes
++ * meet stay out of an Exit Ticket, a Quiz and a Test: with that fault planted no unit test fails. Until this
++ * patch it was run by hand. It now runs in job polish-screens-2 of student-teacher-journeys.yml, against the
++ * app served with the one switch on (tests/browser/planeSpaceOn.vite.config.mjs); the shipped switch is not
++ * touched. This holds the step, its server, the roles it drives, and that a change to the check runs it.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { runsOnPullRequest } from './helpers/ciWorkflows.mjs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const workflow = read('.github/workflows/student-teacher-journeys.yml');
++const jobText = (name) => {
++  const from = workflow.indexOf(`\n  ${name}:\n`);
++  assert.ok(from > 0, `${name} is a job`);
++  const rest = workflow.slice(from + 1);
++  const next = rest.slice(1).search(/\n {2}[\w-]+:\n/);
++  return next < 0 ? rest : rest.slice(0, next + 1);
++};
++
++test('polish-screens-2 serves the app with Plane Space on and runs the screen check against it', () => {
++  const job = jobText('polish-screens-2');
++  const start = job.indexOf('npx vite --config tests/browser/planeSpaceOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort');
++  const waits = job.indexOf('curl -fsS http://127.0.0.1:5198/tests/browser/planeSpace.html');
++  const step = job.match(/ {6}- name: Plane Space withholds how the planes meet where a student has one try\n {8}if: \$\{\{ !cancelled\(\) \}\}\n {8}env:\n {10}PLAYWRIGHT_MODULE: playwright\n {10}AUDIT_ORIGIN: "http:\/\/127\.0\.0\.1:5198"\n {8}run: node tests\/browser\/planeSpaceScreen\.mjs\n/);
++  assert.ok(start > 0, 'the switched-on app is started');
++  assert.ok(waits > start, 'and waited for, on the check\'s own page');
++  assert.ok(step, 'the check is a step, run whether or not an earlier one failed');
++  assert.ok(step.index > waits, 'after its server is up');
++  assert.equal(job.split('node tests/browser/planeSpaceScreen.mjs').length - 1, 1, 'once');
++  assert.doesNotMatch(job.slice(step.index, step.index + step[0].length), /continue-on-error|github\.event_name/);
++  // No other job runs it, so it is not run twice in one pull request.
++  assert.equal(workflow.split('node tests/browser/planeSpaceScreen.mjs').length - 1, 1);
++});
++
++test('a pull request that changes the check, the tool or its words runs it', () => {
++  for (const file of ['tests/browser/planeSpaceScreen.mjs', 'tests/browser/planeSpaceMain.jsx', 'tests/browser/planeSpaceOn.vite.config.mjs', 'src/tools/planeSpace/PlaneSpace.jsx', 'functions/shared/toolMath/planeSpace/planeSpaceMath.mjs']) {
++    assert.ok(runsOnPullRequest('student-teacher-journeys.yml', file), file);
++  }
++});
++
++test('the check drives every one-try role: the Exit Ticket, the Quiz and the Test', () => {
++  const check = read('tests/browser/planeSpaceScreen.mjs');
++  assert.match(check, /^for \(const role of \['practice', 'dol', 'quiz'\]\) \{$/m, 'Build it: the dot, the words and what is sent');
++  assert.match(check, /^for \(const role of \['practice', 'dol', 'quiz', 'test'\]\) \{$/m, 'Turn the planes');
++  assert.match(check, /assert\.doesNotMatch\(await toolWords\(page\), TELLS, `\$\{role\}: nowhere in the tool after Submit, while results are closed`\)/);
++});
+-- 
+2.43.0
+

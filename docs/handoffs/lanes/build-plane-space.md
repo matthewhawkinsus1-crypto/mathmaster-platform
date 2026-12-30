@@ -2,6 +2,15 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## Patch 17: the screen check runs in a workflow (30 December)
+
+Owed before `PLANE_SPACE` goes on, named by the grading audit of the flip; cut on the integrator's word, **not placed until the owner's yes (asked as Q775)**.
+
+`PLANE-SPACE-17-SCREEN-CHECK-IN-CI.patch` applies after patch 16 (it needs 16's Quiz in the check); tree after `0928548c53f4bf8561f18994646663ff73124205`; sha256 `a6770c36e24344243447b97b90c29d7c2b70ea111a55fc446c736077ce709f66`; 3 files, +69. No file of the app is touched.
+- `.github/workflows/student-teacher-journeys.yml`, job `polish-screens-2`: one step among the harness starts serves the app with the one switch on (port 5198), and one step at the end runs `tests/browser/planeSpaceScreen.mjs` against it. Two existing shared files are changed: this one and `scripts/lib/ciAreas.mjs` (one line, so a pull request that changes only the check's own files runs it).
+- `tests/platform/planeSpaceScreenInCi.test.mjs` (3 tests) holds the step, its server, that no other job runs it, that the area reaches it, and that the check drives the Exit Ticket, the Quiz and the Test.
+- Measured here, on 4 cores, as the workflow's own commands: the server answers in about 1.5 seconds from a cold cache; the check takes 52 seconds the first time and 50 the second. The job was measured at 9 minutes 29 seconds of its 30 on 25 December (the workflow's own note), so it stays well inside. Not measured on a GitHub runner: no workflow was run.
+
 ## Patches 15 and 16: the reworded sentence, and the flip (30 December)
 
 The owner said yes to both (Q767 the sentence, Q766 the flip), relayed by the integrator. The flip must land with or after patches 9 to 15; it goes to the after-release lane's third step.
