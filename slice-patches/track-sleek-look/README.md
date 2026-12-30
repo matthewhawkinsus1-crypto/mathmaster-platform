@@ -44,6 +44,8 @@ The whole suite was green on both ends: website end `6b3a99816a7a`, 25,553 tests
 
 **On `fc3d062eb302`, the full end before the calculator** (after 0102), row 60's lane, 30 December, 01:27 UTC: `polish-screens` 28 of 28 steps, `polish-screens-2` 31 of 31, `teacher-new-view` 4 of 4: all **pass**. `teacher-new-view` opens the late answers list (0099) there.
 
+Row 30's lane, 30 December, 03:03 UTC, on the same end, with 0100 to 0102 on: **8 of 8 jobs pass, 92 steps, 0 failed.** Steps / minutes: `pass3-student-screens` 7 / 26; `pass3-student-screens-2` 22 / 43, undivided; `student-runtime` 15 / 18; `student-runtime-2` 8 / 25; `browser-accessibility-keyboard-and-names` 25 / 26; `browser-accessibility-ratchet` 5 / 29; `honors-ccmr` 2 / 6; `student-grade-journeys` 8 / 14. `student-runtime-2` opens the four-function calculator, so that one is asked for again on the last end.
+
 **The red, and its cure.** `learningProfileFitsPhone.mjs`, row 59's own check: "the student has counted work, so the table is there", 20 times. The check adds a lesson of its own to the made-up school, without a district label; the new base's lists ask by district, so the lesson is not listed. The app is right. The cure gives the lesson the school's label (tests only, one line and a comment): 0098. With it the whole job passes, 4 of 4 steps, on full end `06e5fe65c741`; with the student's work taken out, the check is red again, 20 of 20. Audit one, 30 December, 01:01 UTC: TAKE.
 
 **The other 75 are left to CI:** the planner names most of the 88 because `src/App.css` changes. They are too many for these machines; the 13 are the ones that open the screens these rows change.
