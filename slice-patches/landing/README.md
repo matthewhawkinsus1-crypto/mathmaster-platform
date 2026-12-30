@@ -3,7 +3,7 @@
 Cut on **`main` `7ee7fe4b1`**, 30 December. Plain `git apply --index`, in this order, one group per pull request. The switch `NEW_STUDENT_VIEW` stays off.
 
 - **Groups 2 to 4 are on `main` (#1016).** Their patches are in this branch's history at `bbec2e6db`.
-- **STATUS: GROUPS 5 TO 9 ARE CUT AGAIN AND BEING CHECKED.** Audit eleven took the cut before this one (its page, round 130). No owner's yes for them is on this page yet.
+- **STATUS: GROUPS 5 TO 9 ARE CUT AGAIN AND CHECKED; AUDIT ELEVEN IS ASKED TO READ WHAT CHANGED.** Audit eleven took the cut before this one (its page, round 130). No owner's yes for them is on this page yet.
 - **What this cut changed:**
   - `52`, `81`: `newStudentViewFold.test.mjs` keeps `main`'s count of 37 arguments and its new check, beside this set's list of `App.jsx` lines.
   - `53`: a new check in `newStudentViewScreens.mjs` that the phone Home's "Hide" is in the card's corner. Audit eleven found that nothing held it. It goes red with the rule removed.
@@ -14,7 +14,12 @@ Cut on **`main` `7ee7fe4b1`**, 30 December. Plain `git apply --index`, in this o
 - **The records** (`docs/plans/switch-ledger/src/`) are cut for each group against the group before it. Every hunk is in box (b).
 - **Land the groups in order, and check the next one again if `main` moved.**
 
-Run so far: 452 changed platform tests pass; ledger 0 as cut. Running: off builds, lint, browser checks, `polish-screens`, full suite.
+**Checks, 30 December.**
+
+- **Full platform suite** on the end tree, with no outside network: 25,130 tests, 25,108 pass, 2 skipped, 20 fail. All 20 are in `ciWorkflow`, `deploymentVouches` and `switchLedger`, which make signed git commits and cannot sign without the network; with it, those three files pass 47 of 47.
+- **CI's `polish-screens` and `polish-screens-2`** on the end tree: 59 of 59, in two runs (a time limit stopped the first).
+- **After every group:** ledger 0, off build the same as `main` (830 files), lint 0, and the browser checks for the frame, bar text, Grades, screens, and (from group 7) places. **At the end only:** `newStudentViewSecureTest` 193 and `newStudentViewQuestion` 298. These ran just before `71`'s CI step moved to another job, the only difference from the files here; the 191 CI tests pass after the move.
+- **Run the suite with no outside network.** Before `91`, `studentNextHome.test.mjs` calls the live project (a read with no sign-in).
 
 | Group | What | Patches | Size | Tree after |
 | --- | --- | --- | --- | --- |
