@@ -313,10 +313,10 @@ index 0000000000000000000000000000000000000000..703b78a0d61d78dd7bc7531ccb2b0357
 +}
 diff --git a/tests/integration/oldLiveChallengeLobbies.test.mjs b/tests/integration/oldLiveChallengeLobbies.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a52c87e42a779667933af4071a014115d25b5342
+index 0000000000000000000000000000000000000000..6671e019f88af3fe7530e4f910e10cbd2ce16b73
 --- /dev/null
 +++ b/tests/integration/oldLiveChallengeLobbies.test.mjs
-@@ -0,0 +1,300 @@
+@@ -0,0 +1,302 @@
 +// THE LIST OF OLD LIVE CHALLENGE RECORDS LEFT OPEN, IN THE EMULATOR
 +// (scripts/list-old-live-challenge-lobbies.mjs). Run through
 +// `npm run test:challenge-finish`.
@@ -505,6 +505,7 @@ index 0000000000000000000000000000000000000000..a52c87e42a779667933af4071a014115
 +  await old('OldOffTheList', lobby(24 * 4), { privateFields: { hostHeardAt: ago(24 * 4) } }, ['lobby, never started', '0 joined, 0 invited', REASON.OFF_THE_LIST]);
 +  await old('OldUnknownState', { ...lobby(24 * 5), status: 'SECRET-odd-status' }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_HEARD]);
 +  await old('OldNoStatus', { currentRound: -1, createdAt: ago(24 * 6) }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_HEARD]);
++  await old('OldMadeTimeUnreadable', { ...lobby(24 * 10), createdAt: 'not a time' }, {}, ['lobby, never started', '0 joined, 0 invited', REASON.NEVER_HEARD]);
 +  await old('OldBy13Hours', lobby(13), {}, ['lobby, never started', '0 joined, 0 invited', REASON.NEVER_HEARD]);
 +
 +  // Not old: in use within 12 hours, whichever of its times says so; or ended.
@@ -570,16 +571,17 @@ index 0000000000000000000000000000000000000000..a52c87e42a779667933af4071a014115
 +    .map(([, id, , state, players, why]) => [id, [state, players, why]]));
 +  assert.deepEqual(found, LISTED);
 +  const count = Object.keys(LISTED).length;
-+  assert.equal(count, 15, 'a number of its own: the command assumes none');
++  assert.equal(count, 16, 'a number of its own: the command assumes none');
 +  assert.match(stdout, new RegExp(`^TOTAL OLD RECORDS LEFT OPEN: ${count}$`, 'm'));
-+  assert.match(stdout, /never started: 8 · started, never finished: 5 · a state the app does not know: 2$/m);
++  assert.match(stdout, /never started: 9 · started, never finished: 5 · a state the app does not know: 2$/m);
 +  assert.match(stdout, new RegExp(`^Not listed: ${RECENT} open and used in the last 12 hours · ${ENDED} that ended$`, 'm'));
 +  // The maintenance check's own question, asked of the same database (scripts/lib/maintenanceMode.mjs, readFacts).
 +  const asked = (await db.collection('liveChallengeRooms').where('status', 'in', ['lobby', 'running']).select('status').get()).size;
-+  assert.equal(asked, 20, 'the 15 less the two in no state the app knows, and the 7 in use');
++  assert.equal(asked, 21, 'the 16 less the two in no state the app knows, and the 7 in use');
 +  assert.match(stdout, new RegExp(`^Every record in lobby or running, old or not: ${asked} \\(`, 'm'));
 +  assert.match(stdout, new RegExp(`^Live Challenge records read: ${count + RECENT + ENDED}$`, 'm'));
-+  assert.match(stdout, /1\. OldRunningNoRoundState\n {3}Age: +130 days /, 'the oldest first, with its age');
++  assert.match(stdout, /^1\. OldRunningNoRoundState\n {3}Age: +130 days /m, 'the oldest first, with its age');
++  assert.match(stdout, /^\d+\. OldMadeTimeUnreadable\n {3}Age: +10 days /m, 'as old as its last use, never made after it (this record itself was made just now)');
 +  assert.match(stdout, /OldBy13Hours\n {3}Age: +13 hours /);
 +  assert.doesNotMatch(`${stdout}${stderr}`, /secret|77123|@/i, 'no name, alias, student, teacher, class, title, question or score');
 +});
@@ -598,11 +600,11 @@ index 0000000000000000000000000000000000000000..a52c87e42a779667933af4071a014115
 +});
 +
 +test('read a few at a time, no record is missed or listed twice', async () => {
-+  for (const pageSize of [2, 9, 27]) {
++  for (const pageSize of [2, 9, 28]) {
 +    // eslint-disable-next-line no-await-in-loop
 +    const found = await findOldLobbies({ db, pageSize });
 +    assert.deepEqual(found.old.map(({ id }) => id).sort(), Object.keys(LISTED).sort(), `pages of ${pageSize}`);
-+    assert.deepEqual([found.read, found.recent, found.ended], [27, RECENT, ENDED]);
++    assert.deepEqual([found.read, found.recent, found.ended], [28, RECENT, ENDED]);
 +  }
 +});
 +
