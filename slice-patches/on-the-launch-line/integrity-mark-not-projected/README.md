@@ -1,14 +1,14 @@
 # The integrity review mark is not drawn on projected tiles
 
-**The owner's yes: Q790 (30 December).** For the launch list's third step, after the Log Out wait. For audit nine to read; not to be placed before that.
+**The owner's yes: Q790 (30 December).** For the step after track 3 on the launch line, on top of the Log Out wait. For audit nine to read; not to be placed before that.
 
 "Integrity review" was drawn beside a student's name on the Large room tiles, the view a teacher projects. Now it is not, in either teacher view. The teacher's own tiles keep it, with its buttons. It is guarded as "Worth a conversation" on the same tile already was.
 
 | Patch | sha256 | On | Tree after |
 |---|---|---|---|
-| `INTEGRITY-MARK-NOT-PROJECTED-for-step-3.patch` | `5a647113dc7f` | the third step's end (list at `eb49e40c0`) with the Log Out wait `50f628aac953` | `f7ffbdd508b3` |
+| `INTEGRITY-MARK-NOT-PROJECTED.patch` | `5a647113dc7f` | the fourth step's end `d2941fbe7e47` (list at `0efb9ca4b`) with the Log Out wait `50f628aac953`: `383416eaf796` | `c2cdf1dce1ec` |
 
-It also goes on without the Log Out wait: `77174a0b6741`. After it, 58 to 61 and the held new-view switch still go on.
+It also goes on without the Log Out wait.
 
 ## In a browser
 

@@ -1,6 +1,6 @@
 # Log Out waits for the answer a student has just typed
 
-**The owner's yes: Q777 (the wait), Q791 (the words and the first-load bytes, as they were then).** Audit nine read the first cuts (`d4ea2038a651`, `f542f9c7bbf0`): take with changes. These are the new cuts, for audit nine to read; not to be placed before that. For the end of the launch list's third step. What was found: [WHAT-WAS-FOUND.md](../real-rules-wait/WHAT-WAS-FOUND.md), part 2.
+**The owner's yes: Q777 (the wait), Q791 (the words and the first-load bytes, as they were then).** Audit nine read the first cuts (`d4ea2038a651`, `f542f9c7bbf0`): take with changes. These are the new cuts, for audit nine to read; not to be placed before that. For the step after track 3 on the launch line, with the other mends that act with no switch. What was found: [WHAT-WAS-FOUND.md](../real-rules-wait/WHAT-WAS-FOUND.md), part 2.
 
 Log Out in a lesson sent the last draft but signed out without waiting, so an answer typed in the last 2.5 seconds was not saved to the server. Now Log Out waits for that save, 2 seconds at most, then signs out whether or not it was saved.
 
@@ -11,7 +11,9 @@ Log Out in a lesson sent the last draft but signed out without waiting, so an an
 | Patch | sha256 | On | Tree after |
 |---|---|---|---|
 | `LOG-OUT-SAVES-THE-LAST-DRAFT-on-main.patch` | `5fff6bd7ab15` | main `23f5bdcca7c9` | `0e00e98b0796` |
-| `LOG-OUT-SAVES-THE-LAST-DRAFT-for-step-3.patch` | `50f628aac953` | the third step's end, list at `eb49e40c0` | `305e4c9e22f5`; after 58 to 61, `a23a00f27b0a` |
+| `LOG-OUT-SAVES-THE-LAST-DRAFT-on-the-launch-line.patch` | `50f628aac953` | **the fourth step's end, `d2941fbe7e47`** (list at `0efb9ca4b`, 34 to 61) | `383416eaf796` |
+
+The same file also goes on the third step's end (list at `eb49e40c0`): `305e4c9e22f5`. It is placed in a step of its own after track 3; if it does not fit that end, it is cut again.
 
 One or the other, never both: the same change in `src/`, joined by hand only in the workflow file and one ledger file. The held new-view switch (`4d8191449905`) still goes on after it.
 
@@ -46,7 +48,8 @@ Passing with the patch: on the third step, `shared-device-supports`, `shared-dev
 - Ledger 0 and lint 0 on all ends; its hunks are boxed (a).
 - With the mend taken out, the journey's two new cases turn red, and so does the new test of the retry.
 - Journeys: `log-out-saves` on both final cuts. The others on the cut before the last trim of bytes (the same behaviour): on the third step `shared-device-sign-out`, `shared-device-supports`, `late-sign-in-answer`, `stored-copy`, `real-rules`, `student-first-sign-in`; on main the four of these it has that were run.
-- Related tests on the third step: 4,885, six fail, the built-in AI tests that need the package `@anthropic-ai/sdk`, missing in this checkout. After the trim, 3,808 of them again: all pass.
+- On the fourth step's end, with the integrity mark patch on top: `log-out-saves`, `shared-device-sign-out` and `shared-device-supports` pass, ledger 0, lint 0, and Home grows by the same 537 bytes (275 downloaded).
+- Related tests there: 4,885, six fail, the built-in AI tests that need the package `@anthropic-ai/sdk`, missing in this checkout.
 - No test name removed. No full run.
 
 ## Not covered
