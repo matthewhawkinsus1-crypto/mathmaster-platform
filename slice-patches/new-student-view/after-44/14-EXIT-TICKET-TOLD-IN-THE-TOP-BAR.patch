@@ -1,0 +1,488 @@
+diff --git a/docs/plans/switch-ledger/notes/new-view-no-exit-ticket-notice.md b/docs/plans/switch-ledger/notes/new-view-no-exit-ticket-notice.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..779359e9a376aaa658090753d5cae0bfe1df20e3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-no-exit-ticket-notice.md
+@@ -0,0 +1,15 @@
++# The new student view: the timed section is told in the top bar
++
++Box **b**: code that runs only in the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today. The owner's yes: Q821 and Q823, 30 December 2026.
++
++**The exit ticket's notice (Q821).** While an exit ticket is open and not started, a notice came over the top of the page every two minutes. The new view's top bar already has it, with its time and the way there, so the notice does not come. On a phone's Home page the bar at the foot has it, with Start.
++
++**The bar names one lesson's at a time,** the first to close. Only that lesson's notice is held back, for a Warm-Up as for an exit ticket. A second lesson's, open at the same time, still has its notice.
++
++**The notice also comes** where the top bar is not drawn (a question on a phone, a short window, full screen) and when the bar's code could not be fetched. The notices that a teacher reopened the exit ticket or gave more attempts say something the bar does not, and are as they were.
++
++**For a screen reader** the notice was read out, so the bar says the same once as the section opens: "Exit ticket open: " and the lesson's name, without the running time.
++
++**On a phone the bar names the timer (Q823).** It had a dot and the time left, "2:53", and did not say what the time was for. It says "Exit ticket 2:53" or "Warm-Up 2:53". A student whose plan hides countdowns sees "Warm-Up open", as before.
++
++**Held by:** `tests/platform/studentFrameSlot.test.mjs`, `tests/platform/newStudentViewFrameParts.test.mjs` and the `told` and `named` scenes of `tests/browser/newStudentViewFrame.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
+index 872c88e4c6d2a253ab9cbe6fdc56fcb697386f99..6879e04bda4947084838840d4a5cb3584398d88b 100644
+--- a/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
++++ b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
+@@ -4,6 +4,6 @@ Box **b**: code that runs only in the new student view, whose switch (`NEW_STUDE
+ 
+ While a Warm-Up is open, a notice came over the top of the page every two minutes. On a phone it hid the page's heading for some seconds. The new view's top bar already names the open Warm-Up, with its time and the way there, so the notice does not come.
+ 
+-**It still comes where that bar is not drawn:** in a question of another lesson on a phone, in a short window or in full screen, and when the bar's code could not be fetched. It comes at once as the bar goes, and goes as the bar comes back. The exit ticket's notice is as it was.
++**It still comes where that bar is not drawn:** in a question of another lesson on a phone, in a short window or in full screen, and when the bar's code could not be fetched. It comes at once as the bar goes, and goes as the bar comes back. The exit ticket's notice: `new-view-no-exit-ticket-notice.md`.
+ 
+ **Held by:** `tests/platform/studentFrameSlot.test.mjs` and the `told` scene of `tests/browser/newStudentViewFrame.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 64c3c12afe3114fa583ac826dfe55ed891faee45..2ef4be3a403695ee3ebf7275fed1cc4486402da4 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -2,6 +2,7 @@
+ {"key":"04fb2031d1ff40cc","at":"+95","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"056bb3de27d55187","at":"+138","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"0bdcd1fb75623ac0","at":"+152,10","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"0d94bab16492a02f","at":"+46","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"288897a7945a9ac8","at":"+247","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"2a87b1551429fe7c","at":"+113","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+@@ -28,6 +29,7 @@
+ {"key":"b2fd2889b7007f74","at":"+64","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"ba8f3a8d9c2b5c24","at":"+10,18","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"bfeb1d3ead90067c","at":"+263,5","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"c144cd12f22ce482","at":"+278","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"c24e5742cb8a455b","at":"+246","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"c49b678c061ca0f6","at":"+222","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"c71c587aaa93b977","at":"+210,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
+index 8b25c0757330f29015d2b0bf31ba86c6c97ec60f..e575b3a695f4a796d0cc35320c12af6b6c23e677 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
+@@ -3,10 +3,13 @@
+ {"key":"17a5a8605c7f4b93","at":"+228","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"1e920858060fc020","at":"+209,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"22fb237dded4f45c","at":"+215,9","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"337e4766993ef623","at":"+185","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"3f0113a8b7313231","at":"+220,2","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"3f14aeb884ab1b44","at":"+189","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"41e35593943a18a5","at":"+55,3","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"49f4705ea94f7a43","at":"+175,47","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"4fe869431bee7f52","at":"+104","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"5312712d8b3a8870","at":"+198,20","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"53c69294136f6e44","at":"+277,2","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"5898186f13f2dcaa","at":"+38,3","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"59c53b2173caeb86","at":"+24","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -14,12 +17,14 @@
+ {"key":"60c98bc484cd2a89","at":"+26","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"6e2dadc9cf281542","at":"+163,8","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"70b5cb9e91e7ee9c","at":"+6","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"73a0ef91a055792f","at":"+191","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"8624a306fb0201d3","at":"+27","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"998a474d5f8a4f7c","at":"+222,0","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"9f36e4a1748ac4c2","at":"+225,7","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"b3f4fe1ac4de3890","at":"+66,7","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"b624885681782731","at":"+93","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"b80b90cbb14d18d7","at":"+282,9","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"d4e6555ebdbf3dda","at":"+174,2","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"d76bb3bb3836f99e","at":"+231,38","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"df45e46589930a98","at":"+27,0","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"e2a2942129d3806a","at":"+2,3","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index be7e038ffb8f13f940c64eaa5ae3eb77cd4b463e..40a306837dca56947b019bca639dba9e6c486290 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -1,8 +1,11 @@
+ [
+ {"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"169ff85f1c165e8c","at":"+91","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"1d28db6f5ee2abb4","at":"+85,10","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"4bbc2458da577de8","at":"+103,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"7d25542c796836a5","at":"+94,3","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
++{"key":"8b3df80744b15304","at":"+86,4","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"b74a3e8b7e214620","at":"+59","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"dacf8be8f21c8b90","at":"+42","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+diff --git a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+index 5498f50f3ae891f583272b480583a6beb65e2a49..dc1922313034169fa232295521ef8345de6999b4 100644
+--- a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
++++ b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+@@ -1,11 +1,14 @@
+ [
++{"key":"03263583566ebf75","at":"+21","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"04ae253b09006c1f","at":"+24","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"06da045695e1e5cd","at":"+175","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"32d4ec2e17028d10","at":"+12","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"40a558ff23281cc5","at":"+81","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"4e7e7d7dbe04cefb","at":"+21","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"7826792958a80e0d","at":"+165","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
++{"key":"81aa5ab3944a702f","at":"+165","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"aef407fd30ee8452","at":"+71,4","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
++{"key":"af4606ab84444f6a","at":"+76,5","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"b29f0c0e0ea9222f","at":"+87","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"b6c43bcf0e13f4b9","at":"+36,10","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"c0fbfe9290e56d14","at":"+154,4","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentLiveSection.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentLiveSection.js.json
+index 24201738d97343fbf42bb60bc331aba964969e16..61fd269f173c1d8e307f280bc5f32242cb4c0b8f 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentLiveSection.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentLiveSection.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"2f9c1eccdb998506","at":"+61","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
++{"key":"befc8b318874c6e1","at":"+50","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"eba811302b4920b0","at":"+1,66 (added)","box":"b","what":"Slice 1c, a new later file: the open Warm-Up or exit ticket for the live chip. Imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
+ ]
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index 4581c9d6a10e005d3ee35512688e1926ed545efd..f772f2ced4314d5f29cb0d47fbc7ecab98728d93 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -43,7 +43,7 @@
+  */
+ import { Fragment, createElement as h, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+ import {
+-  StudentFrameAccount, StudentFrameBreadcrumb, StudentFramePlaces, StudentFramePoints, StudentFullScreenButton, StudentLiveChip, StudentMoreSheet, StudentUpPlace,
++  StudentFrameAccount, StudentFrameBreadcrumb, StudentFramePlaces, StudentFramePoints, StudentFullScreenButton, StudentLiveChip, StudentLiveTold, StudentMoreSheet, StudentUpPlace,
+ } from './StudentFrameParts.jsx';
+ import { COURSES } from '../../../../functions/shared/classModel.mjs';
+ import { deferLayoutWrite, writeStyleVariable } from '../../../platform/layout/layoutWrites.js';
+@@ -275,6 +275,7 @@ export default function StudentFrameChrome({ frame = null }) {
+       view.crumbs.length > 1 && h(StudentFrameBreadcrumb, { crumbs: view.crumbs, onOpen: go }),
+       h('div', { className: 'sv-top__grow' }),
+       h(StudentLiveChip, { live: section, showTime: view.support.countdownTime, compact: view.phone, onOpen: openLive }),
++      h(StudentLiveTold, { live: section }),
+       view.save && h('span', { className: 'sv-saved', role: 'status', 'data-save-tone': view.save.tone }, view.save.tone === 'saved' ? '✓ Saved' : view.save.text),
+       !view.phone && view.support.pointsChip && who && h(StudentFramePoints, { points: who.points }),
+       // On a phone full screen is in the question's Tools sheet (slice 5). With a question open the press is the question's: a
+diff --git a/src/app/student/next/StudentFrameParts.jsx b/src/app/student/next/StudentFrameParts.jsx
+index 3cd47034c3d73d48330a314c2f58339e05eca7c1..8915f41d2c6f64d3b70a79abcbbed43296c56bf7 100644
+--- a/src/app/student/next/StudentFrameParts.jsx
++++ b/src/app/student/next/StudentFrameParts.jsx
+@@ -171,8 +171,8 @@ export function StudentFrameBreadcrumb({ crumbs = [], onOpen = null }) {
+  * On those questions it is words, not a button: there is nowhere to go.
+  *
+  * `showTime` is false for a student with no countdowns: it then says only that
+- * the section is open. On a phone (`compact`) the time stands alone, and its
+- * words are kept for a screen reader. The time is text that ticks, never a
++ * the section is open. On a phone (`compact`) it is the name and the time,
++ * "Exit ticket 2:53", and the other words are kept for a screen reader. The time is text that ticks, never a
+  * live region, so nothing is read out each second.
+  */
+ export function StudentLiveChip({ live, showTime = true, compact = false, onOpen = null }) {
+@@ -182,19 +182,39 @@ export function StudentLiveChip({ live, showTime = true, compact = false, onOpen
+   const words = (
+     <>
+       <span className="sv-live__dot" aria-hidden="true" />
+-      <span className={quiet}>{live.label} open</span>
++      <span>{live.label}<span className={quiet}> open</span></span>
+       {timed && <><span className={quiet} aria-hidden="true">·</span><b><DOLCountdown endsAt={live.endsAt} /></b><span className={quiet}>left</span></>}
+     </>
+   );
+-  if (live.here || !onOpen) return <span className="sv-live" data-student-live={live.kind}>{words}</span>;
++  if (live.here || !onOpen) return <span className="sv-live" data-student-live={live.kind} data-student-live-lesson={live.assignmentId}>{words}</span>;
+   return (
+-    <button type="button" className="sv-live" data-student-live={live.kind} onClick={() => onOpen(live)}>
++    <button type="button" className="sv-live" data-student-live={live.kind} data-student-live-lesson={live.assignmentId} onClick={() => onOpen(live)}>
+       {words}
+       <span className="mm-visually-hidden">Go to {live.label}</span>
+     </button>
+   );
+ }
+ 
++/**
++ * What the chip names, said once to a screen reader as it opens: the notice it stands in for was read out, and the chip is
++ * not. Without the running time. The region is there, empty, before its words, or they would not be read. A section the
++ * student is already on is not said, then or later.
++ */
++export function StudentLiveTold({ live }) {
++  const last = useRef('');
++  const told = useRef(new Set());
++  const [words, setWords] = useState('');
++  const section = live ? `${live.kind} ${live.assignmentId}` : '';
++  useEffect(() => {
++    if (last.current === section) return;
++    last.current = section;
++    const say = Boolean(section) && !told.current.has(section) && !live.here;
++    if (section) told.current.add(section);
++    setWords(say ? [`${live.label} open`, live.title].filter(Boolean).join(': ') : '');
++  }, [section, live]);
++  return <span className="mm-visually-hidden" aria-live="polite" aria-atomic="true" data-student-live-told="">{words}</span>;
++}
++
+ /** Class Points in the top bar: a number for the eye, "240 Class Points" for its name. */
+ export function StudentFramePoints({ points = null }) {
+   if (!Number.isFinite(points)) return null;
+diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
+index dcc182293278243836391ad9a0df70a08001804d..5bf091dd515566a483820de214de797f8f8af55b 100644
+--- a/src/app/student/next/studentFrameSlot.js
++++ b/src/app/student/next/studentFrameSlot.js
+@@ -83,13 +83,17 @@ export function studentViewMayBeNext() {
+ }
+ 
+ /**
+- * Whether the new view's top bar is what tells this student of an open Warm-Up: it is on the screen, or its code is still
+- * on its way, not lost. Not in a question on a phone, in a short window or in full screen, nor in a secure Test: no bar there.
++ * Whether the new view's top bar is what tells this student of a lesson's open Warm-Up ('warmup') or exit ticket ('dol'):
++ * it is on the screen and its chip names that lesson's, or its code is still on its way, not lost. The chip names one at a
++ * time, the first to close, so another lesson's is told by its notice. No bar is there in a question on a phone, in a short
++ * window, in full screen or in a secure Test.
+  */
+-export function studentFrameSaysWarmup(studentId) {
++export function studentFrameTellsOf(studentId, kind, assignmentId) {
+   if (!studentViewOptedIn(studentId)) return false;
+   const bar = document.querySelector('.sv-top');
+-  return bar ? bar.getClientRects().length > 0 : !studentFrameIsHere() && !lost;
++  if (!bar) return !studentFrameIsHere() && !lost;
++  const named = bar.querySelector('[data-student-live]')?.dataset;
++  return bar.getClientRects().length > 0 && named?.studentLive === kind && named.studentLiveLesson === String(assignmentId);
+ }
+ 
+ export class StudentFrameBoundary extends Component {
+diff --git a/src/app/student/useTimedSectionReminders.js b/src/app/student/useTimedSectionReminders.js
+index c9b21532a2a3cc65429bbf436093867e48b70335..c85b92be20076c9c5fa6c59c17866caf57fe1e64 100644
+--- a/src/app/student/useTimedSectionReminders.js
++++ b/src/app/student/useTimedSectionReminders.js
+@@ -18,7 +18,7 @@ import { resolveQuestionActivityRole } from '../../platform/policies/activityPol
+ import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
+ import { shouldShowDolOpenReminder } from '../../platform/student/dolReminder.js';
+ import { calculateDOLSectionScore } from './assignmentRuntimeHelpers.js';
+-import { studentFrameSaysWarmup } from './next/studentFrameSlot.js';
++import { studentFrameTellsOf } from './next/studentFrameSlot.js';
+ 
+ export function useTimedSectionReminders({
+   toastSuccess, toastWarning, user, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
+@@ -73,6 +73,11 @@ export function useTimedSectionReminders({
+         closeNotice(key);
+         return;
+       }
++      // The new student view's top bar says it, with the time and the way there.
++      if (globalThis.__NEW_STUDENT_VIEW__ && studentFrameTellsOf(user.id, 'dol', assignment.id)) {
++        closeNotice(key);
++        return;
++      }
+       const lastReminderAt = Number(dolOpenAnnouncedRef.current[key] || 0);
+       if (lastReminderAt && now - lastReminderAt < 120000) return;
+       const firstReminder = lastReminderAt === 0;
+@@ -157,7 +162,7 @@ export function useTimedSectionReminders({
+         return;
+       }
+       // The new student view's top bar says it, with the time and the way there.
+-      if (globalThis.__NEW_STUDENT_VIEW__ && studentFrameSaysWarmup(user.id)) {
++      if (globalThis.__NEW_STUDENT_VIEW__ && studentFrameTellsOf(user.id, 'warmup', assignment.id)) {
+         closeNotice(key);
+         return;
+       }
+diff --git a/src/platform/student/nextView/studentLiveSection.js b/src/platform/student/nextView/studentLiveSection.js
+index 3e3c5cc5d9ff490c08b6b33f64ff42ee3b6f9ce8..d323ddee270a8f69e0909b4e51ccee85dbb36801 100644
+--- a/src/platform/student/nextView/studentLiveSection.js
++++ b/src/platform/student/nextView/studentLiveSection.js
+@@ -47,7 +47,7 @@ export const openExitTicket = ({ assignments = [], classContext = {}, studentId
+ 
+ /**
+  * What the chip says and where a press goes:
+- * { kind, label, endsAt, assignmentId, questionIndex, here }, or null.
++ * { kind, label, title, endsAt, assignmentId, questionIndex, here }, or null.
+  * `here`: the student is on that section's questions, so there is nowhere to go.
+  */
+ export const studentLiveSection = ({ warmup = null, exitTicket = null, activeView = null, activeAssignmentId = null, currentQuestionIndex = null } = {}) => {
+@@ -58,6 +58,7 @@ export const studentLiveSection = ({ warmup = null, exitTicket = null, activeVie
+   return {
+     kind: open.kind,
+     label: open.label,
++    title: open.assignment.title || '',
+     endsAt: open.state.endsAt || null,
+     assignmentId: open.assignment.id,
+     questionIndex: open.questionIndices[0],
+diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
+index 1304dc5e102d9c1ded2318851baad0bc0cda5331..48bcedb26dad4b410ffef201d459fef834e3b586 100644
+--- a/tests/browser/newStudentViewFrame.mjs
++++ b/tests/browser/newStudentViewFrame.mjs
+@@ -275,7 +275,7 @@ const scenes = {
+       check(await sheet.count() === 0 && await more.getAttribute('aria-current') === 'page', 'phone: Rewards closes More, and More is the current place');
+       check(await page.locator('.sv-account__me').count() === 0, 'phone: the account button is on Home only');
+       const chip = page.locator('button[data-student-live]');
+-      check(/^\d+:\d\d$/.test((await chip.locator('b').innerText()).trim()) && (await box(page, 'button[data-student-live]')).width < 140, 'phone: the chip is the time alone');
++      check(/^\d+:\d\d$/.test((await chip.locator('b').innerText()).trim()) && (await box(page, 'button[data-student-live]')).width < 200, 'phone: the chip is short');
+       await chip.click();
+       await page.waitForSelector('.mathmaster-question-stage', { timeout: 60000 });
+       await page.waitForTimeout(800);
+@@ -358,33 +358,67 @@ const row = page.locator('[data-next-row]').first();
+       await context.close();
+     }
+   },
+-  // The top bar says an open Warm-Up, so no notice of it is laid over the page. Where that bar is not drawn, another
+-  // lesson's question on a phone, the notice still comes, and goes when the bar is back.
++  // The top bar names one lesson's open Warm-Up or exit ticket, so no notice of that one is laid over the page; a second
++  // lesson's, open at the same time, still has its notice. Where the bar is not drawn, another lesson's question
++  // on a phone, it has its own at once, and the one the bar names goes when the bar is back.
+   told: async () => {
+-    const notices = (page) => page.locator('.mm-toast').filter({ hasText: 'Warm-Up' });
+-    for (const [name, size] of [['laptop', LAPTOP], ['phone', PHONE]]) {
+-      const { context, page, errors } = await openStudent({ studentId: PLAIN, params: { ...WARM_UP_OPEN, twoToday: '1' }, ...size });
+-      let seen = 0;
+-      const stay = async (ms) => { for (let at = 0; at < ms; at += 250) { seen += await notices(page).count(); await page.waitForTimeout(250); } };
++    const EXIT_OPEN = { p3StartMin: '40', p3EndMin: '8', questions: 'lmr' };
++    const ELIMINATION = /Lesson 3: Elimination/;
++    const PLANES = /Planes & Elimination/;
++    // twoToday: a second lesson the same day, with a Warm-Up and an exit ticket of its own.
++    for (const [section, clock, words] of [['Warm-Up', WARM_UP_OPEN, /Warm-Up/], ['two Warm-Ups', { ...WARM_UP_OPEN, twoToday: '1' }, /Warm-Up/], ['exit ticket', EXIT_OPEN, /exit ticket/i], ['two exit tickets', { ...EXIT_OPEN, twoToday: '1' }, /exit ticket/i]]) for (const [size, device] of [['laptop', LAPTOP], ['phone', PHONE]]) {
++      const notices = (page, lesson) => page.locator('.mm-toast').filter({ hasText: words }).filter({ hasText: lesson });
++      const name = `${section} ${size}`;
++      const { context, page, errors } = await openStudent({ studentId: PLAIN, params: clock, ...device });
++      const both = Boolean(clock.twoToday);
++      const warmUp = section.includes('Warm-Up');
++      let named = 0;
++      let other = 0;
++      const stay = async (ms) => { for (let at = 0; at < ms; at += 250) { named += await notices(page, ELIMINATION).count(); other += await notices(page, PLANES).count(); await page.waitForTimeout(250); } };
+       await stay(3000);
+       await page.locator('[data-place="assignments"]:visible').first().click();
+       await stay(2000);
+-      check(seen === 0 && await shown(page, '.sv-live, [data-next-live-bar]') > 0, `told ${name}: no Warm-Up notice over Home or Assignments, and the bar says it`, seen);
+-      if (name === 'phone') {
+-        await page.goto(page.url().replace(/^(https?:\/\/[^/]+)[^?]*\?.*$/, `$1/assignments/a-today-2/classwork/1?${new URLSearchParams({ as: 'student', studentId: PLAIN, studentView: 'new', ...WARM_UP_OPEN, twoToday: '1' })}`), { timeout: 180000 });
++      check(named === 0 && (other > 0) === both && await shown(page, '.sv-live, [data-next-live-bar]') > 0, `told ${name}: ${both ? 'only the lesson the bar does not name has its notice' : 'no notice over Home or Assignments, and the bar says it'}`, { named, other });
++      check(new RegExp(`^${warmUp ? 'Warm-Up' : 'Exit ticket'} open: .*Lesson 3: Elimination$`).test(await page.locator('.sv-top [data-student-live-told]').textContent()), `told ${name}: a screen reader is told what opened, without the time`);
++      if (size === 'phone' && both) {
++        await page.goto(page.url().replace(/^(https?:\/\/[^/]+)[^?]*\?.*$/, `$1/assignments/a-today-2/classwork/1?${new URLSearchParams({ as: 'student', studentId: PLAIN, studentView: 'new', ...clock })}`), { timeout: 180000 });
+         await page.waitForSelector('html[data-question-layout="phone"]', { timeout: 60000 });
+-        // At once, not at the school clock's next half minute.
+-        await notices(page).waitFor({ timeout: 5000 }).catch(() => {});
+-        check(await notices(page).count() === 1 && await shown(page, '.sv-top') === 0, 'told phone: in another lesson\'s question, with no top bar, the notice comes');
++        // At once, not at the school clock's next half minute. This lesson's own Warm-Up has none: its time is on the screen.
++        await notices(page, ELIMINATION).waitFor({ timeout: 5000 }).catch(() => {});
++        check(await notices(page, ELIMINATION).count() === 1 && await notices(page, PLANES).count() === (warmUp ? 0 : 1) && await shown(page, '.sv-top') === 0, `told ${name}: in another lesson's question, with no top bar, the notice comes`);
+         await page.locator('.mathmaster-unified-nav-back:visible').first().click();
+         await page.waitForSelector('html:not([data-question-layout]) .sv-top', { timeout: 60000 });
+         await page.waitForTimeout(1500);
+-        check(await notices(page).count() === 0, 'told phone: back under the top bar, it goes');
++        check(await notices(page, ELIMINATION).count() === 0, `told ${name}: back under the top bar, it goes`);
+       }
+       check(errors.length === 0, `told ${name}: no page error`, errors);
+       await context.close();
+     }
+   },
++  // On a phone the bar names the timer, "Exit ticket 2:53" (Q823), in one row with the place's name.
++  named: async () => {
++    for (const [section, clock] of [['Warm-Up', WARM_UP_OPEN], ['Exit ticket', { p3StartMin: '40', p3EndMin: '8' }]]) {
++      const { context, page } = await openStudent({ studentId: section === 'Warm-Up' ? PLAIN : WARMED_UP, params: clock, ...PHONE });
++      for (const place of ['assignments', 'grades', 'mathPath', 'rewards', 'secureExams']) {
++        const link = page.locator(`.sv-bar [data-place="${place}"], .sv-sheet [data-place="${place}"]`);
++        if (!await link.count()) await page.locator('.sv-bar [data-place="more"]').click();
++        await link.last().click();
++        await page.waitForTimeout(900);
++        const said = await page.evaluate(() => {
++          const read = (node) => (node.nodeType === 3 ? node.textContent : node.classList.contains('mm-visually-hidden') ? '' : [...node.childNodes].map(read).join(' '));
++          return read(document.querySelector('.sv-top .sv-live')).replace(/\s+/g, ' ').trim();
++        });
++        const bar = await box(page, '.sv-top');
++        check(new RegExp(`^${section} \\d+:\\d\\d$`).test(said) && bar.height < 60 && !(await sideways(page)), `named: ${place} on a phone says "${section}" and its time, in one row`, { said, bar });
++        if (place === 'assignments') await shot(page, `phone-named-${section.replace(' ', '-').toLowerCase()}`);
++      }
++      await setTextSize(context, page, 2);
++      const out = await topBarHolds(page);
++      check(await shown(page, '.sv-top .sv-live') === 1 && out.length === 0 && !(await sideways(page)), `named: "${section}" and its time are on the screen at 200% text`, out);
++      await shot(page, `phone-named-${section.replace(' ', '-').toLowerCase()}-200`);
++      await context.close();
++    }
++  },
+   // On a phone the way to an open Warm-Up shows once: Home's own bar has it there, the chip everywhere else.
+   once: async () => {
+     const { context, page } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...PHONE, viewport: { width: 390, height: 844 } });
+diff --git a/tests/platform/newStudentViewFrameParts.test.mjs b/tests/platform/newStudentViewFrameParts.test.mjs
+index 2f179e3e793380c35d358eecb48f295ecd4bb35a..2ae04f056ace39335277dbe97013818f5d672eb4 100644
+--- a/tests/platform/newStudentViewFrameParts.test.mjs
++++ b/tests/platform/newStudentViewFrameParts.test.mjs
+@@ -224,13 +224,35 @@ test('the live chip names the section and its time, leaves the time out when ask
+     assert.doesNotMatch(drawn().textContent, /\d|left/);
+     await draw(chip({ live: { ...live, here: true } }));
+     assert.equal(drawn().localName, 'span');
+-    // On a phone the time stands alone for the eye; without a time the words stay, or the chip would be a dot.
+-    const forTheEye = (node) => node.childNodes.filter((child) => child.getAttribute?.('class') !== 'mm-visually-hidden').map((child) => child.textContent).join('');
++    // On a phone it is the name and the time for the eye (Q823); without a time it says that the section is open.
++    const hidden = (node) => node.getAttribute?.('class') === 'mm-visually-hidden';
++    const forTheEye = (node) => (hidden(node) ? '' : node.childNodes?.length ? [...node.childNodes].map(forTheEye).join('') : node.textContent);
+     await draw(chip({ compact: true }));
+-    assert.match(forTheEye(drawn()), /^8:\d\d$/);
++    assert.match(forTheEye(drawn()), /^Warm-Up8:\d\d$/);
++    assert.match(drawn().textContent, /Warm-Up open.*8:\d\d.*left/);
+     await draw(chip({ compact: true, showTime: false }));
+     assert.equal(forTheEye(drawn()), 'Warm-Up open');
+     await draw(chip({ live: null }));
+     assert.equal(Boolean(drawn()), false);
+   });
+ });
++
++test('what the chip names is said once to a screen reader as it opens, without the running time', async () => {
++  await withParts(async ({ React, parts, draw, container }) => {
++    const live = { kind: 'dol', label: 'Exit ticket', title: 'Elimination', endsAt: new Date(Date.now() + 500_000), assignmentId: 'a1', questionIndex: 6, here: false };
++    const told = async (now) => { await draw(React.createElement(parts.StudentLiveTold, { live: now })); return find(container, withAttr('data-student-live-told', ''))[0]; };
++    const region = await told(null);
++    assert.equal(region.getAttribute('aria-live'), 'polite');
++    assert.equal(region.textContent, '', 'there, empty, before its words');
++    assert.equal(await told(live), region, 'the same region');
++    assert.equal(region.textContent, 'Exit ticket open: Elimination');
++    await told({ ...live, endsAt: new Date(Date.now() + 400_000) });
++    assert.equal(region.textContent, 'Exit ticket open: Elimination', 'not said again as the time runs');
++    await told({ ...live, assignmentId: 'a2', title: 'Planes' });
++    assert.equal(region.textContent, 'Exit ticket open: Planes', 'the next lesson\'s');
++    await told(live);
++    assert.equal(region.textContent, '', 'one that was said is not said again');
++    await told({ ...live, kind: 'warmup', label: 'Warm-Up', here: true });
++    assert.equal(region.textContent, '', 'nor one the student is already on');
++  });
++});
+diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs
+index 049363f02f1fd16eb41a754b2490375bf653168d..920b38cad267ef336ebba6f4b61f961101777fc4 100644
+--- a/tests/platform/studentFrameSlot.test.mjs
++++ b/tests/platform/studentFrameSlot.test.mjs
+@@ -178,19 +178,27 @@ test('the chrome throws while drawing: today\'s screen is untouched and the devi
+   }
+ });
+ 
+-test('the top bar tells of an open Warm-Up while it is on the screen, or on its way; without it the notice does', async () => {
++test('the top bar tells of the lesson\'s Warm-Up or exit ticket that it names, while it is on the screen, or on its way; the notice tells of any other', async () => {
+   const page = await openSlot();
+   try {
+-    const { studentFrameSaysWarmup } = page.slot;
++    const { studentFrameTellsOf } = page.slot;
+     let bar = null;
++    const drawn = (rects, live) => ({ getClientRects: () => rects, querySelector: () => (live ? { dataset: { studentLive: live[0], studentLiveLesson: live[1] } } : null) });
+     const ask = document.querySelector;
+     document.querySelector = (selector) => (selector === '.sv-top' ? bar : ask.call(document, selector));
+     try {
+-      assert.equal(studentFrameSaysWarmup('910004'), true, 'the bar\'s code is still on its way');
+-      bar = { getClientRects: () => [{}] };
+-      assert.equal(studentFrameSaysWarmup('910004'), true, 'drawn');
+-      bar = { getClientRects: () => [] };
+-      assert.equal(studentFrameSaysWarmup('910004'), false, 'hidden: a phone\'s question, a short window, full screen');
++      assert.equal(studentFrameTellsOf('910004', 'warmup', 'a1'), true, 'the bar\'s code is still on its way');
++      assert.equal(studentFrameTellsOf('910004', 'dol', 'a1'), true, 'the same for an exit ticket');
++      bar = drawn([{}], null);
++      assert.equal(studentFrameTellsOf('910004', 'dol', 'a1'), false, 'the bar names nothing');
++      for (const [kind, other] of [['warmup', 'dol'], ['dol', 'warmup']]) {
++        bar = drawn([{}], [kind, 'a1']);
++        assert.equal(studentFrameTellsOf('910004', kind, 'a1'), true, `${kind}: the bar names it`);
++        assert.equal(studentFrameTellsOf('910004', other, 'a1'), false, `${other}: the bar names what closes sooner`);
++        assert.equal(studentFrameTellsOf('910004', kind, 'a2'), false, `${kind}: another lesson's, open at the same time`);
++        bar = drawn([], [kind, 'a1']);
++        assert.equal(studentFrameTellsOf('910004', kind, 'a1'), false, `${kind}, hidden: a phone's question, a short window, full screen`);
++      }
+       bar = null;
+       // The small DOM here has a window that hears nothing.
+       const events = new EventTarget();
+@@ -198,7 +206,7 @@ test('the top bar tells of an open Warm-Up while it is on the screen, or on its
+       let asked = 0;
+       const stop = page.slot.onStudentTopBar(() => { asked += 1; });
+       await assert.rejects(page.slot.loadStudentFrame(), 'node cannot load the chrome\'s file');
+-      assert.equal(studentFrameSaysWarmup('910004'), false, 'the bar\'s code is lost, not on its way');
++      assert.equal(studentFrameTellsOf('910004', 'warmup', 'a1'), false, 'the bar\'s code is lost, not on its way');
+       assert.equal(asked, 1, 'and the reminders are asked again at once');
+       page.slot.tellStudentTopBar(false);
+       assert.equal(asked, 1, 'only when it changes');
+@@ -207,8 +215,8 @@ test('the top bar tells of an open Warm-Up while it is on the screen, or on its
+       stop();
+       page.slot.tellStudentTopBar(false);
+       assert.equal(asked, 2);
+-      bar = { getClientRects: () => [{}] };
+-      assert.equal(studentFrameSaysWarmup('910002'), false, 'a student in today\'s view');
++      bar = drawn([{}], ['warmup', 'a1']);
++      assert.equal(studentFrameTellsOf('910002', 'warmup', 'a1'), false, 'a student in today\'s view');
+     } finally { document.querySelector = ask; }
+   } finally { await page.close(); }
+ });
