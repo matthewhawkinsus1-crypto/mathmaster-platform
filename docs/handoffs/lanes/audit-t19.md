@@ -1,5 +1,14 @@
 # Audit, track 19: the old Live Challenge lobby records, a dry run that lists them
 
+## Piece 1, third cut: TAKE, nothing owed by the lane (30 December 2026)
+
+Lane commit `85b05ec5e183`; patch sha256 `b78785fe9e67054f34bb8a05e2b2f74222cf5fadb6ebda762867517813765ce7` (checked). Applied from the file on `ad2e1ba374aa`: tree `a77cd7dc4e070138526a6ddf4e5dc6d00566f035`, the lane's. Against the second cut's tree one file differs, the emulator test, every line read; `scripts/` and the owner's page are byte for byte the second cut's, so what was found on them there stands.
+
+- The two owed lines are made, and hold: with the order taken out, with the order turned round, and with "never made after last used" taken out, the emulator file is red. Three earlier breaks run again: red. Unbroken: both files green.
+- The lane's unit file with the four `operatorTool*` files: 34 pass, 0 fail, 0 skipped. Lint on the changed file: exit 0.
+- **Still running, and to be read before this is merged:** the whole platform suite and the tools tests, on the FIRST cut (since then the library, one unit file and one emulator file changed), and `test:challenge-finish` whole on this cut. The counts go here.
+- Not run: the other emulator suites. Nothing was run against anything real.
+
 ## Piece 1, second cut: TAKE WITH CHANGES, two lines of tests only (30 December 2026)
 
 Lane commit `aa83fbdf943b`; patch sha256 `16e7d092b3d8f38f8e7d85e9ad4f6f3200b6d7b863c2064ac9f6255d9378d124` (checked). Applied from the file on `ad2e1ba374aa`: tree `b4e29a3d8ecb469a13ae227001772a01f34007ca`, the lane's. Every line changed since the first cut read.
