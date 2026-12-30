@@ -28,6 +28,7 @@ import '../../components/teacher/teacherWorkspace.css';
 import { db } from '../../firebase';
 import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle';
 import { teachesNoClass } from '../../platform/teacher/teacherScreenClasses.js';
+import { FIRST_DAY_STEP, firstDayStep, withoutNoClassAlert } from '../../platform/teacher/firstDay/firstDayModel.js';
 import { matchesSmartView } from '../../assignmentSmartViews';
 import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentFolders';
 import { isLibraryAssignment } from '../../assignmentDestinations';
@@ -552,6 +553,11 @@ export default function TeacherWorkspace({
   });
   // No class of their own, in a school that has classes: the class screens say so, and never fall back to periods.
   const noClassOfTheirs = teachesNoClass({ classes, allClasses });
+  // What a new teacher does next, until their classes have had a first lesson (firstDaySwitch.js, OFF as shipped).
+  // With no connection, no lessons may only be lessons not read: no step then.
+  const firstStep = globalThis.__TEACHER_FIRST_DAY__ && navigator.onLine !== false ? firstDayStep({ classes, assignments }) : null;
+  // The step's card says there is no class yet, so on Home the class bar does not say it too.
+  const barHidden = globalThis.__TEACHER_FIRST_DAY__ && teacherTab === 'home' && firstStep === FIRST_DAY_STEP.CLASS ? { hidden: true } : null;
   const selectedGradebookClass = classes.find((entry) => entry.classId === gradebookFilter.classId) || null;
   const selectedGradebookPeriod = selectedGradebookClass?.period || gradebookFilter.classPeriod || '';
   const selectedClassStudents = allStudents.filter((student) => (
@@ -728,7 +734,8 @@ export default function TeacherWorkspace({
       nowValue={now}
       presenceById={presenceById}
       onSelectPeriod={handleGoToClassFromHome}
-      needsAttention={needsAttentionQueue}
+      {...(globalThis.__TEACHER_FIRST_DAY__ ? { firstStep, onOpenLibrary: () => setTeacherTab('library') } : null)}
+      needsAttention={globalThis.__TEACHER_FIRST_DAY__ && firstStep ? withoutNoClassAlert(needsAttentionQueue) : needsAttentionQueue}
       needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
       needsAttentionWeeklyLine={weeklyPathLine({
         hasClasses: classes.length > 0, classChosen: Boolean(activeClass.classId), now,
@@ -1180,7 +1187,7 @@ export default function TeacherWorkspace({
           */}
           {/* In the new view the class chooser is in the top bar, on every screen. */}
           {!newView.on && CLASS_SCOPED_TABS[teacherTab] && (
-            <div style={{ marginBottom: 20 }}>
+            <div {...barHidden} style={{ marginBottom: 20 }}>
               <ClassContextBar
                 classes={classes}
                 allClasses={allClasses}
@@ -1270,6 +1277,7 @@ export default function TeacherWorkspace({
               onDeleteFolder={handleDeleteFolder}
               onMoveAssignment={handleMoveAssignmentToFolder}
               onAssignAssignment={beginAssignLibraryAssignment}
+              {...(globalThis.__TEACHER_FIRST_DAY__ ? { onJsonReady: handleAssignmentJsonReady } : null)}
               onNavigateToAssignments={(navigation) => { setLibraryNavigation(navigation); setTeacherTab('assignments'); }}
               nowValue={now}
               classSchedule={classSchedule}

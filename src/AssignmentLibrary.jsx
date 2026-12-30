@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import AssignmentLibraryBase from './AssignmentLibraryBase.jsx';
 import { findAssignmentsNeedingRuntimeRepairPersistence } from './platform/assignments/assignmentRuntimeRepairAutoWriteback.js';
 import { persistRuntimeRepairForTeacher } from './platform/assignments/assignmentRuntimeRepairPersistenceStore.js';
+
+// Before the first lesson (platform/teacher/firstDay/firstDaySwitch.js, OFF as shipped).
+const EmptyLibrary = globalThis.__TEACHER_FIRST_DAY__ ? lazy(() => import('./components/teacher/firstDay/EmptyLibrary.jsx')) : null;
 
 const clean = (value) => String(value ?? '').trim();
 
@@ -103,6 +106,11 @@ export default function AssignmentLibrary(props) {
       requestedAction: 'repairCenter',
     });
   };
+
+  // With no connection, an empty list may only be an unread one: the Library as it always was.
+  if (globalThis.__TEACHER_FIRST_DAY__ && !assignments.length && props.onJsonReady && navigator.onLine !== false) {
+    return <Suspense fallback={<p role="status">Opening…</p>}><EmptyLibrary onJsonReady={props.onJsonReady} onOpenAssignments={() => onNavigateToAssignments?.(null)} /></Suspense>;
+  }
 
   return (
     <>

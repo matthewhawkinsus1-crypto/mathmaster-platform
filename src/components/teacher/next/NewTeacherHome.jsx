@@ -18,7 +18,7 @@
  * It reads what the workspace already holds on Home. Late answers are asked of
  * the server, and only while no class is in session.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import ClassLessonControls from '../ClassLessonControls.jsx';
 import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
 import { drawnPanel } from '../../../app/teacher/onDemandCode.js';
@@ -45,6 +45,9 @@ import useRetestFollowUps from './useRetestFollowUps.js';
 import TeacherOfflineNotice from '../TeacherOfflineNotice.jsx';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
+
+// The next step before a first lesson (platform/teacher/firstDay/firstDaySwitch.js, OFF as shipped): in no file of the build while off.
+const FirstDayStep = globalThis.__TEACHER_FIRST_DAY__ ? lazy(() => import('../firstDay/FirstDayStep.jsx')) : null;
 
 const NO_CLASS_IDS = Object.freeze([]);
 
@@ -230,6 +233,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
             : <p>If you should have a class, reload this page. If it is still not here, ask your administrator to give you one.</p>}
         </section>
       )}
+
+      {/* Before any of their classes has had a lesson (firstDaySwitch.js, OFF as shipped). */}
+      {globalThis.__TEACHER_FIRST_DAY__ && hasClass && homeProps.firstStep && <Suspense fallback={null}><FirstDayStep step={homeProps.firstStep} className="tn-first" onOpenLibrary={() => onOpenTab('library')} /></Suspense>}
 
       {day.classes.length > 0 ? (
         <nav aria-label="Today's classes" className="tn-day">
