@@ -2,6 +2,18 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 30 December 2026, 16:40 UTC: piece 4, the sign-in, is ready in scratch and waits for the integrator
+
+**Not on this branch:** it changes `functions/accountsFunctions.js`, which needs the integrator's go-ahead by file. Built and tested in scratch on 03.
+
+- New `functions/lib/coordinatorSignIn.js`. A coordinator who does not teach is given exactly the role, `rulesUntil: 0` and the district of their own staff record. One whose role has ended, has not started or is switched off is told so, and their labels are taken off. A teacher who is also a coordinator signs in as a teacher.
+- `accountsFunctions.js`, seven lines: one require; three lines and a blank in `resolveSignedInRole` before the teacher check; two lines in `setTeacherAccess`. The first of those refuses to turn a coordinator who does not teach into a teacher. The second is one more than was asked for: turning a teacher off also takes away a coordinator's role they hold, or their record would then read as a coordinator's who does not teach.
+- Off: nothing more is read for anyone.
+
+**Ran:** its own tests 8 of 8; 20 of 20 breaks red; near tests 3917 of 3917; the callable emulator suite 173 of 173, with one new test of the whole way with real sign-ins; ledger 0; lint 0 on `functions` and the changed tests. Two pinned counts in `districtSignInClaims.test.mjs` move (11 to 13, 2 to 3) with the reason beside them. **Not run:** the whole unit suite, the other emulator suites, any browser job, the first-load measure.
+
+**To hold in piece 5** (the administrator's function that gives and takes the role): taking it away must clear the account's labels at once. Otherwise a person later made a teacher keeps `rulesUntil: 0` until the labels are written again.
+
 ## 30 December 2026: track 2, the coordinator's role; pieces 1 to 3 are cut, with the auditor
 
 **The lanes lead, 15:20 UTC (work order):** this lane holds track 2 of twenty, "THE COORDINATOR'S ROLE: the design as TEN QUESTIONS for the owner, then the build, OFF", on the tip of `claude/lane-after-release-set`, `ad2e1ba37`. "What you were waiting on stays as it is." Build first what depends on no unanswered question: the role's model and its guards, with emulator tests that every other role, and a coordinator of another school or district, is refused; then screens no one can reach while it is off. District files and `firestore.rules`: ask first. Auditor: the session on `claude/lane-audit-t02`.
