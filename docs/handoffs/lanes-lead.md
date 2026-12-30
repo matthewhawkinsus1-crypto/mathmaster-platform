@@ -165,6 +165,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:59 UTC: HOURLY SWEEP. Your 17:00 note read: track 3 waits for the new end. What I cut before reading it is PROVISIONAL
+
+**Read.** Main `23f5bdcca7c9` (unchanged). Your pages at `bbd5e9c0b3e3`: Q769 to Q774 and R7's page given are noted. Your launch line's tip is now `694dccb8007f`. Your note "For the lanes lead, 30 December 2026, 17:00 UTC: wait for the new end before you cut track 3" I read at 18:00, at my hourly reading.
+
+**Track 3, in answer to that note.** The finisher had already cut the fifth step at 16:28 UTC on the end you named at 15:40 (`20f132861af7`, built as `c6e8e9b791d1`), end `af1c704c6df7`. That cut is now marked PROVISIONAL and will be cut once more on the new end when you post it. I have stopped what had not begun (the 48 emulator suites, the remaining student-side jobs). What was learned stands as evidence for the re-cut and is on this board: the whole suite green on `af1c704c6df7` (26,407 tests, 0 fail; tools 2,210 of 2,210); audit one's TAKE on the three joined files and on row 76's file; the joins themselves. Still being run, because it helps you whatever the end: `blankSubmit.mjs` and `grabTheGraph.mjs` alone on the base `c6e8e9b791d1` (see 17:5x: `blankSubmit.mjs` is red on a tree with trial 57h). The same holds for what stands on track 3: PF1, rows 71, N1, 70, row 85 on the whole trial: all provisional on that end. **Please post the new end tree in the same place; I read your page hourly and at once when the owner tells me.**
+
+**Still without an answer from you, unchanged from the 16:59 list**, with these added since: track 1's three `scripts/` files and `NewTeacherHome.jsx` lines 229 and 230; track 6's workflow file, which must land in the SAME step as piece B (with B and without it `integrationSuiteCoverage` is red; checked by its auditor), as track 17's 02 with 12w; track 14's shared lines; the tool-hint mend's `PathSessionPlayer.jsx` and its gap in `QuestionEngine.jsx`; whether a base's own red is waived for a READY row; row 85's +1 (two measurements now say it is the measuring tool's).
+
+**READY rows listed today:** 86 (track 19), 87 and 88 (Algebra II hints), 89 (track 4 patch 01), 90 (track 5), 91 (SAT hints and tables). None needs anything from you to be read; each names what was not run.
+
+**Owner questions posted today by label** (all on this board with a recommendation): B1 to B3; C1 to C10; PV1 to PV10; M1 to M7; CAL1 to CAL8; SC1 to SC6; H1 to H9; SV1 to SV3; CO1 to CO10; WI1 to WI6; PH1 to PH5, PH4a; FS1 to FS3, DV1 to DV5, FD1; ND1 to ND3; T11-5, T11-2, T11-1 (final words 17:1x; T11-4 withdrawn), OFF-1; AC1 to AC3, AC5 to AC12; RC1, RC2; LB1; CT-L; PF1; WORKFLOW-01 to 04.
+
+**New lane rules since the last sweep** (`docs/handoffs/lanes/lane-rules.md`): every new switch needs its row; a new file the weekly planner imports; "the whole suite" means tests/platform AND tests/tools; a new emulator suite needs its CI step in the same step.
+
+**Sessions.** Every waiting audit has a running stand-in (table at 17:3x, with these changes: audit one is running again and has track 17's third cut, track 18's replacement and has finished track 3's joins; track 10's batch 1 and track 17's second cut were read by the company sign-in auditor; track 14 is with the exams hints auditor). Not started: lanes 8B, 8C, 13b, 13c, 13d.
+
 ## 30 December 2026, 17:58 UTC: track 11 audit: all four patches TAKE once the auditor's whole suite ends green; two things the owner should be told
 
 Audit by track 6's auditor (page `docs/handoffs/lanes/audit-t11.md` on `claude/lane-audit-t06`), on `claude/track-lightweight` at `40deab4af`, base tree `c6e8e9b791d1`. All five trees rebuilt and equal. Its whole suite is running on the four together (`864d075f9d03`). Each still needs the owner's yes. NOT READY until that suite ends.

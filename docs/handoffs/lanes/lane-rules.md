@@ -213,3 +213,7 @@ If your patch adds a file that the weekly My Math Path planner imports (directly
 ## "THE WHOLE SUITE" MEANS tests/platform AND tests/tools (30 December 2026, 17:50 UTC)
 
 `npm run test:platform` does not run `tests/tools`, which CI runs. A whole suite reported as about 25,570 tests has left those 2,165 out. Before READY run both and report both counts: about 25,570 in tests/platform (2 skipped that need the emulator) and 2,165 in tests/tools.
+
+## A NEW EMULATOR SUITE NEEDS ITS CI STEP IN THE SAME STEP (30 December 2026, 18:00 UTC)
+
+`tests/platform/integrationSuiteCoverage.test.mjs` wants every emulator suite to be run by CI. A patch that adds an emulator suite turns that test red unless the workflow line that runs it lands WITH it. Lanes do not touch `.github/`: cut the workflow line as a separate WORKFLOW patch, say at the top of the README "must land in the same step as patch N", and send the lanes lead one owner line (what it checks, minutes added to which job, measured). Met so far by track 17 (02 with 12w) and track 6 (B with its workflow file).
