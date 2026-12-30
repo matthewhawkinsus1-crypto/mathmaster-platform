@@ -2,9 +2,9 @@
 
 **This line sits on track 2's line after its patch 07:** tree `963fba04c65b2bd15da8e084a63ef662b59596b6`. To build it, on commit `c7d76ab2144fbb693adca84636d7f500e1953a82` (`claude/lane-after-release-set`), `git apply --index` files 01 to 07 of `slice-patches/track-first-day/`, on `claude/lane-new-teacher-first-day` at `bb1058190`.
 
-**Track 2 still moves; these 82 files have not.** Its audits are open. It moved from `52129c8e3dc3` to `963fba04c65b` in five files, none of them changed here, so every patch file and hash below stayed the same and only the trees are new. Its 08 and 09 change no file of this line either: with them in first, the three ends are `5f27e09d141b`, `a7ae9501ace6` and `20283d015529`, ledger 0.
+**On track 2's whole line, its 01 to 09** (end `e5b67bb346d0`), every file here applies too, and the full end is `129c5ecfe6f8`, ledger 0: its 08 and 09 change no file of this line. When track 2 moves and touches no file of ours, only the trees are stated again.
 
-Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into landing order. All of them, the offered WORKFLOW-03 and 04 too, end at `15721e4313bc`; the runs below were made on the full end before those two, `fb27995c347f`. The switch ledger is measured from `c7d76ab2144f` in one step: 0 at the website end and at the full end.
+Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into landing order. All of them, the offered WORKFLOW-03 and 04 too, end at `94d82861e6da`. The switch ledger is measured from `c7d76ab2144f` in one step: 0 at the website end and at the full end.
 
 | Part | Files | End tree |
 | --- | --- | --- |
@@ -12,14 +12,18 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 | row 59, its website part | 0001 to 0059 | `20c4d83509cd5d8eaf1a9849d2d9a36f5be96215` |
 | row 39, the eleven | 0060 to 0082 | `ca951fc7cd5f3df9a65c534251131174f9188844` |
 | row 30, student screens 11 to 20 | 0083 to 0092 | `dae5fd6a8098bafd6c58a82b80e08a4736a0c745` |
-| row 60, its five with the owner's yes | 0093 to 0097 | **`6b3a99816a7af435ec67513669a9e19132c615c2`** |
-| **With server files:** row 59's (the content upgrade, the late-work words, ten lines of the Test checks, Gate Rider whole), then row 30's 20b (one word), then one check of row 60's that needs Gate Rider's file | SERVER-01 to SERVER-23 | `ec566e4ecc71485a0707b1f43eba05091b0c6e8c` |
-| **For the integrator to place** | WORKFLOW-01, WORKFLOW-02 | **`fb27995c347f2593cf0bc9b4fc08b32bca174cc3`**, the full end |
-| **Offered to the integrator, not part of the line's own patches:** row 63, the split of `pass3-student-screens-2`. The two land together | WORKFLOW-03, WORKFLOW-04 | `15721e4313bcad6b1c7b60f231a8a74e12f30805` |
+| row 60, its five with the owner's yes | 0093 to 0097 | `6b3a99816a7af435ec67513669a9e19132c615c2`, **proved** |
+| the cure of row 59's phone check, a test only | 0098 | `d15c80a92dc05457d7fe3bd5c4eb6d98909e57fe` |
+| row 583, the late answers list (N94) | 0099 | `cd070bddde220a2b7a96008e590a931e9b9bdb12` |
+| student screens 31, 32, 33 (SP1 to SP3) | 0100 to 0102 | **`06fec44fb45eb8706b3293c479a5b826bb1bd1f4`** |
+| the calculator (CL1) | to come, last, on the lead's word | |
+| **With server files:** row 59's (the content upgrade, the late-work words, ten lines of the Test checks, Gate Rider whole), then row 30's 20b (one word), then one check of row 60's that needs Gate Rider's file | SERVER-01 to SERVER-23 | `a990445edf8fb29f75a763b5564c1773f02f82a5` |
+| **For the integrator to place** | WORKFLOW-01, WORKFLOW-02 | **`fc3d062eb302b0cbc1c8e1c9bc259bdb23a15222`**, the full end |
+| **Offered to the integrator, not part of the line's own patches:** row 63, the split of `pass3-student-screens-2`. The two land together | WORKFLOW-03, WORKFLOW-04 | `94d82861e6da465861c27c4bd996cd5b9c69ede5` |
 
 **The order changed at 21:33 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
-**State, 30 December 2026, 00:57 UTC: NOT FINAL. One test-only cure and four approved pieces are still to go on.**
+**State, 30 December 2026, 01:02 UTC: NOT FINAL.** 0098 to 0102 are on. The whole suite runs once more when the calculator is in, by the lead's word, and the browser jobs these pieces touch are run by their lanes. **What is proved below was proved on the ends before them, `6b3a99816a7a` (after 0097) and `fb27995c347f` (that, with the SERVER files and WORKFLOW-01 and 02).**
 
 **The whole suite is green on both ends:** website end `6b3a99816a7a`, 25,553 tests, 25,551 pass, 0 fail, 2 skipped; full end `fb27995c347f`, 25,623 tests, 25,621 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165 and 2,201 of 2,201. Lint 0 on both.
 
@@ -29,14 +33,14 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 | Run by | Jobs | Result |
 | --- | --- | --- |
-| this lane | `teacher-new-view`, `app-urls`, `teacher-case-review` | `app-urls` **pass**, 19 of 19 steps, 22 min; `teacher-case-review` **pass**, 9 of 9, 14 min; `teacher-new-view` **red in step 4 of 4**, see below |
+| this lane | `teacher-new-view`, `app-urls`, `teacher-case-review` | `app-urls` **pass**, 19 of 19 steps, 22 min; `teacher-case-review` **pass**, 9 of 9, 14 min; `teacher-new-view` **pass**, 4 of 4, with the cure 0098, see below |
 | row 39's lane | `question-editor`, `step-algebra-operand`, `pass3-student-journeys`, `pass3-student-journeys-2` | **pass:** 5 of 5, 1 of 1, 8 of 8 and 12 of 12 steps |
 | row 30's lane | `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2` | **pass:** 7, 22, 15 and 8 steps, none bad; 32, **44**, 19 and 26 minutes |
 | row 60's lane | `polish-screens`, `polish-screens-2`, and its own ride at 844 by 390 | **pass:** 28 of 28 steps, 31 of 31 steps, and the ride 3 of 3 |
 
 **`pass3-student-screens-2` took 44 minutes on that lane's machine; CI stops it at 35.** Row 63 splits that job in two and has to land with this line or before it. It is here as WORKFLOW-03 and 04, as the worksheet lane sent it (`claude/lane-worksheet-whole` at `e43d6e38c2`). Checked on this line: the planner names `pass3-student-screens-2` with 17 steps and the new `pass3-student-screens-3` with 5, and the file's 78 `run: node` lines are the same before and after. Not yet timed here. `pass3-student-screens-3` is a new check name, for the integrator's list of required checks.
 
-**The red, and its cure.** `learningProfileFitsPhone.mjs`, row 59's own check: "the student has counted work, so the table is there", 20 times. The check adds a lesson of its own to the made-up school, without a district label; the new base's lists ask by district, so the lesson is not listed. The app is right. The cure gives the lesson the school's label (tests only, one line and a comment): `for-audit/The-Learning-Profile-phone-check-carries-the-district-label.patch`, sha256 `9bcd0c3df242663f18cf8f0bcaade62c2deb0d8e92c47298b7d79979293c77a8`. With it the whole job passes, 4 of 4 steps, on full end `06e5fe65c741`; with the student's work taken out, the check is red again, 20 of 20. It waits for audit one's word, then goes on first after 0097.
+**The red, and its cure.** `learningProfileFitsPhone.mjs`, row 59's own check: "the student has counted work, so the table is there", 20 times. The check adds a lesson of its own to the made-up school, without a district label; the new base's lists ask by district, so the lesson is not listed. The app is right. The cure gives the lesson the school's label (tests only, one line and a comment): 0098. With it the whole job passes, 4 of 4 steps, on full end `06e5fe65c741`; with the student's work taken out, the check is red again, 20 of 20. Audit one, 30 December, 01:01 UTC: TAKE.
 
 **The other 75 are left to CI:** the planner names most of the 88 because `src/App.css` changes. They are too many for these machines; the 13 are the ones that open the screens these rows change.
 
@@ -71,12 +75,12 @@ As its lane sent it (`claude/lane-polish-fixes-question-screen` at `468a4b9125`,
 
 ## Row 30
 
-As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice-patches/student-screens/on-track-3-line/`, 11 files), the same bytes; 20b, its one file under `functions/` (`functions/shared/weeklyPathGrade.mjs`), goes with the SERVER files. Its lane says: every added and removed line is the same as in the cut its audit took; 398 near test files, 4,153 tests, 0 red. No switch: each piece shows to students as soon as it lands. Its three later patches (31 to 33) wait for the owner and are not here; its lane says they go on after 0097, full end then `aba186fcb029` (33 was cut again at 23:12 UTC, sha256 `0180bc608a75`; no earlier file of it is to be used).
+As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice-patches/student-screens/on-track-3-line/`, 11 files), the same bytes; 20b, its one file under `functions/` (`functions/shared/weeklyPathGrade.mjs`), goes with the SERVER files. Its lane says: every added and removed line is the same as in the cut its audit took; 398 near test files, 4,153 tests, 0 red. No switch: each piece shows to students as soon as it lands. Its three later patches, 31 to 33, are 0100 to 0102 since the owner's yes (SP1, SP2, SP3), from the same branch at `c73ba68bb`; the audit's TAKE stands on all three.
 
 ## Row 60
 
 **Its audit's TAKE stands on this line,** 21:55 UTC, 29 December, as its lane reports it.
-As its lane sent it (`claude/lane-polish-row-167-action-center-phone` at `8258359a8d`, `slice-patches/track-3-row-60/`), the same bytes, with one left out: **its 0006, the late answers list on a phone (row 583), is OWNER-GATED (N94, not answered) and not on this line.** It is kept apart as `owner-gated/Row-583-late-answers-list.patch`, sha256 `e1975e65bc697e724b999404f7f20245a94d0165120f007504df6134a2c34451`. It applies after 0097, or on the full end (tree `163ce7d5a9ad`, ledger 0). If the yes comes, only its near tests and the browser job that opens that list are run on top. 0096 lands only with 0097. 0095 needs row 59 before it. SERVER-23 is a test only: it holds one check of 0094's that reads Gate Rider's file, which the website end does not have. No switch: each piece shows as soon as it lands.
+As its lane sent it (`claude/lane-polish-row-167-action-center-phone` at `8258359a8d`, `slice-patches/track-3-row-60/`), the same bytes, with its 0006, the late answers list on a phone (row 583), as 0099 since the owner's yes (N94). 0096 lands only with 0097. 0095 needs row 59 before it. SERVER-23 is a test only: it holds one check of 0094's that reads Gate Rider's file, which the website end does not have. No switch: each piece shows as soon as it lands.
 
 | File | sha256 | Tree | Owner |
 | --- | --- | --- | --- |
@@ -177,30 +181,35 @@ As its lane sent it (`claude/lane-polish-row-167-action-center-phone` at `825835
 | `0095-Row-60-The-bell-schedule-s-times-are-on-t` | `231209f39301a04ec030dca898afbe82785d57848b34f66aa50ca9049ba4e082` | `39d7b336370e` | Q347 |
 | `0096-Row-60-The-last-try-line-says-how-the-que` | `5fdc83b421e2836283c6277d488f4c94462e94bbfea6e652e3dd4fa68f7a58f2` | `fa7c66ea46dd` | O21 |
 | `0097-Row-60-The-bottom-bar-does-not-cover-That` | `4487c4954b1f650db4724e330e790347175e701597d4b713c6a15e3f455445ac` | `6b3a99816a7a` | O20 |
-| `SERVER-01-HELD-a-content-upgrade-that-takes-ou` | `17267c9d95b24b245125d829e362c41cfe53b334b564e55ce0d4ecde9d97f364` | `4d291f467d30` | Q541 |
-| `SERVER-02-Switch-ledger-HELD-a-content-upgrade` | `e4727892c33f8b2c4097512403e48e93a33f20e77be6a9026055ac46f7d2e7c7` | `eaca51bd437a` | Q541 |
-| `SERVER-03-Case-review-does-not-call-a-lesson-M` | `47ae1e03ee8729548e3b11d864e93db9eb213a68c50c3978eede7caff162f30d` | `d372e32f78de` | Q541 |
-| `SERVER-04-Ledger-Case-review-does-not-call-a-l` | `64b3a2d33539cb81e938f7bfd3623744442ff51ee802261ee29cfc616d251fb1` | `49da5036473a` | Q541 |
-| `SERVER-05-Set-F-01-TEST-CHECKS-TEN-LINES.patch` | `6e57ef57296fc8ed1d433a03e5a82b8055049857575bf4dbf27b6b3afec25aa4` | `d2b1c96eccd9` | Q389, O28 |
-| `SERVER-06-Gate-Rider-1-the-switch-off-as-shipp` | `75358ef02c8435582087ffe3a9d557a3562ccacb38579b62f2cb53f6f27a4f80` | `f8439d679f1f` | O88, Q543 |
-| `SERVER-07-Gate-Rider-2-the-server-s-own-markin` | `ad3072a5c6a6a78b296c219c1948d4d432d73237d662180c6c38cfd7074be681` | `c98c27f212dd` | O88, Q543 |
-| `SERVER-08-Gate-Rider-3-the-tool-its-question-c` | `a875248e7a6fc28d51cfbb4cc4e99f32356d75673535df7f1174128741e3eb8b` | `691ad576e041` | O88, Q543 |
-| `SERVER-09-Gate-Rider-6-the-ride-stays-in-view.` | `49c4b584b03baedccd9fe6faf8ab441b15bc11f80f7d678b99452a9047c04264` | `2f4bb32f5445` | O88, Q543 |
-| `SERVER-10-Gate-Rider-7-your-own-track.patch` | `d1c9c345222517ad1129b82fad5d292f1ebaf1204c9e3c967788ec85fc615677` | `1a0566baf976` | O88, Q543 |
-| `SERVER-11-Gate-Rider-8-the-method-line-by-line` | `f5dd135e503b4761d3bd40cbf9f63064da0e62eaa0dcb90afabe3993b7d61db3` | `038386eafa60` | O88, Q543 |
-| `SERVER-12-Gate-Rider-9A-right-in-the-real-app.` | `afd0652b3fa8ea7f3672a6ad7d93ef24aa183e89dbfe1ec3a1debcc3adfb9bb0` | `e2eafdcad227` | O88, Q543 |
-| `SERVER-13-Gate-Rider-9B-the-ride.patch` | `2685518d816841e553f3e326fa7e11b36d880db2051845659e28ac87ef630778` | `5ab54bcd7620` | O88, Q543 |
-| `SERVER-14-Gate-Rider-9C-room-on-every-screen.p` | `3f94281a79867969b4511f9d6f0051cbb746da29e23eee57f1ce0947b909b5da` | `3621089a909d` | O88, Q543 |
-| `SERVER-15-Gate-Rider-9D-the-note-on-the-method` | `66a2f4e7b28e9796f0197b74fd5a42d0d5cce1734a3e72de7e55d4640cabfc23` | `b62b3c65ae76` | O88, Q543 |
-| `SERVER-16-Gate-Rider-9E-Check-my-work-where-a-` | `8c6b143d238058092292d78136820da42cf504e7ee5a0290f909d06ddb4ec27f` | `5d15df82767d` | O88, Q543 |
-| `SERVER-17-Gate-Rider-9F-Start-over-keeps-the-k` | `33b146534d2282b076db1688a110fa8eb31278b19ded7714f176fc3b144f0b7a` | `79806634c838` | O88, Q543 |
-| `SERVER-18-Gate-Rider-9G-the-scroll-check-no-lo` | `ce2617a144ad6787b8552e99ea42ea33328a2f003ae511941892444b20b1d4c1` | `3cb2ea97e81c` | O88, Q543 |
-| `SERVER-19-Gate-Rider-5-a-lesson-with-no-exit-t` | `5b3eede78b400a034d36bcfed2b006e94bb97040a4e35fae2361b0fa3a743fc5` | `89ff3337eed9` | O88, Q543 |
-| `SERVER-20-Gate-Rider-10-with-nothing-moved-Sub` | `d93ab2a7b2ee6dd32cec14f0edac5de9f1db21cfa541fa5335fcd16ac9138a92` | `aa28d5561e71` | O88, Q543 |
-| `SERVER-21-Gate-Rider-its-switch-ledger-records` | `8a81e5eda6dd8f3d774cae2bc81ea0cbc80a6a757b20949812f5fe089b02a7ba` | `85fd96e500d5` | O88, Q543 |
-| `SERVER-22-Row-30-20b-S6-NO-PRACTISE-LEFT.patch` | `dab5e2eb5452e9da8e217c921962f1e11244117afb13772a9fb9b572fb3b80a8` | `1b07b84fda06` | group 14, S6 |
-| `SERVER-23-Row-60-The-verdict-s-step-aside-held` | `468ec81fae8e8ce1c0b85b9ab9c272ec30437118bcace3b609964f1ab9b19e82` | `ec566e4ecc71` | none needed (a test only) |
-| `WORKFLOW-01-CI-runs-the-check-that-a-Learning-` | `fef5b7683464007949aadfececcec6548848c19bb51aebbce7dddea5bb71b4c9` | `22fd7d1b1634` | Q541 |
-| `WORKFLOW-02-Gate-Rider-4-its-browser-checks-ru` | `d138b201ade88e871c1edf937ee6992c8691836943d3e045ab6286e9d9c8b7b1` | `fb27995c347f` | O88, Q543 |
-| `WORKFLOW-03-The-student-screens-second-job-is-` | `bf16dc607025c399701a10a215a65e50e71971166dfa8c7be945201bf1e8b04b` | `2dc0472e11db` | none needed (CI) |
-| `WORKFLOW-04-Tests-that-hold-the-two-jobs.patch` | `7745b6548bb0c56f6562ad044fd5458dd1c71fff8cce432ac46aaaf110a5e16a` | `15721e4313bc` | none needed (tests) |
+| `0098-Row-59-The-Learning-Profile-phone-check-c` | `9bcd0c3df242663f18cf8f0bcaade62c2deb0d8e92c47298b7d79979293c77a8` | `d15c80a92dc0` | none needed (a test only) |
+| `0099-Row-583-The-late-answers-list-is-easier-t` | `e1975e65bc697e724b999404f7f20245a94d0165120f007504df6134a2c34451` | `cd070bddde22` | N94 |
+| `0100-Row-30-31-GRADES-BOXES-ALIKE.patch` | `ccb33737428b0fd4e33f0964987b87d22ca505e6178cbbe67e0651ce3ef84bbe` | `2f8d22fd34d9` | SP1 |
+| `0101-Row-30-32-CLOSED-SKILL-OFFERS-NOTHING.pat` | `79b2443437d3b9534b7198e37a55a52a7f23a0f711b3b9163da7e2ef0ae13330` | `ecf57e2ed906` | SP2 |
+| `0102-Row-30-33-PATH-ANSWER-IN-SIGHT.patch` | `0180bc608a75b9ccba7268b03bfc6294d26d4ab9bdb2ddb435b06432bc0c49f8` | `06fec44fb45e` | SP3 |
+| `SERVER-01-HELD-a-content-upgrade-that-takes-ou` | `17267c9d95b24b245125d829e362c41cfe53b334b564e55ce0d4ecde9d97f364` | `a7800ef8516c` | Q541 |
+| `SERVER-02-Switch-ledger-HELD-a-content-upgrade` | `e4727892c33f8b2c4097512403e48e93a33f20e77be6a9026055ac46f7d2e7c7` | `3c645939f822` | Q541 |
+| `SERVER-03-Case-review-does-not-call-a-lesson-M` | `47ae1e03ee8729548e3b11d864e93db9eb213a68c50c3978eede7caff162f30d` | `aa208ff33cc6` | Q541 |
+| `SERVER-04-Ledger-Case-review-does-not-call-a-l` | `64b3a2d33539cb81e938f7bfd3623744442ff51ee802261ee29cfc616d251fb1` | `7cd04179bfa1` | Q541 |
+| `SERVER-05-Set-F-01-TEST-CHECKS-TEN-LINES.patch` | `6e57ef57296fc8ed1d433a03e5a82b8055049857575bf4dbf27b6b3afec25aa4` | `a70aefb10438` | Q389, O28 |
+| `SERVER-06-Gate-Rider-1-the-switch-off-as-shipp` | `75358ef02c8435582087ffe3a9d557a3562ccacb38579b62f2cb53f6f27a4f80` | `7272a9adea70` | O88, Q543 |
+| `SERVER-07-Gate-Rider-2-the-server-s-own-markin` | `ad3072a5c6a6a78b296c219c1948d4d432d73237d662180c6c38cfd7074be681` | `daba8d7dbc8e` | O88, Q543 |
+| `SERVER-08-Gate-Rider-3-the-tool-its-question-c` | `a875248e7a6fc28d51cfbb4cc4e99f32356d75673535df7f1174128741e3eb8b` | `660b30a9f5d5` | O88, Q543 |
+| `SERVER-09-Gate-Rider-6-the-ride-stays-in-view.` | `49c4b584b03baedccd9fe6faf8ab441b15bc11f80f7d678b99452a9047c04264` | `6656c40c422c` | O88, Q543 |
+| `SERVER-10-Gate-Rider-7-your-own-track.patch` | `d1c9c345222517ad1129b82fad5d292f1ebaf1204c9e3c967788ec85fc615677` | `7159e2e0888a` | O88, Q543 |
+| `SERVER-11-Gate-Rider-8-the-method-line-by-line` | `f5dd135e503b4761d3bd40cbf9f63064da0e62eaa0dcb90afabe3993b7d61db3` | `a9f77f92356a` | O88, Q543 |
+| `SERVER-12-Gate-Rider-9A-right-in-the-real-app.` | `afd0652b3fa8ea7f3672a6ad7d93ef24aa183e89dbfe1ec3a1debcc3adfb9bb0` | `5c483d8f55c0` | O88, Q543 |
+| `SERVER-13-Gate-Rider-9B-the-ride.patch` | `2685518d816841e553f3e326fa7e11b36d880db2051845659e28ac87ef630778` | `60889ec67636` | O88, Q543 |
+| `SERVER-14-Gate-Rider-9C-room-on-every-screen.p` | `3f94281a79867969b4511f9d6f0051cbb746da29e23eee57f1ce0947b909b5da` | `7e8b1dc61f1f` | O88, Q543 |
+| `SERVER-15-Gate-Rider-9D-the-note-on-the-method` | `66a2f4e7b28e9796f0197b74fd5a42d0d5cce1734a3e72de7e55d4640cabfc23` | `ab72605f3911` | O88, Q543 |
+| `SERVER-16-Gate-Rider-9E-Check-my-work-where-a-` | `8c6b143d238058092292d78136820da42cf504e7ee5a0290f909d06ddb4ec27f` | `2e60db51c35e` | O88, Q543 |
+| `SERVER-17-Gate-Rider-9F-Start-over-keeps-the-k` | `33b146534d2282b076db1688a110fa8eb31278b19ded7714f176fc3b144f0b7a` | `170ede806849` | O88, Q543 |
+| `SERVER-18-Gate-Rider-9G-the-scroll-check-no-lo` | `ce2617a144ad6787b8552e99ea42ea33328a2f003ae511941892444b20b1d4c1` | `4327430d8c5f` | O88, Q543 |
+| `SERVER-19-Gate-Rider-5-a-lesson-with-no-exit-t` | `5b3eede78b400a034d36bcfed2b006e94bb97040a4e35fae2361b0fa3a743fc5` | `46f3ee81efc1` | O88, Q543 |
+| `SERVER-20-Gate-Rider-10-with-nothing-moved-Sub` | `d93ab2a7b2ee6dd32cec14f0edac5de9f1db21cfa541fa5335fcd16ac9138a92` | `34d3bd146442` | O88, Q543 |
+| `SERVER-21-Gate-Rider-its-switch-ledger-records` | `8a81e5eda6dd8f3d774cae2bc81ea0cbc80a6a757b20949812f5fe089b02a7ba` | `a659091c4ff2` | O88, Q543 |
+| `SERVER-22-Row-30-20b-S6-NO-PRACTISE-LEFT.patch` | `dab5e2eb5452e9da8e217c921962f1e11244117afb13772a9fb9b572fb3b80a8` | `bbba668e51b5` | group 14, S6 |
+| `SERVER-23-Row-60-The-verdict-s-step-aside-held` | `468ec81fae8e8ce1c0b85b9ab9c272ec30437118bcace3b609964f1ab9b19e82` | `a990445edf8f` | none needed (a test only) |
+| `WORKFLOW-01-CI-runs-the-check-that-a-Learning-` | `fef5b7683464007949aadfececcec6548848c19bb51aebbce7dddea5bb71b4c9` | `eb5d16b4e5a9` | Q541 |
+| `WORKFLOW-02-Gate-Rider-4-its-browser-checks-ru` | `d138b201ade88e871c1edf937ee6992c8691836943d3e045ab6286e9d9c8b7b1` | `fc3d062eb302` | O88, Q543 |
+| `WORKFLOW-03-The-student-screens-second-job-is-` | `bf16dc607025c399701a10a215a65e50e71971166dfa8c7be945201bf1e8b04b` | `5d505f651e97` | none needed (CI and its tests) |
+| `WORKFLOW-04-Tests-that-hold-the-two-jobs.patch` | `7745b6548bb0c56f6562ad044fd5458dd1c71fff8cce432ac46aaaf110a5e16a` | `94d82861e6da` | none needed (CI and its tests) |

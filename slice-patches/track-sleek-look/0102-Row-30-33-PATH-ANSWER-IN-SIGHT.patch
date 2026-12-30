@@ -1,0 +1,142 @@
+From d686ff4a54c285e04a060664d75a0a3a00c9646f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:21:44 +0000
+Subject: [PATCH] My Math Path: a Start that cannot start says why where the
+ student is looking
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student-screens-path-answer-in-sight.md   | 13 +++++++
+ .../components/student/MyMathPathApp.jsx.json |  2 ++
+ src/components/student/MyMathPathApp.jsx      |  7 +++-
+ tests/browser/myMathPathLandmarks.mjs         | 35 ++++++++++++++++++-
+ 4 files changed, 55 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md b/docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md
+new file mode 100644
+index 000000000..b5349ea0a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md
+@@ -0,0 +1,13 @@
++# My Math Path: the answer to a press is where the student is looking (lane: polish student screens, walk row 268)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, a Start that cannot start: the skill has too little practice published, or what is ready is still being checked.
++
++**Today:** the reason is drawn above the list. Pressed far down, on a phone above all, the button seems to do nothing. **Proposed:** the same words stay at the top of the screen, under the student's name bar, while the page is scrolled, until "Dismiss" or the next press that starts.
++
++**What does not change:** the words, when they appear, and what can be started.
++
++The new student view sets the same thing for itself (`SV-6-1`), under its own top bar; its rule is the stronger of the two.
++
++Held by `tests/browser/myMathPathLandmarks.mjs`, at both sizes.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index c0390aae2..cc35df81f 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -12,6 +12,7 @@
+ {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
++{"key":"29d6c272322bd272","at":"+893,2","box":"a","what":"NEEDS THE OWNER'S YES: My Math Path's answer in sight (notes/student-screens-path-answer-in-sight.md)"},
+ {"key":"344f2ad60839762f","at":"+679,4","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"35a9f66e3d6c1abc","at":"+134,2","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the list Practice History shows; by default the one the Path reads"},
+ {"key":"36a4a1894ae8502d","at":"+149,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+@@ -36,6 +37,7 @@
+ {"key":"85b1c8d8852481a3","at":"+961","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): waiting records are left out of what the Path beside it reads"},
+ {"key":"85d8c09361ed23b0","at":"+557","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
++{"key":"939aab448ba0246f","at":"+119,4","box":"a","what":"NEEDS THE OWNER'S YES: My Math Path's answer in sight (notes/student-screens-path-answer-in-sight.md)"},
+ {"key":"9c02eb6651dcef31","at":"+842,3","box":"a","what":"NEEDS THE OWNER'S YES: phone: the five tabs are one row, less space under the title (notes/student-screens-path-tabs-one-row.md)"},
+ {"key":"9e4126ae0fd916ed","at":"+59","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index ac025dbea..bf3999987 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -116,6 +116,10 @@ const chooseRecommendedTeks = ({ profiles, pathOptions, courseId }) => {
+   return code || chooseFallbackTeks(profiles, courseId, pathOptions);
+ };
+ 
++// Why a Start could not start is said above the list it was pressed in. It stays under the student's name bar, so a
++// student far down a phone sees the answer. A rule and not a style on the element: a screen with a bar of its own sets its own top.
++const ANSWER_CSS = '.mm-path-answer { position: sticky; top: calc(var(--mm-student-identity-stack-offset, 0px) + 8px); z-index: 5; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); }';
++
+ export const MyMathPathExperience = ({
+   studentId, studentName, studentProfile = null, assignments = null,
+   // A skill chosen from Recommended for You. Opening straight into practice on
+@@ -886,7 +890,8 @@ export const MyMathPathExperience = ({
+       {/* A standard with no practice content says so plainly instead of opening
+           a session that dies on the first question. */}
+       {coverageNotice && (
+-        <div role="status" style={{ maxWidth: '940px', margin: '16px auto', padding: '12px 14px', borderRadius: '8px', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
++        <div role="status" className="mm-path-answer" style={{ maxWidth: '940px', margin: '16px auto', padding: '12px 14px', borderRadius: '8px', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
++          <style>{ANSWER_CSS}</style>
+           <span>{coverageNotice}</span>
+           <button type="button" onClick={() => setCoverageNotice(null)} style={{ minHeight: 34, padding: '0 12px', border: '1px solid #d9b64a', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-warning-text)', fontWeight: 800, cursor: 'pointer' }}>Dismiss</button>
+         </div>
+diff --git a/tests/browser/myMathPathLandmarks.mjs b/tests/browser/myMathPathLandmarks.mjs
+index 66f147f6f..fcd8ff7a1 100644
+--- a/tests/browser/myMathPathLandmarks.mjs
++++ b/tests/browser/myMathPathLandmarks.mjs
+@@ -9,7 +9,9 @@
+  *   3. activating the skip link puts focus on a non-empty element inside the
+  *      main landmark (not the shell's empty #mm-main-content);
+  *   4. "Start session 1 of 4" is the accessible name of exactly one
+- *      button/link, and no weekly Start/Resume name occurs twice.
++ *      button/link, and no weekly Start/Resume name occurs twice;
++ *   5. a Start that cannot start says why where the student is looking,
++ *      however far down the list it was pressed.
+  *
+  *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
+  *   node tests/browser/myMathPathLandmarks.mjs
+@@ -18,6 +20,7 @@
+  *   CHROMIUM_PATH as for the certification. Nothing leaves localhost.
+  */
+ import { SCREENS, VIEWPORTS } from './accessibilityCertification.mjs';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const origins = { app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188' };
+ const screen = SCREENS.find((entry) => entry.id === 'my-math-path');
+@@ -168,6 +171,36 @@ try {
+       check(viewport.id, pathTitle && overviewTitle && JSON.stringify(pathLook) === JSON.stringify(overviewLook),
+         `the h1 title looks the same as the <strong> title (path ${JSON.stringify(pathLook)} vs overview ${JSON.stringify(overviewLook)})`);
+ 
++      // 6. On a slow connection the week's Start buttons are there before My Math
++      //    Path knows which practice is ready. Pressed then, it says why above
++      //    the list; the read of what is ready is held here, unanswered.
++      const slow = await context.newPage();
++      await slow.route(/teacherWorkflow\/fakeFirestore\.js/, async (route) => {
++        const response = await route.fetch();
++        const text = await response.text();
++        const body = text.replace(/traceCall\(['"]getDoc['"], ref\.path\);/, '$& if (ref.path.startsWith("pathCoverage/")) await new Promise(() => {});');
++        if (body === text) throw new Error('the harness reads a document another way now: hold pathCoverage there');
++        await route.fulfill({ response, body });
++      });
++      await screen.open(slow, origins);
++      for (const scene of screen.scenes) await scene.run(slow, origins);
++      const farStart = slow.getByRole('button', { name: /^Start session [2-9] of/ }).last();
++      await farStart.scrollIntoViewIfNeeded();
++      await slow.evaluate(() => window.scrollBy(0, 200));
++      const from = await slow.evaluate(() => Math.round(window.scrollY));
++      await farStart.click();
++      const answer = slow.getByRole('status').filter({ hasText: 'still checking which course practice is ready' });
++      await answer.waitFor({ timeout: 15_000 });
++      await slow.waitForTimeout(300);
++      const answered = await answer.evaluate((element) => {
++        const box = element.getBoundingClientRect();
++        return { top: Math.round(box.top), bottom: Math.round(box.bottom), window: window.innerHeight, clear: [box.top + 4, box.top + box.height / 2, box.bottom - 4].every((y) => element.contains(document.elementFromPoint(box.x + 30, y))) };
++      });
++      check(viewport.id, from > 150 && answered.clear && answered.top >= 0 && answered.bottom <= answered.window,
++        `a Start that cannot start says why where the student is looking (page at ${from}px, ${JSON.stringify(answered)})`);
++      if (process.env.SHOTS) await screenshotKeepingTouch(slow, { path: `${process.env.SHOTS}/path-answer-${viewport.id}.png` });
++      await slow.close();
++
+       check(viewport.id, pageErrors.length === 0, `no page errors${pageErrors.length ? `: ${pageErrors.join(' | ')}` : ''}`);
+     } catch (error) {
+       check(viewport.id, false, `could not reach My Math Path: ${error.message}`);
+-- 
+2.43.0
+
