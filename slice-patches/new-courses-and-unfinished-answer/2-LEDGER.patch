@@ -1,6 +1,6 @@
-From 9eb30d5c2c3a74eefcadde0e44b9e078c4c1ab71 Mon Sep 17 00:00:00 2001
+From e1f3132422904493631364e10143c301f11bd81d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 13:33:45 +0000
+Date: Wed, 30 Dec 2026 14:00:00 +0000
 Subject: [PATCH] The two sets together: the switch ledger counted over both
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ

@@ -19,8 +19,8 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 | 9 | Unfinished answer: the excluded-values box reads what a student types | `ae34669c4244ee819a9a94d669081b957f77804f` | `de561c7af6b4153a50f132339ed5210673df8493` | `e81512ab480d1e824360d4ab3b929ab2b570245cca37a23e2bb65a69178e897a` |
 | 10 | Unfinished answer: a Test and a Live Challenge get the work they always got | `3da242013eb459096701ee53077fa85d19629fa3` | `936212f949da19281ea495f97bdfe5506f8d059b` | `618f7ab85d3647b18c50eefbae31717541be8539e84ef514c50851c06788e5a9` |
 | 11 | Unfinished answer: the switch ledger counted over the whole set, with the ninth and tenth patches | `dbbd6a0920387637a5a5d7924fe3fb68a7b61521` | `daa6068dd7ebd508ceb6493ccb55bee700120aa1` | `900ee448a17eba23a33b476262f4269724f500a16d2551e9b90fa75aa446987c` |
-| 12 | Unfinished answer: more ways to say that nothing is excluded | `cd4a57911b30a75f43b0b254a9f637e4a0e23f41` | `f22dd7bc15763f0124eb7b1d5832a48c6bbc01ac` | `781e0f26025318a75cd7bab5d99a66b25d56ef59e20f3900d99bd30cb7db9670` |
-| 13 | Unfinished answer: the switch ledger counted over the whole set, with the twelfth patch | `0ee781ab2943cfb684b60148d247f0766d57bb2b` | `41b16e12fb27064da02cce78b7408a6230579157` | `414657359b6aed2eed21a30fa9f88dd960df4c17f9e114000b52cacbab03952b` |
+| 12 | Unfinished answer: more ways to say that nothing is excluded, and an import line of its own | `c0e31f7bf8b0d700886393ff382c08ef97589f6a` | `3d0baa2c89befb422164b74233bf9b28893da28b` | `a3a7f05f7aea48a9c8f3e55c9c38ad0d5abf6b4ecb37511163c42dc436226b0b` |
+| 13 | Unfinished answer: the switch ledger counted over the whole set, with the twelfth patch | `5abeb682a6cb9325ab24155654b5e66f6dbac000` | `d2caee385929f8308141efa3209803bd3faec14f` | `4e5c5e72b2996fbc4f775326177434056693e081eeabfa81275ec3768ba5d4ed` |
 
 ## New since the cut at `7847486d4`: 9 to 13 (1 to 8 are the same files)
 
@@ -30,7 +30,7 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
   - **Join with ROW-555,** which rewrites the same reader for the switch off: `parseNumericAnswer` is imported by both (keep one), and in `restrictionsMatch` keep both additions. Git reports no conflict in the code, but the file does not load until the second import is gone. The test "switch off, as shipped: no mark changes" then goes red: it compares with the reader from before ROW-555, and must compare with that row's.
 - **10, a Test and a Live Challenge get the work they always got** (audit eight). Three tools add a mark to the work they send. They now do it only where an unfinished answer is handed back, and "none is asked for" only beside an entry.
 - **11:** the ledger count.
-- **12, more ways to say "none" in that box** (audit ten, owed before the switch goes on): "nothing", "no restrictions", "none excluded", "not applicable", "NA", "D.N.E.", Ø and the like. "+/-2", "2 & -2" and [2, -2] are read too.
+- **12, more ways to say "none" in that box** (audit ten, owed before the switch goes on): an entry with no digit and a word or a sign for none in it, English or Spanish, says there are none (audit ten's rule). "+/-2", "2 & -2" and [2, -2] are read too. And one import line in three tools stands by itself, as two older tests read it: `submitAndFinish.test.mjs` and `inequalityBuildOutcomePolicy.test.mjs` are red in 10 and 11, green from 12 (audit eight).
 - **13:** the ledger count over all of them.
 
 ## Changed since the cut at `e514c56a3`
@@ -67,7 +67,7 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 |---|---|
 | Switch off, built, after 6, 7, 9, 10 and 12 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
 | Switch ledger, base to patch 13 in one step | exit 0 |
-| Planted faults | 1: about 21, all red; 2: 15 of 16 red, the other harmless; 3: 13 of 13; 4: 14 of 14; 5: 6 of 6; 6: 9 of 9; 7: 11 of 11; 9: 11 of 11; 10: 5 of 5; 12: 8 of 8 |
+| Planted faults | 1: about 21, all red; 2: 15 of 16 red, the other harmless; 3: 13 of 13; 4: 14 of 14; 5: 6 of 6; 6: 9 of 9; 7: 11 of 11; 9: 11 of 11; 10: 5 of 5; 12: 6 of 6 |
 | Lint | exit 0 |
 | Browser, `tests/browser/unfinishedAnswer.mjs`, patch 10 | 511 checks, all pass: 14 tools on a computer and a phone, three on a small phone, the Work View, and the owner's messages at all three sizes |
 | With row 46 (13 on the launch line's list) in as well | the 84 tests of blank and unfinished answers pass. One ledger record conflicts, `blankRules.mjs.json`: keep both sides |
@@ -75,7 +75,8 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 | Full platform suite, patch 8 | 25,605 tests: 25,602 pass, 2 skipped, 1 fails, the base's own (below). Run on a tree that differs from it by one line of the browser driver and the tool test above |
 | Tool tests (`tests/tools`, 163 files), patch 8 | 2,165 pass, none fail |
 | Tool tests, patch 11 | 2,165 pass, none fail |
-| Full platform suite, patch 11 | running |
+| Every test that names a file these patches change, patch 13 | 2,750 pass, none fail |
+| Full platform suite, patch 13 | running |
 | CI job `polish-screens`, patch 13 | to run |
 
 - **Before the switch goes on,** the server goes live first, and `UNFINISHED_ANSWER_ON_SINCE` needs its date and time.

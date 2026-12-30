@@ -1,42 +1,92 @@
-From 0ee781ab2943cfb684b60148d247f0766d57bb2b Mon Sep 17 00:00:00 2001
+From 5abeb682a6cb9325ab24155654b5e66f6dbac000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 13:32:29 +0000
+Date: Wed, 30 Dec 2026 13:54:50 +0000
 Subject: [PATCH] Unfinished answer: the switch ledger counted over the whole
  set, with the twelfth patch
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
 ---
- .../functions/shared/serverGrading/unfinishedRules.mjs.json   | 4 +---
- .../functionOperations/functionOperationsMath.mjs.json        | 4 +---
- 2 files changed, 2 insertions(+), 6 deletions(-)
+ .../functions/shared/serverGrading/unfinishedRules.mjs.json  | 3 +--
+ .../functionOperations/functionOperationsMath.mjs.json       | 3 +--
+ .../tools/functionOperations/FunctionOperationsLab.jsx.json  | 5 ++---
+ .../src/tools/intervalNumberLine/IntervalNumberLine.jsx.json | 3 +--
+ .../systemsWorkspace/StudentBuildInequalityMode.jsx.json     | 3 +--
+ 5 files changed, 6 insertions(+), 11 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
-index 0b6a8893bdc75dbd79aad9e7677c27335523ce73..4e027098000673a4b5bdc22593c930681da3447c 100644
+index 77e7283548c17974d8b3ee1933a11252a96d52ed..4e027098000673a4b5bdc22593c930681da3447c 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
-@@ -1,5 +1,3 @@
+@@ -1,4 +1,3 @@
  [
--{"key":"1d17a91affa8eb4e","at":"+301,5","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: more ways to say none in the excluded-values box; notes/unfinished-uses-no-try.md, the twelfth patch."},
--{"key":"c55d1b1af743002d","at":"+299,0","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: more ways to say none in the excluded-values box; notes/unfinished-uses-no-try.md, the twelfth patch."},
--{"key":"dc239f432149e4a7","at":"+1,456 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth and tenth patches."}
+-{"key":"1d17a91affa8eb4e","at":"+301,5","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
+-{"key":"c55d1b1af743002d","at":"+299,0","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."}
 +{"key":"cfb168a729eb4f4e","at":"+1,458 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth, tenth and twelfth patches."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
-index b4a5a6ef283c8fa15a08fe0e8a54240610992fe1..fd762bbebd41d953d6e4cbf4cfbf2610d54a2c5e 100644
+index 7512be3aa8f2c6ae3a84a1bf5d87daa0897e593e..dcc8963bd6d0e09d9b2015d972f55de3bea9b489 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
-@@ -1,11 +1,9 @@
- [
+@@ -2,9 +2,8 @@
  {"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
  {"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
--{"key":"2a4bf7987a82d6e9","at":"+483,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: more ways to say none in the excluded-values box; notes/unfinished-uses-no-try.md, the twelfth patch."},
  {"key":"2cbc8f120a7f5dc8","at":"+497,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
--{"key":"6b969d8993114fd1","at":"+475,19","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
-+{"key":"64ead7d96a00cdab","at":"+475,20","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth, tenth and twelfth patches."},
+-{"key":"6673caf91dd1493f","at":"+480,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
++{"key":"67dea9ace11c5e39","at":"+475,21","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth, tenth and twelfth patches."},
  {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+-{"key":"85bc53590fbd662a","at":"+484,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
  {"key":"d73374f64668618b","at":"+2,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
--{"key":"e9a74b695431d0bc","at":"+480,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: more ways to say none in the excluded-values box; notes/unfinished-uses-no-try.md, the twelfth patch."},
  {"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+index 6123400454e8a5a2707964f6677fe8b8fe605fd5..011f8facf3dc33a7123f4a270d562db671c17fed 100644
+--- a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+@@ -1,9 +1,8 @@
+ [
+ {"key":"235ad2d732787cc0","at":"+86,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth and tenth patches."},
+ {"key":"4673350740bc6d69","at":"+137","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"},
+-{"key":"790a2180a5c1784d","at":"+17","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
++{"key":"79fa777f87221182","at":"+17","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth, tenth and twelfth patches."},
+ {"key":"7b720a7cbf98a768","at":"+122,2","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"},
+ {"key":"9a2ac87db716980f","at":"+1","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+-{"key":"d00507915afdb78f","at":"+157,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"d8ca6aab32fd15b7","at":"+17,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."}
++{"key":"d00507915afdb78f","at":"+157,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+index 5470c02547a5ff93d15680c277ce66339abc0e03..253098e685859f3c1d5adc5691caa1165037d781 100644
+--- a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+@@ -3,10 +3,9 @@
+ {"key":"22b1cf3be8f65cbf","at":"+1033","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"3746033c9c64d270","at":"+1015","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"42f8a635f6d00bcb","at":"+2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+-{"key":"4b0faa3e6564db09","at":"+2,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
++{"key":"46d26a7d28fca2a0","at":"+1,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth, tenth and twelfth patches."},
+ {"key":"99acbae902c6da8c","at":"+508,9","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"9f1049a4a48a85cd","at":"+1026","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+-{"key":"a1c462b98d85de75","at":"+1,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"bc43e9c89cd9613e","at":"+1029","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"c9fed0cc01f6c93c","at":"+14,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"d9b0910ddf932819","at":"+1008","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+index fc06937e88df166a186f4cb930cd2ade0841102f..a5be76dab7fc94565c6ac396e88ebcb017d6e6ca 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+@@ -7,12 +7,11 @@
+ {"key":"2b5a1ee9696fdf9f","at":"+1","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"2b6b9afc385dab9e","at":"+1166","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"3c7bf72899697bbe","at":"+488,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+-{"key":"6abd284439d4f98a","at":"+9","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"7c7e7edd99548acf","at":"+1161","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"93a500c948f54607","at":"+476,3","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"a4f42860deaea32a","at":"+548","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"a5de51f1fef7f0a1","at":"+197","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"cdf471c3fd17e517","at":"+9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+-{"key":"e3dc2d3105294b56","at":"+9,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
++{"key":"dc1861de7b3ff377","at":"+9","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth, tenth and twelfth patches."},
+ {"key":"f68bb225bcf85e2c","at":"+755,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth and tenth patches."}
  ]
 -- 
 2.43.0

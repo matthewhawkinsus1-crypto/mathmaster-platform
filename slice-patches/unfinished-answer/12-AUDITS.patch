@@ -1,0 +1,207 @@
+From c0e31f7bf8b0d700886393ff382c08ef97589f6a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 13:54:38 +0000
+Subject: [PATCH] Unfinished answer: more ways to say that nothing is excluded,
+ and an import line of its own
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/serverGrading/unfinishedRules.mjs.json    |  3 ++-
+ .../functionOperationsMath.mjs.json                  |  3 ++-
+ .../switch-ledger/notes/unfinished-uses-no-try.md    |  2 ++
+ .../FunctionOperationsLab.jsx.json                   |  3 ++-
+ .../intervalNumberLine/IntervalNumberLine.jsx.json   |  1 +
+ .../StudentBuildInequalityMode.jsx.json              |  1 +
+ functions/shared/serverGrading/unfinishedRules.mjs   |  8 +++++---
+ .../functionOperations/functionOperationsMath.mjs    | 12 +++++++-----
+ .../functionOperations/FunctionOperationsLab.jsx     |  3 ++-
+ src/tools/intervalNumberLine/IntervalNumberLine.jsx  |  3 ++-
+ .../systemsWorkspace/StudentBuildInequalityMode.jsx  |  3 ++-
+ tests/platform/excludedValuesBox.test.mjs            |  6 +++---
+ 12 files changed, 31 insertions(+), 17 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+index cd148c2cedc339f3acab0616eeeca8cc5cab88e1..77e7283548c17974d8b3ee1933a11252a96d52ed 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"dc239f432149e4a7","at":"+1,456 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth and tenth patches."}
++{"key":"1d17a91affa8eb4e","at":"+301,5","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
++{"key":"c55d1b1af743002d","at":"+299,0","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+index 9d22d762aa3276753194fc47c7a0814f2d691599..7512be3aa8f2c6ae3a84a1bf5d87daa0897e593e 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+@@ -2,8 +2,9 @@
+ {"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"2cbc8f120a7f5dc8","at":"+497,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
+-{"key":"6b969d8993114fd1","at":"+475,19","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
++{"key":"6673caf91dd1493f","at":"+480,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
+ {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"85bc53590fbd662a","at":"+484,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
+ {"key":"d73374f64668618b","at":"+2,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
+ {"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+index 316d55426dccf01fd019561bd283e98cdab6d020..7157e6855f58155dd6827bda491183447c750c56 100644
+--- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
++++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+@@ -63,4 +63,6 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
+ 
+ **The tenth patch: a Test and a Live Challenge get the work they always got** (audit eight). Three tools say more than the answer in the work they send: one end placed, "none" is asked for, no corners. They now say it only where an unfinished answer is handed back, and the second only beside an entry. On a Test or in a Live Challenge, one end placed or an empty Function Operations question is not answered, as today.
+ 
++**The twelfth patch: more ways to say "none" in that box** (audit ten): an entry with no digit and a word or a sign for none in it, English or Spanish, says there are none. "+/-2", "2 & -2" and [2, -2] are read too.
++
+ Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs`, `tests/platform/unfinishedAnswerAtClose.test.mjs`, `tests/platform/excludedValuesBox.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
+diff --git a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+index a5afa8e51b99520b63e51bae65bbd2bbc5d3a1a1..6123400454e8a5a2707964f6677fe8b8fe605fd5 100644
+--- a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+@@ -4,5 +4,6 @@
+ {"key":"790a2180a5c1784d","at":"+17","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"7b720a7cbf98a768","at":"+122,2","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"},
+ {"key":"9a2ac87db716980f","at":"+1","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+-{"key":"d00507915afdb78f","at":"+157,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
++{"key":"d00507915afdb78f","at":"+157,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"d8ca6aab32fd15b7","at":"+17,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+index 8216e63a3c761b2939899c0b45c038cf121e286f..5470c02547a5ff93d15680c277ce66339abc0e03 100644
+--- a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"22b1cf3be8f65cbf","at":"+1033","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"3746033c9c64d270","at":"+1015","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"42f8a635f6d00bcb","at":"+2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"4b0faa3e6564db09","at":"+2,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
+ {"key":"99acbae902c6da8c","at":"+508,9","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"9f1049a4a48a85cd","at":"+1026","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"a1c462b98d85de75","at":"+1,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+index f5f35de28b4772d4ef147f44155abc8bb9f066c6..fc06937e88df166a186f4cb930cd2ade0841102f 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+@@ -13,5 +13,6 @@
+ {"key":"a4f42860deaea32a","at":"+548","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"a5de51f1fef7f0a1","at":"+197","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"cdf471c3fd17e517","at":"+9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"e3dc2d3105294b56","at":"+9,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what audits eight and ten asked for; notes/unfinished-uses-no-try.md, the twelfth patch."},
+ {"key":"f68bb225bcf85e2c","at":"+755,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth and tenth patches."}
+ ]
+diff --git a/functions/shared/serverGrading/unfinishedRules.mjs b/functions/shared/serverGrading/unfinishedRules.mjs
+index 92cd45453ff08f5b2549da73a132f887f7ca6f42..76eaa6ff7e2a64aecf224ba22caa0d626692c63c 100644
+--- a/functions/shared/serverGrading/unfinishedRules.mjs
++++ b/functions/shared/serverGrading/unfinishedRules.mjs
+@@ -297,10 +297,12 @@ const functionOperationsLab = (question, mode, work) => normalizeFunctionOperati
+   const answer = box(operation, name, record(work.responses)[operation]);
+   if (operation !== 'quotient') return [answer];
+   const excluded = box('quotient-restrictions', 'Excluded x-value(s)', work.restrictions);
+-  if (excluded.state === PART_STATES.HALF) return [answer, excluded];
+   const says = 'Excluded x-values (write none if there are none)';
+-  // Something in it cannot be read: it is asked for again.
+-  if (excluded.state === PART_STATES.DONE) return [answer, readExcludedValues(work.restrictions) ? excluded : { ...excluded, state: PART_STATES.HALF, says }];
++  // Read, it is finished ("{}" too). Something in it cannot be read: it is asked for again.
++  if (typedText(work.restrictions).trim()) {
++    if (readExcludedValues(work.restrictions)) return [answer, { ...excluded, state: PART_STATES.DONE }];
++    return [answer, excluded.state === PART_STATES.HALF ? excluded : { ...excluded, state: PART_STATES.HALF, says }];
++  }
+   // Always asked for, with or without any: naming it only when there are some would say so.
+   return work.excludedAsked === true ? [answer, { ...excluded, says }] : [answer];
+ });
+diff --git a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+index f7bec4cceccc4fff28a9c4fc386f9690f1dd5d84..b849c33a4712b9cedfb121aec73cc5f42975b000 100644
+--- a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
++++ b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+@@ -477,12 +477,14 @@ export const parseExcludedValues = (submitted) => String(submitted ?? '')
+  * values it holds, [] when it says there are none, or null when something in it
+  * cannot be read, which is asked for again (unfinishedRules.mjs).
+  */
+-const NONE_EXCLUDED = /^(?:none|no|n\/a|dne|∅|\\varnothing|\\emptyset)?\.?$/i;
++// An entry with no digit and a word or a sign for none in it says there are none; so does a blank or a dash.
++const saysNone = (text) => !/\d|\b(?:idea|clue|know|sure)\b|\bno s[eé](?![a-z])/i.test(text)
++  && (/^[-\s]*$/.test(text) || /∅|ø|\\varnothing|\\emptyset|\{\s*\}|\[\s*\]|(?:^|[^a-z])(?:none|nothing|no|not applicable|n[/.]?a|d\.?n\.?e|does not exist|empty|ning[uú]n[oa]?|nada)(?![a-z])/i.test(text));
+ export const readExcludedValues = (submitted) => {
+-  const text = String(submitted ?? '').replace(/[−–—]/g, '-').trim().replace(/^\{(.*)\}$/, '$1').trim();
+-  if (NONE_EXCLUDED.test(text)) return [];
+-  if (/\b(?:and|or)$/i.test(text)) return null;
+-  const values = text.replace(/\b(?:and|or)\b/gi, ',').split(/[,;]/).map((piece) => piece.trim()).filter(Boolean).flatMap((piece) => {
++  const text = String(submitted ?? '').replace(/[−–—]/g, '-').trim();
++  if (saysNone(text)) return [];
++  if (/(?:\b(?:and|or)|&)$/i.test(text)) return null;
++  const values = text.replace(/^\{(.*)\}$|^\[(.*)\]$/, '$1$2').replace(/\+\s*\/\s*-/g, '±').replace(/\b(?:and|or)\b|&/gi, ',').split(/[,;]/).map((piece) => piece.trim()).filter(Boolean).flatMap((piece) => {
+     const typed = piece.replace(/^(?:x\s*)?(?:=\/=|!=|=|≠|\\neq?(?![a-z]))\s*/i, '').replace(/^\((.*)\)$/, '$1');
+     const both = /^±\s*(?=[\d.])/.exec(typed);
+     const value = parseNumericAnswer(both ? typed.slice(both[0].length) : typed.replace(/^([+-])\s+/, '$1'));
+diff --git a/src/tools/functionOperations/FunctionOperationsLab.jsx b/src/tools/functionOperations/FunctionOperationsLab.jsx
+index a435a00db315c2fcec11bfb62ce9256eb116ccfc..ebbcef5750dbc96ef334bd8b28f9fb7e06368897 100644
+--- a/src/tools/functionOperations/FunctionOperationsLab.jsx
++++ b/src/tools/functionOperations/FunctionOperationsLab.jsx
+@@ -14,7 +14,8 @@ import {
+   normalizeComposeOrder,
+   normalizeFunctionOperations,
+ } from './functionOperationsMath';
+-import ToolRuntimeContext, { SubmitText } from '../shared/ToolRuntimeContext';
++import ToolRuntimeContext from '../shared/ToolRuntimeContext';
++import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { functionOperationsFeedbackText } from './functionOperationsFeedback.js';
+ 
+ // Each operation's box holds what was typed into it (toolDraftShape.js); one
+diff --git a/src/tools/intervalNumberLine/IntervalNumberLine.jsx b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+index 0a7f6fdc79259d0ff009860f99871bda487ed174..767b18727598cef1b555eede0674ddb1e269b230 100644
+--- a/src/tools/intervalNumberLine/IntervalNumberLine.jsx
++++ b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+@@ -1,5 +1,6 @@
+ import React, { use, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+-import ToolRuntimeContext, { useHostSubmitLabel, useMethodWithheld, useSubmitLabel, SubmitText } from '../shared/ToolRuntimeContext';
++import ToolRuntimeContext from '../shared/ToolRuntimeContext';
++import { useHostSubmitLabel, useMethodWithheld, useSubmitLabel, SubmitText } from '../shared/ToolRuntimeContext';
+ import usePersistentToolState, { TOOL_DRAFT_COALESCE_MS, flushToolDrafts } from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import EnlargeableFigure from '../../components/common/EnlargeableFigure.jsx';
+diff --git a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+index c9f64b1ed3b70aa971c5400fd9c2e2686d6a6252..92a1abd5d0b8c84dce2ddf79595f8b336312647d 100644
+--- a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
++++ b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+@@ -6,7 +6,8 @@ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workVie
+ import { ResultPill, HintPanel } from '../shared/ToolShell';
+ import CoordinatePlane from '../shared/CoordinatePlane';
+ import { parseNumericAnswer } from '../shared/toolMath';
+-import ToolRuntimeContext, { SubmitText, useToolRuntimeContext, useSubmitLabel } from '../shared/ToolRuntimeContext';
++import ToolRuntimeContext from '../shared/ToolRuntimeContext';
++import { SubmitText, useToolRuntimeContext, useSubmitLabel } from '../shared/ToolRuntimeContext';
+ import {
+   INEQUALITY_STEP_COMPLETION_TEXT,
+   REASONING_COMPLETION_TEXT,
+diff --git a/tests/platform/excludedValuesBox.test.mjs b/tests/platform/excludedValuesBox.test.mjs
+index 31b3e271a9893c16bf065e0ead96e25c9d7fbcdb..aa3a545b3adcf554915879e36f78e3e3e049e7de 100644
+--- a/tests/platform/excludedValuesBox.test.mjs
++++ b/tests/platform/excludedValuesBox.test.mjs
+@@ -28,11 +28,11 @@ const TWO = [2, -5];
+ const WAYS = [
+   [TWO, '2, -5', '-5,2', '2, −5', '2 and -5', '-5 AND 2', '2, and -5', 'x = 2, -5', 'x=2 and x=-5', 'x = 2, x = -5', 'x ≠ 2, -5', 'x≠2 and x≠−5', 'x ≠ 2, x ≠ -5', 'X = 2 or X = -5', 'x != 2, x != -5', '2; -5', '{2, -5}', '4/2, -5', '2, -5,', '2, - 5', '2.0, -5.'],
+   [[2], '2', 'x = 2', 'x ≠ 2', 'x≠2', '= 2', '≠ 2', '(2)', '2, 2', '2 and 2', 'x \\neq 2', 'x \\ne 2', 'x = (2)'],
+-  [[2, -2], '±2', 'x = ±2', '2, -2', '2 and -2', 'x=2, x=-2', '2; -2', '2, x=-2'],
++  [[2, -2], '±2', 'x = ±2', '2, -2', '2 and -2', 'x=2, x=-2', '2; -2', '2, x=-2', '+/-2', 'x = +/- 2', '2 & -2', '[2, -2]'],
+   [[1.5], '1 1/2', '3/2'],
+   [[0.5], '1/2', 'x = 1/2', '0.5', '.5', '+1/2'],
+   [[-1 / 3], '-1/3', 'x ≠ −1/3'],
+-  [[], 'none', 'None', 'NONE.', ' none ', 'no', 'N/A', 'n/a', 'DNE', '∅'],
++  [[], 'none', 'None', 'NONE.', ' none ', 'None!', 'no', 'nothing', 'none excluded', 'none are excluded', 'nothing is excluded', 'No values', 'no x-values', 'no x values', 'no restrictions', 'no solution', 'no excluded values', 'there are none', 'There are no excluded values.', 'none; all real numbers', 'all real numbers, no restrictions', 'x = none', 'N/A', 'n/a', 'NA', 'N.A.', 'not applicable', 'DNE', 'D.N.E.', 'does not exist', 'empty set', '-', '—', '∅', 'Ø', '\\varnothing', '{}', '{ }', '[]', 'ninguno', 'Ninguna', 'nada', 'no hay', 'ningún valor', 'ningun valor'],
+ ];
+ 
+ test('switch on: the ways a student writes the values are read, and marked by the values alone', () => {
+@@ -45,7 +45,7 @@ test('switch on: the ways a student writes the values are read, and marked by th
+   }
+ });
+ 
+-const UNREAD = ['2, five', 'two', 'x', 'x = ', '2 and', 'all real numbers', 'none, 2', '2 -5', '1 5/4', '±', '± x', '?', 'abc', 'x=2?', '2, x=5?', '2, abc', 'no, 2', 'nope', '2, x+5', 'y = 2', '2, -5 ?', '1/0', '2x', '(-5, 2)', ',', 'x > 2', '-', '1,2,?'];
++const UNREAD = ['nope', 'no idea', 'not sure', 'I don’t know', 'no sé', 'two', 'x', 'innate', 'another', 'canada', 'all real numbers', 'none, 2', '2, none', '.', '{', '2, five', 'x = ', '2 and', '2 &', '2 -5', '1 5/4', '±', '± x', '?', 'abc', 'x=2?', '2, x=5?', '2, abc', 'no, 2', '[2, -5', '2, x+5', 'y = 2', '2, -5 ?', '1/0', '2x', '(-5, 2)', ',', 'x > 2', '1,2,?'];
+ test('switch on: an entry it cannot read is asked for again', () => {
+   turn(true);
+   for (const entry of UNREAD) for (const values of [[], [2], TWO, [1, 2]]) {
+-- 
+2.43.0
+
