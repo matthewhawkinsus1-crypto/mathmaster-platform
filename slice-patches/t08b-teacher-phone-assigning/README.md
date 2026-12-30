@@ -6,6 +6,8 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 
 **On the integrator's tip `0efb9ca4b`** all eight apply unchanged after lane A's five (tree `06942c2b3f39`): 06 `407d468a1c6d`, 07 `2908325bf435`, 08 `92ea4292bf70`, 09 `88d898b79eae`, 10 `ac93ba093289`, 11 `2bd8c83c9284`, 12 `764ad6aac40f`, 13 `1b8bdf4ec28e`. Between the two tips only pages and patch files differ, no app file and no test.
 
+**The owner has said yes to PH3 and PH7 to PH12,** as a direction, for a phone's width only. PH1 is open; the switch stays off.
+
 | # | Tree after | What | Waits for |
 | --- | --- | --- | --- |
 | `06-ASSIGN-TO-CLASS` | `ae92c79b367d` | "Assign to class" and "Dates & Classes" as a page of their own | the audit; turning on waits for the owner (PH1, PH3) |

@@ -69,6 +69,10 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 ## Owner questions
 
+**Answered: the owner's yes to PH3 and PH7 to PH12** (his Q855 to Q861), read in `docs/handoffs/priority-list.md` on `claude/district-platform-phase2` at `6f7699136`. In the integrator's words, "a yes to the direction, for a phone's width only; each piece still needs its audit's TAKE and its runs." It does not turn the switch on. PH1, whether the phone layout is for the new teacher view only, is still open and is lane A's. A change to what a teacher sees after this is asked again.
+
+The questions as they were put:
+
 - **PH3** (sent by lane A; the real picture is now `pictures/assign-before-after.jpg`): "Assign to class" on a phone as a page of its own? Recommended: yes.
 - **PH7** Assignments on a phone with shorter lessons and the buttons for ticked lessons at the foot, as in `pictures/assignments-before-after.jpg`? Recommended: yes.
 - **PH8** The Library on a phone with shorter lessons and folders two to a line, as in `pictures/library-before-after.jpg`? Recommended: yes.
