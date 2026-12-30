@@ -1,3 +1,26 @@
+diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
+index 8a640eb4d..e172fe08d 100644
+--- a/docs/plans/2026-12-11-touched-before-refusing.md
++++ b/docs/plans/2026-12-11-touched-before-refusing.md
+@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
+ - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
+ 
+ <!-- generated:touched-before-refusing:start -->
+-177 driven callables; 739 refused calls, 571 of them refused for who the caller is (signed out, or the wrong role), 168 by relationship.
+-Of the 571 refused for who the caller is: 569 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
++178 driven callables; 745 refused calls, 572 of them refused for who the caller is (signed out, or the wrong role), 173 by relationship.
++Of the 572 refused for who the caller is: 570 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+ 
+ ### The five worst (refused for who the caller is, touching something else first)
+ 
+@@ -378,6 +378,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ | getTeamsSyncState | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | ingestStudentSubmissions | student | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |  |
+ | inspectStudentResponse | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
++| getClassNotesProgress | no one reached | 0/0/0* | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+ | listClassTechniqueStages | no one reached | 0/0/0* | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+ | listGradeTransferState | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | loadMyReviewWork | student | 0/0/0* | 0/0/0* | 3/0/0 | 0/0/0* | 0/0/0* |  |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 4e2622d92..03fc5d1ef 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
@@ -113,14 +136,14 @@ index 000000000..ef9d3dbec
 +
 +**A full backup.** A student's backup holds the newest 120 entries, or 400 KB, and drops the oldest. The notes are done first, so a student who finished could have read "Not started yet". `workspaceDraftSchema.mjs` now keeps the notes' one record beside the caps, only in a build with this switch on, so no other work loses its place. A page opened before the switch may still drop it: then the answer is "Not known", never "Not started yet".
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
-index 63e0ce5dd..1ed7d79da 100644
+index 63e0ce5dd..4878e3e16 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 @@ -4,6 +4,7 @@
  {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"3192577a2dfedef8","at":"+296","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
  {"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
-+{"key":"4312376b7271fd35","at":"+584,4","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"3a191357c24c5c79","at":"+584,4","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
  {"key":"47b47de4631badfb","at":"+17","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
  {"key":"4850e1e34a4cf919","at":"+396,2","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
  {"key":"49189bdecf423728","at":"+184,6","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
@@ -129,10 +152,10 @@ index 63e0ce5dd..1ed7d79da 100644
  {"key":"c58e49db41290efe","at":"+241","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
  {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 +{"key":"d9159d5868e8c523","at":"+31,5","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"eac017abace2c8b3","at":"+548","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
  {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 -{"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
-+{"key":"f686007c31caead8","at":"+625,2","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
 +{"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
 +{"key":"fe069801c0b3f98d","at":"+1","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
  ]
@@ -527,7 +550,7 @@ index df6094895..27045b8f9 100644
    },
    teacherDirectory: {
 diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
-index f1b8b5eb7..cc06276e0 100644
+index f1b8b5eb7..7e6aaaa38 100644
 --- a/src/components/teacher/AssignmentHub.jsx
 +++ b/src/components/teacher/AssignmentHub.jsx
 @@ -1,4 +1,4 @@
@@ -548,28 +571,26 @@ index f1b8b5eb7..cc06276e0 100644
  /*
   * ONE ASSIGNMENT, FROM ANYWHERE.
   *
+@@ -540,7 +545,7 @@ export default function AssignmentHub({
+               </section>
+             );
+ 
+-            const progressSection = classContext && (
++            const classProgress = classContext && (
+               <section className="tw-stack" style={{ gap: 8 }} aria-labelledby="assignment-hub-progress">
+                 <h3 id="assignment-hub-progress" tabIndex={-1} className="tw-card__title">
+                   Progress &amp; grades
 @@ -576,6 +581,10 @@ export default function AssignmentHub({
                </section>
              );
  
-+            const progressAndNotes = globalThis.__NOTES_PROGRESS__ && classContext && assignment.classworkNotes?.on === true
-+              ? <>{progressSection}<Suspense fallback={null}><NotesProgress key={`${assignment.id}|${classContext.classId}`} assignmentId={assignment.id} classId={classContext.classId} classLabel={classLabel} roster={roster} nameOf={nameOf} /></Suspense></>
-+              : progressSection;
++            const progressSection = globalThis.__NOTES_PROGRESS__ && classContext && assignment.classworkNotes?.on === true
++              ? <>{classProgress}<Suspense fallback={null}><NotesProgress key={`${assignment.id}|${classContext.classId}`} assignmentId={assignment.id} classId={classContext.classId} classLabel={classLabel} roster={roster} nameOf={nameOf} /></Suspense></>
++              : classProgress;
 +
              const gradeRecordsById = hasGradeRecords
                ? Object.fromEntries(roster.map((student) => [student.id, student]))
                : fetched?.students
-@@ -613,8 +622,8 @@ export default function AssignmentHub({
-             // Recovery follows the core layers and Supports: it never changes
-             // what the hub leads with.
-             return pastLesson
--              ? <>{progressSection}{liveSection}{controls}{supportsSection}{recoverySection}</>
--              : <>{controls}{liveSection}{progressSection}{supportsSection}{recoverySection}</>;
-+              ? <>{progressAndNotes}{liveSection}{controls}{supportsSection}{recoverySection}</>
-+              : <>{controls}{liveSection}{progressAndNotes}{supportsSection}{recoverySection}</>;
-           })()}
-         </div>
-       </Dialog>
 diff --git a/src/components/teacher/NotesProgress.jsx b/src/components/teacher/NotesProgress.jsx
 new file mode 100644
 index 000000000..d2a9753da

@@ -152,8 +152,8 @@ fails when I take the mark out. It also adds the small test audit four suggested
 - **"Who finished"** counts these blanks the same way. The server compares and solves nothing.
 - **No grade, attempt or mastery,** and no new collection, rule, index or callable. With `NOTES_PROGRESS` on too, turning this on needs the server's release first.
 
-Checked: 13 new tests. One works more than 300 equations through and checks every line has the same answer; one takes the linear equations of the lesson files and finds each refused in its own lesson as written, turned round, and with its terms swapped. A real browser, laptop and phone size, by keyboard for the main steps: 72 of 72. I broke the code 25 ways; every one that matters turns a test red. The "Watch it" and "who finished" browser checks still pass.
-**Audit four on the first cut:** take with changes, four owed. This second cut makes them: the check above (it had missed swapped terms and problems outside four fields), the left-out warning, and the missing tests. It has not been read again yet.
+Checked: 13 new tests. One works more than 300 equations through and checks every line has the same answer; one takes the linear equations of the lesson files and finds each refused in its own lesson as written, turned round, and with its terms swapped. A real browser, laptop and phone size, by keyboard for the main steps: 72 of 72. I broke the code 34 ways: 32 turn a test red, one needed a new test, and one was a line not needed, now removed. The "Watch it" and "who finished" browser checks still pass.
+**Audit four on the first cut:** take with changes, four owed. This second cut makes them: the check above (it had missed swapped terms and problems outside four fields), the left-out warning, and the missing tests. Audit four then asked for one more: an equation beside a number, a lone letter or a bracket was missed ("Question 4", "1.", "for $x$."). This third cut finds those too. Still missed: brackets around one side or the letter, as in (2x + 4) = -8. Not read again yet.
 **Not tried:** a real phone, a real screen reader, Safari or Firefox, a real server or class, and the whole Pre-Flight window with this switch on (its notes panel was driven by itself).
 
 ## Files, hashes and trees
@@ -161,21 +161,20 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | Patch | Goes on | sha256 | Tree after it |
 | --- | --- | --- | --- |
 | `01-WATCH-IT.patch` | the base | `59dae7994b94d98613e6b03a670f4ccd14f9a4ba42121f9cf96e87ea34892b15` | `56e9fc2199d9f76f74aba2ac641375731d75147f` |
-| `02-WHO-FINISHED` | `01-WATCH-IT` | `107d06674b2c83202615bf4d6facd4f79ee4ed80b7c43fd76e276a5e4ec83c8e` | `7b70a7d324720d8c6bf0123b495e9e40ee56c9c6` |
-| `03-WATCH-COUNTS-AS-HELP.patch` | `02-WHO-FINISHED` | `d650b38f5285c84923f46819da95b9a85a4e6ad82ec7f755933d947a43afb524` | `7eef9bc3788b370b1e6e3fb214fd174282085f53` |
-| `04-FINISH-THE-EXAMPLE.patch` | `03-WATCH-COUNTS-AS-HELP` | `a9c5cabbbb1d4bd87f1a4909c67a2908ee8c02231f753a7e4bdec9e1d0409d1f` | `1cd9ac5b100de56fd83584a1f24d5b070d78e021` |
+| `02-WHO-FINISHED` | `01-WATCH-IT` | `53ed41c4d7a2e83f677b94673814763ba108866bccefa4e5c636714958935244` | `e0cfb97d72c92815bd44745e617ee522400a8500` |
+| `03-WATCH-COUNTS-AS-HELP.patch` | `02-WHO-FINISHED` | `d650b38f5285c84923f46819da95b9a85a4e6ad82ec7f755933d947a43afb524` | `e78f063072b8bb7de03cb69f849882b1e73c6b47` |
+| `04-FINISH-THE-EXAMPLE.patch` | `03-WATCH-COUNTS-AS-HELP` | `95b8856afa4839d8520a0e47f630e6c0bcfcc7692ffb3696f99b3d992a301b1c` | `42ec6d63227149aee78ce0ebed5c30bf12751f19` |
 | `not-applied/MOVING-ON.patch` | the base | `4aeb9ce3e4861b9a11566b5d799a9896c7f47086020517c8fb3767085e9ef8ae` | `f1f9966e64be3a626de1f6a85744b7dda6e02e19` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
 | `not-applied/BOTH-ON.patch` | the base | `9c2fd3a93f45037119572cdd4633008246b62cf43499b61f02881e8a1f4f82aa` | `808125542fecf366e50346e7be6ebed67254c409` |
-| `not-applied/ALL-THREE-ON.patch` | `03-WATCH-COUNTS-AS-HELP` | `9bc3928ed91c806ff096942a11260d9fa370719a2e239a16786e673910428943` | `baf420b9fce1801aafa191c75084768a3ae39a29` |
+| `not-applied/ALL-THREE-ON.patch` | `03-WATCH-COUNTS-AS-HELP` | `9bc3928ed91c806ff096942a11260d9fa370719a2e239a16786e673910428943` | `290249286748ff1f53a175587e090442e5912332` |
 
 **The four in `not-applied/` are for the owner's yes only. Take one of them, not several:** they change neighbouring lines. None loosens a test. What pinned "off" now pins "on", and what off means is still checked, with the switch stood off by name.
 
 **`ALL-THREE-ON` must not go on without `03`.** Without it, watching from Notes on a question would not be marked as help, against the owner's yes to Q726. It is now cut on top of 03 and does not apply below it. It leaves "who finished the notes" off. Before it goes on: a whole run on its tree, and `tests/browser/notesWatchIt.mjs`, which alone holds two of the ways the mark could be lost.
 
 **Whole suites:** the fourth cut of `01-WATCH-IT` ran whole: 25,429 passed and 1 failed (the names mended in the fifth cut); tools 2,165 of 2,165. 
-A run of `02-WHO-FINISHED` was stopped about 10,500 tests in, with 1 failure: a test counts the callers of the class check exactly, and `02` adds one. This cut changes that count from 2 to 3, still exact. **The code is the same as the cut audit four read; only that test changed.**
-Audit four took `03` on 30 December, with nothing owed once it has a clean whole run, and says one clean run on `03` covers `01`, `02` and `03` with everything off. Running now, whole: `03`, then `04`. Still to run: each switch-on.
+`03`, which holds 01 and 02, ran whole on its cut before this one: 25,443 passed, **3 failed**, 2 skipped; tools 2,165 of 2,165. All three came from `02`: two tests pin the order of the parts on the assignment's page, and one page of the docs had not been made again from its table. Mended in this cut: the page's order line is as it was, the docs page is made again, and no test was changed for it. Running again now, whole: `03`, then `04`. Still to run: each switch-on.
 
 ## For the owner: seven choices
 

@@ -43,12 +43,12 @@ index 1358f29da..3f8c4c64b 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/notesExamples.mjs.json b/docs/plans/switch-ledger/functions/shared/notesExamples.mjs.json
 new file mode 100644
-index 000000000..4cb5e4bf7
+index 000000000..8c0ac44f5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/notesExamples.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"84dd730bc8fb4cc4","at":"+1,161 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
++{"key":"3ae18fdd4f1bb5cc","at":"+1,166 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/notes-examples.md b/docs/plans/switch-ledger/notes/notes-examples.md
 new file mode 100644
@@ -288,10 +288,10 @@ index 7e41291c9..1b4cfad71 100644
   * question whose results the teacher still holds waits for the release, then
 diff --git a/functions/shared/notesExamples.mjs b/functions/shared/notesExamples.mjs
 new file mode 100644
-index 000000000..90a4b66c0
+index 000000000..dcbafe745
 --- /dev/null
 +++ b/functions/shared/notesExamples.mjs
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,166 @@
 +/*
 + * FINISH THE EXAMPLE (NOTES_EXAMPLES): a note card that is a worked equation
 + * with some of it left for the student (docs/plans/2026-12-22-guided-notes-design.md,
@@ -424,7 +424,7 @@ index 000000000..90a4b66c0
 +  .replace(/[−–]/g, '-')
 +  .replace(/\\[dt]?frac\{(\d+)\}\{(\d+)\}/g, '$1/$2')
 +  .replace(/\\(?:cdot|times)(?![a-z])|[·⋅×*]/g, '')
-+  .replace(/\\[a-z]+|\\[^a-z]|[${}]/g, ' ')
++  .replace(/\\[a-z]+|\\[^a-z]|[${}&]/g, ' ')
 +  .replace(/\s+/g, ' ');
 +
 +// An equation of sums inside a sentence. A letter is a word's unless it stands alone; a piece of something longer (2(x + 4) = 9, x^2 + 4 = 9, x + 4 = 90) is not one.
@@ -433,8 +433,13 @@ index 000000000..90a4b66c0
 +const makePattern = () => {
 +  const term = '(?:\\d+(?:\\.\\d+)?(?:\\s*/\\s*\\d+)?(?:\\s*(?!a [a-z]{2})[a-z](?![a-z]))?|(?<![a-z])[a-z](?![a-z]))';
 +  const sum = `[+-]?\\s*${term}(?:\\s*[+-]\\s*[+-]?\\s*${term})*`;
-+  return new RegExp(`(?<![\\d.^/]\\s*|[\\d)\\]]\\s*[+-]\\s*|(?<![a-z])[a-z]\\s*(?:[+-]\\s*)?)${sum}\\s*=\\s*${sum}(?!\\s*[\\d^/(]|\\.\\d|[a-z]|\\s*[+-]\\s*(?:[\\d(]|[a-z](?![a-z])))`, 'g');
++  return new RegExp(`(?<![\\d.^/]\\s*|[\\d)\\]]\\s*[+-]\\s*|(?<![a-z])[a-z]\\s*(?:[+-]\\s*)?)${sum}\\s*=\\s*${sum}(?!\\s*[\\d^/]|\\s*\\(\\s*-?\\s*(?:\\d|[a-z](?![a-z]))|\\.\\d|[a-z]|\\s*[+-]\\s*(?:[\\d(]|[a-z](?![a-z])))`, 'g');
 +};
++
++// Each formula by itself, so a number or a letter beside it is not taken for part of it; and each sentence and line, for a problem typed with no $, or with a $ around each piece of it.
++const FORMULA = /\$+([^$]+)\$|\\\(([^]+?)\\\)|\\\[([^]+?)\\\]/g;
++const EDGE = /\n|(?<!\\);|\\\\|\.\s/;
++const piecesOf = (value) => [...[...value.matchAll(FORMULA)].map((found) => found[1] ?? found[2] ?? found[3]), value].flatMap((piece) => piece.split(EDGE));
 +
 +// The words on each side of every equals sign, and no more: a long page costs no more than its equals signs.
 +const REACH = 60;
@@ -451,7 +456,7 @@ index 000000000..90a4b66c0
 + * the lesson has written, not the ones a varied question gives one student.
 + */
 +export const exampleOnAssignment = (equation, assignment) => (Array.isArray(assignment?.sections) ? assignment.sections : [])
-+  .flatMap((section) => writtenIn(section?.questions))
++  .flatMap((section) => writtenIn(section?.questions).flatMap(piecesOf))
 +  .some((words) => equationsIn(words).some((found) => new Set(found.match(/[a-z]/g)).size === 1 && sameMath(found.replace(/[a-z]/g, 'x'), equation)));
 diff --git a/src/components/teacher/ClassworkNotesSetup.jsx b/src/components/teacher/ClassworkNotesSetup.jsx
 index 25259216a..a2383a96b 100644
@@ -1124,10 +1129,10 @@ index b1679d8c2..1f1b78846 100644
    const engine = executableSource(read('src/QuestionEngine.jsx'));
 diff --git a/tests/platform/notesExamples.test.mjs b/tests/platform/notesExamples.test.mjs
 new file mode 100644
-index 000000000..65ebcf60c
+index 000000000..6c4e3b654
 --- /dev/null
 +++ b/tests/platform/notesExamples.test.mjs
-@@ -0,0 +1,220 @@
+@@ -0,0 +1,224 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync, readdirSync } from 'node:fs';
@@ -1227,12 +1232,16 @@ index 000000000..65ebcf60c
 +  const found = (question) => exampleOnAssignment('2x + 4 = -8', lessonWith(typeof question === 'string' ? { prompt: question } : question));
 +  for (const question of [
 +    '4 + 2x = -8', 'Solve $4 + 2x = -8$ for $x$.', '-8 = 2x + 4', 'Solve 2x+4=−8.', '(2x + 4 = -8)', 'Solve 2 x + 4 = -8 for x.', '2x + 4 = -8 a second time',
-+    'Solve \\(2x\\, + 4 = {-8}\\) now', '2\\cdot x + 4 = -8', '2·x + 4 = -8', 'Solve 2n + 4 = -8 for n.', 'First 12x + 4 = -8. Then 2x + 4 = -8.',
++    'Solve \\(2x\\, + 4 = {-8}\\) now', '2\\cdot x + 4 = -8', '2x\\; + 4 = -8', '2·x + 4 = -8', 'Solve 2n + 4 = -8 for n.', 'First 12x + 4 = -8. Then 2x + 4 = -8.',
++    // Beside a number, a lone letter, a bracket or another equation.
++    'Solve for $x$. $2x+4=-8$', 'Solve for $x$\n$2x+4=-8$', 'Question 4\n$2x+4=-8$', 'Question 4\n2x+4=-8', '1. $2x+4=-8$', '1. 2x + 4 = -8', 'a. $2x+4=-8$', 'a) $2x+4=-8$', 'Solve for x $2x+4=-8$',
++    '$2x+4=-8$\n$3x+1=7$', '$2x+4=-8$, $3x+1=7$', '$3x+1=7$ $2x+4=-8$', '2x + 4 = -8; 3x + 1 = 7', 'Solve $2x+4=-8$ (show your work).', 'Solve 2x + 4 = -8 (show your work).', 'Solve $2x+4=-8$ (2 points).',
++    '$2x$ + $4$ = $-8$', '$$2x+4=-8$$', '1 \\(2x+4=-8\\) 2', '4 \\[2x+4=-8\\]', '\\begin{aligned}2x+4&=-8\\\\3x&=1\\end{aligned}',
 +    { equation: '4 + 2x = -8' }, { expression: '2x + 4 = -8' }, { equationLatex: '2x+4=-8' }, { equations: ['x + y = 3', '2x + 4 = -8'] },
 +    { workflow: [{ items: [{ math: '2x + 4 = -8' }] }] }, { variants: [{ prompt: 'Solve 2x + 4 = -8.' }] },
 +  ]) assert.equal(found(question), true, JSON.stringify(question));
 +  for (const question of [
-+    '12x + 4 = -8', '2x + 4 = -80', '2x + 4 = -8.5', '2x + 4 = -8x', '2x + 4 = -8 + x', '3 + 2x + 4 = -8', '3(2x + 4) = -8', 'x^2 + 2x + 4 = -8', 'x^{2} + 2x + 4 = -8', '5x - 2x + 4 = -8',
++    '12x + 4 = -8', '2x + 4 = -80', '2x + 4 = -8.5', '2x + 4 = -8x', '2x + 4 = -8 + x', '3 + 2x + 4 = -8', '3(2x + 4) = -8', '2x + 4 = -8(x + 1)', '$2x + 4 = -8(3)$', '\\frac{1}{3}(2x + 4) = -8', '|2x + 4| = -8', 'x^2 + 2x + 4 = -8', 'x^{2} + 2x + 4 = -8', '5x - 2x + 4 = -8',
 +    '2x + 4y = -8', 'y = 2x + 4', '2x + 4 < -8', '2x + 4 =', '',
 +    // A hint or a worked answer is not a problem.
 +    { hints: ['2x + 4 = -8'] }, { solutionReview: { reasoning: ['2x + 4 = -8'] } },
