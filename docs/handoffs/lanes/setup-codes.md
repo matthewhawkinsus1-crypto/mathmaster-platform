@@ -11,26 +11,26 @@ In `slice-patches/set-up-codes-by-district/`; its README says what each does.
 | Patch | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
 | 01 the setting | `f2bc65c773f3` | `e0e6a530627c` | `d907d1d862d9` | with the auditor |
-| 02 class code count (detail with the owner) | `acf0bd91ce3d` | `d907d1d862d9` | `0612ee7abbf1` | with the auditor; waits for the integrator |
-| 03 by district, off | `ecd4c3d5432c` | `0612ee7abbf1` | `2098fbaecae8` | with the auditor; waits for the integrator |
+| 02 class code count (detail with the owner) | `21b3160bec77` | `d907d1d862d9` | `4cd2dd47d926` | with the auditor; waits for the integrator |
+| 03 by district, off | `cde40213eeb5` | `4cd2dd47d926` | `56161b74e29a` | with the auditor; waits for the integrator |
 
 ## What was run
 
-On the end tree `2098fbaecae8`, unless it says otherwise.
+On the end tree `56161b74e29a`, unless it says otherwise. The two emulator rows were run just before the harness mend, which changes test helpers only.
 
 | Run | Result |
 | --- | --- |
 | Set-up codes in two made-up districts and the current one, real callables, emulators | 34 of 34 |
 | Class code count, emulators (on 02) | 8 of 8. On the untouched base's functions: the 2 with one district pass, the other 6 are red |
-| Near unit tests, on each of the three trees | 151 of 151 (before the last tests were added; code the same); 38 of 38 again at the end |
+| Near unit tests: every file that runs or reads these functions, on the end tree | 530 of 530; with 02 alone on the base, 512 of 512 |
 | Lint | Exit 0, on the cut before this one |
 | Switch ledger against main | Every hunk of these patches has a box. The base itself has 4 without a box and 8 gone, the same after. |
 
 **Deliberate breaks:** 23 on the first cut, 2 of them unseen until tests were added. 6 on this cut's new lines: 5 red, and the sixth showed a read that was not needed, now removed. The auditor's own break of the count is red now.
 
-**On the cut before this one** (`cc98baa54e8a`), all passing: first sign-in 100, callable isolation 5, callable boundaries 168, roster link 20, account merge 16, record district 16, student deletion 78, student purge 53, export and purge 6, readiness 14, two-district rehearsal 28. The whole unit suite there was stopped at about 18,700 passing and none red, for this cut.
+**On the cut before this one** (`cc98baa54e8a`), all passing: first sign-in 100, callable isolation 5, callable boundaries 168, roster link 20, account merge 16, record district 16, student deletion 78, student purge 53, export and purge 6, readiness 14, two-district rehearsal 28. The whole unit suite there was stopped, unfinished, at 18,888 passing and 12 red. All 12 were one cause: a test harness lists what these functions may use, and did not list the new file. A second harness had the same gap (6 more). Both are mended in this cut.
 
-**Withdrawn:** 01 `6b243e60c1c8`, `6597ede55333`. 02 `6e2047fabebe`, `9a2d831f51d0`. 03 `f9f7b9f7e3f9`. This cut answers the auditor's first findings.
+**Withdrawn:** 01 `6b243e60c1c8`, `6597ede55333`. 02 `6e2047fabebe`, `9a2d831f51d0`, `acf0bd91ce3d`. 03 `f9f7b9f7e3f9`, `ecd4c3d5432c`. This cut answers the auditor's first findings.
 
 ## Not run
 

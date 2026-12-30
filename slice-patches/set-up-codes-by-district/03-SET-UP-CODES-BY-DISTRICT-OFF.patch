@@ -717,3 +717,43 @@ index 000000000..d96c295f0
 +const { standInSetupCodesByDistrictForTest } = createRequire(import.meta.url)('../../../functions/lib/setupCodes.js');
 +standInSetupCodesByDistrictForTest(true);
 +await import('./studentFirstSignIn.test.mjs');
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 97db723ab..0fd46b4ea 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -25,6 +25,7 @@ import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictCo
+ const require = createRequire(import.meta.url);
+ const { screensOfAnotherDistrict } = require('../../../functions/lib/districtScreens.js');
+ export const authLib = require('../../../functions/lib/auth.js');
++const setupCodes = require('../../../functions/lib/setupCodes.js');
+ // The real district stamp (functions/lib/districtStamp.js): on as shipped since release R1, so a callable's writes carry the district.
+ const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
+ const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
+@@ -409,6 +410,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     closedRefusal,
+     onlyToldWhoTheyAre,
+     authLib,
++    setupCodes,
+     onlyKnownDistrict,
+     districtStampFor,
+     refuseUnissuedDistrict,
+diff --git a/tests/platform/studentIdentityContract.test.mjs b/tests/platform/studentIdentityContract.test.mjs
+index 4dbb0e3df..c2990dc4f 100644
+--- a/tests/platform/studentIdentityContract.test.mjs
++++ b/tests/platform/studentIdentityContract.test.mjs
+@@ -65,6 +65,7 @@ import { functionsBackendSource, topLevelDeclaration } from './helpers/functions
+ 
+ const require = createRequire(import.meta.url);
+ const authLib = require('../../functions/lib/auth.js');
++const setupCodes = require('../../functions/lib/setupCodes.js');
+ // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
+ const { districtStampFor } = require('../../functions/lib/districtStamp.js');
+ const { classDocsOf } = require('../../functions/lib/oneKnownDistrict.js');
+@@ -235,6 +236,7 @@ const runServerCallable = async (name, { db, request }) => {
+     onCall: (handler) => handler,
+     HttpsError,
+     authLib,
++    setupCodes,
+     districtStampFor,
+     listingDistrictFor,
+     classDocsOf,

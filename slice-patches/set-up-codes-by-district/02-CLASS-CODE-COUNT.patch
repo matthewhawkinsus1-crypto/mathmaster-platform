@@ -269,3 +269,24 @@ index 000000000..d23c808b2
 +  await Promise.all([MAPLE, CEDAR].map((district) => db.doc(`districts/${district}`).update({ status: 'suspended' })));
 +  clearDistrictRecordCache();
 +};
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 6b571c7a5..97db723ab 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -35,7 +35,7 @@ const {
+   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
+   studentRecordFromClass, studentDistrictFromClassOn,
+ } = require('../../../functions/lib/districtSignIn.js');
+-const { classDocsOf } = require('../../../functions/lib/oneKnownDistrict.js');
++const { classDocsOf, onlyKnownDistrict } = require('../../../functions/lib/oneKnownDistrict.js');
+ const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
+ const { inAnotherDistrictFor } = require('../../../functions/lib/districtRead.js');
+ const { standInDistrictsReaderForTest } = require('../../../functions/lib/administratorDistrict.js');
+@@ -409,6 +409,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     closedRefusal,
+     onlyToldWhoTheyAre,
+     authLib,
++    onlyKnownDistrict,
+     districtStampFor,
+     refuseUnissuedDistrict,
+     signInClaimsFor,
