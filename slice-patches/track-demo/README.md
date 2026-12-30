@@ -116,6 +116,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
+- **RED, lane 1b's, on this line from 7 on: do not take 7 to 17 yet.** CI's browser job `work-view-browser-matrix/work-view-matrix` fails on lane 1b's own end (`cd27235803d7`), at `durableOutboxRecovery.mjs` (found by lane 1b, 01:58 UTC, 30 December). Its likely cause, not yet proved: a page file of the made-up school names a module only the teacher harness's own Vite knows, so another test server reloads the page mid-open. Tests' tooling, not the app. Lane 1b sends a small patch. **1 to 6 do not hold it.**
 - **Two more patches, then one run on the new end:** 16, lane 1c's, is placed; 17, lane 1b's, is here and waits for its audit's word. With 17 on, `8a9d7f814ae1`: ledger 0; `demoSchoolAdministrator.test.mjs` 10 of 10 with the clock at 23:50 and 00:05 UTC, at 23:55 in February, and at two ordinary times; **the whole suite is running there**, and counts if the audit takes these bytes. 17 also moves seven made-up classes' numbers apart; the class of 22 is the same.
 - **Known red, by the hour:** `demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day on this end too (found by lane 1c, and the same here with the clock set: red at 23:50 and 00:05 UTC, green at 23:42, 00:20 and 12:00). The whole suite above ran when it was green. 17 mends it in the test.
 - Lane 1b's 27 browser jobs, on its own end tree.
