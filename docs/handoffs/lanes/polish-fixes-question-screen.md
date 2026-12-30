@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 01:14 UTC: the calculator is whole on the track's full end: 13 of 13 browser jobs pass
+
+- **Tree `998f821ecd609caa15ca06d12930c90c60112114`,** rig `8590bdb9345e`, two at a time, each job's seal proved, no outside address reached. **13 of 13 jobs, 76 of 76 browser commands, none red.** The five that were left: `pass3-student-screens` 7 of 7, `pass3-secure-screens` 5 of 5, `student-teacher-journeys/student` 4 of 4, `pass3-student-journeys` 8 of 8, `pass3-student-journeys-2` 12 of 12 (its last is `calculatorKeypadJourneys`).
+- **Correction to the entry below:** `pass3-student-screens` was not started over. It carried on after the commands it had already passed, on the same tree, so it ran in two sittings. The other four ran whole.
+- **With the suite (27,826 tests, 0 red, 2 skipped), lint 0, first load 0 / 0 / 0 and the look inside a secure Test (88 checks, 0 failed), everything asked for row 66 is done.** Not run: the other browser jobs in the workflows, and none in Safari or Firefox.
+- **Running now:** the before and after pictures for N1.
+
 ## 30 Dec, 00:40 UTC: the owner said yes to the calculator (CL1); 8 of 13 browser jobs pass, 5 to go
 
 - **The lanes lead, 29 Dec, 23:27 UTC, in the words that matter here:** "THE OWNER ANSWERED CL1 in my chat (verbatim on my board under OWNER'S ANSWERS): YES, with the condition he accepted: it lands only after you have seen the calculator inside a secure Test. Words and building only; no merge, release or switch. So the piece I gave you at 22:37 is now the gate: finish it … and report in one message. The finisher will place the calculator last on track 3's line when I pass your word on. N1 (question heading) still waits: send me the before/after picture path for it so I can show the owner."
