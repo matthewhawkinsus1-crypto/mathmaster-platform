@@ -1,4 +1,4 @@
-# Track 5, maintenance: a closing writes nothing, loses nothing, and says which jobs it skipped
+# Track 5, maintenance: while closed the server's callables and jobs write nothing, and the tool says which jobs were skipped
 
 **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, tree `e0e6a530627c`. Apply in number order with `git apply --index`; either also applies alone.
 
@@ -7,7 +7,7 @@
 | `01-CLOSED-WRITES-NOTHING-LOSES-NOTHING` | `37238302b197457a536a13d54373a68be91c715c80e40994e636b861fa184a90` | `107fb834489d` |
 | `02-NAMES-THE-JOBS-A-CLOSING-SKIPS` | `a9bf59d737d5be8b8f62f03e8e3ebd83bd3f83b411b744c723e0fd1610abd3c9` | `8bb7526d2cea` |
 
-**Nothing the site or the server loads is changed:** no file under `src/`, `functions/`, `functions-path-admin/`, `public/`, `.github/`, no rules, no `vite.config.js`. So the built site is the base's, and the first load moves by 0 / 0 / 0. Both maintenance switches stay off.
+**Nothing the site or the server loads is changed:** no file under `src/`, `functions/`, `functions-path-admin/`, `public/`, `.github/`, no rules, no `vite.config.js`. So the built site is the base's (the auditor built both: 830 files, byte for byte), and the first load moves by 0 / 0 / 0. Both maintenance switches stay off.
 
 ## 01, tests only
 
