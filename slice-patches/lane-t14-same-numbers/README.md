@@ -1,12 +1,14 @@
-# One example for everyone, clear of every version (track 14)
+# Track 14: two pieces, both switched off
 
-Switch `NOTES_FIXED_EXAMPLE`, off. Nothing on a screen changes. What it is and the counts: `docs/plans/2026-12-30-same-numbers-for-watch-it.md` (in the patch).
+They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-patches/launch-trial-other-side/` (without 01, already on the line, and the pair 26 and 27): tree `49ded93b210f`. In this order, `git apply --index`.
 
-| Patch | sha256 | Goes on | Tree before | Tree after |
-| --- | --- | --- | --- | --- |
-| `01-ONE-EXAMPLE-FOR-EVERYONE.patch` | `e75443871e2112fa10f1fe7a3924e0e44cae6fe66915bfa8de0bd6df75855138` | the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-patches/launch-trial-other-side/` (without 01, already on the line, and the pair 26 and 27) | `49ded93b210f` | `714ebb901b84` |
-| the same file | the same | the tip alone | `e0e6a530627c` | `5587a86bbb4e` |
+| Patch | sha256 | Tree before | Tree after |
+| --- | --- | --- | --- |
+| `01-ONE-EXAMPLE-FOR-EVERYONE.patch` | `75c3fcdc6c224dcb613cb08db7c6f7e335e696f70da7359177ab0dce9d1c251a` | `49ded93b210f` | `ce9bb835aeec` |
+| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `896e1bfd6e5fcd2ecbc4b6aca10c18958a705a7aa362657ae1713f7507c6149b` | `ce9bb835aeec` | `70dc9d2f2c0a` |
 
-`git apply --index`. No server function, rule, index or stored record.
+**01**, switch `NOTES_FIXED_EXAMPLE`. What it is, the counts, the line the integrator would add, and the proposal to choose once and save: `docs/plans/2026-12-30-same-numbers-for-watch-it.md`, in the patch.
 
-The line the integrator would add is in the plan page, "To use it".
+**02**, switch `EXAMPLES_KEEP_CLEAR`. **OWNER-GATED, NOT APPLIED.** On, a worked example is never one of the student's own questions. It needs 01 under it. It touches `src/QuestionEngine.jsx` (one import, the `similarExample` memo) and `src/app/student/assignmentWorkspaceView.jsx` (one import, one block). Anything more: detail with the owner.
+
+Neither has a server function, a rule, an index or a stored record. `e75443871e21`, an earlier 01, is void.

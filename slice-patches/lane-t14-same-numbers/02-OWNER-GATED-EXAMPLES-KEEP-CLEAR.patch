@@ -1,0 +1,482 @@
+diff --git a/docs/plans/switch-ledger/notes/examples-keep-clear.md b/docs/plans/switch-ledger/notes/examples-keep-clear.md
+new file mode 100644
+index 000000000..5aca636d0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/examples-keep-clear.md
+@@ -0,0 +1,5 @@
++# A worked example is never one of the student's own questions (track 14)
++
++The switch: `EXAMPLES_KEEP_CLEAR` in `src/platform/supports/workedExample/examplesKeepClearSwitch.js`, **off as shipped**. `vite.config.js` defines `globalThis.__EXAMPLES_KEEP_CLEAR__`. On, an example that would be another of the student's own questions gives way to the next one.
++
++Every hunk is box **b**. Each use asks the build's constant first, so off, no line of it is in the build. `tests/platform/examplesKeepClear.test.mjs`. Anything more: detail with the owner.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 476f46af4..9e4549acb 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"0e72846ee462904c","at":"+1166,5","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"179a83fe43b271cc","at":"+182","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -23,6 +24,7 @@
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
++{"key":"6338e9e62a939a35","at":"+2370,2","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"7a54755d7964c282","at":"+3663","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+@@ -54,6 +56,7 @@
+ {"key":"dddf9a1eea63bb5d","at":"+2969","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
+ {"key":"de49a2c828956378","at":"+4201,0","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"dfaa4aa0bc1581d3","at":"+2360,2","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 8c0ba59f8..201138e57 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -10,8 +10,10 @@
+ {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"700525454bafefec","at":"+17","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"702dc8fb5bebf97a","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"712e046f90181e33","at":"+996","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"71e21e75e0b6a15f","at":"+247,15","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+diff --git a/docs/plans/switch-ledger/src/platform/generation/ownContext.js.json b/docs/plans/switch-ledger/src/platform/generation/ownContext.js.json
+new file mode 100644
+index 000000000..92b69fc9b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/generation/ownContext.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4a2c9a5ef084d14e","at":"+1,14 (added)","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
+new file mode 100644
+index 000000000..c89767b91
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"06e0cf0310f9ec6e","at":"+1,100 (added)","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
+new file mode 100644
+index 000000000..46cf5295a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d93b358ae6a52776","at":"+1,8 (added)","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index ffd4ec097..2be15eca2 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -179,6 +179,7 @@ import { useFollowThroughRules } from './platform/interaction/useFollowThroughRu
+ import { KeypadConstantsProvider, keypadConstantsFor } from './platform/interaction/keypadConstants.js';
+ import { readTechniqueSnapshot } from './platform/calculatorTechnique/techniqueObserverBus.js';
+ import { testTheAnswerChoicesEvidence } from '../functions/shared/calculatorTechniques/testTheAnswerChoices.mjs';
++import { clearExamples } from './platform/supports/workedExample/clearOfOwn.js';
+ 
+ // G9's evidence for an attempt (only called with CALCULATOR_TECHNIQUES on; see attemptSupportUsage).
+ const answerChoicesEvidence = (question) => {
+@@ -2356,7 +2357,8 @@ function QuestionEngineBody({
+   });
+   const playStepAlgebraExample = similarOpen || locked || exampleMayOpenByItself || exampleReplayFor === processedQuestion;
+   const similarExample = useMemo(
+-    () => (exampleRule.offered ? workedExampleFor(processedQuestion, {
++    // With EXAMPLES_KEEP_CLEAR, never one of the student's own other questions (clearOfOwn.js).
++    () => (exampleRule.offered ? (globalThis.__EXAMPLES_KEEP_CLEAR__ ? clearExamples({ questions: lessonQuestions, question, studentProfile: stableStudentProfile }) : workedExampleFor)(processedQuestion, {
+       seed: Number(record.variantIndex) || 0,
+       lessonSupports: workedExampleContext?.lessonSupports,
+       sectionRole: workedExampleContext?.sectionRole,
+@@ -2365,7 +2367,8 @@ function QuestionEngineBody({
+       subSkills: exampleRule.subSkills,
+       playStepAlgebra: playStepAlgebraExample,
+     }) : null),
+-    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
++    globalThis.__EXAMPLES_KEEP_CLEAR__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, lessonQuestions, question, stableStudentProfile]
++      : [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
+   );
+   // SPOT THE MISTAKE (WE-F): after an example, wherever the section shows one
+   // (so never on a DOL, quiz or test), built from this question's own common
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index f7fa7b686..a4478fc9a 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -14,6 +14,7 @@ import { buildQuestionDraftKey, questionDraftRestoreGeneration } from '../../que
+ import { classworkNotesFor, classworkNotesSetting, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../platform/notes/classworkNotes.js';
+ import { formatRemainingTime, getWarmupState, getSectionVariantMode, studentDueDateLines } from '../../assignmentLifecycle';
+ import { nextHelpRequest } from '../../platform/supports/helpRequest.js';
++import { keepOwnContext } from '../../platform/generation/ownContext.js';
+ import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
+ import { TeacherAnswersList } from '../../components/student/TeacherAnswersList.jsx';
+ import { getStudentSupportPresentation } from '../../studentSupport';
+@@ -243,6 +244,21 @@ export function createAssignmentWorkspaceView(
+       preview,
+       serverPins: serverPinsRead ? serverDeliveryPins.pins : null,
+     }), sameStableValue);
++    // What each question of the lesson is dealt from, as this one is above, for an example that may be none of them (EXAMPLES_KEEP_CLEAR).
++    if (globalThis.__EXAMPLES_KEEP_CLEAR__) {
++      keepOwnContext(questions, (index) => {
++        const role = questions[index]?.activityRole;
++        const sectionMode = getSectionVariantMode(assignment, role);
++        const student = sectionMode === 'shared' ? `shared-version:${assignment.id}:${role}` : preview ? 'teacher-preview' : user?.id || 'anonymous';
++        return {
++          generationKey: `${activeAssignmentId}|${student}|${index}|variant:${Number(workingTracker?.[index]?.variantIndex) || 0}`,
++          familyContext: familyDelivery?.buildStudentFamilyContext({
++            assignment, question: questions[index], storageIndex: index, studentId: preview ? null : user?.id || null, classId: user?.classId || null,
++            sectionMode, record: workingTracker?.[index], preview, serverPins: serverPinsRead ? serverDeliveryPins.pins : null,
++          }) ?? null,
++        };
++      });
++    }
+     // A FRESH ALLOCATION WAITS FOR THE SERVER'S PINS (RT15). A personalized
+     // question with no pin on this device — none from its record, none of its
+     // own — would be dealt numbers here that another Chromebook may already
+diff --git a/src/platform/generation/ownContext.js b/src/platform/generation/ownContext.js
+new file mode 100644
+index 000000000..8899001f1
+--- /dev/null
++++ b/src/platform/generation/ownContext.js
+@@ -0,0 +1,14 @@
++/*
++ * WHAT A STUDENT'S OTHER QUESTIONS ARE DEALT FROM (EXAMPLES_KEEP_CLEAR).
++ *
++ * The assignment's screen knows it (their seat, their section's setting, their
++ * saved work); the question on screen needs it, and only when an example is
++ * wanted. The screen leaves it here under the lesson's own list of questions,
++ * which it hands the question too, so nothing is passed while the switch is off.
++ */
++const known = /* @__PURE__ */ new WeakMap();
++
++/** contextOf(index) → { generationKey, familyContext } for the lesson's question at `index`. The last one left is the one read. */
++export const keepOwnContext = (questions, contextOf) => { known.set(questions, contextOf); };
++
++export const ownContextOf = (questions) => (questions && known.get(questions)) || null;
+diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
+new file mode 100644
+index 000000000..eb1538476
+--- /dev/null
++++ b/src/platform/supports/workedExample/clearOfOwn.js
+@@ -0,0 +1,100 @@
++/*
++ * A STUDENT'S WORKED EXAMPLE IS NOT ANOTHER OF THEIR OWN QUESTIONS
++ * (EXAMPLES_KEEP_CLEAR).
++ *
++ *   ownVersionsOf({ questions, except, contextOf, studentProfile })
++ *     → the lesson's other questions, each with this student's numbers
++ *   exampleMatcher(own) → (example) → true where it is one of them
++ *   clearExampleFor(question, options, own)
++ *     → workedExampleFor's example; the next one where it matches; null where
++ *       every one it tries does
++ *   clearExamples({ questions, question, studentProfile })
++ *     → the same, as QuestionEngine asks it in workedExampleFor's place
++ *
++ * An example matches a question when it states the same equation, or when all
++ * of its lines are in the question (its answers too), or all of the question's
++ * are in it: one line written two ways is one line (lineReading.js). A line
++ * that is one of two on each side, or a number they share, is not a match.
++ *
++ * Pure: no React, no I/O.
++ */
++import { generateQuestion, isPersonalizedBlueprint } from '../../../problemGenerator.js';
++import { statedEquations } from '../families/siblingGuard.js';
++import { workedExampleFor } from './examplePlayer.js';
++import { lineKeysOf } from './lineReading.js';
++import { ownContextOf } from '../../generation/ownContext.js';
++
++const list = (value) => (Array.isArray(value) ? value : []);
++const text = (value) => String(value ?? '');
++
++/**
++ * The lesson's questions but the one at `except`, as this student has them.
++ * `contextOf(index)` is what the screen deals a question from: its
++ * { generationKey, familyContext }. One that cannot be dealt is left out: its
++ * own screen says so.
++ */
++export const ownVersionsOf = ({ questions = [], except = -1, contextOf, studentProfile = null }) => list(questions).flatMap((question, index) => {
++  if (index === except || !question) return [];
++  if (!isPersonalizedBlueprint(question)) return [question];
++  const { generationKey, familyContext = null } = contextOf(index) || {};
++  const own = generationKey ? generateQuestion(question, generationKey, studentProfile, null, familyContext) : null;
++  return own?.prompt ? [own] : [];
++});
++
++// Relations and roots written as the equation reader reads them.
++const plain = (value) => text(value).replace(/\\leq?(?![a-z])/g, '<=').replace(/\\geq?(?![a-z])/g, '>=').replace(/\\lt(?![a-z])/g, '<').replace(/\\gt(?![a-z])/g, '>')
++  .replace(/\\sqrt\s*(?:\[(\d+)\])?/g, (_, index) => `√${index || ''}`).replace(/\\[,;: ]/g, ' ');
++// "x = 3" alone is a value, not a problem.
++const VALUE = /^[a-z](?:=|<|>|<=|>=)-?[\d./]+$/;
++const equationsIn = (value) => [...statedEquations(plain(value))].filter((key) => !VALUE.test(key));
++// A line on the plane has a y in it, or is "Graph x = 5". "3x + 5 = 20" and "x < 3" on a number line are told by what they say.
++const ON_THE_PLANE = /(?<![A-Za-z])y(?![A-Za-z])|\b(?:Graph|line)\W+x\s*=/;
++// The axes and y = x, the mirror of an inverse, are the plane's own lines, not a question's.
++const AXIS = /^(?:1\|0\|0|0\|1\|0|1\|-1\|0)$/;
++const UPRIGHT = /^1\|0\|/;
++// "Solve 3x + 8 = 29" ends at x = 7, and is not the line x = 7: an upright line is one only on the plane.
++const linesOf = (question) => {
++  const plane = ON_THE_PLANE.test(plain(question.prompt)) || question.orientation === 'vertical' || list(question.expectedConstraints).length > 0;
++  return lineKeysOf(question).filter((key) => !AXIS.test(key) && (plane || !UPRIGHT.test(key)));
++};
++const all = (some, held) => some.length > 0 && some.every((key) => held.has(key));
++
++export const exampleMatcher = (own) => {
++  const problems = list(own).map(({ answerFields, ...asked }) => {
++    const withAnswers = { ...asked, answerFields: list(answerFields) };
++    return { equations: new Set([asked.prompt, asked.equation, asked.equationLatex, asked.inequality].flatMap(equationsIn)), asked: linesOf(asked), lines: new Set(linesOf(withAnswers)) };
++  });
++  return (example) => {
++    const prompt = text(example?.prompt);
++    const equations = equationsIn(prompt);
++    const lines = ON_THE_PLANE.test(prompt) ? linesOf({ type: 'multiAnswer', prompt }) : [];
++    const held = new Set(lines);
++    return problems.some((problem) => (lines.length ? all(lines, problem.lines) || all(problem.asked, held) : all(equations, problem.equations)));
++  };
++};
++
++const NEXT_TRIES = 12;
++
++export const clearExampleFor = (question, options = {}, own = null) => {
++  const example = workedExampleFor(question, options);
++  if (!example || !list(own).length) return example;
++  const matches = exampleMatcher(own);
++  if (!matches(example)) return example;
++  // The lesson's own example would be the same at every seed: from here the built-in ones.
++  for (let turn = 1; turn <= NEXT_TRIES; turn += 1) {
++    const next = workedExampleFor(question, { ...options, seed: (Number(options.seed) || 0) + turn, lessonSupports: null, coveringExample: null });
++    if (!next) return null;
++    if (!matches(next)) return next;
++  }
++  return null;
++};
++
++/**
++ * workedExampleFor for the question on screen. The student's other questions
++ * are dealt only once an example is wanted (`playStepAlgebra`): before that the
++ * screen asks only whether there is one, and none is shown.
++ */
++export const clearExamples = ({ questions = null, question = null, studentProfile = null }) => (processed, options = {}) => {
++  const contextOf = options.playStepAlgebra === false ? null : ownContextOf(questions);
++  return clearExampleFor(processed, options, contextOf ? ownVersionsOf({ questions, except: questions.indexOf(question), contextOf, studentProfile }) : null);
++};
+diff --git a/src/platform/supports/workedExample/examplesKeepClearSwitch.js b/src/platform/supports/workedExample/examplesKeepClearSwitch.js
+new file mode 100644
+index 000000000..9cc923b1f
+--- /dev/null
++++ b/src/platform/supports/workedExample/examplesKeepClearSwitch.js
+@@ -0,0 +1,8 @@
++/*
++ * EXAMPLES_KEEP_CLEAR: a student's worked example is compared with their own
++ * versions of the lesson's other questions (clearOfOwn.js). OFF as shipped.
++ * Only the browser reads it: vite.config.js defines
++ * globalThis.__EXAMPLES_KEEP_CLEAR__ from it, so off, no line of it is in the
++ * build. tests/platform/examplesKeepClear.test.mjs holds both states.
++ */
++export const EXAMPLES_KEEP_CLEAR = false;
+diff --git a/tests/platform/examplesKeepClear.test.mjs b/tests/platform/examplesKeepClear.test.mjs
+new file mode 100644
+index 000000000..a33bade1f
+--- /dev/null
++++ b/tests/platform/examplesKeepClear.test.mjs
+@@ -0,0 +1,141 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
++import { lessonExampleContext, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
++import { clearExampleFor, clearExamples, exampleMatcher, ownVersionsOf } from '../../src/platform/supports/workedExample/clearOfOwn.js';
++import { keepOwnContext } from '../../src/platform/generation/ownContext.js';
++import { EXAMPLES_KEEP_CLEAR } from '../../src/platform/supports/workedExample/examplesKeepClearSwitch.js';
++import { generateQuestion } from '../../src/problemGenerator.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++/* A STUDENT'S WORKED EXAMPLE IS NOT ANOTHER OF THEIR OWN QUESTIONS (clearOfOwn.js). */
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const lessonOf = (file) => {
++  const lesson = compileAuthoringIntentV5(JSON.parse(read(`teacher-import-jsons/${file}`))).package;
++  return { lesson, questions: lesson.sections.flatMap((section) => section.questions.map((question) => ({ ...question, activityRole: section.role }))) };
++};
++const keyFor = (student) => (index) => ({ generationKey: `lesson|student-${student}|${index}|variant:0`, familyContext: null });
++const seenBy = ({ lesson, questions }, index, student) => {
++  const question = questions[index];
++  const context = lessonExampleContext({ questions, index, sectionRole: question.activityRole, roleOf: (entry) => entry.activityRole, lessonSupports: lesson.lessonSupports, assignmentQuestions: questions });
++  return {
++    mine: generateQuestion(question, keyFor(student)(index).generationKey),
++    own: ownVersionsOf({ questions, except: index, contextOf: keyFor(student) }),
++    options: { ...context, seed: 0 },
++  };
++};
++
++const line = (id, m, b) => ({ questionId: id, type: 'graphing2', mode: 'slopeIntercept', prompt: `Graph $y = ${m}x + ${b}$.`, line: { m, b }, activityRole: 'classwork' });
++const inequality = (id, m, b) => ({
++  questionId: id, type: 'systemsWorkspace', mode: 'inequalities', activityRole: 'classwork', prompt: `Graph $y > ${m}x + ${b}$.`, sourceConstraints: [`y > ${m}x + ${b}`], expectedConstraints: [{ m, b, relation: '>' }],
++  studentBuild: { rewrite: false, boundary: true, lineStyle: true, shading: true }, reasoning: { testPoint: false, classifyRegion: false, vertices: false }, graph: { xMin: -10, xMax: 10, yMin: -10, yMax: 10 },
++});
++const radical = { questionId: 'r', type: 'stepAlgebra', relationWorkspace: true, equation: 'sqrt(x + 4) + 2 = x', solveFor: 'x', prompt: 'Solve $\\sqrt{x + 4} + 2 = x$.', activityRole: 'classwork' };
++for (const [name, question] of [['a line', line('q', 2, 1)], ['an inequality', inequality('q', 2, 1)], ['a radical equation', radical]]) {
++  test(`${name}: an example that is another of the student's own questions gives way to the next one`, () => {
++    const options = { seed: 0, sectionRole: 'classwork' };
++    const before = workedExampleFor(question, options);
++    const asked = { questionId: 'other', type: 'multiAnswer', prompt: before.prompt.replace(/:.*$/, '.'), answerFields: [] };
++    assert.ok(exampleMatcher([asked])(before), 'control: it is that question');
++    const after = clearExampleFor(question, options, [asked]);
++    assert.ok(after && !exampleMatcher([asked])(after));
++    assert.notEqual(after.prompt, before.prompt);
++    // Two of them: the one after is passed over too.
++    const next = { ...asked, questionId: 'next', prompt: after.prompt.replace(/:.*$/, '.') };
++    const third = clearExampleFor(question, options, [asked, next]);
++    assert.ok(third && !exampleMatcher([asked, next])(third));
++  });
++}
++
++test('a question whose numbers vary is compared as this student has it', () => {
++  const question = line('q', 2, 1);
++  const options = { seed: 0, sectionRole: 'classwork' };
++  const { prompt } = workedExampleFor(question, options);
++  const [, m, sign, b] = /y = (-?\d+)x ([+-]) (\d+)/.exec(prompt);
++  // One slope, and two intercepts: the example's own, and another.
++  const start = sign === '-' ? -Number(b) : Number(b);
++  const varies = { questionId: 'v', type: 'graphing2', mode: 'slopeIntercept', activityRole: 'practice', prompt: `Graph $y = ${m}x {{b|signed}}$.`, line: { m: Number(m), b: '{{b}}' }, questionFamily: { scope: 'assignment' }, generator: { parameters: { b: { type: 'choice', values: [start, start + 1] } } } };
++  const students = Array.from({ length: 30 }, (_, student) => {
++    const own = ownVersionsOf({ questions: [question, varies], except: 0, contextOf: keyFor(student) });
++    assert.equal(own.length, 1);
++    return { mine: own[0].line.b, shown: clearExampleFor(question, options, own).prompt };
++  });
++  assert.ok(students.some(({ mine }) => mine === start) && students.some(({ mine }) => mine !== start), 'control: both are dealt');
++  for (const { mine, shown } of students) assert.equal(shown === prompt, mine !== start, `b = ${mine}: ${shown}`);
++});
++
++test('in the lesson files, an example is none of the student\'s own questions, and is there wherever it was', () => {
++  let seen = 0;
++  for (const file of ['algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json', 'algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json', 'thanksgiving-packet/Algebra1_Thanksgiving_Packet.json']) {
++    const lesson = lessonOf(file);
++    lesson.questions.forEach((question, index) => {
++      if (!['classwork', 'practice'].includes(question.activityRole)) return;
++      const { mine, own, options } = seenBy(lesson, index, 1);
++      const before = workedExampleFor(mine, options);
++      const after = clearExampleFor(mine, options, own);
++      assert.equal(Boolean(after), Boolean(before), `${file}: question ${index + 1}`);
++      if (!after) return;
++      seen += 1;
++      assert.ok(!exampleMatcher(own)(after), `${file}: question ${index + 1}`);
++    });
++  }
++  assert.ok(seen > 60, `${seen} examples`);
++});
++
++test('what matches: the same problem or line however it is written, whole; not a number they share', () => {
++  const matches = (prompt, own) => exampleMatcher([{ type: 'multiAnswer', ...own }])({ prompt, steps: [], answer: '' });
++  assert.ok(matches('Solve $3x + 5 = 20$ for $x$.', { prompt: 'Solve 3x+5=20.' }));
++  assert.ok(matches('Solve $\\sqrt{ x+1}+2 = x+1$ for $x$.', { prompt: 'Solve $\\sqrt{x + 1} + 2 = x + 1$. Check.' }));
++  assert.ok(matches('Graph the inequality $3x - y < -2$.', { prompt: 'Graph $y > 3x + 2$.' }), 'one line in two forms');
++  assert.ok(matches('Graph $y = 2x + 3$.', { prompt: 'Which line?', answerFields: [{ id: 'a', label: 'Equation', answer: 'y = 2x + 3' }] }), 'the line is an answer');
++  assert.ok(matches('Graph the system $y = 2x + 3$ and $y = -x$.', { prompt: 'Graph y = 2x + 3.' }), 'all of their question is in it');
++  assert.ok(!matches('Graph the system $y = 2x + 3$ and $y = -x$.', { prompt: 'Graph the system y = 2x + 3 and y = x + 1.' }), 'one line of two');
++  assert.ok(!matches('Solve $3x + 5 = 20$ for $x$.', { prompt: 'Solve 3x + 5 = 23.' }));
++  assert.ok(!matches('Graph x < 3 on the number line.', { prompt: 'Send x = 3 through f(x) = 2x + 1.' }), 'a number line is not the plane');
++  assert.ok(!matches('Which is a function? A: x = 1, 2 with y = 6, 6. B: x = 7.', { prompt: 'Solve 3x + 8 = 29.' }), 'a value is not an upright line');
++  assert.ok(matches('Graph $x = 3$.', { prompt: 'Graph the line x = 3.' }));
++  assert.ok(!matches('Find 20% of 60.', { prompt: 'Find 20% of 60 apples.' }), 'no equation: the player\'s own check reads those');
++});
++
++test('where every example matches, none plays; with nothing to compare, nothing changes', () => {
++  const question = { questionId: 'q', type: 'graphing2', mode: 'slopeIntercept', prompt: 'Graph $y = 2x + 1$.', line: { m: 2, b: 1 }, activityRole: 'classwork' };
++  const options = { seed: 0, sectionRole: 'classwork' };
++  const every = [3, 1, 2, 4, 5].flatMap((m) => Array.from({ length: 21 }, (_, step) => ({ type: 'graphing2', prompt: 'Graph it.', line: { m, b: step - 10 } })));
++  assert.ok(workedExampleFor(question, options));
++  assert.equal(clearExampleFor(question, options, every), null);
++  for (const none of [null, undefined, []]) assert.deepEqual(clearExampleFor(question, options, none), workedExampleFor(question, options));
++});
++
++test('a lesson\'s own example that matches gives way to a built-in one', () => {
++  const question = { questionId: 'q', type: 'stepAlgebra', equation: '3x + 5 = 20', prompt: 'Solve 3x + 5 = 20.', activityRole: 'classwork', example: 'ex' };
++  const lessonSupports = { examples: [{ id: 'ex', source: 'authored', problem: 'Solve 4x + 1 = 29.', steps: [{ show: '4x = 28' }, { show: 'x = 7' }] }] };
++  const options = { seed: 0, sectionRole: 'classwork', lessonSupports };
++  assert.equal(workedExampleFor(question, options).source, 'authored');
++  const after = clearExampleFor(question, options, [{ type: 'multiAnswer', prompt: 'Solve 4x + 1 = 29.' }]);
++  assert.equal(after.source, 'family');
++});
++
++test('off as shipped: the build is told no, and every line that uses it asks first', async () => {
++  assert.equal(EXAMPLES_KEEP_CLEAR, false);
++  const { default: config } = await import('../../vite.config.js');
++  assert.equal((await config({ command: 'build', mode: 'production' })).define['globalThis.__EXAMPLES_KEEP_CLEAR__'], 'false');
++  for (const [file, place] of [['src/QuestionEngine.jsx', 'clearExamples({'], ['src/app/student/assignmentWorkspaceView.jsx', 'keepOwnContext(questions']]) {
++    const [before, ...more] = executableSource(read(file)).split(place);
++    assert.equal(more.length, 1, `${file}: ${place}`);
++    assert.match(before.slice(-60), /globalThis\.__EXAMPLES_KEEP_CLEAR__(?: \?|\) \{)\s*$/, `${file}: ${place}`);
++  }
++});
++
++test('the question on screen is asked for with what the assignment left for its lesson, once an example is wanted', () => {
++  const question = line('q', 2, 1);
++  const options = { seed: 0, sectionRole: 'classwork' };
++  const before = workedExampleFor(question, options);
++  const questions = [question, { questionId: 'other', type: 'multiAnswer', prompt: before.prompt }];
++  const ask = (more) => clearExamples({ questions, question })(question, { ...options, ...more });
++  assert.deepEqual(ask(), before, 'nothing left for it: as today');
++  keepOwnContext(questions, keyFor(1));
++  assert.notEqual(ask({ playStepAlgebra: true }).prompt, before.prompt);
++  assert.equal(ask({ playStepAlgebra: false }).prompt, before.prompt, 'only whether there is one is asked');
++  assert.deepEqual(clearExamples({ questions: null, question })(question, options), before, 'a host that hands over no lesson');
++});
+diff --git a/tests/platform/workedExamplePlayedWhenWanted.test.mjs b/tests/platform/workedExamplePlayedWhenWanted.test.mjs
+index 2946c7b7d..b50908203 100644
+--- a/tests/platform/workedExamplePlayedWhenWanted.test.mjs
++++ b/tests/platform/workedExamplePlayedWhenWanted.test.mjs
+@@ -59,7 +59,8 @@ test('QuestionEngine plays the example only where it may open by itself, is open
+ 
+ test('the example the question renders is built with that rule, and opening it keeps it played', () => {
+   const memo = region(engine, 'const similarExample = useMemo(', '\n  );', 'the example on offer');
+-  assert.match(memo, /workedExampleFor\(processedQuestion, \{[\s\S]*playStepAlgebra: playStepAlgebraExample,\s*\}\)/);
++  // Built by workedExampleFor, or by clearExamples, which asks it (EXAMPLES_KEEP_CLEAR): the same options either way.
++  assert.match(memo, /\(globalThis\.__EXAMPLES_KEEP_CLEAR__ \? clearExamples\([^\n]*\) : workedExampleFor\)\(processedQuestion, \{[\s\S]*playStepAlgebra: playStepAlgebraExample,\s*\}\)/);
+   assert.match(memo, /\[[^\]]*\bplayStepAlgebraExample\b[^\]]*\],?$/m, 'rebuilt when the rule changes');
+   const open = region(engine, 'const openSimilarExample = () => {', '\n  };', 'the student opens it');
+   assert.match(open, /setExampleReplayFor\(processedQuestion\);\s*setSimilarOpen\(true\);/);
+diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
+index 88bc17436..471b5926f 100644
+--- a/tests/platform/workedExamplePlayer.test.mjs
++++ b/tests/platform/workedExamplePlayer.test.mjs
+@@ -143,7 +143,7 @@ test('where the section shows no example, QuestionEngine builds none and draws n
+   assert.match(rule, /hintsAllowed: hintControlAllowed,/);
+   // The example is built only where the rule offers it; every control reads it.
+   const built = region(engine, 'const similarExample = useMemo(', ');', 'the example');
+-  assert.match(built, /\(\) => \(exampleRule\.offered \? workedExampleFor\(processedQuestion, \{[\s\S]*\}\) : null\)/);
++  assert.match(built, /\(\) => \(exampleRule\.offered \? \(globalThis\.__EXAMPLES_KEEP_CLEAR__ \? clearExamples\([^\n]*\) : workedExampleFor\)\(processedQuestion, \{[\s\S]*\}\) : null\)/);
+   assert.match(engine, /const similarOffered = Boolean\(similarExample && !similarOpen && !locked\);/);
+   assert.match(region(engine, 'const openSimilarExample = () => {', '};', 'opening on request'), /if \(!similarExample\) return;/);
+   // The panel is handed that example, whole or faded (WE-C): no example, nothing to fade, nothing handed over.
+diff --git a/vite.config.js b/vite.config.js
+index c62ee57fe..58b3c36e6 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -19,6 +19,7 @@ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownS
+ import { CURRENT_DISTRICT_ID } from './functions/shared/districtProfileData.mjs'
+ import { SCREENS_FOLLOW_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { NOTES_FIXED_EXAMPLE } from './src/platform/supports/workedExample/fixedExampleSwitch.js'
++import { EXAMPLES_KEEP_CLEAR } from './src/platform/supports/workedExample/examplesKeepClearSwitch.js'
+ import { CURRENT_DISTRICT_ID as SCREENS_DISTRICT } from './functions/shared/districtProfileData.mjs'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+@@ -117,6 +118,8 @@ export default defineConfig(() => {
+       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
+       // One example for everyone, clear of every version (src/platform/supports/workedExample/fixedExampleSwitch.js), OFF as shipped.
+       'globalThis.__NOTES_FIXED_EXAMPLE__': JSON.stringify(NOTES_FIXED_EXAMPLE),
++      // A student's worked example is compared with their own other questions (examplesKeepClearSwitch.js), OFF as shipped: folded out.
++      'globalThis.__EXAMPLES_KEEP_CLEAR__': JSON.stringify(EXAMPLES_KEEP_CLEAR),
+       // The rules on a lesson, and points off for late days (the same module), both OFF as shipped: folded out.
+       'globalThis.__LESSON_RULES__': JSON.stringify(LESSON_RULES),
+       'globalThis.__LATE_POINTS__': JSON.stringify(LATE_POINTS),
