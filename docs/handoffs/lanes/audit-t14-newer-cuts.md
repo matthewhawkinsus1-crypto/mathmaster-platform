@@ -2,6 +2,28 @@
 
 By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
 
+## The cut of the evening (01c, 02, 03)
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 01c, on 01b | `bde20251f905` | `52720b9c1d95` | **TAKE** |
+| 02 | `da8b71079e47` | `87749880ceda` | **TAKE WITH CHANGES.** The two asked for before are in. Three more and one limit to write down, all by message |
+| 03 | `16ce62bae610` | `605638ae9a13` | **WAITS FOR 02.** It uses the same comparison; nothing against its own lines so far |
+
+| What ran | Result |
+| --- | --- |
+| Hashes; every tree rebuilt from the files | equal to the lane's |
+| Every changed line of 01c and of the comparison in 02 | read |
+| Built site, switches off: base, 01c and the end tree | 745 files each, byte for byte the same |
+| Breaks by my own hand in 01c | 5: 4 caught. The other only reads the same words twice |
+| Near tests: on 01c; on the end tree | 29 of 29; the two new test files 29 of 29; nothing skipped |
+| 02 and 03, my own matcher over all 55 lesson files, and my own count over 60 made-up students in two of them | went by message |
+| Lint on the end tree; switch ledger from `9c9f13f819e7` in one step, 01c and the end tree | 0 errors; 0; 0 |
+
+**Not run by me on this cut:** breaks of 02 and 03 (they wait for the next cut), the whole suite and `tests/tools` (the lane has them), a browser. The lane reports its own look on the sealed rig with the switch on.
+
+## The cut before
+
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
 | 01 | `6eb687277e71` | `6e849c67fbe9` | TAKE, given earlier by another auditor. Not read again |
@@ -11,7 +33,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 
 Base: `ad2e1ba374aa` with the trial line as on the lane's branch, tree `49ded93b210f`.
 
-## What ran
+### What ran
 
 | What | Result |
 | --- | --- |
@@ -28,6 +50,6 @@ Base: `ad2e1ba374aa` with the trial line as on the lane's branch, tree `49ded93b
 | Switch ledger from `9c9f13f819e7` in one step, for 01b and for the end tree | 0; 0 |
 | Private words, model names, skipped or loosened tests | none. Two older assertions were rewritten in 02 for the new line; my breaks of what they guard are caught |
 
-## What did not run
+### What did not run
 
 The whole platform suite and `tests/tools` (the lane is running them), CI's browser jobs, the emulator suites (nothing under `functions/` is changed), and the sealed rig: **nobody has looked at 02 or 03 in a browser with the switch on.** That is owed on the next cut, before the switch is turned on.
