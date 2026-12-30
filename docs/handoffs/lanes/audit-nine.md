@@ -33,6 +33,19 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher view, the new view as the standard, joined after the visitor set: DO NOT TAKE this cut
+
+`d2111727114e`, tree `131287eeba2d`, at `c997f0d6e`. The trees match: track 3's full end `9273dc6bcb06`, then A to E `d28eabf7acee`, all built from the files. But it is not `7f9f89c876b2`, the cut I took. It was joined from an earlier one, so three things I had asked for are missing:
+
+1. **"Classic view" does nothing on the first press when the browser cannot save** (storage full or blocked). The new view stays; a second press works. Seen twice out of twice. The taken cut cures this.
+2. **The two tests that hold that cure,** one platform test and the `unsaved` browser journey.
+3. **The change to the real-rules test school.** Without it a CI journey goes red: `test:new-class-browser:emulator` exits 0 before this patch, 1 with it, and 0 again with the change put back.
+
+- **The cure is small.** The missing parts of the preference file, the platform test and the test school go on this base cleanly, and the 27 tests in that test file pass. The journey, the notes page and the ledger records are left to join by hand.
+- **What is there is right:** the join in `TeacherWorkspace.jsx` is one comment beside the district administrator's line, as the lane says.
+- **Not run:** ledger, lint and the related tests, as the cut has to change.
+- A to E stand as taken. `7f9f89c876b2` stands as taken on its own base.
+
 ## Live Challenge, a No clock game pays nothing for speed: TAKE, and it waits for the owner's yes (Q763)
 
 **The cut to take is now `6c7c7cdb7820`, tree `f905f3683b09`, at `1b2b9eb75753`: TAKE.** It is the cut below plus the one test I suggested, and nothing else. The test passes, 13 of 13 in its file, and the fifth fault now turns it red. The ledger and lint pass. The lane reports the owner's yes to Q763; I have not seen it myself.
