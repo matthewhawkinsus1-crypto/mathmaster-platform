@@ -109,8 +109,9 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 - On `2a98bc1cfdc7`, running now: the guide's walk and lane 1c's check once more, because lane 1b's patches change the made-up school they run on; then CI's four browser jobs that open a screen of 1 to 3.
 - Lane 1b's 27 browser jobs, on its own end tree.
-- DS1, the student guide's words: the owner said yes, with one point about the teacher's name on its sign-in card. If lane 1c sends a patch for it, the end moves and the suite is run again there.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
+
+DS1, the student guide's words: the owner said yes. His one point, the teacher's name on its sign-in card, is ruled right as it is (lanes lead's board, 23:38 UTC, 29 December): no patch comes, and `2a98bc1cfdc7` stays the end.
 
 ## Before the switch is turned on
 
