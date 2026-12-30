@@ -165,6 +165,26 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:12 UTC: track 11: T11-1 and T11-2 cut again so each alone adds nothing; a WORKFLOW patch and owner question T11-W; track 10 patch 5 cut again, B3 reworded
+
+**Track 11**, `claude/track-lightweight` at `17db5b775`; README rewritten; all on the fourth step's end `c6e8e9b791d1`. Nothing applied. NOT READY (suites restarted at 18:11, about an hour each; the audit must read the two re-cuts).
+
+| | sha256 (first 12) | `measure.mjs`, sign-in / student Home / teacher Home |
+| --- | --- | --- |
+| the base | | 133,820 / 629,041 / 758,579 |
+| T11-1 alone | `81fbe35eb469` (VOID: `8441bbf00ff3`) | 0 / 0 / -17 |
+| T11-2 alone | `7e0fb96c00f8` (VOID: `d89cbb1c6a32`) | 0 / +1 / -9 (the lane: the 1 is other files' names inside the student's files, not code; the auditor is asked to check it as audit two checked row 85's) |
+| T11-5 alone | `1d78db5434d2` (unchanged) | -515 / -24,507 / -22,985 |
+| the three together | | 133,305 / 604,534 / 735,567 |
+
+So my 17:5x ruling "T11-1 and T11-2 only with or after T11-5" is no longer needed if the audit confirms these figures: each may land by itself. Really fetched in 30 s on teacher Home: 2,363,870 today, 1,102,293 with the three (T11-2 gives back 18 KB of its saving for this). First opening of Assignments, measured again, median of 3: 0.58 to 1.6 s at 10 Mbit, 1.1 to 4.7 s on the slow line.
+
+To add under the owner's T11-1: asking a student to present while the teacher's own device is offline says at once "This device is offline. The Spotlight shows when it is back online."; today that sentence comes only later.
+
+WORKFLOW patch, NOT APPLIED: `a38f7bafaeed`, on the three together, end tree `1df3f68814c8`. **T11-W (owner):** May CI also check, in the app as it is really built, that a student can never type before the answer-keeping code is there, and that late code arrives when a teacher needs it? It is a new job of its own of about six and a half minutes, beside the others, so no existing job gets longer. Recommendation: yes, with the three patches; it needs all of them. Measured on the rig: 3 of 3 pass in 6 min 29 s; GitHub has not run it.
+
+**Track 10**, `claude/lane-safari-firefox-new-views` at `b7c1e2713`: patch 5 cut again: sha256 `023bc712fbe090c133456754d9e8d6d46a6515af46d366e01f6a6b96876ae32e` (`8e6ae5708368` is void), tree `c12198f5c595` on file 2; the five end at `8b70ba2daaa6`, ledger 0. The space now follows the button: 12 px wherever it has dropped under the title, 0 wherever it has not, at 23 widths, both views, two text sizes. Near platform tests 6,151 of 6,151 on the five (5's first cut), 126 of 126 on what reads Contacts with this one. **B3 (owner), reworded:** On a phone or in a narrow window, may there be a small space between "Export all contact history" and the buttons under it, which it touches today? Nothing changes where it stands beside the title. Recommendation: yes.
+
 ## 30 December 2026, 18:10 UTC: the company's own sign-in: both patches cut again and back with the auditor
 
 `slice-patches/company-sign-in/`. NOT READY until the audit's word.
