@@ -38,11 +38,24 @@ Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc
 | `23-INSPECT-A-RIGHT-ANSWER` | `f04cafcb7f0f7b30013cb7169d1883f516554ee9a61031c005d101303c22c9f0` | `c31f09d596a5` | Grab the Graph lane 1b, unchanged; audit eight TAKE | nothing |
 | `24-GRAB-THE-GRAPH` | `cfa930dbaf9b9be4cbda844cba0eeae09d55c3d1feda459921ac9b1274899645` | `57bdba7740c9` | Grab the Graph lane, its cut of 1c for this trial, switch off; Q718; audit eight TAKE on 1c `f6006b38bc59`, whose added and removed lines are the same | nothing |
 | `25-GRAB-THE-GRAPH-LEDGER-JOIN` | `b9f0f820fed8f6a98b3b70bef7e2b6a6f8cf814aec8020bd424e61ddb963fcc4` | `139103f9221c` | Grab the Graph lane 1d, records only, unchanged; audit eight TAKE | nothing |
-| `26-RULES-ONLY-past-classes-and-sign-in-off` | `e94e3c519ccf5a6d053cf55c9292d8999e008880cbce194929879ba782d8a082` | `99504ba34c5c` | teacher view lane 1b, unchanged; audit nine TAKE. **A rules change: the yes for a rules release is the owner's, and is not given yet** | nothing |
-| `27-past-classes-and-sign-in-off-on-the-screens` | `5bf8177201354e30c2ef17a298f17d31530afe2bf5c6ff5f2e54a733001bc8b1` | `710af0062ed4` | teacher view lane 1, unchanged; Q719; audit nine TAKE, **only once 26's rules are live** | nothing |
-| `28-Row-48-settling-in` | `d6947591edab7637e2f2962e6f869edaf930bac2b00b5585fb57e7e567cdc75f` | `9dd0e1f5f0f8` | teacher view lane, its cut for this trial; Q347, Q720; audit nine TAKE on `7da88a0e5f42`, the same lines but for the ledger's | nothing |
-| `29-Row-33-page-fills-the-window` | `53c2cd8a630eb5148ef8f8ba9b112ec0c19e247ca129bcb616b63580ec0000e6` | `afd6f0a798cd` | teacher view lane, its cut for this trial; Q347; audit nine TAKE on `1c3842acc98d`, the same lines but for the ledger's | nothing |
-| `30-Ledger-joined-record-for-28` | `343b908d815509c257dbc05b80fa480866fd54f18bc2825d7d44485f584b1ee6` | `e21e3ed601f7` | this lane's, records only | one record |
+| `28-Row-48-settling-in` | `d6947591edab7637e2f2962e6f869edaf930bac2b00b5585fb57e7e567cdc75f` | `1571d5518863` | teacher view lane, its cut for this trial; Q347, Q720; audit nine TAKE on `7da88a0e5f42`, the same lines but for the ledger's | nothing |
+| `29-Row-33-page-fills-the-window` | `53c2cd8a630eb5148ef8f8ba9b112ec0c19e247ca129bcb616b63580ec0000e6` | `52de80ed1bfb` | teacher view lane, its cut for this trial; Q347; audit nine TAKE on `1c3842acc98d`, the same lines but for the ledger's | nothing |
+| `30-Ledger-joined-record-for-28` | `343b908d815509c257dbc05b80fa480866fd54f18bc2825d7d44485f584b1ee6` | `02221e7f2fed` | this lane's, records only | one record |
+| `31-REGRESSION-CALCULATOR-Y-COLUMN` | `3368213ac924bf213ac579040765fe90bae62dab53cb7778e7211f156370cf5e` | `7035e7465773` | demo school administrator lane 01, unchanged; the integrator's word; audit six TAKE (its page names trees, not sums: this file gives `f1df8339e5ce` on `7e54fc738`, as there) | nothing |
+| `32-SUPPORT-STATUS-LABEL` | `0811aa1ef24cde545a81de26dd38e8cdd539debf74c55e5e883ea6131a7df672` | `cf29e8ada983` | the same lane's 02, unchanged; the integrator's word; audit six TAKE (`db79e879d1e8`, as there) | nothing |
+
+18 does not go on the line without the records lane's second part (Q725).
+
+**A pair kept OFF the line: `pair-off-the-line/`.** They apply after 32.
+
+| # | sha256 | Tree after 32 | From |
+| --- | --- | --- | --- |
+| `26-RULES-ONLY-past-classes-and-sign-in-off` | `e94e3c519ccf5a6d053cf55c9292d8999e008880cbce194929879ba782d8a082` | `ba4024c3590d` | teacher view lane 1b, unchanged; audit nine TAKE; changes `firestore.rules` |
+| `27-past-classes-and-sign-in-off-on-the-screens` | `5bf8177201354e30c2ef17a298f17d31530afe2bf5c6ff5f2e54a733001bc8b1` | `b8f57b0f8e47` | teacher view lane 1, unchanged; Q719; audit nine TAKE |
+
+- **27 must never ship before 26's rules are live.** 27 trusts two things on a roster row that only 26 stops a browser from writing.
+- **Which release:** not releases 1, 2 or 3 of this line, nor the piece after 2: none of them changes `firestore.rules`. 26 goes in a rules release of its own,
+  the first after them for which the integrator has the owner's yes for the rules, by number. 27 goes in the website release after that, once the live rules are read back.
 
 **Left out:** first day 05 to 07 (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; they are cut again); track 3 (cut again after them);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,

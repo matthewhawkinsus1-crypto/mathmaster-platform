@@ -1,0 +1,45 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SupportProfileEditor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SupportProfileEditor.jsx.json
+new file mode 100644
+index 000000000..a2849d010
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/SupportProfileEditor.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"79e0a44db03f3dd8","at":"+420","box":"d","what":"A choice in the Status box keeps its circle beside its words"},
++{"key":"79e0a44db03f3dd8#2","at":"+423","box":"d","what":"A choice in the Status box keeps its circle beside its words"}
++]
+diff --git a/src/components/teacher/SupportProfileEditor.jsx b/src/components/teacher/SupportProfileEditor.jsx
+index 31caad8f2..adf7f097a 100644
+--- a/src/components/teacher/SupportProfileEditor.jsx
++++ b/src/components/teacher/SupportProfileEditor.jsx
+@@ -417,10 +417,10 @@ export default function SupportProfileEditor({
+             </label>
+             <fieldset className="se-fieldset">
+               <legend>Status</legend>
+-              <label className="tw-row" style={{ gap: 6 }}>
++              <label className="tw-row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+                 <input type="radio" name={`status-${studentId}`} checked={draft.status !== 'inactive'} onChange={() => setDraft((current) => ({ ...current, status: 'active' }))} /> Supports on
+               </label>
+-              <label className="tw-row" style={{ gap: 6 }}>
++              <label className="tw-row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+                 <input type="radio" name={`status-${studentId}`} checked={draft.status === 'inactive'} onChange={() => setDraft((current) => ({ ...current, status: 'inactive' }))} /> End supports from this date
+               </label>
+             </fieldset>
+diff --git a/tests/platform/supportProfileEditor.test.mjs b/tests/platform/supportProfileEditor.test.mjs
+index f450cbcef..3533c2d42 100644
+--- a/tests/platform/supportProfileEditor.test.mjs
++++ b/tests/platform/supportProfileEditor.test.mjs
+@@ -99,3 +99,13 @@ test('the only client writer of grades.profile is the revision store', () => {
+   assert.match(roster, /<SupportProfileEditor student=\{selected\} teacherEmail=\{teacherEmail\} onSaved=\{onSupportProfileSaved\} \/>/);
+   assert.match(roster, /import SupportProfileEditor from '\.\/SupportProfileEditor\.jsx';/);
+ });
++
++test('a choice in the Status box keeps its circle beside its words', () => {
++  // A row wraps as shipped (teacherWorkspace.css .tw-row): in this narrow box "End supports from this date" fell to the
++  // line under its circle, and the circle stood alone.
++  const editor = executableSource(readFileSync(new URL('../../src/components/teacher/SupportProfileEditor.jsx', import.meta.url), 'utf8'));
++  const status = region(editor, '<legend>Status</legend>', '</fieldset>', 'the Status box');
++  const choices = status.match(/<label [^\n]*/g);
++  assert.equal(choices.length, 2);
++  for (const choice of choices) assert.match(choice, /flexWrap: 'nowrap'/);
++});
