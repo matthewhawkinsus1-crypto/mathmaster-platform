@@ -15,12 +15,12 @@ index 5c2ccd0ac..d93aeb885 100644
    # Student pass 3's drivers, continued (see pass3-student-screens).
    pass3-student-screens-2:
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 6702bde03..56fd13de2 100644
+index 7debd1ab4..99b82d889 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -161,7 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
- | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+@@ -163,7 +163,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | on (R4: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R3) | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is on as shipped (R4)", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
 -| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
 +| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
@@ -56,21 +56,23 @@ index a0894ebac..69af4c5f7 100644
 +- **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
 +  builds).
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 61c9a1dce..900edf21d 100644
+index 676ac2703..5dbeaa754 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -16,9 +16,11 @@
- {"key":"49e0164a9e7abef7","at":"+153","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+@@ -23,11 +23,13 @@
+ {"key":"49fdee3f01091f7b","at":"+3642","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
 +{"key":"4efb64e21ceaf064","at":"+4506","box":"b","what":"Slice 2b: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
  {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"57c9004033056e10","at":"+2654,2","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
  {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
  {"key":"61402dc61b05c98a","at":"+317","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"683e4ca5a0ac636a","at":"+3713","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 +{"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
  {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
- {"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"6efcaa40c3d5dab7","at":"+2643,3","box":"d","what":"a refused support record is told apart from one already saved: logged, sent once more, asked again at the next opening; a student sees nothing new (notes/support-record-refused.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 index dca2a7b6c..4659417ce 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
@@ -202,10 +204,10 @@ index 000000000..02ef1d4e9
 +{"key":"87cada89a7912da4","at":"+1,105 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 56ee2e975..7501741a1 100644
+index 6e976599c..ebf7d7866 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -325,6 +325,9 @@ export const CI_AREAS = {
+@@ -326,6 +326,9 @@ export const CI_AREAS = {
      'tests/browser/newStudentViewQuestion.mjs',
      'tests/browser/teacherWorkflow/questionFormatsLesson.js',
      'tests/browser/newStudentViewFrame.mjs',
@@ -216,10 +218,10 @@ index 56ee2e975..7501741a1 100644
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
      'functions/shared/**',
 diff --git a/src/App.jsx b/src/App.jsx
-index 6953d3786..f9e5d1fd9 100644
+index b51b4a2f1..890dce2f9 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -3941,7 +3941,7 @@ function App() {
+@@ -3963,7 +3963,7 @@ function App() {
    // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): this
    // render's routes for its frame, set on this render's shell. Off, the build
    // folds the statement away whole.
@@ -228,7 +230,7 @@ index 6953d3786..f9e5d1fd9 100644
    const [renderAssignmentWorkspace] = createAssignmentWorkspaceView(
      user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
      activeClassroomSectionKey, setActiveClassroomSectionKey, setActiveView, setTeacherTab, liveTeachingSession,
-@@ -4521,6 +4521,7 @@ function App() {
+@@ -4543,6 +4543,7 @@ function App() {
                return startAssignment(way.assignmentId, 0, { origin: NAV_LEVEL.GRADES });
              }}
              whatChangedPanel={renderWhatChangedPanel(false)}
@@ -1629,7 +1631,7 @@ index 000000000..c3f865f86
 +  return { gradeCenter, recoveryOpportunities, waysToRaise, studentId: STUDENT_ID, teamsGrades: { status: 'ready', grades: normalizeMyTeamsGrades(buildMyTeamsGradesFixture()), reason: null }, hidden };
 +};
 diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
-index 1bde76489..83bcf04ae 100644
+index e511c9387..1a8b87b3e 100644
 --- a/tests/platform/newStudentViewFold.test.mjs
 +++ b/tests/platform/newStudentViewFold.test.mjs
 @@ -55,7 +55,7 @@ const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && stu
@@ -1657,10 +1659,10 @@ index 1bde76489..83bcf04ae 100644
      .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
 -  assert.deepEqual(mentions, [APP_STATEMENT, APP_SCREEN_LINES[0], APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
 +  assert.deepEqual(mentions, [APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
-   assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
- });
- 
-@@ -202,7 +205,7 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
+   // 37 arguments: today's 36 and R4's studentAssignmentsLoadProblem (the student's "could not load" line, shown
+   // only behind QUERIES_ASK_BY_DISTRICT, on as shipped since R4). None of them is the new view's.
+   assert.equal(made.init.arguments.length, 37, 'createStudentShellViews is called with today\'s arguments and R4\'s studentAssignmentsLoadProblem only (V1, a folded extra argument, left `,void 0)` in the build)');
+@@ -207,7 +210,7 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
      if (imports) newScreens.push(node.source.value);
      if ((imports || uses) && !inFoldedIf(parents, node)) outside.push(squash(source.slice(node.start, node.end)));
    });
@@ -1670,7 +1672,7 @@ index 1bde76489..83bcf04ae 100644
    // The one file imported statically for it runs nothing at the top level, and brings only what the slot already brings.
    const mount = parseAst(raw('src/app/student/next/studentNextScreen.js'), { lang: 'js', sourceType: 'module' });
 diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
-index 00e708703..b54950b63 100644
+index 9186017b6..84393ac07 100644
 --- a/tests/platform/newStudentViewFrameRoutes.test.mjs
 +++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
 @@ -84,7 +84,7 @@ const appStatement = () => {
@@ -1682,7 +1684,7 @@ index 00e708703..b54950b63 100644
    const run = new Function('renderStudentIdentityShell', ...names, line);
    return (shell, routes) => run(shell, ...names.map((name) => routes[name]));
  };
-@@ -162,7 +162,7 @@ test('each render makes its own shell, and App\'s statement puts this render\'s
+@@ -163,7 +163,7 @@ test('each render makes its own shell, and App\'s statement puts this render\'s
      assert.equal(frameB.routes.navigateStudent, second.navigateStudent);
      assert.equal(frameA.support.largeText, true);
      assert.equal(frameB.support.largeText, false, 'each render\'s frame is its own student\'s');
@@ -1691,7 +1693,7 @@ index 00e708703..b54950b63 100644
    }, { optedIn: ['910004', '910005'] });
  });
  
-@@ -381,6 +381,68 @@ test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the li
+@@ -382,6 +382,68 @@ test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the li
    }, { wide: true });
  });
  

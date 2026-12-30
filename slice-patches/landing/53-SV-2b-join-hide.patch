@@ -257,10 +257,10 @@ index 1c90f581e..6483cf49c 100644
  .svn-live .svn-muted { color: var(--mm-warning-text); }
  .svn-live .svn-live__title { font-size: calc(16 * var(--mm-px)); }
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index d44e36ab1..56a3b01f1 100644
+index d44e36ab1..2fdce4d11 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
-@@ -264,8 +264,29 @@ const estimate = async () => {
+@@ -264,8 +264,34 @@ const estimate = async () => {
    await context.close();
  };
  
@@ -270,6 +270,11 @@ index d44e36ab1..56a3b01f1 100644
 +  const { page, context } = view;
 +  const numbers = async () => (await page.locator('[data-next-grade="number"], [data-next-home-grade]').allInnerTexts()).filter((text) => /\d/.test(text));
 +  await page.waitForSelector('[data-next-home-grade]');
++  const corner = await page.locator('[data-next-hide]').evaluate((button) => {
++    const [card, box] = [button.closest('.svn-glance'), button].map((node) => node.getBoundingClientRect());
++    return { top: Math.round(box.top - card.top), right: Math.round(card.right - box.right) };
++  });
++  check('"Hide" is in the top corner of the grade\'s card', corner.top >= 8 && corner.top <= 14 && corner.right >= 8 && corner.right <= 14, JSON.stringify(corner));
 +  const before = (await numbers()).length;
 +  await page.getByRole('button', { name: 'Hide grade' }).press('Enter');
 +  check('Hide grade on a phone\'s Home hides every number there', before > 0 && (await numbers()).length === 0 && await page.getByRole('button', { name: 'Show grade' }).count() === 1, `${before} before`);
@@ -340,10 +345,10 @@ index 492ec6598..3ff5fad4a 100644
    await drawn({ whatChangedUnseenCount: 2, whatChangedPanel: React.createElement('h2', { id: 'mm-what-changed-heading', tabIndex: -1 }, 'What changed') }, async ({ container, press }) => {
      const [button] = find(container, 'data-next-updates');
 diff --git a/tests/platform/studentNextScreens.test.mjs b/tests/platform/studentNextScreens.test.mjs
-index d787ca1fd..60ff58c80 100644
+index 8abd632bc..cc12d5362 100644
 --- a/tests/platform/studentNextScreens.test.mjs
 +++ b/tests/platform/studentNextScreens.test.mjs
-@@ -56,6 +56,11 @@ const mounted = async (run, { phone = false } = {}) => {
+@@ -61,6 +61,11 @@ const mounted = async (run, { phone = false } = {}) => {
  };
  const load = async (name) => (await server.ssrLoadModule(`/src/components/student/next/${name}.jsx`)).default;
  const week = buildScreens();
@@ -355,7 +360,7 @@ index d787ca1fd..60ff58c80 100644
  const nextFor = (held = 1) => {
    const asked = [];
    return {
-@@ -133,10 +138,29 @@ test('the assignment page: Continue lands on the "Today" rule\'s question, and h
+@@ -138,10 +143,29 @@ test('the assignment page: Continue lands on the "Today" rule\'s question, and h
        assert.deepEqual(calls, [['actionable', 1]]);
        const { displayGrade } = props.entry;
        assert.ok(container.textContent.includes(`${displayGrade}%`));
@@ -386,7 +391,7 @@ index d787ca1fd..60ff58c80 100644
      }, { phone });
    }
  });
-@@ -151,13 +175,15 @@ test('while the teacher holds the grade no score is on the page, hidden or shown
+@@ -156,13 +180,15 @@ test('while the teacher holds the grade no score is on the page, hidden or shown
    for (const phone of [false, true]) {
      for (const gradesHidden of [false, true]) {
        await mounted(async ({ container, draw }) => {
