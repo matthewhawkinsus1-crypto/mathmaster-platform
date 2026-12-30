@@ -6,6 +6,8 @@ It is the lesson with patch 10 of `slice-patches/track-first-day/`: the standard
 
 Seven questions have numbers that change. In Practice and the exit ticket each student gets their own; in Classwork the whole class gets the same ones. Three examples of each are shown.
 
+"If stuck" is one quick question, "Let’s back up". After two misses it is put to a student with inclusion supports, not to everyone. Hints open one at a time, one more after each try.
+
 ## Warm-Up: What makes an equation true?
 
 6 minutes. 3 tries, hints allowed, answers checked at once.
@@ -136,6 +138,8 @@ Solve 3x + 10 = 43, then check your answer.
 
 Hints: (1) What was done to the variable last? Undo that first. (2) Whatever you do to one side, do to the other side too. (3) Put your answer back into the equation to check it.
 
+If stuck (made by MathMaster from the numbers, not written in the lesson; here for the first example): Let’s back up. In 3x + 10 = 43, which move comes first? *Subtract 10 from both sides; Divide both sides by 3.* **Answer:** Subtract 10 from both sides
+
 The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
 
 ### Question 8
@@ -152,6 +156,8 @@ Solve 6x - 6 = -24. Watch the signs.
 
 Hints: (1) What was done to the variable last? Undo that first. (2) Whatever you do to one side, do to the other side too. (3) Put your answer back into the equation to check it.
 
+If stuck (made by MathMaster from the numbers, not written in the lesson; here for the first example): Let’s back up. In 6x - 6 = -24, which move comes first? *Add 6 to both sides; Divide both sides by 6.* **Answer:** Add 6 to both sides
+
 The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
 
 ### Question 9
@@ -167,6 +173,8 @@ Solve 4(x + 3) = 16.
 - 6(x + 2) = 60 **Answer:** x = 8
 
 Hints: (1) The number outside the parentheses multiplies everything inside. (2) You can multiply it through, or divide both sides by it first. (3) Put your answer back into the equation to check it.
+
+If stuck (made by MathMaster from the numbers, not written in the lesson; here for the first example): Let’s back up. In 4(x + 3) = 16, which move comes first? *Subtract 3 from both sides; Distribute 4 to each term inside the parentheses.* **Answer:** Distribute 4 to each term inside the parentheses
 
 The worked answer, afterwards: The number outside the parentheses multiplies everything inside. Multiply it by each term, or divide both sides by it first. Both ways work. Undo the adding or subtracting that is left, then get the variable alone. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Multiplying only the first term inside the parentheses.
 

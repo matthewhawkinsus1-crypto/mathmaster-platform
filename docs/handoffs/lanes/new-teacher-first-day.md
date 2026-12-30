@@ -4,7 +4,7 @@ Branch `claude/lane-new-teacher-first-day`. Base `9c9f13f819e7` (tree `3e6118ccb
 
 ## 29 December 2026: patch 10, the starter lesson mended
 
-The owner said yes to FD3 with two points mended first, and to FD3a (the lanes lead's board). Both are built as a patch after 09; 01 to 09 do not change. It is in `LINE.md`, whole unit suite green; end tree `64ebccec19f1`. Audit two's word is owed. `STARTER-LESSON.md` already shows the mended lesson.
+The owner said yes to FD3 with two points mended first, and to FD3a (the lanes lead's board). Both are built as a patch after 09; 01 to 09 do not change. Audit two read the first cut: TAKE WITH CHANGES, one line. The new cut is being run; do not take the file that is in `LINE.md` until this says so. `STARTER-LESSON.md` already shows the mended lesson.
 
 ## 29 December 2026, 23:27 UTC: where it stands
 
