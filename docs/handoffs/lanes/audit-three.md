@@ -2,6 +2,12 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 05:48 UTC: track 4, patches 02, 03 and 02w: nothing more owed
+
+`claude/track-lightweight` at `7ea4e1e64`, base `c7d76ab2144f`. The files are the bytes I took in the entries below: `02` `2368440f5650`, `03` `eb2c59e98655`, `02w` `c2d626d6b960`, on `01c` `4dcbc1ef23ad` and `01b` `5068f4ac7e55`. **Each TAKE stands.**
+
+The runs I named as the lane's are reported by it, not run by me. The whole unit suite, with 0 fail and 2 skipped each time: 25,337 tests on `0506440c165d` (02), 25,339 on `1e8ef2215cbe` (03), 25,339 on `7b1d801d2671` (02w on both). On each, `tests/tools` 2,165 of 2,165, lint, the Firebase build and the first-load budget exit 0. GitHub itself has not run the new job.
+
 ## 30 December 2026, 04:49 UTC: track 3, step 2, four small ones on the Library and Assignments: 01 and 03 CONFIRMED, 02 TAKE once the owner says yes, 04 TAKE
 
 **Covers:** `slice-patches/track-sleek-look-step-2/`, `claude/lane-polish-fixes-assignments-library` at `d88a7b1a09`. I built the ground from the base `c7d76ab2144f`: track 2's 01 to 07 (`963fba04c65b`), then 0001 to 0103 of `track-sleek-look/`, which gives the lane's `2d06479e6cf5`. Every tree below is the lane's. Ledger from the base in one step 0 after each.
