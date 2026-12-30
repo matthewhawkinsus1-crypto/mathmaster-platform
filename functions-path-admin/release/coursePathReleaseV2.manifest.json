@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-65a44afd38ab611f",
-  "contentHash": "65a44afd38ab611f17abf0622382ace868bfa134d51f820dfb00b665b1c49482",
+  "releaseId": "course-path-v2-e92b856a1bb2b5d6",
+  "contentHash": "e92b856a1bb2b5d63c07881b06b8a131f8ba83720423ff0f9389dff2dd0191c7",
   "questionCount": 1178,
   "courses": [
     "grade6",
@@ -24,14 +24,14 @@
     {
       "courseId": "grade6",
       "file": "grade6_pathQuestionBank_seed.json",
-      "sha256": "083f82f02bbd6b02362e6209f80b3b45213eff0527019ebf47400606c37be06f",
-      "bytes": 485116
+      "sha256": "6fea8c7945be5281ed714f8b270892d62b900da94d5989accdb815b519438913",
+      "bytes": 486584
     },
     {
       "courseId": "grade7",
       "file": "grade7_pathQuestionBank_seed.json",
-      "sha256": "720f1f95210565c5ab4a17c9978385d41df3121aaf62a70034158c0b2368a3f6",
-      "bytes": 445869
+      "sha256": "0d81783fb3066274467ceb626581a84c0e1255d1e918d29a890056aac86f3ef4",
+      "bytes": 446092
     },
     {
       "courseId": "grade8",
@@ -4222,7 +4222,7 @@
       "id": "mm_gen_6_6_4B_compare-unit-rates",
       "familyId": "mathmaster:6.4B:gen-compare-unit-rates",
       "courseId": "grade6",
-      "contentHash": "91bd64bb3f3465ad71929cba17fea5b21ae48469821730bebfee8edbdf5050dc",
+      "contentHash": "10183fc809526c3987e239763d7dfca00639e58a32d5a8e6ab37036f0bbdef78",
       "samples": 12
     },
     {
@@ -5307,7 +5307,7 @@
       "id": "mm_gen_7_7_11B_candidate-table",
       "familyId": "mathmaster:7.11B:gen-candidate-table",
       "courseId": "grade7",
-      "contentHash": "44040a66c264aeb680ee01ee55942d14364ab2d7503066a86de1d8674d90dbb9",
+      "contentHash": "6f064ce4951d566ea46cc7d479dfe0f8b72a97bf9ee37da2d767c07e06cd4ad8",
       "samples": 12
     },
     {
@@ -8301,10 +8301,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-25T19:47:27.487Z",
+    "builtAt": "2026-12-30T02:46:46.429Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "2f2e932ce8b23daf699e3ea31d1b4e091c8b33c0",
-    "nodeVersion": "v22.23.5",
-    "certificationMs": 1154
+    "gitCommit": "12f70870e8b32820181d47872185fd6328d4e061",
+    "nodeVersion": "v22.24.0",
+    "certificationMs": 954
   }
 }
