@@ -165,6 +165,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:10 UTC: the company's own sign-in: both patches cut again and back with the auditor
+
+`slice-patches/company-sign-in/`. NOT READY until the audit's word.
+
+- 01 A VISIT LEAVES A LINE: sha256 `2526d8f0af28`, base `ad2e1ba374aa`, tree `e0e6a530627c` to `24431d54103b`. The audit's four changes and the rule "one person, one visit" are in, each with a test red first. Whole platform suite 25,571 pass, 0 fail (the switch test in it); callable 184, deletion 78, purge 53, roster link 20, rules 618, tools 2,165, all pass; built site unchanged.
+- 02 A VISIT IS HELD TO ITS LIST: sha256 `785cc0ed45ca`, on 01 and track 2's 01 and 02, tree `c4cceab32b30` to `f74b80f53412`. Platform suite running.
+- Withdrawn: 01 as `9651e11a5018` and earlier; 02 as `0f772ecdb4c7`. Also withdrawn by the lane: its report of 34 of 34 breaks caught (that run could count one wrongly); now 44 of 45 and 9 of 9, the one left changing no answer.
+- The rule for the later on/off tool (turning the account off ends the open visit) is in the patches' README.
+- Waiting: the integrator on the one condition in `firestore.rules`, function `signedIn()`; the owner on C1 to C10.
+
+**For the integrator, a join to expect in `firestore.rules`:** more than one of my tracks will ask for a change in or beside `signedIn()` (tracks 2 and 3 for a visit's sign-in; track 4's rules step before any parent signs in, which I hold unpushed, detail with the owner). They should be placed by one hand; tell me how you want rules changes carried (rules-only, not-applied files as track 6's, or another way) and I will have them cut once.
+
 ## 30 December 2026, 18:09 UTC: track 14 audit: 01 TAKE; 02 and 03 NOT to be taken, being cut again; track 1's pair confirmed
 
 **Track 14** (audit by the exams hints auditor; page `docs/handoffs/lanes/audit-t14.md` on `claude/lane-audit-t15c`):
