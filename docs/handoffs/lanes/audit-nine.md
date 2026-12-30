@@ -33,6 +33,21 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher view, what a visitor meets first: D mended and E added, TAKE all five in both cuts
+
+At `6af7f45bd`, `slice-patches/on-the-launch-line/visitor/`. A, B and C are unchanged from the section below. All five still wait for the owner's yes (Q739).
+
+| Patch | Main cut: sum, tree after | After track 3: sum, tree after |
+|---|---|---|
+| D, Administration's look | `5371750503bd`, `5508b71a6bb1` | `b2426ed73ffe`, `19b5eb166037` |
+| E, tests only | `6f31e3460d18`, `384c3d4db62b` | `bbc8f3da2894`, `2f44600f096e` |
+
+- **D: what I owed it is done.** In Windows high-contrast mode the chosen tab and the pressed button are filled with the system's highlight again. The `administration` journey checks it, and fails when I take the rule out.
+- **E holds the two rules of C that had no test.** I broke each again, and the new journey `teams-unread` failed both times. It passed three more times running.
+- **The two cuts differ only in their ledger records.**
+- **Ran:** the ledger after D and after E in both cuts; the journeys `teams-unread`, `teams-unlinked` and `administration` in both, at two sizes, light and dark; lint and 2,033 related tests on the track 3 cut, which the lane had not run again there.
+- **Not run:** the other journeys on the new files, the first load (the lane reports the same bytes), a full suite, any emulator, Firefox, Safari.
+
 ## Four teacher view patches, what a visitor meets first: TAKE A, B and C; D TAKE WITH CHANGES
 
 All four change the new view only, and all wait for the owner's yes (Q739). Base: `6d31bab28` with the other side's list 01 to 32, without `18b`, tree `cf29e8ada983`. The four end trees match, and so do the two ends after 33b (`53587a6fc234`) and after 45 (`139a376b07cd`).
