@@ -1,4 +1,4 @@
-# WITHDRAWN: take `slice-patches/t18-readiness-counts-third-cut/`
+# WITHDRAWN: take `slice-patches/t18-readiness-counts-fourth-cut/`
 
 # Track 18, second cut: readiness lines 12, 19 and 22
 

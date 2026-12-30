@@ -40,7 +40,7 @@ The tree before each is the tree after the one above it; before 01, the base's.
 
 ## Also on this branch
 
-Track 18's third cut, `slice-patches/t18-readiness-counts-third-cut/`, by the lanes lead's order.
+Track 18's fourth cut, `slice-patches/t18-readiness-counts-fourth-cut/`, by the lanes lead's order.
 
 ## Waiting
 

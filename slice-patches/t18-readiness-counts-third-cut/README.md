@@ -1,3 +1,5 @@
+# WITHDRAWN: take `slice-patches/t18-readiness-counts-fourth-cut/`
+
 # Track 18, third cut: readiness lines 12, 19 and 22
 
 This replaces `01-READINESS-COUNTS.patch`, sha256 `673eaaaca092`, on `claude/lane-t18-readiness-counts`, and the second cut, sha256 `84636475c77d`: **both withdrawn**. Track 18's lane wrote the first cut; track 17's lane made the audit's changes (`docs/handoffs/lanes/audit-t18.md` on `claude/lane-audit-t19`).
