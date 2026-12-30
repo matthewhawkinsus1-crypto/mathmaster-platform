@@ -17,6 +17,8 @@ The lane's commit `730046c5f` on `claude/lane-t15-hints-algebra-2`, 30 December 
 
 All four wait for the whole unit suite, which is running here. No failure so far.
 
+**Newer cut, `65005d468`, checked:** patch 3 is now `67b89b9f0054` (tree `1ad4bc09e300`), and patch 4, the same file, ends on tree `371daa18379e`. The only difference is one switch-ledger note of five lines. No hint or test moved, so the verdicts above and the four changes stand for it. The release built here has the lane's id, `course-path-v2-60e6d4c113d18f7c`.
+
 ### The changes
 
 1. **`3C_v2_no-real-solution`, version 2: this hint costs the student the question.** It asks "Can you divide every term by the same number?" Every draw can be divided by 2. A student who does it writes `x^2-x-12=0` where the key is `2x^2-2x-24=0`. By the server's own issue and grading functions the box is then wrong, and so is the whole question, in 30 of 30 draws with every other box right. The hint comes before the last try. The question also asks for a quadratic that is not monic. Drop that sentence.
