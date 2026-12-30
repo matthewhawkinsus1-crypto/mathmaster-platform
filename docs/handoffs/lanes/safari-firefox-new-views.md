@@ -2,7 +2,7 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
-## 2026-12-30, 19:20 UTC: 96 questions walked on a phone; fault 6 and its patch
+## 2026-12-30, 18:58 UTC: 96 questions walked on a phone; fault 6 and its patch
 
 **Walked at 390x844 in Chromium, old and new student view:** seven lessons, 96 questions, every answer format, matrices, polynomial division, radicals, STAAR mode, the moving example. As each opened: no page error, nothing sideways, nothing off the edge. The same in the new student view, all 96. Nothing was answered yet, only opened.
 
