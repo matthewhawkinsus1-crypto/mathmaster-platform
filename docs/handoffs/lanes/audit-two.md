@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **Track 16's list,** `docs/handoffs/lanes/answer-checker-survey-track16.md` on `claude/lane-answer-checker-survey` at `960da25d5f`, rows W6 to W12, read by hand (no patch) | **Cut nothing from W12, W7 or W8 as they stand.** W12: a multiple is what the box asks for in 7 of its 67 boxes. W10 is right. W6 and W9 are the owner's |
 | **On the posted end of the launch line** (tree `ae1bfe9d3e2f`)**:** track 16, unworked answers 00, second cut, `8608b64420d6…`, tree `c2ded8301b09`, branch `claude/lane-answer-checker-survey` at `09fb11d363` | **TAKE, once the owner says yes** to 1 byte of first load, and the lane's whole suite and browser jobs are green. Replaces `c398f7ec3609`. 01 and 02 are being cut again: no word on them yet. 03, the content patch, is audit one's |
 | **On the posted end of the launch line** (tree `ae1bfe9d3e2f`)**:** track 16, unworked answers, survey lane, branch `claude/lane-answer-checker-survey` at `c47faf620f`, no switch, in this order**:** 00 `c398f7ec3609…`, tree `786a9a084cb5`; 01 `cb8cdde206c0…`, tree `d704c4b32e8a`; 02 `360eba655012…`, tree `adbadb190a03` | **00 TAKE WITH ONE CHANGE. 01 NOT YET. 02 TAKE WITH TWO CHANGES.** Each also waits for the owner's yes. The first cuts, `ad08226f7e0e` and `f36b17a14d80`, are withdrawn |
 | **On `225bf1b91d64` and on the launch line `564ac79e69c6`:** track 15, Algebra II lane, branch `claude/lane-t15-hints-algebra-2` at `7fec259e1`, both off**:** the hint on a tool question, TOOL-HINT `437aada71b86…`, trees `835c66dc1974` and `7dce8851df6c`; the result of a try comes into view, RESULT-IN-VIEW `8d75f603b989…` alone, trees `2ee01feac33e` and `b2a3ffefa40d`, or after TOOL-HINT `45d1c3a46abd…`, trees `106960734594` and `39fc194c8664` | **TAKE, both, once the owner says yes** to each and the lane's whole suite and browser jobs are green. TOOL-HINT replaces `5216d3ec26e2`; my two changes are in |
@@ -737,6 +738,19 @@ Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 **Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
 
 **Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
+
+## Track 16's list, W6 to W12, by my own hand (30 December)
+
+The list calls each of these a correct form that is marked wrong. No patch exists yet. I read every box of W7 to W10 and W12 with its question and label, and every ninth row of W6. W11 is on tests only, so I left it.
+
+- **W12, an equation multiplied through by one number, 67 boxes: mostly not a correct form.** In 7 a multiple does what the box asks: five "Reduced quadratic equation", one "Equation after eliminating y", one average-speed equation. Two are arguable, "New R2" and "New R3". In the other 58 the box asks for one named equation, and a multiple is a different one. Examples: "After adding 17 to both sides", "Positive case", "Equation for purchase 1", "Write an equation that tells this story in order". `8x = 40` is not what you get when you add 6 to both sides of `4x - 6 = 14`. Those 58 should stay wrong.
+- **W7, a rounded decimal, 23 boxes: needs a rule for how close.** The list sends two decimal places. That gives `0.03` for 1/36 and `0.02` for 1/49, which are out by 8 and 2 in a hundred. The Digital SAT box should stay as it is: that test does not take `0.66` for 55/83.
+- **W8, a rounded point or set: one box asks for the exact value** in its label ("The exact solution, as an ordered pair of fractions"), so its refusal is right. The search read the question and missed the label. The rest are for the owner.
+- **W10, a right fraction not in lowest terms, 7 boxes: right.** The two are equal, and none of the seven labels or questions I could read asks for lowest terms. The list says one does say "reduce".
+- **W9, a decimal in place of a fraction, 12 boxes: equal in value,** every one. Whether `x^(0.5)` is a form we want is the owner's.
+- **W6, `f(x) =` where the key is `y =`, 132 boxes: the owner's,** and not one ruling for all. In about 41 rows the question has two equations or gives y a meaning of its own. In one, y is the measure of an angle, so `f(x) = 3x` does not say it.
+
+**Not done by me:** W11, the lesson tools' 98 beyond their descriptions, and the first half of the list.
 
 ## Track 16, unworked answers 00, second cut (30 December)
 
