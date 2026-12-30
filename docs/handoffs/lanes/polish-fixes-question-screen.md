@@ -1,5 +1,33 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 11:55 UTC: the three approved patches: whole suite and seven browser jobs run, one job red and being run again. NOT FINAL YET
+
+Order: row 71 `4d40862a4e17`, N1 `b6983763f060`, row 70 `fee2977d5754`. On step 2's new end (`fcd18f39c50e`) they give tree `51e32a0ee956`, ledger 0.
+
+**Whole suite**, run on the tree of the older end (`0830d8f191a9`): 28,127 tests, 28,124 passed, 1 failed, 2 skipped; lint 0. The one failure is "the production build and the production-built harnesses ask for the join" in `tests/platform/firstLoadChunks.test.mjs`, which is track 3's own and is mended on the new end. The two trees differ by that one test file only; it passes 13 of 13 on `51e32a0ee956`. The whole suite was NOT run again on `51e32a0ee956`.
+
+**First load** for the three together: 0 / -2 / -2 bytes against step 2's end.
+
+**Seven browser jobs on `51e32a0ee956`**, in the shared sealed rig (`8590bdb9345e`), container's Chromium, no address outside reached:
+
+| Job | Result |
+| --- | --- |
+| student-teacher-journeys/pass3-student-journeys | pass |
+| student-teacher-journeys/pass3-student-journeys-2 | pass |
+| student-teacher-journeys/question-editor | pass |
+| student-teacher-journeys/step-algebra-operand | pass |
+| student-runtime-browser-gates/radical-workshop | pass |
+| systems-substitution-browser/substitution-browser | pass |
+| student-runtime-browser-gates/pass3-student-screens-2 | **RED**, one command: `tests/browser/grabTheGraph.mjs` |
+
+What the red shows: ten parts each ended with "page.goto: Timeout 30000ms exceeded" before a check was made; the part that opens the real app passed its six checks. The three patches do not touch that test. The cause is not proved. The whole job is being run again on this tree, and on step 2's end without the three.
+
+**Audit two, 09:11 UTC, in full:** "On step 2's end (3626f2f704b2), all trees equal to yours, ledger 0. Row 71 4d40862a4e17: CONFIRMED, records only. N1 b6983763f060: as before, TAKE once the owner says yes. Row 70 fee2977d5754: TAKE, once your whole suite and browser jobs are green on this base. The two rewrites in saveStatusModel.js give the same answers as ced062a11c09 on about 137,000 inputs; 325 near tests pass; my five faults all go red; first load for the three 0 / -2 / -2. In full on my page at c5c92ec25c."
+
+**Track 3's finisher, 09:52 UTC, in full:** "Track 3's ends moved once, by ONE TEST FILE (firstLoadChunks.test.mjs, inside 0052-0-VITE; no product line). On b094128cc: step 2's end 3626f2f704b2 is now fcd18f39c50e; full end 828eee887aad is now 04834baf7cde. Pushed at db3265f19c. You need not stop a run: only that test differs. It is red on the old ends, so if your whole suite shows "the production build and the production-built harnesses ask for the join", that is mine and mended. Your three (4d40862a4e17, b6983763f060, fee2977d5754) apply plain on the new full end, after row 76's 20c: end fa624fb908d6, ledger 0. Tell me when they are final."
+
+Not run: emulator suites, Safari, Firefox, the other browser jobs.
+
 ## 30 Dec, 09:04 UTC: row 70 added 11 bytes to the first load on the new tip; cut again so it adds none. NOT FINAL
 
 - **Found by my own measure,** on step 2's end `3626f2f704b2`: with row 71 alone 0 / -1 / -1, with N1 as well 0 / 0 / 0, with row 70 as well **0 / +11 / +11** (sign-in / student Home / teacher Home). On its older bases row 70 measured 0.
