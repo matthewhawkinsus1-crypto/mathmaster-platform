@@ -1,0 +1,32 @@
+# Audit of track 10, batch 1
+
+By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:** `claude/lane-safari-firefox-new-views` at `b7c1e2713`, `slice-patches/safari-firefox-new-views/`.
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| 1 SUBMIT-FIRST-IN-THE-PAGE | `2138f62aee7e` | **TAKE.** Behind `NEW_STUDENT_VIEW`, off |
+| 2 SAFARI-KEEPS-THE-DOWNLOAD | `a4bee9b44722` | **TAKE.** No switch |
+| 3 SAFARI-DRAG-SELECTS-NO-WORDS | `b55e80fc4139` | **TAKE.** No switch |
+| 4 MONITOR-WORDS-IN-SIGHT | `ab5485d9eaa2` | **TAKE, after the owner's yes** |
+| 5 CONTACT-BUTTONS-APART, second cut | `023bc712fbe0` | **TAKE, after the owner's yes.** The first cut, `8e6ae5708368`, was not: it left the fault at 640 to 1100 wide |
+
+**None is READY yet.** The whole unit suite, CI's browser jobs and the emulator suites have not been run on the five; the lane says so too.
+
+## What was run
+
+- **Trees rebuilt from the files, all equal:** the trial's 84 files on `225bf1b91d64` give `0dfd339e0660`; 1 to 4 each alone; 5 on 2 `c12198f5c595`; the five in order `8b70ba2daaa6`. Every changed line read.
+- **1, switch off:** the built site is the base's, all 746 files byte for byte. **First load** with the first cut of all five: 0 / -1 / -1.
+- **Breaks by my own hand:** 5 on 1, 5 on 3, 5 on 2, 1 on 4, 6 on the new 5. All red.
+- **Lint 0. Ledger 0** in one step from the base. The patches' own tests are green.
+
+**On the sealed rig, "proved" first (Chromium):**
+
+- **1:** the repository's question driver, `--part=frame`, alone on the machine: 170 of 170. (An earlier run timed out while I had overloaded the machine, and counts for nothing.) In the page Submit is last before the patch and first after it. The order a screen reader meets is the same before and after. The question's picture is the same, dot for dot, on a laptop and on a phone. When the window is narrowed and widened, what has focus keeps it and an open tool stays open.
+- **4:** at 390 wide the words were cut and are now whole. They stay in sight when the table is slid, and at 600 and wider they stand where they did. At 320, in this machine's own wider font, the last 3 px are still cut.
+- **5:** 12 px wherever the button has dropped and 0 wherever it has not, at 16 widths from 320 to 1366, in the usual view and the new one, with text at 100% and at 150%.
+
+## Seen by others, not by me
+
+- Real Firefox: the lane's Firefox half saw 1's fault before the patch and its test pass after it.
+- An earlier reader (`audit-t10.md` on `claude/lane-audit-t01`) pressed the Contacts export for 2: the address stays alive past 5 seconds. It also found the gap in 5's first cut.
+- **Nobody has seen 2 or 3 in a real Safari.** Both only add what Safari documents, and other browsers do as before.

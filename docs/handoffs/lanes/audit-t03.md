@@ -4,7 +4,7 @@
 
 ## Now (30 December 2026)
 
-**Patch 01: TAKE WITH CHANGES (four). Patch 02: read, not judged; it stands on 01, so it is judged on the next cut.**
+**Patch 01, third cut: TAKE. Patch 02, second cut: TAKE, once the lane's whole platform suite on it has ended green. Nothing else is owed.**
 
 ## What each piece will be tried against, beyond the common list
 
@@ -16,7 +16,29 @@
 
 ## Verdicts
 
-### 01, A VISIT LEAVES A LINE: TAKE WITH CHANGES
+### 01, third cut: TAKE. 02, A VISIT IS HELD TO ITS LIST, second cut: TAKE
+
+| Patch | sha256 | Tree before | Tree after |
+| --- | --- | --- | --- |
+| 01 | `2526d8f0af28` | `e0e6a530627c` (`ad2e1ba374aa`) | `24431d54103b` |
+| 02, on 01 and track 2's 01 (`6d94fe78d111`) and 02 (`44cd0db079d8`) | `785cc0ed45ca` | `c4cceab32b30` | `f74b80f53412` |
+
+**The four changes are in,** each with its test. Every opening my own attack script found on the last cut is refused now. A visit to a district that has closed can still be ended, and its line is written. The account's record is now kept by the address, so one address has one visit.
+
+**02:** a visit's sign-in is refused every function, because its list is empty. It takes effect with track 2's third patch, the hook, which is not on the line. I read that patch and did not judge it.
+
+| What was run on these two | Result |
+| --- | --- |
+| Hashes and trees, rebuilt from the files; every changed line read | equal to the lane's |
+| My attack script on the database emulator | all closed. One thing is left for the later on-and-off tool, and the lane's README has it: turning the account off must end the open visit |
+| Breaks by my own hand, the database wiped before each | 54: 53 caught. The other (the visit's number not compared) changes no answer. An unbroken copy was green. **These replace the 36 below:** that run did not wipe the database between breaks |
+| Unit tests of both patches with the ledger, stamping, data map, audit target, coverage and module tests | 67 of 67 |
+| Lint; switch ledger from the base in one step | 0; 0 |
+| Private words, model names, skipped or loosened tests | none |
+
+**Not run by me on these cuts:** the long suites. The lane reports them on 01 (platform 25,571 of 25,573 with 2 skipped, callable 184, deletion 78, purge 53, roster link 20, rules 618, tools 2,165) and callable 188 and deletion 78 on 02; I ran the same suites on 01's second cut, below. Nor the sealed rig (no page reaches this code), a build (nothing under `src/` is changed) or CI's browser jobs.
+
+### 01, second cut: TAKE WITH CHANGES (met by the third)
 
 sha256 `9651e11a5018`, base `ad2e1ba374aa`, tree `e0e6a530627c` to `6888e83f7572`. Most of the work below ran on the withdrawn cut `12cf5f77b992` (tree `bd94ff4d2150`). The two trees differ in one row of the switches table and nothing else; I compared them.
 
@@ -53,6 +75,6 @@ sha256 `9651e11a5018`, base `ad2e1ba374aa`, tree `e0e6a530627c` to `6888e83f7572
 
 **For later pieces, not owed by this one:** the switch-off tool must also end the open visit; today's list shows at most 100 lines, so the district's own list of visits must reach older ones; and a line that fails when a student's record is opened says "the visit was not started".
 
-## Another job
+## Other jobs
 
-Track 17's second cut, asked by the lanes lead: `docs/handoffs/lanes/audit-t17-second-cut.md`. `tests/tools` on that tree: 2,165 of 2,165. Audit one has the third cut.
+Track 10's batch 1: `docs/handoffs/lanes/audit-t10.md`. Track 17's second cut, asked by the lanes lead: `docs/handoffs/lanes/audit-t17-second-cut.md`. `tests/tools` on that tree: 2,165 of 2,165. Audit one has the third cut.
