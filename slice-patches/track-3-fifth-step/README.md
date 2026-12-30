@@ -44,6 +44,9 @@ By program, file by file, against `../track-sleek-look-on-launch-line/`: 130 of 
 | own test files and every one near the joins, with the workflow tests | 1,851 of 1,851 |
 | first load, sign-in / student Home / teacher Home, gzip bytes | base 133,820 / 629,041 / 758,579; end **0 / -120 / -2,026** |
 | Gate Rider off: the site built without and with `SERVER-06` to `21` | all 748 files byte for byte the same |
-| lint; `tests/tools`; the whole unit suite; `npm run build` with the budget script; the seven teacher-side browser jobs; CI's 48 emulator suites | **RUNNING**, in this order, since 16:25 UTC |
+| **the whole suite**, ended by 17:31 UTC | 26,407 tests, 26,405 pass, **0 fail**, 2 skipped; `tests/tools` 2,210 of 2,210; lint 0 |
+| `npm run build` and `check-first-load-budget.mjs` | exit 0; under the baseline on all three pages |
+| the seven teacher-side browser jobs, then CI's 48 emulator suites | **RUNNING**, in this order |
+| the student-side browser jobs | asked of rows 30 and 39's lanes |
 
 **What goes after it** (rows 30 and 39's lanes, and the review page, PF1): tried on this end; every stop is a ledger record, no code. Each needs its records cut again here.

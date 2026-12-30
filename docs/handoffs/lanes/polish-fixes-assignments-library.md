@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-30, 17:32 UTC: the whole suite is green on the fifth step's end
+
+**On `af1c704c6df7`:** 26,407 tests, 26,405 pass, 0 fail, 2 skipped; `tests/tools` 2,210 of 2,210; lint 0; the build and the first-load budget script exit 0. The seven browser jobs are starting; the 48 emulator suites follow.
+
+**The question screen lane, 16:32 UTC:** it runs `pass3-student-journeys`, `-2`, `pass3-student-screens-2`, `question-editor` and `step-algebra-operand` on that tree from about 17:00 UTC; if not begun by 18:00 UTC, this lane runs them. Its three are cut again there, records only: 71 `37158ee7e9c3`, N1 `13222b0daad9`, 70 `8686f47e2879`, end `30e3951971ab`; audit two is asked. **`grabTheGraph.mjs` (trial 24) was red in 3 of its 4 runs:** ten page timeouts on the test's own page before any check; the part on the real app passed each time. The cause is not proved, nor which side it is on: this lane runs it alone, three times on the base and three times on the end, when the machine is free.
+
+**Audit one** has not answered on 0052, SERVER-01 and SERVER-08; asked at 16:28 UTC, reminded now.
+
 ## 2026-12-30, 16:30 UTC: the review page's records are cut again on the fifth step's end
 
 `slice-patches/track-3-fifth-step/after-the-end-OWNER-GATED/`, `a11344f48028`, tree `0f016be2513e`, on `af1c704c6df7`. The same lines as `a07ede58eb2d`; records only. Ledger 0; its five test files green. It waits for PF1.
