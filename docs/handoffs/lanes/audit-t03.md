@@ -4,7 +4,7 @@
 
 ## Now (30 December 2026)
 
-**Patch 01, third cut: TAKE. Patch 02, second cut: TAKE, once the lane's whole platform suite on it has ended green. Nothing else is owed.**
+**Patch 01, third cut: TAKE. Patch 02, second cut: TAKE. Nothing is owed.** The lane reports the whole platform suite on 02: 25,595 tests, 25,593 pass, 0 fail, 2 skipped (the same two as on 01). I did not run it on that tree myself.
 
 ## What each piece will be tried against, beyond the common list
 
