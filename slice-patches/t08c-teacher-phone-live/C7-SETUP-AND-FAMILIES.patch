@@ -1,11 +1,11 @@
-From fbf268afbfd4060969f1f41b11b42d0ba7e58d39 Mon Sep 17 00:00:00 2001
+From 7ccc8a46d20f109d269f69566eca1137358a5550 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 21:03:34 +0000
 Subject: [PATCH] Teacher pages on a phone, lane C piece 7: Setup and Families
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
 ---
- .../notes/teacher-phone-live-day.md           |  4 +
+ .../notes/teacher-phone-live-day.md           |  6 ++
  .../teacher/phone/familiesPhone.css.json      |  3 +
  .../teacher/phone/setupPhone.css.json         |  3 +
  .../teacher/phone/phoneLayouts.js.json        |  2 +-
@@ -13,18 +13,20 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
  src/components/teacher/phone/setupPhone.css   | 42 +++++++++
  src/platform/teacher/phone/phoneLayouts.js    |  4 +
  .../teacherPhoneSetupFamiliesJourneys.mjs     | 92 +++++++++++++++++++
- 8 files changed, 167 insertions(+), 1 deletion(-)
+ .../teacherPhoneStaysPutJourneys.mjs          | 46 ++++++++++
+ 9 files changed, 215 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/familiesPhone.css.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/setupPhone.css.json
  create mode 100644 src/components/teacher/phone/familiesPhone.css
  create mode 100644 src/components/teacher/phone/setupPhone.css
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
-index fc0cb7fd34cc1a98bdf7f8ef2f7f0ae851fe08f0..472270e0fc8fc2725e0fc108b79cbc6d9bb590cc 100644
+index fc0cb7fd34cc1a98bdf7f8ef2f7f0ae851fe08f0..d7943f129086d456748f031c0d7850ba158a702f 100644
 --- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
 +++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
-@@ -25,3 +25,7 @@ By a stylesheet alone: in the form a short choice stands beside its name; in the
+@@ -25,3 +25,9 @@ By a stylesheet alone: in the form a short choice stands beside its name; in the
  ## The other TEAMS tabs
  
  By a stylesheet alone, fetched with Files'. Every button and choice is a thumb's size, and TEAMS's own table shows more lessons beside the names, which stay while it slides. Held by `tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs`.
@@ -32,6 +34,8 @@ index fc0cb7fd34cc1a98bdf7f8ef2f7f0ae851fe08f0..472270e0fc8fc2725e0fc108b79cbc6d
 +## Setup and Families
 +
 +By a stylesheet each. Schedule: a period's course and level stand beside it in place of a table that slides; the bell times' own table is left as it is. Accounts: a shorter line for each student. Families: every button and box is a thumb's size. Google Classroom, Math Tools, Path Simulator and Demo are not laid out: they carry no name a sheet could hold to, and nothing in them was out of reach. Held by `tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs`.
++
++A sheet stays once it is fetched, so every rule is tied to its own page. `tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs` opens every page in one visit and holds that each then stands exactly as it does alone.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/familiesPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/familiesPhone.css.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..6c28493d7e3944263fbea1aeac88e16800a4713c
@@ -43,12 +47,12 @@ index 0000000000000000000000000000000000000000..6c28493d7e3944263fbea1aeac88e168
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/setupPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/setupPhone.css.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d1cc9bb8322722af42c28db84f1704f92411be95
+index 0000000000000000000000000000000000000000..7fbf3ee44b2b14d57f18ddfb8b5565d54ffd13b6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/phone/setupPhone.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1dcca16114e11bec","at":"+1,42 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of Setup: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++{"key":"bd05a66702ad78cb","at":"+1,42 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of Setup: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 index fcefdb53a3c07ec2a554c579367724ae37b94c37..4ae55738b77657ef99339415bc33b7f0ce18af08 100644
@@ -85,7 +89,7 @@ index 0000000000000000000000000000000000000000..c1d2675e94488bfd9b7636a345758b7d
 +}
 diff --git a/src/components/teacher/phone/setupPhone.css b/src/components/teacher/phone/setupPhone.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..5b4610037699d3c7d148d6aba1c6663235108c35
+index 0000000000000000000000000000000000000000..78e17b7e3080d51a6d5de92b2d0107961fa7bfa1
 --- /dev/null
 +++ b/src/components/teacher/phone/setupPhone.css
 @@ -0,0 +1,42 @@
@@ -111,8 +115,8 @@ index 0000000000000000000000000000000000000000..5b4610037699d3c7d148d6aba1c66632
 +  html[data-teacher-view='new'] .mm-dashboard-content section:has([data-sign-in-row]) button,
 +  html[data-teacher-view='new'] .mm-dashboard-content section:has([data-sign-in-row]) input:not([type='checkbox']):not([type='radio']),
 +  html[data-teacher-view='new'] .mm-dashboard-content section:has(~ section [data-sign-in-row]) button,
-+  html[data-teacher-view='new'] .mm-dashboard-content .tn-help > summary,
-+  html[data-teacher-view='new'] .mm-dashboard-content .tn-needs__row > .tw-btn { min-width: 44px; min-height: 44px !important; box-sizing: border-box; max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-home:has(> [aria-labelledby='tn-settings-class']) .tn-help > summary,
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-home:has(> [aria-labelledby='tn-settings-class']) .tn-needs__row > .tw-btn { min-width: 44px; min-height: 44px !important; box-sizing: border-box; max-width: 100%; }
 +  html[data-teacher-view='new'] .mm-dashboard-content section:has([data-sign-in-row]) { padding: 12px !important; }
 +
 +  /* A class's join code: the class, the code and its button on one line. */
@@ -244,6 +248,58 @@ index 0000000000000000000000000000000000000000..7a6ff699915cdcba4de2110d7831c9b7
 +await usual.context.close();
 +
 +await finish('Setup and Families fit a phone.');
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..83bff113ce6c757e1229b699c51f057b25c3addb
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
+@@ -0,0 +1,46 @@
++// A PAGE'S PHONE LAYOUT STAYS ON ITS PAGE (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
++//
++// A stylesheet stays once it is fetched. At 390 wide every page of the new teacher view is measured in a visit that has
++// opened nothing else, then again in one visit that opened every page and the live room first: each part of each page
++// stands where it did, in the same size and letter. Exit 1 on any finding.
++import { ALL_TEACHER_PLACES } from '../../../src/platform/teacher/nextView/teacherPlaces.js';
++import { check, chooseClass, finish, goTo, openHome } from './teacherPhonePage.mjs';
++
++const PAGES = ALL_TEACHER_PLACES.flatMap((place) => place.tabs.map((tab) => [place.id, tab.label])).filter(([, label]) => label !== 'Home' && label !== 'Students');
++const go = async (page, place, label) => {
++  if (place === 'home' || place === 'students') await page.locator(`nav[aria-label="Teacher places"] button[data-place="${place}"]`).first().evaluate((button) => button.click());
++  else await goTo(page, place, label);
++  if (place === 'students') await page.getByRole('region', { name: 'Students', exact: true }).locator('tbody tr').nth(20).waitFor({ timeout: 60_000 });
++};
++/** Each part of the page: what it is, where it stands and how it is drawn. Waits until two readings agree. */
++const measure = async (page) => {
++  const read = () => page.evaluate(() => { window.scrollTo(0, 0); return [...document.querySelectorAll('.mm-dashboard-content *')].filter((node) => node.getClientRects().length).map((node) => { const box = node.getBoundingClientRect(); const style = getComputedStyle(node); return `${node.tagName}.${node.className?.baseVal ?? node.className} "${(node.childElementCount ? '' : node.textContent).slice(0, 30).replace(/\d+:\d\d(:\d\d)?/g, 'clock')}" ${[box.x, box.y, box.width, box.height].map(Math.round)} ${style.fontSize} ${style.padding}`; }); });
++  let last = await read();
++  for (let tries = 0; tries < 24; tries += 1) { await page.waitForTimeout(500); const next = await read(); if (next.join() === last.join() && next.length > 3 && tries > 1) return next; last = next; }
++  return last;
++};
++const visit = [['home', 'Home'], ['students', 'Students'], ...PAGES];
++const worn = await openHome(390, 844);
++await chooseClass(worn.page);
++await worn.page.getByRole('button', { name: 'Live room', exact: true }).first().click();
++await worn.page.locator('[data-live-tile]').nth(20).waitFor({ timeout: 60_000 });
++for (const [place, label] of visit) { await go(worn.page, place, label); await worn.page.waitForTimeout(700); }
++check(new Set(worn.sheets).size >= 14, 'every sheet has been fetched in the one visit', [...new Set(worn.sheets)].join());
++
++// THIRD=0, 1 or 2 measures a third of the pages, so three can run side by side.
++const third = Number(process.env.THIRD ?? -1);
++for (const [index, [place, label]] of visit.entries()) {
++  if (third >= 0 && index % 3 !== third) continue;
++  const fresh = await openHome(390, 844);
++  await chooseClass(fresh.page);
++  await go(fresh.page, place, label);
++  await go(worn.page, place, label);
++  const [alone, after] = await Promise.all([measure(fresh.page), measure(worn.page)]);
++  const at = alone.findIndex((line, i) => line !== after[i]);
++  check(alone.length === after.length && at < 0, `${label}: the same after every other page as alone`, `${alone.length} parts and ${after.length}; first: ${alone[at]} / ${after[at]}`);
++  await fresh.context.close();
++}
++await finish('Every page keeps its own layout.');
 -- 
 2.43.0
 

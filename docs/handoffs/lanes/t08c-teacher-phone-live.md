@@ -63,8 +63,15 @@ Hashes and trees are in the README of the patch folder. All by stylesheets alone
 | C7 Setup, Families | Accounts 43.3 to at most 35.5; Schedule's courses no longer slide | 85 of 85 | 4 of 4 red (one by stopping the check, not by a named line) |
 
 - **Off:** the end tree's whole build is the launch line's, byte for byte (built at C1, C2 and C7; not at C3 to C6). First load 0 / 0 / 0.
-- **On, at 601, 768 and 1366:** every page the same picture off and on, **but one: Schedule at 601.** 56 of 1,154,521 pixels differ, by at most 2 shades in 255. Every element's place, size, colour and letter is the same. With the sheet kept from arriving, the pictures are the same, so the sheet's arrival causes it, though none of its rules applies there. Two pictures with the switch off also differ from each other by as much.
+- **On, at 601, 768 and 1366:** every page the same picture off and on, **but one: Schedule at 601.** 56 of 1,154,521 pixels differ, by at most 2 shades in 255. Every element's place, size, colour and letter is the same. With the sheet kept from arriving, the pictures are the same, so the sheet's arrival causes it, though none of its rules applies there. Two pictures with the switch off also differ from each other by as much. Sync at 1366 comes out as either of two pictures, one shade apart, off and on alike.
 - **Ledger** 0 in one step from `afc3f8d44` at each piece; **lint** exit 0 at each.
 - **One red not explained for certain:** Failure notices at 360 once did not say the same words as on a laptop. It did in every later run. The page has a "Loading" line, the likely cause; the check now waits up to ten seconds and prints what differs.
 - **Left as they are:** the bell times' table (W7), Google Classroom (buttons 35 to 37px; it carries no name a sheet can hold to), Math Tools, Path Simulator, Demo.
 - **Not seen:** a linked class in Outlook with its forecast, "Extensions to decide", families' history with entries, a game against a real server, any engine but Chromium, a real phone.
+
+## C7 cut again; the end tree is `6757cbdc9c67`
+
+- **C7 is `ae06942a2a35`; `65c14638bec1` is withdrawn.** A sheet stays once it is fetched, and Setup's then changed To review, Class grid, Sync and Files by a few pixels. Its rules are now tied to Class settings.
+- **A new check, `teacherPhoneStaysPutJourneys.mjs`:** all 33 pages of the new teacher view, lane A's and B's too, measured alone and after every other page in one visit: the same, 35 of 35. It was red on the withdrawn cut.
+- **All seven page checks again on the end tree:** 31, 61, 23, 52, 59, 35 and 85, all pass. **Off,** the end tree's build is the launch line's, byte for byte. **Ledger** 0, **lint** 0.
+- **The other TEAMS tabs at 601, 768 and 1366:** compared with no class linked; the same off and on.

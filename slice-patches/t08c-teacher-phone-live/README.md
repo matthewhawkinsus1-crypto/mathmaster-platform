@@ -10,7 +10,9 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 | `C4-ATTENDANCE-CONDUCT` | `08615625cbfa` | `6e4a5c4c402c` | Attendance and Conduct: about twice the students on a screen | PH1, LC4 |
 | `C5-LIVE-CHALLENGE` | `f3a26f44c2f7` | `2ab4da5b38c1` | Live Challenge, the teacher's form and console | PH1, LC4 |
 | `C6-TEAMS` | `d5761437c6d9` | `a011f661f6b9` | the five TEAMS tabs with a linked class | PH1, LC4 |
-| `C7-SETUP-AND-FAMILIES` | `65c14638bec1` | `9802017bf519` | Schedule's courses, Class settings, Accounts; Families' three tabs | PH1, LC4 |
+| `C7-SETUP-AND-FAMILIES` | `ae06942a2a35` | `6757cbdc9c67` | Schedule's courses, Class settings, Accounts; Families' three tabs | PH1, LC4 |
+
+**C7's first cut, `65c14638bec1`, is withdrawn:** once fetched, its sheet changed four other pages by a few pixels (To review, Class grid, Sync, Files).
 
 **Joins:** each piece edits the list in `phoneLayouts.js` and its ledger record; lane B's will too.
 **Browser checks are in no CI job yet;** they wait for the one last WORKFLOW file for lanes A, B and C.
