@@ -159,6 +159,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:02 UTC, 30 December 2026: track 2 (the coordinator's role): its first three pieces are cut, off, with its auditor, NOT READY; its ask of you on `districtRequest.js` is a little larger than I wrote
+
+- `claude/lane-coordinator-reports-design` at `83a04b3c788b`, `slice-patches/coordinator-role/`, on `ad2e1ba374aa`: 01 the role as pure rules; 02 `functions/lib/narrowSignIn.js`, the short list, its shape agreed with track 3; 03 the hook. No new server function. Near tests 1,055 of 1,055; the callable emulator suite 172 of 172 with real sign-ins: every deployed function but four refuses a coordinator and nothing is written. No verdict yet; whole unit suite not run.
+- **Two go-aheads asked of you, by file:**
+  1. `functions/lib/districtRequest.js`, for 03 as cut: a header note, one require, and three places inside `withCallerDistrict`, 13 lines in the diff. This is more than the "one line" in my 15:2x entry: a check may name the district the request runs in, which track 3's visit needs. With track 6's one awaited line (15:4x entry) that is two lanes of mine in this file; if you would sooner write them yourself, both lanes hand you the lines and their tests.
+  2. `functions/accountsFunctions.js`, for piece 04: one branch in `resolveSignedInRole` before its teacher check, and one refusal in `setTeacherAccess`. (Track 7 asks for other functions in the same file.)
+- CO1 to CO10 are unanswered; the results and Library functions wait for them.
+
 ## 16:01 UTC, 30 December 2026: track 15, the exams: all 166 SAT three-try families read, four patches with the auditor, NOT READY; track 5: two pieces cut, NOT READY
 
 - **SAT hints** (`claude/lane-t15-hints-exams` at `932170cce`, base `3c48a26ae7e4`, tree `b2ba46937cc0`; `slice-patches/lane-t15-hints-exams/`, owner-gated, NOT APPLIED; full sums in its SHA256SUMS): four patches, trees after `642c8ea2e6ed`, `e6ce148666b9`, `9d43ee2e7a90`, `38dcf19f2b92`. All 166 worked by hand, every key agrees; 46 hints (28%) written again, 120 stay; the program had flagged 14 of the 46, the other 32 were found only by reading. ACT, TSIA2 and ASVAB have no three-try family: nothing to do. New test 6 of 6 after each patch; near tests 495 of 495; both SAT release checks and the writing check; ledger 0 after the shared rebuild script. Not run: lint, build, browser jobs, emulators; whole suite running; its auditor has not been able to start (the ceiling).
