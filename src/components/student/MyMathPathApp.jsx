@@ -964,6 +964,7 @@ export const MyMathPathExperience = ({
             : undefined}
           onOpenPath={readOnly ? null : () => setActiveTab('path')}
           teacherView={readOnly}
+          {...(globalThis.__STUDENT_GOALS__ && !readOnly && !sessionProvider ? { myGoal: { studentId, onPractice: startSession } } : null)}
         />
       )}
       {/* "See the solution" asks the student's own review callable, so it is
