@@ -30,6 +30,10 @@
 
 Row 36's three tolerances sit on that family, so I tested whether they reach the version fitted by hand. They do not. On 60 draws, through the server's own grader, both right forms are taken, and all four wrong answers are refused: a slope 0.02 off, an intercept 0.04 off, an estimate 0.1 off, and the wrong pair of points. The regression tool would let the first three through.
 
+## Raised only
+
+In `own-d2b3-fit-by-hand`, a bare `3x+2` with no "y =" is refused. The question asks for the form y = mx + b. Audit eight's note; nothing changed.
+
 ## Gates
 
 - **Live questions:** 8,652 draws of the live Algebra I and II questions are the same before and after PR-10 to PR-12.
@@ -37,5 +41,8 @@ Row 36's three tolerances sit on that family, so I tested whether they reach the
 - **Tests near the change:** all pass. The integration record `answerFormKeyServerUnchanged` was made again and came out the same.
 - **Switch ledger:** 0 for files 1 to 3 on their own bases, and 0 from `694dccb80` for each of the two sets and for both together. The AFTER file is measured from `694dccb80`. If PR-10 to PR-12 reach main by themselves first, two release identity records must be measured again.
 - **Release verify:** passes on every tree.
-- **Full suite, lint, build and first load** on the tree with both sets (`6d2c82de1`): running.
+- **Audit eight: TAKE both,** and the hints alone too (`docs/handoffs/lanes/audit-eight.md` at `7462dd92b1` on `claude/lane-audit-eight`).
+- **Full suite** on the tree with both sets (`6d2c82de1`): 25,758 tests, 25,756 passed, 0 failed, 2 skipped. Lint, build and writing check pass. First load is within its baseline.
+- **On the line's later tip `0de022c30`,** both files still apply in order. Nothing there changes a question bank or the release identity.
+- **Running on that same tree:** the `polish-screens` commands, the tools job and the emulator tests.
 - **On the cut before this one,** the `polish-screens` commands, the tools job and the emulator tests had no failure of these sets' making. The two they had fail on the old base too and pass on the line.
