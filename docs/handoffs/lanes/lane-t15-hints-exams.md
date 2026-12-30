@@ -34,7 +34,7 @@ In `slice-patches/lane-t15-hints-exams/`. Each needs the one before it.
 | `4-HINTS-SAT-LAST-42` | `15563884508bae4234dfd4f903f69b3d65fa061be89ac3806c039e2276832c11` | `9d43ee2e7a90` | `38dcf19f2b92` | with the auditor |
 | `5-SAT-TABLES-PRINT-NO-CODE` | `36fe213820b9b4d5104ea9a2a8964d74feaed4d7c3081141355bb52ea02ca4d6` | `38dcf19f2b92` | `9d1c36a5b2d2` | with the auditor |
 
-The trees are without the files a tool writes. The first lane's `rebuild.mjs` adds those. **That script is being mended** (its auditor found it boxes changes it should stop), so its result here, ledger at 0, is to be run again with the mended one. Two checks do not rest on it: this lane boxed its own 92 hunks and the repository's ledger tool ended at 0, and a comparison of each bank copy with the base found 46 families changed, in `supportHints` and `familyVersion` alone, each version up by one. With the script: release id `course-path-v2-65a44afd38ab611f`, the same as the base's.
+The trees are without the files a tool writes. The first lane's mended `rebuild.mjs` (`aa029d5e5`) adds those. Run on patches 1 to 4: 46 families and 38 drafts differ in hints and versions alone, ledger at 0, release id `course-path-v2-65a44afd38ab611f`, the same as the base's. It refuses patch 5, as it should, because that changes prompts; boxed by hand, the ledger is at 0 with patch 5 too.
 
 ## Run and not run
 
@@ -54,6 +54,8 @@ Run on all four patches together with the ledger record, or on each where it say
 **Not run:** the first-load figures (no file under `src/` changes), the browser jobs CI would choose, and the emulator suites.
 
 **Patch 5, six SAT tables that print `\hline`:** its new test `pathNoRawMathCode.test.mjs` failed on those six before the change and is 10 of 10 after. It also checks itself: a table with the command put back is caught. Near tests 145 of 145, and both SAT release checks. All six were opened before and after on the sealed rig: the code was there before and is gone after. The whole suite has not been run with patch 5.
+
+**Every test that names a changed family, with all five patches:** 39 files, 383 of 383. Each moved fingerprint was found first by computing it from the old question; the tool replaced nothing it could not match.
 
 ## For whoever joins the patches
 

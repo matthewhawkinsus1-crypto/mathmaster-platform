@@ -37,7 +37,7 @@ python3 scripts/content/build_algebra2_honors_dol2_review.py
 
 **Left out, on purpose:** the files a tool writes: the release identity, the coverage manifest, `long-explanations.txt` and the switch-ledger record. Without them the ledger is red. To test or to join: apply and commit the patches, then run the first lane's `slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-SAT` (on `claude/lane-t15-hints`) and commit what it stages.
 
-**Wait for the mended script before you rely on it:** its auditor found that it boxes changes it should stop. The first form was run on these four, and is to be run again: 46 families, 92 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
+Use the mended form (`aa029d5e5`), not an earlier one. It was run on patches 1 to 4: 46 families, 92 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
 
 ## Patch 5: six SAT tables print raw code
 
@@ -45,6 +45,7 @@ python3 scripts/content/build_algebra2_honors_dol2_review.py
 
 - **The fault.** In My Math Path, six SAT questions show `\hline` beside a table row. MathLive, which draws the mathematics, has no such command and prints it. See `5-tables-before-and-after.png`: before on the left, after on the right.
 - **The cure is in the content.** The command is taken out of the six prompts. No player file changes. The numbers, keys and choices stay, and the words a screen reader speaks are the same.
+- **The rebuild script refuses this patch,** and should: it changes prompts. After patches 1 to 5, box its hunks with `npm run ledger:switches -- --write-pending` (box d). Tried: the ledger ends at 0.
 - **Assignments were never wrong.** They turn these tables into real ones, and give the same table before and after.
 - **No other bank has it.** The new test asks MathLive about every formula in every version of every question in all nine banks. It failed on these six alone.
 
