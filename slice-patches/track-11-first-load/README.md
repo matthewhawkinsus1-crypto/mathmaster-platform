@@ -71,7 +71,7 @@
   | 1.6 Mbit/s | 1.1 s | **4.7 s** | 3.6 s | 0.38 s |
 
   The screen itself waits, not only an action on it. The navigation stays while it loads, as for any screen.
-- **When a new version is released while a teacher's Home is open,** the first opening of Assignments says "MathMaster was just updated". So does today's app (driven on both, by the auditor too): that screen's own file was never fetched ahead. Not driven: the buttons in an assignment's details opened from Home.
+- **When a new version is released while a teacher's Home is open,** the first opening of Assignments says "MathMaster was just updated". So does today's app (driven on both, by the auditor too): that screen's own file was never fetched ahead. **One thing is worse than today:** an assignment's details opened on Home, then "Review / edit setup": today it opens, with the patch the message comes, before any edit is made. By reading, "Edit questions" there does the same, as its editor opens and before Save (my drive of it did not open the editor on either build, so it shows nothing).
 - **Offline from Home:** Assignments says "Check that this device is connected to the internet", as today.
 - `tests/platform/authoringCodeComesWithItsScreens.test.mjs`, written first; ten breaks, each red. Four existing tests (`appShellSplit`, `firstLoadTeacherHome`, `firstLoadTeacherWorkspace`, `firstLoadTeacherHeadroom`) change the line that said the code is fetched on every visit. In the built app: `authoringCodeComesWithItsScreens.mjs`.
 
