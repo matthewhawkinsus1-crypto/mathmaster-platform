@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| New student view, groups 5 to 9 (files 51 to 94), cut on #1016's head (places lane at `bbec2e6db`, files as at `394505f03`) | every sha256 as the lane's README | `331d9694e526` (#1016's head) | `5ca8fcfddf28` after 94, and each tree as the README | **TAKE for this cut, with one note; but it no longer applies on today's main** (`7ee7fe4b1e`: it stops at file 52), so it must be cut again and the joins read. Against the copies I took, only 53, 81 and 91 differ outside the ledger records, as the lane said; 93 and 94 have the code lines I took; 69 is audit eight's. Each group's ledger 0. Switched-off build identical to the base (825 files). Lint 0. Note: no check goes red when the corner rule for the phone Home's "Hide" is removed (hundred-and-thirtieth round) |
 | polish-screens divided in two (CI repair lane at `79e5efd47`; workflow, its test, one comment) | `00beeb3cdaeb…` | `7aea60c2e23a` (the patch of round 128 on #1015's head) | `8426c14454f5` (matches) | **TAKE; the floor is enough, I do not ask for the list.** By parsed YAML the old job's 62 steps are 3 of setup and 59 drivers; the halves hold 28 and 31, every one once, none new, order kept, each half with its own checkout, setup and teacher harness. Both limits 30. No other job changed. No test name removed. A driver dropped from either half, moved across, or run in both: red each time. Lint 0 (hundred-and-twenty-ninth round) |
 | pass3-student-journeys divided in two (CI repair lane at `48393c549`; workflow and its test, no program file) | `657de32a8941…` | `07714767a9ef` (#1015's head) | `7aea60c2e23a` (matches) | **TAKE.** By parsed YAML the old job's 23 steps are 4 of setup and 19 drivers; the halves hold 8 and 11 drivers, every one once, none new, order kept, each half with its own checkout, setup and both harnesses. Both limits 30, as before. No other job changed. No test name removed. A driver dropped from the second half: red. Its limit raised to 45: red. Lint 0 (hundred-and-twenty-eighth round) |
 | SV-4-6-LATE-ANSWERS-ON-HOME: the new Home's "Waiting for your teacher" card (screens lane at `385e4e7bd`) | `cb7d47c050a2…` | landing file 92 of the places cut `20ead4e02`, tree `f3b77b7868c7` | `9fa3b527559b` (matches) | **TAKE once the owner says yes to the bytes.** Switched-off build identical to the base (825 files). Switch on, by my measure: student first load +41 bytes gzip with file names normalised (the lane: +39), sign-in 0, teacher 0; within budget. Four faults planted, each red. Screens check here 114 pass, 0 red. Ledger 0, lint 0. No test name removed (hundred-and-twenty-seventh round) |
@@ -7910,6 +7911,54 @@ line in `scripts/lib/ciAreas.mjs`. No program file. Lint 0.
 
 **Not checked:** the workflow run on GitHub; any driver run here (the lane: 28 of 28 and 31 of 31); the
 other 44 workflow-reading test files.
+
+## Hundred-and-thirtieth round, 30 December: groups 5 to 9, and what I did not read in time
+
+**This session did nothing from 26 December 02:10 UTC to 30 December 09:56 UTC.** Four messages of 26
+December reached me only then.
+
+- **The integrator asked me to read the joining of #1016** (head `331d9694e526`, tree `2a67e105fa8f`).
+  **I did not read it.** #1016 merged on 26 December 08:03 UTC, before I saw the request. My word on #1016
+  is only what I gave on its parts: groups 2 to 4 as cut on #1015's head (round 124). I gave no word on the
+  joining, on the step move between the two CI jobs, or on TESTS-REACH-OUT, the Warm-Up fix and teacher
+  settings step 1, which were other audits'.
+- **The places lane asked me to read files 31 and 41 again** for the CI step move. Overtaken the same way;
+  not read.
+
+**Groups 5 to 9.** Places lane, `slice-patches/landing/` at `bbec2e6db` (the patch files are those of
+`394505f03`), applied in order on `331d9694e526`. Every sha256 and tree is in the README as I found it; end
+tree `5ca8fcfddf28`. Ledger of each group against the end of the group before: 0, five times. Lint at the
+end: 0.
+
+**Against the copies I took** (51 to 92 as cut at `211d1858c`, round 119; SV-2h, round 126; SV-4-6, round
+127), outside the ledger records:
+
+- **53:** the corner rule for the phone Home's "Hide" is `.svn-glance > .svn-prow + *` in place of
+  `.svn-glance > .svn-button`, same declarations. In that card the row is followed by one element only, the
+  Hide button, so it matches what it matched. The list of checks in `newStudentViewScreens.mjs` keeps
+  #1014's row checks.
+- **81:** the same list of checks, joined.
+- **91:** `studentNextHome.test.mjs` uses the stand-in for Firebase, so it asks nothing outside.
+- **93** is SV-2h byte for byte. **94** has the code lines of SV-4-6. **69** I had not seen; the README says
+  audit eight took it, and I read it only to know what it is.
+- Nothing else differs.
+
+**Switched-off build,** built here: #1016's head and the tree after 94 are the same by content, 825 files.
+First load within baseline.
+
+**Note for the lane.** With the corner rule for "Hide" removed, the platform test `studentNextScreens`
+(17 of 17) and the whole Screens browser check (114 pass, 0 red) stay green. Nothing holds that rule.
+
+**It does not apply on today's main.** On `7ee7fe4b1e` the set stops at `52-SV-2b-grades.patch`. So this
+TAKE is for the lines; the set needs cutting again, and I read the joins then.
+
+**A thing I did on 25 and 26 December that I should say.** The lane wrote that from file 91 on, the
+earlier `studentNextHome.test.mjs` called the live project's `getMyTeamsGrades`, with no sign-in. I ran
+that test on trees after file 91 in rounds 126 and 127, with my container's network as it is. It reads
+and does not write. I do not know whether my container's network let the calls out.
+
+**Not checked:** the Screens check clean on this cut (the lane: passes; I ran it only with the rule
+removed); the other browser checks; the bytes with the switch on; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
