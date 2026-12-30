@@ -9,7 +9,7 @@
 | GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK, second cut | `9cb2722ba1b4` | `9eaa8bb79d67`, on the bare base | **TAKE,** switched off |
 | 06 ON-THE-TRIAL-NO-FIRST-DAY-STEP-FOR-AN-ADMINISTRATOR-WITH-NO-CLASS | `609f3a672eb0` | `3e9074241c25`, on the trial's 33b | **TAKE,** switched off. Not to be applied before the integrator's word on the file |
 
-The first cut of the pass mark, `06d8686b6a75` in the section below, is withdrawn by the lane. **Owed by the lane for both:** the whole unit suite.
+The first cut of the pass mark, `06d8686b6a75` in the section below, is withdrawn by the lane. **The whole unit suite on the pass mark's tree** is the lane's own run, by its word at 22:30 UTC and not seen by me: `tests/platform` 25,568 of 25,570 passed, 0 failed, 2 skipped; `tests/tools` 2,165 of 2,165. Nothing is owed on it but CI's browser jobs. **Owed by the lane for 05 and 06:** the whole unit suite, running now on 04, 05 and 06 together over 33b, tree `1f9523bdba33`, which I rebuilt from the files.
 
 - **The pass mark on the trial:** its code applies there; one ledger record, `gradebookTabView.jsx.json`, does not and has to be joined by whoever lands it. The lane's README says so.
 - **06 goes with 05,** or after it: by itself it takes the first-day card away and leaves the new view's old one.
