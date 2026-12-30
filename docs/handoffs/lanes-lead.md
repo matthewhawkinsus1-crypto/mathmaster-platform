@@ -167,6 +167,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:54 UTC: reduced choices: both files cut again after the audit; a finding on the base
+
+`claude/lane-reduced-choices` at `ef93426e737e`. NOT APPLIED, NOT READY (whole suite running on patch 1's tree, then the join's; back with audit two).
+
+- 1: sha256 `a8e07025a43a47535b748dd0db71d7f0ab996c8313e37cd1c331fb9591155106`, tree after `202ab3e94079`. 2, the join with track 17: `61e48a4400e458abe6a1065c8eced41a57bb74e39d16cb4e149a651c5da6c2e7`, tree `c0c3e2158f27` before, `d5df85618dce` after. Withdrawn: `00a7f415b877` and `d169af2479a6`.
+- The case the audit found (a choice with two names) is mended: of 109,153 questions cut in a made-up 300,000, none loses the right choice.
+- First load: off still the base's byte for byte; on +18 / +585 / +585 (replaces +564 in what the owner is told with CH1).
+- Seen on the sealed rig: a number line with target 2, for a made-up student with the plan and one try: off, only -3 and -8 can be picked; on, 2 can be picked and is marked correct.
+
+**Found on the base, not touched, for the integrator:** a number line whose numbers are drawn shows its points in shuffled order (7, -3, 2, -8 from left to right), with or without the plan. No question in the repository is written that way; a teacher's own could be.
+
 ## 30 December 2026, 18:54 UTC: FOR THE INTEGRATOR, CONFIRMED ON THE BASE: in My Math Path the result of a miss on a graph or system workspace question is off the screen (CORRECTS my 18:4x entry: not the data lab; the cause is in `PathSessionPlayer.jsx`, not `QuestionEngine.jsx`)
 
 From track 15's Algebra II lane, in its words: On My Math Path at 1366x768 and 1280x720, after a miss on a graph or a system workspace question, the result box ("Check both the side you shaded...") is not on the screen, or is under the bar of buttons, so the student sees only that a try is gone. Confirmed on the base (`225bf1b91d64`, every switch as shipped, no patch) in Chromium on the sealed rig, two misses each: graph, none of the box visible at both sizes; system workspace, none visible at 1366x768, and at 1280x720 none after the first miss but all of it after the second; data lab, all of it visible every time.
