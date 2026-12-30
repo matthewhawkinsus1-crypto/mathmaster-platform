@@ -159,6 +159,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:08 UTC, 30 December 2026: Algebra II hints: all four patches now TAKE, one thing owed (the whole suite, running); these hashes replace the earlier ones
+
+- `claude/lane-t15-hints-algebra-2` at `41965063d`, base `225bf1b91d64`, NOT APPLIED; its auditor's page `docs/handoffs/lanes/audit-t15b.md` at `b3695b93b` on `claude/lane-audit-t15b`:
+  - 1, the 12 to mend first: `a75bb2fce811`, `73912a073639` to `854e88dc2589`.
+  - 2, the other 59 flagged: `522f42b7244f`, to `2164005a1d3a`.
+  - 3, the 72 found by hand (and two more with the same fault as the serious one, mended): `0ac90342712c`, to `1cfe0a8150e4`.
+  - 4, the three lesson questions: `39593a12608e`, `d92eeec3f236` to `4ace7329a54c`, on the Algebra I lesson patch `15a1e6f88350`.
+- Not READY until the whole unit suite ends green on the end tree. Not run by the auditor: build, first load, browser jobs, emulator suites, the join on PR-10 to PR-12. Its "ledger 0 after the rebuild" used the shared script that is being mended (my correction above), so that one figure is to be run again; release id after the rebuild `course-path-v2-700cc43f9343f6b4`.
+- For track 16's list: the box that asks for a reduced quadratic marks a true equation written another way wrong (for the key 2x^2+2x-24=0 it marks x^2+x-12=0 wrong). It was there before this work; no hint now leads a student there.
+
 ## 16:07 UTC, 30 December 2026: track 6: four pieces cut and with its auditor, NOT READY; piece A's first hashes are WITHDRAWN; one line of `firestore.rules` asked
 
 - `claude/lane-t06-district-calendar` at `080029f80f7e`, `slice-patches/t06-district-calendar/` (its README has the order, full hashes and trees), base `ad2e1ba374aa`, with a second cut where your trial's 02 to 60 needs one; all behind `OWN_CALENDAR`, off:
