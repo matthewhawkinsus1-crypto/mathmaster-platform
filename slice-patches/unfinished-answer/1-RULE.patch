@@ -1,0 +1,1559 @@
+From 1dbdba03a4f86c494f17bc0c4d44dbae829e5f4a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 07:39:22 +0000
+Subject: [PATCH] Unfinished answer: the rule that lists what is missing, asked
+ by nothing yet
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../serverGrading/unfinishedRules.mjs.json    |   3 +
+ .../serverGrading/unfinishedSystems.mjs.json  |   3 +
+ .../serverGrading/unfinishedWork.mjs.json     |   3 +
+ .../shared/unfinishedAnswerSwitch.mjs.json    |   3 +
+ .../notes/unfinished-uses-no-try.md           |   9 +
+ .../shared/serverGrading/unfinishedRules.mjs  | 449 ++++++++++++++++++
+ .../serverGrading/unfinishedSystems.mjs       | 165 +++++++
+ .../shared/serverGrading/unfinishedWork.mjs   |  58 +++
+ functions/shared/unfinishedAnswerSwitch.mjs   |  15 +
+ tests/platform/fixtures/finishedToolWork.mjs  | 406 ++++++++++++++++
+ tests/platform/unfinishedAnswerRules.test.mjs | 309 ++++++++++++
+ vite.config.js                                |   3 +
+ 13 files changed, 1427 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedSystems.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+ create mode 100644 functions/shared/serverGrading/unfinishedRules.mjs
+ create mode 100644 functions/shared/serverGrading/unfinishedSystems.mjs
+ create mode 100644 functions/shared/serverGrading/unfinishedWork.mjs
+ create mode 100644 functions/shared/unfinishedAnswerSwitch.mjs
+ create mode 100644 tests/platform/fixtures/finishedToolWork.mjs
+ create mode 100644 tests/platform/unfinishedAnswerRules.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 658148f29..d3096ae0f 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -181,6 +181,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+ | `PACING_BY_DISTRICT` | `functions/shared/pacingCalendars.mjs` (the build defines `globalThis.__PACING_CALENDARS__` from it, `vite.config.js`; the owner's Q684 and Q324) | off | a district is paced by its own teaching calendars or by none; off, every class is timed by the calendars the program ships, by course alone | `pacingCalendarByDistrict.test.mjs` |
+ | `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
++| `UNFINISHED_ANSWER_USES_NO_TRY` | `functions/shared/unfinishedAnswerSwitch.mjs` (the build defines `globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__` from it, `vite.config.js`) | off | An answer with a box still empty, or half typed, uses no try. This first part holds the rule that finds what is missing; nothing asks it yet, so on or off nothing changes. Off, an unfinished answer is marked as it always was | `unfinishedAnswerRules.test.mjs` |
+ | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
+ | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
+ | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+new file mode 100644
+index 000000000..2d62f4f71
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f6b00986c40a6d32","at":"+1,449 (added)","box":"b","what":"The rule that lists what is missing from an answer in fourteen tools. Nothing asks it: no screen and no server file imports it, so on or off nothing changes yet."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedSystems.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedSystems.mjs.json
+new file mode 100644
+index 000000000..0a62693ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedSystems.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a7c2248aa1edbd48","at":"+1,165 (added)","box":"b","what":"The same rule for the Systems Workspace. Nothing asks it yet."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
+new file mode 100644
+index 000000000..1aec548f3
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7096674e9c7cd268","at":"+1,58 (added)","box":"b","what":"What the rule is written with: an empty box, a half-typed one, an answer. Nothing asks it yet."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
+new file mode 100644
+index 000000000..e17fabbbc
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4a19f4667c41b2a1","at":"+1,15 (added)","box":"b","what":"The switch, off as shipped."}
++]
+diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+new file mode 100644
+index 000000000..b4b8d9d8f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+@@ -0,0 +1,9 @@
++# An unfinished answer uses no try
++
++Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes: Q364, Q374, Q380 and Q392. Turning it on is its own question, and the server goes live with it before the screens do.
++
++**With the switch off, nothing changes:** the built files are the same, byte for byte.
++
++**The first patch** adds the rule and nothing that asks it. For the fourteen tools whose Submit opens with boxes still empty, it lists the parts the screen asks for and says which are empty or half typed, by the name each has on the screen. It never reads an answer key. "Excluded x-value(s)" left blank is an answer, because the screen says "Leave blank only when there are none": it is named only when half typed. A grader's own "complete" is not changed.
++
++Held by `tests/platform/unfinishedAnswerRules.test.mjs`.
+diff --git a/functions/shared/serverGrading/unfinishedRules.mjs b/functions/shared/serverGrading/unfinishedRules.mjs
+new file mode 100644
+index 000000000..de63dd377
+--- /dev/null
++++ b/functions/shared/serverGrading/unfinishedRules.mjs
+@@ -0,0 +1,449 @@
++/*
++ * THE PARTS EACH TOOL'S SCREEN ASKS FOR, AND WHETHER EACH HAS AN ENTRY.
++ *
++ * Fourteen tools let a student press Submit with some of the boxes empty, and
++ * marked it: a try gone on work the student had not finished. This says what
++ * is still missing, by the name it has on the screen
++ * (docs/plans/2026-12-24-unfinished-answer-uses-no-try.md). The other tools
++ * keep Submit closed until there is something in every part, and have no rule.
++ *
++ * Three promises, all held by tests/platform/unfinishedAnswerRules.test.mjs:
++ *   - THE KEY IS NEVER READ. A rule reads the question as the student has it,
++ *     so the same work under two keys gets the same list. That is why
++ *     the corners of a region are always asked for: naming them only when there
++ *     are some would say that there are some.
++ *   - A BOX THE SCREEN SAYS TO LEAVE BLANK IS NEVER MISSING. "Excluded
++ *     x-value(s)" says "Leave blank only when there are none", so blank there is
++ *     an answer: called unfinished, a right answer could never be submitted.
++ *   - A GRADER'S OWN "COMPLETE" IS NOT CHANGED. The job that closes an
++ *     assignment reads that. The test holds the two to each other but for a
++ *     written list of differences.
++ *
++ * Loaded only with an open question, never with a Home.
++ */
++import { resolveToolMode } from './toolGraderDefinition.mjs';
++import { PART_STATES, box, choice, list, made, record, typedText } from './unfinishedWork.mjs';
++import { systemsWorkspaceParts } from './unfinishedSystems.mjs';
++import { decimalTolerance, round, roundForScreen, screenNumberText } from '../toolMath/shared/toolMath.mjs';
++import { equivalentExpLogValues, normalizeExponentialSpec, transformedExponentialValue } from '../toolMath/exponentialLog/exponentialLogMath.mjs';
++import { investigationFeatures, normalizeInvestigationSpec } from '../toolMath/functionInvestigation2/functionInvestigationMath.mjs';
++import { normalizeComposeOrder, normalizeFunctionOperations } from '../toolMath/functionOperations/functionOperationsMath.mjs';
++import { publicPlacePoint } from '../toolMath/intervalNumberLine/placePoint.mjs';
++import { resolveIntervalAsk } from '../toolMath/intervalNumberLine/intervalMath.mjs';
++import {
++  INVERSE_RESTRICTION_CHOICES, evaluateSpecWithDomain, hasFunctionalInverse, inverseLabFunctions,
++  inverseLabInitialX, inverseLabInputLocked, inverseLabRequiredParts,
++} from '../toolMath/inverseComposition/inverseCompositionMath.mjs';
++import { derivationEquationIsolatesY, readDerivationEquation } from '../toolMath/inverseComposition/inverseDerivationMath.mjs';
++import {
++  POLYNOMIAL_WORKSHOP_DEFAULTS, addSubtractKey, areaModelKey, columnPlainText, exactPolynomialPlainText, longDivisionKey, powerName,
++  rationalFeatureMap, rationalFeatureTargetValue, syntheticAsks, syntheticDivisionKey, syntheticRemainderDivisor, syntheticRootText,
++  termPlainText, xMinusRootText,
++} from '../toolMath/polynomialWorkshop/polynomialMath.mjs';
++import { CARD_PART_KEYS, CARD_RESPONSE_FIELDS, partLabelsFor, unfinishedLinearMultipleRepresentationsParts } from '../toolMath/representationBridge/linearMultipleRepresentationsMath.mjs';
++import { isProcessModeQuestion } from '../toolMath/representationBridge/lmrProcessModel.mjs';
++import { unfinishedLinearMultipleRepresentationsProcessParts } from '../toolMath/representationBridge/lmrProcessVerify.mjs';
++import { representationBridgeStageCompletion, resolveRequiredStages } from '../toolMath/representationBridge/representationBridgeMath.mjs';
++import { comparePlotCount, fullBridgeTermCount, sequenceStudentActions } from '../toolMath/sequenceExplorer/sequenceMath.mjs';
++import { RADICAL_SOLVE_DEFAULT, parseRadicalValueList, radicalSolveKey } from '../toolMath/signSolutionAnalyzer/signSolutionMath.mjs';
++import { resolveTransformationsQuestion } from '../toolMath/transformations/transformationsMath.mjs';
++
++const YES_NO = Object.freeze(['yes', 'no']);
++const minus = (value) => String(value).replace(/^-/, '−');
++// 2³ and log₂ as the screen sets them; a fraction or a letter has no such digits.
++const raised = (value) => (/^-?\d+$/.test(String(value)) ? String(value).replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace('-', '⁻') : `^${value}`);
++const lowered = (value) => (/^\d+$/.test(String(value)) ? String(value).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]) : `_${value}`);
++
++/* ---------- Complex Plane Lab ---------- */
++const complexPlaneLab = (question, mode, work) => ({
++  features: () => [box('magnitude', '|z|', work.magnitudeAnswer), box('conjugate-real', 'Re(z̄)', work.conjugateRe), box('conjugate-imaginary', 'Im(z̄)', work.conjugateIm)],
++  operations: () => [box('real', 'Real part', work.real), box('imaginary', 'Imaginary part', work.imaginary)],
++  division: () => [
++    box('conjugate-real', 'Re(w̄)', work.conjugateRe), box('conjugate-imaginary', 'Im(w̄)', work.conjugateIm),
++    box('quotient-real', 'Quotient real part', work.real), box('quotient-imaginary', 'Quotient imaginary part', work.imaginary),
++  ],
++  powers: () => [
++    box('real', 'Real part', work.real), box('imaginary', 'Imaginary part', work.imaginary),
++    box('magnitude', `|z${raised(question.exponent ?? 3)}|`, work.magnitude),
++  ],
++  rotation: () => [box('real', 'Result real part', work.real), box('imaginary', 'Result imaginary part', work.imaginary), choice('rotation', 'Net rotation', typedText(work.rotation))],
++  quadraticRoots: () => [
++    box('r1Re', 'Root 1 real', work.r1Re), box('r1Im', 'Root 1 imaginary', work.r1Im),
++    box('r2Re', 'Root 2 real', work.r2Re), box('r2Im', 'Root 2 imaginary', work.r2Im),
++  ],
++}[mode]());
++
++/* ---------- Exponential and Log Bridge ---------- */
++const exponentialSpec = (question) => normalizeExponentialSpec(question.function || question.exponential || {
++  a: question.a ?? 1, base: question.base ?? 2, h: question.h ?? 0, k: question.k ?? 0,
++});
++const exponentialLogBridge = (question, mode, work) => ({
++  equivalentForms: () => {
++    const { base, exponent, value } = equivalentExpLogValues({ base: Number(question.base ?? 2), exponent: Number(question.exponent ?? 3) });
++    return [box('logarithm', `log${lowered(base)}(${screenNumberText(value)})`, work.logAnswer), box('power', `${base}${raised(exponent)}`, work.expAnswer)];
++  },
++  solveExponential: () => [box('exponent', 'Exponent value', work.exponentAnswer), box('x', 'x', work.xAnswer)],
++  solveLogarithmic: () => [box('argument', 'Required argument value', work.argumentAnswer), box('x', 'x', work.xAnswer)],
++  inverse: () => [
++    box('inverse-value', `f⁻¹(${screenNumberText(transformedExponentialValue(exponentialSpec(question), Number(question.x ?? 2)))})`, work.inverseAnswer),
++    box('asymptote', 'Inverse vertical asymptote', work.asymptote),
++    choice('domain-side', 'Inverse domain', work.domainSide, ['greater', 'less']),
++  ],
++  composition: () => {
++    const spec = exponentialSpec(question);
++    const x = Number(question.x ?? 1);
++    const y = Number(question.y ?? transformedExponentialValue(spec, Number(question.inverseSeedX ?? x + 1)));
++    return [box('inverse-after-forward', `f⁻¹(f(${x}))`, work.inverseAfterForward), box('forward-after-inverse', `f(f⁻¹(${screenNumberText(y)}))`, work.forwardAfterInverse)];
++  },
++}[mode]());
++
++/* ---------- Function Investigation ---------- */
++const functionInvestigation2 = (question, mode, work) => ({
++  features: () => {
++    const shown = investigationFeatures(normalizeInvestigationSpec({ type: 'rational', a: 2, h: 1, k: -2, ...question.function }));
++    return [
++      box('anchor-x', 'x-coordinate', work.anchorX), box('anchor-y', 'y-coordinate', work.anchorY),
++      // Only the family decides which of these two boxes the screen has.
++      ...(shown.verticalAsymptotes.length ? [box('vertical-asymptote', 'Vertical asymptote', work.verticalAsymptote)] : []),
++      ...(shown.horizontalAsymptotes.length ? [box('horizontal-asymptote', 'Horizontal asymptote', work.horizontalAsymptote)] : []),
++    ];
++  },
++  domainRange: () => [choice('domain', 'Domain', work.domainCode), choice('range', 'Range', work.rangeCode)],
++  intercepts: () => [box('x-intercepts', 'x-intercept values', work.xIntercepts), box('y-intercept', 'y-intercept value', work.yIntercept)],
++  behavior: () => [choice('behavior', 'Which statement best describes this function?', work.behavior)],
++  compare: () => [choice('comparison', 'which function has the greater y-value?', work.comparison)],
++}[mode]());
++
++/* ---------- Parabola Geometry Lab ---------- */
++const parabolaGeometryLab = (question, mode, work) => ({
++  features: () => [
++    box('focus-x', 'Focus x', work.focusX), box('focus-y', 'Focus y', work.focusY),
++    box('directrix', 'Directrix', work.directrix), box('latus-rectum', 'Latus rectum length', work.latus),
++  ],
++  equidistance: () => [
++    box('focus-distance', 'Distance P → focus', work.focusDistance), box('directrix-distance', 'Perpendicular distance P → directrix', work.directrixDistance),
++    choice('on-parabola', 'Is P on the parabola?', work.onCurve, YES_NO),
++  ],
++  fromGeometry: () => [box('h', 'h', work.h), box('k', 'k', work.k), box('p', 'p', work.p)],
++  equation: () => [box('coefficient', 'Value of 4p', work.coefficient), choice('opening', 'Opening direction', work.opening, ['up', 'down', 'left', 'right'])],
++}[mode]());
++
++/* ---------- Polynomial Workshop ---------- */
++const AREA_CELLS = Object.freeze(['Coefficient of x squared product', 'Coefficient of x product', 'Coefficient of x product', 'Coefficient of constant product']);
++const termName = (power) => (power === 0 ? 'constant term' : power === 1 ? 'x term' : `x to the ${power} term`);
++const DEFAULTS = POLYNOMIAL_WORKSHOP_DEFAULTS;
++// The x − r of the synthetic table (or its ax + b), written as its labels write it.
++const syntheticNames = (question) => {
++  const { root, divisor } = (question.dividend ? null : syntheticRemainderDivisor(question) ?? { root: DEFAULTS.synthetic.candidateRoot, divisor: null })
++    || syntheticRemainderDivisor(question);
++  const [a, b] = divisor || [];
++  const leading = a === -1 ? '−' : syntheticRootText(a);
++  const constant = b ? ` ${b < 0 ? '−' : '+'} ${syntheticRootText(Math.abs(b))}` : '';
++  return { value: `P(${syntheticRootText(root)})`, divisor: divisor ? `${leading}x${constant}` : xMinusRootText(root) };
++};
++const polynomialWorkshop = (question, mode, work) => ({
++  factorZero: () => {
++    const root = question.candidateRoot ?? DEFAULTS.factorZero.candidateRoot;
++    return [box('value', `P(${root})`, work.value), choice('factor', `Is (x − ${root}) a factor?`, work.factorChoice, YES_NO)];
++  },
++  multiplyArea: () => {
++    if (typeof question.leftFactor !== 'string' && typeof question.rightFactor !== 'string') {
++      return [
++        ...AREA_CELLS.map((name, index) => box(`cell-${index + 1}`, name, list(work.cells)[index])),
++        box('expanded', 'Expanded polynomial', work.expanded),
++      ];
++    }
++    const { rows, columns } = areaModelKey(question);
++    return [
++      ...rows.flatMap((row, r) => columns.map((column, c) => box(`term-${r + 1}-${c + 1}`, `Row ${r + 1}, column ${c + 1}`, list(work.terms)[r * columns.length + c]))),
++      box('product', 'Product in simplest form', work.product),
++    ];
++  },
++  addSubtract: () => {
++    const key = addSubtractKey(question);
++    return [
++      ...(key.operation === 'subtract' ? key.columns.flatMap((column, index) => (key.secondByColumn[index]
++        ? [box(`opposite-${index + 1}`, `Opposite of ${termPlainText(key.secondByColumn[index])}`, list(work.opposites)[index])] : [])) : []),
++      ...key.columns.map((column, index) => box(`sum-${index + 1}`, `Combined ${columnPlainText(column)} column`, list(work.sums)[index])),
++      box('result', 'Result in simplest form', work.result),
++    ];
++  },
++  factorQuadratic: () => [box('p', 'p', work.p), box('q', 'q', work.q)],
++  division: () => [box('quotient', 'Quotient coefficients', work.quotient), box('remainder', 'Remainder coefficients', work.remainder)],
++  longDivision: () => [
++    ...longDivisionKey(question).rounds.flatMap((round, index) => [
++      box(`round-${index + 1}-term`, `Round ${index + 1}: divide the leading terms`, list(work.terms)[index]),
++      box(`round-${index + 1}-product`, `Round ${index + 1}: multiply back`, list(work.products)[index]),
++      box(`round-${index + 1}-difference`, `Round ${index + 1}: subtract and bring down`, list(work.differences)[index]),
++    ]),
++    box('quotient', 'Quotient in simplest form', work.quotient),
++    box('remainder', 'Remainder in simplest form', work.remainder),
++  ],
++  syntheticDivision: () => {
++    const key = syntheticDivisionKey(question);
++    const { letter } = key;
++    const last = key.dividend.degree;
++    const divisor = exactPolynomialPlainText(key.divisor.coefficients.map((coefficient, index) => ({ coefficient, power: 1 - index })), letter);
++    return [
++      box('r', 'r', work.r),
++      ...key.coefficients.map((coefficient, index) => box(`coefficient-${index + 1}`, `Coefficient row, column ${index + 1}: ${powerName(last - index, letter)}`, list(work.coefficients)[index])),
++      ...key.products.map((product, index) => box(`product-${index + 2}`, `Products row, column ${index + 2}`, list(work.products)[index])),
++      ...key.bottom.map((sum, index) => box(`sum-${index + 1}`, `Bottom row, column ${index + 1}`, list(work.sums)[index])),
++      box('quotient', 'Quotient in simplest form', work.quotient),
++      ...(key.scaled ? [box('remainder', `Remainder over the divisor ${divisor}`, work.remainder)] : []),
++    ];
++  },
++  graphConnection: () => [
++    choice('behavior', 'At the target zero', work.behavior, ['crosses', 'touches']),
++    choice('end-behavior', 'End behavior', work.end),
++  ],
++  rationalFeatures: () => {
++    const { numeratorRoots, denominatorRoots } = DEFAULTS.rationalFeatures;
++    const features = rationalFeatureMap({ numeratorRoots: question.numeratorRoots || numeratorRoots, denominatorRoots: question.denominatorRoots || denominatorRoots });
++    return [choice('feature', `What happens at x = ${rationalFeatureTargetValue(features, question.targetValue)}?`, work.choice)];
++  },
++  synthetic: () => {
++    // The table is as wide as the dividend; its rows are lists of boxes.
++    const size = list(question.dividend).length || 4;
++    const asks = syntheticAsks(question);
++    const names = syntheticNames(question);
++    return [
++      box('divisor-root', 'Number in the box', work.root),
++      ...Array.from({ length: size }, (_, index) => box(`coefficients-${index + 1}`, `Coefficient of the ${termName(size - 1 - index)}`, list(work.top)[index])),
++      ...Array.from({ length: size - 1 }, (_, index) => box(`products-${index + 1}`, `Middle row, product under the ${termName(size - 2 - index)}`, list(work.middle)[index])),
++      ...Array.from({ length: size }, (_, index) => box(`sums-${index + 1}`, index === size - 1 ? 'Bottom row, remainder' : `Bottom row, number ${index + 1}`, list(work.bottom)[index])),
++      ...(asks.includes('value') ? [box('value', names.value, work.value)] : []),
++      ...(asks.includes('quotient') ? [box('quotient', 'Quotient', work.quotient)] : []),
++      ...(asks.includes('factor') ? [choice('factor', `Is (${names.divisor}) a factor of P(x)?`, work.factorChoice, YES_NO)] : []),
++    ];
++  },
++}[mode]());
++
++/* ---------- Sequence Explorer ---------- */
++const RULE_ACTIONS = Object.freeze(['writeExplicit', 'writeRecursive']);
++// The screen's own words for a term (sequenceNotation.js): a6, or f(6) where
++// the question is written that way and no rule is typed.
++const sequenceTermName = (question, mode, n) => (question.notation === 'f(n)' && mode !== 'ruleBridge'
++  && !(mode === 'fullBridge' && sequenceStudentActions(question).some((action) => RULE_ACTIONS.includes(action))) ? `f(${n})` : `a${n}`);
++const plotted = (points, count) => list(points).length >= count;
++const sequenceExplorer = (question, mode, work) => {
++  const term = (n) => sequenceTermName(question, mode, n);
++  const actions = sequenceStudentActions(question);
++  const kind = () => choice('kind', 'Sequence family', work.kindAnswer, ['arithmetic', 'geometric']);
++  const change = () => box('change', 'Common difference or ratio', work.changeAnswer);
++  const explicit = () => box('explicit-rule', 'Explicit rule', work.explicitRule);
++  const recursive = () => [box('recursive-first', 'a₁', work.recursiveFirst), box('recursive-rule', 'Recursive rule', work.recursiveRule)];
++  return {
++    analyze: () => [kind(), change(), box('term', term(Number(question.targetN ?? 8)), work.termAnswer)],
++    ruleBridge: () => [explicit(), ...recursive()],
++    fullBridge: () => {
++      const rows = fullBridgeTermCount(question);
++      const targetN = Number(question.targetN || 0);
++      return [
++        ...(actions.includes('buildSequenceTable') ? Array.from({ length: rows }, (_, index) => box(`table-${index + 1}`, `Sequence output ${term(index + 1)}`, list(work.tableValues)[index])) : []),
++        ...(actions.includes('plotSequence') ? [made('plot', 'Discrete sequence graph', plotted(work.plottedPoints, rows))] : []),
++        ...(actions.includes('analyzeSequence') ? [kind(), change()] : []),
++        ...(actions.includes('writeExplicit') ? [explicit()] : []),
++        ...(actions.includes('writeRecursive') ? recursive() : []),
++        ...(actions.includes('findSequenceTerm') && targetN > 0 ? [box('term', term(targetN), work.termAnswer)] : []),
++      ];
++    },
++    missingTerm: () => [box('term', `Missing value ${term(Number(question.missingIndex ?? 4))}`, work.termAnswer), kind()],
++    partialSum: () => [
++      box('last-term', `Last included term ${term(Number(question.sumN ?? 6))}`, work.lastTerm),
++      box('sum', `Partial sum S${Number(question.sumN ?? 6)}`, work.sumAnswer),
++    ],
++    compare: () => [
++      ...(actions.includes('plotSequence') ? [
++        made('plot-a', `Plot ${question.leftLabel || 'Sequence A'}`, plotted(work.leftPlottedPoints, comparePlotCount(question))),
++        made('plot-b', `Plot ${question.rightLabel || 'Sequence B'}`, plotted(work.rightPlottedPoints, comparePlotCount(question))),
++      ] : []),
++      choice('relation', 'Larger term', work.relation),
++      box('difference', 'Absolute difference between the terms', work.difference),
++    ],
++  }[mode]();
++};
++
++/* ---------- Transformations Lab ---------- */
++const transformationsLab = (question, mode, work) => {
++  const resolved = resolveTransformationsQuestion(question);
++  const parameters = () => (resolved.showB ? ['a', 'b', 'h', 'k'] : ['a', 'h', 'k']).map((key) => box(key, key, work[key]));
++  return {
++    match: parameters,
++    identify: parameters,
++    pointMap: () => [box('mapped-x', 'Transformed x', work.mappedX), box('mapped-y', 'Transformed y', work.mappedY)],
++    plotTransform: () => resolved.sourcePoints.map((point, index) => made(`P${index + 1}`, `P${index + 1}`, Array.isArray(list(work.plottedPoints)[index]))),
++    describe: () => [
++      choice('reflection', 'Reflection across the x-axis?', work.reflection),
++      choice('vertical-scale-kind', 'Vertical scale', work.scaleKind),
++      box('vertical-scale-factor', 'Vertical scale factor |a|', work.scaleFactor),
++      choice('horizontal-reflection', 'Reflection across the y-axis?', work.horizontalReflection),
++      choice('horizontal-scale-kind', 'Horizontal scale', work.horizontalScaleKind),
++      box('horizontal-scale-factor', 'Horizontal scale factor 1/|b|', work.horizontalScaleFactor),
++      choice('horizontal-direction', 'Horizontal translation', work.horizontalDirection),
++      box('horizontal-distance', 'Horizontal shift (units)', work.horizontalDistance),
++      choice('vertical-direction', 'Vertical translation', work.verticalDirection),
++      box('vertical-distance', 'Vertical shift (units)', work.verticalDistance),
++    ],
++    anchor: () => [box('anchor-x', 'x-coordinate', work.anchorX), box('anchor-y', 'y-coordinate', work.anchorY)],
++  }[mode]();
++};
++
++/* ---------- Function Operations Lab ---------- */
++const OPERATION_NAMES = Object.freeze({ sum: '(f + g)(x)', difference: '(f − g)(x)', product: '(fg)(x)', quotient: '(f / g)(x)' });
++const functionOperationsLab = (question, mode, work) => normalizeFunctionOperations(question.operations).flatMap((operation) => {
++  const name = OPERATION_NAMES[operation] || (normalizeComposeOrder(question.composeOrder) === 'gOfF' ? '(g ∘ f)(x)' : '(f ∘ g)(x)');
++  const answer = box(operation, name, record(work.responses)[operation]);
++  if (operation !== 'quotient') return [answer];
++  // Blank is this box's way to say "none", as the screen tells the student.
++  const excluded = box('quotient-restrictions', 'Excluded x-value(s)', work.restrictions);
++  return excluded.state === PART_STATES.EMPTY ? [answer] : [answer, excluded];
++});
++
++/* ---------- Inverse and Composition Lab ---------- */
++// f(x) as the label prints it: three places, unless that is not the number.
++const valueShown = (value) => (Math.abs(round(value, 3) - value) <= decimalTolerance(value) ? round(value, 3) : roundForScreen(value));
++const inverseCompositionLab = (question, mode, work) => {
++  // Finished once a line says "y = ...", whatever it says.
++  if (mode === 'deriveInverse') return [made('isolated', 'State the inverse', derivationEquationIsolatesY(readDerivationEquation(work.equation)))];
++  const { f } = inverseLabFunctions(question);
++  const typedX = inverseLabInputLocked(question) ? inverseLabInitialX(question) : typedText(work.x);
++  const x = Number(typedX);
++  const parts = {
++    fog: () => [box('fog', `(f ∘ g)(${typedX})`, work.fogAnswer)],
++    gof: () => [box('gof', `(g ∘ f)(${typedX})`, work.gofAnswer)],
++    // Where f has no inverse, or no value at x, the screen has no box for it.
++    inverse: () => {
++      const fx = hasFunctionalInverse(f) ? evaluateSpecWithDomain(f, x) : Number.NaN;
++      return Number.isFinite(fx) ? [box('inverse', `f⁻¹(${valueShown(fx)})`, work.inverseAnswer)] : [];
++    },
++    restriction: () => [choice('restriction', f.type === 'quadratic' ? 'Which restriction makes the quadratic one-to-one?' : 'Does f need a restricted domain to have an inverse?', work.restrictionChoice, INVERSE_RESTRICTION_CHOICES)],
++  };
++  return inverseLabRequiredParts(question.mode || 'full', f).flatMap((id) => parts[id]());
++};
++
++/* ---------- Mapping Diagram ---------- */
++const relationMapping = (question, mode, work) => {
++  const ask = Array.isArray(question.ask) ? question.ask : ['mapping', 'domain', 'range'];
++  const answers = new Map(list(work.fields).map((field) => [String(record(field).id ?? ''), record(field).value]));
++  return [
++    ...(ask.includes('plot') ? [made('plot', 'Coordinate plot', list(work.plottedPoints).length > 0)] : []),
++    // Never how many arrows: that is the answer.
++    ...(ask.includes('mapping') ? [made('mapping', 'Mapping diagram', list(work.arrows).length > 0)] : []),
++    ...(ask.includes('domain') ? [box('domain', 'Domain', work.domainText)] : []),
++    ...(ask.includes('range') ? [box('range', 'Range', work.rangeText)] : []),
++    ...(ask.includes('isFunction') ? [choice('isFunction', 'Is this relation a function?', work.isFunction)] : []),
++    ...[...new Map(list(question.answerFields).filter((field) => field?.id).map((field) => [String(field.id), field])).values()]
++      .map((field) => box(`field:${field.id}`, String(field.label || field.id), answers.get(String(field.id)))),
++  ];
++};
++
++/* ---------- Number Line and Intervals ---------- */
++const intervalNumberLine = (question, mode, work) => {
++  if (mode === 'placePoint') {
++    return publicPlacePoint(question).points.map(({ label }) => made(`point-${label}`, `Point ${label}`, list(work.points).some((point) => record(point).label === label)));
++  }
++  const ask = resolveIntervalAsk(question.ask);
++  return [
++    ...(ask.includes('graph') ? [made('graph', 'Build the graph', list(work.intervals).length > 0)] : []),
++    ...(ask.includes('interval') ? [box('interval', 'Interval notation', work.notation)] : []),
++    ...(ask.includes('inequality') ? [box('inequality', 'Inequality', work.inequality)] : []),
++  ];
++};
++
++/* ---------- Sign and Solution Analyzer ---------- */
++const POWER_ENDINGS = Object.freeze({ 1: 'st', 2: 'nd', 3: 'rd' });
++const raiseBothSides = (index) => (index === 2 ? 'Square both sides' : index === 3 ? 'Cube both sides'
++  : `Raise both sides to the ${index}${index % 100 >= 11 && index % 100 <= 13 ? 'th' : POWER_ENDINGS[index % 10] || 'th'} power`);
++const selected = (work) => list(work.selected).length > 0 || work.noneSelected === true;
++const signSolutionAnalyzer = (question, mode, work) => {
++  if (mode === 'radicalCheck') return [made('candidates', 'Candidates', selected(work))];
++  if (mode !== 'radicalSolve') return [made('intervals', 'Your solution set', selected(work))];
++  const { equation } = radicalSolveKey(question.radicalEquation || RADICAL_SOLVE_DEFAULT);
++  const { variable } = equation;
++  const candidates = parseRadicalValueList(work.candidates, variable);
++  const typed = box('candidates', `Solve for ${variable}: the candidates`, work.candidates);
++  // One set of boxes for each value the student listed, right or wrong.
++  const checks = candidates.kind === 'values' ? candidates.values.flatMap((value, index) => {
++    const row = record(list(work.rows)[index]);
++    const at = `${variable} = ${minus(value)}`;
++    return [
++      box(`check-${index + 1}-left`, `Left side at ${at}`, row.left),
++      box(`check-${index + 1}-right`, `Right side at ${at}`, row.right),
++      choice(`check-${index + 1}-decision`, `So ${at}`, row.decision, ['solution', 'extraneous']),
++    ];
++  }) : [];
++  return [
++    box('isolate', 'Isolate the radical', work.isolated),
++    box('raise', raiseBothSides(equation.index), work.raised),
++    // A list that cannot be read opens nothing to check, and the screen says how to type it.
++    candidates.kind === 'unreadable' ? { ...typed, state: PART_STATES.HALF } : typed,
++    ...checks,
++    work.noRealSolution === true ? made('final', 'Solution of the original equation', true) : box('final', 'Solution of the original equation', work.finalAnswer),
++  ];
++};
++
++/* ---------- Representation Bridge ---------- */
++const STAGES = Object.freeze({
++  rateEvidence: { name: 'Table & rate of change', boxes: (work) => [work.studentSlope, ...list(work.tableEvidence).flatMap((row) => [record(row).dx, record(row).dy, record(row).rate])] },
++  generalForm: { name: 'General form', boxes: (work) => [record(work.generalForm).m, record(work.generalForm).b, record(work.generalForm).equation] },
++  factoredForm: { name: 'Factored linear form', boxes: (work) => [record(work.factoredForm).a, record(work.factoredForm).c, record(work.factoredForm).equation] },
++  graph: { name: 'Graph', boxes: () => [] },
++  meaning: { name: 'What the parts mean', boxes: () => [] },
++});
++const HALF = PART_STATES.HALF;
++const representationBridge = (question, mode, work) => {
++  if (mode !== 'linearMultipleRepresentations') {
++    const complete = representationBridgeStageCompletion(question, work);
++    return resolveRequiredStages(question).map((stage) => {
++      const { name, boxes } = STAGES[stage];
++      const half = complete[stage] && boxes(work).some((value) => box('', '', value).state === HALF);
++      return half ? { id: stage, name, state: HALF } : made(stage, name, complete[stage]);
++    });
++  }
++  // The board already lists what is still empty; this is that list.
++  const labels = partLabelsFor(question);
++  const processMode = isProcessModeQuestion(question);
++  const empty = new Set(processMode ? unfinishedLinearMultipleRepresentationsProcessParts(question, work) : unfinishedLinearMultipleRepresentationsParts(question, work));
++  const half = processMode ? [] : Object.entries(CARD_RESPONSE_FIELDS)
++    .filter(([card, fields]) => !empty.has(CARD_PART_KEYS[card]) && fields.some((field) => box('', '', work[field]).state === HALF))
++    .map(([card]) => CARD_PART_KEYS[card]);
++  return [
++    ...[...empty].map((id) => made(id, labels[id] || id, false)),
++    ...half.map((id) => ({ id, name: labels[id] || id, state: HALF })),
++  ];
++};
++
++export const UNFINISHED_RULES = Object.freeze({
++  complexPlaneLab,
++  exponentialLogBridge,
++  functionInvestigation2,
++  functionOperationsLab,
++  intervalNumberLine,
++  inverseCompositionLab,
++  parabolaGeometryLab,
++  polynomialWorkshop,
++  relationMapping,
++  representationBridge,
++  sequenceExplorer,
++  signSolutionAnalyzer,
++  systemsWorkspace: systemsWorkspaceParts,
++  transformationsLab,
++});
++
++/** Every part this tool's screen asks for, with its state. */
++export const askedParts = (toolId, declaration, question = {}, work = null) => {
++  const rule = UNFINISHED_RULES[toolId];
++  if (!rule || !work || typeof work !== 'object' || Array.isArray(work)) return [];
++  try {
++    return rule(question, resolveToolMode(declaration, question), work);
++  } catch {
++    // A question the tool cannot draw, or work it cannot have made: the grader
++    // answers for it. Refusing real work is the worse mistake.
++    return [];
++  }
++};
++
++/** What is still missing: [] for a finished answer, and for a tool with no rule. */
++export const unfinishedParts = (toolId, declaration, question = {}, work = null) => askedParts(toolId, declaration, question, work)
++  .filter(({ state }) => state !== PART_STATES.DONE);
+diff --git a/functions/shared/serverGrading/unfinishedSystems.mjs b/functions/shared/serverGrading/unfinishedSystems.mjs
+new file mode 100644
+index 000000000..67f6508d5
+--- /dev/null
++++ b/functions/shared/serverGrading/unfinishedSystems.mjs
+@@ -0,0 +1,165 @@
++/*
++ * The parts Systems Workspace asks for, mode by mode (unfinishedRules.mjs says
++ * what a rule is). Its own file because the workspace is eight screens.
++ */
++import { box, choice, list, made, record, typedText } from './unfinishedWork.mjs';
++import { SYSTEMS_WORKSPACE_DEFAULTS, matrix3x4Rows } from '../toolMath/systemsWorkspace/systemsMath.mjs';
++import { algebraicSystemDimension, normalizeAlgebraicSystemConfig } from '../toolMath/systemsWorkspace/algebraicSystemsEngine.mjs';
++import { buildReductionSystem, verificationGivenSides } from '../toolMath/systemsWorkspace/substitutionReduction.mjs';
++import { planePairs } from '../toolMath/systemsWorkspace/spatialFeedback.mjs';
++import {
++  modelingEntryToCanonical, pointOnBoundaryIndex, studentBuildInequalityEnabled, studentBuildInequalityTask, studentBuildWorkingConstraints,
++} from '../toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
++
++const YES_NO = Object.freeze(['yes', 'no']);
++const HOW_MANY = 'How many solutions does this system have?';
++const SOLUTIONS = Object.freeze(['one', 'none', 'infinite']);
++const numberText = (value) => String(value).replace(/^-/, '−');
++const pointText = (x, y) => `(${numberText(x)}, ${numberText(y)})`;
++const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
++
++// The coordinates of a constructed line arrive as numbers; null is a box with
++// nothing in it that can be read.
++const linePoints = (built, id, name) => [0, 1].flatMap((at) => ['x', 'y'].map((axis) => (
++  made(`${id}-point-${at + 1}-${axis}`, `${name} ${at + 1}: ${axis}`, isNumber(record(list(record(built).points)[at])[axis]))
++)));
++
++const linear = (question, work) => [
++  ...(question.interaction === 'construct' ? [0, 1].flatMap((index) => linePoints(list(work.construction)[index], `line-${index + 1}`, `Equation ${index + 1}, point`)) : []),
++  choice('classification', HOW_MANY, work.classification, SOLUTIONS),
++  // x and y are on the screen only for "exactly one", the student's own choice.
++  ...(work.classification === 'one' ? [box('x', 'x', work.x), box('y', 'y', work.y)] : []),
++];
++
++const matrix = (question, work) => {
++  const three = question.mode === 'matrix3' || Boolean(matrix3x4Rows(question.matrix || SYSTEMS_WORKSPACE_DEFAULTS.matrix));
++  return [
++    ...(three ? [made('matrix-technology', 'Use matrix technology', work.technologyUsed === true)] : []),
++    choice('classification', HOW_MANY, work.classification, SOLUTIONS),
++    ...(work.classification === 'one' ? (three ? ['x', 'y', 'z'] : ['x', 'y']).map((name) => box(name, name, work[name])) : []),
++  ];
++};
++
++const SUBSCRIPTS = Object.freeze(['₁', '₂']);
++const linearQuadratic = (question, work) => {
++  const shown = work.count === 1 ? 1 : work.count >= 2 ? 2 : 0;
++  return [
++    made('count', 'How many real intersections are there?', isNumber(work.count)),
++    ...SUBSCRIPTS.slice(0, shown).flatMap((mark, index) => ['x', 'y'].map((axis) => made(`${axis}${index + 1}`, `${axis}${mark}`, isNumber(record(list(work.points)[index])[axis])))),
++  ];
++};
++
++const legacyInequalities = (question, work) => {
++  const inequalities = question.inequalities || SYSTEMS_WORKSPACE_DEFAULTS.inequalities;
++  const point = question.testPoint || SYSTEMS_WORKSPACE_DEFAULTS.inequalityTestPoint;
++  const ask = list(question.ask).length ? question.ask : question.interaction === 'construct' ? ['construction'] : ['testPoint', 'candidate'];
++  return [
++    ...(ask.includes('construction') ? inequalities.flatMap((inequality, index) => {
++      const built = record(list(work.construction)[index]);
++      const name = `Inequality ${index + 1}`;
++      return [
++        ...linePoints(built, `boundary-${index + 1}`, `${name}, Boundary point`),
++        choice(`boundary-style-${index + 1}`, `${name}, Boundary style`, built.boundaryStyle, ['solid', 'dashed']),
++        choice(`shade-${index + 1}`, `${name}, Shade`, built.shade, ['above', 'below']),
++      ];
++    }) : []),
++    ...(ask.includes('testPoint') ? [choice('test-point', `Is the purple point ${pointText(point.x, point.y)} in the feasible region?`, work.testChoice, YES_NO)] : []),
++    ...(ask.includes('candidate') ? ['x', 'y'].map((axis) => made(`candidate-${axis}`, `Your own feasible ${axis}`, isNumber(record(work.candidate)[axis]))) : []),
++  ];
++};
++
++/* ---------- build each inequality ---------- */
++const drawn = (row) => {
++  if (row.method === 'vertical' || row.method === 'horizontal') return box('', '', row.constant).state === 'done';
++  const points = row.point1Plotted === true && row.point2Plotted === true;
++  return row.method === 'slopeIntercept' ? points && [row.slope, row.intercept].every((value) => box('', '', value).state === 'done') : points;
++};
++const answered = (value) => YES_NO.includes(value);
++const pointJudged = (response, count, probed) => Array.from({ length: count }, (_, index) => list(response.perInequality)[index]).every(answered)
++  && answered(response.overall) && (!probed || (answered(response.onBoundary) && (response.onBoundary === 'no' || answered(response.boundaryIncluded))));
++
++const studentBuild = (question, work) => {
++  const task = studentBuildInequalityTask(question);
++  const { buildConfig, constraintCount, teacherTestPoint } = task;
++  const models = task.modeling ? Array.from({ length: constraintCount }, (_, index) => record(list(work.modelingEntries)[index])) : [];
++  const sent = work.modelingSent === true && models.every((entry) => Boolean(modelingEntryToCanonical(entry)));
++  // Nothing after the model is on the screen until it is sent.
++  if (task.modeling && !sent) return [made('model', 'Write the constraints', false)];
++  // Where outcomes wait for Submit, no step's Check has to be pressed.
++  const checked = (attempts) => work.outcomesWithheld === true || attempts > 0;
++  const steps = Array.from({ length: constraintCount }, (_, index) => index).flatMap((index) => {
++    const row = record(list(work.build)[index]);
++    const step = (id, name, done) => made(`constraint-${index + 1}-${id}`, `Constraint ${index + 1}: ${name}`, done);
++    return [
++      ...(buildConfig.rewrite ? [step('rewrite', 'Rewrite', Object.keys(record(record(list(work.rewrite)[index]).graphingForm)).length > 0)] : []),
++      ...(buildConfig.boundary ? [step('boundary', 'Boundary line', checked(row.boundaryAttempts) && drawn(row))] : []),
++      ...(buildConfig.lineStyle ? [step('lineStyle', 'Solid or dashed', checked(row.styleAttempts) && ['solid', 'dashed'].includes(row.style))] : []),
++      ...(buildConfig.shading ? [step('shading', 'Shade', checked(row.shadeAttempts) && list(row.shadePoint).length === 2)] : []),
++    ];
++  });
++  // The question about the boundary is asked where the student's own system puts the point on one.
++  const onBoundary = teacherTestPoint && task.boundaryProbeEnabled
++    && pointOnBoundaryIndex(studentBuildWorkingConstraints({ task, modelingEntries: models, modelingSent: sent }), [teacherTestPoint.x, teacherTestPoint.y]) >= 0;
++  const testsPoints = task.testPointReasoningEnabled;
++  const vertices = list(work.vertices);
++  return [
++    ...steps,
++    ...(task.askClassification ? [choice('region-classification', 'Classify the region', work.regionClassification)] : []),
++    ...(testsPoints && teacherTestPoint ? [made('teacher-point', `Test the point ${pointText(teacherTestPoint.x, teacherTestPoint.y)}`, pointJudged(record(work.teacherPointResponse), constraintCount, onBoundary))] : []),
++    ...(testsPoints && task.allowStudentTestPoint ? [made('student-point', 'Test a point of your own', list(work.studentTestPoint).length === 2 && pointJudged(record(work.studentPointResponse), constraintCount, false))] : []),
++    // Corners, or the student's word that there are none (`noCorners`). Never
++    // finished just because there are none: that would say so.
++    ...(task.askVertices ? [made('vertices', 'Mark the vertices', vertices.length ? vertices.every((vertex) => answered(record(vertex).includedAnswer)) : work.noCorners === true)] : []),
++  ];
++};
++
++const inequalities = (question, work) => (studentBuildInequalityEnabled(question) ? studentBuild(question, work) : legacyInequalities(question, work));
++
++/*
++ * ---------- algebraic ----------
++ * Its Submit opens only on finished work, so these names reach no student;
++ * the server and the closing job still ask. What is asked follows the
++ * student's own road: a statement with no variable, once their work reaches
++ * one, or the values. The system says neither here.
++ */
++const verification = (work, id, given) => ['left', 'right'].map((side) => (
++  given[side] != null ? made(`verify-${id}-${side}`, `Verify ${id}`, true) : box(`verify-${id}-${side}`, `Verify ${id}`, record(record(work.verification)[id])[side])
++));
++const algebraic = (question, work) => {
++  const config = normalizeAlgebraicSystemConfig(question);
++  const three = algebraicSystemDimension(question) === 3;
++  const values = config.variables.map((name) => made(`value-${name}`, `Value of ${name}`, isNumber(record(work.values)[name])));
++  if (!three) {
++    if (typedText(work.reducedStatement)) {
++      const read = record(work.specialCase);
++      return [
++        choice('statement-truth', 'Is the statement true or false?', read.statementTruth, ['true', 'false']),
++        choice('solution-count', 'What it means for the system', read.solutionCount, ['none', 'infinite']),
++        choice('classification', 'Classification', read.classification, ['inconsistent', 'consistent-dependent']),
++      ];
++    }
++    return [...values, ...(config.requireVerification ? ['E1', 'E2'].flatMap((id) => verification(work, id, {})) : [])];
++  }
++  if (config.method === 'studentChoice' && !typedText(work.method).trim()) return [made('method', 'Method', false)];
++  const outcome = record(work.outcome);
++  if (typedText(outcome.statement)) {
++    return [
++      choice('classification', 'What the statement means for the system', outcome.classificationChoice),
++      ...planePairs(3).map(({ id, first, second }) => choice(`planes-${id}`, `Planes ${first} and ${second}`, record(outcome.planes)[id])),
++    ];
++  }
++  const system = buildReductionSystem({ variables: config.variables, equations: config.equations });
++  return [...values, ...(config.requireVerification ? system.equations.flatMap(({ id }) => verification(work, id, verificationGivenSides(system, id))) : [])];
++};
++
++const spatial = (question, work) => list(question.answerFields)
++  .map((field) => (field && typeof field === 'object' ? field : { id: field, label: field }))
++  .filter(({ id }) => id !== undefined && id !== null && id !== '')
++  .map((field) => {
++    const sent = list(work.responses).find((entry) => String(record(entry).id) === String(field.id));
++    return box(String(field.id), String(field.label || field.id), record(sent).value);
++  });
++
++const MODES = Object.freeze({ linear, inequalities, linearQuadratic, matrix, matrix3: matrix, algebraic, spatial });
++
++export const systemsWorkspaceParts = (question, mode, work) => MODES[mode](question, work);
+diff --git a/functions/shared/serverGrading/unfinishedWork.mjs b/functions/shared/serverGrading/unfinishedWork.mjs
+new file mode 100644
+index 000000000..dcfa9319b
+--- /dev/null
++++ b/functions/shared/serverGrading/unfinishedWork.mjs
+@@ -0,0 +1,58 @@
++/*
++ * WHAT IS STILL MISSING FROM AN ANSWER: the pieces unfinishedRules.mjs is
++ * written with, as blankWork.mjs is for blankRules.mjs.
++ *
++ * A tool lists the parts its screen asks for. A part is
++ *   { id, name, state }   name   what the screen calls it
++ *                         state  'empty'  nothing there yet
++ *                                'half'   typed, but not finished: `3/`, `x =`
++ *                                'done'   an entry, right or wrong
++ * Nothing here knows an answer. A part is never called unfinished because it
++ * is wrong, and no rule may name a part because of the key.
++ */
++import { hasDanglingOperator } from '../typedEntryGuard.mjs';
++
++export const PART_STATES = Object.freeze({ EMPTY: 'empty', HALF: 'half', DONE: 'done' });
++
++/** What a box holds. Anything but text or a number was never typed into one. */
++export const typedText = (value) => (typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)) ? String(value) : '');
++
++// The math editor's own marks: a `\left(` is a bracket, a placeholder is a hole.
++const plain = (value) => typedText(value)
++  .replace(/\\placeholder(?:\[[^\]]*\])?\{[^{}]*\}/g, '')
++  .replace(/\\(?:left|right)(?![A-Za-z])/g, '')
++  .replace(/\\[,;:! ]/g, ' ')
++  .replace(/\\(?:cdot|times)(?![A-Za-z])/g, '*')
++  .replace(/\\div(?![A-Za-z])/g, '/')
++  .replace(/\\(?:leq?|geq?|lt|gt|neq?)(?![A-Za-z])/g, '=')
++  .trim();
++const count = (text, pattern) => (text.match(pattern) || []).length;
++
++/**
++ * Is this entry only half typed? It ends in + − × ÷ / ^ or a relation, leaves
++ * a bracket open, or holds a fraction or a power with nothing in it. `3/0` and
++ * `5.` are finished: they are answers, right or wrong. A bracket is counted
++ * whatever its shape, because (2, 5] is how an interval is written.
++ */
++export const isHalfTyped = (value) => {
++  const text = plain(value);
++  if (!text) return false;
++  return /[+\-−–—×·⋅*/÷^=<>≤≥≠]$/.test(text)
++    || /\{\s*\}/.test(text)
++    || count(text, /[([{]/g) > count(text, /[)\]}]/g)
++    || hasDanglingOperator(text);
++};
++
++const stateOf = (value) => (!plain(value) ? PART_STATES.EMPTY : isHalfTyped(value) ? PART_STATES.HALF : PART_STATES.DONE);
++
++/** A box the student types in. */
++export const box = (id, name, value) => ({ id, name, state: stateOf(value) });
++/** A choice: done once it holds one of its options (any choice, when none are listed). */
++export const choice = (id, name, value, options = null) => ({
++  id, name, state: typeof value === 'string' && value.trim() !== '' && (!options || options.includes(value)) ? PART_STATES.DONE : PART_STATES.EMPTY,
++});
++/** Something drawn, placed or worked: there, or not. */
++export const made = (id, name, done) => ({ id, name, state: done ? PART_STATES.DONE : PART_STATES.EMPTY });
++
++export const list = (value) => (Array.isArray(value) ? value : []);
++export const record = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+diff --git a/functions/shared/unfinishedAnswerSwitch.mjs b/functions/shared/unfinishedAnswerSwitch.mjs
+new file mode 100644
+index 000000000..c4b553b8c
+--- /dev/null
++++ b/functions/shared/unfinishedAnswerSwitch.mjs
+@@ -0,0 +1,15 @@
++/*
++ * THE SWITCH FOR "AN UNFINISHED ANSWER USES NO TRY" (the owner's Q364;
++ * docs/plans/2026-12-24-unfinished-answer-uses-no-try.md).
++ *
++ * OFF as shipped. Off, an answer with a part still empty is marked as it
++ * always was, and the build holds no code for it: vite.config.js turns this
++ * into the constant globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__. The shared
++ * modules ask that constant first and this file where there is no build (the
++ * server, the tests). Turning it on is the owner's decision, and the server
++ * goes live with it before the screens do.
++ */
++export const UNFINISHED_ANSWER_USES_NO_TRY = false;
++
++/** For server code and tests (never folded by a build): does an unfinished answer use no try? */
++export const unfinishedAnswerUsesNoTryOn = () => (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ ?? UNFINISHED_ANSWER_USES_NO_TRY) === true;
+diff --git a/tests/platform/fixtures/finishedToolWork.mjs b/tests/platform/fixtures/finishedToolWork.mjs
+new file mode 100644
+index 000000000..6814e8753
+--- /dev/null
++++ b/tests/platform/fixtures/finishedToolWork.mjs
+@@ -0,0 +1,406 @@
++/*
++ * ONE FINISHED ANSWER FOR EVERY MODE OF THE TOOLS WITH AN UNFINISHED RULE, and
++ * the name the screen gives each of its boxes. Finished, not right: most hold
++ * the same number in every box, as recorded from the real screens
++ * (toolDraftValidRecords.json).
++ *
++ *   scene     a scene of toolDraftRender.mjs or blankOpeningScenes.mjs, or
++ *             `question` for one written here
++ *   parts     where in the work a box is, and what the student is told when it
++ *             alone is empty. "/last" takes the last point off a plot.
++ *
++ * Written by hand from the screens and read against them by
++ * unfinishedAnswerRules.test.mjs. All data is synthetic.
++ */
++export const FINISHED_TOOL_WORK = Object.freeze([
++  {
++    scene: 'sample:inverseCompositionLab', mode: 'restriction',
++    work: { x: 5, fogAnswer: '', gofAnswer: '', inverseAnswer: '4', restrictionChoice: 'required' },
++    parts: { inverseAnswer: 'f⁻¹(8)', restrictionChoice: 'Which restriction makes the quadratic one-to-one?' },
++  },
++  {
++    scene: 'sample:functionOperationsLab', mode: 'functionOperations',
++    work: { responses: { sum: '-2/3', difference: '-2/3', product: '-2/3', quotient: '-2/3' }, restrictions: '-2/3' },
++    parts: { 'responses.sum': '(f + g)(x)', 'responses.difference': '(f − g)(x)', 'responses.product': '(fg)(x)', 'responses.quotient': '(f / g)(x)' },
++  },
++  {
++    scene: 'sample:systemsWorkspace', mode: 'linearQuadratic',
++    work: { count: 2, points: [{ x: 4, y: 4 }, { x: 4, y: 4 }] },
++    parts: { count: 'How many real intersections are there?', 'points.0.x': 'x₁', 'points.0.y': 'y₁', 'points.1.x': 'x₂', 'points.1.y': 'y₂' },
++  },
++  {
++    scene: 'sample:parabolaGeometryLab', mode: 'features',
++    work: { focusX: '-2/3', focusY: '-2/3', directrix: '-2/3', latus: '-2/3' },
++    parts: { focusX: 'Focus x', focusY: 'Focus y', directrix: 'Directrix', latus: 'Latus rectum length' },
++  },
++  {
++    scene: 'sample:polynomialWorkshop', mode: 'graphConnection',
++    work: { behavior: 'touches', end: 'left falls, right rises', choicesOpenUnanswered: true },
++    parts: { behavior: 'At the target zero', end: 'End behavior' },
++  },
++  {
++    scene: 'sample:signSolutionAnalyzer', mode: 'rational',
++    work: { selected: [0, 2, 1, 3] },
++    parts: { selected: 'Your solution set' },
++  },
++  {
++    scene: 'sample:sequenceExplorer', mode: 'compare',
++    work: { relation: 'B', difference: '35', leftPlottedPoints: [[1, 5], [2, 9], [3, 13], [4, 17], [5, 21], [6, 25], [7, 29]], rightPlottedPoints: [[1, 1], [2, 2], [3, 4], [4, 8], [5, 16], [6, 32], [7, 64]] },
++    parts: { relation: 'Larger term', difference: 'Absolute difference between the terms', leftPlottedPoints: 'Plot Arithmetic A', rightPlottedPoints: 'Plot Geometric B' },
++  },
++  {
++    scene: 'sample:complexPlaneLab', mode: 'rotation',
++    work: { real: '-2/3', imaginary: '-2/3', rotation: '1' },
++    parts: { real: 'Result real part', imaginary: 'Result imaginary part', rotation: 'Net rotation' },
++  },
++  {
++    scene: 'sample:exponentialLogBridge', mode: 'inverse',
++    work: { inverseAnswer: '-2/3', asymptote: '-2/3', domainSide: 'less' },
++    parts: { inverseAnswer: 'f⁻¹(5)', asymptote: 'Inverse vertical asymptote', domainSide: 'Inverse domain' },
++  },
++  {
++    scene: 'sample:transformationsLab', mode: 'plotTransform',
++    work: { plottedPoints: [[-2, 1], [2, -2], [-4, -4]] },
++    parts: { 'plottedPoints/last': 'P3' },
++  },
++  {
++    scene: 'sample:functionInvestigation2', mode: 'domainRange',
++    work: { domainCode: 'xGteH', rangeCode: 'yGteK' },
++    parts: { domainCode: 'Domain', rangeCode: 'Range' },
++  },
++  {
++    scene: 'sample:intervalNumberLine', mode: 'numberLine',
++    work: { intervals: [{ min: -1, max: 4, minClosed: true, maxClosed: true }, { min: -0.6666666667, max: null, minClosed: true, maxClosed: false }, { min: -3, max: 5, minClosed: false, maxClosed: false }, { min: 2, max: 3, minClosed: false, maxClosed: false }, { min: -3, max: 5, minClosed: false, maxClosed: true }], notation: 'x+1', inequality: '' },
++    parts: { intervals: 'Build the graph', notation: 'Interval notation' },
++  },
++  {
++    scene: 'sample:relationMapping', mode: 'default',
++    work: { plottedPoints: [], arrows: [[-2, 3]], domainText: '{-2, 1, 3}', rangeText: '{-1, 2, 3}', domain: [], range: [], isFunction: 'yes', fields: [] },
++    parts: { arrows: 'Mapping diagram', domainText: 'Domain', rangeText: 'Range', isFunction: 'Is this relation a function?' },
++  },
++  {
++    scene: 'sample:representationBridge', mode: 'linear',
++    work: { tableEvidence: [{ i: 0, j: 1, dx: '2', dy: '10', rate: '5' }, { i: 0, j: 2, dx: '2', dy: '10', rate: '5' }, { i: 1, j: 3, dx: '2', dy: '10', rate: '5' }], studentSlope: '5', rateConclusion: 'constant', generalForm: { m: '5', b: '-20', equation: 'y = 5x - 20' }, factoredForm: { a: '5', c: '4', equation: 'y = 5(x - 4)' }, graphConstruction: { points: [[0, -20], [4, 0]] }, meaningAssignments: { rate: { unit: 'dollars', contextMeaning: 'profit', mathRole: 'slope' }, yIntercept: { unit: 'dollars', contextMeaning: 'profit', mathRole: 'slope' }, zero: { unit: 'dollars', contextMeaning: 'profit', mathRole: 'slope' } } },
++    parts: { tableEvidence: 'Table & rate of change', studentSlope: 'Table & rate of change', rateConclusion: 'Table & rate of change', 'generalForm.m': 'General form', 'generalForm.b': 'General form', 'generalForm.equation': 'General form', 'factoredForm.a': 'Factored linear form', 'factoredForm.c': 'Factored linear form', 'factoredForm.equation': 'Factored linear form', 'graphConstruction.points': 'Graph', 'meaningAssignments.rate.unit': 'What the parts mean', 'meaningAssignments.rate.contextMeaning': 'What the parts mean', 'meaningAssignments.rate.mathRole': 'What the parts mean', 'meaningAssignments.yIntercept.unit': 'What the parts mean', 'meaningAssignments.yIntercept.contextMeaning': 'What the parts mean', 'meaningAssignments.yIntercept.mathRole': 'What the parts mean', 'meaningAssignments.zero.unit': 'What the parts mean', 'meaningAssignments.zero.contextMeaning': 'What the parts mean', 'meaningAssignments.zero.mathRole': 'What the parts mean' },
++  },
++  {
++    scene: 'registry:polynomialWorkshop', mode: 'factorQuadratic',
++    work: { p: '-2/3', q: '-2/3' },
++    parts: { p: 'p', q: 'q' },
++  },
++  {
++    scene: 'registry:representationBridge', mode: 'linear',
++    work: { tableEvidence: [{ i: 1, j: 3, dx: '', dy: '', rate: '' }, { i: 0, j: 2, dx: '', dy: '', rate: '' }], studentSlope: 'x+1', rateConclusion: '', generalForm: { m: 'x+1', b: 'x+1', equation: 'x+1' }, factoredForm: { a: 'x+1', c: 'x+1', equation: 'x+1' }, graphConstruction: { points: [[5, 5], [4, -6]] }, meaningAssignments: { yIntercept: { unit: 'items', contextMeaning: 'starting profit after paying the booth fee' }, zero: { unit: 'dollars per item', contextMeaning: 'starting profit after paying the booth fee' } } },
++    parts: { 'generalForm.m': 'General form', 'generalForm.b': 'General form', 'generalForm.equation': 'General form', 'factoredForm.a': 'Factored linear form', 'factoredForm.c': 'Factored linear form', 'factoredForm.equation': 'Factored linear form' },
++  },
++  {
++    scene: 'path:intervalNumberLine', mode: 'numberLine',
++    work: { intervals: [{ min: -3, max: 5, minClosed: true, maxClosed: false }], notation: '(2, 5]', inequality: '' },
++    parts: { intervals: 'Build the graph', notation: 'Interval notation' },
++  },
++  {
++    scene: 'path:systemsWorkspace', mode: 'linear',
++    work: { x: '2', y: '5', classification: 'one' },
++    parts: { x: 'x', y: 'y', classification: 'How many solutions does this system have?' },
++  },
++  {
++    scene: 'path:systemsWorkspaceMatrix3', mode: 'matrix3',
++    work: { classification: 'one', x: '1', y: '2', z: '3', technologyUsed: true },
++    parts: { classification: 'How many solutions does this system have?', x: 'x', y: 'y', z: 'z', technologyUsed: 'Use matrix technology' },
++  },
++  {
++    scene: 'path:systemsWorkspaceMatrix3', mode: 'matrix3',
++    work: { classification: 'none', x: '', y: '', z: '', technologyUsed: true },
++    parts: { classification: 'How many solutions does this system have?', technologyUsed: 'Use matrix technology' },
++  },
++  {
++    scene: 'path:systemsWorkspaceInequalities', mode: 'inequalities',
++    work: { construction: [], testChoice: 'yes', candidate: { x: 3, y: 3 } },
++    parts: { testChoice: 'Is the purple point (5, 1) in the feasible region?', 'candidate.x': 'Your own feasible x', 'candidate.y': 'Your own feasible y' },
++  },
++  {
++    scene: 'path:systemsWorkspaceInequalityConstruct', mode: 'inequalities',
++    work: { construction: [{ points: [{ x: -2, y: -2 }, { x: -2, y: -2 }], boundaryStyle: 'solid', shade: 'above' }, { points: [{ x: -2, y: -2 }, { x: -2, y: -2 }], boundaryStyle: 'solid', shade: 'above' }] },
++    parts: { 'construction.0.points.0.x': 'Inequality 1, Boundary point 1: x', 'construction.0.points.0.y': 'Inequality 1, Boundary point 1: y', 'construction.0.points.1.x': 'Inequality 1, Boundary point 2: x', 'construction.0.points.1.y': 'Inequality 1, Boundary point 2: y', 'construction.0.boundaryStyle': 'Inequality 1, Boundary style', 'construction.0.shade': 'Inequality 1, Shade', 'construction.1.points.0.x': 'Inequality 2, Boundary point 1: x', 'construction.1.points.0.y': 'Inequality 2, Boundary point 1: y', 'construction.1.points.1.x': 'Inequality 2, Boundary point 2: x', 'construction.1.points.1.y': 'Inequality 2, Boundary point 2: y', 'construction.1.boundaryStyle': 'Inequality 2, Boundary style', 'construction.1.shade': 'Inequality 2, Shade' },
++  },
++  {
++    scene: 'extra:systemsWorkspace-inequalities', mode: 'inequalities',
++    work: { build: [{ method: 'vertical', x1: '', y1: '', x2: '', y2: '', slope: '', intercept: '', constant: '1', point1Plotted: false, point2Plotted: false, boundaryAttempts: 1, style: 'solid', styleAttempts: 1, shadePoint: [3, 0], shadeAttempts: 1 }, { method: 'slopeIntercept', x1: 0, y1: 3, x2: 1, y2: 3, slope: '0', intercept: '3', constant: '', point1Plotted: true, point2Plotted: true, boundaryAttempts: 2, style: 'dashed', styleAttempts: 1, shadePoint: [0, 0], shadeAttempts: 1 }], regionClassification: 'unbounded', vertices: [] },
++    parts: { 'build.0.method': 'Constraint 1: Boundary line', 'build.0.constant': 'Constraint 1: Boundary line', 'build.0.boundaryAttempts': 'Constraint 1: Boundary line', 'build.0.style': 'Constraint 1: Solid or dashed', 'build.0.styleAttempts': 'Constraint 1: Solid or dashed', 'build.0.shadePoint': 'Constraint 1: Shade', 'build.0.shadeAttempts': 'Constraint 1: Shade', 'build.1.slope': 'Constraint 2: Boundary line', 'build.1.intercept': 'Constraint 2: Boundary line', 'build.1.point1Plotted': 'Constraint 2: Boundary line', 'build.1.point2Plotted': 'Constraint 2: Boundary line', 'build.1.boundaryAttempts': 'Constraint 2: Boundary line', 'build.1.style': 'Constraint 2: Solid or dashed', 'build.1.styleAttempts': 'Constraint 2: Solid or dashed', 'build.1.shadePoint': 'Constraint 2: Shade', 'build.1.shadeAttempts': 'Constraint 2: Shade', regionClassification: 'Classify the region' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-longDivision', mode: 'longDivision',
++    work: { terms: ['-2/3', '-2/3', '-2/3'], products: ['-2/3', '-2/3', '-2/3'], differences: ['-2/3', '-2/3', '-2/3'], quotient: '-2/3', remainder: '-2/3' },
++    parts: { 'terms.0': 'Round 1: divide the leading terms', 'terms.1': 'Round 2: divide the leading terms', 'terms.2': 'Round 3: divide the leading terms', 'products.0': 'Round 1: multiply back', 'products.1': 'Round 2: multiply back', 'products.2': 'Round 3: multiply back', 'differences.0': 'Round 1: subtract and bring down', 'differences.1': 'Round 2: subtract and bring down', 'differences.2': 'Round 3: subtract and bring down', quotient: 'Quotient in simplest form', remainder: 'Remainder in simplest form' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-syntheticDivision', mode: 'syntheticDivision',
++    work: { r: '-2/3', coefficients: ['-2/3', '-2/3', '-2/3', '-2/3'], products: ['-2/3', '-2/3', '-2/3'], sums: ['-2/3', '-2/3', '-2/3', '-2/3'], quotient: '-2/3', remainder: '-2/3' },
++    parts: { r: 'r', 'coefficients.0': 'Coefficient row, column 1: y³', 'coefficients.1': 'Coefficient row, column 2: y²', 'coefficients.2': 'Coefficient row, column 3: y', 'coefficients.3': 'Coefficient row, column 4: constant', 'products.0': 'Products row, column 2', 'products.1': 'Products row, column 3', 'products.2': 'Products row, column 4', 'sums.0': 'Bottom row, column 1', 'sums.1': 'Bottom row, column 2', 'sums.2': 'Bottom row, column 3', 'sums.3': 'Bottom row, column 4', quotient: 'Quotient in simplest form', remainder: 'Remainder over the divisor 2y − 1' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-multiplyArea', mode: 'multiplyArea',
++    work: { terms: ['-2/3', '-2/3', '-2/3', '-2/3', '-2/3', '-2/3'], product: '-2/3' },
++    parts: { 'terms.0': 'Row 1, column 1', 'terms.1': 'Row 1, column 2', 'terms.2': 'Row 2, column 1', 'terms.3': 'Row 2, column 2', 'terms.4': 'Row 3, column 1', 'terms.5': 'Row 3, column 2', product: 'Product in simplest form' },
++  },
++  {
++    scene: 'extra:signSolutionAnalyzer-radicalSolve', mode: 'radicalSolve',
++    work: { isolated: 'sqrt(m+3)=m-3', raised: 'm+3=m^2-6m+9', candidates: '1, 6', rows: [{ left: '2', right: '-2', decision: 'extraneous' }, { left: '3', right: '3', decision: 'solution' }], finalAnswer: '6' },
++    parts: { isolated: 'Isolate the radical', raised: 'Raise both sides to the 6th power', candidates: 'Solve for m: the candidates', 'rows.0.left': 'Left side at m = 1', 'rows.0.right': 'Right side at m = 1', 'rows.0.decision': 'So m = 1', 'rows.1.left': 'Left side at m = 6', 'rows.1.right': 'Right side at m = 6', 'rows.1.decision': 'So m = 6', finalAnswer: 'Solution of the original equation' },
++  },
++  {
++    scene: 'extra:transformationsLab-identify', mode: 'identify',
++    work: { a: '-2', h: '-2', k: '-2' },
++    parts: { a: 'a', h: 'h', k: 'k' },
++  },
++  {
++    scene: 'extra:transformationsLab-match', mode: 'match',
++    work: { a: '-2', h: '-2', k: '-2' },
++    parts: { a: 'a', h: 'h', k: 'k' },
++  },
++  {
++    scene: 'extra:exponentialLogBridge-solveExponential', mode: 'solveExponential',
++    work: { xAnswer: '-2/3', exponentAnswer: '-2/3' },
++    parts: { xAnswer: 'x', exponentAnswer: 'Exponent value' },
++  },
++  {
++    scene: 'extra:complexPlaneLab-operations', mode: 'operations',
++    work: { real: '-2/3', imaginary: '-2/3' },
++    parts: { real: 'Real part', imaginary: 'Imaginary part' },
++  },
++  {
++    scene: 'extra:representationBridge-linearMultipleRepresentations', mode: 'linearMultipleRepresentations',
++    work: { standardFormEquation: '3x+4y=8', slopeInterceptEquation: '', pointSlopeEquation: 'y-2=-3/4(x-0)', featureSlope: '-3/4', featureXIntercept: '(8/3,0)', featureYIntercept: '(0,2)', featurePoint1: '(0,2)', featurePoint2: '(4,-1)', tableRows: [{ x: '0', y: '2' }, { x: '4', y: '-1' }, { x: '8', y: '-4' }, { x: '-4', y: '5' }], graph1Points: [[2.6667, 0], [0, 2]], graph2Points: [[0, 2], [4, -1]], graph3Points: [[0, 2], [4, -1]], contextIndependent: '', contextDependent: '', contextSlopeMeaning: '', contextYInterceptMeaning: '', contextXInterceptMeaning: '', contextDomain: '' },
++    parts: { standardFormEquation: 'Standard form', pointSlopeEquation: 'Point-slope form', featureSlope: 'Slope', featureXIntercept: 'x-intercept', featureYIntercept: 'y-intercept', featurePoint1: 'Two points on the line', featurePoint2: 'Two points on the line', tableRows: 'Table of values', graph1Points: 'Graph 1 (intercepts)', graph2Points: 'Graph 2 (slope-intercept)', graph3Points: 'Graph 3 (point-slope)' },
++  },
++  {
++    scene: 'extra:functionOperationsLab-default', mode: 'functionOperations',
++    work: { responses: { sum: '3x-1', difference: 'x+7', product: '2x^2-5x-12', quotient: '\\frac{\\left(2x+3\\right)}{\\left(x-4\\right)}' }, restrictions: '4' },
++    parts: { 'responses.sum': '(f + g)(x)', 'responses.difference': '(f − g)(x)', 'responses.product': '(fg)(x)', 'responses.quotient': '(f / g)(x)' },
++  },
++  {
++    scene: 'extra:sequenceExplorer-ruleBridge', mode: 'ruleBridge',
++    work: { explicitRule: '-2/3', recursiveFirst: '-2/3', recursiveRule: '-2/3' },
++    parts: { explicitRule: 'Explicit rule', recursiveFirst: 'a₁', recursiveRule: 'Recursive rule' },
++  },
++  {
++    scene: 'extra:sequenceExplorer-missingTerm', mode: 'missingTerm',
++    work: { termAnswer: '-2/3', kindAnswer: 'geometric' },
++    parts: { termAnswer: 'Missing value a3', kindAnswer: 'Sequence family' },
++  },
++  {
++    scene: 'extra:sequenceExplorer-partialSum', mode: 'partialSum',
++    work: { lastTerm: '-2/3', sumAnswer: '-2/3' },
++    parts: { lastTerm: 'Last included term a5', sumAnswer: 'Partial sum S5' },
++  },
++  {
++    scene: 'extra:exponentialLogBridge-solveLogarithmic', mode: 'solveLogarithmic',
++    work: { argumentAnswer: '-2/3', xAnswer: '-2/3' },
++    parts: { argumentAnswer: 'Required argument value', xAnswer: 'x' },
++  },
++  {
++    scene: 'extra:exponentialLogBridge-composition', mode: 'composition',
++    work: { inverseAfterForward: '-2/3', forwardAfterInverse: '-2/3' },
++    parts: { inverseAfterForward: 'f⁻¹(f(1))', forwardAfterInverse: 'f(f⁻¹(4))' },
++  },
++  {
++    scene: 'extra:exponentialLogBridge-equivalentForms', mode: 'equivalentForms',
++    work: { logAnswer: '-2/3', expAnswer: '-2/3' },
++    parts: { logAnswer: 'log₂(8)', expAnswer: '2³' },
++  },
++  {
++    scene: 'extra:parabolaGeometryLab-equidistance', mode: 'equidistance',
++    work: { focusDistance: '-2/3', directrixDistance: '-2/3', onCurve: 'no' },
++    parts: { focusDistance: 'Distance P → focus', directrixDistance: 'Perpendicular distance P → directrix', onCurve: 'Is P on the parabola?' },
++  },
++  {
++    scene: 'extra:parabolaGeometryLab-fromGeometry', mode: 'fromGeometry',
++    work: { h: '-2/3', k: '-2/3', p: '-2/3' },
++    parts: { h: 'h', k: 'k', p: 'p' },
++  },
++  {
++    scene: 'extra:parabolaGeometryLab-equation', mode: 'equation',
++    work: { coefficient: '-2/3', opening: 'down' },
++    parts: { coefficient: 'Value of 4p', opening: 'Opening direction' },
++  },
++  {
++    scene: 'extra:complexPlaneLab-division', mode: 'division',
++    work: { conjugateRe: '-2/3', conjugateIm: '-2/3', real: '-2/3', imaginary: '-2/3' },
++    parts: { conjugateRe: 'Re(w̄)', conjugateIm: 'Im(w̄)', real: 'Quotient real part', imaginary: 'Quotient imaginary part' },
++  },
++  {
++    scene: 'extra:complexPlaneLab-powers', mode: 'powers',
++    work: { real: '-2/3', imaginary: '-2/3', magnitude: '-2/3' },
++    parts: { real: 'Real part', imaginary: 'Imaginary part', magnitude: '|z³|' },
++  },
++  {
++    scene: 'extra:complexPlaneLab-quadraticRoots', mode: 'quadraticRoots',
++    work: { r1Re: '-2/3', r1Im: '-2/3', r2Re: '-2/3', r2Im: '-2/3' },
++    parts: { r1Re: 'Root 1 real', r1Im: 'Root 1 imaginary', r2Re: 'Root 2 real', r2Im: 'Root 2 imaginary' },
++  },
++  {
++    scene: 'extra:inverseCompositionLab-deriveInverse', mode: 'deriveInverse',
++    work: { equation: { left: { x: 0.5, y: 0, c: -1.5 }, right: { x: 0, y: 1, c: 0 } }, relation: '0.5x - 1.5 = y', steps: 3 },
++    parts: { 'equation.left.y': 'State the inverse', 'equation.right.x': 'State the inverse', 'equation.right.y': 'State the inverse', 'equation.right.c': 'State the inverse' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-factorZero', mode: 'factorZero',
++    work: { value: '-2/3', factorChoice: 'no' },
++    parts: { value: 'P(1)', factorChoice: 'Is (x − 1) a factor?' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-multiplyArea-2', mode: 'multiplyArea',
++    work: { cells: ['-2/3', '-2/3', '-2/3', '-2/3'], expanded: '-2/3' },
++    parts: { 'cells.0': 'Coefficient of x squared product', 'cells.1': 'Coefficient of x product', 'cells.2': 'Coefficient of x product', 'cells.3': 'Coefficient of constant product', expanded: 'Expanded polynomial' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-addSubtract', mode: 'addSubtract',
++    work: { opposites: ['-2/3', '-2/3', '-2/3'], sums: ['-2/3', '-2/3', '-2/3'], result: '-2/3' },
++    parts: { 'opposites.0': 'Opposite of x²', 'opposites.1': 'Opposite of −4x', 'opposites.2': 'Opposite of 1', 'sums.0': 'Combined x² column', 'sums.1': 'Combined x column', 'sums.2': 'Combined constant column', result: 'Result in simplest form' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-division', mode: 'division',
++    work: { quotient: '-2/3', remainder: '-2/3' },
++    parts: { quotient: 'Quotient coefficients', remainder: 'Remainder coefficients' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-rationalFeatures', mode: 'rationalFeatures',
++    work: { choice: 'verticalAsymptote', choicesOpenUnanswered: true },
++    parts: { choice: 'What happens at x = 2?' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-synthetic', mode: 'synthetic',
++    work: { root: '-2/3', top: ['-2/3', '-2/3', '-2/3', '-2/3'], middle: ['-2/3', '-2/3', '-2/3'], bottom: ['-2/3', '-2/3', '-2/3', '-2/3'], value: '-2/3', quotient: '-2/3', factorChoice: 'no' },
++    parts: { root: 'Number in the box', 'top.0': 'Coefficient of the x to the 3 term', 'top.1': 'Coefficient of the x to the 2 term', 'top.2': 'Coefficient of the x term', 'top.3': 'Coefficient of the constant term', 'middle.0': 'Middle row, product under the x to the 2 term', 'middle.1': 'Middle row, product under the x term', 'middle.2': 'Middle row, product under the constant term', 'bottom.0': 'Bottom row, number 1', 'bottom.1': 'Bottom row, number 2', 'bottom.2': 'Bottom row, number 3', 'bottom.3': 'Bottom row, remainder', value: 'P(−3)', quotient: 'Quotient', factorChoice: 'Is (x + 3) a factor of P(x)?' },
++  },
++  {
++    scene: 'extra:polynomialWorkshop-synthetic-2', mode: 'synthetic',
++    work: { root: '-2/3', top: ['-2/3', '-2/3', '-2/3'], middle: ['-2/3', '-2/3'], bottom: ['-2/3', '-2/3', '-2/3'], value: '-2/3', quotient: '-2/3', factorChoice: '' },
++    parts: { root: 'Number in the box', 'top.0': 'Coefficient of the x to the 2 term', 'top.1': 'Coefficient of the x term', 'top.2': 'Coefficient of the constant term', 'middle.0': 'Middle row, product under the x term', 'middle.1': 'Middle row, product under the constant term', 'bottom.0': 'Bottom row, number 1', 'bottom.1': 'Bottom row, number 2', 'bottom.2': 'Bottom row, remainder', value: 'P(4)', quotient: 'Quotient' },
++  },
++  {
++    scene: 'extra:systemsWorkspace-algebraic-elimination', mode: 'algebraic',
++    work: { dimension: 3, method: 'elimination', values: { x: 1, y: 2, z: 3 }, verification: { E1: { left: '6', right: '6' }, E2: { left: '9', right: '9' }, E3: { left: '4', right: '4' } }, outcome: null },
++    parts: { 'values.x': 'Value of x', 'values.y': 'Value of y', 'values.z': 'Value of z', 'verification.E1.left': 'Verify E1', 'verification.E2.left': 'Verify E2', 'verification.E3.left': 'Verify E3' },
++  },
++  {
++    scene: 'extra:systemsWorkspace-algebraic-elimination', mode: 'algebraic',
++    work: { dimension: 3, method: 'elimination', values: {}, verification: {}, outcome: { statement: '0 = 0', classificationChoice: 'infinite', planes: { '1-2': 'same', '1-3': 'same', '2-3': 'same' } } },
++    parts: { 'outcome.classificationChoice': 'What the statement means for the system', 'outcome.planes.1-2': 'Planes 1 and 2', 'outcome.planes.1-3': 'Planes 1 and 3', 'outcome.planes.2-3': 'Planes 2 and 3' },
++  },
++  {
++    scene: 'extra:systemsWorkspace-algebraic-studentChoice', mode: 'algebraic',
++    work: { dimension: 3, method: 'byEquation', values: { x: 1, y: 2, z: 3 }, verification: { E1: { left: '2', right: '2' }, E2: { left: '6', right: '6' }, E3: { left: '3', right: '3' } } },
++    parts: { method: 'Method', 'values.x': 'Value of x', 'values.y': 'Value of y', 'values.z': 'Value of z', 'verification.E1.left': 'Verify E1', 'verification.E2.left': 'Verify E2', 'verification.E3.left': 'Verify E3' },
++  },
++  {
++    scene: 'extra:systemsWorkspace-linear-construct', mode: 'linear',
++    work: { construction: [{ points: [{ x: -2, y: -2 }, { x: -2, y: -2 }] }, { points: [{ x: -2, y: -2 }, { x: -2, y: -2 }] }], classification: 'none', x: '', y: '' },
++    parts: { 'construction.0.points.0.x': 'Equation 1, point 1: x', 'construction.0.points.0.y': 'Equation 1, point 1: y', 'construction.0.points.1.x': 'Equation 1, point 2: x', 'construction.0.points.1.y': 'Equation 1, point 2: y', 'construction.1.points.0.x': 'Equation 2, point 1: x', 'construction.1.points.0.y': 'Equation 2, point 1: y', 'construction.1.points.1.x': 'Equation 2, point 2: x', 'construction.1.points.1.y': 'Equation 2, point 2: y', classification: 'How many solutions does this system have?' },
++  },
++  {
++    scene: 'extra:complexPlaneLab-features', mode: 'features',
++    work: { magnitudeAnswer: '-2/3', conjugateRe: '-2/3', conjugateIm: '-2/3' },
++    parts: { magnitudeAnswer: '|z|', conjugateRe: 'Re(z̄)', conjugateIm: 'Im(z̄)' },
++  },
++  {
++    scene: 'extra:journey-sub-2x2', mode: 'algebraic',
++    work: { dimension: 2, method: 'substitution', values: { x: 2, y: 3 }, verification: { E1: { left: '7', right: '7' }, E2: { left: '-1', right: '-1' } }, reducedStatement: null, specialCase: { statementTruth: '', solutionCount: '', classification: '' } },
++    parts: { 'values.x': 'Value of x', 'values.y': 'Value of y', 'verification.E1.left': 'Verify E1', 'verification.E1.right': 'Verify E1', 'verification.E2.left': 'Verify E2', 'verification.E2.right': 'Verify E2' },
++  },
++  {
++    scene: 'extra:journey-special-2x2', mode: 'algebraic',
++    work: { dimension: 2, method: 'substitution', values: {}, verification: { E1: { left: '', right: '' }, E2: { left: '', right: '2' } }, reducedStatement: '0 = 0', specialCase: { statementTruth: 'true', solutionCount: 'infinite', classification: 'consistent-dependent' } },
++    parts: { 'specialCase.statementTruth': 'Is the statement true or false?', 'specialCase.solutionCount': 'What it means for the system', 'specialCase.classification': 'Classification' },
++  },
++  {
++    scene: 'journey:function-investigation', mode: 'intercepts',
++    work: { xIntercepts: '-2/3', yIntercept: '-2/3' },
++    parts: { xIntercepts: 'x-intercept values', yIntercept: 'y-intercept value' },
++  },
++  {
++    scene: 'journey:sequence-explorer', mode: 'fullBridge',
++    work: { tableValues: ['3', '5', '7', '9', '11'], plottedPoints: [[1, 3], [2, 5], [3, 7], [4, 9], [5, 11]], kindAnswer: 'arithmetic', changeAnswer: '2', explicitRule: '2n+1', recursiveFirst: '3', recursiveRule: 'a_{n-1}+2', termAnswer: '17' },
++    parts: { 'tableValues.0': 'Sequence output a1', 'tableValues.1': 'Sequence output a2', 'tableValues.2': 'Sequence output a3', 'tableValues.3': 'Sequence output a4', 'tableValues.4': 'Sequence output a5', plottedPoints: 'Discrete sequence graph', kindAnswer: 'Sequence family', changeAnswer: 'Common difference or ratio', explicitRule: 'Explicit rule', recursiveFirst: 'a₁', recursiveRule: 'Recursive rule', termAnswer: 'a8' },
++  },
++  {
++    scene: 'switched:intervalNumberLine-placePoint', mode: 'placePoint',
++    work: { points: [{ label: 'A', value: 1 }, { label: 'B', value: -2 }] },
++    parts: { 'points.0.label': 'Point A', 'points.1.label': 'Point B' },
++  },
++  {
++    scene: 'relationMapping-fields', mode: 'default',
++    work: { plottedPoints: [], arrows: [], domainText: '', rangeText: '', domain: [], range: [], isFunction: '', fields: [{ id: 'inputs', value: '2' }, { id: 'kind', value: 'function' }] },
++    parts: { 'fields.0.value': 'How many inputs?', 'fields.1.value': 'What kind of relation?' },
++  },
++  {
++    scene: 'inverseCompositionLab-full', mode: 'full',
++    work: { x: 2, fogAnswer: '16', gofAnswer: '6', inverseAnswer: '', restrictionChoice: 'right' },
++    parts: { fogAnswer: '(f ∘ g)(2)', gofAnswer: '(g ∘ f)(2)', restrictionChoice: 'Which restriction makes the quadratic one-to-one?' },
++  },
++  {
++    scene: 'inverseCompositionLab-composition', mode: 'composition',
++    work: { x: 2, fogAnswer: '16', gofAnswer: '6', inverseAnswer: '', restrictionChoice: '' },
++    parts: { fogAnswer: '(f ∘ g)(2)', gofAnswer: '(g ∘ f)(2)' },
++  },
++  {
++    scene: 'systemsWorkspace-spatial-fields', mode: 'spatial',
++    work: { responses: [{ id: 'x', value: '1' }, { id: 'y', value: '2' }, { id: 'z', value: '3' }] },
++    parts: { 'responses.0.value': 'x', 'responses.1.value': 'y', 'responses.2.value': 'z' },
++  },
++  {
++    scene: 'systemsWorkspace-matrix', mode: 'matrix',
++    work: { classification: 'one', x: '2', y: '3' },
++    parts: { classification: 'How many solutions does this system have?', x: 'x', y: 'y' },
++  },
++  {
++    scene: 'signSolutionAnalyzer-polynomial', mode: 'polynomial',
++    work: { selected: [0] },
++    parts: { selected: 'Your solution set' },
++  },
++  {
++    scene: 'signSolutionAnalyzer-radicalCheck', mode: 'radicalCheck',
++    work: { selected: [1] },
++    parts: { selected: 'Candidates' },
++  },
++  {
++    scene: 'sequenceExplorer-analyze', mode: 'analyze',
++    work: { kindAnswer: 'arithmetic', changeAnswer: '2', termAnswer: '17' },
++    parts: { kindAnswer: 'Sequence family', changeAnswer: 'Common difference or ratio', termAnswer: 'a8' },
++  },
++  {
++    scene: 'transformationsLab-pointMap', mode: 'pointMap',
++    work: { mappedX: '3', mappedY: '11' },
++    parts: { mappedX: 'Transformed x', mappedY: 'Transformed y' },
++  },
++  {
++    scene: 'transformationsLab-describe', mode: 'describe',
++    work: { reflection: 'yes', scaleKind: 'stretch', scaleFactor: '2', horizontalReflection: 'no', horizontalScaleKind: 'none', horizontalScaleFactor: '1', horizontalDirection: 'right', horizontalDistance: '1', verticalDirection: 'up', verticalDistance: '3' },
++    parts: { reflection: 'Reflection across the x-axis?', scaleKind: 'Vertical scale', scaleFactor: 'Vertical scale factor |a|', horizontalReflection: 'Reflection across the y-axis?', horizontalScaleKind: 'Horizontal scale', horizontalScaleFactor: 'Horizontal scale factor 1/|b|', horizontalDirection: 'Horizontal translation', horizontalDistance: 'Horizontal shift (units)', verticalDirection: 'Vertical translation', verticalDistance: 'Vertical shift (units)' },
++  },
++  {
++    scene: 'transformationsLab-anchor', mode: 'anchor',
++    work: { anchorX: '1', anchorY: '3' },
++    parts: { anchorX: 'x-coordinate', anchorY: 'y-coordinate' },
++  },
++  {
++    scene: 'functionInvestigation2-features', mode: 'features',
++    work: { anchorX: '2', anchorY: '-9', verticalAsymptote: '', horizontalAsymptote: '' },
++    parts: { anchorX: 'x-coordinate', anchorY: 'y-coordinate' },
++  },
++  {
++    scene: 'functionInvestigation2-behavior', mode: 'behavior',
++    work: { behavior: 'minimum' },
++    parts: { behavior: 'Which statement best describes this function?' },
++  },
++  {
++    scene: 'functionInvestigation2-compare', mode: 'compare',
++    work: { comparison: 'left' },
++    parts: { comparison: 'which function has the greater y-value?' },
++  },
++  {
++    question: { type: 'systemsWorkspace', mode: 'inequalities', inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: -1, b: 4, relation: '<' }], studentBuild: { boundary: true, lineStyle: true, shading: true, rewrite: true }, testPoint: { x: 1, y: 2 }, allowStudentTestPoint: true, reasoning: { classifyRegion: true, testPoints: true, studentTestPoint: true, vertices: true }, graph: { xMin: -6, xMax: 8, yMin: -4, yMax: 10 } }, mode: 'inequalities',
++    work: { rewrite: [{ relation: 'y >= x', graphingForm: { A: -1, B: 1, C: 0, relation: '>=' } }, { relation: 'y < -x + 4', graphingForm: { A: 1, B: 1, C: -4, relation: '<' } }], build: [{ method: 'points', x1: 0, y1: 0, x2: 1, y2: 1, slope: '', intercept: '', constant: '', point1Plotted: true, point2Plotted: true, boundaryAttempts: 1, style: 'solid', styleAttempts: 1, shadePoint: [0, 5], shadeAttempts: 1 }, { method: 'points', x1: 0, y1: 4, x2: 4, y2: 0, slope: '', intercept: '', constant: '', point1Plotted: true, point2Plotted: true, boundaryAttempts: 1, style: 'dashed', styleAttempts: 1, shadePoint: [0, 5], shadeAttempts: 1 }], regionClassification: 'unbounded', teacherPointResponse: { perInequality: ['yes', 'yes'], overall: 'yes', onBoundary: '', boundaryIncluded: '' }, studentTestPoint: [0, 2], studentPointResponse: { perInequality: ['yes', 'yes'], overall: 'yes', onBoundary: '', boundaryIncluded: '' }, vertices: [{ x: 2, y: 2, includedAnswer: 'no' }] },
++    parts: { 'rewrite.0.graphingForm': 'Constraint 1: Rewrite', 'rewrite.1.graphingForm': 'Constraint 2: Rewrite', 'build.0.point1Plotted': 'Constraint 1: Boundary line', 'build.0.point2Plotted': 'Constraint 1: Boundary line', 'build.0.boundaryAttempts': 'Constraint 1: Boundary line', 'build.0.style': 'Constraint 1: Solid or dashed', 'build.0.styleAttempts': 'Constraint 1: Solid or dashed', 'build.0.shadePoint': 'Constraint 1: Shade', 'build.0.shadeAttempts': 'Constraint 1: Shade', 'build.1.point1Plotted': 'Constraint 2: Boundary line', 'build.1.point2Plotted': 'Constraint 2: Boundary line', 'build.1.boundaryAttempts': 'Constraint 2: Boundary line', 'build.1.style': 'Constraint 2: Solid or dashed', 'build.1.styleAttempts': 'Constraint 2: Solid or dashed', 'build.1.shadePoint': 'Constraint 2: Shade', 'build.1.shadeAttempts': 'Constraint 2: Shade', regionClassification: 'Classify the region', studentTestPoint: 'Test a point of your own', vertices: 'Mark the vertices', 'teacherPointResponse.overall': 'Test the point (1, 2)', 'teacherPointResponse.perInequality.1': 'Test the point (1, 2)', 'studentPointResponse.overall': 'Test a point of your own', 'vertices.0.includedAnswer': 'Mark the vertices' },
++  },
++].map((entry) => Object.freeze(entry)));
+diff --git a/tests/platform/unfinishedAnswerRules.test.mjs b/tests/platform/unfinishedAnswerRules.test.mjs
+new file mode 100644
+index 000000000..b2ba1b22c
+--- /dev/null
++++ b/tests/platform/unfinishedAnswerRules.test.mjs
+@@ -0,0 +1,309 @@
++/*
++ * WHAT IS STILL MISSING FROM AN ANSWER (the owner's Q364;
++ * docs/plans/2026-12-24-unfinished-answer-uses-no-try.md).
++ *
++ * The rule alone (unfinishedRules.mjs): no surface asks it yet, and
++ * UNFINISHED_ANSWER_USES_NO_TRY is off. GENERATED over every mode of the
++ * fourteen tools whose Submit opens with boxes still empty.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile, readdir } from 'node:fs/promises';
++import { GRADING_MANIFEST, TOOL_GRADING_DECLARATIONS } from '../../functions/shared/serverGrading/gradingManifest.mjs';
++import { gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { SHARED, resolveToolMode } from '../../functions/shared/serverGrading/toolGraderDefinition.mjs';
++import { UNFINISHED_RULES, askedParts, unfinishedParts } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
++import { box, choice, isHalfTyped } from '../../functions/shared/serverGrading/unfinishedWork.mjs';
++import { UNFINISHED_ANSWER_USES_NO_TRY } from '../../functions/shared/unfinishedAnswerSwitch.mjs';
++import { BLANK_OPENING_SCENES } from './fixtures/blankOpeningScenes.mjs';
++import { FINISHED_TOOL_WORK } from './fixtures/finishedToolWork.mjs';
++import { errorText, openToolDraftRenderer } from './helpers/toolDraftRender.mjs';
++
++let renderer;
++let scenes;
++let recorded;
++before(async () => {
++  renderer = await openToolDraftRenderer({ cacheName: 'unfinished-rules' });
++  scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES.map((question) => ({ prompt: 'Prompt.', ...question, questionId: question.id, toolId: question.type }))]
++    .map((scene) => [scene.id, scene]));
++  recorded = JSON.parse(await readFile(new URL('./fixtures/toolDraftValidRecords.json', import.meta.url), 'utf8')).scenes;
++});
++after(() => renderer?.close());
++
++const questionOf = (entry) => entry.question || scenes.get(entry.scene);
++// Points placed on a number line are a mode only while their own switch is on.
++const partsFor = (question, mode, work) => (mode === 'placePoint'
++  ? UNFINISHED_RULES[question.type](question, mode, work)
++  : askedParts(question.type, TOOL_GRADING_DECLARATIONS[question.type], question, work));
++const missing = (question, mode, work) => partsFor(question, mode, work).filter(({ state }) => state !== 'done');
++
++/** The work with one place in it emptied, as the screen reports an emptied box. */
++const change = (work, path, to) => {
++  const copy = structuredClone(work);
++  const last = path.endsWith('/last');
++  const keys = path.replace('/last', '').split('.');
++  const holder = keys.slice(0, -1).reduce((at, key) => at[key], copy);
++  const key = keys.at(-1);
++  if (to !== undefined) { holder[key] = to; return copy; }
++  const value = holder[key];
++  if (last) value.pop();
++  else holder[key] = typeof value === 'string' ? '' : typeof value === 'boolean' ? false : Array.isArray(value) ? [] : null;
++  return copy;
++};
++
++test('the switch ships off', () => assert.equal(UNFINISHED_ANSWER_USES_NO_TRY, false));
++
++test('GENERATED: every mode has a finished answer here, and the rule finds nothing missing from it', () => {
++  const covered = new Set(FINISHED_TOOL_WORK.map((entry) => `${questionOf(entry).type}.${entry.mode}`));
++  const modes = Object.keys(UNFINISHED_RULES).flatMap((toolId) => Object.entries(TOOL_GRADING_DECLARATIONS[toolId].modes)
++    .filter(([, support]) => support.authority === SHARED.authority).map(([mode]) => `${toolId}.${mode}`));
++  assert.ok(modes.length > 55);
++  // An inverse question whose f has none shows no box at all (below).
++  assert.deepEqual(modes.filter((mode) => !covered.has(mode)), ['inverseCompositionLab.inverse']);
++  FINISHED_TOOL_WORK.forEach((entry) => {
++    const question = questionOf(entry);
++    assert.ok(question, entry.scene);
++    if (entry.mode !== 'placePoint') assert.equal(resolveToolMode(TOOL_GRADING_DECLARATIONS[question.type], question), entry.mode);
++    assert.deepEqual(missing(question, entry.mode, entry.work), [], `${entry.scene || 'question'} (${entry.mode})`);
++  });
++});
++
++test('GENERATED: with one box emptied, that box and no other is named, in every mode', () => {
++  const wrong = [];
++  FINISHED_TOOL_WORK.forEach((entry) => {
++    const question = questionOf(entry);
++    const reached = new Set();
++    Object.entries(entry.parts).forEach(([path, name]) => {
++      const named = missing(question, entry.mode, change(entry.work, path));
++      named.forEach(({ id }) => reached.add(id));
++      if (named.length !== 1 || named[0].name !== name) wrong.push(`${question.type}.${entry.mode} ${path}: ${JSON.stringify(named.map((part) => part.name))}, not ${name}`);
++    });
++    // Every part the rule asks for is one of the boxes above. The sides an
++    // algebra check prints for the student are not boxes, "Excluded x-value(s)"
++    // may be left blank (below), and the board lists
++    // only what is missing.
++    partsFor(question, entry.mode, entry.work).filter(({ id }) => !reached.has(id) && !/^(?:verify-E\d-right|quotient-restrictions)$/.test(id))
++      .forEach(({ id }) => { if (question.mode !== 'plotTransform') wrong.push(`${question.type}.${entry.mode}: nothing here empties ${id}`); });
++  });
++  assert.deepEqual(wrong, []);
++});
++
++test('GENERATED: a box half typed is named, and told from an empty one', () => {
++  let boxes = 0;
++  const wrong = [];
++  FINISHED_TOOL_WORK.forEach((entry) => {
++    const question = questionOf(entry);
++    Object.entries(entry.parts).forEach(([path, name]) => {
++      const { state } = missing(question, entry.mode, change(entry.work, path))[0];
++      const at = path.split('.').reduce((value, key) => value?.[key], entry.work);
++      const half = missing(question, entry.mode, change(entry.work, path, '3/'));
++      // A box of text takes "3/"; a menu's code is a word, and is replaced by no such thing.
++      if (typeof at !== 'string' || !/[\d({=]/.test(at) || half.length !== 1 || half[0].state !== 'half') return;
++      boxes += 1;
++      if (half[0].name !== name || state !== 'empty') wrong.push(`${question.type}.${entry.mode} ${path}`);
++    });
++  });
++  assert.deepEqual(wrong, []);
++  assert.ok(boxes > 120, `${boxes} boxes`);
++});
++
++test('what is half typed, and what is an answer', () => {
++  ['3+', '3 -', '−', '4*', '2 ×', '3/', '3÷', 'x^', 'x =', 'x ≤', '(2, 5', '{1, 2', '\\left(2,5', '\\frac{3}{}', '\\frac{3}{\\placeholder{}}', '2\\cdot', '102\\times', 'y\\le', '(x+2+)(x+3)', '3**x']
++    .forEach((value) => assert.equal(isHalfTyped(value), true, value));
++  // Right or wrong, all of these are answers. (2, 5] is how an interval is written.
++  ['', '3', '-3', '5.', '3/0', '(2, 5]', '[2, ∞)', '\\left(2,5\\right]', '{1, 2}', '1, 2,', 'none', 'abc', '|x|', '2x+3', 'a_{n-1}+3', '\\frac{3}{4}', 7, 0, 'x=2 or x=3']
++    .forEach((value) => assert.equal(isHalfTyped(value), false, String(value)));
++  const state = (value) => box('id', 'Name', value).state;
++  assert.deepEqual(['', '   ', '\\placeholder{}', null, undefined, {}, ['3'], Number.NaN].map(state), Array(8).fill('empty'));
++  assert.deepEqual(['0', 0, '-1/2'].map(state), ['done', 'done', 'done']);
++  assert.equal(choice('id', 'Name', 'maybe', ['yes', 'no']).state, 'empty');
++  assert.equal(choice('id', 'Name', 'no', ['yes', 'no']).state, 'done');
++});
++
++/* ---------- the names are the screen's ---------- */
++const DIGITS = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9, '₀': 0, '₁': 1, '₂': 2, '₃': 3, '₄': 4, '₅': 5, '₆': 6, '₇': 7, '₈': 8, '₉': 9 };
++const flat = (text) => text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]/g, (mark) => DIGITS[mark])
++  .replace(/&#x27;/g, "'").replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
++const wordsOn = (html) => {
++  const labels = [...html.matchAll(/aria-label="([^"]*)"/g)].map((match) => match[1]).join(' | ');
++  // sub and sup sit inside a word; any other tag ends one.
++  const text = html.replace(/<!-- -->/g, '').replace(/<\/?su[bp][^>]*>/g, '').replace(/<[^>]*>/g, ' | ');
++  return flat(`${labels} | ${text}`);
++};
++/*
++ * Names whose card opens only as the work goes on, or that the screen says in
++ * other words. Each was read on the open card.
++ */
++const NAMED_LATER = Object.freeze({
++  'transformationsLab.plotTransform': /^P3$/, // "S1 → P1, S2 → P2, and so on"
++  'signSolutionAnalyzer.radicalSolve': /^(?:Left side at|Right side at|So) m = \d$/, // one check for each candidate listed
++  'systemsWorkspace.algebraic': /./, // Submit opens only on finished work
++  'systemsWorkspace.matrix': /^[xy]$/, // "Exactly one"
++  'systemsWorkspace.matrix3': /^[xyz]$/,
++  'systemsWorkspace.linearQuadratic': /^[xy][₁₂]$/, // after the count
++  'systemsWorkspace.inequalities': /^Classify the region$/, // after the regions are combined
++  'representationBridge.linearMultipleRepresentations': /^Graph \d \(/, // the board's own message says it this way
++});
++
++test('GENERATED: every name is one the student can find on the screen', async () => {
++  const wrong = [];
++  const later = new Set();
++  for (const entry of FINISHED_TOOL_WORK) {
++    const question = questionOf(entry);
++    if (!entry.scene) continue;
++    const view = await renderer.open(question);
++    assert.deepEqual(errorText(view), []);
++    // A work written here has the places the real screen reports, and no other.
++    const reported = Object.keys(view.works[0]);
++    assert.deepEqual(Object.keys(entry.work).filter((key) => !reported.includes(key) && !['outcome', 'noRealSolution', 'finalAnswer'].includes(key)), [], entry.scene);
++    const shown = wordsOn(view.html);
++    // One letter is on every screen: it must be a label by itself.
++    const found = (words) => (words.length > 1 ? shown.includes(flat(words)) : new RegExp(`\\| ${words}(?: =|:)? \\|`).test(shown));
++    [...new Set(Object.values(entry.parts))].filter((name) => !name.split(', ').every((piece) => found(piece) || (piece.includes(': ') && piece.split(': ').every(found))))
++      .forEach((name) => {
++        const at = `${question.type}.${entry.mode}`;
++        if (NAMED_LATER[at]?.test(name)) later.add(at); else wrong.push(`${at}: ${name}`);
++      });
++  }
++  assert.deepEqual(wrong, []);
++  assert.deepEqual([...later].sort(), Object.keys(NAMED_LATER).sort(), 'an exception no longer needed');
++});
++
++/* ---------- the rule and the graders ---------- */
++test('GENERATED: on every answer recorded from real edits, "finished" is what the grader calls complete', async () => {
++  let held = 0;
++  let blanks = 0;
++  const wrong = [];
++  for (const scene of renderer.scenes.filter(({ type, switchOn }) => UNFINISHED_RULES[type] && !switchOn)) {
++    for (const record of recorded[scene.id] || []) {
++      const work = (await renderer.open(scene, { record })).works.at(-1);
++      if (work === undefined) continue;
++      held += 1;
++      const finished = missing(scene, scene.mode, work).length === 0;
++      const complete = gradeToolWork({ toolId: scene.type, question: scene, work }).isComplete === true;
++      // Written below: that grader calls the blank incomplete when the key has a value.
++      if (work.restrictions === '' && finished && !complete) { blanks += 1; continue; }
++      if (finished !== complete) wrong.push(`${scene.id}: rule ${finished}, grader ${complete}: ${JSON.stringify(work).slice(0, 200)}`);
++    }
++  }
++  assert.deepEqual(wrong, []);
++  assert.ok(held > 150, `${held} answers`);
++  assert.equal(blanks, 1);
++});
++
++/*
++ * THE WRITTEN DIFFERENCES. Everything else agrees.
++ *   half       the graders call a half-typed box filled; the rule does not
++ *   none       "none of these" must be said: right with nothing pressed
++ *   blank      "Excluded x-value(s)" left blank says there are none
++ *   corners    a region's corners must be marked, or said to be none
++ */
++test('the differences between the rule and a grader, one by one', () => {
++  const read = (question, work) => ({ missing: missing(question, null, work).map(({ id, state }) => `${id}:${state}`), graded: gradeToolWork({ toolId: question.type, question, work }) });
++
++  const half = read({ type: 'polynomialWorkshop', mode: 'factorQuadratic', coefficients: [1, -5, 6] }, { p: '-2', q: '-3/' });
++  assert.deepEqual([half.missing, half.graded.isComplete], [['q:half'], true]);
++
++  // Right by leaving everything alone, which a student cannot know they did.
++  const nothingWorks = { type: 'signSolutionAnalyzer', mode: 'polynomial', factors: [{ root: 1, multiplicity: 2 }], relation: '<' };
++  assert.deepEqual(read(nothingWorks, { selected: [] }).missing, ['intervals:empty']);
++  assert.equal(read(nothingWorks, { selected: [] }).graded.isCorrect, true);
++  assert.deepEqual(read(nothingWorks, { selected: [], noneSelected: true }).missing, []);
++
++  const strip = { type: 'systemsWorkspace', mode: 'inequalities', reasoning: { vertices: true }, inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: 1, b: 4, relation: '<=' }] };
++  assert.deepEqual(read(strip, { build: [{}, {}], vertices: [] }).missing, ['vertices:empty']);
++  assert.equal(read(strip, { build: [{}, {}], vertices: [] }).graded.isCorrect, true);
++  assert.deepEqual(read(strip, { build: [{}, {}], vertices: [], noCorners: true }).missing, []);
++});
++
++test('a box the screen says to leave blank is an answer when it is blank, and is named only half typed', async () => {
++  const question = quotient({ type: 'linear', m: 1, b: -4 });
++  const read = (restrictions) => missing(question, null, { responses: { quotient: '5' }, restrictions }).map(({ name, state }) => `${name}:${state}`);
++  assert.deepEqual([read(''), read('4'), read('4/')], [[], [], ['Excluded x-value(s):half']]);
++  // Every place a tool's screen says so. A new one needs its blank read the same way.
++  const says = [];
++  const visit = async (folder) => {
++    for (const entry of await readdir(folder, { withFileTypes: true })) {
++      const url = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, folder);
++      if (entry.isDirectory()) await visit(url);
++      else if (/\.jsx?$/.test(entry.name) && /leave (?:it |this |them )?(?:blank|empty)/i.test(await readFile(url, 'utf8'))) says.push(entry.name);
++    }
++  };
++  await visit(new URL('../../src/tools/', import.meta.url));
++  assert.deepEqual(says, ['FunctionOperationsLab.jsx']);
++});
++
++/* ---------- the key is never read ---------- */
++const quotient = (g) => ({ type: 'functionOperationsLab', f: { type: 'linear', m: 1, b: 2 }, g, operations: ['quotient'] });
++const system = (mode, equations) => ({ type: 'systemsWorkspace', mode, equations, variables: ['x', 'y'] });
++const matrix = (last) => ({ type: 'systemsWorkspace', mode: 'matrix3', requireTechnology: true, matrix: { rows: [[1, 1, 1, 6], [2, -1, 1, 3], last] } });
++const region = (b) => ({ type: 'systemsWorkspace', mode: 'inequalities', reasoning: { vertices: true, classifyRegion: true }, inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: b, b: 4, relation: '<=' }] });
++/* Questions that ask the same boxes and are answered differently. */
++const SAME_BOXES = Object.freeze({
++  'a quotient with an excluded value, and one with none': [quotient({ type: 'linear', m: 1, b: -4 }), quotient({ type: 'quadratic', a: 1, h: 0, k: 4 }), { responses: { quotient: '' }, restrictions: '' }],
++  'one solution, none, and infinitely many': [system('linear', ['y = 2x + 1', 'y = x + 3']), system('linear', ['y = 2x + 1', 'y = 2x + 3']), system('linear', ['y = 2x + 1', 'y = 2x + 1']), { classification: 'one', x: '2', y: '' }],
++  'the same by matrix': [matrix([1, 2, -1, 2]), matrix([2, 2, 2, 12]), matrix([2, 2, 2, 5]), { classification: 'one', x: '2', y: '', z: '', technologyUsed: true }],
++  'an algebra answer no student work has reached yet': [system('algebraic', ['x + y = 5', 'x - y = 1']), system('algebraic', ['x + y = 5', '2x + 2y = 10']), { dimension: 2, method: 'elimination', values: {}, verification: {}, reducedStatement: null, specialCase: {} }],
++  'a line that meets a parabola twice, once, and never': [...[2, 0, -9].map((b) => ({ type: 'systemsWorkspace', mode: 'linearQuadratic', linearQuadratic: { line: { m: 0, b }, quadratic: { a: 1, b: 0, c: 0 } } })), { count: 2, points: [{ x: 1, y: null }] }],
++  'a region with a corner, and a strip with none': [region(-1), region(1), { build: [], regionClassification: '', vertices: [] }],
++  'a function, and a relation that is not one': [...[[[1, 2], [3, 4]], [[1, 2], [1, 4]]].map((pairs) => ({ type: 'relationMapping', pairs, ask: ['mapping', 'domain', 'range', 'isFunction'] })), { arrows: [[1, 2]], domainText: '{1}', rangeText: '', isFunction: '' }],
++  'one interval, and two': [...[[{ min: 1, max: 3, minClosed: true, maxClosed: true }], [{ min: null, max: 0 }, { min: 2, max: null }]].map((intervals) => ({ type: 'intervalNumberLine', min: -5, max: 5, ask: ['graph', 'interval'], intervals })), { intervals: [{ min: 0, max: 1 }], notation: '', inequality: '' }],
++  'a check with one true solution, and with none': [...[{ m: 1, b: 0 }, { m: 0, b: -3 }].map((rhs) => ({ type: 'signSolutionAnalyzer', mode: 'radicalCheck', radicalEquation: { radicand: { m: 1, b: 2 }, rhs }, candidates: [2, -1] })), { selected: [] }],
++  'arithmetic, and geometric': [...[{ kind: 'arithmetic', first: 3, difference: 2 }, { kind: 'geometric', first: 3, ratio: 2 }].map((sequence) => ({ type: 'sequenceExplorer', mode: 'analyze', sequence, targetN: 6 })), { kindAnswer: 'arithmetic', changeAnswer: '', termAnswer: '' }],
++  'a value of x left out of the domain by a hole, and by an asymptote': [...[[2, 3], [5]].map((numeratorRoots) => ({ type: 'polynomialWorkshop', mode: 'rationalFeatures', numeratorRoots, denominatorRoots: [2], targetValue: 2 })), { choice: '' }],
++});
++
++test('the same work under different keys gets the same list', () => {
++  Object.entries(SAME_BOXES).forEach(([name, entry]) => {
++    const questions = entry.slice(0, -1);
++    const work = entry.at(-1);
++    [work, {}].forEach((held) => {
++      const [first, ...rest] = questions.map((question) => unfinishedParts(question.type, TOOL_GRADING_DECLARATIONS[question.type], question, held));
++      assert.ok(first.length, name);
++      rest.forEach((other) => assert.deepEqual(other, first, name));
++    });
++  });
++  // The questions really are answered differently: one key is not the other's.
++  const right = (question, work) => gradeToolWork({ toolId: question.type, question, work }).isCorrect;
++  const [withOne, withNone] = SAME_BOXES['a region with a corner, and a strip with none'];
++  assert.notEqual(right(withOne, { build: [], regionClassification: 'unbounded', vertices: [] }), right(withNone, { build: [], regionClassification: 'unbounded', vertices: [] }));
++});
++
++/* ---------- work it cannot read is not refused ---------- */
++test('a tool with no rule, a question it cannot draw and work that is not work are never called unfinished', () => {
++  const declaration = TOOL_GRADING_DECLARATIONS.polynomialWorkshop;
++  assert.deepEqual(unfinishedParts('graphing2', TOOL_GRADING_DECLARATIONS.graphing2, { type: 'graphing2' }, { points: [] }), []);
++  assert.deepEqual(unfinishedParts('polynomialWorkshop', declaration, { mode: 'longDivision', dividend: 'nonsense(', divisor: '' }, { terms: [] }), []);
++  [null, undefined, 'work', [], 3].forEach((work) => assert.deepEqual(unfinishedParts('polynomialWorkshop', declaration, { mode: 'factorQuadratic' }, work), []));
++  // An f with no inverse has no box for one: the screen says the teacher must restrict it.
++  assert.deepEqual(unfinishedParts('inverseCompositionLab', TOOL_GRADING_DECLARATIONS.inverseCompositionLab, { mode: 'inverse', f: { type: 'quadratic', a: 1, h: 0, k: 0 } }, { x: 2, inverseAnswer: '' }), []);
++});
++
++test('a student whose work is not sent for a check sees only the model named, and one who is not told outcomes needs no check', () => {
++  const question = {
++    type: 'systemsWorkspace', mode: 'inequalities', studentBuild: { boundary: true, lineStyle: true, shading: true },
++    modeling: { expectedConstraints: [{ A: 2, B: 3, C: -20, relation: '>=' }] },
++  };
++  const row = { method: 'points', point1Plotted: true, point2Plotted: true, x1: 0, y1: 0, x2: 1, y2: 1, boundaryAttempts: 0, style: 'solid', styleAttempts: 0, shadePoint: [1, 5], shadeAttempts: 0 };
++  const model = [{ coeffA: '2', coeffB: '3', relation: '>=', constant: '20' }];
++  const ids = (work) => missing(question, 'inequalities', { vertices: [], ...work }).map(({ name }) => name);
++  assert.deepEqual(ids({ build: [row], modelingEntries: model, modelingSent: false }), ['Write the constraints']);
++  assert.deepEqual(ids({ build: [row], modelingEntries: model, modelingSent: true }), ['Constraint 1: Boundary line', 'Constraint 1: Solid or dashed', 'Constraint 1: Shade']);
++  assert.deepEqual(ids({ build: [row], modelingEntries: model, modelingSent: true, outcomesWithheld: true }), []);
++});
++
++test('the rule is in no first load, and nothing asks it yet', async () => {
++  const importers = [];
++  const walk = async (at) => {
++    for (const entry of await readdir(at, { withFileTypes: true })) {
++      if (entry.name === 'node_modules' || entry.name === 'dist') continue;
++      const url = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, at);
++      if (entry.isDirectory()) await walk(url);
++      else if (/\.(?:m?js|jsx)$/.test(entry.name) && /unfinished(?:Rules|Systems|Work)\.mjs/.test((await readFile(url, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, ''))) importers.push(entry.name);
++    }
++  };
++  await walk(new URL('../../src/', import.meta.url));
++  await walk(new URL('../../functions/', import.meta.url));
++  assert.deepEqual(importers.sort(), ['unfinishedRules.mjs', 'unfinishedSystems.mjs']);
++  assert.ok(Object.keys(UNFINISHED_RULES).every((toolId) => GRADING_MANIFEST[toolId]));
++});
+diff --git a/vite.config.js b/vite.config.js
+index 8d7f165cf..632660f58 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -20,6 +20,7 @@ import { SHOW_MAINTENANCE } from './src/platform/maintenance/maintenanceSwitch.j
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { DISTRICT_CALENDAR_SETS, PACING_BY_DISTRICT } from './functions/shared/pacingCalendars.mjs'
+ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
++import { UNFINISHED_ANSWER_USES_NO_TRY } from './functions/shared/unfinishedAnswerSwitch.mjs'
+ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+@@ -91,6 +92,8 @@ export default defineConfig(() => {
+       'globalThis.__PACING_CALENDARS__': JSON.stringify(PACING_BY_DISTRICT ? DISTRICT_CALENDAR_SETS : false),
+       // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
+       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
++      // An unfinished answer uses no try (functions/shared/unfinishedAnswerSwitch.mjs), OFF as shipped: folded out.
++      'globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__': JSON.stringify(UNFINISHED_ANSWER_USES_NO_TRY),
+       // Points placed on a number line (functions/shared/placePointSwitch.mjs).
+       'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+-- 
+2.43.0
+

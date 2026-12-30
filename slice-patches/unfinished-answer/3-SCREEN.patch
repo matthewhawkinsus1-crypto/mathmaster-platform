@@ -1,0 +1,1136 @@
+From 95846975f73dd61f16bb32d131f41a471f237718 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 07:39:29 +0000
+Subject: [PATCH] Unfinished answer: Submit says to finish first, and a press
+ names what is missing
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../student-runtime-browser-gates.yml         |   7 +-
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../serverGrading/unfinishedWork.mjs.json     |   4 +-
+ .../notes/unfinished-uses-no-try.md           |  10 +-
+ .../switch-ledger/src/QuestionEngine.jsx.json |   2 +
+ .../common/EnlargeableFigure.jsx.json         |   5 +-
+ .../question/RichQuestionRuntime.jsx.json     |   1 +
+ .../student/PathSessionPlayer.jsx.json        |   1 +
+ .../interaction/answerEntryUx.js.json         |   3 +
+ .../tools/shared/ToolRuntimeContext.jsx.json  |   8 +-
+ .../src/tools/shared/unfinishedFocus.js.json  |   3 +
+ .../tools/shared/unfinishedSubmit.jsx.json    |   3 +
+ .../tools/shared/unfinishedToolWork.jsx.json  |   3 +
+ .../StudentBuildInequalityMode.jsx.json       |   3 +-
+ .../shared/serverGrading/unfinishedWork.mjs   |   3 +-
+ scripts/lib/ciAreas.mjs                       |   3 +
+ src/QuestionEngine.jsx                        |   8 +-
+ src/components/common/EnlargeableFigure.jsx   |   5 +-
+ .../question/RichQuestionRuntime.jsx          |   1 +
+ src/components/student/PathSessionPlayer.jsx  |   1 +
+ src/platform/interaction/answerEntryUx.js     |   2 +-
+ src/tools/shared/ToolRuntimeContext.jsx       |   8 +-
+ src/tools/shared/unfinishedFocus.js           |  30 +++
+ src/tools/shared/unfinishedSubmit.jsx         | 152 +++++++++++
+ src/tools/shared/unfinishedToolWork.jsx       |  84 ++++++
+ .../StudentBuildInequalityMode.jsx            |   2 +
+ .../unfinishedAnswer.vite.config.mjs          |  13 +
+ tests/browser/unfinishedAnswer.mjs            | 241 ++++++++++++++++++
+ tests/platform/helpers/toolDraftRender.mjs    |   5 +-
+ tests/platform/unfinishedAnswerRules.test.mjs |   8 +-
+ .../platform/unfinishedAnswerScreen.test.mjs  |  98 +++++++
+ 31 files changed, 704 insertions(+), 15 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/shared/unfinishedFocus.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
+ create mode 100644 src/tools/shared/unfinishedFocus.js
+ create mode 100644 src/tools/shared/unfinishedSubmit.jsx
+ create mode 100644 src/tools/shared/unfinishedToolWork.jsx
+ create mode 100644 tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs
+ create mode 100644 tests/browser/unfinishedAnswer.mjs
+ create mode 100644 tests/platform/unfinishedAnswerScreen.test.mjs
+
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 1926348fb..260b2da1e 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -703,7 +703,7 @@ jobs:
+   # round) against stubbed services. secureResults and secureExamNavigation
+   # start their own Vite; secureAccessParity uses the emulator config's stubs;
+   # secureExamToolFocus opens a practice test in the real app, in memory.
+-  # About 13 minutes.
++  # The unfinished-answer driver is here for the room. About 20 minutes.
+   pass3-secure-screens:
+     runs-on: ubuntu-24.04
+     timeout-minutes: 30
+@@ -715,6 +715,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/secureResults.mjs
++      - name: Submit on an unfinished answer uses no try and says what is missing (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/unfinishedAnswer.mjs
+       - name: Moving through a secure test
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index ebe1ad721..b13be6d0d 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -181,7 +181,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+ | `PACING_BY_DISTRICT` | `functions/shared/pacingCalendars.mjs` (the build defines `globalThis.__PACING_CALENDARS__` from it, `vite.config.js`; the owner's Q684 and Q324) | off | a district is paced by its own teaching calendars or by none; off, every class is timed by the calendars the program ships, by course alone | `pacingCalendarByDistrict.test.mjs` |
+ | `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
+-| `UNFINISHED_ANSWER_USES_NO_TRY` | `functions/shared/unfinishedAnswerSwitch.mjs` (the build defines `globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__` from it, `vite.config.js`) | off | An answer with a box still empty, or half typed, uses no try. On, the server hands an unfinished answer back in assignments, Corrections, Recovery Practice and My Math Path, and stores nothing. A secure Test and a Live Challenge do not change, and after the close an answer is marked as it stands. No screen names what is missing yet. Off, an unfinished answer is marked as it always was | `unfinishedAnswerRules.test.mjs`, `unfinishedAnswerServer.test.mjs` |
++| `UNFINISHED_ANSWER_USES_NO_TRY` | `functions/shared/unfinishedAnswerSwitch.mjs` (the build defines `globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__` from it, `vite.config.js`) | off | An answer with a box still empty, or half typed, uses no try. On, the server hands an unfinished answer back in assignments, Corrections, Recovery Practice and My Math Path, and stores nothing. A secure Test and a Live Challenge do not change, and after the close an answer is marked as it stands. The student's Submit says "Submit — finish your answer first", and a press names what is missing. Off, an unfinished answer is marked as it always was | `unfinishedAnswerRules.test.mjs`, `unfinishedAnswerServer.test.mjs`, `unfinishedAnswerScreen.test.mjs`, `tests/browser/unfinishedAnswer.mjs` |
+ | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
+ | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
+ | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
+index 1aec548f3..9a4d09be2 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"7096674e9c7cd268","at":"+1,58 (added)","box":"b","what":"What the rule is written with: an empty box, a half-typed one, an answer. Nothing asks it yet."}
++{"key":"5abb85b8241dcc82","at":"+10","box":"c","what":"A comment."},
++{"key":"7096674e9c7cd268","at":"+1,58 (added)","box":"b","what":"What the rule is written with: an empty box, a half-typed one, an answer. Nothing asks it yet."},
++{"key":"dd1541f49f3ca272","at":"+50","box":"c","what":"Each part also says whether it is a box the student types in. Nothing marks or shows anything from it with the switch off."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+index 430fbd5a7..7233ec9ae 100644
+--- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
++++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+@@ -14,4 +14,12 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
+ - *My Math Path and Corrections* ask only for the boxes the student was shown, never for one that only the server's key has.
+ - *Not changed:* a secure Test, a Live Challenge, and any answer already marked.
+ 
+-Held by `tests/platform/unfinishedAnswerRules.test.mjs` and `tests/platform/unfinishedAnswerServer.test.mjs`.
++**The third patch** is the student's screen, on the same fourteen tools in assignments, My Math Path, Recovery Practice and Corrections. Every word is one the owner chose (Q374).
++
++- Submit says "Submit — finish your answer first". It can still be pressed. A press uses no try, says "Not finished yet: Explicit rule, a₁." above the button, and puts the cursor in the first box that needs an entry. More than three names end in "…". A part that is drawn or chosen has no box, so the cursor stays on Submit.
++- The Work View side list's Submit does the same.
++- Pressing "There are no corners" now counts as an answer to that step.
++- *Not changed:* a secure Test ("Save answer", "Record answer") and a Live Challenge.
++- The rule is fetched when a tool opens. If it cannot be, the button is as before, and the server still uses no try.
++
++Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 8a27005a4..5d38f979f 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -13,6 +13,7 @@
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"3ab34f64162df7ff","at":"+96","box":"c","what":"An import, used only behind UNFINISHED_ANSWER_USES_NO_TRY, which is off."},
+ {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+@@ -54,6 +55,7 @@
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"f99db9bf24e36f94","at":"+2830,6","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool in assignments, My Math Path, Recovery Practice and Corrections waits for a finished answer."},
+ {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
+index 62e238e2d..910b469e4 100644
+--- a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
++++ b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
+@@ -1,4 +1,7 @@
+ [
+ {"key":"1d1c517d72e89c60","at":"+253","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+-{"key":"8a341505130f2eae","at":"+256,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
++{"key":"8a341505130f2eae","at":"+256,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"d7b10f37ee20e804","at":"+199,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the side list's Submit does what the tool's button does."},
++{"key":"e5a371c392cac15a","at":"+22","box":"c","what":"An import, used only behind UNFINISHED_ANSWER_USES_NO_TRY, which is off."},
++{"key":"f9d61c20b57ea0b8","at":"+1","box":"c","what":"An import, used only behind UNFINISHED_ANSWER_USES_NO_TRY, which is off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+index f2da8c1ba..0913c9fbc 100644
+--- a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
++++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0c571993ad32dbb9","at":"+719","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"4427c04f39dc01ac","at":"+622","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: this screen's server hands an unfinished answer back, so its Submit may wait."},
+ {"key":"45632666f71bd515","at":"+302,3","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
+ {"key":"530f018c1218dc69","at":"+496","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index 808138e7a..bae695814 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -22,6 +22,7 @@
+ {"key":"caedffcd1b3bde0a","at":"+436,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+ {"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"d39c7e88c0ed47f8","at":"+372","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): a kept choice checked untouched is marked as the server marked it"},
++{"key":"eff3956e9237194f","at":"+616","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: this screen's server hands an unfinished answer back, so its Submit may wait."},
+ {"key":"f34a40d6f3d2a37f","at":"+356","box":"a","what":"THE OWNER'S YES IS Q476. F3: the button, to be measured"},
+ {"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
+new file mode 100644
+index 000000000..2f89892dd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0a3e581fef400cd9","at":"+339","box":"c","what":"The function that puts the cursor in a box is exported, for the unfinished answer."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/ToolRuntimeContext.jsx.json b/docs/plans/switch-ledger/src/tools/shared/ToolRuntimeContext.jsx.json
+index ca669098a..be2605412 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/ToolRuntimeContext.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/shared/ToolRuntimeContext.jsx.json
+@@ -1,14 +1,20 @@
+ [
++{"key":"0af8e8573be84c0a","at":"+237","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: Submit stays open, so a press can say what is missing."},
+ {"key":"305b5bcdb59b3bae","at":"+201,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"3641208ba700f318","at":"+205,3","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"4c664af513a9cdff","at":"+90,8","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"6b24d0eacb79640c","at":"+169,66","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY and GREYED-SUBMIT-IS-REACHABLE, the owner's yes (Q522): while nothing is entered the button says to enter an answer first and does nothing, and Tab still reaches it"},
+ {"key":"6be35b0729db65ae","at":"+198,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"6c46fdde5762a97c","at":"+228","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: Submit says \"Submit — finish your answer first\"."},
+ {"key":"6ec26a2e0e3e82dc","at":"+1,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"73fac68fcc8dbf90","at":"+150","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"7faa327f3edbc546","at":"+231","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"8addb3122439ba64","at":"+122,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"8c49a4cf8f868dd9","at":"+102","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"8d07c904d97a7679","at":"+279","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a stage's own check, which spends no try, never says it."},
++{"key":"997d8144a8746912","at":"+154,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: Submit says \"Submit — finish your answer first\"."},
++{"key":"c21bfef033131f4b","at":"+3","box":"c","what":"An import, used only behind UNFINISHED_ANSWER_USES_NO_TRY, which is off."},
+ {"key":"cd55f389a59639b9","at":"+152","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+-{"key":"e547c14f369b4bd2","at":"+142,3","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
++{"key":"e547c14f369b4bd2","at":"+142,3","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"f4ad8f5bc7843755","at":"+1","box":"c","what":"An import, used only behind UNFINISHED_ANSWER_USES_NO_TRY, which is off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedFocus.js.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedFocus.js.json
+new file mode 100644
+index 000000000..9c3f8e205
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedFocus.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"944e51fcb60535ed","at":"+1,30 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the cursor goes to the first box that needs an entry."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
+new file mode 100644
+index 000000000..831680194
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5225ef9e7cddd7ed","at":"+1,152 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what Submit does on an unfinished answer."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
+new file mode 100644
+index 000000000..03a9677a8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"26f1d3b4e9f438af","at":"+1,84 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's live work is read for what is missing."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+index e3f5cb8fc..a549939aa 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+@@ -8,5 +8,6 @@
+ {"key":"93a500c948f54607","at":"+476,3","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"a4f42860deaea32a","at":"+548","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"a5de51f1fef7f0a1","at":"+197","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+-{"key":"cdf471c3fd17e517","at":"+9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
++{"key":"cdf471c3fd17e517","at":"+9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"dd5f180746b55599","at":"+755,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: \"There are no corners\", pressed, is that step's answer."}
+ ]
+diff --git a/functions/shared/serverGrading/unfinishedWork.mjs b/functions/shared/serverGrading/unfinishedWork.mjs
+index dcfa9319b..34d882ff3 100644
+--- a/functions/shared/serverGrading/unfinishedWork.mjs
++++ b/functions/shared/serverGrading/unfinishedWork.mjs
+@@ -7,6 +7,7 @@
+  *                         state  'empty'  nothing there yet
+  *                                'half'   typed, but not finished: `3/`, `x =`
+  *                                'done'   an entry, right or wrong
++ *                         typed  a box the student types in
+  * Nothing here knows an answer. A part is never called unfinished because it
+  * is wrong, and no rule may name a part because of the key.
+  */
+@@ -46,7 +47,7 @@ export const isHalfTyped = (value) => {
+ const stateOf = (value) => (!plain(value) ? PART_STATES.EMPTY : isHalfTyped(value) ? PART_STATES.HALF : PART_STATES.DONE);
+ 
+ /** A box the student types in. */
+-export const box = (id, name, value) => ({ id, name, state: stateOf(value) });
++export const box = (id, name, value) => ({ id, name, state: stateOf(value), typed: true });
+ /** A choice: done once it holds one of its options (any choice, when none are listed). */
+ export const choice = (id, name, value, options = null) => ({
+   id, name, state: typeof value === 'string' && value.trim() !== '' && (!options || options.includes(value)) ? PART_STATES.DONE : PART_STATES.EMPTY,
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 02e83ed72..802aef35e 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -322,6 +322,9 @@ export const CI_AREAS = {
+     'tests/browser/newStudentViewScreens.mjs',
+     // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
+     'tests/browser/blankSubmit.mjs',
++    // Submit on an unfinished answer, every tool (pass3-secure-screens), and its harness, the switch forced on.
++    'tests/browser/unfinishedAnswer.mjs',
++    'tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs',
+     // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
+     'tests/browser/newStudentViewQuestion.mjs',
+     'tests/browser/teacherWorkflow/questionFormatsLesson.js',
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 32f7700bf..1175df5d5 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -93,6 +93,7 @@ import { createToolHintChannel } from './tools/shared/toolHintChannel.js';
+ import { readableStoredResponseLatex } from './tools/graphing2/storedLineText.js';
+ import { TOOL_GRADING_DECLARATIONS } from '../functions/shared/serverGrading/gradingManifest.mjs';
+ import { toolWorkIsBlank } from '../functions/shared/serverGrading/blankRules.mjs';
++import { unfinishedToolFor } from './tools/shared/unfinishedToolWork.jsx';
+ import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
+ import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
+ import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
+@@ -2826,7 +2827,12 @@ function QuestionEngineBody({
+     }
+ 
+     if (missingToolDefinition) {
+-      const Tool = missingToolDefinition.component;
++      // An answer not finished yet uses no try (unfinishedToolWork.jsx). A host
++      // that grades on the server says whether it hands one back: My Math Path
++      // and Corrections do, and a Live Challenge round does not.
++      const Tool = globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && (!serverGrading || serverGrading.handsBackUnfinished === true)
++        ? unfinishedToolFor(missingToolDefinition, TOOL_GRADING_DECLARATIONS[missingToolDefinition.toolId], toolWorkQuestionRef)
++        : missingToolDefinition.component;
+       return (
+         // Under server grading the tool must not render a verdict: it has no
+         // answer key in its payload, so its own check would report "not yet"
+diff --git a/src/components/common/EnlargeableFigure.jsx b/src/components/common/EnlargeableFigure.jsx
+index a3e2c11bb..1bc55f81c 100644
+--- a/src/components/common/EnlargeableFigure.jsx
++++ b/src/components/common/EnlargeableFigure.jsx
+@@ -1,4 +1,4 @@
+-import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
++import React, { use, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+ import MathText from './MathText.jsx';
+ import {
+   WorkViewCapabilityPortProvider,
+@@ -19,6 +19,7 @@ import { captureWorkViewScrollHold, restoreWorkViewScrollHold } from '../../plat
+ import { revealWorkViewTarget } from '../../platform/workView/workViewReveal.js';
+ import { useQuestionLifecycle } from '../../platform/question/QuestionLifecycleContext.jsx';
+ import { useModalDialog } from '../../ui/Dialog.jsx';
++import { UnfinishedPartsContext, railWhileUnfinished } from '../../tools/shared/unfinishedSubmit.jsx';
+ import { relabelToolPrimaryActions, useMethodWithheld, useToolRuntimeContext } from '../../tools/shared/ToolRuntimeContext.jsx';
+ import { LANGUAGE_TOOLS, OPEN_WORK_VIEW, workViewCapabilityWord } from '../../platform/student/studentWords.js';
+ import { useFocusSafeDisabled } from './useFocusSafeDisabled.js';
+@@ -195,6 +196,8 @@ export default function EnlargeableFigure({
+   // the host so it can show them where it keeps its notes (QuestionEngine).
+   onToolDirections = null,
+ }) {
++  // While the answer is not finished, the rail's Submit does what the button does (unfinishedSubmit.jsx).
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && use(UnfinishedPartsContext)) capabilities = railWhileUnfinished(capabilities);
+   const nestedWorkView = useHasParentWorkView();
+   const nestedPublisherId = useId();
+   // A QuestionEngine shell owns the whole interaction. Legacy fixture shells
+diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
+index 0f56df111..4ca640e9d 100644
+--- a/src/components/question/RichQuestionRuntime.jsx
++++ b/src/components/question/RichQuestionRuntime.jsx
+@@ -619,6 +619,7 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
+     // This host keeps a registry tool's live work (the secure autosave); a host
+     // that does not ask for it (Live Challenge) is never sent it.
+     publishToolWork: true,
++    ...(globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true ? { handsBackUnfinished: true } : null),
+     submit: async (rawWork, engineSupportUsage) => {
+       supportUsageRef.current = engineSupportUsage || {};
+       const raw = rawWork && typeof rawWork === 'object' ? rawWork : latestRawRef.current;
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index eaebad763..c7f73f8eb 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -613,6 +613,7 @@ export const PathSessionPlayer = ({
+           // With a secure payload the engine collects raw work and the server
+           // decides; `onGrade` is not used at all on that route.
+           serverGrading={secureQuestion ? {
++            ...(globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true ? { handsBackUnfinished: true } : null),
+             pathToolId: questionInstance.pathToolId,
+             submit: async (rawWork, supportUsage, meta) => onSubmitAnswer?.(
+               { raw: rawWork, responseKey: meta?.responseKey || '' },
+diff --git a/src/platform/interaction/answerEntryUx.js b/src/platform/interaction/answerEntryUx.js
+index b195b63a3..8b23d2d69 100644
+--- a/src/platform/interaction/answerEntryUx.js
++++ b/src/platform/interaction/answerEntryUx.js
+@@ -336,7 +336,7 @@ export const answerControlAcceptsFocus = (target, documentObject = typeof docume
+ };
+ 
+ /** Put the cursor in the answer-entry control at `index` (see focusFirstAnswerControl). */
+-function focusAnswerControlAt(root, index) {
++export function focusAnswerControlAt(root, index) {
+   const target = visibleAnswerControls(root)[index];
+   if (!target) return false;
+   if (!answerControlAcceptsFocus(target)) return false;
+diff --git a/src/tools/shared/ToolRuntimeContext.jsx b/src/tools/shared/ToolRuntimeContext.jsx
+index 019dc3fd5..7c0d311f1 100644
+--- a/src/tools/shared/ToolRuntimeContext.jsx
++++ b/src/tools/shared/ToolRuntimeContext.jsx
+@@ -1,5 +1,6 @@
+-import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
++import React, { createContext, use, useContext, useEffect, useMemo, useRef } from 'react';
+ import './blankSubmit.css';
++import { UNFINISHED_SUBMIT_LABEL, UnfinishedPartsContext, UnfinishedSubmitText } from './unfinishedSubmit.jsx';
+ 
+ const DEFAULT_RUNTIME = {
+   showImmediateFeedback: true,
+@@ -150,6 +151,8 @@ export const useSubmitLabel = (ownLabel) => {
+   const { submitLabel, submitCost, blankSubmit } = useContext(ToolRuntimeContext);
+   if (submitLabel) return submitLabel;
+   if (blankSubmit) return BLANK_SUBMIT_LABEL;
++  // An answer not finished yet, here and in each place below (unfinishedSubmit.jsx).
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && use(UnfinishedPartsContext)) return UNFINISHED_SUBMIT_LABEL;
+   return submitCost ? `Submit — ${submitCost}` : ownLabel;
+ };
+ 
+@@ -222,6 +225,7 @@ export const SubmitText = ({ children, ownWords = false }) => {
+   const label = ownWords ? children : submitText;
+   const { blankSubmit } = useContext(ToolRuntimeContext);
+   const textRef = useBlankSubmitRef();
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && !blankSubmit && use(UnfinishedPartsContext)) return <UnfinishedSubmitText>{label}</UnfinishedSubmitText>;
+   return blankSubmit ? <span ref={textRef}>{label}</span> : label;
+ };
+ // The final button of a tool that greys it until its work is complete. With
+@@ -230,6 +234,7 @@ export const SubmitText = ({ children, ownWords = false }) => {
+ // entered, the tool's own `disabled` holds again.
+ export const SubmitButton = ({ disabled = false, children, ...props }) => {
+   const { blankSubmit } = useContext(ToolRuntimeContext);
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && use(UnfinishedPartsContext)) return <button {...props}>{children}</button>;
+   return <button {...props} disabled={disabled && !blankSubmit}>{children}</button>;
+ };
+ 
+@@ -271,6 +276,7 @@ export const useHostSubmitLabel = () => useContext(ToolRuntimeContext).submitLab
+ export const NoTryCostScope = ({ children }) => {
+   const runtime = useContext(ToolRuntimeContext);
+   const value = useMemo(() => (runtime.submitCost || runtime.workIsBlank ? { ...runtime, submitCost: null, blankSubmit: false, workIsBlank: null } : runtime), [runtime]);
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true) return <UnfinishedPartsContext.Provider value={null}><ToolRuntimeContext.Provider value={value}>{children}</ToolRuntimeContext.Provider></UnfinishedPartsContext.Provider>;
+   return <ToolRuntimeContext.Provider value={value}>{children}</ToolRuntimeContext.Provider>;
+ };
+ 
+diff --git a/src/tools/shared/unfinishedFocus.js b/src/tools/shared/unfinishedFocus.js
+new file mode 100644
+index 000000000..9703a4b3d
+--- /dev/null
++++ b/src/tools/shared/unfinishedFocus.js
+@@ -0,0 +1,30 @@
++/*
++ * WHERE THE CURSOR GOES when a student presses Submit on an answer that is not
++ * finished (unfinishedSubmit.jsx, which fetches this).
++ */
++import { answerControlAcceptsFocus, focusAnswerControlAt } from '../../platform/interaction/answerEntryUx.js';
++import { visibleAnswerControls } from '../../platform/interaction/answerFocusPosition.js';
++import { isHalfTyped } from '../../../functions/shared/serverGrading/unfinishedWork.mjs';
++
++const words = (text) => String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
++const namesOf = (control) => [
++  control.getAttribute?.('aria-label'),
++  ...String(control.getAttribute?.('aria-labelledby') || '').split(/\s+/).filter(Boolean).map((id) => control.ownerDocument?.getElementById(id)?.textContent),
++  ...[...(control.labels || [])].map((label) => label.textContent),
++  control.closest?.('label')?.textContent,
++].map(words).filter(Boolean);
++const needsEntry = (control) => !words(control.value) || isHalfTyped(control.value);
++
++/**
++ * Puts the cursor in the first box the message names: by its name, else the
++ * first box with nothing (or half an entry) in it. A part that is drawn or
++ * chosen has no box, and the cursor stays on the button.
++ */
++export const focusFirstUnfinished = (root, parts) => {
++  const controls = visibleAnswerControls(root);
++  const open = controls.filter((control) => needsEntry(control) && answerControlAcceptsFocus(control));
++  const first = parts[0];
++  const named = open.find((control) => namesOf(control).some((name) => name === words(first?.name) || name.startsWith(`${words(first?.name)} `)));
++  const target = named || (first?.typed ? open[0] : null);
++  return target ? focusAnswerControlAt(root, controls.indexOf(target)) : false;
++};
+diff --git a/src/tools/shared/unfinishedSubmit.jsx b/src/tools/shared/unfinishedSubmit.jsx
+new file mode 100644
+index 000000000..286a4bebd
+--- /dev/null
++++ b/src/tools/shared/unfinishedSubmit.jsx
+@@ -0,0 +1,152 @@
++/*
++ * WHAT A TOOL'S SUBMIT DOES WHILE THE ANSWER IS NOT FINISHED (the owner's Q364
++ * and Q374; docs/plans/2026-12-24-unfinished-answer-uses-no-try.md), behind
++ * UNFINISHED_ANSWER_USES_NO_TRY.
++ *
++ * The button says "Submit — finish your answer first". It is still pressed and
++ * still reached by Tab: a press uses no try, names what is missing above the
++ * button, and puts the cursor in the first box that needs an entry. Which
++ * parts are missing is functions/shared/serverGrading/unfinishedRules.mjs, the
++ * same function the server asks; QuestionEngine asks it and provides the
++ * answer here. Every use of this file is behind the build's constant, so a
++ * build with the switch off holds none of it: this file imports only React, and
++ * the cursor's part (unfinishedFocus.js) is fetched, so that build is not even
++ * put together in another order.
++ */
++import React, { createContext, use, useEffect, useRef } from 'react';
++
++export const UNFINISHED_SUBMIT_LABEL = 'Submit — finish your answer first';
++
++/** The parts still missing, `[{ id, name, state, typed }]`, or null when none is (or nobody asked). */
++export const UnfinishedPartsContext = /* #__PURE__ */ createContext(null);
++
++// Open, not greyed: it answers a press. These win over the tools' own inline colours.
++const CSS = `
++button[data-mm-unfinished-submit] {
++  background: var(--mm-surface-control) !important;
++  color: var(--mm-text) !important;
++  border: 1px solid var(--mm-border-strong) !important;
++  box-shadow: none !important;
++  opacity: 1 !important;
++  cursor: pointer !important;
++}
++[data-mm-unfinished-note]:not(:empty) {
++  margin: 8px 0 10px;
++  padding: 8px 10px;
++  border-radius: 8px;
++  font-size: calc(14 * var(--mm-px));
++  line-height: 1.4;
++  font-weight: 700;
++  background: var(--mm-warning-bg);
++  color: var(--mm-warning-text);
++}`;
++
++// Asked for as soon as the button waits, so a press finds it here.
++const focusHelper = () => (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true
++  ? import('./unfinishedFocus.js').catch(() => null) : Promise.resolve(null));
++
++const MOST_NAMES = 3;
++/** "Not finished yet: Explicit rule, a₁." A name two boxes share is said once. */
++export const unfinishedMessage = (parts) => {
++  const names = [...new Set(parts.map(({ name }) => name))];
++  const said = names.slice(0, MOST_NAMES).join(', ');
++  const end = names.length > MOST_NAMES ? '…' : /[.?!]$/.test(said) ? '' : '.';
++  return `Not finished yet: ${said}${end}`;
++};
++
++// Above the button, or above the row it sits in: a note inside a row of
++// buttons would squeeze them, and one below is where a phone's number pad
++// opens when the cursor goes to a box.
++const besideButton = (button) => {
++  let at = button;
++  while (at.parentElement && at.parentElement !== button.ownerDocument.body) {
++    const { display, flexDirection } = window.getComputedStyle(at.parentElement);
++    const row = (display.includes('flex') && !flexDirection.startsWith('column')) || display.includes('grid') || display.startsWith('inline');
++    if (!row) break;
++    at = at.parentElement;
++  }
++  return at;
++};
++
++// On screen with nothing over it: a phone's number pad and the page's own bars
++// lie on top of the page, so being inside the window is not enough.
++const isCovered = (note) => {
++  const { left, width, top, bottom } = note.getBoundingClientRect();
++  return [top + 2, bottom - 2].some((y) => {
++    const at = document.elementFromPoint(left + width / 2, y);
++    return !at || (at !== note && !note.contains(at));
++  });
++};
++const bringIntoSight = (note) => {
++  for (let room = 0; room <= 480 && (room === 0 || isCovered(note)); room += 40) {
++    note.style.scrollMarginBottom = `${room}px`;
++    note.scrollIntoView({ block: 'nearest', behavior: 'instant' });
++  }
++};
++
++const toolRootOf = (button) => button.closest('[role="dialog"]') || button.closest('.mathmaster-work-view-surface') || button.ownerDocument.body;
++
++/** The words of the button while something is missing. The button they sit in is the one that changes. */
++export const UnfinishedSubmitText = ({ children }) => {
++  const parts = use(UnfinishedPartsContext);
++  const ref = useRef(null);
++  const latest = useRef(parts);
++  latest.current = parts;
++  // The message, not the array: a keystroke that changes nothing missing
++  // leaves the note a student is reading where it is.
++  const message = parts ? unfinishedMessage(parts) : '';
++  useEffect(() => {
++    const button = message ? ref.current?.closest('button') : null;
++    if (!button) return undefined;
++    void focusHelper();
++    button.setAttribute('data-mm-unfinished-submit', '');
++    // There before it speaks, or a screen reader does not read it.
++    const note = document.createElement('div');
++    note.setAttribute('role', 'status');
++    note.setAttribute('data-mm-unfinished-note', '');
++    besideButton(button).insertAdjacentElement('beforebegin', note);
++    let speaking = null;
++    const press = (event) => {
++      event.preventDefault();
++      event.stopPropagation();
++      note.textContent = '';
++      clearTimeout(speaking);
++      speaking = setTimeout(() => {
++        note.textContent = message;
++        bringIntoSight(note);
++        // Again once the number pad of the box the cursor went to is open.
++        speaking = setTimeout(() => bringIntoSight(note), 350);
++      }, 60);
++      void focusHelper().then((loaded) => loaded?.focusFirstUnfinished(toolRootOf(button), latest.current || []));
++    };
++    button.addEventListener('click', press);
++    return () => {
++      clearTimeout(speaking);
++      note.remove();
++      button.removeAttribute('data-mm-unfinished-submit');
++      button.removeEventListener('click', press);
++    };
++  }, [message]);
++  return <span ref={ref}><style href="mm-unfinished-submit" precedence="medium">{CSS}</style>{children}</span>;
++};
++
++/*
++ * The Work View rail's own copy of the button (`primaryActions`): the same
++ * words, and pressed there it presses the button. `spendsTry: false` keeps the
++ * words, as relabelToolPrimaryActions reads it. Made once per capabilities, so
++ * a render that changes nothing hands the rail the same object.
++ */
++const pressUnfinishedSubmit = () => {
++  [...document.querySelectorAll('button[data-mm-unfinished-submit]')].find((button) => button.getClientRects().length > 0)?.click();
++};
++const railCopies = /* #__PURE__ */ new WeakMap();
++export const railWhileUnfinished = (capabilities) => {
++  const actions = capabilities?.primaryActions;
++  if (!actions || typeof actions !== 'object') return capabilities;
++  if (!railCopies.has(capabilities)) {
++    const asButton = (action) => (action && typeof action === 'object' && action.spendsTry !== false
++      ? { ...action, label: UNFINISHED_SUBMIT_LABEL, disabled: false, spendsTry: false, onAction: pressUnfinishedSubmit } : action);
++    railCopies.set(capabilities, { ...capabilities, primaryActions: Array.isArray(actions) ? actions.map(asButton) : asButton(actions) });
++  }
++  return railCopies.get(capabilities);
++};
+diff --git a/src/tools/shared/unfinishedToolWork.jsx b/src/tools/shared/unfinishedToolWork.jsx
+new file mode 100644
+index 000000000..7e4afd65e
+--- /dev/null
++++ b/src/tools/shared/unfinishedToolWork.jsx
+@@ -0,0 +1,84 @@
++/*
++ * A TOOL WHOSE SUBMIT WAITS FOR A FINISHED ANSWER, behind
++ * UNFINISHED_ANSWER_USES_NO_TRY (unfinishedSubmit.jsx says what the button
++ * does). QuestionEngine mounts the tool through `unfinishedToolFor`; this
++ * listens to the live work the tool already reports, asks the shared rule what
++ * is missing, and tells the tool's button.
++ *
++ * The rule is fetched when a tool opens. Until it is here, or if it never
++ * comes, the button is as it was: the server asks the same rule and uses no
++ * try either way. While nothing at all is entered, the blank rule speaks
++ * instead (ToolRuntimeContext `blankSubmit`).
++ */
++import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
++import ToolRuntimeContext from './ToolRuntimeContext.jsx';
++import { UnfinishedPartsContext } from './unfinishedSubmit.jsx';
++
++let rulesLoading = null;
++let rules = null;
++const loadRules = () => {
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== true) return Promise.resolve(null);
++  rulesLoading ??= import('../../../functions/shared/serverGrading/unfinishedRules.mjs')
++    .then((loaded) => { rules = loaded; return loaded; })
++    // Asked for again by the next tool that opens.
++    .catch(() => { rulesLoading = null; return null; });
++  return rulesLoading;
++};
++
++const wrap = (toolId, Tool, declaration, questionRef) => function ToolThatWaitsForAFinishedAnswer({ onAction, ...props }) {
++  const runtime = useContext(ToolRuntimeContext);
++  const { reportWork, workIsBlank, blankSubmit, submitLabel, questionTerminal } = runtime;
++  const [ruleReady, setRuleReady] = useState(rules !== null);
++  // What is missing, with the question it is missing from. It changes only when
++  // a name or a state does: the tool draws again with it, and hands over its
++  // work again, so a change on every report would never end.
++  const [found, setFound] = useState({ question: null, parts: [], says: '[]' });
++  const latest = useRef(null);
++  useEffect(() => {
++    let mounted = true;
++    void loadRules().then((loaded) => { if (mounted && loaded) setRuleReady(true); });
++    return () => { mounted = false; };
++  }, []);
++  const missingFrom = useCallback((work) => (rules
++    ? rules.unfinishedParts(toolId, declaration, questionRef.current || {}, work) : []), []);
++  const look = useCallback((work) => {
++    const question = questionRef.current;
++    latest.current = { work, question };
++    const parts = missingFrom(work);
++    const says = JSON.stringify(parts);
++    setFound((held) => (held.question === question && held.says === says ? held : { question, parts, says }));
++  }, [missingFrom]);
++  // The rule arrived after the student's first entry.
++  useEffect(() => { if (ruleReady && latest.current?.question === questionRef.current) look(latest.current.work); }, [ruleReady, look]);
++  // A host that names the action (a secure Test's "Save answer") takes unfinished work; a closed question takes none.
++  const waits = Boolean(ruleReady && reportWork && !submitLabel && !questionTerminal);
++  const missing = waits && !blankSubmit && found.question === questionRef.current && found.parts.length ? found.parts : null;
++  // Its own identity only when the host's is new: a tool reports again to a new one.
++  const report = useMemo(() => (reportWork ? (work) => { look(work); reportWork(work); } : null), [reportWork, look]);
++  const value = useMemo(() => ({
++    ...runtime,
++    reportWork: report,
++    // A press that did not come through the button.
++    workIsBlank: (work) => Boolean(workIsBlank?.(work)) || (waits && missingFrom(work).length > 0),
++  }), [runtime, report, workIsBlank, waits, missingFrom]);
++  const act = useCallback((type, payload) => (
++    type === 'ATTEMPT_SUBMITTED' && waits && missingFrom(payload?.response).length > 0 ? undefined : onAction?.(type, payload)
++  ), [onAction, waits, missingFrom]);
++  return (
++    <UnfinishedPartsContext.Provider value={missing}>
++      <ToolRuntimeContext.Provider value={value}>
++        <Tool {...props} onAction={act} />
++      </ToolRuntimeContext.Provider>
++    </UnfinishedPartsContext.Provider>
++  );
++};
++
++const wrapped = /* #__PURE__ */ new WeakMap();
++/** The tool of a registry definition, made to wait. The same component for the same engine and tool, so it is never remounted. */
++export const unfinishedToolFor = (definition, declaration, questionRef) => {
++  const known = wrapped.get(questionRef);
++  if (known?.Tool === definition.component && known.toolId === definition.toolId) return known.Waiting;
++  const Waiting = wrap(definition.toolId, definition.component, declaration, questionRef);
++  wrapped.set(questionRef, { toolId: definition.toolId, Tool: definition.component, Waiting });
++  return Waiting;
++};
+diff --git a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+index 5f80e6cb6..2c0c496b3 100644
+--- a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
++++ b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+@@ -752,6 +752,8 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+     vertices,
+     ...(buildGate.verdictsShown ? {} : { outcomesWithheld: true }),
+   };
++  // "There are no corners", pressed: the answer to that step, not an empty one.
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && verticesChecked && !vertices.length) work.noCorners = true;
+   useReportToolWork(work);
+ 
+   const finalCheck = () => {
+diff --git a/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs b/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs
+new file mode 100644
+index 000000000..cf03ac97b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs
+@@ -0,0 +1,13 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs, the real app with in-memory
++ * fakes) with "an unfinished answer uses no try" switched ON, for
++ * tests/browser/unfinishedAnswer.mjs. Test only: the app's own vite.config.js
++ * reads functions/shared/unfinishedAnswerSwitch.mjs, which stays false.
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__': 'true' },
++  cacheDir: `${base.cacheDir}-unfinished-answer`,
++};
+diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
+new file mode 100644
+index 000000000..90e161c0a
+--- /dev/null
++++ b/tests/browser/unfinishedAnswer.mjs
+@@ -0,0 +1,241 @@
++/*
++ * SUBMIT ON AN ANSWER NOT FINISHED YET (the owner's Q364 and Q374), switched on:
++ * every tool whose Submit opens with boxes still empty, on a computer and a phone.
++ *
++ * One entry goes into each tool's question. Then:
++ *   - Submit says "Submit — finish your answer first" and is reached with Tab;
++ *   - a press says above it what is not finished, and records nothing;
++ *   - a missing box gets the cursor, and the page does not scroll sideways;
++ * and where the driver finishes the answer, the next press is the FIRST try.
++ *
++ *   node tests/browser/unfinishedAnswer.mjs [--shots=<dir>] [--only=<size/tool>]
++ *
++ * It starts its own harness on port 5291 and stops it at the end.
++ */
++import { spawn } from 'node:child_process';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++import { BLANK_OPENING_SCENES } from '../platform/fixtures/blankOpeningScenes.mjs';
++import { FINISHED_TOOL_WORK } from '../platform/fixtures/finishedToolWork.mjs';
++import { openToolDraftRenderer } from '../platform/helpers/toolDraftRender.mjs';
++import { UNFINISHED_RULES } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const PORT = 5291;
++const ORIGIN = `http://127.0.0.1:${PORT}`;
++const PAGE = '/tests/browser/teacherWorkflow/index.html';
++const LABEL = 'Submit — finish your answer first';
++const STUDENT = '910004';
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++const argument = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
++const SHOTS = argument('shots');
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++
++const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true });
++process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
++let up = false;
++for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
++  try { up = (await fetch(`${ORIGIN}${PAGE}`)).ok; } catch { /* not up yet */ }
++  if (!up) await wait(500);
++}
++if (!up) { console.error(`the harness did not start on ${ORIGIN}`); process.exit(1); }
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const SIZES = { computer: { viewport: { width: 1366, height: 768 } }, phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, smallPhone: { viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true } };
++// The questions the rule's own test answers, one per mode (unfinishedAnswerRules.test.mjs).
++const renderer = await openToolDraftRenderer({ cacheName: 'unfinished-browser' });
++const scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES].map((scene) => [scene.id, scene]));
++await renderer.close();
++const TOOLS = {};
++for (const entry of FINISHED_TOOL_WORK) {
++  const question = entry.question || scenes.get(entry.scene);
++  if (question && entry.mode !== 'placePoint') (TOOLS[question.type] ||= []).push({ prompt: 'Work the question.', ...question });
++}
++const failures = [];
++const check = (name, ok, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ` — ${detail}`}`);
++  if (!ok) failures.push(name);
++};
++const BOXES = 'math-field, textarea, input:not([type]), input[type=text], input[type=number]';
++
++const open = async (size, question) => {
++  const context = await newSchoolContext(browser, { ...SIZES[size], reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  await page.goto(`${ORIGIN}${PAGE}?${new URLSearchParams({ questions: 'real', server: '1', p3StartMin: '30', reset: '1', as: 'student', studentId: STUDENT })}`, { timeout: 180000 });
++  await page.waitForFunction(() => window.__mmHarnessStore?.get('assignments/a-today'), null, { timeout: 120000 });
++  await page.evaluate((next) => {
++    const store = window.__mmHarnessStore;
++    const { sections } = JSON.parse(JSON.stringify(store.get('assignments/a-today')));
++    sections.forEach((section) => { if (section.role === 'classwork') section.questions = section.questions.map(({ questionId, id }) => ({ ...next, id: id || questionId, questionId, activityRole: 'classwork' })); });
++    store.update('assignments/a-today', { sections });
++  }, question);
++  await wait(800);
++  await page.getByRole('button', { name: /^(Start|Continue)/ }).first().click({ timeout: 120000 });
++  const stage = page.locator('.mathmaster-question-stage').first();
++  await stage.waitFor({ timeout: 60000 });
++  const submit = stage.getByRole('button', { name: /^Submit/ }).last();
++  await submit.waitFor({ timeout: 60000 });
++  await wait(1000);
++  return { context, page, stage, submit, errors };
++};
++const recorded = (page) => page.evaluate((id) => ({
++  grade: window.__mmHarnessStore.get(`grades/${id}`)?.gradesByAssignment?.['a-today'] || {},
++  deliveries: (window.__mmHarnessServer?.deliveries || []).length,
++}), STUDENT);
++
++/** One entry, anywhere the tool takes one: a box, a choice, a list, or a place on its picture. */
++const enterOne = async (page, stage, waits) => {
++  const boxes = stage.locator(BOXES);
++  for (let index = 0; index < Math.min(await boxes.count(), 3); index += 1) {
++    const field = boxes.nth(index);
++    if (!(await field.isVisible()) || !(await field.isEditable().catch(() => true))) continue;
++    await field.focus();
++    await page.keyboard.type('3');
++    await wait(300);
++    if (await waits()) return 'a box';
++  }
++  const lists = stage.locator('select');
++  for (let index = 0; index < Math.min(await lists.count(), 3); index += 1) {
++    const list = lists.nth(index);
++    const values = await list.locator('option').evaluateAll((all) => all.map(({ value }) => value).filter(Boolean));
++    if (!values.length || !(await list.isVisible())) continue;
++    await list.selectOption(values[0]);
++    await wait(300);
++    if (await waits()) return 'a list';
++  }
++  const choices = stage.locator('input[type=radio], input[type=checkbox], button[aria-pressed="false"], [role=radio]');
++  for (let index = 0; index < Math.min(await choices.count(), 8); index += 1) {
++    await choices.nth(index).click({ timeout: 1500 }).catch(() => {});
++    await wait(300);
++    if (await waits()) return 'a choice';
++  }
++  return null;
++};
++
++const reachedByTab = async (page, submit) => {
++  await page.evaluate(() => { document.activeElement?.blur?.(); window.getSelection()?.removeAllRanges(); });
++  for (let step = 0; step < 160; step += 1) {
++    await page.keyboard.press('Tab');
++    if (await submit.evaluate((node) => node === document.activeElement)) return true;
++  }
++  return false;
++};
++
++const run = async (size, tool) => {
++  const label = `${size} / ${tool}`;
++  // The first of the tool's questions that one entry leaves unfinished; some questions have only one part.
++  let shown = null;
++  let how = null;
++  for (const question of TOOLS[tool]) {
++    shown = await open(size, question);
++    const waits = async () => (await shown.submit.innerText()).trim() === LABEL;
++    how = await enterOne(shown.page, shown.stage, waits);
++    if (how) break;
++    if (question !== TOOLS[tool].at(-1)) await shown.context.close();
++  }
++  const { context, page, stage, submit, errors } = shown;
++  check(`${label}: after one entry, Submit says to finish first (${how})`, Boolean(how), (await submit.innerText()).trim());
++  if (how) {
++    const before = await recorded(page);
++    check(`${label}: it is not announced as unavailable`, await submit.getAttribute('aria-disabled') === null && !(await submit.isDisabled()));
++    if (size === 'computer') check(`${label}: Tab reaches it`, await reachedByTab(page, submit));
++    if (size === 'computer') { await submit.focus(); await page.keyboard.press('Enter'); } else await submit.tap();
++    await wait(900);
++    const note = page.locator('[data-mm-unfinished-note]');
++    const said = (await note.allTextContents()).join('|');
++    check(`${label}: a press names what is missing, once`, await note.count() === 1 && /^Not finished yet: \S.*[.…?!]$/.test(said), said);
++    console.log(`     ${said}`);
++    const seen = await note.evaluate((node) => { const box = node.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, width: innerWidth, height: innerHeight, page: document.documentElement.scrollWidth, covered: [box.top + 4, box.bottom - 4].some((y) => { const at = document.elementFromPoint(box.left + box.width / 2, y); return at !== node && !node.contains(at); }) }; });
++    check(`${label}: the words are on screen, nothing covers them, and nothing scrolls sideways`, !seen.covered && seen.top >= 0 && seen.bottom <= seen.height && seen.left >= 0 && seen.right <= seen.width + 1 && seen.page <= seen.width + 1, JSON.stringify(seen));
++    const cursor = await page.evaluate(() => { const at = document.activeElement; return { tag: at?.tagName, name: at?.getAttribute('aria-label') || at?.labels?.[0]?.textContent || at?.textContent?.slice(0, 40), value: at?.value ?? null }; });
++    check(`${label}: the cursor is in an empty box or still on the button`, cursor.tag === 'BUTTON' || (/INPUT|TEXTAREA|MATH-FIELD/.test(cursor.tag) && !cursor.value), JSON.stringify(cursor));
++    console.log(`     cursor: ${cursor.tag} ${cursor.name}`);
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `unfinished-${size}-${tool}.png`) });
++    await wait(1200);
++    check(`${label}: nothing is recorded`, JSON.stringify(await recorded(page)) === JSON.stringify(before));
++    check(`${label}: and no verdict is given`, !/Not yet|Not quite|[12] tr(y|ies) left/.test((await stage.innerText()).replace(/uses 1 of \d tries/g, '')));
++  }
++  check(`${label}: no page error`, errors.length === 0, errors.join(' | '));
++  await context.close();
++};
++
++/** The whole road once: unfinished, then finished in the box the cursor was put in, then marked as the first try. */
++const roadToTheFirstTry = async (size) => {
++  const label = `${size} / finished after`;
++  const { context, page, stage, submit, errors } = await open(size, {
++    type: 'inverseCompositionLab', mode: 'composition', prompt: 'Find both values.', order: 'fg', f: { type: 'linear', a: 2, h: 0, k: 3 }, g: { type: 'linear', a: 1, h: 0, k: 1 }, x: 5,
++  });
++  const boxes = stage.locator(BOXES);
++  await boxes.first().focus();
++  await page.keyboard.type('3');
++  await wait(400);
++  check(`${label}: waits`, (await submit.innerText()).trim() === LABEL, await submit.innerText());
++  await submit.click();
++  await wait(500);
++  // Typed where the cursor was put: nothing is clicked in between.
++  for (let left = await boxes.count(); left > 0 && (await submit.innerText()).trim() === LABEL; left -= 1) {
++    await page.keyboard.type('4');
++    await wait(400);
++    if ((await submit.innerText()).trim() === LABEL) { await submit.click(); await wait(500); }
++  }
++  check(`${label}: Submit is open again and says what it costs`, /uses 1 of/.test(await submit.innerText()), await submit.innerText());
++  check(`${label}: the note is gone`, await page.locator('[data-mm-unfinished-note]').count() === 0);
++  await submit.click();
++  let record = null;
++  for (let tries = 0; tries < 60 && !record; tries += 1) { await wait(250); record = Object.values((await recorded(page)).grade).find((entry) => Number(entry?.totalAttempts) > 0) || null; }
++  check(`${label}: it is marked as the FIRST try`, Number(record?.totalAttempts) === 1, JSON.stringify(record));
++  check(`${label}: no page error`, errors.length === 0, errors.join(' | '));
++  await context.close();
++};
++
++/** In Work View: the side list's Submit does what the tool's button does, for a tool that publishes its own action and one whose button is mirrored. */
++const inWorkView = async (tool) => {
++  const label = `Work View / ${tool}`;
++  let shown = null;
++  for (const question of TOOLS[tool]) {
++    shown = await open('computer', question);
++    if (await enterOne(shown.page, shown.stage, async () => (await shown.submit.innerText()).trim() === LABEL)) break;
++    await shown.context.close();
++  }
++  const { context, page, errors } = shown;
++  await page.getByRole('button', { name: /Open Work View/ }).first().click();
++  const dialog = page.getByRole('dialog').last();
++  await dialog.waitFor({ timeout: 15000 });
++  await wait(800);
++  const before = await recorded(page);
++  const offered = await dialog.getByRole('button', { name: LABEL }).evaluateAll((all) => all.filter((node) => node.getClientRects().length > 0).map((node) => [node.hasAttribute('data-mm-unfinished-submit'), node.disabled || node.getAttribute('aria-disabled') === 'true']));
++  check(`${label}: its own Submit and the side list's both say to finish first, and both are open`, offered.length === 2 && offered.filter(([own]) => own).length === 1 && offered.every(([, closed]) => !closed), JSON.stringify(offered));
++  await dialog.locator('button:not([data-mm-unfinished-submit])', { hasText: LABEL }).first().click();
++  await wait(900);
++  const said = (await page.locator('[data-mm-unfinished-note]').allTextContents()).join('|');
++  check(`${label}: pressed in the side list, it names what is missing`, /^Not finished yet: \S/.test(said), said);
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `unfinished-work-view-${tool}.png`) });
++  await wait(800);
++  check(`${label}: nothing is recorded`, JSON.stringify(await recorded(page)) === JSON.stringify(before));
++  check(`${label}: no page error`, errors.length === 0, errors.join(' | '));
++  await context.close();
++};
++
++const only = argument('only');
++const jobs = Object.keys(SIZES).flatMap((size) => [
++  // On the small phone, the tools whose number pad opens under the button.
++  ...Object.keys(UNFINISHED_RULES).filter((tool) => size !== 'smallPhone' || ['functionOperationsLab', 'systemsWorkspace', 'transformationsLab'].includes(tool)).map((tool) => [`${size}/${tool}`, () => run(size, tool)]),
++  [`${size}/finished`, () => roadToTheFirstTry(size)],
++]).concat(['functionInvestigation2', 'transformationsLab', 'relationMapping'].map((tool) => [`workView/${tool}`, () => inWorkView(tool)])).filter(([name]) => !only || name.includes(only));
++const worker = async () => {
++  for (let job = jobs.shift(); job; job = jobs.shift()) await job[1]().catch((error) => check(`${job[0]}: ran`, false, String(error.message).slice(0, 400)));
++};
++await Promise.all([worker(), worker()]);
++await browser.close();
++console.log(failures.length ? `${failures.length} failed` : 'all checks passed');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
+index 17025735a..809ce9ccd 100644
+--- a/tests/platform/helpers/toolDraftRender.mjs
++++ b/tests/platform/helpers/toolDraftRender.mjs
+@@ -41,6 +41,7 @@ const SWITCH_DEFINES = Object.freeze({
+   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
+   PLANE_SPACE: 'globalThis.__PLANE_SPACE__',
+   PLACE_A_POINT: 'globalThis.__PLACE_A_POINT__',
++  UNFINISHED_ANSWER_USES_NO_TRY: 'globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__',
+ });
+ const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
+ const WORK_FILE = '/src/tools/shared/useReportToolWork.js';
+@@ -208,7 +209,9 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+     await server.close();
+     for (const pending of switchedServers.values()) await (await pending).target.close();
+   };
+-  return { scenes, open, load, toolIds, close };
++  /** `load`, from the server with one build switch on (null: as shipped). */
++  const loadWith = async (switchOn) => (await runtimeFor({ switchOn })).load;
++  return { scenes, open, load, loadWith, toolIds, close };
+ }
+ 
+ export const errorText = (result) => result.errors.map((error) => String(error?.message || error));
+diff --git a/tests/platform/unfinishedAnswerRules.test.mjs b/tests/platform/unfinishedAnswerRules.test.mjs
+index c758f3070..b3b240ecf 100644
+--- a/tests/platform/unfinishedAnswerRules.test.mjs
++++ b/tests/platform/unfinishedAnswerRules.test.mjs
+@@ -292,7 +292,7 @@ test('a student whose work is not sent for a check sees only the model named, an
+   assert.deepEqual(ids({ build: [row], modelingEntries: model, modelingSent: true, outcomesWithheld: true }), []);
+ });
+ 
+-test('the rule is in no first load: one server module asks it, and no screen', async () => {
++test('the rule is in no first load: one server module asks it, and the question\'s own files fetch it', async () => {
+   const importers = [];
+   const walk = async (at) => {
+     for (const entry of await readdir(at, { withFileTypes: true })) {
+@@ -304,6 +304,10 @@ test('the rule is in no first load: one server module asks it, and no screen', a
+   };
+   await walk(new URL('../../src/', import.meta.url));
+   await walk(new URL('../../functions/', import.meta.url));
+-  assert.deepEqual(importers.sort(), ['unfinishedResponse.mjs', 'unfinishedRules.mjs', 'unfinishedSystems.mjs']);
++  assert.deepEqual(importers.sort(), ['unfinishedFocus.js', 'unfinishedResponse.mjs', 'unfinishedRules.mjs', 'unfinishedSystems.mjs', 'unfinishedToolWork.jsx']);
++  // Fetched when a tool opens, never part of the question's own files.
++  const screen = await readFile(new URL('../../src/tools/shared/unfinishedToolWork.jsx', import.meta.url), 'utf8');
++  assert.doesNotMatch(screen, /^import .*unfinishedRules/m);
++  assert.match(screen, /import\('[^']*unfinishedRules\.mjs'\)/);
+   assert.ok(Object.keys(UNFINISHED_RULES).every((toolId) => GRADING_MANIFEST[toolId]));
+ });
+diff --git a/tests/platform/unfinishedAnswerScreen.test.mjs b/tests/platform/unfinishedAnswerScreen.test.mjs
+new file mode 100644
+index 000000000..6211ff47f
+--- /dev/null
++++ b/tests/platform/unfinishedAnswerScreen.test.mjs
+@@ -0,0 +1,98 @@
++/*
++ * WHAT A STUDENT READS ON AN UNFINISHED ANSWER (the owner's Q364 and Q374;
++ * docs/plans/2026-12-24-unfinished-answer-uses-no-try.md), and where.
++ *
++ * The press itself — nothing recorded, the cursor in the missing box, the note
++ * clear of a phone's number pad — is tests/browser/unfinishedAnswer.mjs, on all
++ * fourteen tools. UNFINISHED_ANSWER_USES_NO_TRY is off as shipped.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile, readdir } from 'node:fs/promises';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { TOOL_GRADING_DECLARATIONS } from '../../functions/shared/serverGrading/gradingManifest.mjs';
++import { unfinishedParts } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
++import { box, made } from '../../functions/shared/serverGrading/unfinishedWork.mjs';
++import { errorText, openToolDraftRenderer } from './helpers/toolDraftRender.mjs';
++
++const ON = 'UNFINISHED_ANSWER_USES_NO_TRY';
++let renderer;
++before(async () => { renderer = await openToolDraftRenderer({ cacheName: 'unfinished-screen' }); });
++after(() => renderer?.close());
++
++test('the message: at most three names, each said once, and no names of its own', async () => {
++  const { unfinishedMessage } = await renderer.load('/src/tools/shared/unfinishedSubmit.jsx');
++  const say = (...names) => unfinishedMessage(names.map((name, index) => box(`b${index}`, name, '')));
++  assert.equal(say('Explicit rule', 'a₁'), 'Not finished yet: Explicit rule, a₁.');
++  assert.equal(say('Verify E1', 'Verify E1', 'x'), 'Not finished yet: Verify E1, x.');
++  assert.equal(say('a', 'h', 'k'), 'Not finished yet: a, h, k.');
++  assert.equal(say('a', 'b', 'h', 'k'), 'Not finished yet: a, b, h…');
++  assert.equal(say('What kind of relation?'), 'Not finished yet: What kind of relation?');
++  assert.equal(unfinishedMessage([made('graph', 'Build the graph', false)]), 'Not finished yet: Build the graph.');
++});
++
++const buttonWords = async (name, props, parts) => {
++  const load = await renderer.loadWith(name);
++  const { ToolRuntimeProvider, NoTryCostScope, SubmitButton, SubmitText, useSubmitLabel } = await load('/src/tools/shared/ToolRuntimeContext.jsx');
++  const { UnfinishedPartsContext } = await load('/src/tools/shared/unfinishedSubmit.jsx');
++  const Probe = () => React.createElement(React.Fragment, null,
++    React.createElement('i', null, useSubmitLabel('Check')),
++    React.createElement(SubmitButton, { disabled: true }, React.createElement(SubmitText, null, 'Check')));
++  const draw = (child) => renderToStaticMarkup(React.createElement(ToolRuntimeProvider, props, React.createElement(UnfinishedPartsContext.Provider, { value: parts }, child))).replace(/<style[\s\S]*?<\/style>/g, '');
++  const read = (html) => ({ label: html.match(/<i>(.*?)<\/i>/)[1], button: html.replace(/<i>.*?<\/i>/, '').replace(/<[^>]*>/g, ''), closed: / disabled=""/.test(html) });
++  return { own: read(draw(React.createElement(Probe))), stage: read(draw(React.createElement(NoTryCostScope, null, React.createElement(Probe)))) };
++};
++
++test('Submit says to finish first and stays open, unless nothing is entered, the host names it or a stage spends no try', async () => {
++  const parts = [box('x', 'x', '')];
++  const words = 'Submit — finish your answer first';
++  const cost = { submitCost: 'uses 1 of 3 tries' };
++  const told = { label: words, button: words, closed: false };
++  const usual = { label: 'Submit — uses 1 of 3 tries', button: 'Submit — uses 1 of 3 tries', closed: true };
++  assert.deepEqual((await buttonWords(ON, cost, parts)).own, told);
++  assert.deepEqual((await buttonWords(ON, cost, null)).own, usual, 'nothing missing');
++  assert.deepEqual((await buttonWords(null, cost, parts)).own, usual, 'switched off');
++  assert.equal((await buttonWords(ON, { ...cost, submitLabel: 'Save answer' }, null)).own.button, 'Save answer');
++  assert.equal((await buttonWords(ON, { ...cost, blankSubmit: true }, null)).own.button, 'Submit — enter an answer first');
++  assert.equal((await buttonWords(ON, cost, parts)).stage.button, 'Check', 'a stage\'s own check');
++});
++
++test('the side list\'s copy: the same words, open, once per set, and an action that spends no try is left alone', async () => {
++  const { railWhileUnfinished } = await renderer.load('/src/tools/shared/unfinishedSubmit.jsx');
++  const capabilities = { undo: 1, primaryActions: [{ id: 'a', label: 'Check graph', disabled: true, onAction() {} }, { id: 'b', label: 'Check x-intercept', spendsTry: false, onAction() {} }] };
++  const copy = railWhileUnfinished(capabilities);
++  assert.deepEqual(copy.primaryActions.map(({ label, disabled, spendsTry }) => [label, disabled, spendsTry]), [['Submit — finish your answer first', false, false], ['Check x-intercept', undefined, false]]);
++  assert.equal(copy.undo, 1);
++  assert.equal(railWhileUnfinished(capabilities), copy, 'the same object, or the rail draws again without end');
++  assert.equal(railWhileUnfinished(null), null);
++});
++
++test('"There are no corners", pressed, is that step\'s answer; not pressed, or switched off, nothing is said', async () => {
++  const strip = { questionId: 'strip', toolId: 'systemsWorkspace', type: 'systemsWorkspace', mode: 'inequalities', prompt: 'Graph it.', reasoning: { vertices: true }, studentBuild: { enabled: true }, inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: 1, b: 4, relation: '<=' }] };
++  const workAfter = async (reasoningChecks, switchOn) => {
++    const opened = await renderer.open({ ...strip, ...(switchOn ? { switchOn } : {}) }, { record: { combined: true, vertices: [], reasoningChecks } });
++    assert.deepEqual(opened.errors.map(errorText), []);
++    return opened.works.at(-1);
++  };
++  const corners = (work) => unfinishedParts('systemsWorkspace', TOOL_GRADING_DECLARATIONS.systemsWorkspace, strip, work).some(({ id }) => id === 'vertices');
++  const pressed = await workAfter({ vertices: '[]' }, ON);
++  const untouched = await workAfter({}, ON);
++  assert.equal(pressed.noCorners, true);
++  assert.equal('noCorners' in untouched, false);
++  assert.deepEqual([corners(pressed), corners(untouched)], [false, true]);
++  assert.equal('noCorners' in await workAfter({ vertices: '[]' }, null), false, 'switched off, the work is what it was');
++});
++
++test('My Math Path and Corrections hand an unfinished answer back; no Live Challenge screen says it does', async () => {
++  const saying = [];
++  const walk = async (at) => {
++    for (const entry of await readdir(at, { withFileTypes: true })) {
++      const url = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, at);
++      if (entry.isDirectory()) await walk(url);
++      else if (/\.jsx?$/.test(entry.name) && /handsBackUnfinished/.test(await readFile(url, 'utf8'))) saying.push(entry.name);
++    }
++  };
++  await walk(new URL('../../src/', import.meta.url));
++  assert.deepEqual(saying.sort(), ['PathSessionPlayer.jsx', 'QuestionEngine.jsx', 'RichQuestionRuntime.jsx']);
++});
+-- 
+2.43.0
+

@@ -1,0 +1,878 @@
+From 831b5806e8a23edd521782017f3e0c214f3cdd0d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 07:39:26 +0000
+Subject: [PATCH] Unfinished answer: the server hands one back and uses no try
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../functions/gradingFunctions.js.json        |   6 +-
+ .../functions/lib/unfinishedResponse.js.json  |   3 +
+ .../functions/mathPathFunctions.js.json       |   2 +
+ .../shared/sectionRecoveryActions.mjs.json    |   4 +-
+ .../serverGrading/unfinishedResponse.mjs.json |   3 +
+ .../shared/submissionIngestion.mjs.json       |   3 +
+ .../functions/testCycleFunctions.js.json      |   2 +
+ .../notes/unfinished-uses-no-try.md           |  10 +-
+ .../simulation/teacherPathRuntime.js.json     |   2 +
+ functions/gradingFunctions.js                 |   6 +-
+ functions/lib/unfinishedResponse.js           |  28 ++
+ functions/mathPathFunctions.js                |   3 +
+ functions/shared/sectionRecoveryActions.mjs   |   6 +
+ .../serverGrading/unfinishedResponse.mjs      |  46 +++
+ functions/shared/submissionIngestion.mjs      |  17 +
+ functions/testCycleFunctions.js               |   5 +
+ src/platform/simulation/teacherPathRuntime.js |  18 +-
+ tests/platform/unfinishedAnswerRules.test.mjs |   8 +-
+ .../platform/unfinishedAnswerServer.test.mjs  | 370 ++++++++++++++++++
+ 20 files changed, 534 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/unfinishedResponse.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
+ create mode 100644 functions/lib/unfinishedResponse.js
+ create mode 100644 functions/shared/serverGrading/unfinishedResponse.mjs
+ create mode 100644 tests/platform/unfinishedAnswerServer.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index d3096ae0f..ebe1ad721 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -181,7 +181,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+ | `PACING_BY_DISTRICT` | `functions/shared/pacingCalendars.mjs` (the build defines `globalThis.__PACING_CALENDARS__` from it, `vite.config.js`; the owner's Q684 and Q324) | off | a district is paced by its own teaching calendars or by none; off, every class is timed by the calendars the program ships, by course alone | `pacingCalendarByDistrict.test.mjs` |
+ | `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
+-| `UNFINISHED_ANSWER_USES_NO_TRY` | `functions/shared/unfinishedAnswerSwitch.mjs` (the build defines `globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__` from it, `vite.config.js`) | off | An answer with a box still empty, or half typed, uses no try. This first part holds the rule that finds what is missing; nothing asks it yet, so on or off nothing changes. Off, an unfinished answer is marked as it always was | `unfinishedAnswerRules.test.mjs` |
++| `UNFINISHED_ANSWER_USES_NO_TRY` | `functions/shared/unfinishedAnswerSwitch.mjs` (the build defines `globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__` from it, `vite.config.js`) | off | An answer with a box still empty, or half typed, uses no try. On, the server hands an unfinished answer back in assignments, Corrections, Recovery Practice and My Math Path, and stores nothing. A secure Test and a Live Challenge do not change, and after the close an answer is marked as it stands. No screen names what is missing yet. Off, an unfinished answer is marked as it always was | `unfinishedAnswerRules.test.mjs`, `unfinishedAnswerServer.test.mjs` |
+ | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
+ | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
+ | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 98b0e2874..f87cbd92f 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -4,6 +4,7 @@
+ {"key":"0271170d5af7a975","at":"+1782,3","box":"a","what":"Q205: a held Recovery given a replacement question is marked, so its saved answers are turned in (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
+ {"key":"04646dfb0bf57c11","at":"+240","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"04646dfb0bf57c11#2","at":"+508","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"0a6e37cad00c27c0","at":"+1271","box":"c","what":"A comment; notes/unfinished-uses-no-try.md"},
+ {"key":"0b0c13297ab105f7","at":"+710,31","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a date moved either way wakes its rows, those given up on included; only when to look moves (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"0eb7cd58e92e2354","at":"+4034,2","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
+ {"key":"0ecdac16e94ca871","at":"+1642","box":"c","what":"loads the turn-in module beside the others; reads and writes nothing itself"},
+@@ -85,6 +86,8 @@
+ {"key":"aa5a4250ec78d83d","at":"+606,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+ {"key":"abbd4c47675d0f75","at":"+1681","box":"c","what":"reads the row in the same transaction, only for a replacement question, so the stamp can refuse another district's"},
+ {"key":"b05026c32f94023d","at":"+2297","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): each record once when both places hold it; off, there is one place"},
++{"key":"b4baf4f8f53083ac","at":"+1281","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
++{"key":"b4baf4f8f53083ac#2","at":"+1289","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"b4ffda1cf8ae5250","at":"+634,4","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"ba0fe53d1b139382","at":"+1440,10","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: writes the row, stamped with the district like every other record (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+@@ -121,5 +124,6 @@
+ {"key":"f7552ce07d2778a9","at":"+1043","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
+ {"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"fbc7f6f9564fc0ef","at":"+1455","box":"c","what":"loads the turn-in module beside the service"},
+-{"key":"fd933fc998d55e6f","at":"+2960,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"}
++{"key":"fd933fc998d55e6f","at":"+2960,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
++{"key":"ffde1959cf5f996c","at":"+1230,2","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/unfinishedResponse.js.json b/docs/plans/switch-ledger/functions/lib/unfinishedResponse.js.json
+new file mode 100644
+index 000000000..f94dea530
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/unfinishedResponse.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9ca8ddf6528d41f3","at":"+1,28 (added)","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index 0a2e0efa4..10038138e 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -3,7 +3,9 @@
+ {"key":"08419b4966462238","at":"+2130","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"0ac273cf296ac555","at":"+1047,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
++{"key":"0b6e617150717687","at":"+24","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"13446ff12ad3e5b7","at":"+308,5","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
++{"key":"26c4f818119dd62e","at":"+3248,2","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"3265dab6cdf76f8b","at":"+21","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"339761f33c79573f","at":"+978,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"391a00d26c9a0821","at":"+1034,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+index 4d1640ad5..af46cb8e3 100644
+--- a/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"215618b182257edc","at":"+383,5","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"33c7bb28c8b9f55f","at":"+346,6","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"691f8455b65b6957","at":"+478,0","box":"c","what":"the end of the Submit code moved into submitRecoveryAnswers (tests/platform/sectionRecovery.test.mjs)"},
+ {"key":"6eeb0d625ba93048","at":"+48,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank Recovery Practice press does not use the item"},
+@@ -6,5 +7,6 @@
+ {"key":"c4ff08a53440696f","at":"+237,90","box":"a","what":"Q196: time ended, so the saved answers are turned in through the same grading as Submit, (Q196 ends here) and the record says which unanswered questions had their tries used up: this lane's own addition (cut 1C), named in no decision; no score or screen changes (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"c73317a0cbd7f499","at":"+281,4","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank Recovery Practice press does not use the item"},
+ {"key":"c956ab3bd4be3ac7","at":"+460,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a Recovery started from now on carries savedAnswersTurnIn; none stored before does (tests/integration/sectionRecoveryTurnIn.test.mjs, the byte-for-byte test)"},
+-{"key":"caa851c82fd1ea35","at":"+42","box":"c","what":"imports the mark"}
++{"key":"caa851c82fd1ea35","at":"+42","box":"c","what":"imports the mark"},
++{"key":"eb15f2bc16f33e58","at":"+50","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
+new file mode 100644
+index 000000000..20969ef6f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"de4c2e8e77f294a3","at":"+1,46 (added)","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 11e54110b..392c43570 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -10,13 +10,16 @@
+ {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"4652130ef35edf12","at":"+606,3","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"4eefdcec1b823462","at":"+91","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"57d843cd2c37a9f2","at":"+755,13","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"63b1f893a691c8d1","at":"+708,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"8bf0b4d653292147","at":"+900,13","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"a88e91ca7d7d982c","at":"+603,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
++{"key":"bf3754bf1d8d5049","at":"+54","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index 3eaf96163..13fb4726e 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -37,6 +37,7 @@
+ {"key":"56ad0d7c4b475f2c","at":"+2347,4","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"5d5b88b37d4c8a5b","at":"+5825","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6010d88d1c8c96ee","at":"+1979,3","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"611f88ae5db40aaa","at":"+27","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"63ffe9ea1acc8526","at":"+1974,2","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"6e2fa5687ecd6567","at":"+1990,0","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+@@ -83,6 +84,7 @@
+ {"key":"dd381c5a45c71769","at":"+3772","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"de9a6ea0e0e600f5","at":"+4901,19","box":"a","what":"class-wide operations: counts of everyone; a student on the Test who has another teacher now is not named (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e4cd19ee9b1584aa","at":"+1303","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"e6546d15ed6ee8d7","at":"+3057,4","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"e8db0b72b33e71ef","at":"+1298","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e903ce1a06c775b7","at":"+2031,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+index b4b8d9d8f..430fbd5a7 100644
+--- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
++++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+@@ -6,4 +6,12 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
+ 
+ **The first patch** adds the rule and nothing that asks it. For the fourteen tools whose Submit opens with boxes still empty, it lists the parts the screen asks for and says which are empty or half typed, by the name each has on the screen. It never reads an answer key. "Excluded x-value(s)" left blank is an answer, because the screen says "Leave blank only when there are none": it is named only when half typed. A grader's own "complete" is not changed.
+ 
+-Held by `tests/platform/unfinishedAnswerRules.test.mjs`.
++**The second patch** is the server's. An unfinished answer from a screen that does not know the rule is handed back in the four places that count tries: assignments, Corrections, Recovery Practice and My Math Path. Nothing is recorded, right or wrong. A teacher's practice run of My Math Path does the same.
++
++- *Assignments:* an older screen says "Nothing was entered, so no try was used. Enter an answer first.", because that is the only sentence of this kind it has. The receipt also carries `unfinished`, for the screens' own patch.
++- *The other three:* the student reads "Your answer is not finished, so no try was used." **The owner has not seen these words yet.**
++- *After the close,* or when a teacher counts a late answer, it is marked as it stands: nobody can finish it any more.
++- *My Math Path and Corrections* ask only for the boxes the student was shown, never for one that only the server's key has.
++- *Not changed:* a secure Test, a Live Challenge, and any answer already marked.
++
++Held by `tests/platform/unfinishedAnswerRules.test.mjs` and `tests/platform/unfinishedAnswerServer.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+index 9ee3f1ac0..56ae39c5d 100644
+--- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
++++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"18e38f280758e9fe","at":"+828,16","box":"b","what":"A teacher's practice run of My Math Path hands an unfinished answer back too, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
++{"key":"40cd297c1b28979a","at":"+33","box":"b","what":"A teacher's practice run of My Math Path hands an unfinished answer back too, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."},
+ {"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
+ {"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"}
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 609f0fab9..25ca2e1b8 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -1233,6 +1233,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       modelingLabMarker,
+       privateOverride,
+       countsFrom,
++      // A teacher counting a held answer, and an answer past the close, are marked as they stand.
++      canStillFinish: !teacherReview && historySource === "submission" && (sectionCloseAtMs === null || now <= Number(sectionCloseAtMs)),
+       // `now` is when the SERVER heard about this, which is the receipt's
+       // business. The academic time is resolved from the capture, bounded by
+       // the assignment's release and by this moment.
+@@ -1272,7 +1274,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+     }
+ 
+     if (built.blank) {
+-      // Nothing was entered (buildIngestedAttempt): the record, the grade and
++      // Nothing was entered, or a box is still empty (buildIngestedAttempt): the record, the grade and
+       // the tries stay exactly as they are. The receipt lets the device drop
+       // the delivery, so the question opens again.
+       transaction.set(receiptRef, stamp(receiptRef, {
+@@ -1282,6 +1284,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+         questionIndex: envelope.questionIndex,
+         disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
+         reason: built.reason,
++        ...(built.unfinished ? { unfinished: true } : {}),
+         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
+         issuedAt: FieldValue.serverTimestamp(),
+       }, { stored: receiptSnapshot }));
+@@ -1289,6 +1292,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+         actionId: envelope.actionId,
+         disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
+         reason: built.reason,
++        ...(built.unfinished ? { unfinished: true } : {}),
+         receiptId: receiptRef.id,
+       };
+     }
+diff --git a/functions/lib/unfinishedResponse.js b/functions/lib/unfinishedResponse.js
+new file mode 100644
+index 000000000..0a1ea60d5
+--- /dev/null
++++ b/functions/lib/unfinishedResponse.js
+@@ -0,0 +1,28 @@
++"use strict";
++
++/*
++ * AN UNFINISHED ANSWER SPENDS NO TRY, ON MY MATH PATH AND CORRECTIONS
++ * (shared/serverGrading/unfinishedResponse.mjs), behind
++ * UNFINISHED_ANSWER_USES_NO_TRY, which is off as shipped.
++ *
++ * Its own file, not lib/blankResponse.js: a secure Test and a Live Challenge
++ * load that one, and neither follows this rule.
++ */
++
++/**
++ * Null, or the sentence a student reads when a box is still empty or half
++ * typed. `item` is the issued question (secureItems.readStoredItem). `raw` when the caller has already read the work out of a stored
++ * envelope. Work that cannot be read is left to the grader, which refuses it.
++ */
++async function unfinishedResponseMessage(item, responsePayload, raw) {
++  if (!item?.pathToolId) return null;
++  const { unfinishedAnswerUsesNoTryOn } = await import("../shared/unfinishedAnswerSwitch.mjs");
++  if (!unfinishedAnswerUsesNoTryOn()) return null;
++  const [{ pathRawWork }, { UNFINISHED_RESPONSE_MESSAGE, pathResponseIsUnfinished }] = await Promise.all([
++    import("../shared/pathBlankResponse.mjs"), import("../shared/serverGrading/unfinishedResponse.mjs"),
++  ]);
++  const work = raw === undefined ? pathRawWork(responsePayload || {}) : raw;
++  return pathResponseIsUnfinished({ item, raw: work }) ? UNFINISHED_RESPONSE_MESSAGE : null;
++}
++
++module.exports = { unfinishedResponseMessage };
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index 165cfe7e0..20c794293 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -23,6 +23,7 @@ const { GOOGLE_API_SECRETS, readStudentAppBaseUrl } = require("./lib/config");
+ const authLib = require("./lib/auth");
+ const mathPath = require("./lib/mathPath");
+ const { blankResponseMessage } = require("./lib/blankResponse");
++const { unfinishedResponseMessage } = require("./lib/unfinishedResponse");
+ const { compilePathRecordForStorage } = require("./lib/pathFirestoreShape");
+ const labEvaluation = require("./lib/labEvaluation");
+ // Rich Tool items on every secure surface: the mode-aware public payload and
+@@ -3261,6 +3262,8 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
+     const gradingResult = await mathPath.gradePathToolResponse(currentQuestion.privateGrading, request.data?.responsePayload || {});
+     const blankMessage = await blankResponseMessage(currentQuestion.privateGrading, request.data?.responsePayload, gradingResult);
+     if (blankMessage) throw new HttpsError("invalid-argument", blankMessage, { reason: "blank-response" });
++    const unfinishedMessage = await unfinishedResponseMessage(currentQuestion, request.data?.responsePayload);
++    if (unfinishedMessage) throw new HttpsError("invalid-argument", unfinishedMessage, { reason: "unfinished-response" });
+     if (gradingResult.rejected) {
+       // Not "wrong" — unusable. It does not consume an attempt and it does not
+       // become evidence.
+diff --git a/functions/shared/sectionRecoveryActions.mjs b/functions/shared/sectionRecoveryActions.mjs
+index 818c7c3d6..1ae8cb4a1 100644
+--- a/functions/shared/sectionRecoveryActions.mjs
++++ b/functions/shared/sectionRecoveryActions.mjs
+@@ -47,6 +47,7 @@ import { gradedResponseMisconceptionEvidence, MISCONCEPTION_EVIDENCE_KINDS } fro
+ import { ALLOCATION_BASIS, allocationIndexFor, normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
+ import { deliveredQuestionForGrading, runtimeRepairedQuestion } from './serverGrading/deliveredQuestion.mjs';
+ import { BLANK_RESPONSE_MESSAGE } from './serverGrading/blankWork.mjs';
++import { UNFINISHED_RESPONSE_MESSAGE, serverResponseIsUnfinished } from './serverGrading/unfinishedResponse.mjs';
+ import { gradeFamilyInstanceResponse, serverResponseGradingSupport, serverResponseIsBlank } from './serverGrading/serverResponseGrading.mjs';
+ import {
+   RECOVERY_ACTION,
+@@ -379,6 +380,11 @@ export const runSectionRecoveryAction = ({ context, action, payload = {}, at = D
+     if (payload.forfeit !== true && serverResponseIsBlank({ question: reproduced.question, response: payload.response, grading })) {
+       refuse('practice-response-blank', BLANK_RESPONSE_MESSAGE);
+     }
++    // Nor does an unfinished one, right or wrong (UNFINISHED_ANSWER_USES_NO_TRY).
++    if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== false && payload.forfeit !== true
++      && serverResponseIsUnfinished({ question: reproduced.question, response: payload.response })) {
++      refuse('practice-response-unfinished', UNFINISHED_RESPONSE_MESSAGE);
++    }
+     // A forfeit is no answer: nothing to read a strategy from.
+     const practiceEvidence = payload.forfeit === true ? null : itemMisconceptionEvidence({
+       context,
+diff --git a/functions/shared/serverGrading/unfinishedResponse.mjs b/functions/shared/serverGrading/unfinishedResponse.mjs
+new file mode 100644
+index 000000000..647279ef2
+--- /dev/null
++++ b/functions/shared/serverGrading/unfinishedResponse.mjs
+@@ -0,0 +1,46 @@
++/*
++ * AN UNFINISHED ANSWER THAT REACHES A SERVER (unfinishedRules.mjs says what one
++ * is). A screen that knows the rule never sends one, so this meets a screen
++ * from before it. The answer is not marked, no try is used and nothing is
++ * recorded, right or wrong: letting only the right ones through would tell a
++ * student that the box they left empty should be.
++ *
++ * Asked by the four places that count tries: assignments
++ * (submissionIngestion.mjs), Recovery Practice (sectionRecoveryActions.mjs),
++ * My Math Path and Corrections (functions/lib/unfinishedResponse.js). A secure
++ * Test keeps and marks unfinished work, and a Live Challenge answer is the
++ * game's own to judge: neither asks.
++ */
++import { unfinishedAnswerUsesNoTryOn } from '../unfinishedAnswerSwitch.mjs';
++import { TOOL_GRADING_DECLARATIONS } from './gradingManifest.mjs';
++import { serverResponseGradingSupport } from './gradingSupport.mjs';
++import { isToolResponse, readToolWork } from './toolResponseContract.mjs';
++import { unfinishedParts } from './unfinishedRules.mjs';
++
++export const UNFINISHED_RESPONSE_REASON = 'unfinished-response';
++
++/** What a student reads where the older screen shows the server's own words. */
++export const UNFINISHED_RESPONSE_MESSAGE = 'Your answer is not finished, so no try was used.';
++
++const workIsUnfinished = (toolId, question, work) => unfinishedAnswerUsesNoTryOn()
++  && unfinishedParts(toolId, TOOL_GRADING_DECLARATIONS[toolId], question, work).length > 0;
++
++/** An assignment's or a Recovery question's response, as the device sent it. */
++export const serverResponseIsUnfinished = ({ question, response } = {}) => {
++  if (!isToolResponse(response)) return false;
++  const { surfaceId } = serverResponseGradingSupport(question);
++  // Another tool's work is not an answer to this question at all: the grader refuses it.
++  if (response.toolId !== surfaceId) return false;
++  const read = readToolWork(response);
++  return read.ok && workIsUnfinished(surfaceId, question, read.work);
++};
++
++/**
++ * A My Math Path or Corrections response. `item` is the question as issued and
++ * `raw` the tool's work, out of its envelope. The boxes asked for are the ones
++ * the student was SHOWN (`item.tool`, buildPublicToolPayload), never the
++ * server's key: a box the key has and the screen does not could never be
++ * filled, and the student could never go on.
++ */
++export const pathResponseIsUnfinished = ({ item, raw } = {}) => Boolean(item?.pathToolId && item.tool)
++  && workIsUnfinished(item.pathToolId, { ...item.tool, type: item.pathToolId }, raw);
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index d1eef3a09..3adeddd09 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -51,6 +51,7 @@ import {
+   usesToolResponse,
+ } from './serverGrading/serverResponseGrading.mjs';
+ import { BLANK_RESPONSE_REASON } from './serverGrading/blankWork.mjs';
++import { serverResponseIsUnfinished } from './serverGrading/unfinishedResponse.mjs';
+ import { isToolResponse } from './serverGrading/toolResponseContract.mjs';
+ import { attemptInputsFromGrading } from './serverGrading/gradingResult.mjs';
+ import { gradeModelingLabEvaluation } from './serverGrading/modelingLabGrading.mjs';
+@@ -602,6 +603,9 @@ export const buildIngestedAttempt = ({
+   privateOverride = undefined,
+   // When it counts as given, for late points alone (lateArrivals.mjs answerCountsFrom).
+   countsFrom = null,
++  // True while the student can still finish this answer: an unfinished one is
++  // then handed back instead of marked. The caller knows the close.
++  canStillFinish = false,
+ } = {}) => {
+   const envelope = withAuthoritativeActivityRole({ envelope: claimedEnvelope, question });
+   const canonical = stripNonCanonicalInspectionFields(normalizeQuestionRecord(canonicalRecord));
+@@ -748,6 +752,19 @@ export const buildIngestedAttempt = ({
+     && serverResponseIsBlank({ question: gradingQuestion, response: envelope.response, grading: regradeGrading })) {
+     return { blocked: false, blank: true, reason: BLANK_RESPONSE_REASON, record: canonical, gradedBy: null };
+   }
++  /*
++   * AN UNFINISHED ANSWER FROM AN OLDER SCREEN IS HANDED BACK THE SAME WAY
++   * (serverGrading/unfinishedResponse.mjs), behind UNFINISHED_ANSWER_USES_NO_TRY.
++   *
++   * It carries the blank answer's reason because that is the one an older
++   * screen knows how to say: any other reads there as "the assignment has
++   * closed". `unfinished` is for a screen that can tell the two apart. Once
++   * the student cannot finish it any more, it is marked as it stands.
++   */
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== false && canStillFinish && envelope.kind === 'ordinarySubmission' && !modelingLab
++    && serverResponseIsUnfinished({ question: gradingQuestion, response: envelope.response })) {
++    return { blocked: false, blank: true, unfinished: true, reason: BLANK_RESPONSE_REASON, record: canonical, gradedBy: null };
++  }
+   /*
+    * A STEP ALGEBRA STEP THAT CARRIES ITS RAW WORK IS CREDITED BY THE SERVER.
+    *
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index baf4ff244..d867c7f6a 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -25,6 +25,7 @@ const secureExam = require("./lib/secureExam");
+ // Rich Tool items on every secure surface: the mode-aware public payload and
+ // the one grading authority (see the file header).
+ const secureItems = require("./lib/secureItems");
++const { unfinishedResponseMessage } = require("./lib/unfinishedResponse");
+ const secureExamNavigation = require("./lib/secureExamNavigation");
+ const secureExamItems = require("./lib/secureExamItems");
+ const secureExamAutoFinalize = require("./lib/secureExamAutoFinalize");
+@@ -3074,6 +3075,10 @@ exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTes
+   const grading = await secureItems.gradeIssuedItem(openForGrading, request.data?.responsePayload || {});
+   const blankMessage = await secureItems.issuedItemBlankMessage(openForGrading, request.data?.responsePayload || {}, grading);
+   if (blankMessage) throw new HttpsError("invalid-argument", blankMessage, { reason: "blank-response" });
++  const issuedItem = secureItems.readStoredItem(openForGrading);
++  const unfinishedMessage = issuedItem?.pathToolId
++    ? await unfinishedResponseMessage(issuedItem, null, await secureItems.rawWorkOf(request.data?.responsePayload || {}).catch(() => null)) : null;
++  if (unfinishedMessage) throw new HttpsError("invalid-argument", unfinishedMessage, { reason: "unfinished-response" });
+   // An unfinished construction is told so, and does not spend one of the
+   // three tries — exactly as a secure item refuses it.
+   if (grading.rejected) {
+diff --git a/src/platform/simulation/teacherPathRuntime.js b/src/platform/simulation/teacherPathRuntime.js
+index 3e6ee4b2a..1433b15ef 100644
+--- a/src/platform/simulation/teacherPathRuntime.js
++++ b/src/platform/simulation/teacherPathRuntime.js
+@@ -30,7 +30,7 @@ import '../../texasStandards.js';
+ import {
+   buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse,
+ } from '../../../functions/shared/pathToolContracts.mjs';
+-import { pathResponseIsBlank } from '../../../functions/shared/pathBlankResponse.mjs';
++import { pathRawWork, pathResponseIsBlank } from '../../../functions/shared/pathBlankResponse.mjs';
+ import { BLANK_RESPONSE_REASON } from '../../../functions/shared/serverGrading/blankWork.mjs';
+ import { buildFieldGradingDefinition, hasFieldGradableDefinition } from '../../../functions/shared/legacyFieldGrading.mjs';
+ import { followThroughKeys, publicFollowThrough } from '../../../functions/shared/followThrough.mjs';
+@@ -825,6 +825,22 @@ export const createTeacherPathRuntime = ({
+       });
+     }
+ 
++    // Nor is an unfinished answer, right or wrong (UNFINISHED_ANSWER_USES_NO_TRY).
++    // Loaded here, so a build with the switch off holds none of it.
++    if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== false && typeof forcedVerdict !== 'boolean' && graded) {
++      const { UNFINISHED_RESPONSE_REASON, pathResponseIsUnfinished } = await import('../../../functions/shared/serverGrading/unfinishedResponse.mjs');
++      if (pathResponseIsUnfinished({ item: instance, raw: pathRawWork(responsePayload || {}) })) {
++        return remember({
++          success: false,
++          rejected: true,
++          reason: UNFINISHED_RESPONSE_REASON,
++          grading: { isCorrect: false, attemptNumber: instance.attemptsUsed || 0, attemptsRemaining: instance.attemptsAllowed - (instance.attemptsUsed || 0), questionFinalized: false, rejected: true, reason: UNFINISHED_RESPONSE_REASON },
++          session: publicSession(session),
++          needsNextQuestion: false,
++        });
++      }
++    }
++
+     // Same reconciliation the server performs, so what a teacher sees recorded
+     // is what a student would have recorded.
+     const applicable = list(instance.applicableSupports);
+diff --git a/tests/platform/unfinishedAnswerRules.test.mjs b/tests/platform/unfinishedAnswerRules.test.mjs
+index b2ba1b22c..c758f3070 100644
+--- a/tests/platform/unfinishedAnswerRules.test.mjs
++++ b/tests/platform/unfinishedAnswerRules.test.mjs
+@@ -2,8 +2,8 @@
+  * WHAT IS STILL MISSING FROM AN ANSWER (the owner's Q364;
+  * docs/plans/2026-12-24-unfinished-answer-uses-no-try.md).
+  *
+- * The rule alone (unfinishedRules.mjs): no surface asks it yet, and
+- * UNFINISHED_ANSWER_USES_NO_TRY is off. GENERATED over every mode of the
++ * The rule alone (unfinishedRules.mjs); who asks it is in
++ * unfinishedAnswerServer.test.mjs. UNFINISHED_ANSWER_USES_NO_TRY is off. GENERATED over every mode of the
+  * fourteen tools whose Submit opens with boxes still empty.
+  */
+ import test, { after, before } from 'node:test';
+@@ -292,7 +292,7 @@ test('a student whose work is not sent for a check sees only the model named, an
+   assert.deepEqual(ids({ build: [row], modelingEntries: model, modelingSent: true, outcomesWithheld: true }), []);
+ });
+ 
+-test('the rule is in no first load, and nothing asks it yet', async () => {
++test('the rule is in no first load: one server module asks it, and no screen', async () => {
+   const importers = [];
+   const walk = async (at) => {
+     for (const entry of await readdir(at, { withFileTypes: true })) {
+@@ -304,6 +304,6 @@ test('the rule is in no first load, and nothing asks it yet', async () => {
+   };
+   await walk(new URL('../../src/', import.meta.url));
+   await walk(new URL('../../functions/', import.meta.url));
+-  assert.deepEqual(importers.sort(), ['unfinishedRules.mjs', 'unfinishedSystems.mjs']);
++  assert.deepEqual(importers.sort(), ['unfinishedResponse.mjs', 'unfinishedRules.mjs', 'unfinishedSystems.mjs']);
+   assert.ok(Object.keys(UNFINISHED_RULES).every((toolId) => GRADING_MANIFEST[toolId]));
+ });
+diff --git a/tests/platform/unfinishedAnswerServer.test.mjs b/tests/platform/unfinishedAnswerServer.test.mjs
+new file mode 100644
+index 000000000..4d013d780
+--- /dev/null
++++ b/tests/platform/unfinishedAnswerServer.test.mjs
+@@ -0,0 +1,370 @@
++/*
++ * AN UNFINISHED ANSWER FROM AN OLDER SCREEN USES NO TRY (the owner's Q364;
++ * docs/plans/2026-12-24-unfinished-answer-uses-no-try.md, tests 5 and 6).
++ *
++ * The server's half, behind UNFINISHED_ANSWER_USES_NO_TRY (off as shipped).
++ * The deployed functions are run here as written against a stand-in database,
++ * once with the switch off and once with it on: an assignment, My Math Path,
++ * Corrections and Recovery Practice hand the answer back and store nothing,
++ * and a secure Test stores and marks it exactly as before.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++import { readFile, readdir } from 'node:fs/promises';
++
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { buildPrivateToolGrading, buildPublicToolPayload } from '../../functions/shared/pathToolContracts.mjs';
++import { applyRecoveryUpgrade, buildRecoveryUpgradePreview } from '../../functions/shared/recoveryContentUpgrade.mjs';
++import { serverRecoveryKeyCheck } from '../../functions/shared/recoveryCertificationGrading.mjs';
++import { runSectionRecoveryAction } from '../../functions/shared/sectionRecoveryActions.mjs';
++import { RECOVERY_ACTION, buildSectionRecoveryContext, nextRecoveryPracticeItem } from '../../functions/shared/sectionRecoveryService.mjs';
++import { TOOL_GRADING_DECLARATIONS } from '../../functions/shared/serverGrading/gradingManifest.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { askedParts } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
++import { UNFINISHED_RESPONSE_MESSAGE, pathResponseIsUnfinished } from '../../functions/shared/serverGrading/unfinishedResponse.mjs';
++import { buildIngestedAttempt } from '../../functions/shared/submissionIngestion.mjs';
++import { splitGradesBySection } from '../../src/platform/teacher/gradeEvidence.js';
++import { createTeacherPathRuntime } from '../../src/platform/simulation/teacherPathRuntime.js';
++import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
++import { CERT_ASSIGNMENT_ID, CERT_CLASS_ID, certAssignment, certFamilies } from '../fixtures/testCycleCertificationFixture.mjs';
++import { BLANK_OPENING_SCENES } from './fixtures/blankOpeningScenes.mjs';
++import { FINISHED_TOOL_WORK } from './fixtures/finishedToolWork.mjs';
++import { openToolDraftRenderer } from './helpers/toolDraftRender.mjs';
++import { CALLERS, CURRENT, TEACHER, standInR2SwitchesOff, stateAfter, studentAccount } from './helpers/wrappedFunctionsProof.mjs';
++
++const require = createRequire(import.meta.url);
++const NOW = Date.parse('2026-12-04T15:00:00.000Z');
++const ADA = studentAccount('u-ada');
++const FLAG = '__UNFINISHED_ANSWER_USES_NO_TRY__';
++const withSwitch = async (on, run) => {
++  const was = globalThis[FLAG];
++  if (on) globalThis[FLAG] = true; else delete globalThis[FLAG];
++  try { return await run(); } finally { if (was === undefined) delete globalThis[FLAG]; else globalThis[FLAG] = was; }
++};
++
++let renderer;
++let scenes;
++let restoreSwitches = () => {};
++before(async () => {
++  restoreSwitches = standInR2SwitchesOff();
++  renderer = await openToolDraftRenderer({ cacheName: 'unfinished-server' });
++  scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES.map((question) => ({ prompt: 'Prompt.', ...question, questionId: question.id, toolId: question.type }))]
++    .map((scene) => [scene.id, scene]));
++});
++after(async () => { restoreSwitches(); await renderer?.close(); });
++
++/** The work with one box in it emptied (unfinishedAnswerRules.test.mjs does the same). */
++const emptied = (work, path) => {
++  const copy = structuredClone(work);
++  const keys = path.replace('/last', '').split('.');
++  const holder = keys.slice(0, -1).reduce((at, key) => at[key], copy);
++  const key = keys.at(-1);
++  const value = holder[key];
++  if (path.endsWith('/last')) value.pop();
++  else holder[key] = typeof value === 'string' ? '' : typeof value === 'boolean' ? false : Array.isArray(value) ? [] : null;
++  return copy;
++};
++
++const RECORD = Object.freeze({ status: 'incorrect', totalAttempts: 1, attemptCount: 1, partialCredit: 40 });
++const attempt = (question, work, extra = {}) => buildIngestedAttempt({
++  envelope: {
++    kind: 'ordinarySubmission', studentId: 's1', assignmentId: 'a1', questionIndex: 0, questionId: question.questionId, activityRole: 'classwork', capturedAt: NOW,
++    response: buildToolResponse({ toolId: question.type, mode: question.mode || 'default', work }), claim: { isCorrect: true, partialCredit: 100, status: 'correct' },
++  },
++  assignment: { id: 'a1', questions: [question] }, question, canonicalRecord: RECORD,
++  gradeDocument: { classId: 'c1', gradesByAssignment: {} }, ingestedAt: NOW, canStillFinish: true, ...extra,
++});
++
++test('GENERATED: an assignment hands back every tool\'s answer with a box empty, right or wrong, and marks every finished one', async () => {
++  const wrong = [];
++  const tools = new Set();
++  let sent = 0;
++  await withSwitch(true, () => FINISHED_TOOL_WORK.filter(({ mode }) => mode !== 'placePoint').forEach((entry) => {
++    const question = { questionId: 'q1', prompt: 'Prompt.', ...(entry.question || scenes.get(entry.scene)) };
++    const say = (what) => wrong.push(`${entry.scene || question.type} (${entry.mode}): ${what}`);
++    const whole = attempt(question, entry.work);
++    if (whole.blocked || whole.blank || whole.record.totalAttempts !== 2) say('finished work was not marked');
++    Object.keys(entry.parts).forEach((path) => {
++      const work = emptied(entry.work, path);
++      const built = attempt(question, work);
++      const grading = gradeServerResponse({ question, response: buildToolResponse({ toolId: question.type, mode: question.mode || 'default', work }) });
++      sent += 1;
++      tools.add(question.type);
++      if (built.blank !== true || built.reason !== 'blank-response' || built.record.totalAttempts !== 1 || built.record.partialCredit !== 40) say(`${path} empty used a try`);
++      if (grading.blank !== true && built.unfinished !== true) say(`${path} empty was not called unfinished`);
++      // Past the close, or counted by the teacher, the student cannot finish it: marked as it stands.
++      if (grading.blank !== true && attempt(question, work, { canStillFinish: false }).record.totalAttempts !== 2) say(`${path} empty was not marked after the close`);
++    });
++  }));
++  assert.deepEqual(wrong, []);
++  assert.ok(sent > 200 && tools.size === 14, `${sent} answers of ${tools.size} tools`);
++});
++
++test('right with a part not answered is handed back too, and right with a box left blank as the screen says is marked', async () => {
++  const graded = (question, work) => gradeServerResponse({ question, response: buildToolResponse({ toolId: question.type, mode: question.mode, work }) }).isCorrect;
++  // A strip has no corners. Saying so for the student would tell them that.
++  const strip = { questionId: 'q1', type: 'systemsWorkspace', mode: 'inequalities', prompt: 'Graph it.', reasoning: { vertices: true, classifyRegion: true }, inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: 1, b: 4, relation: '<=' }] };
++  const unsaid = { build: [{}, {}], regionClassification: 'unbounded', vertices: [] };
++  assert.equal(graded(strip, unsaid), true);
++  assert.equal(await withSwitch(true, () => attempt(strip, unsaid).unfinished), true);
++  // "Excluded x-value(s)": "Leave blank only when there are none."
++  const quotient = { questionId: 'q1', type: 'functionOperationsLab', mode: 'functionOperations', prompt: 'Combine.', f: { type: 'linear', a: 1, h: 0, k: 1 }, g: { type: 'quadratic', a: 1, h: 0, k: 1 }, operations: ['quotient'] };
++  const work = { responses: { quotient: '(x+1)/(x^2+1)' }, restrictions: '' };
++  assert.equal(graded(quotient, work), true);
++  const marked = await withSwitch(true, () => attempt(quotient, work));
++  assert.deepEqual([marked.unfinished, marked.record.totalAttempts, marked.record.status], [undefined, 2, 'correct']);
++});
++
++test('switched off, an unfinished answer is marked as it always was', async () => {
++  const entry = FINISHED_TOOL_WORK.find(({ scene }) => scene === 'sample:functionOperationsLab');
++  const built = await withSwitch(false, () => attempt({ questionId: 'q1', ...scenes.get(entry.scene) }, emptied(entry.work, 'responses.sum')));
++  assert.deepEqual([built.blank, built.record.totalAttempts], [undefined, 2]);
++});
++
++/* ---- the deployed functions ------------------------------------------------ */
++
++const DOMAIN = { questionId: 'q1', type: 'relationMapping', prompt: 'Read the relation.', pairs: [{ x: 1, y: 4 }, { x: 2, y: 5 }], ask: ['domain', 'range'] };
++const relation = (domainText, rangeText) => {
++  const read = (text) => text.replace(/[{}\s]/g, '').split(',').filter(Boolean).map(Number);
++  return { plottedPoints: [], arrows: [], domainText, rangeText, domain: read(domainText), range: read(rangeText), isFunction: '' };
++};
++const UNFINISHED = relation('{1, 2}', '');
++const FINISHED = relation('{1, 2}', '{4, 6}');
++const ITEM = Object.freeze({ ...buildPublicToolPayload(DOMAIN), privateGrading: buildPrivateToolGrading(DOMAIN) });
++const CLASS = { name: 'Period 1', period: '1', course: 'algebra1', teacherOfRecord: TEACHER, status: 'active', [DISTRICT_FIELD]: CURRENT };
++const STUDENT = { firstName: 'Ada', lastName: 'Lovelace', displayName: 'Ada Lovelace', assignedTeacherEmail: TEACHER, status: 'active', gradesByAssignment: {} };
++const firstDraw = (db) => db.dump().length * 1000;
++const call = async (spec, name, data, seed, auth = ADA) => stateAfter({ nowMs: NOW, fresh: true, firstDraw, ...spec }, name, { data, auth, rawRequest: { headers: {} } }, seed);
++const answered = async (...args) => {
++  const ran = await call(...args);
++  assert.ok(ran.outcome.answered, `${args[1]}: ${JSON.stringify(ran.outcome.failed)}`);
++  return ran;
++};
++const refusedUnfinished = (ran) => assert.deepEqual([ran.outcome.failed?.code, ran.outcome.failed?.message], ['invalid-argument', UNFINISHED_RESPONSE_MESSAGE]);
++
++test('an assignment\'s delivery: the grade is not touched, the receipt says why, and a finished answer after it is the FIRST try', async () => {
++  const lesson = (dueAtMs) => ({
++    'classes/c1': CLASS, 'grades/u-ada': { ...STUDENT, classId: 'c1' },
++    'assignments/a1': {
++      schemaVersion: 5, title: 'Relations', assignment: { title: 'Relations', courseId: 'algebra1' }, teacherEmail: TEACHER, ownerEmail: TEACHER, assignedClassIds: ['c1'],
++      status: 'published', activityRole: 'lesson', dueAt: new Date(dueAtMs).toISOString(), createdAt: new Date(NOW - 5 * 86_400_000), publishedAt: new Date(NOW - 5 * 86_400_000), [DISTRICT_FIELD]: CURRENT,
++      sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [DOMAIN] }],
++    },
++  });
++  const deliver = (work, seed, actionId, extra = {}) => answered({ file: 'gradingFunctions.js' }, 'ingestStudentSubmissions', { submissions: [{
++    kind: 'ordinarySubmission', actionId, assignmentId: 'a1', questionIndex: 0, questionId: 'q1', activityRole: 'classwork', variantIndex: 0, previousTotalAttempts: 0,
++    capturedAt: NOW - 1000, response: buildToolResponse({ toolId: 'relationMapping', mode: 'default', work }), ...extra,
++  }] }, seed);
++  const tries = (ran) => ran.seed['grades/u-ada'].gradesByAssignment?.a1?.[0]?.totalAttempts ?? 0;
++  const open = lesson(NOW + 86_400_000);
++
++  const off = await withSwitch(false, () => deliver(UNFINISHED, open, 'one'));
++  assert.deepEqual([off.outcome.answered.receipts[0].disposition, tries(off)], ['accepted', 1]);
++
++  await withSwitch(true, async () => {
++    const back = await deliver(UNFINISHED, open, 'one');
++    const [receipt] = back.outcome.answered.receipts;
++    assert.deepEqual([receipt.disposition, receipt.reason, receipt.unfinished], ['permanently-invalid', 'blank-response', true]);
++    assert.deepEqual(back.seed['grades/u-ada'], open['grades/u-ada'], 'nothing is written on the grade');
++    const stored = Object.entries(back.seed).filter(([path]) => path.startsWith('studentSubmissionReceipts/')).map(([, data]) => data);
++    assert.deepEqual(stored.map(({ reason, unfinished }) => [reason, unfinished]), [['blank-response', true]]);
++    assert.equal(Object.keys(back.seed).some((path) => /evidence/i.test(path)), false, 'no evidence of a miss');
++    const next = await deliver(FINISHED, back.seed, 'two');
++    assert.deepEqual([next.outcome.answered.receipts[0].disposition, tries(next)], ['accepted', 1]);
++    // Pressed before the close and delivered just after it: nobody can finish it now, so it is marked as it stands.
++    const justClosed = await deliver(UNFINISHED, lesson(NOW - 2000), 'four', { capturedAt: NOW - 3000 });
++    assert.deepEqual([justClosed.outcome.answered.receipts[0].disposition, tries(justClosed)], ['accepted', 1]);
++    // Delivered long after: it waits for the teacher, who counts it, also when the assignment has been given more time since.
++    const held = await deliver(UNFINISHED, lesson(NOW - 5 * 3_600_000), 'five', { capturedAt: NOW - 6 * 3_600_000 });
++    const [waiting] = held.outcome.answered.receipts;
++    assert.equal(waiting.disposition, 'held-for-teacher');
++    const extended = { ...held.seed, 'assignments/a1': lesson(NOW + 86_400_000)['assignments/a1'] };
++    const counted = await answered({ file: 'gradingFunctions.js' }, 'reviewLateAnswers', { action: 'decide', classIds: ['c1'], receiptIds: [waiting.receiptId], count: true }, extended, CALLERS.teacher);
++    assert.equal(tries(counted), 1);
++    // An empty one is still called empty.
++    assert.equal('unfinished' in (await deliver(relation('', ''), open, 'three')).outcome.answered.receipts[0], false);
++  });
++});
++
++test('My Math Path: refused in the student\'s words, the try is kept, and a finished answer counts', async () => {
++  const bank = require('../../functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json').documents;
++  const spec = { file: 'mathPathFunctions.js' };
++  const base = { 'classes/c1': CLASS, 'grades/u-ada': { ...STUDENT, classId: 'c1', course: 'algebra1' }, ...Object.fromEntries(bank.map((question) => [`pathQuestionBank/${question.id}`, question])) };
++  const started = await answered(spec, 'startMyMathPathSession', { sessionKind: 'practice', targetAlignmentKey: 'texas:A.2A', assessmentFramework: 'algebra1' }, base);
++  const { sessionId } = started.outcome.answered.session;
++  const issued = await answered(spec, 'issueNextQuestion', { sessionId }, started.seed);
++  const { questionInstanceId } = issued.outcome.answered.questionInstance;
++  const place = Object.keys(issued.seed).find((path) => issued.seed[path]?.currentQuestion?.questionInstanceId === questionInstanceId);
++  // The question the platform issued, with a mapping diagram in place of its typed boxes.
++  const seed = { ...issued.seed, [place]: { ...issued.seed[place], currentQuestion: { ...issued.seed[place].currentQuestion, ...ITEM, attemptsAllowed: 3, attemptsUsed: 0 } } };
++  const submit = (raw, submissionId) => call(spec, 'submitPathResponse', { sessionId, questionInstanceId, submissionId, responsePayload: { responses: {}, raw } }, seed);
++  const used = (ran) => ran.seed[place].currentQuestion?.attemptsUsed;
++
++  assert.equal(used(await withSwitch(false, () => submit(UNFINISHED, 'one'))), 1, 'off: it is marked, as before');
++  await withSwitch(true, async () => {
++    const back = await submit(UNFINISHED, 'one');
++    refusedUnfinished(back);
++    assert.deepEqual(back.seed, seed, 'nothing at all is written');
++    assert.equal(used(await submit(FINISHED, 'two')), 1);
++  });
++});
++
++test('a teacher\'s practice run of My Math Path does the same', async () => {
++  const run = async (work) => {
++    const runtime = createTeacherPathRuntime({ assignments: [{ id: 'unit', title: 'Unit', questions: [{ ...DOMAIN, teks: 'A.2A' }] }], courseId: 'algebra1' });
++    const { session } = await runtime.startOrResumePathSession({ targetAlignmentKey: 'A.2A' });
++    const { questionInstance } = await runtime.fetchNextSanitizedQuestion({ sessionId: session.sessionId });
++    assert.equal(questionInstance.pathToolId, 'relationMapping');
++    const { reason, grading } = await runtime.submitStudentResponse({ sessionId: session.sessionId, questionInstanceId: questionInstance.questionInstanceId, responsePayload: { raw: work } });
++    return [reason, grading.attemptNumber];
++  };
++  assert.deepEqual(await withSwitch(false, () => run(UNFINISHED)), [undefined, 1]);
++  assert.deepEqual(await withSwitch(true, () => run(UNFINISHED)), ['unfinished-response', 0]);
++  assert.deepEqual(await withSwitch(true, () => run(FINISHED)), [undefined, 1]);
++});
++
++test('Corrections: refused in the student\'s words, one of the three tries is kept, and a finished answer counts', async () => {
++  const [family] = certFamilies();
++  const place = `testCycleCorrectionPlans/${CERT_ASSIGNMENT_ID}__u-ada`;
++  const seed = {
++    [`classes/${CERT_CLASS_ID}`]: CLASS, 'grades/u-ada': { ...STUDENT, classId: CERT_CLASS_ID }, [`assignments/${CERT_ASSIGNMENT_ID}`]: certAssignment(),
++    [`pathQuestionBank/${family.id}`]: family,
++    [place]: {
++      studentId: 'u-ada', assignmentId: CERT_ASSIGNMENT_ID, plan: { planId: 'p1', targets: [{ correctionId: 'c1', requiredCorrectResponses: 1, correctResponses: 0, complete: false }], complete: false },
++      activeQuestions: { c1: { ...ITEM, questionInstanceId: 'i1', prompt: DOMAIN.prompt, attemptsUsed: 0, attemptsAllowed: 3 } },
++    },
++  };
++  const submit = (work) => call({ file: 'testCycleFunctions.js' }, 'submitTestCycleCorrectionResponse', {
++    assignmentId: CERT_ASSIGNMENT_ID, correctionId: 'c1', questionInstanceId: 'i1',
++    responsePayload: { responses: {}, raw: work },
++  }, seed);
++  const used = (ran) => ran.seed[place].activeQuestions.c1?.attemptsUsed;
++
++  assert.equal(used(await withSwitch(false, () => submit(UNFINISHED))), 1, 'off: it is marked, as before');
++  await withSwitch(true, async () => {
++    const back = await submit(UNFINISHED);
++    refusedUnfinished(back);
++    assert.deepEqual(back.seed, seed, 'nothing at all is written');
++    assert.equal(used(await submit(FINISHED)), 1);
++  });
++});
++
++test('Recovery Practice: the question stays open for an unfinished answer, and one given up on purpose still counts', async () => {
++  const file = '../../teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json';
++  const lesson = compileTeacherImport(readFileSync(new URL(file, import.meta.url), 'utf8')).model.assignmentV5;
++  const at = Date.parse('2026-10-19T16:00:00Z');
++  const day = '2026-10-19';
++  const original = {
++    ...lesson, id: 'unfinished-recovery', assignmentId: 'unfinished-recovery', classId: 'c1', assignedClassIds: ['c1'], courseProfile: { course: 'algebra2', courseLevel: 'honors' }, rigorVariant: 'honors',
++    dueAt: '2026-10-20T23:59:00.000Z', lateDueAt: '2026-10-31T23:59:00.000Z', warmup: { instructionDate: day }, dol: { instructionDate: day },
++  };
++  const preview = buildRecoveryUpgradePreview({ assignment: original, manifest: null, gradeSample: serverRecoveryKeyCheck, trackers: [], at: new Date(at).toISOString() });
++  const { recoveryContent } = applyRecoveryUpgrade({ assignment: original, plan: preview.plan, planHash: preview.planHash, at: new Date(at).toISOString(), actorUid: 'teacher-uid' });
++  const assignment = { ...original, recoveryContent };
++  const questions = getStoredAssignmentQuestions(assignment);
++  const sectionEntries = questions.map((question, storageIndex) => ({ storageIndex, question })).filter(({ question }) => question.activityRole === 'warmup');
++  const tracker = Object.fromEntries(sectionEntries.map(({ storageIndex }) => [storageIndex, { status: 'expired', attemptCount: 2, totalAttempts: 2, gradedBy: 'server', lastAttemptAt: new Date(at - 3_600_000).toISOString(), supportUsage: {} }]));
++  const { score, attempted, total } = splitGradesBySection({ tracker, assignment }).warmup;
++  const context = buildSectionRecoveryContext({
++    assignment, section: 'warmup', sectionEntries, questions, tracker, sectionOriginal: { score, attempted, total }, record: null, studentId: 's1', classId: 'c1',
++    classPeriod: 'Period 1', schedule: null, supportEvents: [], overrides: null, sectionModeFor: () => 'shared', nowValue: at + 2 * 86_400_000,
++  });
++  const item = nextRecoveryPracticeItem(context);
++  assert.ok(item, 'a Practice question is dealt');
++  const send = (work, extra = {}) => runSectionRecoveryAction({
++    context, action: RECOVERY_ACTION.PRACTICE, at: at + 2 * 86_400_000,
++    payload: { pin: item.pin, practiceIndex: item.practiceIndex, response: buildToolResponse({ toolId: 'intervalNumberLine', mode: 'numberLine', work }), ...extra },
++  });
++  const halfDone = { intervals: [], notation: '(98, 99)' };
++  assert.equal((await withSwitch(false, () => send(halfDone))).changed, true, 'off: it uses the question up, as before');
++  await withSwitch(true, () => {
++    const recordBefore = structuredClone(context.record);
++    assert.throws(() => send(halfDone), (error) => {
++      assert.deepEqual([error.name, error.code, error.message], ['RecoveryTransitionError', 'practice-response-unfinished', UNFINISHED_RESPONSE_MESSAGE]);
++      return true;
++    });
++    assert.deepEqual(context.record, recordBefore);
++    assert.equal(nextRecoveryPracticeItem(context).pin.fingerprint, item.pin.fingerprint, 'the same question is still the next one');
++    assert.equal(send(halfDone, { forfeit: true }).changed, true, 'given up on purpose');
++    assert.equal(send({ intervals: [{ min: 98, max: 99, minClosed: false, maxClosed: false }], notation: '(98, 99)' }).changed, true, 'finished and wrong');
++  });
++});
++
++test('a secure Test stores and marks an unfinished answer exactly as before', async () => {
++  const spec = { file: 'testCycleFunctions.js' };
++  const base = {
++    [`classes/${CERT_CLASS_ID}`]: CLASS, 'grades/u-ada': { ...STUDENT, classId: CERT_CLASS_ID }, [`assignments/${CERT_ASSIGNMENT_ID}`]: certAssignment(),
++    ...Object.fromEntries(certFamilies().map((family) => [`pathQuestionBank/${family.id}`, family])),
++  };
++  const opened = await answered(spec, 'assignTestCycleSessions', { assignmentId: CERT_ASSIGNMENT_ID, classId: CERT_CLASS_ID }, base, CALLERS.teacher);
++  const { examSessionId } = opened.outcome.answered.students.find((entry) => entry.studentId === 'u-ada');
++  const waived = await answered(spec, 'teacherTestCycleAction', { assignmentId: CERT_ASSIGNMENT_ID, studentId: 'u-ada', action: 'waiveReview' }, opened.seed, CALLERS.teacher);
++  const started = await answered(spec, 'startSecureExamSession', { examSessionId }, waived.seed);
++  const issued = await answered(spec, 'issueSecureExamQuestion', { examSessionId }, started.seed);
++  const { questionInstanceId } = issued.outcome.answered.questionInstance;
++  const place = Object.keys(issued.seed).find((path) => issued.seed[path]?.item?.questionInstanceId === questionInstanceId);
++  assert.ok(place, 'the issued item is stored');
++  const seed = { ...issued.seed, [place]: { ...issued.seed[place], item: { ...issued.seed[place].item, ...ITEM } } };
++  const responsePayload = { responses: {}, raw: UNFINISHED };
++  const runs = {};
++  for (const on of [false, true]) {
++    // eslint-disable-next-line no-await-in-loop
++    runs[on] = await withSwitch(on, async () => {
++      const saved = await answered(spec, 'saveSecureExamDraft', { examSessionId, questionInstanceId, responsePayload }, seed);
++      return answered(spec, 'submitSecureExamResponse', { examSessionId, questionInstanceId, submissionId: 'one', responsePayload }, saved.seed);
++    });
++  }
++  assert.deepEqual(runs.true, runs.false);
++  const recorded = runs.true.seed[`examSessions/${examSessionId}`].responses[questionInstanceId];
++  assert.deepEqual(recorded.grading, { score: 0, isCorrect: false }, 'marked');
++});
++
++/* ---- what is asked of a My Math Path question -------------------------------- */
++
++test('GENERATED: a My Math Path answer the screen could finish is never handed back, and one with an empty box is', async () => {
++  const wrong = [];
++  let asked = 0;
++  await withSwitch(true, () => FINISHED_TOOL_WORK.forEach((entry) => {
++    const question = { questionId: 'q1', prompt: 'Prompt.', ...(entry.question || scenes.get(entry.scene)) };
++    const item = buildPublicToolPayload(question);
++    if (!item || entry.mode === 'placePoint') return;
++    const partsOf = (asked) => askedParts(item.pathToolId, TOOL_GRADING_DECLARATIONS[item.pathToolId], asked, entry.work);
++    const shown = partsOf({ ...item.tool, type: item.pathToolId });
++    // Some questions show other boxes on the Path than in a lesson: that work was made on another screen.
++    if (shown.map(({ id }) => id).join() !== partsOf(question).map(({ id }) => id).join()) return;
++    if (pathResponseIsUnfinished({ item, raw: entry.work })) wrong.push(`${entry.scene}: finished, and handed back`);
++    Object.entries(entry.parts).forEach(([path, name]) => {
++      if (!shown.some((part) => part.name === name)) return;
++      asked += 1;
++      if (!pathResponseIsUnfinished({ item, raw: emptied(entry.work, path) })) wrong.push(`${entry.scene}: ${name} empty, and marked`);
++    });
++  }));
++  assert.deepEqual(wrong, []);
++  assert.ok(asked > 15, `${asked} boxes`);
++  // A box only the server's key knows of could never be filled: it is not asked for.
++  const stuck = { ...ITEM, tool: { ...ITEM.tool, ask: ['domain'] } };
++  assert.equal(await withSwitch(true, () => pathResponseIsUnfinished({ item: stuck, raw: UNFINISHED })), false);
++  // No record of what was shown: nothing is asked.
++  assert.equal(await withSwitch(true, () => pathResponseIsUnfinished({ item: { pathToolId: 'relationMapping' }, raw: UNFINISHED })), false);
++});
++
++test('only the four places that count tries ask, and none is a Test or a Live Challenge', async () => {
++  const users = [];
++  const walk = async (at) => {
++    for (const entry of await readdir(at, { withFileTypes: true })) {
++      if (['node_modules', 'dist'].includes(entry.name)) continue;
++      const url = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, at);
++      if (entry.isDirectory()) await walk(url);
++      else if (/\.(?:m?js|jsx)$/.test(entry.name) && /(?:from|import\(|require\()\s*['"][^'"]*unfinishedResponse/.test(await readFile(url, 'utf8'))) users.push(entry.name);
++    }
++  };
++  await walk(new URL('../../src/', import.meta.url));
++  await walk(new URL('../../functions/', import.meta.url));
++  assert.deepEqual(users.sort(), ['mathPathFunctions.js', 'sectionRecoveryActions.mjs', 'submissionIngestion.mjs', 'teacherPathRuntime.js', 'testCycleFunctions.js', 'unfinishedResponse.js']);
++  const testCycle = await readFile(new URL('../../functions/testCycleFunctions.js', import.meta.url), 'utf8');
++  assert.equal(testCycle.split('unfinishedResponseMessage(').length - 1, 1, 'Corrections alone');
++});
+-- 
+2.43.0
+

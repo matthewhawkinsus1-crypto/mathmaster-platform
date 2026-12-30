@@ -41,7 +41,12 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 **CLAIM, 25 December: row 609's words, alone.** `slice-patches/ROW-609-ON-MAIN`, on main `ec2d0ec5700a`. It replaces MASTERY-PAGE-ON-MAIN, which also carried row 665; the public pages lane keeps that row, and the two patches apply in either order. All of `polish-screens` passes. Audit eleven: TAKE. Ready; the lead has the hashes.
 
-**CLAIM, kept from 24 December: an unfinished answer uses no try.** It starts when the four empty-answer patches are on main.
+**CLAIM, 30 December: an unfinished answer uses no try.** Built on the launch line's `c24eba13a39c`, behind `UNFINISHED_ANSWER_USES_NO_TRY`, off. Six patches in order in [`slice-patches/unfinished-answer/`](../../../slice-patches/unfinished-answer/README.md), with hashes and checks. They also merge onto that line's tip of 30 December with nothing by hand. Next on this lane: the 26 Geometry and Precalculus patches, cut again as one ordered set on the same base.
+
+**For the owner, from that build:**
+
+- *When a student's screen is an old one, may it say "Your answer is not finished, so no try was used."?* Recommended: yes. The patch waits for the answer.
+- *When the close marks an unfinished answer, what should the teacher read beside it?* Recommended: "Marked unfinished at the close". Not built; the record already holds the fact.
 
 **24 December, the owner's yes to merge all six grading patches (Q510)**, recorded on the spine's decisions page; the lead lands them in their turn.
 
@@ -54,7 +59,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
 - **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
-- **An unfinished answer uses no try:** the owner said yes (Q374, Q380, Q392, as the lead passed it on). [The design](../../plans/2026-12-24-unfinished-answer-uses-no-try.md) is read by audit eight; building waits for the blank-answer patch on main. The one list of tools is below.
+- **An unfinished answer uses no try:** the owner said yes (Q374, Q380, Q392, as the lead passed it on). [The design](../../plans/2026-12-24-unfinished-answer-uses-no-try.md) is built; see the claim above. The one list of tools is below.
 - **At the recut:** once BLANK-SUBMIT-SPENDS-NO-TRY is on main, `declareTool` refuses a tool that does not say what blank means. Plane Figures, the Proof Builder, the Unit Circle, piecewise graphs and wave graphs must each bring that rule, in the patch that adds the tool.
 - **Draft, audit eight: TAKE:** `NO-TRACKING-TEST-LISTS-THE-MATHS-FILES`, tests only, now cut on main `498674247`; full run clean. The owner asked for the draft in this session on 24 December. The first draft let the word through everywhere, and audit eight said not to take it. In this one the word stays refused except in a written list of maths files. Its merge needs the owner's own yes. F4 follows it.
 - **Delivered; audit ten: TAKE, nothing owed (full run clean, 22,585 tests):** GRADER-POWER-BASE-IS-ONE-NUMBER (polish row 573): `(.5)^t`, `(50/100)^t` and `(1/2)^t` were refused for the key `(0.5)^t`. It goes on row 40's third cut. No right answer turns wrong on 130,000 earlier pairs or 60,000 new ones.

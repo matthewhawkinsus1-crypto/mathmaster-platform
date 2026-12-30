@@ -1,6 +1,6 @@
 # An unfinished answer uses no try: the design
 
-**Date:** 24 December 2026. **Status:** design only; no code. Audit eight has read it and is owed nothing more before building. The owner has said yes to the second button (Q380) and to what the close writes (Q392), as the lead passed it on. It waits only for the blank-answer patch on today's main.
+**Date:** 24 December 2026. **Status:** built on 30 December, behind the switch, which is off: six patches in `slice-patches/unfinished-answer/` ([hashes and checks](../../slice-patches/unfinished-answer/README.md)). [What was built differently](#what-was-built-differently) is below. The owner has said yes to the button and message (Q374), the second button (Q380) and what the close writes (Q392), as the lead passed it on.
 **Asked for by:** the owner (Q364), as the lead passed it on: an unfinished answer uses no try, and the student is told what is missing.
 **What was found:** [the list](../handoffs/lanes/new-courses.md#unfinished-answers-which-tools-use-a-try-24-december-2026): 14 tools on main and 3 behind `NEW_COURSES`.
 
@@ -15,6 +15,16 @@
 
 At most three names, then "and 2 more". The message comes when they press, not while they type. The button stays reachable by keyboard and is read aloud. **The owner said yes to the button and to the "Not finished yet" message (Q374, as the lead passed it on).** The other words here are not yet shown to them.
 
+## What was built differently
+
+- **Only words the owner has seen are on a student's screen.** So a half-typed number is named in the same sentence as an empty box ("Not finished yet: Real part."), and past three names the message ends in "…". "Finish the number in …" and "and 2 more" are not built.
+- **"Excluded x-value(s)" left blank is an answer.** The screen already says "Leave blank only when there are none." With the box always needed, a student with no excluded values could never submit a right answer. Blank is never named, whether or not there are some, so nothing is given away. It is named only when half typed.
+- **One sentence still waits for the owner:** an older screen is told "Your answer is not finished, so no try was used."
+- **The three `NEW_COURSES` tools** bring their rules when their own patches are cut again. Until then they work as today.
+- **No screen yet tells a teacher** that an answer was marked unfinished at the close. The record says it; the words are the owner's to choose.
+- **My Math Path** has three of the fourteen tools: Mapping Diagram, Number Line and Systems Workspace.
+- **Not checked:** the tests that need the database emulator, which this container does not have.
+
 ## One rule for "finished"
 
 **Finished means every part on the screen that needs an entry has one that can be read.** Right or wrong plays no part.
@@ -23,10 +33,10 @@ At most three names, then "and 2 more". The message comes when they press, not w
 - It reads only the question as the student has it, never the answer key. My Math Path never sends the key to the screen.
 - **It is its own function.** A tool's grader already reports "complete", and the job that closes an assignment reads that. The grader's report does not change. A generated test holds the two to each other in every tool and mode, but for a written list of differences: the excluded values and the corners.
 - **A missing part is named only if its box is on the screen, and never because of the answer.** Two graders break this today:
-  - Function Operations calls an empty "Excluded x-value(s)" box complete only when there are none. Naming it would tell the student there are some. So the box is always needed, and the message adds "write none if there are none".
+  - *(Not built this way; see above.)* Function Operations calls an empty "Excluded x-value(s)" box complete only when there are none. Naming it would tell the student there are some. So the box is always needed, and the message adds "write none if there are none".
   - Systems Workspace does the same with the corners of a region. It needs its own "no corners" choice.
 - **The message names only what is empty or cannot be read.** It never says, or lets a student work out, that a part is right or wrong.
-- **Finished never depends on right.** An empty "Excluded x-value(s)" box is always unfinished, even when there are none and the rest is right. If right work were let through there, the refusal itself would tell the student that some exist, at no cost.
+- *(Not built this way; see above.)* **Finished never depends on right.** An empty "Excluded x-value(s)" box is always unfinished, even when there are none and the rest is right. If right work were let through there, the refusal itself would tell the student that some exist, at no cost.
 - **Half typed** means it ends in `+ − × / ^ =` or has a bracket left open. `3/0` and `5.` are finished. Number boxes that drop the slash need ROW-556 first.
 
 ## How each tool meets it

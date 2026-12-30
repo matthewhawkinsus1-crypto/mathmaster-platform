@@ -1,0 +1,415 @@
+From 986bd5e6ad5d5f2e2037415d0d12a1843be8c940 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 07:39:33 +0000
+Subject: [PATCH] Unfinished answer: one never submitted is marked as it stands
+ at the close
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../shared/assignmentProjections.mjs.json     |   4 +
+ .../responseCheckpointFinalizer.mjs.json      |   7 +
+ .../shared/unfinishedAnswerSwitch.mjs.json    |   4 +-
+ .../notes/unfinished-uses-no-try.md           |   9 +-
+ .../switch-ledger/src/masteryEngine.js.json   |   5 +-
+ functions/shared/assignmentProjections.mjs    |  10 ++
+ .../shared/responseCheckpointFinalizer.mjs    |  24 +++-
+ functions/shared/unfinishedAnswerSwitch.mjs   |  15 +++
+ src/masteryEngine.js                          |   5 +
+ .../platform/unfinishedAnswerAtClose.test.mjs | 123 ++++++++++++++++++
+ .../platform/unfinishedAnswerServer.test.mjs  |   4 +-
+ 12 files changed, 203 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json
+ create mode 100644 tests/platform/unfinishedAnswerAtClose.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index b13be6d0d..c18d57a15 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -181,7 +181,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+ | `PACING_BY_DISTRICT` | `functions/shared/pacingCalendars.mjs` (the build defines `globalThis.__PACING_CALENDARS__` from it, `vite.config.js`; the owner's Q684 and Q324) | off | a district is paced by its own teaching calendars or by none; off, every class is timed by the calendars the program ships, by course alone | `pacingCalendarByDistrict.test.mjs` |
+ | `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
+-| `UNFINISHED_ANSWER_USES_NO_TRY` | `functions/shared/unfinishedAnswerSwitch.mjs` (the build defines `globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__` from it, `vite.config.js`) | off | An answer with a box still empty, or half typed, uses no try. On, the server hands an unfinished answer back in assignments, Corrections, Recovery Practice and My Math Path, and stores nothing. A secure Test and a Live Challenge do not change, and after the close an answer is marked as it stands. The student's Submit says "Submit — finish your answer first", and a press names what is missing. Off, an unfinished answer is marked as it always was | `unfinishedAnswerRules.test.mjs`, `unfinishedAnswerServer.test.mjs`, `unfinishedAnswerScreen.test.mjs`, `tests/browser/unfinishedAnswer.mjs` |
++| `UNFINISHED_ANSWER_USES_NO_TRY` | `functions/shared/unfinishedAnswerSwitch.mjs` (the build defines `globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__` from it, `vite.config.js`) | off | An answer with a box still empty, or half typed, uses no try. On, the server hands an unfinished answer back in assignments, Corrections, Recovery Practice and My Math Path, and stores nothing. A secure Test and a Live Challenge do not change, and after the close an answer is marked as it stands. An assignment that closes on or after `UNFINISHED_ANSWER_ON_SINCE` (the same file, empty as shipped) has its unfinished, never submitted answers marked as they stand: a grade only. The student's Submit says "Submit — finish your answer first", and a press names what is missing. Off, an unfinished answer is marked as it always was | `unfinishedAnswerRules.test.mjs`, `unfinishedAnswerServer.test.mjs`, `unfinishedAnswerScreen.test.mjs`, `unfinishedAnswerAtClose.test.mjs`, `tests/browser/unfinishedAnswer.mjs` |
+ | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
+ | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
+ | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
+diff --git a/docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json b/docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json
+new file mode 100644
+index 000000000..036f546e4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"8f7a6819f926b470","at":"+48,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an answer marked unfinished at the close is not a question done."},
++{"key":"b6600a0820a33d94","at":"+19,8","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an answer marked unfinished at the close is not a question done."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
+index ff2ee2c14..6e59f3a45 100644
+--- a/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
+@@ -1,4 +1,11 @@
+ [
++{"key":"066007592a5f7923","at":"+461,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an unfinished answer that was never submitted is marked as it stands at the close, for the grade only."},
++{"key":"79b3c485c72255fc","at":"+32,3","box":"c","what":"An import for what the switch turns on."},
++{"key":"8548b786a0307fc1","at":"+338","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an unfinished answer that was never submitted is marked as it stands at the close, for the grade only."},
++{"key":"91598c2ea54fa782","at":"+322,6","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an unfinished answer that was never submitted is marked as it stands at the close, for the grade only."},
++{"key":"a6a967bf700353fb","at":"+500,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an unfinished answer that was never submitted is marked as it stands at the close, for the grade only."},
++{"key":"b04695fe7a7a51c1","at":"+30","box":"c","what":"An import for what the switch turns on."},
++{"key":"be4b84e354aefc97","at":"+285,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an unfinished answer that was never submitted is marked as it stands at the close, for the grade only."},
+ {"key":"bfbffe60fed8b2bf","at":"+36","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"e5568eea84fd0a0f","at":"+428,11","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
+index e17fabbbc..c709a5584 100644
+--- a/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"4a19f4667c41b2a1","at":"+1,15 (added)","box":"b","what":"The switch, off as shipped."}
++{"key":"4a19f4667c41b2a1","at":"+1,15 (added)","box":"b","what":"The switch, off as shipped."},
++{"key":"650ea0e87be10d72","at":"+14,8","box":"c","what":"The date the switch goes on, empty: nothing is marked by it."},
++{"key":"e8f4d4a40bfba97b","at":"+24,7","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: whether an assignment's close marks unfinished answers."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+index 7233ec9ae..22c204aad 100644
+--- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
++++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+@@ -22,4 +22,11 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
+ - *Not changed:* a secure Test ("Save answer", "Record answer") and a Live Challenge.
+ - The rule is fetched when a tool opens. If it cannot be, the button is as before, and the server still uses no try.
+ 
+-Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
++**The fourth patch** is the close (Q374, Q392). An unfinished answer to a tool's question that was never submitted is marked as it stands when the assignment closes.
++
++- *Only the grade gets it.* It is no evidence of a skill, no mistake, no missed first try in the question's difficulty, and does not count as a question done for the classwork grade. Its record says `markedUnfinishedAtClose`. If the student answers again after a reopening, the new answer counts for all of these.
++- *Not marked:* a blank answer, work that came after the close, unfinished work after a submitted try, and any assignment that closed before the switch went on.
++- **Turning it on takes two lines together:** the switch, and `UNFINISHED_ANSWER_ON_SINCE` with the date and time. With no date, the close marks nothing new.
++- No screen shows a teacher the reason yet: those words are the owner's to choose.
++
++Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs`, `tests/platform/unfinishedAnswerAtClose.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
+diff --git a/docs/plans/switch-ledger/src/masteryEngine.js.json b/docs/plans/switch-ledger/src/masteryEngine.js.json
+index 3e7b0b581..2aa353aae 100644
+--- a/docs/plans/switch-ledger/src/masteryEngine.js.json
++++ b/docs/plans/switch-ledger/src/masteryEngine.js.json
+@@ -1,9 +1,12 @@
+ [
+ {"key":"12f8e8c73675bd8e","at":"+1","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"6f882902ae39a11d","at":"+457","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the disclaimer written into the standards export says state test, not STAAR"},
++{"key":"710d888fe30efa46","at":"+175,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an answer marked unfinished at the close is no evidence of a skill and no missed first try."},
+ {"key":"9978bb4a59e41c05","at":"+6","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"b53f25192a11fe15","at":"+413,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an answer marked unfinished at the close is no evidence of a skill and no missed first try."},
+ {"key":"b8c32fa8b4234005","at":"+205,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"c610bb6602d2adc6","at":"+203","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"daf2d87cb5db504b","at":"+305,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+-{"key":"e6b227d8650cce6e","at":"+419","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"e6b227d8650cce6e","at":"+419","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"f93fd0cadab15738","at":"+2","box":"c","what":"An import for what the switch turns on."}
+ ]
+diff --git a/functions/shared/assignmentProjections.mjs b/functions/shared/assignmentProjections.mjs
+index bbe43b09a..e1bad6447 100644
+--- a/functions/shared/assignmentProjections.mjs
++++ b/functions/shared/assignmentProjections.mjs
+@@ -16,6 +16,14 @@
+  */
+ // Credit per record is already the attempt policy's job; see getQuestionCredit.
+ 
++/**
++ * The closing job marked this answer unfinished (responseCheckpointFinalizer.mjs)
++ * and the student has not answered since: a grade, but not evidence of a skill
++ * and not a question done (the owner's Q392). The record keeps its other fields
++ * through a later answer, so the number of tries says which answer is meant.
++ */
++export const wasMarkedUnfinishedAtClose = (record) => record?.markedUnfinishedAtClose === true && Number(record.totalAttempts) <= 1;
++
+ const seconds = (value) => Math.max(0, Number(value) || 0);
+ 
+ /**
+@@ -37,6 +45,8 @@ export const evaluateClassworkCompletionRule = ({
+   const minSeconds = Math.max(0, Number(completionRule.minEngagementMinutes ?? 10) * 60);
+   const requiredPercent = Math.max(0, Math.min(100, Number(completionRule.minimumQuestionCompletionPercent ?? 80)));
+   const completed = indices.reduce((total, index) => {
++    // Marked unfinished at the close: a grade, not a question done.
++    if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== false && wasMarkedUnfinishedAtClose(assignmentTracker?.[index])) return total;
+     const status = assignmentTracker?.[index]?.status;
+     return total + (status && status !== 'unattempted' ? 1 : 0);
+   }, 0);
+diff --git a/functions/shared/responseCheckpointFinalizer.mjs b/functions/shared/responseCheckpointFinalizer.mjs
+index a869c6f60..c27978b72 100644
+--- a/functions/shared/responseCheckpointFinalizer.mjs
++++ b/functions/shared/responseCheckpointFinalizer.mjs
+@@ -27,7 +27,11 @@ import { resolveAuthoritativeClose, SCHOOL_TIME_ZONE } from './sectionDeadline.m
+ import {
+   gradeServerResponse,
+   serverResponseGradingSupport,
++  serverResponseIsBlank,
+ } from './serverGrading/serverResponseGrading.mjs';
++import { isToolResponse } from './serverGrading/toolResponseContract.mjs';
++import { serverResponseIsUnfinished } from './serverGrading/unfinishedResponse.mjs';
++import { unfinishedAnswerMarkedAtClose } from './unfinishedAnswerSwitch.mjs';
+ import { attemptInputsFromGrading } from './serverGrading/gradingResult.mjs';
+ import { familySupportsGranted, resolveServerGradingQuestion } from './questionFamilyGrading.mjs';
+ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
+@@ -278,7 +282,10 @@ export const decideCheckpointFinalization = ({
+   }
+ 
+   const response = checkpoint.response || {};
+-  if (checkpoint.isComplete !== true) {
++  // An unfinished answer to a tool's question that was never submitted keeps
++  // the credit for its finished parts (Q374). Off, and after a try, as below.
++  const markedAsItStands = isToolResponse(response) && unfinishedAnswerMarkedAtClose(close.closesAtMs);
++  if (checkpoint.isComplete !== true && !markedAsItStands) {
+     return { action: 'close', status: CHECKPOINT_STATUS.INCOMPLETE_AT_CLOSE, reason: 'incomplete-at-close', cutoff: close.closesAtMs };
+   }
+ 
+@@ -312,7 +319,12 @@ export const decideCheckpointFinalization = ({
+   // A tool's grader marks unfinished work (an explicit Check with an empty
+   // box is a real attempt), but a deadline never invents an attempt from
+   // work the student had not finished.
+-  if (grading.isComplete !== true) {
++  // The owner's exception (above): the student's screen would not let them
++  // submit it, so with no try used it is marked as it stands.
++  const unfinished = checkpoint.isComplete !== true || grading.isComplete !== true
++    || (markedAsItStands && serverResponseIsUnfinished({ question: authorization.gradingQuestion, response }));
++  if (unfinished && !(markedAsItStands && Number(canonical.totalAttempts || 0) === 0
++    && !serverResponseIsBlank({ question: authorization.gradingQuestion, response, grading }))) {
+     return { action: 'close', status: CHECKPOINT_STATUS.INCOMPLETE_AT_CLOSE, reason: 'incomplete-response', cutoff: close.closesAtMs };
+   }
+ 
+@@ -323,6 +335,7 @@ export const decideCheckpointFinalization = ({
+     cutoff: close.closesAtMs,
+     submissionId,
+     grading,
++    ...(unfinished ? { unfinished: true } : null),
+     activityRole: authorization.activityRole,
+     canonicalRecord: canonical,
+     gradingQuestion: authorization.gradingQuestion,
+@@ -445,6 +458,9 @@ export const buildCheckpointFinalization = ({
+     academicOccurredAt: new Date(academicAt).toISOString(),
+     finalizedAtRunTime: new Date(runAt).toISOString(),
+     recoveredLate: runAt - academicAt > 60_000 ? true : null,
++    // Why it has part credit, and why it is not evidence of a skill and not
++    // counted as done (assignmentProjections.mjs wasMarkedUnfinishedAtClose).
++    ...(decision.unfinished ? { markedUnfinishedAtClose: true } : null),
+     // The canonical delivery pin, exactly as ingestion stamps it, so every
+     // device then renders — and the server re-grades — this instance.
+     ...(decision.family?.pin ? {
+@@ -481,7 +497,9 @@ export const buildCheckpointFinalization = ({
+     classify,
+   });
+ 
+-  const evidenceEvent = gradedQuestion?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
++  // Work marked unfinished is neither a mistake nor evidence of the skill (Q392):
++  // an empty box only says the time ran out.
++  const evidenceEvent = decision.unfinished || gradedQuestion?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
+     studentId: text(checkpoint.studentId),
+     assignment,
+     question: gradedQuestion,
+diff --git a/functions/shared/unfinishedAnswerSwitch.mjs b/functions/shared/unfinishedAnswerSwitch.mjs
+index c4b553b8c..27a4858c7 100644
+--- a/functions/shared/unfinishedAnswerSwitch.mjs
++++ b/functions/shared/unfinishedAnswerSwitch.mjs
+@@ -11,5 +11,20 @@
+  */
+ export const UNFINISHED_ANSWER_USES_NO_TRY = false;
+ 
++/*
++ * WHEN IT GOES ON, as '2027-01-11T06:00:00Z': set with the switch, never alone.
++ * An assignment that closes at or after this has its unfinished, never submitted
++ * answers marked as they stand (the owner's Q374). One that closed before keeps
++ * what it has, also when the closing job reaches it later. Null marks none.
++ */
++export const UNFINISHED_ANSWER_ON_SINCE = null;
++
+ /** For server code and tests (never folded by a build): does an unfinished answer use no try? */
+ export const unfinishedAnswerUsesNoTryOn = () => (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ ?? UNFINISHED_ANSWER_USES_NO_TRY) === true;
++
++/** Is an unfinished answer to an assignment that closed at `closedAtMs` marked as it stands? */
++export const unfinishedAnswerMarkedAtClose = (closedAtMs) => {
++  if (!unfinishedAnswerUsesNoTryOn()) return false;
++  const since = Date.parse(globalThis.__UNFINISHED_ANSWER_ON_SINCE__ ?? UNFINISHED_ANSWER_ON_SINCE ?? '');
++  return Number.isFinite(since) && Number(closedAtMs) >= since;
++};
+diff --git a/src/masteryEngine.js b/src/masteryEngine.js
+index e50828205..f53d9f284 100644
+--- a/src/masteryEngine.js
++++ b/src/masteryEngine.js
+@@ -1,4 +1,5 @@
+ import { beforeLatePoints, getQuestionCredit, normalizeQuestionRecord } from './attemptPolicy.js';
++import { wasMarkedUnfinishedAtClose } from '../functions/shared/assignmentProjections.mjs';
+ import {
+   getQuestionPrimaryTeksCodes,
+   normalizeQuestionInstructionalMetadata,
+@@ -171,6 +172,8 @@ export const collectStudentEvidence = ({ student, assignments = [] } = {}) => {
+       if (question?.teacherExcluded === true) return;
+       const record = normalizeQuestionRecord(assignmentGrades?.[questionIndex]);
+       if (record.status === 'unattempted' && record.totalAttempts <= 0) return;
++      // Marked unfinished when the assignment closed: a grade, not evidence of the skill (Q392).
++      if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== false && wasMarkedUnfinishedAtClose(record)) return;
+       const metadata = normalizeQuestionInstructionalMetadata(question, assignment);
+       const primary = metadata.standards.primary;
+       if (!primary.length) return;
+@@ -407,6 +410,8 @@ export const buildItemAnalytics = ({ students = [], assignments = [] } = {}) =>
+         student,
+         record: normalizeQuestionRecord(student?.gradesByAssignment?.[assignment.id]?.[questionIndex]),
+       })).filter(({ record }) => record.status !== 'unattempted' || record.totalAttempts > 0);
++      // It would read as a miss on the first try.
++      if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== false) records.splice(0, records.length, ...records.filter(({ record }) => !wasMarkedUnfinishedAtClose(record)));
+       const responseCount = records.length;
+       const firstCorrect = records.filter(({ record }) => record.status === 'correct' && record.totalAttempts === 1).length;
+       const eventualCorrect = records.filter(({ record }) => record.status === 'correct').length;
+diff --git a/tests/platform/unfinishedAnswerAtClose.test.mjs b/tests/platform/unfinishedAnswerAtClose.test.mjs
+new file mode 100644
+index 000000000..6abcac5ff
+--- /dev/null
++++ b/tests/platform/unfinishedAnswerAtClose.test.mjs
+@@ -0,0 +1,123 @@
++/*
++ * AN UNFINISHED ANSWER WHEN THE ASSIGNMENT CLOSES (the owner's Q374 and Q392;
++ * docs/plans/2026-12-24-unfinished-answer-uses-no-try.md, "When the assignment
++ * closes"). Its screen would not let the student submit it, so with no try used
++ * it is marked as it stands. Only the grade gets it: it is no evidence of a
++ * skill, no mistake, and not a question done.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { buildCheckpointFinalization, decideCheckpointFinalization } from '../../functions/shared/responseCheckpointFinalizer.mjs';
++import { evaluateClassworkCompletionRule, wasMarkedUnfinishedAtClose } from '../../functions/shared/assignmentProjections.mjs';
++import { getQuestionCredit } from '../../functions/shared/attemptPolicy.mjs';
++import { CHECKPOINT_STATUS } from '../../functions/shared/responseCheckpointSchema.mjs';
++import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { UNFINISHED_ANSWER_ON_SINCE, UNFINISHED_ANSWER_USES_NO_TRY } from '../../functions/shared/unfinishedAnswerSwitch.mjs';
++import { buildItemAnalytics, collectStudentEvidence } from '../../src/masteryEngine.js';
++import { buildResponseCheckpointAction } from '../../src/platform/performance/responseCheckpoint.js';
++
++const DAY = '2026-09-14';
++const CLOSE = Date.parse('2026-09-14T15:10:00Z');
++const BEFORE = Date.parse('2026-09-14T15:05:00Z');
++const AFTER = Date.parse('2026-09-14T15:11:00Z');
++const SCHEDULE = {
++  version: 2, daySchedules: { A: { periods: { 'Period 3': { enabled: true, start: '10:00', end: '10:50' } } } },
++  weeklyDayTypes: { 1: 'A' }, dayTypeOverrides: { [DAY]: 'A' }, modifiedSchedules: {},
++};
++// Focus (1, 5), directrix y = −1, latus rectum 12.
++const QUESTION = { questionId: 'q1', type: 'parabolaGeometryLab', mode: 'features', activityRole: 'warmup', prompt: 'Give the parts.', h: 1, k: 2, p: 3, standards: ['texas:A2.4B'] };
++const WHOLE = { focusX: '1', focusY: '5', directrix: '-1', latus: '12' };
++const HALF = { ...WHOLE, directrix: '', latus: '' };
++const assignment = { id: 'A1', schemaVersion: 5, assignedClassIds: ['class-a'], dueAt: '2026-09-20', lateDueAt: '2026-09-21', warmup: { enabled: true, instructionDate: DAY }, questions: [QUESTION], sections: [{ id: 's1', role: 'warmup', questions: [QUESTION] }] };
++
++const switchedOn = (since, run) => {
++  globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ = true;
++  if (since) globalThis.__UNFINISHED_ANSWER_ON_SINCE__ = since;
++  try { return run(); } finally { delete globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__; delete globalThis.__UNFINISHED_ANSWER_ON_SINCE__; }
++};
++const ON = '2026-09-14T15:00:00Z';
++
++/** The closing job on one saved draft, as gradingFunctions.js runs it. */
++const close = ({ work, complete, record = null, acknowledgedAt = BEFORE, tries = record?.totalAttempts || 0 }) => {
++  const store = { grade: { studentId: 'S1', classId: 'class-a', classPeriod: 'Period 3', gradesByAssignment: record ? { A1: { 0: record } } : {} } };
++  const { payload } = buildResponseCheckpointAction({
++    identity: { studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: 'q1', variantIndex: 0, generationKey: 'k' }, question: QUESTION, activityRole: 'warmup',
++    answerState: { isComplete: complete, responseKey: JSON.stringify(work), toolResponse: buildToolResponse({ toolId: QUESTION.type, mode: QUESTION.mode, work }) },
++    revision: 3, finalizeAt: new Date(CLOSE).toISOString(), finalizationReason: 'warmup-close', finalizationContext: { classId: 'class-a', classPeriod: 'Period 3' }, previousTotalAttempts: tries, capturedAt: BEFORE,
++  });
++  const checkpoint = { ...payload, classId: 'class-a', serverAcknowledgedAt: new Date(acknowledgedAt), status: CHECKPOINT_STATUS.ACTIVE };
++  const run = () => {
++    const decision = decideCheckpointFinalization({ checkpoint, assignment, gradeDocument: store.grade, gradeDocumentId: 'S1', question: QUESTION, schedule: SCHEDULE, classPeriod: 'Period 3', now: AFTER });
++    if (decision.action !== 'finalize') return { decision };
++    const built = buildCheckpointFinalization({ checkpoint, assignment, question: QUESTION, decision, gradeDocument: store.grade, classworkIndices: [0], runAt: AFTER });
++    store.grade = { ...store.grade, gradesByAssignment: { A1: { 0: built.record } } };
++    return { decision, built };
++  };
++  const first = run();
++  return { ...first, again: run().decision, store };
++};
++const student = (record) => ({ id: 'S1', gradesByAssignment: { A1: { 0: record } } });
++
++test('it ships off, with no date', () => assert.deepEqual([UNFINISHED_ANSWER_USES_NO_TRY, UNFINISHED_ANSWER_ON_SINCE], [false, null]));
++
++test('2 parts of 4, never submitted: credit for the 2, once, however often the job runs', () => {
++  const { decision, built, again } = switchedOn(ON, () => close({ work: HALF, complete: false }));
++  assert.equal(decision.action, 'finalize');
++  assert.equal(getQuestionCredit(built.record), 0.5);
++  assert.deepEqual([built.record.totalAttempts, built.record.status, built.record.markedUnfinishedAtClose], [1, 'attempted', true]);
++  assert.deepEqual([again.action, again.reason], ['close', 'already-finalized']);
++  // One box only half typed: today's grader calls the answer whole.
++  const typed = switchedOn(ON, () => close({ work: { ...WHOLE, latus: '12/' }, complete: true }));
++  assert.equal(typed.built.record.markedUnfinishedAtClose, true);
++});
++
++test('with a try used, unfinished work changes nothing, and finished work is marked as it is today', () => {
++  const tried = { status: 'attempted', attemptCount: 1, totalAttempts: 1, partialCredit: 25, variantIndex: 0 };
++  for (const [work, complete] of [[HALF, false], [{ ...WHOLE, latus: '12/' }, true]]) {
++    const { decision, store } = switchedOn(ON, () => close({ work, complete, record: tried }));
++    assert.deepEqual([decision.action, decision.status], ['close', CHECKPOINT_STATUS.INCOMPLETE_AT_CLOSE]);
++    assert.deepEqual(store.grade.gradesByAssignment.A1[0], tried);
++  }
++  const after = switchedOn(ON, () => close({ work: WHOLE, complete: true, record: tried }));
++  assert.deepEqual([after.built.record.status, after.built.record.totalAttempts, after.built.record.markedUnfinishedAtClose], ['correct', 2, undefined]);
++  assert.ok(after.built.evidenceEvent);
++});
++
++test('nothing changes for one that closed before the switch went on, with no date set, or switched off', () => {
++  const left = ({ decision }) => [decision.action, decision.status];
++  const as = ['close', CHECKPOINT_STATUS.INCOMPLETE_AT_CLOSE];
++  assert.deepEqual(left(switchedOn('2026-09-14T15:10:01Z', () => close({ work: HALF, complete: false }))), as);
++  assert.equal(switchedOn('2026-09-14T15:10:00Z', () => close({ work: HALF, complete: false })).decision.action, 'finalize', 'at that very moment it is on');
++  assert.deepEqual(left(switchedOn(null, () => close({ work: HALF, complete: false }))), as);
++  assert.deepEqual(left(switchedOn('soon', () => close({ work: HALF, complete: false }))), as);
++  assert.deepEqual(left(close({ work: HALF, complete: false })), as);
++  assert.deepEqual(left(close({ work: HALF, complete: true })), as, 'a draft that says it is whole and is not');
++  globalThis.__UNFINISHED_ANSWER_ON_SINCE__ = ON;
++  try { assert.deepEqual(left(close({ work: HALF, complete: false })), as, 'a date alone turns nothing on'); } finally { delete globalThis.__UNFINISHED_ANSWER_ON_SINCE__; }
++  assert.equal(close({ work: WHOLE, complete: true }).built.record.markedUnfinishedAtClose, undefined);
++});
++
++test('nothing entered is still nothing, and work that came after the close earns nothing', () => {
++  const blank = switchedOn(ON, () => close({ work: { focusX: '', focusY: '', directrix: '', latus: '' }, complete: false }));
++  assert.deepEqual([blank.decision.action, blank.decision.status, blank.store.grade.gradesByAssignment], ['close', CHECKPOINT_STATUS.INCOMPLETE_AT_CLOSE, {}]);
++  const late = switchedOn(ON, () => close({ work: HALF, complete: false, acknowledgedAt: CLOSE + 1000 }));
++  assert.deepEqual([late.decision.action, late.decision.status], ['close', CHECKPOINT_STATUS.RECOVERED_AFTER_CLOSE]);
++});
++
++test('only the grade gets it: no skill, no mistake, no missed first try, and not a question done', () => {
++  const { built } = switchedOn(ON, () => close({ work: HALF, complete: false }));
++  const whole = close({ work: WHOLE, complete: true }).built;
++  assert.equal(built.evidenceEvent, null);
++  assert.ok(whole.evidenceEvent, 'finished work is evidence, as today');
++  const evidence = (record) => collectStudentEvidence({ student: student(record), assignments: [assignment] }).length;
++  assert.deepEqual([evidence(built.record), evidence(whole.record)], [0, 1]);
++  const counted = (record) => buildItemAnalytics({ students: [student(record)], assignments: [assignment] })[0].responseCount;
++  assert.deepEqual([counted(built.record), counted(whole.record)], [0, 1]);
++  const done = (record) => evaluateClassworkCompletionRule({ classworkIndices: [0], assignmentTracker: { 0: record }, totalTimeSeconds: 6000 }).met;
++  assert.deepEqual([done(built.record), done(whole.record)], [false, true]);
++  assert.deepEqual([built.classworkGrade?.score ?? null], [null]);
++  // Reopened and answered: the record keeps the word, and it is about the earlier answer.
++  const answered = { ...built.record, totalAttempts: 2, attemptCount: 2 };
++  assert.equal(wasMarkedUnfinishedAtClose(answered), false);
++  assert.deepEqual([evidence(answered), counted(answered), done(answered)], [1, 1, true]);
++});
+diff --git a/tests/platform/unfinishedAnswerServer.test.mjs b/tests/platform/unfinishedAnswerServer.test.mjs
+index 4d013d780..39fda5aa6 100644
+--- a/tests/platform/unfinishedAnswerServer.test.mjs
++++ b/tests/platform/unfinishedAnswerServer.test.mjs
+@@ -352,7 +352,7 @@ test('GENERATED: a My Math Path answer the screen could finish is never handed b
+   assert.equal(await withSwitch(true, () => pathResponseIsUnfinished({ item: { pathToolId: 'relationMapping' }, raw: UNFINISHED })), false);
+ });
+ 
+-test('only the four places that count tries ask, and none is a Test or a Live Challenge', async () => {
++test('only the four places that count tries and the closing job ask, and none is a Test or a Live Challenge', async () => {
+   const users = [];
+   const walk = async (at) => {
+     for (const entry of await readdir(at, { withFileTypes: true })) {
+@@ -364,7 +364,7 @@ test('only the four places that count tries ask, and none is a Test or a Live Ch
+   };
+   await walk(new URL('../../src/', import.meta.url));
+   await walk(new URL('../../functions/', import.meta.url));
+-  assert.deepEqual(users.sort(), ['mathPathFunctions.js', 'sectionRecoveryActions.mjs', 'submissionIngestion.mjs', 'teacherPathRuntime.js', 'testCycleFunctions.js', 'unfinishedResponse.js']);
++  assert.deepEqual(users.sort(), ['mathPathFunctions.js', 'responseCheckpointFinalizer.mjs', 'sectionRecoveryActions.mjs', 'submissionIngestion.mjs', 'teacherPathRuntime.js', 'testCycleFunctions.js', 'unfinishedResponse.js']);
+   const testCycle = await readFile(new URL('../../functions/testCycleFunctions.js', import.meta.url), 'utf8');
+   assert.equal(testCycle.split('unfinishedResponseMessage(').length - 1, 1, 'Corrections alone');
+ });
+-- 
+2.43.0
+
