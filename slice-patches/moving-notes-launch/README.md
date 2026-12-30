@@ -89,11 +89,36 @@ step's sentence was below the fold. The first cut (`f8dd5dff…`) is withdrawn.
 - [`clips/watch-it-teacher.mp4`](clips/watch-it-teacher.mp4), 22 seconds: a teacher ticks the notes, types two cards and picks an example. The recorder cannot
   film a browser's own drop-down, so the list is shown opened out on the page; in use it drops down as any list does.
 
+## Who finished the notes (`02-WHO-FINISHED.patch`, on top of 01)
+
+**Built, off, owner-gated:** Q729 (build it) and Q730 (Show me is shown to the teacher; the words on the cards). Its switch is `NOTES_PROGRESS`. It does nothing
+unless `CLASSWORK_NOTES` is on too.
+
+- **The teacher** presses "See who finished the notes" on an assignment's details page: "1 of 12 finished. 1 started. 10 not started yet.", then each name.
+- **The student** reads on each card: "Your teacher can see when you finish."
+- **The server answers with counts only.** One new call, `getClassNotesProgress`, reads the student's own work backup. Teachers still cannot read that backup.
+- **Who may ask:** the class's own teacher, and that district's administrator. Refused, each with a test: a teacher of another class, a teacher of another
+  district (even if the class names them), a student, a signed-out caller, and an assignment not given to the class.
+- **No answer text comes back.** A test puts an unfinished answer in the backup and checks that neither it nor any word of the notes is in the reply.
+- **Off:** the call refuses everyone before it reads anything, and the built files are identical (0 files differ).
+- **Turning it on** needs the server's release first, then the website's. The switch-on patch is not cut yet.
+
+**Two changes from the design note.** "Not opened" became "Not started yet", because reading the cards without filling a blank is not saved. And "used Show me" is
+counted by blank.
+
+**Say this to the owner with Q730:** the line on the cards says the teacher can see when a student finishes. It does not say the teacher sees Show me.
+
+**Checked:** new tests 8 of 8; browser check 18 of 18 on laptop and phone sizes; the made-up school from a student's phone to the teacher's page, finished and
+half done; the two-district emulator suite 5 of 5. **Not tried:** a real server, a real class, a real phone. Whole suites: not run yet on this patch.
+
+Pictures: [`clips/who-finished-teacher.jpg`](clips/who-finished-teacher.jpg), [`clips/who-finished-phone.jpg`](clips/who-finished-phone.jpg).
+
 ## Files, hashes and trees
 
 | Patch | Goes on | sha256 | Tree after it |
 | --- | --- | --- | --- |
 | `01-WATCH-IT.patch` | the base | `622f3752e24438278b4b1a5f745d1ec9847c7b394e8ff70e6826a04d36d33a04` | `43843ec816f1fcd647863755ece8e091fba645d9` |
+| `02-WHO-FINISHED` | `01-WATCH-IT` | `3fbc3fe7625910046251de0a758262a4fcddc3e5bcf0c8762587525b5e7464de` | `9a8e6baf28f661ca79bf5896327ac895817f6499` |
 | `not-applied/MOVING-ON.patch` | the base | `5fb2bafbabc38ac90d1cc87581630749943566e780a453561956c9527f0059b4` | `eada5cfadb34e537aa14fff604c8d80e2a88c9e4` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
 | `not-applied/BOTH-ON.patch` | the base | `921e8aed78ef31c8aa2d9108aac2333cdc791247985849998ef68fbb86906d1e` | `21808b28b1ddadeb0294fdc5bff03ff430afddd0` |

@@ -1,0 +1,1352 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 4e2622d92..a6592acc0 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -172,6 +172,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+ | `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | off | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded, recorded or kept | `notesWatchIt.test.mjs` ("off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it") |
++| `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 686b43b6c..7bfc192fb 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -39,6 +39,7 @@
+ {"key":"55b73262bd64d930","at":"+607","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"56651d05c29be048","at":"+2230","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"65ee4e4bb841f05e","at":"+4181,30","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"664706b5d6f9ece9","at":"+1288,4","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"670365ac5f6401ea","at":"+593,7","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
+@@ -48,6 +49,7 @@
+ {"key":"70e0cea3e1db079c","at":"+11","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"79f5a877d79d0efd","at":"+923,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"7bd442784310d1d3","at":"+108","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"7fcca615e7621d1d","at":"+2243","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"802627a7e01599dd","at":"+1297","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"81623983d5cee8ca","at":"+3681,11","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -74,6 +76,7 @@
+ {"key":"aa5a4250ec78d83d","at":"+606,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+ {"key":"abbd4c47675d0f75","at":"+1681","box":"c","what":"reads the row in the same transaction, only for a replacement question, so the stamp can refuse another district's"},
+ {"key":"b05026c32f94023d","at":"+2297","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): each record once when both places hold it; off, there is one place"},
++{"key":"b21eeb15c14db088","at":"+9","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"b4ffda1cf8ae5250","at":"+634,4","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"ba0fe53d1b139382","at":"+1440,10","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: writes the row, stamped with the district like every other record (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/lib/notesProgressStore.js.json b/docs/plans/switch-ledger/functions/lib/notesProgressStore.js.json
+new file mode 100644
+index 000000000..4ecf28b88
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/notesProgressStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a3634ab07ba9c56c","at":"+1,44 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json b/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
+new file mode 100644
+index 000000000..bccdda76a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"879898cbb75f9366","at":"+1,93 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json b/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json
+new file mode 100644
+index 000000000..c5c808611
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ed5ea3828da914e0","at":"+1,48 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index 43d04a0bb..1358f29da 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"030ae89df18373af","at":"+57,22","box":"b","what":"The two switches, both false, and their readers. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+ {"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
+-{"key":"52403e8fb870d699","at":"+54,10","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"3e1e30e194f802cf","at":"+54,23","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/notes-progress.md b/docs/plans/switch-ledger/notes/notes-progress.md
+new file mode 100644
+index 000000000..99fa690b7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/notes-progress.md
+@@ -0,0 +1,14 @@
++# The teacher sees who finished the notes (lane: moving explanations and guided notes)
++
++Design: `docs/plans/2026-12-22-guided-notes-design.md`, section 6 ("Not graded: you see who finished"). The switch: `NOTES_PROGRESS` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. The server asks `notesProgressOn`; `vite.config.js` defines `globalThis.__NOTES_PROGRESS__`. Both are true only when `CLASSWORK_NOTES` is on too. **Owner-gated:** Q729 (build it) and Q730 (Show me is shown to the teacher; the words on the cards).
++
++Every hunk is box **b**.
++
++- `functions/gradingFunctions.js`: one new callable, `getClassNotesProgress`. Off, it asks a signed-out caller to sign in and refuses everyone else before it reads anything. On, it answers the class's teacher of record, and its district's administrator, and no one else.
++- `functions/lib/notesProgressStore.js` (new): the reads. One query for the class's students, one read for each student's backup. A teacher may not read that backup (`firestore.rules`, unchanged): it holds all of a student's unfinished answers. Only counts leave this file.
++- `functions/shared/classworkNotesProgress.mjs` (new): the counting. For each student: not started, started or finished; how many blanks are filled; how many Show me gave.
++- `functions/shared/classworkNotes.mjs` (new) and `src/platform/notes/classworkNotes.js`: what a card and a saved record are, moved word for word from the browser's module so both sides count a blank one way. The browser's module hands the same names on.
++- `src/components/teacher/NotesProgress.jsx` (new) and `AssignmentHub.jsx`: the panel on the assignment's details page. It asks when the teacher presses the button.
++- `ClassworkNotes.jsx`: "Your teacher can see when you finish."
++
++Nothing is written, graded or sent. No new collection, rule or index. Turning it on: the server's release first, then the website's.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+index 63e0ce5dd..1ed7d79da 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"3192577a2dfedef8","at":"+296","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"4312376b7271fd35","at":"+584,4","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"47b47de4631badfb","at":"+17","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
+ {"key":"4850e1e34a4cf919","at":"+396,2","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"49189bdecf423728","at":"+184,6","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
+@@ -14,7 +15,10 @@
+ {"key":"bb3d724506519b0c","at":"+28","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"c58e49db41290efe","at":"+241","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
+ {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"d9159d5868e8c523","at":"+31,5","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+-{"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
++{"key":"f686007c31caead8","at":"+625,2","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"fe069801c0b3f98d","at":"+1","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/NotesProgress.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NotesProgress.jsx.json
+new file mode 100644
+index 000000000..4c4a0b18f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/NotesProgress.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c92a01b5ac126cb5","at":"+1,64 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+index 9c621d308..e350c7780 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+@@ -1,8 +1,8 @@
+ [
++{"key":"64105e8d1b357f4a","at":"+91,2","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"901f97bcd3e7d0dd","at":"+7","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"98058e42afb1047c","at":"+24,33","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"},
+-{"key":"f3837ef5b3b9b587","at":"+91","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"f677ec7f48162825","at":"+120","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"f895c907d98dc0a4","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
+index 6bf9bb4f5..973fb1a7c 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
++++ b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
+@@ -1,6 +1,11 @@
+ [
+-{"key":"0b4f2e718280364f","at":"+35,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"163db7126b835699","at":"+1,163 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MAX_NOTE_CARDS = 12;"},
+-{"key":"1874c717efbe7ceb","at":"+29,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+-{"key":"4583754229de5729","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"170d9a7aea7eda58","at":"+17,8","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"1f2a215dd6c01af7","at":"+31,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"4583754229de5729","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"4f12605c51aee8b7","at":"+47","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"51feacef673936c0","at":"+26,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"6c0c08d0c9ac782a","at":"+69,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"abfd1b5d75932475","at":"+55,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"b24104e71f525ae8","at":"+28,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
+ ]
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 06d54b0e6..ed1f34c9c 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -6,6 +6,7 @@
+ 
+ const { getFirestore, FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
+ const { getSharedSetting } = require("./lib/sharedSettings");
++const { inAnotherDistrictFor } = require("./lib/districtRead");
+ const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+@@ -105,6 +106,7 @@ const {
+   studentRequiredIndices,
+   workspaceDraftRecovery,
+   writeAdminAudit,
++  validDocumentId,
+ } = require("./functionsCommon");
+ 
+ // Explicit, audited correction workflow. Ordinary support-profile saves never call it.
+@@ -4190,6 +4192,36 @@ exports.listClassTechniqueStages = onCall(withCallerDistrict("listClassTechnique
+   };
+ }));
+ 
++/*
++ * WHO FINISHED THE NOTES, for one assignment and one class the caller teaches.
++ *
++ * A teacher may not read a student's work backup (firestore.rules): it holds
++ * all their unfinished answers. This reads it for them (lib/notesProgressStore.js)
++ * and answers with counts (shared/classworkNotesProgress.mjs): for each student, not started, started
++ * or finished, how many blanks are filled, and how many of those Show me gave.
++ * No word, answer or name. It writes nothing. While NOTES_PROGRESS is off it
++ * refuses (after asking for a sign-in) before it reads anything.
++ */
++exports.getClassNotesProgress = onCall(withCallerDistrict("getClassNotesProgress", async (request) => {
++  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Sign in to see who finished the notes.");
++  const assignmentId = String(request.data?.assignmentId || "").trim();
++  const classId = String(request.data?.classId || "").trim();
++  if (!validDocumentId(assignmentId) || !validDocumentId(classId)) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
++  const { notesProgressOn } = await import("./shared/learningDesignSwitches.mjs");
++  if (!notesProgressOn()) throw new HttpsError("failed-precondition", "Seeing who finished the notes is off.");
++  const { classSnapshot } = await requireClassTeacher(request, classId);
++  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
++  if (inAnotherDistrict(classSnapshot)) throw new HttpsError("not-found", "That class no longer exists.");
++
++  const assignmentSnapshot = await getFirestore().collection("assignments").doc(assignmentId).get();
++  if (!assignmentSnapshot.exists || inAnotherDistrict(assignmentSnapshot)) throw new HttpsError("not-found", "That assignment no longer exists.");
++  const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
++  if (!studentMatchesAssignmentAudience({ assignment, classId })) {
++    throw new HttpsError("failed-precondition", "That assignment is not assigned to this class.");
++  }
++  return require("./lib/notesProgressStore").classNotesProgress(getFirestore(), { assignment, classId, inAnotherDistrict, now: Date.now() });
++}));
++
+ /**
+  * Apply workspace-draft recovery for one assignment and class.
+  *
+diff --git a/functions/lib/notesProgressStore.js b/functions/lib/notesProgressStore.js
+new file mode 100644
+index 000000000..4c8d06e65
+--- /dev/null
++++ b/functions/lib/notesProgressStore.js
+@@ -0,0 +1,44 @@
++"use strict";
++
++/*
++ * WHO FINISHED THE NOTES: THE READS (the counting is shared/classworkNotesProgress.mjs).
++ *
++ * Reads only. Called by getClassNotesProgress (gradingFunctions.js) after it has checked the switch, that the caller
++ * teaches the class (or is its district's administrator), and that the class and the assignment are the caller's
++ * district's. One query for the class's students and one read for each student's backup; both bounded. Of a backup,
++ * only the counts leave this file.
++ */
++const STUDENT_LIMIT = 200;
++const READ_AT_ONCE = 25;
++
++async function classNotesProgress(db, { assignment, classId, inAnotherDistrict, now }) {
++  const [progress, membership, { isMergedStudentRecord }, { workspaceDraftDocumentId }, { DISTRICT_FIELD }] = await Promise.all([
++    import("../shared/classworkNotesProgress.mjs"),
++    import("../shared/rosterMembership.mjs"),
++    import("../shared/studentDistrictId.mjs"),
++    import("../shared/workspaceDraftSchema.mjs"),
++    import("../shared/districtScope.mjs"),
++  ]);
++  const cards = progress.progressCards(assignment);
++  const answer = { assignmentId: assignment.id, classId, generatedAt: now, notes: Boolean(cards), blanks: cards ? progress.blanksOf(cards) : 0, truncated: false, students: [] };
++  if (!cards) return answer;
++
++  const roster = await db.collection("grades").where(...membership.studentsOfClassFilter(classId))
++    .select("status", "mergedInto", DISTRICT_FIELD).limit(STUDENT_LIMIT + 1).get();
++  const studentIds = roster.docs.slice(0, STUDENT_LIMIT)
++    .filter((snapshot) => snapshot.data()?.status !== "disabled" && !isMergedStudentRecord(snapshot.data()) && !inAnotherDistrict(snapshot))
++    .map((snapshot) => snapshot.id);
++  // A backup can be large and only its counts are kept, so a few are held at a time.
++  for (let from = 0; from < studentIds.length; from += READ_AT_ONCE) {
++    const some = studentIds.slice(from, from + READ_AT_ONCE);
++    // eslint-disable-next-line no-await-in-loop
++    const backups = await db.getAll(...some.map((studentId) => db.collection("studentWorkspaceDrafts").doc(workspaceDraftDocumentId({ studentId, assignmentId: assignment.id }))));
++    some.forEach((studentId, at) => {
++      const backup = backups[at].exists && !inAnotherDistrict(backups[at]) ? backups[at].data() : null;
++      answer.students.push({ studentId, ...progress.notesProgress(cards, backup) });
++    });
++  }
++  return { ...answer, truncated: roster.docs.length > STUDENT_LIMIT };
++}
++
++module.exports = { classNotesProgress };
+diff --git a/functions/shared/classworkNotes.mjs b/functions/shared/classworkNotes.mjs
+new file mode 100644
+index 000000000..77abbf21f
+--- /dev/null
++++ b/functions/shared/classworkNotes.mjs
+@@ -0,0 +1,93 @@
++/*
++ * CLASSWORK NOTES: A CARD, AND WHAT A STUDENT HAS FILLED IN ON IT
++ * (docs/plans/2026-12-22-guided-notes-design.md, slice 1).
++ *
++ * The part of the notes the server reads too, so the student's card and the
++ * teacher's "who finished" (classworkNotesProgress.mjs) can never count a
++ * blank two ways. The browser's own part, and what the notes are, is
++ * src/platform/notes/classworkNotes.js, which hands all of this on.
++ */
++export const MAX_NOTE_CARDS = 12;
++const MAX_CARD_LENGTH = 400;
++
++export const clean = (value) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '');
++export const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
++
++/**
++ * What is stored: exactly { on, cards }, whatever it is given. With
++ * NOTES_WATCH_IT on, and only where a card has one, also `watch`: for each card
++ * in order, the id of the lesson question whose moving example it plays, or ''.
++ */
++export const classworkNotesSetting = (value) => {
++  if (globalThis.__NOTES_WATCH_IT__) {
++    const kept = (Array.isArray(value?.cards) ? value.cards : [])
++      .map((card, index) => ({ card: cardText(card), watch: Array.isArray(value.watch) ? clean(value.watch[index]).slice(0, 200) : '' }))
++      .filter(({ card }) => card)
++      .slice(0, MAX_NOTE_CARDS);
++    return {
++      on: value?.on === true && kept.length > 0,
++      cards: kept.map(({ card }) => card),
++      ...(kept.some(({ watch }) => watch) ? { watch: kept.map(({ watch }) => watch) } : {}),
++    };
++  }
++  const cards = (Array.isArray(value?.cards) ? value.cards : []).map(cardText).filter(Boolean).slice(0, MAX_NOTE_CARDS);
++  return { on: value?.on === true && cards.length > 0, cards };
++};
++
++// A name for a card that stays the same while its words do, so a card the
++// teacher adds or moves leaves every other card's filled-in words in place.
++const cardId = (text) => {
++  let hash = 5381;
++  for (const letter of text) hash = ((hash * 33) ^ letter.codePointAt(0)) >>> 0;
++  return `c${hash.toString(36)}`;
++};
++
++export const insideMath = (before) => before.split('$').length % 2 === 0;
++
++/** One line → { id, parts: [text | { blank }], answers, plain }: `plain` is the finished sentence. */
++export const noteCard = (line) => {
++  const text = cardText(line);
++  const answers = [];
++  const parts = [];
++  let from = 0;
++  for (const found of text.matchAll(/\[\[([^[\]]+)\]\]/g)) {
++    const word = clean(found[1]);
++    // A formula is drawn whole, so a word marked inside $...$ is shown, not blanked (and the teacher is told).
++    if (!word || insideMath(text.slice(0, found.index))) continue;
++    if (found.index > from) parts.push(text.slice(from, found.index));
++    parts.push({ blank: answers.length });
++    answers.push(word);
++    from = found.index + found[0].length;
++  }
++  if (from < text.length) parts.push(text.slice(from));
++  parts.forEach((part, index) => { if (typeof part === 'string') parts[index] = part.replace(/\[\[([^[\]]*)\]\]/g, '$1'); });
++  return { id: cardId(text), parts, answers, plain: parts.map((part) => (typeof part === 'string' ? part : answers[part.blank])).join('') };
++};
++
++export const same = (a, b) => a.toLowerCase() === b.toLowerCase();
++
++/** One card for each different line: a line written twice is one card. */
++export const differentCards = (lines) => lines.map(noteCard).filter((card, index, all) => all.findIndex((other) => other.id === card.id) === index);
++
++/* ------------------------------------------------------- what is filled in */
++
++const record = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
++
++/** A saved record as its valid part: { started, filled: { cardId: [word | ''] }, helped: { cardId: [true | false] } }. */
++export const notesRecord = (value) => ({
++  started: record(value).started === true,
++  filled: Object.fromEntries(Object.entries(record(record(value).filled)).filter(([, words]) => Array.isArray(words))),
++  helped: Object.fromEntries(Object.entries(record(record(value).helped)).filter(([, marks]) => Array.isArray(marks))),
++});
++
++/** The words filled in on a card. Only the right word is ever kept, so a finished note is a correct one. */
++export const filledWords = (card, saved) => card.answers.map((answer, index) => {
++  const word = saved.filled[card.id]?.[index];
++  return typeof word === 'string' && same(word, answer) ? answer : '';
++});
++
++// No question has this place in an assignment. The notes' record is kept with
++// the student's drafts for the assignment, and a draft is dated against its own
++// question's submissions: this one has none, so it always comes back.
++export const NOTES_DRAFT_INDEX = 9999;
++export const NOTES_DRAFT_SUFFIX = 'classwork-notes';
+diff --git a/functions/shared/classworkNotesProgress.mjs b/functions/shared/classworkNotesProgress.mjs
+new file mode 100644
+index 000000000..56f2700dd
+--- /dev/null
++++ b/functions/shared/classworkNotesProgress.mjs
+@@ -0,0 +1,48 @@
++/*
++ * WHO FINISHED THE NOTES (NOTES_PROGRESS): the counting behind
++ * getClassNotesProgress (functions/gradingFunctions.js).
++ *
++ * What a student fills in is kept in their own work backup, which holds all
++ * their unfinished answers and which no teacher may read. So the server reads
++ * it, and this answers with counts and nothing else: no word, no answer, no
++ * card, and no line of the backup. Pure, and it touches no grade.
++ */
++import {
++  classworkNotesSetting, differentCards, filledWords, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, notesRecord,
++} from './classworkNotes.mjs';
++import { readWorkspaceDraftEntries } from './workspaceDraftSchema.mjs';
++
++export const NOTES_STATE = Object.freeze({ NOT_STARTED: 'notStarted', STARTED: 'started', FINISHED: 'finished' });
++
++/** The cards a student of this assignment meets today, or null when its notes are off. */
++export const progressCards = (assignment) => {
++  const { on, cards } = classworkNotesSetting(assignment?.classworkNotes);
++  return on ? differentCards(cards) : null;
++};
++
++export const blanksOf = (cards) => cards.reduce((total, card) => total + card.answers.length, 0);
++
++/** The notes' record in a student's backup of this assignment; the newest, if a second was ever saved. */
++const savedNotes = (backup) => {
++  const [newest] = readWorkspaceDraftEntries(backup)
++    .filter((entry) => entry.questionIndex === NOTES_DRAFT_INDEX && entry.key.endsWith(`:student:${NOTES_DRAFT_SUFFIX}`))
++    .sort((a, b) => b.savedAt - a.savedAt);
++  return notesRecord(newest?.value);
++};
++
++/**
++ * One student: { state, filled, shown }. `shown` is how many of the filled
++ * blanks Show me gave. Counted on today's cards: a card the teacher has
++ * reworded is empty again, as it is for the student. Cards with no blank are
++ * finished by going on to Classwork.
++ */
++export const notesProgress = (cards, backup) => {
++  const saved = savedNotes(backup);
++  const words = cards.map((card) => filledWords(card, saved));
++  const filled = words.flat().filter(Boolean).length;
++  const shown = cards.reduce((total, card, at) => total + words[at].filter((word, blank) => word && saved.helped[card.id]?.[blank] === true).length, 0);
++  const blanks = blanksOf(cards);
++  const finished = blanks ? filled === blanks : saved.started;
++  const state = finished ? NOTES_STATE.FINISHED : filled || saved.started ? NOTES_STATE.STARTED : NOTES_STATE.NOT_STARTED;
++  return { state, filled, shown };
++};
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index bd4069cf5..7e41291c9 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -61,6 +61,19 @@ export const CLASSWORK_NOTES = false;
+  */
+ export const NOTES_WATCH_IT = false;
+ 
++/*
++ * NOTES_PROGRESS: the teacher sees who finished the notes, by counts alone
++ * (the server's getClassNotesProgress), and the cards tell the student so. OFF
++ * as shipped, and it means nothing without CLASSWORK_NOTES. The server asks
++ * notesProgressOn; vite.config.js defines globalThis.__NOTES_PROGRESS__ true
++ * only when both are on. Turning it on needs the server's release first, then
++ * the website's. tests/platform/notesProgress.test.mjs holds both states.
++ */
++export const NOTES_PROGRESS = false;
++
++/** For server code and tests (never folded by a build): may a teacher ask who finished the notes? */
++export const notesProgressOn = () => (globalThis.__NOTES_PROGRESS__ ?? (NOTES_PROGRESS && CLASSWORK_NOTES)) === true;
++
+ /*
+  * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
+  * question whose results the teacher still holds waits for the release, then
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index df6094895..27045b8f9 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -1309,7 +1309,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     keyedBy: 'studentId__assignmentId',
+     studentData: ['ids', 'work'],
+     other: '',
+-    readFrom: 'firestore.rules, functions/gradingFunctions.js',
++    readFrom: 'firestore.rules, functions/gradingFunctions.js, functions/lib/notesProgressStore.js (the notes\' counts for the class\'s teacher, behind NOTES_PROGRESS, off as shipped)',
+     confirmed: true,
+   },
+   teacherDirectory: {
+diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
+index f1b8b5eb7..cc06276e0 100644
+--- a/src/components/teacher/AssignmentHub.jsx
++++ b/src/components/teacher/AssignmentHub.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useRef, useState } from 'react';
++import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+ import { assignmentIsForStudent, formatDateTime, getAssignmentLifecycle } from '../../assignmentLifecycle.js';
+ import { studentsInClass } from '../../../functions/shared/classModel.mjs';
+ import { formatStudentLabel } from '../../platform/studentName.js';
+@@ -28,6 +28,11 @@ import RecoveryUpgradeModal from './RecoveryUpgradeModal.jsx';
+ import { otherTeachersClasses } from '../../platform/teacher/teacherScreenClasses.js';
+ import './teacherWorkspace.css';
+ 
++// Who finished the notes (NOTES_PROGRESS), for an assignment that has them.
++const NotesProgress = globalThis.__NOTES_PROGRESS__ ? lazy(() => import('./NotesProgress.jsx').catch(() => ({
++  default: () => <p role="status" className="tw-small tw-muted" style={{ margin: 0 }}>Who finished the notes could not load. Close this page and open it again.</p>,
++}))) : null;
++
+ /*
+  * ONE ASSIGNMENT, FROM ANYWHERE.
+  *
+@@ -576,6 +581,10 @@ export default function AssignmentHub({
+               </section>
+             );
+ 
++            const progressAndNotes = globalThis.__NOTES_PROGRESS__ && classContext && assignment.classworkNotes?.on === true
++              ? <>{progressSection}<Suspense fallback={null}><NotesProgress key={`${assignment.id}|${classContext.classId}`} assignmentId={assignment.id} classId={classContext.classId} classLabel={classLabel} roster={roster} nameOf={nameOf} /></Suspense></>
++              : progressSection;
++
+             const gradeRecordsById = hasGradeRecords
+               ? Object.fromEntries(roster.map((student) => [student.id, student]))
+               : fetched?.students
+@@ -613,8 +622,8 @@ export default function AssignmentHub({
+             // Recovery follows the core layers and Supports: it never changes
+             // what the hub leads with.
+             return pastLesson
+-              ? <>{progressSection}{liveSection}{controls}{supportsSection}{recoverySection}</>
+-              : <>{controls}{liveSection}{progressSection}{supportsSection}{recoverySection}</>;
++              ? <>{progressAndNotes}{liveSection}{controls}{supportsSection}{recoverySection}</>
++              : <>{controls}{liveSection}{progressAndNotes}{supportsSection}{recoverySection}</>;
+           })()}
+         </div>
+       </Dialog>
+diff --git a/src/components/teacher/NotesProgress.jsx b/src/components/teacher/NotesProgress.jsx
+new file mode 100644
+index 000000000..d7f9d0118
+--- /dev/null
++++ b/src/components/teacher/NotesProgress.jsx
+@@ -0,0 +1,64 @@
++import { useState } from 'react';
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../../firebase.js';
++
++/*
++ * WHO FINISHED THE NOTES, on an assignment's details page, for one class.
++ *
++ * Drawn only in a build with NOTES_PROGRESS on, and only for an assignment
++ * whose notes are on (AssignmentHub.jsx). It asks when the teacher presses the
++ * button, never on its own: the counts are the server's
++ * (getClassNotesProgress), and no word a student filled in comes with them.
++ * Not a grade, and nothing here writes.
++ */
++const askServer = (data) => httpsCallable(functions, 'getClassNotesProgress')(data).then((response) => response.data);
++
++// Who has not started comes first: they are who the teacher is looking for.
++const ORDER = ['notStarted', 'started', 'finished'];
++const times = (count) => (count === 1 ? 'once' : `${count} times`);
++const stateWords = (row, blanks) => (row.state === 'finished' ? 'Finished' : row.state === 'started' ? (blanks ? `Started · ${row.filled} of ${blanks} blanks` : 'Started') : 'Not started yet');
++
++export default function NotesProgress({ assignmentId, classId, classLabel, roster, nameOf, load = askServer }) {
++  const [state, setState] = useState({ loading: false, report: null, error: '' });
++  const { loading, report, error } = state;
++  const ask = () => {
++    if (loading) return;
++    setState({ loading: true, report, error: '' });
++    load({ assignmentId, classId })
++      .then((next) => setState({ loading: false, report: next, error: '' }))
++      .catch((failure) => setState({ loading: false, report, error: String(failure?.message || 'Try again.') }));
++  };
++  const place = new Map(roster.map((student, index) => [student.id, index]));
++  const named = new Map(roster.map((student) => [student.id, nameOf(student)]));
++  const rows = [...(report?.students || [])].sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state)
++    || (place.get(a.studentId) ?? roster.length) - (place.get(b.studentId) ?? roster.length));
++  const count = (which) => rows.filter((row) => row.state === which).length;
++  return (
++    <section className="tw-stack" style={{ gap: 8 }} aria-labelledby="assignment-hub-notes" data-notes-progress="">
++      <h3 id="assignment-hub-notes" className="tw-card__title">Notes <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>not graded</span></h3>
++      <p role="status" data-notes-progress-line="" style={{ margin: 0, fontWeight: 700 }}>
++        {!report ? '' : !report.notes ? 'This assignment has no notes now.' : !rows.length ? `${classLabel} has no students.`
++          : `${count('finished')} of ${rows.length} finished. ${count('started')} started. ${count('notStarted')} not started yet.`}
++      </p>
++      {rows.length > 0 && (
++        <ul data-notes-progress-list="" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
++          {rows.map((row) => (
++            <li key={row.studentId} data-notes-progress-state={row.state} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '2px 12px' }}>
++              <span style={{ overflowWrap: 'anywhere' }}>{named.get(row.studentId) || 'A student not on this list yet'}</span>
++              <span className="tw-small tw-muted">{stateWords(row, report.blanks)}{row.shown > 0 ? ` · used Show me ${times(row.shown)}` : ''}</span>
++            </li>
++          ))}
++        </ul>
++      )}
++      {report?.truncated && <p className="tw-small" style={{ margin: 0 }}>This class has more students than one count covers. Some are not shown.</p>}
++      {error && <p role="alert" className="tw-small" style={{ margin: 0 }}>Could not load the notes: {error}</p>}
++      <div className="tw-row">
++        {/* Not `disabled` while loading: a disabled button drops the keyboard's focus to the page. */}
++        <button type="button" className="tw-btn tw-btn--sm" data-notes-progress-ask="" aria-disabled={loading} aria-busy={loading} onClick={ask}>
++          {loading ? 'Loading…' : report ? 'Refresh' : 'See who finished the notes'}
++        </button>
++        {report && <span className="tw-small tw-muted">As of {new Date(report.generatedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}, from work that has reached MathMaster. A student who only read the cards shows as not started.</span>}
++      </div>
++    </section>
++  );
++}
+diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
+index d3c86bfe8..87920bb62 100644
+--- a/src/platform/notes/ClassworkNotes.jsx
++++ b/src/platform/notes/ClassworkNotes.jsx
+@@ -88,6 +88,7 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
+   return (
+     <section data-classwork-notes="" aria-label="Notes" style={{ display: 'grid', gap: 14, minWidth: 0, textAlign: 'left' }}>
+       <p ref={cardRef} tabIndex={-1} data-notes-place="" style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Notes · {at + 1} of {cards.length}</p>
++      {globalThis.__NOTES_PROGRESS__ ? <p data-notes-seen="" style={{ margin: 0, lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>Your teacher can see when you finish.</p> : null}
+       <Card {...(globalThis.__NOTES_WATCH_IT__ ? { key: card.id, question: watchedQuestion(watch, lines, card), watch, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
+         <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
+           {card.parts.map((part, index) => {
+diff --git a/src/platform/notes/classworkNotes.js b/src/platform/notes/classworkNotes.js
+index 4ddec8d65..99f58ec2e 100644
+--- a/src/platform/notes/classworkNotes.js
++++ b/src/platform/notes/classworkNotes.js
+@@ -14,70 +14,21 @@
+  * the lesson's own and are not an answer key: notes are never graded, and Show
+  * me gives any of them.
+  */
+-export const MAX_NOTE_CARDS = 12;
++import {
++  cardText, clean, classworkNotesSetting, differentCards, filledWords, insideMath, MAX_NOTE_CARDS, noteCard, same,
++} from '../../../functions/shared/classworkNotes.mjs';
++
++export {
++  classworkNotesSetting, filledWords, MAX_NOTE_CARDS, noteCard, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, notesRecord,
++} from '../../../functions/shared/classworkNotes.mjs';
++
+ export const MAX_NOTE_BLANKS = 4;
+ export const MAX_NOTE_WORDS = 25;
+-const MAX_CARD_LENGTH = 400;
+ const BANK_WORDS = 4;
+ 
+-const clean = (value) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '');
+-const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
+-
+ /** The teacher's lines, one card each; empty lines are not cards. */
+ export const noteLines = (text) => String(text ?? '').split('\n').map(cardText).filter(Boolean).slice(0, MAX_NOTE_CARDS);
+ 
+-/**
+- * What is stored: exactly { on, cards }, whatever it is given. With
+- * NOTES_WATCH_IT on, and only where a card has one, also `watch`: for each card
+- * in order, the id of the lesson question whose moving example it plays, or ''.
+- */
+-export const classworkNotesSetting = (value) => {
+-  if (globalThis.__NOTES_WATCH_IT__) {
+-    const kept = (Array.isArray(value?.cards) ? value.cards : [])
+-      .map((card, index) => ({ card: cardText(card), watch: Array.isArray(value.watch) ? clean(value.watch[index]).slice(0, 200) : '' }))
+-      .filter(({ card }) => card)
+-      .slice(0, MAX_NOTE_CARDS);
+-    return {
+-      on: value?.on === true && kept.length > 0,
+-      cards: kept.map(({ card }) => card),
+-      ...(kept.some(({ watch }) => watch) ? { watch: kept.map(({ watch }) => watch) } : {}),
+-    };
+-  }
+-  const cards = (Array.isArray(value?.cards) ? value.cards : []).map(cardText).filter(Boolean).slice(0, MAX_NOTE_CARDS);
+-  return { on: value?.on === true && cards.length > 0, cards };
+-};
+-
+-// A name for a card that stays the same while its words do, so a card the
+-// teacher adds or moves leaves every other card's filled-in words in place.
+-const cardId = (text) => {
+-  let hash = 5381;
+-  for (const letter of text) hash = ((hash * 33) ^ letter.codePointAt(0)) >>> 0;
+-  return `c${hash.toString(36)}`;
+-};
+-
+-const insideMath = (before) => before.split('$').length % 2 === 0;
+-
+-/** One line → { id, parts: [text | { blank }], answers, plain }: `plain` is the finished sentence. */
+-export const noteCard = (line) => {
+-  const text = cardText(line);
+-  const answers = [];
+-  const parts = [];
+-  let from = 0;
+-  for (const found of text.matchAll(/\[\[([^[\]]+)\]\]/g)) {
+-    const word = clean(found[1]);
+-    // A formula is drawn whole, so a word marked inside $...$ is shown, not blanked (and the teacher is told).
+-    if (!word || insideMath(text.slice(0, found.index))) continue;
+-    if (found.index > from) parts.push(text.slice(from, found.index));
+-    parts.push({ blank: answers.length });
+-    answers.push(word);
+-    from = found.index + found[0].length;
+-  }
+-  if (from < text.length) parts.push(text.slice(from));
+-  parts.forEach((part, index) => { if (typeof part === 'string') parts[index] = part.replace(/\[\[([^[\]]*)\]\]/g, '$1'); });
+-  return { id: cardId(text), parts, answers, plain: parts.map((part) => (typeof part === 'string' ? part : answers[part.blank])).join('') };
+-};
+-
+-const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+ const different = (words) => words.filter((word, index) => words.findIndex((other) => same(other, word)) === index);
+ 
+ /**
+@@ -93,7 +44,7 @@ export const watchAfterEdit = (before, watch, after) => after.map((line, index)
+ 
+ /** The cards, each with its word bank: its own words and a few of the other cards', in alphabetical order. */
+ export const noteCards = (lines) => {
+-  const cards = lines.map(noteCard).filter((card, index, all) => all.findIndex((other) => other.id === card.id) === index);
++  const cards = differentCards(lines);
+   const all = cards.flatMap((card) => card.answers);
+   return cards.map((card) => {
+     const own = different(card.answers);
+@@ -102,23 +53,6 @@ export const noteCards = (lines) => {
+   });
+ };
+ 
+-/* ------------------------------------------------------- what is filled in */
+-
+-const record = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+-
+-/** A saved record as its valid part: { started, filled: { cardId: [word | ''] }, helped: { cardId: [true | false] } }. */
+-export const notesRecord = (value) => ({
+-  started: record(value).started === true,
+-  filled: Object.fromEntries(Object.entries(record(record(value).filled)).filter(([, words]) => Array.isArray(words))),
+-  helped: Object.fromEntries(Object.entries(record(record(value).helped)).filter(([, marks]) => Array.isArray(marks))),
+-});
+-
+-/** The words filled in on a card. Only the right word is ever kept, so a finished note is a correct one. */
+-export const filledWords = (card, saved) => card.answers.map((answer, index) => {
+-  const word = saved.filled[card.id]?.[index];
+-  return typeof word === 'string' && same(word, answer) ? answer : '';
+-});
+-
+ /** The record with one more word in its place, or null when it is not the word for that blank. */
+ export const placeWord = (saved, card, blank, word, { shown = false } = {}) => {
+   if (!card.answers[blank] || !same(clean(word), card.answers[blank])) return null;
+@@ -133,12 +67,6 @@ export const blanksLeft = (cards, saved) => cards.reduce((left, card) => left +
+ /* -------------------------------------------------------- where they show */
+ 
+ const WORKING_ROLES = ['classwork', 'practice'];
+-// No question has this place in an assignment. The notes' record is kept with
+-// the student's drafts for the assignment, and a draft is dated against its own
+-// question's submissions: this one has none, so it always comes back.
+-export const NOTES_DRAFT_INDEX = 9999;
+-export const NOTES_DRAFT_SUFFIX = 'classwork-notes';
+-
+ /**
+  * The lines to show with a question, or null. Both the section's own role and
+  * the role it runs as must be Classwork or Practice, so a DOL, quiz or test
+diff --git a/tests/browser/notesProgress.html b/tests/browser/notesProgress.html
+new file mode 100644
+index 000000000..e091b98df
+--- /dev/null
++++ b/tests/browser/notesProgress.html
+@@ -0,0 +1,5 @@
++<!doctype html>
++<html lang="en">
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Who finished the notes</title></head>
++  <body><div id="root"></div><script type="module" src="./notesProgressMain.jsx"></script></body>
++</html>
+diff --git a/tests/browser/notesProgress.mjs b/tests/browser/notesProgress.mjs
+new file mode 100644
+index 000000000..3fc8526f2
+--- /dev/null
++++ b/tests/browser/notesProgress.mjs
+@@ -0,0 +1,62 @@
++/*
++ * WHO FINISHED THE NOTES, in a real browser (notesProgressMain.jsx): laptop and phone, by keyboard alone.
++ *
++ *   npx vite --config tests/browser/notesWatchIt.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort &
++ *   node tests/browser/notesProgress.mjs
++ */
++import assert from 'node:assert/strict';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
++const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
++let passed = 0;
++const check = (what, name) => { assert.ok(what, name); passed += 1; console.log(`ok ${name}`); };
++
++try {
++  for (const [width, height, device] of [[1366, 768, 'laptop'], [360, 740, 'phone']]) {
++    const open = async (query = '') => {
++      const page = await browser.newPage({ viewport: { width, height } });
++      page.on('pageerror', (error) => { throw error; });
++      await page.goto(`${origin}/tests/browser/notesProgress.html${query}`, { waitUntil: 'networkidle' });
++      await page.locator('[data-notes-progress]').waitFor();
++      return page;
++    };
++    const line = (page) => page.locator('[data-notes-progress-line]').innerText();
++    const at = (name) => `${device}: ${name}`;
++
++    let page = await open();
++    check(await page.evaluate(() => window.__asked) === undefined, at('nothing is asked until the teacher presses the button'));
++    await page.keyboard.press('Tab');
++    await page.keyboard.press('Enter');
++    await page.locator('[data-notes-progress-list]').waitFor();
++    check(await line(page) === '1 of 5 finished. 1 started. 3 not started yet.', at('the counts, in one line'));
++    const rows = (await page.locator('[data-notes-progress-list] li').allInnerTexts()).map((row) => row.replace(/\s*\n\s*/g, ': '));
++    assert.deepEqual(rows, [
++      'Reyes-Holt, Caspian Alexander-Montgomery: Not started yet', 'Tran, Anneliese: Not started yet', 'A student not on this list yet: Not started yet',
++      'Farrow, Ximena: Started · 2 of 3 blanks', 'Lindqvist, Tobiah: Finished · used Show me once',
++    ]);
++    check(true, at('who has not started comes first, and Show me is said'));
++    check(await page.evaluate(() => document.activeElement?.innerText) === 'Refresh', at('focus stays on the button'));
++    await page.keyboard.press('Enter');
++    await page.getByText('2 of 5 finished. 0 started. 3 not started yet.').waitFor();
++    check(true, at('Refresh asks again'));
++    check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), at('nothing scrolls sideways'));
++    await page.close();
++
++    page = await open('?fail=1');
++    await page.locator('[data-notes-progress-ask]').click();
++    await page.getByRole('alert').waitFor();
++    check(/could not be reached/.test(await page.getByRole('alert').innerText()), at('a failure is said'));
++    await page.locator('[data-notes-progress-ask]').click();
++    await page.locator('[data-notes-progress-list]').waitFor();
++    check(await page.getByRole('alert').count() === 0, at('and the same button tries again'));
++    await page.close();
++
++    page = await open('?none=1');
++    await page.locator('[data-notes-progress-ask]').click();
++    await page.getByText('This assignment has no notes now.').waitFor();
++    check(await page.locator('[data-notes-progress-list]').count() === 0, at('notes turned off since: nobody is listed'));
++    await page.close();
++  }
++  console.log(`\nAll ${passed} passed.`);
++} finally { await browser.close(); }
+diff --git a/tests/browser/notesProgressMain.jsx b/tests/browser/notesProgressMain.jsx
+new file mode 100644
+index 000000000..4fe429914
+--- /dev/null
++++ b/tests/browser/notesProgressMain.jsx
+@@ -0,0 +1,46 @@
++// WHO FINISHED THE NOTES, the panel mounted alone. Driven by tests/browser/notesProgress.mjs.
++//
++// The server is not called: `load` answers as getClassNotesProgress does, counted by the same pure module
++// (functions/shared/classworkNotesProgress.mjs) over backups made by the code that makes them. Everyone is made up.
++//   ?fail=1   the first ask fails      ?none=1   the notes were turned off since
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import NotesProgress from '../../src/components/teacher/NotesProgress.jsx';
++import { blanksOf, notesProgress, progressCards } from '../../functions/shared/classworkNotesProgress.mjs';
++import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument } from '../../functions/shared/workspaceDraftSchema.mjs';
++import { NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, notesRecord, placeWord } from '../../src/platform/notes/classworkNotes.js';
++import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
++import '../../src/index.css';
++import '../../src/App.css';
++import '../../src/components/teacher/teacherWorkspace.css';
++
++const params = new URLSearchParams(window.location.search);
++const cards = progressCards({ classworkNotes: { on: true, cards: ['An [[equation]] shows that two [[expressions]] are equal.', 'To undo adding, [[subtract]].'] } });
++const roster = [['s1', 'Lindqvist, Tobiah'], ['s2', 'Farrow, Ximena'], ['s3', 'Reyes-Holt, Caspian Alexander-Montgomery'], ['s4', 'Tran, Anneliese']].map(([id, name]) => ({ id, name }));
++const backup = (studentId, words, shownLast) => {
++  let saved = notesRecord({ started: true });
++  let put = 0;
++  cards.forEach((card) => card.answers.forEach((word, blank) => {
++    if (put < words) saved = placeWord(saved, card, blank, word, { shown: shownLast && put === words - 1 });
++    put += 1;
++  }));
++  const key = `${buildQuestionDraftKey({ studentId, assignmentId: 'a', questionIndex: NOTES_DRAFT_INDEX })}:${NOTES_DRAFT_SUFFIX}`;
++  return mergeWorkspaceDraftDocument({ patch: buildWorkspaceDraftPatch({ studentId, assignmentId: 'a', entries: [{ key, value: saved, savedAt: 1, questionIndex: NOTES_DRAFT_INDEX, variantIndex: 0 }] }) });
++};
++let asked = 0;
++const load = () => new Promise((resolve, reject) => setTimeout(() => {
++  asked += 1;
++  window.__asked = asked;
++  if (params.get('fail') && asked === 1) { reject(new Error('The server could not be reached.')); return; }
++  const answer = { assignmentId: 'a', classId: 'c', generatedAt: Date.now(), truncated: false };
++  if (params.get('none')) { resolve({ ...answer, notes: false, blanks: 0, students: [] }); return; }
++  const backups = { s1: backup('s1', 3, true), s2: backup('s2', asked > 1 ? 3 : 2, false), s4: null };
++  // s9 joined the class after this page was opened.
++  resolve({ ...answer, notes: true, blanks: blanksOf(cards), students: ['s1', 's2', 's3', 's4', 's9'].map((studentId) => ({ studentId, ...notesProgress(cards, backups[studentId]) })) });
++}, 150));
++
++createRoot(document.getElementById('root')).render(
++  <main style={{ padding: 16, maxWidth: 640, margin: '0 auto' }}>
++    <NotesProgress assignmentId="a" classId="c" classLabel="Algebra I, Period 1" roster={roster} nameOf={(student) => student.name} load={load} />
++  </main>,
++);
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 268f15e95..8c3ad608f 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -3512,6 +3512,59 @@
+       },
+       "class": "onlyAdministrator"
+     },
++    "getClassNotesProgress": {
++      "module": "gradingFunctions.js",
++      "takes": [
++        "assignmentId",
++        "classId"
++      ],
++      "teacher": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "student": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "administrator": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerTeacher": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerStudent": {
++        "outcome": "refused: failed-precondition",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "class": "refusedToAll"
++    },
+     "listClassTechniqueStages": {
+       "module": "gradingFunctions.js",
+       "takes": [
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 302a6591d..284dd4254 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -552,6 +552,7 @@ export const CALLABLES = Object.freeze({
+   resolveStudentPersistenceHold: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentId', 'classId'], data: (A) => ({ studentId: A.student, assignmentId: A.assignment, classId: A.class, reason: 'Lost device', acknowledgedWorked: 2, acknowledgedCanonicalAttempted: 0 }) }) },
+   sweepStudentResponseCheckpoints: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
+   getStudentPersistenceRecoveryReport: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
++  getClassNotesProgress: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'Refused to everyone while NOTES_PROGRESS is off (as shipped), before it reads anything.' }) },
+   listClassTechniqueStages: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'Refused to everyone while CALCULATOR_TECHNIQUES is off (as shipped), before it reads anything.' }) },
+   applyWorkspaceDraftRecovery: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'A dry run (the default): it reports what it would recover and writes nothing.' }) },
+   reviewLateAnswers: { module: 'gradingFunctions.js', ...drive({ takes: ['classIds', 'studentIds'], data: (A) => ({ action: 'list', classIds: [A.class], studentIds: [A.student] }), note: 'The list; deciding needs an answer that arrived late (callableBoundaries/lateArrivals.test.mjs).' }) },
+diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+index 1b1db922a..3ee85df14 100644
+--- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
++++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+@@ -2815,6 +2815,60 @@
+         }
+       }
+     },
++    "getClassNotesProgress": {
++      "module": "gradingFunctions.js",
++      "audience": "no one reached",
++      "refused": {
++        "signedOut": {
++          "outcome": "refused: unauthenticated",
++          "kind": "signedOut",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "teacher": {
++          "outcome": "refused: failed-precondition",
++          "kind": "relationship",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "student": {
++          "outcome": "refused: failed-precondition",
++          "kind": "relationship",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "administrator": {
++          "outcome": "refused: failed-precondition",
++          "kind": "relationship",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "ownerTeacher": {
++          "outcome": "refused: failed-precondition",
++          "kind": "relationship",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "ownerStudent": {
++          "outcome": "refused: failed-precondition",
++          "kind": "relationship",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        }
++      }
++    },
+     "listClassTechniqueStages": {
+       "module": "gradingFunctions.js",
+       "audience": "no one reached",
+diff --git a/tests/platform/classworkNotes.test.mjs b/tests/platform/classworkNotes.test.mjs
+index e5d862d2e..11b6a6145 100644
+--- a/tests/platform/classworkNotes.test.mjs
++++ b/tests/platform/classworkNotes.test.mjs
+@@ -87,15 +87,16 @@ test('cards from the tips a lesson already has: the sentence that says the tip\'
+ });
+ 
+ test('no grade, attempt, progress or mastery can move: a note is no question and calls nothing that records work', () => {
+-  const files = ['src/platform/notes/classworkNotes.js', 'src/platform/notes/ClassworkNotes.jsx', 'src/platform/notes/ClassworkNotesOpening.jsx'];
++  const files = ['functions/shared/classworkNotes.mjs', 'src/platform/notes/classworkNotes.js', 'src/platform/notes/ClassworkNotes.jsx', 'src/platform/notes/ClassworkNotesOpening.jsx'];
+   const imports = files.flatMap((file) => [...read(file).matchAll(/(?:from|import\()\s*'([^']+)'/g)].map((match) => match[1]));
+   assert.deepEqual([...new Set(imports)].sort(), [
++    '../../../functions/shared/classworkNotes.mjs',
+     '../../components/common/MathText.jsx', '../../questionDraftStorage.js', '../../studentSupport.js', '../../ui/srOnly.js', '../../useLocalDraftState.js',
+     '../language/speechText.js', '../persistence/checkedQuestionDraft.js', '../supports/SupportedText.jsx', './ClassworkNotes.jsx', './NotesWatch.jsx', './classworkNotes.js', 'react',
+   ], 'a new import has to be read here first');
+   for (const file of files) assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onResponseCheckpoint|firebase|fetch\(/, file);
+   // Start Classwork takes the cards off the page with the same press: a state change could not save it any more.
+-  assert.match(read(files[1]), /start: \(\) => writeQuestionDraft\(draftKey, \{ \.\.\.saved, started: true \}, \{ edit: true \}\)/);
++  assert.match(read(files[2]), /start: \(\) => writeQuestionDraft\(draftKey, \{ \.\.\.saved, started: true \}, \{ edit: true \}\)/);
+   // The engine hands the notes the question to draw after them, and none of the question's callbacks.
+   const engine = executableSource(read('src/QuestionEngine.jsx'));
+   const gate = executableSource(read('src/QuestionEngineGate.jsx'));
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 4c427c98b..182c9734d 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -94,9 +94,9 @@ export const WRAPPED = Object.freeze([
+   'queueClassroomGradeCheckpoints', 'queueReleasedAssessmentGrades', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
+   'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf', 'syncGradeToClassroom',
+   'updateAssignmentClassroomPublications',
+-  // functions/gradingFunctions.js: forty-two callables, the section-close and release triggers and two scheduled jobs.
++  // functions/gradingFunctions.js: forty-three callables, the section-close and release triggers and two scheduled jobs.
+   'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery', 'confirmGradeTransferUploaded', 'countReleasedResults', 'expediteCheckpointsOnSectionClose',
+-  'familyOutreach', 'finalizeStudentResponseCheckpoints', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport',
++  'familyOutreach', 'finalizeStudentResponseCheckpoints', 'getClassNotesProgress', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport',
+   'getStudentTeamsGrades', 'getTeamsSyncMirror', 'getTeamsSyncState', 'ingestStudentSubmissions', 'inspectStudentResponse',
+   'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
+   'overrideStudentResponseGrade', 'persistGradeTransferSnapshot', 'postTeamsReportCards', 'publishTeamsSyncTargets', 'publishTeamsSyncTargetsOnSchedule',
+@@ -192,7 +192,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 259, wrapped: 259 },
++    callable: { functions: 260, wrapped: 260 },
+     event: { functions: 11, wrapped: 10 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtWrappedGrading.test.mjs b/tests/platform/districtWrappedGrading.test.mjs
+index 717746f8d..c9bf3a910 100644
+--- a/tests/platform/districtWrappedGrading.test.mjs
++++ b/tests/platform/districtWrappedGrading.test.mjs
+@@ -123,6 +123,8 @@ const TABLES = {
+   applyWorkspaceDraftRecovery: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
+   reviewLateAnswers: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
+   // With CALCULATOR_TECHNIQUES on (SWITCHED_ON below): the class's teacher and the root administrator are answered.
++  // With NOTES_PROGRESS on (SWITCHED_ON below): the same.
++  getClassNotesProgress: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U I I I I I I I I I I' },
+   listClassTechniqueStages: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U I I I I I I I I I I' },
+   listGradeTransferState: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U P P A A A A A A P P' },
+   persistGradeTransferSnapshot: { 'its own input': 'U P P A P A P A P P P', 'no input': 'U P P I I I I I I P P' },
+@@ -158,7 +160,7 @@ const GRADING_CALLABLES = Object.keys(CALLABLES).filter((name) => CALLABLES[name
+ // as shipped (functions/shared/learningDesignSwitches.mjs). Its table is proved
+ // with the switch on, around its own calls only, so the proof covers what it
+ // does for each caller; the test after this one proves it as shipped.
+-const SWITCHED_ON = Object.freeze({ listClassTechniqueStages: '__CALCULATOR_TECHNIQUES__' });
++const SWITCHED_ON = Object.freeze({ getClassNotesProgress: '__NOTES_PROGRESS__', listClassTechniqueStages: '__CALCULATOR_TECHNIQUES__' });
+ const withSwitchOn = async (name, run) => {
+   const flag = SWITCHED_ON[name];
+   if (!flag) return run();
+@@ -191,8 +193,8 @@ expectFromRecordsFindings({
+   'publishTeamsSyncTargetsOnSchedule, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+ });
+ 
+-test('gradingFunctions: the forty-three callables, wrapped, behave exactly as before', async () => {
+-  assert.equal(GRADING_CALLABLES.length, 43);
++test('gradingFunctions: the forty-four callables, wrapped, behave exactly as before', async () => {
++  assert.equal(GRADING_CALLABLES.length, 44);
+   const tables = {};
+   for (const name of GRADING_CALLABLES) {
+     const inputs = inputsOf(name) ?? OWN_INPUTS[name];
+@@ -203,16 +205,15 @@ test('gradingFunctions: the forty-three callables, wrapped, behave exactly as be
+     tables[name] = tableOf(inputs, await withSwitchOn(name, () => proveIdentical(GRADING, name, inputs, () => documentDb(seed), { extraCallers: STUDENTS })), STUDENTS);
+   }
+   if (process.env.PRINT_TABLES) console.log(JSON.stringify(tables));
+-  assert.equal(Object.keys(tables).length, 43);
++  assert.equal(Object.keys(tables).length, 44);
+   assert.deepEqual(tables, TABLES);
+   // Every callable but requestMyTeamsSend answered its own caller here (that one is driven below).
+   GRADING_CALLABLES.filter((name) => name !== 'requestMyTeamsSend')
+     .forEach((name) => assert.ok(Object.values(tables[name]).some((row) => row.includes('A')), `${name} answered some caller`));
+ });
+ 
+-test('listClassTechniqueStages, as shipped (switch off): wrapped as before, and it answers no caller', async () => {
+-  assert.notEqual(globalThis.__CALCULATOR_TECHNIQUES__, true);
+-  const name = 'listClassTechniqueStages';
++for (const [name, flag] of Object.entries(SWITCHED_ON)) test(`${name}, as shipped (switch off): wrapped as before, and it answers no caller`, async () => {
++  assert.notEqual(globalThis[flag], true);
+   const seed = await prepared(name);
+   const table = tableOf(inputsOf(name), await proveIdentical(GRADING, name, inputsOf(name), () => documentDb(seed), { extraCallers: STUDENTS }), STUDENTS);
+   assert.deepEqual(table, { 'its own input': 'U F F F F F F F F F F', 'no input': 'U I I I I I I I I I I' });
+@@ -473,12 +474,12 @@ test('gradingFunctions: which functions reached a write in this proof, and why t
+   // outlook, a student's grades as the teacher views them, and the student's
+   // own; the student's own extensions).
+   const READS = [
+-    'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport', 'getStudentTeamsGrades', 'getTeamsSyncMirror',
++    'getClassNotesProgress', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport', 'getStudentTeamsGrades', 'getTeamsSyncMirror',
+     'getTeamsSyncState', 'inspectStudentResponse', 'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadStudentCaseEvidence',
+   ];
+   if (process.env.PRINT_TABLES) console.log(JSON.stringify({ ran: [...RAN].sort(), wrote: [...WROTE].sort() }));
+   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS].sort());
+-  assert.equal(RAN.size, 46);
++  assert.equal(RAN.size, 47);
+ });
+ 
+ test('gradingFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+@@ -492,6 +493,9 @@ test('gradingFunctions as shipped (R2 on), one district: every case above answer
+     'ingestStudentSubmissions its own input, student of the class, unknown district': ['answer', 'database', 'log', 'requests', 'touches'],
+     'recordClosedPractice its own input, student of the class, unknown district': ['answer', 'database', 'touches'],
+     'loadMyReviewWork its own input, student of the class, unknown district': ['answer', 'database', 'touches'],
++    // It checks the class and the assignment against the caller's district (lib/districtRead.js), so it refuses these two.
++    'getClassNotesProgress its own input, teacher, unknown district': ['answer', 'requests', 'touches'],
++    'getClassNotesProgress its own input, root administrator, unknown district': ['answer', 'requests', 'touches'],
+     'expediteCheckpointsOnSectionClose, the backfill stamps it (another district)': ['log', 'requests'],
+     'expediteCheckpointsOnSectionClose, the backfill stamps it (another district) (observed)': ['log', 'requests'],
+     'expediteCheckpointsOnSectionClose, stamped again, this district to another': ['log', 'requests'],
+diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
+index 621aa00d7..5ca512317 100644
+--- a/tests/platform/gradesIndexExemptions.test.mjs
++++ b/tests/platform/gradesIndexExemptions.test.mjs
+@@ -127,6 +127,7 @@ const SHARED_FILTER_CALL_SITES = [
+   { file: 'functions/accountsFunctions.js', clause: 'where(...studentsOfClassFilter(entry.id))' },
+   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+   { file: 'functions/lib/goalEvidenceStore.js', clause: 'where(...membership.studentsOfClassFilter(classId))' },
++  { file: 'functions/lib/notesProgressStore.js', clause: 'where(...membership.studentsOfClassFilter(classId))' },
+   { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
+   { file: 'functions/testCycleFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+ ];
+diff --git a/tests/platform/notesProgress.test.mjs b/tests/platform/notesProgress.test.mjs
+new file mode 100644
+index 000000000..3ba82d9bf
+--- /dev/null
++++ b/tests/platform/notesProgress.test.mjs
+@@ -0,0 +1,184 @@
++// WHO FINISHED THE NOTES (NOTES_PROGRESS): the switch, the counting, and
++// getClassNotesProgress run on the server's own code: whom it refuses, whom it
++// counts, and that no word a student filled in, and no line of their backup,
++// ever comes back. As shipped it refuses everyone (districtWrappedGrading.test.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
++import { CALLERS, CURRENT, OTHER_TEACHER, TEACHER, modulesOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
++import { A, isolationWorld } from '../integration/callableIsolation/callableIsolationWorld.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { CLASSWORK_NOTES, NOTES_PROGRESS, notesProgressOn } from '../../functions/shared/learningDesignSwitches.mjs';
++import { notesProgress, progressCards } from '../../functions/shared/classworkNotesProgress.mjs';
++import { NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, noteCards, notesRecord, placeWord } from '../../src/platform/notes/classworkNotes.js';
++import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
++import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument, workspaceDraftDocumentId } from '../../functions/shared/workspaceDraftSchema.mjs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const LINES = ['An [[equation]] shows that two [[expressions]] are equal.', 'To undo adding, [[subtract]] the same number from both sides.'];
++const NOTES = { on: true, cards: LINES };
++const cards = noteCards(LINES);
++
++/** A student's backup, made by the code that makes it: their notes, and an unfinished answer beside them. */
++const SECRET = 'my private unfinished answer 73';
++const backupOf = (studentId, record, assignmentId = A.assignment) => {
++  const key = (questionIndex) => buildQuestionDraftKey({ studentId, assignmentId, questionIndex });
++  return mergeWorkspaceDraftDocument({ patch: buildWorkspaceDraftPatch({
++    studentId, assignmentId, classId: A.class,
++    entries: [
++      { key: `${key(0)}:answer`, value: SECRET, savedAt: 5, questionIndex: 0, variantIndex: 0 },
++      { key: `${key(NOTES_DRAFT_INDEX)}:${NOTES_DRAFT_SUFFIX}`, value: record, savedAt: 6, questionIndex: NOTES_DRAFT_INDEX, variantIndex: 0 },
++    ],
++  }) });
++};
++const place = (saved, card, blank, shown = false) => placeWord(saved, cards[card], blank, cards[card].answers[blank], { shown });
++const twoOfThree = place(place(notesRecord({ started: true }), 0, 0), 0, 1, true);
++const allThree = place(twoOfThree, 1, 0);
++
++test('a student has not started, has started or has finished, counted as the card itself counts', () => {
++  const today = progressCards({ classworkNotes: NOTES });
++  assert.deepEqual(notesProgress(today, null), { state: 'notStarted', filled: 0, shown: 0 });
++  assert.deepEqual(notesProgress(today, backupOf('s1', twoOfThree)), { state: 'started', filled: 2, shown: 1 });
++  assert.deepEqual(notesProgress(today, backupOf('s1', allThree)), { state: 'finished', filled: 3, shown: 1 });
++  assert.equal(notesProgress(today, backupOf('s1', notesRecord({ started: true }))).state, 'started', 'went on to Classwork with every blank empty');
++  // A word that is not the blank's is not one, whoever put it in the record.
++  assert.equal(notesProgress(today, backupOf('s1', { filled: { [cards[0].id]: ['wrong', 'words'] }, helped: { [cards[0].id]: [true, true] } })).state, 'notStarted');
++  // The teacher rewords a card: its blanks are empty again, as they are for the student.
++  const reworded = progressCards({ classworkNotes: { on: true, cards: [LINES[0], 'To undo adding, [[subtract]] on both sides.'] } });
++  assert.deepEqual(notesProgress(reworded, backupOf('s1', allThree)), { state: 'started', filled: 2, shown: 1 });
++  // Cards with nothing to fill in are finished by going on.
++  const plain = progressCards({ classworkNotes: { on: true, cards: ['Read this first.'] } });
++  assert.equal(notesProgress(plain, backupOf('s1', notesRecord({ started: true }))).state, 'finished');
++  assert.equal(notesProgress(plain, null).state, 'notStarted');
++  // A line written twice is one card, on both sides.
++  assert.equal(progressCards({ classworkNotes: { on: true, cards: [LINES[0], LINES[0]] } }).length, 1);
++  assert.equal(progressCards({ classworkNotes: { ...NOTES, on: false } }), null);
++  assert.equal(progressCards({}), null);
++});
++
++/* --------------------------------------------------------- the server's call */
++
++const NOW = Date.parse('2026-12-30T15:00:00.000Z');
++const SPEC = { file: 'gradingFunctions.js', nowMs: NOW, fresh: true };
++const asThisDistrict = (value) => {
++  if (typeof value === 'string') {
++    if (value === A.teacherEmail) return TEACHER;
++    if (value === A.teacherUid) return uidOf('teacher');
++    return value === 'district-a' ? CURRENT : value;
++  }
++  if (Array.isArray(value)) return value.map(asThisDistrict);
++  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
++    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [asThisDistrict(key), asThisDistrict(entry)]));
++  }
++  return value;
++};
++const WORLD = Object.fromEntries(isolationWorld({ nowMs: NOW }).filter(([path]) => !path.includes('iso-b')).map(([path, data]) => [asThisDistrict(path), asThisDistrict(data)]));
++const ASSIGNMENT = `assignments/${A.assignment}`;
++const draftAt = (studentId, record) => [`studentWorkspaceDrafts/${workspaceDraftDocumentId({ studentId, assignmentId: A.assignment })}`, backupOf(studentId, record)];
++const studentAt = (id, extra = {}) => [`grades/${id}`, { ...WORLD[`grades/${A.student}`], studentId: id, ...extra }];
++const BASE = {
++  ...WORLD,
++  [ASSIGNMENT]: { ...WORLD[ASSIGNMENT], classworkNotes: NOTES },
++  ...Object.fromEntries([studentAt('iso-a-second'), studentAt('iso-a-third'), draftAt(A.student, allThree), draftAt('iso-a-second', twoOfThree)]),
++};
++const OWN = { assignmentId: A.assignment, classId: A.class };
++const ask = async (caller, { seed = BASE, data = OWN } = {}) => {
++  globalThis.__NOTES_PROGRESS__ = true;
++  try {
++    const request = { data, auth: typeof caller === 'string' ? CALLERS[caller] : caller, rawRequest: { headers: {} } };
++    const ran = await runOnce(modulesOf(SPEC).wrapped, 'getClassNotesProgress', request, { makeDb: () => documentDb(seed), dump: (db) => db.dump(), nowMs: NOW });
++    assert.equal(ran.wrote, false, 'it never writes');
++    return ran.outcome;
++  } finally { delete globalThis.__NOTES_PROGRESS__; }
++};
++const MINE = 'teacher, this district';
++
++test('the class\'s teacher is told, for each student, a state and two counts', async () => {
++  const { answered } = await ask(MINE);
++  assert.ok(answered);
++  assert.deepEqual({ notes: answered.notes, blanks: answered.blanks, truncated: answered.truncated }, { notes: true, blanks: 3, truncated: false });
++  assert.deepEqual([...answered.students].sort((a, b) => a.studentId.localeCompare(b.studentId)), [
++    { studentId: 'iso-a-second', state: 'started', filled: 2, shown: 1 },
++    { studentId: 'iso-a-third', state: 'notStarted', filled: 0, shown: 0 },
++    { studentId: A.student, state: 'finished', filled: 3, shown: 1 },
++  ].sort((a, b) => a.studentId.localeCompare(b.studentId)));
++});
++
++test('no answer text comes back: not a word of the notes, nor anything else in the backup', async () => {
++  assert.ok(JSON.stringify(BASE).includes(SECRET), 'control: the backup holds an unfinished answer');
++  const { answered } = await ask(MINE);
++  const sent = JSON.stringify(answered);
++  for (const text of [SECRET, 'equation', 'expressions', 'subtract', 'valueJson', 'entries', 'mathmaster:draft']) assert.ok(!sent.includes(text), text);
++  assert.deepEqual(Object.keys(answered).sort(), ['assignmentId', 'blanks', 'classId', 'generatedAt', 'notes', 'students', 'truncated']);
++  for (const student of answered.students) assert.deepEqual(Object.keys(student).sort(), ['filled', 'shown', 'state', 'studentId']);
++});
++
++test('a teacher of another class is refused, and so are a student and a signed-out caller', async () => {
++  const other = await ask('another teacher');
++  assert.equal(other.answered, undefined);
++  assert.equal(other.failed.code, 'permission-denied');
++  assert.equal((await ask('student')).failed.code, 'permission-denied');
++  assert.equal((await ask('no sign-in')).failed.code, 'unauthenticated');
++  // The same teacher, asking for a class that is another teacher's.
++  const theirs = { ...BASE, 'classes/iso-a-other-class': { ...WORLD[`classes/${A.class}`], teacherOfRecord: OTHER_TEACHER } };
++  assert.equal((await ask(MINE, { seed: theirs, data: { ...OWN, classId: 'iso-a-other-class' } })).failed.code, 'permission-denied');
++});
++
++test('a teacher of another district is refused, even one the class names as its teacher', async () => {
++  const another = 'another-district';
++  // The class, and all of its records, are another district's; the caller is this district's and is named on the class.
++  const elsewhere = Object.fromEntries(Object.entries(BASE).map(([path, data]) => [path, /^(classes|assignments|grades|studentWorkspaceDrafts)\//.test(path) ? { ...data, district: another } : data]));
++  const refused = await ask(MINE, { seed: elsewhere });
++  assert.equal(refused.answered, undefined);
++  assert.equal(refused.failed.code, 'not-found');
++  // Only the assignment is another district's.
++  assert.equal((await ask(MINE, { seed: { ...BASE, [ASSIGNMENT]: { ...BASE[ASSIGNMENT], district: another } } })).failed.code, 'not-found');
++  // Only one student's records are: that student is in no answer.
++  const one = { ...BASE, 'grades/iso-a-second': { ...BASE['grades/iso-a-second'], district: another } };
++  assert.ok(!JSON.stringify((await ask(MINE, { seed: one })).answered).includes('iso-a-second'));
++  // Signed in as a district the platform does not have.
++  assert.equal((await ask('teacher, unknown district')).answered, undefined);
++});
++
++test('an assignment not given to the class is refused; one with no notes is answered with nobody', async () => {
++  const notGiven = { ...BASE, 'assignments/iso-a-not-given': { ...BASE[ASSIGNMENT], assignedClassIds: ['iso-a-other-class'], classIds: ['iso-a-other-class'] } };
++  assert.equal((await ask(MINE, { seed: notGiven, data: { ...OWN, assignmentId: 'iso-a-not-given' } })).failed.code, 'failed-precondition');
++  const { answered } = await ask(MINE, { seed: { ...BASE, [ASSIGNMENT]: WORLD[ASSIGNMENT] } });
++  assert.deepEqual([answered.notes, answered.blanks, answered.students], [false, 0, []]);
++  for (const id of ['a/b', '..', '']) assert.equal((await ask(MINE, { data: { ...OWN, assignmentId: id } })).failed.code, 'invalid-argument');
++});
++
++test('a disabled or merged student is not counted, and a class past the limit says so', async () => {
++  const less = { ...BASE, ...Object.fromEntries([studentAt('iso-a-second', { status: 'disabled' }), studentAt('iso-a-third', { status: 'merged', mergedInto: A.student })]) };
++  assert.deepEqual((await ask(MINE, { seed: less })).answered.students.map((student) => student.studentId), [A.student]);
++  const many = { ...BASE, ...Object.fromEntries(Array.from({ length: 198 }, (_, index) => studentAt(`iso-a-many-${String(index).padStart(3, '0')}`))) };
++  const over = (await ask(MINE, { seed: many })).answered;
++  assert.deepEqual([over.students.length, over.truncated], [200, true]);
++});
++
++/* ------------------------------------------------------------- the switch */
++
++test('off as shipped: the build is told no, and nothing asks, draws or tells a student', async () => {
++  assert.equal(NOTES_PROGRESS, false);
++  assert.equal(notesProgressOn(), false);
++  const { default: config } = await import('../../vite.config.js');
++  const built = await config({ command: 'build', mode: 'production' });
++  assert.equal(built.define['globalThis.__NOTES_PROGRESS__'], JSON.stringify(NOTES_PROGRESS && CLASSWORK_NOTES));
++  for (const [file, place] of [
++    ['src/components/teacher/AssignmentHub.jsx', "lazy(() => import('./NotesProgress.jsx')"],
++    ['src/components/teacher/AssignmentHub.jsx', '<NotesProgress '],
++    ['src/platform/notes/ClassworkNotes.jsx', 'Your teacher can see when you finish.'],
++  ]) {
++    const source = executableSource(read(file));
++    assert.equal(source.split(place).length, 2, `${file}: ${place}`);
++    assert.match(source.slice(0, source.indexOf(place)).slice(-260), /globalThis\.__NOTES_PROGRESS__ (?:&&|\?)/, `${file}: ${place}`);
++  }
++  // The call asks the switch before it reads anything.
++  const functions = read('functions/gradingFunctions.js');
++  const body = functions.slice(functions.indexOf('exports.getClassNotesProgress ='), functions.indexOf('exports.applyWorkspaceDraftRecovery ='));
++  assert.ok(body.indexOf('notesProgressOn()') > 0 && body.indexOf('notesProgressOn()') < body.indexOf('requireClassTeacher('));
++  // No teacher's page reads the backup itself.
++  assert.doesNotMatch(executableSource(read('src/components/teacher/NotesProgress.jsx')), /studentWorkspaceDrafts|firestore/);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 0822f755a..87ccd767d 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -341,7 +341,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     hydrateAssignmentCcmr ingestStudentSubmissions inspectClassroomPublication inspectStudentResponse
+     issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
+     joinLiveChallenge linkClassroomRosterBatch linkGoogleAccount linkStudentToClassroom
+-    listAdminAuditLog listClassJoinCodes listClassTechniqueStages listClasses listClassroomCourseMappings listClassroomGradeSyncs
++    listAdminAuditLog getClassNotesProgress listClassJoinCodes listClassTechniqueStages listClasses listClassroomCourseMappings listClassroomGradeSyncs
+     listClassroomRosterLinks listClassroomStudents listDisciplineIncidents listGoogleCourses
+     listGradeTransferState listProctorExamSessions listPublishedAssignments listSignInAccess
+     listStudentSecureExamSessions listTeacherTestCycleRecords listTeamsNotices loadMyExtensionReasons
+diff --git a/vite.config.js b/vite.config.js
+index 4cdb7ba46..4ade92b5e 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -9,6 +9,7 @@ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_WATCH_IT } from './functions/shared/learningDesignSwitches.mjs'
++import { NOTES_PROGRESS } from './functions/shared/learningDesignSwitches.mjs'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+@@ -96,6 +97,8 @@ export default defineConfig(() => {
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
+       // "Watch it" on a note card (the same module), OFF as shipped: folded out. It plays a moving example, so it needs both.
+       'globalThis.__NOTES_WATCH_IT__': JSON.stringify(NOTES_WATCH_IT && CLASSWORK_NOTES && MOVING_EXPLANATIONS),
++      // The teacher sees who finished the notes (the same module), OFF as shipped: folded out. It needs the notes.
++      'globalThis.__NOTES_PROGRESS__': JSON.stringify(NOTES_PROGRESS && CLASSWORK_NOTES),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+       // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.
