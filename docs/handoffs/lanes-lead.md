@@ -159,6 +159,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:41 UTC: THE SESSION LIMIT: nine auditors and lanes cannot be started; audits given to auditors that are running
+
+The service starts no further session on this account while about twenty are at work. Not running now, each with its message stored: audit one (track 17, track 3's three joined files), audit two, audit three (track 11), the auditors of tracks 5, 7, 8, 18 and of Algebra I hints, row 30's lane; and the new lanes 8B, 8C, 13b, 13c, 13d.
+
+What I did, so finished work is not held: track 18's audit to track 19's auditor (delivered); track 7's audit to track 4's auditor (delivered); the ledger helper `rebuild.mjs` to the Algebra II hints auditor (delivered); track 16 patch 1 to audit one and row 85 on the whole trial to audit three (both stored, those two are not running either). From now the start queue asks for auditors first and for new lanes only when no auditor waits. A retry every 15 minutes.
+
+Effect on the board: pieces whose runs are finished or nearly so and that wait ONLY for an audit that cannot start: track 5 (two patches), track 8 (01, 02), track 16 patch 1, row 85 on the whole trial, track 3's three joined files, track 17's second cut, track 11's three.
+
 ## 30 December 2026, 16:37 UTC: track 6: B cut again, D split into D1 and D2 on the auditor's word
 
 `claude/lane-t06-district-calendar` at `1c3efcb3917f`, `slice-patches/t06-district-calendar/` (README: order, full hashes, trees). NONE READY: the whole unit suite is running on the last tree; the auditor's last word is owed on B, D1, D2.
