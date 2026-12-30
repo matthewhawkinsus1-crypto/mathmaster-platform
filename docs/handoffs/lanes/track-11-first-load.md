@@ -106,6 +106,6 @@ Two estimates were wrong and are corrected there: leaving out Spotlight alone wo
 
 **Yes to T11-5 (Q875), T11-1 (Q876) and OFFLINE (Q874). T11-2 is held (Q877)** and both its cuts are withdrawn. The record is `priority-list.md` on `claude/district-platform-phase2`, `061a242a2`. The WORKFLOW patch (T11-W) has no answer yet.
 
-**The three are cut on the integrator's current end, tree `d2941fbe7e47`,** with the owner's numbers written in and no code changed. Together: tree `915e9238c724`. All 76 browser jobs are running on it, then the whole suites. **Not READY until they are green.** The README has the trees, and says which figures are still from the older trial.
+**The three are cut on the integrator's current end, tree `d2941fbe7e47`,** with the owner's numbers written in and no code changed. Together: tree `475219002c55`. All 76 browser jobs are running on `915e9238c724`, the same but for one line of T11-5's own browser check, which audit three found red with OFFLINE beside it and which is cured; then the whole suites. **Not READY until they are green.** The README has the trees, and says which figures are still from the older trial.
 
 **T11-2's third way is today's app.** He asked for the assignment-making code to be fetched in the background once Home is idle, and at once if the teacher goes there first. By reading, the app does exactly that now, so there is nothing to cut. The three things he asked to have measured are measured on today's app next.

@@ -205,7 +205,7 @@ index 000000000..e140d8dc4
 +export const enqueueResponseCheckpoint = (input, options) => here().enqueueResponseCheckpoint(input, options);
 diff --git a/tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs b/tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs
 new file mode 100644
-index 000000000..980d21da6
+index 000000000..a7f60d258
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs
 @@ -0,0 +1,208 @@
@@ -367,7 +367,7 @@ index 000000000..980d21da6
 +    await openButton(it.page).click();
 +    await it.page.waitForTimeout(6000);
 +    if (await it.page.locator(BOX).count()) await typeWithTheLineCut(it, tag, '74');
-+    else check(/needs the newest version|check your connection|offline/i.test(await it.page.innerText('body')), `${tag}: the question does not open, and says so: there is no box to type in`);
++    else check(/needs the newest version|connected to the internet/i.test(await it.page.innerText('body')), `${tag}: the question does not open, and says so: there is no box to type in`);
 +    await it.context.close();
 +  },
 +  link: async (viewport, tag) => {

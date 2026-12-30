@@ -8,13 +8,13 @@
 
 | | Kind | Tree after, alone | On the older trial, `c6e8e9b791d1`: tree |
 |---|---|---|---|
-| T11-5 answer-keeping, Q875 | MOVE | `f41a54504d08ae97c6e9e4447f881ab79e5bc70d` | `bdb8bceded33` |
+| T11-5 answer-keeping, Q875 | MOVE | `87540d98d9c69076fc3faac23b5993c9e693c46c` | `bdb8bceded33` |
 | T11-1 math, Q876 | SAVING | `6ded6b9b66572b4540d3fb0d6b20f65bc95589e7` | `21be61b16b4b` |
 | OFFLINE words, Q874 | not about bytes | `0c592f71ec497a4ad68f7b19ce5b0cb33a07d515` | `cbbea415fcc3` |
-| **The three together** | | **`915e9238c7249d76fae7b92d5c171f45778a9f09`** | |
-| The three and WORKFLOW | | `1987f9ce08d288df2f668ad2f146e2eb16ede8c6` | |
+| **The three together** | | **`475219002c553ea5dd2e37300bc599d6985cc8f6`** | |
+| The three and WORKFLOW | | `71aa2378e8645e2d7b76ec1d82b6f4f73bb3345a` | |
 
-The patches are the audited ones with the owner's numbers written in: only notes, comments and ledger words differ, no code. (Before: T11-5 `1d78db5434d2`, T11-1 `1a5fbffa7888`, OFFLINE `cb60b82fa053`.)
+The patches are the audited ones with the owner's numbers written in: only notes, comments and ledger words differ, and one line of T11-5's browser check (below). (Before: T11-5 `1d78db5434d2`, T11-1 `1a5fbffa7888`, OFFLINE `cb60b82fa053`.)
 
 **Bytes, measured on the older trial; being measured again on this base.** `measure.mjs`, sign-in / student Home / teacher Home: base 133,820 / 629,041 / 758,579; T11-5 133,305 / 604,534 / 735,594; T11-1 133,820 / 629,042 / 758,570; OFFLINE 1 more on each Home, which is noise. All times below are from the older trial too.
 
@@ -97,8 +97,8 @@ A trial build saved 3,496 bytes of student Home, not the 12,650 estimated: other
 
 ## Run, and not run yet
 
-**On this base:** `student-runtime-2`, `-3` and `-4` passed on the tree that still held T11-2 (`609372cb5520`), 27 of 27 commands. They run again in the full set. RUNNING, no result yet: all 76 browser jobs CI would choose, on `915e9238c724`; then the whole unit suite, tools, lint, build and budget on that tree, then on each patch alone. `npm ci` was run again in `functions/` (its lock differs from the older trial's); not at the root (the same lock).
+**On this base:** `student-runtime-2`, `-3` and `-4` passed on the tree that still held T11-2 (`609372cb5520`), 27 of 27 commands. They run again in the full set. RUNNING, no result yet: all 76 browser jobs CI would choose, on `915e9238c724`, which differs from the tree above by that one line, in a check none of the 76 runs; then the whole unit suite, tools, lint, build and budget on `475219002c55`, then on each patch alone. `npm ci` was run again in `functions/` (its lock differs from the older trial's); not at the root (the same lock).
 
 **On the older trial, not claimed for this one:** whole suite green on T11-5, T11-1 and T11-2 together (26,152 tests, 26,150 pass, 0 fail, 2 skipped) and on T11-1 alone (26,140; 26,138 pass, 0 fail, the same 2 skipped). The browser run there was stopped at 19 jobs passed and 4 red: `student-runtime-2`, `-3` and `-4`, since repaired by the trial's `57z7`, and `teacher-case-review`, where one server could not start (this container ran out of file watchers). That one counts as red until it passes here.
 
-**Audit three** (`audit-three.md`, 08d92601a5): TAKE carried to this base for the patches as they were before the owner's numbers were written in and with T11-2 among them, on condition that the browser jobs are green. This set has not been audited yet.
+**Audit three** (`audit-three.md`, 08d92601a5): TAKE carried to this base for the patches as they were before the owner's numbers were written in and with T11-2 among them, on condition that the browser jobs are green. At `37f06e6be` it read this set: only the owner's numbers had moved, every tree equal. **It found one fault, in a check and not in the app:** `answerKeptBeforeTyping.mjs`, scene "ahead", went red at 1366 and 390 with T11-5 and OFFLINE together, because OFFLINE gives that screen the right words ("connected to the internet") and the check knew only the old ones. Do not use T11-5 `c2367b7dd98e`. Its cure is in this T11-5, and it saw it pass on the three together and on T11-5 alone; my own run of that check waits for a quiet machine.
