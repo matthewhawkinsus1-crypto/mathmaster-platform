@@ -38,13 +38,15 @@ What the line changes outside the ledger is the same on every base below, by che
 | --- | --- | --- |
 | `9273dc6bcb06`, **this end** | the line's own test files with contacts' and rows 34 to 36's | 1,097 of 1,097 |
 | | first load, sign-in / student Home / teacher Home, gzip bytes | base 133,820 / 628,908 / 758,394; website end **0 / -116 / -2,022**; full end 0 / -115 / -2,022 |
+| | **emulator suites, CI's own 48** (`full-platform-suite.yml`), sealed, ended 14:25 UTC | 48 of 48: 40 plain, 2,255 tests, 0 fail, 0 skipped; `real-rules-browser` 8 of 8 |
+| `4c26ac285d80`, this end with row 30's eleven files | row 30's lane, by its message: whole suite | 28,262 run, 2 skipped, 6 failed for a server package its checkout lacked; those two files with it 30 of 30 |
 | `04834baf7cde`, the same line on `b094128cc` | **the whole suite** | 26,026 tests, 26,024 pass, **0 fail**, 2 skipped; `tests/tools` 2,201 of 2,201; lint 0 |
 | | browser jobs, sealed rig, alarm proved and silent | 7 of 7, 131 steps: `browser-accessibility-keyboard-and-names`, `teacher`, `teacher-case-review`, `polish-screens`, `-2`, `app-urls`, `teacher-new-view` |
 | | `npm run build && check-first-load-budget.mjs` | exit 0; under the baseline on all three |
 | | Gate Rider off: the site built without and with `SERVER-06` to `21` | all 747 files byte for byte the same |
 | `076285297981`, step 2's end on `b094128cc` with row 30's eleven files | row 30's lane, by its message: whole suite; 13 browser jobs | 28,148 tests, 0 fail, 2 skipped; 137 steps, 0 failed |
 
-**Not run:** the emulator suites, on any of these trees; the whole suite and browser jobs on `9273dc6bcb06`, whose code differs from `04834baf7cde` only under the line.
+**Not run on `9273dc6bcb06`:** the browser jobs above, and the whole suite by itself; its code differs from `04834baf7cde` only under the line.
 
 **One check goes red now and then,** by row 39's lane: `grabTheGraph.mjs` in `pass3-student-screens-2`, "page.goto: Timeout 30000ms exceeded", also on this line without that lane's patches. The cause is not proved.
 
