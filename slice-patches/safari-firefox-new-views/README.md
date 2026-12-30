@@ -39,4 +39,6 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 
 **The whole unit suite on 1 to 5** (`8b70ba2daaa6`), run by the earlier auditor (docs/handoffs/lanes/audit-t10.md on claude/lane-audit-t10, 8080ce649): 26,140 tests, 26,138 pass, 0 fail, 2 skipped, both the base's own.
 
-**Not run yet:** the whole unit suite with 6 and 7, `tests/tools`, CI's browser jobs, the emulator suites; 6 in Firefox, where it does nothing. Nobody has seen 2 or 3 in a real Safari.
+**CI's student-runtime, student, teacher and teacher-new-view jobs on 1 to 6** (`cf952325685c`, sealed): 4 of 4 pass.
+
+**Not run yet:** the whole unit suite with 6 and 7, `tests/tools`, CI's other browser jobs, the emulator suites; 6 in Firefox, where it does nothing. Nobody has seen 2 or 3 in a real Safari.
