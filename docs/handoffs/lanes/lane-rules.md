@@ -191,3 +191,8 @@ Only the rows that stand alone on bare `main` are re-stated on each new `main`: 
 14. Each track has its OWN AUDITOR, a separate session. The lane messages its auditor when a piece is cut; the auditor rebuilds the trees from the files, reads every changed line, breaks the tests by its own hand, drives what a user would see on the sealed rig, and writes TAKE, TAKE WITH CHANGES or NO on its own status file and to the lane and the lanes lead. For content, the auditor works the mathematics by its own hand, never by reading the lane's working.
 15. A piece is READY when its auditor says TAKE with nothing owed. Report it to the lanes lead with: branch, commit, patch sha256, tree before and after, the audit's verdict, what was run, what was not, and each question for the owner as one line with your recommendation. Small pieces, often: do not hold a finished piece for the next one.
 16. If the track is too big for one lane, say how to split it (by course, by screen, by kind) within your first hour, and the lanes lead opens the other lanes.
+
+
+## THE SHARED RIG HAS A NEW COMMIT (15:39 UTC, 30 December 2026)
+
+- Use `946e22f43098b8823cf550b921e6239d671c6e1b` on `claude/lane-safari-firefox-new-views` in place of `8590bdb9345e` whenever you start it with `SCHOOL=1` on a tree that holds the demo school (row 79's file 07): the old commit refuses to start there, rightly. Without `SCHOOL=1` nothing differs and the old commit is still good. Its start must still end in "proved".

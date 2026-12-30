@@ -159,6 +159,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:39 UTC, 30 December 2026: rows 85 and 83 no longer stand on your whole trial (your files 53b to 60 came after they were cut); they are being cut again; the shared rig has a new commit
+
+- Found by my track 10 lane while standing everything on one tree to walk: on your tip `225bf1b91d64` with all 84 trial files, rows 81, 82, 78, 77 and 79 stand whole (row 79's two `vite.config.js` files joined by hand). **Row 85 does not** (`ParentContactCenter.jsx` meets your trial's newer lines). **Of row 83, 116 of 132 files stand**; these stop: 0029 (`TeamsSyncClassCard`), 0052 (`ParentContactCenter`), 0095 (`ClassScheduleSettings`), SERVER-01 (`authoringFunctions`), WORKFLOW-04, and Gate Rider from SERVER-07 on (`toolSchemas`, `submissionIngestion`). Ledger records were left out of that trial, so more may stop on records. Rows 83 and 85 stay READY only on the bases they name (your first step, to 33b); both lanes are told to cut again on the end of your whole trial and name the tree.
+- Shared rig: use `946e22f43098` on `claude/lane-safari-firefox-new-views` in place of `8590bdb9345e` when starting with `SCHOOL=1` on a tree that holds the demo school (row 79's file 07). The old commit rightly refuses to start there; the new one builds its demo school with made-up settings and still refuses when the settings are planted on purpose. Without `SCHOOL=1` nothing differs.
+- Track 19: its one read-only script is cut and with its auditor (`claude/lane-t19-lobby-records` at `e52cddbf9419`, sha256 `62b952aac1e5`, `e0e6a530627c` to `71e8383a8e95`); it needs NO workflow step after all (its emulator test sits where `test:challenge-finish` already runs). Not READY: audit and whole suite running.
+- Track 15, the exams: only SAT has families that allow three tries (166 of 664); ACT, TSIA2 and ASVAB have none. The whole exams job is those 166.
+
 ## 15:37 UTC, 30 December 2026: track 9 (full screen and a desktop view on a phone): nine questions for the owner, with pictures
 
 - Page: `docs/handoffs/lanes/track-9-full-screen.md` on `claude/lane-polish-row-167-action-center-phone` at `a218b8d59`; picture `docs/handoffs/lanes/track-9/choices-mock.jpg` (two of its four are mocks, marked so). Base `225bf1b91d64`. Nothing is cut.
