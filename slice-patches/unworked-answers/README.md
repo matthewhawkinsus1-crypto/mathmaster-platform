@@ -37,14 +37,13 @@ where they read the words. Audit two then found right answers that 01 and 02 ref
 | Boxes whose marking changes | 14 | 69 |
 | **Bank and lesson questions the rule reads a given in** | 654 of 1,836 | |
 
-- **Lessons under 01:** no question we ship changes, because each names its form. A new question that does not name one is where the fault was.
+- **Lessons under 01:** no question we ship changes.
 - **Failing first:** 00, 1 of 5 tests failed on the base; 01 and 02, their first cuts failed 4 of 9 and 4 of 8 tests on the base; the tests now also load the new modules, so the whole files fail there. **Broken on purpose:** 01, 40 of 40 seen; 02, 26 of 27. The one not
   seen does not change any verdict we could find.
 - **Ledger** from main (`--base 23f5bdcca`): 0 on all three trees. **Lint** 0.
 
-**Why 01 was cut a second time again:** it turned `lessonAnswerCheck.test.mjs` red. That test pinned the fault itself: the teacher's answer check warned that a
-box takes its own problem back as the answer. The box no longer does, so there is nothing to warn of, and two lines of the test now expect "checked". Looking
-at it showed two gaps, both closed: a label that states its own problem, and a power typed with the power keys.
+**Existing expectations that change:** two lines of `lessonAnswerCheck.test.mjs`. They follow from stricter marking, so they are the owner's (AC19) and
+go into a file of their own that lands with 01. They are still inside 01 in this cut; the next cut separates them.
 
 ## 03, content: not applied, and what it needs
 
@@ -53,14 +52,10 @@ each family's version moves. **It needs the owner's yes, and then a publish of t
 changes for a student. Tested: in every one of them the key and an equal fraction stay right. A new test finds any My Math Path box that asks for a fraction in
 words and lacks the setting; it found four that the survey had missed.
 
-**Left as they are on purpose.** Under 01: a half-worked expression; one fraction in lowest terms (whether it may stand for a decimal is a question of its own for
-the owner); a question about a reflection, a rotation, a translation or an inverse. Under 02: the branches of an absolute value, and a restriction or a condition.
+**Left as they are on purpose:** a few kinds of entry under each rule. Detail with the owner.
 
 **00 and a translated scenario.** The screen keeps no authored copy of a scenario, and keeping one would add to every page's first load. So a scenario that has a
 translation is read on neither side, and such a question is taken to name no form. No question in the repository has one.
 
 **Not run yet:** the whole unit suite (running, on 00 to 02 over the second base) and the tools tests, the emulator suites, the browser jobs, the
 first-load measure, and an audit.
-
-Scripts: `TREE=<checkout> node typed-back.mjs rows.jsonl` and `half-solved.mjs`, run on the tree before and the tree after. They read the lane's survey library
-(`scripts/lib/answerCheckerSurvey/` on this branch), copied into the checkout first.
