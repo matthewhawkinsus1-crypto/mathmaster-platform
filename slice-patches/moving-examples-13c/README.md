@@ -6,13 +6,13 @@
 
 | Patch | sha256 | Tree after | Examples | Questions |
 | --- | --- | --- | --- | --- |
-| `01-ALGEBRA-2-1-FACTORING` | `e10dd00fb96f` | `8348deb8dc5f` | 43 | 54 of 58 |
-| `02-ALGEBRA-2-2-REMAINDER-AND-FACTOR` | `394ddbd9aad3` | `12410e0f8ad6` | 46 | 52 of 55 |
-| `03-ALGEBRA-2-3-RADICAL-EXPRESSIONS` | `ccdf64a91c12` | `b1cc9a8c205e` | 37 | 51 of 54 |
-| `04-ALGEBRA-2-4-RATIONAL-EXPONENTS` | `8532b03bf7ce` | `c4448bb3e26e` | 40 | 47 of 50 |
-| `05-ALGEBRA-2-HONORS-L1-NTH-ROOTS` | `af63eea091e0` | `3def16fdb460` | 30 | 31 of 32 |
-| `06-ALGEBRA-2-HONORS-L2-RADICAL-OPERATIONS` | `bface00825ca` | `2d7dac05a7d9` | 30 | 29 of 30 |
-| `07-ALGEBRA-2-HONORS-L3-RATIONAL-EXPONENTS` | `13992ded1e47` | `5b9507d3534b` | 26 | 26 of 28 |
+| `01-ALGEBRA-2-1-FACTORING` | `efb78c812611` | `67781a1665c8` | 43 | 54 of 58 |
+| `02-ALGEBRA-2-2-REMAINDER-AND-FACTOR` | `0518c4bc8cee` | `3f4bbf7b2375` | 46 | 52 of 55 |
+| `03-ALGEBRA-2-3-RADICAL-EXPRESSIONS` | `5a9dc6f6e35f` | `183370c03c21` | 37 | 51 of 54 |
+| `04-ALGEBRA-2-4-RATIONAL-EXPONENTS` | `c87557704fd5` | `ddaf6c94f3b2` | 40 | 47 of 50 |
+| `05-ALGEBRA-2-HONORS-L1-NTH-ROOTS` | `a9a323115669` | `1a2dbcfb368b` | 30 | 31 of 32 |
+| `06-ALGEBRA-2-HONORS-L2-RADICAL-OPERATIONS` | `9bcda1c5f208` | `ac5aa4bb92af` | 30 | 29 of 30 |
+| `07-ALGEBRA-2-HONORS-L3-RATIONAL-EXPONENTS` | `a8e388e61d4a` | `609cf45c89a0` | 26 | 26 of 28 |
 | draft: `drafts/5-radical-equations.js.txt` | not cut | none | 40 | 73 of 79 |
 
 **In all:** 292 examples for 363 of the 386 questions. Some lessons use the same example, so there are 250 different problems to solve. Whole sums: `SHA256SUMS`.
@@ -30,15 +30,15 @@
 | `rfh-cw-5`, `rfh-p-4`, `rfh-p-10` (3) | long division: waits for the first lane's next 05 |
 | `srh-cw-8` (two lessons), `a2r3-wu-3`, `a2r3-p-8` (4) | no example found that teaches it and leaves the question whole |
 
-## Ran on the end tree `5b9507d3534b`
+## Ran on the end tree `609cf45c89a0`
 
 - All seven rebuilt from the files with `git apply --index`: the same trees. Only `algebra2/` files change. Ledger 0 after each, from `311f45cf8d69`.
-- `movingExamples*`, `switchLedger` and `ciPlan`: 66 of 66. Lint 0.
+- `movingExamples*`: all pass. `switchLedger`, `ciPlan` and lint ran on the cut before (`5b9507d3534b`): 66 of 66, no error.
 - The checker, 01's and 02's: 0 faults in all eight (the draft on a private copy of the mend).
 - Every step drawn at a phone's width on the sealed rig (`946e22f43098`, "proved"): nothing wider than its frame.
 - Every example compared with every question of its lesson over 90 made-up assignments, exit tickets and warm-ups too, by a matcher of my own that reads roots, fractions and powers; and every question that asks for words read by eye beside its example.
-- **Not run on this cut yet:** the walk with movement at both sizes (running), the whole unit suite with `tests/tools`, the switch-off build compared, Safari, Firefox. No Spanish-speaking teacher has read the Spanish.
-- **Withdrawn:** the sums pushed at `b932816ef`.
+- **Not run on this cut yet:** the walk with movement at both sizes (starts again on the final cut), the whole unit suite with `tests/tools`, the switch-off build compared, Safari, Firefox. No Spanish-speaking teacher has read the Spanish.
+- **Withdrawn:** the sums pushed at `b932816ef` and `026d7d8bd`.
 
 ## What the draft waits for
 

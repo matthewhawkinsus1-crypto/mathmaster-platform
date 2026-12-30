@@ -1,6 +1,6 @@
-From c235eece619cdf831c67ab471a07ad8269d67846 Mon Sep 17 00:00:00 2001
+From 5babb603013c5f22dbafdf8e8c36c8200136ab07 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:48:34 +0000
+Date: Wed, 30 Dec 2026 22:59:21 +0000
 Subject: [PATCH] Moving examples: Algebra 2 Honors, nth roots
 
 30 examples for 31 of the lesson's questions.

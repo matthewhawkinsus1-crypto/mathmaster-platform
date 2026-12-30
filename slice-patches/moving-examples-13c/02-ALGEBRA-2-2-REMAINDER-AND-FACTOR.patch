@@ -1,6 +1,6 @@
-From eea9071b41deafa8be5007cbe2193827f4b34179 Mon Sep 17 00:00:00 2001
+From b974129eb593ed5d77084b32d44e7342b3dd6d1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:48:01 +0000
+Date: Wed, 30 Dec 2026 22:58:50 +0000
 Subject: [PATCH] Moving examples: Algebra 2, the Remainder and Factor Theorems
 
 46 examples for 52 of the lesson's questions and its Honors copy's.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 new file mode 100644
-index 000000000..ca7894d5c
+index 000000000..b6f732274
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"63e2f62a5f7c1c38","at":"+1,728 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"e52e41e69eeead87","at":"+1,728 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 new file mode 100644
-index 000000000..162e6cc3d
+index 000000000..fc88d3b94
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 @@ -0,0 +1,728 @@
@@ -413,29 +413,29 @@ index 000000000..162e6cc3d
 +    {
 +      id: 'find-a-zero-then-factor',
 +      covers: ['a:rf-cw-8', 'a:rf-p-8'],
-+      problem: r`Factor $x^3 + x^2 - 134x - 264$ completely.`,
-+      es: { problem: r`Factoriza $x^3 + x^2 - 134x - 264$ por completo.` },
-+      start: 'x^3 + x^2 - 134x - 264',
++      problem: r`Factor $x^3 + 9x^2 - 16x - 60$ completely.`,
++      es: { problem: r`Factoriza $x^3 + 9x^2 - 16x - 60$ por completo.` },
++      start: 'x^3 + 9x^2 - 16x - 60',
 +      steps: [
-+        b('-8 + 4 + 268 - 264 is zero, so by the Factor Theorem x + 2 is a factor', 'x^3 + x^2 - 134x - 264', '(-2)^3 + (-2)^2 - 134(-2) - 264', r`x + 2 \text{ is a factor}`, r`Test factors of $264$ until one makes it zero. $-2$ does.`, r`$-8 + 4 + 268 - 264$ comes to zero.`, r`Prueba factores de $264$ hasta que uno dé cero. $-2$ lo hace.`, r`$-8 + 4 + 268 - 264$ da cero.`),
-+        f('x^3 + x^2 - 134x - 264', 'x^2(x + 2) - x(x + 2) - 132(x + 2)', '(x + 2)(x^2 - x - 132)', r`Divide by $x + 2$.`, r`The quotient is $x^2 - x - 132$. Synthetic division gives it too.`, r`Divide entre $x + 2$.`, r`El cociente es $x^2 - x - 132$. La división sintética también lo da.`),
-+        v('(x + 2)(x^2 - 12x + 11x - 132)', '(x + 2)(x - 12)(x + 11)', 'Factor the quotient.', r`$-12$ and $11$ multiply to $-132$ and add to $-1$.`, 'Factoriza el cociente.', r`$-12$ y $11$ tienen producto $-132$ y suma $-1$.`),
++        b('-8 + 36 + 32 - 60 is zero, so by the Factor Theorem x + 2 is a factor', 'x^3 + 9x^2 - 16x - 60', '(-2)^3 + 9(-2)^2 - 16(-2) - 60', r`x + 2 \text{ is a factor}`, r`Test factors of $60$ until one makes it zero. $-2$ does.`, r`$-8 + 36 + 32 - 60$ comes to zero.`, r`Prueba factores de $60$ hasta que uno dé cero. $-2$ lo hace.`, r`$-8 + 36 + 32 - 60$ da cero.`),
++        f('x^3 + 9x^2 - 16x - 60', 'x^2(x + 2) + 7x(x + 2) - 30(x + 2)', '(x + 2)(x^2 + 7x - 30)', r`Divide by $x + 2$.`, r`The quotient is $x^2 + 7x - 30$. Synthetic division gives it too.`, r`Divide entre $x + 2$.`, r`El cociente es $x^2 + 7x - 30$. La división sintética también lo da.`),
++        v('(x + 2)(x^2 + 10x - 3x - 30)', '(x + 2)(x + 10)(x - 3)', 'Factor the quotient.', r`$10$ and $-3$ multiply to $-30$ and add to $7$.`, 'Factoriza el cociente.', r`$10$ y $-3$ tienen producto $-30$ y suma $7$.`),
 +      ],
-+      answer: '(x + 2)(x - 12)(x + 11)',
++      answer: '(x + 2)(x + 10)(x - 3)',
 +    },
 +    {
 +      id: 'factor-a-quartic',
 +      covers: ['a:rf-p-10'],
-+      problem: r`Factor $x^4 - 2x^3 - 111x^2 + 112x + 220$ completely.`,
-+      es: { problem: r`Factoriza $x^4 - 2x^3 - 111x^2 + 112x + 220$ por completo.` },
-+      start: 'x^4 - 2x^3 - 111x^2 + 112x + 220',
++      problem: r`Factor $x^4 + 4x^3 - 57x^2 + 40x + 100$ completely.`,
++      es: { problem: r`Factoriza $x^4 + 4x^3 - 57x^2 + 40x + 100$ por completo.` },
++      start: 'x^4 + 4x^3 - 57x^2 + 40x + 100',
 +      steps: [
-+        b('1 + 2 - 111 - 112 + 220 is zero, so x + 1 is a factor', 'x^4 - 2x^3 - 111x^2 + 112x + 220', '1 + 2 - 111 - 112 + 220', r`x + 1 \text{ is a factor}`, r`Test factors of $220$. $-1$ makes it zero.`, r`A zero at $-1$ means $x + 1$ is a factor.`, r`Prueba factores de $220$. $-1$ da cero.`, r`Un cero en $-1$ significa que $x + 1$ es un factor.`),
-+        f('x^4 - 2x^3 - 111x^2 + 112x + 220', r`(x + 1)(1x^3 - 3x^2 - 108x + 220)`, '(x + 1)(x^3 - 3x^2 - 108x + 220)', r`Divide by $x + 1$. A cubic is left.`, r`Synthetic division gives $1, -3, -108, 220$.`, r`Divide entre $x + 1$. Queda una cúbica.`, r`La división sintética da $1, -3, -108, 220$.`),
-+        f('x^3 - 3x^2 - 108x + 220', '(x - 2)(x^2 - x - 110)', '(x - 2)(x - 11)(x + 10)', r`Now test the cubic. $2$ makes it zero, so divide by $x - 2$.`, r`$8 - 12 - 216 + 220$ is zero. The quadratic left factors.`, r`Ahora prueba la cúbica. $2$ da cero, así que divide entre $x - 2$.`, r`$8 - 12 - 216 + 220$ es cero. La cuadrática que queda se factoriza.`),
-+        f('x^4 - 2x^3 - 111x^2 + 112x + 220', r`(x + 1)(x^3 - 3x^2 - 108x + 220)`, '(x + 1)(x - 2)(x - 11)(x + 10)', 'Write all four factors together.', 'The highest power is 4, so there can be no more than four.', 'Escribe juntos los cuatro factores.', 'La potencia más alta es 4, así que no puede haber más de cuatro.'),
++        b('1 - 4 - 57 - 40 + 100 is zero, so x + 1 is a factor', 'x^4 + 4x^3 - 57x^2 + 40x + 100', '1 - 4 - 57 - 40 + 100', r`x + 1 \text{ is a factor}`, r`Test factors of $100$. $-1$ makes it zero.`, r`A zero at $-1$ means $x + 1$ is a factor.`, r`Prueba factores de $100$. $-1$ da cero.`, r`Un cero en $-1$ significa que $x + 1$ es un factor.`),
++        f('x^4 + 4x^3 - 57x^2 + 40x + 100', r`(x + 1)(1x^3 + 3x^2 - 60x + 100)`, '(x + 1)(x^3 + 3x^2 - 60x + 100)', r`Divide by $x + 1$. A cubic is left.`, r`Synthetic division gives $1, 3, -60, 100$.`, r`Divide entre $x + 1$. Queda una cúbica.`, r`La división sintética da $1, 3, -60, 100$.`),
++        f('x^3 + 3x^2 - 60x + 100', '(x - 2)(x^2 + 5x - 50)', '(x - 2)(x - 5)(x + 10)', r`Now test the cubic. $2$ makes it zero, so divide by $x - 2$.`, r`$8 + 12 - 120 + 100$ is zero. The quadratic left factors.`, r`Ahora prueba la cúbica. $2$ da cero, así que divide entre $x - 2$.`, r`$8 + 12 - 120 + 100$ es cero. La cuadrática que queda se factoriza.`),
++        f('x^4 + 4x^3 - 57x^2 + 40x + 100', r`(x + 1)(x^3 + 3x^2 - 60x + 100)`, '(x + 1)(x - 2)(x - 5)(x + 10)', 'Write all four factors together.', 'The highest power is 4, so there can be no more than four.', 'Escribe juntos los cuatro factores.', 'La potencia más alta es 4, así que no puede haber más de cuatro.'),
 +      ],
-+      answer: '(x + 1)(x - 2)(x - 11)(x + 10)',
++      answer: '(x + 1)(x - 2)(x - 5)(x + 10)',
 +    },
 +    {
 +      id: 'missing-k-in-a-factor',
@@ -741,18 +741,18 @@ index 000000000..162e6cc3d
 +    {
 +      id: 'box-with-a-given-volume',
 +      covers: ['h:rfh-p-11'],
-+      problem: r`A box has volume $V(x) = x^3 + 22x^2 + 103x - 126$ cubic inches. Factor it to find the dimensions. For which $x$ is the volume $1500$?`,
-+      es: { problem: r`Una caja tiene un volumen de $V(x) = x^3 + 22x^2 + 103x - 126$ pulgadas cúbicas. Factorízalo para hallar las dimensiones. ¿Para qué $x$ es el volumen $1500$?`, answer: r`$V(x) = (x - 1)(x + 9)(x + 14)$, y $x = 6$ da $1500$.` },
-+      start: 'x^3 + 22x^2 + 103x - 126',
++      problem: r`A box has volume $V(x) = x^3 + 12x^2 + 23x - 36$ cubic inches. Factor it to find the dimensions. For which $x$ is the volume $750$?`,
++      es: { problem: r`Una caja tiene un volumen de $V(x) = x^3 + 12x^2 + 23x - 36$ pulgadas cúbicas. Factorízalo para hallar las dimensiones. ¿Para qué $x$ es el volumen $750$?`, answer: r`$V(x) = (x - 1)(x + 4)(x + 9)$, y $x = 6$ da $750$.` },
++      start: 'x^3 + 12x^2 + 23x - 36',
 +      steps: [
-+        v(r`(x - 1)((x + 9)(x + 14))`, '(x - 1)(x + 9)(x + 14)', r`$1$ makes $V$ zero. Divide by $x - 1$. Factor what is left.`, r`$1 + 22 + 103 - 126$ is zero. Each factor is one dimension.`, r`$1$ hace cero a $V$. Divide entre $x - 1$. Factoriza lo que queda.`, r`$1 + 22 + 103 - 126$ es cero. Cada factor es una dimensión.`),
-+        sf('x^3 + 22x^2 + 103x - 126 = 1500', r`(x - 1)(x + 9)(x + 14) = 5 \cdot 15 \cdot 20`, '(x - 1)(x + 9)(x + 14) = 1500', r`Set the volume equal to $1500$.`, r`$1500$ is $5 \cdot 15 \cdot 20$, which helps us choose what to test.`, r`Iguala el volumen a $1500$.`, r`$1500$ es $5 \cdot 15 \cdot 20$, y eso ayuda a elegir qué probar.`),
-+        at({ x: 6 }, '(x - 1)(x + 9)(x + 14)', r`5 \cdot 15 \cdot 20`, '1500', r`Test $6$ in the three dimensions.`, r`The box is $5$ by $15$ by $20$, so $x = 6$ works.`, r`Prueba $6$ en las tres dimensiones.`, r`La caja mide $5$ por $15$ por $20$, así que $x = 6$ funciona.`),
++        v(r`(x - 1)((x + 4)(x + 9))`, '(x - 1)(x + 4)(x + 9)', r`$1$ makes $V$ zero. Divide by $x - 1$. Factor what is left.`, r`$1 + 12 + 23 - 36$ is zero. Each factor is one dimension.`, r`$1$ hace cero a $V$. Divide entre $x - 1$. Factoriza lo que queda.`, r`$1 + 12 + 23 - 36$ es cero. Cada factor es una dimensión.`),
++        sf('x^3 + 12x^2 + 23x - 36 = 750', r`(x - 1)(x + 4)(x + 9) = 5 \cdot 10 \cdot 15`, '(x - 1)(x + 4)(x + 9) = 750', r`Set the volume equal to $750$.`, r`$750$ is $5 \cdot 10 \cdot 15$, which helps us choose what to test.`, r`Iguala el volumen a $750$.`, r`$750$ es $5 \cdot 10 \cdot 15$, y eso ayuda a elegir qué probar.`),
++        at({ x: 6 }, '(x - 1)(x + 4)(x + 9)', r`5 \cdot 10 \cdot 15`, '750', r`Test $6$ in the three dimensions.`, r`The box is $5$ by $10$ by $15$, so $x = 6$ works.`, r`Prueba $6$ en las tres dimensiones.`, r`La caja mide $5$ por $10$ por $15$, así que $x = 6$ funciona.`),
 +      ],
 +      proof: 'words',
-+      because: '(x - 1)(x + 9)(x + 14) = x^3 + 22x^2 + 103x - 126, and 5 times 15 times 20 is 1500',
-+      answer: '(x - 1)(x + 9)(x + 14)',
-+      answerSays: r`$V(x) = (x - 1)(x + 9)(x + 14)$, and $x = 6$ gives $1500$.`,
++      because: '(x - 1)(x + 4)(x + 9) = x^3 + 12x^2 + 23x - 36, and 5 times 10 times 15 is 750',
++      answer: '(x - 1)(x + 4)(x + 9)',
++      answerSays: r`$V(x) = (x - 1)(x + 4)(x + 9)$, and $x = 6$ gives $750$.`,
 +    },
 +  ],
 +};

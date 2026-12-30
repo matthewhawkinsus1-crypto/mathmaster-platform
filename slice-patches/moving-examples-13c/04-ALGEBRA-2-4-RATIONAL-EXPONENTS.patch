@@ -1,6 +1,6 @@
-From 68440e5c487803a8db3263d727f2995350bd22dc Mon Sep 17 00:00:00 2001
+From f76e9c4cdd47db1a90f10e9dd777d86e2724bc79 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:48:23 +0000
+Date: Wed, 30 Dec 2026 22:59:11 +0000
 Subject: [PATCH] Moving examples: Algebra 2, rational exponents
 
 40 examples for 47 of the lesson's questions and its Honors copy's.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js.json
 new file mode 100644
-index 000000000..dcb629279
+index 000000000..32a43215f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"69f1fe00553099c2","at":"+1,601 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"40cb9164de6cfd96","at":"+1,601 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js b/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js
 new file mode 100644
-index 000000000..d8476c43d
+index 000000000..41bff3e61
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js
 @@ -0,0 +1,601 @@
@@ -414,31 +414,31 @@ index 000000000..d8476c43d
 +    {
 +      id: 'multiply-roots-with-different-indices',
 +      covers: ['h:reh-cw-2'],
-+      problem: r`Simplify $\sqrt{23} \cdot \sqrt[4]{23}$ and $\sqrt{n} \cdot \sqrt[5]{n^4}$. Assume $n$ is positive.`,
-+      es: { problem: r`Simplifica $\sqrt{23} \cdot \sqrt[4]{23}$ y $\sqrt{n} \cdot \sqrt[5]{n^4}$. Supón que $n$ es positivo.`, answer: r`$\sqrt[4]{12167}$ y $n\sqrt[10]{n^3}$` },
-+      start: r`\sqrt{23} \cdot \sqrt[4]{23}`,
++      problem: r`Simplify $\sqrt{13} \cdot \sqrt[4]{13}$ and $\sqrt{n} \cdot \sqrt[5]{n^4}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $\sqrt{13} \cdot \sqrt[4]{13}$ y $\sqrt{n} \cdot \sqrt[5]{n^4}$. Supón que $n$ es positivo.`, answer: r`$\sqrt[4]{2197}$ y $n\sqrt[10]{n^3}$` },
++      start: r`\sqrt{13} \cdot \sqrt[4]{13}`,
 +      steps: [
-+        v(r`23^{\frac{1}{2} + \frac{1}{4}}`, r`23^{\frac{3}{4}}`, 'Write each root as a power. Add the exponents.', r`$\frac{1}{2}$ is $\frac{2}{4}$, so the sum is $\frac{3}{4}$.`, 'Escribe cada raíz como potencia. Suma los exponentes.', r`$\frac{1}{2}$ es $\frac{2}{4}$, así que la suma es $\frac{3}{4}$.`),
-+        v(r`(23^3)^{\frac{1}{4}}`, r`\sqrt[4]{12167}`, 'Write it as one root.', r`$23$ cubed is $12167$, and the four below is the index.`, 'Escríbelo como una sola raíz.', r`$23$ al cubo es $12167$, y el cuatro de abajo es el índice.`),
++        v(r`13^{\frac{1}{2} + \frac{1}{4}}`, r`13^{\frac{3}{4}}`, 'Write each root as a power. Add the exponents.', r`$\frac{1}{2}$ is $\frac{2}{4}$, so the sum is $\frac{3}{4}$.`, 'Escribe cada raíz como potencia. Suma los exponentes.', r`$\frac{1}{2}$ es $\frac{2}{4}$, así que la suma es $\frac{3}{4}$.`),
++        v(r`(13^3)^{\frac{1}{4}}`, r`\sqrt[4]{2197}`, 'Write it as one root.', r`$13$ cubed is $2197$, and the four below is the index.`, 'Escríbelo como una sola raíz.', r`$13$ al cubo es $2197$, y el cuatro de abajo es el índice.`),
 +        f(r`\sqrt{n} \cdot \sqrt[5]{n^4}`, r`n^{\frac{1}{2} + \frac{4}{5}}`, r`n^{\frac{13}{10}}`, 'Do the same with the letters.', r`$\frac{5}{10} + \frac{8}{10}$ is $\frac{13}{10}$.`, 'Haz lo mismo con las letras.', r`$\frac{5}{10} + \frac{8}{10}$ es $\frac{13}{10}$.`),
 +        v(r`n^1 \cdot n^{\frac{3}{10}}`, r`n\sqrt[10]{n^3}`, 'The exponent is more than one, so a whole power comes out.', r`$\frac{13}{10}$ is $1$ and $\frac{3}{10}$.`, 'El exponente es mayor que uno, así que sale una potencia entera.', r`$\frac{13}{10}$ es $1$ y $\frac{3}{10}$.`),
 +      ],
 +      proof: 'words',
-+      because: '1/2 + 1/4 = 3/4 and 23^3 = 12167; 1/2 + 4/5 = 13/10 = 1 + 3/10',
-+      answer: r`\sqrt[4]{12167}`,
-+      answerSays: r`$\sqrt[4]{12167}$ and $n\sqrt[10]{n^3}$`,
++      because: '1/2 + 1/4 = 3/4 and 13^3 = 2197; 1/2 + 4/5 = 13/10 = 1 + 3/10',
++      answer: r`\sqrt[4]{2197}`,
++      answerSays: r`$\sqrt[4]{2197}$ and $n\sqrt[10]{n^3}$`,
 +    },
 +    {
 +      id: 'one-power-from-two-roots',
 +      covers: ['h:reh-p-2'],
-+      problem: r`Write as a single power of $n$: $\sqrt[9]{n^4} \cdot \sqrt[11]{n^5}$. Assume $n$ is positive.`,
-+      es: { problem: r`Escribe como una sola potencia de $n$: $\sqrt[9]{n^4} \cdot \sqrt[11]{n^5}$. Supón que $n$ es positivo.` },
-+      start: r`\sqrt[9]{n^4} \cdot \sqrt[11]{n^5}`,
++      problem: r`Write as a single power of $n$: $\sqrt[4]{n} \cdot \sqrt[10]{n^3}$. Assume $n$ is positive.`,
++      es: { problem: r`Escribe como una sola potencia de $n$: $\sqrt[4]{n} \cdot \sqrt[10]{n^3}$. Supón que $n$ es positivo.` },
++      start: r`\sqrt[4]{n} \cdot \sqrt[10]{n^3}`,
 +      steps: [
-+        v(r`(n^4)^{\frac{1}{9}} \cdot (n^5)^{\frac{1}{11}}`, r`n^{\frac{4}{9}} \cdot n^{\frac{5}{11}}`, 'Write each root as a power.', 'The power goes on top and the index goes below.', 'Escribe cada raíz como potencia.', 'La potencia va arriba y el índice va abajo.'),
-+        v(r`n^{\frac{44}{99} + \frac{45}{99}}`, r`n^{\frac{89}{99}}`, 'Same base multiplied: add the exponents.', r`Use a common denominator, $99$.`, 'La misma base multiplicada: suma los exponentes.', r`Usa un denominador común, $99$.`),
++        v(r`n^{\frac{1}{4}} \cdot (n^3)^{\frac{1}{10}}`, r`n^{\frac{1}{4}} \cdot n^{\frac{3}{10}}`, 'Write each root as a power.', 'The power goes on top and the index goes below.', 'Escribe cada raíz como potencia.', 'La potencia va arriba y el índice va abajo.'),
++        v(r`n^{\frac{5}{20} + \frac{6}{20}}`, r`n^{\frac{11}{20}}`, 'Same base multiplied: add the exponents.', r`Use a common denominator, $20$.`, 'La misma base multiplicada: suma los exponentes.', r`Usa un denominador común, $20$.`),
 +      ],
-+      answer: r`n^{\frac{89}{99}}`,
++      answer: r`n^{\frac{11}{20}}`,
 +    },
 +    {
 +      id: 'quotients-and-roots-of-roots',

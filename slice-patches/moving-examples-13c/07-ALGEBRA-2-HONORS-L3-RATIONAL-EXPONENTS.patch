@@ -1,6 +1,6 @@
-From ef011f5dd8fe6e28562c6505f7736748b20ff2e4 Mon Sep 17 00:00:00 2001
+From 06450cada5634e986b0f2476c4eaa4cce890bfd7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:48:57 +0000
+Date: Wed, 30 Dec 2026 22:59:43 +0000
 Subject: [PATCH] Moving examples: Algebra 2 Honors, rational exponents
 
 26 examples for 26 of the lesson's questions.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js.json
 new file mode 100644
-index 000000000..673a51814
+index 000000000..ef5d15f15
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"dd0a59882e68088d","at":"+1,413 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"507214dac7c7d37d","at":"+1,413 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js
 new file mode 100644
-index 000000000..4d88875b3
+index 000000000..157f5060b
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js
 @@ -0,0 +1,413 @@
@@ -46,18 +46,18 @@ index 000000000..4d88875b3
 +    {
 +      id: 'exponent-laws',
 +      covers: ['h:a2r3-wu-1'],
-+      problem: r`Write each as one power of $n$: $n^{40} \cdot n^{31}$, $(n^{29})^{23}$ and $\frac{n^{95}}{n^{41}}$.`,
-+      es: { problem: r`Escribe cada una como una sola potencia de $n$: $n^{40} \cdot n^{31}$, $(n^{29})^{23}$ y $\frac{n^{95}}{n^{41}}$.`, answer: r`$n^{71}$, $n^{667}$ y $n^{54}$` },
-+      start: r`n^{40} \cdot n^{31}`,
++      problem: r`Write each as one power of $n$: $n^{40} \cdot n^{30}$, $(n^{30})^{30}$ and $\frac{n^{90}}{n^{50}}$.`,
++      es: { problem: r`Escribe cada una como una sola potencia de $n$: $n^{40} \cdot n^{30}$, $(n^{30})^{30}$ y $\frac{n^{90}}{n^{50}}$.`, answer: r`$n^{70}$, $n^{900}$ y $n^{40}$` },
++      start: r`n^{40} \cdot n^{30}`,
 +      steps: [
-+        v('n^{40 + 31}', 'n^{71}', 'Powers multiplied: add the exponents.', r`It is $40$ factors and then $31$ more.`, 'Potencias multiplicadas: suma los exponentes.', r`Son $40$ factores y luego $31$ más.`),
-+        f('(n^{29})^{23}', r`n^{29 \cdot 23}`, 'n^{667}', 'A power of a power: multiply the exponents.', r`It is $29$ factors, $23$ times.`, 'Una potencia de una potencia: multiplica los exponentes.', r`Son $29$ factores, $23$ veces.`),
-+        f(r`\frac{n^{95}}{n^{41}}`, 'n^{95 - 41}', 'n^{54}', 'Powers divided: subtract the exponents.', r`$41$ factors cancel.`, 'Potencias divididas: resta los exponentes.', r`Se cancelan $41$ factores.`),
++        v('n^{40 + 30}', 'n^{70}', 'Powers multiplied: add the exponents.', r`It is $40$ factors and then $30$ more.`, 'Potencias multiplicadas: suma los exponentes.', r`Son $40$ factores y luego $30$ más.`),
++        f('(n^{30})^{30}', r`n^{30 \cdot 30}`, 'n^{900}', 'A power of a power: multiply the exponents.', r`It is $30$ factors, $30$ times.`, 'Una potencia de una potencia: multiplica los exponentes.', r`Son $30$ factores, $30$ veces.`),
++        f(r`\frac{n^{90}}{n^{50}}`, 'n^{90 - 50}', 'n^{40}', 'Powers divided: subtract the exponents.', r`$50$ factors cancel.`, 'Potencias divididas: resta los exponentes.', r`Se cancelan $50$ factores.`),
 +      ],
 +      proof: 'words',
-+      because: '40 + 31 = 71, 29 times 23 = 667 and 95 - 41 = 54',
-+      answer: 'n^{71}',
-+      answerSays: r`$n^{71}$, $n^{667}$ and $n^{54}$`,
++      because: '40 + 30 = 70, 30 times 30 = 900 and 90 - 50 = 40',
++      answer: 'n^{70}',
++      answerSays: r`$n^{70}$, $n^{900}$ and $n^{40}$`,
 +    },
 +    {
 +      id: 'negative-exponents',
@@ -333,19 +333,19 @@ index 000000000..4d88875b3
 +    {
 +      id: 'multiply-roots-with-different-indices',
 +      covers: ['h:a2r3-p-9'],
-+      problem: r`Simplify $\sqrt{23} \cdot \sqrt[4]{23}$ and $\sqrt{n} \cdot \sqrt[5]{n^4}$. Assume $n$ is positive.`,
-+      es: { problem: r`Simplifica $\sqrt{23} \cdot \sqrt[4]{23}$ y $\sqrt{n} \cdot \sqrt[5]{n^4}$. Supón que $n$ es positivo.`, answer: r`$\sqrt[4]{12167}$ y $n\sqrt[10]{n^3}$` },
-+      start: r`\sqrt{23} \cdot \sqrt[4]{23}`,
++      problem: r`Simplify $\sqrt{13} \cdot \sqrt[4]{13}$ and $\sqrt{n} \cdot \sqrt[5]{n^4}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $\sqrt{13} \cdot \sqrt[4]{13}$ y $\sqrt{n} \cdot \sqrt[5]{n^4}$. Supón que $n$ es positivo.`, answer: r`$\sqrt[4]{2197}$ y $n\sqrt[10]{n^3}$` },
++      start: r`\sqrt{13} \cdot \sqrt[4]{13}`,
 +      steps: [
-+        v(r`23^{\frac{1}{2} + \frac{1}{4}}`, r`23^{\frac{3}{4}}`, 'Write each root as a power. Add the exponents.', r`$\frac{1}{2}$ is $\frac{2}{4}$, so the sum is $\frac{3}{4}$.`, 'Escribe cada raíz como potencia. Suma los exponentes.', r`$\frac{1}{2}$ es $\frac{2}{4}$, así que la suma es $\frac{3}{4}$.`),
-+        v(r`(23^3)^{\frac{1}{4}}`, r`\sqrt[4]{12167}`, 'Write it as one root.', r`$23$ cubed is $12167$, and the four below is the index.`, 'Escríbelo como una sola raíz.', r`$23$ al cubo es $12167$, y el cuatro de abajo es el índice.`),
++        v(r`13^{\frac{1}{2} + \frac{1}{4}}`, r`13^{\frac{3}{4}}`, 'Write each root as a power. Add the exponents.', r`$\frac{1}{2}$ is $\frac{2}{4}$, so the sum is $\frac{3}{4}$.`, 'Escribe cada raíz como potencia. Suma los exponentes.', r`$\frac{1}{2}$ es $\frac{2}{4}$, así que la suma es $\frac{3}{4}$.`),
++        v(r`(13^3)^{\frac{1}{4}}`, r`\sqrt[4]{2197}`, 'Write it as one root.', r`$13$ cubed is $2197$, and the four below is the index.`, 'Escríbelo como una sola raíz.', r`$13$ al cubo es $2197$, y el cuatro de abajo es el índice.`),
 +        f(r`\sqrt{n} \cdot \sqrt[5]{n^4}`, r`n^{\frac{1}{2} + \frac{4}{5}}`, r`n^{\frac{13}{10}}`, 'Do the same with the letters.', r`$\frac{5}{10} + \frac{8}{10}$ is $\frac{13}{10}$.`, 'Haz lo mismo con las letras.', r`$\frac{5}{10} + \frac{8}{10}$ es $\frac{13}{10}$.`),
 +        v(r`n^1 \cdot n^{\frac{3}{10}}`, r`n\sqrt[10]{n^3}`, 'The exponent is more than one, so a whole power comes out.', r`$\frac{13}{10}$ is $1$ and $\frac{3}{10}$.`, 'El exponente es mayor que uno, así que sale una potencia entera.', r`$\frac{13}{10}$ es $1$ y $\frac{3}{10}$.`),
 +      ],
 +      proof: 'words',
-+      because: '1/2 + 1/4 = 3/4 and 23^3 = 12167; 1/2 + 4/5 = 13/10 = 1 + 3/10',
-+      answer: r`\sqrt[4]{12167}`,
-+      answerSays: r`$\sqrt[4]{12167}$ and $n\sqrt[10]{n^3}$`,
++      because: '1/2 + 1/4 = 3/4 and 13^3 = 2197; 1/2 + 4/5 = 13/10 = 1 + 3/10',
++      answer: r`\sqrt[4]{2197}`,
++      answerSays: r`$\sqrt[4]{2197}$ and $n\sqrt[10]{n^3}$`,
 +    },
 +    {
 +      id: 'sixth-root-made-smaller',

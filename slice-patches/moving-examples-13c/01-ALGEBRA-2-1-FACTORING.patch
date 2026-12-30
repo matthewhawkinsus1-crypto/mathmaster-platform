@@ -1,6 +1,6 @@
-From d772fb7bf120db72f61133bc41211e2e99384e68 Mon Sep 17 00:00:00 2001
+From 4392c1b6610bf23dff34fb55845b594fd8e8723f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:47:50 +0000
+Date: Wed, 30 Dec 2026 22:58:39 +0000
 Subject: [PATCH] Moving examples: Algebra 2, factoring polynomials
 
 43 examples for 54 of the lesson's questions and its Honors copy's.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js.json
 new file mode 100644
-index 000000000..a4eb5c726
+index 000000000..8258900a7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ebf479079ace33af","at":"+1,641 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"2b1e92516e8296f9","at":"+1,641 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js b/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js
 new file mode 100644
-index 000000000..e89c07862
+index 000000000..5d6c1e012
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js
 @@ -0,0 +1,641 @@
@@ -273,15 +273,15 @@ index 000000000..e89c07862
 +    {
 +      id: 'three-techniques',
 +      covers: ['a:fp-cw-11', 'a:fp-p-13', 'h:fph-p-1'],
-+      problem: r`Factor completely: $2x^3 + 26x^2 - 98x - 1274$`,
-+      es: { problem: r`Factoriza por completo: $2x^3 + 26x^2 - 98x - 1274$` },
-+      start: '2x^3 + 26x^2 - 98x - 1274',
++      problem: r`Factor completely: $2x^3 + 20x^2 - 98x - 980$`,
++      es: { problem: r`Factoriza por completo: $2x^3 + 20x^2 - 98x - 980$` },
++      start: '2x^3 + 20x^2 - 98x - 980',
 +      steps: [
-+        v('2(x^3) + 2(13x^2) - 2(49x) - 2(637)', '2(x^3 + 13x^2 - 49x - 637)', 'Take out the greatest common factor of all four terms, 2.', 'A common factor comes out first.', 'Saca el máximo común divisor de los cuatro términos, 2.', 'El factor común se saca primero.'),
-+        v('2(x^2(x + 13) - 49(x + 13))', '2(x + 13)(x^2 - 49)', 'Group in pairs. Then take out the shared group.', r`Take out $-49$ from the second pair, so the groups match.`, 'Agrupa en pares. Luego saca el grupo que comparten.', r`Saca $-49$ del segundo par, para que los grupos sean iguales.`),
-+        v('2(x + 13)(x^2 - 7^2)', '2(x + 13)(x + 7)(x - 7)', 'Look at each factor again. One is a difference of squares.', 'Stop only when no factor can be factored again.', 'Mira cada factor otra vez. Uno es una diferencia de cuadrados.', 'Para solo cuando ningún factor se pueda factorizar más.'),
++        v('2(x^3) + 2(10x^2) - 2(49x) - 2(490)', '2(x^3 + 10x^2 - 49x - 490)', 'Take out the greatest common factor of all four terms, 2.', 'A common factor comes out first.', 'Saca el máximo común divisor de los cuatro términos, 2.', 'El factor común se saca primero.'),
++        v('2(x^2(x + 10) - 49(x + 10))', '2(x + 10)(x^2 - 49)', 'Group in pairs. Then take out the shared group.', r`Take out $-49$ from the second pair, so the groups match.`, 'Agrupa en pares. Luego saca el grupo que comparten.', r`Saca $-49$ del segundo par, para que los grupos sean iguales.`),
++        v('2(x + 10)(x^2 - 7^2)', '2(x + 10)(x + 7)(x - 7)', 'Look at each factor again. One is a difference of squares.', 'Stop only when no factor can be factored again.', 'Mira cada factor otra vez. Uno es una diferencia de cuadrados.', 'Para solo cuando ningún factor se pueda factorizar más.'),
 +      ],
-+      answer: '2(x + 13)(x + 7)(x - 7)',
++      answer: '2(x + 10)(x + 7)(x - 7)',
 +    },
 +    {
 +      id: 'fourth-power-twice',
@@ -369,19 +369,19 @@ index 000000000..e89c07862
 +    {
 +      id: 'quadratic-form-with-zeros',
 +      covers: ['h:fph-cw-3'],
-+      problem: r`Factor $f(x) = x^4 - 149x^2 + 4900$ completely. Use substitution. Then list the zeros.`,
-+      es: { problem: r`Factoriza $f(x) = x^4 - 149x^2 + 4900$ por completo. Usa sustitución. Luego escribe los ceros.`, answer: r`$(x - 7)(x + 7)(x - 10)(x + 10)$. Los ceros son $\{-10, -7, 7, 10\}$.` },
-+      start: 'x^4 - 149x^2 + 4900',
++      problem: r`Factor $f(x) = x^4 - 104x^2 + 400$ completely. Use substitution. Then list the zeros.`,
++      es: { problem: r`Factoriza $f(x) = x^4 - 104x^2 + 400$ por completo. Usa sustitución. Luego escribe los ceros.`, answer: r`$(x - 2)(x + 2)(x - 10)(x + 10)$. Los ceros son $\{-10, -2, 2, 10\}$.` },
++      start: 'x^4 - 104x^2 + 400',
 +      steps: [
-+        b('u stands for x^2, so x^4 is u^2; -49 and -100 multiply to 4900 and add to -149', 'x^4 - 149x^2 + 4900', 'u^2 - 149u + 4900', '(u - 49)(u - 100)', r`Write $u$ for $x^2$. Factor the quadratic in $u$.`, r`$-49$ and $-100$ multiply to $4900$ and add to $-149$.`, r`Escribe $u$ en lugar de $x^2$. Factoriza la cuadrática en $u$.`, r`$-49$ y $-100$ tienen producto $4900$ y suma $-149$.`),
-+        b('x^2 goes back in for u', '(u - 49)(u - 100)', 'u = x^2', '(x^2 - 49)(x^2 - 100)', r`Put $x^2$ back in for $u$.`, 'The question is about $x$, so the answer must be too.', r`Vuelve a poner $x^2$ en lugar de $u$.`, 'La pregunta es sobre $x$, así que la respuesta también.'),
-+        v('(x^2 - 7^2)(x^2 - 10^2)', '(x - 7)(x + 7)(x - 10)(x + 10)', 'Look at each factor again. Both are differences of squares.', 'Each one splits into two factors.', 'Mira cada factor otra vez. Los dos son diferencias de cuadrados.', 'Cada uno se separa en dos factores.'),
-+        t('x - 7 = 0', '7^4 - 149(7)^2 + 4900 = 0', '10^4 - 149(10)^2 + 4900 = 0', r`Each factor gives a zero: $7$, $-7$, $10$ and $-10$. Test two of them.`, r`The powers are even, so $-7$ and $-10$ give 0 too.`, r`Cada factor da un cero: $7$, $-7$, $10$ y $-10$. Prueba dos de ellos.`, r`Las potencias son pares, así que $-7$ y $-10$ también dan 0.`),
++        b('u stands for x^2, so x^4 is u^2; -4 and -100 multiply to 400 and add to -104', 'x^4 - 104x^2 + 400', 'u^2 - 104u + 400', '(u - 4)(u - 100)', r`Write $u$ for $x^2$. Factor the quadratic in $u$.`, r`$-4$ and $-100$ multiply to $400$ and add to $-104$.`, r`Escribe $u$ en lugar de $x^2$. Factoriza la cuadrática en $u$.`, r`$-4$ y $-100$ tienen producto $400$ y suma $-104$.`),
++        b('x^2 goes back in for u', '(u - 4)(u - 100)', 'u = x^2', '(x^2 - 4)(x^2 - 100)', r`Put $x^2$ back in for $u$.`, 'The question is about $x$, so the answer must be too.', r`Vuelve a poner $x^2$ en lugar de $u$.`, 'La pregunta es sobre $x$, así que la respuesta también.'),
++        v('(x^2 - 2^2)(x^2 - 10^2)', '(x - 2)(x + 2)(x - 10)(x + 10)', 'Look at each factor again. Both are differences of squares.', 'Each one splits into two factors.', 'Mira cada factor otra vez. Los dos son diferencias de cuadrados.', 'Cada uno se separa en dos factores.'),
++        t('x - 2 = 0', '2^4 - 104(2)^2 + 400 = 0', '10^4 - 104(10)^2 + 400 = 0', r`Each factor gives a zero: $2$, $-2$, $10$ and $-10$. Test two of them.`, r`The powers are even, so $-2$ and $-10$ give 0 too.`, r`Cada factor da un cero: $2$, $-2$, $10$ y $-10$. Prueba dos de ellos.`, r`Las potencias son pares, así que $-2$ y $-10$ también dan 0.`),
 +      ],
 +      proof: 'words',
-+      because: '(x^2 - 49)(x^2 - 100) = x^4 - 149x^2 + 4900, and each linear factor is 0 at one of -10, -7, 7, 10',
-+      answer: '(x - 7)(x + 7)(x - 10)(x + 10)',
-+      answerSays: r`$(x - 7)(x + 7)(x - 10)(x + 10)$. The zeros are $\{-10, -7, 7, 10\}$.`,
++      because: '(x^2 - 4)(x^2 - 100) = x^4 - 104x^2 + 400, and each linear factor is 0 at one of -10, -2, 2, 10',
++      answer: '(x - 2)(x + 2)(x - 10)(x + 10)',
++      answerSays: r`$(x - 2)(x + 2)(x - 10)(x + 10)$. The zeros are $\{-10, -2, 2, 10\}$.`,
 +    },
 +    {
 +      id: 'quadratic-form-one-square',
@@ -444,15 +444,15 @@ index 000000000..e89c07862
 +    {
 +      id: 'substitute-a-group-squared',
 +      covers: ['h:fph-p-4'],
-+      problem: r`Factor completely: $(3x + 1)^2 - 28(3x + 1) + 195$. Use $u = 3x + 1$.`,
-+      es: { problem: r`Factoriza por completo: $(3x + 1)^2 - 28(3x + 1) + 195$. Usa $u = 3x + 1$.` },
-+      start: '(3x + 1)^2 - 28(3x + 1) + 195',
++      problem: r`Factor completely: $(3x + 1)^2 - 22(3x + 1) + 120$. Use $u = 3x + 1$.`,
++      es: { problem: r`Factoriza por completo: $(3x + 1)^2 - 22(3x + 1) + 120$. Usa $u = 3x + 1$.` },
++      start: '(3x + 1)^2 - 22(3x + 1) + 120',
 +      steps: [
-+        b('u stands for 3x + 1; -13 and -15 multiply to 195 and add to -28', '(3x + 1)^2 - 28(3x + 1) + 195', 'u^2 - 28u + 195', '(u - 13)(u - 15)', r`Write $u$ for $3x + 1$. Factor the quadratic.`, r`$-13$ and $-15$ multiply to $195$ and add to $-28$.`, r`Escribe $u$ en lugar de $3x + 1$. Factoriza la cuadrática.`, r`$-13$ y $-15$ tienen producto $195$ y suma $-28$.`),
-+        f('(3x + 1)^2 - 28(3x + 1) + 195', '(3x + 1 - 13)(3x + 1 - 15)', '(3x - 12)(3x - 14)', r`Put $3x + 1$ back in for $u$. Collect the numbers.`, 'Do this inside each group.', r`Vuelve a poner $3x + 1$ en lugar de $u$. Junta los números.`, 'Haz esto dentro de cada grupo.'),
-+        v(r`(3 \cdot x - 3 \cdot 4)(3x - 14)`, '3(x - 4)(3x - 14)', 'Look at each factor again. The first one shares a 3.', 'Take it out in front.', 'Mira cada factor otra vez. El primero comparte un 3.', 'Sácalo delante.'),
++        b('u stands for 3x + 1; -10 and -12 multiply to 120 and add to -22', '(3x + 1)^2 - 22(3x + 1) + 120', 'u^2 - 22u + 120', '(u - 10)(u - 12)', r`Write $u$ for $3x + 1$. Factor the quadratic.`, r`$-10$ and $-12$ multiply to $120$ and add to $-22$.`, r`Escribe $u$ en lugar de $3x + 1$. Factoriza la cuadrática.`, r`$-10$ y $-12$ tienen producto $120$ y suma $-22$.`),
++        f('(3x + 1)^2 - 22(3x + 1) + 120', '(3x + 1 - 10)(3x + 1 - 12)', '(3x - 9)(3x - 11)', r`Put $3x + 1$ back in for $u$. Collect the numbers.`, 'Do this inside each group.', r`Vuelve a poner $3x + 1$ en lugar de $u$. Junta los números.`, 'Haz esto dentro de cada grupo.'),
++        v(r`(3 \cdot x - 3 \cdot 3)(3x - 11)`, '3(x - 3)(3x - 11)', 'Look at each factor again. The first one shares a 3.', 'Take it out in front.', 'Mira cada factor otra vez. El primero comparte un 3.', 'Sácalo delante.'),
 +      ],
-+      answer: '3(x - 4)(3x - 14)',
++      answer: '3(x - 3)(3x - 11)',
 +    },
 +    {
 +      id: 'group-squared-minus-a-number',
