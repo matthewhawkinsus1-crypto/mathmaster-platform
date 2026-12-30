@@ -92,7 +92,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
-| PLANE-SPACE-16-FIT-FOR-ONE-TRY (`b446dbc5558b`), after 9 to 15, end tree `1733d92c50ad` | **TAKE, switch off** | On its full suite being clean. One thing is asked for before Plane Space goes on. |
+| Teacher settings, the built-in AI proposes (`926527c76380` on `ad2e1ba374aa`, end tree `7ac9869f1c2a`; or `d9c9dd6ae5af` on the joined set, end tree `36b68b01d25c`) | **TAKE one of the two, switch off** | Two things are owed before the switch goes on: students whose name is an ordinary word, and a test on what is logged. |
+| The joined set at `3c48a26ae7e4` (`launch-trial-other-side` 02 to 61), one check | **Owed** | `57k` makes the every-call isolation check red. Its table has to be made again. |
+| PLANE-SPACE-16-FIT-FOR-ONE-TRY, second cut (`5478c9b90b99`), after 9 to 15, end tree `591b7b138136` | **TAKE, switch off** | On its full suite being clean. One thing is asked for before Plane Space goes on. |
 | Excluded values, no switch, third cut (`54015cd57167`), tree `c4bff630b826` | **TAKE** | Nothing owed. The lane's full suite is clean: 25,761 tests, 0 fail. The lane reports the owner's yes to Q758. |
 | Excluded values, no switch, second cut (`39dde461d312`), tree `77b419c32c8a`, held for the owner (Q758) | **TAKE** once the owner says yes | Done as asked. A few rare phrases are polish. |
 | Unfinished answer, 12 and 13 (`a3a7f05f7aea`, `4e5c5e72b299`), end tree `d2caee385929` | **TAKE, switch off** | Done as asked. Nothing owed before the switch but the joins with ROW-555 and ROW-556. |
@@ -1410,6 +1412,31 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
 
+## Teacher settings: the built-in AI proposes (30 December): TAKE, switch off
+
+At `27bea20eb7cd`. Both sha256 and all four trees are as stated; the ledger exits 0 for each. The two differ in one count of functions. Take one, not both.
+
+**The integrator's conditions, each tried:**
+
+- **It reads the one settings list.** All 28 settings on it today are offered, and nothing that is not on it is accepted back.
+- **Now and New** are worked out from what is stored. No word of the AI's reaches the screen. I gave it seventeen answers, most of them bad: each became a question, a refusal or nothing.
+- **Nothing changes before the button.** Asking has no way to save.
+- **Never a plan, a grade already given, or anyone else.** A setting worded as about a plan is left out of what is sent, accepted and saved. Only the caller's own classes, in their own district. New lessons only.
+- **Recorded and undone,** class by class, all or none.
+
+**Owed before `TEACHING_SETTINGS_AI` goes on:**
+
+1. **Some students' names are sent.** A name that is also an ordinary word is let through when it starts a sentence or has no capital, and so is a name with an "s" and no apostrophe. The handoff says in bold that no student's name is sent, and the README names only nicknames. With made-up students, through the real server function: "Grace gets nine days of late work", "give grace nine days" and "Jamals work for nine days" each reached the stand-in for the AI. A sentence that opens with a student's name is the likeliest one of all. When in doubt, refuse and ask the teacher to say it another way.
+2. **No test holds what is logged.** I made a failed request log the teacher's words, and nothing went red. The patch does not log them.
+
+**Polish:** where a class has nothing of its own, "the usual value" means the teacher's choice for all classes, and the page then says "It is already that way".
+
+**Numbers:** near tests 181 of 181 on the first and 167 of 167 on the second; 17 tests added, none removed; the two callables on the emulator 5 of 5; lint 0; the build with the switch off is the base's but for its date and commit. Twelve faults planted, eleven red; the twelfth is item 2.
+
+**The joined set, not this patch:** the every-call isolation check (`test:callable-isolation:emulator`, which the full platform workflow runs) is 5 of 5 on the first patch and 4 of 5 on the second. It is 4 of 5 on the joined set without the patch too. `57k-TOOL-SAMPLE-7-NEVER-GRADED` has `advanceSectionRecovery` read a shared setting before it refuses, and the table of what a refused call may read was not made again. The read tells the caller nothing.
+
+**Not run:** a real answer from the AI (no provider was called), the whole suites, and the lane's browser walk; I looked at one of its pictures.
+
 ## PLANE-SPACE-16, fit for one try (30 December): TAKE, switch off
 
 At `1ca917f3eb`, on `4be36a3b6949` with 9 to 15. The sha256 and both trees are as stated; the ledger exits 0. The owner's yes (Q766) is the lane's report.
@@ -1426,6 +1453,8 @@ At `1ca917f3eb`, on `4be36a3b6949` with 9 to 15. The sha256 and both trees are a
 **Polish:** the comment above the capability in `toolCapabilities.js` still says "no assessment mode".
 
 **Not run:** the whole suite (the lane's, going now), and a screen reader.
+
+**Second cut** (`5478c9b90b99`, tree `591b7b138136`, at `10e773531d`): the word stands. No app logic differs from the first (`b446dbc5558b`). It adds a test that a Test Cycle refuses the tool in every section (red with the rule removed), puts the Quiz in the browser check, and mends the comment. 123 of 123 Plane Space tests; ledger 0.
 
 ## Excluded values with no switch, third cut, and the brackets hint (30 December): TAKE
 
