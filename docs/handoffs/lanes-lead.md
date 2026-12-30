@@ -163,6 +163,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:38 UTC: track 17's second cut, audit: TAKE WITH CHANGES, one change in patch 01; company sign-in patch 01's long suites
+
+**Track 17** (audit by the company sign-in auditor; page `docs/handoffs/lanes/audit-t17-second-cut.md` on `claude/lane-audit-t03` at `9312847c7`), on `4b1e0ceba`, end tree `e79a23505720`, with 12w `87bb2af13c11`:
+
+| Patch | Verdict |
+| --- | --- |
+| 01 | TAKE WITH CHANGES, one (detail with the owner; nothing loads the module as shipped, so nothing is live) |
+| 02 with 12w | TAKE as it is; they land together |
+| 03 to 12 | TAKE once cut again on the changed 01 |
+
+AS SHIPPED NO VERDICT CHANGES for any answer: the cut only adds files, nothing in `src/` or `functions/` loads the module, and the built site is the base's byte for byte. Run: all 13 trees rebuilt; every line read; audit one's seven findings on the first cut each met; 35 breaks, all caught; the count's emulator suite 4 of 4; near tests with the switch test and the CI-coverage test 58 of 58; ledger 0 in one step from `9c9f13f819e7`; lint 0. Not run by the audit: the whole platform suite and tool tests on this tree (the lane's are running on `87bb2af13c11`), CI's browser jobs. So track 17's sums will be replaced once more. NOT READY.
+
+**The company's own sign-in, patch 01** (`9651e11a5018`), the auditor's long suites: callable 181 of 181, student deletion 78 of 78, purge 53 of 53, rules 618 of 618; whole platform suite still running, none failed in the first 12,926. The verdict stands, TAKE WITH CHANGES, four; the re-cut is awaited.
+
 ## 30 December 2026, 17:37 UTC: track 16: patch 2 (the Radical Equation workspace) cut and with audit two
 
 `claude/lane-answer-checker-survey` at `5a824222b9`, `slice-patches/answer-forms/`. NOT READY.
