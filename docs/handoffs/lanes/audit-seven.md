@@ -461,6 +461,10 @@ Raised only; none of these holds a patch.
 | Records lane, pilot patch 5, second cut: growth | `0653dc16d` | `85ff5af45e58` on `2af7fe4f16aa` | RECUT. The two mends of the first cut are still open. New: a start check opened for one student stops the count waiting for any other class that shares it. |
 | Records lane, pilot patch 6: the tool for the switches that keep every answer | `0653dc16d` | `8675e9f50288` on `23f5bdcca7c9` | TAKE. It reads by default, changes one switch at a time, and leaves what the server's own function leaves. |
 | Blank-submit lane, when the platform pauses a Test (01, 02, 03), second cut | `2127477ad` | `4df734c5ff94` on `23f5bdcca7c9` | TAKE, all three. The mends of the first cut are in, each with a test. The copies for the launch list hold the same change; they were compared, not run. |
+| Records lane, pilot patch 4, second cut: which days a student opened MathMaster | `20d43aaa1` | `3241a0730666` on `23f5bdcca7c9` | TAKE. Both mends are in: a district's export carries no time of day. New: each school year's days are deleted on 31 July. |
+| Records lane, pilot patch 3, fourth cut: the start check and the end check | `20d43aaa1` | `a161a901aaf1` on `6ebeadf93e14` | TAKE. The confirm names an end check already made, and the missing test is there. |
+| Records lane, pilot patch 5, third cut: growth | `20d43aaa1` | `f3aa234fd4fd` on `a161a901aaf1` | TAKE. All three mends are in. |
+| Records lane, pilot patch 7: the Monday command | `20d43aaa1` | `0fa4a3871beb` on `f3aa234fd4fd` | RECUT, small. The run that stores the pilot's last week can also count its growth, once and for good, when the dry run said growth would wait. |
 
 An answer that a grader never finishes: mend audited, TAKE, sum c5ec1b42c8bf3ff7a3fc7ec37fcfc1b7210c9d2e9525fde29b1e83e7b8b67c7b.
 
