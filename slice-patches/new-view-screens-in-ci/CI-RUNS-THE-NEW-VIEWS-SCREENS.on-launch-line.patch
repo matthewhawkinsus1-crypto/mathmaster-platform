@@ -1,0 +1,74 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 1926348fb..72495d614 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -556,6 +556,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewFrame.mjs
++      - name: The new student view's Home, Assignments list and assignment page (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/newStudentViewScreens.mjs
+       - name: Closing MathMaster, the notice and the closed screen over open work (the build switch forced on for this test only)
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 02e83ed72..d12c8a63e 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -318,8 +318,11 @@ export const CI_AREAS = {
+     'tests/browser/teacherWorkflow/fakeTestCycleService.js',
+     'tests/browser/teacherWorkflow/innerScreensFixture.js',
+     // Its Assignments list and assignment page (slice 3), on the same harness.
+-    // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
++    // Its Home, Assignments list and assignment page (slices 3 and 4, pass3-student-screens), on the same harness.
+     'tests/browser/newStudentViewScreens.mjs',
++    'tests/browser/accessibilityAudit.mjs',
++    'tests/browser/teacherWorkflow/recoveryFixture.js',
++    'tests/browser/teacherWorkflow/schoolClock.mjs',
+     // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
+     'tests/browser/blankSubmit.mjs',
+     // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index cde430a57..95de1eaa2 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -56,6 +56,8 @@ const DRIVERS = [
+     // College and Career's plan and search box (polish walk row 480), by hand only until then.
+     'ccmrPlanHub',
+   ]],
++  // The new student view's screens, on a server of its own. The check had stood only among the files that start jobs.
++  ['student-runtime-browser-gates.yml', 'pass3-student-screens', 'self', ['newStudentViewScreens']],
+   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation', 'secureSaveRetry']],
+   // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
+   ['student-runtime-browser-gates.yml', 'student-runtime-2', 'plain', ['algebra1Module2Topic2']],
+@@ -457,6 +459,10 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
+     'functions/shared/pathSessionRecap.mjs'].forEach((file) => {
+     assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
+   });
++  // The new student view's screens, and what they load.
++  ['newStudentViewScreens.mjs', 'accessibilityAudit.mjs', 'teacherWorkflow/recoveryFixture.js', 'teacherWorkflow/innerScreensFixture.js', 'teacherWorkflow/schoolClock.mjs', 'teacherWorkflow/newStudentView.vite.config.mjs'].forEach((file) => {
++    assert.ok(runsOnPullRequest(gates, `tests/browser/${file}`), `a change to ${file} runs the gates`);
++  });
+   // toolChoiceGroups (W7-2) opens the keyboard sweep's page.
+   assert.ok(runsOnPullRequest(gates, 'tests/browser/keyboardSweep.html'));
+   // S14: the radical journeys' driver, page and student emulator, the scenarios
+@@ -591,3 +597,16 @@ test('every-question-renders runs the self-test and the sample, and is its own s
+     assert.ok(runsOnPullRequest('student-teacher-journeys.yml', file), file);
+   }
+ });
++
++// A step that may fail holds nothing. The new student view's screens check stood for months among the files
++// that start this workflow while no job ran it; so that a step is never there in name only either, no step
++// of the workflow may be let to fail, and the screens step runs whatever an earlier driver did.
++test('the student gates let no step fail quietly, and the new view\'s screens step is a plain driver step', () => {
++  const gates = read('student-runtime-browser-gates.yml');
++  assert.doesNotMatch(gates, /continue-on-error/);
++  const step = stepsOf(jobsOf(gates)['pass3-student-screens']).filter((text) => /run: node tests\/browser\/newStudentViewScreens\.mjs$/m.test(text));
++  assert.equal(step.length, 1, 'one step runs it');
++  assert.match(step[0], /^ +if: \$\{\{ !cancelled\(\) \}\}$/m);
++  assert.match(step[0], /^ +PLAYWRIGHT_MODULE: playwright$/m);
++  assert.doesNotMatch(step[0], /timeout-minutes|github\.event_name/);
++});
