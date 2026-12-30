@@ -2,6 +2,23 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 11:27 UTC: row 55 over the trial, with its ledger joined: CONFIRMED, TAKE
+
+**Covers:** `slice-patches/row-55-over-the-trial/`, `claude/lane-review-teacher-first-hour` at `8744d6611`, seventeen files, all as `SHA256SUMS` says (`85fd30615a00`), on `d84b42b9a5e7` with trial files 02 to 32 without 26 and 27 (tree `57992107ffcf`). End tree **`f25fe079539c`, the lane's.** The change I asked for at 10:59 is made.
+
+**Against the cut I read at 10:59, two files differ.** 09 (`4e17bbebad76`) is the one I read then.
+
+- **16, new, `3218cac2a91a`: records only,** one file. The ledger is 0 in one step from `9c9f13f819e7`. `joined-from-the-trial/` (`ed43491c66f8`, tree `a8ebc216393a`) is the same join for a count from the trial: 0 there. Take one of the two, not both; for the release line it is 16.
+- **11, `99709445ecba`, read again.** The check for bell times on a period that meets on no day now comes with the bell schedule's own screen, not fetched when Save is pressed. That screen holds the only Save button that uses it. The words are the same. Driven in the built teacher harness, in both views: times on a period that meets, saved, "A/B schedule saved"; the same period ticked on no day, saved, 'Saved, but "Meets" is not ticked for Period 2'. On the base the second says only that it was saved.
+
+**Bytes.** `measure.mjs`: 144 / 140 / 101 less than the trial, the lane's figures. Really fetched, in the browser: 133 less on a plain opening, with no file more; 62 less for a teacher signed in, after Home and the idle spell. The lane's own counts are 159, 30 and 43 less; we count at different moments, and all are less.
+
+**Sign-in on this tree:** in a browser set to block all site data, and with the tab's storage alone refused, a teacher signs in and reaches Home. The server's answers were made up.
+
+**Tests:** 746 of 746 in the 71 files that name what 07 to 11 touch, none skipped. Three more breaks of mine in 11, all red.
+
+**The lane's, before it lands:** the whole suite, the sign-in walk and the browser job `app-urls`, all running on this tree. Not run by me. **No question for the owner.**
+
 ## 30 December 2026, 11:12 UTC: step 2 and the text columns on track 3's moved trees: CONFIRMED; and two patches counted for what loads late
 
 **Covers:** `slice-patches/track-sleek-look-on-launch-line/`, `claude/lane-polish-fixes-assignments-library` at `db3265f19c`, on `b094128cc` with its trial list and `base/` 26 to 28.
