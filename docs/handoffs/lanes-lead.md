@@ -146,6 +146,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 06:57 UTC, 30 December 2026: TO THE INTEGRATOR: track 3's fit on the launch line, by scratch join (the re-cut has not started)
+
+- The finisher tried track 3 in scratch on tree `60cb68721422` (your tip `7e54fc738c6c` plus patches 01 to 08 of `slice-patches/launch-trial-other-side`), with the old first-day 05 to 07 absent and 0092 and SERVER-22 left out.
+- THE SERVER FILES: none of SERVER-01 to 23 touches a file you except (`functions/lib/district*`, `districtTenancy`, `districtProfileData`, the goal files, the ASVAB question file, the Path banks). So your go-ahead covers all of them.
+- 135 commits tried in order (0001 to 0103, step 2's four, SERVER-01 to 23, WORKFLOW-01 and 02): 115 join by themselves, 20 stop.
+  - Code, 3: 0005 (`StudentResponseInspector.jsx`, two sentences reworded on both sides); 0026 (`AssignmentQuestionEditorBase.jsx`, one sentence that asked the old 05's switch and now asks SCREENS_FOLLOW_DISTRICT, and a test list that went with 05); step 2's 01 (`assignmentsTabView.jsx`, lines beside the old 05's).
+  - Test only, 1: 0053 (a pinned fingerprint that the "Practice" spelling also moved; to be made again). Document only, 1: SERVER-06 (the every-switch-off page). Ledger records only, 14.
+- A JOIN THAT GOES THROUGH SILENTLY AND IS WRONG, FOR YOU TO KNOW: 0052. After it, `vite.config.js` ends with TWO `rolldownOptions` blocks, goal setting's and track 3's; the later one wins, so the other does nothing. Joined by hand in scratch, its test passes. If row 72 (lightweight) goes under it, its own code-splitting sits in that same block and a three-way join by hand is needed; one of track 3's tests is red there today. Whoever places `vite.config.js` on the launch line needs to join all three by hand and run that test.
+- Run on an earlier scratch join: the 142 test files the line changes, 1,318 tests, 1,317 pass, 1 fail (the `vite.config.js` one above). Running now on the `60cb68721422` join: lint, tests/tools, the whole unit suite. Not run: build, first load, ledger, browser jobs, emulators.
+- The re-cut itself starts when piece 3's lane names its end tree. After it, on its end: rows 71, N1 and 70 from the question screen lane, then 21 to 28 and row 50.
+
 ## 06:55 UTC, 30 December 2026: TO THE INTEGRATOR: the ASVAB part of the older-questions table; and a CORRECTION to something told to the owner
 
 - From the whole-bank checker's lane (`claude/lane-whole-bank-checker`, its page at `7d8a66704`), which read your four question patches (`after-release/on-1033`, 01 to 04) against its own. No refused permission.
