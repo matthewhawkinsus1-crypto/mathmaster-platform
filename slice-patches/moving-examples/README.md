@@ -2,6 +2,8 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
+**The audit: TAKE on all three** (30 December, 19:39 UTC). **Not READY yet:** the whole unit suite with `tests/tools` is still running on 03's tree.
+
 Each file is one plain change. `git apply --index` and `git am` give the same trees. In this order:
 
 | Patch | sha256 | Tree after | What it is |
@@ -31,7 +33,11 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 
 - Near tests on 03's tree: 103 of 103, `switchLedger`, `ciPlan` and `workedExamplePlayer` among them. Ledger 0, from both bases, after each.
 - Five more breaks of the checker, each red (11 of 01 and 12 of 02 before).
-- **Running on 03's tree since 19:27 UTC:** the switch-off build against the base's, first load, the browser walk on a laptop and a phone, the whole unit suite with `tests/tools`, lint.
-- **Minutes for CI:** the new check as CI would run it took 61 seconds on the cut before; its late-file check now waits about 6 seconds longer.
+- **Switch off: the built site is the base's, byte for byte,** 746 files; first load 0 / 0 / 0.
+- **Browser, on exactly these cuts** (sealed rig `8590bdb9345e`, nothing outside reached): all 34 examples played to the end at 1366 by 768 and at 360 by 740, 68 watches; every edge case passed; today's two moving checks passed with them.
+- **Minutes for CI:** the new check as CI would run it took 57 seconds.
+- **Running since 19:38 UTC:** the whole unit suite, 3,006 files, 164 of them `tests/tools`; then lint.
+- **Rehearsed on the launch line's posted end** (`ae1bfe9d3e2f`, `eb49e40c0`): all three apply as they are, end tree `5af9fc001816`, ledger 0 from `23f5bdcca`, 58 of 58 near tests. No browser and no whole suite there.
+- **Not run:** emulator suites, Safari, Firefox, the other browser jobs, a signed-in student in the whole app. No Spanish-speaking teacher has read the Spanish.
 
 **Withdrawn:** 01 `5e6276632736`, `628851e9a842`, `b5df0491a1d7`; 02 `a2c52ad39e01`; 03 `62306a5b5cd4`, `09e49fd22aad`.

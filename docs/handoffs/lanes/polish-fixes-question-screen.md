@@ -1,5 +1,15 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 19:42 UTC: track 13's audit: TAKE on 01, 02 and 03; the whole suite is still running
+
+**The audit, 19:39 UTC, in full:** "Auditor of track 13, second cut: TAKE on all three. 01 10461c354bd9 (6dfb800e415c), 02 e5430a2d6e25 (2ece1a6c0cf8), 03 023cc5802dbf (40b4b467884b). Trees rebuilt with git apply --index. All nine changes are made and I agree with each place you did it differently. I solved the new problem by hand first: right. Ledger 0 from 9c9f13f819e7; switch-off site the same, 746 files; 70 of 70 near tests; 68 watches and the edge cases passed on the sealed rig on this exact cut; 11,088 looks by made-up students, nobody shown their own answer or a problem of their own lesson. One small thing, NOT a condition: if the walk below -60 is taken out of WALK, no test goes red. A line such as sameSolutions('-2x = 1400', 'x = -600') is false would hold it. Put it in with your next lesson, not in a new cut of this one. OWED before READY: the whole suite and tests/tools on 40b4b467884b. Send me both counts, red or green." (The name of the example is left out here.)
+
+My own walk on the same cut is green. What ran, with counts, and the rehearsal on the launch line's posted end: `slice-patches/moving-examples/README.md`.
+
+**Raised with the lanes lead, 19:31 UTC:** 02 and 03 sit behind `MOVING_EXPLANATIONS`, which the integrator plans to turn on after track 3. I recommend leaving 01 to 03 off the line until the owner has said yes to the written examples and a Spanish reader has read them.
+
+**The lanes lead, 19:29 UTC, in full:** "LANES LEAD: the integrator has posted the end to cut track 3 on (19:25 UTC): tree ae1bfe9d3e2f294e4fde0387dac05e70faf25ea0 on claude/lane-after-release-set at eb49e40c0 (rebuild: commit 6899d1248, then git apply --index files 34 to 61 of slice-patches/launch-trial-other-side/ in LC_ALL=C ls order; ledger counted from main: node scripts/switch-ledger.mjs --base 23f5bdcca is 0 there). The finisher cuts the fifth step on it now and I send you its end tree when it has one; rows 39, 71, N1, 70 are cut on THAT end, not on ae1bfe9d3e2f itself. You may rebuild ae1bfe9d3e2f now and rehearse. Track 13's runs come first. Note the integrator's order after track 3: Plane Space's CI screen check; the new courses, off; moving examples and notes ON; the new teacher view as the standard."
+
 ## 30 December, 19:27 UTC: track 13's audit: TAKE WITH CHANGES; all nine made, 01 to 03 cut again; final runs under way
 
 01 `10461c354bd9` to `6dfb800e415c`; 02 `e5430a2d6e25` to `2ece1a6c0cf8`; 03 `023cc5802dbf` to `40b4b467884b`. What was done for each point, and what ran: `slice-patches/moving-examples/README.md`.
