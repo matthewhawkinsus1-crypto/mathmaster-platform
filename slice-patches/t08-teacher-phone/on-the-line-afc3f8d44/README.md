@@ -16,7 +16,8 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`), the tip of `claude/lane-after-releas
 - **Ledger** from the tip in one step: 0 after each. **Lint** exit 0. The phone unit test and `switchLedger` pass on every tree. Near tests, 105 files: 1,212 run, the only two reds were that test line, since cured.
 - **05's tree off:** the tip's, byte for byte. Ledger 0, lint exit 0.
 - **Browser checks on this cut, sealed rig (`946e22f43098`):** Gradebook 37 of 37, Class grid 33 of 33, Students 23 of 23, Mastery and Tests 36 of 36.
-- **Running:** `tests/platform` and `tests/tools` whole, alone, on 05's tree.
+- **Both whole suites, alone, on 05's tree `da09958ff70c`,** ended before 20:46 UTC: `tests/platform` 25,714 tests, 25,712 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. They were not run on 04's tree by itself.
+- **Fit:** all five apply unchanged on `eb49e40c0b33`; nothing was run there.
 
 **Landing beside track 9 (full screen and desktop view):** both add a row at the end of the table in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, so that page stops there. Keep both rows.
 
