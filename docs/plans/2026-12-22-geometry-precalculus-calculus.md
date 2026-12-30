@@ -300,10 +300,13 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 **Built, not turned on: reading a wave.** The wave is drawn. Students type its maximum, minimum, midline, amplitude and period, and one whole stretch where it is increasing or decreasing. The teacher picks which of these to ask. It prints with a line for each answer, and the key has the answers. Any whole stretch of the right kind counts, and 3π/4 must be typed exactly: a decimal such as 2.36 does not count.
 
-- **For you to decide: may students see these words?** I recommend yes.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
   - *Hints:* "The highest value is the y-value of the high points." "The lowest value is the y-value of the low points." "The midline is halfway between the highest and the lowest points of the wave." "The amplitude is how far a high point is above the midline." "The period is how far along the x-axis it is from one high point to the next." "The wave is increasing from a low point to the next high point. Give the x-values." "The wave is decreasing from a high point to the next low point. Give the x-values."
   - *After Submit:* "You read the wave." "Check: Amplitude. The rest is right." "Not yet. Start with the high and low points."
   - *Boxes empty or not a number:* "Fill in every box first." "Write one number in each box, such as 3, −2 or 3π/4. Check: Period."
+  - *Labels:* "Read the wave." "Read each answer off the graph." "What the graph shows." "Maximum", "Minimum", "Midline", "Amplitude", "Period", and "from x =" and "to x =".
+  - *Printed:* "Increasing on one whole stretch: from x = ____ to x = ____". On the key: "Increasing: from x = 0 to x = 2π, or any other whole stretch like it".
+  - *Where no π is on the axis,* the number message says "such as 3, −2 or 1/2".
   - *Beside the graph:* "Every high point, low point and midline crossing is where two grid lines meet." "For π, press the π button or type pi." "One whole stretch where the wave is increasing."
 
 **Still to build for P.2F to P.2I:** zeros, symmetry, the features of a piecewise graph, and the graphs of arcsine and arccosine.
