@@ -1,0 +1,645 @@
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
+new file mode 100644
+index 000000000..231ccb08e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b7739af9ac964bf8","at":"+1,61 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json
+new file mode 100644
+index 000000000..240158efa
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"78f019c9985e1029","at":"+1,126 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
+new file mode 100644
+index 000000000..34ab1e20f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cf8e0fb722d3fbc1","at":"+1,234 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json
+new file mode 100644
+index 000000000..f3e0fee84
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"919d976abd275f43","at":"+1,164 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js
+new file mode 100644
+index 000000000..730f63499
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js
+@@ -0,0 +1,61 @@
++// Algebra 2 Honors, Module 1, Lesson 1, day 1: intervals, domain and range.
++// Not here: seven number-line questions, and four whose task is to read a curve.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++
++export default {
++  lessons: { h: 'algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json' },
++  plans: [
++    {
++      id: 'part-of-a-line',
++      covers: ['h:q_classwork-2_2_3'],
++      problem: 'The graph of $f(x) = -2x + 5$ is drawn only for $-2 < x \\le 4$. State its domain and range in interval notation.',
++      es: { problem: 'La gráfica de $f(x) = -2x + 5$ se dibuja solo para $-2 < x \\le 4$. Escribe su dominio y su rango en notación de intervalo.', answer: 'Dominio $\\left(-2, 4\\right]$, rango $\\left[-3, 9\\right)$.' },
++      start: 'y = -2x + 5',
++      steps: [
++        { line: { from: '-2 < x \\le 4', doing: '-2 < x, \\quad x \\le 4', gives: '\\left(-2, 4\\right]' }, keeps: 'words', because: '-2 is left out, so it gets a parenthesis; 4 is included, so it gets a bracket', ...w('Write the domain from the ends of x.', '$<$ leaves its end out: a parenthesis. $\\le$ keeps its end: a bracket.', 'Escribe el dominio con los extremos de x.', '$<$ deja fuera su extremo: paréntesis. $\\le$ lo incluye: corchete.') },
++        { line: { from: '-2x + 5', doing: '-2(-2) + 5', gives: '9' }, keeps: 'value', with: { x: -2 }, ...w('Find the height at the left end.', 'Put $-2$ in for x. This end is an open circle.', 'Halla la altura en el extremo izquierdo.', 'Pon $-2$ en lugar de x. Este extremo es un círculo abierto.') },
++        { line: { from: '-2x + 5', doing: '-2(4) + 5', gives: '-3' }, keeps: 'value', with: { x: 4 }, ...w('Find the height at the right end.', 'Put 4 in for x. This end is a closed circle.', 'Halla la altura en el extremo derecho.', 'Pon 4 en lugar de x. Este extremo es un círculo cerrado.') },
++        { plane: { points: [[4, -3]], on: ['y = -2x + 5'], arrows: [[[4, -3], [-2, 9]]] }, ...w('Join the two ends. Read the heights from low to high.', 'The right end has a dot. The left end is open, so it has none.', 'Une los dos extremos. Lee las alturas de abajo hacia arriba.', 'El extremo derecho tiene un punto. El izquierdo está abierto, así que no tiene.') },
++        { line: { from: '-3 \\le y < 9', doing: '-3 \\le y, \\quad y < 9', gives: '\\left[-3, 9\\right)' }, keeps: 'words', because: 'the lowest height -3 belongs to the closed end, and 9 belongs to the open end', ...w('Write the range.', 'Each height keeps the bracket of its own end.', 'Escribe el rango.', 'Cada altura conserva el corchete o paréntesis de su propio extremo.') },
++      ],
++      proof: 'words',
++      because: 'x goes from -2 (left out) to 4 (included); y is 9 at x = -2 and -3 at x = 4, so y goes from -3 (included) to 9 (left out)',
++      answer: '(-2, 4] and [-3, 9)',
++      answerSays: 'Domain $\\left(-2, 4\\right]$, range $\\left[-3, 9\\right)$.',
++    },
++    {
++      id: 'arrows-from-each-input',
++      covers: ['h:q_classwork-2_2_6'],
++      problem: 'For the relation $\\{(8, -4), (3, 6), (8, 7)\\}$, find the domain and the range. Does each input have only one output?',
++      es: { problem: 'Para la relación $\\{(8, -4), (3, 6), (8, 7)\\}$, halla el dominio y el rango. ¿Tiene cada entrada una sola salida?', answer: 'Dominio $\\{3, 8\\}$, rango $\\{-4, 6, 7\\}$. Aquí 8 tiene dos salidas.' },
++      start: 'y = x',
++      steps: [
++        { line: { from: '(8, -4), \\; (3, 6), \\; (8, 7)', doing: '8 \\to -4, \\quad 3 \\to 6, \\quad 8 \\to 7', gives: '\\{3, 8\\}' }, keeps: 'words', because: 'the first numbers of the pairs are 8, 3 and 8; written once each, in order, 3 and 8', ...w('Draw one arrow for each pair. The arrows start at the domain.', 'Each input is listed once, even if two arrows leave it.', 'Dibuja una flecha por cada par. Las flechas salen del dominio.', 'Cada entrada se escribe una vez, aunque salgan dos flechas.') },
++        { line: { from: '8 \\to -4, \\quad 3 \\to 6, \\quad 8 \\to 7', doing: '-4, \\; 6, \\; 7', gives: '\\{-4, 6, 7\\}' }, keeps: 'words', because: 'the second numbers of the pairs are -4, 6 and 7', ...w('The arrows end at the range.', 'The range is the set of outputs.', 'Las flechas llegan al rango.', 'El rango es el conjunto de salidas.') },
++        { plane: { points: [[8, -4], [3, 6], [8, 7]], on: [['x = 8', 'y = -4'], ['x = 3', 'y = 6'], ['x = 8', 'y = 7']] }, ...w('Plot the pairs.', 'Across for the input, up or down for the output.', 'Marca los pares.', 'Hacia los lados la entrada, hacia arriba o abajo la salida.') },
++        { plane: { lines: [{ is: 'x = 8', dashed: true }] }, ...w('Draw a vertical line at $x = 8$.', 'It meets two points, so the input 8 has two outputs.', 'Dibuja una recta vertical en $x = 8$.', 'Toca dos puntos, así que la entrada 8 tiene dos salidas.') },
++      ],
++      proof: 'words',
++      because: 'inputs 3 and 8, outputs -4, 6 and 7; the input 8 goes to both -4 and 7',
++      answer: '{3, 8} and {-4, 6, 7}; 8 has two outputs',
++      answerSays: 'Domain $\\{3, 8\\}$, range $\\{-4, 6, 7\\}$. Here 8 has two outputs.',
++    },
++    {
++      id: 'an-output-that-repeats',
++      covers: ['h:q_practice-3_3_5'],
++      problem: 'Make a mapping for $\\{(-7, 9), (2, 9), (8, -1)\\}$. State the domain and the range.',
++      es: { problem: 'Haz un diagrama de flechas para $\\{(-7, 9), (2, 9), (8, -1)\\}$. Escribe el dominio y el rango.', answer: 'Dominio $\\{-7, 2, 8\\}$, rango $\\{-1, 9\\}$.' },
++      start: 'y = x',
++      steps: [
++        { line: { from: '(-7, 9), \\; (2, 9), \\; (8, -1)', doing: '-7 \\to 9, \\quad 2 \\to 9', gives: '8 \\to -1' }, keeps: 'words', because: 'each pair (x, y) is one arrow from x to y', ...w('Draw one arrow for each pair.', 'It starts at the first number and ends at the second.', 'Dibuja una flecha por cada par.', 'Empieza en el primer número y termina en el segundo.') },
++        { line: { from: '-7 \\to 9, \\quad 2 \\to 9, \\quad 8 \\to -1', doing: '-7, \\; 2, \\; 8', gives: '\\{-7, 2, 8\\}' }, keeps: 'words', because: 'the arrows start at -7, 2 and 8', ...w('The domain is where the arrows start.', 'Write the inputs from least to greatest.', 'El dominio es donde empiezan las flechas.', 'Escribe las entradas de menor a mayor.') },
++        { line: { from: '-7 \\to 9, \\quad 2 \\to 9, \\quad 8 \\to -1', doing: '9, \\; 9, \\; -1', gives: '\\{-1, 9\\}' }, keeps: 'words', because: 'the arrows end at 9, 9 and -1; 9 is written once', ...w('The range is where the arrows end.', 'Two arrows end at 9. It is still listed once.', 'El rango es donde terminan las flechas.', 'Dos flechas terminan en 9. Aun así se escribe una vez.') },
++      ],
++      proof: 'words',
++      because: 'inputs -7, 2, 8; outputs 9, 9, -1, so the set is -1 and 9',
++      answer: '{-7, 2, 8} and {-1, 9}',
++      answerSays: 'Domain $\\{-7, 2, 8\\}$, range $\\{-1, 9\\}$.',
++    },
++  ],
++};
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js
+new file mode 100644
+index 000000000..692f6a275
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js
+@@ -0,0 +1,126 @@
++// Algebra 2 Honors, Module 1, Lesson 1, day 2: relations, and what a graph shows.
++// Not here: one number-line question, and six whose task is to read a curve.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++
++export default {
++  lessons: { h: 'algebra2-honors-module1/L1_Day2_Function_Attributes_Relations.json' },
++  plans: [
++    {
++      id: 'a-mapping-with-three-arrows',
++      covers: ['h:q_warmup-1_1_3'],
++      problem: 'Make a mapping for $\\{(9, 6), (-4, 8), (7, 6)\\}$. State the domain and the range.',
++      es: { problem: 'Haz un diagrama de flechas para $\\{(9, 6), (-4, 8), (7, 6)\\}$. Escribe el dominio y el rango.', answer: 'Dominio $\\{-4, 7, 9\\}$, rango $\\{6, 8\\}$.' },
++      start: 'y = x',
++      steps: [
++        { line: { from: '(9, 6), \\; (-4, 8), \\; (7, 6)', doing: '9 \\to 6, \\quad -4 \\to 8', gives: '7 \\to 6' }, keeps: 'words', because: 'each pair (x, y) is one arrow from x to y', ...w('Draw one arrow for each pair.', 'It starts at the first number and ends at the second.', 'Dibuja una flecha por cada par.', 'Empieza en el primer número y termina en el segundo.') },
++        { line: { from: '9 \\to 6, \\quad -4 \\to 8, \\quad 7 \\to 6', doing: '9, \\; -4, \\; 7', gives: '\\{-4, 7, 9\\}' }, keeps: 'words', because: 'the arrows start at 9, -4 and 7; in order, -4, 7, 9', ...w('The domain is where the arrows start.', 'Write the inputs from least to greatest.', 'El dominio es donde empiezan las flechas.', 'Escribe las entradas de menor a mayor.') },
++        { line: { from: '9 \\to 6, \\quad -4 \\to 8, \\quad 7 \\to 6', doing: '6, \\; 8, \\; 6', gives: '\\{6, 8\\}' }, keeps: 'words', because: 'the arrows end at 6, 8 and 6; 6 is written once', ...w('The range is where the arrows end.', 'Write each output once.', 'El rango es donde terminan las flechas.', 'Escribe cada salida una vez.') },
++      ],
++      proof: 'words',
++      because: 'inputs 9, -4, 7; outputs 6, 8, 6',
++      answer: '{-4, 7, 9} and {6, 8}',
++      answerSays: 'Domain $\\{-4, 7, 9\\}$, range $\\{6, 8\\}$.',
++    },
++    {
++      id: 'two-inputs-share-an-output',
++      covers: ['h:q_classwork-2_2_4'],
++      problem: 'Plot $\\{(-6, 7), (1, 3), (8, 7)\\}$. State the domain and the range. Does each input have only one output?',
++      es: { problem: 'Marca $\\{(-6, 7), (1, 3), (8, 7)\\}$. Escribe el dominio y el rango. ¿Tiene cada entrada una sola salida?', answer: 'Dominio $\\{-6, 1, 8\\}$, rango $\\{3, 7\\}$. Aquí cada entrada tiene una sola salida.' },
++      start: 'y = x',
++      steps: [
++        { line: { from: '(-6, 7), \\; (1, 3), \\; (8, 7)', doing: '-6 \\to 7, \\quad 1 \\to 3, \\quad 8 \\to 7', gives: '\\{-6, 1, 8\\}' }, keeps: 'words', because: 'the arrows start at -6, 1 and 8', ...w('One arrow for each pair. The domain is where they start.', 'The first number of a pair is the input.', 'Una flecha por cada par. El dominio es donde empiezan.', 'El primer número de un par es la entrada.') },
++        { line: { from: '-6 \\to 7, \\quad 1 \\to 3, \\quad 8 \\to 7', doing: '7, \\; 3, \\; 7', gives: '\\{3, 7\\}' }, keeps: 'words', because: 'the arrows end at 7, 3 and 7; 7 is written once', ...w('The range is where they end.', '7 comes up twice. List it once.', 'El rango es donde terminan.', '7 sale dos veces. Escríbelo una vez.') },
++        { plane: { points: [[-6, 7], [1, 3], [8, 7]], on: [['x = -6', 'y = 7'], ['x = 1', 'y = 3'], ['x = 8', 'y = 7']] }, ...w('Plot the pairs.', 'Across for the input, up or down for the output.', 'Marca los pares.', 'Hacia los lados la entrada, hacia arriba o abajo la salida.') },
++        { plane: { lines: [{ is: 'x = -6', dashed: true }, { is: 'x = 1', dashed: true }, { is: 'x = 8', dashed: true }] }, ...w('Draw a vertical line through each point.', 'Count the points on each line. Here it is one on each.', 'Dibuja una recta vertical por cada punto.', 'Cuenta los puntos de cada recta. Aquí hay uno en cada una.') },
++      ],
++      proof: 'words',
++      because: 'inputs -6, 1, 8 are all different, so each has one output; outputs are 7, 3, 7',
++      answer: '{-6, 1, 8} and {3, 7}; one output each',
++      answerSays: 'Domain $\\{-6, 1, 8\\}$, range $\\{3, 7\\}$. Here each input has only one output.',
++    },
++    {
++      id: 'one-input-with-two-arrows',
++      covers: ['h:q_practice-3_3_3'],
++      problem: 'Make a mapping for $\\{(7, 8), (-6, 9), (7, -3)\\}$. State the domain and the range. Does each input have only one output?',
++      es: { problem: 'Haz un diagrama de flechas para $\\{(7, 8), (-6, 9), (7, -3)\\}$. Escribe el dominio y el rango. ¿Tiene cada entrada una sola salida?', answer: 'Dominio $\\{-6, 7\\}$, rango $\\{-3, 8, 9\\}$. Aquí 7 tiene dos salidas.' },
++      start: 'y = x',
++      steps: [
++        { line: { from: '(7, 8), \\; (-6, 9), \\; (7, -3)', doing: '7 \\to 8, \\quad -6 \\to 9, \\quad 7 \\to -3', gives: '\\{-6, 7\\}' }, keeps: 'words', because: 'the arrows start at 7, -6 and 7; 7 is written once', ...w('One arrow for each pair. The domain is where they start.', 'List each input once.', 'Una flecha por cada par. El dominio es donde empiezan.', 'Escribe cada entrada una vez.') },
++        { line: { from: '7 \\to 8, \\quad -6 \\to 9, \\quad 7 \\to -3', doing: '8, \\; 9, \\; -3', gives: '\\{-3, 8, 9\\}' }, keeps: 'words', because: 'the arrows end at 8, 9 and -3', ...w('The range is where they end.', 'Write the outputs from least to greatest.', 'El rango es donde terminan.', 'Escribe las salidas de menor a mayor.') },
++        { line: { from: '7 \\to 8, \\quad -6 \\to 9, \\quad 7 \\to -3', doing: '7 \\to 8', gives: '7 \\to -3' }, keeps: 'words', because: 'two arrows leave 7, one to 8 and one to -3', ...w('Look for an input with more than one arrow.', 'Two arrows leave 7, so 7 has two outputs.', 'Busca una entrada con más de una flecha.', 'De 7 salen dos flechas, así que 7 tiene dos salidas.') },
++      ],
++      proof: 'words',
++      because: 'inputs 7 and -6; outputs 8, 9, -3; the input 7 goes to both 8 and -3',
++      answer: '{-6, 7} and {-3, 8, 9}; 7 has two outputs',
++      answerSays: 'Domain $\\{-6, 7\\}$, range $\\{-3, 8, 9\\}$. Here 7 has two outputs.',
++    },
++    {
++      id: 'table-then-graph',
++      covers: ['h:q_classwork-2_2_5', 'h:q_practice-3_3_4'],
++      problem: 'Let $f(x) = 14 - x$ for every real number $x$ from 5 to 8. Make a table and a graph. State the domain and the range.',
++      es: { problem: 'Sea $f(x) = 14 - x$ para todo número real $x$ de 5 a 8. Haz una tabla y una gráfica. Escribe el dominio y el rango.', answer: 'Dominio $[5, 8]$, rango $[6, 9]$.' },
++      start: 'y = 14 - x',
++      steps: [
++        { line: { from: '14 - x', doing: '14 - 5', gives: '9' }, keeps: 'value', with: { x: 5 }, ...w('Fill the first row of the table: put 5 in for x.', 'The rule turns each input into one output.', 'Llena la primera fila de la tabla: pon 5 en lugar de x.', 'La regla convierte cada entrada en una salida.') },
++        { line: { from: '14 - x', doing: '14 - 8', gives: '6' }, keeps: 'value', with: { x: 8 }, ...w('Fill the last row: put 8 in for x.', 'These are the two ends.', 'Llena la última fila: pon 8 en lugar de x.', 'Estos son los dos extremos.') },
++        { line: { from: '14 - x', doing: '14 - 6.5', gives: '7.5' }, keeps: 'value', with: { x: 6.5 }, ...w('Ask: may x fall between the rows? Try 6.5.', 'This problem says every real number, so here it may.', 'Pregunta: ¿puede x caer entre las filas? Prueba 6.5.', 'Este problema dice todo número real, así que aquí sí puede.') },
++        { plane: { bounds: { xMin: -1, xMax: 11, yMin: -1, yMax: 11 }, points: [[5, 9], [8, 6]], on: ['y = 14 - x', 'y = 14 - x'], arrows: [[[5, 9], [8, 6]]] }, ...w('Plot the points. Here the values between them belong too, so join them.', 'Read x across for the domain and y upward for the range.', 'Marca los puntos. Aquí también cuentan los valores de en medio, así que únelos.', 'Lee x hacia los lados para el dominio y $y$ hacia arriba para el rango.') },
++      ],
++      proof: 'words',
++      because: 'x is every real number from 5 to 8; y falls from 9 to 6, so y is every number from 6 to 9',
++      answer: '[5, 8] and [6, 9]',
++      answerSays: 'Domain $[5, 8]$, range $[6, 9]$.',
++    },
++    {
++      id: 'a-cost-by-weight',
++      covers: ['h:q_classwork-2_2_6'],
++      problem: 'Fish costs 7 dollars a pound. A bag holds any weight from 5 to 9 pounds. Model the cost of a bag.',
++      es: { problem: 'El pescado cuesta 7 dólares la libra. Una bolsa lleva cualquier peso de 5 a 9 libras. Modela el costo de una bolsa.', answer: '$C(w) = 7w$, con dominio $[5, 9]$ y rango $[35, 63]$.' },
++      start: 'C = 7w',
++      steps: [
++        { line: { from: 'w \\to C', doing: '7 \\cdot w', gives: 'C(w) = 7w' }, keeps: 'words', because: 'the cost depends on the weight, and each pound costs 7 dollars', ...w('Name the input and the output. Then write the rule.', 'The cost depends on the weight, so the weight is the input.', 'Nombra la entrada y la salida. Luego escribe la regla.', 'El costo depende del peso, así que el peso es la entrada.') },
++        { line: { from: '7w', doing: '7(5)', gives: '35' }, keeps: 'value', with: { w: 5 }, ...w('Make the table. Start at 5 pounds.', 'Put each weight in for w.', 'Haz la tabla. Empieza en 5 libras.', 'Pon cada peso en lugar de w.') },
++        { line: { from: '7w', doing: '7(7.5)', gives: '52.5' }, keeps: 'value', with: { w: 7.5 }, ...w('Try 7.5 pounds. Does it make sense here?', 'Yes. Weight can be any number between, so join the points.', 'Prueba 7.5 libras. ¿Tiene sentido aquí?', 'Sí. El peso puede ser cualquier número de en medio, así que une los puntos.') },
++        { line: { from: '7w', doing: '7(9)', gives: '63' }, keeps: 'value', with: { w: 9 }, ...w('End at 9 pounds.', 'The domain runs from 5 to 9, and the range from 35 to 63.', 'Termina en 9 libras.', 'El dominio va de 5 a 9, y el rango de 35 a 63.') },
++      ],
++      proof: 'words',
++      because: '7 dollars times w pounds; at 5 pounds 35, at 9 pounds 63, and any weight between is possible',
++      answer: 'C(w) = 7w',
++      answerSays: '$C(w) = 7w$, with domain $[5, 9]$ and range $[35, 63]$.',
++    },
++    {
++      id: 'tickets-for-a-group',
++      covers: ['h:q_classwork-2_2_7'],
++      problem: 'A boat ticket costs 12 dollars. Groups have 5, 6, 7 or 8 people. Model the cost for a group.',
++      es: { problem: 'Un boleto de barco cuesta 12 dólares. Los grupos tienen 5, 6, 7 u 8 personas. Modela el costo para un grupo.', answer: '$C(n) = 12n$, con dominio $\\{5, 6, 7, 8\\}$ y rango $\\{60, 72, 84, 96\\}$.' },
++      start: 'C = 12n',
++      steps: [
++        { line: { from: 'n \\to C', doing: '12 \\cdot n', gives: 'C(n) = 12n' }, keeps: 'words', because: 'the cost depends on the number of people, and each ticket costs 12 dollars', ...w('Name the input and the output. Then write the rule.', 'The cost depends on how many people go.', 'Nombra la entrada y la salida. Luego escribe la regla.', 'El costo depende de cuántas personas van.') },
++        { line: { from: '12n', doing: '12(5)', gives: '60' }, keeps: 'value', with: { n: 5 }, ...w('Make the table. Start with 5 people.', 'Each person adds 12 dollars.', 'Haz la tabla. Empieza con 5 personas.', 'Cada persona suma 12 dólares.') },
++        { line: { from: '12n', doing: '12(8)', gives: '96' }, keeps: 'value', with: { n: 8 }, ...w('Do the same up to 8 people.', 'The rows for 6 and 7 give 72 and 84.', 'Haz lo mismo hasta 8 personas.', 'Las filas de 6 y 7 dan 72 y 84.') },
++        { line: { from: '\\{5, 6, 7, 8\\}', doing: '5, \\; 6, \\; 7, \\; 8', gives: '\\{60, 72, 84, 96\\}' }, keeps: 'words', because: '12 times 5, 6, 7 and 8 is 60, 72, 84 and 96, and no group has a part of a person', ...w('Ask: is there a group of 5.5 people?', 'No, so here you list the values and leave the points apart.', 'Pregunta: ¿hay un grupo de 5.5 personas?', 'No, así que aquí haces una lista y dejas los puntos separados.') },
++      ],
++      proof: 'words',
++      because: '12 dollars times n people; only whole people, 5 to 8, giving 60, 72, 84, 96',
++      answer: 'C(n) = 12n',
++      answerSays: '$C(n) = 12n$, with domain $\\{5, 6, 7, 8\\}$ and range $\\{60, 72, 84, 96\\}$.',
++    },
++    {
++      id: 'rides-with-an-entry-fee',
++      covers: ['h:q_practice-3_3_5'],
++      problem: 'A fair costs 15 dollars to enter and 8 dollars a ride, so $C(r) = 8r + 15$. You may take 1, 2 or 3 rides. State the domain and the range.',
++      es: { problem: 'Una feria cuesta 15 dólares por entrar y 8 dólares por juego, así que $C(r) = 8r + 15$. Puedes subir a 1, 2 o 3 juegos. Escribe el dominio y el rango.', answer: 'Dominio $\\{1, 2, 3\\}$, rango $\\{23, 31, 39\\}$.' },
++      start: '8r + 15',
++      steps: [
++        { line: { from: 'r', doing: '1, \\; 2, \\; 3', gives: '\\{1, 2, 3\\}' }, keeps: 'words', because: 'the problem allows 1, 2 or 3 rides, and no part of a ride', ...w('Ask what r counts. Can it be 1.5?', 'You cannot take half a ride, so here you list the values.', 'Pregunta qué cuenta r. ¿Puede ser 1.5?', 'No puedes subir a medio juego, así que aquí haces una lista.') },
++        { line: { from: '8r + 15', doing: '8(1) + 15', gives: '23' }, keeps: 'value', with: { r: 1 }, ...w('Find the least cost: 1 ride.', 'The 15 dollars are paid every time.', 'Halla el costo más bajo: 1 juego.', 'Los 15 dólares se pagan siempre.') },
++        { line: { from: '8r + 15', doing: '8(3) + 15', gives: '39' }, keeps: 'value', with: { r: 3 }, ...w('Find the greatest cost: 3 rides.', '2 rides are in the middle, at 31 dollars.', 'Halla el costo más alto: 3 juegos.', '2 juegos quedan en medio, a 31 dólares.') },
++      ],
++      proof: 'words',
++      because: '8 + 15 = 23, 16 + 15 = 31, 24 + 15 = 39',
++      answer: '{1, 2, 3} and {23, 31, 39}',
++      answerSays: 'Domain $\\{1, 2, 3\\}$, range $\\{23, 31, 39\\}$.',
++    },
++  ],
++};
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
+new file mode 100644
+index 000000000..8b27d8b63
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
+@@ -0,0 +1,234 @@
++// Algebra 2 Honors, Module 1, Lesson 3: inverse linear functions.
++// Not here: warm-up 2 (what the line y = x does), because any example would answer it.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++
++export default {
++  lessons: { h: 'algebra2-honors-module1/L3_Inverse_Linear_Functions.json' },
++  plans: [
++    {
++      id: 'swap-a-pair-and-evaluate',
++      covers: ['h:q_warmup-1_1_1'],
++      problem: 'A relation has the pair $(8, -5)$. Swap it. Then find $g(6)$ for $g(x) = 4x - 9$.',
++      es: { problem: 'Una relación tiene el par $(8, -5)$. Intercámbialo. Luego halla $g(6)$ para $g(x) = 4x - 9$.', answer: 'El par intercambiado es $(-5, 8)$, y $g(6) = 15$.' },
++      start: '4x - 9',
++      steps: [
++        { line: { from: '(8, -5)', doing: '8 \\leftrightarrow -5', gives: '(-5, 8)' }, keeps: 'words', because: 'the two numbers of the pair trade places and keep their signs', ...w('Trade the places of the two numbers.', 'Each number moves with its own sign. No sign changes.', 'Cambia de lugar los dos números.', 'Cada número se mueve con su propio signo. Ningún signo cambia.') },
++        { line: { from: '4x - 9', doing: '4(6) - 9', gives: '24 - 9' }, keeps: 'value', with: { x: 6 }, ...w('Put 6 in for x in the rule.', 'The number inside the parentheses is the input.', 'Pon 6 en lugar de x en la regla.', 'El número entre paréntesis es la entrada.') },
++        { line: { from: '24 - 9', doing: '24 - 9 = 15', gives: 'g(6) = 15' }, keeps: 'words', because: '4 times 6 is 24, and 24 - 9 is 15', ...w('Subtract last.', 'Multiply first, then subtract.', 'Resta al final.', 'Primero se multiplica y luego se resta.') },
++      ],
++      proof: 'words',
++      because: '(8, -5) turned around is (-5, 8), and 4(6) - 9 = 15',
++      answer: '(-5, 8) and 15',
++      answerSays: 'The swapped pair is $(-5, 8)$, and $g(6) = 15$.',
++    },
++    {
++      id: 'a-line-with-two-ends',
++      covers: ['h:q_warmup-1_1_3'],
++      problem: 'Find the domain and the range of $f(x) = -2x + 9$ for $1 \\le x \\le 6$.',
++      es: { problem: 'Halla el dominio y el rango de $f(x) = -2x + 9$ para $1 \\le x \\le 6$.', answer: 'Dominio $[1, 6]$, rango $[-3, 7]$.' },
++      start: 'y = -2x + 9',
++      steps: [
++        { line: { from: '1 \\le x \\le 6', doing: 'x \\ge 1, \\quad x \\le 6', gives: '[1, 6]' }, keeps: 'words', because: 'the problem lets x be every number from 1 to 6, both included', ...w('The domain is every x you may use.', 'This problem gives x two ends, 1 and 6.', 'El dominio es toda x que puedes usar.', 'Este problema le da a x dos extremos, 1 y 6.') },
++        { line: { from: '-2x + 9', doing: '-2(1) + 9', gives: '7' }, keeps: 'value', with: { x: 1 }, ...w('Find $y$ at the first end.', 'Put 1 in for x.', 'Halla $y$ en el primer extremo.', 'Pon 1 en lugar de x.') },
++        { line: { from: '-2x + 9', doing: '-2(6) + 9', gives: '-3' }, keeps: 'value', with: { x: 6 }, ...w('Find $y$ at the other end.', 'Put 6 in for x.', 'Halla $y$ en el otro extremo.', 'Pon 6 en lugar de x.') },
++        { plane: { points: [[1, 7], [6, -3]], on: ['y = -2x + 9', 'y = -2x + 9'], arrows: [[[1, 7], [6, -3]]] }, ...w('Draw it. The line stops at both ends.', 'Every $y$ from the low end up to the high end is reached. That is the range.', 'Dibújala. La recta se detiene en los dos extremos.', 'Se alcanza toda $y$ desde el extremo bajo hasta el alto. Ese es el rango.') },
++      ],
++      proof: 'words',
++      because: 'x runs from 1 to 6; the line falls from 7 at x = 1 to -3 at x = 6, so y runs from -3 to 7',
++      answer: '[1, 6] and [-3, 7]',
++      answerSays: 'Domain $[1, 6]$, range $[-3, 7]$.',
++    },
++    {
++      id: 'turn-each-pair-around',
++      covers: ['h:q_classwork-2_2_1'],
++      problem: 'Find the inverse of the relation $\\{(8, -3), (-7, 6), (0, 4)\\}$.',
++      es: { problem: 'Halla la relación inversa de $\\{(8, -3), (-7, 6), (0, 4)\\}$.', answer: '$\\{(-3, 8), (6, -7), (4, 0)\\}$' },
++      start: 'y = x',
++      steps: [
++        { line: { from: '(8, -3)', doing: '8 \\leftrightarrow -3', gives: '(-3, 8)' }, keeps: 'words', because: 'the pair (8, -3) goes from 8 to -3, so its inverse goes from -3 back to 8', ...w('Take the first pair. Write its output first.', 'The inverse starts at the output and goes back to the input.', 'Toma el primer par. Escribe primero su salida.', 'La inversa empieza en la salida y vuelve a la entrada.') },
++        { line: { from: '(-7, 6)', doing: '-7 \\leftrightarrow 6', gives: '(6, -7)' }, keeps: 'words', because: 'the pair (-7, 6) turned around', ...w('Do the same with the next pair.', 'Each number keeps its sign.', 'Haz lo mismo con el siguiente par.', 'Cada número conserva su signo.') },
++        { line: { from: '(0, 4)', doing: '0 \\leftrightarrow 4', gives: '(4, 0)' }, keeps: 'words', because: 'the pair (0, 4) turned around', ...w('And with the last pair.', 'Every pair must be turned around.', 'Y con el último par.', 'Hay que darle la vuelta a cada par.') },
++        { plane: { points: [[8, -3], [-7, 6], [0, 4]], on: [['x = 8', 'y = -3'], ['x = -7', 'y = 6'], ['x = 0', 'y = 4']] }, ...w('Plot the pairs you started with.', 'Across first, then up or down.', 'Marca los pares con los que empezaste.', 'Primero hacia los lados, luego hacia arriba o abajo.') },
++        { plane: { points: [[-3, 8], [6, -7], [4, 0]], on: [['x = -3', 'y = 8'], ['x = 6', 'y = -7'], ['x = 4', 'y = 0']], lines: [{ is: 'y = x', dashed: true }] }, ...w('Plot the new pairs, and the line $y = x$.', 'Each new point is the mirror image of its old one.', 'Marca los pares nuevos y la recta $y = x$.', 'Cada punto nuevo es la imagen en espejo del anterior.') },
++      ],
++      proof: 'words',
++      because: 'each pair is turned around: (8, -3), (-7, 6), (0, 4) become (-3, 8), (6, -7), (4, 0)',
++      answer: '{(-3, 8), (6, -7), (4, 0)}',
++      answerSays: '$\\{(-3, 8), (6, -7), (4, 0)\\}$',
++    },
++    {
++      id: 'is-the-inverse-a-function',
++      covers: ['h:q_practice-3_3_1'],
++      problem: 'Find the inverse of $\\{(2, 9), (5, 9), (-7, 1)\\}$. Is the inverse a function?',
++      es: { problem: 'Halla la inversa de $\\{(2, 9), (5, 9), (-7, 1)\\}$. ¿La inversa es una función?', answer: 'La inversa es $\\{(9, 2), (9, 5), (1, -7)\\}$. Aquí la entrada 9 tiene dos salidas, así que no.' },
++      start: 'y = x',
++      steps: [
++        { line: { from: '(2, 9), \\; (5, 9)', doing: '2 \\leftrightarrow 9, \\quad 5 \\leftrightarrow 9', gives: '(9, 2), \\; (9, 5)' }, keeps: 'words', because: 'the pairs (2, 9) and (5, 9) turned around', ...w('Turn the first two pairs around.', 'The inverse goes from each output back to its input.', 'Dales la vuelta a los dos primeros pares.', 'La inversa va de cada salida de vuelta a su entrada.') },
++        { line: { from: '(-7, 1)', doing: '-7 \\leftrightarrow 1', gives: '(1, -7)' }, keeps: 'words', because: 'the pair (-7, 1) turned around', ...w('Turn the last pair around.', 'The minus sign stays with the 7.', 'Dale la vuelta al último par.', 'El signo menos se queda con el 7.') },
++        { line: { from: '(9, 2), \\; (9, 5), \\; (1, -7)', doing: '9, \\; 9, \\; 1', gives: '9 \\to 2, \\quad 9 \\to 5' }, keeps: 'words', because: 'the inputs of the inverse are 9, 9 and 1, and 9 goes to both 2 and 5', ...w('Look at the new inputs. Does one of them repeat?', 'A function gives each input only one output. Here 9 has two.', 'Mira las nuevas entradas. ¿Se repite alguna?', 'Una función le da a cada entrada una sola salida. Aquí 9 tiene dos.') },
++      ],
++      proof: 'words',
++      because: 'the turned pairs are (9, 2), (9, 5), (1, -7); the input 9 has the outputs 2 and 5',
++      answer: '{(9, 2), (9, 5), (1, -7)}, not a function',
++      answerSays: 'The inverse is $\\{(9, 2), (9, 5), (1, -7)\\}$. Here the input 9 has two outputs, so no.',
++    },
++    {
++      id: 'one-value-both-ways',
++      covers: ['h:q_classwork-2_2_2'],
++      problem: 'If $g(-4) = 11$, what does $g^{-1}$ do?',
++      es: { problem: 'Si $g(-4) = 11$, ¿qué hace $g^{-1}$?', answer: '$g^{-1}$ toma 11 y devuelve $-4$.' },
++      start: 'y = x',
++      steps: [
++        { line: { from: 'g(-4) = 11', doing: '-4 \\; \\overset{g}{\\longrightarrow} \\; 11', gives: '-4 \\to 11' }, keeps: 'words', because: 'g(-4) = 11 says the input -4 has the output 11', ...w('Read it as an arrow: $-4$ goes in, 11 comes out.', 'The number inside the parentheses is the input.', 'Léelo como una flecha: entra $-4$ y sale 11.', 'El número entre paréntesis es la entrada.') },
++        { line: { from: '-4 \\to 11', doing: '-4 \\; \\overset{g^{-1}}{\\longleftarrow} \\; 11', gives: 'g^{-1}(11) = -4' }, keeps: 'words', because: 'the inverse runs the arrow backward, from 11 to -4', ...w('Run the arrow backward.', 'The inverse takes what came out and gives back what went in.', 'Recorre la flecha al revés.', 'La inversa toma lo que salió y devuelve lo que entró.') },
++      ],
++      proof: 'words',
++      because: 'g sends -4 to 11, so its inverse sends 11 to -4',
++      answer: 'g^{-1}(11) = -4',
++      answerSays: '$g^{-1}$ takes 11 and gives back $-4$.',
++    },
++    {
++      id: 'undo-times-then-plus',
++      covers: ['h:q_classwork-2_2_3'],
++      problem: 'Find the inverse of $g(x) = 8x + 5$.',
++      es: { problem: 'Halla la inversa de $g(x) = 8x + 5$.', answer: '$g^{-1}(x) = \\frac{x - 5}{8}$' },
++      start: 'x = 8y + 5',
++      steps: [
++        { line: { from: 'y = 8x + 5', doing: 'x \\leftrightarrow y', gives: 'x = 8y + 5' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then swap $x$ and $y$.', 'The inverse trades inputs and outputs.', 'Escribe $y$ en lugar de $g(x)$. Luego intercambia $x$ y $y$.', 'La inversa intercambia entradas y salidas.') },
++        { line: { doing: 'x - 5 = 8y + 5 - 5', gives: 'x - 5 = 8y' }, keeps: 'solutions', ...w('Subtract 5 from both sides.', 'Undo the last thing g did first.', 'Resta 5 de los dos lados.', 'Deshaz primero lo último que hizo g.') },
++        { line: { doing: '\\frac{x - 5}{8} = \\frac{8y}{8}', gives: 'y = \\frac{x - 5}{8}' }, keeps: 'solutions', ...w('Divide both sides by 8.', 'The 8 divides the whole left side.', 'Divide los dos lados entre 8.', 'El 8 divide todo el lado izquierdo.') },
++        { line: { from: '8x + 5', doing: '8(1) + 5', gives: '13' }, keeps: 'value', with: { x: 1 }, ...w('Test it. Put 1 into g.', 'Then 13 should come back as 1.', 'Pruébalo. Pon 1 en g.', 'Entonces 13 debe volver a ser 1.') },
++        { line: { from: '\\frac{x - 5}{8}', doing: '\\frac{13 - 5}{8} = \\frac{8}{8}', gives: '1' }, keeps: 'words', because: '13 - 5 is 8, and 8 divided by 8 is 1', ...w('Put 13 into the inverse.', 'It gives back the number you started with.', 'Pon 13 en la inversa.', 'Devuelve el número con el que empezaste.') },
++      ],
++      answer: 'y = \\frac{x - 5}{8}',
++      answerSays: '$g^{-1}(x) = \\frac{x - 5}{8}$',
++    },
++    {
++      id: 'inverse-and-its-slope',
++      covers: ['h:q_practice-3_3_2'],
++      problem: 'Find the inverse of $g(x) = 6x + 18$, and the slope of the inverse.',
++      es: { problem: 'Halla la inversa de $g(x) = 6x + 18$ y la pendiente de la inversa.', answer: '$g^{-1}(x) = \\frac{x - 18}{6}$, con pendiente $\\frac{1}{6}$.' },
++      start: 'x = 6y + 18',
++      steps: [
++        { line: { from: 'y = 6x + 18', doing: 'x \\leftrightarrow y', gives: 'x = 6y + 18' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then swap $x$ and $y$.', 'The inverse trades inputs and outputs.', 'Escribe $y$ en lugar de $g(x)$. Luego intercambia $x$ y $y$.', 'La inversa intercambia entradas y salidas.') },
++        { line: { doing: 'x - 18 = 6y + 18 - 18', gives: 'x - 18 = 6y' }, keeps: 'solutions', ...w('Subtract 18 from both sides.', 'g added 18 last, so undo it first.', 'Resta 18 de los dos lados.', 'g sumó 18 al final, así que deshazlo primero.') },
++        { line: { doing: '\\frac{x - 18}{6} = \\frac{6y}{6}', gives: 'y = \\frac{x - 18}{6}' }, keeps: 'solutions', ...w('Divide both sides by 6.', 'This undoes the 6 that multiplies y.', 'Divide los dos lados entre 6.', 'Esto deshace el 6 que multiplica a y.') },
++        { line: { doing: 'y = \\frac{x}{6} - \\frac{18}{6}', gives: 'y = \\frac{1}{6}x - 3' }, keeps: 'solutions', ...w('Divide each part by 6 to read the slope.', 'The slope is the number that multiplies x.', 'Divide cada parte entre 6 para leer la pendiente.', 'La pendiente es el número que multiplica a x.') },
++      ],
++      answer: 'y = \\frac{1}{6}x - 3',
++      answerSays: '$g^{-1}(x) = \\frac{x - 18}{6}$, with slope $\\frac{1}{6}$.',
++    },
++    {
++      id: 'inverse-with-a-minus-sign',
++      covers: ['h:q_classwork-2_2_4'],
++      problem: 'Find the inverse of $g(x) = -7x + 55$, and the slope of the inverse.',
++      es: { problem: 'Halla la inversa de $g(x) = -7x + 55$ y la pendiente de la inversa.', answer: '$g^{-1}(x) = -\\frac{1}{7}x + 5$, con pendiente $-\\frac{1}{7}$.' },
++      start: 'x = -7y + 35',
++      steps: [
++        { line: { from: 'y = -7x + 55', doing: 'x \\leftrightarrow y', gives: 'x = -7y + 35' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then swap $x$ and $y$.', 'The inverse trades inputs and outputs.', 'Escribe $y$ en lugar de $g(x)$. Luego intercambia $x$ y $y$.', 'La inversa intercambia entradas y salidas.') },
++        { line: { doing: 'x - 35 = -7y + 35 - 35', gives: 'x - 35 = -7y' }, keeps: 'solutions', ...w('Subtract 35 from both sides.', 'The minus sign belongs to the 7, so it stays.', 'Resta 35 de los dos lados.', 'El signo menos es del 7, así que se queda.') },
++        { line: { doing: '\\frac{x - 35}{-7} = \\frac{-7y}{-7}', gives: 'y = \\frac{x - 35}{-7}' }, keeps: 'solutions', ...w('Divide both sides by $-7$.', 'Divide by the whole number in front, sign included.', 'Divide los dos lados entre $-7$.', 'Divide entre todo el número de delante, con su signo.') },
++        { line: { doing: 'y = \\frac{x}{-7} + \\frac{-35}{-7}', gives: 'y = -\\frac{1}{7}x + 5' }, keeps: 'solutions', ...w('Divide each part by $-7$.', 'Now the number that multiplies x is the slope.', 'Divide cada parte entre $-7$.', 'Ahora el número que multiplica a x es la pendiente.') },
++      ],
++      answer: 'y = -\\frac{1}{7}x + 5',
++      answerSays: '$g^{-1}(x) = -\\frac{1}{7}x + 5$, with slope $-\\frac{1}{7}$.',
++    },
++    {
++      id: 'the-x-term-comes-second',
++      covers: ['h:q_classwork-2_2_6', 'h:q_practice-3_3_3'],
++      problem: 'Find the inverse of $g(x) = 20 - 5x$. Then use $g(2) = 10$ to test it.',
++      es: { problem: 'Halla la inversa de $g(x) = 20 - 5x$. Luego usa $g(2) = 10$ para probarla.', answer: '$g^{-1}(x) = \\frac{20 - x}{5}$, y $g^{-1}(10) = 2$.' },
++      start: 'x = 20 - 5y',
++      steps: [
++        { line: { from: 'y = 20 - 5x', doing: 'x \\leftrightarrow y', gives: 'x = 20 - 5y' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then swap $x$ and $y$.', 'The inverse trades inputs and outputs.', 'Escribe $y$ en lugar de $g(x)$. Luego intercambia $x$ y $y$.', 'La inversa intercambia entradas y salidas.') },
++        { line: { doing: 'x + 5y = 20 - 5y + 5y', gives: 'x + 5y = 20' }, keeps: 'solutions', ...w('Add 5y to both sides.', 'Now the $y$-term has no minus sign.', 'Suma 5y a los dos lados.', 'Ahora el término con $y$ no tiene signo menos.') },
++        { line: { doing: 'x + 5y - x = 20 - x', gives: '5y = 20 - x' }, keeps: 'solutions', ...w('Subtract x from both sides.', 'The $y$-term is alone.', 'Resta x de los dos lados.', 'El término con $y$ está solo.') },
++        { line: { doing: '\\frac{5y}{5} = \\frac{20 - x}{5}', gives: 'y = \\frac{20 - x}{5}' }, keeps: 'solutions', ...w('Divide both sides by 5.', 'The 5 goes under all of $20 - x$.', 'Divide los dos lados entre 5.', 'El 5 va debajo de todo $20 - x$.') },
++        { line: { from: '\\frac{20 - x}{5}', doing: '\\frac{20 - 10}{5}', gives: '2' }, keeps: 'value', with: { x: 10 }, ...w('Test it with $g(2) = 10$. Put 10 into the inverse.', 'The output 10 goes back to the input it came from.', 'Pruébala con $g(2) = 10$. Pon 10 en la inversa.', 'La salida 10 vuelve a la entrada de donde vino.') },
++      ],
++      answer: 'y = \\frac{20 - x}{5}',
++      answerSays: '$g^{-1}(x) = \\frac{20 - x}{5}$, and $g^{-1}(10) = 2$.',
++    },
++    {
++      id: 'inverse-as-a-mirror',
++      covers: ['h:q_classwork-2_2_5'],
++      problem: 'Undo $f(x) = 3x - 2$ at $x = -1$. Then draw $f$ and its inverse on one graph.',
++      es: { problem: 'Deshaz $f(x) = 3x - 2$ en $x = -1$. Luego dibuja $f$ y su inversa en una sola gráfica.', answer: '$f^{-1}(x) = \\frac{x + 2}{3}$, y devuelve $-5$ a $-1$.' },
++      start: 'x = 3y - 2',
++      steps: [
++        { line: { from: '3x - 2', doing: '3(-1) - 2', gives: '-5' }, keeps: 'value', with: { x: -1 }, ...w('Send $-1$ through f.', 'f multiplies by 3, then subtracts 2.', 'Pasa $-1$ por f.', 'f multiplica por 3 y luego resta 2.') },
++        { line: { from: 'x = 3y - 2', doing: 'x + 2 = 3y', gives: 'y = \\frac{x + 2}{3}' }, keeps: 'solutions', ...w('Undo each step, last one first: add 2, then divide by 3.', 'Here $x$ is what came out of f, and $y$ is what went in.', 'Deshaz cada paso, primero el último: suma 2 y luego divide entre 3.', 'Aquí $x$ es lo que salió de f, y $y$ es lo que entró.') },
++        { line: { from: '\\frac{x + 2}{3}', doing: '\\frac{-5 + 2}{3}', gives: '-1' }, keeps: 'value', with: { x: -5 }, ...w('Send $-5$ through the inverse.', 'It comes back to where you started.', 'Pasa $-5$ por la inversa.', 'Vuelve a donde empezaste.') },
++        { plane: { points: [[-1, -5]], on: ['y = 3x - 2'], lines: ['y = 3x - 2'] }, ...w('Draw f through $(-1, -5)$.', 'Across for the input, up or down for the output.', 'Dibuja f por $(-1, -5)$.', 'Hacia los lados la entrada, hacia arriba o abajo la salida.') },
++        { plane: { points: [[-5, -1]], on: ['y = \\frac{x + 2}{3}'], lines: ['y = \\frac{x + 2}{3}'] }, ...w('Turn the point around. Draw the inverse through $(-5, -1)$.', 'What went in and what came out have traded places.', 'Dale la vuelta al punto. Dibuja la inversa por $(-5, -1)$.', 'Lo que entró y lo que salió cambiaron de lugar.') },
++        { plane: { lines: [{ is: 'y = x', dashed: true }] }, ...w('Draw $y = x$ as a dashed line.', 'Fold the paper on it, and the two lines land on each other.', 'Dibuja $y = x$ como una recta punteada.', 'Dobla el papel sobre ella y las dos rectas caen una sobre la otra.') },
++      ],
++      answer: 'y = \\frac{x + 2}{3}',
++      answerSays: '$f^{-1}(x) = \\frac{x + 2}{3}$, and it takes $-5$ back to $-1$.',
++    },
++    {
++      id: 'a-falling-line-and-its-inverse',
++      covers: ['h:q_practice-3_3_4'],
++      problem: 'Undo $f(x) = -2x + 8$ at $x = 5$. Match the point on $f$ with its point on $f^{-1}$.',
++      es: { problem: 'Deshaz $f(x) = -2x + 8$ en $x = 5$. Empareja el punto de $f$ con su punto de $f^{-1}$.', answer: '$(5, -2)$ está en $f$, y $(-2, 5)$ está en $f^{-1}(x) = \\frac{x - 8}{-2}$.' },
++      start: 'x = -2y + 8',
++      steps: [
++        { line: { from: '-2x + 8', doing: '-2(5) + 8', gives: '-2' }, keeps: 'value', with: { x: 5 }, ...w('Send 5 through f.', 'f multiplies by $-2$, then adds 8.', 'Pasa 5 por f.', 'f multiplica por $-2$ y luego suma 8.') },
++        { line: { from: 'x = -2y + 8', doing: 'x - 8 = -2y', gives: 'y = \\frac{x - 8}{-2}' }, keeps: 'solutions', ...w('Undo it, last step first: subtract 8, then divide by $-2$.', 'Here $x$ is what came out of f, and $y$ is what went in.', 'Deshazlo, primero el último paso: resta 8 y luego divide entre $-2$.', 'Aquí $x$ es lo que salió de f, y $y$ es lo que entró.') },
++        { line: { from: '\\frac{x - 8}{-2}', doing: '\\frac{-2 - 8}{-2} = \\frac{-10}{-2}', gives: '5' }, keeps: 'words', because: '-2 - 8 is -10, and -10 divided by -2 is 5', ...w('Send $-2$ through the inverse.', 'It comes back to 5.', 'Pasa $-2$ por la inversa.', 'Vuelve a 5.') },
++        { plane: { points: [[5, -2]], on: ['y = -2x + 8'], lines: ['y = -2x + 8'] }, ...w('Draw f through $(5, -2)$.', 'Across for the input, up or down for the output.', 'Dibuja f por $(5, -2)$.', 'Hacia los lados la entrada, hacia arriba o abajo la salida.') },
++        { plane: { points: [[-2, 5]], on: ['y = \\frac{x - 8}{-2}'], lines: ['y = \\frac{x - 8}{-2}'] }, ...w('Turn the point around: $(-2, 5)$. Draw the inverse through it.', 'Its input is the old output, and its output is the old input.', 'Dale la vuelta al punto: $(-2, 5)$. Dibuja la inversa por él.', 'Su entrada es la salida de antes, y su salida es la entrada de antes.') },
++      ],
++      answer: 'y = \\frac{x - 8}{-2}',
++      answerSays: '$(5, -2)$ is on $f$, and $(-2, 5)$ is on $f^{-1}(x) = \\frac{x - 8}{-2}$.',
++    },
++    {
++      id: 'sales-from-pay',
++      covers: ['h:q_classwork-2_2_7'],
++      problem: 'A seller earns 1800 dollars a month plus 4% of sales, so $x = 1800 + 0.04s$. Find $s$ from the pay $x$. What sales give 2400 dollars?',
++      es: { problem: 'Un vendedor gana 1800 dólares al mes más 4% de las ventas, así que $x = 1800 + 0.04s$. Halla $s$ a partir del pago $x$. ¿Qué ventas dan 2400 dólares?', answer: '$s = 25x - 45000$. Para ganar 2400 dólares hacen falta ventas de 15000 dólares.' },
++      start: 'x = 1800 + 0.04s',
++      steps: [
++        { line: { doing: 'x - 1800 = 1800 + 0.04s - 1800', gives: 'x - 1800 = 0.04s' }, keeps: 'solutions', ...w('Subtract 1800 from both sides.', 'Take off the fixed pay. What is left came from sales.', 'Resta 1800 de los dos lados.', 'Quita el pago fijo. Lo que queda vino de las ventas.') },
++        { line: { doing: '\\frac{x - 1800}{0.04} = \\frac{0.04s}{0.04}', gives: 's = \\frac{x - 1800}{0.04}' }, keeps: 'solutions', ...w('Divide both sides by 0.04.', 'This undoes the 4%.', 'Divide los dos lados entre 0.04.', 'Esto deshace el 4%.') },
++        { line: { doing: 's = \\frac{x}{0.04} - \\frac{1800}{0.04}', gives: 's = 25x - 45000' }, keeps: 'solutions', ...w('Divide each part by 0.04.', '1 divided by 0.04 is 25, because 25 of 0.04 make 1.', 'Divide cada parte entre 0.04.', '1 entre 0.04 es 25, porque 25 veces 0.04 hacen 1.') },
++        { line: { from: '25x - 45000', doing: '25(2400) - 45000', gives: '15000' }, keeps: 'value', with: { x: 2400 }, ...w('Put the pay, 2400, in for x.', 'The new rule goes from pay back to sales.', 'Pon el pago, 2400, en lugar de x.', 'La regla nueva va del pago de vuelta a las ventas.') },
++        { line: { from: '1800 + 0.04s', doing: '1800 + 0.04(15000)', gives: '2400' }, keeps: 'value', with: { s: 15000 }, ...w('Check with the first rule.', 'Sales of 15000 dollars do give 2400 dollars.', 'Comprueba con la primera regla.', 'Unas ventas de 15000 dólares sí dan 2400 dólares.') },
++      ],
++      answer: 's = 25x - 45000',
++      answerSays: '$s = 25x - 45000$. To earn 2400 dollars, sales must be 15000 dollars.',
++    },
++    {
++      id: 'time-from-cost',
++      covers: ['h:q_practice-3_3_5'],
++      problem: 'A plumber charges 50 dollars to come, plus 30 dollars for each quarter hour, so $x = 50 + 30h$. Find $h$ from the cost $x$. How many quarter hours cost 290 dollars?',
++      es: { problem: 'Un plomero cobra 50 dólares por venir, más 30 dólares por cada cuarto de hora, así que $x = 50 + 30h$. Halla $h$ a partir del costo $x$. ¿Cuántos cuartos de hora cuestan 290 dólares?', answer: '$h = \\frac{x - 50}{30}$, y 290 dólares pagan 8 cuartos de hora.' },
++      start: 'x = 50 + 30h',
++      steps: [
++        { line: { doing: 'x - 50 = 50 + 30h - 50', gives: 'x - 50 = 30h' }, keeps: 'solutions', ...w('Subtract 50 from both sides.', 'Take off the fee to come. The rest is for time.', 'Resta 50 de los dos lados.', 'Quita el cargo por venir. El resto es por tiempo.') },
++        { line: { doing: '\\frac{x - 50}{30} = \\frac{30h}{30}', gives: 'h = \\frac{x - 50}{30}' }, keeps: 'solutions', ...w('Divide both sides by 30.', 'Each 30 dollars is one quarter hour.', 'Divide los dos lados entre 30.', 'Cada 30 dólares son un cuarto de hora.') },
++        { line: { from: '\\frac{x - 50}{30}', doing: '\\frac{290 - 50}{30} = \\frac{240}{30}', gives: '8' }, keeps: 'words', because: '290 - 50 is 240, and 240 divided by 30 is 8', ...w('Put the cost, 290, in for x.', '240 dollars are for time.', 'Pon el costo, 290, en lugar de x.', '240 dólares son por el tiempo.') },
++        { line: { from: '50 + 30h', doing: '50 + 30(8)', gives: '290' }, keeps: 'value', with: { h: 8 }, ...w('Check with the first rule.', '8 quarter hours do cost 290 dollars.', 'Comprueba con la primera regla.', '8 cuartos de hora sí cuestan 290 dólares.') },
++      ],
++      answer: 'h = \\frac{x - 50}{30}',
++      answerSays: '$h = \\frac{x - 50}{30}$, and 290 dollars pays for 8 quarter hours.',
++    },
++    {
++      id: 'a-point-that-does-not-move',
++      covers: ['h:q_practice-3_3_6'],
++      problem: 'The line $g(x) = 4x + 9$ meets its inverse at $(-3, -3)$. Show what each one does at $-3$.',
++      es: { problem: 'La recta $g(x) = 4x + 9$ se cruza con su inversa en $(-3, -3)$. Muestra qué hace cada una en $-3$.', answer: '$g(-3) = -3$ y $g^{-1}(-3) = -3$.' },
++      start: 'y = 4x + 9',
++      steps: [
++        { line: { from: '4x + 9', doing: '4(-3) + 9', gives: '-3' }, keeps: 'value', with: { x: -3 }, ...w('Put $-3$ into g.', 'A point on the graph shows the input first, then the output.', 'Pon $-3$ en g.', 'Un punto de la gráfica muestra primero la entrada y luego la salida.') },
++        { line: { from: '\\frac{x - 9}{4}', doing: '\\frac{-3 - 9}{4}', gives: '-3' }, keeps: 'value', with: { x: -3 }, ...w('Put $-3$ into the inverse: subtract 9, then divide by 4.', 'Turning the pair around leaves it the same.', 'Pon $-3$ en la inversa: resta 9 y luego divide entre 4.', 'Darle la vuelta al par lo deja igual.') },
++        { plane: { points: [[-3, -3]], on: ['y = 4x + 9'], lines: ['y = 4x + 9', 'y = \\frac{x - 9}{4}', { is: 'y = x', dashed: true }] }, ...w('Draw g, its inverse, and $y = x$ dashed.', 'All three go through the same point.', 'Dibuja g, su inversa y $y = x$ punteada.', 'Las tres pasan por el mismo punto.') },
++      ],
++      proof: 'words',
++      because: '4(-3) + 9 = -3, and the inverse (x - 9)/4 at -3 is -12/4 = -3',
++      answer: 'both give -3',
++      answerSays: '$g(-3) = -3$ and $g^{-1}(-3) = -3$.',
++    },
++  ],
++};
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js
+new file mode 100644
+index 000000000..ae1b7560b
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js
+@@ -0,0 +1,164 @@
++// Algebra 2 Honors, Module 1, Lesson 4: operations on functions, and composition.
++// Not here: classwork 3 and practice 2 (the area model). The number 2 is one of their answers, and every
++// product like theirs writes an exponent 2, so the checker refuses it.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++
++export default {
++  lessons: { h: 'algebra2-honors-module1/L4_Operations_on_Functions_Composition.json' },
++  plans: [
++    {
++      id: 'inverse-with-one-value-to-test',
++      covers: ['h:q_warmup-1_1_1'],
++      problem: 'Find the inverse of $g(x) = 9x + 4$. Then use $g(2) = 22$ to test it.',
++      es: { problem: 'Halla la inversa de $g(x) = 9x + 4$. Luego usa $g(2) = 22$ para probarla.', answer: '$g^{-1}(x) = \\frac{x - 4}{9}$, y $g^{-1}(22) = 2$.' },
++      start: 'x = 9y + 4',
++      steps: [
++        { line: { from: 'y = 9x + 4', doing: 'x \\leftrightarrow y', gives: 'x = 9y + 4' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then swap $x$ and $y$.', 'The inverse trades inputs and outputs.', 'Escribe $y$ en lugar de $g(x)$. Luego intercambia $x$ y $y$.', 'La inversa intercambia entradas y salidas.') },
++        { line: { doing: 'x - 4 = 9y + 4 - 4', gives: 'x - 4 = 9y' }, keeps: 'solutions', ...w('Subtract 4 from both sides.', 'g added 4 last, so undo it first.', 'Resta 4 de los dos lados.', 'g sumó 4 al final, así que deshazlo primero.') },
++        { line: { doing: '\\frac{x - 4}{9} = \\frac{9y}{9}', gives: 'y = \\frac{x - 4}{9}' }, keeps: 'solutions', ...w('Divide both sides by 9.', 'The 9 goes under all of $x - 4$.', 'Divide los dos lados entre 9.', 'El 9 va debajo de todo $x - 4$.') },
++        { line: { from: '\\frac{x - 4}{9}', doing: '\\frac{22 - 4}{9}', gives: '2' }, keeps: 'value', with: { x: 22 }, ...w('Test it. Put the output 22 into the inverse.', 'It goes back to the input 2.', 'Pruébala. Pon la salida 22 en la inversa.', 'Vuelve a la entrada 2.') },
++      ],
++      answer: 'y = \\frac{x - 4}{9}',
++      answerSays: '$g^{-1}(x) = \\frac{x - 4}{9}$, and $g^{-1}(22) = 2$.',
++    },
++    {
++      id: 'add-and-subtract-two-outputs',
++      covers: ['h:q_warmup-1_1_2'],
++      problem: 'If $f(6) = -5$ and $g(6) = 8$, find $(f + g)(6)$ and $(f - g)(6)$.',
++      es: { problem: 'Si $f(6) = -5$ y $g(6) = 8$, halla $(f + g)(6)$ y $(f - g)(6)$.', answer: '$(f + g)(6) = 3$ y $(f - g)(6) = -13$.' },
++      start: 'a + b',
++      steps: [
++        { line: { from: '(f + g)(6)', doing: 'f(6) + g(6)', gives: '-5 + 8' }, keeps: 'words', because: '(f + g)(6) means f(6) + g(6), and those are -5 and 8', ...w('Take both outputs at 6. Add them.', '$(f + g)(6)$ means $f(6) + g(6)$.', 'Toma las dos salidas en 6. Súmalas.', '$(f + g)(6)$ significa $f(6) + g(6)$.') },
++        { line: { from: '-5 + 8', doing: '8 - 5', gives: '3' }, keeps: 'value', ...w('Work it out.', 'Outputs are added. The input 6 stays the same.', 'Haz la cuenta.', 'Se suman las salidas. La entrada 6 no cambia.') },
++        { line: { from: '(f - g)(6)', doing: 'f(6) - g(6)', gives: '-5 - 8' }, keeps: 'words', because: '(f - g)(6) means f(6) - g(6), and those are -5 and 8', ...w('Now subtract the second output from the first.', 'f comes first in $f - g$, so its output comes first.', 'Ahora resta la segunda salida de la primera.', 'f va primero en $f - g$, así que su salida va primero.') },
++        { line: { from: '-5 - 8', doing: '-(5 + 8)', gives: '-13' }, keeps: 'value', ...w('Work it out.', 'Going down 8 from $-5$ ends lower.', 'Haz la cuenta.', 'Bajar 8 desde $-5$ termina más abajo.') },
++      ],
++      proof: 'words',
++      because: '-5 + 8 = 3 and -5 - 8 = -13',
++      answer: '3 and -13',
++      answerSays: '$(f + g)(6) = 3$ and $(f - g)(6) = -13$.',
++    },
++    {
++      id: 'work-from-the-inside',
++      covers: ['h:q_warmup-1_1_3'],
++      problem: 'If $g(7) = 5$ and $f(5) = -1$, find $f(g(7))$.',
++      es: { problem: 'Si $g(7) = 5$ y $f(5) = -1$, halla $f(g(7))$.' },
++      start: 'y = x',
++      steps: [
++        { line: { from: 'f(g(7))', doing: 'g(7) = 5', gives: 'f(5)' }, keeps: 'words', because: 'g(7) is given as 5, so f(g(7)) is f(5)', ...w('Start inside. Put 5 in place of $g(7)$.', 'The inside function works first.', 'Empieza por dentro. Pon 5 en lugar de $g(7)$.', 'La función de adentro trabaja primero.') },
++        { line: { from: 'f(5)', doing: '7 \\to 5 \\to -1', gives: 'f(g(7)) = -1' }, keeps: 'words', because: 'f(5) is given as -1', ...w('Now read $f(5)$.', 'What comes out of g goes into f.', 'Ahora lee $f(5)$.', 'Lo que sale de g entra en f.') },
++      ],
++      proof: 'words',
++      because: 'g(7) = 5 and f(5) = -1, so f(g(7)) = f(5) = -1',
++      answer: 'f(g(7)) = -1',
++    },
++    {
++      id: 'add-and-subtract-two-rules',
++      covers: ['h:q_classwork-2_2_1', 'h:q_practice-3_3_1'],
++      problem: 'Let $f(x) = 7x^{2} - 3x + 6$ and $g(x) = 4x^{2} - 9x - 2$. Find $(f + g)(x)$ and $(f - g)(x)$.',
++      es: { problem: 'Sean $f(x) = 7x^{2} - 3x + 6$ y $g(x) = 4x^{2} - 9x - 2$. Halla $(f + g)(x)$ y $(f - g)(x)$.', answer: '$(f + g)(x) = 11x^{2} - 12x + 4$ y $(f - g)(x) = 3x^{2} + 6x + 8$.' },
++      start: '(7x^{2} - 3x + 6) + (4x^{2} - 9x - 2)',
++      steps: [
++        { line: { from: '(7x^{2} - 3x + 6) + (4x^{2} - 9x - 2)', doing: '(7 + 4)x^{2} + (-3 - 9)x + (6 - 2)', gives: '11x^{2} - 12x + 4' }, keeps: 'value', ...w('Add the like terms.', 'Same letter, same exponent. Only the numbers in front change.', 'Suma los términos semejantes.', 'Misma letra, mismo exponente. Solo cambian los números de delante.') },
++        { line: { from: '(7x^{2} - 3x + 6) - (4x^{2} - 9x - 2)', doing: '7x^{2} - 3x + 6 - 4x^{2} + 9x + 2', gives: '7x^{2} - 4x^{2} - 3x + 9x + 6 + 2' }, keeps: 'value', ...w('To subtract g, change the sign of every term of g.', 'The minus sign is in front of the whole group.', 'Para restar g, cambia el signo de cada término de g.', 'El signo menos está delante de todo el grupo.') },
++        { line: { doing: '(7 - 4)x^{2} + (-3 + 9)x + (6 + 2)', gives: '3x^{2} + 6x + 8' }, keeps: 'value', ...w('Join the like terms.', 'Now it is addition again.', 'Junta los términos semejantes.', 'Ahora es otra vez una suma.') },
++      ],
++      answer: '11x^{2} - 12x + 4',
++      answerSays: '$(f + g)(x) = 11x^{2} - 12x + 4$ and $(f - g)(x) = 3x^{2} + 6x + 8$.',
++    },
++    {
++      id: 'multiply-by-two-terms',
++      covers: ['h:q_classwork-2_2_2'],
++      problem: 'Let $f(x) = x^{4} - 6x + 5$ and $g(x) = x + 7$. Find $(f \\cdot g)(x)$ and its degree.',
++      es: { problem: 'Sean $f(x) = x^{4} - 6x + 5$ y $g(x) = x + 7$. Halla $(f \\cdot g)(x)$ y su grado.', answer: '$x^{5} + 7x^{4} - 6x^{2} - 37x + 35$, de grado 5.' },
++      start: '(x^{4} - 6x + 5)(x + 7)',
++      steps: [
++        { line: { from: '(x^{4} - 6x + 5) \\cdot x', doing: 'x^{4} \\cdot x - 6x \\cdot x + 5 \\cdot x', gives: 'x^{5} - 6x^{2} + 5x' }, keeps: 'value', ...w('Multiply every term of f by x.', 'Multiplying by x raises each exponent by 1.', 'Multiplica cada término de f por x.', 'Multiplicar por x sube cada exponente en 1.') },
++        { line: { from: '(x^{4} - 6x + 5) \\cdot 7', doing: '7 \\cdot x^{4} - 7 \\cdot 6x + 7 \\cdot 5', gives: '7x^{4} - 42x + 35' }, keeps: 'value', ...w('Multiply every term of f by 7.', 'Each part of g must reach every term of f.', 'Multiplica cada término de f por 7.', 'Cada parte de g debe llegar a cada término de f.') },
++        { line: { from: '(x^{4} - 6x + 5)(x + 7)', doing: 'x^{5} + 7x^{4} - 6x^{2} + 5x - 42x + 35', gives: 'x^{5} + 7x^{4} - 6x^{2} - 37x + 35' }, keeps: 'value', ...w('Put the two rows together, and join like terms.', 'The degree is the highest exponent. Here it is 5.', 'Junta las dos filas y los términos semejantes.', 'El grado es el exponente más alto. Aquí es 5.') },
++      ],
++      answer: 'x^{5} + 7x^{4} - 6x^{2} - 37x + 35',
++      answerSays: '$x^{5} + 7x^{4} - 6x^{2} - 37x + 35$, of degree 5.',
++    },
++    {
++      id: 'one-rule-over-another',
++      covers: ['h:q_classwork-2_2_4', 'h:q_practice-3_3_3'],
++      problem: 'Let $f(x) = x^{2} + 6x - 5$ and $g(x) = 2x - 14$. Write $(\\frac{f}{g})(x)$. Which $x$ must be left out?',
++      es: { problem: 'Sean $f(x) = x^{2} + 6x - 5$ y $g(x) = 2x - 14$. Escribe $(\\frac{f}{g})(x)$. ¿Qué $x$ hay que dejar fuera?', answer: '$\\frac{x^{2} + 6x - 5}{2x - 14}$, y se deja fuera $x = 7$.' },
++      start: '2x - 14 = 0',
++      steps: [
++        { line: { from: '(\\frac{f}{g})(x)', doing: '\\frac{f(x)}{g(x)}', gives: '\\frac{x^{2} + 6x - 5}{2x - 14}' }, keeps: 'words', because: 'f/g puts the rule of f over the rule of g', ...w('Write f on top and g below.', 'The one named first goes on top.', 'Escribe f arriba y g abajo.', 'La que se nombra primero va arriba.') },
++        { line: { from: '2x - 14 = 0', doing: '2x - 14 + 14 = 0 + 14', gives: '2x = 14' }, keeps: 'solutions', ...w('Find where the bottom is 0. Add 14 to both sides.', 'You cannot divide by 0. The top may be 0; the bottom may not.', 'Busca dónde lo de abajo es 0. Suma 14 a los dos lados.', 'No se puede dividir entre 0. Arriba puede haber 0; abajo no.') },
++        { line: { doing: '\\frac{2x}{2} = \\frac{14}{2}', gives: 'x = 7' }, keeps: 'solutions', ...w('Divide both sides by 2.', 'This is the one x to leave out.', 'Divide los dos lados entre 2.', 'Esta es la única x que hay que dejar fuera.') },
++        { check: { in: '2x - 14 = 0', put: { x: '7' } }, ...w('Put 7 in the bottom.', 'It comes out 0, so 7 is not in the domain.', 'Pon 7 en lo de abajo.', 'Da 0, así que 7 no está en el dominio.') },
++      ],
++      answer: 'x = 7',
++      answerSays: '$\\frac{x^{2} + 6x - 5}{2x - 14}$, and $x = 7$ is left out.',
++    },
++    {
++      id: 'two-machines-both-orders',
++      covers: ['h:q_classwork-2_2_5', 'h:q_practice-3_3_4'],
++      problem: 'Let $f(x) = 4x + 1$ and $g(x) = x + 11$. Send $-3$ through both machines, in each order.',
++      es: { problem: 'Sean $f(x) = 4x + 1$ y $g(x) = x + 11$. Pasa $-3$ por las dos máquinas, en cada orden.', answer: '$f(g(-3)) = 33$ y $g(f(-3)) = 0$.' },
++      start: '4x + 1',
++      steps: [
++        { line: { from: 'x + 11', doing: '-3 + 11', gives: '8' }, keeps: 'value', with: { x: -3 }, ...w('First order, $f(g(-3))$: send $-3$ through g.', 'The machine written inside goes first.', 'Primer orden, $f(g(-3))$: pasa $-3$ por g.', 'La máquina escrita adentro va primero.') },
++        { line: { from: '4x + 1', doing: '4(8) + 1', gives: '33' }, keeps: 'value', with: { x: 8 }, ...w('Send that 8 through f.', 'What comes out of g goes into f.', 'Pasa ese 8 por f.', 'Lo que sale de g entra en f.') },
++        { line: { from: '4x + 1', doing: '4(-3) + 1', gives: '-11' }, keeps: 'value', with: { x: -3 }, ...w('Other order, $g(f(-3))$: send $-3$ through f.', 'Now f is inside.', 'El otro orden, $g(f(-3))$: pasa $-3$ por f.', 'Ahora f está adentro.') },
++        { line: { from: 'x + 11', doing: '-11 + 11', gives: '0' }, keeps: 'value', with: { x: -11 }, ...w('Send that $-11$ through g.', 'Now compare the two last outputs.', 'Pasa ese $-11$ por g.', 'Ahora compara las dos últimas salidas.') },
++      ],
++      proof: 'words',
++      because: 'g(-3) = 8 and f(8) = 33; f(-3) = -11 and g(-11) = 0',
++      answer: '33 and 0',
++      answerSays: '$f(g(-3)) = 33$ and $g(f(-3)) = 0$.',
++    },
++    {
++      id: 'put-one-rule-into-the-other',
++      covers: ['h:q_classwork-2_2_6', 'h:q_practice-3_3_5'],
++      problem: 'Let $f(x) = x^{2} + 3x - 2$ and $g(x) = 4x + 1$. Find $f(g(x))$ and $g(f(x))$.',
++      es: { problem: 'Sean $f(x) = x^{2} + 3x - 2$ y $g(x) = 4x + 1$. Halla $f(g(x))$ y $g(f(x))$.', answer: '$f(g(x)) = 16x^{2} + 20x + 2$ y $g(f(x)) = 4x^{2} + 12x - 7$.' },
++      start: '(4x + 1)^{2} + 3(4x + 1) - 2',
++      steps: [
++        { line: { from: 'f(g(x))', doing: 'f(4x + 1)', gives: '(4x + 1)^{2} + 3(4x + 1) - 2' }, keeps: 'words', because: 'every x in x^2 + 3x - 2 is replaced by 4x + 1', ...w('Put $4x + 1$ in for every x of f.', 'The squared x changes too.', 'Pon $4x + 1$ en lugar de cada x de f.', 'La x al cuadrado también cambia.') },
++        { line: { doing: '16x^{2} + 8x + 1 + 12x + 3 - 2', gives: '16x^{2} + 20x + 2' }, keeps: 'value', ...w('Multiply out. Then join like terms.', '$(4x + 1)^{2}$ has a middle term, 8x.', 'Multiplica. Luego junta los términos semejantes.', '$(4x + 1)^{2}$ tiene un término del medio, 8x.') },
++        { line: { from: 'g(f(x))', doing: 'g(x^{2} + 3x - 2)', gives: '4(x^{2} + 3x - 2) + 1' }, keeps: 'words', because: 'the x in 4x + 1 is replaced by x^2 + 3x - 2', ...w('Other order: put all of f in for the x of g.', 'g multiplies its whole input by 4.', 'El otro orden: pon toda f en lugar de la x de g.', 'g multiplica toda su entrada por 4.') },
++        { line: { doing: '4x^{2} + 12x - 8 + 1', gives: '4x^{2} + 12x - 7' }, keeps: 'value', ...w('Multiply out. Then add 1.', 'The 4 reaches all three terms.', 'Multiplica. Luego suma 1.', 'El 4 llega a los tres términos.') },
++      ],
++      answer: '16x^{2} + 20x + 2',
++      answerSays: '$f(g(x)) = 16x^{2} + 20x + 2$ and $g(f(x)) = 4x^{2} + 12x - 7$.',
++    },
++    {
++      id: 'coupon-and-tip-in-two-orders',
++      covers: ['h:q_classwork-2_2_7'],
++      problem: 'A meal costs 80 dollars. A coupon takes off 20 dollars, and a tip adds 10%. Let $c(x) = x - 20$ and $t(x) = 1.1x$. Compare the two orders.',
++      es: { problem: 'Una comida cuesta 80 dólares. Un cupón quita 20 dólares y una propina añade 10%. Sean $c(x) = x - 20$ y $t(x) = 1.1x$. Compara los dos órdenes.', answer: 'Primero el cupón, 66 dólares. Primero la propina, 68 dólares.' },
++      start: '1.1x',
++      steps: [
++        { line: { from: '1.1(x - 20)', doing: '1.1(80 - 20)', gives: '1.1(60)' }, keeps: 'value', with: { x: 80 }, ...w('Coupon first: take 20 from 80.', 'Now the tip is on 60 dollars only.', 'Primero el cupón: quita 20 de 80.', 'Ahora la propina es solo sobre 60 dólares.') },
++        { line: { from: '1.1(60)', doing: '60 + 6', gives: '66' }, keeps: 'value', ...w('Add the tip: 10% of 60 is 6.', 'This order is $t(c(80))$.', 'Suma la propina: el 10% de 60 es 6.', 'Este orden es $t(c(80))$.') },
++        { line: { from: '1.1x - 20', doing: '1.1(80) - 20', gives: '88 - 20' }, keeps: 'value', with: { x: 80 }, ...w('Tip first: 10% of 80 is 8, so 88.', 'Now the tip is on the full price.', 'Primero la propina: el 10% de 80 es 8, así que 88.', 'Ahora la propina es sobre el precio completo.') },
++        { line: { from: '88 - 20', doing: '80 + 8 - 20', gives: '68' }, keeps: 'value', ...w('Then take off the coupon.', 'This order is $c(t(80))$. The orders differ by 10% of the coupon.', 'Luego quita el cupón.', 'Este orden es $c(t(80))$. Los órdenes difieren en el 10% del cupón.') },
++      ],
++      proof: 'words',
++      because: '1.1 times 60 is 66; 1.1 times 80 is 88, less 20 is 68',
++      answer: '66 and 68',
++      answerSays: 'Coupon first, 66 dollars. Tip first, 68 dollars.',
++    },
++    {
++      id: 'test-a-pair-by-composing',
++      covers: ['h:q_classwork-2_2_8', 'h:q_practice-3_3_6'],
++      problem: 'Does $g(t) = \\frac{t - 8}{4}$ undo $f(t) = 4t - 8$? Find both compositions.',
++      es: { problem: '¿Deshace $g(t) = \\frac{t - 8}{4}$ a $f(t) = 4t - 8$? Halla las dos composiciones.', answer: 'Dan $t - 16$ y $t - 4$, así que aquí ninguna deshace a la otra.' },
++      start: '4 \\cdot \\frac{t - 8}{4} - 8',
++      steps: [
++        { line: { from: 'f(g(t))', doing: 'f(\\frac{t - 8}{4})', gives: '4 \\cdot \\frac{t - 8}{4} - 8' }, keeps: 'words', because: 'the t in 4t - 8 is replaced by (t - 8)/4', ...w('Put all of g in for the t of f.', 'Do the inside function first.', 'Pon toda g en lugar de la t de f.', 'La función de adentro va primero.') },
++        { line: { doing: 't - 8 - 8', gives: 't - 16' }, keeps: 'value', ...w('Times 4 and divided by 4 cancel. Then subtract 8.', 'If g undid f, only t would be left.', 'Por 4 y entre 4 se cancelan. Luego resta 8.', 'Si g deshiciera a f, solo quedaría t.') },
++        { line: { from: 'g(f(t))', doing: 'g(4t - 8)', gives: '\\frac{4t - 8 - 8}{4}' }, keeps: 'words', because: 'the t in (t - 8)/4 is replaced by 4t - 8', ...w('Other order: put all of f in for the t of g.', 'Look at both orders before you decide.', 'El otro orden: pon toda f en lugar de la t de g.', 'Mira los dos órdenes antes de decidir.') },
++        { line: { doing: '\\frac{4t - 16}{4}', gives: 't - 4' }, keeps: 'value', ...w('Join the numbers. Then divide each part by 4.', 'Here something is left beside t in both orders.', 'Junta los números. Luego divide cada parte entre 4.', 'Aquí queda algo junto a t en los dos órdenes.') },
++      ],
++      answer: 't - 16',
++      answerSays: 'They give $t - 16$ and $t - 4$, so here neither undoes the other.',
++    },
++  ],
++};
