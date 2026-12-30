@@ -7,7 +7,7 @@ Lane: `claude/lane-teacher-view-standard`. Read against main `c874fbe1d87f`. Thi
 
 Patches, trees and checksums: [slice-patches/on-the-launch-line](../../../slice-patches/on-the-launch-line/README.md). They replace this lane's older cuts of the same work: joining date 2b, the sign-in-off screen, their two rules patches, row 48, row 33 and `HELD-default-flip`.
 
-**Also here, for the step after track 3:** [Log Out waits for the last answer](../../../slice-patches/on-the-launch-line/log-out-saves/README.md) (Q777, Q791, Q836) and [the integrity mark is not projected](../../../slice-patches/on-the-launch-line/integrity-mark-not-projected/README.md) (Q790): audit nine takes both. With audit nine: [the support panel is not projected](../../../slice-patches/on-the-launch-line/integrity-mark-not-projected/README.md#the-support-panel-below-the-tiles) (Q837) and [a kept sign-in is one in every tab](../../../slice-patches/on-the-launch-line/kept-sign-in-in-every-tab/README.md) (Q838).
+**Also here, for the step after track 3:** [Log Out waits for the last answer](../../../slice-patches/on-the-launch-line/log-out-saves/README.md) (Q777, Q791, Q836), [the integrity mark is not projected](../../../slice-patches/on-the-launch-line/integrity-mark-not-projected/README.md) (Q790): audit nine takes both. With audit nine: [the support panel is not projected](../../../slice-patches/on-the-launch-line/integrity-mark-not-projected/README.md#the-support-panel-below-the-tiles) (Q837) and [a kept sign-in is one in every tab](../../../slice-patches/on-the-launch-line/kept-sign-in-in-every-tab/README.md) (Q838).
 
 **Questions for the owner, with what I recommend (the integrator asks them):**
 
