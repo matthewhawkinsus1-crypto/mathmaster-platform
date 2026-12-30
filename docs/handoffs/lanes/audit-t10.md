@@ -2,6 +2,17 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-30, 20:06 UTC: the whole unit suite on patches 1 to 5: green
+
+Tree `8b70ba2daaa6`: patches 1 to 5 in order, patch 5 in its new cut `023bc712fbe0`, on `0dfd339e0660`. Patch 6 is not in it.
+
+- **26,140 tests, 26,138 pass, 0 fail, 2 skipped,** every file of `tests/platform/`, in 16 parts, each exit 0. The tree was the same and clean at the end.
+- **The two skipped** are in `retroactiveAccommodationEmulator.test.mjs`. They need the Firestore emulator and skip themselves without it, on the base too. No patch touches that file.
+- Commit signing was off for the tests that make throwaway commits, as on CI.
+- The run on `69218a40c5cb` named below was stopped when patch 5's old cut became void. Three of its 16 parts had ended: 4,746 of 4,746.
+
+**Still owed on 1 to 5, not run by me:** CI's browser jobs, the emulator suites, `tests/tools/`. The verdicts below stand. By the lanes lead's ruling of 19:16 UTC another auditor holds track 10 from here on, patch 6 included; this audit starts nothing new on it.
+
 ## 2026-12-30, 19:08 UTC: patch 5, the new cut `023bc712fbe0`: TAKE on the owner's yes, once the owed runs are green
 
 This replaces the verdict below on `8e6ae5708368`, which is void. The lane had cut it again at 18:11 UTC, before my finding reached it. Tree on file 2 `c12198f5c595`, patches 1 to 5 in order `8b70ba2daaa6`: both rebuilt, both as the lane says.
