@@ -4,6 +4,8 @@
 
 **Read from:** `main` at `23f5bdcca`. Every "file:line" is on that commit. Nothing here was tried on the live site or on production data.
 
+**Second part, added the same day:** the owner read the summary and asked for more (his words are at the head of section 8). Sections 8 to 12 answer him: the watched re-check, in class against outside class, a walk through every monitoring tool, what may be said to a district, and when to build. The two fixes this page asked for first (the Test's pause clock, the projected mark) are with the owner as Q789 and Q790.
+
 **One rule for this page:** the repository is public. Where a signal can be got round, this page says only "a signal a student can avoid". The detail went to the integrator by message.
 
 ---
@@ -178,7 +180,7 @@ The Test pause has no exemption for a student whose plan uses an outside tool. T
 - The rule is careful: speed alone never raises it.
 - Innocent: a student who has just improved sharply (the "mismatch" half can raise it with no focus loss at all); a student retaking familiar questions.
 - It ignores supports. Recommend it reads the same exemption list as the stored facts.
-- **The pill on the student's tile says "Integrity review" before any teacher has opened a review** (`LiveClassMonitor.jsx:326`), and it still draws beside a named student on the projected "Large room tiles" (`:319-328, 1449`; the neighbouring chip is guarded at `:1457`). Recommend: the pill reads "Unusual pattern", and never draws while projecting.
+- **The pill on the student's tile says "Integrity review" before any teacher has opened a review** (`LiveClassMonitor.jsx:326`), and it still draws beside a named student on the projected "Large room tiles" (`:319-328, 1449`; the neighbouring chip is guarded at `:1457`). Recommend: the mark reads "Noticed" (the one vocabulary of section 10), and never draws while projecting.
 
 **S5. "Idle", "Away N min", "extended inactivity" — CONTEXT ONLY, reworded.**
 - They mean only "the tab was hidden at the last check". A student reading, thinking or working on paper looks the same. "Away N min" counts from the last answer, not from when the tab was hidden, so it can overstate.
@@ -264,6 +266,8 @@ Each of these works even when the help came from a phone. None of them proves an
 What we hold today comes from `docs/plans/2026-12-17-student-data-capture-inventory.md` (on the working branch) and the code on `main`.
 
 ### 4.1 A "show me" question with new numbers — the strongest idea
+
+*The owner asked for a stronger form of this, watched by the teacher and worked by hand. It is designed in section 8, which replaces the unwatched version below.*
 
 **The idea.** After a section, the platform deals one more question of the same kind with new numbers. A student who knows it passes in about a minute.
 
@@ -432,7 +436,7 @@ Each slice is small and sits behind its own switch, off. Cheapest and most relia
 | # | Slice | New recording | Why here |
 | --- | --- | --- | --- |
 | 1 | **Test pause is fair:** clock stops, teacher is alerted, the platform never turns in a paused Test, fresh allowance on return, honest label | none | removes the only automatic harm |
-| 2 | **Stop the leaks:** no pill while projecting; pill reads "Unusual pattern"; the family brief takes only teacher-confirmed entries; lifting a zero closes its follow-up | none | privacy, tiny |
+| 2 | **Stop the leaks:** no mark while projecting; the mark reads "Noticed"; the family brief takes only teacher-confirmed entries; lifting a zero closes its follow-up | none | privacy, tiny |
 | 3 | **Count only what is relevant in Tests:** focus loss, full screen, right-click and developer keys become context; no repeats; own-box copy not counted; one exemption list | none | fewer false pauses |
 | 4 | **Teacher can read Test events:** kind, time, how long, which question, in the monitor and in case review | two numbers per event | review becomes possible |
 | 5 | **Evidence card**, read-only, from existing data, with the in-class and practice-against-Test comparisons | none | the owner's "one summary"; no new data |
@@ -443,6 +447,8 @@ Each slice is small and sits behind its own switch, off. Cheapest and most relia
 | 10 | **Open reviews remind, then ask** | none | |
 | 11 | **The district page** (section 3), once verified against Google's documentation | none | a document, not code |
 | 12 | **Coarse "how it was built" counts** | new kind | last; only on the owner's new yes |
+
+Section 12 says which of these come before the February pilots. Slice 6 is now the watched re-check of section 8.
 
 Slices 1, 3, 4 and 9 touch the secure Test server code; slice 5 onward reads grades. Territory and the grading code are the integrator's to rule on.
 
@@ -466,22 +472,307 @@ Slices 1, 3, 4 and 9 touch the secure Test server code; slice 5 onward reads gra
 
 ### Questions for the owner
 
-Each has a recommendation. None is a yes to a merge, a release or a switch.
+Each has a recommendation. None is a yes to a merge, a release or a switch. Two were asked already by the integrator: **Q789**, a Test the platform pauses stops its clock and is never turned in by the platform while it waits; **Q790**, the mark on a tile never shows while projecting. Recommend yes to both.
 
-1. **Should a Test the platform pauses stop its clock, like a teacher's pause, and never be turned in by the platform while it waits for the teacher?** Recommend yes.
-2. **Should a window losing focus, full screen ending, a right-click and the developer keys stop counting toward the pause, and be shown to the teacher as context?** Recommend yes. The tab being hidden, and copy or paste from outside, still count.
-3. **Should a student whose plan uses an outside tool never be auto-paused, with events going to the teacher as context?** Recommend yes.
-4. **Should the teacher be able to read each Test event (kind, time, how long, which question)?** Recommend yes. It adds two numbers per event.
-5. **Should the tile pill read "Unusual pattern" until a teacher opens a review, and never show while projecting?** Recommend yes.
-6. **Should the family Progress Brief include only entries a teacher confirmed?** Recommend yes.
-7. **Do you approve the evidence card as drawn in section 5, built from data already held?** Recommend yes, read-only first.
-8. **Do you approve the routine re-check question: a random few in every class, a little more often where facts exist, class time by default, never lowering the first grade?** Recommend yes. It is the best answer to the second device.
-9. **May the platform start a hold by itself?** Recommend no. It may suggest one and remind; the teacher's tap starts it, as today.
-10. **How long are integrity records kept?** Recommend: facts and Test events to the end of the school year after the one they were made in, a teacher-confirmed incident for as long as the grade it changed, each subject to the district's written agreement. A lawyer's question too.
-11. **Coarse "how the answer was built" counts (no keys, no content): build, or leave your 20 November rule as it stands?** Recommend leave it, and look again only if slices 5 to 7 prove too weak.
-12. **Should the reason list for a zero still show the student the word "cheating"?** Recommend the student-facing words become "Unauthorized assistance", with the teacher's list unchanged.
+- **Q791. Should a window losing focus, full screen ending, a right-click and the developer keys stop counting toward the Test pause, and be shown to the teacher as context?** Recommend yes. The tab being hidden, and copy or paste from outside, still count.
+- **Q792. Should a student whose plan uses an outside tool never be auto-paused, with events going to the teacher as context?** Recommend yes.
+- **Q793. Should the teacher be able to read each Test event (kind, time, how long, which question)?** Recommend yes. It adds two numbers per event.
+- **Q794. Should the tile mark read "Noticed" (today "Integrity review") until a teacher opens a review?** Recommend yes; see the one vocabulary in section 10.
+- **Q795. Should the family Progress Brief include only entries a teacher decided?** Recommend yes.
+- **Q796. Do you approve the evidence card as drawn in section 5, built from data already held?** Recommend yes, read-only first.
+- **Q797. May the platform start a hold by itself?** Recommend no. It may suggest one and remind; the teacher's tap starts it, as today.
+- **Q798. How long are integrity records kept?** Recommend: facts, Test events and re-check results to the end of the school year after the one they were made in; a teacher-decided incident for as long as the grade it changed; each subject to the district's written agreement. A lawyer's question too.
+- **Q799. Coarse "how the answer was built" counts (no keys, no content): build, or leave your 20 November rule as it stands?** Recommend leave it.
+- **Q800. Should the reason shown to the student for a zero still carry the word "cheating"?** Recommend the student-facing words become "Unauthorized assistance", with the teacher's list unchanged.
+- **Q801. The watched re-check (section 8): do you approve it as designed** — a class setting, off by default, class time only, the question appears only when the teacher presses Start, "Showed it" or "Could not show it", never an automatic grade? Recommend yes.
+- **Q802. Should a random few students also get a watched re-check, so being asked accuses nobody?** Recommend yes: one per class meeting by default, the teacher may set 0 to 3. It costs the teacher about a minute each.
+- **Q803. Is a spoken explanation enough for "Showed it" when a student's plan calls for it?** Recommend yes; the teacher judges.
+- **Q804. "Done outside class, not yet shown in class" as a fact on the card (section 9), with no effect on a grade:** build it? Recommend yes, after the pilots start.
+- **Q805. The setting "counts once shown in class" (section 9):** build it? Recommend not before the pilots, and only if pilot teachers ask for it. It touches how grades are sent, and it must be allowed by the district's grading policy.
+- **Q806. One place and one vocabulary, "Noticed, Checking, Decided" (section 10):** approve the words and the picture? Recommend yes to the words now, so every later slice uses them.
+- **Q807. May the district sheet and the site carry the three sentences in section 11, and only once each named tool is released?** Recommend yes, after a lawyer and the claims ledger have them.
+- **Q808. When (section 12):** fixes and the teacher-started watched re-check before the 22 February pilots; everything automatic after them. Recommend yes.
 
 Also for the owner's hands: adding the row to the agreement's data exhibit and the sentence to the family page; asking the lawyer the four unresearched points in section 6; and one real Chromebook, for an hour, to try what this page marks NOT VERIFIED.
+
+---
+
+# Second part: the owner's additions of 30 December
+
+## 8. The watched re-check
+
+**The owner's words:** "The show me follow up I like the idea ... allow the teacher to toggle on setting where when the platform flags a particular student the show me follow up can also be a generated question that the student is given the teacher is alerted to watch the student complete this question by hand. then the teacher clears or confirms the alert. This is all part of the monitoring tools on the teacher end. We need to collect and walk all of these monitoring tools and make sure they are all intuitive ... This also should tie in to what students are doing outside of class. Because many students refuse to do work in class and then try to do it on their personal computer at home that is not restricted ... then claim they don't know what is going on. We needs the tools to fight back. ... it might be beneficial to tying this in to marketing ... you are not locked in to this I only want it if you find it strategically beneficial."
+
+This replaces idea 4.1 with a stronger form: the question is worked **by hand, in the room, with the teacher watching**. The teacher's eyes are the evidence. The platform only deals the question and keeps the record.
+
+### The setting
+
+- A **teaching setting** on the class: "Watched re-check". Off by default. Because it is a teaching setting, the built-in assistant may turn it on or change it when the teacher asks.
+- Its three choices: which kinds of work it applies to (Classwork, Practice, DOL); how many random re-checks per class meeting (0 to 3, default 1); the most re-checks the teacher will be asked to watch in one class meeting (default 3).
+- Behind a district switch that is off.
+
+### What a teacher sees and does
+
+1. **A re-check becomes ready.** Three ways: the teacher taps "Ask a watched re-check" on any student (always available when the setting is on); the platform has noticed a stored fact on that student's work; or the student is one of the random few.
+2. **Only in class time, and only for a student marked present.** Work done at 9 pm waits for the next class meeting. Nothing is dealt during a Test, or when the teacher of record is not the one in the room.
+3. **The teacher is told whom to watch**, in the one place (section 10): "Val Jensen has a re-check ready. Stand where you can see the paper."
+4. **The question appears only when the teacher presses "Start — I am watching".** The student gets no notice before that.
+5. The platform deals **one generated question on the same standard, with new numbers**, from the question families already built.
+6. The student works it on paper and enters the answer.
+7. The teacher taps one of three: **"Showed it"**, **"Could not show it"**, **"I did not watch"**. An optional note, 500 characters at most.
+
+### What the student's screen says
+
+The same words for every student, whether random or noticed:
+
+> **Quick check.** Your teacher would like to see you work one question on paper. It has new numbers. It does not change your grade. Take the time you need.
+
+- Never "cheating", "integrity", "flagged" or "review".
+- No timer on the screen.
+- The student is not told why they were chosen. Neither the screen nor the timing differs.
+
+### What each answer does
+
+- **"Showed it":** closes the teacher's open review on that work, if there is one, exactly as "Close review" does today. The card reads "Shown in class on [date]". Any hold ends.
+- **"Could not show it":** changes no grade and starts no hold. It is **evidence for a conversation and a teacher's decision.** The card then offers: "Offer help" (recovery practice on that standard), "Ask again another day", "Hold this grade for my review" (the hold that exists today), and the note. The zero stays in its own form, closed, never pre-filled.
+- **"I did not watch":** no result is kept against the student. The re-check comes back once, then is dropped.
+- If the teacher taps nothing by the end of class, it is treated as "I did not watch".
+
+The card always carries, beside "Could not show it": "One miss is not proof. Being watched, a harder version or a bad day can explain it."
+
+### A random few
+
+One student per class meeting by default, chosen by the platform, gets the same screen and the same watching. Over a term most students meet one. This is what makes being asked ordinary. The teacher sees why a re-check was dealt (random, a fact, or their own tap) only on the card, not in the alert, so the watching is the same.
+
+### Accommodations
+
+- Every support in the student's plan applies to the question. Extended time needs nothing, because there is no timer.
+- A student whose plan calls for oral responses or a scribe may explain aloud; the teacher judges "Showed it".
+- The teacher may tap "Not today" for any student, with no record against them.
+- An absent student's re-check waits. A student back from an absence is not dealt one on their first day back.
+
+### What is stored, and for how long
+
+- One record per re-check in the teacher's support log (`studentSupportEvents`: append-only, no student can read it, it carries `district`, and its rules exist). Two new kinds: "re-check asked" and "re-check result".
+- Fields: student, class, assignment, standard, which generated question, why it was dealt, the time it started, the result, the teacher, the note, the supports in effect.
+- **No picture of the paper. No camera.** The paper stays with the teacher and the student.
+- Kept as long as other integrity records (Q798): to the end of the following school year, with the district's agreement.
+- New server functions the build would need, named here so both leads can check them: one that makes a re-check ready, one that starts it and deals the question, one that records the result. Each refuses anyone but the student's current teacher.
+
+### What a family may be told
+
+- Nothing is sent automatically.
+- If the teacher records a family contact, the brief may carry only the teacher's decision, in these words: "On [date] [first name] was asked to work one question in class and showed it." or "…and has not shown it yet."
+- A parent may ask for all written records about their child (section 6). Every stored sentence is written to be read by the family.
+
+### How it fails safely
+
+- No network: nothing is dealt.
+- A substitute is in the room: nothing is dealt.
+- The class has no generated questions for that standard: the teacher is told "No new-numbers question is available for this standard" and may ask one aloud and still tap a result.
+- The teacher is swamped: the cap holds; the rest wait for another day and then drop.
+
+### Considered and rejected
+
+- **Dealing it at home.** A re-check outside the room proves nothing.
+- **The student's answer deciding the result.** The teacher's tap is the result. The answer is shown to the teacher as one more fact.
+- **A photo of the paper.** A new kind of record about a child, for little gain.
+- **Counting misses into a score for the student.** No lasting label (section 5).
+
+---
+
+## 9. In class against outside class
+
+### What we can truly know
+
+- **When the class meets:** the bell schedule. Each stored fact already carries "during class", "outside class" or "not known" (`src/platform/signals/classTimeFact.js:82-109`).
+- **Whether the student was marked present:** the teacher's attendance marks.
+- **When each answer arrived:** the server's time on each attempt.
+- **Active minutes:** minutes the page was visible with some input, per assignment (`src/platform/supportEvidence/useEngagementLedger.js:25-64`).
+
+So for one student and one assignment the platform can say, as fact: "In class Tuesday: present, 2 active minutes, 0 answered. Tuesday 9:40 pm: 12 answered, 12 right on the first try."
+
+### What we must not guess
+
+- **The device.** No device, browser or network address is recorded with an answer, and this page recommends not starting. A home computer is not proof of anything.
+- **Where the student was.** "Outside class" includes study hall, tutoring, the library, a bus, and home.
+- **Who was typing, or whether help was allowed.**
+- **Why.** A student who does nothing in class and everything at night may be avoiding work, or may have no quiet at school, or may have been told to finish at home.
+- When the bell schedule changed that day (an assembly, an early release), the answer is "not known", never "outside".
+
+### What a teacher sees
+
+One line on the evidence card, only when all three hold: the student was marked present; little or nothing was done in class; most of the section was then done outside class.
+
+> **Done outside class, not yet shown in class.** In class Tue: present, 2 active minutes, 0 answered. Tue 9:40 pm: 12 answered, 12 right first try.
+> *What else could explain it:* homework honestly done at home; help you allow.
+> [Ask a watched re-check]
+
+It is a fact with a next step. It joins the watched re-check: the re-check is dealt at the next class meeting.
+
+### The setting "counts once shown in class"
+
+**What it would do.** For the kinds of work the teacher chooses, work a present student did outside class keeps its score but is marked "waiting to be shown" until the student passes one watched re-check for that assignment, or the teacher taps "Count it". Students are told on the assignment itself: "In this class, Classwork done outside class time counts after you show one question in class."
+
+**Weighed against honest work:**
+
+| Case | Rule |
+| --- | --- |
+| Homework meant for home | The teacher chooses the kinds of work. Suggested default: Classwork only. Practice stays as it is unless the teacher adds it |
+| Absent, excused, or on a return-from-absence extension | Never waits |
+| Work under a Late Pass or a teacher's extension | Never waits; the pass is a right the student used |
+| A plan that allows work at home or more time | The teacher exempts the student, once |
+| No device in class that day | The teacher taps "Count it" |
+| End of the grading period | Nothing becomes a zero by itself. Anything still waiting goes to the teacher as a list to decide |
+
+**The risks.**
+- It changes when a grade is sent to the gradebook, Google Classroom and TEAMS. That is the grading code, where a mistake reaches real grades.
+- It is a grading rule. A district's grading policy must allow it, so it needs a district setting above the teacher's.
+- It adds work for the teacher. One re-check per assignment, not per question, keeps it small.
+- Although the teacher chose the rule in advance, it is the nearest thing on this page to the platform withholding credit. It must never lower a score and never run without the student being told first.
+
+**Recommendation.** Build the fact first (Q804). Hold the setting until pilot teachers ask for it (Q805).
+
+---
+
+## 10. A walk through every monitoring tool
+
+**How it was done.** The real teacher screens, run on this machine against the repository's own synthetic school (made-up students, nothing leaves the machine), at Chromebook width (1366) and phone width (390). Three live states were set by hand: one student with the unusual pattern, one with the page hidden, one stuck. The Test Cycle table, the Test monitor with a live session, the student page and case review were read from source, not seen.
+
+### What a first-time teacher meets
+
+**Live Class, Room view**
+- In ten seconds: a tile per student, who is working, "2 need a look".
+- Confusing: five of eight tiles were red only because the student had not opened anything yet. Each flagged tile carries six or seven buttons ("Watch Practice", "Small-group candidate", "Adjust Path", "Use this move"). On a phone one tile fills the screen.
+- The tile for the unusual pattern shows a yellow "Integrity review" mark and, just below, a "Log integrity review" button. It reads as if a review is already open.
+
+![One tile at phone width](assets/integrity-signals/today-tile-phone.png)
+
+**Large room tiles (the projected view)**
+- In ten seconds: names and progress, big enough for the room.
+- Confirmed by eye: the "Integrity review" mark is drawn beside the student's name here, and so are "Idle", "Stuck" and "Not started".
+
+![Large room tiles](assets/integrity-signals/today-large-room-tiles-chromebook.png)
+
+**Student Support & Intervention (on Home)**
+- In ten seconds: five boxes. "Integrity Review: Unusual response patterns only. MathMaster never labels a student as cheating." That sentence is good.
+- Confusing: the same student appears in "Watch Practice" as "unusual response pattern" and again under "Integrity Review". After "Log for review" is pressed the student is listed a third time under "Open integrity reviews", and the first entry still offers "Log for review". "Check-in done" and "Observed — okay" do not say what they record.
+
+![Student Support after a review is logged](assets/integrity-signals/today-student-support-chromebook.png)
+
+**To review (the new teacher view)**
+- In ten seconds: "Integrity reviews (1)", the student, the lesson, "Open work", "Close review", "How this works". The clearest screen of all.
+- Confusing: only reviews the teacher already opened are here. What the platform noticed is somewhere else.
+
+![To review at phone width](assets/integrity-signals/today-to-review-phone.png)
+
+**Action Center**
+- An open integrity review does not appear here. Only the family follow-up after a zero does.
+
+**Secure Exams**
+- The setup says "leaving the test window is logged, and a third time pauses the test for you to review". It leaves out copy, paste and right-click, and there is nothing to review: the monitor shows a number.
+
+**Test Cycle table** (from source)
+- "Locked · 3 integrity events", only while locked. After the teacher lets the student back in, the count is gone from this table.
+
+**Student page and drawer** (from source)
+- "Fast and right", "Worth a conversation", "N focus-loss event(s)", "N integrity review open": four more phrases.
+
+**Parent Contacts**
+- The reason list has "Academic integrity" and "Cellphone". "Generate progress brief" pulls in every support entry (section 2).
+
+### The count
+
+The same three ideas go by at least fourteen names across these screens: "Integrity review", "Unusual response pattern", "Worth a conversation", "Fast and right", "integrity events", "Locked after leaving the test", "need a look", "Needs Check", "Needs attention", "Watch Practice", "Productivity Review", "off-task concern", "Academic integrity consequence", "incident". They live on at least eight screens.
+
+### One place, one vocabulary
+
+**Three words, used everywhere:**
+
+| Word | Means | Who made it |
+| --- | --- | --- |
+| **Noticed** | a fact the platform recorded. Not conclusive. The platform has done nothing | the platform |
+| **Checking** | the teacher opened a review, or a watched re-check is waiting | the teacher |
+| **Decided** | the teacher closed it: shown, nothing to follow up, or a consequence | the teacher |
+
+**One place, "Check on"**, under To review in the new teacher view. One card per student per assignment: the evidence card of section 5. Three columns on a Chromebook, three stacked lists on a phone.
+
+![Proposed, Chromebook width](assets/integrity-signals/proposed-one-place-chromebook.png)
+
+![Proposed, phone width](assets/integrity-signals/proposed-one-place-phone.png)
+
+(The picture is a drawing, `assets/integrity-signals/one-place-mockup.html`, not product code.)
+
+**What moves:**
+
+| Today | Becomes |
+| --- | --- |
+| "Integrity review" mark on a tile, "Unusual response pattern", "Worth a conversation", "Fast and right" | **Noticed**, with the fact in plain words. On a tile: a small "1 noticed" link to the card, never while projecting |
+| "Log integrity review", "Log for review", "Open integrity reviews", a waiting re-check, a locked Test | **Checking** |
+| "Close review", "Dismiss", "Showed it", "Could not show it", the zero | **Decided** |
+| Test events (a number in a column) | facts on the same card, with kind and time |
+| Family brief: every support entry | only **Decided** |
+| Live tiles: red for "Not started" | red only for "Hand raised" and "Stuck"; the tile keeps teaching states only |
+
+The live monitor stays for teaching: who is stuck, who has a hand up. Everything about whether work is a student's own goes to the one place.
+
+---
+
+## 11. What we may say to a district, and what we must never say
+
+**The test for every sentence:** is it true of the product a district can use that day, and would it still be true in front of a parent whose child was wrongly noticed?
+
+### May say (each only once the tool it names is released)
+
+1. "MathMaster gives teachers tools to see, check and document whether a student can show their own work."
+2. "When something looks unusual, the teacher gets the facts and other explanations side by side, and can ask the student to work one new question by hand in class."
+3. "Nothing automatic lowers a grade. Every decision about a student's work is a teacher's."
+
+Also true today, and worth saying: students can get different numbers on the same question; a Test pauses for the teacher when a student leaves it; none of this is shown to other students.
+
+### Must never say
+
+- That MathMaster detects AI, catches cheating, or proves anything.
+- "Lockdown", "secure browser", "cheat-proof", "screenshot detection" or "screenshot blocking". The claims ledger already holds "Not a lockdown browser" (`docs/commercial/2026-12-11-site-claims-ledger.md:63`).
+- Any number for how much cheating it stops. We have none.
+- That it "monitors students at home", or anything that sounds like watching a child's device. We record when work was done, not where or on what.
+- That families cannot see these records. They can ask the district for them.
+
+### A one-page district sheet, in outline
+
+1. **The problem, in a teacher's words.** A photo of a question and an answer from a phone. No software sees a phone.
+2. **What MathMaster does instead.** Three short parts: notices facts (never verdicts); helps the teacher check, by hand, in the room; keeps the teacher's decision on record.
+3. **What it never does.** No camera, no microphone, no screen pictures, no keystrokes, no automatic penalty, no label on a student.
+4. **What your district controls.** The switches; how long records are kept; your device settings for screenshots and AI features (the page in section 3, once verified).
+5. **Students with supports.** Their supports apply everywhere and they are not noticed for using them.
+6. **Privacy in four lines.** School purpose only; not sold; the current teacher only; deleted on your schedule.
+
+A lawyer reads it before a district does, and each sentence goes in the claims ledger with the release that makes it true.
+
+---
+
+## 12. Is it worth building, and when
+
+**Plainly: yes, in two parts, and not all of it.**
+
+**Before the 22 February pilots:**
+- **The fixes** (Q789, Q790, Q791, Q792, Q795). A pilot teacher wrongly locking out a student on extended time, or a mark beside a child's name on the projector, would cost more trust than any new tool would earn. These are small and record nothing new.
+- **The watched re-check, started by the teacher only.** The button "Ask a watched re-check", the generated question, the three answers, the record. No automatic noticing, no random few yet. It is the owner's own classroom need, it reuses the question families and the support log, it touches no grading code, and it is the one tool here that works against a phone. Pilots are where we learn whether teachers use it.
+- **The three words** (Q806), on whatever is touched anyway.
+
+**After the pilots start, in this order:** the one place and the evidence card; the platform dealing re-checks for noticed work and for the random few; "done outside class, not yet shown in class" as a fact; Test events readable by the teacher.
+
+**Only if pilot teachers ask:** "counts once shown in class". It is the only idea here that touches how grades are sent.
+
+**Not at all, for now:** how an answer was typed; comparing classmates' timing; any detection of screenshots.
+
+**Marketing:** do not lead with it before the pilots. One honest sentence on the district sheet is enough, and the pilots will tell us which sentence teachers would say themselves.
+
+**Why this order.**
+- The district path is the first job before 22 February, and nothing here should slow it.
+- The value is in the teacher's check, not in more recording. The cheapest slice carries most of it.
+- Every automatic step raises the cost of a wrong notice. They should follow evidence from pilots that the facts are right often enough.
+- It is strategically useful beyond integrity: it gives the platform a truthful answer to "how do you know this is the student's work", which every district will ask.
 
 ---
 
@@ -489,4 +780,5 @@ Also for the owner's hands: adding the row to the agreement's data exhibit and t
 
 - Five existing test files that pin these rules, locally, 86 of 86 passing: `examIntegrityOneSlip`, `attemptSignalFacts`, `attemptSignalsNeverGrade`, `studentSupportSignals`, `integrityOverridePrivacy` (all under `tests/platform/`).
 - The screenshot checks in section 3, in Chromium, headless and in a window on a virtual display.
-- Nothing else. Every statement about a screen comes from reading the source, not from seeing it drawn. Production switches and production data were not looked at.
+- The walk in section 10: the real teacher screens on this machine against the repository's synthetic school (`tests/browser/accessibilityAppHarness.vite.config.mjs`), not the Firebase emulators and never the live site. Six pictures are in `docs/plans/assets/integrity-signals/`.
+- Nothing else. Outside section 10, every statement about a screen comes from reading the source, not from seeing it drawn. Production switches and production data were not looked at.
