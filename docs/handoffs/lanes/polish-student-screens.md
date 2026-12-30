@@ -1165,6 +1165,17 @@ Tip: `claude/lane-after-release-set` `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`,
 
 **Cut on the lead's word, what is left of 20 and 20b:** `slice-patches/student-screens/on-launch-line-tip-7e54fc73/20c-WHAT-THE-COLORS-MEAN.patch`, sha256 `f799722c7a25dc2ee7a18599cc9f32853ddd80baf84a1d6e0149f3eb2ff56d2c`, end tree `f096d4bca822`. Results in its README. Audit: TAKE (07:58 UTC).
 
+## 20c, 21 to 28 and row 50, cut again on track 3's step 2 end (30 December, 12:38 UTC): READY
+
+**The forms to take: `slice-patches/student-screens/on-launch-line-recut/`** (its README has each sha256, tree and result). Base: step 2's end `fcd18f39c50e`. End: `076285297981b0dc3ae723d4e925c2061051aea2`. SP1 to SP3 are in the line already, as 0100 to 0102.
+
+- **Whole unit suite on the end tree:** 28,148 run, 0 failed, 2 skipped.
+- **Browser jobs on the end tree, sealed rig, "proved" first:** 13 asked, 13 ran, 137 steps, 0 failed. The Live Challenge check by hand passes.
+- **First load:** 0 / 0 / 0. **Ledger:** 0 in one step from `9c9f13f819e7`.
+- **Student-polish audit, 10:49 UTC:** TAKE on every one.
+- **On the newer tip `82562bd0f8bb`, first step of its trial list:** all apply as they are; no test run there. Second step: 22 and 27 need one ledger record each joined.
+- **Not run:** the emulator suites. Nothing is merged or released; each is the owner's own yes.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |

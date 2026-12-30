@@ -27,9 +27,20 @@
 
 ## Ran
 
-- **Whole unit suite,** on `038a07ede80c` (the same patches on step 2's end before it moved; the only difference is `firstLoadChunks.test.mjs`): 28,148 run, 2 skipped, **1 failed**: that same test, a fault of the line's which the finisher has mended. On the end tree here that file passes, 13 of 13. The suite was not run a second time.
+- **Whole unit suite, on the end tree itself (11:54 to 12:37 UTC): 28,148 run, 0 failed, 2 skipped.** The earlier run, on `038a07ede80c` before step 2's end moved, had one failure: `firstLoadChunks.test.mjs`, a fault of the line's which the finisher has mended.
 - **Tests with the code of step 2's end:** 14 fail in the 13 test files, at least one for each patch with a code change but 21, which has a browser check only (`innerScreenBackJourneys.mjs`, job `app-urls`).
 - **First load** (sign-in / student Home / teacher Home): 0 / 0 / 0 bytes. Lint: exit 0.
-- **Browser jobs on the end tree, the lead's six, 10:48 UTC:** 6 asked, 6 ran, 46 steps, 0 failed: pass3-student-screens 8, student-runtime 15, student-runtime-2 8, honors-ccmr 2, student-grade-journeys 8, browser-accessibility-ratchet 5. Seven more and `liveChallengeGame.mjs`: running.
+- **Browser jobs on the end tree, ended by 11:53 UTC: 13 asked, 13 ran, 137 steps, 0 failed; no request left the machine.** The lead's six, 46 steps: pass3-student-screens 8, student-runtime 15, student-runtime-2 8, honors-ccmr 2, student-grade-journeys 8, browser-accessibility-ratchet 5. Seven more, 91 steps: pass3-student-screens-2 22, pass3-student-journeys 8, submit-and-finish 1, app-urls 19, student-teaching 7, student-runtime-4 9, browser-accessibility-keyboard-and-names 25. `liveChallengeGame.mjs`, by hand: passes.
 - **Student-polish audit, 10:49 UTC: TAKE on every one** (20c, 21 to 28, 24b, 29). By its reading 24b's lines are also the same as in `8a03ecc4083e`, the cut the lead's board names for row 50, so using `917bf5edc868` loses nothing. It held Enter beside row 60's changes: no try is used and the question of 25 does not open by itself. On `10c7bb5e70b1`: 6,448 of 6,448 tests, ten browser checks green.
 - **Not run:** the emulator suites.
+
+## On the launch line's newer tip, `82562bd0f8bb`
+
+Checked by applying the files after the finisher's; **no test has run there.**
+
+| Trial list | Step 2's end | After these eleven | With `SERVER-*`, `WORKFLOW-01`, `02` | Result |
+| --- | --- | --- | --- | --- |
+| first step, 02 to 33b | `ec92813cd0d4` | `ad9f1173e0ca` | `d10820ae2178` | every file applies as it is; the change outside the ledger is the same, line for line; ledger 0 from `9c9f13f819e7` |
+| second step, to 45 | not clean: the finisher's own ledger records are not joined there yet | | | 22 and 27 stop on one ledger record each (`LiveChallengeFieldQuestion.jsx`, `LiveChallengeStudent.jsx`), no code; the other nine apply. Cut when that step is on the line |
+
+The list has grown past 45 since; 46 on was not tried.
