@@ -88,6 +88,8 @@ const STUDENTS = [
   student('birch', { 4: newDol({ apart: false, tries: 1, partialCreditPercent: 40 }) }),
   // 3: a record stored whole starts right, so it is not counted.
   student('birch', { 4: rec({ status: 'attempted', variantIndex: 1, partialCredit: 40, bestPartialCredit: 40 }) }),
+  // 3: a new question the student got right has its own full credit.
+  student('birch', { 4: { ...newDol({ tries: 1 }), status: 'correct', partialCredit: 100, bestPartialCredit: 100 } }),
   // Not a DOL, and no district. Then a lesson that is gone.
   { gradesByAssignment: { L: { 2: half({ variantIndex: 1, bestPartialCredit: 90 }) }, GONE: { 0: half({}) } } },
 ];
@@ -99,7 +101,7 @@ for (const pageSize of [2, 3, 100]) {
     const short = Object.fromEntries(rows.map(([label, r]) => [label, [r.students, r.records, r.inTwoHalves, r.recoveryScore, r.loweredGrade, r.newDolNoTry, r.newDolTried, r.notWorkedOut]]));
     assert.equal(splitGradeRecords, 'on');
     assert.deepEqual(short, {
-      'District 1': [12, 17, 6, 0, 2, 1, 4, 0],
+      'District 1': [13, 18, 7, 0, 2, 1, 4, 0],
       'District 2': [3, 6, 3, 1, 2, 0, 0, 0],
       'No district on the record': [1, 2, 2, 0, 0, 0, 0, 1],
     });

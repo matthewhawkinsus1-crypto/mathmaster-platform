@@ -1,6 +1,6 @@
 # The counting script: what it reads
 
-**Written, and tested on made-up records, also on a local test database. Not run on the live project. Audit four reads it before the owner gets it. It only reads, and it is for the owner's terminal.**
+**Written, and tested on made-up records, also on a local test database. Not run on the live project. Audit four: take. It only reads, and it is for the owner's terminal.**
 
 It says whether `splitGradeRecords` is on, and for each district how many question records each fault touches.
 
@@ -33,6 +33,6 @@ It says whether `splitGradeRecords` is on, and for each district how many questi
 **Where it can be off**
 
 - These are questions, not grades. One changed question can leave a rounded grade the same, and a grade for the whole assignment can hide it.
-- A question can be on both line 1 and line 2.
+- A question can be on both line 1 and line 2, so do not add the two together.
 - A student with a plan for fewer questions can be counted slightly wrong on lines 1 and 2, because the plan is not read.
 - Line 3 misses a student who later got the new question right, and a record now stored whole.
