@@ -1650,6 +1650,13 @@ export default function StepByStepAlgebra({
       // move restored from a draft included.
       move = makePendingMove({ equation, operation, operand, placementBySide: placementBySideOverride || placedOperationPositions });
     } catch (error) {
+      // A refused move was never made. Take its placements back off the sides:
+      // the operation is still in hand, to change or to cancel, and the board
+      // does not show it as placed on both sides with nothing more to place.
+      placedOperationSidesRef.current = [];
+      placedOperationPositionsRef.current = {};
+      setPlacedOperationSides([]);
+      setPlacedOperationPositions({});
       triggerShake();
       setMessage({ tone: 'error', text: error.message });
       return;
