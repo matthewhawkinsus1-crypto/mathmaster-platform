@@ -6,21 +6,25 @@ Under it: `claude/lane-after-release-set` at `c501c212b1`, the folder's 02 to 25
 
 | # | Patch | sha256 | Tree after | Owner |
 | --- | --- | --- | --- | --- |
-| 1 | `1b-contacts-first-load-kept.patch` | `b478eb715a13d514d2eef74df3b18592e0ee33c7e97b6c7597ef423ff8fe4547` | `2b04722a5ba7` | yes to build, 25 December, group 3; the launch release is being asked |
-| 2 | `../on-after-release/2-rows-34-35-36-projector-and-medal.patch`, unchanged | `02546d80aa50` | `016ef88d41d4` | yes, 23 December, group 8 |
-| 3 | `../on-after-release/3-row-330-progress-brief.patch`, unchanged | `422f993be340` | `38dd5c0a128d` | **OWNER-GATED**; stands on 1 |
+| 1 | `1b-contacts-first-load-kept.patch` | `b0ef3841748b26eefd6fd867d98c218662dc5c0d98a4921b092a149661b49902` | `bdc5e5ce8520` | yes to build, 25 December, group 3; the launch release is being asked |
+| 2 | `../on-after-release/2-rows-34-35-36-projector-and-medal.patch`, unchanged | `02546d80aa50` | `09f36d064656` | yes, 23 December, group 8 |
+| 3 | `../on-after-release/3-row-330-progress-brief.patch`, unchanged | `422f993be340` | `279a2679a234` | **OWNER-GATED**; stands on 1 |
 
-**First load** (sign-in / student Home / teacher Home), by `slice-patches/first-load-bytes/measure.mjs`, against the folder's own tree: **0 / 0 / -7** after 1, the same after all three. The cut before it, `0e28786c3796`: 0 / 0 / +27.
+**First load** (sign-in / student Home / teacher Home), by `slice-patches/first-load-bytes/measure.mjs`, against the folder's own tree: **0 / 0 / -4** after 1, the same after all three. The cut before it, `0e28786c3796`: 0 / 0 / +27.
 
-**What moved from `0e28786c3796`:** one source file, `src/components/teacher/StudentSupportDashboard.jsx`, its ledger record and its note. No word a person reads.
+**What moved from `0e28786c3796`:** one source file, `src/components/teacher/StudentSupportDashboard.jsx`, its ledger record and its note, and one new test. No word a person reads.
 
-- The class's events and its sessions were each picked by class, then named, by two copies of the same lines. One function does both.
+- Which of the events and which of the sessions are this class's was asked by two copies of the same lines. One function answers both.
 - "Observed off-task" and "Dismiss / legitimate" looked up a name that was looked up already; `record` looks it up again in any case.
 - `source` is a plain default. Of what this screen records, only a teacher's note names another.
 
 **Old against new:** 3,000 made-up classes (names missing, last name first, an ID for a name, students gone), every button pressed: the same drawing and the same records each time. With a fault put in the new one, it goes red.
 
-**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`. The whole suite and the browser jobs that open contacts: running.
+**New test,** `tests/platform/supportCardsKeepToTheClass.test.mjs`: the cards show the chosen class's events and sessions only, else the period's, else all. Five faults, one at a time, each turn it red; it is green on `0e28786c3796` too.
+
+**A first try, `b478eb715a13`, is withdrawn:** audit two found one of the platform's own tests red on it. No existing test is changed here.
+
+**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`; own tests and those that name the file, 617 of 617. The whole suite is running; the browser jobs that open contacts come after it.
 
 ---
 

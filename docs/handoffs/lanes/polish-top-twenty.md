@@ -6,7 +6,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 **30 December, 07:41 UTC: contacts (`4b257c42c3ba`), rows 34 to 36 (`02546d80aa50`) and row 330 (`422f993be340`, OWNER-GATED) are cut on `claude/lane-after-release-set` at `7e54fc738c6c`.** Table, what ran and where they meet the fourth set: `slice-patches/polish-top-twenty/on-after-release/README.md`. Whole unit suite 0 fail. Audit two CONFIRMED all three, 07:49 UTC. Browser jobs, 09:11 UTC: 10 asked, 10 ran, 9 passed; the one red is a check that was out of date in the base (see that page).
 
-**30 December, 09:16 UTC: contacts cut again on the whole trial folder (`0e28786c3796`), ledger records only; rows 34 to 36 and row 330 apply unchanged on it.** `slice-patches/polish-top-twenty/on-trial-folder/README.md`. Audit two CONFIRMED it, 09:21 UTC, and the red job is green on it. NOT READY: teacher Home's first load is 15 bytes larger there (10 smaller on the bare line), which waits for the lead's word.
+**30 December, 09:16 UTC: contacts cut again on the whole trial folder (`0e28786c3796`), ledger records only; rows 34 to 36 and row 330 apply unchanged on it.** `slice-patches/polish-top-twenty/on-trial-folder/README.md`. Audit two CONFIRMED it, 09:21 UTC, and the red job is green on it. Teacher Home's first load grew on it, so by the lead's ruling it is cut again with nothing added: `1b-contacts-first-load-kept.patch`, `b0ef3841748b`, 0 / 0 / -4 bytes. NOT READY: audit two's read, the whole suite and the browser jobs that open contacts.
 
 The fit before that cut, tried at 06:52 UTC:
 
