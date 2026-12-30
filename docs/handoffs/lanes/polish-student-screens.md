@@ -1125,6 +1125,24 @@ Tree `fc3d062eb302b0cbc1c8e1c9bc259bdb23a15222`, rebuilt here and exact. The own
 
 Not covered: the calculator, which goes on later. If it changes a student screen, these jobs speak only for the tree above.
 
+## Patches 21 to 28: what the owner has answered and what is still open (30 December, 03:20 UTC)
+
+Read for this: the answers in `lanes-lead.md` and `owner-decisions.md`. **He said yes to the main part of 21 and 22 on 25 December (S8 and S4, group 14);** each does one thing his line did not say. I found no answer to the other six. None has a switch: a yes changes what students see once it lands and is released. The audit's word on all eight: TAKE once the owner says yes. Files: `slice-patches/student-screens/on-main-e621c17f/waits-for-the-owner/`. Pictures: under `slice-patches/student-screens/`, and 21's under `docs/handoffs/lanes/polish-student-screens/`.
+
+| Patch | sha256 begins | The question | Picture |
+| --- | --- | --- | --- |
+| 21 | `4d723cd3c827` | S8 is answered. Left: on Tests & Exams, may there also be a small space (18 pixels) above "My Course Tests", which today touches the sentence above it? | `batch-3/tests-laptop-before.jpg`, `-after.jpg` |
+| 22 | `59badf4c630d` | S4 is answered. Left: in that same box, may the red label "Invalid for Live Challenge", meant for teachers, go too? | none: never reached on a screen |
+| 23 | `417cd6067350` | On a Number Line question that asks only for notation or an inequality, may a wrong answer stop saying "The graph is right but…" and say "The interval notation is not right yet." or "The inequality is not right yet. Check each endpoint, and whether it is included."? A right one says "Correct — your interval notation is right.", "Correct — your inequality is right." or "Correct — the interval notation and the inequality agree." | none |
+| 24 | `9eb885c0dbb5` | On a phone, may the number keys under an answer box stand 7 8 9 over 4 5 6 over 1 2 3, with 0 beside the 3? (The two brackets then no longer always stand side by side.) | `on-1013/pictures/row-261-before-after-390.jpg` |
+| 25 | `3ccd8c0ddadd` | When a student presses Submit again on a one-box question with nothing changed, may MathMaster first ask "Your answer has not changed" ("Go Back" or "Submit the same answer") instead of using another try at once? | `on-second-set/pictures/row-514-proposed-it-asks.jpg` |
+| 26 | `16b8e6abf25d` | When a question is closed and an earlier one was skipped, may there be one "Go back to…" button, not two, with the card above only saying which question is next? | `on-main-f92c3c2183ee/pictures/row-531-laptop-today-and-proposed.jpg` |
+| 27 | `f1d56427b107` | In Live Challenge on a slow connection, once time is up, may "You can still answer — your time is taken when your answer arrives." go away, leaving "Your connection is slow right now."? | `on-main-f92c3c2183ee/pictures/row-209-today-and-proposed-time-up-on-a-slow-line.jpg` |
+| 28 | `b431a81a1111` | On a laptop, when a student opens a question from Overview with the keyboard, may the keyboard go to that question, with an outline around it until the next Tab? | `on-main-f92c3c2183ee/pictures/row-528-laptop-today-and-proposed.jpg` |
+
+- **25 goes after the held-Enter patch** (board row 50, the owner's N54), with 25a.
+- **On track 3's full end `fc3d062eb302` (checked by `git apply --check`, one at a time, nothing run):** 21, 22, 23 and 26 apply as they are. 24, 25, 27 and 28 stop on one ledger record each and need a new cut of that record; no code, test or note line stops.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
