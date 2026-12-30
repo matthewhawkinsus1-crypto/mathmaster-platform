@@ -34,4 +34,6 @@ For the after-release lane: its own step after track 3. Same work as `../SECOND-
 - **25 takes the place of** `todays-screens/22` and `after-44/15`, and is for the whole set. If a patch is left out, 25 is cut again.
 - **Switch ledger:** 0 for 01 to 24, each from the one before; with 25, 0 from main `23f5bdcca`.
 - **The switch-on patch,** `../NOT-APPLIED-SWITCH-ON.patch`, applies after 25: tree `de92a2059e85`, ledger 0. It is not in this set.
-- **Whole run on tree after 25:** going.
+- **Audit six:** TAKE, the whole set, 30 December. One box in 25 is to be corrected when it is next cut (`studentPlaces.css` is b, not a).
+- **Whole run on the tree after 25, `b1937ff8e7e6`:** platform 26,217 tests, 0 red, 2 skipped; tools 2,175 of 2,175; lint 0; theme colours pass. Browser: Frame 172, Question 308, Places and the tool outcome check pass. All four builds pass; with the switch off, the build with 01, 02 and 24 is the same byte for byte as without.
+- **First load,** switch off: sign-in 0, student and teacher 18 bytes less. With the switch-on patch: sign-in +122, student -116, teacher -30,198.

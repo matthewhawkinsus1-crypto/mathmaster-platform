@@ -2,6 +2,8 @@
 
 For the integrator, audit six and the after-release lane. **Audit six: TAKE for the whole set as cut at `d35b7afefa`.** Since then only B2 changed, by the one fold audit six suggested, so that the app is the same byte for byte while the switch is off; it took B2's new sum too. The README beside this has the first set (1 to 11).
 
+**For the release line, use `release-line/`:** the same work in one order on that line's newer end, with its own README and results.
+
 **Base:** `claude/lane-after-release-set` at `ad2e1ba374` with its list 02 to 60, which makes tree `49ded93b210f`. Plain `git apply --index`, in this order.
 
 ## A. The calculator, Q744. Audited already, unchanged
@@ -53,7 +55,7 @@ For the integrator, audit six and the after-release lane. **Audit six: TAKE for 
 
 **Audit six's findings are mended in D1.** On a 360 wide phone the timer has one row on a lesson's own page too, at "12:53"; the words for a screen reader come a moment after their region, so a section already open as the page loads is read. And from the first cut, for the Warm-Up of B2 as well: the bar names one lesson's at a time, so a second lesson's, open at the same time, keeps its notice; and what the bar names is said once to a screen reader, "Exit ticket open: " and the lesson's name, without the running time. The picture of the notices was taken with two lessons open, before this mend: today the second lesson's notice would stay.
 
-D1 waits for audit six. The whole Frame run: 172 pass. Its `told` scene, 28, has one lesson and two; with the lesson's id left out, all four two-lesson lines go red. The switch-on patch applies after D2, tree `1ca2fa29c1b3`, ledger 0.
+Audit six: TAKE, both. The whole Frame run: 172 pass. Its `told` scene, 28, has one lesson and two; with the lesson's id left out, all four two-lesson lines go red. The switch-on patch applies after D2, tree `1ca2fa29c1b3`, ledger 0.
 
 **The eighteen** are C1 to C17 (S14 is two patches, C10 and C11), C21 and the calculator, A. C18 to C20 were ready and are cut here with them; the integrator says they go with the set.
 
