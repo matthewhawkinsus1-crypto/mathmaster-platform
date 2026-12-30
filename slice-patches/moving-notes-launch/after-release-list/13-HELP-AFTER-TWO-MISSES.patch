@@ -1,0 +1,1289 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index e4c63045c..f517ab64f 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -183,6 +183,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish and how often you use Show me."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
+ | `NOTES_EXAMPLES` | `functions/shared/learningDesignSwitches.mjs` (finish the example, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_EXAMPLES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`; the server reads the two constants) | off | let a teacher type an equation in Pre-Flight, have its steps worked out, and tick what students fill in; show it as a note card; count its blanks in who finished the notes |
+ | `GRADED_NOTES` | `functions/shared/learningDesignSwitches.mjs` (notes graded for finishing, `functions/shared/gradedNotes.mjs`; the server asks `gradedNotesOn`, and the build defines `globalThis.__GRADED_NOTES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | the record's name (`grades.gradedNotesByAssignment`, which no page may write) and, with `LESSON_RULES` on too, a teacher's three choices about it on the starting values page; and the notes' part of a Classwork grade in the gradebook, the Grades page, Classroom and TEAMS, on a lesson marked for it; the server's count of the notes into that record (`functions/lib/gradedNotesStore.js`); the choice in Pre-Flight, its lock once a student has started, and the words for students and teachers | `gradedNotes.test.mjs` ("it ships off", "off, no teacher is offered a choice about it"), `gradedNotesFourWays.test.mjs` ("off, a graded lesson and a record change no grade anywhere"), `gradedNotesRecorded.test.mjs` ("nothing is recorded on a lesson not marked for it") |
++| `HELP_AFTER_TWO_MISSES` | `functions/shared/learningDesignSwitches.mjs` (help after two misses, `functions/shared/helpAfterTwoMisses.mjs`, design `docs/plans/2026-12-30-help-after-two-misses-design.md`; the server asks `helpAfterTwoMissesOn`, and the build defines `globalThis.__HELP_AFTER_TWO_MISSES__`, `vite.config.js`) | off | a student who missed the same Practice question twice is offered an example like it, and its last screen offers a new question with new numbers and every try, one try sooner than "Request New Question"; the best score is kept, and the answer to it counts as with help for the skill and like any other for the grade; with `LESSON_RULES`, a teacher may turn it off for all classes or one | `helpAfterTwoMisses.test.mjs` ("it ships off, for the server and for the build", "off, nothing is offered, and neither the device nor the server replaces an open question") |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
+index de4eb6ce8..e143ebb8b 100644
+--- a/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
+@@ -1,9 +1,12 @@
+ [
+ {"key":"021aecb1681730a6","at":"+714,3","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"14547c3a0b218729","at":"+696,11","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"1f6bd0d8b3f9cca1","at":"+700","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"29e382e2f67a7501","at":"+369,2","box":"a","what":"A teacher's grade on a question stands alone; the step credit under it adds nothing (Q754, waits for the owner's yes; notes/teacher-lowered-grade-and-step-credit.md)."},
++{"key":"53ba859d87b95f00","at":"+671,3","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"5e8174767103ff3b","at":"+674,3","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
+ {"key":"7b3d0c7199aa2c58","at":"+709,3","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"8c81f4dba564c004","at":"+679","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
+-{"key":"a4c18e293aa355d5","at":"+344,9","box":"a","what":"A teacher's grade on a question stands alone; the step credit under it adds nothing (Q754, waits for the owner's yes; notes/teacher-lowered-grade-and-step-credit.md)."}
++{"key":"a4c18e293aa355d5","at":"+344,9","box":"a","what":"A teacher's grade on a question stands alone; the step credit under it adds nothing (Q754, waits for the owner's yes; notes/teacher-lowered-grade-and-step-credit.md)."},
++{"key":"ec822603cd68447d","at":"+676,3","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/helpAfterTwoMisses.mjs.json b/docs/plans/switch-ledger/functions/shared/helpAfterTwoMisses.mjs.json
+new file mode 100644
+index 000000000..1a9c87b94
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/helpAfterTwoMisses.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9e666445ccec59d9","at":"+1,40 (added)","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index b8ea1604e..9457bf60a 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -7,6 +7,7 @@
+ {"key":"2ed9fed8a662ecd7","at":"+52","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+ {"key":"4885121dfc025d2f","at":"+35","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+ {"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"74ae32098ed953a7","at":"+139,14","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"},
+ {"key":"b627c6f0884621ce","at":"+41","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+ {"key":"bd3802718913bbc3","at":"+45","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json
+index 49af2cf23..a34bd7f8c 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"3d328afe33315d90","at":"+54,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"4f3c8cc14c9a7319","at":"+44,5","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"9327180e940dc92a","at":"+23","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"dcc738edf613f56a","at":"+50,4","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"}
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 03a62c315..ed52823ff 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -8,16 +8,22 @@
+ {"key":"174c73383c8d7791","at":"+1017","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"189cade5912e1702","at":"+62","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
+ {"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"2350e505a8a4bafe","at":"+70","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"24bdd6017c3b9abf","at":"+920,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"2ad31b2a9552eac5","at":"+689,13","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"2c8c74103441769c","at":"+678,10","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"307e6afb73671718","at":"+419,3","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"41479d45dd0777d5","at":"+457","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"4eefdcec1b823462","at":"+91","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"570fe0715b423aca","at":"+41","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"63b1f893a691c8d1","at":"+708,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"67afe3d42a644ff1","at":"+423","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
++{"key":"6a36f61a1763c95c","at":"+425","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
++{"key":"7782bd35b6be6554","at":"+506,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"8bf0b4d653292147","at":"+900,13","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+@@ -26,6 +32,7 @@
+ {"key":"a88e91ca7d7d982c","at":"+603,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"afdff803da5e6996","at":"+483","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
+ {"key":"b1385cb466510deb","at":"+90","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"bf01d460e7e52dc7","at":"+475,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"bf9dd9e0b134a01c","at":"+566,5","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+@@ -39,6 +46,8 @@
+ {"key":"e82b4b7dc648dc89","at":"+53","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"e99e8bb68268d647","at":"+427,3","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
+ {"key":"eb66125ba2f38696","at":"+411,14","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
++{"key":"f2530139da90027a","at":"+938","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"f4cd87fc263b61fd","at":"+672","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
+-{"key":"f6abc331d6192cd4","at":"+67","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"f6abc331d6192cd4","at":"+67","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"f6f31b0364619b82","at":"+480","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
+index e2fc3cf4b..a4d44326a 100644
+--- a/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
+@@ -2,12 +2,16 @@
+ {"key":"358792c115238194","at":"+53,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"3ebb1c5957c9ae07","at":"+26,2","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+ {"key":"5bbe541f85212316","at":"+26","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"7af551e9152c1a4b","at":"+144,4","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"7d9d3c815e7c4ba6","at":"+1,193 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
++{"key":"980e2dedcc453702","at":"+96,4","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"9c069f38b93cab0f","at":"+104,16","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"a583db0b964be6c1","at":"+66,5","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+ {"key":"b363ffa4d5bb43e0","at":"+88,4","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
++{"key":"b41a2eab34f424c7","at":"+71,4","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"bbfa42ade0873bc5","at":"+10,3","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"bef03ceadf8597b7","at":"+62,3","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"de4bc1db866c11a0","at":"+130,6","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+-{"key":"e8572cae6bc99201","at":"+70,12","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
++{"key":"e8572cae6bc99201","at":"+70,12","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"eff656705fc980c1","at":"+26","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/help-after-two-misses.md b/docs/plans/switch-ledger/notes/help-after-two-misses.md
+new file mode 100644
+index 000000000..3055a5c2e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/help-after-two-misses.md
+@@ -0,0 +1,19 @@
++# Help after two misses (lane: moving explanations and guided notes)
++
++A student who has missed the same Practice question twice is offered an example like it, then a new question with new numbers. The owner's yes: Q813 to Q819, 30 December 2026. The switch: `HELP_AFTER_TWO_MISSES`, **off as shipped**. This is step 1, Practice. My Math Path is a later step.
++
++**With it off, nothing is offered,** and neither the device nor the server replaces a question that is still open.
++
++- `functions/shared/helpAfterTwoMisses.mjs` (new): who is offered it, and what the server allows. Practice only, by the question's own section as the lesson stores it.
++- `attemptPolicy.mjs`: the new version keeps the best score and the number of tries made, as "Request New Question" does. It is marked `helpedVariant`.
++- `submissionIngestion.mjs`: the server replaces an open question only in Practice, only after two misses in its own record, and only when the question can have new numbers. It builds the record itself.
++- **With help (Q816):** the answers to that version go out as given with help. The skill level reads that. No grade does. The version after it is on its own again.
++- `gradingControls.js`: the device asks for the new version in the words the server allows.
++- `QuestionEngine.jsx`, `ExampleDialog.jsx`, `WorkedExamplePlayer.jsx`, `attemptResultsReveal.js`: the card, and "Back to mine" and "Try a new one" on the example's last screen.
++- `lessonRules.mjs`, `teachingSettings.mjs`: the teacher's choice, for all classes or one, on by default. It shows only with `LESSON_RULES` on too. The rule is in a lesson's stored copy as soon as `LESSON_RULES` is on, at its usual value.
++
++**The teacher's choice decides what is offered.** The server does not refuse a new question because of it: a new question earns nothing a third miss would not have led to, and refusing one would strand the answers to it.
++
++**Turning it on:** the server's release first, then the website's. Turning it off: the website first.
++
++Held by `tests/platform/helpAfterTwoMisses.test.mjs`, and by hand on the real question screen in `tests/browser/helpAfterTwoMisses.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index ec964db7a..5ec90764d 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -6,6 +6,8 @@
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"0e72846ee462904c","at":"+1166,5","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"1244f07cd64279f5","at":"+3888,11","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
++{"key":"145b4be2557bc05f","at":"+2782","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -13,10 +15,12 @@
+ {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"255992a5eda70668","at":"+2035","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"2b69ae05db49c0d6","at":"+3155,2","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"2c5e2a6bb11368aa","at":"+2771,8","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"3772bed55f2a32a4","at":"+945","box":"d","what":"a question built again unchanged keeps the answer typed into it (own-numbers-keep-the-answer)"},
+ {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"3b13764040b0453a","at":"+377,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+@@ -26,6 +30,7 @@
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"5f6b0ae6b7abc23e","at":"+3201","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
++{"key":"6ae63e4b1dc246b1","at":"+844,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"7a54755d7964c282","at":"+3663","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+@@ -33,7 +38,10 @@
+ {"key":"7e572f008022125b","at":"+2810","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: a teacher's preview of a tool question that lacks its numbers is labelled \"Example only\" above the tool, on every setting. Nothing is added to a student's screen. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"857a4b969d77a047","at":"+155","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
++{"key":"8f6f8979390d896b","at":"+4473","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"8fb92da713287867","at":"+3160","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"90a0464f10c70afc","at":"+3878","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"922eceacfc596fb6","at":"+199,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+@@ -61,6 +69,9 @@
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"e74fd46a68a871bc","at":"+3882","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
++{"key":"e8c8601a4adc15f0","at":"+2499","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
++{"key":"ec68a16f200d32a2","at":"+140,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 70789e07e..8b8151a0f 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,9 +1,11 @@
+ [
++{"key":"108a8717d30aa6da","at":"+62","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"129740020e479589","at":"+850","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"1532e8d93fb08874","at":"+870","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
+ {"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"2820673a09f73397","at":"+855,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"2d56ce2974bbe148","at":"+1606","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"4adb4dbad06a82c2","at":"+156,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+diff --git a/docs/plans/switch-ledger/src/app/student/gradingControls.js.json b/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
+index f5124f605..ca31c6b7d 100644
+--- a/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
++++ b/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
+@@ -4,5 +4,6 @@
+ {"key":"2b3b2c8683cad040","at":"+566,3","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"50a551a17e4af2dc","at":"+445,3","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"5e4528aacb9024d5","at":"+562","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"b33c33f2a7e1e723","at":"+528,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"be0adb2b23467782","at":"+177,4","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/attemptPolicy.js.json b/docs/plans/switch-ledger/src/attemptPolicy.js.json
+index 99ad14bec..8fb8658c0 100644
+--- a/docs/plans/switch-ledger/src/attemptPolicy.js.json
++++ b/docs/plans/switch-ledger/src/attemptPolicy.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"1d929fd6ea16ff55","at":"+7","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"1d929fd6ea16ff55","at":"+7","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"55ad8a874dbc1ec5","at":"+16","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json b/docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json
+new file mode 100644
+index 000000000..601ba09c1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3eca952430310efb","at":"+37,3","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/supportUseMemory.js.json b/docs/plans/switch-ledger/src/platform/supports/supportUseMemory.js.json
+new file mode 100644
+index 000000000..dc1fe2e10
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/supportUseMemory.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"617c7d36e46ab305","at":"+72,4","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/ExampleDialog.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/ExampleDialog.jsx.json
+new file mode 100644
+index 000000000..f5b94bfc5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/ExampleDialog.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0909a548e0fde9af","at":"+66,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
++{"key":"4f0a1f849e75d3ae","at":"+99","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+index fd6c45010..465740435 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0421cc658aea1644","at":"+621,5","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"12be20c73972d241","at":"+453","box":"b","what":"MOVING_EXPLANATIONS: +  const moving = useMoving({ slides, position, forward: direction === 'next', asking: whyOpenAt !== null });"},
+ {"key":"1a2e27236086f400","at":"+32","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
+@@ -13,8 +14,10 @@
+ {"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
+ {"key":"a26aad2f02c46e82","at":"+617","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"b1a172185a215b91","at":"+548","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
++{"key":"cebb850213c5fedf","at":"+618,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"e522d46cb0b2c6b5","at":"+610,3","box":"b","what":"MOVING_EXPLANATIONS: +        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
+ {"key":"e5b62cc889acb898","at":"+278","box":"b","what":"MOVING_EXPLANATIONS: -        <line key={`a${index}`} data-example-plane-move=\"\" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow."},
++{"key":"f7a23b75f74c1886","at":"+433,2","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"ff8805a7ab0ee614","at":"+281","box":"b","what":"MOVING_EXPLANATIONS: -        <g key={`p${index}`} data-example-plane-point=\"\">"},
+ {"key":"ffa9e26b7882334d","at":"+87,4","box":"b","what":"MOVING_EXPLANATIONS: + * ITS STEPS MOVE (MovingBoard.jsx), where the build says so"}
+ ]
+diff --git a/docs/platform/HELP_AFTER_TWO_MISSES.md b/docs/platform/HELP_AFTER_TWO_MISSES.md
+new file mode 100644
+index 000000000..f4c2daab3
+--- /dev/null
++++ b/docs/platform/HELP_AFTER_TWO_MISSES.md
+@@ -0,0 +1,35 @@
++# Help after two misses: a note for teachers
++
++**Status:** built, and off. No student sees it yet.
++
++## What a student sees
++
++A student misses the same Practice question twice. A small card asks: **"Want to see one like this?"**
++
++- **Watch one like this** plays an example of the same kind, with different numbers. Some examples move. Others are in words.
++- **Keep trying mine** closes the card. Nothing is lost.
++
++On the example's last screen the student can go **Back to mine**, or **Try a new one**: the same kind of question, new numbers, all their tries back.
++
++Where a question has no example, there is no card. Where a question cannot have new numbers, there is only Back to mine.
++
++## What it does to the grade
++
++- The best score is always kept. Trying a new one can never lower it.
++- A right answer to the new one counts for the grade like any other.
++- For the skill level, that answer counts as **with help**. If the student later asks for another new question, that one is on their own again.
++
++## What you can do with it
++
++- **Before the lesson:** play the example yourself. Say the first step the way it says it.
++- **When you see the card on a student's screen:** ask "Which step was different from yours?" before they press Try a new one.
++- **When several students need it on the same question:** stop, and do one together.
++- **After Practice:** look for skills with many answers "with help". Those students can do it with an example in front of them. Plan one more try on their own.
++
++## Where it is not
++
++Only in Practice. Never in an exit ticket, a quiz, a test or Recovery. Not yet in My Math Path.
++
++## Turning it off
++
++In Teaching settings, under **Help in Practice**, for all your classes or one. A change starts with the next lesson you give. The setting shows only once lesson rules are on for your school.
+diff --git a/functions/shared/attemptPolicy.mjs b/functions/shared/attemptPolicy.mjs
+index d116115ac..790fc4175 100644
+--- a/functions/shared/attemptPolicy.mjs
++++ b/functions/shared/attemptPolicy.mjs
+@@ -668,9 +668,14 @@ export const recordQuestionAttempt = ({
+   };
+ };
+ 
++/** Missed twice, and still open (helpAfterTwoMisses.mjs). */
++export const openAfterTwoMisses = (record) => record?.status === 'attempted' && Number(record.attemptCount) >= 2;
++
+ export const requestReplacementQuestion = (record, options = {}) => {
+   const current = normalizeQuestionRecord(record);
+-  if (current.status !== 'expired') return current;
++  // After an example, a question missed twice is replaced while it is open. The new version is marked as coming after one.
++  const afterExample = globalThis.__HELP_AFTER_TWO_MISSES__ !== false && options.afterExample === true && openAfterTwoMisses(current);
++  if (current.status !== 'expired' && !afterExample) return current;
+   // `stepCredit` is for the old question's steps; what it was worth is already
+   // in `bestPartialCredit`, kept or cleared below.
+   const { stepCredit: _oldQuestionSteps, ...rest } = current;
+@@ -692,6 +697,7 @@ export const requestReplacementQuestion = (record, options = {}) => {
+     // A new variant is a new question: the old instance's delivery pin no
+     // longer describes it (only present on question-family records).
+     ...(current.familyDelivery ? { familyDelivery: null } : {}),
++    ...(afterExample ? { helpedVariant: current.variantIndex + 1 } : {}),
+   };
+ };
+ 
+diff --git a/functions/shared/helpAfterTwoMisses.mjs b/functions/shared/helpAfterTwoMisses.mjs
+new file mode 100644
+index 000000000..12d8015cf
+--- /dev/null
++++ b/functions/shared/helpAfterTwoMisses.mjs
+@@ -0,0 +1,40 @@
++/*
++ * HELP AFTER TWO MISSES (HELP_AFTER_TWO_MISSES; the owner's yes: Q813 to Q819,
++ * 30 December 2026).
++ *
++ * A student who has missed the same Practice question twice, with a try left,
++ * is offered an example like it. Its last screen offers a new question: the
++ * same kind, new numbers, a full set of tries. It is "Request New Question"
++ * one try sooner, and counts as that does: the best score is kept.
++ *
++ * PRACTICE ONLY, by the question's own role as the lesson stores it. A DOL, a
++ * quiz or a Test practised after it closed runs as practice and is still
++ * itself. Classwork, Warm-Ups, Recovery and My Math Path keep today's rule.
++ *
++ * A right answer to that new question counts for the grade like any other, and
++ * as "with help" for the skill (Q816): the record says which version came after
++ * an example (`helpedVariant`, attemptPolicy.mjs), and the version after that
++ * one is on its own again.
++ *
++ * Pure: no Firebase, no clock.
++ */
++import { openAfterTwoMisses } from './attemptPolicy.mjs';
++import { helpAfterTwoMissesOn } from './learningDesignSwitches.mjs';
++import { lessonRulesFor } from './lessonRules.mjs';
++
++const isPractice = (question) => String(question?.activityRole || '').trim().toLowerCase() === 'practice';
++
++/** Is the offer made on this question, in this lesson, for this class? The teacher's choice is a rule on the lesson (lessonRules.mjs). */
++export const helpAfterTwoMissesFor = ({ assignment, question, classId = null } = {}) => (
++  helpAfterTwoMissesOn() && isPractice(question) && lessonRulesFor(assignment, classId).helpAfterTwoMisses
++);
++
++/**
++ * THE SERVER'S HALF: may this still open question be replaced? It asks its own
++ * record and its own copy of the question. The teacher's choice is not asked:
++ * it decides what is offered, and a new question earns nothing a third miss
++ * would not have led to. Refusing one here would strand the answers to it.
++ */
++export const mayReplaceAfterTwoMisses = ({ question, record } = {}) => (
++  helpAfterTwoMissesOn() && isPractice(question) && openAfterTwoMisses(record)
++);
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index ee900e5f5..48767e4a2 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -136,6 +136,20 @@ export const masteredNeedsHarderRightOn = () => (globalThis.__RECORD_RIGHT_BY_DO
+ export const GRADED_NOTES = false;
+ export const gradedNotesOn = () => (globalThis.__GRADED_NOTES__ ?? (GRADED_NOTES && CLASSWORK_NOTES)) === true;
+ 
++/*
++ * HELP_AFTER_TWO_MISSES: a student who has missed the same Practice question
++ * twice is offered an example like it, then a new question with new numbers
++ * (helpAfterTwoMisses.mjs; docs/plans/2026-12-30-help-after-two-misses-design.md;
++ * the owner's Q813 to Q819). OFF as shipped. The server asks
++ * helpAfterTwoMissesOn; vite.config.js defines
++ * globalThis.__HELP_AFTER_TWO_MISSES__ from it. ON: the server's release comes
++ * first, then the website's: a server without it refuses the new question, and
++ * the answers to it would wait for a teacher. OFF again: the website first.
++ * tests/platform/helpAfterTwoMisses.test.mjs holds both states.
++ */
++export const HELP_AFTER_TWO_MISSES = false;
++export const helpAfterTwoMissesOn = () => (globalThis.__HELP_AFTER_TWO_MISSES__ ?? HELP_AFTER_TWO_MISSES) === true;
++
+ export const CALCULATOR_TECHNIQUE_TOOL = 'calculatorTechnique';
+ 
+ /** Is this question a calculator technique item, whatever else it says? */
+diff --git a/functions/shared/lessonRules.mjs b/functions/shared/lessonRules.mjs
+index ac90b65b9..3360da3ec 100644
+--- a/functions/shared/lessonRules.mjs
++++ b/functions/shared/lessonRules.mjs
+@@ -51,6 +51,8 @@ export const LESSON_RULES_LIST = Object.freeze([
+   rule('gradedNotesMost', 'S76', 10, between(1, 50)),
+   rule('gradedNotesUnfinished', 'S77', 'wait', oneOf('wait', 'now')),
+   rule('gradedNotesNextLesson', 'S78', false, oneOf(true, false)),
++  // An example and a new question after two misses in Practice (helpAfterTwoMisses.mjs).
++  rule('helpAfterTwoMisses', 'S79', true, oneOf(true, false)),
+ ]);
+ 
+ /** Today's rules: what every lesson without a copy has. */
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index 48335a2b2..bb2a7e62b 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -67,6 +67,7 @@ import {
+   resolveTeacherGrantedExtraAttempts,
+ } from './attemptPolicy.mjs';
+ import { withLatePoints } from './latePoints.mjs';
++import { mayReplaceAfterTwoMisses } from './helpAfterTwoMisses.mjs';
+ import { STEP_CREDIT_SURFACES, stepCreditContext, unverifiedStep, verifyStepAlgebraStep } from './serverGrading/stepAlgebraStepVerification.mjs';
+ import { GRADING_AUTHORITY } from './serverGrading/gradingAuthority.mjs';
+ import { getEffectiveActivityPolicy } from './activityPolicies.mjs';
+@@ -415,10 +416,13 @@ const stripNonCanonicalInspectionFields = (record = {}) => {
+  * SERVER's own record agrees a replacement was legitimately issued: the
+  * question had to be expired, and the variant has to move forward. A student
+  * cannot wipe the attempt count on a question they simply do not like.
++ *
++ * One question that is still open may be replaced: a Practice question missed
++ * twice, after the example (helpAfterTwoMisses.mjs, off as shipped).
+  */
+-const replacementResetIsAuthorized = ({ envelope, canonical, claimed }) => (
++const replacementResetIsAuthorized = ({ envelope, canonical, claimed, question }) => (
+   envelope.kind === 'questionReplacement'
+-  && canonical.status === 'expired'
++  && (canonical.status === 'expired' || mayReplaceAfterTwoMisses({ question, record: canonical }))
+   && finite(claimed.variantIndex, 0) > finite(canonical.variantIndex, 0)
+ );
+ 
+@@ -450,6 +454,7 @@ export const envelopeResetsRecord = ({ envelope, canonicalRecord, assignment = n
+     envelope,
+     canonical: stripNonCanonicalInspectionFields(normalizeQuestionRecord(canonicalRecord)),
+     claimed: stripNonCanonicalInspectionFields(normalizeQuestionRecord(envelope.record)),
++    question,
+   })
+ );
+ 
+@@ -467,10 +472,12 @@ export const sanitizeClientAttemptRecord = ({
+   // (recordQuestionStep never completes a question), or a submission that
+   // withheld the raw response for a question the server could have marked.
+   allowClaimedCorrect = true,
++  // The question as the assignment stores it: what a replacement is allowed by.
++  question = null,
+ }) => {
+   const canonical = stripNonCanonicalInspectionFields(normalizeQuestionRecord(canonicalRecord));
+   const { bestRawPartialCredit: _claimedRawCredit, latePoints: _claimedLatePoints, ...claimed } = stripNonCanonicalInspectionFields(normalizeQuestionRecord(envelope.record));
+-  const resetting = replacementResetIsAuthorized({ envelope, canonical, claimed });
++  const resetting = replacementResetIsAuthorized({ envelope, canonical, claimed, question });
+ 
+   if (resetting) {
+     // The record the replacement policy itself produces, rebuilt on the server
+@@ -496,6 +503,8 @@ export const sanitizeClientAttemptRecord = ({
+       variantIndex: finite(claimed.variantIndex, 0),
+       algebraState: null,
+       partGrades: [],
++      // Replaced while it was open: this version comes after an example, by the server's own reading.
++      ...(canonical.status === 'expired' ? {} : { helpedVariant: finite(claimed.variantIndex, 0) }),
+     });
+   }
+ 
+@@ -926,6 +935,7 @@ export const buildIngestedAttempt = ({
+       envelope,
+       canonicalRecord: canonical,
+       maximumAttempts,
++      question,
+       // The browser always sends the raw response with an ordinary submission
+       // (App.jsx), and a step never completes a question. Either way round, a
+       // claimed `correct` here would be a verdict the server was denied the
+diff --git a/functions/shared/teachingSettings.mjs b/functions/shared/teachingSettings.mjs
+index 5a73d137c..8d06953ea 100644
+--- a/functions/shared/teachingSettings.mjs
++++ b/functions/shared/teachingSettings.mjs
+@@ -23,7 +23,7 @@
+  *
+  * Pure: no Firebase, no clock.
+  */
+-import { gradedNotesOn } from './learningDesignSwitches.mjs';
++import { gradedNotesOn, helpAfterTwoMissesOn } from './learningDesignSwitches.mjs';
+ import { classRulesOn, latePointsOn, lessonRulesOn } from './teachingSettingsSwitch.mjs';
+ 
+ const SECTIONS = Object.freeze([
+@@ -68,6 +68,10 @@ const gradedNotesRulesOn = () => gradedNotesOn() && lessonRulesOn();
+ const NOTES_LEFT = Object.freeze([choice('wait', 'Wait for the due date'), choice('now', 'Give the grade back now')]);
+ const NOTES_NEXT = Object.freeze([choice(false, 'Do not count'), choice(true, 'Count as one question')]);
+ 
++// Help after two misses is a rule on a lesson too.
++const helpRulesOn = () => helpAfterTwoMissesOn() && lessonRulesOn();
++const HELP = Object.freeze([choice(true, 'Offer an example, then a new question'), choice(false, 'Do not offer it')]);
++
+ export const TEACHING_SETTING_GROUPS = Object.freeze([
+   Object.freeze({ id: 'dates', title: 'Dates', note: 'Tests keep their own dates: a lesson with a Test starts with MathMaster’s usual dates and minutes.' }),
+   Object.freeze({ id: 'sections', title: 'Sections and questions' }),
+@@ -89,6 +93,10 @@ export const TEACHING_SETTING_GROUPS = Object.freeze([
+     id: 'gradedNotes', title: 'Graded notes',
+     note: 'These are for notes you mark Graded for finishing. A lesson keeps the rules it was given with, so a change starts with the next lesson you give.',
+   })] : []),
++  ...(helpRulesOn() ? [Object.freeze({
++    id: 'practiceHelp', title: 'Help in Practice',
++    note: 'Students choose whether to use it, and their best score is always kept. A lesson keeps the rules it was given with, so a change starts with the next lesson you give.',
++  })] : []),
+ ]);
+ 
+ export const TEACHING_SETTINGS_LIST = Object.freeze([
+@@ -133,6 +141,10 @@ export const TEACHING_SETTINGS_LIST = Object.freeze([
+     pick('gradedNotesUnfinished', 'S77', 'gradedNotes', 'When only the notes are left', 'What happens when a student has done every question but not the notes.', 'wait', NOTES_LEFT, true),
+     pick('gradedNotesNextLesson', 'S78', 'gradedNotes', 'Notes and the next lesson', 'Whether notes count as one more Classwork question when MathMaster decides if the next lesson opens.', false, NOTES_NEXT, false),
+   ] : []),
++  // The same id and values as lessonRules.mjs.
++  ...(helpRulesOn() ? [
++    pick('helpAfterTwoMisses', 'S79', 'practiceHelp', 'Help after two misses', 'What a student is offered after missing the same Practice question twice.', true, HELP, false),
++  ] : []),
+ ]);
+ 
+ const BY_ID = new Map(TEACHING_SETTINGS_LIST.map((entry) => [entry.id, entry]));
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 0083ff852..ee22fe040 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -137,6 +137,8 @@ const EXAMPLE_THAT_HANDS_OVER = Object.freeze({ handOverAfter: 1 });
+ // A tool of the bar, drawn in its More menu (declutter).
+ const FOLDED_TOOL_STYLE = { padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' };
+ const HINT_OFFER_BUTTON_STYLE = Object.freeze({ marginLeft: 6, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' });
++const HELP_BUTTON_STYLE = globalThis.__HELP_AFTER_TWO_MISSES__ ? { minHeight: 44, padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-primary)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' } : null;
++const useHelpDeclined = globalThis.__HELP_AFTER_TWO_MISSES__ ? () => useState(null) : () => [];
+ import QuestionModuleBoundary from './QuestionModuleBoundary';
+ import QuestionResolutionBoundary, { QuestionResolutionFailure, questionFailureContext, recordQuestionResolutionDiagnostic } from './QuestionResolutionBoundary';
+ import QuestionSupplementBoundary from './QuestionSupplementBoundary';
+@@ -150,6 +152,7 @@ import { resolveReferenceSheet } from './platform/assessment/referenceSheets';
+ import {
+   getAttemptsRemaining,
+   normalizeQuestionRecord,
++  openAfterTwoMisses,
+   resolveQuestionMaximumAttempts,
+ } from './attemptPolicy';
+ import { stableStringify } from './utils/idUtils';
+@@ -371,6 +374,8 @@ function QuestionEngineBody({
+   // section). Recovery, corrections, Path and previews of other hosts never
+   // pass it, whatever policy they run on (practiceLikeThis.js).
+   practiceLikeThisAllowed = false,
++  // An example, then a new question, after two misses in Practice (helpAfterTwoMisses.mjs).
++  helpAfterTwoMisses = false,
+   activityPolicy = null,
+   feedbackReleased = false,
+   // The teacher released the ASSIGNMENT's feedback (not the per-item
+@@ -836,6 +841,8 @@ function QuestionEngineBody({
+   // the teacher, never help asked for and never a grade (supportUseMemory.js).
+   const [referenceCardShown, setReferenceCardShown] = useState(false);
+   const [similarOpen, setSimilarOpen] = useState(false);
++  // The miss after which the student chose to keep trying their own (help after two misses).
++  const [helpDeclinedAt, setHelpDeclinedAt] = useHelpDeclined();
+   // The question whose Step Algebra example has been played because it was
+   // opened (by the student, or by itself): it stays played once closed, so
+   // opening it again plays nothing twice.
+@@ -2489,6 +2496,7 @@ function QuestionEngineBody({
+   // panel closes with it unless it holds a hint they have read.
+   const exampleYourTurn = () => {
+     setSimilarOpen(false);
++    if (globalThis.__HELP_AFTER_TWO_MISSES__) setHelpDeclinedAt(record.attemptCount);
+     if (!hintLadder.revealed && !missRung?.shown) setHintPanelOpen(false);
+     const ticket = focusAuthority.ticket({ since: 'now', channel: 'hint' });
+     window.requestAnimationFrame(() => {
+@@ -2760,10 +2768,18 @@ function QuestionEngineBody({
+   // A hint offered after a miss, wherever the outcome is shown (HELP-7).
+   const attemptHintOffered = Boolean(feedback && !feedback.isCorrect && !feedback.blocked
+     && hintOfferedAfterMiss({ attemptNumber: Number(feedback.attemptCount) || record.attemptCount, hintsAvailable: hintState.canRevealNext, open: !locked }));
++  // HELP AFTER TWO MISSES (helpAfterTwoMisses.mjs): the example is offered in
++  // a card of its own, and its last screen offers a new question where this
++  // one can have new numbers. Where there is no example, nothing changes.
++  const helpOffered = globalThis.__HELP_AFTER_TWO_MISSES__ && helpAfterTwoMisses && similarExample && !locked && !submitting && openAfterTwoMisses(record);
++  const helpCardShown = helpOffered && !similarOpen && helpDeclinedAt !== record.attemptCount;
++  const newQuestionAfterExample = helpOffered && resolvedActivityPolicy?.allowReplacement && onRequestNewQuestion
++    ? () => { setSimilarOpen(false); setHelpDeclinedAt(null); handleRequestNewQuestion(); }
++    : null;
+   // "See a similar problem worked" beside it after a miss (HELP-9): the worked
+   // sibling the Hint panel offers, while the question is open.
+   const similarOffered = Boolean(similarExample && !similarOpen && !locked);
+-  const attemptSimilarOffered = Boolean(similarOffered && feedback && feedback.isCorrect === false && !feedback.blocked);
++  const attemptSimilarOffered = Boolean(similarOffered && feedback && feedback.isCorrect === false && !feedback.blocked && (!helpCardShown || outcomeInTool));
+   // The first hint is not offered in words under an untouched question any
+   // more (D5, withdrawn 2026-12-02): the work bar's Hint button is the offer,
+   // and the sentence with a second "Show a hint" was one more thing to read.
+@@ -3859,16 +3875,27 @@ function QuestionEngineBody({
+           {previousMiss.specific ? <div style={{ marginBottom: '6px' }}>{previousMiss.specific}</div> : null}
+           {previousMiss.text}
+           {previousMiss.focus ? <div style={{ marginTop: '6px' }}>{previousMiss.focus}</div> : null}
+-          {(previousMissHintOffered || similarOffered) && (
++          {(previousMissHintOffered || (similarOffered && !helpCardShown)) && (
+             <div style={{ marginTop: '8px' }}>
+               {previousMissHintOffered ? <>A hint is ready if you want one. {hintCostSentence(hintCostNote)}{' '}
+               <button type="button" onClick={() => revealNextHint('results')} style={HINT_OFFER_BUTTON_STYLE}>Show a hint</button></> : null}
+-              {similarOffered ? <button type="button" data-similar-offer="" onClick={() => openSimilarExample('results')} style={HINT_OFFER_BUTTON_STYLE}>See a similar problem worked</button> : null}
++              {helpCardShown ? null : <>{similarOffered ? <button type="button" data-similar-offer="" onClick={() => openSimilarExample('results')} style={HINT_OFFER_BUTTON_STYLE}>See a similar problem worked</button> : null}</>}
+             </div>
+           )}
+         </div>
+       )}
+ 
++      {helpCardShown ? (
++        <section data-help-after-two-misses="" aria-label="Help after two misses" style={{ margin: '16px auto', maxWidth: '700px', boxSizing: 'border-box', padding: '14px 16px', borderRadius: 12, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-text)', textAlign: 'left' }}>
++          <h3 style={{ margin: '0 0 10px', fontSize: 'calc(17 * var(--mm-px))' }}>Want to see one like this?</h3>
++          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
++            <button type="button" data-help-watch="" disabled={requesting} onClick={openSimilarExample} style={{ ...HELP_BUTTON_STYLE, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' }}>Watch one like this</button>
++            <button type="button" data-help-decline="" onClick={exampleYourTurn} style={HELP_BUTTON_STYLE}>Keep trying mine</button>
++          </div>
++          {replacementNotice ? <p role="alert" data-replacement-not-queued="" style={{ margin: '10px 0 0', color: 'var(--mm-error-text)', fontWeight: 700 }}>{replacementNotice}</p> : null}
++        </section>
++      ) : null}
++
+       {/* THE HINT, WHERE THE STUDENT ASKED FOR IT (FB10). "Show a hint" under a
+           miss opens the panel here, beneath the card that offered it, instead
+           of at the top of the work area: the hint arrives where the student is
+@@ -4443,6 +4470,7 @@ function QuestionEngineBody({
+           whyThisStep={exampleRule.whyThisStep}
+           spotTheMistake={shownExample?.faded === true ? null : spotTheMistake}
+           onSpotTheMistake={() => setSpotTheMistakeUsed(true)}
++          {...(globalThis.__HELP_AFTER_TWO_MISSES__ ? { onTryNew: newQuestionAfterExample } : {})}
+           failure={exampleFailure}
+           readAloud={supportedTextReadAloud}
+           translation={supportedTextTranslation}
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index 1d39cbb9d..dea1d589f 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -59,6 +59,7 @@ import { districtSetting } from '../../platform/district/districtSettings.js';
+ import { REFUSED_CHANGE_TEXT } from '../../platform/student/saveStatusModel.js';
+ import { studentViewOptedIn } from './next/studentFrameSlot.js';
+ import { StudentQuestionSlot } from './next/studentQuestionSlot.js';
++import { helpAfterTwoMissesFor } from '../../../functions/shared/helpAfterTwoMisses.mjs';
+ 
+ // Late points in words; no file of a build with the switch off holds them.
+ const LateWords = globalThis.__LATE_POINTS__ ? lazy(() => import('../../components/student/LateWords.jsx')) : null;
+@@ -1602,6 +1603,7 @@ export function createAssignmentWorkspaceView(
+               lessonQuestions={questions}
+               lessonGiven={includedQuestionIndices.join()}
+               lessonSupports={assignment.lessonSupports}
++              helpAfterTwoMisses={Boolean(globalThis.__HELP_AFTER_TWO_MISSES__ && helpAfterTwoMissesFor({ assignment, question: currentQuestionBlueprint, classId: user?.classId || null }))}
+               activityPolicy={runtimeQuestionActivityPolicy}
+               // The assignment's calculator setting (e.g. "graphing"), above the
+               // question's own: calculatorPolicy.js resolveCalculatorPolicy.
+diff --git a/src/app/student/gradingControls.js b/src/app/student/gradingControls.js
+index fba4758ff..4e2a48a72 100644
+--- a/src/app/student/gradingControls.js
++++ b/src/app/student/gradingControls.js
+@@ -525,6 +525,8 @@ export function createGradingControls(
+ 
+   const handleRequestNewQuestion = async (options = {}) => {
+     if (!activeAssignmentId) return;
++    // A question still open is only ever asked for from the example after two misses (helpAfterTwoMisses.mjs).
++    if (globalThis.__HELP_AFTER_TWO_MISSES__) options = { ...options, afterExample: true };
+ 
+     const replacementBlueprint = activeQuestions[currentQuestionIndex];
+     // A replacement must be a different question. One that cannot vary would
+diff --git a/src/attemptPolicy.js b/src/attemptPolicy.js
+index a674c1403..37630f4c2 100644
+--- a/src/attemptPolicy.js
++++ b/src/attemptPolicy.js
+@@ -13,6 +13,7 @@ export {
+   getQuestionCredit,
+   isChoiceOnlyQuestion,
+   normalizeQuestionRecord,
++  openAfterTwoMisses,
+   recordQuestionAttempt,
+   recordQuestionStep,
+   requestReplacementQuestion,
+diff --git a/src/platform/student/attemptResultsReveal.js b/src/platform/student/attemptResultsReveal.js
+index 2d9c2d0da..def658797 100644
+--- a/src/platform/student/attemptResultsReveal.js
++++ b/src/platform/student/attemptResultsReveal.js
+@@ -34,6 +34,8 @@ export const attemptResultTarget = (region) => {
+ export const revealAttemptResult = (region, { reducedMotion = false } = {}) => {
+   const target = attemptResultTarget(region);
+   if (!target || typeof target.scrollIntoView !== 'function') return false;
+-  target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
++  // After a second miss in Practice the card under the result is the way on: it is brought in with it (helpAfterTwoMisses.mjs).
++  const last = (globalThis.__HELP_AFTER_TWO_MISSES__ && region.querySelector('[data-help-after-two-misses]')) || target;
++  last.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+   return true;
+ };
+diff --git a/src/platform/supports/supportUseMemory.js b/src/platform/supports/supportUseMemory.js
+index befa37b2f..038656683 100644
+--- a/src/platform/supports/supportUseMemory.js
++++ b/src/platform/supports/supportUseMemory.js
+@@ -69,6 +69,10 @@ export const mergeSupportUse = (...uses) => uses.reduce((merged, use) => {
+ 
+ /** What the record's last attempt on this version already says. */
+ export const supportUseFromRecord = (record = {}) => {
++  // A version that came straight after an example is answered with help (Q816, helpAfterTwoMisses.mjs).
++  if (globalThis.__HELP_AFTER_TWO_MISSES__ && record?.helpedVariant && record.helpedVariant === record.variantIndex) {
++    return { ...supportUseFromRecord({ ...record, helpedVariant: null }), workedExampleUsed: true };
++  }
+   // A replacement version resets the attempt count but keeps the old
+   // version's supportUsage: only a version with attempts speaks for itself.
+   if (!(Number(record?.attemptCount) > 0)) return emptySupportUse();
+diff --git a/src/platform/supports/workedExample/ExampleDialog.jsx b/src/platform/supports/workedExample/ExampleDialog.jsx
+index 2f30feb39..dffcc1985 100644
+--- a/src/platform/supports/workedExample/ExampleDialog.jsx
++++ b/src/platform/supports/workedExample/ExampleDialog.jsx
+@@ -63,6 +63,8 @@ export default function ExampleDialog({
+   readAloud = null,
+   translation = null,
+   onSupportEvidence = null,
++  // After two misses in Practice: a new question from the last screen.
++  onTryNew = null,
+ }) {
+   if (!example) return null;
+   return (
+@@ -93,6 +95,7 @@ export default function ExampleDialog({
+             whyThisStep={whyThisStep}
+             spotTheMistake={spotTheMistake}
+             onSpotTheMistake={onSpotTheMistake}
++            {...(globalThis.__HELP_AFTER_TWO_MISSES__ ? { onTryNew } : {})}
+             onYourTurn={onDone}
+             openedByItself={openedByItself}
+           />
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index cd8be67ce..2b0d127ca 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -430,6 +430,8 @@ export default function WorkedExamplePlayer({
+   onSpotTheMistake = null,
+   onYourTurn = null,
+   openedByItself = false,
++  // After two misses in Practice (helpAfterTwoMisses.mjs): a new question.
++  onTryNew = null,
+ }) {
+   // "Show how" (Practice): the slides of the skill inside a step join the sequence.
+   const [shownHow, setShownHow] = useState(false);
+@@ -613,9 +615,14 @@ export default function WorkedExamplePlayer({
+         {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? (
+           <MovingPlay moving={moving} slides={slides} onNext={next} onRestart={() => { setDirection('next'); setPosition(0); }} buttonStyle={button} />
+         ) : null}
+-        <button ref={nextRef} type="button" data-example-next="" data-example-your-turn={slide.last ? '' : undefined} onClick={next} style={primaryButton}>
++        {/* After two misses in Practice (helpAfterTwoMisses.mjs) the way back is the quieter of two, on the same button, so focus stays. */}
++        {globalThis.__HELP_AFTER_TWO_MISSES__ && onTryNew && slide.last ? <button ref={nextRef} type="button" data-example-next="" data-example-your-turn="" onClick={next} style={button}>Back to mine</button> : <button ref={nextRef} type="button" data-example-next="" data-example-your-turn={slide.last ? '' : undefined} onClick={next} style={primaryButton}>
+           {slide.last ? (globalThis.__NOTES_WATCH_IT__ && example?.onNote ? 'Back to the note' : EXAMPLE_YOUR_TURN_LABEL) : 'Next'}
+-        </button>
++        </button>}
++        {/* Beside the way back, never in its place: a second press of Next must not give up the question. */}
++        {globalThis.__HELP_AFTER_TWO_MISSES__ && onTryNew && slide.last ? (
++          <button type="button" data-example-try-new="" onClick={onTryNew} style={primaryButton}>Try a new one</button>
++        ) : null}
+       </div>
+     </div>
+   );
+diff --git a/tests/browser/helpAfterTwoMisses.html b/tests/browser/helpAfterTwoMisses.html
+new file mode 100644
+index 000000000..ac2ed4f4f
+--- /dev/null
++++ b/tests/browser/helpAfterTwoMisses.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Help after two misses</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/helpAfterTwoMissesMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/helpAfterTwoMisses.mjs b/tests/browser/helpAfterTwoMisses.mjs
+new file mode 100644
+index 000000000..d00af1443
+--- /dev/null
++++ b/tests/browser/helpAfterTwoMisses.mjs
+@@ -0,0 +1,160 @@
++// HELP AFTER TWO MISSES, THROUGH THE REAL QUESTION SCREEN (1366x768 and 390x844).
++//
++//   npx vite --config tests/browser/helpAfterTwoMisses.vite.config.mjs --host 127.0.0.1 --port 5262 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5262 node tests/browser/helpAfterTwoMisses.mjs
++//
++// WHAT HOLDS. One miss brings no card. The second does, in the student's sight. "Keep trying mine" and "Back to mine"
++// leave the question, its tries and its typed answer as they were. "Try a new one" is on the last screen of the example
++// only, beside the way back, and brings the same kind of question with new numbers and every try. The first answer to it
++// goes out as given with help, and a right one closes it. A question with no other numbers offers only the way back. A
++// question with no example, a Classwork question and an exit ticket show no card. Exits 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5262';
++const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/helpAfterTwoMisses');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const browser = await chromium.launch({ args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++const CARD = '[data-help-after-two-misses]';
++
++for (const device of [{ name: 'desktop', viewport: { width: 1366, height: 768 } }, { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]) {
++  const open = async (query) => {
++    const context = await browser.newContext({ ...device, serviceWorkers: 'block' });
++    const page = await context.newPage();
++    page.setDefaultTimeout(15000);
++    page.on('pageerror', (error) => check(false, `${device.name} ${query}: page error`, error.message));
++    await page.goto(`${ORIGIN}/tests/browser/helpAfterTwoMisses.html?q=${query}`, { timeout: 180000 });
++    await page.locator('[data-help-host]').waitFor({ timeout: 120000 });
++    await page.locator('[data-help-host] .mathmaster-attempt-results').waitFor({ state: 'attached', timeout: 60000 });
++    await page.waitForTimeout(2500);
++    return { page, close: () => context.close() };
++  };
++  const shot = (page, name) => page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-${name}.png`) });
++  const answer = async (page, values) => {
++    for (const [index, value] of values.entries()) {
++      const box = page.locator('math-field').nth(index);
++      await box.evaluate((field, text) => { field.value = text; field.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true })); field.dispatchEvent(new Event('change', { bubbles: true })); }, value);
++    }
++    await page.waitForTimeout(300);
++    await page.getByRole('button', { name: /^Submit/ }).first().click();
++    await page.waitForTimeout(1500);
++  };
++  const record = (page) => page.evaluate(() => ({ ...window.__record }));
++  const inSight = (page, selector) => page.locator(selector).evaluate((element) => {
++    const box = element.getBoundingClientRect();
++    return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
++  });
++  const toLastScreen = async (page) => {
++    for (let press = 0; press < 40; press += 1) {
++      const next = page.locator('[data-example-next]');
++      await next.waitFor();
++      if (await next.getAttribute('data-example-your-turn') !== null) return press;
++      if (press === 0) check(await page.locator('[data-example-try-new]').count() === 0, `${device.name}: no new question before the last screen`);
++      await next.click();
++      await page.waitForTimeout(250);
++    }
++    throw new Error('the example never ended');
++  };
++  const label = (words) => `${device.name}: ${words}`;
++
++  // An item with an example in words, missed twice by hand.
++  let { page, close } = await open('typed');
++  await answer(page, ['x=1', 'y=1']);
++  check((await record(page)).attemptCount === 1 && await page.locator(CARD).count() === 0, label('one miss brings no card'));
++  await answer(page, ['x=2', 'y=1']);
++  check((await record(page)).attemptCount === 2 && await page.locator(CARD).count() === 1, label('the second miss brings the card'));
++  check(await inSight(page, '[data-help-watch]'), label('its button is in sight without scrolling'));
++  check(await page.locator('[data-similar-offer]').count() === 0, label('the example is offered once'));
++  check(await page.locator(`${CARD} button`).evaluateAll((all) => all.every((button) => button.getBoundingClientRect().height >= 44)), label('its buttons are 44 px or more'));
++  check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), label('nothing scrolls sideways'));
++  check(await inSight(page, '.mathmaster-attempt-results [role="status"]'), label('and so is what was wrong'));
++  await shot(page, 'card');
++  const words = await page.locator('[data-help-host]').innerText();
++  await page.locator('[data-help-watch]').click();
++  await toLastScreen(page);
++  await shot(page, 'last-screen');
++  check(await page.locator('[data-example-next]').innerText() === 'Back to mine', label('the last screen has the way back'));
++  check(await page.locator('[data-example-try-new]').innerText() === 'Try a new one', label('and a new question beside it'));
++  await page.locator('[data-example-next]').click();
++  await page.waitForTimeout(600);
++  let now = await record(page);
++  check(now.variantIndex === 0 && now.attemptCount === 2 && await page.locator('math-field').first().evaluate((field) => field.value) === 'x=2', label('Back to mine: the same question, try and answer'));
++  check(await page.locator(CARD).count() === 0 && await page.locator('[data-similar-offer]').count() === 1, label('the card is gone, and the example can still be opened'));
++  await page.locator('[data-similar-offer]').click();
++  await toLastScreen(page);
++  await page.locator('[data-example-try-new]').click();
++  await page.waitForTimeout(2500);
++  now = await record(page);
++  check(now.variantIndex === 1 && now.attemptCount === 0 && now.status === 'unattempted', label('Try a new one: a new version with every try'));
++  check(now.helpedVariant === 1, label('it is marked as coming after an example'));
++  const nextWords = await page.locator('[data-help-host]').innerText();
++  const task = (text) => /A school store[^?]*\?|YOUR TASK[\s\S]{0,300}/.exec(text)?.[0].replace(/\s+/g, ' ');
++  check(task(nextWords) !== task(words), label('other numbers'), task(nextWords)?.slice(0, 130));
++  check(await page.locator('[data-example-dialog]').count() === 0 && await page.locator('math-field').first().evaluate((field) => field.value) === '', label('the example is closed and the boxes are empty'));
++  const at = await page.evaluate(() => { const task = document.querySelector('[data-help-host]').getBoundingClientRect(); return [Math.round(task.top), document.activeElement?.tagName]; });
++  check(at[0] > -400, label('the new question is on the screen'), `${at}`);
++  await shot(page, 'new-question');
++  await answer(page, ['x=3', 'y=1']);
++  const grades = await page.evaluate(() => window.__grades);
++  check(grades.at(-1).variantIndex === 1 && grades.at(-1).supportUsage.workedExampleUsed === true && grades.at(-1).supportUsage.isMathematicallyIndependent === false, label('the answer to it goes out as given with help'));
++  check(grades[0].supportUsage.workedExampleUsed === false, label('the first answer did not'));
++  await close();
++
++  // Keep trying mine, then the last miss: today's closed card.
++  ({ page, close } = await open('typed&missed=2'));
++  check(await page.locator(CARD).count() === 1, label('the card is there again when the page is opened again'));
++  await page.locator('[data-help-decline]').click();
++  await page.waitForTimeout(500);
++  check(await page.locator(CARD).count() === 0 && await page.evaluate(() => document.activeElement !== document.body), label('Keep trying mine: the card goes, and the cursor is in the work'));
++  await answer(page, ['x=2', 'y=1']);
++  check((await record(page)).status === 'expired' && await page.getByRole('button', { name: 'Request New Question' }).count() === 1 && await page.locator(CARD).count() === 0, label('the third miss closes it as it does today'));
++  await page.getByRole('button', { name: 'Request New Question' }).click();
++  await page.waitForTimeout(1500);
++  now = await record(page);
++  check(now.variantIndex === 1 && now.helpedVariant === undefined, label('Request New Question is what it was'));
++  await close();
++
++  // This device cannot keep the request.
++  ({ page, close } = await open('typed&missed=2&refuse=1'));
++  await page.locator('[data-help-watch]').click();
++  await toLastScreen(page);
++  await page.locator('[data-example-try-new]').click();
++  await page.waitForTimeout(1200);
++  check((await record(page)).variantIndex === 0 && await page.locator(`${CARD} [data-replacement-not-queued]`).count() === 1, label('a request this device could not keep is said, and nothing changed'));
++  await close();
++
++  for (const [query, name] of [['moving&missed=2', 'moving'], ['steps&missed=2', 'steps']]) {
++    ({ page, close } = await open(query));
++    await page.locator('[data-help-watch]').click();
++    await page.locator('[data-example-slide]').waitFor();
++    await page.locator('[data-example-next]').click();
++    await page.waitForTimeout(500);
++    if (name === 'moving') check(await page.locator('[data-moving-play]').count() > 0, label('the graph example moves'));
++    await toLastScreen(page);
++    await shot(page, `${name}-last-screen`);
++    await page.locator('[data-example-try-new]').click();
++    await page.waitForTimeout(2500);
++    check((await record(page)).variantIndex === 1, label(`${name}: a new question`));
++    await shot(page, `${name}-new-question`);
++    await close();
++  }
++
++  ({ page, close } = await open('fixed&missed=2'));
++  check(await page.evaluate(() => window.__canVary) === false && await page.locator(CARD).count() === 1, label('no other numbers: the example is offered'));
++  await page.locator('[data-help-watch]').click();
++  await toLastScreen(page);
++  check(await page.locator('[data-example-try-new]').count() === 0, label('and no new question'));
++  await close();
++  for (const query of ['none&missed=2', 'typed&missed=2&role=classwork', 'typed&role=dol']) {
++    ({ page, close } = await open(query));
++    check(await page.locator(CARD).count() === 0, label(`${query}: no card`));
++    await close();
++  }
++}
++await browser.close();
++console.log(failures.length ? `${failures.length} FAILED` : 'all held');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/helpAfterTwoMisses.vite.config.mjs b/tests/browser/helpAfterTwoMisses.vite.config.mjs
+new file mode 100644
+index 000000000..50f565215
+--- /dev/null
++++ b/tests/browser/helpAfterTwoMisses.vite.config.mjs
+@@ -0,0 +1,5 @@
++// The app's own dev server with HELP_AFTER_TWO_MISSES (functions/shared/learningDesignSwitches.mjs, off as shipped) on.
++import base from './emulator/vite.config.mjs';
++
++const resolved = typeof base === 'function' ? await base({ command: 'serve', mode: 'development' }) : base;
++export default { ...resolved, define: { ...resolved.define, 'globalThis.__HELP_AFTER_TWO_MISSES__': 'true', 'globalThis.__MOVING_EXPLANATIONS__': 'true' } };
+diff --git a/tests/browser/helpAfterTwoMissesMain.jsx b/tests/browser/helpAfterTwoMissesMain.jsx
+new file mode 100644
+index 000000000..aa79b2c3c
+--- /dev/null
++++ b/tests/browser/helpAfterTwoMissesMain.jsx
+@@ -0,0 +1,95 @@
++// The page of helpAfterTwoMisses.mjs: the real QuestionEngine on real lesson items, with the student's host around it
++// (gradingControls.js handleRequestNewQuestion, assignmentWorkspaceView.jsx): each version of a question is a new screen.
++//
++//   ?q=typed|moving|steps|fixed|none   an item with an example in words; one that moves; one solved step by step;
++//                                      one that has no other numbers; one with no example
++//   ?role=practice|classwork|dol       the section's role
++//   ?missed=2                          the record two misses leave
++//   ?refuse=1                          this device cannot keep a request for a new question
++import React, { useState } from 'react';
++import { createRoot } from 'react-dom/client';
++import { MathfieldElement } from 'mathlive';
++import QuestionEngine from '../../src/QuestionEngine.jsx';
++import { emptyQuestionRecord, recordQuestionAttempt, requestReplacementQuestion, resolveQuestionMaximumAttempts, resolveQuestionReplacementAllowed } from '../../src/attemptPolicy.js';
++import { helpAfterTwoMissesFor } from '../../functions/shared/helpAfterTwoMisses.mjs';
++import { canGenerateDistinctVariants } from '../../functions/shared/questionVariability.mjs';
++import { REPLACEMENT_NOT_QUEUED } from '../../src/platform/student/submissionNotQueued.js';
++import { getEffectiveActivityPolicy } from '../../src/platform/policies/activityPolicies.js';
++import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
++import typedLesson from '../../teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json';
++import equationsLesson from '../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json';
++import slopesLesson from '../../teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json';
++import '../../src/index.css';
++import '../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++MathfieldElement.soundsDirectory = null;
++
++const params = new URLSearchParams(window.location.search);
++const role = params.get('role') || 'practice';
++const which = params.get('q') || 'typed';
++const item = (lesson, find) => compileAuthoringIntentV5(lesson).package.sections.flatMap((section) => section.questions).find(find);
++const ITEMS = {
++  typed: () => item(typedLesson, (question) => question.questionId === 'dol5-review-q04'),
++  moving: () => item(typedLesson, (question) => question.questionId === 'dol5-review-q05'),
++  steps: () => item(equationsLesson, (question) => question.questionId === 'm3l1-pr-1'),
++  fixed: () => item(slopesLesson, (question) => question.questionId === 'l3-pr-1'),
++  none: () => ({ questionId: 'no-example', type: 'multiAnswer', prompt: 'Name the shape with three sides.', answerFields: [{ id: 'a', label: 'Answer', answer: 'triangle', inputProfile: 'text' }] }),
++};
++const question = { ...ITEMS[which](), activityRole: role };
++const assignment = { id: `help-${which}`, schemaVersion: 5, title: 'Made-up lesson' };
++const activityPolicy = getEffectiveActivityPolicy(role, assignment);
++const policy = { ...activityPolicy, allowReplacement: resolveQuestionReplacementAllowed({ question, activityPolicy, canGenerateFresh: canGenerateDistinctVariants(question) }) };
++const maximumAttempts = resolveQuestionMaximumAttempts({ question, maximumAttempts: policy.attempts, activityPolicy: policy });
++window.__grades = [];
++window.__offered = Boolean(helpAfterTwoMissesFor({ assignment, question, classId: 'made-up-class' }));
++window.__canVary = policy.allowReplacement;
++
++const start = () => {
++  let record = emptyQuestionRecord();
++  for (let miss = 0; miss < Number(params.get('missed') || 0); miss += 1) record = recordQuestionAttempt({ record, isCorrect: false, responseKey: `miss-${miss}`, partialCreditPercent: 40, maximumAttempts }).record;
++  return record;
++};
++
++function Host() {
++  const [record, setRecord] = useState(start);
++  window.__record = record;
++  const onGrade = async (isCorrect, details, parts, supportUsage, responseKey, meta) => {
++    window.__grades.push({ isCorrect, variantIndex: record.variantIndex, supportUsage });
++    const outcome = recordQuestionAttempt({ record, isCorrect, questionDetails: details, parts, supportUsage, responseKey, partialCreditPercent: meta?.partialCreditPercent, maximumAttempts });
++    setRecord(outcome.record);
++    return outcome.result;
++  };
++  const onRequestNewQuestion = async (options) => {
++    if (params.get('refuse')) return REPLACEMENT_NOT_QUEUED;
++    setRecord(requestReplacementQuestion(record, { ...options, afterExample: true }));
++    return undefined;
++  };
++  return (
++    <div className="mathmaster-assignment-screen" data-help-host={which} style={{ fontFamily: '"Segoe UI", sans-serif', minHeight: '100vh', padding: 12, display: 'flex', flexDirection: 'column' }}>
++      <main className="mathmaster-question-stage" style={{ width: '100%', maxWidth: 1120, flex: '1 1 0', boxSizing: 'border-box', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: 12, padding: 10 }}>
++        <QuestionEngine
++          key={`${which}-${record.variantIndex}`}
++          question={question}
++          questionRecord={record}
++          maximumAttempts={maximumAttempts}
++          activityRole={role}
++          activityPolicy={policy}
++          practiceLikeThisAllowed={['classwork', 'practice'].includes(role)}
++          helpAfterTwoMisses={window.__offered}
++          lessonQuestions={[question]}
++          lessonGiven="0"
++          generationKey={`${assignment.id}|made-up-student|0|variant:${record.variantIndex}`}
++          draftKey={`help-${which}-${role}-${record.variantIndex}`}
++          assignmentId={assignment.id}
++          executionScope="student"
++          studentProfile={{}}
++          onGrade={onGrade}
++          onStepGrade={() => {}}
++          onRequestNewQuestion={onRequestNewQuestion}
++        />
++      </main>
++    </div>
++  );
++}
++createRoot(document.getElementById('root')).render(<Host />);
+diff --git a/tests/platform/helpAfterTwoMisses.test.mjs b/tests/platform/helpAfterTwoMisses.test.mjs
+new file mode 100644
+index 000000000..c94a69c35
+--- /dev/null
++++ b/tests/platform/helpAfterTwoMisses.test.mjs
+@@ -0,0 +1,167 @@
++// HELP AFTER TWO MISSES (functions/shared/helpAfterTwoMisses.mjs): a new
++// question while a Practice question missed twice is still open, on the device
++// and on the server; the teacher's choice; and "with help", which no grade reads.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const FLAG = '__HELP_AFTER_TWO_MISSES__';
++const switches = await import('../../functions/shared/learningDesignSwitches.mjs');
++globalThis.__LESSON_RULES__ = true;
++const offList = { ...await import('../../functions/shared/teachingSettings.mjs?helpOff') };
++globalThis[FLAG] = true;
++globalThis.__LESSON_RULES__ = false;
++const noRules = { ...await import('../../functions/shared/teachingSettings.mjs?helpNoRules') };
++globalThis.__LESSON_RULES__ = true;
++const settings = await import('../../functions/shared/teachingSettings.mjs');
++const { helpAfterTwoMissesFor, mayReplaceAfterTwoMisses } = await import('../../functions/shared/helpAfterTwoMisses.mjs');
++const { LESSON_RULES_LIST, lessonRulesInForce } = await import('../../functions/shared/lessonRules.mjs');
++const { getQuestionCredit, normalizeQuestionRecord, recordQuestionAttempt, requestReplacementQuestion } = await import('../../functions/shared/attemptPolicy.mjs');
++const { buildIngestedAttempt, buildSubmissionEnvelope, decideSubmissionIngestion, normalizeSubmissionEnvelope } = await import('../../functions/shared/submissionIngestion.mjs');
++const { attemptSupportUsageFrom, restoredSupportUse } = await import('../../src/platform/supports/supportUseMemory.js');
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++
++const AT = Date.parse('2026-09-14T15:00:00Z');
++const ROLES = ['practice', 'classwork', 'warmup', 'dol', 'quiz', 'test', 'review'];
++const question = (role = 'practice', more = {}) => ({
++  questionId: 'q-1', type: 'literal', prompt: 'Solve A = bh for h.', equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'],
++  activityRole: role, variants: [{ equation: 'A = bh' }, { equation: 'A = hb' }], ...more,
++});
++const ASSIGNMENT = { id: 'A1', schemaVersion: 5, releaseAt: '2026-09-01T00:00:00Z' };
++const twice = (more = {}) => ({ status: 'attempted', attemptCount: 2, totalAttempts: 2, partialCredit: 40, bestPartialCredit: 40, variantIndex: 0, ...more });
++const AFTER = { afterExample: true };
++let serial = 0;
++const send = ({ canonical, record, role = 'practice', kind = 'questionReplacement', stored = question(role), response = null, supportUsage }) => buildIngestedAttempt({
++  envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++    actionId: `act-help-${(serial += 1)}`, kind, studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: 'q-1',
++    variantIndex: record?.variantIndex || 0, activityRole: role, capturedAt: AT, previousTotalAttempts: canonical?.totalAttempts || 0, record, response, supportUsage,
++  })),
++  assignment: ASSIGNMENT, question: stored, canonicalRecord: canonical, gradeDocument: {}, ingestedAt: AT + 1000,
++});
++const off = (work) => { globalThis[FLAG] = false; try { return work(); } finally { globalThis[FLAG] = true; } };
++
++test('it ships off, for the server and for the build', async () => {
++  assert.equal(switches.HELP_AFTER_TWO_MISSES, false, "turning it on is the owner's decision");
++  assert.match(read('functions/shared/learningDesignSwitches.mjs'), /__HELP_AFTER_TWO_MISSES__ \?\? HELP_AFTER_TWO_MISSES\) === true/);
++  const { default: config } = await import('../../vite.config.js');
++  assert.equal((await config({ command: 'build', mode: 'production' })).define[`globalThis.${FLAG}`], 'false');
++});
++
++test('off, nothing is offered, and neither the device nor the server replaces an open question', () => off(() => {
++  assert.equal(helpAfterTwoMissesFor({ assignment: ASSIGNMENT, question: question(), classId: 'c1' }), false);
++  assert.equal(mayReplaceAfterTwoMisses({ question: question(), record: twice() }), false);
++  assert.deepEqual(requestReplacementQuestion(twice(), AFTER), normalizeQuestionRecord(twice()));
++  const built = send({ canonical: twice(), record: { ...twice(), status: 'unattempted', attemptCount: 0, variantIndex: 1 } });
++  assert.equal(built.reason, 'replacement-not-authorized');
++  assert.deepEqual(built.record, normalizeQuestionRecord(twice()));
++}));
++
++test('the offer: a Practice question by its own role, and the class can say no', () => {
++  const lesson = (value) => ({ ...ASSIGNMENT, lessonRules: { byClassId: { c1: { version: 1, givenAt: 'x', rules: lessonRulesInForce({ classValues: { helpAfterTwoMisses: value } }) } } } });
++  for (const role of [...ROLES, '', null]) assert.equal(helpAfterTwoMissesFor({ assignment: ASSIGNMENT, question: question(role), classId: 'c1' }), role === 'practice', String(role));
++  assert.equal(helpAfterTwoMissesFor({ assignment: lesson(false), question: question(), classId: 'c1' }), false);
++  assert.equal(helpAfterTwoMissesFor({ assignment: lesson(false), question: question(), classId: 'c2' }), true, 'another class keeps the default');
++  assert.equal(helpAfterTwoMissesFor({ assignment: lesson(true), question: question(), classId: 'c1' }), true);
++  assert.equal(helpAfterTwoMissesFor(), false);
++});
++
++test('the device: only after an example, only after two misses, and only while open', () => {
++  assert.deepEqual(requestReplacementQuestion(twice()), normalizeQuestionRecord(twice()), 'not asked after an example');
++  assert.equal(requestReplacementQuestion(twice(), { afterExample: 'yes' }).variantIndex, 0);
++  assert.equal(requestReplacementQuestion(twice({ attemptCount: 1 }), AFTER).variantIndex, 0);
++  assert.equal(requestReplacementQuestion(twice({ status: 'correct' }), AFTER).variantIndex, 0);
++  const next = requestReplacementQuestion(twice(), AFTER);
++  assert.deepEqual([next.status, next.attemptCount, next.totalAttempts, next.variantIndex, next.bestPartialCredit, next.helpedVariant], ['unattempted', 0, 2, 1, 40, 1]);
++  const closed = requestReplacementQuestion(twice({ status: 'expired', attemptCount: 3, totalAttempts: 3 }), AFTER);
++  assert.equal('helpedVariant' in closed, false, 'after the last miss it is Request New Question, as today');
++});
++
++test('the server: the same record as the device, by its own reading, and never from the claim', () => {
++  const next = requestReplacementQuestion(twice(), AFTER);
++  const built = send({ canonical: twice(), record: next });
++  assert.equal(built.final, undefined);
++  for (const field of ['status', 'attemptCount', 'totalAttempts', 'variantIndex', 'partialCredit', 'bestPartialCredit', 'helpedVariant']) assert.equal(built.record[field], next[field], field);
++  const claiming = send({ canonical: twice(), record: { ...next, status: 'correct', partialCredit: 100, bestPartialCredit: 100, helpedVariant: 9 } });
++  assert.deepEqual([claiming.record.status, claiming.record.bestPartialCredit, claiming.record.helpedVariant], ['unattempted', 40, 1]);
++});
++
++test('the server refuses it in every other section, before two misses, for a question that cannot vary, and for the same version', () => {
++  const record = { ...twice(), status: 'unattempted', attemptCount: 0, variantIndex: 1 };
++  const refused = (options, label) => {
++    const built = send({ canonical: twice(), record, ...options });
++    assert.equal(built.reason, 'replacement-not-authorized', label);
++    assert.equal(built.record.variantIndex, 0, label);
++  };
++  for (const role of ROLES.filter((role) => role !== 'practice')) refused({ role }, role);
++  refused({ canonical: twice({ attemptCount: 1, totalAttempts: 1 }) }, 'one miss');
++  refused({ canonical: twice({ status: 'correct' }) }, 'already right');
++  refused({ canonical: null }, 'never tried');
++  refused({ stored: question('practice', { variants: undefined }) }, 'cannot vary');
++  refused({ record: { ...record, variantIndex: 0 } }, 'the same version');
++  // The browser says practice; the question as the lesson stores it says otherwise, or nothing.
++  refused({ stored: question('dol') }, 'an exit ticket called practice');
++  refused({ stored: question(undefined, { activityRole: undefined }) }, 'no role of its own');
++});
++
++test('a second miss the server has not counted yet: the request waits for it, and nothing is lost', () => {
++  const envelope = normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++    actionId: 'act-help-held', kind: 'questionReplacement', studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: 'q-1',
++    variantIndex: 1, activityRole: 'practice', capturedAt: AT, previousTotalAttempts: 2, record: requestReplacementQuestion(twice(), AFTER),
++  }));
++  const decide = (canonicalRecord) => decideSubmissionIngestion({
++    envelope, assignmentExists: true, gradeRecordExists: true, authorizedForClass: true, assignmentClosedAtCapture: false, question: question(), canonicalRecord, now: AT + 1000,
++  });
++  assert.equal(decide(twice({ attemptCount: 1, totalAttempts: 1 })).reason, 'awaiting-earlier-attempt');
++  assert.equal(decide(twice()).disposition, 'accepted');
++});
++
++test('the first try after the example is with help, the one after it is not, and no grade reads which', () => {
++  const next = requestReplacementQuestion(twice(), AFTER);
++  const usageOf = (record) => attemptSupportUsageFrom(restoredSupportUse({ record, storage: null }));
++  assert.equal(usageOf(next).workedExampleUsed, true);
++  assert.equal(usageOf(next).isMathematicallyIndependent, false);
++  const answer = (record, supportUsage, isCorrect) => recordQuestionAttempt({ record, isCorrect, supportUsage, maximumAttempts: 3, responseKey: 'x', partialCreditPercent: isCorrect ? 100 : 60 }).record;
++  for (const isCorrect of [true, false]) {
++    const helped = answer(next, usageOf(next), isCorrect);
++    const alone = answer({ ...next, helpedVariant: undefined }, usageOf({ ...next, helpedVariant: undefined }), isCorrect);
++    assert.deepEqual([helped.supportUsage.isMathematicallyIndependent, alone.supportUsage.isMathematicallyIndependent], [false, true]);
++    assert.equal(getQuestionCredit(helped), getQuestionCredit(alone), 'the same credit');
++    assert.deepEqual([helped.status, helped.partialCredit, helped.bestPartialCredit], [alone.status, alone.partialCredit, alone.bestPartialCredit]);
++    if (!isCorrect) assert.equal(usageOf(helped).workedExampleUsed, true, 'every try on that version');
++  }
++  assert.equal(getQuestionCredit(answer(next, usageOf(next), true)), 1, 'full credit is still there to earn');
++  assert.equal(getQuestionCredit(next), 0.4, 'and what was earned before is kept');
++  const third = requestReplacementQuestion({ ...next, status: 'expired', attemptCount: 3, totalAttempts: 5 });
++  assert.equal(usageOf(third).workedExampleUsed, false, 'the version after it is on its own');
++});
++
++test('what the server stores after the example keeps saying so when the answer is marked', () => {
++  const next = send({ canonical: twice(), record: requestReplacementQuestion(twice(), AFTER) }).record;
++  const graded = send({
++    canonical: next, kind: 'ordinarySubmission', record: { ...next }, response: { type: 'text', value: 'wrong' },
++    supportUsage: { workedExampleUsed: true },
++  });
++  assert.equal(graded.record?.helpedVariant, 1);
++});
++
++test('the screen: the card needs an example and an open question, and the new one needs a section that allows it', () => {
++  const engine = read('src/QuestionEngine.jsx');
++  assert.match(engine, /const helpOffered = globalThis\.__HELP_AFTER_TWO_MISSES__ && helpAfterTwoMisses && similarExample && !locked && !submitting && openAfterTwoMisses\(record\);/);
++  assert.match(engine, /const newQuestionAfterExample = helpOffered && resolvedActivityPolicy\?\.allowReplacement && onRequestNewQuestion\s+\? /);
++  assert.match(read('src/app/student/assignmentWorkspaceView.jsx'), /helpAfterTwoMisses=\{Boolean\(globalThis\.__HELP_AFTER_TWO_MISSES__ && helpAfterTwoMissesFor\(\{ assignment, question: currentQuestionBlueprint, /);
++  assert.match(read('src/app/student/gradingControls.js'), /if \(globalThis\.__HELP_AFTER_TWO_MISSES__\) options = \{ \.\.\.options, afterExample: true \};/);
++});
++
++test("the teacher's choice: one entry, on by default, only with rules on a lesson, and no grade", () => {
++  for (const list of [offList, noRules]) {
++    assert.equal(list.teachingSetting('helpAfterTwoMisses'), null);
++    assert.equal(list.TEACHING_SETTING_GROUPS.some(({ id }) => id === 'practiceHelp'), false);
++  }
++  const entry = settings.teachingSetting('helpAfterTwoMisses');
++  assert.deepEqual([entry.today, entry.touchesGrade, entry.options.map(({ value }) => value)], [true, false, [true, false]]);
++  assert.equal(settings.TEACHING_SETTINGS_LIST.length, offList.TEACHING_SETTINGS_LIST.length + 1, 'and nothing else changed');
++  const rule = LESSON_RULES_LIST.find(({ id }) => id === 'helpAfterTwoMisses');
++  for (const value of [true, false, 'true', 0, 1, null]) assert.equal(settings.teachingSettingAllows('helpAfterTwoMisses', value), rule.allows(value), String(value));
++  assert.equal(rule.today, true);
++  assert.equal(lessonRulesInForce({ classValues: { helpAfterTwoMisses: true }, teacherValues: { helpAfterTwoMisses: false } }).helpAfterTwoMisses, true, 'the class first');
++});
+diff --git a/tests/platform/lessonRules.test.mjs b/tests/platform/lessonRules.test.mjs
+index 6d9777f47..d2a0427f8 100644
+--- a/tests/platform/lessonRules.test.mjs
++++ b/tests/platform/lessonRules.test.mjs
+@@ -84,7 +84,7 @@ test('OFF as shipped: the switch is false, every lesson has the very object of t
+ });
+ 
+ test("today's rules, in plain numbers, and each allowed by its own list", () => {
+-  assert.deepEqual({ ...TODAY_RULES }, { latePointsEachDay: 0, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, recoveryOffered: true, recoveryWarmupMost: 85, recoveryExitTicketMost: 90, classworkPracticeTries: 'three', latePassSections: 'both', gradedNotesMost: 10, gradedNotesUnfinished: 'wait', gradedNotesNextLesson: false });
++  assert.deepEqual({ ...TODAY_RULES }, { latePointsEachDay: 0, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, recoveryOffered: true, recoveryWarmupMost: 85, recoveryExitTicketMost: 90, classworkPracticeTries: 'three', latePassSections: 'both', gradedNotesMost: 10, gradedNotesUnfinished: 'wait', gradedNotesNextLesson: false, helpAfterTwoMisses: true });
+   LESSON_RULES_LIST.forEach(({ id, today, allows }) => { assert.ok(allows(today), id); assert.ok(!allows(String(today)) || typeof today === 'string', id); });
+ });
+ 
+diff --git a/vite.config.js b/vite.config.js
+index 1becdaac8..bc5fee69d 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -14,6 +14,7 @@ import { NOTES_WATCH_IT } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_PROGRESS } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_EXAMPLES } from './functions/shared/learningDesignSwitches.mjs'
+ import { GRADED_NOTES } from './functions/shared/learningDesignSwitches.mjs'
++import { HELP_AFTER_TWO_MISSES } from './functions/shared/learningDesignSwitches.mjs'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+@@ -131,6 +132,8 @@ export default defineConfig(() => {
+       'globalThis.__NOTES_EXAMPLES__': JSON.stringify(NOTES_EXAMPLES && CLASSWORK_NOTES),
+       // Notes graded for finishing (the same module), OFF as shipped: folded out. They need the notes.
+       'globalThis.__GRADED_NOTES__': JSON.stringify(GRADED_NOTES && CLASSWORK_NOTES),
++      // An example and a new question after two misses in Practice (the same module), OFF as shipped: folded out.
++      'globalThis.__HELP_AFTER_TWO_MISSES__': JSON.stringify(HELP_AFTER_TWO_MISSES),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+       // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), ON as shipped.

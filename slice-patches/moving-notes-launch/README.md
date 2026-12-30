@@ -193,6 +193,7 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `160299355140edf27bc39f9b4940150bb55a7b81b3e73b35d134f4b6016077bf` | `bb3174c6df365de71790586af67d1fbe08d90df1` |
 | `11-GRADED-NOTES-4-THE-CHOICE.patch` | step 4: the teacher's choice in Pre-Flight, and what each side is told, off | `a357513519d358973287394b5525f0cc29f0f25a1a0119c8dfffc2663bc85da8` | `deb8e5c695c6b7de8154a0fa47ae37be7a5d379f` |
 | `12-GRADED-NOTES-5-WHAT-THE-AUDIT-ASKED.patch` | step 5: what audit four asked for, off | `44baf0c86d9074fa439e8c742460b46b484a07c787a4592d35858ec9729be617` | `39f47c88d4e4082098798896b0bb4668d9e44b58` |
+| `13-HELP-AFTER-TWO-MISSES.patch` | help after two misses, in Practice (yes: Q813 to Q819), off | `37d1925056dd6b5d28aec32b75ed3d60f7d017dd9a4468fbf4dafc5143f214a0` | `9c883de278ddeb8e85b8a2e21aa83a5368713463` |
 
 "Who finished" and finish-the-example stay off. 
 
@@ -215,7 +216,19 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 
 **Checked:** new tests for each step; every rules test on the emulator (616 of 616, on step 1); a browser check on laptop, phone, large text and dark; 31 deliberate breaks, each red in the end; first load within its limit. **The first cuts of 09 and 10 are withdrawn** (`6b7cd39a…`, `50f7dff1…`): the wider tests found that 10 left out its line in `firestore.indexes.json`, and that three tests which hold exact lines of the student page had not been told of 09's. **Not tried:** a real server, a real Classroom or TEAMS, a real class or phone.
 
-Turning it on needs `firestore.rules` and the indexes first, then the server's release, then the website's. No switch-on patch is cut.
+**Help after two misses (13), in short.** A student who misses the same Practice question twice, with a try left, sees a card: "Want to see one like this?" The example's last screen offers "Back to mine" and "Try a new one": the same kind of question, new numbers, every try back. The best score is always kept. A right answer to the new one counts for the grade like any other, and as with help for the skill level. The design is [here](../../docs/plans/2026-12-30-help-after-two-misses-design.md), and the patch carries a short note for teachers.
+
+- **It is off,** and it is not on any release list. No switch-on patch is cut.
+- **The switch adds a teacher setting, "Help after two misses".** It shows only when `TEACHING_SETTINGS` and `LESSON_RULES` are on too. Turned on without them, no teacher could turn it off.
+- **To turn it on:** the server's release first, then the website's. To turn it off, the website first. No rules or index change.
+- **A lesson with unlimited tries gets the offer too,** after two misses.
+- **Bytes at first load:** off, 0.1 KB more for a student and for a teacher. On, 0.6 KB more for each. Sign-in does not change. All within the limit.
+- **Checked:** 12 new tests, 9 deliberate breaks that each go red, and a browser check of the real question screen on a laptop and a phone size. The switch ledger is clean on top of 12.
+- **Not done yet:** its whole run (under way) and audit four's reading.
+- **Not tried:** a real server, the whole lesson page (the browser check uses the real question screen in a small test page), a real class, a real phone, a screen reader.
+- **My Math Path is not touched.** That is a later step.
+
+Turning graded notes on needs `firestore.rules` and the indexes first, then the server's release, then the website's. No switch-on patch is cut.
 
 **The list has since grown by one, 61** (tree `20f132861af7`). All of these go on after it with no clash. No test was run there.
 **`MOVING-ON` is clean** on the tree in the table: 25,417 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. **It does not go on before the owner's yes.**
