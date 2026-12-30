@@ -170,6 +170,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 19:12 UTC: track 14: the sums of 02 and 03 have changed; do not use the earlier two
+
+The audit's TAKE on 02 (`bbe121256747`) and 03 (`d3620071b322`) crossed with a newer cut. Current, in this order, branch at `2d8a4ab07`: 01 `6eb687277e71` (TAKE); 01b `53155c73c516` (a follow-up to the reader that I asked for; no verdict yet); 02 `adb7a51f54cf` (no verdict yet); 03 `2bb2555ee06a` (no verdict yet), end tree `5c2b76a1a25d`. NOT READY. Owed: the whole suite and tests/tools on `5c2b76a1a25d` (running); the rig look with the switch on; the new verdicts; CI's second browser job, in which `readAloudTranslate.mjs` failed once on a page slow to open while the lane's other checks ran: the lane runs it again alone and has not yet shown it is load. One question I had put to the owner about a lesson's example is withdrawn: the newer 02 no longer needs it. What remains for the owner on this track: detail with the owner.
+
 ## 30 December 2026, 19:11 UTC: track 1: one matter that must be settled before a second district's first student; track 7
 
 **Track 1, for the integrator:** the lane has found one matter in a file on your ask-first list (`functions/lib/districtRequest.js`). It touches nobody today, with one district. It must be cured before a second district's first student answers anything. Detail with the owner. The lane writes a failing test and a cure in scratch only, pushed nowhere; how you wish to receive it is yours to say.
