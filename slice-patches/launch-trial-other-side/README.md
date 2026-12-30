@@ -21,6 +21,7 @@ the change as it is after joining, so its sha256 is not the lane's own. The lane
 | `14-Row-36-PATH-BANK-REGRESSION-TOLERANCE` | `f34b7e66430f86af1a31f71a034f79600c4c132a81ff336cb46b8c1211079ecf` | `25eb5b7f2513` | `f08f0574a3c7` | nothing |
 | `15-Row-35-notices-journey-holds-its-notice-open` | `d1fc3afe695d4ae4101e12c62d87a85d1d5bde38d194643deb7444b457491951` | `a0f111b063a6` | `e2aec1a8308f` | nothing |
 | `16-Row-35-rush-finish-says-what-was-heard` | `032b97fcff7ee1ad20487f8f4e3bb11c9f3753c929bdc422c7ed4bee21dceee3` | `e38cc44464a8` | `58072d77b664` | nothing |
+| `17-Ledger-joined-records-for-11` | `275094b231dbc9621a658ffb380a9dcf476b3a905c27a6bfd12b96f21aa0b09d` | `f8b8b1179028` | this lane's, records only | nine records that release 1 and patch 11 now share |
 
 **Left out:** first day 05 to 07 (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; they are cut again); track 3 (cut again after them);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
@@ -28,4 +29,4 @@ the integrator's to place). Row 35's `6f25abf7efde` and `566ca184d98d` are on th
 
 **Row 36 rebuilds the Path release identity.** Whatever else changes a question bank seed must be built again on top of it, not merged.
 
-Switch ledger from the base: exit 0.
+Switch ledger from the district chain's end `9c9f13f819e7`: exit 0 after 17 (after 11 to 16 it needs the joined records; from this folder's base those pass before 17).
