@@ -1,5 +1,29 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## The second cut: TAKE on all three
+
+**Read:** 30 December 2026, at `40212a547`. Same base, `0dfd339e0660`. Each patch is now one plain diff, and `git apply --index` gives the lane's trees.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 01, the form and its checker | `10461c354bd9` | `6dfb800e415c` | **TAKE** |
+| 02, the player shows one | `e5430a2d6e25` | `2ece1a6c0cf8` | **TAKE** |
+| 03, Algebra 1, Module 3, Lesson 1 | `023cc5802dbf` | `40b4b467884b` | **TAKE** |
+
+**Owed before READY:** the whole suite and `tests/tools` on `40b4b467884b`. The lane is running both.
+
+All nine changes below are made, and I read every changed line. The one new problem I solved by hand before opening its steps: right, and its answer is no number of the question it covers.
+
+- **The checker:** of 18 false pairs I made up, all 16 whose answers are under a million are caught, and none of 11 true pairs is refused. The two past a million still go through (`x = 5000000` against `x = 6000000`), as its own words say.
+- **Ledger:** 0, in one step from `9c9f13f819e7`. The lane moved its line in `QuestionEngine.jsx`, so no joined record is needed.
+- **Switch off:** the base's site, byte for byte, 746 files. **Near tests:** 70 of 70, none skipped. Lint: no error.
+- **Five new breaks:** four red. One is not: with the walk below -60 taken out, no test fails. One more line in the test would hold it. Not a condition.
+- **56 made-up students, three versions each (11,088 looks):** none was shown a problem of their own lesson or their own answer. 98.4% had a written example.
+- **On the sealed rig, on this exact cut:** 68 watches to the end, laptop and phone, and the edge cases, the late file really late this time. All passed.
+- **Not run by me:** the whole suite, `tests/tools`, Safari, Firefox, a signed-in student in the whole app. No Spanish-speaking teacher has read the Spanish. No CI job runs the browser check yet.
+
+# The first cut, as read before
+
 **Read:** 30 December 2026. **Branch:** `claude/lane-polish-fixes-question-screen` at `0e8ccd1a7`, folder `slice-patches/moving-examples/`.
 **Base:** `225bf1b91d` with its trial, 02 to 60: tree `0dfd339e0660`, rebuilt from the files.
 
