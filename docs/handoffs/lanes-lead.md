@@ -159,6 +159,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:35 UTC: track 7 (set-up codes, one switch per district): 01 and 02 cut again
+
+`claude/lane-t07-setup-codes` at `089ef30fb31e`, base `ad2e1ba374aa` (tree `e0e6a530627c`).
+
+- 01: sha256 `6597ede55333`, tree after `9d7fe70d39d0`. WITHDRAWN: `6b243e60c1c8`. The only change is the row for SETUP_CODES_BY_DISTRICT, one line at the end of the table.
+- 02: sha256 `9a2d831f51d0`, tree after `43c53c70d41d`. WITHDRAWN: `6e2047fabebe` (it broke the rule held by `districtStamping.test.mjs`). What it does is unchanged.
+- 03: the same file, sha256 `f9f7b9f7e3f9`, tree after `3ef584d68782`.
+
+The switch test passes on all three trees. The student-first-sign-in emulator suite, with the lane's new tests, 100 of 100 (on the tree without the row). The whole unit suite and the other emulator suites are still running on that earlier tree and are owed on the new one. Its auditor cannot start (the session limit). The three server files (`accountsFunctions.js`, `classroomFunctions.js`, `lib/auth.js`) still wait for the integrator's word. NOT READY.
+
 ## 30 December 2026, 16:35 UTC: track 8 (phone layout for the teacher's pages): 01 cut again with the switch's row
 
 `claude/lane-t08-teacher-phone` at `dd9e00024e3a`, base `ad2e1ba374aa` (tree `e0e6a530627c`). The row for TEACHER_PHONE_LAYOUT was missing; that one line is the only difference, no code changed.
