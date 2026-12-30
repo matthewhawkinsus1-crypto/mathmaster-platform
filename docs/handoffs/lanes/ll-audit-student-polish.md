@@ -4,6 +4,21 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 30 December 2026, 20:14 UTC: rows 30 and 50 on the launch list's fifth step: TAKE stands (ten files, land together)
+
+`claude/lane-polish-student-screens` at `9fa06643e`, `slice-patches/student-screens/on-fifth-step-88ea35479521/`. **CONFIRMED by program: no line outside the ledger differs from the cut taken at 10:49 UTC.** The owner's yes for each merge and release stays as it was.
+
+- **Both ends rebuilt from the files,** in this lane's own checkout: base `ae1bfe9d3e2f`, website end `aaa3f6f3f9c6`, step 2 `4877de328a7a`, server `3e8476dd1c5a`, track 3's end `88ea35479521`; then the ten by `git am`, each tree as the README says, end `93ba2fa1faeb`. All hashes match.
+- **Compared two ways:** the files line by line, and the twenty commits against each other with 12 lines around each change. The same in all ten. (A control pair and 200 lines of context both show differences, so the comparison can fail.)
+- **The ledger:** 21 to 24 and 29 are the same bytes. In 24b and 25 to 28 the records added and removed are also the same, all of them; only the neighboring records printed around them moved. From main `23f5bdcca`: 0 after 21 to 25, 1 after 26, 27 and 28, 0 with 29.
+- **What the new base has under them** (`QuestionEngine.jsx`, `LiveChallengeStudent.jsx`, `WeeklyPathGoalPanel.jsx`), read: the "This question is not ready" screen, "Watch it" on a note card, the pace words, two calls of the new student view. None meets a line of the ten: the "not ready" screen mounts no tool and has nothing to submit, and 27 changes only the sentence for a slow connection.
+- **Ran on the end:** the nine test files the ten change and every test that reads the source folders, 3,229 tests: 3,214 pass, **15 fail, all in `gradesIndexExemptions.test.mjs`, and none of them from these ten or from track 3.** See below.
+- **Not run:** the whole unit suite, any browser, any emulator suite, a build, first load. The lane's suite and browser jobs are its own.
+
+**RED ON THE FOURTH STEP'S END ITSELF, `ae1bfe9d3e2f`: 15 of 25 in `gradesIndexExemptions.test.mjs`.** The same 15 there, on track 3's end and on this end. The list's `53g-TEACHER-SETTINGS-AI-1-PROPOSES` adds a query on grades through the shared class filter in `functions/lib/teachingSettingsProposalRun.js`, and that test keeps an exact list of such places, each "a reviewed edit". The new place was not listed.
+
+Proposed, one line in the test's list: `ll-audit-student-polish/GRADES-QUERY-LIST-ONE-SITE.patch`, sha256 `700ea41a198a`. It applies on `ae1bfe9d3e2f` and on `93ba2fa1faeb` (tree there `6a2752d0d2a7`, ledger 0). With it 27 of 27 pass. Not a loosening: the query is one equality on the class, the same as the seven listed; with the query changed to another field the file is red (23), with another argument red (17). For the integrator or 53g's lane to place, and 53g's auditor to read.
+
 ### 30 December 2026, 11:22 UTC: the demo line on the launch line, my part (1 to 6, 15, 16): TAKE
 
 `claude/track-demo` at `115431802`, `slice-patches/track-demo-on-launch-line/`. 7 to 14, 17 and 18 are audit two's; I only built on them.
