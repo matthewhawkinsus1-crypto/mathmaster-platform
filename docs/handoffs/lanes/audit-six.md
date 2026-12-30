@@ -21,6 +21,17 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The second set on the release line, and the exit ticket patch mended (polish fixes lane, 30 December)
+
+`slice-patches/new-student-view/release-line/`, 01 to 25, at `427451f48`, on tree `d2941fbe7e47`; end tree `b1937ff8e7e6`. **TAKE, all 25 as a whole.**
+
+- **24, the exit ticket told in the top bar (`56b9acbcb113`; the same file is `after-44/14`): both changes made.** The words for a screen reader come about half a second after their region, in three loads of three with a Warm-Up already open. On a lesson's page at 360 wide the bar is one row, 53 pixels, at "12:53" too, for both kinds. It replaces `9a74711797c2` in the section below. I had no screen reader to hear it with.
+- **01 to 23:** sixteen are byte for byte the files I took. The other seven, 06, 07, 17, 20, 21, 22 and 23, differ only in switch ledger records: every line of code, test and note is the same.
+- **25 (`63c579ba0710`), records only.** Three of the four boxes "a" asked about are right: `QuestionEngine.jsx`, `PathSessionPlayer.jsx` and the Live Challenge shell each hold a line students see at once. **One to correct when 25 is next cut:** `studentPlaces.css` should be box "b". Only the new view loads that file and it is not in the build while the switch is off. Marked "a" it claims more than is so, which harms nobody.
+- The base rebuilt from the release list's own order, and every sum and tree matches. Ledger clean for each of the 25, and from main `23f5bdcca` for the whole.
+- 1,903 of 1,903 tests in the 180 files that reach the set. Browser: Places all pass, Question 308 of 308, both with 24 as first cut; Frame 172 with 24 as it is now. With the switch off, 24 changes 0 of 746 built files.
+- Not run: the whole suites, the emulator jobs, the bytes. The lane is running the whole. The base moves once more, so the trees are to be read again there.
+
 ## The exit ticket told in the top bar (polish fixes lane, 30 December)
 
 `slice-patches/new-student-view/after-44/14-EXIT-TICKET-TOLD-IN-THE-TOP-BAR.patch`, sha256 `9a74711797c2`, tree `db35d7826575`, and `15`, records only, `233cedb95597`, tree `a730b728f213`, at `5035f987d` after C22. Q821 and Q823. They replace the 14, 15 and 16 of the two sections below. Switch off. **TAKE WITH CHANGES: two small ones, both before any device is switched on.**
