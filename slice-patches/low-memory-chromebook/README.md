@@ -69,7 +69,7 @@ The shared rig `8590bdb9345e`, "proved" before any page. The built demo school (
 
 ## 6, a test only, cut after the audit
 
-`6-CALENDAR-DAY-ON-A-US-CLOCK-TEST-ONLY.patch`: one new test file, no app code. The auditor found that keeping the calendar's day by the laptop's own midnight would pass on a machine set to UTC, as CI is. This test sets two US clocks, so it goes red there too. Green on patch 2, on the base alone (tree `3ac1a7687de1`) and after the five (`4f482cc32a7d`); lint and ledger exit 0. 2 breaks by hand, both red on a UTC machine. The whole suite and the browser jobs below are on the five without it. Not audited yet; the five do not need it.
+`6-CALENDAR-DAY-ON-A-US-CLOCK-TEST-ONLY.patch`: one new test file, no app code. The auditor found that keeping the calendar's day by the laptop's own midnight would pass on a machine set to UTC, as CI is. This test sets two US clocks, so it goes red there too. Green on patch 2, on the base alone (tree `3ac1a7687de1`) and after the five (`4f482cc32a7d`); lint and ledger exit 0. 2 breaks by hand, both red on a UTC machine. The whole suite and the browser jobs below are on the five without it. The auditor says TAKE; the five do not need it.
 
 ## Suites and browser jobs, tree `a1a788f586fc`
 
