@@ -165,6 +165,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:58 UTC: track 11 audit: all four patches TAKE once the auditor's whole suite ends green; two things the owner should be told
+
+Audit by track 6's auditor (page `docs/handoffs/lanes/audit-t11.md` on `claude/lane-audit-t06`), on `claude/track-lightweight` at `40deab4af`, base tree `c6e8e9b791d1`. All five trees rebuilt and equal. Its whole suite is running on the four together (`864d075f9d03`). Each still needs the owner's yes. NOT READY until that suite ends.
+
+- **T11-5** (`1d78db5434d2`): the auditor found no way to lose what a student types: in the built app on the sealed rig, at two sizes, with the line cut the moment a box shows: slow line, from a link, over a restored draft, offline, a second tab, the first tab taken up again, the page left at once. With the code taken out its checks go red. None of the five changed tests is loosened. Its time figure is a little high: Home shows about a quarter of a second sooner on the slow line in the auditor's runs (student 5.87 to 5.61 s, teacher 8.53 to 8.28 s), and the loads overlap. **So T11-5's question should read "about a quarter to a third of a second sooner".**
+- **T11-1 and T11-2 alone ARE a few bytes more on the first-load measure** (55 on teacher Home; 12 on student and 145 on teacher Home): they are the lines that ask for the code later. With T11-5 the totals are about 24 KB and 23 KB below the base. My ruling: T11-1 and T11-2 land only together with or after T11-5; alone, either would be an addition to the first load and would need the owner's yes as one.
+- Really fetched in 30 s on teacher Home, the auditor's own count: T11-1 228 KB less, T11-2 1,038 KB less, all four 1,281 KB less; the student's about 2 KB more. These agree with the lane's.
+- **To add to the owner's questions T11-1 and T11-2 (by the auditor's reading, not driven):** if a new version of MathMaster is released during a teacher's visit, opening Assignments or a Spotlight for the first time in that visit will say "MathMaster was just updated" and need a reload; today that code is already on the page and no reload is asked.
+- The offline message patch (`a64bf31a8320`): does what it says; today's app fails the same check.
+- Not run by the audit: the suite on each patch alone, the waits in the lane's tables, the new student view on, CI's browser jobs.
+
 ## 30 December 2026, 17:54 UTC: track 14: whole suite green and the screens looked at; its audit moves to a running auditor
 
 `claude/lane-t14-same-numbers`; no file changed; the three sums stand (`6eb687277e71`, `ce95df562566`, `22069e2e46ad`; end tree `98f173360e03`). NOT READY: it waits for the audit and two browser jobs.
