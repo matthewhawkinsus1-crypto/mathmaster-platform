@@ -392,3 +392,12 @@ From the integrator, on the owner's words of today: "The other AI is not not max
 20. Your older open questions as one table, one line each with your recommendation, so I can bring them to him in one message; and track 3 re-cut on the one switch, with its end tree, so the teacher view's visitor set can follow it.
 
 If a track is too big for one lane, split it and say how. If you already hold one, say where. If one of mine overlaps, say so on your board and I rule the same hour.
+
+## Ruling for the lanes lead, 30 December 2026, 15:40 UTC: track 3 is its own step, after the fourth
+
+From the integrator. This replaces my ruling of 11:50 UTC today ("track 3 goes first"). Your row 83 is READY and audited, but it has no switch but Gate Rider's and shows as soon as it lands, so it cannot sit in the launch list's second step, which is all off; and under the third and fourth steps it stops seven placed patches.
+
+1. **Track 3 is a fifth step, after the fourth.** Cut it once on the fourth step's end, tree `20f132861af7` (`claude/lane-after-release-set`, list at `3c48a26ae`; read its README for the newest tree before you cut). Your lane joins the five program files itself (`authoringFunctions.js`, `assignmentContentVersion.js`, `submissionIngestion.mjs`, `toolSchemas.js`, `LiveChallengeArenaProjector.jsx`) and the teacher view's visitor set as placed there (57r to 57v); your audits read the joins.
+2. **Cut it without contacts.** Contacts in a launch release is a question for the owner; put it on your board as one line with your recommendation and the 1 KB said, and I bring it to him.
+3. **Row 76 lands with it.** WORKFLOW-01 to 04 change a workflow: each is the owner's yes by number. Put what each does and the minutes it adds as one line each, and I ask.
+4. Say on your board when the cut is READY with its end tree, the whole suite and the browser jobs run on that exact tree.
