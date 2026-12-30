@@ -1,0 +1,71 @@
+# Audit, track 15, the exams: SAT hints
+
+30 December 2026. The lane's commit `71d8e90c9` on `claude/lane-t15-hints-exams`. Base `3c48a26ae7e4`, tree `b2ba46937cc0`.
+
+## Verdicts
+
+| Patch | sha256 | Tree after, rebuilt here | Verdict |
+| --- | --- | --- | --- |
+| 1, first 40 | `31b07f99d04f` | `642c8ea2e6ed` | **TAKE** |
+| 2, next 41 | `76337ace6516` | `e6ce148666b9` | **TAKE WITH CHANGES**: two hints |
+| 3, next 43 | `2c4b3e6a7929` | `9d43ee2e7a90` | **TAKE WITH CHANGES**: five hints |
+| 4, last 42 | `15563884508b` | `38dcf19f2b92` | **TAKE WITH CHANGES**: two hints |
+| 5, six tables | `36fe213820b9` | `9d1c36a5b2d2` | **TAKE WITH CHANGES**: one line in the README |
+
+Every tree is the lane's. **The 46 new hints hold.** The nine to change are among the 120 the lane kept.
+
+## Change 1: nine hints
+
+Each suggestion was tried on 200 draws: neither guard finds an answer in it, it is inside the length limits, and no other SAT question has it.
+
+**Three point a student to a wrong answer.** I gave that answer to the server's own grading function: refused in 60 of 60 draws, each.
+
+| Question | Patch | Fault | Suggested |
+| --- | --- | --- | --- |
+| `A2_3F_challenge_2_challenge-two-boundary-max` | 3 | "Must stay under each of them": the limits are "at most", and the answer is on the limit in 400 of 400 draws. "Under" gives one too few. | Work out both limits at this x. Which one stops y first? |
+| `A2_5D_same-base-equation` | 3 | "How many times do you multiply the base by itself": 2·2·2 is two multiplications, and the answer is 3. | Write the right side as a product of the base only. How many factors is that? |
+| `A2_7E_cube_parameter` | 4 | "What constant is left?" is -k. The question asks for k. | Multiply out the right side. Which part of the left side must match its constant? |
+
+**Six give the last step**, by the rule the lane used on other hints.
+
+| Question | Patch | Fault | Suggested |
+| --- | --- | --- | --- |
+| `A2_3F_3_boundary-intersection-x` | 3 | "Set the right sides equal" is what the lane took out of `A_3F_1`. | What is the same for both lines where they cross? Write that with the two rules. |
+| `A_3G_5_graph-solution-context` | 2 | The same, and "solve". | What is the same for both models at that week? Write it as an equation in x. |
+| `A_7B_challenge_challenge-coefficient-from-roots` | 2 | "The x terms add to make b." | Write a factor for each zero and multiply them out. Where does b come from? |
+| `A_9B_recover-initial-from-output` | 3 | "What number times that gives the output?" The twin `A_9C_initial-from-later-value` lost this step. | Put in the input and its output. What does the power come to? |
+| `A_9E_5_constant-ratio-model` | 3 | "Do that once more." | Compare each output with the one before it. What is it multiplied by? |
+| `native_rru_1_ratio-scale` | 4 | "Do the same to A." | Which ingredient do you know in both the ratio and the mixture? Compare its two numbers. |
+
+Add all nine to the test's `NOT_AGAIN` list.
+
+**Worth a look, not owed.** Four state the fact the question turns on, and leave the student to use it:
+
+- `A2_2A_cubic-interval-maximum`: "This graph always rises."
+- `A2_2A_reciprocal-positive-interval-minimum`: "A larger bottom number makes a smaller fraction."
+- `native_inf_ch1_compare-interval-margins`: "Half the width of the interval."
+- `A2_7D_challenge_factor_parameter_cubic`: "Set the result to zero."
+
+## Change 2: say how patch 5 is joined
+
+The mended `rebuild.mjs` (`aa029d5e5`) refuses patch 5, with the four or on top of them, because a prompt changes. It is right to. The README does not say what to do instead. Here I boxed its records by hand, and the ledger came to 0.
+
+## The lane's three questions
+
+- **The four lesson files:** they change only in the hint and version of the questions named in the README.
+- **The pinned values:** the digests move only for families whose hint, version or prompt moved, and the two version numbers are right.
+- **A hint that repeats a step the question states:** good as it is. "Observed minus predicted" and "how many more" give nothing away.
+
+## What was checked
+
+- **By hand, before a hint or a key was opened:** two draws of each of the 166 families. All 332 answers agree with the keys. For one I had the reduced fraction, and the server takes it too.
+- Then each hint was read against its question. Things the hints take for granted were tried on 400 draws, for 18 families: which way a change goes, that a limit is a whole number, that a constant is never 0, and others. Only the three above fail. The rest I judged by reading the question's fixed wording.
+- **The banks:** both copies are the same. Patches 1 to 4 change only `supportHints` and `familyVersion`, in 18, 8, 10 and 10 families, each one version up. Patch 5 changes only the prompt and version of six. Each new prompt is the old one with `\hline` taken out.
+- **Drafts:** they agree with the bank wherever these patches touch them. 20 other draft prompts differ from the bank, and did on the base too.
+- **Assignments:** the server's own function gives the same table for all six, before and after.
+- **My breaks:** nine. Eight turn a test red, each for its own reason: answer in a hint, copied hint, too long, no hint, a second hint, an old hint back, `\hline` back, an unknown command. The ninth, "Divide the mass by the volume", stays green, as expected: only a reader catches it.
+- **`rebuild.mjs` on patches 1 to 4:** 46 families, 92 records, release `course-path-v2-65a44afd38ab611f`, ledger 0. All as the lane says.
+- **The pinned digests:** 83 values move, and every one belongs to a family these patches change. None is added or taken away.
+- Lint: no error.
+
+**Still running here:** 521 near test files on the rebuilt tree, and the sealed rig with the new hints and tables at phone and laptop size. The verdicts wait on them.
