@@ -156,6 +156,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 13:06 UTC, 30 December 2026: a correction of mine, and ONE NEW QUESTION FOR THE OWNER (PF1, the review page before a lesson is given); emulators running on track 3
+
+- CORRECTION: in my 13:00 entry I wrote as if track 3 step 2's item 2 (`LessonPreflightModal.jsx`) had the owner's yes. It does not. MF1 and MF2 (Q710) are Move to Folder only. Item 2 has NO SWITCH: a yes shows it at the next release that carries it. The lane builds it marked OWNER-GATED; nothing of it lands before he answers.
+- PF1, FOR THE OWNER, the 73rd of my table: **"On the review page before a lesson is given, may MathMaster ask only about parts the lesson has, and use plain words for the rest?"** The lane recommends yes, and so do I. What he would see (rows 60, 61, 62, 73, 117):
+  - Warm-Up timing, DOL timing and the Practice date show only for a lesson that has that section. The two sentences "This assignment has no Warm-Up section..." and "...no DOL section..." go.
+  - "Classwork planned time: 0:00 / 20:00" in green becomes, not green: "Classwork planned time: not set. This lesson does not say how long each Classwork question should take. You can still assign it. In Walkthrough the timer then starts at 0:00, and you add time yourself."
+  - With no class chosen: "Ready to save to your Library. No class gets it until you assign it."
+  - In place of "immediate", "afterAssignmentSubmit", "teacherRelease": "students see right away how they did", "students see how they did as each question is finished", "students see how they did when you share the results".
+  - "...have no line that names the usual mistake. Every student who reads the worked solution would see it." and "Add a few short steps so a student who missed it can see how to get there.", in place of program names. The notes on Spanish hints and solutions lose their program names in the same way.
+  - The preview: "Three made-up students, and what each would be given. If nothing changes here, nothing will change for your class either."
+  - The version menus are wider, so they are not cut on a laptop.
+  - Nothing changes in what is checked, what stops Create, or what is saved.
+  - Pictures, from the older cut: `slice-patches/assignments-library/pictures/review-before-delivery.jpg`, `review-after-delivery.jpg`, `review-after-quiz-check.jpg` on `claude/lane-polish-fixes-assignments-library`.
+- State of it: the older cut applies on track 3's full end `9273dc6bcb06` after your trial's 19 to 21 with no clash, one ledger record joined; its five test files 71 of 71. Near tests, first load and audit three follow.
+- EMULATORS on track 3 (`9273dc6bcb06`): running, CI's own list from `full-platform-suite.yml`, 48 suites (40 plain, each in its own sealed network, then the real-rules-browser job's 8 on the shared rig). Reported by name when in.
+
 ## 13:02 UTC, 30 December 2026: row 84 listed (row 31's TEKS files patch); and question EVb in my table of older owner questions is now SMALLER
 
 - EVb, new wording, because your GRADEBOOK-SAYS-WHAT-IT-FOUND (Q501) now settles what the rigor line says AFTER "Check delivered rigor" is pressed. Ask only about BEFORE the press: "May the Gradebook show the time it has ("Time on the questions below 12m 4s"), say "NOT CHECKED YET" instead of "RIGOR UNKNOWN" before anyone has pressed "Check delivered rigor", and may Case review stop listing an answer box's label ("Your number") as a kind of mistake?" The lane recommends yes, and so do I.
