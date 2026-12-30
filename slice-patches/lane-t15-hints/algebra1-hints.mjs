@@ -9,9 +9,14 @@
  *   node slice-patches/lane-t15-hints/algebra1-hints.mjs          writes them, and raises familyVersion by one
  *   node slice-patches/lane-t15-hints/algebra1-hints.mjs --list   prints before and after, for the auditor
  *
- * It stops if a family has moved on: the version it expects is the base's.
+ *   ... --root <checkout>      does it in another checkout. Use this where the patch clashes: PR-12 adds versions
+ *                              to eight of these families
+ *
+ * It stops if a hint it replaces is no longer the one that was read (algebra1-before-and-after.txt).
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export const NEW_HINTS = [
   ['2A_v2_bounded-range', 0, 'long', 'Put each endpoint of the domain into the rule. The two outputs are the ends of the range.'],
@@ -122,7 +127,8 @@ export const NEW_HINTS = [
   ['12C_v2_plot-discrete-arithmetic', 0, 'leak', 'Each point pairs a term number with its value. How does the value change from term to term?'],
 ];
 
-const root = new URL('../../', import.meta.url);
+const at = process.argv.indexOf('--root');
+const root = at === -1 ? new URL('../../', import.meta.url) : pathToFileURL(`${resolve(process.argv[at + 1])}/`);
 const drafts = readdirSync(new URL('drafts/fidelity-v2/algebra1/', root)).filter((name) => name.endsWith('.json')).map((name) => `drafts/fidelity-v2/algebra1/${name}`);
 const FILES = ['drafts/algebra1.json', 'seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json', 'functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json', ...drafts];
 export const changedFamilies = [...new Set(NEW_HINTS.map(([family]) => `mm_A_${family}`))];
@@ -138,6 +144,11 @@ if (process.argv[1]?.endsWith('algebra1-hints.mjs')) {
       console.log(`${family.id} [${version}] ${why}\n  now ${hintsNow(family, version).join(' || ')}\n  new ${hint}`);
     });
   } else {
+    const read = readFileSync(new URL('algebra1-before-and-after.txt', import.meta.url), 'utf8').split('\n').filter((line) => line.startsWith('  now ')).map((line) => line.slice(6));
+    NEW_HINTS.forEach(([name, version], index) => {
+      const now = hintsNow(bankNow.find((entry) => entry.id === `mm_A_${name}`), version).join(' || ');
+      if (now !== read[index]) throw new Error(`mm_A_${name} [${version}] now says "${now}", not what was read`);
+    });
     const before = new Map(bankNow.map((family) => [family.id, family.familyVersion]));
     FILES.forEach((file) => {
       const url = new URL(file, root);

@@ -8,8 +8,8 @@ Guide: [the one-page writer's guide](../../plans/2026-12-30-hints-writers-guide.
 
 | Patch, in `slice-patches/lane-t15-hints/` | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `1-HINTS-ALGEBRA-1-PATH` | `875451aa6618bc9a27cf19906de7f041ca8cd5099229143c9628c1443a12ab75` | `e0e6a530627c` | `1cac5b68139c` | with the auditor |
-| `2-HINTS-ALGEBRA-1-LESSON-3` | `15a1e6f88350206c290cc35ec302e2ec1b2fee59e7fb58de17b5d9d3ac36dbcb` | `1cac5b68139c` | `c57c2e39be4e` | with the auditor |
+| `1-HINTS-ALGEBRA-1-PATH` | `46d74f5f2a9e3402804949b923a20d143da630871b37b7751fad96360dfc05be` | `e0e6a530627c` | `7b44a2bc5bc5` | with the auditor |
+| `2-HINTS-ALGEBRA-1-LESSON-3` | `15a1e6f88350206c290cc35ec302e2ec1b2fee59e7fb58de17b5d9d3ac36dbcb` | `7b44a2bc5bc5` | `0b077f1b229a` | with the auditor |
 
 **The whole course was read, not a sample.** The first check flagged 37 of the 245 families, and all 37 have a new hint. I then read the other 208 by hand, every version: 48 (23%) needed one. 36 of those told the student the answer or the reason a box asks for, such as "Solid means include equality" where the student must correct > to ≥. Another 7 held a number that can equal the answer, and 5 did not help with a first move. This is my reading; the auditor has not judged it yet.
 
@@ -56,18 +56,19 @@ The repository has no lesson files for grades 6 to 8. These are the files here, 
 | Exams, one lane, last | 131 families. First the 14 flagged SAT families that allow three tries. The other 117 allow one try, so My Math Path never shows their hint; it can show in an assignment | the drafts and both bank copies of those four, a new test `pathHintsExams.test.mjs` |
 | Grades 6 to 8 | no new lane; the content fixes lane makes its last cut | its own |
 
-**Files every lane's change rebuilds:** both `PATH_BANK_COVERAGE_MANIFEST.json`, `functions-path-admin/release/coursePathReleaseV2.manifest.json`, `src/platform/path/pathReleaseManifest.generated.js`, their switch-ledger records, and `long-explanations.txt`. No lane edits them by hand. Whoever joins the patches runs the build again.
+**Built files: no lane's patch carries them.** One script, `rebuild.mjs`, writes them on any base (the guide, "What a patch leaves out"). Patch 1 was cut again to match. Its hints and tests did not change.
 
-**Order.** PR-11 and PR-12 on `claude/lane-content-fixes` change the Algebra banks too. An earlier cut of patch 1 was tried on top of them: only one switch-ledger record clashed, and no family is changed by both.
+**Order.** PR-11 and PR-12 on `claude/lane-content-fixes` change the Algebra banks too. **Corrected:** this page said no family is changed by both. That was true of an earlier cut. PR-12 adds a version to eight families of the final one, and patch 1 clashes there in one place. The README beside the patches gives the way round it, tried and passing.
 
 ## Run and not run
 
-Run on both patches together:
+Run on both patches together, with the rebuilt files:
 
 - The new test `pathHintsAlgebra1.test.mjs`, 6 of 6. It was red on the base before the hints changed. Of 11 breaks, 10 turn it red. The other removes one of two readers that overlap, and the second still finds the answer.
 - `hintsThatFit.test.mjs`, 11 of 11. Three of its counts moved, because six questions now have hints; putting the answer in a lesson hint turns its new test red.
 - `assignmentKeyExposureReport.test.mjs`: the first cut of patch 2 left one count red (questions with hints, up by three). The recut has the new count.
 - The switch ledger, in one step from the base: 0.
+- `rebuild.mjs`: on the base, on the base with PR-10 to PR-12, and against five planted faults, each of which stops it.
 - The writing check, and lint on the changed tests.
 - In the banks and drafts, only `supportHints` and `familyVersion` differ from the base.
 
