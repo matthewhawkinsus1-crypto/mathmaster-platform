@@ -46,9 +46,10 @@ an answer right.
 - **Broken on purpose:** 24 breaks, 24 seen by the tests.
 - **Whole unit suite:** 25,628 tests, 25,625 pass, 2 skipped (they need an emulator), 1 fail: `switchLedger.test.mjs`, the row the withdrawn
   cut lacked. It ran on the withdrawn tree `e3b166a97b8a`; the test passes on this one. **Tools tests:** 2,165, 0 fail.
-- **Browser jobs, switch off:** 3 of 5 green. `pass3-student-screens` and `pass3-student-screens-2` are red with timeouts, from a run in which this
-  lane's own builds had used up the memory. They are being run again alone; until then they are not counted either way.
-- **Not run yet:** the same five with the switch on, and the two emulator suites.
+- **Browser jobs:** the five that type into a set or a point box are green with the switch off (tree `335cb22daca2`) and with it on
+  (tree `2b5df6724d3b`, the same with the constant true). With it off, `pass3-student-screens` and `pass3-student-screens-2` were first
+  red with timeouts, in a run in which this lane's own builds had used up the memory; run again alone, both are green.
+- **Emulator suites, off and on:** `test:challenge-finish` 897 of 897, `test:callable-boundaries:emulator` 168 of 168, both times.
 - **Audit two:** TAKE for 01, 02 and 03 (its page, `85471d8659`), once the owner says yes and the runs still owed are green.
 - **Ledger** 0 in one step, `switchLedger.test.mjs` green on both trees. **Lint** 0.
 

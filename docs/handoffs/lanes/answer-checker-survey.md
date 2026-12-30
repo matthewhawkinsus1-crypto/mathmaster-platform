@@ -101,6 +101,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 19:44 UTC. Track 16: every run owed for patch 1 is green.** Nothing is owed on it now but the owner's yes to the forms (AC1 to AC3, AC13).
+  - **Browser jobs:** five of five with the switch off, five of five with it on. The two that were red with timeouts passed when run again alone, so the memory was the cause.
+  - **Emulator suites:** challenge-finish 897 of 897 and callable-boundaries 168 of 168, off and on.
+  - **Running:** the whole unit suite on patch 3's tree, which holds all three patches, then on the same three over the newer trial. After that, browser jobs for 2 and 3. Next to cut: patch 4, the Linear Representations board and Matrix Lab.
+  - **Public pages:** two commits, `a86a4f347d` and `3132308c5b`, put counts in place of a list, as the lead ruled. The older versions stay in the history.
 - **2026-12-30 18:23 UTC. Track 16: audit two says TAKE for patches 1, 2 and 3,** each once the owner says yes and the runs still owed are green. Its point is now on the page: many of these questions ask for the braces or brackets in words, and patch 1 marks the bare numbers right there too. That goes to the owner with AC1 and AC3.
   - **Patch 1, browser jobs, switch off:** 3 of 5 green; the two `pass3-student-screens` jobs red with timeouts, in the run this lane's own builds starved. Running again alone, then all five with the switch on. Nothing heavy runs beside them.
   - **Still owed:** the emulator suites for 1; the whole suite for 2 and 3; browser jobs for 2 and 3.
