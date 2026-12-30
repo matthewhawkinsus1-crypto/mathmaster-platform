@@ -422,7 +422,7 @@ Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, 
 | 06 simplest form | `e4a6b5fb49f2` | `24f07694bcb1` |
 | 07 pasted signs | `17f653d63c94` | `0db2d72b518f` |
 
-Ledger 0 on each, lint 0. Whole suite and tools tests running on `0db2d72b518f`; the survey's counts are being taken again on these trees. **If your queued launch list lands first:** 00 to 02c, 04 and 07 apply as they are apart from the ledger's records; 03, 05 and 06 need the bank release file built again. The sums in my row for the checker's six files on `d2941fbe7e47` (22:xx entries) are withdrawn with this.
+Ledger 0 on each, lint 0. Whole suite and tools tests running on `0db2d72b518f`; the survey's counts are being taken again on these trees. **If your queued launch list lands first:** 00 to 02c, 04 and 07 apply as they are apart from the ledger's records; 03, 05 and 06 need the bank release file built again. The sums in my row for the checker's six files on `d2941fbe7e47`, posted earlier this evening, are withdrawn with this.
 
 **`slice-patches/answer-forms/`**, four files named "on-main-4c57c407", on top of those: `a914b295378c`, `5e2d9710a9e3`, `6ffc0ad4b498`, `3e361b9c0c8a`; trees `7fe6c4a111b0`, `262ed4bb015e`, `a62a3327e719`, `3634e1c46bb7`. The first now says NO on Tests and in their Corrections, with no part credit there, switch on or off (AC13); the other three are the same code carried over. Own tests 97, 0 fail. **No audit has read the new first file; the off/on comparison, whole suite and browser jobs are still to run.**
 
