@@ -83,7 +83,7 @@ B and C start once A's switch and shared parts are pushed.
 - **A cost to weigh:** 30 students take 6.1 screens at 390 wide, against 5.1 for today's table that slides (7.4 against 5.9 at 360). ID, condition and activity are kept; the drawing sent with PH2 left them out.
 - **Broken on purpose:** 10 breaks in the code, 10 red in the unit test (made on the first cut; the same code and unit test); 6 in the stylesheet, 6 red in the browser check.
 - **Ledger** from the base in one step: 0. **Lint:** exit 0. **Fit:** applies unchanged on the line at `3c48a26ae` (tree `28b5a5d27770`), nothing run there; after the trial folder it stops at one import line of `vite.config.js`.
-- **The browser check is in no CI job yet:** that needs a line in `.github/`, which is asked for, not taken.
+- **The browser check is in no CI job until `WORKFLOW-TEACHER-PHONE-CHECK.patch` is placed** (sha256 `86f91e8cff32`, tree `9582aba007c4` after 01; one workflow file; for the integrator, by the lanes lead's word). 87 of 87 CI tests pass on it; the job itself is waiting to run on the rig.
 - **A slip, put right:** commit `d5e5f017e` of this branch took in two app files by mistake. The next commit put them back to the base. The branch holds pages and patches only.
 
 ## Run and not run

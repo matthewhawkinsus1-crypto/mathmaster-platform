@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 15:53:01 +0000
+Subject: [PATCH] Workflow only: the teacher's phone layout check runs in the
+ new teacher view's job
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ .github/workflows/student-teacher-journeys.yml | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 84a505066ac7c44dd58913cf1ab0cbd13ac0cf0e..3ac17237b7ba27e8dda8318a84e2579b215f2518 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -280,7 +280,9 @@ name: Student and Teacher Journeys
+ #                          tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+ #                          (it does what the classic view does), and
+ #                          plainDistrictWalk.mjs (a district with every
+-#                          optional feature off, every tab of both views)
++#                          optional feature off, every tab of both views), and
++#                          teacherPhoneLayoutJourneys.mjs (a phone's own
++#                          layout, on), on port 5298
+ #
+ # Pull requests that touch the app run the journeys (ci.yml calls this when a
+ # file in its area changes: scripts/lib/ciAreas.mjs). The throttled runs and
+@@ -1923,3 +1925,16 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/plainDistrictWalk.mjs
++      # A phone's own layout, on (TEACHER_PHONE_LAYOUT, off in the app): this harness has its own server.
++      - name: Start the teacher harness with a phone's own layout on
++        if: ${{ !cancelled() }}
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort >/tmp/teacher-phone-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5298/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-phone-harness.log; exit 1
++      - name: The Gradebook fits a phone, and is a table everywhere else
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs
+-- 
+2.43.0
+
