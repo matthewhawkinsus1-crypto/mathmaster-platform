@@ -1,0 +1,164 @@
+From bbc3e010ab1e92489ffa615d96093d503816a08d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 03:42:04 +0000
+Subject: [PATCH 1/2] The Library's chosen folder is told to a screen reader
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/library-folder-said.md              |  9 ++++
+ src/AssignmentLibraryBase.jsx                 |  3 ++
+ tests/platform/libraryFolderSaid.test.mjs     | 52 +++++++++++++++++++
+ 3 files changed, 64 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/library-folder-said.md
+ create mode 100644 tests/platform/libraryFolderSaid.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/library-folder-said.md b/docs/plans/switch-ledger/notes/library-folder-said.md
+new file mode 100644
+index 0000000000..8a854e76b1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/library-folder-said.md
+@@ -0,0 +1,9 @@
++# The Library's chosen folder is told to a screen reader (lane: polish fixes, assignments and Library)
++
++Box **a**, no switch: a screen reader hears one word more. Nothing changes to the eye.
++
++**What was wrong:** in the Library's folder list (All, Uncategorized, and each folder) the chosen one was told by colour and weight alone.
++
++**What changes:** the chosen one is marked as the current one (`aria-current`). The filters above the list say "pressed", because pressing one again turns it off; pressing a chosen folder again does not, so it is "current".
++
++Held by `tests/platform/libraryFolderSaid.test.mjs`.
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index b5eb3e3ba3..e89b9cefc3 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -94,6 +94,7 @@ function FolderRow({
+         ) : <span aria-hidden="true" style={{ width: 22, minHeight: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mm-text-muted)', fontFamily: 'Arial', fontSize: 'calc(13.3333 * var(--mm-px))', lineHeight: 'normal' }}>·</span>}
+         <button
+           type="button"
++          aria-current={active || undefined}
+           onClick={() => onSelect(path)}
+           style={{
+             flex: 1,
+@@ -352,6 +353,7 @@ export default function AssignmentLibrary({
+ 
+           <button
+             type="button"
++            aria-current={selectedFolder === '' || undefined}
+             onClick={() => setSelectedFolder('')}
+             style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 8px', marginBottom: '2px', border: 'none', borderRadius: '7px', background: selectedFolder === '' ? 'var(--mm-primary-soft)' : 'transparent', color: selectedFolder === '' ? 'var(--mm-primary-text)' : 'var(--mm-text)', fontWeight: selectedFolder === '' ? 800 : 600, fontSize: 'calc(13 * var(--mm-px))', cursor: 'pointer' }}
+           >
+@@ -359,6 +361,7 @@ export default function AssignmentLibrary({
+           </button>
+           <button
+             type="button"
++            aria-current={selectedFolder === UNCATEGORIZED || undefined}
+             onClick={() => setSelectedFolder(UNCATEGORIZED)}
+             onDragOver={(event) => { event.preventDefault(); setDragOverFolder(UNCATEGORIZED); }}
+             onDragLeave={() => setDragOverFolder(null)}
+diff --git a/tests/platform/libraryFolderSaid.test.mjs b/tests/platform/libraryFolderSaid.test.mjs
+new file mode 100644
+index 0000000000..e98d98562b
+--- /dev/null
++++ b/tests/platform/libraryFolderSaid.test.mjs
+@@ -0,0 +1,52 @@
++/*
++ * THE LIBRARY SAYS WHICH FOLDER IS CHOSEN.
++ *
++ * All, Uncategorized and each folder told the chosen one by colour and weight
++ * alone. One of them, and only one, is now marked as the current one.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Library;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Library = (await loader.ssrLoadModule('/src/AssignmentLibraryBase.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => (Array.isArray(node) ? node.map(textOf).join('') : node == null || typeof node === 'boolean' ? '' : typeof node === 'object' ? textOf(node.props?.children) : String(node));
++const FOLDERS = ['Algebra I', 'Algebra I/Module 1', 'Algebra II'];
++const open = () => mount(Library, {
++  assignments: [{ id: 'a1', title: 'One', folder: 'Algebra I', schemaVersion: 5 }, { id: 'a2', title: 'Two', folder: '', schemaVersion: 5 }],
++  folderPaths: FOLDERS, onNavigateToAssignments() {}, onAssignAssignment() {}, onMoveAssignment() {}, onCreateFolder() {}, onRenameFolder() {}, onDeleteFolder() {},
++  nowValue: Date.parse('2026-12-30T15:00:00.000Z'),
++});
++const listButton = (view, label) => findElement(view.output, (node) => node.type === 'button' && textOf(node).startsWith(`${label} (`));
++// A folder's own button, in its row as the Library draws it: a folder inside another is drawn by the one above it.
++const folderButton = (view, path) => {
++  const top = findElement(view.output, (node) => typeof node.type === 'function' && node.props.path === 'Algebra I');
++  const row = mount(top.type, { ...top.props, path }).output;
++  return findElement(row, (node) => node.type === 'button' && textOf(node) === path.split('/').at(-1));
++};
++const current = (view) => Object.fromEntries([
++  ...['All', 'Uncategorized'].map((label) => [label, listButton(view, label).props['aria-current']]),
++  ...FOLDERS.map((path) => [path, folderButton(view, path).props['aria-current']]),
++].filter(([, value]) => value !== undefined));
++
++test('the chosen folder, and no other, is the current one', () => {
++  const view = open();
++  assert.deepEqual(current(view), { All: true });
++  for (const path of FOLDERS) {
++    folderButton(view, path).props.onClick();
++    assert.deepEqual(current(view), { [path]: true });
++  }
++  listButton(view, 'Uncategorized').props.onClick();
++  assert.deepEqual(current(view), { Uncategorized: true });
++  listButton(view, 'All').props.onClick();
++  assert.deepEqual(current(view), { All: true });
++});
+-- 
+2.43.0
+
+
+From 5bfc99b7fe29d8ef1646319db7e1c1786c3b2ef5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 03:42:11 +0000
+Subject: [PATCH 2/2] Switch ledger: The Library's chosen folder is told to a
+ screen reader
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+index d68db98324..a1f47c30b7 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -1,13 +1,16 @@
+ [
++{"key":"055dd87dbc880bf3","at":"+84,11","box":"a","what":"The Library's chosen folder is marked as the current one for a screen reader; nothing changes to the eye (notes/library-folder-said.md) And: The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"0c9d546257d4f5a5","at":"+434","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"1d2f10fcbb487fb9","at":"+395","box":"a","what":"Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it; the owner's yes O49"},
+ {"key":"2d5b02ccd7e6c539","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"34d3f68cb57102d8","at":"+4,2","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
++{"key":"480a365cb289f545","at":"+97","box":"a","what":"The Library's chosen folder is marked as the current one for a screen reader; nothing changes to the eye (notes/library-folder-said.md)"},
+ {"key":"48248ae451d60b14","at":"+410","box":"a","what":"Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it; the owner's yes O49"},
+ {"key":"4da1a409a208010a","at":"+263,10","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
+ {"key":"580085c39bf9dbe4","at":"+231","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
+ {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"5a3a8bd19a6868b2","at":"+356","box":"a","what":"The Library's chosen folder is marked as the current one for a screen reader; nothing changes to the eye (notes/library-folder-said.md)"},
+ {"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"8405ea9ad6454dd8","at":"+22,3","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+ {"key":"89154a2fd686198c","at":"+437","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+@@ -17,8 +20,8 @@
+ {"key":"c344974c43905905","at":"+275","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
+ {"key":"cc1d7cd4c599a8d8","at":"+418","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"cd397275125d6c01","at":"+157,4","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+-{"key":"d2aec5cf048a5b8f","at":"+78,11","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"d491e603cbf4c0d0","at":"+366,2","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
++{"key":"d8e6962ba0150008","at":"+364","box":"a","what":"The Library's chosen folder is marked as the current one for a screen reader; nothing changes to the eye (notes/library-folder-said.md)"},
+ {"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"fc57eeb8d74fe3d3","at":"+418","box":"a","what":"Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it; the owner's yes O49"}
+ ]
+-- 
+2.43.0
+
