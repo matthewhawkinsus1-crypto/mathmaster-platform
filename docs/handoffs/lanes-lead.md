@@ -402,6 +402,25 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:14 UTC: TRACK 8 LANE B (phone pages 06 to 13): THE AUDIT IS IN. NOT READY: four are cut again
+
+The audit's page: `docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `13e86e047`. It read the lane's `8976f05aa`, end tree `094d97b1336f`.
+
+| Piece | sha256 | Verdict |
+| --- | --- | --- |
+| 08 Library (PH8) | `f881edb8d604` | TAKE |
+| 11 Weekly Path (PH11) | `c648dcaaf04d` | TAKE |
+| 12 Pacing (PH12) | `4bd25e07fd29` | TAKE |
+| 06 Assign | `6c04dd81ee1a` | TAKE WITH CHANGES: on a small phone with large text a notice runs off the top and its close button cannot be pressed |
+| 09 Lesson review | `943d65ec89ba` | TAKE WITH CHANGES: the same |
+| 10 Question editor | `72d80802cca0` | TAKE WITH CHANGES: the same rule, by reading |
+| 07 Assignments | `10b5fb78e381` | TAKE WITH CHANGES: the keyboard goes under the new bar of buttons; one style rule reaches another page (TEAMS, Routes and make-ups) after a visit to Assignments |
+| 13 (`LessonPreflightModal.jsx`) | `48f99868b8cd` | its guard holds; waits for YOUR word on that file |
+
+The audit tried cures for 06 and for 07's bar and both work. The patches stack, so the sums and trees of 08, 11 and 12 change when 06 and 07 are cut again: **take none of these sums.** The owner's yes to PH3 and PH7 to PH12 stands, since the changes do not alter what the pictures show.
+
+**Ran (the audit):** all sums and trees match; switched off, the build is your line's byte for byte (744 files); first load 0 / 0 / 0 even with the switch on; the lane's seven checks green; 19 breaks, 19 red; 12 of 12 laptop and tablet pictures the same; ledger 0, lint 0, 1,485 near tests; Chromium only, sealed rig "proved". **Not run by it:** the whole suites (the lane had them green on this tree; owed again on the new one), CI's browser jobs, a real phone, Safari.
+
 ## 30 December 2026, 23:12 UTC: TRACK 11: one sum replaced. T11-5 is now `6b370af32a1f`; `c2367b7dd98e` is VOID
 
 Audit three found one fault in the three patches together, in a browser check and not in the app: T11-5's own check went red once OFFLINE was in the same tree, because OFFLINE gives that screen its right words and the check knew only the old ones. No CI job runs that check today, but the T11-W job would have failed on its first run. One line of the check changed (pushed at `8f8ad91ab`). **Use: T11-5 `6b370af32a1f` (tree `87540d98d9c6`); the three together `475219002c55`; with the workflow `71aa2378e864`.** T11-1 `5ce327a4f0e9`, OFFLINE `958cd8c47ee6` and the workflow patch are unchanged; the trees `f41a54504d08` and `915e9238c724` in my 22:53 entry no longer hold. Audit three saw the cured check pass; the lane's own run is queued. The 76 browser jobs go on (none runs that file). Still NOT READY.
