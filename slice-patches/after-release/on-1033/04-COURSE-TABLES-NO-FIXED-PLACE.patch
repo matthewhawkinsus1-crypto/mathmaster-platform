@@ -1,0 +1,658 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+index 009dd76804..593689984e 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+@@ -64,7 +64,7 @@
+ {"key":"2c78b9c4e37da0ba","at":"+12549,14","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 8 questions rewritten and 17 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"304a94b8c94f65e4","at":"+8519","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 8 questions rewritten and 17 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"3456b6c471a382e3","at":"+8522,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 8 questions rewritten and 17 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"356e7c0af3eb6a12","at":"+9085","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
++{"key":"356e7c0af3eb6a12","at":"+3899","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"356e7c0af3eb6a12#2","at":"+9293","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+ {"key":"3a0a89a31f9d0260","at":"+864","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"3a0a89a31f9d0260#2","at":"+1296","box":"d","what":"a fix from the content review. No grader changes."},
+@@ -99,6 +99,7 @@
+ {"key":"6e83972579b75255","at":"+8565,19","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 8 questions rewritten and 17 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"70b53607e654de73","at":"+9305","box":"d","what":"mm_gen_6_6_7D_factor-gcf: the key no longer prints 1x, and the product is right in either order."},
+ {"key":"7878a3609348b1c2","at":"+12588,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 8 questions rewritten and 17 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"7ac7a0f3f1b278bb","at":"+3993,57","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"7cd02f199732d501","at":"+4144,5","box":"d","what":"mm_gen_6_6_4C_part-to-part-ratio: a ratio written a:b or a to b is right too."},
+ {"key":"82a04f05bf2fec31","at":"+3232,5","box":"d","what":"mm_gen_6_6_3E_decimal-product: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"88539f0c2ec9e0cc","at":"+8749,108","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 8 questions rewritten and 17 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+index e0debb17f4..23b3d565b0 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+@@ -2,6 +2,7 @@
+ {"key":"02683e0af2d0d309","at":"+6867","box":"d","what":"mm_gen_7_7_6I_closer-to-theory: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"030d8318c53b60df","at":"+13493","box":"d","what":"mm_gen_7_7_13E_compound-balance: a fix from the content review: plainer wording and tidy numbers; one key puts its brackets back, and no version shows two signs in a row. No grader changes."},
+ {"key":"03603906d72b07ef","at":"+14199","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"039806439d58ece8","at":"+11977,2","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"03e9512cb30d0b43","at":"+242","box":"d","what":"mm_gen_7_7_2_counterexample: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"052302090b7be1c5","at":"+11260","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"0c8f0d290a121c67","at":"+11195","box":"d","what":"mm_gen_7_7_11B_equation-true: a fix from the content review: explanations that match the question. No grader changes."},
+@@ -17,6 +18,7 @@
+ {"key":"1484b9ec2e432216","at":"+9927","box":"d","what":"mm_gen_7_7_10A_match-model: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"14b1e30647e121d0","at":"+7571","box":"d","what":"mm_gen_7_7_8A_formula-choice: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"174ab56a1fade5bd","at":"+559","box":"d","what":"mm_gen_7_7_3A_multiply-fraction-integer: the story now makes sense for every number it draws."},
++{"key":"1bcb166497f9b0e4","at":"+12039,5","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"1c338f37ceb11d2d","at":"+5210","box":"d","what":"mm_gen_7_7_6D_compare-probabilities: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"1d0cb1f49a07ce4a","at":"+9300,2","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"1dcad0dd31acc686","at":"+2372","box":"d","what":"mm_gen_7_7_4D_discount-price: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+@@ -26,6 +28,7 @@
+ {"key":"25355f919e2aaf13","at":"+13303,2","box":"d","what":"mm_gen_7_7_13A_compare-tax-rates: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"254a291e7370bb21","at":"+12741","box":"d","what":"mm_gen_7_7_12C_overlap-interpretation: everything the student needs to choose an answer is now in the prompt."},
+ {"key":"25e9bc03d641ce63","at":"+2479","box":"d","what":"mm_gen_7_7_4D_discount-then-tax: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
++{"key":"285227fe712e1388","at":"+11981,2","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"2b68050e079de7ef","at":"+13936","box":"d","what":"mm_gen_7_7_13F_sale-price: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"2badb648027df3ed","at":"+10785","box":"d","what":"mm_gen_7_7_10C_error-story: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"2cfed1ecf080eb8c","at":"+12654","box":"d","what":"mm_gen_7_7_12C_compare-sample-means: a fix from the content review: explanations that match the question. No grader changes."},
+@@ -58,11 +61,12 @@
+ {"key":"5036c133bc69a801","at":"+96","box":"d","what":"mm_gen_7_7_2_fraction-region: everything the student needs to choose an answer is now in the prompt."},
+ {"key":"520d699f52935d1f","at":"+8301","box":"d","what":"mm_gen_7_7_8C_formula-compare: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"54a541427ba5d33b","at":"+11383,86","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 8 questions rewritten and 17 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"56205c51e56e82d2","at":"+11973,2","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"5730804ddefd613b","at":"+11172","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"587adb40490965d6","at":"+11493","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"58e0702547e94d25","at":"+10129","box":"d","what":"mm_gen_7_7_10B_at-least-ray: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"5a3e3f4dbcc71667","at":"+9280","box":"d","what":"mm_gen_7_7_9C_decomposition-choice: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+-{"key":"5c703ccca9c3c34d","at":"+9261","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"5c703ccca9c3c34d","at":"+11937","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"5dbda4277099af3a","at":"+11023","box":"d","what":"mm_gen_7_7_11A_solve-at-least: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"5e537cca93427d94","at":"+444","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"5e537cca93427d94#10","at":"+3417","box":"d","what":"mm_gen_7_7_5B_compare-circles: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -258,6 +262,7 @@
+ {"key":"e95a7a0480f3e6c8","at":"+5044","box":"d","what":"mm_gen_7_7_6D_die-greater: the prompt says to write the probability as a fraction, the only form the key took to every place."},
+ {"key":"e9870dcdad43dfec","at":"+8309","box":"d","what":"mm_gen_7_7_8C_formula-compare: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"ea0a250bccb7ccef","at":"+9965","box":"d","what":"mm_gen_7_7_10A_reverse-total: a fix from the content review: tags match the standard asked. No grader changes."},
++{"key":"ed3d6062edc392ea","at":"+12030,5","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"ee08d8b10b32dfda","at":"+1420,2","box":"d","what":"mm_gen_7_7_4A_graph-point: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"ef5c97917fc0ee50","at":"+11521","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"f03f435df13e76b3","at":"+643,2","box":"d","what":"mm_gen_7_7_3A_divide-fractions: the story now makes sense for every number it draws."},
+diff --git a/docs/plans/switch-ledger/notes/course-tables-no-fixed-place.md b/docs/plans/switch-ledger/notes/course-tables-no-fixed-place.md
+new file mode 100644
+index 0000000000..e6685193bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/course-tables-no-fixed-place.md
+@@ -0,0 +1,12 @@
++# Two course questions: the boxes of COURSE-TABLES-NO-FIXED-PLACE
++
++Content only. Every hunk under `functions/seeds/` is box **(d), a fix**.
++
++- **Grade 6, 6.4B, which store costs less per item.** Store A was the cheaper one in every version. The question now has two versions, one for each store, drawn equally often.
++- **Grade 7, 7.11B, the candidate table.** The middle candidate was right in every version. The right one is now in any of the three rows, equally often, and the wrong two follow it.
++
++The words do not change; the numbers do. Each family version goes up by one. The family ids do not move, so stored evidence counts as before, and marks already given are not changed.
++
++**What holds it.** `tests/platform/pathTableQuestionsServeTheirTable.test.mjs` works out the right row from the printed numbers over 300 versions of each, and the list of questions with a fixed place now holds no course question.
++
++**Release note.** The course Path release id changes from `course-path-v2-65a44afd38ab611f` to `course-path-v2-e92b856a1bb2b5d6`, if nothing else changes a course bank first. It is written by `npm run release:path:build` into the committed manifest and into the website's own record of the release (`src/platform/path/pathReleaseManifest.generated.js`), so the website, the functions and the path-admin functions are all released before **Publish certified course Path release** is pressed. Against `65a44afd38ab611f` the publish compare reads: added 0, changed 2, unchanged 1,176, superseded 0.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index a1260999e1..817638f55c 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"1cd3eac6b8b047e5","at":"+20","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"6f61542d3bec367e","at":"+17","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+@@ -8,6 +9,7 @@
+ {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"d409bcb7feae72f1","at":"+13,2","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"d6298d8fe809f7c8","at":"+13,2","box":"c","what":"The Path release identity, written by npm run release:path:build because the bank changed (Q29, Q363, set E). Publishing it is a separate step."},
+ {"key":"e252cfab07642178","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
+ ]
+diff --git a/drafts/grade6.json b/drafts/grade6.json
+index cd79ae5ad6..98da0746b3 100644
+--- a/drafts/grade6.json
++++ b/drafts/grade6.json
+@@ -3892,7 +3892,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.4B:gen-compare-unit-rates",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -3986,7 +3986,63 @@
+             ]
+           ]
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "store-a-lower",
++          "dok": 2,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "store-b-lower",
++          "dok": 2,
++          "difficultyBand": 2,
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Choose the correct answer",
++              "inputProfile": "choice",
++              "expected": "b"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Compare unit rates, not totals.",
++            "reasoning": [
++              "Store A costs ${{aRate}}$ dollars per item.",
++              "Store B costs ${{bRate}}$ dollars per item."
++            ],
++            "answerSummary": "Store B"
++          },
++          "generator": {
++            "parameters": {
++              "aQty": {
++                "type": "int",
++                "min": 2,
++                "max": 8
++              },
++              "aRate": {
++                "type": "int",
++                "min": 9,
++                "max": 15
++              },
++              "bQty": {
++                "type": "int",
++                "min": 2,
++                "max": 8
++              },
++              "bRate": {
++                "type": "int",
++                "min": 2,
++                "max": 8
++              }
++            },
++            "derived": {
++              "aCost": "aQty*aRate",
++              "bCost": "bQty*bRate"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "id": "mm_gen_6_6_4B_missing-time",
+diff --git a/drafts/grade7.json b/drafts/grade7.json
+index 51a224d193..5e0e24559e 100644
+--- a/drafts/grade7.json
++++ b/drafts/grade7.json
+@@ -11934,7 +11934,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.11B:gen-candidate-table",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -11970,16 +11970,16 @@
+           ],
+           "rows": [
+             [
+-              "{{a}}",
+-              "${{m}}({{a}}){{b|signed}}$"
++              "{{r1}}",
++              "${{m}}({{r1}}){{b|signed}}$"
+             ],
+             [
+-              "{{v}}",
+-              "${{m}}({{v}}){{b|signed}}$"
++              "{{r2}}",
++              "${{m}}({{r2}}){{b|signed}}$"
+             ],
+             [
+-              "{{c}}",
+-              "${{m}}({{c}}){{b|signed}}$"
++              "{{r3}}",
++              "${{m}}({{r3}}){{b|signed}}$"
+             ]
+           ]
+         }
+@@ -12027,12 +12027,20 @@
+             "type": "int",
+             "min": 1,
+             "max": 5
++          },
++          "at": {
++            "type": "int",
++            "min": 0,
++            "max": 2
+           }
+         },
+         "derived": {
+           "rhs": "m*v+b",
+-          "a": "v-d",
+-          "c": "v+d"
++          "r1": "v-d*at",
++          "r2": "v-d*at+d",
++          "r3": "v-d*at+2*d",
++          "a": "v-d*at+d*((at+1)%3)",
++          "c": "v-d*at+d*((at+2)%3)"
+         }
+       }
+     },
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index f60a87e4a4..e03eb0dc19 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-65a44afd38ab611f",
+-  "contentHash": "65a44afd38ab611f17abf0622382ace868bfa134d51f820dfb00b665b1c49482",
++  "releaseId": "course-path-v2-e92b856a1bb2b5d6",
++  "contentHash": "e92b856a1bb2b5d63c07881b06b8a131f8ba83720423ff0f9389dff2dd0191c7",
+   "questionCount": 1178,
+   "courses": [
+     "grade6",
+@@ -24,14 +24,14 @@
+     {
+       "courseId": "grade6",
+       "file": "grade6_pathQuestionBank_seed.json",
+-      "sha256": "083f82f02bbd6b02362e6209f80b3b45213eff0527019ebf47400606c37be06f",
+-      "bytes": 485116
++      "sha256": "6fea8c7945be5281ed714f8b270892d62b900da94d5989accdb815b519438913",
++      "bytes": 486584
+     },
+     {
+       "courseId": "grade7",
+       "file": "grade7_pathQuestionBank_seed.json",
+-      "sha256": "720f1f95210565c5ab4a17c9978385d41df3121aaf62a70034158c0b2368a3f6",
+-      "bytes": 445869
++      "sha256": "0d81783fb3066274467ceb626581a84c0e1255d1e918d29a890056aac86f3ef4",
++      "bytes": 446092
+     },
+     {
+       "courseId": "grade8",
+@@ -4222,7 +4222,7 @@
+       "id": "mm_gen_6_6_4B_compare-unit-rates",
+       "familyId": "mathmaster:6.4B:gen-compare-unit-rates",
+       "courseId": "grade6",
+-      "contentHash": "91bd64bb3f3465ad71929cba17fea5b21ae48469821730bebfee8edbdf5050dc",
++      "contentHash": "10183fc809526c3987e239763d7dfca00639e58a32d5a8e6ab37036f0bbdef78",
+       "samples": 12
+     },
+     {
+@@ -5307,7 +5307,7 @@
+       "id": "mm_gen_7_7_11B_candidate-table",
+       "familyId": "mathmaster:7.11B:gen-candidate-table",
+       "courseId": "grade7",
+-      "contentHash": "44040a66c264aeb680ee01ee55942d14364ab2d7503066a86de1d8674d90dbb9",
++      "contentHash": "6f064ce4951d566ea46cc7d479dfe0f8b72a97bf9ee37da2d767c07e06cd4ad8",
+       "samples": 12
+     },
+     {
+@@ -8301,10 +8301,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-25T19:47:27.487Z",
++    "builtAt": "2026-12-30T02:46:46.429Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "2f2e932ce8b23daf699e3ea31d1b4e091c8b33c0",
+-    "nodeVersion": "v22.23.5",
+-    "certificationMs": 1154
++    "gitCommit": "12f70870e8b32820181d47872185fd6328d4e061",
++    "nodeVersion": "v22.24.0",
++    "certificationMs": 954
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index e6a66758c6..bd421b0b94 100644
+--- a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -3896,7 +3896,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.4B:gen-compare-unit-rates",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -3990,7 +3990,63 @@
+             ]
+           ]
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "store-a-lower",
++          "dok": 2,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "store-b-lower",
++          "dok": 2,
++          "difficultyBand": 2,
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Choose the correct answer",
++              "inputProfile": "choice",
++              "expected": "b"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Compare unit rates, not totals.",
++            "reasoning": [
++              "Store A costs ${{aRate}}$ dollars per item.",
++              "Store B costs ${{bRate}}$ dollars per item."
++            ],
++            "answerSummary": "Store B"
++          },
++          "generator": {
++            "parameters": {
++              "aQty": {
++                "type": "int",
++                "min": 2,
++                "max": 8
++              },
++              "aRate": {
++                "type": "int",
++                "min": 9,
++                "max": 15
++              },
++              "bQty": {
++                "type": "int",
++                "min": 2,
++                "max": 8
++              },
++              "bRate": {
++                "type": "int",
++                "min": 2,
++                "max": 8
++              }
++            },
++            "derived": {
++              "aCost": "aQty*aRate",
++              "bCost": "bQty*bRate"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "id": "mm_gen_6_6_4B_missing-time",
+diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index 4174cc6a36..336e6d07c7 100644
+--- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -11934,7 +11934,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.11B:gen-candidate-table",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -11970,16 +11970,16 @@
+           ],
+           "rows": [
+             [
+-              "{{a}}",
+-              "${{m}}({{a}}){{b|signed}}$"
++              "{{r1}}",
++              "${{m}}({{r1}}){{b|signed}}$"
+             ],
+             [
+-              "{{v}}",
+-              "${{m}}({{v}}){{b|signed}}$"
++              "{{r2}}",
++              "${{m}}({{r2}}){{b|signed}}$"
+             ],
+             [
+-              "{{c}}",
+-              "${{m}}({{c}}){{b|signed}}$"
++              "{{r3}}",
++              "${{m}}({{r3}}){{b|signed}}$"
+             ]
+           ]
+         }
+@@ -12027,12 +12027,20 @@
+             "type": "int",
+             "min": 1,
+             "max": 5
++          },
++          "at": {
++            "type": "int",
++            "min": 0,
++            "max": 2
+           }
+         },
+         "derived": {
+           "rhs": "m*v+b",
+-          "a": "v-d",
+-          "c": "v+d"
++          "r1": "v-d*at",
++          "r2": "v-d*at+d",
++          "r3": "v-d*at+2*d",
++          "a": "v-d*at+d*((at+1)%3)",
++          "c": "v-d*at+d*((at+2)%3)"
+         }
+       }
+     },
+diff --git a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index e6a66758c6..bd421b0b94 100644
+--- a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -3896,7 +3896,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.4B:gen-compare-unit-rates",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -3990,7 +3990,63 @@
+             ]
+           ]
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "store-a-lower",
++          "dok": 2,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "store-b-lower",
++          "dok": 2,
++          "difficultyBand": 2,
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Choose the correct answer",
++              "inputProfile": "choice",
++              "expected": "b"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Compare unit rates, not totals.",
++            "reasoning": [
++              "Store A costs ${{aRate}}$ dollars per item.",
++              "Store B costs ${{bRate}}$ dollars per item."
++            ],
++            "answerSummary": "Store B"
++          },
++          "generator": {
++            "parameters": {
++              "aQty": {
++                "type": "int",
++                "min": 2,
++                "max": 8
++              },
++              "aRate": {
++                "type": "int",
++                "min": 9,
++                "max": 15
++              },
++              "bQty": {
++                "type": "int",
++                "min": 2,
++                "max": 8
++              },
++              "bRate": {
++                "type": "int",
++                "min": 2,
++                "max": 8
++              }
++            },
++            "derived": {
++              "aCost": "aQty*aRate",
++              "bCost": "bQty*bRate"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "id": "mm_gen_6_6_4B_missing-time",
+diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index 4174cc6a36..336e6d07c7 100644
+--- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -11934,7 +11934,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.11B:gen-candidate-table",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -11970,16 +11970,16 @@
+           ],
+           "rows": [
+             [
+-              "{{a}}",
+-              "${{m}}({{a}}){{b|signed}}$"
++              "{{r1}}",
++              "${{m}}({{r1}}){{b|signed}}$"
+             ],
+             [
+-              "{{v}}",
+-              "${{m}}({{v}}){{b|signed}}$"
++              "{{r2}}",
++              "${{m}}({{r2}}){{b|signed}}$"
+             ],
+             [
+-              "{{c}}",
+-              "${{m}}({{c}}){{b|signed}}$"
++              "{{r3}}",
++              "${{m}}({{r3}}){{b|signed}}$"
+             ]
+           ]
+         }
+@@ -12027,12 +12027,20 @@
+             "type": "int",
+             "min": 1,
+             "max": 5
++          },
++          "at": {
++            "type": "int",
++            "min": 0,
++            "max": 2
+           }
+         },
+         "derived": {
+           "rhs": "m*v+b",
+-          "a": "v-d",
+-          "c": "v+d"
++          "r1": "v-d*at",
++          "r2": "v-d*at+d",
++          "r3": "v-d*at+2*d",
++          "a": "v-d*at+d*((at+1)%3)",
++          "c": "v-d*at+d*((at+2)%3)"
+         }
+       }
+     },
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 830887d816..9040e895a8 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-65a44afd38ab611f",
+-  contentHash: "65a44afd38ab611f17abf0622382ace868bfa134d51f820dfb00b665b1c49482",
++  releaseId: "course-path-v2-e92b856a1bb2b5d6",
++  contentHash: "e92b856a1bb2b5d63c07881b06b8a131f8ba83720423ff0f9389dff2dd0191c7",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1178,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":241,"grade7":218,"grade8":234,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-25T19:47:27.487Z",
++  builtAt: "2026-12-30T02:46:46.429Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/pathTableQuestionsServeTheirTable.test.mjs b/tests/platform/pathTableQuestionsServeTheirTable.test.mjs
+index 60063a2b9b..08532fdf44 100644
+--- a/tests/platform/pathTableQuestionsServeTheirTable.test.mjs
++++ b/tests/platform/pathTableQuestionsServeTheirTable.test.mjs
+@@ -102,7 +102,6 @@ const ASVAB_WITH_A_PLACE = [
+   'mm_asvab_mk_A_12E_rearrangement_that_keeps_the_constant_inside',
+   'mm_asvab_mk_A_2C_equation_that_is_the_same_line',
+ ];
+-const COURSE_WITH_A_PLACE = ['mm_gen_6_6_4B_compare-unit-rates', 'mm_gen_7_7_11B_candidate-table'];
+ 
+ test('no table points at the right choice: a new question with a fixed place turns this red, and no row is a safe guess', () => {
+   const fixed = new Map();
+@@ -116,7 +115,7 @@ test('no table points at the right choice: a new question with a fixed place tur
+       if (rows.size === 1 && !rows.has(null)) fixed.set(item.id, [...rows][0]);
+     }
+   }
+-  assert.deepEqual([...fixed.keys()].sort(), [...ASVAB_WITH_A_PLACE, ...COURSE_WITH_A_PLACE].sort());
++  assert.deepEqual([...fixed.keys()].sort(), ASVAB_WITH_A_PLACE);
+   const places = ASVAB_WITH_A_PLACE.map((id) => fixed.get(id));
+   assert.deepEqual([0, 1, 2, 3].map((row) => places.filter((place) => place === row).length), [3, 3, 3, 3], 'questions per row');
+ });
+@@ -137,3 +136,28 @@ test('the lines cross in each gap of the table, and the marked gap is the one th
+   }
+   assert.ok(Math.min(...Object.values(gaps)) >= 60, JSON.stringify(gaps));
+ });
++
++test('grade 6 unit rates and the grade 7 candidate table: every row is right about as often, and the marked one is right', () => {
++  const RIGHT = {
++    'mm_gen_6_6_4B_compare-unit-rates': (row, question) => Number(row[2]) / Number(row[1])
++      === Math.min(...authoredTable(question.stimulus).rows.map((entry) => Number(entry[2]) / Number(entry[1]))),
++    'mm_gen_7_7_11B_candidate-table': (row, question) => {
++      const [, m, b, rhs] = /^Use the candidate table for \$(\d+)x([+-] \d+)?=(-?\d+)\$\. Which candidate makes the equation true\?$/.exec(question.prompt);
++      return Number(m) * Number(row[0]) + Number((b || '0').replace(' ', '')) === Number(rhs);
++    },
++  };
++  for (const [id, isRight] of Object.entries(RIGHT)) {
++    const item = banks.flatMap(documentsOf).find((entry) => entry.id === id);
++    const places = new Map();
++    for (let seat = 0; seat < 300; seat += 1) {
++      const question = draw(item, `place-${seat}`);
++      const { rows } = authoredTable(question.stimulus);
++      const right = rows.flatMap((row, at) => (isRight(row, question) ? [at] : []));
++      assert.deepEqual(right, [rowOfTheKey(question)], `${id}: ${question.prompt} ${JSON.stringify(rows)}`);
++      places.set(right[0], (places.get(right[0]) || 0) + 1);
++      assert.ok(question.solutionReview.answerSummary.includes(rows[right[0]][0]), 'the solution names it');
++    }
++    const size = authoredTable(draw(item, 'place-0').stimulus).rows.length;
++    assert.ok(places.size === size && Math.min(...places.values()) >= 240 / size, `${id}: ${JSON.stringify([...places])}`);
++  }
++});

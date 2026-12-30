@@ -1,6 +1,6 @@
 # On pull request 1033's head `d0691f3778bc` (tree `79845c380fd0`)
 
-Two content patches, in this order. The second needs the first. **On main `98d633ee78cd`** (1033 merged, tree `7df50e3edc6e`) both apply: trees `4dbeb5f08be70542d7858263b488fe659a065e6d` after 01 and `016765cae1a333009d8899f340a67fbdb625b385` after both; the ledger is 0 and 2,715 nearby tests pass there.
+Four content patches, in this order; each needs the ones before it. 03 and 04 have their own part at the end. **On main `98d633ee78cd`** (1033 merged, tree `7df50e3edc6e`) both apply: trees `4dbeb5f08be70542d7858263b488fe659a065e6d` after 01 and `016765cae1a333009d8899f340a67fbdb625b385` after both; the ledger is 0 and 2,715 nearby tests pass there.
 
 **Audit seven:** TAKE both, 30 December. 02 was cut again on its advice (below).
 
@@ -41,10 +41,24 @@ Two content patches, in this order. The second needs the first. **On main `98d63
 - The rest are as that review solved them; they were not solved again here.
 - One question where a second choice can be argued: `mm_asvab_ar_7_10C_situation_for_a_two_step_equation` ("Which situation is described by 25x + 20 = 320?"). "A bill of $320 was cut by $20 and then split into $25 payments" gives the same equation. Reported, not changed.
 
-**Three tables already on main where the right choice has a fixed place.** Reported, not changed:
-
-- Grade 6, `mm_gen_6_6_4B_compare-unit-rates`: Store A is the cheaper one in every draw. A course question, so a mend needs a course release.
-- Grade 7, `mm_gen_7_7_11B_candidate-table`: the middle candidate of three is right in every draw. The same.
-- ASVAB, `mm_asvab_mk_A_3F_between_which_rows_the_lines_cross`: the lines cross in the middle gap of three in every draw read.
-
 **Open, does not hold 02:** within each of the twelve questions the right row stays in one place, so a student who meets the same question again could remember it. A table has no shuffle today.
+
+## 03 and 04 (asked for by the integrator, 30 December)
+
+| | sha256 | tree on main `98d633ee78cd` + the ones before |
+|---|---|---|
+| `03-ASVAB-ONE-RIGHT-CHOICE-ANYWHERE.patch` | `6bf4abcfb08dc01fad46968e81ae231f58df5eb9c660456282932350062c6fd2` | `1dc3a2343e14124c592a00123615742afc8ddf78` |
+| `04-COURSE-TABLES-NO-FIXED-PLACE.patch` | `5a2c368be3c7ce0ce38bc66cb8427ddd107515b1a11a7a216d77c604a17606d7` | `ffd465041ff5923eb30297c57ee690c7685369ab` |
+
+**What a student sees change**
+
+- **03, ASVAB 7.10C** (which situation is described by an equation): two choices fitted the equation and one was marked wrong. That one now says the bill "was raised by" the fee; it said "was cut by". This is the only wording that changes in the four patches, and the owner should see it.
+- **03, ASVAB A.3F** (between which values two lines cross): the crossing was always in the middle of the table. It is now in any of the three gaps, equally often.
+- **04, Grade 6 6.4B** (which store costs less per item): Store A was always the answer. Now either store, equally often.
+- **04, Grade 7 7.11B** (the candidate table): the middle value was always right. Now any of the three, equally often.
+
+**How they reach students.** 03: the functions package only, as 01 and 02. 04: a course Path release. Its id goes from `course-path-v2-65a44afd38ab611f` to `course-path-v2-e92b856a1bb2b5d6`; the manifest is rebuilt by `npm run release:path:build` and `release:path:verify` passes. The website, the functions and the path-admin functions are released, then an administrator presses **Publish certified course Path release**. The compare against `65a44afd38ab611f`: **added 0, changed 2, unchanged 1,176, superseded 0**. If production serves an older release, its own changes are counted too. If another patch changes a course bank first, the id must be built again.
+
+**First load.** 03: +0. 04 changes one generated website file, the release's name, to one of the same length: +0 bytes raw on sign-in, student Home and teacher Home; compressed +3, +35 and +40, because the names of the built files change with it. No code or text is added.
+
+**Checks.** Each patch's tests are red before it and green after. 3,505 nearby tests, 0 fail. Lint 0. The ledger from main is 0 with 01 to 03 and with all four; if 01 and 02 merge in an earlier pull request, 03 needs two boxes written again. **Whole suites and build on all four:** still running when this was pushed. CI was not run.
