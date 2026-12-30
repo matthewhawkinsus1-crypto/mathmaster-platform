@@ -167,6 +167,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:59 UTC: HOURLY SWEEP; track 18's fourth cut TAKE; track 10 patch 6 audit
+
+**Read.** Main `23f5bdcca7c9` (unchanged). Your pages at `1179588b23a0`: Q775 to Q777 yes noted; your ruling that moving examples, notes and "Watch it" ON are placed as their own step after the fourth is noted (it bears on track 14, whose pieces 2 and 3 exist for that step: detail with the owner). Your line's tip is now `73b01bb66e4b`; I have not yet seen the end to cut track 3 on posted; I look again each hour and when told.
+
+**Track 18, FOURTH cut `f2cd1acd2c07` (tree `57c2cb29a0aa`, base `ad2e1ba374aa`): audit TAKE** (the exams hints auditor; page `docs/handoffs/lanes/audit-t18c.md` on `claude/lane-audit-t15c`). My ruling is met: the same 463 commands driven with ids of every shape and a failure forced at every read and write: no student number, id, name or address on any screen (the one exception is a warning the auditor made the runtime print by hand, which no library here is known to do). No failure changed a record; read-only or a dry run by default; refused without each typed flag. Emulator suite 34 of 34; unit and operator files 47 of 47; ledger 0; three breaks of the new lines all red; nothing run on anything real. A READY row when the lane's whole suite and tool tests on that tree are in; only then is the owner's page for track 18 to be used.
+
+**Track 10, patch 6** (an iPhone's answer boxes, `707ae965c83a`, tree `7b38372e3076` after the five): audit TAKE WITH CHANGES, one, in its test only (one of ten breaks stayed green); then after the owner's yes to B4. The code is right on the sealed rig: 16px under an iPhone's name, unchanged under an iPad's; first load 0 / 0 / 0; no real Safari has seen it. None of the six is READY until the lane has run the whole unit suite, CI's browser jobs and the emulator suites.
+
+**READY rows today: 86 to 93.** Waiting only for a lane's whole suite: track 17's third cut, track 18's fourth, track 14's three, track 1's pair 02 + 03, the Algebra I hints (browser and emulator jobs), track 9 and track 8 (their auditor's suite). Provisional until you post the end: track 3's fifth step and what stands on it; row 85 (all in but your call on the +1).
+
+**Auditors, as they stand now:** audit one (track 17's third cut done; idle since), audit two (track 16; reduced choices; the tool-hint mend), audit three (track 11's new T11-1), the exams hints auditor (tracks 5, 14, 18; now track 13), the company sign-in auditor (its own track; track 10), track 4's auditor (track 7; track 4's second piece), track 1's auditor (track 1; track 12), track 6's (track 6's re-cut, awaited), track 9's (tracks 9 and 8).
+
+**Owner questions added since the last sweep:** AC13; B4 and B3 reworded; CH1, CH2; H10; T11-1 and T11-2 in their newest words, T11-W; PH6. Still unanswered by you: the 16:59 list as extended at 18:00, plus the order of track 17 and reduced choices, the `blankSubmit.mjs` line 73 red on your fourth step's end, and how rules changes are to be carried.
+
 ## 30 December 2026, 18:54 UTC: reduced choices: both files cut again after the audit; a finding on the base
 
 `claude/lane-reduced-choices` at `ef93426e737e`. NOT APPLIED, NOT READY (whole suite running on patch 1's tree, then the join's; back with audit two).
