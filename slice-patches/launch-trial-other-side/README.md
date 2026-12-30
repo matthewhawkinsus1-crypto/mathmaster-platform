@@ -43,6 +43,7 @@ Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc
 | `30-Ledger-joined-record-for-28` | `343b908d815509c257dbc05b80fa480866fd54f18bc2825d7d44485f584b1ee6` | `02221e7f2fed` | this lane's, records only | one record |
 | `31-REGRESSION-CALCULATOR-Y-COLUMN` | `3368213ac924bf213ac579040765fe90bae62dab53cb7778e7211f156370cf5e` | `7035e7465773` | demo school administrator lane 01, unchanged; the integrator's word; audit six TAKE (its page names trees, not sums: this file gives `f1df8339e5ce` on `7e54fc738`, as there) | nothing |
 | `32-SUPPORT-STATUS-LABEL` | `0811aa1ef24cde545a81de26dd38e8cdd539debf74c55e5e883ea6131a7df672` | `cf29e8ada983` | the same lane's 02, unchanged; the integrator's word; audit six TAKE (`db79e879d1e8`, as there) | nothing |
+| `33-THE-LAST-PLACES-FOLLOW-THE-DISTRICT` | `13cdbc315c31386911ef7e5a235a91db2060db645819d05e5176de6ffb7d4d33` | `88667b38bf42` | the re-cut of first day 05 to 07, unchanged; asks `SCREENS_FOLLOW_DISTRICT` only, off; Q705; audit three TAKE. Owed: that lane's ten browser jobs | nothing |
 
 18 does not go on the line without the records lane's second part (Q725).
 
@@ -62,7 +63,7 @@ Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc
 add bytes to the first loads, asked as Q737; its 9, 10 and two counts, Q738. Tried after 32: 1 to 8 join, with both sides kept in
 `TransformationsLab.jsx` (two imports) and its ledger record; tree `c965e90e0821`.
 
-**Left out:** first day 05 to 07 (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; they are cut again); track 3 (cut again after them);
+**Left out:** first day 05 to 07 as first cut (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; 33 replaces them); track 3 (cut again after 33);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
 the integrator's to place). Row 35's `6f25abf7efde` and `566ca184d98d` are on this line already.
 
