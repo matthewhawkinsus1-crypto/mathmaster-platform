@@ -1,0 +1,197 @@
+From 0fe324f9b44299f4bb412d95ab5e449c29566193 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:50:05 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 12: Pacing
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../notes/teacher-phone-assigning.md          |   4 +
+ .../teacher/phone/pacingPhone.css.json        |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   2 +-
+ src/components/teacher/phone/pacingPhone.css  |  14 +++
+ src/platform/teacher/phone/phoneLayouts.js    |   1 +
+ .../teacherPhonePacingJourneys.mjs            | 108 ++++++++++++++++++
+ 6 files changed, 131 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/pacingPhone.css.json
+ create mode 100644 src/components/teacher/phone/pacingPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhonePacingJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+index f22a96e76..214e78055 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+@@ -27,3 +27,7 @@ It fills the phone; a question's buttons, 21px high before, are two to a line an
+ ## Piece 6: Weekly Path
+ 
+ The table is one block a student, each number under the table's own heading; the settings are 44px. Held by `tests/browser/teacherWorkflow/teacherPhoneWeeklyPathJourneys.mjs`.
++
++## Piece 7: Pacing
++
++A skill's four actions are two even lines of 44px buttons under its name; the other boxes are 44px. Held by `tests/browser/teacherWorkflow/teacherPhonePacingJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/pacingPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/pacingPhone.css.json
+new file mode 100644
+index 000000000..7e4ea08d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/pacingPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0f3ab8e2decb9014","at":"+1,14 (added)","box":"b","what":"TEACHER-PHONE: Pacing's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index d3f3e1510..9791f4791 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"57df8c7781cb4e83","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"d7e9bdc1c7ce3720","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/src/components/teacher/phone/pacingPhone.css b/src/components/teacher/phone/pacingPhone.css
+new file mode 100644
+index 000000000..21125613d
+--- /dev/null
++++ b/src/components/teacher/phone/pacingPhone.css
+@@ -0,0 +1,14 @@
++/*
++ * PACING ON A PHONE: a skill's four actions as an even block of buttons a
++ * thumb can press, and boxes of a thumb's height. Loaded only behind
++ * TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same page, moved by this sheet
++ * alone.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Filter skills']) :is(button, select, input):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']) { min-height: 44px !important; box-sizing: border-box; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Filter skills']) button { min-width: 44px; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> input[aria-label='Filter skills']) > div { max-height: 65dvh !important; overscroll-behavior-y: auto; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> input[aria-label='Filter skills']) > div > div:has(> div > button) { gap: 8px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> input[aria-label='Filter skills']) > div > div > div:first-child { min-width: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> input[aria-label='Filter skills']) > div > div > div:has(> button) { flex: 1 1 100%; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(120 * var(--mm-px))), 1fr)); }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index 5bb7be541..3d863a6d9 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -13,6 +13,7 @@ export const PHONE_LAYOUTS = {
+   assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css')]),
+   library: () => import('../../../components/teacher/phone/libraryPhone.css'),
+   weeklyPath: () => import('../../../components/teacher/phone/weeklyPathPhone.css'),
++  pacing: () => import('../../../components/teacher/phone/pacingPhone.css'),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhonePacingJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhonePacingJourneys.mjs
+new file mode 100644
+index 000000000..83d30508c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhonePacingJourneys.mjs
+@@ -0,0 +1,108 @@
++// PACING ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08b-teacher-phone-assigning.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhonePacingJourneys.mjs
++//
++// At 390 and 360 wide: a skill's four actions are an even block of 44px buttons under its name; every other box and
++// button is 44px; the same words as on a laptop; an action still sets the skill, and set again clears it; the filter
++// still finds; no word is cut at 100 to 200% text. At 601 wide, on a laptop and in the usual view: as it was. Exit
++// code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++const openPacing = async (width, height, { view = 'new', colorScheme = 'light' } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  if (view === 'new') await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20_000);
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  if (view === 'new') {
++    await page.locator('nav[aria-label="Teacher places"] button[data-place="plan"]').first().evaluate((button) => button.click());
++    await page.locator('.tn-tabs').getByRole('button', { name: 'Pacing', exact: true }).click();
++  } else await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Curriculum Pacing"]').click();
++  const filter = page.getByRole('textbox', { name: 'Filter skills' });
++  await filter.waitFor({ timeout: 60_000 });
++  const panel = page.locator('div').filter({ has: page.locator(':scope > input[aria-label="Filter skills"]') }).last();
++  const skills = panel.locator(':scope > div > div:has(button)');
++  await skills.nth(5).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(900);
++  return { context, page, filter, panel, skills, root: panel.locator('..') };
++};
++const said = (root) => root.evaluate((node) => [node.textContent.replace(/\s+/g, ' ').trim(), ...[...node.querySelectorAll('button, input, select')].map((control) => control.getAttribute('aria-label') || control.textContent.trim())]);
++const asItWas = (skills) => skills.first().evaluate((skill) => getComputedStyle(skill.lastElementChild).display === 'flex' && getComputedStyle(skill.parentElement).maxHeight === '420px');
++const faults = (area) => area.evaluate((root) => {
++  const wide = document.documentElement.clientWidth;
++  const seen = (node) => node.checkVisibility() && node.getClientRects().length > 0;
++  const broken = []; const off = []; const over = [];
++  const text = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  while (text.nextNode()) {
++    const { data, parentElement } = text.currentNode;
++    if (!seen(parentElement) || parentElement.closest('option, .mm-sr-only, .tw-sr-only')) continue;
++    for (const word of data.matchAll(/[^\s-]+-?/g)) {
++      const range = document.createRange(); range.setStart(text.currentNode, word.index); range.setEnd(text.currentNode, word.index + word[0].length);
++      const lines = [...range.getClientRects()].filter((box) => box.width);
++      if (new Set(lines.map((box) => Math.round(box.top))).size > 1) broken.push(word[0]);
++      if (lines.some((box) => box.left < 0 || box.right > wide)) off.push(word[0]);
++    }
++  }
++  for (const control of root.querySelectorAll('button, input, select, summary')) if (seen(control)) { const box = control.getBoundingClientRect(); if (box.left < 0 || box.right > wide) off.push(control.textContent.trim() || control.type); }
++  for (const skill of root.querySelectorAll('div:has(> input[aria-label="Filter skills"]) > div > div')) {
++    const parts = [skill.firstElementChild, ...skill.querySelectorAll('button')].map((part) => part.getBoundingClientRect());
++    if (parts.some((a, i) => parts.slice(i + 1).some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) over.push(skill.textContent.slice(0, 20));
++  }
++  return { broken: [...new Set(broken)], off: [...new Set(off)], over, page: document.documentElement.scrollWidth - wide };
++});
++
++const laptop = await openPacing(1366, 768);
++const known = await said(laptop.root);
++check(await asItWas(laptop.skills), 'laptop: as it was');
++await laptop.context.close();
++
++const phone = async ([width, height, colorScheme]) => {
++  const { context, page, filter, panel, skills, root } = await openPacing(width, height, { colorScheme });
++  const shot = async (name, where) => { if (process.env.SHOTS) { await where?.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${process.env.SHOTS}/pacing-${width}-${name}.png` }); } };
++  await shot('top');
++  check(JSON.stringify(await said(root)) === JSON.stringify(known), `${width}: the same words, boxes and buttons, in the same order, as on a laptop`);
++  const small = await root.locator('button, select, input').evaluateAll((all) => all.filter((node) => node.checkVisibility() && (node.getBoundingClientRect().height < 44 || node.getBoundingClientRect().width < 44)).map((node) => node.getAttribute('aria-label') || node.textContent.slice(0, 20)));
++  check(!small.length, `${width}: every box and button is 44px or more`, [...new Set(small)].join().slice(0, 200));
++  const even = await skills.evaluateAll((all) => all.every((skill) => { const boxes = [...skill.querySelectorAll('button')].map((button) => button.getBoundingClientRect()); return boxes.every((box) => Math.abs(box.width - boxes[0].width) < 2) && new Set(boxes.map((box) => Math.round(box.top))).size === 2 && skill.firstElementChild.getBoundingClientRect().bottom <= boxes[0].top; }));
++  check(even, `${width}: a skill's four actions are two even lines under its name`);
++  for (const percent of [100, 150, 200]) {
++    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++    await page.waitForTimeout(250);
++    await shot(percent, panel);
++    const read = await faults(root);
++    check(!read.broken.length && !read.off.length && !read.over.length && read.page <= 0, `${width}: at ${percent}% text no word is cut and nothing lies over anything`, JSON.stringify(read).slice(0, 300));
++  }
++  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
++  const first = skills.first().getByRole('button', { name: 'Open now' });
++  await first.tap();
++  await page.waitForTimeout(500);
++  const set = await first.getAttribute('aria-pressed');
++  const counted = (await panel.innerText()).includes('1 active.');
++  await first.tap();
++  await page.waitForTimeout(500);
++  check(set === 'true' && counted && await first.getAttribute('aria-pressed') === 'false', `${width}: "Open now" sets the skill, and again clears it`);
++  await filter.fill('A.2B');
++  await page.waitForTimeout(300);
++  check(await skills.count() >= 1 && (await skills.allInnerTexts()).every((text) => text.includes('A.2B')), `${width}: the filter still finds`);
++  await page.getByRole('button', { name: /Show preview/ }).tap();
++  await page.getByRole('button', { name: /Hide preview/ }).waitFor();
++  const read = await faults(root);
++  check(!read.off.length && read.page <= 0, `${width}: the preview fits`, JSON.stringify(read).slice(0, 200));
++  await context.close();
++};
++await Promise.all([phone([390, 844, 'light']), phone([360, 740, 'dark'])]);
++const beside = async (width, height, view) => { const at = await openPacing(width, height, { view }); check(await asItWas(at.skills), `${width}, the ${view} view: as it was`); await at.context.close(); };
++await Promise.all([beside(601, 844, 'new'), beside(390, 844, 'usual')]);
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nPacing fits a phone.');
+-- 
+2.43.0
+

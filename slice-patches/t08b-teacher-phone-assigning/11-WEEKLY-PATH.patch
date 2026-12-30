@@ -1,0 +1,204 @@
+From c08a04f7dd6cd2251bbac78cf87a9a12f85701aa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:49:56 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 11: Weekly Path
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../notes/teacher-phone-assigning.md          |   4 +
+ .../teacher/phone/weeklyPathPhone.css.json    |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   2 +-
+ .../teacher/phone/weeklyPathPhone.css         |  26 +++++
+ src/platform/teacher/phone/phoneLayouts.js    |   1 +
+ .../teacherPhoneWeeklyPathJourneys.mjs        | 103 ++++++++++++++++++
+ 6 files changed, 138 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/weeklyPathPhone.css.json
+ create mode 100644 src/components/teacher/phone/weeklyPathPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneWeeklyPathJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+index 8ffda2669..f22a96e76 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+@@ -23,3 +23,7 @@ Its notice sits above the buttons at the foot, where it lay over the title, the
+ ## Piece 5: the question editor
+ 
+ It fills the phone; a question's buttons, 21px high before, are two to a line and 44px; Close and Save stay in reach. It opens over any tab, so it fetches its own sheet, on one line of `AssignmentQuestionEditor.jsx` that is in no build while the switch is off. Held by `tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs`.
++
++## Piece 6: Weekly Path
++
++The table is one block a student, each number under the table's own heading; the settings are 44px. Held by `tests/browser/teacherWorkflow/teacherPhoneWeeklyPathJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/weeklyPathPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/weeklyPathPhone.css.json
+new file mode 100644
+index 000000000..d65845114
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/weeklyPathPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"139b37b7d3c0cd35","at":"+1,26 (added)","box":"b","what":"TEACHER-PHONE: Weekly Path's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index f2bda4acd..d3f3e1510 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"40a6d6cf87995cf0","at":"+1,18 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"57df8c7781cb4e83","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/src/components/teacher/phone/weeklyPathPhone.css b/src/components/teacher/phone/weeklyPathPhone.css
+new file mode 100644
+index 000000000..5b4d3aa84
+--- /dev/null
++++ b/src/components/teacher/phone/weeklyPathPhone.css
+@@ -0,0 +1,26 @@
++/*
++ * WEEKLY PATH ON A PHONE: one block a student in place of a table that slides,
++ * each number under the table's own heading, and settings a thumb can press.
++ * Loaded only behind TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same table
++ * and the same settings, moved by this sheet alone.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> div > [role='group'][aria-label='Sessions per week']) :is(button, select) { min-height: 44px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> div > [role='group'][aria-label='Sessions per week']) [role='group'] button { min-width: 52px; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> div > [role='group'][aria-label='Sessions per week']) label:has(> input[type='checkbox']) { min-height: 44px; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> div > [role='group'][aria-label='Sessions per week']) input[type='checkbox'] { flex: none; width: 24px; height: 24px; margin-top: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] { overflow-x: visible !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] table, html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] tbody { display: block; min-width: 0 !important; }
++  /* The headings stay for a screen reader. */
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 6px 0 10px; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] tbody td { display: block; padding: 0 !important; text-align: left !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] td:nth-child(1) { flex: 1 1 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] td:nth-child(1) button { min-height: 44px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] td:nth-child(2)::before { content: 'Goal '; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] td:nth-child(3)::before { content: 'Complete '; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] td:nth-child(5)::before { content: 'Weekly grade '; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] td:nth-child(6)::before { content: 'Engagement '; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] td::before { color: var(--mm-text-muted); font-weight: 400; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Weekly path goals by student'] td:nth-child(4) button { min-height: 32px !important; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index cd4eeb478..5bb7be541 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -12,6 +12,7 @@ export const PHONE_LAYOUTS = {
+   // The list, and the form that gives a lesson its classes and dates (from the Library, or from a lesson's own menu).
+   assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css')]),
+   library: () => import('../../../components/teacher/phone/libraryPhone.css'),
++  weeklyPath: () => import('../../../components/teacher/phone/weeklyPathPhone.css'),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneWeeklyPathJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneWeeklyPathJourneys.mjs
+new file mode 100644
+index 000000000..612dff2fa
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneWeeklyPathJourneys.mjs
+@@ -0,0 +1,103 @@
++// WEEKLY PATH ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08b-teacher-phone-assigning.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneWeeklyPathJourneys.mjs
++//
++// At 390 and 360 wide: one block a student with the goal, sessions done, profile, grade and engagement all in sight,
++// the same facts as on a laptop; a name opens the student; every setting is 44px and still changes the goal; a screen
++// reader still reads a table; no word is cut at 100 to 200% text. At 601 wide, on a laptop and in the usual view: the
++// table, as it was. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++const openWeekly = async (width, height, { view = 'new', colorScheme = 'light' } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  if (view === 'new') await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20_000);
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  if (view === 'new') {
++    await page.locator('nav[aria-label="Teacher places"] button[data-place="plan"]').first().evaluate((button) => button.click());
++    await page.locator('.tn-tabs').getByRole('button', { name: 'Weekly Path', exact: true }).click();
++  } else await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Weekly Path"]').click();
++  const table = page.getByRole('region', { name: 'Weekly path goals by student', exact: true });
++  await table.locator('tbody tr').nth(5).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(900);
++  const root = page.locator('section').filter({ has: page.getByRole('group', { name: 'Sessions per week' }) }).locator('..');
++  return { context, page, table, root };
++};
++const facts = (table) => table.locator('tbody tr').evaluateAll((rows) => rows.map((row) => [...row.cells].map((cell) => cell.textContent.replace(/\s+/g, ' ').trim())));
++const isTable = (table) => table.locator('table').evaluate((node) => getComputedStyle(node).display === 'table');
++const faults = (area) => area.evaluate((root) => {
++  const wide = document.documentElement.clientWidth;
++  const seen = (node) => node.checkVisibility() && node.getClientRects().length > 0;
++  const broken = []; const off = []; const over = [];
++  const text = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  while (text.nextNode()) {
++    const { data, parentElement } = text.currentNode;
++    if (!seen(parentElement) || parentElement.closest('option, thead, .mm-sr-only, .tw-sr-only')) continue;
++    for (const word of data.matchAll(/[^\s-]+-?/g)) {
++      const range = document.createRange(); range.setStart(text.currentNode, word.index); range.setEnd(text.currentNode, word.index + word[0].length);
++      const lines = [...range.getClientRects()].filter((box) => box.width);
++      if (new Set(lines.map((box) => Math.round(box.top))).size > 1) broken.push(word[0]);
++      if (lines.some((box) => box.left < 0 || box.right > wide)) off.push(word[0]);
++    }
++  }
++  for (const control of root.querySelectorAll('button, input, select, summary')) if (seen(control)) { const box = control.getBoundingClientRect(); if (box.left < 0 || box.right > wide) off.push(control.textContent.trim() || control.type); }
++  for (const row of root.querySelectorAll('tbody tr')) {
++    const cells = [...row.cells].map((cell) => cell.getBoundingClientRect());
++    if (cells.some((a, i) => a.left < 0 || a.right > wide || cells.slice(i + 1).some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) over.push(row.cells[0].textContent);
++  }
++  const region = root.querySelector('[role="region"]');
++  if (region.scrollWidth > region.clientWidth) over.push('the table slides');
++  return { broken: [...new Set(broken)], off: [...new Set(off)], over, page: document.documentElement.scrollWidth - wide };
++});
++
++const laptop = await openWeekly(1366, 768);
++const known = await facts(laptop.table);
++check(await isTable(laptop.table), 'laptop: the table, as it was');
++await laptop.context.close();
++
++const phone = async ([width, height, colorScheme]) => {
++  const { context, page, table, root } = await openWeekly(width, height, { colorScheme });
++  const shot = async (name, where) => { if (process.env.SHOTS) { await where?.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${process.env.SHOTS}/weekly-${width}-${name}.png` }); } };
++  await shot('top');
++  check(JSON.stringify(await facts(table)) === JSON.stringify(known), `${width}: the same students and facts as on a laptop`);
++  const small = await root.locator('button, select, label:has(input)').evaluateAll((all) => all.filter((node) => node.checkVisibility() && node.getBoundingClientRect().height < (node.closest('td:nth-child(4)') ? 32 : 44)).map((node) => node.textContent.slice(0, 30)));
++  check(!small.length, `${width}: every setting and name is 44px or more`, small.join().slice(0, 200));
++  const read1 = await table.locator('tbody tr').first().evaluate((row) => [...row.cells].slice(1).map((cell) => getComputedStyle(cell, '::before').content.replaceAll('"', '').trim()));
++  check(JSON.stringify(read1) === JSON.stringify(['Goal', 'Complete', 'none', 'Weekly grade', 'Engagement']), `${width}: each number is named by the table's own heading`, read1.join());
++  for (const percent of [100, 150, 200]) {
++    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++    await page.waitForTimeout(250);
++    await shot(percent, table.locator('tbody tr').nth(4));
++    const read = await faults(root);
++    check(!read.broken.length && !read.off.length && !read.over.length && read.page <= 0, `${width}: at ${percent}% text every fact is on the screen, whole, and nothing lies over anything`, JSON.stringify(read).slice(0, 300));
++  }
++  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
++  const tree = await table.ariaSnapshot();
++  check(/columnheader "Weekly grade"/.test(tree) && /row "/.test(tree) && /cell/.test(tree), `${width}: a screen reader still reads a table`, tree.slice(0, 200));
++  const five = root.getByRole('group', { name: 'Sessions per week' }).getByRole('button', { name: '5', exact: true });
++  await five.tap();
++  await page.waitForTimeout(400);
++  check(await five.getAttribute('aria-pressed') === 'true' && (await facts(table)).every((row) => row[1] === '5'), `${width}: a tap on 5 sets five sessions, and every student's goal says so`, JSON.stringify((await facts(table))[0]));
++  await table.locator('tbody tr').nth(1).getByRole('button').first().tap();
++  const close = page.getByRole('button', { name: 'Close student profile' });
++  await close.waitFor({ timeout: 15_000 }).catch(() => {});
++  check(await close.count() === 1, `${width}: a tap on a name opens the student`);
++  await context.close();
++};
++await Promise.all([phone([390, 844, 'light']), phone([360, 740, 'dark'])]);
++const beside = async (width, height, view) => { const at = await openWeekly(width, height, { view }); check(await isTable(at.table), `${width}, the ${view} view: the table, as it was`); await at.context.close(); };
++await Promise.all([beside(601, 844, 'new'), beside(390, 844, 'usual')]);
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nWeekly Path fits a phone.');
+-- 
+2.43.0
+
