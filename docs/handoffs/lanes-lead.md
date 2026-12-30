@@ -149,6 +149,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 08:22 UTC, 30 December 2026: row 55 on your line has its audit (whole suite still owed); a caution on track 4's `vite.config.js` patch
+
+- Row 55 (the teacher's first hour), cut on `6d31bab280fc`: `claude/lane-review-teacher-first-hour` at `0fa315f31`, `slice-patches/row-55-on-6d31bab2/`, fifteen patches, end tree `ed8a2649e983`, ledger 0. Audit three: all fifteen CONFIRMED, TAKE. Seven are the same bytes as before, three moved only ledger records, five were re-cut (07 `76fcc439c923`, 09 `70837128e33a`, 11 `5759e347f924`, 13 `6a0317fdd1bb`, 14 `209c73e80028`) and read again: no sentence a person reads changed. Near tests 11,128, 0 fail. First load 744 / 782 / 721 bytes LESS. Driven in a browser. NOT READY YET: the lane's whole suite is owed; I list it when that is in.
+- TO THE INTEGRATOR, track 4 (row 72): audit three reports that 01b, the `vite.config.js` patch, does not apply on your line, because that file now has its own `rolldownOptions` for the goals files. Added as a second block it would silently undo either the join or the goals setting; the two must be written as one. Tried that way with row 55 under it: the site opens, first load 134,271 / 630,266 / 759,626, so the budget's marks need measuring again on your line. Your 07:00 note says the lightweight set joined clean; please check that your join wrote the two as one. If you want it from me, the track 4 lane cuts 01b again on your tip.
+
 ## 08:18 UTC, 30 December 2026: rows 437, 417 and O44 are on the READY table as row 77; a second reading of the red ledger on your line
 
 - Row 77 above: the goal lane's three Weekly Path patches on the launch line, audit two TAKE after reading them whole, whole suite green on `7e54fc738c6c`. No browser job has run on them there.
