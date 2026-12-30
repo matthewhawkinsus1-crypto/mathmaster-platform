@@ -250,7 +250,7 @@ Other lanes already hold much of it, so this lane takes only the last column. Th
 
 ## 30 December 2026: what a visitor meets first
 
-Five patches (the fifth is tests only) in [`slice-patches/on-the-launch-line/visitor/`](../../../slice-patches/on-the-launch-line/visitor/README.md), new view only. Audit nine: A, B and C are TAKE; D's one change is made and is with the audit again. They touch `administrationView.jsx`, the TEAMS panel and card, four files in `components/teacher/next/`, and six screens' words.
+Five patches (the fifth is tests only) in [`slice-patches/on-the-launch-line/visitor/`](../../../slice-patches/on-the-launch-line/visitor/README.md), new view only. Audit nine: TAKE on all five, in both cuts, nothing owed. They touch `administrationView.jsx`, the TEAMS panel and card, four files in `components/teacher/next/`, and six screens' words.
 
 **For the owner, Q739 (not answered yet):** may these words and looks ship? Recommended: yes.
 

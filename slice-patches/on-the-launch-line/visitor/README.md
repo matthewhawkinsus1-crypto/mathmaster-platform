@@ -2,7 +2,7 @@
 
 **Every one waits for the owner's yes, Q739.** A to D show only in the new teacher view; E is tests only. The classic view is the same.
 
-**Audit nine:** A, B and C are TAKE, in both cuts. D was TAKE WITH CHANGES: in a Windows contrast theme its chosen tab lost its fill. D is mended here, and E adds the two checks the audit suggested for C. The audit has not read this D or E yet.
+**Audit nine:** TAKE on all five, in both cuts, nothing owed. D had one change on the way: in a Windows contrast theme its chosen tab lost its fill. E adds the two checks the audit suggested for C.
 
 Cut on the launch line with the other side's list: commit `6d31bab28`, then `launch-trial-other-side/` 01 to 32 without `pair-off-the-line/` and without 18b, which joined the list later, tree `cf29e8ada983`. Apply in order. Checksums are in `SHA256SUMS`.
 
