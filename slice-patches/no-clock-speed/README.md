@@ -21,5 +21,6 @@
 - Three server tests were added: No clock pays nothing for speed; a game with a pace still pays; a No clock game made before the rule still pays. Taking out either half of the lobby rule turns one of them red.
 - One unit test was added. No test name was changed or removed. Two source tests were restated for the new setup lines.
 - Live Challenge server tests: 205 of 205. Related platform tests: 3,155 of 3,155. The setup and the No clock game were played in a browser with no findings, and nothing outside this machine was asked. The ledger passes from `c501c212b`.
+- On the after-release lane's trial list, after its 60 (tree `374de85ae3c2`), this same file applies unchanged with `git apply --index` and gives tree `734cb53f94aa`. There the 3,201 related platform tests and 32 server tests of the pace, scoring and clock pass, and the ledger passes from that list's base.
 - First load: no bytes more as built. Zipped, sign-in 2 more, student Home 8 and teacher Home 20.
 - Not run: the whole platform suite on this patch.
