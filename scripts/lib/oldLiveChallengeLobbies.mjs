@@ -105,13 +105,14 @@ async function* roomPages(db, pageSize) {
   }
 }
 
-/** READS ONLY. { read, ended, recent, old: [{ id, madeMs, lastMs, state, kind, joined, invited, why }] }, oldest first. */
+/** READS ONLY. { read, ended, recent, lobbyOrRunning, old: [{ id, madeMs, lastMs, state, kind, joined, invited, why }] }, oldest first. */
 export const findOldLobbies = async ({ db, nowMs = Date.now(), pageSize = DEFAULT_PAGE_SIZE }) => {
-  const found = { read: 0, ended: 0, recent: 0, old: [] };
+  const found = { read: 0, ended: 0, recent: 0, lobbyOrRunning: 0, old: [] };
   for await (const docs of roomPages(db, pageSize)) {
     found.read += docs.length;
     const open = docs.filter((doc) => !ENDED.has(doc.data().status));
     found.ended += docs.length - open.length;
+    found.lobbyOrRunning += open.filter((doc) => OPEN.has(doc.data().status)).length;
     if (!open.length) continue;
     const privateRefs = open.map((doc) => db.collection('liveChallengePrivate').doc(doc.id));
     const halves = await db.getAll(...privateRefs, { fieldMask: [...PRIVATE_FIELDS] });
@@ -172,6 +173,8 @@ export const reportLines = (found, nowMs) => {
     `TOTAL OLD RECORDS LEFT OPEN: ${found.old.length}`,
     `  never started: ${of('lobby')} · started, never finished: ${of('running')} · a state the app does not know: ${of('unknown')}`,
     `Not listed: ${found.recent} open and used in the last 12 hours · ${found.ended} that ended`,
+    // The number scripts/lib/maintenanceMode.mjs finds: it asks for these two states, whatever their age.
+    `Every record in lobby or running, old or not: ${found.lobbyOrRunning} (the maintenance check counts these)`,
     `Live Challenge records read: ${found.read}`,
   );
   return lines;

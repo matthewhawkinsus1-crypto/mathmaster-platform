@@ -48,11 +48,16 @@ test('why it is still open, the state in words, and never the stored text', () =
   assert.equal(stateWords({ status: 'running', currentRound: 0 }), 'started, never finished: round 1');
   assert.equal(stateWords({ status: 'A Name' }), 'a state the app does not know');
   const entry = { id: 'a name @ somewhere\n', madeMs: NOW, lastMs: NOW, kind: 'lobby', state: 's', joined: 0, invited: 0, why: 'w' };
-  assert.doesNotMatch(reportLines({ read: 1, ended: 0, recent: 0, old: [entry] }, NOW).join('\n'), /a name/);
+  assert.doesNotMatch(reportLines({ read: 1, ended: 0, recent: 0, lobbyOrRunning: 0, old: [entry] }, NOW).join('\n'), /a name/);
+});
+
+test('the count to compare with the maintenance check is of the states that check asks for', () => {
+  const source = readFileSync(new URL('../../scripts/lib/maintenanceMode.mjs', import.meta.url), 'utf8');
+  assert.match(source, /collection\('liveChallengeRooms'\)\.where\('status', 'in', \['lobby', 'running'\]\)/);
 });
 
 test('none at all is said plainly', () => {
-  assert.equal(reportLines({ read: 0, ended: 0, recent: 0, old: [] }, NOW)[0], 'TOTAL OLD RECORDS LEFT OPEN: 0');
+  assert.equal(reportLines({ read: 0, ended: 0, recent: 0, lobbyOrRunning: 0, old: [] }, NOW)[0], 'TOTAL OLD RECORDS LEFT OPEN: 0');
 });
 
 test('it can only read: a database with nothing but the reads it names is enough, and only the named fields are asked for', async () => {

@@ -240,6 +240,10 @@ test('the command lists exactly the old records, says nothing private, and leave
   assert.match(stdout, new RegExp(`^TOTAL OLD RECORDS LEFT OPEN: ${count}$`, 'm'));
   assert.match(stdout, /never started: 7 · started, never finished: 4 · a state the app does not know: 2$/m);
   assert.match(stdout, new RegExp(`^Not listed: ${RECENT} open and used in the last 12 hours · ${ENDED} that ended$`, 'm'));
+  // The maintenance check's own question, asked of the same database (scripts/lib/maintenanceMode.mjs, readFacts).
+  const asked = (await db.collection('liveChallengeRooms').where('status', 'in', ['lobby', 'running']).select('status').get()).size;
+  assert.equal(asked, 15, 'the 13 less the two in no state the app knows, and the 4 in use');
+  assert.match(stdout, new RegExp(`^Every record in lobby or running, old or not: ${asked} \\(`, 'm'));
   assert.match(stdout, new RegExp(`^Live Challenge records read: ${count + RECENT + ENDED}$`, 'm'));
   assert.match(stdout, /1\. OldRunningNoRoundState\n {3}Age: +130 days /, 'the oldest first, with its age');
   assert.match(stdout, /OldBy13Hours\n {3}Age: +13 hours /);

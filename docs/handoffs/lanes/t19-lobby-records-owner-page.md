@@ -34,6 +34,7 @@ First a line saying it is on the LIVE project, then one block for each record, o
 TOTAL OLD RECORDS LEFT OPEN: 1
   never started: 1 · started, never finished: 0 · a state the app does not know: 0
 Not listed: 0 open and used in the last 12 hours · 41 that ended
+Every record in lobby or running, old or not: 1 (the maintenance check counts these)
 Live Challenge records read: 42
 ```
 
