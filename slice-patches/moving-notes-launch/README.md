@@ -174,7 +174,9 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 **`ALL-THREE-ON` must not go on without `03`.** Without it, watching from Notes on a question would not be marked as help, against the owner's yes to Q726. It is now cut on top of 03 and does not apply below it. It leaves "who finished the notes" off. Before it goes on: a whole run on its tree, and `tests/browser/notesWatchIt.mjs`, which alone holds two of the ways the mark could be lost.
 
 **Whole suites: `03`, which holds 01 and 02, is clean** on the tree in the table: 25,446 passed, 0 failed, 2 skipped (they need the emulators, and are skipped without them); tools 2,165 of 2,165. Audit four: take 01, 02 and 03, nothing owed. **These three can be placed.**
-Audit four also takes `04` and `ALL-THREE-ON`, each once its own whole run is clean. Both are running now. `MOVING-ON`, `NOTES-ON` and `BOTH-ON` have had no whole run.
+**`04` is clean** on the tree in the table: 25,459 passed, 0 failed, 2 skipped (the same two); tools 2,165 of 2,165. Audit four's TAKE waited only on this. **It can be placed, after 03.**
+**`ALL-THREE-ON` is clean** on the tree in the table: 25,447 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. Audit four's TAKE on it still waits for the owner's yes to turn things on. **It does not go on before that.** Its whole run was on 03, without 04.
+`MOVING-ON`, `NOTES-ON` and `BOTH-ON` have had no whole run.
 
 ## For the owner: seven choices
 
