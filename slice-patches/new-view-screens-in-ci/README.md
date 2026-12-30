@@ -60,3 +60,5 @@ second checkout and install.
   runs; at night only; its failure swallowed (`|| true`); run twice.
 - Not run: the workflow itself; the whole platform suite; main (this is cut
   for the launch line).
+
+**Audit eleven: TAKE** (30 December, its round 133). On the tip it got the same tree; the step runs and can fail the job (a fault in the program made it red); 11 steps to 12, none gone or moved. It did not check the tree after 02 to 45.
