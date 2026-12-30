@@ -1,6 +1,6 @@
 # Track 12: a low-memory Chromebook. Status
 
-As of 2026-12-30 21:20 UTC. Lane `claude/lane-review-student-chromebook-day`; auditor: track 12's own. Base `225bf1b91d64`, tree `73912a073639` (the tip has moved to `78bd469b42b6`; the patches apply there too).
+As of 2026-12-30 23:20 UTC. Lane `claude/lane-review-student-chromebook-day`; auditor: track 12's own. Base `225bf1b91d64`, tree `73912a073639` (the tip has moved to `78bd469b42b6`; the patches apply there too).
 
 **Step 1 is done. Step 2: five patches cut for four of the five heaviest screens. The auditor says TAKE for all five and for the two over the trial; the browser jobs are still running, so not READY.** A sixth file, a test only, came out of the audit: TAKE as well. They are in `slice-patches/low-memory-chromebook/`; its README has the trees, the before and after, and what was not measured. No owner question yet.
 
@@ -47,5 +47,5 @@ The middle run, then the lowest and highest. Times with the CPU slowed 6 times. 
 | Lint | exit 0 |
 | First load | 0 / -110 / -99 on the base; 0 / -21 / -30 over the trial |
 | Whole unit suite | `tests/platform` exit 0: 25,591 passed, 0 failed, 2 skipped (they need the database emulator). `tests/tools` exit 0: 2,165 passed |
-| CI's browser jobs for these files | 60 of 84 chosen: 14 passed, 0 red, 46 to go; the other 24 not run, named in the README |
+| CI's browser jobs for these files | 60 of 84 chosen: 26 passed, 0 red, 34 to go; the other 24 not run, named in the README |
 | Emulator suites | not run; none of these files is server code |
