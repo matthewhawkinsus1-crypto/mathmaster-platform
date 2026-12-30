@@ -66,3 +66,4 @@ It also applies after 33b, and with it in place 33b to 45 all apply. Four files,
 - **The new test:** 10 deliberate breaks, each red. **Near tests:** 3,013 in 231 files, 0 fail, none skipped.
 - **Ledger** from `9c9f13f819e7` in one step: exit 0.
 - **Not run:** the whole unit suite and the browser jobs, on this small patch.
+- **Audit three: TAKE** (30 December; its page at `5aeddfe870` on `claude/lane-audit-three`). It downloaded the ZIP from the screen with the switch on, in both kinds of district. It did not rebuild the second base.
