@@ -28,7 +28,7 @@
 
 Every file's sha256 is in `SHA256SUMS`. Applied from these files on the base in a second checkout: the same trees.
 
-**The numbers are the old ones.** Not here: `0092` and `SERVER-22` (the "Practice" spelling already on the launch line replaces them), `0023` and `0082` (ledger records only, nothing left in them). New: `0052-0-VITE-THREE-SETTINGS`, before `0052`. The first-hour lane's button cure `052182002c60` is **`0028`**, the same lines outside `docs/`.
+**The numbers are the old ones.** Not here: `0092` and `SERVER-22` (the "Practice" spelling already on the launch line replaces them), `0082` (one ledger record, nothing left in it). New: `0052-0-VITE-THREE-SETTINGS`, before `0052`. The first-hour lane's button cure `052182002c60` is **`0028`**, the same lines outside `docs/`.
 
 ## On the launch line's next tip, `b094128cc41ddaa4e7ce5a157c98f63900fef60c`
 
@@ -62,5 +62,6 @@ Compared by program, file by file. All the others only joined, and their ledger 
 - **Ledger** from `9c9f13f819e7` in one step: exit 0 on the base and on the full end.
 - **First load** (`measure.mjs`; sign-in / student Home / teacher Home, gzip bytes): base 133,888 / 629,883 / 759,236; website end 133,888 / 629,772 / 757,220, **0 / -111 / -2,016**; full end 133,888 / 629,772 / 757,219. Without the vite file the website end is 13 and 33 bytes heavier.
 - **The line's own test files**, 107 of `tests/platform` and `tests/tools`, on the full end: 1,017 of 1,017.
+- **Audits, 30 December.** Audit two, 09:11 UTC: `0060` to `0081` CONFIRMED on both bases. Audit one, 09:23 UTC: row 59's part TAKE; `SERVER-06` to `21` CONFIRMED; the other rows and step 2 CONFIRMED UNCHANGED. Waiting: the student-screen polish audit, and audit three on step 2.
 - **Running on the full end:** lint, `tests/tools`, the whole unit suite; then browser jobs.
 - **Not run on this end:** the emulator suites; `check-first-load-budget`; the switches-off build against its base.

@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-30, 09:23 UTC: two audits are in
+
+**Audit two, 09:11 UTC, in full:** "Row 39's part of track 3 on the launch line (0060 to 0081): CONFIRMED on both bases, trees 80f37357a33b and 62c1d3e4ce2e, full ends 03906f8da25b and 828eee887aad, all equal to yours. No source, test or note line differs from the cut I took; ledger 0 from 9c9f13f819e7; near tests 3,197 pass, 0 fail. I did not run a browser, first load or the whole suite on this base: those are yours. The new lines in 0026, 0052, 0053, 0056 and the workflow file are audit one's. In full on my page at c5c92ec25c."
+
+**Audit one, 09:23 UTC, in full:** "AUDIT ONE, on e0056f813d, track-sleek-look-on-launch-line/: row 59's part TAKE; Gate Rider SERVER-06 to 21 CONFIRMED; the other rows and step 2 CONFIRMED UNCHANGED by my own comparison. All 132 hashes and both sets of trees rebuilt (03906f8da25b, 828eee887aad), ledger 0. The six files you named are right; 0053's fingerprint goes back to aa0321fe07a1 with the old words. Run on 03906f8da25b: 13,740 of 13,740 near tests, 17 plain checks, responseInspectorJourneys and learningProfileFitsPhone exit 0, first load as you state. One slip in the README: 0023 is in the folder and needed; it says it is not here. Send the whole suite's counts to the lead when it ends."
+
+**The slip is mended:** 0023 IS in the folder and is applied. Left out are 0082, 0092 and SERVER-22 only. The messages to the lead and the audits said otherwise.
+
 ## 2026-12-30, 09:04 UTC: row 70's file is replaced; who runs the student-side jobs
 
 **The question screen lane, 09:04 UTC:** `99804c823e0b` (row 70) is WITHDRAWN: 11 bytes more in the first load. In its place, third: `3-DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES.patch`, `fee2977d5754`. Its end trees with the three: `0830d8f191a9` on step 2's end `3626f2f704b2`, `3a5159e27fd5` on the full end `828eee887aad`. Not final: audit two reads it again, and its suite and browser jobs run again.
