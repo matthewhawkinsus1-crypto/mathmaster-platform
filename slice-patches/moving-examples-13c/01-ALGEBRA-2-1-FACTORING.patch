@@ -1,6 +1,6 @@
-From bc85a2010209d5623039a3a4a12f5ede4f53e74a Mon Sep 17 00:00:00 2001
+From d772fb7bf120db72f61133bc41211e2e99384e68 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:02:50 +0000
+Date: Wed, 30 Dec 2026 22:47:50 +0000
 Subject: [PATCH] Moving examples: Algebra 2, factoring polynomials
 
 43 examples for 54 of the lesson's questions and its Honors copy's.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js.json
 new file mode 100644
-index 000000000..296ab704a
+index 000000000..a4eb5c726
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d7996ac0f59934d6","at":"+1,641 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"ebf479079ace33af","at":"+1,641 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js b/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js
 new file mode 100644
-index 000000000..8a4954472
+index 000000000..e89c07862
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js
 @@ -0,0 +1,641 @@
@@ -118,10 +118,10 @@ index 000000000..8a4954472
 +      start: '14m - 2mn + 5n - 35',
 +      steps: [
 +        v('(14m - 2mn) + (5n - 35)', '2m(7 - n) + 5(n - 7)', 'Take the greatest common factor out of each pair.', 'The two groups have the same parts, but their signs are opposite.', 'Saca el máximo común divisor de cada par.', 'Los dos grupos tienen las mismas partes, pero con signos opuestos.'),
-+        v('2m(-1)(n - 7) + 5(n - 7)', '-2m(n - 7) + 5(n - 7)', r`Turn the first group around with $-1$.`, r`$7 - n$ is $-1$ times $n - 7$.`, r`Da la vuelta al primer grupo con $-1$.`, r`$7 - n$ es $-1$ por $n - 7$.`),
-+        v('(n - 7)(-2m + 5)', '(-2m + 5)(n - 7)', 'Take out the shared group.', 'Both parts now hold the same group.', 'Saca el grupo que comparten.', 'Ahora las dos partes tienen el mismo grupo.'),
++        v('2m(7 - n) + 5(-1)(7 - n)', '2m(7 - n) - 5(7 - n)', r`Turn the second group around with $-1$.`, r`$n - 7$ is $-1$ times $7 - n$.`, r`Da la vuelta al segundo grupo con $-1$.`, r`$n - 7$ es $-1$ por $7 - n$.`),
++        v(r`(7 - n) \cdot 2m - (7 - n) \cdot 5`, '(7 - n)(2m - 5)', 'Take out the shared group.', 'Both parts now hold the same group.', 'Saca el grupo que comparten.', 'Ahora las dos partes tienen el mismo grupo.'),
 +      ],
-+      answer: '(-2m + 5)(n - 7)',
++      answer: '(7 - n)(2m - 5)',
 +    },
 +    {
 +      id: 'grouping-cubic',
@@ -166,18 +166,18 @@ index 000000000..8a4954472
 +    },
 +    {
 +      id: 'ac-method-again',
-+      covers: ['a:fp-p-7'],
-+      problem: r`Factor $6x^2 + 11x - 35$ with the $ac$ method.`,
-+      es: { problem: r`Factoriza $6x^2 + 11x - 35$ con el método $ac$.` },
-+      start: '6x^2 + 11x - 35',
++      covers: ['a:fp-p-7', 'h:fph-wu-1'],
++      problem: r`Factor $13x^2 + 45x - 28$ with the $ac$ method.`,
++      es: { problem: r`Factoriza $13x^2 + 45x - 28$ con el método $ac$.` },
++      start: '13x^2 + 45x - 28',
 +      steps: [
-+        t('6x^2 + 11x - 35', r`6 \cdot (-35) = -210`, r`21 \cdot (-10) = -210`, r`Multiply $a$ and $c$. Then find two numbers with that product.`, r`They must also add to $b$, and $21 + (-10) = 11$.`, r`Multiplica $a$ y $c$. Luego halla dos números con ese producto.`, r`También deben sumar $b$, y $21 + (-10) = 11$.`),
-+        f('6x^2 + 11x - 35', '6x^2 + (21 - 10)x - 35', '6x^2 + 21x - 10x - 35', 'Split the middle term with those two numbers.', 'The value does not change. Now there are four terms.', 'Separa el término del medio con esos dos números.', 'El valor no cambia. Ahora hay cuatro términos.'),
-+        v('(6x^2 + 21x) + (-10x - 35)', '3x(2x + 7) - 5(2x + 7)', 'Group in pairs. Take the greatest common factor out of each pair.', 'The two groups match.', 'Agrupa en pares. Saca el máximo común divisor de cada par.', 'Los dos grupos son iguales.'),
-+        v(r`(2x + 7) \cdot 3x - (2x + 7) \cdot 5`, '(2x + 7)(3x - 5)', 'Take out the shared group.', 'This is the factored form.', 'Saca el grupo que comparten.', 'Esta es la forma factorizada.'),
-+        v('6x^2 - 10x + 21x - 35', '6x^2 + 11x - 35', 'Check. Multiply back.', 'The first expression returns.', 'Comprueba. Multiplica de regreso.', 'Vuelve la primera expresión.'),
++        t('13x^2 + 45x - 28', r`13 \cdot (-28) = -364`, r`52 \cdot (-7) = -364`, r`Multiply $a$ and $c$. Then find two numbers with that product.`, r`They must also add to $b$, and $52 + (-7) = 45$.`, r`Multiplica $a$ y $c$. Luego halla dos números con ese producto.`, r`También deben sumar $b$, y $52 + (-7) = 45$.`),
++        f('13x^2 + 45x - 28', '13x^2 + (52 - 7)x - 28', '13x^2 + 52x - 7x - 28', 'Split the middle term with those two numbers.', 'The value does not change. Now there are four terms.', 'Separa el término del medio con esos dos números.', 'El valor no cambia. Ahora hay cuatro términos.'),
++        v('(13x^2 + 52x) + (-7x - 28)', '13x(x + 4) - 7(x + 4)', 'Group in pairs. Take the greatest common factor out of each pair.', 'The two groups match.', 'Agrupa en pares. Saca el máximo común divisor de cada par.', 'Los dos grupos son iguales.'),
++        v(r`(x + 4) \cdot 13x - (x + 4) \cdot 7`, '(x + 4)(13x - 7)', 'Take out the shared group.', 'This is the factored form.', 'Saca el grupo que comparten.', 'Esta es la forma factorizada.'),
++        v('13x^2 - 7x + 52x - 28', '13x^2 + 45x - 28', 'Check. Multiply back.', 'The first expression returns.', 'Comprueba. Multiplica de regreso.', 'Vuelve la primera expresión.'),
 +      ],
-+      answer: '(2x + 7)(3x - 5)',
++      answer: '(x + 4)(13x - 7)',
 +    },
 +    {
 +      id: 'trinomial-with-gcf',
@@ -212,18 +212,18 @@ index 000000000..8a4954472
 +    {
 +      id: 'make-a-perfect-square',
 +      covers: ['h:fph-wu-3'],
-+      problem: r`Find the positive value of $b$ that makes $x^2 + bx + 169$ a perfect square trinomial. Then factor it.`,
-+      es: { problem: r`Halla el valor positivo de $b$ que hace de $x^2 + bx + 169$ un trinomio cuadrado perfecto. Luego factorízalo.`, answer: r`$b = 26$, y el trinomio es $(x + 13)^2$.` },
-+      start: 'x^2 + bx + 169',
++      problem: r`Find the positive value of $b$ that makes $x^2 + bx + 529$ a perfect square trinomial. Then factor it.`,
++      es: { problem: r`Halla el valor positivo de $b$ que hace de $x^2 + bx + 529$ un trinomio cuadrado perfecto. Luego factorízalo.`, answer: r`$b = 46$, y el trinomio es $(x + 23)^2$.` },
++      start: 'x^2 + bx + 529',
 +      steps: [
-+        f('169', r`13 \cdot 13`, '13^2', 'Write the last term as a square.', r`So the group must be $x + 13$, squared.`, 'Escribe el último término como un cuadrado.', r`Así que el grupo debe ser $x + 13$, al cuadrado.`),
-+        f('(x + 13)^2', 'x^2 + 13x + 13x + 169', 'x^2 + 26x + 169', 'Multiply that group by itself.', r`The middle term is twice $13$ times $x$.`, 'Multiplica ese grupo por sí mismo.', r`El término del medio es dos veces $13$ por $x$.`),
-+        b('b is the number in front of x when (x + 13)^2 is multiplied out', ['x^2 + bx + 169', 'x^2 + 26x + 169'], 'bx = 26x', 'b = 26', 'Match the middle terms.', 'Every other part is already the same.', 'Iguala los términos del medio.', 'Todas las otras partes ya son iguales.'),
++        f('529', r`23 \cdot 23`, '23^2', 'Write the last term as a square.', r`So the group must be $x + 23$, squared.`, 'Escribe el último término como un cuadrado.', r`Así que el grupo debe ser $x + 23$, al cuadrado.`),
++        f('(x + 23)^2', 'x^2 + 23x + 23x + 529', 'x^2 + 46x + 529', 'Multiply that group by itself.', r`The middle term is twice $23$ times $x$.`, 'Multiplica ese grupo por sí mismo.', r`El término del medio es dos veces $23$ por $x$.`),
++        b('b is the number in front of x when (x + 23)^2 is multiplied out', ['x^2 + bx + 529', 'x^2 + 46x + 529'], 'bx = 46x', 'b = 46', 'Match the middle terms.', 'Every other part is already the same.', 'Iguala los términos del medio.', 'Todas las otras partes ya son iguales.'),
 +      ],
 +      proof: 'words',
-+      because: '(x + 13)^2 = x^2 + 26x + 169',
-+      answer: 'b = 26',
-+      answerSays: r`$b = 26$, and the trinomial is $(x + 13)^2$.`,
++      because: '(x + 23)^2 = x^2 + 46x + 529',
++      answer: 'b = 46',
++      answerSays: r`$b = 46$, and the trinomial is $(x + 23)^2$.`,
 +    },
 +    {
 +      id: 'gcf-then-sum-of-cubes',
@@ -241,18 +241,18 @@ index 000000000..8a4954472
 +    {
 +      id: 'squares-then-cubes',
 +      covers: ['a:fp-cw-9', 'h:fph-cw-7'],
-+      problem: r`Factor $x^6 - 729$ completely. Start with a difference of squares.`,
-+      es: { problem: r`Factoriza $x^6 - 729$ por completo. Empieza con una diferencia de cuadrados.`, answer: r`$(x - 3)(x^2 + 3x + 9)$ $(x + 3)(x^2 - 3x + 9)$` },
-+      start: 'x^6 - 729',
++      problem: r`Factor $x^6 - 1000000$ completely. Start with a difference of squares.`,
++      es: { problem: r`Factoriza $x^6 - 1000000$ por completo. Empieza con una diferencia de cuadrados.`, answer: r`$(x - 10)(x^2 + 10x + 100)$ $(x + 10)(x^2 - 10x + 100)$` },
++      start: 'x^6 - 1000000',
 +      steps: [
-+        v('(x^3)^2 - 27^2', '(x^3 - 27)(x^3 + 27)', 'Write each part as a square. Then use the pattern.', r`$x^6$ is $x^3$ squared, and $729$ is $27$ squared.`, 'Escribe cada parte como un cuadrado. Luego usa el patrón.', r`$x^6$ es $x^3$ al cuadrado, y $729$ es $27$ al cuadrado.`),
-+        f('x^3 - 27', 'x^3 - 3^3', '(x - 3)(x^2 + 3x + 9)', 'Factor the first part. It is a difference of cubes.', r`$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$`, 'Factoriza la primera parte. Es una diferencia de cubos.', r`$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$`),
-+        f('x^3 + 27', 'x^3 + 3^3', '(x + 3)(x^2 - 3x + 9)', 'Factor the second part. It is a sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Factoriza la segunda parte. Es una suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
++        v('(x^3)^2 - 1000^2', '(x^3 - 1000)(x^3 + 1000)', 'Write each part as a square. Then use the pattern.', r`$x^6$ is $x^3$ squared, and $1000000$ is $1000$ squared.`, 'Escribe cada parte como un cuadrado. Luego usa el patrón.', r`$x^6$ es $x^3$ al cuadrado, y $1000000$ es $1000$ al cuadrado.`),
++        f('x^3 - 1000', 'x^3 - 10^3', '(x - 10)(x^2 + 10x + 100)', 'Factor the first part. It is a difference of cubes.', r`$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$`, 'Factoriza la primera parte. Es una diferencia de cubos.', r`$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$`),
++        f('x^3 + 1000', 'x^3 + 10^3', '(x + 10)(x^2 - 10x + 100)', 'Factor the second part. It is a sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Factoriza la segunda parte. Es una suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
 +      ],
 +      proof: 'words',
-+      because: '(x^3 - 27)(x^3 + 27) = x^6 - 729, and each cube is factored by its pattern',
-+      answer: '(x - 3)(x^2 + 3x + 9)(x + 3)(x^2 - 3x + 9)',
-+      answerSays: r`$(x - 3)(x^2 + 3x + 9)$ $(x + 3)(x^2 - 3x + 9)$`,
++      because: '(x^3 - 1000)(x^3 + 1000) = x^6 - 1000000, and each cube is factored by its pattern',
++      answer: '(x - 10)(x^2 + 10x + 100)(x + 10)(x^2 - 10x + 100)',
++      answerSays: r`$(x - 10)(x^2 + 10x + 100)$ $(x + 10)(x^2 - 10x + 100)$`,
 +    },
 +    {
 +      id: 'quadratic-form',
@@ -273,15 +273,15 @@ index 000000000..8a4954472
 +    {
 +      id: 'three-techniques',
 +      covers: ['a:fp-cw-11', 'a:fp-p-13', 'h:fph-p-1'],
-+      problem: r`Factor completely: $2x^3 + 14x^2 - 18x - 126$`,
-+      es: { problem: r`Factoriza por completo: $2x^3 + 14x^2 - 18x - 126$` },
-+      start: '2x^3 + 14x^2 - 18x - 126',
++      problem: r`Factor completely: $2x^3 + 26x^2 - 98x - 1274$`,
++      es: { problem: r`Factoriza por completo: $2x^3 + 26x^2 - 98x - 1274$` },
++      start: '2x^3 + 26x^2 - 98x - 1274',
 +      steps: [
-+        v('2(x^3) + 2(7x^2) - 2(9x) - 2(63)', '2(x^3 + 7x^2 - 9x - 63)', 'Take out the greatest common factor of all four terms, 2.', 'A common factor comes out first.', 'Saca el máximo común divisor de los cuatro términos, 2.', 'El factor común se saca primero.'),
-+        v('2(x^2(x + 7) - 9(x + 7))', '2(x + 7)(x^2 - 9)', 'Group in pairs. Then take out the shared group.', r`Take out $-9$ from the second pair, so the groups match.`, 'Agrupa en pares. Luego saca el grupo que comparten.', r`Saca $-9$ del segundo par, para que los grupos sean iguales.`),
-+        v('2(x + 7)(x^2 - 3^2)', '2(x + 7)(x + 3)(x - 3)', 'Look at each factor again. One is a difference of squares.', 'Stop only when no factor can be factored again.', 'Mira cada factor otra vez. Uno es una diferencia de cuadrados.', 'Para solo cuando ningún factor se pueda factorizar más.'),
++        v('2(x^3) + 2(13x^2) - 2(49x) - 2(637)', '2(x^3 + 13x^2 - 49x - 637)', 'Take out the greatest common factor of all four terms, 2.', 'A common factor comes out first.', 'Saca el máximo común divisor de los cuatro términos, 2.', 'El factor común se saca primero.'),
++        v('2(x^2(x + 13) - 49(x + 13))', '2(x + 13)(x^2 - 49)', 'Group in pairs. Then take out the shared group.', r`Take out $-49$ from the second pair, so the groups match.`, 'Agrupa en pares. Luego saca el grupo que comparten.', r`Saca $-49$ del segundo par, para que los grupos sean iguales.`),
++        v('2(x + 13)(x^2 - 7^2)', '2(x + 13)(x + 7)(x - 7)', 'Look at each factor again. One is a difference of squares.', 'Stop only when no factor can be factored again.', 'Mira cada factor otra vez. Uno es una diferencia de cuadrados.', 'Para solo cuando ningún factor se pueda factorizar más.'),
 +      ],
-+      answer: '2(x + 7)(x + 3)(x - 3)',
++      answer: '2(x + 13)(x + 7)(x - 7)',
 +    },
 +    {
 +      id: 'fourth-power-twice',
@@ -298,44 +298,44 @@ index 000000000..8a4954472
 +    {
 +      id: 'gcf-then-fourth-power',
 +      covers: ['h:fph-wu-2'],
-+      problem: r`Factor completely: $3x^4 - 243$`,
-+      es: { problem: r`Factoriza por completo: $3x^4 - 243$` },
-+      start: '3x^4 - 243',
++      problem: r`Factor completely: $3x^4 - 30000$`,
++      es: { problem: r`Factoriza por completo: $3x^4 - 30000$` },
++      start: '3x^4 - 30000',
 +      steps: [
-+        v(r`3 \cdot x^4 - 3 \cdot 81`, '3(x^4 - 81)', 'Take out the greatest common factor, 3.', 'Now two squares are left inside.', 'Saca el máximo común divisor, 3.', 'Ahora quedan dos cuadrados adentro.'),
-+        v('3((x^2)^2 - 9^2)', '3(x^2 + 9)(x^2 - 9)', 'Use the difference of squares.', r`$x^4$ is $x^2$ squared, and $81$ is $9$ squared.`, 'Usa la diferencia de cuadrados.', r`$x^4$ es $x^2$ al cuadrado, y $81$ es $9$ al cuadrado.`),
-+        v('3(x^2 + 9)(x^2 - 3^2)', '3(x^2 + 9)(x + 3)(x - 3)', 'Use it again on the last factor.', r`The factor $x^2 + 9$ stays as it is.`, 'Úsala otra vez en el último factor.', r`El factor $x^2 + 9$ se queda como está.`),
++        v(r`3 \cdot x^4 - 3 \cdot 10000`, '3(x^4 - 10000)', 'Take out the greatest common factor, 3.', 'Now two squares are left inside.', 'Saca el máximo común divisor, 3.', 'Ahora quedan dos cuadrados adentro.'),
++        v('3((x^2)^2 - 100^2)', '3(x^2 + 100)(x^2 - 100)', 'Use the difference of squares.', r`$x^4$ is $x^2$ squared, and $10000$ is $100$ squared.`, 'Usa la diferencia de cuadrados.', r`$x^4$ es $x^2$ al cuadrado, y $10000$ es $100$ al cuadrado.`),
++        v('3(x^2 + 100)(x^2 - 10^2)', '3(x^2 + 100)(x + 10)(x - 10)', 'Use it again on the last factor.', r`The factor $x^2 + 100$ stays as it is.`, 'Úsala otra vez en el último factor.', r`El factor $x^2 + 100$ se queda como está.`),
 +      ],
-+      answer: '3(x^2 + 9)(x + 3)(x - 3)',
++      answer: '3(x^2 + 100)(x + 10)(x - 10)',
 +    },
 +    {
 +      id: 'gcf-then-squares',
 +      covers: ['a:fp-p-14'],
-+      problem: r`Factor completely: $3x^2 - 363$`,
-+      es: { problem: r`Factoriza por completo: $3x^2 - 363$` },
-+      start: '3x^2 - 363',
++      problem: r`Factor completely: $3x^2 - 867$`,
++      es: { problem: r`Factoriza por completo: $3x^2 - 867$` },
++      start: '3x^2 - 867',
 +      steps: [
-+        v(r`3 \cdot x^2 - 3 \cdot 121`, '3(x^2 - 121)', 'Take out the greatest common factor, 3.', 'Now look at what is left inside.', 'Saca el máximo común divisor, 3.', 'Ahora mira lo que queda adentro.'),
-+        v('3(x^2 - 11^2)', '3(x + 11)(x - 11)', 'Factor the difference of squares.', r`$121$ is $11$ squared.`, 'Factoriza la diferencia de cuadrados.', r`$121$ es $11$ al cuadrado.`),
-+        v(r`3 \cdot x^2 - 3 \cdot 121`, '3x^2 - 363', 'Check. Multiply back.', r`The middle terms $11x$ and $-11x$ cancel.`, 'Comprueba. Multiplica de regreso.', r`Los términos del medio $11x$ y $-11x$ se cancelan.`),
++        v(r`3 \cdot x^2 - 3 \cdot 289`, '3(x^2 - 289)', 'Take out the greatest common factor, 3.', 'Now look at what is left inside.', 'Saca el máximo común divisor, 3.', 'Ahora mira lo que queda adentro.'),
++        v('3(x^2 - 17^2)', '3(x + 17)(x - 17)', 'Factor the difference of squares.', r`$289$ is $17$ squared.`, 'Factoriza la diferencia de cuadrados.', r`$289$ es $17$ al cuadrado.`),
++        v(r`3 \cdot x^2 - 3 \cdot 289`, '3x^2 - 867', 'Check. Multiply back.', r`The middle terms $17x$ and $-17x$ cancel.`, 'Comprueba. Multiplica de regreso.', r`Los términos del medio $17x$ y $-17x$ se cancelan.`),
 +      ],
-+      answer: '3(x + 11)(x - 11)',
++      answer: '3(x + 17)(x - 17)',
 +    },
 +    {
 +      id: 'six-terms-with-cubes',
 +      covers: ['a:fp-p-15'],
-+      problem: r`Factor completely: $x^2m^3 - 7xm^3 + 10m^3$ $+ x^2n^3 - 7xn^3 + 10n^3$`,
-+      es: { problem: r`Factoriza por completo: $x^2m^3 - 7xm^3 + 10m^3$ $+ x^2n^3 - 7xn^3 + 10n^3$`, answer: r`$(x - 5)(x - 2)$ $(m + n)(m^2 - mn + n^2)$` },
-+      start: ['x^2m^3 - 7xm^3 + 10m^3', 'x^2n^3 - 7xn^3 + 10n^3'],
++      problem: r`Factor completely: $x^2m^3 - 7xm^3 + 10m^3$ $+ 8x^2n^3 - 56xn^3 + 80n^3$`,
++      es: { problem: r`Factoriza por completo: $x^2m^3 - 7xm^3 + 10m^3$ $+ 8x^2n^3 - 56xn^3 + 80n^3$`, answer: r`$(x - 5)(x - 2)$ $(m + 2n)(m^2 - 2mn + 4n^2)$` },
++      start: ['x^2m^3 - 7xm^3 + 10m^3', '8x^2n^3 - 56xn^3 + 80n^3'],
 +      steps: [
-+        v(['m^3(x^2) - m^3(7x) + m^3(10)', 'n^3(x^2) - n^3(7x) + n^3(10)'], ['m^3(x^2 - 7x + 10)', 'n^3(x^2 - 7x + 10)'], 'Group three terms and three terms. Take a cube out of each.', 'The two rows are added. The same trinomial is left in both.', 'Agrupa tres términos y tres términos. Saca un cubo de cada grupo.', 'Las dos filas se suman. En las dos queda el mismo trinomio.'),
-+        b('the two rows are added, and each is the same trinomial times a cube; (x - 5)(x - 2) = x^2 - 7x + 10', ['m^3(x^2 - 7x + 10)', 'n^3(x^2 - 7x + 10)'], '(x^2 - 7x + 10)(m^3 + n^3)', '(x - 5)(x - 2)(m^3 + n^3)', 'Take out the shared trinomial. Then factor it.', r`$-5$ and $-2$ multiply to $10$ and add to $-7$.`, 'Saca el trinomio que comparten. Luego factorízalo.', r`$-5$ y $-2$ tienen producto $10$ y suma $-7$.`),
-+        f('m^3 + n^3', r`(m + n)(m^2 - m(n) + n^2)`, '(m + n)(m^2 - mn + n^2)', 'Factor the sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Factoriza la suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
++        v(['m^3(x^2) - m^3(7x) + m^3(10)', '8n^3(x^2) - 8n^3(7x) + 8n^3(10)'], ['m^3(x^2 - 7x + 10)', '8n^3(x^2 - 7x + 10)'], 'Group three terms and three terms. Take the shared part out of each.', 'The two rows are added. The same trinomial is left in both.', 'Agrupa tres términos y tres términos. Saca lo que comparte cada grupo.', 'Las dos filas se suman. En las dos queda el mismo trinomio.'),
++        b('the two rows are added, and each is the same trinomial times a cube; (x - 5)(x - 2) = x^2 - 7x + 10', ['m^3(x^2 - 7x + 10)', '8n^3(x^2 - 7x + 10)'], '(x^2 - 7x + 10)(m^3 + 8n^3)', '(x - 5)(x - 2)(m^3 + 8n^3)', 'Take out the shared trinomial. Then factor it.', r`$-5$ and $-2$ multiply to $10$ and add to $-7$.`, 'Saca el trinomio que comparten. Luego factorízalo.', r`$-5$ y $-2$ tienen producto $10$ y suma $-7$.`),
++        f('m^3 + 8n^3', 'm^3 + (2n)^3', '(m + 2n)(m^2 - 2mn + 4n^2)', 'Factor the sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Factoriza la suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
 +      ],
 +      proof: 'words',
-+      because: 'the six terms are (x^2 - 7x + 10)(m^3 + n^3), and each part is factored completely',
-+      answer: '(x - 5)(x - 2)(m + n)(m^2 - mn + n^2)',
-+      answerSays: r`$(x - 5)(x - 2)$ $(m + n)(m^2 - mn + n^2)$`,
++      because: 'the six terms are (x^2 - 7x + 10)(m^3 + 8n^3), and each part is factored completely',
++      answer: '(x - 5)(x - 2)(m + 2n)(m^2 - 2mn + 4n^2)',
++      answerSays: r`$(x - 5)(x - 2)$ $(m + 2n)(m^2 - 2mn + 4n^2)$`,
 +    },
 +    {
 +      id: 'rearrange-then-group',
@@ -369,19 +369,19 @@ index 000000000..8a4954472
 +    {
 +      id: 'quadratic-form-with-zeros',
 +      covers: ['h:fph-cw-3'],
-+      problem: r`Factor $f(x) = x^4 - 26x^2 + 25$ completely. Use substitution. Then list the zeros.`,
-+      es: { problem: r`Factoriza $f(x) = x^4 - 26x^2 + 25$ por completo. Usa sustitución. Luego escribe los ceros.`, answer: r`$(x - 1)(x + 1)(x - 5)(x + 5)$. Los ceros son $\{-5, -1, 1, 5\}$.` },
-+      start: 'x^4 - 26x^2 + 25',
++      problem: r`Factor $f(x) = x^4 - 149x^2 + 4900$ completely. Use substitution. Then list the zeros.`,
++      es: { problem: r`Factoriza $f(x) = x^4 - 149x^2 + 4900$ por completo. Usa sustitución. Luego escribe los ceros.`, answer: r`$(x - 7)(x + 7)(x - 10)(x + 10)$. Los ceros son $\{-10, -7, 7, 10\}$.` },
++      start: 'x^4 - 149x^2 + 4900',
 +      steps: [
-+        b('u stands for x^2, so x^4 is u^2; -1 and -25 multiply to 25 and add to -26', 'x^4 - 26x^2 + 25', 'u^2 - 26u + 25', '(u - 1)(u - 25)', r`Write $u$ for $x^2$. Factor the quadratic in $u$.`, r`$-1$ and $-25$ multiply to $25$ and add to $-26$.`, r`Escribe $u$ en lugar de $x^2$. Factoriza la cuadrática en $u$.`, r`$-1$ y $-25$ tienen producto $25$ y suma $-26$.`),
-+        b('x^2 goes back in for u', '(u - 1)(u - 25)', 'u = x^2', '(x^2 - 1)(x^2 - 25)', r`Put $x^2$ back in for $u$.`, 'The question is about $x$, so the answer must be too.', r`Vuelve a poner $x^2$ en lugar de $u$.`, 'La pregunta es sobre $x$, así que la respuesta también.'),
-+        v('(x^2 - 1^2)(x^2 - 5^2)', '(x - 1)(x + 1)(x - 5)(x + 5)', 'Look at each factor again. Both are differences of squares.', 'Each one splits into two factors.', 'Mira cada factor otra vez. Los dos son diferencias de cuadrados.', 'Cada uno se separa en dos factores.'),
-+        t(['x - 1 = 0', 'x + 1 = 0', 'x - 5 = 0', 'x + 5 = 0'].slice(0, 1), '(1)^4 - 26(1)^2 + 25 = 0', '(5)^4 - 26(5)^2 + 25 = 0', r`Each factor gives a zero: $1$, $-1$, $5$ and $-5$. Test two of them.`, r`The powers are even, so $-1$ and $-5$ give 0 too.`, r`Cada factor da un cero: $1$, $-1$, $5$ y $-5$. Prueba dos de ellos.`, r`Las potencias son pares, así que $-1$ y $-5$ también dan 0.`),
++        b('u stands for x^2, so x^4 is u^2; -49 and -100 multiply to 4900 and add to -149', 'x^4 - 149x^2 + 4900', 'u^2 - 149u + 4900', '(u - 49)(u - 100)', r`Write $u$ for $x^2$. Factor the quadratic in $u$.`, r`$-49$ and $-100$ multiply to $4900$ and add to $-149$.`, r`Escribe $u$ en lugar de $x^2$. Factoriza la cuadrática en $u$.`, r`$-49$ y $-100$ tienen producto $4900$ y suma $-149$.`),
++        b('x^2 goes back in for u', '(u - 49)(u - 100)', 'u = x^2', '(x^2 - 49)(x^2 - 100)', r`Put $x^2$ back in for $u$.`, 'The question is about $x$, so the answer must be too.', r`Vuelve a poner $x^2$ en lugar de $u$.`, 'La pregunta es sobre $x$, así que la respuesta también.'),
++        v('(x^2 - 7^2)(x^2 - 10^2)', '(x - 7)(x + 7)(x - 10)(x + 10)', 'Look at each factor again. Both are differences of squares.', 'Each one splits into two factors.', 'Mira cada factor otra vez. Los dos son diferencias de cuadrados.', 'Cada uno se separa en dos factores.'),
++        t('x - 7 = 0', '7^4 - 149(7)^2 + 4900 = 0', '10^4 - 149(10)^2 + 4900 = 0', r`Each factor gives a zero: $7$, $-7$, $10$ and $-10$. Test two of them.`, r`The powers are even, so $-7$ and $-10$ give 0 too.`, r`Cada factor da un cero: $7$, $-7$, $10$ y $-10$. Prueba dos de ellos.`, r`Las potencias son pares, así que $-7$ y $-10$ también dan 0.`),
 +      ],
 +      proof: 'words',
-+      because: '(x^2 - 1)(x^2 - 25) = x^4 - 26x^2 + 25, and each linear factor is 0 at one of -5, -1, 1, 5',
-+      answer: '(x - 1)(x + 1)(x - 5)(x + 5)',
-+      answerSays: r`$(x - 1)(x + 1)(x - 5)(x + 5)$. The zeros are $\{-5, -1, 1, 5\}$.`,
++      because: '(x^2 - 49)(x^2 - 100) = x^4 - 149x^2 + 4900, and each linear factor is 0 at one of -10, -7, 7, 10',
++      answer: '(x - 7)(x + 7)(x - 10)(x + 10)',
++      answerSays: r`$(x - 7)(x + 7)(x - 10)(x + 10)$. The zeros are $\{-10, -7, 7, 10\}$.`,
 +    },
 +    {
 +      id: 'quadratic-form-one-square',
@@ -430,29 +430,29 @@ index 000000000..8a4954472
 +    {
 +      id: 'substitute-a-group-cubed',
 +      covers: ['h:fph-cw-6'],
-+      problem: r`Factor $(x - 3)^3 + 64$ completely. Use $u = x - 3$.`,
-+      es: { problem: r`Factoriza $(x - 3)^3 + 64$ por completo. Usa $u = x - 3$.` },
-+      start: '(x - 3)^3 + 64',
++      problem: r`Factor $(x - 3)^3 + 1000$ completely. Use $u = x - 3$.`,
++      es: { problem: r`Factoriza $(x - 3)^3 + 1000$ por completo. Usa $u = x - 3$.` },
++      start: '(x - 3)^3 + 1000',
 +      steps: [
-+        b('u stands for x - 3; the sum of cubes pattern with b = 4', '(x - 3)^3 + 64', 'u^3 + 4^3', '(u + 4)(u^2 - 4u + 16)', r`Write $u$ for $x - 3$. Factor the sum of cubes.`, r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, r`Escribe $u$ en lugar de $x - 3$. Factoriza la suma de cubos.`, r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
-+        f('(x - 3) + 4', 'x + (-3 + 4)', 'x + 1', r`Put $x - 3$ back in the first factor.`, 'Add the plain numbers.', r`Vuelve a poner $x - 3$ en el primer factor.`, 'Suma los números solos.'),
-+        f('(x - 3)^2 - 4(x - 3) + 16', 'x^2 - 6x + 9 - 4x + 12 + 16', 'x^2 - 10x + 37', 'Put it back in the second factor. Multiply out and collect.', r`Watch the sign: $-4$ times $-3$ is $12$.`, 'Vuelve a ponerlo en el segundo factor. Multiplica y junta.', r`Cuida el signo: $-4$ por $-3$ es $12$.`),
-+        f('(x - 3)^3 + 64', '(x - 3 + 4)(x^2 - 10x + 37)', '(x + 1)(x^2 - 10x + 37)', 'Write the two simplified factors together.', r`The answer is in $x$ again.`, 'Escribe juntos los dos factores simplificados.', r`La respuesta está otra vez en $x$.`),
++        b('u stands for x - 3; the sum of cubes pattern with b = 10', '(x - 3)^3 + 1000', 'u^3 + 10^3', '(u + 10)(u^2 - 10u + 100)', r`Write $u$ for $x - 3$. Factor the sum of cubes.`, r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, r`Escribe $u$ en lugar de $x - 3$. Factoriza la suma de cubos.`, r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
++        f('(x - 3) + 10', 'x + (-3 + 10)', 'x + 7', r`Put $x - 3$ back in the first factor.`, 'Add the plain numbers.', r`Vuelve a poner $x - 3$ en el primer factor.`, 'Suma los números solos.'),
++        f('(x - 3)^2 - 10(x - 3) + 100', 'x^2 - 6x + 9 - 10x + 30 + 100', 'x^2 - 16x + 139', 'Put it back in the second factor. Multiply out and collect.', r`Watch the sign: $-10$ times $-3$ is $30$.`, 'Vuelve a ponerlo en el segundo factor. Multiplica y junta.', r`Cuida el signo: $-10$ por $-3$ es $30$.`),
++        f('(x - 3)^3 + 1000', '(x - 3 + 10)(x^2 - 16x + 139)', '(x + 7)(x^2 - 16x + 139)', 'Write the two simplified factors together.', r`The answer is in $x$ again.`, 'Escribe juntos los dos factores simplificados.', r`La respuesta está otra vez en $x$.`),
 +      ],
-+      answer: '(x + 1)(x^2 - 10x + 37)',
++      answer: '(x + 7)(x^2 - 16x + 139)',
 +    },
 +    {
 +      id: 'substitute-a-group-squared',
 +      covers: ['h:fph-p-4'],
-+      problem: r`Factor completely: $(3x + 1)^2 - 9(3x + 1) + 14$. Use $u = 3x + 1$.`,
-+      es: { problem: r`Factoriza por completo: $(3x + 1)^2 - 9(3x + 1) + 14$. Usa $u = 3x + 1$.` },
-+      start: '(3x + 1)^2 - 9(3x + 1) + 14',
++      problem: r`Factor completely: $(3x + 1)^2 - 28(3x + 1) + 195$. Use $u = 3x + 1$.`,
++      es: { problem: r`Factoriza por completo: $(3x + 1)^2 - 28(3x + 1) + 195$. Usa $u = 3x + 1$.` },
++      start: '(3x + 1)^2 - 28(3x + 1) + 195',
 +      steps: [
-+        b('u stands for 3x + 1; -7 and -2 multiply to 14 and add to -9', '(3x + 1)^2 - 9(3x + 1) + 14', 'u^2 - 9u + 14', '(u - 7)(u - 2)', r`Write $u$ for $3x + 1$. Factor the quadratic.`, r`$-7$ and $-2$ multiply to $14$ and add to $-9$.`, r`Escribe $u$ en lugar de $3x + 1$. Factoriza la cuadrática.`, r`$-7$ y $-2$ tienen producto $14$ y suma $-9$.`),
-+        f('(3x + 1)^2 - 9(3x + 1) + 14', '(3x + 1 - 7)(3x + 1 - 2)', '(3x - 6)(3x - 1)', r`Put $3x + 1$ back in for $u$. Collect the numbers.`, 'Do this inside each group.', r`Vuelve a poner $3x + 1$ en lugar de $u$. Junta los números.`, 'Haz esto dentro de cada grupo.'),
-+        v(r`(3 \cdot x - 3 \cdot 2)(3x - 1)`, '3(x - 2)(3x - 1)', 'Look at each factor again. The first one shares a 3.', 'Take it out in front.', 'Mira cada factor otra vez. El primero comparte un 3.', 'Sácalo delante.'),
++        b('u stands for 3x + 1; -13 and -15 multiply to 195 and add to -28', '(3x + 1)^2 - 28(3x + 1) + 195', 'u^2 - 28u + 195', '(u - 13)(u - 15)', r`Write $u$ for $3x + 1$. Factor the quadratic.`, r`$-13$ and $-15$ multiply to $195$ and add to $-28$.`, r`Escribe $u$ en lugar de $3x + 1$. Factoriza la cuadrática.`, r`$-13$ y $-15$ tienen producto $195$ y suma $-28$.`),
++        f('(3x + 1)^2 - 28(3x + 1) + 195', '(3x + 1 - 13)(3x + 1 - 15)', '(3x - 12)(3x - 14)', r`Put $3x + 1$ back in for $u$. Collect the numbers.`, 'Do this inside each group.', r`Vuelve a poner $3x + 1$ en lugar de $u$. Junta los números.`, 'Haz esto dentro de cada grupo.'),
++        v(r`(3 \cdot x - 3 \cdot 4)(3x - 14)`, '3(x - 4)(3x - 14)', 'Look at each factor again. The first one shares a 3.', 'Take it out in front.', 'Mira cada factor otra vez. El primero comparte un 3.', 'Sácalo delante.'),
 +      ],
-+      answer: '3(x - 2)(3x - 1)',
++      answer: '3(x - 4)(3x - 14)',
 +    },
 +    {
 +      id: 'group-squared-minus-a-number',
@@ -481,19 +481,19 @@ index 000000000..8a4954472
 +    {
 +      id: 'test-a-factoring',
 +      covers: ['h:fph-cw-8'],
-+      problem: r`Someone wrote $x^3 - 216 = (x - 6)(x^2 - 6x + 36)$. Test it with $x = 2$. Then fix it.`,
-+      es: { problem: r`Alguien escribió $x^3 - 216 = (x - 6)(x^2 - 6x + 36)$. Pruébalo con $x = 2$. Luego corrígelo.`, answer: r`El signo de $6x$ está mal: $x^3 - 216 = (x - 6)(x^2 + 6x + 36)$.` },
-+      start: 'x^3 - 216 = (x - 6)(x^2 - 6x + 36)',
++      problem: r`Someone factored $x^3 - 1000$ as $(x - 10)(x^2 - 10x + 100)$. Test it with $x = 2$. Then fix it.`,
++      es: { problem: r`Alguien factorizó $x^3 - 1000$ como $(x - 10)(x^2 - 10x + 100)$. Pruébalo con $x = 2$. Luego corrígelo.`, answer: r`El signo de $10x$ está mal. Debe ser $(x - 10)(x^2 + 10x + 100)$.` },
++      start: 'x^3 - 1000 = (x - 10)(x^2 - 10x + 100)',
 +      steps: [
-+        at({ x: 2 }, 'x^3 - 216', '2^3 - 216', '-208', r`Put $2$ in for $x$ in the first expression.`, 'Use a small number, so the work is short.', r`Pon $2$ en lugar de $x$ en la primera expresión.`, 'Usa un número pequeño para que el trabajo sea corto.'),
-+        at({ x: 2 }, '(x - 6)(x^2 - 6x + 36)', '(2 - 6)(4 - 12 + 36)', '-112', r`Put $2$ in for $x$ in the factored form.`, r`$-4$ times $28$ is $-112$. The two values are different.`, r`Pon $2$ en lugar de $x$ en la forma factorizada.`, r`$-4$ por $28$ es $-112$. Los dos valores son diferentes.`),
-+        f('x^3 - 216', 'x^3 - 6^3', '(x - 6)(x^2 + 6x + 36)', 'Go back to the pattern for a difference of cubes.', r`$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$`, 'Vuelve al patrón de la diferencia de cubos.', r`$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$`),
-+        at({ x: 2 }, '(x - 6)(x^2 + 6x + 36)', '(2 - 6)(4 + 12 + 36)', '-208', r`Test the new one with $2$.`, r`$-4$ times $52$ is $-208$. Now the values match.`, r`Prueba la nueva con $2$.`, r`$-4$ por $52$ es $-208$. Ahora los valores coinciden.`),
++        at({ x: 2 }, 'x^3 - 1000', '2^3 - 1000', '-992', r`Put $2$ in for $x$ in the first expression.`, 'Use a small number, so the work is short.', r`Pon $2$ en lugar de $x$ en la primera expresión.`, 'Usa un número pequeño para que el trabajo sea corto.'),
++        at({ x: 2 }, '(x - 10)(x^2 - 10x + 100)', '(2 - 10)(4 - 20 + 100)', '-672', r`Put $2$ in for $x$ in the factored form.`, r`$-8$ times $84$ is $-672$. The two values are different.`, r`Pon $2$ en lugar de $x$ en la forma factorizada.`, r`$-8$ por $84$ es $-672$. Los dos valores son diferentes.`),
++        f('x^3 - 1000', 'x^3 - 10^3', '(x - 10)(x^2 + 10x + 100)', 'Go back to the pattern for a difference of cubes.', r`$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$`, 'Vuelve al patrón de la diferencia de cubos.', r`$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$`),
++        at({ x: 2 }, '(x - 10)(x^2 + 10x + 100)', '(2 - 10)(4 + 20 + 100)', '-992', r`Test the new one with $2$.`, r`$-8$ times $124$ is $-992$. Now the values match.`, r`Prueba la nueva con $2$.`, r`$-8$ por $124$ es $-992$. Ahora los valores coinciden.`),
 +      ],
 +      proof: 'words',
-+      because: 'at x = 2 the two sides are -208 and -112, and (x - 6)(x^2 + 6x + 36) = x^3 - 216',
-+      answer: '(x - 6)(x^2 + 6x + 36)',
-+      answerSays: r`The sign of $6x$ is wrong: $x^3 - 216 = (x - 6)(x^2 + 6x + 36)$.`,
++      because: 'at x = 2 the two sides are -992 and -672, and (x - 10)(x^2 + 10x + 100) = x^3 - 1000',
++      answer: '(x - 10)(x^2 + 10x + 100)',
++      answerSays: r`The sign of $10x$ is wrong. It should be $(x - 10)(x^2 + 10x + 100)$.`,
 +    },
 +    {
 +      id: 'every-value-that-factors',
@@ -579,19 +579,19 @@ index 000000000..8a4954472
 +    {
 +      id: 'grouping-squares-and-cubes',
 +      covers: ['h:fph-p-7'],
-+      problem: r`Factor completely: $2x^5 - 18x^3 + 16x^2 - 144$`,
-+      es: { problem: r`Factoriza por completo: $2x^5 - 18x^3 + 16x^2 - 144$`, answer: r`$2(x + 3)(x - 3)$ $(x + 2)(x^2 - 2x + 4)$` },
-+      start: '2x^5 - 18x^3 + 16x^2 - 144',
++      problem: r`Factor completely: $2x^5 - 18x^3 + 2000x^2 - 18000$`,
++      es: { problem: r`Factoriza por completo: $2x^5 - 18x^3 + 2000x^2 - 18000$`, answer: r`$2(x + 3)(x - 3)$ $(x + 10)(x^2 - 10x + 100)$` },
++      start: '2x^5 - 18x^3 + 2000x^2 - 18000',
 +      steps: [
-+        v('2(x^5 - 9x^3) + 2(8x^2 - 72)', '2(x^5 - 9x^3 + 8x^2 - 72)', 'Take out the greatest common factor, 2.', 'The numbers inside are now smaller.', 'Saca el máximo común divisor, 2.', 'Los números de adentro ahora son más pequeños.'),
-+        v('2(x^3(x^2 - 9) + 8(x^2 - 9))', '2(x^2 - 9)(x^3 + 8)', 'Group in pairs. Take out the shared group.', 'Now there are squares in one factor and cubes in the other.', 'Agrupa en pares. Saca el grupo que comparten.', 'Ahora hay cuadrados en un factor y cubos en el otro.'),
-+        v('2(x^2 - 3^2)(x^3 + 8)', '2(x + 3)(x - 3)(x^3 + 8)', 'Factor the difference of squares.', r`$9$ is $3$ squared.`, 'Factoriza la diferencia de cuadrados.', r`$9$ es $3$ al cuadrado.`),
-+        f('x^3 + 8', 'x^3 + 2^3', '(x + 2)(x^2 - 2x + 4)', 'Factor the sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Factoriza la suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
++        v('2(x^5 - 9x^3) + 2(1000x^2 - 9000)', '2(x^5 - 9x^3 + 1000x^2 - 9000)', 'Take out the greatest common factor, 2.', 'The numbers inside are now smaller.', 'Saca el máximo común divisor, 2.', 'Los números de adentro ahora son más pequeños.'),
++        v('2(x^3(x^2 - 9) + 1000(x^2 - 9))', '2(x^2 - 9)(x^3 + 1000)', 'Group in pairs. Take out the shared group.', 'Now there are squares in one factor and cubes in the other.', 'Agrupa en pares. Saca el grupo que comparten.', 'Ahora hay cuadrados en un factor y cubos en el otro.'),
++        v('2(x^2 - 3^2)(x^3 + 1000)', '2(x + 3)(x - 3)(x^3 + 1000)', 'Factor the difference of squares.', r`$9$ is $3$ squared.`, 'Factoriza la diferencia de cuadrados.', r`$9$ es $3$ al cuadrado.`),
++        f('x^3 + 1000', 'x^3 + 10^3', '(x + 10)(x^2 - 10x + 100)', 'Factor the sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Factoriza la suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
 +      ],
 +      proof: 'words',
-+      because: '2(x^2 - 9)(x^3 + 8) is the given polynomial, and each factor is then factored by its pattern',
-+      answer: '2(x + 3)(x - 3)(x + 2)(x^2 - 2x + 4)',
-+      answerSays: r`$2(x + 3)(x - 3)$ $(x + 2)(x^2 - 2x + 4)$`,
++      because: '2(x^2 - 9)(x^3 + 1000) is the given polynomial, and each factor is then factored by its pattern',
++      answer: '2(x + 3)(x - 3)(x + 10)(x^2 - 10x + 100)',
++      answerSays: r`$2(x + 3)(x - 3)$ $(x + 10)(x^2 - 10x + 100)$`,
 +    },
 +    {
 +      id: 'match-the-constant',

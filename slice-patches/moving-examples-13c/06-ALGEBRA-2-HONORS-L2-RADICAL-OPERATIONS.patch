@@ -1,6 +1,6 @@
-From c478fcc1b81891796fae2a326c71f4bbbb5b5891 Mon Sep 17 00:00:00 2001
+From c478723d82e2466fd6d2134fe9495ce655d761ac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:03:47 +0000
+Date: Wed, 30 Dec 2026 22:48:46 +0000
 Subject: [PATCH] Moving examples: Algebra 2 Honors, operations with radicals
 
 30 examples for 29 of the lesson's questions.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js.json
 new file mode 100644
-index 000000000..40287435a
+index 000000000..f56dee059
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0053058c9f714a81","at":"+1,418 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"bf18218961e28621","at":"+1,418 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js
 new file mode 100644
-index 000000000..1004ee6fa
+index 000000000..7fbb4161b
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js
 @@ -0,0 +1,418 @@
@@ -61,17 +61,17 @@ index 000000000..1004ee6fa
 +    {
 +      id: 'like-terms-and-like-roots',
 +      covers: ['h:a2r2-wu-2'],
-+      problem: r`Combine like terms in $12n - 5n + 4n$. Then combine $7\sqrt{3} + 6\sqrt{3}$ the same way.`,
-+      es: { problem: r`Junta los términos semejantes en $12n - 5n + 4n$. Luego junta $7\sqrt{3} + 6\sqrt{3}$ de la misma manera.`, answer: r`$11n$ y $13\sqrt{3}$` },
-+      start: '12n - 5n + 4n',
++      problem: r`Combine like terms in $90n - 31n + 34n$. Then combine $25\sqrt{13} + 26\sqrt{13}$ the same way.`,
++      es: { problem: r`Junta los términos semejantes en $90n - 31n + 34n$. Luego junta $25\sqrt{13} + 26\sqrt{13}$ de la misma manera.`, answer: r`$93n$ y $51\sqrt{13}$` },
++      start: '90n - 31n + 34n',
 +      steps: [
-+        v('(12 - 5 + 4)n', '11n', 'Add and subtract the numbers in front.', r`The letter says what is being counted.`, 'Suma y resta los números de delante.', 'La letra dice qué se está contando.'),
-+        f(r`7\sqrt{3} + 6\sqrt{3}`, r`(7 + 6)\sqrt{3}`, r`13\sqrt{3}`, 'Do the same with the roots.', r`Here $\sqrt{3}$ is what is being counted. It does not change.`, 'Haz lo mismo con las raíces.', r`Aquí se está contando $\sqrt{3}$. No cambia.`),
++        v('(90 - 31 + 34)n', '93n', 'Add and subtract the numbers in front.', r`The letter says what is being counted.`, 'Suma y resta los números de delante.', 'La letra dice qué se está contando.'),
++        f(r`25\sqrt{13} + 26\sqrt{13}`, r`(25 + 26)\sqrt{13}`, r`51\sqrt{13}`, 'Do the same with the roots.', r`Here $\sqrt{13}$ is what is being counted. It does not change.`, 'Haz lo mismo con las raíces.', r`Aquí se está contando $\sqrt{13}$. No cambia.`),
 +      ],
 +      proof: 'words',
-+      because: '12 - 5 + 4 = 11 and 7 + 6 = 13',
-+      answer: '11n',
-+      answerSays: r`$11n$ and $13\sqrt{3}$`,
++      because: '90 - 31 + 34 = 93 and 25 + 26 = 51',
++      answer: '93n',
++      answerSays: r`$93n$ and $51\sqrt{13}$`,
 +    },
 +    {
 +      id: 'like-terms-and-like-roots-again',
@@ -91,34 +91,34 @@ index 000000000..1004ee6fa
 +    {
 +      id: 'conjugates-with-a-letter-and-a-root',
 +      covers: ['h:a2r2-wu-3'],
-+      problem: r`Multiply $(n + 7)(n - 7)$. Then multiply $(\sqrt{61} + 7)(\sqrt{61} - 7)$ the same way.`,
-+      es: { problem: r`Multiplica $(n + 7)(n - 7)$. Luego multiplica $(\sqrt{61} + 7)(\sqrt{61} - 7)$ de la misma manera.`, answer: r`$n^2 - 49$ y $12$` },
-+      start: '(n + 7)(n - 7)',
++      problem: r`Multiply $(n + 13)(n - 13)$. Then multiply $(\sqrt{181} + 13)(\sqrt{181} - 13)$ the same way.`,
++      es: { problem: r`Multiplica $(n + 13)(n - 13)$. Luego multiplica $(\sqrt{181} + 13)(\sqrt{181} - 13)$ de la misma manera.`, answer: r`$n^2 - 169$ y $12$` },
++      start: '(n + 13)(n - 13)',
 +      steps: [
-+        v('n^2 - 7n + 7n - 49', 'n^2 - 49', 'Multiply each part by each part.', r`$-7n$ and $7n$ are opposites.`, 'Multiplica cada parte por cada parte.', r`$-7n$ y $7n$ son opuestos.`),
-+        f(r`(\sqrt{61} + 7)(\sqrt{61} - 7)`, r`(\sqrt{61})^2 - 49`, '61 - 49', r`Put $\sqrt{61}$ where $n$ was.`, 'The pattern is the same: a square minus a square.', r`Pon $\sqrt{61}$ donde estaba $n$.`, 'El patrón es el mismo: un cuadrado menos un cuadrado.'),
-+        v('(61 - 50) + 1', '12', 'Subtract.', 'Compare the two answers: what is different about the second one?', 'Resta.', 'Compara las dos respuestas: ¿qué tiene de diferente la segunda?'),
++        v('n^2 - 13n + 13n - 169', 'n^2 - 169', 'Multiply each part by each part.', r`$-13n$ and $13n$ are opposites.`, 'Multiplica cada parte por cada parte.', r`$-13n$ y $13n$ son opuestos.`),
++        f(r`(\sqrt{181} + 13)(\sqrt{181} - 13)`, r`\sqrt{181}(\sqrt{181} - 13) + 13(\sqrt{181} - 13)`, r`(\sqrt{181})^2 - 169`, r`Put $\sqrt{181}$ where $n$ was.`, 'The pattern is the same: a square minus a square.', r`Pon $\sqrt{181}$ donde estaba $n$.`, 'El patrón es el mismo: un cuadrado menos un cuadrado.'),
++        v('181 - 169', '12', 'Subtract.', 'Compare the two answers: what is different about the second one?', 'Resta.', 'Compara las dos respuestas: ¿qué tiene de diferente la segunda?'),
 +      ],
 +      proof: 'words',
-+      because: '(n + 7)(n - 7) = n^2 - 49, and 61 - 49 = 12',
-+      answer: 'n^2 - 49',
-+      answerSays: r`$n^2 - 49$ and $12$`,
++      because: '(n + 13)(n - 13) = n^2 - 169, and 181 - 169 = 12',
++      answer: 'n^2 - 169',
++      answerSays: r`$n^2 - 169$ and $12$`,
 +    },
 +    {
 +      id: 'conjugates-with-a-letter-and-a-root-again',
 +      covers: ['h:a2r2-wu-3'],
-+      problem: r`Multiply $(n + 5)(n - 5)$. Then multiply $(\sqrt{43} + 5)(\sqrt{43} - 5)$ the same way.`,
-+      es: { problem: r`Multiplica $(n + 5)(n - 5)$. Luego multiplica $(\sqrt{43} + 5)(\sqrt{43} - 5)$ de la misma manera.`, answer: r`$n^2 - 25$ y $18$` },
-+      start: '(n + 5)(n - 5)',
++      problem: r`Multiply $(n + 17)(n - 17)$. Then multiply $(\sqrt{307} + 17)(\sqrt{307} - 17)$ the same way.`,
++      es: { problem: r`Multiplica $(n + 17)(n - 17)$. Luego multiplica $(\sqrt{307} + 17)(\sqrt{307} - 17)$ de la misma manera.`, answer: r`$n^2 - 289$ y $18$` },
++      start: '(n + 17)(n - 17)',
 +      steps: [
-+        v('n^2 - 5n + 5n - 25', 'n^2 - 25', 'Multiply each part by each part.', r`$-5n$ and $5n$ are opposites.`, 'Multiplica cada parte por cada parte.', r`$-5n$ y $5n$ son opuestos.`),
-+        f(r`(\sqrt{43} + 5)(\sqrt{43} - 5)`, r`(\sqrt{43})^2 - 25`, '43 - 25', r`Put $\sqrt{43}$ where $n$ was.`, 'The pattern is the same: a square minus a square.', r`Pon $\sqrt{43}$ donde estaba $n$.`, 'El patrón es el mismo: un cuadrado menos un cuadrado.'),
-+        v('(43 - 30) + 5', '18', 'Subtract.', 'Compare the two answers: what is different about the second one?', 'Resta.', 'Compara las dos respuestas: ¿qué tiene de diferente la segunda?'),
++        v('n^2 - 17n + 17n - 289', 'n^2 - 289', 'Multiply each part by each part.', r`$-17n$ and $17n$ are opposites.`, 'Multiplica cada parte por cada parte.', r`$-17n$ y $17n$ son opuestos.`),
++        f(r`(\sqrt{307} + 17)(\sqrt{307} - 17)`, r`\sqrt{307}(\sqrt{307} - 17) + 17(\sqrt{307} - 17)`, r`(\sqrt{307})^2 - 289`, r`Put $\sqrt{307}$ where $n$ was.`, 'The pattern is the same: a square minus a square.', r`Pon $\sqrt{307}$ donde estaba $n$.`, 'El patrón es el mismo: un cuadrado menos un cuadrado.'),
++        v('307 - 289', '18', 'Subtract.', 'Compare the two answers: what is different about the second one?', 'Resta.', 'Compara las dos respuestas: ¿qué tiene de diferente la segunda?'),
 +      ],
 +      proof: 'words',
-+      because: '(n + 5)(n - 5) = n^2 - 25, and 43 - 25 = 18',
-+      answer: 'n^2 - 25',
-+      answerSays: r`$n^2 - 25$ and $18$`,
++      because: '(n + 17)(n - 17) = n^2 - 289, and 307 - 289 = 18',
++      answer: 'n^2 - 289',
++      answerSays: r`$n^2 - 289$ and $18$`,
 +    },
 +    {
 +      id: 'largest-square-inside',
@@ -202,95 +202,95 @@ index 000000000..1004ee6fa
 +      start: r`\sqrt[4]{16m^{12}n^9}`,
 +      steps: [
 +        v(r`\sqrt[4]{16m^{12}n^8 \cdot n}`, r`\sqrt[4]{16m^{12}n^8} \cdot \sqrt[4]{n}`, r`Split off one $n$. The rest is a perfect fourth power.`, r`$8$ is the largest multiple of $4$ that is not over $9$.`, r`Separa una $n$. El resto es una cuarta potencia perfecta.`, r`$8$ es el mayor múltiplo de $4$ que no pasa de $9$.`),
-+        v(r`2 \cdot \left|m^3\right| \cdot n^2 \cdot \sqrt[4]{n}`, r`2\left|m^3\right|n^2\sqrt[4]{n}`, 'Take the fourth root. Then ask if each part could be negative.', r`Test $m = -1$. The root is positive there, so $m^3$ alone would be wrong.`, 'Saca la raíz cuarta. Luego pregunta si cada parte podría ser negativa.', r`Prueba $m = -1$. Ahí la raíz es positiva, así que $m^3$ sola estaría mal.`),
++        v(r`2 \cdot \left|m^3\right| \cdot n^2 \cdot \sqrt[4]{n}`, r`2\left|m^3\right|n^2\sqrt[4]{n}`, 'Take the fourth root. Put bars only where they do something.', r`Test $m = -1$, with the bars and without them.`, 'Saca la raíz cuarta. Pon barras solo donde hacen algo.', r`Prueba $m = -1$, con las barras y sin ellas.`),
 +      ],
 +      answer: r`2\left|m^3\right|n^2\sqrt[4]{n}`,
 +    },
 +    {
 +      id: 'combine-like-radicals',
 +      covers: ['h:a2r2-cw-9', 'h:a2r2-p-3'],
-+      problem: r`Simplify $5\sqrt{28} - 2\sqrt{63} + 3\sqrt{112}$.`,
-+      es: { problem: r`Simplifica $5\sqrt{28} - 2\sqrt{63} + 3\sqrt{112}$.` },
-+      start: r`5\sqrt{28} - 2\sqrt{63} + 3\sqrt{112}`,
++      problem: r`Simplify $5\sqrt{52} - 2\sqrt{117} + 3\sqrt{208}$.`,
++      es: { problem: r`Simplifica $5\sqrt{52} - 2\sqrt{117} + 3\sqrt{208}$.` },
++      start: r`5\sqrt{52} - 2\sqrt{117} + 3\sqrt{208}`,
 +      steps: [
-+        f([r`5\sqrt{28}`, r`-2\sqrt{63}`, r`3\sqrt{112}`], [r`5 \cdot \sqrt{4} \cdot \sqrt{7}`, r`-2 \cdot \sqrt{9} \cdot \sqrt{7}`, r`3 \cdot \sqrt{16} \cdot \sqrt{7}`], [r`10\sqrt{7}`, r`-6\sqrt{7}`, r`12\sqrt{7}`], 'Simplify each term by itself.', 'Take the largest perfect square out of each root.', 'Simplifica cada término por separado.', 'Saca de cada raíz el mayor cuadrado perfecto.'),
-+        f(r`10\sqrt{7} - 6\sqrt{7} + 12\sqrt{7}`, r`(10 - 6 + 12)\sqrt{7}`, r`16\sqrt{7}`, 'Now the roots are alike. Add the numbers in front.', r`This is like $10x - 6x + 12x$.`, 'Ahora las raíces son iguales. Suma los números de delante.', r`Es como $10x - 6x + 12x$.`),
++        f([r`5\sqrt{52}`, r`-2\sqrt{117}`, r`3\sqrt{208}`], [r`5 \cdot \sqrt{4} \cdot \sqrt{13}`, r`-2 \cdot \sqrt{9} \cdot \sqrt{13}`, r`3 \cdot \sqrt{16} \cdot \sqrt{13}`], [r`10\sqrt{13}`, r`-6\sqrt{13}`, r`12\sqrt{13}`], 'Simplify each term by itself.', 'Take the largest perfect square out of each root.', 'Simplifica cada término por separado.', 'Saca de cada raíz el mayor cuadrado perfecto.'),
++        f(r`10\sqrt{13} - 6\sqrt{13} + 12\sqrt{13}`, r`(10 - 6 + 12)\sqrt{13}`, r`16\sqrt{13}`, 'Now the roots are alike. Combine them.', r`This is like $10x - 6x + 12x$.`, 'Ahora las raíces son iguales. Júntalas.', r`Es como $10x - 6x + 12x$.`),
 +      ],
-+      answer: r`16\sqrt{7}`,
++      answer: r`16\sqrt{13}`,
 +    },
 +    {
 +      id: 'multiply-out-radicals',
 +      covers: ['h:a2r2-cw-10'],
-+      problem: r`Multiply $(5\sqrt{2} + \sqrt{7})(4 - \sqrt{2})$.`,
-+      es: { problem: r`Multiplica $(5\sqrt{2} + \sqrt{7})(4 - \sqrt{2})$.` },
-+      start: r`(5\sqrt{2} + \sqrt{7})(4 - \sqrt{2})`,
++      problem: r`Multiply $(3\sqrt{11} + \sqrt{7})(4 - \sqrt{11})$.`,
++      es: { problem: r`Multiplica $(3\sqrt{11} + \sqrt{7})(4 - \sqrt{11})$.` },
++      start: r`(3\sqrt{11} + \sqrt{7})(4 - \sqrt{11})`,
 +      steps: [
-+        f(r`5\sqrt{2}(4 - \sqrt{2})`, r`5\sqrt{2} \cdot 4 - 5\sqrt{2} \cdot \sqrt{2}`, r`20\sqrt{2} - 10`, r`Multiply $5\sqrt{2}$ by both parts of the second group.`, r`$\sqrt{2} \cdot \sqrt{2}$ is $2$, so the last product is a whole number.`, r`Multiplica $5\sqrt{2}$ por las dos partes del segundo grupo.`, r`$\sqrt{2} \cdot \sqrt{2}$ es $2$, así que el último producto es un número entero.`),
-+        f(r`\sqrt{7}(4 - \sqrt{2})`, r`\sqrt{7} \cdot 4 - \sqrt{7} \cdot \sqrt{2}`, r`4\sqrt{7} - \sqrt{14}`, r`Multiply $\sqrt{7}$ by both parts too.`, r`$7$ times $2$ is $14$, all under one root.`, r`Multiplica también $\sqrt{7}$ por las dos partes.`, r`$7$ por $2$ es $14$, todo en una sola raíz.`),
-+        f(r`(5\sqrt{2} + \sqrt{7})(4 - \sqrt{2})`, r`(20\sqrt{2} - 10) + (4\sqrt{7} - \sqrt{14})`, r`20\sqrt{2} - 10 + 4\sqrt{7} - \sqrt{14}`, 'Write the four products together.', 'No two roots are alike, so nothing can be combined.', 'Escribe juntos los cuatro productos.', 'No hay dos raíces iguales, así que no se puede juntar nada.'),
++        f(r`3\sqrt{11}(4 - \sqrt{11})`, r`3\sqrt{11} \cdot 4 - 3\sqrt{11} \cdot \sqrt{11}`, r`12\sqrt{11} - 33`, r`Multiply $3\sqrt{11}$ by both parts of the second group.`, r`$\sqrt{11} \cdot \sqrt{11}$ is $11$, so the last product is a whole number.`, r`Multiplica $3\sqrt{11}$ por las dos partes del segundo grupo.`, r`$\sqrt{11} \cdot \sqrt{11}$ es $11$, así que el último producto es un número entero.`),
++        f(r`\sqrt{7}(4 - \sqrt{11})`, r`\sqrt{7} \cdot 4 - \sqrt{7} \cdot \sqrt{11}`, r`4\sqrt{7} - \sqrt{77}`, r`Multiply $\sqrt{7}$ by both parts too.`, r`$7$ times $11$ is $77$, all under one root.`, r`Multiplica también $\sqrt{7}$ por las dos partes.`, r`$7$ por $11$ es $77$, todo en una sola raíz.`),
++        f(r`(3\sqrt{11} + \sqrt{7})(4 - \sqrt{11})`, r`(12\sqrt{11} - 33) + (4\sqrt{7} - \sqrt{77})`, r`12\sqrt{11} - 33 + 4\sqrt{7} - \sqrt{77}`, 'Write the four products together.', 'No two roots are alike, so nothing can be combined.', 'Escribe juntos los cuatro productos.', 'No hay dos raíces iguales, así que no se puede juntar nada.'),
 +      ],
-+      answer: r`20\sqrt{2} - 10 + 4\sqrt{7} - \sqrt{14}`,
++      answer: r`12\sqrt{11} - 33 + 4\sqrt{7} - \sqrt{77}`,
 +    },
 +    {
 +      id: 'cancel-then-conjugate',
 +      covers: ['h:a2r2-cw-11', 'h:a2r2-p-8'],
-+      problem: r`Rationalize the denominator: $\frac{4n}{n\sqrt{7} - n}$`,
-+      es: { problem: r`Racionaliza el denominador: $\frac{4n}{n\sqrt{7} - n}$` },
-+      start: r`\frac{4n}{n\sqrt{7} - n}`,
++      problem: r`Rationalize the denominator: $\frac{4n}{n\sqrt{13} - n}$`,
++      es: { problem: r`Racionaliza el denominador: $\frac{4n}{n\sqrt{13} - n}$` },
++      start: r`\frac{4n}{n\sqrt{13} - n}`,
 +      steps: [
-+        v(r`\frac{4n}{n(\sqrt{7} - 1)}`, r`\frac{4}{\sqrt{7} - 1}`, r`Factor $n$ out of the denominator. Then cancel it.`, r`$n$ multiplies the whole top and the whole bottom.`, r`Saca el factor $n$ del denominador. Luego cancélalo.`, r`$n$ multiplica todo lo de arriba y todo lo de abajo.`),
-+        v(r`\frac{4(\sqrt{7} + 1)}{(\sqrt{7} - 1)(\sqrt{7} + 1)}`, r`\frac{4(\sqrt{7} + 1)}{6}`, r`Multiply top and bottom by the conjugate, $\sqrt{7} + 1$.`, r`$(\sqrt{7} - 1)(\sqrt{7} + 1)$ is $7 - 1$. The roots cancel.`, r`Multiplica arriba y abajo por el conjugado, $\sqrt{7} + 1$.`, r`$(\sqrt{7} - 1)(\sqrt{7} + 1)$ es $7 - 1$. Las raíces se cancelan.`),
-+        v(r`\frac{2 \cdot 2(\sqrt{7} + 1)}{2 \cdot 3}`, r`\frac{2\sqrt{7} + 2}{3}`, r`Simplify the fraction. Cancel a $2$.`, 'No radical is left in the denominator.', r`Simplifica la fracción. Cancela un $2$.`, 'Ya no queda ningún radical en el denominador.'),
++        v(r`\frac{4n}{n(\sqrt{13} - 1)}`, r`\frac{4}{\sqrt{13} - 1}`, r`Factor $n$ out of the denominator. Then cancel it.`, r`$n$ multiplies the whole top and the whole bottom.`, r`Saca el factor $n$ del denominador. Luego cancélalo.`, r`$n$ multiplica todo lo de arriba y todo lo de abajo.`),
++        v(r`\frac{4(\sqrt{13} + 1)}{(\sqrt{13} - 1)(\sqrt{13} + 1)}`, r`\frac{4(\sqrt{13} + 1)}{12}`, r`Multiply top and bottom by the conjugate, $\sqrt{13} + 1$.`, r`$(\sqrt{13} - 1)(\sqrt{13} + 1)$ is $13 - 1$.`, r`Multiplica arriba y abajo por el conjugado, $\sqrt{13} + 1$.`, r`$(\sqrt{13} - 1)(\sqrt{13} + 1)$ es $13 - 1$.`),
++        v(r`\frac{4 \cdot (\sqrt{13} + 1)}{4 \cdot 3}`, r`\frac{\sqrt{13} + 1}{3}`, r`Simplify the fraction. Cancel a $4$.`, 'No radical is left in the denominator.', r`Simplifica la fracción. Cancela un $4$.`, 'Ya no queda ningún radical en el denominador.'),
 +      ],
-+      answer: r`\frac{2\sqrt{7} + 2}{3}`,
++      answer: r`\frac{\sqrt{13} + 1}{3}`,
 +    },
 +    {
 +      id: 'one-root-below',
 +      covers: ['h:a2r2-p-6'],
-+      problem: r`Rationalize the denominator: $\frac{9}{\sqrt{7}}$`,
-+      es: { problem: r`Racionaliza el denominador: $\frac{9}{\sqrt{7}}$` },
-+      start: r`\frac{9}{\sqrt{7}}`,
++      problem: r`Rationalize the denominator: $\frac{14}{\sqrt{19}}$`,
++      es: { problem: r`Racionaliza el denominador: $\frac{14}{\sqrt{19}}$` },
++      start: r`\frac{14}{\sqrt{19}}`,
 +      steps: [
-+        v(r`\frac{9 \cdot \sqrt{7}}{\sqrt{7} \cdot \sqrt{7}}`, r`\frac{9\sqrt{7}}{\sqrt{49}}`, r`Multiply top and bottom by $\sqrt{7}$.`, 'This is the same as multiplying by one.', r`Multiplica arriba y abajo por $\sqrt{7}$.`, 'Es lo mismo que multiplicar por uno.'),
-+        v(r`\frac{9\sqrt{7}}{\sqrt{7^2}}`, r`\frac{9\sqrt{7}}{7}`, 'Take the square root below.', 'No radical is left in the denominator.', 'Saca la raíz cuadrada de abajo.', 'Ya no queda ningún radical en el denominador.'),
++        v(r`\frac{14 \cdot \sqrt{19}}{\sqrt{19} \cdot \sqrt{19}}`, r`\frac{14\sqrt{19}}{\sqrt{361}}`, r`Multiply top and bottom by $\sqrt{19}$.`, 'This is the same as multiplying by one.', r`Multiplica arriba y abajo por $\sqrt{19}$.`, 'Es lo mismo que multiplicar por uno.'),
++        v(r`\frac{14\sqrt{19}}{\sqrt{19^2}}`, r`\frac{14\sqrt{19}}{19}`, 'Take the square root below.', 'No radical is left in the denominator.', 'Saca la raíz cuadrada de abajo.', 'Ya no queda ningún radical en el denominador.'),
 +      ],
-+      answer: r`\frac{9\sqrt{7}}{7}`,
++      answer: r`\frac{14\sqrt{19}}{19}`,
 +    },
 +    {
 +      id: 'cube-root-with-a-number-left',
 +      covers: ['h:a2r2-p-2'],
-+      problem: r`Simplify $\sqrt[3]{40n^{10}}$.`,
-+      es: { problem: r`Simplifica $\sqrt[3]{40n^{10}}$.` },
-+      start: r`\sqrt[3]{40n^{10}}`,
++      problem: r`Simplify $\sqrt[3]{2662n^{10}}$.`,
++      es: { problem: r`Simplifica $\sqrt[3]{2662n^{10}}$.` },
++      start: r`\sqrt[3]{2662n^{10}}`,
 +      steps: [
-+        v(r`\sqrt[3]{8n^9 \cdot 5n}`, r`\sqrt[3]{8n^9} \cdot \sqrt[3]{5n}`, 'Split off the largest perfect-cube factor.', r`$8$ is the largest perfect cube that goes into $40$.`, 'Separa el mayor factor que es un cubo perfecto.', r`$8$ es el mayor cubo perfecto que cabe en $40$.`),
-+        v(r`2 \cdot n^3 \cdot \sqrt[3]{5n}`, r`2n^3\sqrt[3]{5n}`, 'Take the cube root of the perfect cube.', r`$5n$ has no cube left in it, so it stays inside.`, 'Saca la raíz cúbica del cubo perfecto.', r`$5n$ ya no tiene ningún cubo, así que se queda adentro.`),
++        v(r`\sqrt[3]{1331n^9 \cdot 2n}`, r`\sqrt[3]{1331n^9} \cdot \sqrt[3]{2n}`, 'Split off the largest perfect-cube factor.', r`$1331$ is the largest perfect cube that goes into $2662$.`, 'Separa el mayor factor que es un cubo perfecto.', r`$1331$ es el mayor cubo perfecto que cabe en $2662$.`),
++        v(r`11 \cdot n^3 \cdot \sqrt[3]{2n}`, r`11n^3\sqrt[3]{2n}`, 'Take the cube root of the perfect cube.', r`$2n$ has no cube left in it, so it stays inside.`, 'Saca la raíz cúbica del cubo perfecto.', r`$2n$ ya no tiene ningún cubo, así que se queda adentro.`),
 +      ],
-+      answer: r`2n^3\sqrt[3]{5n}`,
++      answer: r`11n^3\sqrt[3]{2n}`,
 +    },
 +    {
 +      id: 'multiply-out-with-like-roots',
 +      covers: ['h:a2r2-p-5'],
-+      problem: r`Multiply and simplify: $(5 + 3\sqrt{2})(4 + 2\sqrt{2})$`,
-+      es: { problem: r`Multiplica y simplifica: $(5 + 3\sqrt{2})(4 + 2\sqrt{2})$` },
-+      start: r`(5 + 3\sqrt{2})(4 + 2\sqrt{2})`,
++      problem: r`Multiply and simplify: $(7 + 2\sqrt{17})(3 + 5\sqrt{17})$`,
++      es: { problem: r`Multiplica y simplifica: $(7 + 2\sqrt{17})(3 + 5\sqrt{17})$` },
++      start: r`(7 + 2\sqrt{17})(3 + 5\sqrt{17})`,
 +      steps: [
-+        v(r`20 + 10\sqrt{2} + 12\sqrt{2} + 6(\sqrt{2})^2`, r`20 + 10\sqrt{2} + 12\sqrt{2} + 12`, 'Multiply each part by each part.', r`$\sqrt{2}$ squared is $2$, so the last product is $12$.`, 'Multiplica cada parte por cada parte.', r`$\sqrt{2}$ al cuadrado es $2$, así que el último producto es $12$.`),
-+        v(r`(20 + 12) + (10 + 12)\sqrt{2}`, r`32 + 22\sqrt{2}`, 'Add the plain numbers. Add the like roots.', 'A plain number and a root stay apart.', 'Suma los números solos. Suma las raíces iguales.', 'Un número solo y una raíz quedan separados.'),
++        v(r`21 + 35\sqrt{17} + 6\sqrt{17} + 10(\sqrt{17})^2`, r`21 + 35\sqrt{17} + 6\sqrt{17} + 170`, 'Multiply each part by each part.', r`$\sqrt{17}$ squared is $17$, so the last product is $170$.`, 'Multiplica cada parte por cada parte.', r`$\sqrt{17}$ al cuadrado es $17$, así que el último producto es $170$.`),
++        v(r`(21 + 170) + (35 + 6)\sqrt{17}`, r`191 + 41\sqrt{17}`, 'Add the plain numbers. Add the like roots.', 'A plain number and a root stay apart.', 'Suma los números solos. Suma las raíces iguales.', 'Un número solo y una raíz quedan separados.'),
 +      ],
-+      answer: r`32 + 22\sqrt{2}`,
++      answer: r`191 + 41\sqrt{17}`,
 +    },
 +    {
 +      id: 'multiply-out-with-like-roots-again',
 +      covers: ['h:a2r2-p-5'],
-+      problem: r`Multiply and simplify $(9 + 2\sqrt{3})(4 + 7\sqrt{3})$.`,
-+      es: { problem: r`Multiplica y simplifica $(9 + 2\sqrt{3})(4 + 7\sqrt{3})$.` },
-+      start: r`(9 + 2\sqrt{3})(4 + 7\sqrt{3})`,
++      problem: r`Multiply and simplify $(5 + 3\sqrt{13})(4 + 2\sqrt{13})$.`,
++      es: { problem: r`Multiplica y simplifica $(5 + 3\sqrt{13})(4 + 2\sqrt{13})$.` },
++      start: r`(5 + 3\sqrt{13})(4 + 2\sqrt{13})`,
 +      steps: [
-+        v(r`36 + 63\sqrt{3} + 8\sqrt{3} + 14(\sqrt{3})^2`, r`36 + 63\sqrt{3} + 8\sqrt{3} + 42`, 'Multiply each part by each part.', r`$\sqrt{3}$ squared is $3$, so the last product is $42$.`, 'Multiplica cada parte por cada parte.', r`$\sqrt{3}$ al cuadrado es $3$, así que el último producto es $42$.`),
-+        v(r`(36 + 42) + (63 + 8)\sqrt{3}`, r`78 + 71\sqrt{3}`, 'Add the plain numbers. Add the like roots.', 'A plain number and a root stay apart.', 'Suma los números solos. Suma las raíces iguales.', 'Un número solo y una raíz quedan separados.'),
++        v(r`20 + 10\sqrt{13} + 12\sqrt{13} + 6(\sqrt{13})^2`, r`20 + 10\sqrt{13} + 12\sqrt{13} + 78`, 'Multiply each part by each part.', r`$\sqrt{13}$ squared is $13$, so the last product is $78$.`, 'Multiplica cada parte por cada parte.', r`$\sqrt{13}$ al cuadrado es $13$, así que el último producto es $78$.`),
++        v(r`(20 + 78) + (10 + 12)\sqrt{13}`, r`98 + 22\sqrt{13}`, 'Add the plain numbers. Add the like roots.', 'A plain number and a root stay apart.', 'Suma los números solos. Suma las raíces iguales.', 'Un número solo y una raíz quedan separados.'),
 +      ],
-+      answer: r`78 + 71\sqrt{3}`,
++      answer: r`98 + 22\sqrt{13}`,
 +    },
 +    {
 +      id: 'multiply-out-with-like-roots-third',
@@ -323,7 +323,7 @@ index 000000000..1004ee6fa
 +      es: { problem: r`Racionaliza el denominador y simplifica: $\frac{33}{8 + \sqrt{31}}$` },
 +      start: r`\frac{33}{8 + \sqrt{31}}`,
 +      steps: [
-+        v(r`\frac{33(8 - \sqrt{31})}{(8 + \sqrt{31})(8 - \sqrt{31})}`, r`\frac{33(8 - \sqrt{31})}{64 - 31}`, r`Multiply top and bottom by the conjugate, $8 - \sqrt{31}$.`, 'On the bottom, the middle terms cancel.', r`Multiplica arriba y abajo por el conjugado, $8 - \sqrt{31}$.`, 'Abajo, los términos del medio se cancelan.'),
++        v(r`\frac{33(8 - \sqrt{31})}{(8 + \sqrt{31})(8 - \sqrt{31})}`, r`\frac{33(8 - \sqrt{31})}{64 - 31}`, r`Multiply top and bottom by the conjugate, $8 - \sqrt{31}$.`, 'The bottom is now one square minus another.', r`Multiplica arriba y abajo por el conjugado, $8 - \sqrt{31}$.`, 'Abajo queda ahora un cuadrado menos otro.'),
 +        v(r`\frac{33(8 - \sqrt{31})}{33}`, r`8 - \sqrt{31}`, 'Work out the bottom. Then cancel what is shared.', r`$64 - 31$ is $33$, and $33$ is on top too.`, 'Calcula lo de abajo. Luego cancela lo que comparten.', r`$64 - 31$ es $33$, y $33$ también está arriba.`),
 +      ],
 +      answer: r`8 - \sqrt{31}`,
@@ -335,7 +335,7 @@ index 000000000..1004ee6fa
 +      es: { problem: r`Usa un conjugado: simplifica $\frac{114}{9 + \sqrt{43}}$.` },
 +      start: r`\frac{114}{9 + \sqrt{43}}`,
 +      steps: [
-+        v(r`\frac{114(9 - \sqrt{43})}{(9 + \sqrt{43})(9 - \sqrt{43})}`, r`\frac{114(9 - \sqrt{43})}{81 - 43}`, r`Multiply top and bottom by the conjugate, $9 - \sqrt{43}$.`, 'On the bottom, the middle terms cancel.', r`Multiplica arriba y abajo por el conjugado, $9 - \sqrt{43}$.`, 'Abajo, los términos del medio se cancelan.'),
++        v(r`\frac{114(9 - \sqrt{43})}{(9 + \sqrt{43})(9 - \sqrt{43})}`, r`\frac{114(9 - \sqrt{43})}{81 - 43}`, r`Multiply top and bottom by the conjugate, $9 - \sqrt{43}$.`, 'The bottom is now one square minus another.', r`Multiplica arriba y abajo por el conjugado, $9 - \sqrt{43}$.`, 'Abajo queda ahora un cuadrado menos otro.'),
 +        v(r`\frac{114(9 - \sqrt{43})}{38}`, r`27 - 3\sqrt{43}`, r`Work out the bottom. Then divide, and multiply out.`, r`$114$ divided by $38$ is $3$, and $3$ multiplies both parts.`, 'Calcula lo de abajo. Luego divide y multiplica.', r`$114$ entre $38$ es $3$, y $3$ multiplica las dos partes.`),
 +      ],
 +      answer: r`27 - 3\sqrt{43}`,
@@ -343,30 +343,30 @@ index 000000000..1004ee6fa
 +    {
 +      id: 'add-roots-with-a-letter',
 +      covers: ['h:a2r2-p-9', 'h:a2r2-p-13'],
-+      problem: r`Simplify $\sqrt{81n} + \sqrt{121n}$. Assume $n$ is positive.`,
-+      es: { problem: r`Simplifica $\sqrt{81n} + \sqrt{121n}$. Supón que $n$ es positivo.` },
-+      start: r`\sqrt{81n} + \sqrt{121n}`,
++      problem: r`Simplify $\sqrt{289n} + \sqrt{361n}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $\sqrt{289n} + \sqrt{361n}$. Supón que $n$ es positivo.` },
++      start: r`\sqrt{289n} + \sqrt{361n}`,
 +      steps: [
-+        v(r`\sqrt{81} \cdot \sqrt{n} + \sqrt{121} \cdot \sqrt{n}`, r`9\sqrt{n} + 11\sqrt{n}`, 'Simplify each root by itself first.', 'A root splits over multiplication.', 'Simplifica primero cada raíz por separado.', 'Una raíz se separa en una multiplicación.'),
-+        v(r`(9 + 11)\sqrt{n}`, r`20\sqrt{n}`, 'Now they are alike. Add the numbers in front.', r`Test it at $n = 1$: $9 + 11$ is $20$.`, 'Ahora son semejantes. Suma los números de delante.', r`Pruébalo en $n = 1$: $9 + 11$ es $20$.`),
++        v(r`\sqrt{289} \cdot \sqrt{n} + \sqrt{361} \cdot \sqrt{n}`, r`17\sqrt{n} + 19\sqrt{n}`, 'Simplify each root by itself first.', 'A root splits over multiplication.', 'Simplifica primero cada raíz por separado.', 'Una raíz se separa en una multiplicación.'),
++        v(r`(17 + 19)\sqrt{n}`, r`36\sqrt{n}`, 'Now they are alike. Write them as one term.', r`Test it at $n = 1$: $17 + 19$ is $36$.`, 'Ahora son semejantes. Escríbelas como un solo término.', r`Pruébalo en $n = 1$: $17 + 19$ es $36$.`),
 +      ],
-+      answer: r`20\sqrt{n}`,
++      answer: r`36\sqrt{n}`,
 +    },
 +    {
 +      id: 'compare-without-a-calculator',
 +      covers: ['h:a2r2-p-10'],
-+      problem: r`Which is larger, $4\sqrt{11}$ or $5\sqrt{7}$? Which is larger, $2\sqrt[3]{10}$ or $3\sqrt[3]{3}$? Do not use a calculator.`,
-+      es: { problem: r`¿Cuál es mayor, $4\sqrt{11}$ o $5\sqrt{7}$? ¿Cuál es mayor, $2\sqrt[3]{10}$ o $3\sqrt[3]{3}$? No uses calculadora.`, answer: r`$4\sqrt{11}$ es mayor que $5\sqrt{7}$, y $3\sqrt[3]{3}$ es mayor que $2\sqrt[3]{10}$.` },
-+      start: [r`4\sqrt{11}`, r`5\sqrt{7}`],
++      problem: r`Which is larger, $4\sqrt{11}$ or $3\sqrt{19}$? Which is larger, $2\sqrt[3]{10}$ or $3\sqrt[3]{3}$? Do not use a calculator.`,
++      es: { problem: r`¿Cuál es mayor, $4\sqrt{11}$ o $3\sqrt{19}$? ¿Cuál es mayor, $2\sqrt[3]{10}$ o $3\sqrt[3]{3}$? No uses calculadora.`, answer: r`$4\sqrt{11}$ es mayor que $3\sqrt{19}$, y $3\sqrt[3]{3}$ es mayor que $2\sqrt[3]{10}$.` },
++      start: [r`4\sqrt{11}`, r`3\sqrt{19}`],
 +      steps: [
-+        v([r`\sqrt{16 \cdot 11}`, r`\sqrt{25 \cdot 7}`], [r`\sqrt{176}`, r`\sqrt{175}`], 'Move each number in front under the root.', 'Square it on the way in.', 'Mete cada número de delante en la raíz.', 'Elévalo al cuadrado al meterlo.'),
-+        t([r`\sqrt{176}`, r`\sqrt{175}`], '176 > 175', r`4\sqrt{11} > 5\sqrt{7}`, 'Compare what is inside.', 'The larger number inside has the larger root.', 'Compara lo que está adentro.', 'El número mayor de adentro tiene la raíz mayor.'),
++        v([r`\sqrt{16 \cdot 11}`, r`\sqrt{9 \cdot 19}`], [r`\sqrt{176}`, r`\sqrt{171}`], 'Move each number in front under the root.', 'Square it on the way in.', 'Mete cada número de delante en la raíz.', 'Elévalo al cuadrado al meterlo.'),
++        t([r`\sqrt{176}`, r`\sqrt{171}`], '176 > 171', r`4\sqrt{11} > 3\sqrt{19}`, 'Compare what is inside.', r`$176$ is more than $171$, so the first one is larger.`, 'Compara lo que está adentro.', r`$176$ es mayor que $171$, así que la primera es mayor.`),
 +        f([r`2\sqrt[3]{10}`, r`3\sqrt[3]{3}`], [r`\sqrt[3]{8 \cdot 10}`, r`\sqrt[3]{27 \cdot 3}`], [r`\sqrt[3]{80}`, r`\sqrt[3]{81}`], 'With cube roots, cube the number on the way in.', r`$80$ is less than $81$, so the second one is larger.`, 'Con raíces cúbicas, eleva el número al cubo al meterlo.', r`$80$ es menor que $81$, así que la segunda es mayor.`),
 +      ],
 +      proof: 'words',
-+      because: '176 > 175 under square roots, and 81 > 80 under cube roots',
-+      answer: r`4\sqrt{11} > 5\sqrt{7}`,
-+      answerSays: r`$4\sqrt{11}$ is larger than $5\sqrt{7}$, and $3\sqrt[3]{3}$ is larger than $2\sqrt[3]{10}$.`,
++      because: '176 > 171 under square roots, and 81 > 80 under cube roots',
++      answer: r`4\sqrt{11} > 3\sqrt{19}`,
++      answerSays: r`$4\sqrt{11}$ is larger than $3\sqrt{19}$, and $3\sqrt[3]{3}$ is larger than $2\sqrt[3]{10}$.`,
 +    },
 +    {
 +      id: 'rectangle-with-conjugate-sides',
@@ -399,18 +399,18 @@ index 000000000..1004ee6fa
 +    {
 +      id: 'quotient-of-roots-at-a-value',
 +      covers: ['h:a2r2-p-14'],
-+      problem: r`The number $x$ is positive. What is the value of $\frac{\sqrt{49x^5}}{\sqrt{x}}$ when $x = 3$?`,
-+      es: { problem: r`El número $x$ es positivo. ¿Cuál es el valor de $\frac{\sqrt{49x^5}}{\sqrt{x}}$ cuando $x = 3$?`, answer: r`$63$` },
-+      start: r`\frac{\sqrt{49x^5}}{\sqrt{x}}`,
++      problem: r`The number $x$ is positive. What is the value of $\frac{\sqrt{289x^5}}{\sqrt{x}}$ when $x = 3$?`,
++      es: { problem: r`El número $x$ es positivo. ¿Cuál es el valor de $\frac{\sqrt{289x^5}}{\sqrt{x}}$ cuando $x = 3$?`, answer: r`$153$` },
++      start: r`\frac{\sqrt{289x^5}}{\sqrt{x}}`,
 +      steps: [
-+        v(r`\sqrt{\frac{49x^5}{x}}`, r`\sqrt{49x^4}`, 'Put both under one root. Divide inside.', r`Same letter, so subtract the exponents.`, 'Pon las dos en una sola raíz. Divide adentro.', r`Es la misma letra, así que resta los exponentes.`),
-+        v(r`7 \cdot \sqrt{x^4}`, '7x^2', 'Take the square root.', 'The exponent is cut in half.', 'Saca la raíz cuadrada.', 'El exponente se divide a la mitad.'),
-+        at({ x: 3 }, '7x^2', r`7 \cdot 3^2`, '63', r`Put $3$ in for $x$.`, r`Square first: $3$ squared is $9$. Then multiply by $7$.`, r`Pon $3$ en lugar de $x$.`, r`Primero eleva al cuadrado: $3$ al cuadrado es $9$. Luego multiplica por $7$.`),
++        v(r`\sqrt{\frac{289x^5}{x}}`, r`\sqrt{289x^4}`, 'Put both under one root. Divide inside.', r`Same letter, so subtract the exponents.`, 'Pon las dos en una sola raíz. Divide adentro.', r`Es la misma letra, así que resta los exponentes.`),
++        v(r`17 \cdot \sqrt{x^4}`, '17x^2', 'Take the square root.', 'The exponent is cut in half.', 'Saca la raíz cuadrada.', 'El exponente se divide a la mitad.'),
++        at({ x: 3 }, '17x^2', r`17 \cdot 3^2`, '153', r`Put $3$ in for $x$.`, r`Square first: $3$ squared is $9$. Then multiply by $17$.`, r`Pon $3$ en lugar de $x$.`, r`Primero eleva al cuadrado: $3$ al cuadrado es $9$. Luego multiplica por $17$.`),
 +      ],
 +      proof: 'words',
-+      because: 'the quotient is 7x^2 for x more than 0, and 7 times 9 is 63',
-+      answer: '63',
-+      answerSays: r`$63$`,
++      because: 'the quotient is 17x^2 for x more than 0, and 17 times 9 is 153',
++      answer: '153',
++      answerSays: r`$153$`,
 +    },
 +    {
 +      id: 'quotient-of-roots-at-a-value-again',

@@ -1,33 +1,33 @@
-From c9ff7625e2d932f702129939f4d1a67b769bceea Mon Sep 17 00:00:00 2001
+From eea9071b41deafa8be5007cbe2193827f4b34179 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:03:00 +0000
+Date: Wed, 30 Dec 2026 22:48:01 +0000
 Subject: [PATCH] Moving examples: Algebra 2, the Remainder and Factor Theorems
 
-41 examples for 52 of the lesson's questions and its Honors copy's.
+46 examples for 52 of the lesson's questions and its Honors copy's.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 ---
  .../algebra2/2-remainder-and-factor.js.json   |   3 +
- .../algebra2/2-remainder-and-factor.js        | 647 ++++++++++++++++++
- 2 files changed, 650 insertions(+)
+ .../algebra2/2-remainder-and-factor.js        | 728 ++++++++++++++++++
+ 2 files changed, 731 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 new file mode 100644
-index 000000000..4767f61b2
+index 000000000..ca7894d5c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"87025f7d34ece3fc","at":"+1,647 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"63e2f62a5f7c1c38","at":"+1,728 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 new file mode 100644
-index 000000000..19b29cff9
+index 000000000..162e6cc3d
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
-@@ -0,0 +1,647 @@
+@@ -0,0 +1,728 @@
 +// Algebra 2: the Remainder and Factor Theorems. `a` is the lesson, `h` its Honors copy.
 +// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `s` the same solutions; `sf` the same solutions, from another line; `b` a line a person checks; `at` the value at these numbers.
 +const r = String.raw;
@@ -62,6 +62,21 @@ index 000000000..19b29cff9
 +      answerSays: r`$f(-3) = -5$`,
 +    },
 +    {
++      id: 'direct-substitution-again',
++      covers: ['a:rf-wu-1', 'h:rfh-wu-1'],
++      problem: r`If $f(x) = x^3 - 15x^2 + 13x + 80$, find $f(12)$.`,
++      es: { problem: r`Si $f(x) = x^3 - 15x^2 + 13x + 80$, halla $f(12)$.`, answer: r`$f(12) = -196$` },
++      start: 'x^3 - 15x^2 + 13x + 80',
++      steps: [
++        at({ x: 12 }, 'x^3 - 15x^2 + 13x + 80', '12^3 - 15(12)^2 + 13(12) + 80', '1728 - 15(144) + 13(12) + 80', r`Put $12$ in for each $x$. Work out the powers first.`, 'Powers come before multiplying.', r`Pon $12$ en lugar de cada $x$. Calcula primero las potencias.`, 'Las potencias van antes que la multiplicación.'),
++        f('1728 - 15(144) + 13(12) + 80', '1728 - 2160 + 156 + 80', '-196', 'Multiply. Then add from left to right.', r`$1728 - 2160$ is $-432$. Then add $156$ and $80$.`, 'Multiplica. Luego suma de izquierda a derecha.', r`$1728 - 2160$ es $-432$. Luego suma $156$ y $80$.`),
++      ],
++      proof: 'words',
++      because: '1728 - 2160 + 156 + 80 = -196',
++      answer: '-196',
++      answerSays: r`$f(12) = -196$`,
++    },
++    {
 +      id: 'factor-a-quotient',
 +      covers: ['a:rf-wu-2'],
 +      problem: r`Factor $x^2 + 6x - 91$.`,
@@ -88,14 +103,14 @@ index 000000000..19b29cff9
 +    {
 +      id: 'sum-of-cubes',
 +      covers: ['a:rf-wu-3'],
-+      problem: r`Factor completely: $64m^3 + 27n^3$`,
-+      es: { problem: r`Factoriza por completo: $64m^3 + 27n^3$` },
-+      start: '64m^3 + 27n^3',
++      problem: r`Factor completely: $1000x^3 + 343n^3$`,
++      es: { problem: r`Factoriza por completo: $1000x^3 + 343n^3$` },
++      start: '1000x^3 + 343n^3',
 +      steps: [
-+        v('(4m)^3 + 27n^3', '(4m)^3 + (3n)^3', 'Write each term as something cubed.', r`$4$ cubed is $64$, and $3$ cubed is $27$.`, 'Escribe cada término como algo al cubo.', r`$4$ al cubo es $64$, y $3$ al cubo es $27$.`),
-+        v(r`(4m + 3n)(4^2m^2 - 4 \cdot 3mn + 3^2n^2)`, '(4m + 3n)(16m^2 - 12mn + 9n^2)', 'Use the pattern for a sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Usa el patrón de la suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
++        v('(10x)^3 + 343n^3', '(10x)^3 + (7n)^3', 'Write each term as something cubed.', r`$10$ cubed is $1000$, and $7$ cubed is $343$.`, 'Escribe cada término como algo al cubo.', r`$10$ al cubo es $1000$, y $7$ al cubo es $343$.`),
++        v(r`(10x + 7n)(10^2x^2 - 10(7)xn + 7^2n^2)`, '(10x + 7n)(100x^2 - 70xn + 49n^2)', 'Use the pattern for a sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Usa el patrón de la suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
 +      ],
-+      answer: '(4m + 3n)(16m^2 - 12mn + 9n^2)',
++      answer: '(10x + 7n)(100x^2 - 70xn + 49n^2)',
 +    },
 +    {
 +      id: 'ac-method',
@@ -113,15 +128,28 @@ index 000000000..19b29cff9
 +    {
 +      id: 'missing-k-from-a-value',
 +      covers: ['h:rfh-wu-3'],
-+      problem: r`The rule $x^2 + kx + 6$ has the value $-38$ when $x$ is $4$. Find $k$.`,
-+      es: { problem: r`La regla $x^2 + kx + 6$ tiene el valor $-38$ cuando $x$ es $4$. Halla $k$.` },
-+      start: '4^2 + 4k + 6 = -38',
++      problem: r`The rule $x^2 + kx + 17$ has the value $-27$ when $x$ is $4$. Find $k$.`,
++      es: { problem: r`La regla $x^2 + kx + 17$ tiene el valor $-27$ cuando $x$ es $4$. Halla $k$.` },
++      start: '4^2 + 4k + 17 = -27',
 +      steps: [
-+        b('the value of the rule at 4 is -38', r`x = 4 \; \to \; -38`, '4^2 + k(4) + 6 = -38', '22 + 4k = -38', r`Put $4$ in for $x$. Set the rule equal to $-38$.`, r`$16 + 6$ is $22$. Only $k$ is not known.`, r`Pon $4$ en lugar de $x$. Iguala la regla a $-38$.`, r`$16 + 6$ es $22$. Solo $k$ no se conoce.`),
-+        s('22 + 4k - 22 = -38 - 22', '4k = -60', 'Subtract 22 from both sides.', r`Now the $k$-term is alone.`, 'Resta 22 de los dos lados.', r`Ahora el término con $k$ está solo.`),
++        b('the value of the rule at 4 is -27', r`x = 4 \; \to \; -27`, '4^2 + k(4) + 17 = -27', '33 + 4k = -27', r`Put $4$ in for $x$. Set the rule equal to $-27$.`, r`$16 + 17$ is $33$. Only $k$ is not known.`, r`Pon $4$ en lugar de $x$. Iguala la regla a $-27$.`, r`$16 + 17$ es $33$. Solo $k$ no se conoce.`),
++        s('33 + 4k - 33 = -27 - 33', '4k = -60', 'Subtract 33 from both sides.', r`Now the $k$-term is alone.`, 'Resta 33 de los dos lados.', r`Ahora el término con $k$ está solo.`),
 +        s(r`\frac{4k}{4} = \frac{-60}{4}`, 'k = -15', 'Divide both sides by 4.', r`This undoes the $4$ that multiplies $k$.`, 'Divide los dos lados entre 4.', r`Esto deshace el $4$ que multiplica a $k$.`),
 +      ],
 +      answer: 'k = -15',
++    },
++    {
++      id: 'missing-k-from-a-value-again',
++      covers: ['h:rfh-wu-3'],
++      problem: r`The rule $x^2 + kx + 14$ has the value $278$ when $x$ is $11$. Find $k$.`,
++      es: { problem: r`La regla $x^2 + kx + 14$ tiene el valor $278$ cuando $x$ es $11$. Halla $k$.` },
++      start: '11^2 + 11k + 14 = 278',
++      steps: [
++        b('the value of the rule at 11 is 278', r`x = 11 \; \to \; 278`, '11^2 + k(11) + 14 = 278', '135 + 11k = 278', r`Put $11$ in for $x$. Set the rule equal to $278$.`, r`$121 + 14$ is $135$. Only $k$ is not known.`, r`Pon $11$ en lugar de $x$. Iguala la regla a $278$.`, r`$121 + 14$ es $135$. Solo $k$ no se conoce.`),
++        s('135 + 11k - 135 = 278 - 135', '11k = 143', 'Subtract 135 from both sides.', r`Now the $k$-term is alone.`, 'Resta 135 de los dos lados.', r`Ahora el término con $k$ está solo.`),
++        s(r`\frac{11k}{11} = \frac{143}{11}`, 'k = 13', 'Divide both sides by 11.', r`This undoes the $11$ that multiplies $k$.`, 'Divide los dos lados entre 11.', r`Esto deshace el $11$ que multiplica a $k$.`),
++      ],
++      answer: 'k = 13',
 +    },
 +    {
 +      id: 'synthetic-quadratic',
@@ -151,7 +179,7 @@ index 000000000..19b29cff9
 +        b('4 times -1 is -4; 0 plus -4 is -4', r`\begin{array}{r|rrrrr} 4 & 1 & -5 & 0 & 7 & -11 \\ &  & 4 &  &  &  \\ & 1 & -1 &  &  &  \end{array}`, [r`4 \cdot (-1) = -4`, r`0 + (-4) = -4`], r`\begin{array}{r|rrrrr} 4 & 1 & -5 & 0 & 7 & -11 \\ &  & 4 & -4 &  &  \\ & 1 & -1 & -4 &  &  \end{array}`, r`Multiply $-1$ by $4$. Add it to $0$.`, 'Do the same with the new number below.', r`Multiplica $-1$ por $4$. Súmalo a $0$.`, 'Haz lo mismo con el nuevo número de abajo.'),
 +        b('4 times -4 is -16; 7 plus -16 is -9', r`\begin{array}{r|rrrrr} 4 & 1 & -5 & 0 & 7 & -11 \\ &  & 4 & -4 &  &  \\ & 1 & -1 & -4 &  &  \end{array}`, [r`4 \cdot (-4) = -16`, r`7 + (-16) = -9`], r`\begin{array}{r|rrrrr} 4 & 1 & -5 & 0 & 7 & -11 \\ &  & 4 & -4 & -16 &  \\ & 1 & -1 & -4 & -9 &  \end{array}`, r`Multiply $-4$ by $4$. Add it to $7$.`, 'Keep going, one column at a time.', r`Multiplica $-4$ por $4$. Súmalo a $7$.`, 'Sigue, una columna a la vez.'),
 +        b('4 times -9 is -36; -11 plus -36 is -47', r`\begin{array}{r|rrrrr} 4 & 1 & -5 & 0 & 7 & -11 \\ &  & 4 & -4 & -16 &  \\ & 1 & -1 & -4 & -9 &  \end{array}`, [r`4 \cdot (-9) = -36`, r`-11 + (-36) = -47`], r`\begin{array}{r|rrrrr} 4 & 1 & -5 & 0 & 7 & -11 \\ &  & 4 & -4 & -16 & -36 \\ & 1 & -1 & -4 & -9 & -47 \end{array}`, r`Multiply $-9$ by $4$. Add it to $-11$.`, 'The last number below is the remainder.', r`Multiplica $-9$ por $4$. Súmalo a $-11$.`, 'El último número de abajo es el residuo.'),
-+        f('x^4 - 5x^3 + 7x - 11', '(x - 4)(x^3 - x^2 - 4x - 9) + (-47)', '(x - 4)(x^3 - x^2 - 4x - 9) - 47', r`Read the last row. The remainder is $P(4)$.`, r`At $x = 4$ the first part is $0$, so only the remainder is left.`, r`Lee la última fila. El residuo es $P(4)$.`, r`En $x = 4$ la primera parte es $0$, así que solo queda el residuo.`),
++        f('x^4 - 5x^3 + 7x - 11', '(x - 4)(x^3 - x^2 - 4x - 9) + (-47)', '(x - 4)(x^3 - x^2 - 4x - 9) - 47', r`Read the last row. The remainder is $P(4)$.`, r`The other numbers are the quotient. It starts with $x^3$.`, r`Lee la última fila. El residuo es $P(4)$.`, r`Los otros números son el cociente. Empieza con $x^3$.`),
 +      ],
 +      proof: 'words',
 +      because: '(x - 4)(x^3 - x^2 - 4x - 9) - 47 = x^4 - 5x^3 + 7x - 11, and P(4) = 256 - 320 + 28 - 11 = -47',
@@ -170,7 +198,7 @@ index 000000000..19b29cff9
 +        b('-5 times -1 is 5; 0 plus 5 is 5', r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 &  &  &  \\ & 2 & -1 &  &  &  \end{array}`, [r`-5 \cdot (-1) = 5`, r`0 + 5 = 5`], r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 &  &  \\ & 2 & -1 & 5 &  &  \end{array}`, r`Multiply $-1$ by $-5$. Add it to $0$.`, 'Do the same with the new number below.', r`Multiplica $-1$ por $-5$. Súmalo a $0$.`, 'Haz lo mismo con el nuevo número de abajo.'),
 +        b('-5 times 5 is -25; -8 plus -25 is -33', r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 &  &  \\ & 2 & -1 & 5 &  &  \end{array}`, [r`-5 \cdot 5 = -25`, r`-8 + (-25) = -33`], r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 & -25 &  \\ & 2 & -1 & 5 & -33 &  \end{array}`, r`Multiply $5$ by $-5$. Add it to $-8$.`, 'Keep going, one column at a time.', r`Multiplica $5$ por $-5$. Súmalo a $-8$.`, 'Sigue, una columna a la vez.'),
 +        b('-5 times -33 is 165; 13 plus 165 is 178', r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 & -25 &  \\ & 2 & -1 & 5 & -33 &  \end{array}`, [r`-5 \cdot (-33) = 165`, r`13 + 165 = 178`], r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 & -25 & 165 \\ & 2 & -1 & 5 & -33 & 178 \end{array}`, r`Multiply $-33$ by $-5$. Add it to $13$.`, 'The last number below is the remainder.', r`Multiplica $-33$ por $-5$. Súmalo a $13$.`, 'El último número de abajo es el residuo.'),
-+        f('2x^4 + 9x^3 - 8x + 13', r`(x + 5)(2x^3 - 1x^2 + 5x - 33) + 178`, '(x + 5)(2x^3 - x^2 + 5x - 33) + 178', r`Read the last row. The remainder is $P(-5)$.`, r`At $x = -5$ the first part is $0$, so only the remainder is left.`, r`Lee la última fila. El residuo es $P(-5)$.`, r`En $x = -5$ la primera parte es $0$, así que solo queda el residuo.`),
++        f('2x^4 + 9x^3 - 8x + 13', r`(x + 5)(2x^3 - 1x^2 + 5x - 33) + 178`, '(x + 5)(2x^3 - x^2 + 5x - 33) + 178', r`Read the last row. The remainder is $P(-5)$.`, r`The other numbers are the quotient. It starts with $x^3$.`, r`Lee la última fila. El residuo es $P(-5)$.`, r`Los otros números son el cociente. Empieza con $x^3$.`),
 +      ],
 +      proof: 'words',
 +      because: '(x + 5)(2x^3 - x^2 + 5x - 33) + 178 = 2x^4 + 9x^3 - 8x + 13, and P(-5) = 1250 - 1125 + 40 + 13 = 178',
@@ -178,22 +206,41 @@ index 000000000..19b29cff9
 +      answerSays: r`$P(-5) = 178$. The quotient is $2x^3 - x^2 + 5x - 33$.`,
 +    },
 +    {
-+      id: 'is-it-a-factor',
-+      covers: ['a:rf-cw-3'],
-+      problem: r`Is $x - 5$ a factor of $x^3 - 3x^2 - 14x + 26$? Use synthetic division.`,
-+      es: { problem: r`¿Es $x - 5$ un factor de $x^3 - 3x^2 - 14x + 26$? Usa la división sintética.`, answer: r`El residuo es $6$, no cero, así que aquí $x - 5$ no es un factor.` },
-+      start: 'x^3 - 3x^2 - 14x + 26',
++      id: 'synthetic-missing-power-third',
++      covers: ['a:rf-p-1', 'h:rfh-p-1'],
++      problem: r`Divide $P(x) = 3x^4 - 29x^3 - 93x - 85$ by $x - 10$ with synthetic division. What is $P(10)$?`,
++      es: { problem: r`Divide $P(x) = 3x^4 - 29x^3 - 93x - 85$ entre $x - 10$ con división sintética. ¿Cuánto es $P(10)$?`, answer: r`$P(10) = -15$. El cociente es $3x^3 + x^2 + 10x + 7$.` },
++      start: '3x^4 - 29x^3 - 93x - 85',
 +      steps: [
-+        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^3 - 3x^2 - 14x + 26', r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 26 \end{array}`, r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 26 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, r`Put $5$ in front of the coefficients. Bring down the first one.`, r`$x - 5$ is $0$ at $5$, so $5$ goes in front.`, r`Pon $5$ delante de los coeficientes. Baja el primero.`, r`$x - 5$ es $0$ en $5$, así que $5$ va delante.`),
-+        b('5 times 1 is 5; -3 plus 5 is 2', r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 26 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, [r`5 \cdot 1 = 5`, r`-3 + 5 = 2`], r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 26 \\ &  & 5 &  &  \\ & 1 & 2 &  &  \end{array}`, r`Multiply $1$ by $5$. Add it to $-3$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $5$. Súmalo a $-3$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
-+        b('5 times 2 is 10; -14 plus 10 is -4', r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 26 \\ &  & 5 &  &  \\ & 1 & 2 &  &  \end{array}`, [r`5 \cdot 2 = 10`, r`-14 + 10 = -4`], r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 26 \\ &  & 5 & 10 &  \\ & 1 & 2 & -4 &  \end{array}`, r`Multiply $2$ by $5$. Add it to $-14$.`, 'Do the same with the new number below.', r`Multiplica $2$ por $5$. Súmalo a $-14$.`, 'Haz lo mismo con el nuevo número de abajo.'),
-+        b('5 times -4 is -20; 26 plus -20 is 6', r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 26 \\ &  & 5 & 10 &  \\ & 1 & 2 & -4 &  \end{array}`, [r`5 \cdot (-4) = -20`, r`26 + (-20) = 6`], r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 26 \\ &  & 5 & 10 & -20 \\ & 1 & 2 & -4 & 6 \end{array}`, r`Multiply $-4$ by $5$. Add it to $26$.`, 'The last number below is the remainder.', r`Multiplica $-4$ por $5$. Súmalo a $26$.`, 'El último número de abajo es el residuo.'),
-+        f('x^3 - 3x^2 - 14x + 26', r`(x - 5)(1x^2 + 2x - 4) + 6`, '(x - 5)(x^2 + 2x - 4) + 6', 'Read the last row. A factor leaves a remainder of zero.', r`Here $6$ is left over. The other numbers are the quotient.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí sobra $6$. Los otros números son el cociente.`),
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', '3x^4 - 29x^3 - 93x - 85', r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \end{array}`, r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  &  &  &  &  \\ & 3 &  &  &  &  \end{array}`, r`Put $10$ in front of the coefficients. Bring down the first one.`, r`$x - 10$ is $0$ at $10$. A $0$ holds the place of the missing power.`, r`Pon $10$ delante de los coeficientes. Baja el primero.`, r`$x - 10$ es $0$ en $10$. Un $0$ guarda el lugar de la potencia que falta.`),
++        b('10 times 3 is 30; -29 plus 30 is 1', r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  &  &  &  &  \\ & 3 &  &  &  &  \end{array}`, [r`10 \cdot 3 = 30`, r`-29 + 30 = 1`], r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 &  &  &  \\ & 3 & 1 &  &  &  \end{array}`, r`Multiply $3$ by $10$. Add it to $-29$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $3$ por $10$. Súmalo a $-29$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('10 times 1 is 10; 0 plus 10 is 10', r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 &  &  &  \\ & 3 & 1 &  &  &  \end{array}`, [r`10 \cdot 1 = 10`, r`0 + 10 = 10`], r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 &  &  \\ & 3 & 1 & 10 &  &  \end{array}`, r`Multiply $1$ by $10$. Add it to $0$.`, 'Do the same with the new number below.', r`Multiplica $1$ por $10$. Súmalo a $0$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('10 times 10 is 100; -93 plus 100 is 7', r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 &  &  \\ & 3 & 1 & 10 &  &  \end{array}`, [r`10 \cdot 10 = 100`, r`-93 + 100 = 7`], r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 & 100 &  \\ & 3 & 1 & 10 & 7 &  \end{array}`, r`Multiply $10$ by $10$. Add it to $-93$.`, 'Keep going, one column at a time.', r`Multiplica $10$ por $10$. Súmalo a $-93$.`, 'Sigue, una columna a la vez.'),
++        b('10 times 7 is 70; -85 plus 70 is -15', r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 & 100 &  \\ & 3 & 1 & 10 & 7 &  \end{array}`, [r`10 \cdot 7 = 70`, r`-85 + 70 = -15`], r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 & 100 & 70 \\ & 3 & 1 & 10 & 7 & -15 \end{array}`, r`Multiply $7$ by $10$. Add it to $-85$.`, 'The last number below is the remainder.', r`Multiplica $7$ por $10$. Súmalo a $-85$.`, 'El último número de abajo es el residuo.'),
++        f('3x^4 - 29x^3 - 93x - 85', r`(x - 10)(3x^3 + 1x^2 + 10x + 7) - 15`, '(x - 10)(3x^3 + x^2 + 10x + 7) - 15', r`Read the last row. The remainder is $P(10)$.`, r`The other numbers are the quotient. It starts with $x^3$.`, r`Lee la última fila. El residuo es $P(10)$.`, r`Los otros números son el cociente. Empieza con $x^3$.`),
 +      ],
 +      proof: 'words',
-+      because: '(x - 5)(x^2 + 2x - 4) + 6 = x^3 - 3x^2 - 14x + 26, so the remainder is 6, not 0',
-+      answer: 'x - 5 is not a factor',
-+      answerSays: r`The remainder is $6$, not zero, so here $x - 5$ is not a factor.`,
++      because: '(x - 10)(3x^3 + x^2 + 10x + 7) - 15 = 3x^4 - 29x^3 - 93x - 85, and P(10) = 30000 - 29000 - 930 - 85 = -15',
++      answer: 'P(10) = -15',
++      answerSays: r`$P(10) = -15$. The quotient is $3x^3 + x^2 + 10x + 7$.`,
++    },
++    {
++      id: 'is-it-a-factor',
++      covers: ['a:rf-cw-3'],
++      problem: r`Is $x - 5$ a factor of $x^3 - 3x^2 - 14x + 20$? Use synthetic division.`,
++      es: { problem: r`¿Es $x - 5$ un factor de $x^3 - 3x^2 - 14x + 20$? Usa la división sintética.`, answer: r`El residuo es cero, así que aquí $x - 5$ es un factor.` },
++      start: 'x^3 - 3x^2 - 14x + 20',
++      steps: [
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^3 - 3x^2 - 14x + 20', r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 20 \end{array}`, r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 20 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, r`Put $5$ in front of the coefficients. Bring down the first one.`, r`$x - 5$ is $0$ at $5$, so $5$ goes in front.`, r`Pon $5$ delante de los coeficientes. Baja el primero.`, r`$x - 5$ es $0$ en $5$, así que $5$ va delante.`),
++        b('5 times 1 is 5; -3 plus 5 is 2', r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 20 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, [r`5 \cdot 1 = 5`, r`-3 + 5 = 2`], r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 20 \\ &  & 5 &  &  \\ & 1 & 2 &  &  \end{array}`, r`Multiply $1$ by $5$. Add it to $-3$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $5$. Súmalo a $-3$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('5 times 2 is 10; -14 plus 10 is -4', r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 20 \\ &  & 5 &  &  \\ & 1 & 2 &  &  \end{array}`, [r`5 \cdot 2 = 10`, r`-14 + 10 = -4`], r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 20 \\ &  & 5 & 10 &  \\ & 1 & 2 & -4 &  \end{array}`, r`Multiply $2$ by $5$. Add it to $-14$.`, 'Do the same with the new number below.', r`Multiplica $2$ por $5$. Súmalo a $-14$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('5 times -4 is -20; 20 plus -20 is 0', r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 20 \\ &  & 5 & 10 &  \\ & 1 & 2 & -4 &  \end{array}`, [r`5 \cdot (-4) = -20`, r`20 + (-20) = 0`], r`\begin{array}{r|rrrr} 5 & 1 & -3 & -14 & 20 \\ &  & 5 & 10 & -20 \\ & 1 & 2 & -4 & 0 \end{array}`, r`Multiply $-4$ by $5$. Add it to $20$.`, 'The last number below is the remainder.', r`Multiplica $-4$ por $5$. Súmalo a $20$.`, 'El último número de abajo es el residuo.'),
++        f('x^3 - 3x^2 - 14x + 20', r`(x - 5)(1x^2 + 2x - 4) + 0`, '(x - 5)(x^2 + 2x - 4)', 'Read the last row. A factor leaves a remainder of zero.', r`Here nothing is left over. The other numbers are the quotient.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí no sobra nada. Los otros números son el cociente.`),
++      ],
++      proof: 'words',
++      because: '(x - 5)(x^2 + 2x - 4) = x^3 - 3x^2 - 14x + 20, so the remainder is 0',
++      answer: 'x - 5 is a factor',
++      answerSays: r`The remainder is zero, so here $x - 5$ is a factor.`,
 +    },
 +    {
 +      id: 'is-a-sum-a-factor',
@@ -216,24 +263,24 @@ index 000000000..19b29cff9
 +    {
 +      id: 'is-a-sum-a-factor-again',
 +      covers: ['a:rf-p-3'],
-+      problem: r`Is $x + 7$ a factor of $x^3 + 9x^2 + 10x - 20$? Use synthetic division.`,
-+      es: { problem: r`¿Es $x + 7$ un factor de $x^3 + 9x^2 + 10x - 20$? Usa la división sintética.`, answer: r`El residuo es $8$, no cero, así que aquí $x + 7$ no es un factor.` },
-+      start: 'x^3 + 9x^2 + 10x - 20',
++      problem: r`Is $x + 7$ a factor of $x^3 + 9x^2 + 10x - 28$? Use synthetic division.`,
++      es: { problem: r`¿Es $x + 7$ un factor de $x^3 + 9x^2 + 10x - 28$? Usa la división sintética.`, answer: r`El residuo es cero, así que aquí $x + 7$ es un factor.` },
++      start: 'x^3 + 9x^2 + 10x - 28',
 +      steps: [
-+        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^3 + 9x^2 + 10x - 20', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -20 \end{array}`, r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -20 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, r`Put $-7$ in front of the coefficients. Bring down the first one.`, r`$x + 7$ is zero at $-7$, so $-7$ goes in front.`, r`Pon $-7$ delante de los coeficientes. Baja el primero.`, r`$x + 7$ es cero en $-7$, así que $-7$ va delante.`),
-+        b('-7 times 1 is -7; 9 plus -7 is 2', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -20 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, [r`-7 \cdot 1 = -7`, r`9 + (-7) = 2`], r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -20 \\ &  & -7 &  &  \\ & 1 & 2 &  &  \end{array}`, r`Multiply $1$ by $-7$. Add it to $9$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $-7$. Súmalo a $9$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
-+        b('-7 times 2 is -14; 10 plus -14 is -4', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -20 \\ &  & -7 &  &  \\ & 1 & 2 &  &  \end{array}`, [r`-7 \cdot 2 = -14`, r`10 + (-14) = -4`], r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -20 \\ &  & -7 & -14 &  \\ & 1 & 2 & -4 &  \end{array}`, r`Multiply $2$ by $-7$. Add it to $10$.`, 'Do the same with the new number below.', r`Multiplica $2$ por $-7$. Súmalo a $10$.`, 'Haz lo mismo con el nuevo número de abajo.'),
-+        b('-7 times -4 is 28; -20 plus 28 is 8', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -20 \\ &  & -7 & -14 &  \\ & 1 & 2 & -4 &  \end{array}`, [r`-7 \cdot (-4) = 28`, r`-20 + 28 = 8`], r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -20 \\ &  & -7 & -14 & 28 \\ & 1 & 2 & -4 & 8 \end{array}`, r`Multiply $-4$ by $-7$. Add it to $-20$.`, 'The last number below is the remainder.', r`Multiplica $-4$ por $-7$. Súmalo a $-20$.`, 'El último número de abajo es el residuo.'),
-+        f('x^3 + 9x^2 + 10x - 20', r`(x + 7)(1x^2 + 2x - 4) + 8`, '(x + 7)(x^2 + 2x - 4) + 8', 'Read the last row. A factor leaves a remainder of zero.', r`Here $8$ is left over. The other numbers are the quotient.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí sobra $8$. Los otros números son el cociente.`),
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^3 + 9x^2 + 10x - 28', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \end{array}`, r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, r`Put $-7$ in front of the coefficients. Bring down the first one.`, r`$x + 7$ is zero at $-7$, so $-7$ goes in front.`, r`Pon $-7$ delante de los coeficientes. Baja el primero.`, r`$x + 7$ es cero en $-7$, así que $-7$ va delante.`),
++        b('-7 times 1 is -7; 9 plus -7 is 2', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, [r`-7 \cdot 1 = -7`, r`9 + (-7) = 2`], r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 &  &  \\ & 1 & 2 &  &  \end{array}`, r`Multiply $1$ by $-7$. Add it to $9$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $-7$. Súmalo a $9$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('-7 times 2 is -14; 10 plus -14 is -4', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 &  &  \\ & 1 & 2 &  &  \end{array}`, [r`-7 \cdot 2 = -14`, r`10 + (-14) = -4`], r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 & -14 &  \\ & 1 & 2 & -4 &  \end{array}`, r`Multiply $2$ by $-7$. Add it to $10$.`, 'Do the same with the new number below.', r`Multiplica $2$ por $-7$. Súmalo a $10$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('-7 times -4 is 28; -28 plus 28 is 0', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 & -14 &  \\ & 1 & 2 & -4 &  \end{array}`, [r`-7 \cdot (-4) = 28`, r`-28 + 28 = 0`], r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 & -14 & 28 \\ & 1 & 2 & -4 & 0 \end{array}`, r`Multiply $-4$ by $-7$. Add it to $-28$.`, 'The last number below is the remainder.', r`Multiplica $-4$ por $-7$. Súmalo a $-28$.`, 'El último número de abajo es el residuo.'),
++        f('x^3 + 9x^2 + 10x - 28', r`(x + 7)(1x^2 + 2x - 4) + 0`, '(x + 7)(x^2 + 2x - 4)', 'Read the last row. A factor leaves a remainder of zero.', r`Here nothing is left over. The other numbers are the quotient.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí no sobra nada. Los otros números son el cociente.`),
 +      ],
 +      proof: 'words',
-+      because: '(x + 7)(x^2 + 2x - 4) + 8 = x^3 + 9x^2 + 10x - 20, so the remainder is 8, not zero',
-+      answer: 'x + 7 is not a factor',
-+      answerSays: r`The remainder is $8$, not zero, so here $x + 7$ is not a factor.`,
++      because: '(x + 7)(x^2 + 2x - 4) = x^3 + 9x^2 + 10x - 28, so the remainder is 0',
++      answer: 'x + 7 is a factor',
++      answerSays: r`The remainder is zero, so here $x + 7$ is a factor.`,
 +    },
 +    {
 +      id: 'is-it-a-factor-of-a-quartic',
-+      covers: ['a:rf-cw-9', 'a:rf-cw-10', 'a:rf-p-12'],
++      covers: ['a:rf-p-12'],
 +      problem: r`Is $x + 4$ a factor of $x^4 - 19x^2 + 8x + 60$? Use synthetic division.`,
 +      es: { problem: r`¿Es $x + 4$ un factor de $x^4 - 19x^2 + 8x + 60$? Usa la división sintética.`, answer: r`El residuo es $-20$, no cero, así que aquí $x + 4$ no es un factor.` },
 +      start: 'x^4 - 19x^2 + 8x + 60',
@@ -251,20 +298,39 @@ index 000000000..19b29cff9
 +      answerSays: r`The remainder is $-20$, not zero, so here $x + 4$ is not a factor.`,
 +    },
 +    {
++      id: 'a-factor-and-what-is-left',
++      covers: ['a:rf-cw-9', 'a:rf-cw-10'],
++      problem: r`Divide $x^4 - 31x^2 + 37x + 42$ by $x + 6$ with synthetic division. Is $x + 6$ a factor? If it is, what cubic is left?`,
++      es: { problem: r`Divide $x^4 - 31x^2 + 37x + 42$ entre $x + 6$ con división sintética. ¿Es $x + 6$ un factor? Si lo es, ¿qué cúbica queda?`, answer: r`El residuo es cero, así que aquí $x + 6$ es un factor. Queda $x^3 - 6x^2 + 5x + 7$.` },
++      start: 'x^4 - 31x^2 + 37x + 42',
++      steps: [
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^4 - 31x^2 + 37x + 42', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \end{array}`, r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  &  &  &  &  \\ & 1 &  &  &  &  \end{array}`, r`Put $-6$ in front of the coefficients. Bring down the first one.`, r`There is no $x^3$ term, so a $0$ holds its place.`, r`Pon $-6$ delante de los coeficientes. Baja el primero.`, r`No hay término con $x^3$, así que un $0$ guarda su lugar.`),
++        b('-6 times 1 is -6; 0 plus -6 is -6', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  &  &  &  &  \\ & 1 &  &  &  &  \end{array}`, [r`-6 \cdot 1 = -6`, r`0 + (-6) = -6`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 &  &  &  \\ & 1 & -6 &  &  &  \end{array}`, r`Multiply $1$ by $-6$. Add it to $0$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $-6$. Súmalo a $0$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('-6 times -6 is 36; -31 plus 36 is 5', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 &  &  &  \\ & 1 & -6 &  &  &  \end{array}`, [r`-6 \cdot (-6) = 36`, r`-31 + 36 = 5`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 &  &  \\ & 1 & -6 & 5 &  &  \end{array}`, r`Multiply $-6$ by $-6$. Add it to $-31$.`, 'Do the same with the new number below.', r`Multiplica $-6$ por $-6$. Súmalo a $-31$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('-6 times 5 is -30; 37 plus -30 is 7', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 &  &  \\ & 1 & -6 & 5 &  &  \end{array}`, [r`-6 \cdot 5 = -30`, r`37 + (-30) = 7`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 & -30 &  \\ & 1 & -6 & 5 & 7 &  \end{array}`, r`Multiply $5$ by $-6$. Add it to $37$.`, 'Keep going, one column at a time.', r`Multiplica $5$ por $-6$. Súmalo a $37$.`, 'Sigue, una columna a la vez.'),
++        b('-6 times 7 is -42; 42 plus -42 is 0', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 & -30 &  \\ & 1 & -6 & 5 & 7 &  \end{array}`, [r`-6 \cdot 7 = -42`, r`42 + (-42) = 0`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 & -30 & -42 \\ & 1 & -6 & 5 & 7 & 0 \end{array}`, r`Multiply $7$ by $-6$. Add it to $42$.`, 'The last number below is the remainder.', r`Multiplica $7$ por $-6$. Súmalo a $42$.`, 'El último número de abajo es el residuo.'),
++        f('x^4 - 31x^2 + 37x + 42', r`(x + 6)(1x^3 - 6x^2 + 5x + 7) + 0`, '(x + 6)(x^3 - 6x^2 + 5x + 7)', 'Read the last row. A factor leaves a remainder of zero.', r`Here nothing is left over. The other numbers are what is left.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí no sobra nada. Los otros números son lo que queda.`),
++      ],
++      proof: 'words',
++      because: '(x + 6)(x^3 - 6x^2 + 5x + 7) = x^4 - 31x^2 + 37x + 42, so the remainder is 0',
++      answer: 'x^3 - 6x^2 + 5x + 7',
++      answerSays: r`The remainder is zero, so here $x + 6$ is a factor. What is left is $x^3 - 6x^2 + 5x + 7$.`,
++    },
++    {
 +      id: 'show-it-is-a-factor',
 +      covers: ['a:rf-p-4'],
-+      problem: r`Show that $x + 6$ is a factor of $x^3 + 8x^2 + 9x - 18$. Find the depressed polynomial.`,
-+      es: { problem: r`Muestra que $x + 6$ es un factor de $x^3 + 8x^2 + 9x - 18$. Halla el polinomio reducido.`, answer: r`El residuo es cero. El polinomio reducido es $x^2 + 2x - 3$.` },
-+      start: 'x^3 + 8x^2 + 9x - 18',
++      problem: r`Show that $x + 9$ is a factor of $x^3 + 13x^2 + 23x - 117$. Find the depressed polynomial.`,
++      es: { problem: r`Muestra que $x + 9$ es un factor de $x^3 + 13x^2 + 23x - 117$. Halla el polinomio reducido.`, answer: r`El residuo es cero. El polinomio reducido es $x^2 + 4x - 13$.` },
++      start: 'x^3 + 13x^2 + 23x - 117',
 +      steps: [
-+        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^3 + 8x^2 + 9x - 18', r`\begin{array}{r|rrrr} -6 & 1 & 8 & 9 & -18 \end{array}`, r`\begin{array}{r|rrrr} -6 & 1 & 8 & 9 & -18 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, r`Put $-6$ in front of the coefficients. Bring down the first one.`, r`$x + 6$ is $0$ at $-6$, so $-6$ goes in front.`, r`Pon $-6$ delante de los coeficientes. Baja el primero.`, r`$x + 6$ es $0$ en $-6$, así que $-6$ va delante.`),
-+        b('-6 times 1 is -6; 8 plus -6 is 2', r`\begin{array}{r|rrrr} -6 & 1 & 8 & 9 & -18 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, [r`-6 \cdot 1 = -6`, r`8 + (-6) = 2`], r`\begin{array}{r|rrrr} -6 & 1 & 8 & 9 & -18 \\ &  & -6 &  &  \\ & 1 & 2 &  &  \end{array}`, r`Multiply $1$ by $-6$. Add it to $8$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $-6$. Súmalo a $8$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
-+        b('-6 times 2 is -12; 9 plus -12 is -3', r`\begin{array}{r|rrrr} -6 & 1 & 8 & 9 & -18 \\ &  & -6 &  &  \\ & 1 & 2 &  &  \end{array}`, [r`-6 \cdot 2 = -12`, r`9 + (-12) = -3`], r`\begin{array}{r|rrrr} -6 & 1 & 8 & 9 & -18 \\ &  & -6 & -12 &  \\ & 1 & 2 & -3 &  \end{array}`, r`Multiply $2$ by $-6$. Add it to $9$.`, 'Do the same with the new number below.', r`Multiplica $2$ por $-6$. Súmalo a $9$.`, 'Haz lo mismo con el nuevo número de abajo.'),
-+        b('-6 times -3 is 18; -18 plus 18 is 0', r`\begin{array}{r|rrrr} -6 & 1 & 8 & 9 & -18 \\ &  & -6 & -12 &  \\ & 1 & 2 & -3 &  \end{array}`, [r`-6 \cdot (-3) = 18`, r`-18 + 18 = 0`], r`\begin{array}{r|rrrr} -6 & 1 & 8 & 9 & -18 \\ &  & -6 & -12 & 18 \\ & 1 & 2 & -3 & 0 \end{array}`, r`Multiply $-3$ by $-6$. Add it to $-18$.`, 'The last number below is the remainder.', r`Multiplica $-3$ por $-6$. Súmalo a $-18$.`, 'El último número de abajo es el residuo.'),
-+        f('x^3 + 8x^2 + 9x - 18', r`(x + 6)(1x^2 + 2x - 3) + 0`, '(x + 6)(x^2 + 2x - 3)', 'Read the last row. Nothing is left over.', 'So it is a factor. The other numbers are the depressed polynomial.', 'Lee la última fila. No sobra nada.', 'Así que es un factor. Los otros números son el polinomio reducido.'),
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^3 + 13x^2 + 23x - 117', r`\begin{array}{r|rrrr} -9 & 1 & 13 & 23 & -117 \end{array}`, r`\begin{array}{r|rrrr} -9 & 1 & 13 & 23 & -117 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, r`Put $-9$ in front of the coefficients. Bring down the first one.`, r`$x + 9$ is $0$ at $-9$, so $-9$ goes in front.`, r`Pon $-9$ delante de los coeficientes. Baja el primero.`, r`$x + 9$ es $0$ en $-9$, así que $-9$ va delante.`),
++        b('-9 times 1 is -9; 13 plus -9 is 4', r`\begin{array}{r|rrrr} -9 & 1 & 13 & 23 & -117 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, [r`-9 \cdot 1 = -9`, r`13 + (-9) = 4`], r`\begin{array}{r|rrrr} -9 & 1 & 13 & 23 & -117 \\ &  & -9 &  &  \\ & 1 & 4 &  &  \end{array}`, r`Multiply $1$ by $-9$. Add it to $13$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $-9$. Súmalo a $13$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('-9 times 4 is -36; 23 plus -36 is -13', r`\begin{array}{r|rrrr} -9 & 1 & 13 & 23 & -117 \\ &  & -9 &  &  \\ & 1 & 4 &  &  \end{array}`, [r`-9 \cdot 4 = -36`, r`23 + (-36) = -13`], r`\begin{array}{r|rrrr} -9 & 1 & 13 & 23 & -117 \\ &  & -9 & -36 &  \\ & 1 & 4 & -13 &  \end{array}`, r`Multiply $4$ by $-9$. Add it to $23$.`, 'Do the same with the new number below.', r`Multiplica $4$ por $-9$. Súmalo a $23$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('-9 times -13 is 117; -117 plus 117 is 0', r`\begin{array}{r|rrrr} -9 & 1 & 13 & 23 & -117 \\ &  & -9 & -36 &  \\ & 1 & 4 & -13 &  \end{array}`, [r`-9 \cdot (-13) = 117`, r`-117 + 117 = 0`], r`\begin{array}{r|rrrr} -9 & 1 & 13 & 23 & -117 \\ &  & -9 & -36 & 117 \\ & 1 & 4 & -13 & 0 \end{array}`, r`Multiply $-13$ by $-9$. Add it to $-117$.`, 'The last number below is the remainder.', r`Multiplica $-13$ por $-9$. Súmalo a $-117$.`, 'El último número de abajo es el residuo.'),
++        f('x^3 + 13x^2 + 23x - 117', '(x + 9)(1x^2 + 4x - 13) + 0', '(x + 9)(x^2 + 4x - 13)', 'Read the last row. Nothing is left over.', 'So it is a factor. The other numbers are the depressed polynomial.', 'Lee la última fila. No sobra nada.', 'Así que es un factor. Los otros números son el polinomio reducido.'),
 +      ],
-+      answer: '(x + 6)(x^2 + 2x - 3)',
-+      answerSays: r`The remainder is zero. The depressed polynomial is $x^2 + 2x - 3$.`,
++      answer: '(x + 9)(x^2 + 4x - 13)',
++      answerSays: r`The remainder is zero. The depressed polynomial is $x^2 + 4x - 13$.`,
 +    },
 +    {
 +      id: 'finish-factoring-and-list-zeros',
@@ -347,29 +413,29 @@ index 000000000..19b29cff9
 +    {
 +      id: 'find-a-zero-then-factor',
 +      covers: ['a:rf-cw-8', 'a:rf-p-8'],
-+      problem: r`Factor $x^3 + x^2 - 14x - 24$ completely.`,
-+      es: { problem: r`Factoriza $x^3 + x^2 - 14x - 24$ por completo.` },
-+      start: 'x^3 + x^2 - 14x - 24',
++      problem: r`Factor $x^3 + x^2 - 134x - 264$ completely.`,
++      es: { problem: r`Factoriza $x^3 + x^2 - 134x - 264$ por completo.` },
++      start: 'x^3 + x^2 - 134x - 264',
 +      steps: [
-+        b('-8 + 4 + 28 - 24 is zero, so by the Factor Theorem x + 2 is a factor', 'x^3 + x^2 - 14x - 24', '(-2)^3 + (-2)^2 - 14(-2) - 24', r`x + 2 \text{ is a factor}`, r`Test factors of $24$ until one makes it zero. $-2$ does.`, r`$-8 + 4 + 28 - 24$ comes to zero.`, r`Prueba factores de $24$ hasta que uno dé cero. $-2$ lo hace.`, r`$-8 + 4 + 28 - 24$ da cero.`),
-+        f('x^3 + x^2 - 14x - 24', 'x^2(x + 2) - x(x + 2) - 12(x + 2)', '(x + 2)(x^2 - x - 12)', r`Divide by $x + 2$.`, r`The quotient is $x^2 - x - 12$. Synthetic division gives it too.`, r`Divide entre $x + 2$.`, r`El cociente es $x^2 - x - 12$. La división sintética también lo da.`),
-+        v('(x + 2)(x^2 - 4x + 3x - 12)', '(x + 2)(x - 4)(x + 3)', 'Factor the quotient.', r`$-4$ and $3$ multiply to $-12$ and add to $-1$.`, 'Factoriza el cociente.', r`$-4$ y $3$ tienen producto $-12$ y suma $-1$.`),
++        b('-8 + 4 + 268 - 264 is zero, so by the Factor Theorem x + 2 is a factor', 'x^3 + x^2 - 134x - 264', '(-2)^3 + (-2)^2 - 134(-2) - 264', r`x + 2 \text{ is a factor}`, r`Test factors of $264$ until one makes it zero. $-2$ does.`, r`$-8 + 4 + 268 - 264$ comes to zero.`, r`Prueba factores de $264$ hasta que uno dé cero. $-2$ lo hace.`, r`$-8 + 4 + 268 - 264$ da cero.`),
++        f('x^3 + x^2 - 134x - 264', 'x^2(x + 2) - x(x + 2) - 132(x + 2)', '(x + 2)(x^2 - x - 132)', r`Divide by $x + 2$.`, r`The quotient is $x^2 - x - 132$. Synthetic division gives it too.`, r`Divide entre $x + 2$.`, r`El cociente es $x^2 - x - 132$. La división sintética también lo da.`),
++        v('(x + 2)(x^2 - 12x + 11x - 132)', '(x + 2)(x - 12)(x + 11)', 'Factor the quotient.', r`$-12$ and $11$ multiply to $-132$ and add to $-1$.`, 'Factoriza el cociente.', r`$-12$ y $11$ tienen producto $-132$ y suma $-1$.`),
 +      ],
-+      answer: '(x + 2)(x - 4)(x + 3)',
++      answer: '(x + 2)(x - 12)(x + 11)',
 +    },
 +    {
 +      id: 'factor-a-quartic',
 +      covers: ['a:rf-p-10'],
-+      problem: r`Factor $x^4 - 2x^3 - 13x^2 + 14x + 24$ completely.`,
-+      es: { problem: r`Factoriza $x^4 - 2x^3 - 13x^2 + 14x + 24$ por completo.` },
-+      start: 'x^4 - 2x^3 - 13x^2 + 14x + 24',
++      problem: r`Factor $x^4 - 2x^3 - 111x^2 + 112x + 220$ completely.`,
++      es: { problem: r`Factoriza $x^4 - 2x^3 - 111x^2 + 112x + 220$ por completo.` },
++      start: 'x^4 - 2x^3 - 111x^2 + 112x + 220',
 +      steps: [
-+        b('1 + 2 - 13 - 14 + 24 is zero, so x + 1 is a factor', 'x^4 - 2x^3 - 13x^2 + 14x + 24', '1 + 2 - 13 - 14 + 24', r`x + 1 \text{ is a factor}`, r`Test factors of $24$. $-1$ makes it zero.`, r`A zero at $-1$ means $x + 1$ is a factor.`, r`Prueba factores de $24$. $-1$ da cero.`, r`Un cero en $-1$ significa que $x + 1$ es un factor.`),
-+        f('x^4 - 2x^3 - 13x^2 + 14x + 24', r`(x + 1)(1x^3 - 3x^2 - 10x + 24)`, '(x + 1)(x^3 - 3x^2 - 10x + 24)', r`Divide by $x + 1$. A cubic is left.`, r`Synthetic division gives $1, -3, -10, 24$.`, r`Divide entre $x + 1$. Queda una cúbica.`, r`La división sintética da $1, -3, -10, 24$.`),
-+        f('x^3 - 3x^2 - 10x + 24', '(x - 2)(x^2 - x - 12)', '(x - 2)(x - 4)(x + 3)', r`Now test the cubic. $2$ makes it zero, so divide by $x - 2$.`, r`$8 - 12 - 20 + 24$ is zero. The quadratic left factors.`, r`Ahora prueba la cúbica. $2$ da cero, así que divide entre $x - 2$.`, r`$8 - 12 - 20 + 24$ es cero. La cuadrática que queda se factoriza.`),
-+        f('x^4 - 2x^3 - 13x^2 + 14x + 24', r`(x + 1)(x^3 - 3x^2 - 10x + 24)`, '(x + 1)(x - 2)(x - 4)(x + 3)', 'Write all four factors together.', 'The highest power is 4, so there can be no more than four.', 'Escribe juntos los cuatro factores.', 'La potencia más alta es 4, así que no puede haber más de cuatro.'),
++        b('1 + 2 - 111 - 112 + 220 is zero, so x + 1 is a factor', 'x^4 - 2x^3 - 111x^2 + 112x + 220', '1 + 2 - 111 - 112 + 220', r`x + 1 \text{ is a factor}`, r`Test factors of $220$. $-1$ makes it zero.`, r`A zero at $-1$ means $x + 1$ is a factor.`, r`Prueba factores de $220$. $-1$ da cero.`, r`Un cero en $-1$ significa que $x + 1$ es un factor.`),
++        f('x^4 - 2x^3 - 111x^2 + 112x + 220', r`(x + 1)(1x^3 - 3x^2 - 108x + 220)`, '(x + 1)(x^3 - 3x^2 - 108x + 220)', r`Divide by $x + 1$. A cubic is left.`, r`Synthetic division gives $1, -3, -108, 220$.`, r`Divide entre $x + 1$. Queda una cúbica.`, r`La división sintética da $1, -3, -108, 220$.`),
++        f('x^3 - 3x^2 - 108x + 220', '(x - 2)(x^2 - x - 110)', '(x - 2)(x - 11)(x + 10)', r`Now test the cubic. $2$ makes it zero, so divide by $x - 2$.`, r`$8 - 12 - 216 + 220$ is zero. The quadratic left factors.`, r`Ahora prueba la cúbica. $2$ da cero, así que divide entre $x - 2$.`, r`$8 - 12 - 216 + 220$ es cero. La cuadrática que queda se factoriza.`),
++        f('x^4 - 2x^3 - 111x^2 + 112x + 220', r`(x + 1)(x^3 - 3x^2 - 108x + 220)`, '(x + 1)(x - 2)(x - 11)(x + 10)', 'Write all four factors together.', 'The highest power is 4, so there can be no more than four.', 'Escribe juntos los cuatro factores.', 'La potencia más alta es 4, así que no puede haber más de cuatro.'),
 +      ],
-+      answer: '(x + 1)(x - 2)(x - 4)(x + 3)',
++      answer: '(x + 1)(x - 2)(x - 11)(x + 10)',
 +    },
 +    {
 +      id: 'missing-k-in-a-factor',
@@ -388,17 +454,17 @@ index 000000000..19b29cff9
 +    {
 +      id: 'write-from-zeros',
 +      covers: ['a:rf-p-13'],
-+      problem: r`Write a polynomial with leading coefficient 1 and zeros $-4$, $3$ and $6$, in factored form. Then find its $y$-intercept.`,
-+      es: { problem: r`Escribe un polinomio con coeficiente principal 1 y ceros $-4$, $3$ y $6$, en forma factorizada. Luego halla su intersección con el eje $y$.`, answer: r`$f(x) = (x + 4)(x - 3)(x - 6)$ y $f(0) = 72$` },
-+      start: '(x + 4)(x - 3)(x - 6)',
++      problem: r`Write a polynomial with leading coefficient 1 and zeros $-12$, $5$ and $11$, in factored form. Then find its $y$-intercept.`,
++      es: { problem: r`Escribe un polinomio con coeficiente principal 1 y ceros $-12$, $5$ y $11$, en forma factorizada. Luego halla su intersección con el eje $y$.`, answer: r`$f(x) = (x + 12)(x - 5)(x - 11)$ y $f(0) = 660$` },
++      start: '(x + 12)(x - 5)(x - 11)',
 +      steps: [
-+        b('each factor is 0 at one of the zeros -4, 3 and 6', r`x = -4, \; x = 3, \; x = 6`, r`x + 4, \; x - 3, \; x - 6`, 'f(x) = (x + 4)(x - 3)(x - 6)', 'Turn each zero into a factor.', r`A zero at $-4$ gives $x + 4$: the sign changes.`, 'Convierte cada cero en un factor.', r`Un cero en $-4$ da $x + 4$: el signo cambia.`),
-+        at({ x: 0 }, '(x + 4)(x - 3)(x - 6)', r`4 \cdot (-3) \cdot (-6)`, '72', r`Put zero in for $x$.`, r`The graph crosses the $y$-axis where $x$ is zero.`, r`Pon cero en lugar de $x$.`, r`La gráfica cruza el eje $y$ donde $x$ es cero.`),
++        b('each factor is 0 at one of the zeros -12, 5 and 11', r`x = -12, \; x = 5, \; x = 11`, r`x + 12, \; x - 5, \; x - 11`, 'f(x) = (x + 12)(x - 5)(x - 11)', 'Turn each zero into a factor.', r`A zero at $-12$ gives $x + 12$: the sign changes.`, 'Convierte cada cero en un factor.', r`Un cero en $-12$ da $x + 12$: el signo cambia.`),
++        at({ x: 0 }, '(x + 12)(x - 5)(x - 11)', r`12 \cdot (-5) \cdot (-11)`, '660', r`Put zero in for $x$.`, r`The graph crosses the $y$-axis where $x$ is zero.`, r`Pon cero en lugar de $x$.`, r`La gráfica cruza el eje $y$ donde $x$ es cero.`),
 +      ],
 +      proof: 'words',
-+      because: 'the factors are 0 at -4, 3 and 6, and 4 times -3 times -6 is 72',
-+      answer: 'f(x) = (x + 4)(x - 3)(x - 6)',
-+      answerSays: r`$f(x) = (x + 4)(x - 3)(x - 6)$ and $f(0) = 72$`,
++      because: 'the factors are 0 at -12, 5 and 11, and 12 times -5 times -11 is 660',
++      answer: 'f(x) = (x + 12)(x - 5)(x - 11)',
++      answerSays: r`$f(x) = (x + 12)(x - 5)(x - 11)$ and $f(0) = 660$`,
 +    },
 +    {
 +      id: 'remainder-without-dividing',
@@ -434,18 +500,18 @@ index 000000000..19b29cff9
 +    {
 +      id: 'read-zeros-from-values',
 +      covers: ['h:rfh-cw-3'],
-+      problem: r`$P(x)$ is a cubic with leading coefficient 1. $P(-4) = 0$, $P(2) = 0$, $P(5) = 0$ and $P(6) = 40$. Write $P(x)$ in factored form. What remainder does $x - 6$ leave?`,
-+      es: { problem: r`$P(x)$ es una cúbica con coeficiente principal 1. $P(-4) = 0$, $P(2) = 0$, $P(5) = 0$ y $P(6) = 40$. Escribe $P(x)$ en forma factorizada. ¿Qué residuo deja $x - 6$?`, answer: r`$P(x) = (x + 4)(x - 2)(x - 5)$, y $x - 6$ deja $40$.` },
-+      start: '(x + 4)(x - 2)(x - 5)',
++      problem: r`$P(x)$ is a cubic with leading coefficient 1. $P(-13) = 0$, $P(2) = 0$, $P(9) = 0$ and $P(10) = 184$. Write $P(x)$ in factored form. What remainder does $x - 10$ leave?`,
++      es: { problem: r`$P(x)$ es una cúbica con coeficiente principal 1. $P(-13) = 0$, $P(2) = 0$, $P(9) = 0$ y $P(10) = 184$. Escribe $P(x)$ en forma factorizada. ¿Qué residuo deja $x - 10$?`, answer: r`$P(x) = (x + 13)(x - 2)(x - 9)$, y $x - 10$ deja $184$.` },
++      start: '(x + 13)(x - 2)(x - 9)',
 +      steps: [
-+        b('a value of 0 at -4, 2 and 5 makes x + 4, x - 2 and x - 5 factors; the leading coefficient is 1 and the degree is 3', 'P(-4) = P(2) = P(5) = 0', r`x + 4, \; x - 2, \; x - 5`, 'P(x) = (x + 4)(x - 2)(x - 5)', r`Look for values of $0$. Each one gives a factor.`, 'A cubic has three at most, so these are all of them.', r`Busca los valores de $0$. Cada uno da un factor.`, 'Una cúbica tiene tres como máximo, así que estos son todos.'),
-+        at({ x: 6 }, '(x + 4)(x - 2)(x - 5)', '(6 + 4)(6 - 2)(6 - 5)', '40', r`Check the rule at $6$.`, r`It gives the value we were told, $40$.`, r`Comprueba la regla en $6$.`, r`Da el valor que nos dijeron, $40$.`),
-+        b('the Remainder Theorem: dividing by x - 6 leaves P(6)', r`P(x) \div (x - 6)`, 'P(6)', '40', r`For the remainder, read the value at $6$.`, r`Dividing by $x - 6$ leaves $P(6)$.`, r`Para el residuo, lee el valor en $6$.`, r`Dividir entre $x - 6$ deja $P(6)$.`),
++        b('a value of 0 at -13, 2 and 9 makes x + 13, x - 2 and x - 9 factors; the leading coefficient is 1 and the degree is 3', 'P(-13) = P(2) = P(9) = 0', r`x + 13, \; x - 2, \; x - 9`, 'P(x) = (x + 13)(x - 2)(x - 9)', r`Look for values of $0$. Each one gives a factor.`, 'A cubic has three at most, so these are all of them.', r`Busca los valores de $0$. Cada uno da un factor.`, 'Una cúbica tiene tres como máximo, así que estos son todos.'),
++        at({ x: 10 }, '(x + 13)(x - 2)(x - 9)', '(10 + 13)(10 - 2)(10 - 9)', '184', r`Check the rule at $10$.`, r`It gives the value we were told, $184$.`, r`Comprueba la regla en $10$.`, r`Da el valor que nos dijeron, $184$.`),
++        b('the Remainder Theorem: dividing by x - 10 leaves P(10)', r`P(x) \div (x - 10)`, 'P(10)', '184', r`For the remainder, read the value at $10$.`, r`Dividing by $x - 10$ leaves $P(10)$.`, r`Para el residuo, lee el valor en $10$.`, r`Dividir entre $x - 10$ deja $P(10)$.`),
 +      ],
 +      proof: 'words',
-+      because: '(x + 4)(x - 2)(x - 5) is 0 at -4, 2 and 5, and is 40 at 6',
-+      answer: 'P(x) = (x + 4)(x - 2)(x - 5)',
-+      answerSays: r`$P(x) = (x + 4)(x - 2)(x - 5)$, and $x - 6$ leaves $40$.`,
++      because: '(x + 13)(x - 2)(x - 9) is 0 at -13, 2 and 9, and is 184 at 10',
++      answer: 'P(x) = (x + 13)(x - 2)(x - 9)',
++      answerSays: r`$P(x) = (x + 13)(x - 2)(x - 9)$, and $x - 10$ leaves $184$.`,
 +    },
 +    {
 +      id: 'zero-that-is-not-in-the-table',
@@ -498,19 +564,19 @@ index 000000000..19b29cff9
 +    {
 +      id: 'long-division-quadratic',
 +      covers: ['h:rfh-cw-7'],
-+      problem: r`Divide $x^4 - 5x^3 - 11x^2 + 41x - 13$ by $x^2 + 2x - 3$.`,
-+      es: { problem: r`Divide $x^4 - 5x^3 - 11x^2 + 41x - 13$ entre $x^2 + 2x - 3$.`, answer: r`El cociente es $x^2 - 7x + 6$ y el residuo es $8x + 5$.` },
-+      start: 'x^4 - 5x^3 - 11x^2 + 41x - 13',
++      problem: r`Divide $x^4 - x^3 - 29x^2 + 90x - 51$ by $x^2 + 5x - 7$.`,
++      es: { problem: r`Divide $x^4 - x^3 - 29x^2 + 90x - 51$ entre $x^2 + 5x - 7$.`, answer: r`El cociente es $x^2 - 6x + 8$ y el residuo es $8x + 5$.` },
++      start: 'x^4 - x^3 - 29x^2 + 90x - 51',
 +      steps: [
-+        f('x^4 - 5x^3 - 11x^2', '(x^4 + 2x^3 - 3x^2) - 7x^3 - 8x^2', 'x^2(x^2 + 2x - 3) - 7x^3 - 8x^2', r`$x^4$ divided by $x^2$ is $x^2$. Multiply it by the divisor.`, r`Take that away, and $-7x^3 - 8x^2$ is left.`, r`$x^4$ entre $x^2$ es $x^2$. Multiplícalo por el divisor.`, r`Réstalo, y queda $-7x^3 - 8x^2$.`),
-+        f('-7x^3 - 8x^2 + 41x', '(-7x^3 - 14x^2 + 21x) + 6x^2 + 20x', '-7x(x^2 + 2x - 3) + 6x^2 + 20x', r`Bring down $41x$. $-7x^3$ divided by $x^2$ is $-7x$.`, r`Take the product away, and $6x^2 + 20x$ is left.`, r`Baja $41x$. $-7x^3$ entre $x^2$ es $-7x$.`, r`Resta el producto, y queda $6x^2 + 20x$.`),
-+        f('6x^2 + 20x - 13', '(6x^2 + 12x - 18) + 8x + 5', '6(x^2 + 2x - 3) + 8x + 5', r`Bring down $-13$. $6x^2$ divided by $x^2$ is $6$.`, r`$8x + 5$ has no $x^2$, so the division stops here.`, r`Baja $-13$. $6x^2$ entre $x^2$ es $6$.`, r`$8x + 5$ no tiene $x^2$, así que la división termina aquí.`),
-+        f('(x^2 + 2x - 3)(x^2 - 7x + 6) + 8x + 5', 'x^4 - 5x^3 - 11x^2 + 41x - 18 + 5', 'x^4 - 5x^3 - 11x^2 + 41x - 13', 'Put the quotient together. Multiply back to check.', 'The first polynomial returns.', 'Junta el cociente. Multiplica de regreso para comprobar.', 'Vuelve el primer polinomio.'),
++        f('x^4 - x^3 - 29x^2', '(x^4 + 5x^3 - 7x^2) - 6x^3 - 22x^2', 'x^2(x^2 + 5x - 7) - 6x^3 - 22x^2', r`$x^4$ divided by $x^2$ is $x^2$. Multiply it by the divisor.`, r`Take that away, and $-6x^3 - 22x^2$ is left.`, r`$x^4$ entre $x^2$ es $x^2$. Multiplícalo por el divisor.`, r`Réstalo, y queda $-6x^3 - 22x^2$.`),
++        f('-6x^3 - 22x^2 + 90x', '(-6x^3 - 30x^2 + 42x) + 8x^2 + 48x', '-6x(x^2 + 5x - 7) + 8x^2 + 48x', r`Bring down $90x$. $-6x^3$ divided by $x^2$ is $-6x$.`, r`Take the product away, and $8x^2 + 48x$ is left.`, r`Baja $90x$. $-6x^3$ entre $x^2$ es $-6x$.`, r`Resta el producto, y queda $8x^2 + 48x$.`),
++        f('8x^2 + 48x - 51', '(8x^2 + 40x - 56) + 8x + 5', '8(x^2 + 5x - 7) + 8x + 5', r`Bring down $-51$. $8x^2$ divided by $x^2$ is $8$.`, r`$8x + 5$ has no $x^2$, so the division stops here.`, r`Baja $-51$. $8x^2$ entre $x^2$ es $8$.`, r`$8x + 5$ no tiene $x^2$, así que la división termina aquí.`),
++        f('(x^2 + 5x - 7)(x^2 - 6x + 8) + 8x + 5', 'x^4 - x^3 - 29x^2 + 82x - 56 + 8x + 5', 'x^4 - x^3 - 29x^2 + 90x - 51', 'Put the quotient together. Multiply back to check.', 'The first polynomial returns.', 'Junta el cociente. Multiplica de regreso para comprobar.', 'Vuelve el primer polinomio.'),
 +      ],
 +      proof: 'words',
-+      because: '(x^2 + 2x - 3)(x^2 - 7x + 6) + 8x + 5 = x^4 - 5x^3 - 11x^2 + 41x - 13',
-+      answer: 'x^2 - 7x + 6, remainder 8x + 5',
-+      answerSays: r`The quotient is $x^2 - 7x + 6$ and the remainder is $8x + 5$.`,
++      because: '(x^2 + 5x - 7)(x^2 - 6x + 8) + 8x + 5 = x^4 - x^3 - 29x^2 + 90x - 51',
++      answer: 'x^2 - 6x + 8, remainder 8x + 5',
++      answerSays: r`The quotient is $x^2 - 6x + 8$ and the remainder is $8x + 5$.`,
 +    },
 +    {
 +      id: 'two-divisions-compared',
@@ -584,17 +650,32 @@ index 000000000..19b29cff9
 +    {
 +      id: 'missing-k-from-a-quotient',
 +      covers: ['h:rfh-p-12'],
-+      problem: r`For $x \ne -6$, $\frac{x^3 + 9x^2 + 25x + k}{x + 6} = x^2 + 3x + 7$. What is the value of $k$?`,
-+      es: { problem: r`Para $x \ne -6$, $\frac{x^3 + 9x^2 + 25x + k}{x + 6} = x^2 + 3x + 7$. ¿Cuál es el valor de $k$?` },
-+      start: '(x + 6)(x^2 + 3x + 7)',
++      problem: r`For $x \ne -8$, $\frac{x^3 + 13x^2 + 52x + k}{x + 8} = x^2 + 5x + 12$. What is the value of $k$?`,
++      es: { problem: r`Para $x \ne -8$, $\frac{x^3 + 13x^2 + 52x + k}{x + 8} = x^2 + 5x + 12$. ¿Cuál es el valor de $k$?` },
++      start: '(x + 8)(x^2 + 5x + 12)',
 +      steps: [
-+        b('multiplying both sides by x + 6', r`\frac{x^3 + 9x^2 + 25x + k}{x + 6} = x^2 + 3x + 7`, r`(x + 6) \cdot \frac{x^3 + 9x^2 + 25x + k}{x + 6}`, '(x + 6)(x^2 + 3x + 7)', r`Multiply both sides by $x + 6$.`, 'Divisor times quotient gives back what was divided.', r`Multiplica los dos lados por $x + 6$.`, 'Divisor por cociente devuelve lo que se dividió.'),
-+        f('(x + 6)(x^2 + 3x + 7)', 'x^3 + 3x^2 + 7x + 6x^2 + 18x + 42', 'x^3 + 9x^2 + 25x + 42', 'Multiply out and collect like terms.', r`The plain number is $6$ times $7$.`, 'Multiplica y junta los términos semejantes.', r`El número solo es $6$ por $7$.`),
-+        b('the two cubics are equal for every x, so their constant terms are equal', ['x^3 + 9x^2 + 25x + k', 'x^3 + 9x^2 + 25x + 42'], r`k = 6 \cdot 7`, 'k = 42', 'Match the plain numbers.', 'Every other term already matches.', 'Iguala los números solos.', 'Todos los otros términos ya coinciden.'),
++        b('multiplying both sides by x + 8', r`\frac{x^3 + 13x^2 + 52x + k}{x + 8} = x^2 + 5x + 12`, r`(x + 8) \cdot \frac{x^3 + 13x^2 + 52x + k}{x + 8}`, '(x + 8)(x^2 + 5x + 12)', r`Multiply both sides by $x + 8$.`, 'Divisor times quotient gives back what was divided.', r`Multiplica los dos lados por $x + 8$.`, 'Divisor por cociente devuelve lo que se dividió.'),
++        f('(x + 8)(x^2 + 5x + 12)', 'x^3 + 5x^2 + 12x + 8x^2 + 40x + 96', 'x^3 + 13x^2 + 52x + 96', 'Multiply out and collect like terms.', r`The plain number is $8$ times $12$.`, 'Multiplica y junta los términos semejantes.', r`El número solo es $8$ por $12$.`),
++        b('the two cubics are equal for every x, so their constant terms are equal', ['x^3 + 13x^2 + 52x + k', 'x^3 + 13x^2 + 52x + 96'], r`k = 8 \cdot 12`, 'k = 96', 'Match the plain numbers.', 'Every other term already matches.', 'Iguala los números solos.', 'Todos los otros términos ya coinciden.'),
 +      ],
 +      proof: 'words',
-+      because: '(x + 6)(x^2 + 3x + 7) = x^3 + 9x^2 + 25x + 42, so k = 42',
-+      answer: 'k = 42',
++      because: '(x + 8)(x^2 + 5x + 12) = x^3 + 13x^2 + 52x + 96, so k = 96',
++      answer: 'k = 96',
++    },
++    {
++      id: 'missing-k-from-a-quotient-third',
++      covers: ['h:rfh-p-12'],
++      problem: r`For $x \ne -9$, $\frac{x^3 + 13x^2 + 49x + k}{x + 9} = x^2 + 4x + 13$. What is the value of $k$?`,
++      es: { problem: r`Para $x \ne -9$, $\frac{x^3 + 13x^2 + 49x + k}{x + 9} = x^2 + 4x + 13$. ¿Cuál es el valor de $k$?` },
++      start: '(x + 9)(x^2 + 4x + 13)',
++      steps: [
++        b('multiplying both sides by x + 9', r`\frac{x^3 + 13x^2 + 49x + k}{x + 9} = x^2 + 4x + 13`, r`(x + 9) \cdot \frac{x^3 + 13x^2 + 49x + k}{x + 9}`, '(x + 9)(x^2 + 4x + 13)', r`Multiply both sides by $x + 9$.`, 'Divisor times quotient gives back what was divided.', r`Multiplica los dos lados por $x + 9$.`, 'Divisor por cociente devuelve lo que se dividió.'),
++        f('(x + 9)(x^2 + 4x + 13)', 'x^3 + 4x^2 + 13x + 9x^2 + 36x + 117', 'x^3 + 13x^2 + 49x + 117', 'Multiply out and collect like terms.', r`The plain number is $9$ times $13$.`, 'Multiplica y junta los términos semejantes.', r`El número solo es $9$ por $13$.`),
++        b('the two cubics are equal for every x, so their constant terms are equal', ['x^3 + 13x^2 + 49x + k', 'x^3 + 13x^2 + 49x + 117'], r`k = 9 \cdot 13`, 'k = 117', 'Match the plain numbers.', 'Every other term already matches.', 'Iguala los números solos.', 'Todos los otros términos ya coinciden.'),
++      ],
++      proof: 'words',
++      because: '(x + 9)(x^2 + 4x + 13) = x^3 + 13x^2 + 49x + 117, so k = 117',
++      answer: 'k = 117',
 +    },
 +    {
 +      id: 'missing-k-from-a-quotient-again',
@@ -660,18 +741,18 @@ index 000000000..19b29cff9
 +    {
 +      id: 'box-with-a-given-volume',
 +      covers: ['h:rfh-p-11'],
-+      problem: r`A box has volume $V(x) = x^3 + 8x^2 + 11x - 20$ cubic inches. Factor it to find the dimensions. For which $x$ is the volume $550$?`,
-+      es: { problem: r`Una caja tiene un volumen de $V(x) = x^3 + 8x^2 + 11x - 20$ pulgadas cúbicas. Factorízalo para hallar las dimensiones. ¿Para qué $x$ es el volumen $550$?`, answer: r`$V(x) = (x - 1)(x + 4)(x + 5)$, y $x = 6$ da $550$.` },
-+      start: 'x^3 + 8x^2 + 11x - 20',
++      problem: r`A box has volume $V(x) = x^3 + 22x^2 + 103x - 126$ cubic inches. Factor it to find the dimensions. For which $x$ is the volume $1500$?`,
++      es: { problem: r`Una caja tiene un volumen de $V(x) = x^3 + 22x^2 + 103x - 126$ pulgadas cúbicas. Factorízalo para hallar las dimensiones. ¿Para qué $x$ es el volumen $1500$?`, answer: r`$V(x) = (x - 1)(x + 9)(x + 14)$, y $x = 6$ da $1500$.` },
++      start: 'x^3 + 22x^2 + 103x - 126',
 +      steps: [
-+        v(r`(x - 1)((x + 4)(x + 5))`, '(x - 1)(x + 4)(x + 5)', r`$1$ makes $V$ zero. Divide by $x - 1$. Factor what is left.`, r`$1 + 8 + 11 - 20$ is zero. Each factor is one dimension.`, r`$1$ hace cero a $V$. Divide entre $x - 1$. Factoriza lo que queda.`, r`$1 + 8 + 11 - 20$ es cero. Cada factor es una dimensión.`),
-+        sf('x^3 + 8x^2 + 11x - 20 = 550', r`(x - 1)(x + 4)(x + 5) = 5 \cdot 10 \cdot 11`, '(x - 1)(x + 4)(x + 5) = 550', r`Set the volume equal to $550$.`, r`$550$ is $5 \cdot 10 \cdot 11$, which helps us choose what to test.`, r`Iguala el volumen a $550$.`, r`$550$ es $5 \cdot 10 \cdot 11$, y eso ayuda a elegir qué probar.`),
-+        at({ x: 6 }, '(x - 1)(x + 4)(x + 5)', r`5 \cdot 10 \cdot 11`, '550', r`Test $6$ in the three dimensions.`, r`The box is $5$ by $10$ by $11$, so $x = 6$ works.`, r`Prueba $6$ en las tres dimensiones.`, r`La caja mide $5$ por $10$ por $11$, así que $x = 6$ funciona.`),
++        v(r`(x - 1)((x + 9)(x + 14))`, '(x - 1)(x + 9)(x + 14)', r`$1$ makes $V$ zero. Divide by $x - 1$. Factor what is left.`, r`$1 + 22 + 103 - 126$ is zero. Each factor is one dimension.`, r`$1$ hace cero a $V$. Divide entre $x - 1$. Factoriza lo que queda.`, r`$1 + 22 + 103 - 126$ es cero. Cada factor es una dimensión.`),
++        sf('x^3 + 22x^2 + 103x - 126 = 1500', r`(x - 1)(x + 9)(x + 14) = 5 \cdot 15 \cdot 20`, '(x - 1)(x + 9)(x + 14) = 1500', r`Set the volume equal to $1500$.`, r`$1500$ is $5 \cdot 15 \cdot 20$, which helps us choose what to test.`, r`Iguala el volumen a $1500$.`, r`$1500$ es $5 \cdot 15 \cdot 20$, y eso ayuda a elegir qué probar.`),
++        at({ x: 6 }, '(x - 1)(x + 9)(x + 14)', r`5 \cdot 15 \cdot 20`, '1500', r`Test $6$ in the three dimensions.`, r`The box is $5$ by $15$ by $20$, so $x = 6$ works.`, r`Prueba $6$ en las tres dimensiones.`, r`La caja mide $5$ por $15$ por $20$, así que $x = 6$ funciona.`),
 +      ],
 +      proof: 'words',
-+      because: '(x - 1)(x + 4)(x + 5) = x^3 + 8x^2 + 11x - 20, and 5 times 10 times 11 is 550',
-+      answer: '(x - 1)(x + 4)(x + 5)',
-+      answerSays: r`$V(x) = (x - 1)(x + 4)(x + 5)$, and $x = 6$ gives $550$.`,
++      because: '(x - 1)(x + 9)(x + 14) = x^3 + 22x^2 + 103x - 126, and 5 times 15 times 20 is 1500',
++      answer: '(x - 1)(x + 9)(x + 14)',
++      answerSays: r`$V(x) = (x - 1)(x + 9)(x + 14)$, and $x = 6$ gives $1500$.`,
 +    },
 +  ],
 +};

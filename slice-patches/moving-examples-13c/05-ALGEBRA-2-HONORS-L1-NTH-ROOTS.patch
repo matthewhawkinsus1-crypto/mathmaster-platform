@@ -1,6 +1,6 @@
-From 9f69086ed0a2217cf23b3676d7f44c6508c67c6c Mon Sep 17 00:00:00 2001
+From c235eece619cdf831c67ab471a07ad8269d67846 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:03:34 +0000
+Date: Wed, 30 Dec 2026 22:48:34 +0000
 Subject: [PATCH] Moving examples: Algebra 2 Honors, nth roots
 
 30 examples for 31 of the lesson's questions.
@@ -8,33 +8,32 @@ Subject: [PATCH] Moving examples: Algebra 2 Honors, nth roots
 Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 ---
  .../algebra2/honors-l1-nth-roots.js.json      |   3 +
- .../algebra2/honors-l1-nth-roots.js           | 457 ++++++++++++++++++
- 2 files changed, 460 insertions(+)
+ .../algebra2/honors-l1-nth-roots.js           | 456 ++++++++++++++++++
+ 2 files changed, 459 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json
 new file mode 100644
-index 000000000..cbacf9c23
+index 000000000..15ceaa510
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b0dac685a3f5eae8","at":"+1,457 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"fe1a7efe623c0add","at":"+1,456 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js
 new file mode 100644
-index 000000000..3fe8bac33
+index 000000000..805f7c146
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js
-@@ -0,0 +1,457 @@
+@@ -0,0 +1,456 @@
 +// Algebra 2 Honors: nth roots. `h` is the lesson.
-+// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `sf` the same solutions, from another line; `b` a line a person checks; `at` the value at these numbers.
++// Steps: `v` the same value as the line before; `f` the same value, from another line; `sf` the same solutions, from another line; `b` a line a person checks; `at` the value at these numbers.
 +const r = String.raw;
 +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
 +const v = (doing, gives, ...words) => ({ line: { doing, gives }, keeps: 'value', ...w(...words) });
 +const f = (from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'value', ...w(...words) });
-+const t = (from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'true', ...w(...words) });
 +const sf = (from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'solutions', ...w(...words) });
 +const b = (because, from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'words', because, ...w(...words) });
 +const at = (values, from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'value', with: values, ...w(...words) });
@@ -92,17 +91,17 @@ index 000000000..3fe8bac33
 +    {
 +      id: 'square-root-of-a-squared-number',
 +      covers: ['h:a2r1-wu-3'],
-+      problem: r`Evaluate $\sqrt{400}$, $\sqrt{(-12)^2}$ and $\sqrt{(12)^2}$.`,
-+      es: { problem: r`Calcula $\sqrt{400}$, $\sqrt{(-12)^2}$ y $\sqrt{(12)^2}$.`, answer: r`$20$, $12$ y $12$` },
++      problem: r`Evaluate $\sqrt{400}$, $\sqrt{(-21)^2}$ and $\sqrt{(21)^2}$.`,
++      es: { problem: r`Calcula $\sqrt{400}$, $\sqrt{(-21)^2}$ y $\sqrt{(21)^2}$.`, answer: r`$20$, $21$ y $21$` },
 +      start: r`\sqrt{400}`,
 +      steps: [
 +        v(r`\sqrt{20^2}`, '20', 'Ask which number, squared, gives what is inside.', r`$20 \cdot 20$ is $400$.`, 'Pregunta qué número al cuadrado da lo de adentro.', r`$20 \cdot 20$ es $400$.`),
-+        f([r`\sqrt{(-12)^2}`, r`\sqrt{(12)^2}`], [r`\sqrt{144}`, r`\sqrt{144}`], ['12', '12'], 'Square first, inside the root. Then take the root.', 'Look at what went in and what came out each time.', 'Eleva primero al cuadrado, dentro de la raíz. Luego saca la raíz.', 'Mira lo que entró y lo que salió cada vez.'),
++        f([r`\sqrt{(-21)^2}`, r`\sqrt{(21)^2}`], [r`\sqrt{441}`, r`\sqrt{441}`], ['21', '21'], 'Square first, inside the root. Then take the root.', 'Look at what went in and what came out each time.', 'Eleva primero al cuadrado, dentro de la raíz. Luego saca la raíz.', 'Mira lo que entró y lo que salió cada vez.'),
 +      ],
 +      proof: 'words',
-+      because: '20^2 = 400, and both squares are 144, whose root is 12',
++      because: '20^2 = 400, and both squares are 441, whose root is 21',
 +      answer: '20',
-+      answerSays: r`$20$, $12$ and $12$`,
++      answerSays: r`$20$, $21$ and $21$`,
 +    },
 +    {
 +      id: 'square-root-of-a-squared-number-again',
@@ -137,18 +136,18 @@ index 000000000..3fe8bac33
 +    {
 +      id: 'square-factor-in-two-roots',
 +      covers: ['h:a2r1-cw-9'],
-+      problem: r`Simplify $\sqrt{245}$ and $2\sqrt{242}$. Find the largest perfect-square factor each time.`,
-+      es: { problem: r`Simplifica $\sqrt{245}$ y $2\sqrt{242}$. Halla cada vez el mayor factor que es un cuadrado perfecto.`, answer: r`$7\sqrt{5}$ y $22\sqrt{2}$` },
-+      start: r`\sqrt{245}`,
++      problem: r`Simplify $\sqrt{867}$ and $2\sqrt{242}$. Find the largest perfect-square factor each time.`,
++      es: { problem: r`Simplifica $\sqrt{867}$ y $2\sqrt{242}$. Halla cada vez el mayor factor que es un cuadrado perfecto.`, answer: r`$17\sqrt{3}$ y $22\sqrt{2}$` },
++      start: r`\sqrt{867}`,
 +      steps: [
-+        v(r`\sqrt{49 \cdot 5}`, r`7\sqrt{5}`, 'Split off the largest perfect square. Take its root.', r`$49$ goes into $245$, and no larger square does.`, 'Separa el mayor cuadrado perfecto. Saca su raíz.', r`$49$ cabe en $245$, y ningún cuadrado mayor cabe.`),
++        v(r`\sqrt{289 \cdot 3}`, r`17\sqrt{3}`, 'Split off the largest perfect square. Take its root.', r`$289$ goes into $867$, and no larger square does.`, 'Separa el mayor cuadrado perfecto. Saca su raíz.', r`$289$ cabe en $867$, y ningún cuadrado mayor cabe.`),
 +        f(r`2\sqrt{242}`, r`2 \cdot \sqrt{121 \cdot 2}`, r`2 \cdot 11\sqrt{2}`, 'Do the same for the second one.', r`$121$ goes into $242$. Its root, $11$, comes out.`, 'Haz lo mismo con la segunda.', r`$121$ cabe en $242$. Su raíz, $11$, sale.`),
 +        v(r`(2 \cdot 11)\sqrt{2}`, r`22\sqrt{2}`, 'Multiply the two numbers in front.', 'The number that was there already multiplies the one that came out.', 'Multiplica los dos números de delante.', 'El número que ya estaba multiplica al que salió.'),
 +      ],
 +      proof: 'words',
-+      because: '49 times 5 = 245, 121 times 2 = 242 and 2 times 11 = 22',
-+      answer: r`7\sqrt{5}`,
-+      answerSays: r`$7\sqrt{5}$ and $22\sqrt{2}$`,
++      because: '289 times 3 = 867, 121 times 2 = 242 and 2 times 11 = 22',
++      answer: r`17\sqrt{3}`,
++      answerSays: r`$17\sqrt{3}$ and $22\sqrt{2}$`,
 +    },
 +    {
 +      id: 'both-square-roots',
@@ -181,14 +180,14 @@ index 000000000..3fe8bac33
 +    {
 +      id: 'fifth-root-of-a-monomial',
 +      covers: ['h:a2r1-cw-5'],
-+      problem: r`Simplify $\sqrt[5]{1024m^{20}n^5}$.`,
-+      es: { problem: r`Simplifica $\sqrt[5]{1024m^{20}n^5}$.` },
-+      start: r`\sqrt[5]{1024m^{20}n^5}`,
++      problem: r`Simplify $\sqrt[5]{100000m^{20}n^5}$.`,
++      es: { problem: r`Simplifica $\sqrt[5]{100000m^{20}n^5}$.` },
++      start: r`\sqrt[5]{100000m^{20}n^5}`,
 +      steps: [
-+        v(r`\sqrt[5]{4^5(m^4)^5n^5}`, r`\sqrt[5]{(4m^4n)^5}`, 'Write what is inside as one thing to the fifth power.', r`$4$ to the fifth power is $1024$. Divide each exponent by $5$.`, 'Escribe lo de adentro como una sola cosa a la quinta potencia.', r`$4$ a la quinta potencia es $1024$. Divide cada exponente entre $5$.`),
-+        v(r`4 \cdot m^4 \cdot n`, '4m^4n', 'The fifth root undoes the fifth power.', r`Test $n = -1$ and $m = 1$: the inside is $-1024$, and its root is $-4$.`, 'La raíz quinta deshace la quinta potencia.', r`Prueba $n = -1$ y $m = 1$: adentro hay $-1024$, y su raíz es $-4$.`),
++        v(r`\sqrt[5]{10^5(m^4)^5n^5}`, r`\sqrt[5]{(10m^4n)^5}`, 'Write what is inside as one thing to the fifth power.', r`$10$ to the fifth power is $100000$. Divide each exponent by $5$.`, 'Escribe lo de adentro como una sola cosa a la quinta potencia.', r`$10$ a la quinta potencia es $100000$. Divide cada exponente entre $5$.`),
++        v(r`10 \cdot m^4 \cdot n`, '10m^4n', 'The fifth root undoes the fifth power.', r`Test $n = -1$ and $m = 1$: the inside is $-100000$, and its root is $-10$.`, 'La raíz quinta deshace la quinta potencia.', r`Prueba $n = -1$ y $m = 1$: adentro hay $-100000$, y su raíz es $-10$.`),
 +      ],
-+      answer: '4m^4n',
++      answer: '10m^4n',
 +    },
 +    {
 +      id: 'square-root-of-a-negative',
@@ -225,14 +224,14 @@ index 000000000..3fe8bac33
 +    {
 +      id: 'even-root-with-bars',
 +      covers: ['h:a2r1-cw-7', 'h:a2r1-p-3'],
-+      problem: r`Simplify $\sqrt[4]{625m^{20}n^{16}}$. The variables can be any real numbers.`,
-+      es: { problem: r`Simplifica $\sqrt[4]{625m^{20}n^{16}}$. Las variables pueden ser cualquier número real.` },
-+      start: r`\sqrt[4]{625m^{20}n^{16}}`,
++      problem: r`Simplify $\sqrt[4]{10000m^{20}n^{24}}$. The variables can be any real numbers.`,
++      es: { problem: r`Simplifica $\sqrt[4]{10000m^{20}n^{24}}$. Las variables pueden ser cualquier número real.` },
++      start: r`\sqrt[4]{10000m^{20}n^{24}}`,
 +      steps: [
-+        v(r`\sqrt[4]{5^4(m^5)^4(n^4)^4}`, r`\sqrt[4]{(5m^5n^4)^4}`, 'Write what is inside as one thing to the fourth power.', r`$5$ to the fourth power is $625$. Divide each exponent by $4$.`, 'Escribe lo de adentro como una sola cosa a la cuarta potencia.', r`$5$ a la cuarta potencia es $625$. Divide cada exponente entre $4$.`),
-+        v(r`\left|5m^5n^4\right|`, r`5\left|m^5\right|n^4`, 'Take the root with bars. Keep them only where they do something.', r`Test $m = -1$, then $n = -1$, and see which part changes sign.`, 'Saca la raíz con barras. Déjalas solo donde hacen algo.', r`Prueba $m = -1$ y luego $n = -1$, y mira qué parte cambia de signo.`),
++        v(r`\sqrt[4]{10^4(m^5)^4(n^6)^4}`, r`\sqrt[4]{(10m^5n^6)^4}`, 'Write what is inside as one thing to the fourth power.', r`$10$ to the fourth power is $10000$. Divide each exponent by $4$.`, 'Escribe lo de adentro como una sola cosa a la cuarta potencia.', r`$10$ a la cuarta potencia es $10000$. Divide cada exponente entre $4$.`),
++        v(r`\left|10m^5n^6\right|`, r`10\left|m^5\right|n^6`, 'Take the root with bars. Keep them only where they do something.', r`Test $m = -1$, then $n = -1$, and see which part changes sign.`, 'Saca la raíz con barras. Déjalas solo donde hacen algo.', r`Prueba $m = -1$ y luego $n = -1$, y mira qué parte cambia de signo.`),
 +      ],
-+      answer: r`5\left|m^5\right|n^4`,
++      answer: r`10\left|m^5\right|n^6`,
 +    },
 +    {
 +      id: 'odd-root-of-a-group',
@@ -261,16 +260,16 @@ index 000000000..3fe8bac33
 +    {
 +      id: 'multiply-two-square-roots',
 +      covers: ['h:a2r1-cw-11', 'h:a2r1-p-6'],
-+      problem: r`Simplify $5\sqrt{6n} \cdot 3\sqrt{24n}$. Assume $n$ is positive.`,
-+      es: { problem: r`Simplifica $5\sqrt{6n} \cdot 3\sqrt{24n}$. Supón que $n$ es positivo.` },
-+      start: r`5\sqrt{6n} \cdot 3\sqrt{24n}`,
++      problem: r`Simplify $5\sqrt{13n} \cdot 3\sqrt{52n}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $5\sqrt{13n} \cdot 3\sqrt{52n}$. Supón que $n$ es positivo.` },
++      start: r`5\sqrt{13n} \cdot 3\sqrt{52n}`,
 +      steps: [
-+        v(r`5 \cdot 3 \cdot \sqrt{6n \cdot 24n}`, r`15\sqrt{144n^2}`, 'Multiply the outside numbers. Multiply what is inside.', r`$6 \cdot 24$ is $144$.`, 'Multiplica los números de afuera. Multiplica lo de adentro.', r`$6 \cdot 24$ es $144$.`),
-+        b('for n positive, (12n)^2 = 144n^2', r`15\sqrt{144n^2}`, r`15 \cdot 12n`, '180n', 'Take the square root. Then multiply.', r`$12$ squared is $144$.`, 'Saca la raíz cuadrada. Luego multiplica.', r`$12$ al cuadrado es $144$.`),
++        v(r`5 \cdot 3 \cdot \sqrt{13n \cdot 52n}`, r`15\sqrt{676n^2}`, 'Multiply the outside numbers. Multiply what is inside.', r`$13 \cdot 52$ is $676$.`, 'Multiplica los números de afuera. Multiplica lo de adentro.', r`$13 \cdot 52$ es $676$.`),
++        b('for n positive, (26n)^2 = 676n^2', r`15\sqrt{676n^2}`, r`15 \cdot 26n`, '390n', 'Take the square root. Then multiply.', r`$26$ squared is $676$.`, 'Saca la raíz cuadrada. Luego multiplica.', r`$26$ al cuadrado es $676$.`),
 +      ],
 +      proof: 'words',
-+      because: '15 times 12n is 180n, for n positive',
-+      answer: '180n',
++      because: '15 times 26n is 390n, for n positive',
++      answer: '390n',
 +    },
 +    {
 +      id: 'multiply-two-square-roots-again',
@@ -289,19 +288,19 @@ index 000000000..3fe8bac33
 +    {
 +      id: 'divide-square-and-multiply',
 +      covers: ['h:a2r1-cw-12'],
-+      problem: r`Simplify $\frac{5\sqrt{7}}{\sqrt{35}}$, $(4\sqrt{2n})^2$ and $2\sqrt{5m^5n} \cdot 7\sqrt{10m^7n^7}$. Assume $m$ and $n$ are positive.`,
-+      es: { problem: r`Simplifica $\frac{5\sqrt{7}}{\sqrt{35}}$, $(4\sqrt{2n})^2$ y $2\sqrt{5m^5n} \cdot 7\sqrt{10m^7n^7}$. Supón que $m$ y $n$ son positivos.`, answer: r`$\sqrt{5}$, $32n$ y $70m^6n^4\sqrt{2}$` },
++      problem: r`Simplify $\frac{5\sqrt{7}}{\sqrt{35}}$, $(4\sqrt{11n})^2$ and $2\sqrt{5m^5n} \cdot 7\sqrt{10m^7n^7}$. Assume $m$ and $n$ are positive.`,
++      es: { problem: r`Simplifica $\frac{5\sqrt{7}}{\sqrt{35}}$, $(4\sqrt{11n})^2$ y $2\sqrt{5m^5n} \cdot 7\sqrt{10m^7n^7}$. Supón que $m$ y $n$ son positivos.`, answer: r`$\sqrt{5}$, $176n$ y $70m^6n^4\sqrt{2}$` },
 +      start: r`\frac{5\sqrt{7}}{\sqrt{35}}`,
 +      steps: [
 +        v(r`\frac{5}{\sqrt{5}}`, r`\frac{5\sqrt{5}}{5}`, r`Divide $\sqrt{7}$ by $\sqrt{35}$. Then clear the root below.`, r`$7$ goes into $35$ five times.`, r`Divide $\sqrt{7}$ entre $\sqrt{35}$. Luego quita la raíz de abajo.`, r`$7$ cabe cinco veces en $35$.`),
 +        v(r`\frac{5}{5} \cdot \sqrt{5}`, r`\sqrt{5}`, 'Cancel.', 'The top and the bottom share a five.', 'Cancela.', 'Arriba y abajo comparten un cinco.'),
-+        f(r`(4\sqrt{2n})^2`, r`4^2 \cdot (\sqrt{2n})^2`, '32n', 'For the second one, square both parts.', r`$16 \cdot 2n$ is $32n$.`, 'En la segunda, eleva al cuadrado las dos partes.', r`$16 \cdot 2n$ es $32n$.`),
++        f(r`(4\sqrt{11n})^2`, r`4^2 \cdot (\sqrt{11n})^2`, '176n', 'For the second one, square both parts.', r`$16 \cdot 11n$ is $176n$.`, 'En la segunda, eleva al cuadrado las dos partes.', r`$16 \cdot 11n$ es $176n$.`),
 +        b('50m^12n^8 = 25 m^12 n^8 times 2, and 14 times 5 is 70, for m and n positive', r`2\sqrt{5m^5n} \cdot 7\sqrt{10m^7n^7}`, r`14\sqrt{50m^{12}n^8}`, r`70m^6n^4\sqrt{2}`, 'For the third, multiply outside and inside. Then take the root.', r`$50$ is $25 \cdot 2$, so a $5$ comes out and multiplies the $14$.`, 'En la tercera, multiplica afuera y adentro. Luego saca la raíz.', r`$50$ es $25 \cdot 2$, así que sale un $5$ y multiplica al $14$.`),
 +      ],
 +      proof: 'words',
-+      because: '5/sqrt(5) = sqrt(5); 16 times 2n = 32n; 14 sqrt(50m^12n^8) = 70m^6n^4 sqrt(2)',
++      because: '5/sqrt(5) = sqrt(5); 16 times 11n = 176n; 14 sqrt(50m^12n^8) = 70m^6n^4 sqrt(2)',
 +      answer: r`\sqrt{5}`,
-+      answerSays: r`$\sqrt{5}$, $32n$ and $70m^6n^4\sqrt{2}$`,
++      answerSays: r`$\sqrt{5}$, $176n$ and $70m^6n^4\sqrt{2}$`,
 +    },
 +    {
 +      id: 'cube-root-formula-both-ways',
@@ -394,18 +393,18 @@ index 000000000..3fe8bac33
 +    {
 +      id: 'test-before-you-trust',
 +      covers: ['h:a2r1-p-11'],
-+      problem: r`Someone writes $\sqrt{n + 16} = \sqrt{n} + 4$ for every positive number $n$. Test it at $n = 9$. What can you say?`,
-+      es: { problem: r`Alguien escribe $\sqrt{n + 16} = \sqrt{n} + 4$ para todo número positivo $n$. Pruébalo en $n = 9$. ¿Qué puedes decir?`, answer: r`Los lados son $5$ y $7$. Un solo caso que falla basta para rechazar una regla.` },
-+      start: r`\sqrt{n + 16} = \sqrt{n} + 4`,
++      problem: r`Someone writes $\sqrt{n + 144} = \sqrt{n} + 12$ and $\sqrt{144n} = 12\sqrt{n}$, each for every positive number $n$. Test both at $n = 25$. What can you say?`,
++      es: { problem: r`Alguien escribe $\sqrt{n + 144} = \sqrt{n} + 12$ y $\sqrt{144n} = 12\sqrt{n}$, cada una para todo número positivo $n$. Prueba las dos en $n = 25$. ¿Qué puedes decir?`, answer: r`La primera da $13$ y $17$, así que falla. La segunda da $60$ y $60$, y siempre funciona.` },
++      start: r`\sqrt{n + 144} = \sqrt{n} + 12`,
 +      steps: [
-+        at({ n: 9 }, r`\sqrt{n + 16}`, r`\sqrt{25}`, '5', 'Put the number in on the left side.', 'Do what is inside the root first.', 'Pon el número en el lado izquierdo.', 'Haz primero lo que está dentro de la raíz.'),
-+        at({ n: 9 }, r`\sqrt{n} + 4`, '3 + 4', '7', 'Put the same number in on the right side.', r`$\sqrt{9}$ is $3$.`, 'Pon el mismo número en el lado derecho.', r`$\sqrt{9}$ es $3$.`),
-+        t(r`\sqrt{n + 16} = \sqrt{n} + 4`, r`5 \overset{?}{=} 7`, r`5 \ne 7`, 'Compare. A rule must work for every number it names.', 'Choose test numbers with care: some hide a mistake.', 'Compara. Una regla debe funcionar para cada número que nombra.', 'Elige bien los números de prueba: algunos esconden un error.'),
++        at({ n: 25 }, [r`\sqrt{n + 144}`, r`\sqrt{n} + 12`], [r`\sqrt{169}`, '5 + 12'], ['13', '17'], 'Put the number in both sides of the first one.', r`$13$ is not $17$. One number that fails is enough to turn it down.`, 'Pon el número en los dos lados de la primera.', r`$13$ no es $17$. Un solo número que falla basta para rechazarla.`),
++        at({ n: 25 }, [r`\sqrt{144n}`, r`12\sqrt{n}`], [r`\sqrt{3600}`, r`12 \cdot 5`], ['60', '60'], 'Put the same number in both sides of the second one.', 'Here they match. Choose test numbers with care: some hide a mistake.', 'Pon el mismo número en los dos lados de la segunda.', 'Aquí coinciden. Elige bien los números de prueba: algunos esconden un error.'),
++        f(r`\sqrt{144n}`, r`\sqrt{144} \cdot \sqrt{n}`, r`12\sqrt{n}`, 'One number does not prove a rule. Work with the letter.', r`$12$ squared is $144$, whatever $n$ is.`, 'Un solo número no demuestra una regla. Trabaja con la letra.', r`$12$ al cuadrado es $144$, sin importar $n$.`),
 +      ],
 +      proof: 'words',
-+      because: 'at 9 the left side is 5 and the right side is 7',
-+      answer: '5 and 7',
-+      answerSays: r`The sides are $5$ and $7$. One case that fails is enough to turn a rule down.`,
++      because: 'at 25 the first has sides 13 and 17; sqrt(144n) = 12 sqrt(n) for every positive n',
++      answer: '13 and 17; 60 and 60',
++      answerSays: r`The first gives $13$ and $17$, so it fails. The second gives $60$ and $60$, and it always works.`,
 +    },
 +    {
 +      id: 'same-index-different-powers',
@@ -456,17 +455,17 @@ index 000000000..3fe8bac33
 +    {
 +      id: 'product-of-roots-at-a-value',
 +      covers: ['h:a2r1-p-15'],
-+      problem: r`For $x \ge 0$, what is the value of $\sqrt{49x} \cdot \sqrt{x}$ when $x = 8$?`,
-+      es: { problem: r`Para $x \ge 0$, ¿cuál es el valor de $\sqrt{49x} \cdot \sqrt{x}$ cuando $x = 8$?`, answer: r`$56$` },
-+      start: r`\sqrt{49x} \cdot \sqrt{x}`,
++      problem: r`For $x \ge 0$, what is the value of $\sqrt{289x} \cdot \sqrt{x}$ when $x = 8$?`,
++      es: { problem: r`Para $x \ge 0$, ¿cuál es el valor de $\sqrt{289x} \cdot \sqrt{x}$ cuando $x = 8$?`, answer: r`$136$` },
++      start: r`\sqrt{289x} \cdot \sqrt{x}`,
 +      steps: [
-+        v(r`\sqrt{49 \cdot x \cdot x}`, '7x', 'Put both under one root. Simplify before using the number.', r`$49$ is $7$ squared, and $x \cdot x$ is $x$ squared.`, 'Pon las dos en una sola raíz. Simplifica antes de usar el número.', r`$49$ es $7$ al cuadrado, y $x \cdot x$ es $x$ al cuadrado.`),
-+        at({ x: 8 }, '7x', r`7 \cdot 8`, '56', r`Put $8$ in for $x$.`, 'Simplifying first made this short.', r`Pon $8$ en lugar de $x$.`, 'Simplificar primero hizo esto corto.'),
++        v(r`\sqrt{289 \cdot x \cdot x}`, '17x', 'Put both under one root. Simplify before using the number.', r`$289$ is $17$ squared, and $x \cdot x$ is $x$ squared.`, 'Pon las dos en una sola raíz. Simplifica antes de usar el número.', r`$289$ es $17$ al cuadrado, y $x \cdot x$ es $x$ al cuadrado.`),
++        at({ x: 8 }, '17x', r`17 \cdot 8`, '136', r`Put $8$ in for $x$.`, 'Simplifying first made this short.', r`Pon $8$ en lugar de $x$.`, 'Simplificar primero hizo esto corto.'),
 +      ],
 +      proof: 'words',
-+      because: 'sqrt(49x) times sqrt(x) is 7x for x at least 0, and 7 times 8 is 56',
-+      answer: '56',
-+      answerSays: r`$56$`,
++      because: 'sqrt(289x) times sqrt(x) is 17x for x at least 0, and 17 times 8 is 136',
++      answer: '136',
++      answerSays: r`$136$`,
 +    },
 +    {
 +      id: 'product-of-roots-at-a-value-again',

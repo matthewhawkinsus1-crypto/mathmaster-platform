@@ -1,6 +1,6 @@
-From 514f0aaddb95e2f441a8351e6cc91ad76688dcd5 Mon Sep 17 00:00:00 2001
+From ef011f5dd8fe6e28562c6505f7736748b20ff2e4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:03:58 +0000
+Date: Wed, 30 Dec 2026 22:48:57 +0000
 Subject: [PATCH] Moving examples: Algebra 2 Honors, rational exponents
 
 26 examples for 26 of the lesson's questions.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js.json
 new file mode 100644
-index 000000000..5398e0f0e
+index 000000000..673a51814
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5cea2ff512d6077f","at":"+1,413 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"dd0a59882e68088d","at":"+1,413 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js
 new file mode 100644
-index 000000000..b663b5720
+index 000000000..4d88875b3
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l3-rational-exponents.js
 @@ -0,0 +1,413 @@
@@ -46,49 +46,49 @@ index 000000000..b663b5720
 +    {
 +      id: 'exponent-laws',
 +      covers: ['h:a2r3-wu-1'],
-+      problem: r`Write each as one power of $n$: $n^7 \cdot n^4$, $(n^5)^4$ and $\frac{n^{15}}{n^2}$.`,
-+      es: { problem: r`Escribe cada una como una sola potencia de $n$: $n^7 \cdot n^4$, $(n^5)^4$ y $\frac{n^{15}}{n^2}$.`, answer: r`$n^{11}$, $n^{20}$ y $n^{13}$` },
-+      start: r`n^7 \cdot n^4`,
++      problem: r`Write each as one power of $n$: $n^{40} \cdot n^{31}$, $(n^{29})^{23}$ and $\frac{n^{95}}{n^{41}}$.`,
++      es: { problem: r`Escribe cada una como una sola potencia de $n$: $n^{40} \cdot n^{31}$, $(n^{29})^{23}$ y $\frac{n^{95}}{n^{41}}$.`, answer: r`$n^{71}$, $n^{667}$ y $n^{54}$` },
++      start: r`n^{40} \cdot n^{31}`,
 +      steps: [
-+        v('n^{7 + 4}', 'n^{11}', 'Powers multiplied: add the exponents.', 'It is seven factors and then four more.', 'Potencias multiplicadas: suma los exponentes.', 'Son siete factores y luego cuatro más.'),
-+        f('(n^5)^4', r`n^{5 \cdot 4}`, 'n^{20}', 'A power of a power: multiply the exponents.', 'It is five factors, four times.', 'Una potencia de una potencia: multiplica los exponentes.', 'Son cinco factores, cuatro veces.'),
-+        f(r`\frac{n^{15}}{n^2}`, 'n^{15 - 2}', 'n^{13}', 'Powers divided: subtract the exponents.', 'Two factors cancel.', 'Potencias divididas: resta los exponentes.', 'Se cancelan dos factores.'),
++        v('n^{40 + 31}', 'n^{71}', 'Powers multiplied: add the exponents.', r`It is $40$ factors and then $31$ more.`, 'Potencias multiplicadas: suma los exponentes.', r`Son $40$ factores y luego $31$ más.`),
++        f('(n^{29})^{23}', r`n^{29 \cdot 23}`, 'n^{667}', 'A power of a power: multiply the exponents.', r`It is $29$ factors, $23$ times.`, 'Una potencia de una potencia: multiplica los exponentes.', r`Son $29$ factores, $23$ veces.`),
++        f(r`\frac{n^{95}}{n^{41}}`, 'n^{95 - 41}', 'n^{54}', 'Powers divided: subtract the exponents.', r`$41$ factors cancel.`, 'Potencias divididas: resta los exponentes.', r`Se cancelan $41$ factores.`),
 +      ],
 +      proof: 'words',
-+      because: '7 + 4 = 11, 5 times 4 = 20 and 15 - 2 = 13',
-+      answer: 'n^{11}',
-+      answerSays: r`$n^{11}$, $n^{20}$ and $n^{13}$`,
++      because: '40 + 31 = 71, 29 times 23 = 667 and 95 - 41 = 54',
++      answer: 'n^{71}',
++      answerSays: r`$n^{71}$, $n^{667}$ and $n^{54}$`,
 +    },
 +    {
 +      id: 'negative-exponents',
 +      covers: ['h:a2r3-wu-2'],
-+      problem: r`Write $5^{-3}$ as a fraction. Write $n^{-11}$ with a positive exponent.`,
-+      es: { problem: r`Escribe $5^{-3}$ como fracción. Escribe $n^{-11}$ con un exponente positivo.`, answer: r`$\frac{1}{125}$ y $\frac{1}{n^{11}}$` },
-+      start: '5^{-3}',
++      problem: r`Write $11^{-3}$ as a fraction. Write $n^{-29}$ with a positive exponent.`,
++      es: { problem: r`Escribe $11^{-3}$ como fracción. Escribe $n^{-29}$ con un exponente positivo.`, answer: r`$\frac{1}{1331}$ y $\frac{1}{n^{29}}$` },
++      start: '11^{-3}',
 +      steps: [
-+        v(r`\frac{1}{5^3}`, r`\frac{1}{125}`, 'A negative exponent means one over the power.', r`$5 \cdot 5 \cdot 5$ is $125$. The answer is not negative.`, 'Un exponente negativo significa uno sobre la potencia.', r`$5 \cdot 5 \cdot 5$ es $125$. La respuesta no es negativa.`),
-+        f('n^{-11}', r`1 \div n^{11}`, r`\frac{1}{n^{11}}`, 'Do the same with a letter.', 'The power moves to the bottom, and its exponent is positive there.', 'Haz lo mismo con una letra.', 'La potencia va abajo, y ahí su exponente es positivo.'),
++        v(r`\frac{1}{11^3}`, r`\frac{1}{1331}`, 'A negative exponent means one over the power.', r`$11 \cdot 11 \cdot 11$ is $1331$. The answer is not negative.`, 'Un exponente negativo significa uno sobre la potencia.', r`$11 \cdot 11 \cdot 11$ es $1331$. La respuesta no es negativa.`),
++        f('n^{-29}', r`1 \div n^{29}`, r`\frac{1}{n^{29}}`, 'Do the same with a letter.', 'The power moves to the bottom, and its exponent is positive there.', 'Haz lo mismo con una letra.', 'La potencia va abajo, y ahí su exponente es positivo.'),
 +      ],
 +      proof: 'words',
-+      because: '5^-3 = 1/5^3 = 1/125, and n^-11 = 1/n^11',
-+      answer: r`\frac{1}{125}`,
-+      answerSays: r`$\frac{1}{125}$ and $\frac{1}{n^{11}}$`,
++      because: '11^-3 = 1/11^3 = 1/1331, and n^-29 = 1/n^29',
++      answer: r`\frac{1}{1331}`,
++      answerSays: r`$\frac{1}{1331}$ and $\frac{1}{n^{29}}$`,
 +    },
 +    {
 +      id: 'exponent-properties',
 +      covers: ['h:a2r3-cw-1', 'h:a2r3-cw-2'],
-+      problem: r`Simplify with positive exponents: $(m^{-4})(m^6n^3)(p^{-2})$, $\frac{k^3}{k^{10}}$ and $\left(\frac{2m^4}{n^5}\right)^3$.`,
-+      es: { problem: r`Simplifica con exponentes positivos: $(m^{-4})(m^6n^3)(p^{-2})$, $\frac{k^3}{k^{10}}$ y $\left(\frac{2m^4}{n^5}\right)^3$.`, answer: r`$\frac{m^2n^3}{p^2}$, $\frac{1}{k^7}$ y $\frac{8m^{12}}{n^{15}}$` },
++      problem: r`Simplify with positive exponents: $(m^{-4})(m^6n^3)(p^{-2})$, $\frac{k^3}{k^{26}}$ and $\left(\frac{2m^4}{n^5}\right)^3$.`,
++      es: { problem: r`Simplifica con exponentes positivos: $(m^{-4})(m^6n^3)(p^{-2})$, $\frac{k^3}{k^{26}}$ y $\left(\frac{2m^4}{n^5}\right)^3$.`, answer: r`$\frac{m^2n^3}{p^2}$, $\frac{1}{k^{23}}$ y $\frac{8m^{12}}{n^{15}}$` },
 +      start: '(m^{-4})(m^6n^3)(p^{-2})',
 +      steps: [
 +        v('m^{-4 + 6}n^3p^{-2}', r`\frac{m^2n^3}{p^2}`, 'Same letter multiplied: add the exponents.', r`A negative exponent moves $p^2$ to the bottom.`, 'La misma letra multiplicada: suma los exponentes.', r`Un exponente negativo lleva $p^2$ abajo.`),
-+        f(r`\frac{k^3}{k^{10}}`, 'k^{3 - 10}', r`\frac{1}{k^7}`, 'Same letter divided: subtract the exponents.', r`$k^{-7}$ is one over $k^7$.`, 'La misma letra dividida: resta los exponentes.', r`$k^{-7}$ es uno sobre $k^7$.`),
++        f(r`\frac{k^3}{k^{26}}`, 'k^{3 - 26}', r`\frac{1}{k^{23}}`, 'Same letter divided: subtract the exponents.', r`$k^{-23}$ is one over $k^{23}$.`, 'La misma letra dividida: resta los exponentes.', r`$k^{-23}$ es uno sobre $k^{23}$.`),
 +        f(r`(\frac{2m^4}{n^5})^3`, r`\frac{2^3(m^4)^3}{(n^5)^3}`, r`\frac{8m^{12}}{n^{15}}`, 'A power of a fraction: raise every part to it.', 'A power of a power: multiply the exponents.', 'Una potencia de una fracción: eleva cada parte.', 'Una potencia de una potencia: multiplica los exponentes.'),
 +      ],
 +      proof: 'words',
-+      because: '-4 + 6 = 2; 3 - 10 = -7; 2 cubed is 8, 4 times 3 is 12 and 5 times 3 is 15',
++      because: '-4 + 6 = 2; 3 - 26 = -23; 2 cubed is 8, 4 times 3 is 12 and 5 times 3 is 15',
 +      answer: r`\frac{m^2n^3}{p^2}`,
-+      answerSays: r`$\frac{m^2n^3}{p^2}$, $\frac{1}{k^7}$ and $\frac{8m^{12}}{n^{15}}$`,
++      answerSays: r`$\frac{m^2n^3}{p^2}$, $\frac{1}{k^{23}}$ and $\frac{8m^{12}}{n^{15}}$`,
 +    },
 +    {
 +      id: 'unit-fraction-exponents',
@@ -188,34 +188,34 @@ index 000000000..b663b5720
 +    {
 +      id: 'product-and-negative-power',
 +      covers: ['h:a2r3-cw-7'],
-+      problem: r`Simplify $n^{\frac{2}{9}} \cdot n^{\frac{5}{9}}$ and $n^{-\frac{3}{8}}$. Leave no fraction exponent in a denominator.`,
-+      es: { problem: r`Simplifica $n^{\frac{2}{9}} \cdot n^{\frac{5}{9}}$ y $n^{-\frac{3}{8}}$. No dejes ningún exponente fraccionario en un denominador.`, answer: r`$n^{\frac{7}{9}}$ y $\frac{n^{\frac{5}{8}}}{n}$` },
-+      start: r`n^{\frac{2}{9}} \cdot n^{\frac{5}{9}}`,
++      problem: r`Simplify $n^{\frac{4}{17}} \cdot n^{\frac{9}{17}}$ and $n^{-\frac{6}{19}}$. Leave no fraction exponent in a denominator.`,
++      es: { problem: r`Simplifica $n^{\frac{4}{17}} \cdot n^{\frac{9}{17}}$ y $n^{-\frac{6}{19}}$. No dejes ningún exponente fraccionario en un denominador.`, answer: r`$n^{\frac{13}{17}}$ y $\frac{n^{\frac{13}{19}}}{n}$` },
++      start: r`n^{\frac{4}{17}} \cdot n^{\frac{9}{17}}`,
 +      steps: [
-+        v(r`n^{\frac{2}{9} + \frac{5}{9}}`, r`n^{\frac{7}{9}}`, 'Same base multiplied: add the exponents.', 'The rule is the same when the exponents are fractions.', 'La misma base multiplicada: suma los exponentes.', 'La regla es la misma cuando los exponentes son fracciones.'),
-+        f(r`n^{-\frac{3}{8}}`, r`1 \div n^{\frac{3}{8}}`, r`\frac{1}{n^{\frac{3}{8}}}`, 'Write the negative exponent as one over the power.', 'It is not finished: the exponent below is a fraction.', 'Escribe el exponente negativo como uno sobre la potencia.', 'No está terminado: el exponente de abajo es una fracción.'),
-+        v(r`\frac{1 \cdot n^{\frac{5}{8}}}{n^{\frac{3}{8}} \cdot n^{\frac{5}{8}}}`, r`\frac{n^{\frac{5}{8}}}{n}`, r`Multiply top and bottom by $n^{\frac{5}{8}}$.`, r`$\frac{3}{8} + \frac{5}{8}$ is a whole $1$, so $n$ is left below.`, r`Multiplica arriba y abajo por $n^{\frac{5}{8}}$.`, r`$\frac{3}{8} + \frac{5}{8}$ es un $1$ entero, así que abajo queda $n$.`),
++        v(r`n^{\frac{4}{17} + \frac{9}{17}}`, r`n^{\frac{13}{17}}`, 'Same base multiplied: add the exponents.', 'The rule is the same when the exponents are fractions.', 'La misma base multiplicada: suma los exponentes.', 'La regla es la misma cuando los exponentes son fracciones.'),
++        f(r`n^{-\frac{6}{19}}`, r`1 \div n^{\frac{6}{19}}`, r`\frac{1}{n^{\frac{6}{19}}}`, 'Write the negative exponent as one over the power.', 'There is one more step to do.', 'Escribe el exponente negativo como uno sobre la potencia.', 'Falta un paso más.'),
++        v(r`\frac{1 \cdot n^{\frac{13}{19}}}{n^{\frac{6}{19}} \cdot n^{\frac{13}{19}}}`, r`\frac{n^{\frac{13}{19}}}{n}`, r`Multiply top and bottom by $n^{\frac{13}{19}}$.`, r`$\frac{6}{19} + \frac{13}{19}$ is a whole $1$, so $n$ is left below.`, r`Multiplica arriba y abajo por $n^{\frac{13}{19}}$.`, r`$\frac{6}{19} + \frac{13}{19}$ es un $1$ entero, así que abajo queda $n$.`),
 +      ],
 +      proof: 'words',
-+      because: '2/9 + 5/9 = 7/9, and n^(5/8) over n is n^(5/8 - 1) = n^(-3/8)',
-+      answer: r`n^{\frac{7}{9}}`,
-+      answerSays: r`$n^{\frac{7}{9}}$ and $\frac{n^{\frac{5}{8}}}{n}$`,
++      because: '4/17 + 9/17 = 13/17, and n^(13/19) over n is n^(13/19 - 1) = n^(-6/19)',
++      answer: r`n^{\frac{13}{17}}`,
++      answerSays: r`$n^{\frac{13}{17}}$ and $\frac{n^{\frac{13}{19}}}{n}$`,
 +    },
 +    {
 +      id: 'a-smaller-index',
 +      covers: ['h:a2r3-cw-8'],
-+      problem: r`Simplify $\frac{\sqrt[6]{3^7}}{\sqrt[3]{3^2}}$ and $\sqrt[8]{9n^6}$. Assume $n$ is positive.`,
-+      es: { problem: r`Simplifica $\frac{\sqrt[6]{3^7}}{\sqrt[3]{3^2}}$ y $\sqrt[8]{9n^6}$. Supón que $n$ es positivo.`, answer: r`$\sqrt{3}$ y $\sqrt[4]{3n^3}$` },
++      problem: r`Simplify $\frac{\sqrt[6]{3^7}}{\sqrt[3]{3^2}}$ and $\sqrt[8]{289n^6}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $\frac{\sqrt[6]{3^7}}{\sqrt[3]{3^2}}$ y $\sqrt[8]{289n^6}$. Supón que $n$ es positivo.`, answer: r`$\sqrt{3}$ y $\sqrt[4]{17n^3}$` },
 +      start: r`\frac{\sqrt[6]{3^7}}{\sqrt[3]{3^2}}`,
 +      steps: [
 +        v(r`\frac{3^{\frac{7}{6}}}{3^{\frac{2}{3}}}`, r`3^{\frac{7}{6} - \frac{4}{6}}`, 'Write each root as a power. Subtract the exponents.', r`$\frac{2}{3}$ is the same as $\frac{4}{6}$.`, 'Escribe cada raíz como potencia. Resta los exponentes.', r`$\frac{2}{3}$ es lo mismo que $\frac{4}{6}$.`),
 +        v(r`3^{\frac{3}{6}}`, r`\sqrt{3}`, 'Reduce the exponent.', r`$\frac{3}{6}$ is one half, and a half power is a square root.`, 'Reduce el exponente.', r`$\frac{3}{6}$ es un medio, y una potencia de un medio es una raíz cuadrada.`),
-+        b('for n positive, 9n^6 = (3n^3)^2, and 2/8 = 1/4', r`\sqrt[8]{9n^6}`, r`\sqrt[8]{(3n^3)^2}`, r`\sqrt[4]{3n^3}`, 'Write what is inside as a square. Make the index smaller.', r`$\frac{2}{8}$ of a power is the same as a fourth root.`, 'Escribe lo de adentro como un cuadrado. Haz menor el índice.', r`$\frac{2}{8}$ de una potencia es lo mismo que una raíz cuarta.`),
++        b('for n positive, 289n^6 = (17n^3)^2, and 2/8 = 1/4', r`\sqrt[8]{289n^6}`, r`\sqrt[8]{(17n^3)^2}`, r`\sqrt[4]{17n^3}`, 'Write what is inside as a square. Make the index smaller.', r`$\frac{2}{8}$ of a power is the same as a fourth root.`, 'Escribe lo de adentro como un cuadrado. Haz menor el índice.', r`$\frac{2}{8}$ de una potencia es lo mismo que una raíz cuarta.`),
 +      ],
 +      proof: 'words',
-+      because: '7/6 - 2/3 = 1/2; (9n^6)^(1/8) = (3n^3)^(2/8) = (3n^3)^(1/4)',
++      because: '7/6 - 2/3 = 1/2; (289n^6)^(1/8) = (17n^3)^(2/8) = (17n^3)^(1/4)',
 +      answer: r`\sqrt{3}`,
-+      answerSays: r`$\sqrt{3}$ and $\sqrt[4]{3n^3}$`,
++      answerSays: r`$\sqrt{3}$ and $\sqrt[4]{17n^3}$`,
 +    },
 +    {
 +      id: 'conjugate-with-powers',
@@ -232,33 +232,33 @@ index 000000000..b663b5720
 +    {
 +      id: 'finish-simplifying',
 +      covers: ['h:a2r3-cw-10'],
-+      problem: r`Simplify $\frac{1}{n^{\frac{2}{9}}}$ and $\sqrt[10]{n^5}$. Assume $n$ is positive.`,
-+      es: { problem: r`Simplifica $\frac{1}{n^{\frac{2}{9}}}$ y $\sqrt[10]{n^5}$. Supón que $n$ es positivo.`, answer: r`$\frac{n^{\frac{7}{9}}}{n}$ y $\sqrt{n}$` },
-+      start: r`\frac{1}{n^{\frac{2}{9}}}`,
++      problem: r`Simplify $\frac{1}{n^{\frac{2}{15}}}$ and $\sqrt[18]{n^2}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $\frac{1}{n^{\frac{2}{15}}}$ y $\sqrt[18]{n^2}$. Supón que $n$ es positivo.`, answer: r`$\frac{n^{\frac{13}{15}}}{n}$ y $\sqrt[9]{n}$` },
++      start: r`\frac{1}{n^{\frac{2}{15}}}`,
 +      steps: [
-+        v(r`\frac{1 \cdot n^{\frac{7}{9}}}{n^{\frac{2}{9}} \cdot n^{\frac{7}{9}}}`, r`\frac{n^{\frac{7}{9}}}{n}`, r`Multiply top and bottom by $n^{\frac{7}{9}}$.`, r`$\frac{2}{9} + \frac{7}{9}$ is a whole one, so $n$ is left below.`, r`Multiplica arriba y abajo por $n^{\frac{7}{9}}$.`, r`$\frac{2}{9} + \frac{7}{9}$ es uno entero, así que abajo queda $n$.`),
-+        f(r`\sqrt[10]{n^5}`, r`n^{\frac{5}{10}}`, r`n^{\frac{1}{2}}`, 'For the second one, write the root as a power. Reduce the fraction.', r`$5$ goes into $5$ once and into $10$ twice.`, 'En la segunda, escribe la raíz como potencia. Reduce la fracción.', r`El $5$ cabe una vez en $5$ y dos veces en $10$.`),
-+        v(r`\sqrt[2]{n^1}`, r`\sqrt{n}`, 'Write it as a radical again.', 'Now nothing more can be done to it.', 'Escríbelo otra vez como radical.', 'Ahora ya no se le puede hacer nada más.'),
++        v(r`\frac{1 \cdot n^{\frac{13}{15}}}{n^{\frac{2}{15}} \cdot n^{\frac{13}{15}}}`, r`\frac{n^{\frac{13}{15}}}{n}`, r`Multiply top and bottom by $n^{\frac{13}{15}}$.`, r`$\frac{2}{15} + \frac{13}{15}$ is a whole one, so $n$ is left below.`, r`Multiplica arriba y abajo por $n^{\frac{13}{15}}$.`, r`$\frac{2}{15} + \frac{13}{15}$ es uno entero, así que abajo queda $n$.`),
++        f(r`\sqrt[18]{n^2}`, r`n^{\frac{2}{18}}`, r`n^{\frac{1}{9}}`, 'For the second one, write the root as a power. Reduce the fraction.', r`$2$ goes into $2$ once and into $18$ nine times.`, 'En la segunda, escribe la raíz como potencia. Reduce la fracción.', r`El $2$ cabe una vez en $2$ y nueve veces en $18$.`),
++        v(r`\sqrt[9]{n^1}`, r`\sqrt[9]{n}`, 'Write it as a radical again.', 'Now nothing more can be done to it.', 'Escríbelo otra vez como radical.', 'Ahora ya no se le puede hacer nada más.'),
 +      ],
 +      proof: 'words',
-+      because: '7/9 - 1 = -2/9, and 5/10 = 1/2',
-+      answer: r`\frac{n^{\frac{7}{9}}}{n}`,
-+      answerSays: r`$\frac{n^{\frac{7}{9}}}{n}$ and $\sqrt{n}$`,
++      because: '13/15 - 1 = -2/15, and 2/18 = 1/9',
++      answer: r`\frac{n^{\frac{13}{15}}}{n}`,
++      answerSays: r`$\frac{n^{\frac{13}{15}}}{n}$ and $\sqrt[9]{n}$`,
 +    },
 +    {
 +      id: 'rewrite-both-ways',
 +      covers: ['h:a2r3-p-3'],
-+      problem: r`Write $n^{\frac{4}{7}}$ as a radical. Write $\sqrt[9]{m^5}$ as a power.`,
-+      es: { problem: r`Escribe $n^{\frac{4}{7}}$ como radical. Escribe $\sqrt[9]{m^5}$ como potencia.`, answer: r`$\sqrt[7]{n^4}$ y $m^{\frac{5}{9}}$` },
-+      start: r`n^{\frac{4}{7}}`,
++      problem: r`Write $n^{\frac{5}{17}}$ as a radical. Write $\sqrt[15]{m^4}$ as a power.`,
++      es: { problem: r`Escribe $n^{\frac{5}{17}}$ como radical. Escribe $\sqrt[15]{m^4}$ como potencia.`, answer: r`$\sqrt[17]{n^5}$ y $m^{\frac{4}{15}}$` },
++      start: r`n^{\frac{5}{17}}`,
 +      steps: [
-+        v(r`(n^4)^{\frac{1}{7}}`, r`\sqrt[7]{n^4}`, 'The bottom number is the index. The top number is the power.', r`Seven below means a seventh root.`, 'El número de abajo es el índice. El de arriba es la potencia.', 'Un siete abajo significa una raíz séptima.'),
-+        f(r`\sqrt[9]{m^5}`, r`(m^5)^{\frac{1}{9}}`, r`m^{\frac{5}{9}}`, 'Go the other way: power on top, index below.', 'If no power is shown, the power is one.', 'Ve al revés: la potencia arriba, el índice abajo.', 'Si no se ve ninguna potencia, la potencia es uno.'),
++        v(r`(n^5)^{\frac{1}{17}}`, r`\sqrt[17]{n^5}`, 'The bottom number is the index. The top number is the power.', r`$17$ below means the index is $17$.`, 'El número de abajo es el índice. El de arriba es la potencia.', r`Un $17$ abajo significa que el índice es $17$.`),
++        f(r`\sqrt[15]{m^4}`, r`(m^4)^{\frac{1}{15}}`, r`m^{\frac{4}{15}}`, 'Go the other way: power on top, index below.', 'If no power is shown, the power is one.', 'Ve al revés: la potencia arriba, el índice abajo.', 'Si no se ve ninguna potencia, la potencia es uno.'),
 +      ],
 +      proof: 'words',
-+      because: 'n^(4/7) is the seventh root of n^4, and the ninth root of m^5 is m^(5/9)',
-+      answer: r`\sqrt[7]{n^4}`,
-+      answerSays: r`$\sqrt[7]{n^4}$ and $m^{\frac{5}{9}}$`,
++      because: 'n^(5/17) is the 17th root of n^5, and the 15th root of m^4 is m^(4/15)',
++      answer: r`\sqrt[17]{n^5}`,
++      answerSays: r`$\sqrt[17]{n^5}$ and $m^{\frac{4}{15}}$`,
 +    },
 +    {
 +      id: 'product-of-fraction-powers',
@@ -275,28 +275,28 @@ index 000000000..b663b5720
 +    {
 +      id: 'number-times-a-negative-power',
 +      covers: ['h:a2r3-p-5'],
-+      problem: r`Simplify $7n^{-\frac{3}{8}}$. Leave no negative exponent and no fraction exponent in a denominator.`,
-+      es: { problem: r`Simplifica $7n^{-\frac{3}{8}}$. No dejes ningún exponente negativo ni ningún exponente fraccionario en un denominador.` },
-+      start: r`7n^{-\frac{3}{8}}`,
++      problem: r`Simplify $7n^{-\frac{4}{17}}$. Leave no negative exponent and no fraction exponent in a denominator.`,
++      es: { problem: r`Simplifica $7n^{-\frac{4}{17}}$. No dejes ningún exponente negativo ni ningún exponente fraccionario en un denominador.` },
++      start: r`7n^{-\frac{4}{17}}`,
 +      steps: [
-+        v(r`7 \cdot \frac{1}{n^{\frac{3}{8}}}`, r`\frac{7}{n^{\frac{3}{8}}}`, 'Write the negative exponent as one over the power.', r`Only $n$ has the exponent, so $7$ stays on top.`, 'Escribe el exponente negativo como uno sobre la potencia.', r`Solo $n$ tiene el exponente, así que $7$ se queda arriba.`),
-+        v(r`\frac{7 \cdot n^{\frac{5}{8}}}{n^{\frac{3}{8}} \cdot n^{\frac{5}{8}}}`, r`\frac{7n^{\frac{5}{8}}}{n}`, r`Multiply top and bottom by $n^{\frac{5}{8}}$.`, r`$\frac{3}{8} + \frac{5}{8}$ is a whole one, so $n$ is left below.`, r`Multiplica arriba y abajo por $n^{\frac{5}{8}}$.`, r`$\frac{3}{8} + \frac{5}{8}$ es uno entero, así que abajo queda $n$.`),
++        v(r`7 \cdot \frac{1}{n^{\frac{4}{17}}}`, r`\frac{7}{n^{\frac{4}{17}}}`, 'Write the negative exponent as one over the power.', r`Only $n$ has the exponent, so $7$ stays on top.`, 'Escribe el exponente negativo como uno sobre la potencia.', r`Solo $n$ tiene el exponente, así que $7$ se queda arriba.`),
++        v(r`\frac{7 \cdot n^{\frac{13}{17}}}{n^{\frac{4}{17}} \cdot n^{\frac{13}{17}}}`, r`\frac{7n^{\frac{13}{17}}}{n}`, r`Multiply top and bottom by $n^{\frac{13}{17}}$.`, r`$\frac{4}{17} + \frac{13}{17}$ is a whole one, so $n$ is left below.`, r`Multiplica arriba y abajo por $n^{\frac{13}{17}}$.`, r`$\frac{4}{17} + \frac{13}{17}$ es uno entero, así que abajo queda $n$.`),
 +      ],
-+      answer: r`\frac{7n^{\frac{5}{8}}}{n}`,
++      answer: r`\frac{7n^{\frac{13}{17}}}{n}`,
 +    },
 +    {
 +      id: 'reduce-the-index-with-a-letter',
 +      covers: ['h:a2r3-p-14'],
-+      problem: r`Simplify $\sqrt[8]{121n^6}$. Assume $n$ is positive. Reduce the index.`,
-+      es: { problem: r`Simplifica $\sqrt[8]{121n^6}$. Supón que $n$ es positivo. Reduce el índice.` },
-+      start: r`\sqrt[8]{121n^6}`,
++      problem: r`Simplify $\sqrt[8]{361n^6}$. Assume $n$ is positive. Reduce the index.`,
++      es: { problem: r`Simplifica $\sqrt[8]{361n^6}$. Supón que $n$ es positivo. Reduce el índice.` },
++      start: r`\sqrt[8]{361n^6}`,
 +      steps: [
-+        b('for n positive, (11n^3)^2 = 121n^6', r`\sqrt[8]{121n^6}`, r`\sqrt[8]{(11n^3)^2}`, r`(11n^3)^{\frac{2}{8}}`, 'Write what is inside as a square. Use a fraction exponent.', r`$11$ squared is $121$, and $3$ doubled is $6$.`, 'Escribe lo de adentro como un cuadrado. Usa un exponente fraccionario.', r`$11$ al cuadrado es $121$, y el doble de $3$ es $6$.`),
-+        b('2/8 = 1/4', r`(11n^3)^{\frac{2}{8}}`, r`(11n^3)^{\frac{1}{4}}`, r`\sqrt[4]{11n^3}`, 'Reduce the exponent. Write it as a root again.', r`$\frac{2}{8}$ is $\frac{1}{4}$, so the index is $4$.`, 'Reduce el exponente. Escríbelo otra vez como raíz.', r`$\frac{2}{8}$ es $\frac{1}{4}$, así que el índice es $4$.`),
++        b('for n positive, (19n^3)^2 = 361n^6', r`\sqrt[8]{361n^6}`, r`\sqrt[8]{(19n^3)^2}`, r`(19n^3)^{\frac{2}{8}}`, 'Write what is inside as a square. Use a fraction exponent.', r`$19$ squared is $361$, and $3$ doubled is $6$.`, 'Escribe lo de adentro como un cuadrado. Usa un exponente fraccionario.', r`$19$ al cuadrado es $361$, y el doble de $3$ es $6$.`),
++        b('2/8 = 1/4', r`(19n^3)^{\frac{2}{8}}`, r`(19n^3)^{\frac{1}{4}}`, r`\sqrt[4]{19n^3}`, 'Reduce the exponent. Write it as a root again.', r`$\frac{2}{8}$ is $\frac{1}{4}$, so the index is $4$.`, 'Reduce el exponente. Escríbelo otra vez como raíz.', r`$\frac{2}{8}$ es $\frac{1}{4}$, así que el índice es $4$.`),
 +      ],
 +      proof: 'words',
-+      because: '(11n^3)^2 = 121n^6 and 2/8 = 1/4, for n positive',
-+      answer: r`\sqrt[4]{11n^3}`,
++      because: '(19n^3)^2 = 361n^6 and 2/8 = 1/4, for n positive',
++      answer: r`\sqrt[4]{19n^3}`,
 +    },
 +    {
 +      id: 'power-on-a-calculator',
@@ -333,19 +333,19 @@ index 000000000..b663b5720
 +    {
 +      id: 'multiply-roots-with-different-indices',
 +      covers: ['h:a2r3-p-9'],
-+      problem: r`Simplify $\sqrt{3} \cdot \sqrt[4]{3}$ and $\sqrt{n} \cdot \sqrt[5]{n^4}$. Assume $n$ is positive.`,
-+      es: { problem: r`Simplifica $\sqrt{3} \cdot \sqrt[4]{3}$ y $\sqrt{n} \cdot \sqrt[5]{n^4}$. Supón que $n$ es positivo.`, answer: r`$\sqrt[4]{27}$ y $n\sqrt[10]{n^3}$` },
-+      start: r`\sqrt{3} \cdot \sqrt[4]{3}`,
++      problem: r`Simplify $\sqrt{23} \cdot \sqrt[4]{23}$ and $\sqrt{n} \cdot \sqrt[5]{n^4}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $\sqrt{23} \cdot \sqrt[4]{23}$ y $\sqrt{n} \cdot \sqrt[5]{n^4}$. Supón que $n$ es positivo.`, answer: r`$\sqrt[4]{12167}$ y $n\sqrt[10]{n^3}$` },
++      start: r`\sqrt{23} \cdot \sqrt[4]{23}`,
 +      steps: [
-+        v(r`3^{\frac{1}{2} + \frac{1}{4}}`, r`3^{\frac{3}{4}}`, 'Write each root as a power. Add the exponents.', r`$\frac{1}{2}$ is $\frac{2}{4}$, so the sum is $\frac{3}{4}$.`, 'Escribe cada raíz como potencia. Suma los exponentes.', r`$\frac{1}{2}$ es $\frac{2}{4}$, así que la suma es $\frac{3}{4}$.`),
-+        v(r`(3^3)^{\frac{1}{4}}`, r`\sqrt[4]{27}`, 'Write it as one root.', r`$3$ cubed is $27$, and the four below is the index.`, 'Escríbelo como una sola raíz.', r`$3$ al cubo es $27$, y el cuatro de abajo es el índice.`),
++        v(r`23^{\frac{1}{2} + \frac{1}{4}}`, r`23^{\frac{3}{4}}`, 'Write each root as a power. Add the exponents.', r`$\frac{1}{2}$ is $\frac{2}{4}$, so the sum is $\frac{3}{4}$.`, 'Escribe cada raíz como potencia. Suma los exponentes.', r`$\frac{1}{2}$ es $\frac{2}{4}$, así que la suma es $\frac{3}{4}$.`),
++        v(r`(23^3)^{\frac{1}{4}}`, r`\sqrt[4]{12167}`, 'Write it as one root.', r`$23$ cubed is $12167$, and the four below is the index.`, 'Escríbelo como una sola raíz.', r`$23$ al cubo es $12167$, y el cuatro de abajo es el índice.`),
 +        f(r`\sqrt{n} \cdot \sqrt[5]{n^4}`, r`n^{\frac{1}{2} + \frac{4}{5}}`, r`n^{\frac{13}{10}}`, 'Do the same with the letters.', r`$\frac{5}{10} + \frac{8}{10}$ is $\frac{13}{10}$.`, 'Haz lo mismo con las letras.', r`$\frac{5}{10} + \frac{8}{10}$ es $\frac{13}{10}$.`),
 +        v(r`n^1 \cdot n^{\frac{3}{10}}`, r`n\sqrt[10]{n^3}`, 'The exponent is more than one, so a whole power comes out.', r`$\frac{13}{10}$ is $1$ and $\frac{3}{10}$.`, 'El exponente es mayor que uno, así que sale una potencia entera.', r`$\frac{13}{10}$ es $1$ y $\frac{3}{10}$.`),
 +      ],
 +      proof: 'words',
-+      because: '1/2 + 1/4 = 3/4 and 3^3 = 27; 1/2 + 4/5 = 13/10 = 1 + 3/10',
-+      answer: r`\sqrt[4]{27}`,
-+      answerSays: r`$\sqrt[4]{27}$ and $n\sqrt[10]{n^3}$`,
++      because: '1/2 + 1/4 = 3/4 and 23^3 = 12167; 1/2 + 4/5 = 13/10 = 1 + 3/10',
++      answer: r`\sqrt[4]{12167}`,
++      answerSays: r`$\sqrt[4]{12167}$ and $n\sqrt[10]{n^3}$`,
 +    },
 +    {
 +      id: 'sixth-root-made-smaller',
@@ -366,18 +366,18 @@ index 000000000..b663b5720
 +    {
 +      id: 'compare-two-powers',
 +      covers: ['h:a2r3-p-11'],
-+      problem: r`Which is larger, $2^{\frac{1}{3}}$ or $3^{\frac{1}{5}}$? Do not use a calculator.`,
-+      es: { problem: r`¿Cuál es mayor, $2^{\frac{1}{3}}$ o $3^{\frac{1}{5}}$? No uses calculadora.`, answer: r`$2^{\frac{1}{3}}$ es mayor, porque $32$ es mayor que $27$.` },
-+      start: [r`2^{\frac{1}{3}}`, r`3^{\frac{1}{5}}`],
++      problem: r`Which is larger, $5^{\frac{1}{3}}$ or $7^{\frac{1}{4}}$? Do not use a calculator.`,
++      es: { problem: r`¿Cuál es mayor, $5^{\frac{1}{3}}$ o $7^{\frac{1}{4}}$? No uses calculadora.`, answer: r`$5^{\frac{1}{3}}$ es mayor, porque $625$ es mayor que $343$.` },
++      start: [r`5^{\frac{1}{3}}`, r`7^{\frac{1}{4}}`],
 +      steps: [
-+        f([r`(2^{\frac{1}{3}})^{15}`, r`(3^{\frac{1}{5}})^{15}`], [r`2^{\frac{15}{3}}`, r`3^{\frac{15}{5}}`], ['2^5', '3^3'], r`Raise both to the power $15$.`, r`Both $3$ and $5$ go into $15$, so both fractions clear.`, r`Eleva los dos a la potencia $15$.`, r`El $3$ y el $5$ caben en $15$, así que las dos fracciones se quitan.`),
-+        v([r`2 \cdot 2 \cdot 2 \cdot 2 \cdot 2`, r`3 \cdot 3 \cdot 3`], ['32', '27'], 'Work out each power.', 'Now they are whole numbers.', 'Calcula cada potencia.', 'Ahora son números enteros.'),
-+        t(['32', '27'], '32 > 27', r`2^{\frac{1}{3}} > 3^{\frac{1}{5}}`, 'Compare. The order is the same for the first two numbers.', 'Both are positive, and both were raised to the same power.', 'Compara. El orden es el mismo para los dos primeros números.', 'Los dos son positivos, y los dos se elevaron a la misma potencia.'),
++        f([r`(5^{\frac{1}{3}})^{12}`, r`(7^{\frac{1}{4}})^{12}`], [r`5^{\frac{12}{3}}`, r`7^{\frac{12}{4}}`], ['5^4', '7^3'], r`Raise both to the power $12$.`, r`Both $3$ and $4$ go into $12$, so both fractions clear.`, r`Eleva los dos a la potencia $12$.`, r`El $3$ y el $4$ caben en $12$, así que las dos fracciones se quitan.`),
++        v([r`5 \cdot 5 \cdot 5 \cdot 5`, r`7 \cdot 7 \cdot 7`], ['625', '343'], 'Work out each power.', 'Now they are whole numbers.', 'Calcula cada potencia.', 'Ahora son números enteros.'),
++        t(['625', '343'], '625 > 343', r`5^{\frac{1}{3}} > 7^{\frac{1}{4}}`, 'Compare. The order is the same for the first two numbers.', r`$625$ is more than $343$.`, 'Compara. El orden es el mismo para los dos primeros números.', r`$625$ es mayor que $343$.`),
 +      ],
 +      proof: 'words',
-+      because: 'the 15th powers are 2^5 = 32 and 3^3 = 27, and both numbers are positive',
-+      answer: r`2^{\frac{1}{3}} > 3^{\frac{1}{5}}`,
-+      answerSays: r`$2^{\frac{1}{3}}$ is larger, because $32$ is more than $27$.`,
++      because: 'the 12th powers are 5^4 = 625 and 7^3 = 343, and both numbers are positive',
++      answer: r`5^{\frac{1}{3}} > 7^{\frac{1}{4}}`,
++      answerSays: r`$5^{\frac{1}{3}}$ is larger, because $625$ is more than $343$.`,
 +    },
 +    {
 +      id: 'missing-exponent-under-a-root',
