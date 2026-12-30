@@ -1,0 +1,62 @@
+# Track 11: the next 30 KB off student Home and teacher Home
+
+Branch `claude/track-lightweight`; patches will be in `slice-patches/track-11-first-load/`. Base: `claude/lane-after-release-set` at `225bf1b91d64fed41e08fc6e86eca7129005c342`, with its trial applied as its README says (02 to 60, 01 being on the line): tree **`0dfd339e066005dd981c3a643153d2c8bfc5a25a`**. Auditor: audit three. Written 30 December 2026.
+
+## What each Home costs today
+
+| gzip bytes | Sign-in | Student Home | Teacher Home |
+|---|---|---|---|
+| Needed before the screen can draw (`measure.mjs`) | 133,820 | **629,042** | **758,580** |
+| Really fetched in the first 30 seconds (built app, sealed rig, 1366 wide, empty cache) | 629,683 | **2,361,418** in 303 files | **2,363,884** in 347 files |
+
+**The second row is the larger story.** Once a Home has drawn, the app fetches the code of later screens while the browser is idle: about 1.7 MB for a student, 1.6 MB for a teacher. It is on purpose (a question or a panel then opens at once) and is off when a device asks to save data.
+
+So there are two kinds of saving, and the table keeps them apart:
+
+- **Home sooner:** out of what must arrive before Home draws. The idle fetch may still bring it a moment later.
+- **Fewer bytes:** never fetched unless somebody opens what needs it.
+
+## What Home needs before it draws, the largest files
+
+| Bytes | File | What it is |
+|---|---|---|
+| 159,069 | `homeSteady` | the app's own steady code, about 300 modules |
+| 108,752 | `homeLibrary` | Firestore: 89,764 and its connection 17,560 |
+| 93,108 | `startLibrary` (sign-in too) | React 58,000, Firebase sign-in 22,663, the rest of Firebase |
+| 41,938 | `App` | `App.jsx` itself |
+| 26,666 | `home` | code that changes every release |
+| 12,888 | `startSteady` (sign-in too) | |
+| 12,507 | `graphing` | the list of which questions the server can mark (candidate 1) |
+| 8,744 | `supportProfileModel` | |
+| 8,053 | `testCycleCorrections` | |
+| 8,041 | `App.css` | |
+| 7,226 | `StudentDashboardView` | student Home's own screen |
+| about 95,000 | some 90 files under 7 KB each | |
+| teacher only: 15,260 / 12,918 / 12,480 / 11,715 / 8,006 / 7,856 / 7,569 | `teacherHome` / `teacher` / `teacherSteady` / `TeacherWorkspace` / `TeacherHome` / `evidencePersistence` / `teacherHomeSteady` | teacher Home adds about 129,500 in all |
+
+## Candidates, by bytes saved for the risk
+
+"Measured" is a real build. "Estimate" is worked out from the build's own maps and is good to about a tenth.
+
+| # | What | Home sooner: student / teacher | Fewer bytes in 30 s: student / teacher | What a person would notice | Risk |
+|---|---|---|---|---|---|
+| 1 | The list of which questions the server can mark is loaded with the question screen, which is the only place that asks | **24,657 / 23,131, measured** | none: 1,932 more / 2,369 more, measured | Nothing: the question screen already brings it | Low. It is the code that keeps an answer before a deadline, so its tests come first |
+| 2 | Spotlight's code (with the math-drawing library) is not fetched at rest | 0 / 0 | 0 / **about 228,000**, estimate | A teacher's first press of Spotlight waits a moment | Low |
+| 3 | The assignment-making code is fetched when a teacher goes to a screen that uses it, not on Home | 0 / 0 | 0 / **about 1,020,000**, estimate | The first assignment action of the day waits: about 1 second on a 10 Mbit line, 5 or more on a slow one | Medium |
+| 4 | Two teacher pieces that only a press opens: dialogs, and the exit ticket's class controls | 0 / 6,750, estimate | none | Nothing, unless pressed in the first moments | Low |
+| 5 | The live class tiles arrive just after the rest of teacher Home | 0 / 17,550, estimate | none | **The live tiles appear a moment after the page** | Medium: it is what a teacher looks at |
+| 6 | "Recommended skills" and what works it out arrive just after student Home | 12,650 / 5,460, estimate | none | **The card appears a moment later** | Medium |
+| 7 | An open assignment's screen is loaded on demand in today's view | 18,050 / 18,010, estimate | none for a student; about 18,000 for a teacher | Nothing usually; a wait on a very quick press | Medium. The new student view already does it |
+| 8 | Weekly Path's planner out of teacher Home | 0 / 6,700, estimate | none | Nothing until Weekly Path is used | **Blocked:** needs `useTeacherLearningPaths.js`, held until EV-2 |
+| 9 | Worked solutions are fetched when one is asked for, not with the question screen | 0 / 0 | **about 235,000 to 375,000** / not worked out, estimate | The first hint or worked solution waits, and **would not open at all if the device went offline first** | High |
+
+**Not proposed.** Firestore and React: nothing in them can be left out without changing how records are read. Teacher Home without the student's screens: **the new student view does it already. With its switch on, teacher Home is 30,396 lighter and student Home 584, measured**; the same work for today's view would be thrown away.
+
+## How 30 KB is reached
+
+- **Teacher Home:** 1 and 4 together, about 29,900, and nobody notices. With the new student view on, about 60,000.
+- **Student Home:** 1 gives 24,657. The last 5,300 needs 6 or 7.
+
+## Order proposed
+
+1, 2, 4; then 3, 5 and 6 if the owner says yes. 9 only as a question of its own.
