@@ -4,7 +4,7 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 34. Applied in order, they give the last tree below.
 - **31 and 32 are new** (reading a drawn wave). Audits eight and ten: TAKE, with the four in `with-read-a-wave/`.
-- **33 and 34 are new, for audit ten:** audit eight's two small points. A number with brackets round it is read, such as -(3π/4), (-3π)/4 and (-4π), and a test goes red if the screen stops reporting what is typed. Tests only near it were run (246 pass); two planted faults red; switched off, built, the same as the base; ledger 0 over the whole set. 1 to 30 are the files both audits took, unchanged, and can be placed without them. The new words wait for the owner; they are on the plan page.
+- **33 and 34:** audit eight's two small points. Audit ten: TAKE, nothing owed. A number with brackets round it is read, such as -(3π/4), (-3π)/4 and (-4π), and a test goes red if the screen stops reporting what is typed. Tests only near it were run (246 pass); two planted faults red; switched off, built, the same as the base; ledger 0 over the whole set. 1 to 30 are the files both audits took, unchanged, and can be placed without them. The new words wait for the owner; they are on the plan page.
 - **29 and 30 are new since `7847486d4`,** for audit eight and the full suite; 1 to 28 are the same files. 27 and 28 were new there: the note above each proof, and the ledger count with it.
 - 1 to 26 merge onto the launch line's tip of 30 December (`d84b42b9a`) with no conflict. No tests were run on that merged tree.
 - With "an unfinished answer uses no try" as well: [the joining folder](../new-courses-and-unfinished-answer/README.md).
