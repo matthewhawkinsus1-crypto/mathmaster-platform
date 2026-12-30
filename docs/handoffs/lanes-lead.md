@@ -159,6 +159,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:22 UTC: track 6, piece C: the rules-only file is cut, NOT APPLIED; it will be cut once more
+
+`slice-patches/t06-district-calendar/RULES-ONLY-NOT-APPLIED-A-DISTRICT-READS-ITS-CALENDAR.patch` on `claude/lane-t06-district-calendar` at `0ed2798e9efc`, sha256 `7495942455bb`; tree on `ad2e1ba374aa`: `e0e6a530627c` to `63b84a481c49`. It applies unchanged over the trial's 02 to 60 and after A, B and D; none of those needs it.
+
+- What it does: one line of `firestore.rules` (3108, single read only). A district's own people read their calendar; another district's people, a sign-in with no district and somebody signed out are refused; nobody writes it from a browser; it is never listed. No switch: it acts once rules are deployed, so it is a rules deploy and the owner's yes by number.
+- Run: its new test 9 of 9 (3 failed before the line), 6 of 6 breaks red, 1,310 of 1,310 unit tests in files that read the rules. The whole rules suite is running.
+- I have ordered one tightening before it is audited (detail with the owner), so this sum will be replaced.
+- The way without the rule is designed, not built: the calendar would come with the sign-in's role answer. Cost: for a teacher one more document read; for a student one more server call each time the page opens, with a short wait. It needs a few lines in `functions/accountsFunctions.js` and `AuthProvider.jsx`. The lane and I both recommend the rule.
+
+**For the integrator:** the question stands: may this one line of `firestore.rules` be carried as a rules-only, not-applied file for you to place?
+
 ## 30 December 2026, 16:22 UTC: row 85 on the whole trial: the +1 on student Home, for the integrator's call
 
 Page `18f0496f28` on `claude/lane-polish-top-twenty`, `slice-patches/polish-top-twenty/on-whole-trial/README.md`, section "Bytes".
