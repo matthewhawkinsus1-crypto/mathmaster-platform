@@ -31,4 +31,12 @@ The trial measures 133,820 / 628,908 / 758,421, and really fetches 622,783 / 2,3
 
 ## Checked
 
-Ledger in one step 0 from each base with its own 16; order test 0; lint 0. **Running since 11:18 UTC on this tree:** the sign-in walk, one browser job, then the whole suite. On the tree before 11 changed (`87405f6fc564`) the walk was 102 of 102. Not ready to take until this line says so.
+Ledger in one step 0 from each base with its own 16; order test 0; lint 0. **READY, checks finished 12:54 UTC, 30 December, all on `f25fe079539c`:**
+
+- Whole unit suite, server packages installed: four shards, each exit 0. 25,743 tests, 25,741 pass, 0 fail, 2 skipped.
+- `tests/tools` 2,165 of 2,165; lint 0; build 0. Of 22 plain checks 21 at 0; `ledger:switches` exits 1 measured from today's main, and does so on the bare line too.
+- Sign-in walk on the sealed rig: 102 of 102, exit 0.
+- Browser jobs: 1 asked, 1 run, 1 pass (`student-teacher-journeys/app-urls`).
+- Audit three, 11:27 UTC: CONFIRMED, TAKE.
+
+Take all seventeen or none: the bytes hold only for the whole set. The merge needs the owner's yes.
