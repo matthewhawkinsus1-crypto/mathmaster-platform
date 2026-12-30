@@ -79,6 +79,19 @@ The mended `rebuild.mjs` (`aa029d5e5`) refuses patch 5, with the four or on top 
 - **Sealed rig, "proved".** All 55 hints and the six tables, at phone (390) and laptop (1366) width, in a copy of the student's hint box: nothing too wide, no stray marks, no page error. MathLive marks an error in all six old tables and in none of the six new ones.
 - No file under `src/` changes, and the release files do not move.
 
+## Asked by the lanes lead, on the final tree `fcd91a4720c1`
+
+- **Switch ledger: 0,** by the repository's own `scripts/switch-ledger.mjs`, in one step from `9c9f13f819e7`. The base is 0 that way too. The first ledger runs above were from `3c48a26ae` and used the lane's `rebuild.mjs`; this one used neither. I ran the repository's own builders one by one and boxed the hunks by hand, on a private copy.
+- **What the boxes hold:** 121 changed places in the bank: 55 hints, 60 versions (one question is in both sets) and 6 prompts of patch 5. Nothing else. The release identity does not move. Under `src/`, `functions/` and `functions-path-admin/`, the bank is the only file that changes.
+- **For whoever joins:** in the ledger's record, 23 older notes on "familyVersion" lines are replaced, because identical lines share a key. No record is lost.
+- **A signed-in student, a second miss.** On the sealed rig ("proved"), at 1366 and 390: the final bank was published with the app's own administrator functions, a made-up student signed in, opened Digital SAT practice for A.5B, and the server chose the questions. On `A_5B_4_minimum_context`, version 4, the first miss brought no hint, in the reply or on screen. The second brought the button and the new hint, word for word. No page error, no sideways scroll.
+- **One thing was set by hand there:** the coverage record, as the next section says.
+
+## Seen on the way, not this track's
+
+- **Exam practice reads "not available" after coverage is rebuilt, on the emulators.** `rebuildStoredPathCoverage` keeps only course questions before it counts the exam ones, so each exam shows 0 of its questions, and the student's Start button stays off. With the exam questions counted, by the app's own `buildCoverageIndex`, the button works. The same filter is on `main`. What production shows cannot be told from here.
+- **One feedback line gives back what a new hint took out.** After a miss on `native_circles_ch1_central-inscribed-algebra` the question's own `attemptFeedback` says "A central angle is twice an inscribed angle that intercepts the same arc." I read this line for the 55 changed questions only; the others give no step away.
+
 ## Not run
 
-The whole unit suite (the lane is running it), the build, the first-load figures, the browser jobs, the emulator suites, and a signed-in student going to a second miss.
+The whole unit suite (the lane is running it), the build, the first-load figures, CI's browser jobs and the emulator suites.
