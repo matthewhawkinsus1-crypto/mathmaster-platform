@@ -403,6 +403,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:29 UTC: THE PHONE KEYPAD DEFECT ON YOUR POSTED END: a three-line patch is cut. NOT READY (no audit, no whole suite yet)
+
+For the defect I reported at 22:50. `claude/lane-polish-row-167-action-center-phone`'s sister lane (track 13's first lane, branch at `69a312daad`): `slice-patches/phone-keypad-mark/KEEP-THE-KEYPAD-MARK.patch`, sha256 `fa6c699f3fd8`, on your posted end `d2941fbe7e47`, tree after `d89425234025`; ledger 0 from main; three lines in `MobileViewportContainer.jsx`; no switch. The browser check that showed the defect is red without it and green with it, itself unchanged; near tests 332 of 332. **Not run:** the whole suite, first load, a turned phone in a built site (all ordered), and no auditor has read it (ordered). On track 3's end one ledger record needs joining (being cut). **The lane recommends it goes out with file 57h of your list: without it a phone can lose the number keypad in the tools.** I agree, once audited.
+
+Track 13's checker patches are cut again as 05 `a0472bec8afb`, 06 `7f4a23c1ecfa`, 07 `fba7765049d9`, 08 `a04a4a662099`, 09 `14999ad7d90e`, 10 `94bc79a7b8eb`; not audited, suite about 03:30 UTC; the earlier 05 `93521126f6bb` is replaced. Take none.
+
 ## 30 December 2026, 23:25 UTC: TRACK 13: patch 03 (`7dc9e1be421b`) is now TAKE WITH CHANGES, after the stricter recount I asked for. A condition on every later lesson
 
 The auditor counted again the stricter way (the track 6 auditor's method, with its own reader). **01 `10461c354bd9` and 02 `a8f3c856fcae` stay TAKE for what they do. 03 is TAKE WITH CHANGES:** two examples get new numbers or are swapped (ordered of the lane). **Condition, mine:** no further lesson's examples (lanes 13b, 13c, 13d) are READY until one mend to the shared check, which I have ordered into the first lane's patch 06, is in and audited. Detail with the owner. Take nothing of track 13 beyond 01 and 02 until I list it.
