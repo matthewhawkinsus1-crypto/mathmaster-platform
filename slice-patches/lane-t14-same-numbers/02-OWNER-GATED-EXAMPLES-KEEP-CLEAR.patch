@@ -75,12 +75,12 @@ index 000000000..92b69fc9b
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 new file mode 100644
-index 000000000..f88e43697
+index 000000000..9bb138760
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"dbdbcf9613e74f19","at":"+1,142 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"724472c7303e55e9","at":"+1,145 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
 new file mode 100644
@@ -179,10 +179,10 @@ index 000000000..8899001f1
 +export const ownContextOf = (questions) => (questions && known.get(questions)) || null;
 diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
 new file mode 100644
-index 000000000..7f3a0209d
+index 000000000..f30d8eb51
 --- /dev/null
 +++ b/src/platform/supports/workedExample/clearOfOwn.js
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,145 @@
 +/*
 + * A STUDENT'S WORKED EXAMPLE IS NOT ANOTHER OF THEIR OWN QUESTIONS
 + * (EXAMPLES_KEEP_CLEAR).
@@ -263,6 +263,8 @@ index 000000000..7f3a0209d
 +  const held = [...list(question.pairs), ...list(question.points)].map((point) => (Array.isArray(point) ? point : [point?.x, point?.y]));
 +  return [...new Set([...held, ...pointsIn(question.prompt)].map(String))];
 +};
++// "Between which two whole numbers is $√50$?" is not "Simplify $√50$.", and tells nothing of it.
++const BETWEEN = /\bbetween\s+(?:which|what)\b/i;
 +const RELATION = 3;
 +/** "Graph the line through (-3, -2) with slope -5/2": the line itself, where it is written with no y. */
 +const lineInWords = (prompt) => {
@@ -279,7 +281,7 @@ index 000000000..7f3a0209d
 +    const math = [asked.prompt, ...[asked.expression, asked.equation, asked.equationLatex, asked.dividend].map((field) => (field ? `$${text(field).replace(/\$/g, '')}$` : ''))];
 +    const inWords = lineInWords(asked.prompt);
 +    const stated = linesOf(asked);
-+    return { written: assignmentProblemKeys([asked]), relation: relationOf(asked), expressions: new Set(math.flatMap(expressionsIn)), inPrompt: expressionsIn(asked.prompt), equations: new Set([asked.prompt, asked.equation, asked.equationLatex, asked.inequality].flatMap(equationsIn)), asked: stated.length ? stated : inWords, lines: new Set([...linesOf(withAnswers), ...inWords]) };
++    return { written: assignmentProblemKeys([asked]), between: BETWEEN.test(text(asked.prompt)), relation: relationOf(asked), expressions: new Set(math.flatMap(expressionsIn)), inPrompt: expressionsIn(asked.prompt), equations: new Set([asked.prompt, asked.equation, asked.equationLatex, asked.inequality].flatMap(equationsIn)), asked: stated.length ? stated : inWords, lines: new Set([...linesOf(withAnswers), ...inWords]) };
 +  });
 +  return (example) => {
 +    const prompt = text(example?.prompt);
@@ -289,11 +291,12 @@ index 000000000..7f3a0209d
 +    const wording = [...assignmentProblemKeys([{ prompt }])];
 +    const expressions = expressionsIn(prompt);
 +    const set = new Set(expressions);
++    const between = BETWEEN.test(prompt);
 +    const relation = relationOf({ prompt });
 +    const sameRelation = (own) => Math.min(own.length, relation.length) >= RELATION && (all(relation, new Set(own)) || all(own, new Set(relation)));
 +    return problems.some((problem) => all(wording, problem.written) || sameRelation(problem.relation) || (lines.length
 +      ? all(lines, problem.lines) || all(problem.asked, held)
-+      : all(equations, problem.equations) || all(expressions, problem.expressions) || all(problem.inPrompt, set)));
++      : all(equations, problem.equations) || (problem.between === between && (all(expressions, problem.expressions) || all(problem.inPrompt, set)))));
 +  };
 +};
 +
@@ -341,13 +344,13 @@ index 000000000..9cc923b1f
 +export const EXAMPLES_KEEP_CLEAR = false;
 diff --git a/tests/platform/examplesKeepClear.test.mjs b/tests/platform/examplesKeepClear.test.mjs
 new file mode 100644
-index 000000000..6277c2fc2
+index 000000000..8126a1668
 --- /dev/null
 +++ b/tests/platform/examplesKeepClear.test.mjs
-@@ -0,0 +1,233 @@
+@@ -0,0 +1,257 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
-+import { readFileSync } from 'node:fs';
++import { readdirSync, readFileSync } from 'node:fs';
 +import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 +import { lessonExampleContext, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
 +import { clearExampleFor, clearExamples, exampleMatcher, ownVersionsOf } from '../../src/platform/supports/workedExample/clearOfOwn.js';
@@ -358,17 +361,18 @@ index 000000000..6277c2fc2
 +
 +/* A STUDENT'S WORKED EXAMPLE IS NOT ANOTHER OF THEIR OWN QUESTIONS (clearOfOwn.js). */
 +const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const LESSON_FILES = new URL('../../teacher-import-jsons/', import.meta.url);
 +const lessonOf = (file) => {
 +  const lesson = compileAuthoringIntentV5(JSON.parse(read(`teacher-import-jsons/${file}`))).package;
 +  return { lesson, questions: lesson.sections.flatMap((section) => section.questions.map((question) => ({ ...question, activityRole: section.role }))) };
 +};
 +const keyFor = (student) => (index) => ({ generationKey: `lesson|student-${student}|${index}|variant:0`, familyContext: null });
-+const seenBy = ({ lesson, questions }, index, student) => {
++const seenBy = ({ lesson, questions }, index, student, others = true) => {
 +  const question = questions[index];
 +  const context = lessonExampleContext({ questions, index, sectionRole: question.activityRole, roleOf: (entry) => entry.activityRole, lessonSupports: lesson.lessonSupports, assignmentQuestions: questions });
 +  return {
 +    mine: generateQuestion(question, keyFor(student)(index).generationKey),
-+    own: ownVersionsOf({ questions, except: index, contextOf: keyFor(student) }),
++    own: others ? ownVersionsOf({ questions, except: index, contextOf: keyFor(student) }) : null,
 +    options: { ...context, seed: 0 },
 +  };
 +};
@@ -430,6 +434,26 @@ index 000000000..6277c2fc2
 +  assert.ok(seen > 60, `${seen} examples`);
 +});
 +
++test('every example the lesson files play, against a question worded just like it: it is never the one played', () => {
++  let seen = 0;
++  let none = 0;
++  for (const folder of readdirSync(LESSON_FILES)) for (const file of readdirSync(new URL(`${folder}/`, LESSON_FILES)).filter((name) => name.endsWith('.json'))) {
++    const lesson = lessonOf(`${folder}/${file}`);
++    lesson.questions.forEach((question, index) => {
++      if (!['classwork', 'practice'].includes(question.activityRole)) return;
++      const { mine, options } = seenBy(lesson, index, 1, false);
++      const example = workedExampleFor(mine, options);
++      if (!example) return;
++      seen += 1;
++      const copy = [{ questionId: 'copy', type: 'multiAnswer', prompt: example.prompt, answerFields: [] }];
++      const played = clearExampleFor(mine, options, copy);
++      if (!played) none += 1;
++      else assert.ok(played.prompt !== example.prompt && !exampleMatcher(copy)(played), `${file}: question ${index + 1}: ${example.prompt}`);
++    });
++  }
++  assert.ok(seen > 750 && none < seen / 4, `${seen} examples, ${none} with nothing to play instead`);
++});
++
 +test('what matches: the same problem or line however it is written, whole; not a number they share', () => {
 +  const matches = (prompt, own) => exampleMatcher([{ type: 'multiAnswer', ...own }])({ prompt, steps: [], answer: '' });
 +  assert.ok(matches('Solve $3x + 5 = 20$ for $x$.', { prompt: 'Solve 3x+5=20.' }));
@@ -455,6 +479,9 @@ index 000000000..6277c2fc2
 +  assert.ok(matches('Evaluate $4^{5/2}$. Evaluate $64^{-2/3}$.', { prompt: 'Evaluate $4^{5/2}$.' }), 'all of their question is in it');
 +  assert.ok(!matches('Evaluate $4^{5/2}$ and $9^{1/2}$.', { prompt: 'Evaluate $4^{5/2}$ and $8^{1/3}$.' }), 'one of two on each side');
 +  assert.ok(!matches('Simplify $\\sqrt{72}$.', { prompt: 'Simplify $\\sqrt{75}$.' }));
++  const whole = 'Between which two whole numbers is $\\sqrt{50}$?';
++  assert.ok(!matches(whole, { prompt: 'Simplify $\\sqrt{50}$.' }) && !matches('Simplify $\\sqrt{50}$.', { prompt: whole }), 'another thing asked of it, that tells nothing of the first');
++  assert.ok(matches(whole, { prompt: 'Think of squares. Between what whole numbers is $\\sqrt{ 50 }$?' }));
 +  const byPoint = 'Graph the line through (-3, -2) with slope -5/2.';
 +  assert.ok(matches(byPoint, { type: 'graphing2', mode: 'pointSlope', point: [-3, -2], slope: -2.5, prompt: 'Graph line k.' }), 'a line told by a point and its slope');
 +  assert.ok(matches(byPoint, { prompt: 'Line k has slope −5/2 and passes through (−3, −2). Graph line k.' }));

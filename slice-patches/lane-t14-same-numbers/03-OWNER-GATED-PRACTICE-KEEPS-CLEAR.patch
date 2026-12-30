@@ -72,13 +72,13 @@ index 9c9ad3da8..f254e5b53 100644
  {"key":"d525e9e87fcb5808","at":"+99","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
-index f88e43697..377754658 100644
+index 9bb138760..373df4247 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"dbdbcf9613e74f19","at":"+1,142 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
-+{"key":"a0dc2db71ddbc5c3","at":"+1,177 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
+-{"key":"724472c7303e55e9","at":"+1,145 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"b5e7967cd123b90b","at":"+1,180 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
 index 46cf5295a..b6f2ce82a 100644
@@ -150,7 +150,7 @@ index 1491127af..5eb161eca 100644
      // eslint-disable-next-line react-hooks/exhaustive-deps
      [question, seed, done],
 diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
-index 7f3a0209d..17590eeae 100644
+index f30d8eb51..76636e934 100644
 --- a/src/platform/supports/workedExample/clearOfOwn.js
 +++ b/src/platform/supports/workedExample/clearOfOwn.js
 @@ -10,6 +10,9 @@
@@ -171,7 +171,7 @@ index 7f3a0209d..17590eeae 100644
  
  const list = (value) => (Array.isArray(value) ? value : []);
  const text = (value) => String(value ?? '');
-@@ -140,3 +144,34 @@ export const clearExamples = ({ questions = null, question = null, studentProfil
+@@ -143,3 +147,34 @@ export const clearExamples = ({ questions = null, question = null, studentProfil
    const contextOf = options.playStepAlgebra === false && asked?.source !== 'authored' ? null : ownContextOf(questions);
    return clearExampleFor(processed, options, contextOf ? ownVersionsOf({ questions, except: questions.indexOf(question), contextOf, studentProfile }) : null);
  };
@@ -226,13 +226,13 @@ index 9cc923b1f..7c5d7367a 100644
  export const EXAMPLES_KEEP_CLEAR = false;
 diff --git a/tests/platform/practiceKeepsClear.test.mjs b/tests/platform/practiceKeepsClear.test.mjs
 new file mode 100644
-index 000000000..34ee3c25e
+index 000000000..f01326125
 --- /dev/null
 +++ b/tests/platform/practiceKeepsClear.test.mjs
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,128 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
-+import { readFileSync } from 'node:fs';
++import { readdirSync, readFileSync } from 'node:fs';
 +import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 +import { buildPracticeLikeThis } from '../../src/platform/supports/workedExample/practiceLikeThis.js';
 +import { clearPracticeFor, clearPractices, exampleMatcher, ownVersionsOf } from '../../src/platform/supports/workedExample/clearOfOwn.js';
@@ -317,6 +317,27 @@ index 000000000..34ee3c25e
 +    });
 +  }
 +  assert.ok(drawn > 150, `${drawn} drawn`);
++});
++
++test('every practice problem the lesson files draw, against a question worded just like it: it is never the one drawn', () => {
++  const folderOf = new URL('../../teacher-import-jsons/', import.meta.url);
++  let seen = 0;
++  let none = 0;
++  for (const folder of readdirSync(folderOf)) for (const file of readdirSync(new URL(`${folder}/`, folderOf)).filter((name) => name.endsWith('.json'))) {
++    const lesson = compileAuthoringIntentV5(JSON.parse(read(`teacher-import-jsons/${folder}/${file}`))).package;
++    lesson.sections.flatMap((section) => section.questions.map((question) => ({ ...question, activityRole: section.role }))).forEach((question, index) => {
++      if (!['classwork', 'practice'].includes(question.activityRole)) return;
++      const mine = generateQuestion(question, keyFor(1)(index).generationKey);
++      const today = buildPracticeLikeThis(mine, { seed: 0 });
++      if (!today) return;
++      seen += 1;
++      const copy = [asked('copy', today.prompt)];
++      const drawn = clearPracticeFor(mine, { seed: 0 }, copy);
++      if (!drawn) none += 1;
++      else assert.ok(drawn.prompt !== today.prompt && !exampleMatcher(copy)(drawn), `${file}: question ${index + 1}: ${today.prompt}`);
++    });
++  }
++  assert.ok(seen > 600 && none < 15, `${seen} problems, ${none} with none to draw instead`);
 +});
 +
 +test('the closed question on screen is asked for with what the assignment left for its lesson', () => {
