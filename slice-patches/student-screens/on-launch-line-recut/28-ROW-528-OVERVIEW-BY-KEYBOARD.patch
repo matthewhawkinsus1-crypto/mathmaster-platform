@@ -1,0 +1,302 @@
+From 595406c833d957d7a9484fcf0527a7a7e86cc8eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 09:07:32 +0000
+Subject: [PATCH] A question opened from Overview by keyboard takes the
+ keyboard with it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student-screens-overview-by-keyboard.md   | 16 ++++
+ .../switch-ledger/src/QuestionEngine.jsx.json |  2 +
+ .../interaction/overviewArrival.js.json       |  3 +
+ src/QuestionEngine.jsx                        |  2 +
+ src/platform/interaction/overviewArrival.js   | 57 +++++++++++++
+ .../assignmentChromeJourneys.mjs              | 41 ++++++++++
+ tests/platform/overviewArrival.test.mjs       | 79 +++++++++++++++++++
+ 7 files changed, 200 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-overview-by-keyboard.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/overviewArrival.js.json
+ create mode 100644 src/platform/interaction/overviewArrival.js
+ create mode 100644 tests/platform/overviewArrival.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-overview-by-keyboard.md b/docs/plans/switch-ledger/notes/student-screens-overview-by-keyboard.md
+new file mode 100644
+index 000000000..50fc65852
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-overview-by-keyboard.md
+@@ -0,0 +1,16 @@
++# A question opened from Overview by keyboard takes the keyboard with it (lane: polish student screens, walk row 528)
++
++Box **a**, a change with no switch. **Waits for the owner's yes.**
++
++**Where:** a laptop, "Overview", Enter or Space on a question's button. Phones have no Overview.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| A question with one answer box | the cursor is in the box | the same |
++| Any other question | the keyboard is on the page itself, not on the question | the keyboard is on the question, and the next Tab is inside it |
++
++**What a person sees:** a person who uses the keyboard sees the browser's own outline around the question area until they press Tab. With a mouse or a finger nothing changes.
++
++**What does not change:** where the page is scrolled to, what a screen reader is told about the new question, saving, tries and marks.
++
++Held by `tests/platform/overviewArrival.test.mjs` and `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, part `overviewKeyboard`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 559fd2a6d..6fc00e354 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -21,6 +21,7 @@
+ {"key":"32f076887e457e46","at":"+2637","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"361d6d41f0fb8543","at":"+68","box":"a","what":"NEEDS THE OWNER'S YES: a question opened from Overview by keyboard takes the keyboard with it (notes/student-screens-overview-by-keyboard.md)"},
+ {"key":"3772bed55f2a32a4","at":"+945","box":"d","what":"a question built again unchanged keeps the answer typed into it (own-numbers-keep-the-answer)"},
+ {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+@@ -28,6 +29,7 @@
+ {"key":"3de6fe7a1d3abc74","at":"+154","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"42ea43e949ab3e2a","at":"+1719,2","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
++{"key":"4c38c451d5304619","at":"+734","box":"a","what":"NEEDS THE OWNER'S YES: a question opened from Overview by keyboard takes the keyboard with it (notes/student-screens-overview-by-keyboard.md)"},
+ {"key":"4f9743f718303142","at":"+550,8","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/overviewArrival.js.json b/docs/plans/switch-ledger/src/platform/interaction/overviewArrival.js.json
+new file mode 100644
+index 000000000..d35a19304
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/overviewArrival.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"232f8045d5bd4756","at":"+1,57 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a question opened from Overview by keyboard takes the keyboard with it (notes/student-screens-overview-by-keyboard.md)"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 96684d2fc..8e603d0d8 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -65,6 +65,7 @@ import { resolveGuidedNotes } from './guidedNotes';
+ import RelationshipModel from './RelationshipModel';
+ import WorkflowRunner from './platform/workflow/WorkflowRunner';
+ import { readComposedQuestion } from './platform/workflow/questionWorkflow';
++import { listenToOverview } from './platform/interaction/overviewArrival.js';
+ import { DRAWN_QUESTION_ROUTE, drawnQuestionKind } from './platform/question/drawnQuestionKind.js';
+ import { composedReasonsNote } from './platform/workflow/workflowReviewState.js';
+ import { withShuffledSortCards } from './platform/workflow/sortCardOrder.js';
+@@ -753,6 +754,7 @@ function QuestionEngineBody({
+   // student after the mount (or after the request) cancels them; so does the
+   // question going away. See deferredFocusAuthority.js.
+   const focusAuthority = useDeferredFocusAuthority();
++  useEffect(() => listenToOverview(), []);
+   const checkpointTimerRef = useRef(null);
+   const checkpointWrittenRef = useRef(false);
+   const checkpointPendingRef = useRef({ eligible: false, state: null });
+diff --git a/src/platform/interaction/overviewArrival.js b/src/platform/interaction/overviewArrival.js
+new file mode 100644
+index 000000000..072e89b88
+--- /dev/null
++++ b/src/platform/interaction/overviewArrival.js
+@@ -0,0 +1,57 @@
++/*
++ * A QUESTION OPENED FROM THE OVERVIEW BY KEYBOARD TAKES THE KEYBOARD WITH IT
++ * (polish walk, row 528).
++ *
++ * The Overview closes as the question opens, and the button that was pressed
++ * goes with it, so the browser left the keyboard on the page itself. A
++ * question with one answer box takes it from there (QuestionEngine's opening
++ * focus); no other question did. The question area takes it now, and only
++ * when nothing else has: an answer box always wins.
++ *
++ * QuestionEngine listens, not the Overview: the Overview is in what every
++ * page loads first, and a question is always open behind it.
++ */
++const FRAMES_TO_ARRIVE = 300;
++
++/*
++ * Lands once the pressed button is gone and a new question stands where the
++ * old one was. Not when the Overview closes: leaving a question is stored
++ * first, and an answer box that finds the keyboard taken in the meantime does
++ * not ask for it again (deferredFocusAuthority.js). A question that never
++ * comes (one that is not open yet) leaves the old one, which takes it.
++ */
++const landOnQuestion = ({ button, documentObject, requestFrame }) => {
++  const question = () => documentObject.querySelector('.mathmaster-question-engine');
++  const left = question();
++  let waited = 0;
++  const land = () => {
++    const active = documentObject.activeElement;
++    if (active && active !== documentObject.body) return;
++    const target = documentObject.querySelector('.mathmaster-question-stage');
++    if (!target) return;
++    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
++    target.focus({ preventScroll: true });
++  };
++  const watch = () => {
++    const now = question();
++    const arrived = !button.isConnected && now && now !== left;
++    waited += 1;
++    if (!arrived && waited < FRAMES_TO_ARRIVE) { requestFrame(watch); return; }
++    if (button.isConnected) return;
++    // Two frames more: the question's own opening focus is asked for a frame after it is drawn.
++    requestFrame(() => requestFrame(land));
++  };
++  requestFrame(watch);
++};
++
++/** Listens for a question's button in the Overview; returns how to stop. */
++export const listenToOverview = ({ documentObject = document, requestFrame = window.requestAnimationFrame.bind(window) } = {}) => {
++  const pressed = (event) => {
++    // A press of the keyboard, or of a screen reader: a mouse or a finger counts its clicks.
++    if (event.detail !== 0) return;
++    const button = event.target?.closest?.('.mathmaster-question-navigation section button:not([data-section-door])');
++    if (button) landOnQuestion({ button, documentObject, requestFrame });
++  };
++  documentObject.addEventListener('click', pressed, true);
++  return () => documentObject.removeEventListener('click', pressed, true);
++};
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 6e23d5bf7..bcc6eaad9 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -21,6 +21,9 @@
+ //               right under the task card) and no stop of the question is under
+ //               the sticky task card or the navigator (CI09: the keyboard
+ //               sweep's host had no navigator and read two stops as covered).
++//   overviewKeyboard  Chromebook: Enter on a question in the Overview puts
++//               the keyboard on that question; its answer box, if it has one,
++//               still takes it.
+ //   warmup      phone, Warm-Up open: no banner over the task card, the time is
+ //               in the section pill, no toast over Submit, Submit can be
+ //               tapped; from Classwork the status chip offers the Warm-Up (RUN-14).
+@@ -382,6 +385,44 @@ if (wanted('staarTaskPinned')) {
+   }
+ }
+ 
++/* --------------------------------------------------- overviewKeyboard */
++// Enter on a question in the Overview: the keyboard goes to the question, not to the top of the page (polish walk, row 528).
++if (wanted('overviewKeyboard')) {
++  const CHOICE = { type: 'multiAnswer', prompt: 'Which is greater?', answerFields: [{ id: 'greater', label: 'The greater one', type: 'choice', options: ['1/2', '1/3'], answer: '1/2' }] };
++  const BOX = { type: 'literal', prompt: 'Solve 5x − 5 = 20 for x.', solveFor: 'x', acceptedAnswers: ['5'] };
++  const focused = (page) => page.evaluate(() => {
++    const active = document.activeElement;
++    const stage = document.querySelector('.mathmaster-question-stage');
++    return { page: active === document.body, stage: active === stage, box: active?.tagName === 'MATH-FIELD', inStage: Boolean(stage?.contains(active)), scrolled: Math.round(window.scrollY) };
++  });
++  for (const [name, question, press, right] of [
++    ['a question of choices, by Enter', CHOICE, 'Enter', (now) => now.stage],
++    ['a question with an answer box, by Enter', BOX, 'Enter', (now) => now.box],
++    ['a question of choices, by the mouse, as before', CHOICE, 'mouse', (now) => now.page],
++  ]) {
++    const { context, page } = await openOnly(question);
++    await page.locator('select[aria-label="Choose a question"]:visible').first().selectOption({ label: 'Practice Q1' });
++    await page.waitForTimeout(1500);
++    await page.locator('.mathmaster-overview-button').click();
++    const button = page.getByRole('button', { name: /^Classwork question 1:/ }).first();
++    await button.waitFor({ timeout: 15000 });
++    if (press === 'mouse') await button.click();
++    else { await button.focus(); await page.keyboard.press(press); }
++    await button.waitFor({ state: 'detached', timeout: 15000 });
++    await page.waitForTimeout(1500);
++    if (question === CHOICE) check(await page.locator('.mathmaster-question-stage').getByRole('radio').count() === 2, `${CHROMEBOOK.name}: its two choices are drawn`);
++    const now = await focused(page);
++    check(right(now), `${CHROMEBOOK.name}: from the Overview, ${name}`, JSON.stringify(now));
++    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/overview-${press}-${question.type}.png` });
++    if (now.stage) {
++      await page.keyboard.press('Tab');
++      const next = await focused(page);
++      check(next.inStage && !next.stage, `${CHROMEBOOK.name}: and the next Tab is inside the question`, JSON.stringify(next));
++    }
++    await context.close();
++  }
++}
++
+ /* ----------------------------------------------------------- focusView */
+ /*
+  * HOW STILL IS "IN PLACE": 3px. The navigator's toggle scrolls the page by
+diff --git a/tests/platform/overviewArrival.test.mjs b/tests/platform/overviewArrival.test.mjs
+new file mode 100644
+index 000000000..1c1aa852d
+--- /dev/null
++++ b/tests/platform/overviewArrival.test.mjs
+@@ -0,0 +1,79 @@
++/* A question opened from the Overview by keyboard takes the keyboard with it (polish walk, row 528). */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { listenToOverview } from '../../src/platform/interaction/overviewArrival.js';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++
++const press = ({ closesAfter = 1, arrivesAfter = closesAfter, takenBy = null, detail = 0, inOverview = true, stopped = false } = {}) => {
++  const frames = [];
++  let question = { name: 'the question that was open' };
++  const listeners = new Set();
++  const stage = {
++    attributes: {},
++    hasAttribute(name) { return name in this.attributes; },
++    setAttribute(name, value) { this.attributes[name] = value; },
++    focus(options) { this.options = options; documentObject.activeElement = stage; },
++  };
++  const documentObject = {
++    body: { name: 'body' },
++    querySelector: (selector) => (selector === '.mathmaster-question-stage' ? stage : selector === '.mathmaster-question-engine' ? question : null),
++    addEventListener: (type, listener, capture) => { assert.equal(`${type} ${capture}`, 'click true'); listeners.add(listener); },
++    removeEventListener: (type, listener) => listeners.delete(listener),
++  };
++  documentObject.activeElement = documentObject.body;
++  const button = { isConnected: true, closest: () => (inOverview ? button : null) };
++  const stop = listenToOverview({ documentObject, requestFrame: (run) => frames.push(run) });
++  if (stopped) stop();
++  listeners.forEach((listener) => listener({ detail, target: button }));
++  let ran = 0;
++  while (frames.length && ran < 1000) {
++    ran += 1;
++    if (ran === closesAfter) button.isConnected = false;
++    if (ran === arrivesAfter) { question = { name: 'the question pressed' }; if (takenBy) documentObject.activeElement = takenBy; }
++    if (ran <= arrivesAfter && arrivesAfter < 300) assert.equal(stage.options, undefined, 'never before the question is there');
++    frames.shift()();
++  }
++  return { stage, documentObject, ran };
++};
++
++test('the question area takes the keyboard once the question is there, and the page does not move', () => {
++  for (const when of [{ closesAfter: 1 }, { closesAfter: 40 }, { closesAfter: 1, arrivesAfter: 200 }]) {
++    const { stage, documentObject } = press(when);
++    assert.equal(documentObject.activeElement, stage);
++    assert.equal(stage.attributes.tabindex, '-1');
++    assert.deepEqual(stage.options, { preventScroll: true });
++  }
++});
++
++test('an answer box that took it keeps it', () => {
++  const box = { name: 'answer' };
++  const { stage, documentObject } = press({ takenBy: box, arrivesAfter: 60 });
++  assert.equal(documentObject.activeElement, box);
++  assert.equal(stage.options, undefined);
++});
++
++test('an Overview that stays open keeps the keyboard, and the wait ends', () => {
++  const { stage, ran } = press({ closesAfter: 5000 });
++  assert.equal(stage.options, undefined);
++  assert.ok(ran > 0 && ran <= 300, String(ran));
++});
++
++test('a question that does not come leaves the one that was open, which takes the keyboard', () => {
++  const { stage, documentObject } = press({ closesAfter: 1, arrivesAfter: 5000 });
++  assert.equal(documentObject.activeElement, stage);
++});
++
++test('a mouse, a button outside the Overview, and a question that has gone move nothing', () => {
++  for (const how of [{ detail: 1 }, { inOverview: false }, { stopped: true }]) {
++    const { stage, ran } = press(how);
++    assert.equal(stage.options, undefined, JSON.stringify(how));
++    assert.equal(ran, 0, JSON.stringify(how));
++  }
++});
++
++test('the question listens, and the Overview, which every page loads first, carries none of it', () => {
++  assert.match(read('src/QuestionEngine.jsx'), /useEffect\(\(\) => listenToOverview\(\), \[\]\);/);
++  assert.doesNotMatch(read('src/app/student/assignmentWorkspaceView.jsx'), /overviewArrival/);
++});
+-- 
+2.43.0
+
