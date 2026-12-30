@@ -295,6 +295,37 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Reading a drawn wave (new courses lane, 31 and 32, at `a6765209d0`): TAKE, with two small things to mend later
+
+Patches 1 to 30 are the files I took before, unchanged. All six new files match their sha256s, and every tree matches: `5d2f44e3399e` with 32, `fd21c2d10da8` where the two sets meet, `055cc402e700` at the end of the join. Audit ten has the marking and the key.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**Drawing a wave is as it was.** I drew four waves at two sizes before and after the grid lines moved to `WaveLines.jsx`. The drawing's markup is the same, character for character, empty and with both points placed.
+
+**Two small things, neither a reason to wait:**
+
+1. **A minus sign outside brackets is not read.** `-(3π/4)`, `(-3π)/4` and `(-4π)` are ordinary ways to write a number, and each gets "Write one number in each box". `(3π)/4` and `-(1/2)π` are read. With "an unfinished answer uses no try" off, pressing Submit on one uses a try; with it on, it does not.
+2. **Nothing in the set by itself checks that typed work is reported to the page**, which is what lets a deadline hand in work not yet submitted. I took `useReportToolWork` out of `DescribeWave.jsx` and the related tests stayed green. Only the join's browser check, `unfinishedAnswer.mjs --new-courses`, went red. One line in `waveReading.mjs` would do.
+
+| Check | Result |
+|---|---|
+| Switch ledger: 31 on 30, the whole set, the join's third patch, the whole join | 0, all four |
+| Lint, on 32 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 32 | 483 files, 5,494 tests: 5,492 pass, 2 fail |
+| The same on the join | 487 files, 5,537 tests: 5,535 pass, the same 2 fail |
+| `waveReading.mjs`, 1366, 390 and 320 wide, and as the server sends it | pass, on the browser here and on Chrome 140 |
+| `waveGraph.mjs` | pass |
+| `unfinishedAnswer.mjs --new-courses` on the join | 215 of 215 |
+| Faults I planted on 32, with five test files | 9 of 11 red |
+| Dark, 1366 and 390 wide | the curve 8.3 to 1, the words and numbers at least 5.6 to 1 |
+| Keyboard | Tab goes from the period to its π button; the button types π and gives the box back; Undo works |
+| Browser workflow | the same two jobs, one step more |
+
+The two red tests are red on the base too: `recordsWithoutDistrict`, and one that needs a server package my folder does not have. The two faults that stayed green are the reporting one above, and letting a wave the student draws off the "is its graph really there" check, which harms no student.
+
+**Read, not run:** the printed worksheet's own browser check. **Not run:** the whole suite, `polish-screens`. The new words wait for the owner.
+
 ### Content fixes, the last cut (`claude/lane-content-fixes` at `d017e7e37a05`): TAKE both
 
 On `694dccb80`, the tip of `claude/lane-after-release-set`. All six sha256s and trees are as stated. The two to land, in order:
