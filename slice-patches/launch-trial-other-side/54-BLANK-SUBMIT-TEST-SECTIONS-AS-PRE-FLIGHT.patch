@@ -1,0 +1,69 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
+index e3bfc99f1a30b929a7641a4701c8288d03adb02d..921310ed491655eca4721ee08e088a1faa55918c 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
+@@ -2,6 +2,7 @@
+ {"key":"01a1d32ddcf81d79","at":"+15","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"5518edb0848e6c78","at":"+16","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
+ {"key":"69d61695f38d607d","at":"+19","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
++{"key":"6bdec8b5e978c1b4","at":"+97","box":"a","what":"A repair or a content upgrade refuses a question called secure in a Test section, as Pre-Flight does: nothing marks one there. Q262, with Q295 and Q721."},
+ {"key":"8e6f9762f1176bc2","at":"+64,3","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
+ {"key":"b9a7b251945c91cd","at":"+71,26","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
+ {"key":"d0c84a775907473a","at":"+61,2","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
+diff --git a/functions/shared/serverGrading/serverMarkedSections.mjs b/functions/shared/serverGrading/serverMarkedSections.mjs
+index 064f9334db9eacbaf87f582e93abd056f4c6474c..1af365065fa880e60b81bff854b9e7a8debbe2d7 100644
+--- a/functions/shared/serverGrading/serverMarkedSections.mjs
++++ b/functions/shared/serverGrading/serverMarkedSections.mjs
+@@ -94,7 +94,7 @@ export const repairMarkingRefusal = ({ assignment, questionIds = [] } = {}) => {
+     const preview = isFamilyBackedQuestion(question) ? resolveFamilyPreviewInstance(question) : { question };
+     if (!preview.question) return;
+     const grading = staticQuestionGradingAuthority(preview.question);
+-    if (scoreWouldComeFromTheDevice(grading)) refusals.push(deviceMarkedRefusal({ where: `Question ${index + 1} (${SECTION_NAME[role]} Q${seen[role]})`, role, reason: grading.reason }));
++    if (scoreWouldComeFromTheDevice(grading, role)) refusals.push(deviceMarkedRefusal({ where: `Question ${index + 1} (${SECTION_NAME[role]} Q${seen[role]})`, role, reason: grading.reason }));
+   });
+   return refusals.length ? refusals.join('\n') : null;
+ };
+diff --git a/tests/integration/callableBoundaries/serverMarkedRepair.test.mjs b/tests/integration/callableBoundaries/serverMarkedRepair.test.mjs
+index c62bba11c7394e56d656a273eff617ab4921f7c0..ecf4838edaa704ba8a9f90e3c063ae5efdd4725f 100644
+--- a/tests/integration/callableBoundaries/serverMarkedRepair.test.mjs
++++ b/tests/integration/callableBoundaries/serverMarkedRepair.test.mjs
+@@ -67,6 +67,17 @@ for (const name of ['commitFullAssignmentRepair', 'createAssignmentContentVersio
+     });
+   }
+ 
++  test(`${name}: a Test section holds the same line, a question called secure included, and nothing is written`, async () => {
++    const lesson = await storeLesson('test');
++    for (const question of [drill(lesson.questionId, 'test'), { ...reworded(questionOf(lesson.stored, lesson.questionId)), secure: true }]) {
++      const { refused, changes } = await commit(lesson, question);
++      assert.equal(refused?.code, 'functions/invalid-argument');
++      assert.match(refused.message, new RegExp(`^Nothing was changed\\.\\nQuestion ${lesson.flat} \\(Test Q${lesson.place}\\) cannot be in a Test: MathMaster cannot check its answer`));
++      assert.deepEqual(changes, NOTHING_CHANGED);
++    }
++    assert.equal((await commit(lesson, reworded(questionOf(lesson.stored, lesson.questionId)))).refused, null);
++  });
++
+   test(`${name}: the section decides, also when the replacement names none`, async () => {
+     const lesson = await storeLesson('dol');
+     const { activityRole: _none, ...unnamed } = drill(lesson.questionId, 'dol');
+diff --git a/tests/platform/serverMarkedRepair.test.mjs b/tests/platform/serverMarkedRepair.test.mjs
+index f993e31436e49d66aca574331cfb63ccff49b7c9..aab01b92a3eaac5e8e45c136532976e1928abc8c 100644
+--- a/tests/platform/serverMarkedRepair.test.mjs
++++ b/tests/platform/serverMarkedRepair.test.mjs
+@@ -37,13 +37,15 @@ const lesson = (role, question) => ({
+ 
+ test('for every kind of question, in every section, the repair is refused exactly when Pre-Flight refuses it', () => {
+   const refusedKinds = new Set();
+-  for (const role of ['dol', 'quiz', 'classwork', 'practice', 'warmup']) for (const [kind, question] of Object.entries(QUESTIONS)) {
++  for (const role of ['dol', 'quiz', 'test', 'classwork', 'practice', 'warmup']) for (const [kind, question] of Object.entries(QUESTIONS)) {
+     const assignment = lesson(role, question);
+     const preflight = auditAssignmentQuestionGeneration(assignment, getStoredAssignmentQuestions(assignment)).errors.filter((entry) => /MathMaster cannot check its answer/.test(entry));
+     assert.equal(repairMarkingRefusal({ assignment, questionIds: ['s2'] }), preflight[0] || null, `${kind} in ${role}`);
+     if (preflight.length) refusedKinds.add(`${role}:${kind}`);
+   }
+-  assert.deepEqual([...refusedKinds].sort(), ['dol', 'quiz'].flatMap((role) => ['auto', 'drill', 'keyInAnswer', 'noEquation', 'notAnEquation', 'numberLine', 'template', 'unknownType', 'variants'].map((kind) => `${role}:${kind}`)).sort());
++  const inAll = ['auto', 'drill', 'keyInAnswer', 'noEquation', 'notAnEquation', 'numberLine', 'template', 'unknownType', 'variants'];
++  // A question called secure is marked by a Test's own server, never from a Test section.
++  assert.deepEqual([...refusedKinds].sort(), [...['dol', 'quiz', 'test'].flatMap((role) => inAll.map((kind) => `${role}:${kind}`)), 'test:secure'].sort());
+ });
+ 
+ test('only the questions a repair changes are judged, and one the teacher left out is not', () => {

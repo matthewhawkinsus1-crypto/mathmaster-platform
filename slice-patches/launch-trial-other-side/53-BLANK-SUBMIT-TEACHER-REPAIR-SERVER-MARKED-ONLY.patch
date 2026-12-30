@@ -1,0 +1,146 @@
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index aad84c59e09b84bf12d8f7c44dc8af6ebc62f2f0..2510c5dfc3cfa02ec9c01d59b078dd9ceb5aa62c 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -54,9 +54,11 @@
+ {"key":"e0cafeefbc82b1e7","at":"+563","box":"d","what":"The loader of a lesson's saved records can also select further fields; other callers select what they did (notes/question-repair-on-the-server.md)"},
+ {"key":"e6376e1721cd09c7","at":"+1688","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
+ {"key":"ea78318efed2f414","at":"+1926,0","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
++{"key":"ebc88d677ed22517","at":"+1541,5","box":"a","what":"Teacher Review's question repair: the server asks again, at the preview and before it writes, whether MathMaster can mark a question going into a DOL or a Quiz, and refuses and names it in Pre-Flight's words; its screen already runs Pre-Flight, so what a teacher can apply there is otherwise unchanged. The same refusal as Q295 and Q721, asked for by the integrator."},
+ {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"ef3e8db8d5dbd349","at":"+307,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"efd7cffba0401d2d","at":"+1827,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+-{"key":"f5582f99fedefae9","at":"+1821,234","box":"d","what":"New callable repairCollapsedQuestions: the repair of a question saved collapsed, decided and written by the server in one transaction, for a teacher of the lesson (notes/question-repair-on-the-server.md); with Q415, the repairer's name on the record, never an address"}
++{"key":"f5582f99fedefae9","at":"+1821,234","box":"d","what":"New callable repairCollapsedQuestions: the repair of a question saved collapsed, decided and written by the server in one transaction, for a teacher of the lesson (notes/question-repair-on-the-server.md); with Q415, the repairer's name on the record, never an address"},
++{"key":"fce4ca1c78b6a9e8","at":"+1369,6","box":"a","what":"Teacher Review's question repair: the server asks again, at the preview and before it writes, whether MathMaster can mark a question going into a DOL or a Quiz, and refuses and names it in Pre-Flight's words; its screen already runs Pre-Flight, so what a teacher can apply there is otherwise unchanged. The same refusal as Q295 and Q721, asked for by the integrator."}
+ ]
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index 7b0210f0c150639a1651f1a7807c09d9221e9112..396d189146113b694549d44e679a57d8835683fa 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -1374,6 +1374,12 @@ exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacher
+       hasStudentHistory: trackers.length > 0,
+     });
+ 
++    // Refused before the teacher reviews it, by the rule the commit asks again.
++    const previewed = await teacherQuestionRepair.buildRepairedAssignment({ liveAssignment, plan });
++    refuseQuestionsMarkedOnTheDevice(
++      await loadServerMarkedRule(),
++      assignmentContentVersion.questionsAnUpgradeChanges({ liveAssignment, plan, upgraded: previewed }),
++    );
+     return teacherQuestionRepairPreviewPayload(plan, trackers.length);
+   } catch (error) {
+     if (error instanceof HttpsError) throw error;
+@@ -1541,6 +1547,11 @@ exports.commitTeacherQuestionRepair = onCall(withCallerDistrict("commitTeacherQu
+         plan,
+         correctionEventId: eventRef.id,
+       });
++      // The screen runs Pre-Flight on it first; the server does not take its word for it.
++      refuseQuestionsMarkedOnTheDevice(
++        await loadServerMarkedRule(),
++        assignmentContentVersion.questionsAnUpgradeChanges({ liveAssignment, plan, upgraded: built }),
++      );
+ 
+       let migratedStudents = 0;
+       let gradeReconciliationRequested = false;
+diff --git a/tests/integration/callableBoundaries/serverMarkedTeacherRepair.test.mjs b/tests/integration/callableBoundaries/serverMarkedTeacherRepair.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dad49f025ab27de88a856035bcdd5bcdee7bc8f
+--- /dev/null
++++ b/tests/integration/callableBoundaries/serverMarkedTeacherRepair.test.mjs
+@@ -0,0 +1,94 @@
++/*
++ * TEACHER REVIEW'S QUESTION REPAIR DOES NOT PUT A QUESTION MATHMASTER CANNOT
++ * MARK INTO A DOL OR A QUIZ.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * Its screen runs Pre-Flight before it sends anything. Here the callables are
++ * asked directly, signed in for real and over the real protocol: the preview
++ * and the commit each refuse by Pre-Flight's own rule and sentence, name the
++ * question by the number the teacher reads, and write nothing anywhere.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { ROOT_ADMIN_EMAIL } from './answerFormKeyFixture.mjs';
++
++const { NOTHING_CHANGED, adminAuth, changesBetween, db, projectSnapshot, refusalOf, shutdown, signedIn } = await import('./callableHost.mjs');
++const { buildTeacherRepairPlan } = createRequire(import.meta.url)('../../../functions/lib/teacherQuestionRepair.js');
++
++let administrator;
++let made = 0;
++const CLASS = 'server-marked-review-class';
++const STUDENT = 'server-marked-review-student';
++const removeAccount = () => adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL).then((user) => adminAuth.deleteUser(user.uid), () => null);
++
++before(async () => {
++  await removeAccount();
++  administrator = await signedIn({ label: 'server-marked-review-administrator', email: ROOT_ADMIN_EMAIL, claims: { role: 'teacher', admin: true, rootAdmin: true } });
++  await db.collection('classes').doc(CLASS).set({ name: 'One', period: 'One', status: 'active', teacherOfRecord: 'someone@example.test' });
++});
++after(async () => {
++  const paths = [...(await projectSnapshot()).keys()].filter((path) => /^(assignments|assignmentVersionEvents|classes|grades)\//.test(path));
++  await Promise.all(paths.map((path) => db.doc(path).delete()));
++  await removeAccount();
++  await shutdown();
++});
++
++const marked = (questionId, prompt = 'Solve A = bh for h.') => ({ questionId, type: 'literal', prompt, equation: 'A = bh', solveFor: 'h', answer: 'A/b', acceptedAnswers: ['A/b'] });
++// Complete by the authoring rules, and drawn in the student's browser: Pre-Flight refuses it in a DOL or a Quiz.
++const drawn = (questionId) => ({ ...marked(questionId), variants: [{ prompt: 'one' }, { prompt: 'two' }] });
++const answered = { status: 'correct', attemptCount: 1, totalAttempts: 1, variantIndex: 0, timeSpent: 30, lastAttemptAt: '2026-12-01T15:00:00.000Z', questionDetails: 'h', lastResponseKey: 'h', stepGrades: [], partialCredit: 1, bestPartialCredit: 1, algebraState: null };
++
++const store = async (role, questions, { studentWork = true } = {}) => {
++  made += 1;
++  const id = `server-marked-review-${made}`;
++  const lesson = {
++    schemaVersion: 5, title: 'Lesson', assignmentRevision: 1, assignedClassIds: [CLASS],
++    sections: [{ id: 'c', role: 'classwork', title: 'Classwork', questions: [marked('c1')] }, { id: 's', role, title: 'Last', questions }],
++  };
++  await db.collection('assignments').doc(id).set(lesson);
++  await db.collection('grades').doc(STUDENT).set({ studentId: STUDENT, classId: CLASS, gradesByAssignment: studentWork ? { [id]: { 1: answered } } : {} });
++  return { id, lesson: { id, ...lesson }, studentWork };
++};
++const sectionsOf = async ({ id }) => (await db.collection('assignments').doc(id).get()).data().sections;
++const sent = async (call) => {
++  const before_ = await projectSnapshot();
++  const refused = await refusalOf(call());
++  return { refused, changes: changesBetween(before_, await projectSnapshot()) };
++};
++const packet = ({ id }, question) => ({ assignmentId: id, baseRevision: 1, replacements: [{ questionId: question.questionId, question }] });
++const preview = (stored, question) => administrator.call('previewTeacherQuestionRepair', packet(stored, question));
++// The hash a caller that skipped the screen and the preview would send.
++const commit = async (stored, question) => {
++  const { planHash } = await buildTeacherRepairPlan({ liveAssignment: stored.lesson, replacements: packet(stored, question).replacements, hasStudentHistory: stored.studentWork });
++  return administrator.call('commitTeacherQuestionRepair', { ...packet(stored, question), expectedPlanHash: planHash });
++};
++
++for (const [role, name] of [['dol', 'DOL'], ['quiz', 'Quiz']]) for (const studentWork of [true, false]) {
++  test(`${name}, ${studentWork ? 'with' : 'without'} student work: the preview and the commit refuse such a question, and nothing is written`, async () => {
++    const stored = await store(role, [marked('s1'), marked('s2')], { studentWork });
++    for (const call of [preview, commit]) {
++      const { refused, changes } = await sent(() => call(stored, drawn('s1')));
++      assert.equal(refused?.code, 'functions/invalid-argument', call.name);
++      assert.equal(refused.message, `Nothing was changed.\nQuestion 2 (${name} Q1) cannot be in a ${name}: MathMaster cannot check its answer, so the score would come from the student's device. Use a Question Family, write one question with its answer, or move this question to Classwork or Practice.`);
++      assert.deepEqual(changes, NOTHING_CHANGED);
++    }
++  });
++}
++
++test('the same question in Classwork, and a DOL question MathMaster marks, are accepted', async () => {
++  const classwork = await store('classwork', [marked('s1')]);
++  assert.equal((await sent(async () => { await preview(classwork, drawn('s1')); return commit(classwork, drawn('s1')); })).refused, null);
++  assert.equal((await sectionsOf(classwork)).flatMap((section) => section.questions).filter((question) => question.variants).length, 1);
++  const dol = await store('dol', [marked('s1')]);
++  const words = 'Solve A = bh for h. Show each step.';
++  assert.equal((await sent(async () => { await preview(dol, marked('s1', words)); return commit(dol, marked('s1', words)); })).refused, null);
++  assert.equal((await sectionsOf(dol))[1].questions[0].prompt, words);
++});
++
++test('a DOL that already holds such a question is still repaired elsewhere', async () => {
++  const stored = await store('dol', [drawn('s1'), marked('s2')]);
++  assert.equal((await sent(() => commit(stored, marked('s2', 'Solve A = bh for h. Show each step.')))).refused, null);
++});

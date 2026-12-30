@@ -51,7 +51,7 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 
 **Order: by file name, as `LC_ALL=C ls` gives it** (18 before 18b, 33 before 33b).
 
-**The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 49: the new student view's groups 5 to 9, and moving examples and notes**, all off; the first does not wait for it.
+**The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 55: the new student view's groups 5 to 9 and moving examples and notes, all off, and the server's refusals of what it cannot mark, 50 to 55**; the first does not wait for it.
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
@@ -71,8 +71,15 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 | `47-MOVING-NOTES-WHO-FINISHED` | `7eafdad2d139735825a95d060d219ffcfcb6d7c043c5f8c5ae6b27bb3e3486b9` | `c33359712bbc` | moving examples and notes lane, `53ed41c4d7a2`; off; Q726, Q727, Q729, Q730; audit four TAKE | `AssignmentHub.jsx` imports, two test lists, ledger records |
 | `48-MOVING-NOTES-WATCH-COUNTS-AS-HELP` | `71950d120bd7a11f81a47399c57a1f5902e078e579c6a8f02f58d46c0099adc5` | `eca7127c5f63` | moving examples and notes lane, `d650b38f5285`; off; Q726, Q727, Q729, Q730; audit four TAKE | `QuestionEngine.jsx`'s ledger records |
 | `49-Ledger-joined-record-for-47` | `10dc609cc236b5f69c3302d1fdb4f7e4bbdc64cdaf963ff15b3e99edf1261d97` | `e8cce7e568fe` | this lane's, records only | one record |
+| `50-BLANK-SUBMIT-AUDIT-SERVER-MARKED-ONLY` | `dfbf33ca18c185b23bf3d066ed5f648e96a0f5618592afca432bef7848a95867` | `c49acf49429a` | blank-submit lane, unchanged; Q295; audit seven TAKE | nothing |
+| `51-BLANK-SUBMIT-REPLACEMENT-ASKS-THE-SECTION` | `a248ccd5f67d896f670af032ae8ae22572a0243327f29ec9ab86d156834e2ce6` | `ce5e7ed060e8` | blank-submit lane, unchanged; Q721; audit seven TAKE | nothing |
+| `52-BLANK-SUBMIT-LIVE-UPGRADE-SERVER-MARKED-ONLY` | `e30d8efd612aa7d89b002a577c78d643131905a8e3f0e39db4c0340e6cec5aec` | `15ddc7a3262b` | blank-submit lane, unchanged; Q721; audit seven TAKE | nothing |
+| `53-BLANK-SUBMIT-TEACHER-REPAIR-SERVER-MARKED-ONLY` | `64f90a3f39d41e3d8ff528138a463f7ad716e000e6be00db88abfa443cdf12ef` | `670fe18b810c` | blank-submit lane, unchanged; the integrator's word; audit seven TAKE | nothing |
+| `54-BLANK-SUBMIT-TEST-SECTIONS-AS-PRE-FLIGHT` | `06b215a26da6d7fc566d1513f4a722c2dee67aabd4d91b4be2cc4794b9d7e0e4` | `bc9ea1eda7dc` | blank-submit lane, unchanged; Q262, Q295, Q721; audit seven TAKE | nothing |
+| `55-BLANK-SUBMIT-LEDGER-JOINED-RECORD` | `6479e0befe3545d1808b2112b1f35791837c675814e8abb5febfca9cb7dcb8ab` | `9097a46ebe04` | blank-submit lane, unchanged; one ledger record for the five; audit seven TAKE | nothing |
 
 **47 adds a server function, `getClassNotesProgress`: functions must be released with the website or before it.** It refuses while its switch is off.
+**50 to 55 go together, after 19, and need functions released too. They have no switch: once released, they act.**
 
 **A pair kept OFF the line: `pair-off-the-line/`.** They were cut after 32.
 

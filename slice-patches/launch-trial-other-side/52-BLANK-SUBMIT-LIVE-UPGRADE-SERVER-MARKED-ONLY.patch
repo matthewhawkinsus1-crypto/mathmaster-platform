@@ -1,0 +1,335 @@
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 6c17a51dad446d3a535faa71393d0b85a4cb4d63..aad84c59e09b84bf12d8f7c44dc8af6ebc62f2f0 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"06bf95ccc782d9bc","at":"+1977,5","box":"a","what":"A live content upgrade and Repair from Library refuse, before anything is written and naming the question, to put a question MathMaster cannot mark into a DOL or a Quiz; everything else they do is unchanged. The owner's yes: Q721."},
+ {"key":"07bfb56a8eed965c","at":"+1983,11","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"0824247d52d5274a","at":"+1366","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"0d75f0df287e5e42","at":"+329","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+@@ -16,8 +17,10 @@
+ {"key":"57bd3af4e6be627f","at":"+2279,8","box":"b","what":"In the last minutes before a closing, no paused Test goes on and no time is added that runs into it: holdWhileClosed (off: returns at once)"},
+ {"key":"5b2c95a94989bb0b","at":"+568","box":"d","what":"The loader of a lesson's saved records can also carry further fields; other callers unchanged (notes/question-repair-on-the-server.md)"},
+ {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"5e4dcfdba72e3edc","at":"+905,5","box":"a","what":"A live content upgrade and Repair from Library refuse, before anything is written and naming the question, to put a question MathMaster cannot mark into a DOL or a Quiz; everything else they do is unchanged. The owner's yes: Q721."},
+ {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"6088281361abcc42","at":"+1977","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
++{"key":"617522489703218a","at":"+726,12","box":"a","what":"A live content upgrade and Repair from Library refuse, before anything is written and naming the question, to put a question MathMaster cannot mark into a DOL or a Quiz; everything else they do is unchanged. The owner's yes: Q721."},
+ {"key":"6450e9d773cacbce","at":"+240","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"6b014f69ce980104","at":"+592","box":"d","what":"The loader of a lesson's saved records takes an option naming further fields; other callers unchanged (notes/question-repair-on-the-server.md)"},
+ {"key":"797e09c708558784","at":"+311,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+@@ -29,6 +32,7 @@
+ {"key":"867824ff481c897f","at":"+345,3","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
+ {"key":"8fdf9078d959a3dc","at":"+357","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"942ecfb6849bb1cd","at":"+2012","box":"a","what":"A live content upgrade and Repair from Library refuse, before anything is written and naming the question, to put a question MathMaster cannot mark into a DOL or a Quiz; everything else they do is unchanged. The owner's yes: Q721."},
+ {"key":"9a77b39260dc6f7a","at":"+1981","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"9b417aa699e10204","at":"+1902","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"9f9db6ab80d8f139","at":"+1902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json b/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
+index 3fddc78f10d5c62cd3a558039e49058bee326f89..3bfd3d7ff550756ab0b995373008c19ed9ef08f8 100644
+--- a/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
++++ b/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"0375afb3398b7e48","at":"+41,2","box":"d","what":"A released copy of a lesson does not carry the lesson's record of repairs (notes/question-repair-on-the-server.md)"}
++{"key":"0375afb3398b7e48","at":"+41,2","box":"d","what":"A released copy of a lesson does not carry the lesson's record of repairs (notes/question-repair-on-the-server.md)"},
++{"key":"85a5f781df3e9eb1","at":"+79,29","box":"a","what":"A live content upgrade and Repair from Library refuse, before anything is written and naming the question, to put a question MathMaster cannot mark into a DOL or a Quiz; everything else they do is unchanged. The owner's yes: Q721."}
+ ]
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index 4896e78a1825b6725442db920858987a48d58d7d..7b0210f0c150639a1651f1a7807c09d9221e9112 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -729,6 +729,18 @@ exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssi
+         at: new Date().toISOString(),
+       })
+       : null;
++    // Refused here only when no choice could make it acceptable: a question
++    // the teacher may still choose to retire is refused at the commit.
++    const retiring = assignmentContentVersion.buildUpgradedAssignment({
++      liveAssignment,
++      targetAssignment,
++      plan,
++      fundamentalChoices: Object.fromEntries(plan.changes.map((change) => [change.questionId, "retire-only"])),
++    });
++    refuseQuestionsMarkedOnTheDevice(
++      await loadServerMarkedRule(),
++      assignmentContentVersion.questionsAnUpgradeChanges({ liveAssignment, plan, upgraded: retiring }),
++    );
+     return contentUpgradePreviewPayload(plan, trackers.length, recovery);
+   } catch (error) {
+     if (error instanceof HttpsError) throw error;
+@@ -897,6 +909,11 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+         plan,
+         fundamentalChoices,
+       });
++      // The same rule as a repair's: an upgrade does not go through Pre-Flight either.
++      refuseQuestionsMarkedOnTheDevice(
++        await loadServerMarkedRule(),
++        assignmentContentVersion.questionsAnUpgradeChanges({ liveAssignment, plan, upgraded }),
++      );
+       const correctedAt = new Date().toISOString();
+       // Recovery the upgrade adds without changing a question: certified
+       // against the questions as this upgrade leaves them, stored beside them.
+@@ -1968,6 +1985,11 @@ exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQue
+       if (!repairs.length) {
+         throw new HttpsError("failed-precondition", "No question of this assignment is the collapsed form of one in that source. Nothing was changed.");
+       }
++      const repairedSections = shared.lessonWithRepairs(lesson, repairs);
++      refuseQuestionsMarkedOnTheDevice(await loadServerMarkedRule(), {
++        assignment: { ...lesson, sections: repairedSections },
++        changedQuestionIds: repairs.map((repair) => repair.questionId),
++      });
+ 
+       // THE STUDENTS: every record of the lesson's classes that holds work on it. All reads before any write.
+       // The derived Classwork summary is read with them, so the copy can hold it.
+@@ -1998,7 +2020,7 @@ exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQue
+       // saving over the repair), and the record its other teacher can read. The sign-in id, never the address:
+       // a student of the lesson can read this document.
+       transaction.update(assignmentRef, {
+-        sections: shared.lessonWithRepairs(lesson, repairs),
++        sections: repairedSections,
+         assignmentRevision: toAssignmentRevision,
+         questionRepairs: FieldValue.arrayUnion({
+           eventId: eventRef.id,
+diff --git a/functions/lib/assignmentContentVersion.js b/functions/lib/assignmentContentVersion.js
+index abdf51e51ddf95ef10a3c228634aac7423740eb4..5f144037d4d7b817d04773c2fbff54486de127c8 100644
+--- a/functions/lib/assignmentContentVersion.js
++++ b/functions/lib/assignmentContentVersion.js
+@@ -76,7 +76,35 @@ function prepareContentRelease({
+   return { release };
+ }
+ 
+-module.exports = { prepareContentRelease, buildContentUpgradePlan, buildUpgradedAssignment, questionRows, planHashFor };
++/**
++ * What an upgrade puts in front of students, for the check on who marks it:
++ * the assignment with each replacement at the place of the question it
++ * replaces (the number the teacher reads in the preview), and the ids of the
++ * questions whose content the upgrade changes. A question the upgrade leaves
++ * as it is is not among them; one it only retires stays in its place, marked
++ * teacherExcluded, which that check lets by.
++ */
++function questionsAnUpgradeChanges({ liveAssignment, plan, upgraded } = {}) {
++  const liveSections = (Array.isArray(liveAssignment?.sections) ? liveAssignment.sections : []).length;
++  const replacements = new Map(upgraded.assignment.sections.slice(liveSections)
++    .flatMap((section) => section.questions)
++    .map((question) => [question.supersedesQuestionId, question]));
++  return {
++    assignment: {
++      ...upgraded.assignment,
++      sections: upgraded.assignment.sections.slice(0, liveSections).map((section) => ({
++        ...section,
++        questions: (Array.isArray(section?.questions) ? section.questions : [])
++          .map((question) => replacements.get(String(question?.questionId || "").trim()) || question),
++      })),
++    },
++    changedQuestionIds: plan.changes
++      .filter((change) => !["unchanged", "recoveryCapability"].includes(change.classification))
++      .map((change) => upgraded.replacementQuestionIds[change.questionId] || change.questionId),
++  };
++}
++
++module.exports = { prepareContentRelease, buildContentUpgradePlan, buildUpgradedAssignment, questionsAnUpgradeChanges, questionRows, planHashFor };
+ 
+ 
+ let upgradePolicyModule = null;
+diff --git a/tests/integration/callableBoundaries/serverMarkedUpgrade.test.mjs b/tests/integration/callableBoundaries/serverMarkedUpgrade.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..14df4efd7c0eaabfadf226adb1881304939bbc72
+--- /dev/null
++++ b/tests/integration/callableBoundaries/serverMarkedUpgrade.test.mjs
+@@ -0,0 +1,110 @@
++/*
++ * A LIVE CONTENT UPGRADE AND REPAIR FROM LIBRARY DO NOT PUT A QUESTION
++ * MATHMASTER CANNOT MARK INTO A DOL OR A QUIZ.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * Signed in for real and called over the real protocol, each refuses by
++ * Pre-Flight's own rule and sentence, names the question, and writes nothing
++ * anywhere in the project, a student's record included. The preview of an
++ * upgrade refuses only what no choice of the teacher's could make acceptable.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { ROOT_ADMIN_EMAIL } from './answerFormKeyFixture.mjs';
++
++const { NOTHING_CHANGED, adminAuth, changesBetween, db, projectSnapshot, refusalOf, shutdown, signedIn } = await import('./callableHost.mjs');
++
++let administrator;
++let made = 0;
++const CLASS = 'server-marked-upgrade-class';
++const STUDENT = 'server-marked-upgrade-student';
++const removeAccount = () => adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL).then((user) => adminAuth.deleteUser(user.uid), () => null);
++
++before(async () => {
++  await removeAccount();
++  administrator = await signedIn({ label: 'server-marked-upgrade-administrator', email: ROOT_ADMIN_EMAIL, claims: { role: 'teacher', admin: true, rootAdmin: true } });
++  await db.collection('classes').doc(CLASS).set({ name: 'One', period: 'One', status: 'active', teacherOfRecord: 'someone@example.test' });
++});
++after(async () => {
++  const paths = [...(await projectSnapshot()).keys()].filter((path) => /^(assignments|assignmentVersionEvents|classes|grades)\//.test(path));
++  await Promise.all(paths.map((path) => db.doc(path).delete()));
++  await removeAccount();
++  await shutdown();
++});
++
++const marked = (questionId, prompt = 'Solve A = bh for h.') => ({ questionId, type: 'literal', prompt, equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'] });
++const drill = (questionId, prompt = 'Add the fractions.') => ({ questionId, type: 'fraction', prompt });
++const intact = { questionId: 's1', type: 'functionGraph', prompt: 'Graph y = 2x + 1.', studentActions: ['plot'], workflow: [{ id: 't', kind: 'table' }, { id: 'p', kind: 'plot' }], functionSpec: { type: 'linear', m: 2, b: 1 } };
++const collapsed = { questionId: 's1', type: 'functionGraph', prompt: 'Graph y = 2x + 1.', studentActions: ['plot'], studentChoosesX: true, functionSpec: { type: 'linear', m: 1, b: 0 } };
++const drawn = { ...intact, variants: [{ prompt: 'one' }, { prompt: 'two' }] };
++const answered = { status: 'correct', attemptCount: 1, totalAttempts: 1, variantIndex: 0, timeSpent: 30, lastAttemptAt: '2026-12-01T15:00:00.000Z', questionDetails: 'h', lastResponseKey: 'h', stepGrades: [], partialCredit: 1, bestPartialCredit: 1, algebraState: null };
++
++/** The assigned copy, with a student's work on it, and the Library record beside it. */
++const store = async (role, live, library) => {
++  made += 1;
++  const ids = { live: `server-marked-upgrade-${made}`, library: `server-marked-upgrade-${made}-library` };
++  const sections = (questions) => [{ id: 'c', role: 'classwork', title: 'Classwork', questions: [marked('c1')] }, { id: 's', role, title: 'Last', questions }];
++  const record = { schemaVersion: 5, title: 'Lesson', assignmentRevision: 1 };
++  await db.collection('assignments').doc(ids.live).set({ ...record, assignedClassIds: [CLASS], contentLineage: { familyId: ids.live, version: 1, releaseStatus: 'superseded' }, sections: sections(live) });
++  await db.collection('assignments').doc(ids.library).set({ ...record, assignedClassIds: [], contentLineage: { familyId: ids.live, version: 2, releaseStatus: 'current' }, sections: sections(library) });
++  await db.collection('grades').doc(STUDENT).set({ studentId: STUDENT, classId: CLASS, gradesByAssignment: { [ids.live]: { 1: answered } } });
++  return ids;
++};
++const stored = async (ids) => (await db.collection('assignments').doc(ids.live).get()).data();
++const sent = async (call) => {
++  const before_ = await projectSnapshot();
++  const refused = await refusalOf(call());
++  return { refused, changes: changesBetween(before_, await projectSnapshot()) };
++};
++const preview = (ids) => administrator.call('previewAssignmentContentUpgrade', { assignmentId: ids.live, targetAssignmentId: ids.library });
++const commit = (ids, plan, choice) => administrator.call('commitAssignmentContentUpgrade', {
++  assignmentId: ids.live, targetAssignmentId: ids.library, expectedPlanHash: plan.planHash,
++  expectedAssignmentRevision: plan.liveAssignmentRevision, expectedTargetRevision: plan.targetAssignmentRevision,
++  fundamentalChoices: choice ? { s1: choice } : {},
++});
++const refusedAsUnmarked = ({ refused, changes }, name, advice = 'Use another question type') => {
++  assert.equal(refused?.code, 'functions/invalid-argument');
++  assert.equal(refused.message, `Nothing was changed.\nQuestion 2 (${name} Q1) cannot be in a ${name}: MathMaster cannot check its answer, so the score would come from the student's device. ${advice}, or move this question to Classwork or Practice.`);
++  assert.deepEqual(changes, NOTHING_CHANGED);
++};
++
++for (const [role, name] of [['dol', 'DOL'], ['quiz', 'Quiz']]) {
++  test(`content upgrade: such a replacement in a ${name} is refused and nothing is written; retiring the question alone is accepted`, async () => {
++    const ids = await store(role, [marked('s1'), marked('s2')], [drill('s1'), marked('s2')]);
++    const plan = await preview(ids);
++    refusedAsUnmarked(await sent(() => commit(ids, plan, 'retire-and-replace')), name);
++    assert.equal((await sent(() => commit(ids, plan, 'retire-only'))).refused, null);
++    const after_ = await stored(ids);
++    assert.equal(after_.contentLineage.version, 2);
++    assert.equal(after_.sections[1].questions[0].teacherExcluded, true);
++  });
++
++  test(`Repair from Library: such a question is not restored into a ${name}, and nothing is written`, async () => {
++    const ids = await store(role, [collapsed], [drawn]);
++    refusedAsUnmarked(await sent(() => administrator.call('repairCollapsedQuestions', { assignmentId: ids.live, sourceAssignmentId: ids.library })), name, 'Use a Question Family, write one question with its answer');
++  });
++}
++
++test('content upgrade: one changed in place is refused at the preview, before the teacher chooses anything', async () => {
++  const ids = await store('dol', [drill('s1')], [drill('s1', 'Add the two fractions.')]);
++  refusedAsUnmarked(await sent(() => preview(ids)), 'DOL');
++});
++
++test('content upgrade: the same change in Classwork, and beside such a question left as it is, are accepted', async () => {
++  const classwork = await store('classwork', [marked('s1')], [drill('s1')]);
++  assert.equal((await sent(async () => commit(classwork, await preview(classwork), 'retire-and-replace'))).refused, null);
++  assert.equal((await stored(classwork)).contentLineage.version, 2);
++  const beside = await store('dol', [drill('s1'), marked('s2')], [drill('s1'), marked('s2', 'Solve A = bh for h. Show each step.')]);
++  assert.equal((await sent(async () => commit(beside, await preview(beside)))).refused, null);
++  assert.equal((await stored(beside)).contentLineage.version, 2);
++});
++
++test('Repair from Library: a question MathMaster marks is restored into a DOL, and any into Classwork', async () => {
++  for (const [role, source] of [['dol', intact], ['classwork', drawn]]) {
++    const ids = await store(role, [collapsed], [source]);
++    assert.equal((await sent(() => administrator.call('repairCollapsedQuestions', { assignmentId: ids.live, sourceAssignmentId: ids.library }))).refused, null);
++    assert.equal((await stored(ids)).sections[1].questions[0].workflow.length, 2);
++  }
++});
+diff --git a/tests/platform/serverMarkedUpgrade.test.mjs b/tests/platform/serverMarkedUpgrade.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c28032ac0b283bbf91e23da9339524e2ef2d9bd
+--- /dev/null
++++ b/tests/platform/serverMarkedUpgrade.test.mjs
+@@ -0,0 +1,77 @@
++/*
++ * WHAT A LIVE CONTENT UPGRADE AND REPAIR FROM LIBRARY ARE JUDGED ON: the
++ * questions they change, each at the number the teacher reads. The rule and
++ * its sentence are tested in serverMarkedRepair.test.mjs; the callables are
++ * run on the emulator in
++ * tests/integration/callableBoundaries/serverMarkedUpgrade.test.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { repairMarkingRefusal } from '../../functions/shared/serverGrading/serverMarkedSections.mjs';
++import { collapsedQuestionRepairs, lessonWithRepairs } from '../../functions/shared/collapsedQuestionRepair.mjs';
++
++const { buildContentUpgradePlan, buildUpgradedAssignment, questionsAnUpgradeChanges } = createRequire(import.meta.url)('../../functions/lib/assignmentContentVersion.js');
++
++const marked = (questionId, prompt = 'Solve A = bh for h.') => ({ questionId, type: 'literal', prompt, equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'] });
++const drill = (questionId, prompt = 'Add the fractions.') => ({ questionId, type: 'fraction', prompt });
++const version = (number, role, questions) => ({
++  id: `v${number}`, schemaVersion: 5, assignmentRevision: 1, contentLineage: { familyId: 'f', version: number },
++  sections: [{ id: 'c', role: 'classwork', questions: [marked('c1')] }, { id: 's', role, questions }],
++});
++const judged = async (role, live, target, choice = 'retire-and-replace') => {
++  const liveAssignment = version(1, role, live);
++  const targetAssignment = version(2, role, target);
++  const plan = await buildContentUpgradePlan({ liveAssignment, targetAssignment });
++  const upgraded = buildUpgradedAssignment({
++    liveAssignment, targetAssignment, plan,
++    fundamentalChoices: Object.fromEntries(plan.changes.map((change) => [change.questionId, choice])),
++    replacementId: (id) => `${id}-new`,
++  });
++  const { assignment, changedQuestionIds } = questionsAnUpgradeChanges({ liveAssignment, plan, upgraded });
++  return { refusal: repairMarkingRefusal({ assignment, questionIds: changedQuestionIds }), changedQuestionIds, assignment, plan };
++};
++
++test('a replacement is named by the number of the question it replaces', async () => {
++  for (const [role, name] of [['dol', 'DOL'], ['quiz', 'Quiz']]) {
++    const { refusal, changedQuestionIds, plan } = await judged(role, [marked('s1'), marked('s2')], [drill('s1'), marked('s2')]);
++    assert.equal(plan.changes.find((change) => change.questionId === 's1').classification, 'fundamental');
++    assert.deepEqual(changedQuestionIds, ['s1-new']);
++    assert.match(refusal, new RegExp(`^Question 2 \\(${name} Q1\\) cannot be in a ${name}: MathMaster cannot check its answer`));
++    assert.equal(refusal.split('\n').length, 1);
++  }
++});
++
++test('every such question is named', async () => {
++  const { refusal } = await judged('dol', [marked('s1'), marked('s2')], [drill('s1'), drill('s2')]);
++  assert.deepEqual(refusal.split('\n').map((line) => line.split(' cannot')[0]), ['Question 2 (DOL Q1)', 'Question 3 (DOL Q2)']);
++});
++
++test('retired and not replaced, in Classwork, or replaced by a question MathMaster marks: let by', async () => {
++  assert.equal((await judged('dol', [marked('s1')], [drill('s1')], 'retire-only')).refusal, null);
++  assert.equal((await judged('classwork', [marked('s1')], [drill('s1')])).refusal, null);
++  assert.equal((await judged('dol', [drill('s1')], [marked('s1')])).refusal, null);
++});
++
++test('one already there stays when the newer content leaves it as it is, and is judged when it is reworded', async () => {
++  const kept = await judged('dol', [drill('s1'), marked('s2')], [drill('s1'), marked('s2', 'Solve A = bh for h. Show each step.')]);
++  assert.deepEqual(kept.changedQuestionIds, ['s2']);
++  assert.equal(kept.refusal, null);
++  const edited = await judged('dol', [drill('s1')], [drill('s1', 'Add the two fractions.')]);
++  assert.equal(edited.plan.changes.find((change) => change.questionId === 's1').classification, 'clarificationOnly');
++  assert.match(edited.refusal, /^Question 2 \(DOL Q1\) cannot be in a DOL/);
++});
++
++test('Repair from Library: the ordinary restored workflow is let by, one drawn in the browser is not', () => {
++  const intact = { questionId: 'g1', type: 'functionGraph', prompt: 'Graph y = 2x + 1.', studentActions: ['plot'], workflow: [{ id: 't', kind: 'table' }, { id: 'p', kind: 'plot' }], functionSpec: { type: 'linear', m: 2, b: 1 } };
++  const collapsed = { questionId: 'g1', type: 'functionGraph', prompt: 'Graph y = 2x + 1.', studentActions: ['plot'], studentChoosesX: true, functionSpec: { type: 'linear', m: 1, b: 0 } };
++  const refusalFor = (source) => {
++    const lesson = version(1, 'dol', [collapsed]);
++    const repairs = collapsedQuestionRepairs(lesson, version(1, 'classwork', [source]));
++    assert.equal(repairs.length, 1);
++    return repairMarkingRefusal({ assignment: { ...lesson, sections: lessonWithRepairs(lesson, repairs) }, questionIds: repairs.map((repair) => repair.questionId) });
++  };
++  assert.equal(refusalFor(intact), null);
++  assert.match(refusalFor({ ...intact, variants: [{ prompt: 'one' }, { prompt: 'two' }] }), /^Question 2 \(DOL Q1\) cannot be in a DOL/);
++});

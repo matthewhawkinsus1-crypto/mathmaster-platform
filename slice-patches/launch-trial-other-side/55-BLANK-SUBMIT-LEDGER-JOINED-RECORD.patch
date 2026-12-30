@@ -1,0 +1,15 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
+index 921310ed491655eca4721ee08e088a1faa55918c..e6412ec9f43e42d0b859087bef5b7a3c5229ef48 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
+@@ -2,9 +2,8 @@
+ {"key":"01a1d32ddcf81d79","at":"+15","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"5518edb0848e6c78","at":"+16","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
+ {"key":"69d61695f38d607d","at":"+19","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
+-{"key":"6bdec8b5e978c1b4","at":"+97","box":"a","what":"A repair or a content upgrade refuses a question called secure in a Test section, as Pre-Flight does: nothing marks one there. Q262, with Q295 and Q721."},
+ {"key":"8e6f9762f1176bc2","at":"+64,3","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
+-{"key":"b9a7b251945c91cd","at":"+71,26","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
++{"key":"ad19f5d419bcb204","at":"+75,26","box":"a","what":"Full Assignment Audit's two commits, a content upgrade and the question repairs refuse to put a question MathMaster cannot mark into a DOL, a Quiz or a Test, by Pre-Flight's own rule and in its words (Q235, Q262, Q295, Q721)."},
+ {"key":"d0c84a775907473a","at":"+61,2","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
+ {"key":"d511ee102a1b56aa","at":"+1,69 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
+ {"key":"dd224f8400e01571","at":"+7,2","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
