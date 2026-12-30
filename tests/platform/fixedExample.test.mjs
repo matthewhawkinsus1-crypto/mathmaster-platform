@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fixedExampleFor, linesOfSibling, playFixedExample } from '../../src/platform/supports/workedExample/fixedExample.js';
 import { lastBeatOf } from '../../src/platform/supports/workedExample/movingPlan.js';
 import { canGenerateDistinctVariants } from '../../functions/shared/questionVariability.mjs';
-import { NOTES_FIXED_EXAMPLE } from '../../functions/shared/learningDesignSwitches.mjs';
+import { NOTES_FIXED_EXAMPLE } from '../../src/platform/supports/workedExample/fixedExampleSwitch.js';
 import { key, questionsOf, readAgain, versionsOf } from './helpers/secondLineReading.mjs';
 
 /*

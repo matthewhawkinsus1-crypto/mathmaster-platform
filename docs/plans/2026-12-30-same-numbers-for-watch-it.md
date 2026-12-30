@@ -52,7 +52,7 @@ Never for a DOL, a quiz or a test. A question in one still counts under rule 1.
 
 ## To use it
 
-The switch is `NOTES_FIXED_EXAMPLE`, off. Nothing asks it yet. In `src/platform/notes/noteExamples.js`, first line of `noteExampleFor`:
+The switch is `NOTES_FIXED_EXAMPLE` (`fixedExampleSwitch.js`), off. Nothing asks it yet. In `src/platform/notes/noteExamples.js`, first line of `noteExampleFor`:
 
 ```js
 if (globalThis.__NOTES_FIXED_EXAMPLE__) { const fixed = fixedExampleFor(stored, { questions }); if (fixed !== undefined) return fixed && { ...fixed, onNote: true }; }

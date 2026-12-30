@@ -8,12 +8,12 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
 import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
-import { NOTES_FIXED_EXAMPLE } from './functions/shared/learningDesignSwitches.mjs'
 import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
 import { CURRENT_DISTRICT_ID } from './functions/shared/districtProfileData.mjs'
 import { SCREENS_FOLLOW_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+import { NOTES_FIXED_EXAMPLE } from './src/platform/supports/workedExample/fixedExampleSwitch.js'
 import { CURRENT_DISTRICT_ID as SCREENS_DISTRICT } from './functions/shared/districtProfileData.mjs'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
@@ -101,6 +101,8 @@ export default defineConfig(() => {
       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
       // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), OFF as shipped: folded out.
       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
+      // One example for everyone, clear of every version (src/platform/supports/workedExample/fixedExampleSwitch.js), OFF as shipped.
+      'globalThis.__NOTES_FIXED_EXAMPLE__': JSON.stringify(NOTES_FIXED_EXAMPLE),
       // The rules on a lesson, and points off for late days (the same module), both OFF as shipped: folded out.
       'globalThis.__LESSON_RULES__': JSON.stringify(LESSON_RULES),
       'globalThis.__LATE_POINTS__': JSON.stringify(LATE_POINTS),
@@ -109,7 +111,6 @@ export default defineConfig(() => {
       'globalThis.__OWN_CLASS_CHOICES__': JSON.stringify(OWN_CLASS_CHOICES),
       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
-      'globalThis.__NOTES_FIXED_EXAMPLE__': JSON.stringify(NOTES_FIXED_EXAMPLE),
       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
       // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.

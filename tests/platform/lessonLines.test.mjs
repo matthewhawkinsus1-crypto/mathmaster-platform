@@ -15,6 +15,18 @@ test('every version of a question is read, not only the ones a class is dealt', 
   assert.equal(count, 58800);
 });
 
+test('two questions of one family with other settings are each read', () => {
+  const questions = questionsOf('algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json');
+  const [first, second] = ['m3t2l1-wu-1', 'm3t2l1-pr-5'].map((id) => questions.find((entry) => entry.questionId === id));
+  assert.equal(first.questionFamily.id, second.questionFamily.id, 'control: one family');
+  // The same question again, but for a wider range of intercepts.
+  const wider = { ...second, questionFamily: { ...second.questionFamily, constraints: { ...second.questionFamily.constraints, interceptRange: [-12, 12] } } };
+  const alone = lessonFacts([wider]).lines;
+  const both = lessonFacts([first, wider]).lines;
+  assert.ok([...alone].some((line) => !lessonFacts([first]).lines.has(line)), 'control: it has lines of its own');
+  assert.deepEqual([...alone].filter((line) => !both.has(line)), []);
+});
+
 test('a blank read as a range holds every line a version has', () => {
   let templates = 0;
   let lines = 0;
