@@ -160,6 +160,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:17 UTC: track 8: piece 3 (Students on a phone) cut; owner question PH5; Algebra II hints suite clean
+
+**Track 8**, `claude/lane-t08-teacher-phone`. NOTHING READY: all three pieces wait for the audit (track 9's auditor, after track 9) and the whole suite is running again, alone, on the tree of all three.
+
+- `03-STUDENTS.patch`, after 02: sha256 `8d007dfcff5e`, tree `0d7eb59b8c5d`. 01 (`c190adb215a4`) and 02 (`0139f673ee3e`) unchanged. One block a student in place of a table cut off at Mastery; the block opens the full record; the name still opens the student. Behind TEACHER_PHONE_LAYOUT, off.
+- Off, the whole build is the base's byte for byte. On, 601, 768 and 1366 wide are the same to the pixel. 23 of 23 browser checks on the sealed rig; pieces 1 and 2 still pass beside it (37 and 27). 5 breaks, 5 red. Ledger 0, lint 0, the switch test green. The made-up school has no student with a mastery band, supports or a Math Path under way, so the check used stand-ins for those.
+- Results owed, on the withdrawn 01 (the same code): whole suite 25,564 tests, 25,560 pass, 2 skipped, 2 fail: the missing switch row (cured) and the file the machine killed for memory (alone it passes, 6 of 6). teacher-new-view on the sealed rig 3 of 3; with the WORKFLOW patch 4 of 4.
+- Not run: CI's other jobs, the emulator suites, Safari, a real phone. Next: Mastery and Tests, the last two pages of lane A.
+
+**PH5 (owner).** On a phone, may the Students page show one block for each student, as in the picture, instead of a table that slides? Recommendation: yes. Picture: `slice-patches/t08-teacher-phone/pictures/students-before-after.jpg` on the lane's branch.
+
+**Track 15, Algebra II hints** (`8d65b5eb5`, sums as posted): the lane's whole unit suite on the final cut: 25,570 tests, 0 failed, 2 skipped (they need the emulator); lint 0; first load the same as the base in all three figures; emulator path-release 4 of 4 and my-path-journey 54 of 54; ledger 0 (proved by the auditor, the repository's own way). Owed for READY: the auditor's TAKE (it waits only for its own suite) and one look on the sealed rig (a made-up student going to a second miss on three changed families), which I have ordered. The planner's other browser jobs and emulator suites will be named NOT RUN.
+
 ## 30 December 2026, 17:16 UTC: track 16: the list's last part (lesson tools) is done; patch 1's whole suite; owner question AC12
 
 `claude/lane-answer-checker-survey` at `861bd6c71`. Nothing is applied.
