@@ -228,14 +228,14 @@ On main already: #961 with `CORRECTIONS-STEP-CHECK`. In #1005: `TOOLS-CLEAR-OF-F
 
 ## 49 and 50: the two follow-ups (30 December; at audit eight)
 
-Cut on the polish fixes lane's groups 5 to 9, patches 1 to 6 (launch line `c24eba13a3`, tree `49554c0b01ae`), before their patch 7.
-Their 7 clashes with 50 only in a ledger record, `StudentQuestionFrame.jsx.json`: whichever is second keeps both. The code goes together clean.
+Cut on the polish fixes lane's patches 1 to 7 of `slice-patches/new-student-view/` (launch line `c24eba13a3`, tree `b83684f04120`), at that lane's asking.
+Before this they were cut on its patch 6, with the same code and tests line for line; only 50's ledger record moved. The runs on this cut are going.
 The first cut, on main `7ee7fe4b1ead`, had the same code and tests line for line; only 49's ledger record moved. New student view only, behind NEW_STUDENT_VIEW.
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
-| `49-05-K-saved-words-when-closed.patch` | `f90c897d1bd894d36ff07f6ed7875dedad24c5d105f7788bf598b1b85a13a965` | `ea0779bbe780` |
-| `50-05-L-calculator-place-later.patch` | `f32ad57d431debac566a1db92fd5d33eebc4f34d500e755afd1c71e3adb66321` | `7c8ef86c319c` |
+| `49-05-K-saved-words-when-closed.patch` | `f90c897d1bd894d36ff07f6ed7875dedad24c5d105f7788bf598b1b85a13a965` | `99bb62ec6e67` |
+| `50-05-L-calculator-place-later.patch` | `00a2a6faf38d41655f6704e3b5614ed11e2d2497a52827a07e7b5a4bbc02ffa9` | `2e8d49129485` |
 
 - 49: in full screen, once a section has closed, the strip's save line leaves off "You may keep working.", as the line under the question does on main. No new words.
   Its check closes Classwork while a draft is on its way; red without the line.
@@ -244,6 +244,6 @@ The first cut, on main `7ee7fe4b1ead`, had the same code and tests line for line
   phone's tools bar then able to draw before it. Not taken.
 - On the first cut's end tree: `newStudentViewQuestion` 300 of 300, `newStudentViewFrame` 100, 77 related tests, ledger 0 for each patch and from main in one step, lint 0. Switched off,
   the build is main's byte for byte. No full suite.
-- On this cut's end tree: `newStudentViewQuestion` 302 of 302, `newStudentViewFrame` 128, 168 related tests, ledger 0 for each patch, lint 0. Switched off, the build is
+- On the cut after patch 6: `newStudentViewQuestion` 302 of 302, `newStudentViewFrame` 128, 168 related tests, ledger 0 for each patch, lint 0. Switched off, the build is
   the one their patch 6 gives, byte for byte. Switched on, a student's first load goes from 633,284 to 632,959 as downloaded (325 less) and from 1,919,186 to 1,918,612
   as written (574 less). No full suite.
