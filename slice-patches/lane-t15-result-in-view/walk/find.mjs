@@ -1,0 +1,21 @@
+import fs from 'node:fs'; import { createRequire } from 'node:module';
+const RIG=process.env.RIG_DIR; const { PROJECT, tree, work } = await import(`${RIG}/where.mjs`);
+Object.assign(process.env, { GCLOUD_PROJECT: PROJECT, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8382', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9399' });
+const need = createRequire(`${tree}/functions/package.json`); const admin = need('firebase-admin'); admin.initializeApp({ projectId: PROJECT }); const db=admin.firestore();
+const ROOT = need('./shared/rolePolicyIdentity.cjs').ROOT_ADMIN_EMAIL || createRequire(`${RIG}/x.js`)('./administrator.cjs').ADMINISTRATOR; const password='emulator-only-password', teacher='pat.sample@school.example';
+const post = async (url, body, token) => (await fetch(url, { method:'POST', headers:{'content-type':'application/json',...(token?{authorization:`Bearer ${token}`}:{})}, body:JSON.stringify(body)})).json();
+const call = async (name,data,token)=>{const {result,error}=await post(`http://127.0.0.1:5301/${PROJECT}/us-central1/${name}`,{data},token); if(error) throw new Error(`${name}: ${error.message}`); return result;};
+const IT='http://127.0.0.1:9399/identitytoolkit.googleapis.com/v1/accounts';
+const token=(await post(`${IT}:signInWithPassword?key=demo`,{email:ROOT,password,returnSecureToken:true})).idToken;
+const {FIRST_TWELVE:F,READ_BY_HAND:H}=await import(process.env.HINTS); const w=JSON.parse(fs.readFileSync(`${work}/walk.json`));
+const WANT=[['graph','texas:A2.2A',(i)=>/reciprocal|exponential-graph|logarithmic/.test(i)],['table','texas:A2.8B',(i)=>/regression/.test(i)],['system','texas:A2.3F',(i)=>/overlap|region|policy|repair/.test(i)],['typed','texas:A2.4F',(i)=>true]];
+let n=0; const found=[];
+for(const size of (process.env.SIZES||'1366,1280,390').split(',')) for(const [kind,key,ok] of WANT){ let got=null;
+ for(let k=0;k<25&&!got;k++){ const studentId=`${process.env.PRE||92}${size.padStart(4,'0')}${String(++n).padStart(2,'0')}`;
+  await call('createStudentAccount',{studentId,firstName:'Sam',lastName:'Example',displayName:'Sam Example',classId:w.classId,classPeriod:'Period 2',teacherEmail:teacher},token);
+  const ct=await admin.auth().createCustomToken(`probe-${studentId}`,{role:'student',studentId}); const t=(await post(`${IT}:signInWithCustomToken?key=demo`,{token:ct,returnSecureToken:true})).idToken;
+  const s=await call('startMyMathPathSession',{targetAlignmentKey:key},t); const sessionId=s.sessionId||s.session?.sessionId; const q=await call('issueNextQuestion',{sessionId},t);
+  const cur=(await db.collection('pathSessions').doc(sessionId).get()).data().currentQuestion; const id=String(cur.bankQuestionId||'').replace(/^mm_/,'');
+  if(ok(id)) got={kind,size,studentId,sessionId,family:id,skill:key.slice(6),attempts:cur.attemptsAllowed,type:cur.type||null};
+ } console.log(JSON.stringify(got)); if(got)found.push(got);}
+fs.writeFileSync(`${work}/found.json`,JSON.stringify(found)); process.exit(0);

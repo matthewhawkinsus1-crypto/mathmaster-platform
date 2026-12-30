@@ -1,15 +1,15 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 658148f29..dcaf2b6b9 100644
+index 658148f29..dd54a0cae 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -156,6 +156,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
- | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
- | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+@@ -169,6 +169,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCREENS_FOLLOW_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__SCREENS_FOLLOW_DISTRICT__` from it, `vite.config.js`) | off | start the teacher's screens of any other district on that district's own list of tools, told by the sign-in (`functions/lib/districtScreens.js`): menus, tabs, addresses and the reads behind them leave out the tools that are off; a teacher of the current district sees no change | `screensFollowDistrict.test.mjs`: off, a list left on the page changes nothing, and the sign-in's answer for the current district is deep-equal to today's; the built site compared with `main`'s, file for file |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
 +| `PATH_TOOL_HINTS` | `src/platform/student/pathToolHintSwitch.js` (the build defines `globalThis.__PATH_TOOL_HINTS__` from it, `vite.config.js`; `docs/plans/switch-ledger/notes/path-tool-hint.md`) | off | offer the hint the server sends after the second miss on a My Math Path question answered in a tool (a graph, a table lab, a system workspace), under the tool, until the question closes: "Show me something to think about", as a question with answer boxes always has. Known gap: the tool's Read aloud and Translate do not reach this hint (they are `QuestionEngine.jsx`'s, which is not told of it). No server change: the server sends the hint and marks the next try as supported whichever way this is set | `pathToolHint.test.mjs` ("the switch is off as shipped, and the build reads it", "off: a tool question is drawn exactly as if no hint had been sent"); off, the build is byte for byte the base's |
- | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
- | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
- | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
 diff --git a/docs/plans/switch-ledger/notes/path-tool-hint.md b/docs/plans/switch-ledger/notes/path-tool-hint.md
 new file mode 100644
 index 000000000..f7ca1adae
@@ -47,14 +47,15 @@ index 000000000..f7ca1adae
 +- **It does not change what is recorded.** The server marks the next try as supported because it sent the hint, whether or
 +  not the student opened it, and reads nothing about it from the browser.
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-index 808138e7a..7138bdb05 100644
+index 808138e7a..6736b8ce1 100644
 --- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-@@ -3,8 +3,10 @@
+@@ -2,9 +2,11 @@
+ {"key":"062d351d8733c935","at":"+29","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): import { forgetPathAnswers, readPathAnswers, savePathAnswers"},
  {"key":"08dd6bf69be565d3","at":"+358,6","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): const keptAnswers = useMemo(() => (keepAnswers ? readPathAns"},
  {"key":"0abb6d06997b26f1","at":"+822","box":"a","what":"THE OWNER'S YES IS Q476. F3: the button, to be measured"},
++{"key":"0b6f4f018f365194","at":"+321,104","box":"b","what":"The hint on a My Math Path tool question, behind PATH_TOOL_HINTS, which is off: folded away, the built files are byte for byte the same (notes/path-tool-hint.md)"},
  {"key":"0e626fda773c93b5","at":"+647,4","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): [instanceId]: { ...(current[instanceId] || {}), [fieldId]: v"},
-+{"key":"108e0fb66cd0e7f3","at":"+321,101","box":"b","what":"The hint on a My Math Path tool question, behind PATH_TOOL_HINTS, which is off: folded away, the built files are byte for byte the same (notes/path-tool-hint.md)"},
  {"key":"1b38eacd933e5d46","at":"+700","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
  {"key":"221ae7a133e9c651","at":"+110","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
 +{"key":"262e5303bbd36503","at":"+746,16","box":"b","what":"The hint on a My Math Path tool question, behind PATH_TOOL_HINTS, which is off: folded away, the built files are byte for byte the same (notes/path-tool-hint.md)"},
@@ -71,10 +72,10 @@ index 000000000..990961151
 +{"key":"5dc21f8cb7e7afc6","at":"+1,25 (added)","box":"b","what":"The hint on a My Math Path tool question, behind PATH_TOOL_HINTS, which is off: folded away, the built files are byte for byte the same (notes/path-tool-hint.md)"}
 +]
 diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index eaebad763..0ab94ae59 100644
+index eaebad763..aca1f2c28 100644
 --- a/src/components/student/PathSessionPlayer.jsx
 +++ b/src/components/student/PathSessionPlayer.jsx
-@@ -318,6 +318,109 @@ function DecisionBanner({ notice }) {
+@@ -318,6 +318,110 @@ function DecisionBanner({ notice }) {
    );
  }
  
@@ -101,7 +102,8 @@ index eaebad763..0ab94ae59 100644
 + * The hint on a question answered in a tool (PATH_TOOL_HINTS, pathToolHintSwitch.js):
 + * the words and look of the hint a question with answer boxes offers below. The
 + * button goes once pressed, so the hint takes the focus it had; without that the
-+ * keyboard starts again at the top of the page.
++ * keyboard starts again at the top of the page. Mathematics is drawn a moment after
++ * that and can add a line, so the hint keeps room for one below it.
 + *
 + * The button is under the tool's buttons, and on a Chromebook below the edge of the
 + * screen. So the student is told of it, and the page is not moved: a line in the
@@ -161,7 +163,7 @@ index eaebad763..0ab94ae59 100644
 +      {hint ? (
 +        <div style={{ marginTop: 14, textAlign: 'left' }}>
 +          {open ? (
-+            <div ref={panelRef} tabIndex={-1} style={{ padding: '11px 13px', borderRadius: 9, background: 'var(--mm-surface-tint)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-primary-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6 }}>
++            <div ref={panelRef} tabIndex={-1} style={{ scrollMarginBottom: 28, padding: '11px 13px', borderRadius: 9, background: 'var(--mm-surface-tint)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-primary-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6 }}>
 +              <strong style={{ display: 'block', marginBottom: 3 }}>Something to think about</strong>
 +              <MathText>{hint}</MathText>
 +            </div>
@@ -184,7 +186,7 @@ index eaebad763..0ab94ae59 100644
  export const PathSessionPlayer = ({
    session,
    questionInstance,
-@@ -642,7 +745,22 @@ export const PathSessionPlayer = ({
+@@ -642,7 +746,22 @@ export const PathSessionPlayer = ({
            }}
          />
  
@@ -451,23 +453,23 @@ index 000000000..7fc5a6ef2
 +  assert.match(read('src/tools/shared/ToolShell.jsx'), /data-attempt-outcome=\{outcome \? 'shown' : 'waiting'\}/);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 8d7f165cf..a63826ff4 100644
+index 8d7f165cf..850829c79 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
- import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
- import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
- import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+@@ -16,6 +16,7 @@ import { SCREENS_FOLLOW_DISTRICT } from './src/platform/district/browserCarriesD
+ import { CURRENT_DISTRICT_ID as SCREENS_DISTRICT } from './functions/shared/districtProfileData.mjs'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
 +import { PATH_TOOL_HINTS } from './src/platform/student/pathToolHintSwitch.js'
- import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
- import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
- import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
-@@ -84,6 +85,8 @@ export default defineConfig(() => {
-       'globalThis.__SHOW_MAINTENANCE__': JSON.stringify(SHOW_MAINTENANCE),
-       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
-       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
+ import { SHOW_MAINTENANCE } from './src/platform/maintenance/maintenanceSwitch.js'
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { DISTRICT_CALENDAR_SETS, PACING_BY_DISTRICT } from './functions/shared/pacingCalendars.mjs'
+@@ -91,6 +92,8 @@ export default defineConfig(() => {
+       'globalThis.__PACING_CALENDARS__': JSON.stringify(PACING_BY_DISTRICT ? DISTRICT_CALENDAR_SETS : false),
+       // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
+       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
 +      // My Math Path's hint on a question answered in a tool (src/platform/student/pathToolHintSwitch.js), OFF as shipped.
 +      'globalThis.__PATH_TOOL_HINTS__': JSON.stringify(PATH_TOOL_HINTS),
-       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
-       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
-       // Each district paced by its own teaching calendars, or by none (functions/shared/pacingCalendars.mjs), OFF as
+       // Points placed on a number line (functions/shared/placePointSwitch.mjs).
+       'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF

@@ -99,10 +99,14 @@ By reading, 30 December 2026.
 - Limit: Read aloud and Translate on a tool question sit inside `QuestionEngine.jsx` and would not reach this hint.
 - Order: the two READY rows first, then this.
 
-**Cut:** `slice-patches/lane-t15-tool-hint/`, owner-gated, not applied, `225bf1b91d64` -> tree `1f860ff1ff55` (sha256 `5216d3ec26e2`; the first cut, `a6bc82a5064f`, is withdrawn). What was
-checked, what is still running and what was not run: its README. Not yet audited.
+**Cut:** `slice-patches/lane-t15-tool-hint/`, owner-gated, not applied, `225bf1b91d64` -> tree `835c66dc1974` (sha256 `437aada71b86`; `a6bc82a5064f` and `5216d3ec26e2` are withdrawn). What was
+checked, what is still running and what was not run: its README. The second auditor
+said TAKE WITH CHANGES on `5216d3ec26e2`; both changes are in this cut.
 
 **The four hint patches: the auditor says TAKE.** Ten more emulator suites passed on their end tree with none failed: path
 choice report 5, challenge finish 897, Live Challenge launch 11, line graph launch 4, test-cycle certification 41, secure exam
 auto-finalize 11, secure exam navigation 26, demo people writer 27, canonical persistence 35, grade authority 14. The
 Firestore rules suite was stopped by a time limit, was run again from the start, and passed: 616.
+
+**The result of a try comes into view (H10):** `slice-patches/lane-t15-result-in-view/`, owner-gated, not applied, `225bf1b91d64` ->
+tree `2ee01feac33e` (sha256 `8d75f603b989`), and a cut that goes after TOOL-HINT (sha256 `45d1c3a46abd`). Not yet audited.
