@@ -45,11 +45,17 @@ When it will not, or cannot tell:
 
 Pictures: `laptop-now-and-new.png`, `phone-now-and-new.png`, `phone-what-changed.png` (the made-up school; the AI's answer in them was typed by the test).
 
-## Questions for the owner
+## The owner's answer
 
-- May one teacher ask the AI up to 60 times a day? Recommended: yes. It stops a runaway, and nobody reaches it by hand.
+- One teacher may ask the AI up to 60 times a day: **yes, Q771**, 30 December 2026.
 
-Turning it on is asked later, when the settings page itself is on and the AI key is in.
+## Where it goes on the launch line
+
+The second step, off: **02, then 03, as they are.** Tried on the line at `eaf8497a0`: they go on at the end of the second step (after 53f) with no clash, tree `a39f5d478297`, and 54 to 61 go on after them with no clash. Switch ledger 0 at both ends; 80 near tests at the end of the second step, 0 failed. **No re-cut is needed.**
+
+**The three graded notes settings** (notes lane, 08 to 11) reach the AI with no more work: with those patches on too, it is offered `gradedNotesMost`, `gradedNotesUnfinished` and `gradedNotesNextLesson`, and shows Now and New for each. "Full credit when a student's plan fills in the notes" is not a setting, so the AI can never reach it.
+
+What a real answer needs: `A-REAL-ANSWER.md`.
 
 ## Checked
 
