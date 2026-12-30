@@ -10,6 +10,8 @@ For the integrator, 30 December 2026. Cut on `claude/lane-after-release-set` at 
 
 The launch line has since moved to `4be36a3b6949`, which changes one lesson test. All three apply there unchanged. Trees: `e9f59f9cfc1a`, `4451633eca20`, `5e76c93c21af`.
 
+**Audit eight, 30 December 2026: TAKE, all, in order.** It read 1a to 1d. It compared the trial's 1c by its lines and did not apply it.
+
 ## What differs from the versions already audited
 
 **1a.** The read function has a new name on main. The change to what is kept is the same.
