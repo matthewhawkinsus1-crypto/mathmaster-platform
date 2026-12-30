@@ -7,6 +7,7 @@ Cut on **`main` `7ee7fe4b1`**, 30 December. Plain `git apply --index`, in this o
 - **What this cut changed:**
   - `52`, `81`: `newStudentViewFold.test.mjs` keeps `main`'s count of 37 arguments and its new check, beside this set's list of `App.jsx` lines.
   - `53`: a new check in `newStudentViewScreens.mjs` that the phone Home's "Hide" is in the card's corner. Audit eleven found that nothing held it. It goes red with the rule removed.
+  - `71`: its CI step now goes to the end of `student-runtime-3` (10.6 minutes on `main` `7ee7fe4b1`), not `pass3-student-screens`. That job takes 23 to 25 of its 35 minutes since #1016; with Grades (`52`) and Places it would take about 34. Grades stays there, about 26.
   - Every other line outside the ledger's records is as audited, compared by script.
 - **`94` is owner-gated:** about 40 bytes more in the student's first load with the switch on. The question is on `docs/handoffs/lanes/student-view-screens.md`.
 - **`93` and `94`** say when a student's late answers wait for the teacher, on the new Grades and the new Home. The switch must not go on without them, nor without the rest of group 9.
@@ -19,9 +20,9 @@ Run so far: 452 changed platform tests pass; ledger 0 as cut. Running: off build
 | --- | --- | --- | --- | --- |
 | 5 | Late Pass copy, Grades, "Hide grade" | 3 | 47 files, 1975 added, 33 removed | `4ff80500862502ab17deb8441d7b2954ca473052` |
 | 6 | Late Passes, live round, frame follow-ups, larger text | 9 | 43 files, 1018 added, 104 removed | `f2a41f43b983e77ad6b7ceb2e4f1eb3deced17a4` |
-| 7 | Recovery, My Path, Test Cycle, Tests, Rewards | 2 | 40 files, 1429 added, 33 removed | `db8bfdbbf42d936613c2d2bf1cf9356cf837a241` |
-| 8 | Home on demand and the places joined to it | 4 | 35 files, 804 added, 55 removed | `c9fc57d1bea8bc33ddf79028551e6a707a845e7e` |
-| 9 | The new Home under the first-load limit, and late answers | 4 | 56 files, 1098 added, 250 removed | `983378c1db1d8cfeda1413a3dce5ff3a81d6b20c` |
+| 7 | Recovery, My Path, Test Cycle, Tests, Rewards | 2 | 40 files, 1429 added, 33 removed | `6e0387e4886ad5db1e75edaf564715750d5b45f0` |
+| 8 | Home on demand and the places joined to it | 4 | 35 files, 804 added, 55 removed | `d49b7e0c7c44207717a4ac733a78570fd5d0f10b` |
+| 9 | The new Home under the first-load limit, and late answers | 4 | 56 files, 1098 added, 250 removed | `0acc51a4ea33ac48219d5047960275f356cd8453` |
 
 ## Group 5: Late Pass copy, Grades, "Hide grade"
 
@@ -49,23 +50,23 @@ Run so far: 452 changed platform tests pass; ledger 0 as cut. Running: off build
 
 | File | sha256 | Tree after |
 | --- | --- | --- |
-| `71-SV-6-1-places.patch` | `c4bea628d100da00cba27ba594fc03a6bcbf205b18d2dc883bae6404039974d8` | `df1d3b41d0fc` |
-| `72-SV-6-2-mount.patch` | `63b5f1ff966ecbd5a232bda1760a1e6396a714377f5e83c534cb4b127b73d217` | `db8bfdbbf42d` |
+| `71-SV-6-1-places.patch` | `059c127e661aa07f5a4e026ef6e61037c2f58ce198e81a41c43c656285bca83d` | `0e1d8425910a` |
+| `72-SV-6-2-mount.patch` | `63b5f1ff966ecbd5a232bda1760a1e6396a714377f5e83c534cb4b127b73d217` | `6e0387e4886a` |
 
 ## Group 8: Home on demand and the places joined to it
 
 | File | sha256 | Tree after |
 | --- | --- | --- |
-| `81-SV-4-3-home-on-demand.patch` | `edf92e46629860c7f63091a04bee674c77f4e0937b91b69e918acb0e147c0b45` | `416ad2b2f7a1` |
-| `82-SV-6-3-first-load-check.patch` | `02109873b5f89931893f5d642b19df891de7afed481edefbea79699df8e68694` | `140ed2af56ba` |
-| `83-SV-6-4-live-challenge.patch` | `fe68b8524546283fa73df49a044663fddf00e88510a8ea0a957d34d32dd072ba` | `0c12e3f2f012` |
-| `84-SV-6-5-live-challenge-mount.patch` | `5e7d630a08dd338ea2824aaf35723409af95b040fafaa7a5d5ffaa339e3db042` | `c9fc57d1bea8` |
+| `81-SV-4-3-home-on-demand.patch` | `edf92e46629860c7f63091a04bee674c77f4e0937b91b69e918acb0e147c0b45` | `01268ee18448` |
+| `82-SV-6-3-first-load-check.patch` | `02109873b5f89931893f5d642b19df891de7afed481edefbea79699df8e68694` | `519bb4b0b58c` |
+| `83-SV-6-4-live-challenge.patch` | `fe68b8524546283fa73df49a044663fddf00e88510a8ea0a957d34d32dd072ba` | `612ba4347b68` |
+| `84-SV-6-5-live-challenge-mount.patch` | `5e7d630a08dd338ea2824aaf35723409af95b040fafaa7a5d5ffaa339e3db042` | `d49b7e0c7c44` |
 
 ## Group 9: The new Home under the first-load limit, and late answers
 
 | File | sha256 | Tree after |
 | --- | --- | --- |
-| `91-SV-4-4-first-load.patch` | `2521abd2c8135e2162c1ee9c57c6830b26a4420cdf632055cd8a486d29b04c27` | `dafb3e343b40` |
-| `92-SV-4-5-never-mounted-again.patch` | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | `11e0647b8482` |
-| `93-SV-2h-late-answers-on-grades.patch` | `c96c8f1c17de1e10ea9c6ed85bcb0da03ea49c74d27d322a6a08f1a5c65567c2` | `84e628abd998` |
-| `94-SV-4-6-late-answers-on-home.patch` | `ac779113edc97ce94e1ea04cc8b3039f2f4bfd842a3076e62e75e08dc4d7c5d7` | `983378c1db1d` |
+| `91-SV-4-4-first-load.patch` | `2521abd2c8135e2162c1ee9c57c6830b26a4420cdf632055cd8a486d29b04c27` | `5949f4bd0b5b` |
+| `92-SV-4-5-never-mounted-again.patch` | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | `23f9be51f619` |
+| `93-SV-2h-late-answers-on-grades.patch` | `c96c8f1c17de1e10ea9c6ed85bcb0da03ea49c74d27d322a6a08f1a5c65567c2` | `110d0880e1b9` |
+| `94-SV-4-6-late-answers-on-home.patch` | `ac779113edc97ce94e1ea04cc8b3039f2f4bfd842a3076e62e75e08dc4d7c5d7` | `0acc51a4ea33` |

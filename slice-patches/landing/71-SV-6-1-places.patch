@@ -1,19 +1,19 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index d93aeb885..f85ba9470 100644
+index d93aeb885..108737197 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -561,6 +561,11 @@ jobs:
-         env:
+@@ -433,6 +433,11 @@ jobs:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/newStudentViewGrades.mjs
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/draftEditTime.mjs
 +      - name: The new student view's My Path, Recovery, Test Cycle, Tests and Rewards, and a secure Test as it is today (the build switch forced on for this test only)
 +        if: ${{ !cancelled() }}
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/newStudentViewPlaces.mjs
  
-   # Student pass 3's drivers, continued (see pass3-student-screens).
-   pass3-student-screens-2:
+   # The student-runtime gates, continued: student-runtime-3 ran these eighteen drivers in a row, 19.6 minutes on
+   # main's run of 2026-12-19 (e27bcdda3). The first nine (about 8.6 minutes) stay there and the other nine (about 9.9)
 diff --git a/docs/plans/switch-ledger/notes/student-view-places.md b/docs/plans/switch-ledger/notes/student-view-places.md
 new file mode 100644
 index 000000000..f475229f6
@@ -100,10 +100,10 @@ index 000000000..76abdf322
 +{"key":"88253c879b9c552a","at":"+1,85 (added)","box":"b","what":"Slice 6, a new file: what a place marks for the frame. Off, it is not in the build (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 7501741a1..ea77c6077 100644
+index ebf7d7866..db836a287 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -326,6 +326,10 @@ export const CI_AREAS = {
+@@ -327,6 +327,10 @@ export const CI_AREAS = {
      'tests/browser/teacherWorkflow/questionFormatsLesson.js',
      'tests/browser/newStudentViewFrame.mjs',
      'tests/browser/newStudentViewGrades.mjs',
