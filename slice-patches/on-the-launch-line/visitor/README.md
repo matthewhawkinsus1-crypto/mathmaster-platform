@@ -28,7 +28,11 @@ On all three, the switch ledger's exit code is 0 over the whole set. After 33b, 
 
 **The integrator's ruling of 30 December, 15:37 UTC, in place of the earlier one: track 3 comes after the launch list, and joins onto these.** A to E are on the after-release lane's list as 57r to 57v, unchanged (`3c48a26ae`; tree `eadd2d82bc7a` after 57v).
 
-**After them, as its own step:** `after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `d05b72e99a96`: tree `a0b005f158f3` after 57v, `f80d5713ade7` after 61. Q736 is the owner's yes to it going on the line; its release is still the owner's own yes, by number. The same added and removed lines outside `docs` as the audited `7f9f89c876b2`, compared by program; one ledger record is joined. Ledger 0 on both ends, lint 0 and 1,236 related tests pass after 61. **Audit nine: TAKE on this sum, nothing owed. Not ready for the line yet:** its browser runs are going, and one 409 in `test:real-rules-browser:emulator`, met once on track 3's end with this patch, is being counted with and without it.
+**After them, as its own step:** `after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `c9a5531b3c55`: tree `0969360d22a0` after 57v, `fe20bba3803d` after 61. Q736 is the owner's yes to it going on the line; its release is still the owner's own yes, by number. Outside `docs` it is the audited `7f9f89c876b2` and three lines of test setup, no line of the app.
+
+Why the three lines: the cut before, `d05b72e99a96`, which audit nine took, turned two real-rules journeys red, `late-sign-in-answer` and `student-first-sign-in`. Both let the emulator choose the staff's account ids, so the harness did not open Classic for them, and in the new view "Log out" is inside the account menu. Their staff now have the ids the harness knows. `d05b72e99a96`, and `89892752d5c9` on track 3's end, are not to be used.
+
+**Not ready for the line yet:** the real-rules journeys are running again on this cut, the audit has not read the three lines, and one 409 in `real-rules-browser` is being counted with and without the patch. Ledger 0 on both ends; lint 0 after 61.
 
 ## For the record: on track 3's end, `after-track-3/`
 
@@ -44,7 +48,7 @@ Made while track 3 was to go first. The five files apply unchanged, `git apply -
 
 On `9273dc6bcb06`: switch ledger 0 over the whole set, lint 0, 948 near platform tests pass, first load the same bytes before and after (432,161 / 132,934; 1,997,687 / 622,094; 2,367,175 / 745,933). `polish-screens` and `teacher-new-view` passed there before the runs were stopped.
 
-**After it, as its own step:** `after-the-visitor-set/HELD-new-view-is-the-standard.patch`, `89892752d5c9`, tree `560c8f467dfa`. **Audit nine: TAKE on this sum. Not ready yet: its last browser runs are going.** Q736 is the owner's yes to it going on the line. Its release is still the owner's own yes, by number. An earlier cut here, `d2111727114e`, was joined from an old copy and must not be used. This one is joined from the audited file `7f9f89c876b2`, and every added and removed line in `src` and `tests` is the same, compared by program. Its notes page keeps both sides and one ledger record is joined. Ledger 0, lint 0, 1,243 related tests pass.
+The held patch cut for this end, `after-the-visitor-set/HELD-new-view-is-the-standard.patch`, is not to be used: see above. It is cut again if this order comes back.
 
 ## What each does
 

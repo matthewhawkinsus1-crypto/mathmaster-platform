@@ -232,8 +232,21 @@ index e8e08b134..f1fb1613b 100644
      if (saveNewTeacherView(teacherUid, false, storage)) replace(withoutClassic(search));
      return false;
    }
+diff --git a/tests/browser/realRules/lateSignInAnswer.mjs b/tests/browser/realRules/lateSignInAnswer.mjs
+index 000af4bd3..37ce5e8b4 100644
+--- a/tests/browser/realRules/lateSignInAnswer.mjs
++++ b/tests/browser/realRules/lateSignInAnswer.mjs
+@@ -32,7 +32,7 @@ try {
+   const fixture = await school.seed();
+   const teacher = String(fixture['classes/c-alg2-p3'].teacherOfRecord);
+   await school.db.doc(`teacherDirectory/${teacher}`).set({ email: teacher, active: true, accessLevel: 'teacher' }, { merge: true });
+-  const { uid: teacherUid } = await school.adminAuth.createUser({ email: teacher, emailVerified: true, password: PASSWORD });
++  const { uid: teacherUid } = await school.adminAuth.createUser({ uid: 'journey-teacher', email: teacher, emailVerified: true, password: PASSWORD });
+ 
+   const during = async (name, { studentComes, fails }) => {
+     console.log(`\n== ${name}`);
 diff --git a/tests/browser/realRules/realRulesSchool.mjs b/tests/browser/realRules/realRulesSchool.mjs
-index 2112d24f4..c280e5585 100644
+index 2112d24f4..b1a0531a5 100644
 --- a/tests/browser/realRules/realRulesSchool.mjs
 +++ b/tests/browser/realRules/realRulesSchool.mjs
 @@ -41,6 +41,7 @@ import path from 'node:path';
@@ -248,7 +261,7 @@ index 2112d24f4..c280e5585 100644
    };
  }
  
-+/** The staff who sign in with an email address in these journeys. */
++/** The staff who sign in with an email address in these journeys: give each account one of these ids. */
 +const STAFF_UIDS = ['harness-teacher-uid', 'harness-admin-uid', 'journey-teacher', 'journey-admin'];
 +
  /**
@@ -264,6 +277,19 @@ index 2112d24f4..c280e5585 100644
    const page = await context.newPage();
    const judged = createPageRefusals();
    const seen = { blocked: [], pageErrors: [], get refusals() { return judged.refusals; } };
+diff --git a/tests/browser/realRules/studentFirstSignIn.mjs b/tests/browser/realRules/studentFirstSignIn.mjs
+index 2c0928d4e..8980856d8 100644
+--- a/tests/browser/realRules/studentFirstSignIn.mjs
++++ b/tests/browser/realRules/studentFirstSignIn.mjs
+@@ -49,7 +49,7 @@ try {
+   await school.db.doc(`classJoinCodes/${CODE}`).set({ code: CODE, classId: CLASS, classPeriod: '3', active: true, [DISTRICT_FIELD]: resolveDistrictProfile().id });
+   // Signed in with an address and password, which the sign-in screen has a form for; to the app it is a verified address, as a Google account's is.
+   const mailOf = (id) => `s${id}@student.example.test`;
+-  for (const email of [teacher, ROOT_ADMIN_EMAIL, mailOf(HAS_PIN), mailOf(usesGoogle)]) await school.adminAuth.createUser({ email, emailVerified: true, password: PASSWORD });
++  for (const [email, uid] of [[teacher, 'journey-teacher'], [ROOT_ADMIN_EMAIL, 'journey-admin'], [mailOf(HAS_PIN)], [mailOf(usesGoogle)]]) await school.adminAuth.createUser({ ...(uid && { uid }), email, emailVerified: true, password: PASSWORD });
+ 
+   const withAddress = async (page, email) => {
+     await page.goto(`${school.origin}/`, { timeout: 180_000 });
 diff --git a/tests/browser/teacherWorkflow/index.html b/tests/browser/teacherWorkflow/index.html
 index 4b5a405cc..8874ebecc 100644
 --- a/tests/browser/teacherWorkflow/index.html
