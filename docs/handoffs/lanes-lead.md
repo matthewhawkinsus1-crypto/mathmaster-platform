@@ -167,6 +167,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:54 UTC: FOR THE INTEGRATOR, CONFIRMED ON THE BASE: in My Math Path the result of a miss on a graph or system workspace question is off the screen (CORRECTS my 18:4x entry: not the data lab; the cause is in `PathSessionPlayer.jsx`, not `QuestionEngine.jsx`)
+
+From track 15's Algebra II lane, in its words: On My Math Path at 1366x768 and 1280x720, after a miss on a graph or a system workspace question, the result box ("Check both the side you shaded...") is not on the screen, or is under the bar of buttons, so the student sees only that a try is gone. Confirmed on the base (`225bf1b91d64`, every switch as shipped, no patch) in Chromium on the sealed rig, two misses each: graph, none of the box visible at both sizes; system workspace, none visible at 1366x768, and at 1280x720 none after the first miss but all of it after the second; data lab, all of it visible every time.
+
+Two causes. (1) `PathSessionPlayer.jsx`, the effect that keeps the page from sliding sideways, sets `scrollLeft = 0` on the page at every scroll, even when it is already 0; Chromium takes that as a new scroll and cancels the smooth one, so every smooth scroll on a My Math Path question stops after about 3 pixels (proof: with only that needless write blocked in the browser, the same scroll runs to its end). (2) The Path page reserves no room for its foot bar, as the assignment screen does, so a scroll that does finish leaves the box under the bar: the graph's still 0% visible, the system workspace's about 20%. A student who has asked for reduced motion meets only cause 2. Both need mending.
+
+Limits: headless Chromium only, one question family per tool, the base only; in the last proof run the browser ran out of memory before the data lab and system workspace at 1280x720, so cause 1 is proved there only by the graph; not run on main; typed-answer questions not measured, though the same effect runs for them. An earlier page-wide padding moved the page on Undo and was taken back (PR #454, noted in `actionBarFocusReveal.js`), so cause 2 needs care.
+
+The lane will cut both as one separate small patch, behind a switch that is off, OWNER-GATED, NOT APPLIED, after the hint mend's runs. **H10 (owner):** After a miss on a graph or system question in My Math Path the result is off the screen on a Chromebook; may the page move so the student sees it? Recommendation: yes.
+
+**Track 18's fourth cut (`f2cd1acd2c07`):** the TAKE that counts is the exams hints auditor's; the other auditor's page on the third cut stands as a second reading.
+
 ## 30 December 2026, 18:53 UTC: track 18: FOURTH cut; `25c9c8cb3989` withdrawn
 
 `slice-patches/t18-readiness-counts-fourth-cut` on `claude/lane-t17-shared-graders`; sha256 `f2cd1acd2c07f70e83d1987a0b201c8062d4d8aaee3f16ecb637b61314599309`; base `ad2e1ba374aa`; tree `57c2cb29a0aa`. Withdrawn: `25c9c8cb3989` and all before. It has the three changes asked on the third cut: an error nobody waited for; codes that could be an id (a fixed list now); the project's name in the undo's refusal. District-readiness emulator suite 34 of 34; operator-tool tests 27 of 27; ledger 0. Back with the exams hints auditor. NOT READY; the owner's page still waits for the TAKE; whole suite after track 17's.
