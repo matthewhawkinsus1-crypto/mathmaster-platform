@@ -1,10 +1,10 @@
 # The company's own sign-in (track 3): patches
 
-Base: `ad2e1ba374aa`, the tip of `claude/lane-after-release-set` when this was cut. Apply with `git apply --index`, in number order. Design: `docs/plans/2026-12-29-company-sign-in.md` on this branch (frozen).
+Applies before or after track 2's `coordinator-role` 01 to 03, to the same tree. Base: `ad2e1ba374aa`, the tip of `claude/lane-after-release-set` when this was cut. Apply with `git apply --index`, in number order. Design: `docs/plans/2026-12-29-company-sign-in.md` on this branch (frozen).
 
 | # | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `01-A-VISIT-LEAVES-A-LINE` | `12cf5f77b992dfe4b2104c8016d07f2f2b66de1597602ecdeb9772dfdd254169` | `e0e6a530627c` | `bd94ff4d2150` | **Cut. NOT READY:** the whole platform suite is being run again on this cut; not yet audited |
+| `01-A-VISIT-LEAVES-A-LINE` | `9651e11a5018e5214b6c484ecfe23f8fac38541440e9807ae960fac90c7b4482` | `e0e6a530627c` | `6888e83f7572` | **Cut. NOT READY:** the whole platform suite is being run again on this cut; not yet audited |
 
 ## 01: a visit leaves a line, or it does not happen
 
