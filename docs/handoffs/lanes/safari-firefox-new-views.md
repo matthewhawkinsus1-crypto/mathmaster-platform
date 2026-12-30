@@ -4,6 +4,12 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 23:00 UTC: what is still owed before READY
+
+CI's 88 browser jobs and the whole unit suite on `1e40dec09b85`: running, 44 jobs here and 44 with the Firefox half. The audit has taken the ten together. Two sets go in the READY message: the ten, `1e40dec09b85`, and the nine without 4, `eb744f5cef9d`, as 4 (B2) has no answer yet.
+
+**Emulator suites NOT run**, by the lanes lead's ruling (30 December, 23:02 UTC): the ten change no file under `functions/`, no rules file and no index file. To see it, in the tree `long-run/make-tree.sh` builds: `git diff --name-only HEAD~1 HEAD -- functions '*.rules' '*indexes*.json' firebase.json` prints nothing (0 files).
+
 ## 2026-12-30, 22:53 UTC: the owner's yes to 5, 6, 10 and 11; the unit suite is green; all on the integrator's end
 
 - **The owner said yes to B3, B4, B5 and B6** (the integrator's record at `061a242a2`): patches 5, 6, 10 and 11. Patch 4 (B2) is not answered; its words and B1's went to the lead today.
