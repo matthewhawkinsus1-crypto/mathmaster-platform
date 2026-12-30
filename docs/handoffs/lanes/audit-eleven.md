@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| PLANE-SPACE-15-OUTSIDE-THE-BOX: which crossings are outside the box is a sentence of its own (Plane Space lane at `77da06de4b`; the lane says the owner's yes is Q767) | `68c7330bc966…` | patch 14, tree `e8ebe1899281` | `8da08b012705` (matches) | **TAKE**, read before the lane's own full gate ended. The new sentence checked here against the arithmetic for 44,408 whole-number planes: 0 wrong; exactly 6 is inside. Edge counted as outside: 2 red. Always plural: 1 red. Sentence dropped: 1 red in the maths tests and the Turn check red. The two assertions removed are replaced by the new words. Switched-off build identical to the tree after 14 (830 files). Ledger 0 over 9 to 15 from the base. Lint 0. No test name removed (hundred-and-thirty-ninth round) |
 | PLANE-SPACE-14-HEADING-SPACE: the space after the status box's heading sits outside the bold (Plane Space lane at `675ff88e93`) | `fa242274ec3e…` | patch 13, tree `580ca5ac3a5b` | `e8ebe1899281` (matches) | **TAKE.** Two program lines; the words on screen are the same. The space removed: red. The space put back inside the heading: red. Switched-off build identical to the tree after 13 (830 files). Ledger 0 over 9 to 14 from the base. Lint 0. No test name removed (hundred-and-thirty-eighth round) |
 | PLANE-SPACE-13-STATUS-BOX-HEARD: the status box is one paragraph, and the checks read the accessibility tree (Plane Space lane at `bec5caaf1c`) | `31e41bfe8c20…` | patch 12, tree `8ce44637a2ce` | `580ca5ac3a5b` (matches) | **TAKE.** Both my notes on 12 are answered: the list given `hidden` is now red, and so is `aria-hidden`; the comment says "counted". The heading without its full stop: red. The chosen plane's equation left out: red. The one assertion removed is replaced by a stricter one. Switched-off build identical to the tree after 12 (830 files). Ledger 0 over 9 to 13 from the base. Lint 0. No test name removed (hundred-and-thirty-seventh round) |
 | The Places CI step moves job, and the "Hide" corner check, for the trial line (places lane at `455fa4cea731`; tests and CI only) | `7465da43ae5c…` | launch line `b838b7303` with its trial list 02 to 53 applied (tree `9316596a852a`, rebuilt here and matched) | `b380044beb85` (matches) | **TAKE.** By parsed YAML one step leaves `pass3-student-screens` (13 to 12) and is the last of `student-runtime-3` (12 to 13), unchanged; all 114 steps of the file are the same steps. The five test lines are the ones I read in round 134. Screens check here: 115 pass; corner rule removed, 1 red, exit 1. Ledger 0, lint 0. The minutes are the lane's reckoning, not checked (hundred-and-thirty-sixth round) |
@@ -8257,6 +8258,39 @@ removed.
 
 **Not checked:** a screen reader, by me; ChromeVox, by anyone; a real Chromebook; 390 wide; the bytes with
 the switch on; the emulator; a full suite.
+
+## Hundred-and-thirty-ninth round, 30 December: Plane Space, outside the box
+
+Plane Space lane at `77da06de4b`, `slice-patches/PLANE-SPACE-15-OUTSIDE-THE-BOX.patch`, `68c7330bc966…`,
+after patch 14 (unchanged): tree `8da08b012705`, as stated. Ledger from the launch base over 9 to 15: 0.
+Lint 0. The lane's own full gate was still running when it asked and when I read; the patch file is the
+one named.
+
+**The change.** In `planeSitsWords` only. ", outside the box" no longer sits inside the list of crossings.
+After the list comes one sentence naming the axes whose crossings are past the edge: "The x-axis crossing is
+outside the box." or "The x-axis and y-axis crossings are outside the box." It comes before "It does not
+cross …". This is the rewording my polish note of round 131 asked about; the lane says the owner said yes
+(Q767). I have not seen that yes myself.
+
+**Checked against the arithmetic,** here: every plane with x, y, z numbers from −4 to 4 and right side
+−30 to 30, 44,408 planes, 29,040 of them with a crossing outside. The sentence names exactly the axes whose
+crossing is more than 6 from the centre, "is" for one and "are" for more, once, and after the crossings.
+0 wrong. A crossing at exactly 6 is inside, as before. The old form appears nowhere. My check of round 131
+on the crossings themselves still gives 0 wrong of 13,851. No word about how planes meet.
+
+**Tests.** `planeSpaceMath` 21 of 21. Planted: the edge counted as outside, 2 red; always "crossings are",
+1 red; the sentence dropped, 1 red. Two pinned assertions are removed and replaced by the same assertions
+with the new words. No test name removed.
+
+**Browser,** on my own harness: `planeSpaceTurn`, `planeSpaceScreen`, `planeSpaceFit`, `planeSpace` pass.
+With the sentence dropped, `planeSpaceTurn` is red.
+
+**Switched-off build,** built here: identical to the tree after 14 by content, 830 files.
+
+**TAKE.**
+
+**Not checked:** the lane's full gate, which had not ended; a screen reader on these words, by anyone;
+ChromeVox; a real Chromebook; 390 wide; the emulator; a full suite. Patches 9 and 11 remain unread by me.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
