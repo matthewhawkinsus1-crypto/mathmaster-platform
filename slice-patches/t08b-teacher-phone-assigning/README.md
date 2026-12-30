@@ -11,7 +11,7 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 | `06-ASSIGN-TO-CLASS` | `ae92c79b367d` | "Assign to class" and "Dates & Classes" as a page of their own | the audit; turning on waits for the owner (PH1, PH3) |
 | `07-ASSIGNMENTS` | `03c203a69d5c` | the Assignments list | the same (PH1, PH7) |
 | `08-LIBRARY` | `83057be0f7b8` | the Library | the same (PH1, PH8) |
-| `09-LESSON-REVIEW` | `32ea9f766db4` | the lesson review: its notice off its steps, a class a whole line | the whole suite, the audit; PH1, PH9 |
+| `09-LESSON-REVIEW` | `32ea9f766db4` | the lesson review: its notice off its steps, a class a whole line | the audit; PH1, PH9 |
 | `10-QUESTION-EDITOR` | `f03abba4f14c` | the question editor, the whole screen | the same (PH1, PH10) |
 | `11-WEEKLY-PATH` | `8ab2392ce800` | Weekly Path, one block a student | the same (PH1, PH11) |
 | `12-PACING` | `121f107639d8` | Pacing, a skill's actions as an even block | the same (PH1, PH12) |

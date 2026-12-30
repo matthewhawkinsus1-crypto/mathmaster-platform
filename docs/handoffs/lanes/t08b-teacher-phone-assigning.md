@@ -34,7 +34,9 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 **Not run:** the jobs CI's planner names; a real phone, Safari, a real keyboard. Chromium only.
 
-## Pieces 4 to 7: CUT, NOT READY (whole suite running; audit owed)
+## Pieces 4 to 7, and 4b: cut, the whole suite green, NOT READY (audit owed)
+
+**The whole suite on `094d97b1336f`, all eight files, alone:** `tests/platform` 25,717 tests, 25,715 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. The trees between were not run whole.
 
 | Piece | File | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- | --- |
