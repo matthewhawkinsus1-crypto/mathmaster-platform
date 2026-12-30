@@ -97,7 +97,7 @@ try {
   check(seen.includes('Slope from tables, opened (1 of 1 question)'), 'and the class work on it, without the question the teacher excluded');
   check(JSON.stringify((await db.collection('studentGoals').get()).docs.map((doc) => doc.data())) === before, 'opening the page changed no goal');
   let copy = await printed(page);
-  check(!/Rosa|Lopez|9914501|8\.5I/.test(copy.text) && copy.text.includes('T-TESS'), 'the copy: no student, no id, and one student\'s skill is not named');
+  check(!/Rosa|Lopez|9914501|8\.5I/.test(copy.text) && copy.text.includes('T-TESS') && copy.text.includes('Too few students to show numbers without names.') && !/in the class|still running/.test(copy.text), 'the copy: no student, no id, and no numbers for a class of one');
   await page.getByLabel('Initials').check();
   copy = await printed(page);
   check(copy.text.includes('R. M. L.') && !/Rosa|9914501/.test(copy.text), 'with Initials: initials only');

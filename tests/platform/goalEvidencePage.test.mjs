@@ -11,7 +11,7 @@ import { assignmentEvidence, buildGoalEvidence } from '../../functions/shared/go
 import { GOAL_STATUS, goalEndsAt, goalLastWeek } from '../../functions/shared/studentGoals.mjs';
 import { MASTERY_STATUS_CODE } from '../../functions/shared/masteryHistory.mjs';
 import {
-  EVIDENCE_LINE, IN_ORDER, NOT_A_RATING, NO_NAME, SMALL_SKILLS, classWorkLine, classesOfTeacher, datesLine, initialsOf, limitLines, printedCopy, studentRow,
+  EVERY_STUDENT_ON_ONE_LINE, EVIDENCE_LINE, IN_ORDER, NOT_A_RATING, NO_NAME, SMALL_SKILLS, TOO_FEW_STUDENTS, classWorkLine, classesOfTeacher, datesLine, initialsOf, limitLines, printedCopy, studentRow,
 } from '../../src/platform/teacher/goalEvidenceModel.js';
 
 const at = (iso) => Date.parse(iso);
@@ -26,7 +26,9 @@ const historyAt = (goal, level) => ({ weeks: { [goalLastWeek(goal)]: { skills: {
 // Ids that look like district numbers: none may reach a copy.
 const NAMES = { 2214501: 'Rosa Maria Lopez', 2214502: 'Dev Kapoor', 2214503: 'Ana Diaz', 2214504: 'Lee Park', 2214505: null };
 const IDS = Object.keys(NAMES);
-const students = IDS.map((id) => ({ id, ...(NAMES[id] ? { displayName: NAMES[id] } : {}) }));
+// Five more with no goal: ten in the class, the fewest whose numbers may be on a copy without students (Q186).
+const NO_GOAL = Array.from({ length: 5 }, (_, index) => ({ id: `221451${index}`, displayName: `Classmate ${'VWXYZ'[index]}` }));
+const students = [...IDS.map((id) => ({ id, ...(NAMES[id] ? { displayName: NAMES[id] } : {}) })), ...NO_GOAL];
 const reportOf = ({ goals, levels = {}, ...over } = {}) => buildGoalEvidence({
   now: NOW, dates: { to: '2027-03-06' }, students, goals, teacherEmail: TEACHER,
   histories: Object.fromEntries(goals.map((goal) => [goal.studentId, historyAt(goal, levels[goal.studentId] || 'Developing')])), ...over,
@@ -78,6 +80,70 @@ test('on a copy without students, a skill fewer than 3 chose has no entry, level
   assert.deepEqual([every.skills, every.smallSkills, every.inOrder], [[], SMALL_SKILLS, null]);
   assert.doesNotMatch(JSON.stringify(every), /8\.5I|8\.7C|Developing|Secure/, 'no level and no code');
   assert.equal(copyOf(reportOf({ goals: [goalOf(IDS[0]), goalOf(IDS[1]), goalOf(IDS[2])] })).smallSkills, null, 'nothing said when there are none');
+});
+
+/** A class of `size`, the first `levels.length` of them with a goal on 8.5I that ended at that level (null: still running). */
+const classOf = (size, levels, over = {}) => {
+  const roster = Array.from({ length: size }, (_, index) => ({ id: `n${index}`, displayName: `Pupil ${index}` }));
+  const goals = levels.map((level, index) => goalOf(`n${index}`, level ? {} : { startsAt: NOW - 3 * 86400000 }));
+  return buildGoalEvidence({
+    now: NOW, dates: { to: '2027-03-06' }, students: roster, goals, teacherEmail: TEACHER, assignments: [SLOPE],
+    histories: Object.fromEntries(goals.map((goal, index) => [goal.studentId, historyAt(goal, levels[index] || 'Developing')])), ...over,
+  });
+};
+const D = 'Developing'; const S = 'Secure';
+/** No count, skill or level of the class: only the sentence, and the lines every copy has. */
+const assertNoNumbers = (report, sentence, words) => {
+  const copy = copyOf(report, { notes: 'mine' });
+  assert.equal(copy.counts, sentence, words);
+  assert.deepEqual([copy.totals, copy.skills, copy.smallSkills, copy.inOrder, copy.students, copy.limits], [[], [], null, null, [], []], words);
+  assert.doesNotMatch(JSON.stringify({ ...copy, title: '', dates: '' }), /\d|Developing|Secure|Mastered|Slope|reached/, words);
+  assert.deepEqual([copy.title, copy.notARating, copy.evidence, copy.notes], ['Goals: Period 3, Grade 8 Math', NOT_A_RATING, EVIDENCE_LINE, 'mine'], words);
+};
+const assertNumbers = (report, words) => {
+  const copy = copyOf(report);
+  assert.match(copy.counts, /^\d+ students in the class\. \d+ set a goal/, words);
+  assert.deepEqual([copy.totals.length, copy.skills.length], [4, 1], words);
+};
+
+test('a copy without students has no numbers, skills or levels for a class of 9; a class of 10 has them', () => {
+  assert.equal(TOO_FEW_STUDENTS, 'Too few students to show numbers without names.');
+  assertNoNumbers(classOf(9, [S, S, D, D]), TOO_FEW_STUDENTS, 'nine');
+  assertNoNumbers(classOf(9, [S, S, D, D], { assignments: [{ ...SLOPE, at: null }] }), TOO_FEW_STUDENTS, 'nine, with a limit to say');
+  assertNumbers(classOf(10, [S, S, D, D]), 'ten');
+});
+
+test('nor when only 1 or 2 students set a goal, however large the class; 3 have them, and a class with no goal says 0', () => {
+  assertNoNumbers(classOf(30, [S]), TOO_FEW_STUDENTS, 'one');
+  assertNoNumbers(classOf(30, [S, D]), TOO_FEW_STUDENTS, 'two');
+  assertNumbers(classOf(30, [S, D, D]), 'three');
+  assert.equal(copyOf(classOf(30, [])).counts, '30 students in the class. 0 set a goal in these dates.');
+});
+
+test('nor when every student of a class of 10 or more is on the same line, whichever line; one on another line, and they are there', () => {
+  assert.equal(EVERY_STUDENT_ON_ONE_LINE, 'These numbers would describe every student.');
+  const ten = (level) => Array(10).fill(level);
+  const movedUp = classOf(10, ten(S));
+  assertNoNumbers(movedUp, EVERY_STUDENT_ON_ONE_LINE, 'all reached');
+  assertNoNumbers(classOf(10, ten(D)), EVERY_STUDENT_ON_ONE_LINE, 'all not yet');
+  assertNoNumbers(classOf(10, ten(null)), EVERY_STUDENT_ON_ONE_LINE, 'all still running');
+  assertNoNumbers({ ...movedUp, totals: { students: 10, reached: 0, movedUp: 10, notYet: 0, running: 0 } }, EVERY_STUDENT_ON_ONE_LINE, 'all moved up');
+  assertNumbers(classOf(10, [...ten(D).slice(1), S]), 'nine and one');
+  assertNoNumbers(classOf(9, Array(9).fill(D)), TOO_FEW_STUDENTS, 'a small class says it is small');
+});
+
+test('past the 500-goal limit the copy says that, as before, and not that the class is small', () => {
+  const past = copyOf(classOf(9, [S, S, D], { tooMany: { goals: true } }));
+  assert.deepEqual([past.counts, past.totals, past.skills], [null, [], []]);
+  assert.match(past.limits[0], /more than 500 goals/);
+});
+
+test('a copy with initials or names is not changed by any of the three', () => {
+  for (const report of [classOf(9, [S, S, D, D]), classOf(30, [S]), classOf(10, Array(10).fill(D))]) for (const include of ['initials', 'names']) {
+    const copy = copyOf(report, { include });
+    assert.match(copy.counts, /students in the class/);
+    assert.deepEqual([copy.totals.length, copy.skills.length, copy.students.length], [4, 1, report.totals.students]);
+  }
 });
 
 test('both "not a rating" lines and the one T-TESS line are on the copy, with the teacher\'s notes; no student is in its title', () => {
@@ -174,7 +240,7 @@ test('the page shows the report as the server gave it, says it is not a rating, 
   const page = openPage(async (request) => { asked.push(request); return full(); });
   await settle();
   assert.deepEqual(asked, [{ classId: 'c1', from: null, to: null }]);
-  for (const words of ['5 students in the class. 4 set a goal in these dates.', '1 reached their goal', '3 not yet', 'Rosa Maria Lopez', '8.7C', IN_ORDER, 'Assignments you have unpublished are not listed.']) assert.ok(page.screen.includes(words), `${words} in ${page.screen}`);
+  for (const words of ['10 students in the class. 4 set a goal in these dates.', '1 reached their goal', '3 not yet', 'Rosa Maria Lopez', '8.7C', IN_ORDER, 'Assignments you have unpublished are not listed.']) assert.ok(page.screen.includes(words), `${words} in ${page.screen}`);
   assert.equal(page.screen.includes('T-TESS'), false);
   assert.doesNotMatch(page.screen, PERCENT);
   for (const id of IDS) assert.equal(page.screen.includes(id), false, 'not on the screen either');
