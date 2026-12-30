@@ -8,7 +8,7 @@
 | --- | --- |
 | Ten owner questions | Posted for the owner by the lanes lead as PV1 to PV10, 30 December. **None answered yet.** |
 | The design, `docs/plans/2026-12-30-parent-view-design.md` | Written. It points to the audited design of 22 December, which stays the build plan. |
-| Patch 01, a model of what a parent may read | Cut. **Not READY:** the audit said TAKE WITH CHANGES on the first cut (`docs/handoffs/lanes/audit-t04.md` on `claude/lane-audit-t04`). The second cut had them in: TAKE, on condition that the whole suite ended green. **It did not: one test was red,** because the new switch had no row in the switch table. This is the third cut: that row, and one comment line the auditor asked for. Its whole suite is running, and the auditor has not read it. The lanes lead said yes to the new files on 30 December. |
+| Patch 01, a model of what a parent may read | **READY.** The audit says TAKE, nothing owed, on this third cut (`docs/handoffs/lanes/audit-t04.md` on `claude/lane-audit-t04`), and the whole suite has ended green on it. Two earlier cuts are replaced: the first on the audit's five changes, the second because its new switch had no row in the switch table. |
 
 ## The patch
 
@@ -26,11 +26,12 @@ Four new files, and one row added to `docs/plans/2026-12-11-what-changes-with-ev
 | --- | --- |
 | Its own tests | 22 pass, 0 fail |
 | Breaks: 54 single changes to the model | 54 of 54 turn the tests red (`slice-patches/parent-view/breaks.mjs.txt`) |
-| Lint, on the two new files | exit 0; the whole of it is running |
+| Lint | exit 0 |
 | Switch ledger, one step from the base | exit 0 |
-| Built site against the base's | running again on this cut (the second cut: the same, byte for byte) |
-| First load, sign-in / student Home / teacher Home | running again on this cut (the second cut: 138,273 / 663,035 / 789,202 before and after) |
-| Whole unit suite and `tests/tools` | running again on this cut. The second cut: 25,587 tests, 25,584 pass, 1 fail (above), 2 skipped; tools 2,165 of 2,165 |
+| Built site against the base's | the same, byte for byte |
+| First load, sign-in / student Home / teacher Home | 138,273 / 663,035 / 789,202 before and after |
+| Whole unit suite | 25,587 tests, 25,585 pass, 0 fail, 2 skipped |
+| `tests/tools` | 2,165 of 2,165 |
 
 **Not run:** any browser job or emulator suite. CI's planner would choose `answer-acceptance-audit`, `live-challenge-option-b`, `student-pass3-emulator-journeys`, `student-runtime-browser-gates` and `student-teacher-journeys`, because the new file is under `functions/shared/`. No page or function loads it.
 
