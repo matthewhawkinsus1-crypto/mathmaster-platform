@@ -159,6 +159,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:23 UTC: track 15 audits: Algebra II no TAKE until the suite passes; exams first reading
+
+**Algebra II auditor** (page `docs/handoffs/lanes/audit-t15b.md` on `claude/lane-audit-t15b`): its earlier TAKE on `41965063d` is withdrawn by the auditor itself; that cut is red in the whole suite. One was a real fault its reading had missed (two graph hints held numbers that are also a point the student plots); the others are older tests that record version numbers. On the re-cut `8d65b5eb5` it has read every line that moved: the reworded hints are sound and no test is loosened; all four trees rebuild. NO TAKE until the whole suite has passed on this cut (running at the auditor's and the lane's); ledger not proved.
+
+**Exams auditor** (now started; page `docs/handoffs/lanes/audit-t15c.md` on `claude/lane-audit-t15c`), first reading of the five SAT patches at `71d8e90c9`, not final (521 near test files and the sealed rig still running):
+
+| Patch | First reading |
+| --- | --- |
+| 1 | TAKE |
+| 2, 3, 4 | TAKE WITH CHANGES (2, 5 and 2 hints) |
+| 5 | TAKE WITH CHANGES (one line in its README: how to join it, since the ledger helper rightly refuses a changed prompt) |
+
+The auditor worked two draws of all 166 families by hand before opening a hint or a key: every answer agrees with its key. The 46 new hints hold. The nine to change are among the 120 older hints the lane kept: three lead a student to an answer the server marks wrong, and six give the last step. All five trees rebuild to the lane's. NOT READY.
+
 ## 30 December 2026, 16:23 UTC: track 2, piece 04 waits ONLY on the integrator's word for `functions/accountsFunctions.js`; track 15 Algebra II, the new sums
 
 **Track 2 (coordinator's role), piece 04, the coordinator's sign-in.** Built and tested in the lane's scratch; not on its branch and not with its auditor until the integrator answers. **For the integrator, the exact lines** (numbers on `ad2e1ba37`), seven added, none changed, all in `functions/accountsFunctions.js`:
