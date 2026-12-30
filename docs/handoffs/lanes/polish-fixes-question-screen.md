@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 05:57 UTC: MORE MOVING EXAMPLES (the integrator's Q704): the design page is written; nothing is built
+
+- **The lanes lead, 05:49 UTC:** a new piece, design first: `docs/plans/2026-12-30-more-moving-examples-design.md`, base for this piece only `77a0767025f4` (tree `89678273d9ab`). Elimination, then three planes, then the most-used tool-played skills, each with its count; the same controls; new plan files beside `movingPlan.js`; any change to `MovingBoard.jsx` or `movingStage.js` put as a question first. Nothing is built until the owner has seen it. Not mine: "Watch it" (`src/platform/notes/`), the walk of both switches, the new student view, and the files always out of bounds. The words that rule are the last section of `docs/handoffs/priority-list.md` on `claude/district-platform-phase2`.
+- **On this branch, not a new one:** this session may push only here. The lead allowed for that.
+- **Done:** the page. Ten skills in order, six suggested for launch, seven questions for the owner, one for the integrator (one place in `MovingBoard.jsx`).
+- **Ran:** counts over the lesson files, and small checks of the sample problems with the tools' own math code, in a scratch checkout. **Not run:** no page was opened, no picture or mock was made, nothing was measured for first load.
+- **Found:** every question on the three-plane model asks what the meeting point means or whether there is one, so its example must not say.
+
 ## 30 Dec, 03:39 UTC: N1's current file is green; it waits only for the owner
 
 `b6983763f060` on tree `4a748397529b`: 2,998 files, 27,829 tests, 27,827 pass, 0 fail, 2 skipped; lint exit 0. Audit two's TAKE stands on the owner's yes alone. Not run on track 3's newer full end `dfe325c7aaab`: the whole suite, lint, first load, browser jobs.
