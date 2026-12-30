@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| CI runs the new view's Screens check (CI repair lane at `2e52c8356`; the mend for my finding of round 132) | `a6cb243e91f5…` | launch line `af75ff2df5c7` | `725164a94294` (matches) | **TAKE.** One step added to `pass3-student-screens`; by parsed YAML nothing else in the workflow differs, no step gone or moved. The check, run here on that tree: 78 pass in 40 s, exit 0; with a row press broken in the program, exit 1. Step dropped, let to fail two ways, or left to the night: the test is red each time. No test name removed. Ledger 0, lint 0 (hundred-and-thirty-third round) |
 | #1016 as merged, read after the fact: the joining and the CI step move (asked by the integrator) | n/a | main `2b184350aae7` (same tree as `5463e38ec80c`) | head `331d9694e526`, tree `2a67e105fa8f` (read here) | **TAKE for the joining, with one finding.** 16 commits in a line, no merge. The 12 places commits give, on that base, exactly the tree my audited copies of files 21 to 47 give (`0692801708a2`). The step move takes two steps from the end of one job to the end of the other, whole and unchanged; no step lost. The 2 test names lost are replaced in place, with the claim turned round on purpose by the audited file 41. Ledger 0, lint 0. **Finding: no CI job runs `newStudentViewScreens.mjs`**, on main or on the launch line (hundred-and-thirty-second round) |
 | PLANE-SPACE-10-WORDS: where each plane sits, in words for a screen reader (Plane Space lane at `66cf97be5f`) | `0cdc663c734e…` | PLANE-SPACE-9 (`086d56e75eda…`, tree `2c8b61c475ac`, matched here; not audited by me) on `4be36a3b6949` | `ce2bb4427a03` (matches) | **TAKE.** The words are about one plane at a time and are right: checked here against the arithmetic for 13,851 whole-number planes, 0 wrong. They do not say how planes meet. Three faults planted, each red. Switched-off build identical to the tree before (830 files). Ledger 0, lint 0. No test name removed. On lifting the graded-checks switch: my yes is for what the words say; nobody has listened to them in a screen reader, and the owner should know that first (hundred-and-thirty-first round) |
 | New student view, groups 5 to 9 (files 51 to 94), cut on #1016's head (places lane at `bbec2e6db`, files as at `394505f03`) | every sha256 as the lane's README | `331d9694e526` (#1016's head) | `5ca8fcfddf28` after 94, and each tree as the README | **TAKE for this cut, with one note; but it no longer applies on today's main** (`7ee7fe4b1e`: it stops at file 52), so it must be cut again and the joins read. Against the copies I took, only 53, 81 and 91 differ outside the ledger records, as the lane said; 93 and 94 have the code lines I took; 69 is audit eight's. Each group's ledger 0. Switched-off build identical to the base (825 files). Lint 0. Note: no check goes red when the corner rule for the phone Home's "Hide" is removed (hundred-and-thirtieth round) |
@@ -8058,6 +8059,31 @@ breaks those screens with the switch on goes green. Not a fault a user meets tod
 
 **Not checked:** the three other parts against their audits' files; a build; a browser; the emulator; a
 full suite.
+
+## Hundred-and-thirty-third round, 30 December: CI runs the Screens check
+
+CI repair lane at `2e52c8356`, `slice-patches/new-view-screens-in-ci/CI-RUNS-THE-NEW-VIEWS-SCREENS.on-launch-line.patch`,
+`a6cb243e91f5…`, on the launch line's tip `af75ff2df5c7`: tree `725164a94294`, as stated. Three files: the
+student browser-gates workflow, `ciAreas.mjs`, `pass3BrowserDriversInCi.test.mjs`. No program file.
+Ledger 0. Lint 0.
+
+- **The step really runs.** It is a plain step of `pass3-student-screens`, a job with no condition of its
+  own, with `if: !cancelled()` like its neighbours. By parsed YAML the job goes from 11 steps to 12, the new
+  one eleventh; no old step is gone or out of order; no other job and nothing at the top of the file
+  differs.
+- **It can fail the job.** Run here on that tree, the check starts its own server, 78 checks pass, exit 0,
+  40 seconds. With the Assignments row's press broken in the program: 2 red, exit 1.
+- **The test holds it.** 121 of 121. The step dropped: 2 red. `continue-on-error: true` on it: 1 red.
+  `|| true` after its command: 2 red. Left to the nightly run only: 2 red. No test name removed.
+- **The place and the minutes.** The lane says the job has run 14.7 to 16.0 of its 35 minutes on GitHub; I
+  cannot see that from here. The check took 40 seconds on my machine, which fits the lane's 1 to 2.5
+  minutes on a runner. A job already set up for a browser is cheaper than a new one.
+- **`ciAreas.mjs`** now also starts the workflow for three files the check loads.
+
+**TAKE.**
+
+**Not checked:** the patch on the launch line with the other side's rows 02 to 45 (tree `4050d2247a4b`);
+the workflow on GitHub; the job's real minutes; main; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
