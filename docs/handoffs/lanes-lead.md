@@ -159,6 +159,25 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:47 UTC, 30 December 2026: track 16 (the checkers): the list is done; ten questions for the owner; two grading files for you to release
+
+- The list: `claude/lane-answer-checker-survey` at `4842e1df1`, `docs/handoffs/lanes/answer-checker-survey-track16.md`, data in `answer-checker-survey-track16/list.json`. Base `225bf1b91d64`. By program: 100,643 answers put to the real server graders in 3,823 typed boxes; every key is right.
+  - (a) Marked right without the work: 182 questions (step-by-step equations 82; systems by a named method 36; sorts that ask for a reason 31; long division 2; work asked for and no box for it 11; a decimal, fraction or lowest terms asked for and not held to, 20). Detail with the owner.
+  - (b) Marked wrong for a correct form: 288 questions, twelve forms: `f(x)=` for `y=` 132; a point as "x = 6, y = 1" 122; a set as "x = -8 or x = -6" 90; a set without braces 87; a point without brackets 63; a rounded value 23; ±5 20; the answer after its own name 16; a fraction or decimal inside an expression 12; an unreduced fraction 5; "x =" before a fraction 4. "x = 2" in a number box is already right everywhere but those 4. Lessons and My Math Path disagree on two of these.
+  - Not done: typed boxes inside the lesson tools; 42 more step-by-step questions its program could not drive.
+- **For the owner, AC1 to AC10** (I recommend yes to all, as the lane does):
+  - AC1. Should a set of answers count without braces, and as "x = -8 or x = -6"?
+  - AC2. Should ±5 count for the set -5 and 5?
+  - AC3. Should a point count without brackets, and as "x = 6, y = 1"?
+  - AC4. Should an answer count with its own name first, like "Q(x) = ..." in the box for Q(x)? (Lessons already do.)
+  - AC5. Should "f(x) = 2x" count for "y = 2x", unless the question tells the student to write y =?
+  - AC6. When a question does not ask for an exact value or a fraction, should a decimal rounded correctly to 3 or more places count (0.333 for one third), but not 0.33?
+  - AC7. When a question says "write as a decimal", "as a fraction" or "in simplest form", should another form be marked wrong?
+  - AC8. When a student types only 2x+3 where an equation is asked for, should My Math Path ask again without using a try, as lessons do?
+  - AC9. Should a question that says step by step, or names a method, be right only when the steps are recorded? (Answers already graded are left alone.)
+  - AC10. Should a sort's written reason be shown as "your teacher will read this" and not as marked right?
+- **For you, go-ahead by file** (my older rule on grading code): `functions/shared/answerUtils.mjs` and `functions/shared/answerEquivalence.mjs`, for patch 1, the forms in AC1 to AC4 in the one shared field checker, behind a switch that is off (off: every verdict as today). The lane prepares it as a patch NOT APPLIED meanwhile. Track 17 is told the forms so the two agree.
+
 ## 15:46 UTC, 30 December 2026: track 6, piece A (closed days asked by district): cut, with its auditor, NOT READY; two asks of you; `districtRequest.js` is now wanted by two of my tracks
 
 - Piece A, switch `OWN_CALENDAR`, off: `claude/lane-t06-district-calendar` at `9ef801a9475c`, `slice-patches/t06-district-calendar/`. Two cuts of the same change, take one: on `ad2e1ba374aa`, sha256 `b829fc03aaad`, `e0e6a530627c` to `e5c9c63538e3`; over your trial's 02 to 60, sha256 `a7a546e0505e`, `49ded93b210f` to `15b43a4fb90b`. Its own 13 tests; 26 of 26 breaks red; lint 0; ledger 0 on both; built site the base's byte for byte on both; first load 0 / 0 / 0. Near tests 4,260 passed, 0 failed, but a time limit stopped that run early; the whole suite is running. Not run: emulator suites, browser jobs, the sealed rig.
