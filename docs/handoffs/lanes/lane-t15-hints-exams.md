@@ -38,7 +38,7 @@ In `slice-patches/lane-t15-hints-exams/`. Each needs the one before it.
 
 The trees are without the files a tool writes. The first lane's mended `rebuild.mjs` (`aa029d5e5`) adds those. Run on patches 1 to 4: 55 families and 42 drafts differ in hints and versions alone, ledger at 0, release id `course-path-v2-65a44afd38ab611f`, the same as the base's. It refuses patch 5, as it should, because that changes prompts; boxed by hand, the ledger is at 0 with patch 5 too.
 
-**`rebuild.mjs` is not trusted yet:** an auditor got planted faults past the form used here. The proof that does not rest on it is this lane's `only-hints-moved.py`: in patches 1 to 4, 44 bank and draft files and 55 families, only the hint and version moved, and every copy agrees; in patch 5, six families, only the raw code gone and the version moved. The ledger is proved without it, by two auditors with the repository's own command: at 0 for patches 1 to 4, and at 0 with patch 6 on top.
+**`rebuild.mjs` is trusted from commit `254dbf3bc` on** (file sha256 `5d8a8d11af60`), by its auditor's word; that form was run on patches 1 to 4 with the ledger at 0. The first form used here was not. The proof that does not rest on it is this lane's `only-hints-moved.py`: in patches 1 to 4, 44 bank and draft files and 55 families, only the hint and version moved, and every copy agrees; in patch 5, six families, only the raw code gone and the version moved. The ledger is proved without it, by two auditors with the repository's own command: at 0 for patches 1 to 4, and at 0 with patch 6 on top.
 
 **Audit:** TAKE on all five at `ebfd89b93`, nothing more asked (`docs/handoffs/lanes/audit-t15c.md` on `claude/lane-audit-t15c`). No patch has changed since.
 
