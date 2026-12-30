@@ -1,61 +1,77 @@
-From e0a79851e54b6a58cd8ed6570c8ed4943a18fceb Mon Sep 17 00:00:00 2001
+From 098c04a5c6f44be8d653c792e9a68f80ed658455 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 20:15:29 +0000
+Date: Wed, 30 Dec 2026 22:46:15 +0000
 Subject: [PATCH] Teacher pages on a phone, lane C piece 1: TEAMS, Files (CSV)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
 ---
- .../notes/teacher-phone-live-day.md           |  7 ++
- .../teacher/phone/filesPhone.css.json         |  3 +
- .../teacher/phone/phoneLayouts.js.json        |  2 +-
- src/components/teacher/phone/filesPhone.css   | 33 +++++++
- src/platform/teacher/phone/phoneLayouts.js    |  1 +
- .../teacherPhoneFilesJourneys.mjs             | 89 ++++++++++++++++++
- .../teacherWorkflow/teacherPhonePage.mjs      | 93 +++++++++++++++++++
- 7 files changed, 227 insertions(+), 1 deletion(-)
+ .../notes/teacher-phone-live-day.md           |   8 ++
+ .../teacher/phone/filesPhone.css.json         |   3 +
+ .../teacher/phone/chosenInSight.js.json       |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   2 +-
+ src/components/teacher/phone/filesPhone.css   |  35 ++++++
+ src/platform/teacher/phone/chosenInSight.js   |  41 +++++++
+ src/platform/teacher/phone/phoneLayouts.js    |   4 +
+ .../teacherPhoneFilesJourneys.mjs             | 108 +++++++++++++++++
+ .../teacherWorkflow/teacherPhonePage.mjs      | 112 ++++++++++++++++++
+ .../teacherPhoneChosenInSight.test.mjs        |  19 +++
+ 10 files changed, 334 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/teacher-phone-live-day.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/phone/chosenInSight.js.json
  create mode 100644 src/components/teacher/phone/filesPhone.css
+ create mode 100644 src/platform/teacher/phone/chosenInSight.js
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
  create mode 100644 tests/browser/teacherWorkflow/teacherPhonePage.mjs
+ create mode 100644 tests/platform/teacherPhoneChosenInSight.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..be8313eb6947d5858097f669e0a3fcd318d35aa3
+index 0000000000000000000000000000000000000000..16a4a95db458ef8c3c582d2d46d096fc2e456251
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,8 @@
 +# A phone's own layout: the live day, TEAMS, Families and Setup
 +
 +Lane `claude/lane-t08c-teacher-phone-live`. Every hunk is box **b**: behind `TEACHER_PHONE_LAYOUT`, off as shipped, by the same rules as `teacher-phone.md`.
 +
++
 +## Files (CSV)
 +
-+By a stylesheet alone, fetched when TEAMS opens. A lesson's lines take the whole width, its mark and its buttons share one line, the classes and the counts are each one row that slides, and the bar that exports what is ticked stands above the places at the foot. No word, box or button is added or taken away. Held by `tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs`.
++By a stylesheet alone, fetched when TEAMS opens. A lesson's lines take the whole width, its mark and its buttons share one line, the classes and the counts are each one row that slides, and the bar that exports what is ticked stands above the places at the foot. No word, box or button is added or taken away. Held by `tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs`. With a lesson ticked, what the keyboard reaches stops above the bar. `chosenInSight.js` slides a row of classes to the chosen one when it is first drawn and when the choice changes, and never otherwise (`tests/platform/teacherPhoneChosenInSight.test.mjs`).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d5f4e5421443087981165beff0e32cbdb5e4ad3e
+index 0000000000000000000000000000000000000000..42190d10d2cd762cd0a0026d47d0e56d14680721
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b68f30e34838aefb","at":"+1,33 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of TEAMS, Files (CSV): a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++{"key":"d8be5f4687f45334","at":"+1,35 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of TEAMS, Files (CSV): a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/chosenInSight.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/chosenInSight.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0904f0d3a87d503cf4070f85ade83a0b7a8192c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/chosenInSight.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3c5215ef54b48dee","at":"+1,41 (added)","box":"b","what":"TEACHER-PHONE: The chosen class kept in sight in a row that slides: fetched only with a phone's stylesheet, behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
-index e237434629bb31b2f57010b05b1391c4647678c7..69f77b2724c1dbd46024563f55dfa221b96b49c8 100644
+index e237434629bb31b2f57010b05b1391c4647678c7..795d92c79d60fd06accaac531d2716ffc2ca2447 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"be49cf61c9344744","at":"+1,15 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
-+{"key":"b095c410e82c491c","at":"+1,16 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"64ffb51c4779d717","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
  ]
 diff --git a/src/components/teacher/phone/filesPhone.css b/src/components/teacher/phone/filesPhone.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..9a121d4798a0c1fb3e4d35eacd4dad4fb5dacb74
+index 0000000000000000000000000000000000000000..564c367f3c6582260dde4cdae01f951f76150922
 --- /dev/null
 +++ b/src/components/teacher/phone/filesPhone.css
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,35 @@
 +/*
 + * TEAMS, FILES (CSV), ON A PHONE: shorter lessons and a shorter top. Loaded
 + * only behind TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same words, boxes
@@ -88,25 +104,83 @@ index 0000000000000000000000000000000000000000..9a121d4798a0c1fb3e4d35eacd4dad4f
 +  /* The bar that exports what is ticked, above the places at the foot (teacherNext.css .tn-rail), which grow with the text. */
 +  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-selection-bar { bottom: calc(50px + 23 * var(--mm-px) + env(safe-area-inset-bottom)); padding: 6px 10px; }
 +  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-selection-bar > .tw-small { flex: 1 1 auto; }
++  /* While it shows, what the keyboard reaches stops above it. */
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading']:has(> .tw-selection-bar) :is(button, input, summary, select) { scroll-margin-bottom: calc(112px + 63 * var(--mm-px)); }
 +}
+diff --git a/src/platform/teacher/phone/chosenInSight.js b/src/platform/teacher/phone/chosenInSight.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..cfad67769fae10fe583a98a63bff35d93df206af
+--- /dev/null
++++ b/src/platform/teacher/phone/chosenInSight.js
+@@ -0,0 +1,41 @@
++/*
++ * THE CHOSEN CLASS IN SIGHT, in a phone's rows of classes that slide
++ * (filesPhone.css, conductPhone.css, liveRoomPhone.css). Fetched only with
++ * those, behind TEACHER_PHONE_LAYOUT.
++ *
++ * When a row is first drawn, and whenever what is chosen in it changes, a row
++ * that shows none of its chosen classes slides to the first of them. Between
++ * those it is left alone, so it never moves under a finger.
++ */
++const ROWS = '.mm-dashboard-content :is([role="group"][aria-label="Classes"], nav[aria-label="Today\'s classes"])';
++
++/** How far to slide a row (`view`) so that one of `chosen` is in the middle; null when one is in sight already. */
++export const slideTo = (view, chosen, scrolled) => {
++  if (!chosen.length || chosen.some((chip) => chip.left >= view.left - 1 && chip.right <= view.right + 1)) return null;
++  const [first] = chosen;
++  return Math.max(0, scrolled + first.left - view.left - Math.max(0, (view.right - view.left - (first.right - first.left)) / 2));
++};
++
++let again = null;
++/** Starts it, once in a visit; asked again (another page's sheet has just arrived), it looks again. */
++export const keepChosenInSight = (doc = document) => {
++  if (again) { again(); return; }
++  const seen = new WeakMap();
++  const look = () => {
++    for (const row of doc.querySelectorAll(ROWS)) {
++      const chosen = [...row.querySelectorAll('[aria-pressed="true"]')];
++      // Not laid out as a row that slides (yet, or at this width): looked at again at the next change.
++      if (row.scrollWidth <= row.clientWidth + 1) continue;
++      const names = chosen.map((chip) => chip.textContent).join();
++      if (seen.get(row) === names) continue;
++      seen.set(row, names);
++      const left = slideTo(row.getBoundingClientRect(), chosen.map((chip) => chip.getBoundingClientRect()), row.scrollLeft);
++      if (left !== null) row.scrollLeft = left;
++    }
++  };
++  let asked = false;
++  const later = () => { if (asked) return; asked = true; requestAnimationFrame(() => { asked = false; look(); }); };
++  new MutationObserver(later).observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] });
++  again = later;
++  later();
++};
 diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
-index 686b60f3656634924a0ba7d1f2d3e4d472cefd1c..4071794b8355ff4f13850d3e7557d7275dc0ec85 100644
+index 686b60f3656634924a0ba7d1f2d3e4d472cefd1c..1570921c837f64b92f8a7e534d6ff50bf7fa80e9 100644
 --- a/src/platform/teacher/phone/phoneLayouts.js
 +++ b/src/platform/teacher/phone/phoneLayouts.js
-@@ -9,6 +9,7 @@ export const PHONE_LAYOUTS = {
+@@ -3,12 +3,16 @@
+  * (src/app/routes/appUrl.js TEACHER_TABS). Fetched when the page first opens,
+  * never with Home. A page not named here is drawn as it was.
+  */
++// A page whose classes are a row that slides: once its sheets are here, the chosen class is kept in sight.
++export const withChosenInSight = (sheets) => Promise.all([import('./chosenInSight.js'), ...sheets]).then(([module]) => module.keepChosenInSight());
++
+ export const PHONE_LAYOUTS = {
+   // The gradebook, and the class grid, which is a view of the same tab.
+   grades: () => Promise.all([import('../../../components/teacher/phone/gradebookPhone.css'), import('../../../components/teacher/phone/classGridPhone.css')]),
    students: () => import('../../../components/teacher/phone/studentsPhone.css'),
    standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
    exams: () => import('../../../components/teacher/phone/testsPhone.css'),
-+  gradeTransfer: () => import('../../../components/teacher/phone/filesPhone.css'),
++  gradeTransfer: () => withChosenInSight([import('../../../components/teacher/phone/filesPhone.css')]),
  };
  
  /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
 diff --git a/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d17ea989b4a612646d5e3dfd0547bb8aafa0da83
+index 0000000000000000000000000000000000000000..f61b14a860ed54c921efa2f3446160cc65f17925
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,108 @@
 +// TEAMS, FILES (CSV), ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08c-teacher-phone-live.md).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
@@ -115,7 +189,7 @@ index 0000000000000000000000000000000000000000..d17ea989b4a612646d5e3dfd0547bb8a
 +// At 390 and 360 wide: the same words as on a laptop, whole and on the screen at 100 to 200% text; every button a
 +// thumb's size; the choices above the list are two rows that slide; one class takes at most 8 screens (10.1 before); a ticked lesson shows the bar that
 +// exports it, clear of the places at the foot. At 601, on a laptop and in the usual view: as it was. Exit 1 on any finding.
-+import { PHONES, check, checkAtTextSizes, chooseClass, finish, goTo, openHome, screens, shot, textSize, wordsOf } from './teacherPhonePage.mjs';
++import { PHONES, check, checkAtTextSizes, chooseClass, chosenInSight, finish, goTo, openHome, screens, shot, textSize, wordsOf } from './teacherPhonePage.mjs';
 +
 +const openFiles = async (width, height, options = {}) => {
 +  const opened = await openHome(width, height, options);
@@ -173,6 +247,14 @@ index 0000000000000000000000000000000000000000..d17ea989b4a612646d5e3dfd0547bb8a
 +    check(clear.gap >= 0 && clear.top > 0 && clear.pressed, `${width}: at ${percent}% text "Clear" and "Review export…" are clear of the places at the foot`, JSON.stringify(clear));
 +  }
 +  await textSize(page, 100);
++  // Going on by keyboard from the ticked lesson: nothing reached is under the bar.
++  await box.focus();
++  let under = 0;
++  for (let stop = 0; stop < 70; stop += 1) {
++    await page.keyboard.press('Tab');
++    under += await bar.evaluate((node) => { const at = document.activeElement.getBoundingClientRect(); return !node.contains(document.activeElement) && at.bottom > node.getBoundingClientRect().top + 1 && at.top < node.getBoundingClientRect().bottom ? 1 : 0; });
++  }
++  check(under === 0, `${width}: with a lesson ticked, 70 stops of the keyboard, none under the bar`, `${under}`);
 +  await shot(page, `files-ticked-${width}`);
 +  await bar.getByRole('button', { name: 'Review export…' }).tap();
 +  const review = page.getByRole('dialog');
@@ -186,6 +268,17 @@ index 0000000000000000000000000000000000000000..d17ea989b4a612646d5e3dfd0547bb8a
 +  await region.getByRole('group', { name: 'Show', exact: true }).getByRole('button', { name: /^Not ready yet/ }).tap();
 +  await page.waitForTimeout(300);
 +  check(await region.locator('.tw-export-row').count() === 5, `${width}: a count still filters the list`);
++
++  // The last class of the row, chosen at the top: its chip comes into sight. Slid away by hand, the row is left alone.
++  const classes = region.getByRole('group', { name: 'Classes' });
++  check(await chosenInSight(classes), `${width}: the chosen class is in sight on opening`);
++  await chooseClass(page, 'c-alg1-p6');
++  await page.waitForTimeout(1500);
++  check(await chosenInSight(classes), `${width}: another class chosen at the top is in sight in the row`);
++  await classes.evaluate((node) => { node.scrollLeft = 0; });
++  await region.getByRole('group', { name: 'Show', exact: true }).getByRole('button', { name: /^All/ }).tap();
++  await page.waitForTimeout(600);
++  check(await classes.evaluate((node) => node.scrollLeft) === 0, `${width}: a row slid by hand stays where it was put`);
 +  await context.close();
 +}
 +
@@ -198,10 +291,10 @@ index 0000000000000000000000000000000000000000..d17ea989b4a612646d5e3dfd0547bb8a
 +await finish('Files (CSV) fits a phone.');
 diff --git a/tests/browser/teacherWorkflow/teacherPhonePage.mjs b/tests/browser/teacherWorkflow/teacherPhonePage.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..09631b4b91c9226b8fde0ab2ef28e6867ffedbfc
+index 0000000000000000000000000000000000000000..539e9e8a49e61626f8c69a2de9d7ffb50f952a8e
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/teacherPhonePage.mjs
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,112 @@
 +// What the phone checks of the live day, TEAMS, Families and Setup share (docs/handoffs/lanes/t08c-teacher-phone-live.md):
 +// opening a teacher's page at a size, and what a person would find wrong with it there.
 +import { newSchoolContext } from './schoolClock.mjs';
@@ -246,7 +339,9 @@ index 0000000000000000000000000000000000000000..09631b4b91c9226b8fde0ab2ef28e686
 +  const wide = document.documentElement.clientWidth;
 +  const slider = (node) => { for (let at = node; at && at !== root.parentElement; at = at.parentElement) if (/auto|scroll/.test(getComputedStyle(at).overflowX) && at.scrollWidth > at.clientWidth + 1) return at; return null; };
 +  const seen = (node) => node.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-+  const hidden = (node) => node.closest('.tw-sr-only, [aria-hidden=true]') || (node.clientWidth <= 1 && node.clientHeight <= 1);
++  // Kept for a screen reader alone: said to be, or in a box of one pixel.
++  const pixel = (node) => { for (let at = node; at && at !== root.parentElement; at = at.parentElement) { const box = at.getBoundingClientRect(); if (box.width && box.width <= 1.5 && box.height <= 1.5) return true; } return false; };
++  const hidden = (node) => node.closest('.tw-sr-only, [aria-hidden=true]') || pixel(node);
 +  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
 +  const said = (node) => (node.getAttribute?.('aria-label') || node.innerText || node.data || node.type || '').replace(/\s+/g, ' ').trim().slice(0, 50);
 +  const broken = []; const off = []; const lines = [];
@@ -272,8 +367,15 @@ index 0000000000000000000000000000000000000000..09631b4b91c9226b8fde0ab2ef28e686
 +  for (const { node, box } of boxes) if (!slider(node) && (box.left < -1 || box.right > wide + 1)) off.push(said(node));
 +  for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length && boxes[j].box.top < boxes[i].box.bottom; j += 1) if (!boxes[i].node.contains(boxes[j].node) && !boxes[j].node.contains(boxes[i].node) && over(boxes[i].box, boxes[j].box)) laid.push(`${said(boxes[i].node)} / ${said(boxes[j].node)}`);
 +  const small = boxes.filter(({ node, box }) => !node.matches(skip) && Math.min(box.width, box.height) < smallest - 0.5).map(({ node, box }) => `${said(node)} ${Math.round(box.width)}x${Math.round(box.height)}`);
++  // The keyboard meets the controls in the page's order: going on must not go up the screen, nor back along a line.
++  const back = [];
++  for (let i = 1; i < controls.length; i += 1) {
++    const [a, b] = [controls[i - 1], controls[i]].map((node) => node.getBoundingClientRect());
++    if (slider(controls[i]) || slider(controls[i - 1])) continue;
++    if (b.bottom <= a.top + 1 || (b.right <= a.left + 1 && b.top < a.bottom - 1 && a.top < b.bottom - 1)) back.push(`${said(controls[i - 1])} then ${said(controls[i])}`);
++  }
 +  const once = (list) => [...new Set(list)].slice(0, 6);
-+  return { broken: once(broken), off: once(off), laid: once(laid), small: once(small), sideways: Math.max(0, document.documentElement.scrollWidth - wide) };
++  return { broken: once(broken), off: once(off), laid: once(laid), small: once(small), back: once(back), sideways: Math.max(0, document.documentElement.scrollWidth - wide) };
 +}, { least, except });
 +
 +/** Large text: at each size, nothing cut, off, over anything, or too small for a thumb. */
@@ -281,12 +383,22 @@ index 0000000000000000000000000000000000000000..09631b4b91c9226b8fde0ab2ef28e686
 +  for (const percent of [100, 150, 200]) {
 +    await textSize(page, percent);
 +    const read = await faults(region, options);
-+    check(!read.broken.length && !read.off.length && !read.laid.length && !read.small.length && !read.sideways, `${label}: at ${percent}% text every word is whole and on the screen, nothing lies over anything, every button is a thumb's size`, JSON.stringify(read));
++    check(!read.broken.length && !read.off.length && !read.laid.length && !read.small.length && !read.back.length && !read.sideways, `${label}: at ${percent}% text every word is whole and on the screen, nothing lies over anything, every button is a thumb's size, and the keyboard goes the way the eye does`, JSON.stringify(read));
 +  }
 +  await textSize(page, 100);
 +};
++/** Whether a chosen class is in sight, whole, in a row of classes that slides. */
++export const chosenInSight = (row) => row.evaluate((node) => { const view = node.getBoundingClientRect(); return [...node.querySelectorAll('[aria-pressed="true"]')].some((chip) => { const at = chip.getBoundingClientRect(); return at.left >= view.left - 1 && at.right <= view.right + 1; }); });
 +/** A page's words in order, for "the same as on a laptop". */
 +export const wordsOf = (region) => region.evaluate((root) => root.textContent.replace(/\s+/g, ' ').trim());
++/** The page says what a laptop's did. A page still reading something is given ten seconds; what differs is printed. */
++export const checkWords = async (region, known, label, of = wordsOf) => {
++  let words = await of(region);
++  for (let tries = 0; words !== known && tries < 20; tries += 1) { await region.page().waitForTimeout(500); words = await of(region); }
++  let at = 0;
++  while (at < words.length && words[at] === known[at]) at += 1;
++  check(words === known, label, `"${words.slice(Math.max(0, at - 40), at + 60)}" and on a laptop "${known.slice(Math.max(0, at - 40), at + 60)}"`);
++};
 +export const screens = (page) => page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
 +export const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); };
 +export const finish = async (good) => {
@@ -295,6 +407,31 @@ index 0000000000000000000000000000000000000000..09631b4b91c9226b8fde0ab2ef28e686
 +  if (failures.length) process.exit(1);
 +  console.log(good);
 +};
+diff --git a/tests/platform/teacherPhoneChosenInSight.test.mjs b/tests/platform/teacherPhoneChosenInSight.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a5c60fcbf9c7b41ba3c1168cf03984a41fbe655
+--- /dev/null
++++ b/tests/platform/teacherPhoneChosenInSight.test.mjs
+@@ -0,0 +1,19 @@
++// THE CHOSEN CLASS IS BROUGHT INTO SIGHT IN A ROW THAT SLIDES, AND A ROW THAT SHOWS ONE IS LEFT ALONE.
++//
++// On a page: tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { slideTo } from '../../src/platform/teacher/phone/chosenInSight.js';
++
++const row = { left: 12, right: 378 };
++const chip = (left, width = 150) => ({ left, right: left + width });
++
++test('a chosen class past either edge comes to the middle; one in sight, or none chosen, moves nothing', () => {
++  assert.equal(slideTo(row, [chip(1037)], 0), 1037 - 12 - (366 - 150) / 2, 'past the right edge');
++  assert.equal(slideTo(row, [chip(-600)], 700), 0, 'past the left edge: never slid past the start');
++  assert.equal(slideTo(row, [chip(100)], 40), null, 'in sight');
++  assert.equal(slideTo(row, [chip(900), chip(100)], 0), null, 'one of several in sight');
++  assert.equal(slideTo(row, [], 0), null, 'none chosen');
++  assert.ok(slideTo(row, [chip(300)], 0) > 0, 'cut by the edge is not in sight');
++  assert.equal(slideTo(row, [chip(800, 500)], 0), 788, 'wider than the row: from its start');
++});
 -- 
 2.43.0
 

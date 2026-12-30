@@ -1,6 +1,6 @@
-From f4ce965ddd73243f86674b969ea233b101c37805 Mon Sep 17 00:00:00 2001
+From 4d96ca722690dd28e3e6397e04c5d431bbc184d7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:02:24 +0000
+Date: Wed, 30 Dec 2026 22:47:09 +0000
 Subject: [PATCH] Teacher pages on a phone, lane C piece 5: Live Challenge, the
  teacher's side
 
@@ -12,20 +12,19 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
  .../teacher/phone/challengePhone.css          | 20 +++++
  src/platform/teacher/phone/phoneLayouts.js    |  1 +
  .../teacherPhoneChallengeJourneys.mjs         | 78 +++++++++++++++++++
- .../teacherWorkflow/teacherPhonePage.mjs      | 12 ++-
- 7 files changed, 118 insertions(+), 2 deletions(-)
+ 6 files changed, 107 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/challengePhone.css.json
  create mode 100644 src/components/teacher/phone/challengePhone.css
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
-index 13db7594137b27dd3f3c46ad1c3dec0769a6d14c..4e080531f897dd5314dc834bd3df79cabcf3a707 100644
+index 21b8a00bc0ecd4ba3a1cc8527902da196131c057..c6e14acff41c481312a87bc8e6b7457db5c75707 100644
 --- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
 +++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
-@@ -17,3 +17,7 @@ By a stylesheet alone: the counts three to a line, and "View Grades" beside each
+@@ -14,3 +14,7 @@ By a stylesheet alone: the counts three to a line, and "View Grades" beside each
  ## Attendance and Conduct
  
- By a stylesheet each. Attendance: the name and "Reason and earlier marks" share a line, the marks stand under them. Conduct: a student's four buttons share a line, and take more lines with large text. No mark or violation is sent any other way. Held by `tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs`.
+ By a stylesheet each. Attendance: a student's marks stand beside the name, "Reason and earlier marks" under them. Conduct: a student's four buttons share a line, and take more lines with large text. Nothing changes its order, and no mark or violation is sent any other way. Held by `tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs`.
 +
 +## Live Challenge, the teacher's side
 +
@@ -40,13 +39,13 @@ index 0000000000000000000000000000000000000000..c61e0822474146f865700087dbf11348
 +{"key":"bf1d79da481dffb4","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Live Challenge's phone layout, the teacher's side: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
-index a8160f090a0b5e79d813bb95bf9608ff7a879830..50472cda4618d1cbf6f2abd200c93ec94f562016 100644
+index a8c1df6c683701c9360205eca6b4b1ac6d38416e..292a01a35127b8ee6389a7114af1ebbb840606bf 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"4c0d347ba090f44a","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
-+{"key":"8f25bace4de05912","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
+-{"key":"25f7d79fb86d7ba5","at":"+1,22 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
++{"key":"d5ce4f936dd645c2","at":"+1,23 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
  ]
 diff --git a/src/components/teacher/phone/challengePhone.css b/src/components/teacher/phone/challengePhone.css
 new file mode 100644
@@ -75,13 +74,13 @@ index 0000000000000000000000000000000000000000..f90dc9c023a8f26072c0811e896e0e3b
 +  html[data-teacher-view='new'] .mm-dashboard-content [data-mm-host-console] .mm-shell-dot + span > span:first-child { white-space: normal !important; overflow: visible !important; }
 +}
 diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
-index 89e300a886b8573d43003ac22aa731378e3f7fd8..51fdc265345810410eb115c14fffb32622d00546 100644
+index 3604ec54772b616861807241591e9826ae006eab..678e7a187bab6644ab18c1a101bc059fb6b79733 100644
 --- a/src/platform/teacher/phone/phoneLayouts.js
 +++ b/src/platform/teacher/phone/phoneLayouts.js
-@@ -13,6 +13,7 @@ export const PHONE_LAYOUTS = {
+@@ -16,6 +16,7 @@ export const PHONE_LAYOUTS = {
    classesWorkspace: () => import('../../../components/teacher/phone/classPagePhone.css'),
    attendanceHistory: () => import('../../../components/teacher/phone/attendancePhone.css'),
-   discipline: () => import('../../../components/teacher/phone/conductPhone.css'),
+   discipline: () => withChosenInSight([import('../../../components/teacher/phone/conductPhone.css')]),
 +  liveChallenge: () => import('../../../components/teacher/phone/challengePhone.css'),
  };
  
@@ -170,36 +169,6 @@ index 0000000000000000000000000000000000000000..59e120a69483bc0f0c86d5a88ab5d87e
 +check(await drawn(usual.region) !== 'flex' && usual.sheets.length === 0, 'the usual view on a phone: as it was, and no phone layout fetched');
 +await usual.context.close();
 +await finish('Live Challenge fits a phone.');
-diff --git a/tests/browser/teacherWorkflow/teacherPhonePage.mjs b/tests/browser/teacherWorkflow/teacherPhonePage.mjs
-index 09631b4b91c9226b8fde0ab2ef28e6867ffedbfc..96e9ae50fc72a1f1eb687d2c4cfb6132b473be2a 100644
---- a/tests/browser/teacherWorkflow/teacherPhonePage.mjs
-+++ b/tests/browser/teacherWorkflow/teacherPhonePage.mjs
-@@ -42,7 +42,9 @@ export const faults = (region, { least = 44, except = 'input[type=checkbox]' } =
-   const wide = document.documentElement.clientWidth;
-   const slider = (node) => { for (let at = node; at && at !== root.parentElement; at = at.parentElement) if (/auto|scroll/.test(getComputedStyle(at).overflowX) && at.scrollWidth > at.clientWidth + 1) return at; return null; };
-   const seen = (node) => node.checkVisibility({ opacityProperty: true, visibilityProperty: true });
--  const hidden = (node) => node.closest('.tw-sr-only, [aria-hidden=true]') || (node.clientWidth <= 1 && node.clientHeight <= 1);
-+  // Kept for a screen reader alone: said to be, or in a box of one pixel.
-+  const pixel = (node) => { for (let at = node; at && at !== root.parentElement; at = at.parentElement) { const box = at.getBoundingClientRect(); if (box.width && box.width <= 1.5 && box.height <= 1.5) return true; } return false; };
-+  const hidden = (node) => node.closest('.tw-sr-only, [aria-hidden=true]') || pixel(node);
-   const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
-   const said = (node) => (node.getAttribute?.('aria-label') || node.innerText || node.data || node.type || '').replace(/\s+/g, ' ').trim().slice(0, 50);
-   const broken = []; const off = []; const lines = [];
-@@ -83,6 +85,14 @@ export const checkAtTextSizes = async (page, region, label, options) => {
- };
- /** A page's words in order, for "the same as on a laptop". */
- export const wordsOf = (region) => region.evaluate((root) => root.textContent.replace(/\s+/g, ' ').trim());
-+/** The page says what a laptop's did. A page still reading something is given ten seconds; what differs is printed. */
-+export const checkWords = async (region, known, label, of = wordsOf) => {
-+  let words = await of(region);
-+  for (let tries = 0; words !== known && tries < 20; tries += 1) { await region.page().waitForTimeout(500); words = await of(region); }
-+  let at = 0;
-+  while (at < words.length && words[at] === known[at]) at += 1;
-+  check(words === known, label, `"${words.slice(Math.max(0, at - 40), at + 60)}" and on a laptop "${known.slice(Math.max(0, at - 40), at + 60)}"`);
-+};
- export const screens = (page) => page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
- export const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); };
- export const finish = async (good) => {
 -- 
 2.43.0
 

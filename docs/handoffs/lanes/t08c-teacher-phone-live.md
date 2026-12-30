@@ -21,57 +21,41 @@ The bell times are the visitor walk's W7 and are not redone.
 - **Files (CSV), any phone:** tick a lesson and the bar with "Clear" and "Review export…" is under the row of places at the foot, whole (69 of its pixels; at 200% text 92). It can be pressed only at the very end of the page.
 - **Live room, 360 wide, or text at 150%:** the lesson controls and "Live Teaching" are cut off at the right edge, and the page does not slide to them.
 
-Both are cured in these layouts, so only when the switch is on.
+Both are cured in these layouts, when the switch is on, and by themselves in `LC5-TWO-FAULTS-NOT-APPLIED.patch`.
 
 ## Owner questions
 
 - **LC1** On a phone, may the Live room show the class first and the lesson controls under it (`live-before-after.jpg`)? Recommended: yes.
 - **LC2** On a phone, may Files with "All classes" open with each class folded to one line, opened by a tap? Recommended: yes. Not built; Files is still 41.6 screens without it.
 - **LC4** The other pages on a phone as in `live-day-new.jpg` and `teams-setup-families-new.jpg` (in `slice-patches/t08c-teacher-phone-live/pictures/`)? Nothing is moved to another place or reworded: shorter lines, bigger buttons. Recommended: yes.
+- **LC5** May the two faults above be mended now, for every teacher in the new view (`two-faults-before-after.jpg`)? Recommended: yes. (The export bar comes out from under the foot; the Live room is no longer cut off.)
 - **LC3** Files on a phone as in `files-before-after.jpg`? Recommended: yes.
 
-## C1, Files (CSV): cut, NOT READY (audit and whole suite owed)
+## Cut again after the audit's TAKE WITH CHANGES
 
-`slice-patches/t08c-teacher-phone-live/C1-FILES.patch`, sha256 `e8bf16a56eb2`, tree `7305d5ff131c` from `da09958ff70c`. One stylesheet, one line in `phoneLayouts.js`.
+Hashes, trees and what is withdrawn: the README of `slice-patches/t08c-teacher-phone-live/`. The audit (student polish) read the first C1 and C2.
 
-- **Failing first:** 18 of 31 browser checks red on the base; 31 of 31 with it, sealed rig, at 390 light and 360 dark, text at 100, 150 and 200%.
-- **Off:** the whole build is the launch line's (`afc3f8d44`), byte for byte, 744 files; so the first load is 0 / 0 / 0.
-- **On, at 601, 768 and 1366:** full-page pictures the same as with it off.
-- **Breaks by hand:** 6 in the stylesheet, 6 red. **Ledger** 0 in one step from `afc3f8d44`; **lint** exit 0; the phone unit test and `switchLedger` 19 of 19.
-- **Cost to weigh:** with all classes it is still 41.6 screens (52.6 before). LC2 is the cure and is not built.
+| The audit's point | Now |
+| --- | --- |
+| Files: with a lesson ticked, the keyboard's place goes under the export bar | cured; 70 stops, none under it. By a margin on the controls, not the audit's rule on the page, which the unit test on phone sheets refuses |
+| Live room: the keyboard goes up in a student's block | cured without `reading-flow`: nothing changes its order any more, here or in Attendance |
+| Live room: "Home" was 32px | 44px, and in the check |
+| The chosen class out of sight in a row that slides | brought into sight on opening and when it changes; a row slid by hand stays put (Files, Conduct, the Live room) |
+| Live room turns over on a slow line | the class comes first in the page itself, and the sheet is waited for up to 1.5 seconds: with it one second late, or never there, the room is drawn once and does not move. Slower than that, the class still stays first but the blocks shorten once |
 
-## C2, the Live room: cut, NOT READY (audit and whole suite owed)
+**Every page's check now also holds that the keyboard goes the way the eye does,** and passes.
 
-`C2-LIVE-ROOM.patch`, sha256 `9a91297557f7`, tree `2122ceefcc98`, after C1. One stylesheet, and one line in `next/NewTeacherHome.jsx` that asks for it when the room is open.
+| Check, sealed rig, 390 light and 360 dark, text at 100, 150 and 200% | On the tree of C7 | On C8 |
+| --- | --- | --- |
+| Files 39, Class page 23, Attendance and Conduct 54, Live Challenge 59, TEAMS 35, Setup and Families 85 | all pass | not run again |
+| Live room 68 | | all pass |
+| Each of 33 pages the same alone and after all the others, 35 | all pass | all pass |
 
-- **Failing first,** then 61 of 61 on the sealed rig: Room, Walkthrough, Attention, large tiles, Attendance and Class Points open, each at 100, 150 and 200% text; a name longer than the line, written in by the check. The class starts under 320px down, where it was 1,390.
-- **Off:** the launch line's build, byte for byte. **601, 768 and 1366:** the same off and on.
-- **Breaks by hand:** 6 in the stylesheet and 3 in the code, 9 red. One stayed green at first (a long name); the check now has that case. **Ledger** 0, **lint** 0, unit 20 of 20.
-- **Keyboard:** Chromium follows the new order (`reading-flow`). A browser that does not know that property goes to the lesson controls first, though they stand below.
-- **Not seen:** a raised hand, a lesson being taught live, a student with a support or a review signal, a real phone.
-
-## C3 to C7: cut, NOT READY (audit owed)
-
-Hashes and trees are in the README of the patch folder. All by stylesheets alone; no page's code changed.
-
-| Piece | Screens at 390 by 844, before and after | Browser checks, sealed rig | Breaks |
-| --- | --- | --- | --- |
-| C3 Class page | 10.5 to 8.4 | 23 of 23 | 3 of 3 red |
-| C4 Attendance, Conduct | 6.6 and 6.1 to at most 5 each | 52 of 52 | 5 of 6 red; the sixth broke a line that did nothing, now removed |
-| C5 Live Challenge | form 4.5 to at most 4.2; lobby, round, results and end were seldom seen before and fitted already but for small buttons and cut names | 59 of 59 | 3 of 3 red |
-| C6 TEAMS, linked | the lists already fitted; buttons were 32px; TEAMS's own table now shows two whole lessons beside the names | 35 of 35 | 3 of 3 red |
-| C7 Setup, Families | Accounts 43.3 to at most 35.5; Schedule's courses no longer slide | 85 of 85 | 4 of 4 red (one by stopping the check, not by a named line) |
-
-- **Off:** the end tree's whole build is the launch line's, byte for byte (built at C1, C2 and C7; not at C3 to C6). First load 0 / 0 / 0.
-- **On, at 601, 768 and 1366:** every page the same picture off and on, **but one: Schedule at 601.** 56 of 1,154,521 pixels differ, by at most 2 shades in 255. Every element's place, size, colour and letter is the same. With the sheet kept from arriving, the pictures are the same, so the sheet's arrival causes it, though none of its rules applies there. Two pictures with the switch off also differ from each other by as much. Sync at 1366 comes out as either of two pictures, one shade apart, off and on alike.
-- **Ledger** 0 in one step from `afc3f8d44` at each piece; **lint** exit 0 at each.
-- **One red not explained for certain:** Failure notices at 360 once did not say the same words as on a laptop. It did in every later run. The page has a "Loading" line, the likely cause; the check now waits up to ten seconds and prints what differs.
-- **Left as they are:** the bell times' table (W7), Google Classroom (buttons 35 to 37px; it carries no name a sheet can hold to), Math Tools, Path Simulator, Demo.
-- **Not seen:** a linked class in Outlook with its forecast, "Extensions to decide", families' history with entries, a game against a real server, any engine but Chromium, a real phone.
-
-## C7 cut again; the end tree is `6757cbdc9c67`
-
-- **C7 is `ae06942a2a35`; `65c14638bec1` is withdrawn.** A sheet stays once it is fetched, and Setup's then changed To review, Class grid, Sync and Files by a few pixels. Its rules are now tied to Class settings.
-- **A new check, `teacherPhoneStaysPutJourneys.mjs`:** all 33 pages of the new teacher view, lane A's and B's too, measured alone and after every other page in one visit: the same, 35 of 35. It was red on the withdrawn cut.
-- **All seven page checks again on the end tree:** 31, 61, 23, 52, 59, 35 and 85, all pass. **Off,** the end tree's build is the launch line's, byte for byte. **Ledger** 0, **lint** 0.
-- **The other TEAMS tabs at 601, 768 and 1366:** compared with no class linked; the same off and on.
+- **Off:** each of the seven trees was built, and each is the launch line's build byte for byte. **First load** 133,820 / 628,908 / 758,421, change 0 / 0 / 0. **Ledger** 0 and **lint** 0 at each.
+- **On, at 601, 768 and 1366:** the same pictures off and on. Files, Attendance, Conduct and the Live room were compared again on the new cuts; the others on the cuts before, whose stylesheets have not changed since (C7's rules for Class settings excepted, compared again). Schedule at 601 and Sync at 1366: see the README; Sync comes out as either of two pictures one shade apart, off and on alike.
+- **Breaks by hand:** 36 on these cuts and the ones before, all red but two: one broke a line that did nothing, now removed; one showed a missing case (a long name), now in the check and red.
+- **LC5's fix:** 12 findings before, none after, at 390, 360 and 700 wide; at 768 and 1366 the same pictures; 3 breaks, 3 red; near tests 73 of 73; ledger 0; first load 0 / 0 / 0. It adds two lines of style to files the new view and TEAMS fetch after opening.
+- **One red not explained for certain:** Failure notices at 360 once did not say the same words as on a laptop, and did in every later run. It was probably still loading; the check now waits up to ten seconds.
+- **Left as they are:** the bell times' table (W7), Google Classroom, Math Tools, Path Simulator, Demo.
+- **Not seen:** a raised hand, a lesson taught live, a student with supports or a review signal, Outlook with its forecast, "Extensions to decide", a game against a real server, any engine but Chromium, a real phone.
+- **Not run:** CI's other browser jobs, the emulator suites, both whole suites on LC5's tree.

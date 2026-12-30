@@ -1,6 +1,6 @@
-From d81be1fee584cf153fbc019e2d535585ae83101a Mon Sep 17 00:00:00 2001
+From cc8b379ae5bbb997ad9e20b3e48995ba1ddad012 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 20:35:54 +0000
+Date: Wed, 30 Dec 2026 22:46:34 +0000
 Subject: [PATCH] Teacher pages on a phone, lane C piece 3: the Class page
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
@@ -17,13 +17,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
-index 2ba14af3e747546ca724813986000ee778901580..fe70957753c584092b4c521d4c4f9fc41c85fff9 100644
+index 16a4a95db458ef8c3c582d2d46d096fc2e456251..3ad61ea733e636329f0f1091462c0186dedeb643 100644
 --- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
 +++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
-@@ -9,3 +9,7 @@ By a stylesheet alone, fetched when TEAMS opens. A lesson's lines take the whole
- ## The Live room
+@@ -6,3 +6,7 @@ Lane `claude/lane-t08c-teacher-phone-live`. Every hunk is box **b**: behind `TEA
+ ## Files (CSV)
  
- By a stylesheet alone, fetched when the room opens (`next/NewTeacherHome.jsx`: the room is on Home's tab, which `phoneLayouts.js` may not name). The class comes first and the lesson controls stand under it; a student's points and "Ask to Present" share one line. Where the browser knows `reading-flow`, the keyboard and a screen reader follow the new order too. Held by `tests/platform/teacherPhoneLiveRoom.test.mjs` and `tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs`.
+ By a stylesheet alone, fetched when TEAMS opens. A lesson's lines take the whole width, its mark and its buttons share one line, the classes and the counts are each one row that slides, and the bar that exports what is ticked stands above the places at the foot. No word, box or button is added or taken away. Held by `tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs`. With a lesson ticked, what the keyboard reaches stops above the bar. `chosenInSight.js` slides a row of classes to the chosen one when it is first drawn and when the choice changes, and never otherwise (`tests/platform/teacherPhoneChosenInSight.test.mjs`).
 +
 +## The Class page
 +
@@ -38,13 +38,13 @@ index 0000000000000000000000000000000000000000..1190ee4ed1ffa98021438a79385ce5ca
 +{"key":"636bfe7a41d83bba","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: The Class page's phone layout: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
-index 69f77b2724c1dbd46024563f55dfa221b96b49c8..65e7c224999001ef52c9bbd2c0334a4be060b35e 100644
+index 795d92c79d60fd06accaac531d2716ffc2ca2447..869e115853f1b41426835013887dc35948c76027 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"b095c410e82c491c","at":"+1,16 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
-+{"key":"797550e4f98333e3","at":"+1,17 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
+-{"key":"64ffb51c4779d717","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
++{"key":"2fe4c13b1ba756c3","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
  ]
 diff --git a/src/components/teacher/phone/classPagePhone.css b/src/components/teacher/phone/classPagePhone.css
 new file mode 100644
@@ -73,13 +73,13 @@ index 0000000000000000000000000000000000000000..3476d27eea90e133ff714ad0d4148d12
 +  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) > h3:last-of-type + div > div > button { flex: 0 0 auto; margin-left: auto; text-align: center; }
 +}
 diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
-index 4071794b8355ff4f13850d3e7557d7275dc0ec85..5371e91ea49da61be3b562ed56dc2ec82134a260 100644
+index 1570921c837f64b92f8a7e534d6ff50bf7fa80e9..bba19dc00402068e82d4562ff1175b3aed17de2d 100644
 --- a/src/platform/teacher/phone/phoneLayouts.js
 +++ b/src/platform/teacher/phone/phoneLayouts.js
-@@ -10,6 +10,7 @@ export const PHONE_LAYOUTS = {
+@@ -13,6 +13,7 @@ export const PHONE_LAYOUTS = {
    standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
    exams: () => import('../../../components/teacher/phone/testsPhone.css'),
-   gradeTransfer: () => import('../../../components/teacher/phone/filesPhone.css'),
+   gradeTransfer: () => withChosenInSight([import('../../../components/teacher/phone/filesPhone.css')]),
 +  classesWorkspace: () => import('../../../components/teacher/phone/classPagePhone.css'),
  };
  

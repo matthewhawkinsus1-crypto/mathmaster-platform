@@ -1,6 +1,6 @@
-From c9347775a3e1be7a682b62188a93db47838a2b2e Mon Sep 17 00:00:00 2001
+From 0c4cf12366fb77068bc2de1cef1eaa05c00a2091 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:03:16 +0000
+Date: Wed, 30 Dec 2026 22:47:27 +0000
 Subject: [PATCH] Teacher pages on a phone, lane C piece 6: the TEAMS tabs with
  a linked class
 
@@ -18,10 +18,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
-index 4e080531f897dd5314dc834bd3df79cabcf3a707..fc0cb7fd34cc1a98bdf7f8ef2f7f0ae851fe08f0 100644
+index c6e14acff41c481312a87bc8e6b7457db5c75707..58fc12b0216d1197f0c194b51836a40e26ac0ad1 100644
 --- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
 +++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
-@@ -21,3 +21,7 @@ By a stylesheet each. Attendance: the name and "Reason and earlier marks" share
+@@ -18,3 +18,7 @@ By a stylesheet each. Attendance: a student's marks stand beside the name, "Reas
  ## Live Challenge, the teacher's side
  
  By a stylesheet alone: in the form a short choice stands beside its name; in the lobby, a round and its results every button is a thumb's size and a student's name is never cut short. The projector is not touched. Held by `tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs`.
@@ -39,13 +39,13 @@ index 0000000000000000000000000000000000000000..e269fdbee39bea1339ab66095025c0c1
 +{"key":"9ba15195b11eda61","at":"+1,16 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of the other TEAMS tabs: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
-index 50472cda4618d1cbf6f2abd200c93ec94f562016..fcefdb53a3c07ec2a554c579367724ae37b94c37 100644
+index 292a01a35127b8ee6389a7114af1ebbb840606bf..4dfe17015abcd44d5ade3e242b86125ebe40be91 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"8f25bace4de05912","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
-+{"key":"58c22c7949f70322","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
+-{"key":"d5ce4f936dd645c2","at":"+1,23 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
++{"key":"77f568009475120c","at":"+1,23 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
  ]
 diff --git a/src/components/teacher/phone/teamsPhone.css b/src/components/teacher/phone/teamsPhone.css
 new file mode 100644
@@ -70,18 +70,18 @@ index 0000000000000000000000000000000000000000..1de2ee68ab002db625804b4ae66a8c58
 +  html[data-teacher-view='new'] .mm-dashboard-content [aria-labelledby='grade-transfer-heading'] .tw-teams-grid :is(thead th:first-child, tbody th) { min-width: calc(92 * var(--mm-px)); max-width: 40vw; }
 +}
 diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
-index 51fdc265345810410eb115c14fffb32622d00546..ef7662d3db50f72685d97c14270dd61bd4179c7d 100644
+index 678e7a187bab6644ab18c1a101bc059fb6b79733..26bc3a7027d9a2c5aeb25e18c2312f4811e89f81 100644
 --- a/src/platform/teacher/phone/phoneLayouts.js
 +++ b/src/platform/teacher/phone/phoneLayouts.js
-@@ -9,7 +9,7 @@ export const PHONE_LAYOUTS = {
+@@ -12,7 +12,7 @@ export const PHONE_LAYOUTS = {
    students: () => import('../../../components/teacher/phone/studentsPhone.css'),
    standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
    exams: () => import('../../../components/teacher/phone/testsPhone.css'),
--  gradeTransfer: () => import('../../../components/teacher/phone/filesPhone.css'),
-+  gradeTransfer: () => Promise.all([import('../../../components/teacher/phone/filesPhone.css'), import('../../../components/teacher/phone/teamsPhone.css')]),
+-  gradeTransfer: () => withChosenInSight([import('../../../components/teacher/phone/filesPhone.css')]),
++  gradeTransfer: () => withChosenInSight([import('../../../components/teacher/phone/filesPhone.css'), import('../../../components/teacher/phone/teamsPhone.css')]),
    classesWorkspace: () => import('../../../components/teacher/phone/classPagePhone.css'),
    attendanceHistory: () => import('../../../components/teacher/phone/attendancePhone.css'),
-   discipline: () => import('../../../components/teacher/phone/conductPhone.css'),
+   discipline: () => withChosenInSight([import('../../../components/teacher/phone/conductPhone.css')]),
 diff --git a/tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..31f30a78e74350c1cf687c068ca01e97b36f645b
