@@ -4,6 +4,27 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 30 December 2026, 11:22 UTC: the demo line on the launch line, my part (1 to 6, 15, 16): TAKE
+
+`claude/track-demo` at `115431802`, `slice-patches/track-demo-on-launch-line/`. 7 to 14, 17 and 18 are audit two's; I only built on them.
+
+**What moved, read:**
+
+- **1 `abec8afe04b1`:** its test helper now loads the menus with `SCREENS_FOLLOW_DISTRICT`, the launch line's own switch for a district's missing tools, in place of the one that is no longer there. **3 `20db2c51014c`:** the test on that asks more than before: exactly the two tabs that need a tool leave the menu, and Demo Experience is still second. Two breaks of mine (Demo Experience not moved, the tools not hidden) are each red. One comment in the menu's file; its ledger records made again.
+- **2 `4e5113e7d1aa`, 4 `5f1c7644bbc8`, 5 `65a7bdd32471`:** the same added and removed lines as I took, at new places. 6, 15 and 16 are the same files. The four in `first-step-end/` have the same lines as their namesakes.
+
+**Trees:** both bases built here from `af75ff2df5c7` and its trial list, `6b749e4c8a91` and `eb7a89040faf`, then all eighteen on each: all 36 trees are the README's, ends `65ccb558d583` and `bdfa8dcedba4`; ledger from `9c9f13f819e7` 0 after every one.
+
+**The risk I looked for:** the student's guide draws the new student view's own screens, and the launch line's 34 to 45 have changed those. It still works: 1c's check 117 of 117 and 1a's walk 60 of 60 on `65ccb558d583`, sealed rig ("proved"); I saw Home and the question; and pressing 34 controls on Home, Assignments, Grades and the question on a laptop writes, reads, calls and keeps nothing.
+
+**Ran on `65ccb558d583`:** 341 test files, those that read the source folders and those that name what the demo changes: 3,512 of 3,512. First load, measured here: off nothing on all three pages. On, both switches: +277 on student Home and +352 on teacher Home, where it was +2,018 and +2,062: track 4's splitting has made the demo cheap. The owner's yes to the bytes on is still to be asked with these numbers.
+
+**For whoever joins it with track 3's re-cut** (tried on `10c7bb5e70b1`): 1 stops at the switches' table, 2 and 5 at `vite.config.js`, 3 at one ledger record. Neighbouring lines all; no screen's code meets.
+
+**To do later, not before landing:** the guide shows the new Home and then today's Grades. The launch line now has the new view's own Grades (`StudentGradesNext.jsx`); when that view is the one students have, the guide should show it, or a client sees two looks in one minute. And "Literal Equations" stays over the question until track 3 is in.
+
+**Not run by me:** the whole unit suite (running with the lane), CI's browser jobs, any browser on the first step's end.
+
 ### 30 December 2026, 10:49 UTC: 20c, 21 to 28 and row 50 on track 3's re-cut line: TAKE, all of them
 
 `claude/lane-polish-student-screens` at `802588b014`, `slice-patches/student-screens/on-launch-line-recut/`. The owner's yes is on each: S6, S8, S4, N54 and Q710.
