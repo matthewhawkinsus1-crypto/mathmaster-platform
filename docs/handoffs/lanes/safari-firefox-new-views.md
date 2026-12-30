@@ -4,6 +4,12 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 19:51 UTC: fault 7, Grab the Graph's grid moves under the hand
+
+Found by the Firefox half in Firefox 155 in CI's fonts, 3 runs of 3; it takes back its earlier "80 of 80", which was in another font. While a handle is held the equation above takes a second line, the grid goes down (8 px at 1366, 23 at 375), and a drag to (2, −3) lands on (2, −2.5). Chromium: 2 px at 1024. **Worst of the list, but the switch is off:** nobody meets it, and it should not be turned on before the cure. Patch `7-`, tree `87ed8c1fadaa` alone on the trial list, ledger 0, built site the same. Its browser check waits for CI's jobs here to end; the Firefox half has it too.
+
+CI's student-runtime job on the six patches: PASS (998 s).
+
 ## 2026-12-30, 19:28 UTC: the launch list's own browser checks, run again with nothing imitated
 
 Of the twelve red under the imitated habits, on the walk tree `223c3cfe13e9`, Chromium:

@@ -1,0 +1,125 @@
+diff --git a/docs/plans/switch-ledger/notes/grab-the-graph-still-grid.md b/docs/plans/switch-ledger/notes/grab-the-graph-still-grid.md
+new file mode 100644
+index 000000000..d63612ee7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grab-the-graph-still-grid.md
+@@ -0,0 +1 @@
++Grab the Graph, behind GRAB_THE_GRAPH, off. The equation above the grid took a second line while a handle was held, and the grid moved from under the hand: in Firefox 155 a drag landed half a step off. Its place now always has room for two lines, as tall as the boxes beside it.
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+index 9cce66058..27eea7ba2 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"829b43cc9a1d5970","at":"+1,313 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation, the a, h and k boxes, the message after Submit and the hints. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, the base and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold. A typed fraction is kept and read as one (2/3 no longer becomes 23, 1/2 no longer 0)."}
++{"key":"829b43cc9a1d5970","at":"+1,313 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation, the a, h and k boxes, the message after Submit and the hints. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, the base and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold. A typed fraction is kept and read as one (2/3 no longer becomes 23, 1/2 no longer 0)."},
++{"key":"b0bf2e82d226915c","at":"+247,4","box":"b","what":"Behind GRAB_THE_GRAPH, off: the equation's place always has room for two lines, so a longer equation no longer moves the grid while a handle is held. In no built file."}
+ ]
+diff --git a/src/tools/transformations/grab/GrabTheGraph.jsx b/src/tools/transformations/grab/GrabTheGraph.jsx
+index 88cdaea39..4afc01013 100644
+--- a/src/tools/transformations/grab/GrabTheGraph.jsx
++++ b/src/tools/transformations/grab/GrabTheGraph.jsx
+@@ -244,7 +244,10 @@ export default function GrabTheGraph({ values, setters, target, bounds, onCheck,
+         Drag the <strong>vertex</strong> or an <strong>arm</strong> onto the target, or type in the boxes.
+       </p>
+       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px 12px', marginBottom: 8 }}>
+-        <div data-grab-equation="" aria-hidden="true" style={{ margin: 0, flex: '1 1 200px', textAlign: 'center', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-strong)', fontVariantNumeric: 'tabular-nums' }}>{equationText(shown)}</div>
++        {/* Room for two lines always, as tall as a box beside it: a held handle
++            makes the equation longer, and a second line that came then moved
++            the grid from under the hand. */}
++        <div data-grab-equation="" aria-hidden="true" style={{ margin: 0, flex: '1 1 200px', display: 'grid', alignContent: 'center', minHeight: 'calc(44 * var(--mm-px))', lineHeight: 1.1, textAlign: 'center', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-strong)', fontVariantNumeric: 'tabular-nums' }}>{equationText(shown)}</div>
+         {/* a has the wider box: 1/3 is 0.3333 in it. */}
+         <div style={{ display: 'flex', flex: '1 1 290px', gap: 10 }}>
+           {['a', 'h', 'k'].map((key) => (
+diff --git a/tests/browser/grabTheGraph.mjs b/tests/browser/grabTheGraph.mjs
+index e9b01f591..71a7380b0 100644
+--- a/tests/browser/grabTheGraph.mjs
++++ b/tests/browser/grabTheGraph.mjs
+@@ -1,7 +1,7 @@
+ /*
+  * GRAB THE GRAPH, BY MOUSE AND BY KEYBOARD ALONE, AT 1366x768.
+  *
+- *   node tests/browser/grabTheGraph.mjs [--shots=<dir>]
++ *   node tests/browser/grabTheGraph.mjs [--shots=<dir>] [--only=<scene>]
+  *
+  * The switch ships off, so this starts its own two servers with it on, for
+  * this test only, and stops them at the end:
+@@ -16,6 +16,8 @@
+  *   keyboard   from the boxes to Submit with no pointer: a drawn focus ring,
+  *              arrows on both handles, the equation said once it settles
+  *   stillPage  an arrow key on a handle does not scroll the page
++ *   stillGrid  no equation, short or long, moves the grid from under a hand,
++ *              at eleven widths, in this font and in wider letters
+  *   typing     the boxes move the handles, and what is sent is, character for
+  *              character, what dragging to the same graph sends
+  *   reload     the graph comes back where it was left
+@@ -392,6 +394,29 @@ const elsewhere = async () => {
+   }
+ };
+ 
++const stillGrid = async () => {
++  const VALUES = [['1', '0', '0'], ['1', '1', '0'], ['1', '1', '-2'], ['0.5', '1', '-2'], ['0.3333', '1', '-2'], ['0.3333', '0.5', '-2'], ['-0.3333', '-7.5', '-7.5']];
++  const page = await open();
++  for (const letters of ['0', '0.05em', '0.1em']) {
++    await page.addStyleTag({ content: `[data-grab-equation] { letter-spacing: ${letters} }` });
++    for (const width of [1366, 1280, 1024, 900, 768, 430, 412, 390, 375, 360, 320]) {
++      await page.setViewportSize({ width, height: 768 });
++      const tops = [];
++      for (const values of VALUES) {
++        for (const [index, value] of values.entries()) await page.locator('[data-grab-the-graph] input').nth(index).fill(value);
++        await page.waitForTimeout(120);
++        tops.push(await page.evaluate(() => {
++          const paper = document.querySelector('[data-grab-the-graph] [data-mm-plane-part="paper"]').getBoundingClientRect();
++          return Math.round((paper.top - document.querySelector('[data-grab-the-graph]').getBoundingClientRect().top) * 10) / 10;
++        }));
++      }
++      const moved = Math.max(...tops) - Math.min(...tops);
++      check(moved < 0.2, `still grid: ${width} wide, letters ${letters} wider`, `${moved.toFixed(1)}px`);
++    }
++  }
++  await page.context().close();
++};
++
+ const inTheApp = async () => {
+   const context = await newSchoolContext(browser, CHROMEBOOK);
+   const page = await context.newPage();
+@@ -442,9 +467,11 @@ const inTheApp = async () => {
+   await context.close();
+ };
+ 
+-const scenes = { mouse, feedback, keyboard, stillPage, typing, units, looks, touch, workView, elsewhere, app: inTheApp };
++const scenes = { mouse, feedback, keyboard, stillPage, stillGrid, typing, units, looks, touch, workView, elsewhere, app: inTheApp };
++const ONLY = process.argv.find((arg) => arg.startsWith('--only='))?.slice('--only='.length) || null;
++if (ONLY && !scenes[ONLY]) throw new Error(`no scene is called ${ONLY}`);
+ // Side by side, each in its own browser context.
+-await Promise.all(Object.entries(scenes).map(([name, scene]) => scene().catch((error) => check(false, `${name} ran to its end`, error.message.split('\n')[0]))));
++await Promise.all(Object.entries(scenes).filter(([name]) => !ONLY || name === ONLY).map(([name, scene]) => scene().catch((error) => check(false, `${name} ran to its end`, error.message.split('\n')[0]))));
+ await browser.close();
+ console.log(failures.length ? `\n${failures.length} FAILED` : '\nAll Grab the Graph checks passed.');
+ process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/grabTheGraphStillGrid.test.mjs b/tests/platform/grabTheGraphStillGrid.test.mjs
+new file mode 100644
+index 000000000..48f141b26
+--- /dev/null
++++ b/tests/platform/grabTheGraphStillGrid.test.mjs
+@@ -0,0 +1,20 @@
++// THE GRID DOES NOT MOVE FROM UNDER THE HAND WHILE A HANDLE IS HELD (Grab the Graph, behind GRAB_THE_GRAPH).
++//
++// The equation above it grows as the graph changes ("y = |x − 1|" to "y = (1/3)|x − 0.5| − 2"), and took a second line
++// where the letters were wide enough: the grid went down, and the drag landed half a step off. So its place always has
++// room for two lines, and with the boxes beside it is no taller than they are. In a browser, at eleven widths:
++// tests/browser/grabTheGraph.mjs, stillGrid.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++const source = fs.readFileSync(new URL('../../src/tools/transformations/grab/GrabTheGraph.jsx', import.meta.url), 'utf8');
++const [style] = source.match(/data-grab-equation=""[^\n]*/);
++const size = (name) => Number(style.match(new RegExp(`${name}: 'calc\\((\\d+) \\* var\\(--mm-px\\)\\)'`))?.[1]);
++
++test('the equation has room for two lines from the start, and is no taller than the boxes beside it', () => {
++  const line = Number(style.match(/lineHeight: ([\d.]+)/)?.[1]) * size('fontSize');
++  assert.ok(line >= 20, `a line of ${line}px`);
++  assert.ok(size('minHeight') >= 2 * line - 1e-9, `${size('minHeight')}px for two lines of ${line}px`);
++  assert.equal(size('minHeight'), Number(source.match(/<input[^\n]*minHeight: (\d+)/)[1]), 'one line beside the boxes keeps today\'s height');
++});
