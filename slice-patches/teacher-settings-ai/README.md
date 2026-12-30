@@ -11,9 +11,11 @@ Steps 1 to 5 (the list, the page, the save, the record, Undo) were already built
 | `03-NAMES-IN-DOUBT-AND-THE-LOG` | `48ad734c98cb47f2038501ccb77ac090e7c6697f85b322a956b7f626075de11b` | after 01, or after 02 | either "after" above | `5883b339c1b0` on 01, `f5df25aafb74` on 02 |
 
 | `04-THE-PROOF-AND-ONEIL` | `a8b6eb68af0e7d09d5bafd9545057fbd0981267b0a8c43dad2e224e53cf8d2d3` | after 03 | either "after" above | `dfcaf1ec6af9` on 01 and 03 |
-| `05-LEDGER-JOINED-RECORD` | `26747fc00e7531707943e5d1406e6e85091bff20c6183df584eda6c37fd8928f` | after 04, on the launch line since it took main (`694dccb8007f`, after 53f) | `79143894591f` | `077f1bc5c4d0` |
+| `06-THE-PROOF-MENDED` | `23bb1f1c2aa78fde9e6b2f22f4fe9a0af20cf529b17cb30b025775dd6824a0a9` | after 04 | | `2a02602dff4d` on 01, 03 and 04 |
 
-**On the launch line: 02, 03, 04, 05.** 05 is records only: two import lines that touch there are now one record. 04 is the script that proves a real answer, and a name typed without its apostrophe ("oneil"). The server asks the AI just as before, from one place that the script uses too.
+**On the launch line** 02 and 03 are placed, as 53g and 53h, with that lane's own ledger record 53i (`745464a64f62`). **What is left to place, after 53i: 04, then 06**; trees `16c62f90fc0e`, `73740e7f840e`; ledger from main `23f5bdcca` 0; 54 to 61 go on after them with no clash. This lane's own ledger record, 05, is taken back: 53i does its work.
+
+04 is the script that proves a real answer, and a name typed without its apostrophe ("oneil"). The server asks the AI just as before, from one place that the script uses too. 06 changes the script, its test and its page only, for what audit ten found: some students and their plan may be refused for either reason; a guess that MathMaster had to turn into a question is not marked right; and a person types SEND before anything goes.
 
 Take **one of 01 and 02, then 03**. 03 is the two things audit ten found owed on 01 and 02: in doubt a word is a student's name and nothing is sent, and a test that nothing a teacher typed is logged. The added and removed lines are the same but for one: the count of server functions is 261 in the first and 262 in the second, where the joined set adds one too. **Git joins that line without a conflict and gets it wrong**, so do not merge 01 onto the joined set.
 
@@ -56,7 +58,7 @@ Pictures: `laptop-now-and-new.png`, `phone-now-and-new.png`, `phone-what-changed
 
 ## Where it goes on the launch line
 
-The second step, off: **02, 03, 04, 05, as they are.** Tried on the line at `694dccb8007f`, after 53f: no clash; trees `6b02f5f7b192`, `a815fd9bf411`, `79143894591f`, `077f1bc5c4d0`. The switch ledger, now counted from main `23f5bdcca`, is 0 there, and 0 again with 54 to 61 on top, which go on with no clash.
+The second step, off, as said above.
 
 **The three graded notes settings** (notes lane, 08 to 11) reach the AI with no more work: with those patches on too, it is offered `gradedNotesMost`, `gradedNotesUnfinished` and `gradedNotesNextLesson`, and shows Now and New for each. "Full credit when a student's plan fills in the notes" is not a setting, so the AI can never reach it.
 
@@ -71,6 +73,7 @@ What a real answer needs: `A-REAL-ANSWER.md`. How the owner runs it: `THE-ONE-PA
 - Tests near it: patch 01, 472 files, 4,588 of 4,589 passed. The one was a rule this broke (ask the roster module for a class's students); cured, and its file and the 792 tests nearest it then passed. Patch 02, on the joined set, after the cure: 3,140 of 3,140.
 - Patch 03: 7 planted faults, all red, the audit's own among them; the tests nearest it and the document tests, 2,608 on 01 and 2,657 on 02, 0 failed; ledger and lint 0 on both; the walk in the browser and the 3 real-database tests again.
 - Patch 04: 13 planted faults, all red; near tests 799 on 01, and 2,714 on the launch line's second step, 0 failed; lint 0. The script was run without `--send` only. With `--send` it has run only against a stand-in, never with a key.
+- Patch 06: 5 planted faults, all red; 2,715 near tests on the launch line's second step, 0 failed.
 - Every server call against another district and another teacher, over the real database (`test:callable-isolation:emulator`): 5 of 5.
 
 **Not checked:** a real answer from the AI. No provider was called. Whole suites were not run; nobody asked for them. What can still be sent: a misspelled name, a nickname, a name not on the roster, and a needed word typed small for a student ("give day nine days").
