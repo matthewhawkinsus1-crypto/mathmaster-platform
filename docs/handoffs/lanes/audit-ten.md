@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| 53k-Grades-query-check-lists-53gs-call (`232ce06dcce9`), on step 2's end | **TAKE** | One line in a test's list. The call it lists was read, and may stand. |
 | Teacher settings, the one paste, third cut (`8bfdef4ee795`), copy `c4de9e2b990a` | **TAKE** | Done as asked. It replaces `d805b17e9938` and `06f9cdfd88c8`, which are not to be run. |
 | Teacher settings, `06` the proof mended (`23bb1f1c2aa7`), trees `2a02602dff4d` and, on the line `745464a64f62`, `73740e7f840e` | **TAKE** | Both unfair marks are cured. Nothing owed. `05` is taken back. |
 | Teacher settings, the one paste, second cut (`06f9cdfd88c8`), copy `c4de9e2b990a` | **TAKE WITH CHANGES, before the owner runs it** | One thing left: a key pasted at the wrong moment still shows. |
@@ -1511,6 +1512,23 @@ At `2646b5c1f022` and `d74c76630825`. Made-up key, stand-in for the AI, network 
 **One thing to know:** the change that made the boxes text boxes (57h on the launch list) needs this patch in the same release. Without it `unansweredChoiceGates` fails in the workflows; I saw it fail.
 
 **Not run:** `captureToolResponses`; the lane says it fails on the same four tools without this set, and the workflows run it for two others only.
+
+## One line in the grades query check (30 December): TAKE
+
+`53k`, `232ce06dcce9`. `gradesIndexExemptions` keeps an exact list of the calls that may find a class's students through the shared filter. Teacher settings AI 02 (53g) added such a call and not its line. **I missed this when I took 02:** I ran the tests that name its files, and this one reads every file without naming them.
+
+**May the call read those names? Yes.**
+
+- **Whose:** the classes whose teacher of record is the caller, still going, in the caller's district. The class ids come from that search, never from the request.
+- **What:** first, last and display name, and nothing else of the record.
+- **Why:** to refuse words that hold a student's name before anything is sent, and to send "Class 2" in place of a class name that holds one. The names are not sent, stored or logged.
+- **When:** after the teacher check, the district's AI setting and the switch, which is off.
+
+**The line loosens nothing.** 15 fail without it, 27 of 27 pass with it. With it in place, three faults in that file are red: another field, one more clause, a second call. Ledger from `23f5bdcca` 0; test names removed 0.
+
+**Polish:** the day's limit is read after the names. Reading it first would spare a teacher at the limit those reads.
+
+**Not run:** the whole suite (the lane's).
 
 ## Recovery reads the setting after refusing (30 December): TAKE
 
