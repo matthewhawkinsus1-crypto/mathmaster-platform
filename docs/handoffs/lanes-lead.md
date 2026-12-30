@@ -143,6 +143,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 04:50 UTC, 30 December 2026: hourly sweep; track 3's step 2 has its audit words; two more questions for the owner
+
+- Read: main still `7ee7fe4b1ead` (R5's release under way on your side). The integrator's branch is at `1b4b9812f865` (Q701's bytes corrected to 0 / 0 / 0; R5 release has the owner's yes). `claude/lane-after-release-set` still `c24eba13a39c`. Nothing addressed to me; my questions stand.
+- All 43 lanes polled one by one: none failed; none stopped on a permission prompt. 3 working, 14 waiting, 22 done, 4 awaiting a read. Newly waiting: audit three, on the two owner questions below.
+- TRACK 3, STEP 2 (`claude/lane-polish-fixes-assignments-library` at `d88a7b1a09`, `slice-patches/track-sleek-look-step-2/`, on the line's website end `2d06479e6cf5`; row 73 is not disturbed). Audit three built each tree itself, ledger 0, drove them in both teacher views; near tests 259, 0 fail:
+  - 01-LIBRARY-OPENS-ITS-LESSON `09f7502387e7207f458e63c10d8d59dde041d5f8a766a6b680dfa4ce3b4ae053`, tree `1e6170b18aa5`: CONFIRMED (owner's yes O49).
+  - 02-MOVE-TO-FOLDER-SAYS-IF-IT-FAILED `fd48af3b816f1f11847013ce86c45446e207c335d47007ecfb5ada29f0dd4dcc`, tree `5f4bb540c558`: CONFIRMED, TAKE once the owner says yes.
+  - 03-PLANE-SPACE-NAMED-IN-CASE-REVIEW `5082ee7fe7cb3b29c876351dd36edb2fcea35f6ce2d6696e2e961f0c4234ae69`, tree `e06f76b83a45`: CONFIRMED.
+  - 04-LIBRARY-FOLDER-SAID `cf2b11dbcb7ee2c5d0147c05ca3c004b3cc1f30948c619892ccb5d4d8cb5ae5a`, tree `dabaf7734011`: TAKE.
+  - Owed: the lane's whole suite and browser jobs on the step's end. None has a switch.
+- FOR THE OWNER, asked in my chat: **MF1** "When a lesson cannot be moved to a folder, may the app say 'The lesson was not moved. Something went wrong on our side. Try again in a moment.'? Today it says nothing." **MF2** "May student Home be 1 byte and teacher Home 2 bytes heavier for these four?" The lane, the audit and I recommend yes to both.
+- Still unanswered in my chat: X6; N1; 21 to 28; N54; N96; N97.
+
 ## 04:37 UTC, 30 December 2026: track 1b, the shifted-clock comparison is in: no red comes from 07B or 07C
 
 - Lane 1b, whole suite on `6a5a6604a05f` with the clock shifted to 23:50 UTC 29 Dec: 27,506 pass, 20 fail, 2 skipped, in SEVEN files (not five as first said), none a file the lane changes. The tests that failed for lane 1c at that hour pass in it.
