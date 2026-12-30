@@ -4,7 +4,7 @@
 
 - **Base:** `225bf1b91d` with its trial 02 to 60, then track 13's 01 to 10 as pushed at `69a312daad`: `8b8b101641a3`. End tree `b85bfb7d2712`.
 - **Count:** 386 questions, as the brief says; 366 have an example, 20 are left out. 296 examples. The Honors copies are mostly harder questions, so an example is shared by skill, not question by question.
-- **Waiting for:** the first lane's new end, on which the eight are stated again; the auditor's word on these sums; the whole suite and the walk, both running.
+- **Waiting for:** the first lane's new end, on which the eight are stated again; the auditor's word on these sums; the whole suite, running; the walk is held until the first lane's new 06.
 - **Owner questions:** none.
 - **The owner's answer ME1,** as the lanes lead passed it on: written examples wait for their audit, the owner's own yes and a Spanish-speaking teacher's read.
 

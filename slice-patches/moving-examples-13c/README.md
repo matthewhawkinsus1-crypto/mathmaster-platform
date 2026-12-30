@@ -39,6 +39,6 @@
 - **Switch off: the built site is the base's, byte for byte,** 746 files. The build's own time and commit stamps were held the same for both.
 - Every step drawn at a phone's width on the sealed rig (`946e22f43098`, "proved"): nothing wider than its frame.
 - Every example compared with every question of its lesson over 90 made-up assignments, exit tickets and warm-ups too, by a matcher of my own that reads roots, fractions and powers; and every question that asks for words read by eye beside its example. For a few questions a few made-up students find no example safe for them, and see today's instead, as the player is meant to do.
-- **Running:** the whole unit suite with `tests/tools`, then the walk with movement at both sizes, my own and the first lane's new one. On the cut before (`609cf45c89a0`, seven lessons) the walk passed: 252 examples played to the end on a laptop and on a phone.
+- **Running:** the whole unit suite with `tests/tools`. **Held until the first lane's new 06, as the lanes lead asks:** the walk with movement at both sizes, my own and the first lane's new one. On the cut before (`609cf45c89a0`, seven lessons) the walk passed: 252 examples played to the end on a laptop and on a phone.
 - **Not run:** Safari, Firefox, the other browser jobs, the emulator suites, the launch line's posted end. No Spanish-speaking teacher has read the Spanish.
 - **Withdrawn:** the sums pushed at `b932816ef`, `026d7d8bd` and `695435d97`.
