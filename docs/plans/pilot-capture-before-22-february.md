@@ -21,9 +21,9 @@ Minutes on assignments are recorded today for every student. The other five need
 
 ## Your decisions
 
-1. **Minutes on My Math Path: turn it on?** You approved building it on 11 December; the January page left it off with no date. Recommended: yes, in the first functions release after 8 January.
+1. **Minutes on My Math Path: turn it on?** You approved building it on 11 December; the January page left it off with no date. Recommended: yes, in the pilots' records release (Q782).
 2. **A record of which days a student opened MathMaster: yes or no?** You said no on 11 December. Recommended: yes to the day only, with no time of day. Section 3 gives both sides.
-3. **The pilot report before 22 February: yes or no?** Recommended: yes, released alone, as you decided (decision 67).
+3. **The pilot report before 22 February.** You said yes to a release for the pilots' records (Q782). The report's own part should still go alone, as you decided (decision 67). See "The pilots' records release" at the end.
 4. **The start check: who writes the questions, and for which courses?** This is the item most likely to be late.
 5. **Keep every answer a student gives, not only the last one?** It is on main behind its own switch, and is not one of your six. See "One more thing that is lost each day".
 
@@ -113,14 +113,25 @@ The design asked for two options, which you approved (decision 17): keep the che
 
 So the start check can be given in week 1 and left unreleased until the end check is done. This is from reading the code; the rehearsal below must prove it on a made-up class.
 
-**What to watch:**
+**Can each teacher give it to their own classes and keep it out of the gradebook? Yes today, if the teacher follows these steps.** Nothing in the platform enforces them.
 
-- **One press of Release undoes it.** It writes the grade, and it opens the answers once every student has sat the check. Tell each pilot teacher in writing.
-- Set the check's Review to "not required". A required Review becomes a grade of its own in TEAMS (`src/platform/grading/testCycleReviewGrade.js:39-44`).
-- When both checks are finally released, their grades do reach the gradebook. To avoid that, leave them unreleased and take the scores from the saved tests. No report reads those scores yet.
-- Unreleased answers do not count toward a student's mastery.
+1. Each teacher makes their own copy of the check (Duplicate, in Assignments) and assigns it to their own classes. A copy starts with no class (`src/app/teacher/workspaceAssignmentActions.js:1272-1335`). The end check is another copy: the same standards, with different numbers.
+2. Name them "start check" and "end check" only. Promise no state test result.
+3. Set the check's Review to "not required". A required Review becomes a TEAMS grade of its own, even with the check unreleased (`src/platform/grading/testCycleReviewGrade.js:39-44`).
+4. In the TEAMS gradebook screen, set the check to "Not sent" for each class linked to TEAMS (`functions/gradingFunctions.js:5063`). It then stays out of TEAMS even after a release.
+5. Do not post it to Google Classroom.
+6. Do not press Release until the end check is done.
 
-Building the two options removes these risks. The design puts them at 3 days and 2 days, and they need your yes as a named feature.
+**What stays imperfect:**
+
+- **One early press of Release** opens the start check's answers once every student has sat it, weeks before the end check uses the same kinds of question. It also writes the grade into MathMaster's own gradebook, where no setting keeps it out.
+- **The student's screen still says "Test",** and after it "Your score appears when your teacher releases results" (`src/platform/student/testCycleDiscovery.js:119, 206`). The title can say "start check"; those words cannot be changed without a small build.
+- **The teacher gets no score before release** (`functions/lib/secureExam.js:330`). The design assumed they would see it at once.
+- Unreleased answers do not count toward a student's mastery, and no report compares the two checks yet.
+
+Building the two options removes the first of these. The design puts them at 3 days and 2 days, and they need your yes as a named feature.
+
+**Why each teacher gives it.** The Texas adoption research says a check that a teacher chooses and gives to their own classes falls outside the state's limit on required tests in spring 2027. That is research, not legal advice, and I did not check it. The district's testing coordinator should confirm before the pilot starts.
 
 **What must be made either way:** one set of questions for each pilot course, 10 to 12 a check. The design allows about a week. The end check uses the same set with different numbers.
 
@@ -153,21 +164,17 @@ Building the two options removes these risks. The design puts them at 3 days and
 
 ## (c) What goes on, in what order
 
-You ruled that no switch changes from 5 to 8 January.
+No switch changes from 5 to 8 January (Q102). The order after that is the release at the end of this page. The other dates:
 
-| When | What | Needs your yes? |
-|---|---|---|
-| Now | Finish R7, then the small set, SECOND and the switch pages. Keep the `release-reports/` files | Already in hand |
-| 5 to 8 January | Nothing is switched | |
-| First functions release after 8 January | Minutes on My Math Path | Decision 1 |
-| January | Merge and release slice Q, alone. The report stays off | Decision 3 |
-| January | Build and audit the day record, with the version on it. Release it off | Decision 2 |
-| By 5 February | Turn on the day record and `pilotReport`. For the first district `pilotReport` is set in the code, so it takes a release | Each its own yes |
-| Week of 8 February | Rehearse with a made-up class: one assignment, one Path session, one check left unreleased, one stored week, one deleted student. Read each record | |
-| By 12 February | The start check's questions are ready for every pilot course | Decision 4 |
-| 16 to 19 February | Write the pilot's record: a dry run first, then for real. Monday 15 February is a holiday | Your yes on the day |
-| Week of 22 February | Pilot starts. Every class sits the start check that week | |
-| Monday 1 March | Store the first week, and then every Monday. Keep the output | |
+| When | What |
+|---|---|
+| Now | Finish the district chain: R7, the small set, SECOND, the switch pages. Keep the `release-reports/` files |
+| By 5 February | The pilots' records release is out and its switches are on |
+| Week of 8 February | Rehearse with a made-up class: one assignment, one Path session, one check left unreleased, one stored week, one deleted student. Read each record |
+| By 12 February | The start check's questions are ready for every pilot course |
+| 16 to 19 February | Write the pilot's record: a dry run, then for real. Monday 15 February is a holiday |
+| Week of 22 February | Pilot starts. Every class sits the start check that week |
+| Monday 1 March | Store the first week, then every Monday |
 
 **Weeks to count.** Spring break is 15 to 19 March, so list that week as one with no school. Eight school weeks from 22 February then end on Friday 23 April. From the backup date they end on Friday 14 May, one week before school ends on 21 May, so the end check has almost no room to slip.
 
@@ -183,3 +190,48 @@ Today, a second try at a question replaces the first try's answer. The code that
 - Slice Q was read on the spine, not merged onto today's main. Its size and any clashes are not measured.
 - The days given for the check options and questions are the design's own, not re-estimated.
 - What the pilot agreement or the district's privacy terms say about a new record of days opened. That is a question for counsel.
+
+## The pilots' records release (Q782)
+
+You said yes to a release for the pilots' records, after the district chain and before 22 February. The release and each switch are still your own yes, by number.
+
+**It should be two releases, back to back.** Your decision 67 says the pilot report is released on its own, not mixed with anything else. If you would rather have one, that decision has to be lifted first.
+
+**What must be live before either:**
+
+- **R7, closed**, and the rest of the district chain, as you set the order.
+- **New records get their district** (`stampNewWrites`). It is on in main's code (`functions/shared/districtTenancy.mjs`). Without it, the new records would not carry their district.
+- For release 2, the student deletion that works in stages. It is on main; confirm it is live.
+
+### Release 1: what is recorded about use
+
+| Order | What | Switch | Built? | Latest safe date |
+|---|---|---|---|---|
+| 1 | Minutes on My Math Path | `PATH_ACTIVE_TIME_SWITCHES.record`. It is in the code, so it goes on **with** the release | Yes, needs the one-word change | Live by Friday 12 February |
+| 2 | The day record, with the website's version on it (only if you say yes) | New. Suggested name `studentUseDays`, kept as a live flag so you can turn it on or off without a release. Ships off, then goes on after its check | **No** | Yes or no by 15 January. Built and audited by 29 January. On by Friday 12 February |
+
+After it: a made-up student does one Path session and opens the app on a second day. Read both records and check that each has its district.
+
+### Release 2: the pilot report, alone (slice Q)
+
+| Order | What | Switch | Built? | Latest safe date |
+|---|---|---|---|---|
+| 1 | `createPilot`, `storePilotWeeks`, `getPilotReport`, and the deletion step | `pilotReport`, off for every district | Yes, on the spine. It must be re-cut on the new main and audited again | Merged by 5 February, live by Friday 12 February |
+| 2 | Turn it on for the pilot district | `pilotReport`. For the first district this is in the code, so it goes on with this release or needs another | One line | On by Friday 12 February |
+| 3 | The pilot's record | None. The main administrator runs `createPilot` | | Friday 19 February |
+| 4 | The first week stored | None. The main administrator runs `storePilotWeeks` | | Monday 1 March |
+
+After it: a dry run of `createPilot` on the made-up class, then one stored week, then delete one made-up student and check they are gone from the list.
+
+### Beside the releases, with no switch
+
+| What | Who | Latest safe date |
+|---|---|---|
+| Keep every file in `release-reports/` | Whoever runs the releases | From today |
+| Start check questions for each pilot course | Not named yet | Friday 12 February |
+| One page of steps for each pilot teacher (section 5) | Not named yet | Friday 12 February |
+| The testing coordinator confirms how the checks are given | The district | Friday 12 February |
+
+**Not in it:** the two check options (section 5) and keeping every answer. Each needs its own yes. If you say yes to keeping every answer, it is already on main and its switches are live flags, so it needs no release, and the latest safe date is the same: 12 February.
+
+**If a date slips:** 12 February leaves one school week to find and mend a fault. The last possible day is Sunday 21 February for minutes and the day record, and Monday 1 March for storing the first week. For the backup start of 22 March, aim for Friday 12 March, the last school day before spring break.
