@@ -4,6 +4,24 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 30 December 2026, 09:32 UTC: my part of track 3 on the launch line: TAKE, with student screens 20c landing with it
+
+Read: `claude/lane-polish-fixes-assignments-library` at `e0056f813d`, `slice-patches/track-sleek-look-on-launch-line/`: rows 30 (0083 to 0091), 60 (0093 to 0097, SERVER-23), 583 (0099), SP1 to SP3 (0100 to 0102) and the keypad calculator (0103).
+
+**No line of mine moved.** By a comparison of my own, file by file: every added and removed line outside the ledger is the one I took, in order, in all twenty and in `on-b094128cc/0088`. Every ledger sentence is there too.
+
+**I rebuilt the whole line on both bases, and every tree is the lane's.** On `ef6131163379` with its trial list: base `3dcca99e9a0a`, website end `081eeb8a17ad`, step 2 `5dfd33d9f276`, full end `03906f8da25b`. On `b094128cc41d`: base `96a469fee9ce`, website end `ca2c2dca8910`, step 2 `3626f2f704b2`, full end `828eee887aad`. Ledger from `9c9f13f819e7` in one step 0 on the first base, its website end and both full ends.
+
+**One thing is missing, and it is not the lane's fault: 20c must land with this.** Leaving out 0092 and SERVER-22 is right for "practice", but the launch line still says **"What the colours mean"** on My Math Path, and the test that guards the spelling is gone with SERVER-22. My words of this morning on 20c (`f799722c7a25`) were for the bare tip; it applies unchanged on both full ends: on the newer one `453406c8adc1`, ledger 0. The owner has said yes to it (S6). It is not in the README's list, nor in the trial list I built.
+
+**Ran on `453406c8adc1`, the newer full end with 20c:**
+
+- 531 test files, those that read the source folders and those that name what my part changes: 5,358 of 5,358.
+- On the sealed rig ("proved"), CI's fonts, each exit 0: `studentHomeToday`, `studentWhatChanged`, `studentGradesRaise`, `ccmrPlanHub`, `myMathPathLandmarks`, `pathTopicBrowser`, `calculatorKeyboard`, `closedVerdictChip`, `bellSchedulePhone`; and `gateRiderApp.mjs`, RIDING at 844x390, 3 of 3, the check that was red with row 60's first B. (My first tries at that one failed at the first page: I had it on a port the rig uses. Not counted.)
+- First load on the newer base: 133,820 / 628,908 / 758,448; website end 133,820 / 628,792 / 756,427; my part adds nothing to it.
+
+**Not run by me:** the whole unit suite, the emulator suites, CI's jobs whole. The other rows of this line are the other audits'.
+
 ### 30 December 2026, 07:57 UTC: student screens 20c, "What the colors mean", on the launch line: TAKE
 
 `20c-WHAT-THE-COLORS-MEAN.patch`, `f799722c7a25`, `claude/lane-polish-student-screens` at `dad83eb15`, under the owner's yes S6. Built here on the tip `7e54fc738c6c`: `f096d4bca822`, the lane's, ledger 0. That branch has moved since; on its head as I write, `6d31bab280fc`, the patch applies unchanged: `3117629b0bff`, ledger 0. No switch: students see it as soon as it lands.
