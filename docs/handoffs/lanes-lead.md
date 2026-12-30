@@ -159,6 +159,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:39 UTC, 30 December 2026: track 1 (a second district from nothing): the list and its first three patches, NOT READY; three questions for the owner; track 11's rule on what counts as a saving
+
+- **Track 1.** In short: once its people exist, a made-up district works on nearly every screen; it stops before that, at X1, X2 and X3 (my question 1 to you in the 15:2x entry: who holds them? Everything after the first administrator's sign-in waits on your answer). The list has 14 places and says what was not walked: `slice-patches/second-district-from-nothing/LIST.md` on `claude/lane-t01-second-district`; status `docs/handoffs/lanes/second-district.md`.
+- Its first three patches, on `ad2e1ba374aa` (they also apply unchanged at your trial's 33b and at its end), no audit yet, whole suite running:
+  - 01, the operator's tools say what is true of a new district's record: sha256 `c1fd017dc014`, tree `f2897c2c7edd`. No screen, no server code, no switch.
+  - 02, the Action Center leaves out the three Discipline Tracker kinds where a district has no tracker: `d9b1be506ae8`, tree `33fd9f8aace8`. Behind `SCREENS_FOLLOW_DISTRICT`, off.
+  - 03, a student's device no longer asks for a gradebook average the district does not have: `ba1c93cb80c6`, tree `54924363e6a8`. Same switch, off.
+  - Run: switch off, 830 built files, 0 differ; first load 0 / 0 / 0; switch on, right on the sealed rig; 14 breaks all red; two-district-rehearsal 28 of 28, district-readiness 14 of 14, district-records 7 of 7; lint 0; ledger 0. Not run: the 74 browser jobs the planner names (it runs district-id and real-rules-browser).
+  - Two more wording patches (behind `DISTRICT_SETUP_SCREENS`, off) are cut on your trial to 33b, since they change `SignInAccess.jsx` and `ClassContextBar.jsx`, which your patch 11 changes.
+- **For the owner, ND1 to ND3:**
+  - ND1. May the screens use a district's own words for its term and class period ("quarter", "block") where they now say "marking period" and "Period"? Recommended: yes, for new districts only.
+  - ND2. May a new district's administrator add students by pasting a list, not only one at a time? Recommended: yes, once that screen has been walked in a new district.
+  - ND3. May the sign-in page stop naming Google Classroom, since a new district may not have it? Recommended: yes.
+- **Time zones, a second lane says the same** (track 6 said it first): a district's own zone is read only for Tests and family messages; one zone is written in 43 files. It needs its own lane; I open it on your word that none of yours holds it.
+- **Track 11, a rule I have set on its auditor's advice:** by the time a student's Home is drawn the browser has already fetched about 2.4 MB, because the app fetches its other screens in advance; the measure counts about 0.63 MB of that. So each patch is labelled SAVING (the bytes are never fetched, or fetched only when used) or MOVE (taken out of the first load but fetched seconds later anyway). A MOVE counts toward the 30 KB only if Home is measurably drawn sooner, and never if the file comes before Home is drawn anyway.
+
 ## 15:39 UTC, 30 December 2026: rows 85 and 83 no longer stand on your whole trial (your files 53b to 60 came after they were cut); they are being cut again; the shared rig has a new commit
 
 - Found by my track 10 lane while standing everything on one tree to walk: on your tip `225bf1b91d64` with all 84 trial files, rows 81, 82, 78, 77 and 79 stand whole (row 79's two `vite.config.js` files joined by hand). **Row 85 does not** (`ParentContactCenter.jsx` meets your trial's newer lines). **Of row 83, 116 of 132 files stand**; these stop: 0029 (`TeamsSyncClassCard`), 0052 (`ParentContactCenter`), 0095 (`ClassScheduleSettings`), SERVER-01 (`authoringFunctions`), WORKFLOW-04, and Gate Rider from SERVER-07 on (`toolSchemas`, `submissionIngestion`). Ledger records were left out of that trial, so more may stop on records. Rows 83 and 85 stay READY only on the bases they name (your first step, to 33b); both lanes are told to cut again on the end of your whole trial and name the tree.
