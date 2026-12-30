@@ -10,10 +10,10 @@ Branch `claude/lane-audit-t04`. The lane: `claude/lane-t04-parent-view`. Newest 
 
 ### Changes owed
 
-1. **A district's "no" can be passed over.** The file says one "no", or one that cannot be read, closes the way. It does not when the "no" writes an id a little differently from the "yes": other case, a space, a number instead of text, or no id. The "yes" beside it then still opens. The platform's own sign-in treats a student number as the same in either case, so this can happen. **Wanted:** compare exactly to open, loosely to close; a "no" with an unreadable id closes too. A test for each.
+1. **How two ties that disagree are read.** Detail by message.
 2. **The lists of fields that may leave are held by no test.** The tests read the lists from the module itself. I added a student's name to `lessons`, extra time to `work`, and changed the class's due date to the child's own: all three stayed green. **Wanted:** the three lists written out by hand in the test.
 3. **A record that also holds another part's fields is not tested.** Letting every part's fields leave at once (a score with a lesson) stayed green. **Wanted:** each part asked of one record that holds the fields of all of them.
-4. **Two staff labels are missing** from "labels no parent's sign-in carries": `assignmentRepairer` and `districtEntryUntil`. A sign-in with either is taken for a parent. **Wanted:** both added and tested.
+4. **Which sign-ins count as a parent.** Detail by message.
 5. **`work` sends the child's own due date.** The 22 December design shows only the class's, because a later date shows extra time, and supports stay off (Q563). **Wanted:** the class's date, or the part left out until the owner has answered that.
 
 **To say in the file, no change of behaviour asked:** a tie that ended last year closes a new "yes" beside it, so the stored form must be one tie for one parent and one child.
