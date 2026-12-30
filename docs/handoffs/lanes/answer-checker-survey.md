@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 17:14 UTC. Track 16: the lesson tools are answered, and the whole suite is read.**
+  - **List:** 98 more questions mark a correct form wrong, inside the lesson tools (T1 to T9 of `answer-checker-survey-track16.md`; 295 questions, 946 boxes, 7,300 answers). Patch 1 does not reach any of them.
+  - **Patch 1, whole unit suite:** 25,628 tests, 25,625 pass, 1 fail, 2 skipped (they need an emulator). The one is `switchLedger.test.mjs`, the missing row. It ran on the withdrawn tree `e3b166a97b8a`; the present cut adds that row and nothing else, and the test passes on it. **Tools tests:** 2,165, 0 fail.
+  - **Running:** five browser jobs and two emulator suites on the present tree, switch off, then on.
 - **2026-12-30 16:34 UTC. Track 16, patch 1 CUT AGAIN: the switch's row was missing from the plans page, and `switchLedger.test.mjs` was red.** One line added, no code or test line changed. **Withdrawn: `7b4b17288ed2` and `fe52a8e51338`.**
   - On `225bf1b91d64`: `ab4d7399d847a44b7ead7b433482cc723441d0e6da903cf81b98fe1b4c01e2d2`, tree `335cb22daca2b85a9c42a84dc7dbd5ab1841d54f`.
   - Over the trial at `3c48a26ae7e4`: `5e0f884b7efd36e2e535f5aa8a6c02d3b32e7d98846e75d1bb348c2f1d01e9a9`, tree `0d411d0630c5f35ef42ff21d39638e1229f7ebf6`.

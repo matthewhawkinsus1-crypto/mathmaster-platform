@@ -10230,5 +10230,1481 @@
 "box": "",
 "shouldRequire": "the lines of the division"
 }
+],
+"markedWrongInsideTheLessonTools": {
+"T1": [
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-1",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "38",
+"markedWrong": "{38}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-1",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "38",
+"markedWrong": "{38}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-2",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "67",
+"markedWrong": "{67}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-2",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "67",
+"markedWrong": "{67}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-4",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-42",
+"markedWrong": "{-42}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-4",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "-42",
+"markedWrong": "{-42}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-5",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "13",
+"markedWrong": "{13}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-5",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "13",
+"markedWrong": "{13}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-6",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "12",
+"markedWrong": "{12}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-6",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "12",
+"markedWrong": "{12}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-7",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "242",
+"markedWrong": "{242}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-7",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "242",
+"markedWrong": "{242}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-8",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-7,-2",
+"markedWrong": "{-7,-2}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-8",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "-2",
+"markedWrong": "{-2}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-1",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "88",
+"markedWrong": "{88}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-1",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "88",
+"markedWrong": "{88}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-2",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "29",
+"markedWrong": "{29}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-2",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "29",
+"markedWrong": "{29}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-3",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-1",
+"markedWrong": "{-1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-3",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "-1",
+"markedWrong": "{-1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-5",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-2,3",
+"markedWrong": "{-2,3}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-5",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "3",
+"markedWrong": "{3}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-6",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-3,1",
+"markedWrong": "{-3,1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-6",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "1",
+"markedWrong": "{1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-8",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "84",
+"markedWrong": "{84}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-8",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "84",
+"markedWrong": "{84}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-9",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "11",
+"markedWrong": "{11}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-10",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-3,1",
+"markedWrong": "{-3,1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-10",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "1",
+"markedWrong": "{1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-11",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "90",
+"markedWrong": "{90}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-11",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "90",
+"markedWrong": "{90}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-13",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-11",
+"markedWrong": "{-11}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-13",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "-11",
+"markedWrong": "{-11}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-dol-1",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "26",
+"markedWrong": "{26}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-dol-1",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "26",
+"markedWrong": "{26}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-dol-2",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-8,1",
+"markedWrong": "{-8,1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-dol-2",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "1",
+"markedWrong": "{1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-cw-1",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "0,5",
+"markedWrong": "{0,5}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-cw-1",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "5",
+"markedWrong": "{5}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-cw-2",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "1/4,2",
+"markedWrong": "{1/4,2}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-cw-2",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "2",
+"markedWrong": "{2}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-cw-9",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "24",
+"markedWrong": "{24}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-cw-9",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "24",
+"markedWrong": "{24}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-1",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-1,4",
+"markedWrong": "{-1,4}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-1",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "4",
+"markedWrong": "{4}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-2",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-248",
+"markedWrong": "{-248}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-2",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "-248",
+"markedWrong": "{-248}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-3",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "0,5",
+"markedWrong": "{0,5}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-3",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "5",
+"markedWrong": "{5}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-4",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-1/9,1",
+"markedWrong": "{-1/9,1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-4",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "1",
+"markedWrong": "{1}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-dol-1",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-4,3",
+"markedWrong": "{-4,3}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-dol-1",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "3",
+"markedWrong": "{3}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-dol-3",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "3",
+"markedWrong": "{3}"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-dol-3",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "3",
+"markedWrong": "{3}"
+},
+{
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "tgp-u11-1",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "13",
+"markedWrong": "{13}"
+},
+{
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "tgp-u11-1",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "13",
+"markedWrong": "{13}"
+},
+{
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "tgp-u11-3",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "12",
+"markedWrong": "{12}"
+},
+{
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "tgp-u11-3",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "12",
+"markedWrong": "{12}"
+},
+{
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "tgp-u11-4",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "8",
+"markedWrong": "{8}"
+},
+{
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "tgp-u11-5",
+"tool": "signSolutionAnalyzer",
+"part": "candidates",
+"key": "-1,2",
+"markedWrong": "{-1,2}"
+},
+{
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "tgp-u11-5",
+"tool": "signSolutionAnalyzer",
+"part": "final",
+"key": "2",
+"markedWrong": "{2}"
+}
+],
+"T2": [
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-2_2_3",
+"tool": "functionCharacteristics",
+"part": "xInterceptValue",
+"key": "(3,0)",
+"markedWrong": "x=3,y=0"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-2_2_3",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,-6)",
+"markedWrong": "x=0,y=-6"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-2_2_4",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,15)",
+"markedWrong": "x=0,y=15"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-2_2_7",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,-5)",
+"markedWrong": "x=0,y=-5"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-2_2_7",
+"tool": "functionCharacteristics",
+"part": "extremeValue",
+"key": "(2,-9)",
+"markedWrong": "x=2,y=-9"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-2_2_8",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,3)",
+"markedWrong": "x=0,y=3"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-2_2_8",
+"tool": "functionCharacteristics",
+"part": "extremeValue",
+"key": "(-1,4)",
+"markedWrong": "x=-1,y=4"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-2_2_9",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,3)",
+"markedWrong": "x=0,y=3"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-2_2_10",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,14)",
+"markedWrong": "x=0,y=14"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-3_3_2",
+"tool": "functionCharacteristics",
+"part": "xInterceptValue",
+"key": "(3,0)",
+"markedWrong": "x=3,y=0"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-3_3_2",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,9)",
+"markedWrong": "x=0,y=9"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-3_3_4",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,-3)",
+"markedWrong": "x=0,y=-3"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-3_3_4",
+"tool": "functionCharacteristics",
+"part": "extremeValue",
+"key": "(-1,-4)",
+"markedWrong": "x=-1,y=-4"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-3_3_5",
+"tool": "functionCharacteristics",
+"part": "xInterceptValue",
+"key": "(1,0)",
+"markedWrong": "x=1,y=0"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-3_3_5",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,3)",
+"markedWrong": "x=0,y=3"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-4_4_2",
+"tool": "functionCharacteristics",
+"part": "xInterceptValue",
+"key": "(4,0)",
+"markedWrong": "x=4,y=0"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-4_4_2",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,-4)",
+"markedWrong": "x=0,y=-4"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-4_4_4",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,5)",
+"markedWrong": "x=0,y=5"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-4_4_4",
+"tool": "functionCharacteristics",
+"part": "extremeValue",
+"key": "(2,9)",
+"markedWrong": "x=2,y=9"
+},
+{
+"lesson": "District_DOL1_Technology_Graph_Analysis_Review.json",
+"question": "q_section-4_4_5",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,9)",
+"markedWrong": "x=0,y=9"
+},
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q04",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,3)",
+"markedWrong": "x=0,y=3"
+},
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q06",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,9)",
+"markedWrong": "x=0,y=9"
+},
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q07",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,-6)",
+"markedWrong": "x=0,y=-6"
+},
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q08",
+"tool": "functionCharacteristics",
+"part": "xInterceptValue",
+"key": "(12,0)",
+"markedWrong": "x=12,y=0"
+},
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q08",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,48)",
+"markedWrong": "x=0,y=48"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q04",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,3)",
+"markedWrong": "x=0,y=3"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q06",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,9)",
+"markedWrong": "x=0,y=9"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q07",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,-6)",
+"markedWrong": "x=0,y=-6"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q08",
+"tool": "functionCharacteristics",
+"part": "xInterceptValue",
+"key": "(12,0)",
+"markedWrong": "x=12,y=0"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q08",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,48)",
+"markedWrong": "x=0,y=48"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-honors-q14",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,35)",
+"markedWrong": "x=0,y=35"
+},
+{
+"lesson": "T2_L1_Solving_Systems_by_Graphing_Honors.json",
+"question": "m3t2l1h-wu-1",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,-7)",
+"markedWrong": "x=0,y=-7"
+},
+{
+"lesson": "T2_L1_Solving_Systems_by_Graphing_Honors.json",
+"question": "m3t2l1h-pr-5",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,3)",
+"markedWrong": "x=0,y=3"
+},
+{
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "dol2r-cw-1",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,2)",
+"markedWrong": "x=0,y=2"
+},
+{
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "dol2r-cw-1",
+"tool": "functionCharacteristics",
+"part": "extremeValue",
+"key": "(-1,4)",
+"markedWrong": "x=-1,y=4"
+},
+{
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "dol2r-pr-1",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,-3)",
+"markedWrong": "x=0,y=-3"
+},
+{
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "dol2r-pr-1",
+"tool": "functionCharacteristics",
+"part": "extremeValue",
+"key": "(-1,-4)",
+"markedWrong": "x=-1,y=-4"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet.json",
+"question": "tg-u1-q3",
+"tool": "functionCharacteristics",
+"part": "xInterceptValue",
+"key": "(4,0)",
+"markedWrong": "x=4,y=0"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet.json",
+"question": "tg-u1-q3",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,-2)",
+"markedWrong": "x=0,y=-2"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet.json",
+"question": "tg-u2-q1",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,-1)",
+"markedWrong": "x=0,y=-1"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet.json",
+"question": "tg-u2-q4",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,4)",
+"markedWrong": "x=0,y=4"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet.json",
+"question": "tg-u2-q8",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,12)",
+"markedWrong": "x=0,y=12"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u1-q3",
+"tool": "functionCharacteristics",
+"part": "xInterceptValue",
+"key": "(4,0)",
+"markedWrong": "x=4,y=0"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u1-q3",
+"tool": "functionCharacteristics",
+"part": "yInterceptValue",
+"key": "(0,-2)",
+"markedWrong": "x=0,y=-2"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u2-q1",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,-1)",
+"markedWrong": "x=0,y=-1"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u2-q4",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,4)",
+"markedWrong": "x=0,y=4"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u2-q8",
+"tool": "representationBridge",
+"part": "yIntercept",
+"key": "(0,12)",
+"markedWrong": "x=0,y=12"
+}
+],
+"T3": [
+{
+"lesson": "2_Remainder_and_Factor_Theorems.json",
+"question": "rf-cw-3",
+"tool": "polynomialWorkshop",
+"part": "quotient",
+"key": "x^2+7x+6",
+"markedWrong": "x²+7x+6"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems.json",
+"question": "rf-cw-5",
+"tool": "polynomialWorkshop",
+"part": "quotient",
+"key": "x^2+6x+5",
+"markedWrong": "x²+6x+5"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems.json",
+"question": "rf-cw-9",
+"tool": "polynomialWorkshop",
+"part": "quotient",
+"key": "x^3-7x-6",
+"markedWrong": "x³-7x-6"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems.json",
+"question": "rf-cw-10",
+"tool": "polynomialWorkshop",
+"part": "quotient",
+"key": "x^2+3x+2",
+"markedWrong": "x²+3x+2"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems.json",
+"question": "rf-p-4",
+"tool": "polynomialWorkshop",
+"part": "quotient",
+"key": "x^2+6x-3",
+"markedWrong": "x²+6x-3"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems.json",
+"question": "rf-p-12",
+"tool": "polynomialWorkshop",
+"part": "quotient",
+"key": "x^3+2x^2+4x+8",
+"markedWrong": "x³+2x²+4x+8"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-cw-8",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2+6x+9",
+"markedWrong": "x²+6x+9"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-5",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2",
+"markedWrong": "x²"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-6",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2+4x+4",
+"markedWrong": "x²+4x+4"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-10",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2",
+"markedWrong": "x²"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-dol-2",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2+4x+4",
+"markedWrong": "x²+4x+4"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems_Honors.json",
+"question": "rfh-cw-1",
+"tool": "polynomialWorkshop",
+"part": "quotient",
+"key": "2x^3-x^2-3x-4",
+"markedWrong": "2x³-x²-3x-4"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems_Honors.json",
+"question": "rfh-p-1",
+"tool": "polynomialWorkshop",
+"part": "quotient",
+"key": "x^3+5x^2+15x+46",
+"markedWrong": "x³+5x²+15x+46"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-cw-1",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2-4x+4",
+"markedWrong": "x²-4x+4"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-cw-2",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "4x^2-4x+1",
+"markedWrong": "4x²-4x+1"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-1",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2-2x+1",
+"markedWrong": "x²-2x+1"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-3",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2-2x+1",
+"markedWrong": "x²-2x+1"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-p-4",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "9x^2-6x+1",
+"markedWrong": "9x²-6x+1"
+},
+{
+"lesson": "5_Solving_Radical_Equations_Honors.json",
+"question": "srh-dol-1",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2-2x+1",
+"markedWrong": "x²-2x+1"
+},
+{
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "tgp-u7-8",
+"tool": "polynomialWorkshop",
+"part": "quotient",
+"key": "x^2+2x-3",
+"markedWrong": "x²+2x-3"
+},
+{
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "tgp-u11-5",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "x^2",
+"markedWrong": "x²"
+}
+],
+"T4": [
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q04",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=2x+3",
+"markedWrong": "f(x)=2x+3"
+},
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q06",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=-3x+9",
+"markedWrong": "f(x)=-3x+9"
+},
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q09",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=-\\frac{3}{2}x+4",
+"markedWrong": "f(x)=-\\frac{3}{2}x+4"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q04",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=2x+3",
+"markedWrong": "f(x)=2x+3"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q06",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=-3x+9",
+"markedWrong": "f(x)=-3x+9"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q09",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=-\\frac{3}{2}x+4",
+"markedWrong": "f(x)=-\\frac{3}{2}x+4"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-honors-q14",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=-\\frac{5}{2}x+35",
+"markedWrong": "f(x)=-\\frac{5}{2}x+35"
+},
+{
+"lesson": "T2_L1_Solving_Systems_by_Graphing_Honors.json",
+"question": "m3t2l1h-wu-1",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=x-7",
+"markedWrong": "f(x)=x-7"
+},
+{
+"lesson": "T2_L1_Solving_Systems_by_Graphing_Honors.json",
+"question": "m3t2l1h-pr-5",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=\\frac{1}{2}x+3",
+"markedWrong": "f(x)=\\frac{1}{2}x+3"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet.json",
+"question": "tg-u2-q4",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=3x+4",
+"markedWrong": "f(x)=3x+4"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet.json",
+"question": "tg-u2-q5",
+"tool": "linearTableWorkbench",
+"part": "equation",
+"key": "y=2x+3",
+"markedWrong": "f(x)=2x+3"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet.json",
+"question": "tg-u2-q7",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=-2x+3",
+"markedWrong": "f(x)=-2x+3"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet.json",
+"question": "tg-u2-q8",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=-2x+12",
+"markedWrong": "f(x)=-2x+12"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u2-q4",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=3x+4",
+"markedWrong": "f(x)=3x+4"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u2-q5",
+"tool": "linearTableWorkbench",
+"part": "equation",
+"key": "y=2x+3",
+"markedWrong": "f(x)=2x+3"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u2-q7",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=-2x+3",
+"markedWrong": "f(x)=-2x+3"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u2-q8",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=-2x+12",
+"markedWrong": "f(x)=-2x+12"
+},
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u2-h1",
+"tool": "representationBridge",
+"part": "slopeIntercept",
+"key": "y=\\frac{2}{3}x+1",
+"markedWrong": "f(x)=\\frac{2}{3}x+1"
+}
+],
+"T5": [
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q02",
+"tool": "relationshipModel",
+"part": "domainDiscrete",
+"key": "{0,1,2,3,4,5}",
+"markedWrong": "0,1,2,3,4,5"
+},
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q02",
+"tool": "relationshipModel",
+"part": "rangeDiscrete",
+"key": "{0,6,12,18,24,30}",
+"markedWrong": "0,6,12,18,24,30"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q02",
+"tool": "relationshipModel",
+"part": "domainDiscrete",
+"key": "{0,1,2,3,4,5}",
+"markedWrong": "0,1,2,3,4,5"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q02",
+"tool": "relationshipModel",
+"part": "rangeDiscrete",
+"key": "{0,6,12,18,24,30}",
+"markedWrong": "0,6,12,18,24,30"
+},
+{
+"lesson": "L1_Day2_Function_Attributes_Relations.json",
+"question": "q_classwork-2_2_5",
+"tool": "functionGraph",
+"part": "domainDiscrete",
+"key": "{-2,0,2,4}",
+"markedWrong": "-2,0,2,4"
+},
+{
+"lesson": "L1_Day2_Function_Attributes_Relations.json",
+"question": "q_classwork-2_2_5",
+"tool": "functionGraph",
+"part": "rangeDiscrete",
+"key": "{0,1,2,3}",
+"markedWrong": "0,1,2,3"
+},
+{
+"lesson": "L1_Day2_Function_Attributes_Relations.json",
+"question": "q_classwork-2_2_6",
+"tool": "relationshipModel",
+"part": "domainDiscrete",
+"key": "{0,1,2,3,...}",
+"markedWrong": "0,1,2,3,..."
+},
+{
+"lesson": "L1_Day2_Function_Attributes_Relations.json",
+"question": "q_classwork-2_2_6",
+"tool": "relationshipModel",
+"part": "rangeDiscrete",
+"key": "{0,2,4,6,...}",
+"markedWrong": "0,2,4,6,..."
+},
+{
+"lesson": "L1_Day2_Function_Attributes_Relations.json",
+"question": "q_practice-3_3_4",
+"tool": "functionGraph",
+"part": "rangeDiscrete",
+"key": "{0,1,2,3,4}",
+"markedWrong": "0,1,2,3,4"
+}
+],
+"T6": [
+{
+"lesson": "T2_L2_Solving_Systems_by_Substitution.json",
+"question": "m3t2l2-cw-16",
+"tool": "systemsWorkspace",
+"part": "verify-E2",
+"key": "236000",
+"markedWrong": "236,000"
+},
+{
+"lesson": "T2_L2_Solving_Systems_by_Substitution_Honors.json",
+"question": "m3t2l2h-cw-16",
+"tool": "systemsWorkspace",
+"part": "verify-E2",
+"key": "236000",
+"markedWrong": "236,000"
+},
+{
+"lesson": "T2_L2_Solving_Systems_by_Substitution_Honors.json",
+"question": "m3t2l2h-pr-13",
+"tool": "systemsWorkspace",
+"part": "verify-E2",
+"key": "2110",
+"markedWrong": "2,110"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems.json",
+"question": "rf-cw-2",
+"tool": "polynomialWorkshop",
+"part": "products",
+"key": "2460",
+"markedWrong": "2,460"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems.json",
+"question": "rf-cw-2",
+"tool": "polynomialWorkshop",
+"part": "sums",
+"key": "2453",
+"markedWrong": "2,453"
+},
+{
+"lesson": "2_Remainder_and_Factor_Theorems.json",
+"question": "rf-cw-2",
+"tool": "polynomialWorkshop",
+"part": "value",
+"key": "2453",
+"markedWrong": "2,453"
+},
+{
+"lesson": "5_Solving_Radical_Equations.json",
+"question": "sr-p-11",
+"tool": "signSolutionAnalyzer",
+"part": "raise",
+"key": "2025",
+"markedWrong": "2,025"
+}
+],
+"T7": [
+{
+"lesson": "Algebra1_DOL3_Review.json",
+"question": "dol3-review-q09",
+"tool": "representationBridge",
+"part": "slope",
+"key": "-3/2",
+"markedWrong": "-1 1/2"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-review-q09",
+"tool": "representationBridge",
+"part": "slope",
+"key": "-3/2",
+"markedWrong": "-1 1/2"
+},
+{
+"lesson": "Algebra1_DOL3_Review_Honors.json",
+"question": "dol3-honors-q14",
+"tool": "representationBridge",
+"part": "slope",
+"key": "-5/2",
+"markedWrong": "-2 1/2"
+},
+{
+"lesson": "Algebra1_DOL5_Review_Honors.json",
+"question": "dol5-honors-q10",
+"tool": "systemsWorkspace",
+"part": "verify-E2",
+"key": "-6/5",
+"markedWrong": "-1 1/5"
+},
+{
+"lesson": "Algebra1_DOL5_Review_Honors.json",
+"question": "dol5-honors-q10",
+"tool": "systemsWorkspace",
+"part": "verify-E2",
+"key": "-6/5",
+"markedWrong": "-1 1/5"
+},
+{
+"lesson": "T2_L2_Solving_Systems_by_Substitution.json",
+"question": "m3t2l2-pr-13",
+"tool": "systemsWorkspace",
+"part": "verify-E1",
+"key": "13/3",
+"markedWrong": "4 1/3"
+},
+{
+"lesson": "T2_L2_Solving_Systems_by_Substitution.json",
+"question": "m3t2l2-pr-13",
+"tool": "systemsWorkspace",
+"part": "verify-E1",
+"key": "13/3",
+"markedWrong": "4 1/3"
+},
+{
+"lesson": "T2_L2_Solving_Systems_by_Substitution.json",
+"question": "m3t2l2-pr-13",
+"tool": "systemsWorkspace",
+"part": "verify-E2",
+"key": "13/3",
+"markedWrong": "4 1/3"
+},
+{
+"lesson": "T2_L2_Solving_Systems_by_Substitution.json",
+"question": "m3t2l2-pr-13",
+"tool": "systemsWorkspace",
+"part": "verify-E2",
+"key": "13/3",
+"markedWrong": "4 1/3"
+},
+{
+"lesson": "T2_L3_Solving_Systems_with_Matrices.json",
+"question": "l3m-cw-5",
+"tool": "matrixLab",
+"part": "r2c1",
+"key": "53/6",
+"markedWrong": "8 5/6"
+},
+{
+"lesson": "T2_L3_Solving_Systems_with_Matrices.json",
+"question": "l3m-pr-6",
+"tool": "matrixLab",
+"part": "value-x",
+"key": "7/2",
+"markedWrong": "3 1/2"
+},
+{
+"lesson": "T2_L3_Solving_Systems_with_Matrices.json",
+"question": "l3m-pr-6",
+"tool": "matrixLab",
+"part": "value-y",
+"key": "3/2",
+"markedWrong": "1 1/2"
+},
+{
+"lesson": "T2_L3_Solving_Systems_with_Matrices.json",
+"question": "l3m-pr-6",
+"tool": "matrixLab",
+"part": "value-z",
+"key": "-3/2",
+"markedWrong": "-1 1/2"
+},
+{
+"lesson": "T2_L3_Solving_Systems_with_Matrices.json",
+"question": "l3m-pr-7",
+"tool": "matrixLab",
+"part": "value-x",
+"key": "59/4",
+"markedWrong": "14 3/4"
+},
+{
+"lesson": "T2_L3_Solving_Systems_with_Matrices.json",
+"question": "l3m-pr-7",
+"tool": "matrixLab",
+"part": "value-z",
+"key": "17/2",
+"markedWrong": "8 1/2"
+}
+],
+"T8": [
+{
+"lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities.json",
+"question": "m3l3-pr-13",
+"tool": "intervalNumberLine",
+"part": "inequality",
+"key": "x\\le -3",
+"markedWrong": "-3\\ge x"
+},
+{
+"lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json",
+"question": "m3l3h-cw-14",
+"tool": "intervalNumberLine",
+"part": "inequality",
+"key": "80< m< 140",
+"markedWrong": "m>80 and m< 140"
+}
+],
+"T9": [
+{
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "tg-u2-h1",
+"tool": "representationBridge",
+"part": "slope",
+"key": "2/3",
+"markedWrong": "0.667"
+}
 ]
+}
 }

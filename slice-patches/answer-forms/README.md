@@ -35,6 +35,9 @@ an answer right.
   from the key and the entry with a reader of its own: all 6,981 are right. None goes from right to wrong.
 - **Failing first:** without the calls in the four graders, 28 of the first 62 tests failed.
 - **Broken on purpose:** 24 breaks, 24 seen by the tests.
+- **Whole unit suite:** 25,628 tests, 25,625 pass, 2 skipped (they need an emulator), 1 fail: `switchLedger.test.mjs`, the row the withdrawn
+  cut lacked. It ran on the withdrawn tree `e3b166a97b8a`; the test passes on this one. **Tools tests:** 2,165, 0 fail.
+- **Not run yet:** the browser jobs that type into a set or point box, and the challenge-finish and callable-boundaries emulator suites.
 - **Ledger** 0 in one step, `switchLedger.test.mjs` green on both trees. **Lint** 0.
 
 `changes.jsonl` is the list of changes for My Math Path and the lessons (1,512). The tests' 5,469 are counted, not listed; the script

@@ -18,6 +18,7 @@ Written 2026-12-30 16:11 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-relea
 | A method, reason or paper work asked for, and no box for it | 11 |
 | A form asked for and not held to (fraction, decimal, lowest terms) | 20 |
 | **(b) Marked wrong for a correct form** | **289** |
+| **(b) continued: the same, inside the lesson tools** | **98** |
 
 A question can be in more than one row of (b), so its rows add to more than the total.
 
@@ -826,12 +827,123 @@ Found by the Algebra II hints audit in one family (`mm_A2_3C_v2_no-real-solution
 | algebra2-honors-dol2 | `warmup/dol2r-wu-4 · money` | A theater sells adult, student, and child tickets. Let a, s, and c be the numbers of … | `15a+6s+5c=1953` | `30a+12s+10c=3906` |
 | algebra2-honors-dol2 | `practice/dol2r-pr-15 · sum` | In triangle ABC, the measure of angle B is 3 times the measure of angle A, and the … | `x+y+z=180` | `2x+2y+2z=360` |
 
+## (b) continued: inside the lesson tools, 98 more questions
+
+Written 2026-12-30 17:14 UTC. The lessons hold 737 questions that open in a tool or in steps. **295 of them have a typed box this program can fill**: 946 boxes, 7,300 answers, each box marked by its own tool's server grader. Every key is marked right. These questions are not in the 289 above.
+
+| | Correct form marked wrong | Where | Boxes | Questions |
+| --- | --- | --- | ---: | ---: |
+| T1 | A solution list in braces: `{-7,-2}` | Radical Equation workspace, boxes 3 and 5 | 62 | 32 |
+| T2 | A point as `x=6,y=1` | Lesson steps that ask for a point; Linear Representations board | 47 | 33 |
+| T3 | A power typed with the phone or tablet key: `x²` for `x^2` | Synthetic Division, quotient; Radical Equation workspace, box 2 | 22 | 22 |
+| T4 | `f(x) = 2x + 3` where the key is `y = 2x + 3` | Linear Representations board; Linear Table workbench | 18 | 18 |
+| T5 | A finite set without braces: `0,6,12` | Lesson steps that ask for a domain or range | 9 | 5 |
+| T6 | A comma in a large number: `2,460` | Synthetic Division; Radical Equation workspace; Systems Workspace check | 7 | 5 |
+| T7 | A mixed number: `3 1/2` for `7/2` | Matrix Lab; Linear Representations board, slope; Systems Workspace check | 15 | 8 |
+| T8 | An inequality written the other way: `-3 >= x`, or `m > 80 and m < 140` for `80 < m < 140` | Number line | 2 | 2 |
+| T9 | A slope of 2/3 as `0.667` | Linear Representations board | 1 | 1 |
+
+**Patch 1 does not reach these.** With its switch on, not one of the 7,300 verdicts here moves, because each tool reads its own boxes. T2 and T5 need the same rule put in two more places.
+
+**Not counted as faults:**
+
+- **The letter typed again**, `m = 3/2` in a box that already says m: 81 boxes in 49 questions. The lesson number boxes ask again without using a try; these tools mark it wrong. This belongs with the question about asking again (AC8).
+- **A form the question names.** Interval where it says interval, inequality where it says inequality, `y` by itself on the left for slope-intercept form, lowest whole numbers for standard form. The tool says which rule was missed.
+- **Only part of the answer:** the right side of an equation, or one number for a point.
+- **Two decimal places in Matrix Lab.** The tool says to keep three.
+
+**A box that takes only a number** (graphed systems, transformations, function machines: 46 questions) never needs a fraction it cannot take: every answer is a whole number, but one, which is 0.5.
+
+In the Systems Workspace the student checks T6 and T7 on screen before sending, so those cost time, not a try.
+
+### T1. A solution list in braces: `{-7,-2}`
+
+The same two numbers. The box shows `y =` in front and asks for a comma between values. Example: `sr-cw-8`, key `-7,-2`, marked wrong `{-7,-2}`.
+
+- algebra2-polynomials-radicals · 5_Solving_Radical_Equations (19): `sr-cw-1`, `sr-cw-2`, `sr-cw-4`, `sr-cw-5`, `sr-cw-6`, `sr-cw-7`, `sr-cw-8`, `sr-p-1`, `sr-p-2`, `sr-p-3`, `sr-p-5`, `sr-p-6`, `sr-p-8`, `sr-p-9`, `sr-p-10`, `sr-p-11`, `sr-p-13`, `sr-dol-1`, `sr-dol-2`
+- algebra2-polynomials-radicals-honors · 5_Solving_Radical_Equations_Honors (9): `srh-cw-1`, `srh-cw-2`, `srh-cw-9`, `srh-p-1`, `srh-p-2`, `srh-p-3`, `srh-p-4`, `srh-dol-1`, `srh-dol-3`
+- thanksgiving-packet · Algebra2_Honors_Thanksgiving_Packet (4): `tgp-u11-1`, `tgp-u11-3`, `tgp-u11-4`, `tgp-u11-5`
+
+### T2. A point as `x=6,y=1`
+
+As W5. `6,1` without brackets is right here already. Example: `q_section-2_2_3`, key `(3,0)`, marked wrong `x=3,y=0`.
+
+- algebra1-dol1 · District_DOL1_Technology_Graph_Analysis_Review (12): `q_section-2_2_3`, `q_section-2_2_4`, `q_section-2_2_7`, `q_section-2_2_8`, `q_section-2_2_9`, `q_section-2_2_10`, `q_section-3_3_2`, `q_section-3_3_4`, `q_section-3_3_5`, `q_section-4_4_2`, `q_section-4_4_4`, `q_section-4_4_5`
+- algebra1-dol3 · Algebra1_DOL3_Review (4): `dol3-review-q04`, `dol3-review-q06`, `dol3-review-q07`, `dol3-review-q08`
+- algebra1-dol3 · Algebra1_DOL3_Review_Honors (5): `dol3-review-q04`, `dol3-review-q06`, `dol3-review-q07`, `dol3-review-q08`, `dol3-honors-q14`
+- algebra1-module3 · T2_L1_Solving_Systems_by_Graphing_Honors (2): `m3t2l1h-wu-1`, `m3t2l1h-pr-5`
+- algebra2-honors-dol2 · District_DOL2_Absolute_Value_and_3x3_Systems_Review (2): `dol2r-cw-1`, `dol2r-pr-1`
+- thanksgiving-packet · Algebra1_Thanksgiving_Packet (4): `tg-u1-q3`, `tg-u2-q1`, `tg-u2-q4`, `tg-u2-q8`
+- thanksgiving-packet · Algebra1_Thanksgiving_Packet_Honors (4): `tg-u1-q3`, `tg-u2-q1`, `tg-u2-q4`, `tg-u2-q8`
+
+### T3. A power typed with the phone or tablet key: `x²` for `x^2`
+
+Two ways to type one expression. The other expression boxes read both. Example: `rf-cw-3`, key `x^2+7x+6`, marked wrong `x²+7x+6`.
+
+- algebra2-polynomials-radicals · 2_Remainder_and_Factor_Theorems (6): `rf-cw-3`, `rf-cw-5`, `rf-cw-9`, `rf-cw-10`, `rf-p-4`, `rf-p-12`
+- algebra2-polynomials-radicals · 5_Solving_Radical_Equations (5): `sr-cw-8`, `sr-p-5`, `sr-p-6`, `sr-p-10`, `sr-dol-2`
+- algebra2-polynomials-radicals-honors · 2_Remainder_and_Factor_Theorems_Honors (2): `rfh-cw-1`, `rfh-p-1`
+- algebra2-polynomials-radicals-honors · 5_Solving_Radical_Equations_Honors (6): `srh-cw-1`, `srh-cw-2`, `srh-p-1`, `srh-p-3`, `srh-p-4`, `srh-dol-1`
+- thanksgiving-packet · Algebra2_Honors_Thanksgiving_Packet (2): `tgp-u7-8`, `tgp-u11-5`
+- On the unit test: 1
+
+### T4. `f(x) = 2x + 3` where the key is `y = 2x + 3`
+
+As W6. The board asks for `y` by itself on the left, so for its 16 questions this is a ruling, not a slip. Example: `dol3-review-q04`, key `y=2x+3`, marked wrong `f(x)=2x+3`.
+
+- algebra1-dol3 · Algebra1_DOL3_Review (3): `dol3-review-q04`, `dol3-review-q06`, `dol3-review-q09`
+- algebra1-dol3 · Algebra1_DOL3_Review_Honors (4): `dol3-review-q04`, `dol3-review-q06`, `dol3-review-q09`, `dol3-honors-q14`
+- algebra1-module3 · T2_L1_Solving_Systems_by_Graphing_Honors (2): `m3t2l1h-wu-1`, `m3t2l1h-pr-5`
+- thanksgiving-packet · Algebra1_Thanksgiving_Packet (4): `tg-u2-q4`, `tg-u2-q5`, `tg-u2-q7`, `tg-u2-q8`
+- thanksgiving-packet · Algebra1_Thanksgiving_Packet_Honors (5): `tg-u2-q4`, `tg-u2-q5`, `tg-u2-q7`, `tg-u2-q8`, `tg-u2-h1`
+
+### T5. A finite set without braces: `0,6,12`
+
+As W1. The empty box shows `{ }`. Example: `dol3-review-q02`, key `{0,1,2,3,4,5}`, marked wrong `0,1,2,3,4,5`.
+
+- algebra1-dol3 · Algebra1_DOL3_Review (1): `dol3-review-q02`
+- algebra1-dol3 · Algebra1_DOL3_Review_Honors (1): `dol3-review-q02`
+- algebra2-honors-module1 · L1_Day2_Function_Attributes_Relations (3): `q_classwork-2_2_5`, `q_classwork-2_2_6`, `q_practice-3_3_4`
+
+### T6. A comma in a large number: `2,460`
+
+The same number. The other number boxes read it. Example: `m3t2l2-cw-16`, key `236000`, marked wrong `236,000`.
+
+- algebra1-module3 · T2_L2_Solving_Systems_by_Substitution (1): `m3t2l2-cw-16`
+- algebra1-module3 · T2_L2_Solving_Systems_by_Substitution_Honors (2): `m3t2l2h-cw-16`, `m3t2l2h-pr-13`
+- algebra2-polynomials-radicals · 2_Remainder_and_Factor_Theorems (1): `rf-cw-2`
+- algebra2-polynomials-radicals · 5_Solving_Radical_Equations (1): `sr-p-11`
+
+### T7. A mixed number: `3 1/2` for `7/2`
+
+The same number. The other number boxes read it. Example: `dol3-review-q09`, key `-3/2`, marked wrong `-1 1/2`.
+
+- algebra1-dol3 · Algebra1_DOL3_Review (1): `dol3-review-q09`
+- algebra1-dol3 · Algebra1_DOL3_Review_Honors (2): `dol3-review-q09`, `dol3-honors-q14`
+- algebra1-dol5 · Algebra1_DOL5_Review_Honors (1): `dol5-honors-q10`
+- algebra1-module3 · T2_L2_Solving_Systems_by_Substitution (1): `m3t2l2-pr-13`
+- algebra2-honors-module1 · T2_L3_Solving_Systems_with_Matrices (3): `l3m-cw-5`, `l3m-pr-6`, `l3m-pr-7`
+
+### T8. An inequality written the other way: `-3 >= x`, or `m > 80 and m < 140` for `80 < m < 140`
+
+The same numbers satisfy both. Example: `m3l3-pr-13`, key `x\le -3`, marked wrong `-3\ge x`.
+
+- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities (1): `m3l3-pr-13`
+- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors (1): `m3l3h-cw-14`
+
+### T9. A slope of 2/3 as `0.667`
+
+As W7: a rounding rule. Matrix Lab reads three places. Example: `tg-u2-h1`, key `2/3`, marked wrong `0.667`.
+
+- thanksgiving-packet · Algebra1_Thanksgiving_Packet_Honors (1): `tg-u2-h1`
+
 ## What this list does not cover
 
-- **Typed boxes inside the lesson tools** (about 700 questions in 28 tools): not answered yet. Next.
+- **Tool boxes this program did not fill:** what is typed inside a step of Step Algebra or of a system, the slope box when an inequality is built, the data lab's number boxes, and tables with no key in the question.
+- **How the tools look on screen.** The graders were run; no browser was opened for this part. The Linear Representations board was marked by its worksheet rules, not its step-by-step ones.
 - **What teachers wrote or imported in production:** not read, by the owner's rule.
 - **Live Challenge:** its rounds use the same Path banks; Solver Race and Graph the Line were run in the earlier survey and have no typed box of these kinds.
 - **Three draws of each generated family.** A fault that needs particular numbers can be missed.
 - Which form counts is the owner's ruling, asked through the lanes lead. No row here is a decision.
 
-The same list as data: `answer-checker-survey-track16/list.json`. The programs for (b) are beside it: `TREE=<a checkout with node_modules> node run-forms.mjs rows.jsonl 3`, and `run-scaled.mjs rows.jsonl` for W12.
+The same list as data: `answer-checker-survey-track16/list.json`. The programs for (b) are beside it: `TREE=<a checkout with node_modules> node run-forms.mjs rows.jsonl 3`, and `run-scaled.mjs rows.jsonl` for W12, and `OUT=rows.jsonl node run-tools.mjs` for the lesson tools.
