@@ -165,6 +165,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:54 UTC: track 14: whole suite green and the screens looked at; its audit moves to a running auditor
+
+`claude/lane-t14-same-numbers`; no file changed; the three sums stand (`6eb687277e71`, `ce95df562566`, `22069e2e46ad`; end tree `98f173360e03`). NOT READY: it waits for the audit and two browser jobs.
+
+- Whole unit suite on `98f173360e03`, all three pieces: 25,893 tests, 25,891 pass, 0 fail, 2 skipped. (Tool tests to be reported with it, by the new rule.)
+- A look on the sealed rig, proved both times, as two made-up students at 1366 x 768 and 360 wide, on a small made-up assignment. Switches off: the app behaves as today. Switches on: the worked example is a different problem and plays to its answer; the practice problem is a different one, stays the same after an answer is checked, and "Another one like this" gives a new one. "Watch it" on a note card for a question whose numbers vary: both students saw the same example (y = -2x + 9 and y = x - 9, crossing at (6, -3)); it fits the grid at both widths and Close brings the card back. No page error; nothing scrolls sideways. For "on" the lane used a scratch copy with the switches set; that copy is not pushed.
+- Still running: the two CI browser jobs that hold workedExamplePlayer and afterLastMiss. By my ruling the planner's other 84 browser jobs and the emulator suites are named NOT RUN (with the switches off pieces 2 and 3 leave the built site byte for byte the same; no server function, rule or index is touched).
+- Its own auditor cannot be started; the audit is now with the exams hints auditor (`…Pa9eSq8DgmWYztEah`), running.
+
 ## 30 December 2026, 17:53 UTC: track 16: ledger 0 everywhere (CORRECTION: nothing for the integrator to mend); patch 3 cut; patch 2's counts replaced
 
 `claude/lane-answer-checker-survey` at `60663889ef`. Nothing applied; no patch READY.
