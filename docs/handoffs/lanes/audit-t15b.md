@@ -15,7 +15,7 @@ The lane's commit `8d65b5eb5` on `claude/lane-t15-hints-algebra-2`, 30 December 
 | 3, 72 read by hand | `b22caa837942` | `6a1798475916` | the same |
 | 4, three lesson questions | `39593a12608e` | `6e2f0f974fa9` | the same, on the Algebra I lesson patch `299b1f388243`, which has its own audit |
 
-**The cut before this one was red, and my page had called it TAKE with the suite owed.** My run of the suite found three failures in the older tests before it was stopped; the lane found them too. Three were tests that record family versions. One was a real fault that my reading missed: on two graph questions the hint held numbers that are also a point to plot.
+**The cut before this one was red, and my page had called it TAKE with the suite owed.** My run of the suite found three failures before it was stopped, and the lane found those and one more. All but one are tests that record family versions. One was a real fault that my reading missed: on two graph questions the hint held numbers that are also a point to plot.
 
 **What moved to mend it, read line by line:** five hints in three families (`2A_v2_reciprocal-graph-attributes`, `2A_v2_symmetry-family-graph`, `6E_v2_scaled-linear-inside`), each true and giving nothing away; and the recorded versions in four older tests, each one up for a family whose hint changed. No check was dropped or loosened. In the bank still only hints and versions differ from the base, for 143 families.
 
