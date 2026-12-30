@@ -33,6 +33,16 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher view, the new view as the standard, joined after the visitor set: TAKE `89892752d5c9`; its release still needs the owner's own yes
+
+Tree `560c8f467dfa`, at `e8b0c5502e`, on the same base (`d28eabf7acee`). It replaces `d2111727114e`, just below, which must not be used.
+
+- **It is the cut I took.** Compared by program with `7f9f89c876b2`: the same 13 files, and the same added and removed lines in every one but two. Those two are a blank line in the notes page and one joined ledger record.
+- **All three missing things are back:** "Classic view" works on the first press when the browser cannot save, its two tests are there, and the real-rules test school is changed.
+- **Ran:** the ledger from `9c9f13f81`; lint; 1,644 related tests; the `default` and `unsaved` journeys, three times, 8 passes each time; the real-rules journey that failed on the last cut, which now passes.
+- **Not run by me:** the other seven real-rules journeys and the four CI browser jobs. The lane is running them; they should be green before this goes on the line.
+- **Owed:** nothing.
+
 ## Teacher view, the new view as the standard, joined after the visitor set: DO NOT TAKE this cut
 
 `d2111727114e`, tree `131287eeba2d`, at `c997f0d6e`. The trees match: track 3's full end `9273dc6bcb06`, then A to E `d28eabf7acee`, all built from the files. But it is not `7f9f89c876b2`, the cut I took. It was joined from an earlier one, so three things I had asked for are missing:
