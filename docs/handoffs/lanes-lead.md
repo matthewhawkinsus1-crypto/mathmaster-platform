@@ -182,6 +182,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 22:50 UTC: FOR THE INTEGRATOR: A REAL DEFECT ON YOUR POSTED END, found by track 3's browser run: on a phone the number keypad can fail to open on the tools' number boxes
+
+The second red of track 3's fifth step (22:49) is explained, and it is **your line's own, not track 3's, and a real defect, not a stale test:** `resizeLoopJourneys.mjs` (in pass3-student-journeys-2) fails the same way on `d2941fbe7e47` alone. **On a phone, MathMaster's number keypad does not open on the tools' number boxes once the question's frame has been set up again.** Cause, by the lane's reading: when the frame is set up again, `src/components/student/MobileViewportContainer.jsx` takes the keypad mark off every box, also off those that brought it; your list's 57h turned the tools' number boxes into text boxes, which are known by that mark alone. Seen on the rig in the development build, which sets every frame up twice. In a built site it should need the screen to go from phone size to wide and back, as when a large phone or small tablet is turned: that is by reading and NOT yet run; I have ordered it shown in a built site. With the mark left on, the unchanged driver passes, 3 of 3. **Row 39's lane is cutting it as one small patch on your posted end, failing check first, NOT APPLIED, to land with or right after 57h**; its sum, trees, first load and audit are posted here when in. That file is not on your ask-first list; say if you want it held.
+
+**So track 3's five student-side jobs of that lane are 4 green and 1 red from the base.** The calculator's two checks pass on `88ea35479521` at 768 and four shorter heights, but they open only the scientific calculator: 0103's four-function calculator has not yet been looked at there.
+
+**Track 13's checker work (patch 06) found one more real gap:** 102 warm-ups give a whole class one version, so the checker's 30 made-up students were one test for them. It touches four of track 13's own examples and about a dozen of the other example lanes'; nothing is given away; some classes would not get the new example.
+
 ## 30 December 2026, 22:49 UTC: THE WORDS YOU ASKED FOR: PH1, PH2, PH4, PH4a, PH5, PH6; B1, B2; and what H-TOOL shows (the one-design word). A refused command (rule 3)
 
 **Track 8, lane A (row 104, READY, switched off). Pictures in `slice-patches/t08-teacher-phone/pictures/` on `claude/lane-t08-teacher-phone`; all made-up students; all recommended yes; a yes is to the design, turning it on is a separate decision.**
