@@ -45,8 +45,9 @@ Lane 1b's seven, as delivered (`claude/lane-demo-school-filled` at `9bc9502b7`, 
 | --- | --- | --- | --- |
 | 16 | `16-SIGN-IN-NAMES-FROM-THE-DEMO.patch`, lane 1c's (`10d2cee23`) | `a4b43298af73b21ab01f990c0f3bb13be3349c28a18738ac4479ff7f824e38fa` | `662a749522501e3a3ed89bbbe9cc8fb4a595252b` |
 | 17 | `17-NOT-YET-NO-TWO-CLASSES-ALIKE.patch`, lane 1b's `07B` (`9b4fe0c58`), under `tests/` only. **NOT TO BE TAKEN until audit two has read it** | `42034330f78931980dacd06b9f523466e2627c0697eb5f0f36f4d85285bd4202` | `8a9d7f814ae169bdac939e78861cb912f3b5c1e9` |
+| 18 | `18-NOT-YET-FOUND-BY-EVERY-SERVER.patch`, lane 1b's `07C` (`a55736a08`), under `tests/` only: the mend of the red browser job. **NOT TO BE TAKEN until audit two has read it** | `c316699f9e5d681bfbd5542f667607b62350d4edb329ce37c1993363b60d1954` | `6f754c38ba3a965c7ac5848e57e0af1a0d63463e` |
 
-**THE LINE'S END WITH THESE 15 IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both** (16 is on it; 17 waits for its audit). The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
+**THE LINE'S END WITH THESE 15 IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both** (16 is on it; 17 and 18 wait for their audit). The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
 
 | DM3 | DM4 | End tree |
 | --- | --- | --- |
@@ -116,8 +117,9 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- **RED, lane 1b's, on this line from 7 on: do not take 7 to 17 yet.** CI's browser job `work-view-browser-matrix/work-view-matrix` fails on lane 1b's own end (`cd27235803d7`), at `durableOutboxRecovery.mjs` (found by lane 1b, 01:58 UTC, 30 December). Its likely cause, not yet proved: a page file of the made-up school names a module only the teacher harness's own Vite knows, so another test server reloads the page mid-open. Tests' tooling, not the app. Lane 1b sends a small patch. **1 to 6 do not hold it.**
-- **Two more patches, then one run on the new end:** 16, lane 1c's, is placed; 17, lane 1b's, is here and waits for its audit's word. With 17 on, `8a9d7f814ae1`: ledger 0; `demoSchoolAdministrator.test.mjs` 10 of 10 with the clock at 23:50 and 00:05 UTC, at 23:55 in February, and at two ordinary times; **the whole suite is running there**, and counts if the audit takes these bytes. 17 also moves seven made-up classes' numbers apart; the class of 22 is the same.
+- **RED, lane 1b's, from 7 on; 18 is its mend, not yet proved on the job itself. Do not take 7 to 18 before that and audit two's word.** CI's browser job `work-view-browser-matrix/work-view-matrix` fails on lane 1b's end (`cd27235803d7`), at `durableOutboxRecovery.mjs`: a page file of the made-up school named a module only the teacher harness's own Vite knows, so the app's own test server reloaded the page mid-open. Tests' tooling, not the app. **1 to 6 do not hold it.**
+- **Running on the end with 18, `6f754c38ba3a`** (ledger 0): the whole suite, then the guide's walk, lane 1c's check and `work-view-matrix`. They count if audit two takes these bytes.
+- **Two more patches, then one run on the new end:** 16, lane 1c's, is placed; 17, lane 1b's, is here and waits for its audit's word. With 17 on, `8a9d7f814ae1`: ledger 0; `demoSchoolAdministrator.test.mjs` 10 of 10 with the clock at 23:50 and 00:05 UTC, at 23:55 in February, and at two ordinary times; the whole suite was begun there and moved to the end with 18. 17 also moves seven made-up classes' numbers apart; the class of 22 is the same.
 - **Known red, by the hour:** `demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day on this end too (found by lane 1c, and the same here with the clock set: red at 23:50 and 00:05 UTC, green at 23:42, 00:20 and 12:00). The whole suite above ran when it was green. 17 mends it in the test.
 - Lane 1b's 27 browser jobs, on its own end tree.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
