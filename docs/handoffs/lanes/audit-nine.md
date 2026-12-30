@@ -12,7 +12,7 @@ Raised only; none of these holds a patch unless its row says so.
 | Screen | What a person sees | Why it reads unfinished | Who meets it |
 | --- | --- | --- | --- |
 | TEAMS → Outlook and the three other tool tabs, with the keyboard (patch C) | Pressing "Link a class on the Sync tab" opens Sync, but the keyboard's place is lost and Tab starts from the top of the page | The button goes away with its tab, and nothing takes the focus | A teacher who works by keyboard, before a class is linked |
-| Families → Contacts (patch A leaves it) | "All classes · records stay connected by canonical student ID." | The system's own words, right under the new title | Every teacher who opens Families |
+| Families → Contacts (patch A leaves it) | "All classes · records stay connected by canonical student ID." | The system's own words, right under the new title. Track 3 mends it | Every teacher who opens Families |
 | Class → Attendance, with the keyboard | After every Present, Late or Absent, the keyboard's place is lost and Tab starts from the top of the page. The classic screen does the same | Marking a class of 30 means starting over 30 times. The buttons are switched off while they save, which drops the focus | Any teacher who works by keyboard |
 | Class → Attendance | One large message for each mark, three at a time, over the "Reason and earlier marks" of four students. A first mark is called "Attendance correction saved … any earned extension was reconciled" | Nothing was corrected, and the words are the system's own | Every teacher, every day |
 | Grading → Gradebook on an upright iPad (P10, still at P21) | Rows 81 px high; at 1366 wide the usual row is under 60 | The tidying stops at laptop size | A teacher on an iPad |
@@ -50,7 +50,11 @@ All four change the new view only, and all wait for the owner's yes (Q739). Base
 - **Suggested on C, not holding it: two of its rules have no test.** I broke each in turn and every check still passed: "a class not read yet is not called unlinked", and "a card with a notice still draws". One journey where the server refuses one class would hold both.
 - **Classic view:** 13 screens drawn before and after the four are the same, pixel for pixel, in light.
 - **Ran:** the ledger after each patch and on both newer ends; lint; 1,831 related tests; the new view's 136 journeys; Administration's five tabs at three widths, light or dark, with no accessibility finding and nothing scrolling sideways. No test name removed. First load, compressed: 5 bytes less on sign-in and student Home, 11 less on teacher Home.
-- **Not run:** a full suite, any emulator, Firefox, Safari. I read how the `after-track-3/` cuts of A and C differ from these, but did not apply that folder.
+- **Not run:** a full suite, any emulator, Firefox, Safari.
+- **If track 3 lands first, use the `after-track-3/` cuts at `7ee428ff7`. Same verdicts: A, B and C TAKE; D owes the same mend.** Base: track 3's full end on the launch line at `82562bd0f`, tree `aa114ec44e07`, which I rebuilt from its files.
+  - Sums and trees: A `25674b4e4f3f`, `842beb8f62d8`; B, the same file, `dfb599f7c97b`; C `cc4786341a36`, `62f47c6a5d23`; D `571b12122261`, `8af887a11191`.
+  - Outside the ledger, three things differ from the main cuts: A's title helper allows for a page with no root element, A keeps track 3's sentence on the line they share, and C changes track 3's `unlinked` journey to ask for the one card. All three are right.
+  - Ran there: the ledger after each patch, lint, 1,909 related tests, and the six journeys nearest the change at two sizes, light and dark. Not run there: the other journeys, or the first load.
 
 ## Live Challenge, three switches on, on `4be36a3b6`: TAKE WITH CHANGES, and it waits for the owner's yes
 
