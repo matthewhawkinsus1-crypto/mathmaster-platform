@@ -1,0 +1,132 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/inverseCompositionLab.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/inverseCompositionLab.mjs.json
+index 6d61d9a4eb895eec91f8f73b92020694db67d90f..ecbdeff7129a722554598c8ec8f4406c432addfa 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/inverseCompositionLab.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/inverseCompositionLab.mjs.json
+@@ -3,6 +3,8 @@
+ {"key":"4eb23248a44450e1","at":"+71","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
+ {"key":"5aeb168503da7b89","at":"+76","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
+ {"key":"5bf1acf94d976471","at":"+55","box":"d","what":"an answer box holding no readable number (2/) is not a finished answer, as in the other tools; right and wrong do not change; toolNumberBoxFractions.test.mjs"},
++{"key":"68b67dbe1a4570e0","at":"+100,2","box":"d","what":"a chosen input x that is no number yet (2/) is named, and the answers that depend on it are unfinished; no mark changes; notes/tool-boxes-take-fractions.md; toolFeedbackSaysWhatIsTrue.test.mjs"},
++{"key":"7f8ef417352a7ab6","at":"+103,3","box":"d","what":"a chosen input x that is no number yet (2/) is named, and the answers that depend on it are unfinished; no mark changes; notes/tool-boxes-take-fractions.md; toolFeedbackSaysWhatIsTrue.test.mjs"},
+ {"key":"89d2b33d7085fa14","at":"+28","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; inverseCompositionLabSmallValues.test.mjs"},
+ {"key":"9acb9e51e99259a4","at":"+9,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; inverseCompositionLabSmallValues.test.mjs"},
+ {"key":"b7673f25a1138079","at":"+25","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
+diff --git a/docs/plans/switch-ledger/notes/tool-boxes-take-fractions.md b/docs/plans/switch-ledger/notes/tool-boxes-take-fractions.md
+index 7cf047d5557aee0d31c97d123c7fa02ef43d7fab..c1e17fdef21e160fecc109ef7f4770edea7f2bea 100644
+--- a/docs/plans/switch-ledger/notes/tool-boxes-take-fractions.md
++++ b/docs/plans/switch-ledger/notes/tool-boxes-take-fractions.md
+@@ -21,3 +21,7 @@ Marking changes in the browser and on the server, so this needs a Functions depl
+ - Point meaning and relationship model: a blank value was listed as a correct part where the key is 0; it is not listed.
+ - Transformations, identify: "-1/2" for -0.5 was wrong; it is right. "1/2" there is still wrong.
+ - Tests and browser scripts that found the boxes by their number type find them by their fraction mark.
++
++## A chosen x that is half typed (audit ten's follow-up)
++
++Box **d**. In the Inverse and Composition Lab, with "2/" in the x box, a miss was blamed on the side of the vertex, even for a line, and an empty inverse box was called "not right yet". The screen now says the input x is not a number yet. The answers that depend on it count as unfinished, so a deadline does not submit them. No mark changes. Held by `toolFeedbackSaysWhatIsTrue.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/tools/inverseComposition/InverseCompositionLab.jsx.json b/docs/plans/switch-ledger/src/tools/inverseComposition/InverseCompositionLab.jsx.json
+index de85acb335b19ecbf89393035f41c7ec0c913430..cd3d0f3d261a29955659625d7634fda82cafd2e3 100644
+--- a/docs/plans/switch-ledger/src/tools/inverseComposition/InverseCompositionLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/inverseComposition/InverseCompositionLab.jsx.json
+@@ -14,6 +14,7 @@
+ {"key":"94b5c04e17e9d571","at":"+217","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
+ {"key":"99fbd20c7b0ed7e2","at":"+122","box":"d","what":"the line after a miss reads a chosen input typed as a fraction as the lab does, and names an empty inverse box the screen shows; toolNumberBoxFractions.test.mjs"},
+ {"key":"a60a73fce7e50980","at":"+14","box":"d","what":"the import of the shared number reader or the fraction box"},
++{"key":"adce2e2b64db76e2","at":"+139","box":"d","what":"a chosen input x that is no number yet (2/) is named, and the answers that depend on it are unfinished; no mark changes; notes/tool-boxes-take-fractions.md; toolFeedbackSaysWhatIsTrue.test.mjs"},
+ {"key":"b10fc598755d59c6","at":"+124,6","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
+ {"key":"b98ae99cecd4a953","at":"+70,4","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
+ {"key":"b9c4a4bc333c44a9","at":"+97","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
+diff --git a/docs/plans/switch-ledger/src/tools/inverseComposition/inverseLabFeedback.js.json b/docs/plans/switch-ledger/src/tools/inverseComposition/inverseLabFeedback.js.json
+index 4e3dc0ceb2e33660069d23ccec0ef03e91f1405a..7cf43a4f615d5f12260f4e84b30c81eecb69ae0e 100644
+--- a/docs/plans/switch-ledger/src/tools/inverseComposition/inverseLabFeedback.js.json
++++ b/docs/plans/switch-ledger/src/tools/inverseComposition/inverseLabFeedback.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"2306d4078f5db182","at":"+45,2","box":"d","what":"a chosen input x that is no number yet (2/) is named, and the answers that depend on it are unfinished; no mark changes; notes/tool-boxes-take-fractions.md; toolFeedbackSaysWhatIsTrue.test.mjs"},
++{"key":"4c764230394862e9","at":"+43","box":"d","what":"a chosen input x that is no number yet (2/) is named, and the answers that depend on it are unfinished; no mark changes; notes/tool-boxes-take-fractions.md; toolFeedbackSaysWhatIsTrue.test.mjs"},
+ {"key":"f73af5afe235fc0c","at":"+1,61 (added)","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"}
+ ]
+diff --git a/functions/shared/serverGrading/tools/inverseCompositionLab.mjs b/functions/shared/serverGrading/tools/inverseCompositionLab.mjs
+index 0574e3af2e93f836205075f6adeb7a2d820e95fd..7f4a93980c7f1fdfec163ae7cc5116ff3e4bd890 100644
+--- a/functions/shared/serverGrading/tools/inverseCompositionLab.mjs
++++ b/functions/shared/serverGrading/tools/inverseCompositionLab.mjs
+@@ -97,10 +97,12 @@ const gradeLab = (question, work) => {
+   // select is on screen whenever the restriction is asked (for any f, not only
+   // a quadratic) and opens on "Choose…" (''), which is no choice: neither
+   // complete nor right, never the "No restriction needed" it used to default to.
++  // A chosen input that is no number yet ("2/") leaves every answer that depends on it unfinished.
++  const unread = !inverseLabInputLocked(question) && Number.isNaN(x);
+   const complete = {
+-    fog: !showComposition || filled(work.fogAnswer),
+-    gof: !showComposition || filled(work.gofAnswer),
+-    inverse: !(showInverse && canInvert && Number.isFinite(fx)) || filled(work.inverseAnswer),
++    fog: !showComposition || (!unread && filled(work.fogAnswer)),
++    gof: !showComposition || (!unread && filled(work.gofAnswer)),
++    inverse: !(showInverse && canInvert && (unread || Number.isFinite(fx))) || (!unread && filled(work.inverseAnswer)),
+     restriction: restrictionChoice !== null,
+   };
+   const responses = {
+diff --git a/src/tools/inverseComposition/InverseCompositionLab.jsx b/src/tools/inverseComposition/InverseCompositionLab.jsx
+index 13a9c565121ad354bea830948719ba98aa10bbbe..eb14e0c3aefc798b121c4c1a0d83abbccb33b918 100644
+--- a/src/tools/inverseComposition/InverseCompositionLab.jsx
++++ b/src/tools/inverseComposition/InverseCompositionLab.jsx
+@@ -136,6 +136,7 @@ export default function InverseCompositionLab({ questionData = {}, onAction }) {
+         quadratic: f.type === 'quadratic',
+         inverseAvailable: canInvert && (Number.isFinite(fx) || Number.isNaN(xNumber)),
+         returnsX,
++        inputUnread: !inputLocked && Number.isNaN(xNumber),
+       });
+     return <div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={explain}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div>;
+   })() : null;
+diff --git a/src/tools/inverseComposition/inverseLabFeedback.js b/src/tools/inverseComposition/inverseLabFeedback.js
+index e7bcab7a77f84fe9568e677fc84d35696a62dcbe..174b11022c848077325e655d9b2a2251e9a31ad4 100644
+--- a/src/tools/inverseComposition/inverseLabFeedback.js
++++ b/src/tools/inverseComposition/inverseLabFeedback.js
+@@ -40,8 +40,10 @@ const HINTS = Object.freeze({
+  * @param quadratic        f is a quadratic
+  * @param inverseAvailable the screen shows a box for the inverse value
+  * @param returnsX         f⁻¹(f(x)) is the x the question gave
++ * @param inputUnread      the x the student chose is no number yet ("2/"): nothing below it can be marked
+  */
+-export const inverseLabMissMessage = ({ parts = [], quadratic = false, inverseAvailable = true, returnsX = true } = {}) => {
++export const inverseLabMissMessage = ({ parts = [], quadratic = false, inverseAvailable = true, returnsX = true, inputUnread = false } = {}) => {
++  if (inputUnread) return 'The input x is not a number yet. Finish it, then work out your answers with it.';
+   const asked = (Array.isArray(parts) ? parts : []).filter((part) => Object.hasOwn(NAMES, part?.id))
+     .filter((part) => part.id !== 'inverse' || inverseAvailable);
+   const ids = (test) => asked.filter(test).map((part) => part.id);
+diff --git a/tests/platform/toolNumberBoxFractions.test.mjs b/tests/platform/toolNumberBoxFractions.test.mjs
+index ed91c01650a04f17f3ee2d99e159090838f41f60..c60fd259a57a828a4060243dded3928f7ce5cff3 100644
+--- a/tests/platform/toolNumberBoxFractions.test.mjs
++++ b/tests/platform/toolNumberBoxFractions.test.mjs
+@@ -145,6 +145,7 @@ test('inverse and composition: the line after a miss reads a chosen input as the
+   const screen = executableSource(readFileSync(new URL('../../src/tools/inverseComposition/InverseCompositionLab.jsx', import.meta.url), 'utf8'));
+   assert.match(screen, /const returnsX = inverseLabRoundTrip\(f, xNumber\) === xNumber;/);
+   assert.match(screen, /inverseAvailable: canInvert && \(Number\.isFinite\(fx\) \|\| Number\.isNaN\(xNumber\)\),/);
++  assert.match(screen, /inputUnread: !inputLocked && Number\.isNaN\(xNumber\),/);
+ });
+ 
+ test('graph workspace: a typed point and a chosen x', () => {
+diff --git a/tests/tools/toolFeedbackSaysWhatIsTrue.test.mjs b/tests/tools/toolFeedbackSaysWhatIsTrue.test.mjs
+index d75c64d82d20b04b73afd93d983cb8db0a1249ae..c6a6a6275ca9bdc9efc32753c1849f9d724d596a 100644
+--- a/tests/tools/toolFeedbackSaysWhatIsTrue.test.mjs
++++ b/tests/tools/toolFeedbackSaysWhatIsTrue.test.mjs
+@@ -34,6 +34,20 @@ const say = (question, work) => {
+   }) };
+ };
+ 
++test('Inverse and Composition: a chosen x that is half typed is named, and nothing that depends on it is finished', () => {
++  for (const f of [LINEAR, QUADRATIC]) for (const mode of ['full', 'composition', 'inverse', 'restriction']) {
++    const question = { type: 'inverseComposition', mode, f, g: G, x: 3, allowInputChange: true };
++    const work = { fogAnswer: '1', gofAnswer: '1', inverseAnswer: '1', restrictionChoice: expectedInverseRestriction(f) };
++    const { parts } = gradeToolCheck(inverseCompositionGrader, question, { ...work, x: '2/' });
++    for (const part of parts) assert.equal(part.isComplete, part.id === 'restriction', `${f.type} ${mode} ${part.id}`);
++    const text = inverseLabMissMessage({ parts, quadratic: f.type === 'quadratic', inverseAvailable: false, returnsX: false, inputUnread: true });
++    assert.match(text, /^The input x is not a number yet\./);
++    assert.doesNotMatch(text, /vertex|not right yet|empty/);
++    // Finished, or cleared (which the lab reads as 0), the parts are complete as before.
++    for (const x of ['5/2', '4', '']) assert.ok(gradeToolCheck(inverseCompositionGrader, question, { ...work, x }).parts.every((part) => part.isComplete), `${mode} ${x}`);
++  }
++});
++
+ test('Inverse and Composition: every combination of right, wrong and empty parts, in every view, says only what was marked', () => {
+   let combinations = 0;
+   for (const f of [QUADRATIC, LINEAR]) for (const mode of ['full', 'composition', 'inverse', 'restriction']) {

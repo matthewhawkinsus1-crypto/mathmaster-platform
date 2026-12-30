@@ -1285,20 +1285,23 @@ index 0000000000000000000000000000000000000000..a2aad45602d6888c1b697e305586b8a6
 +{"key":"33e399cdcc4b0589","at":"+1,82 (added)","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool question lacks its numbers reads \"This question is not ready\" and no tool is mounted. Off, or unread, the tool opens as before; a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs. The same file holds the teacher's \"Example only\" label, a fix that is always on."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
-index 24f740e3485b4d512469f8f1daa831eacd522f5e..7c78cbb2c0cdf4d467a78c6de9cfa3eb2ec37d06 100644
+index 24f740e3485b4d512469f8f1daa831eacd522f5e..b333ba0b5caddd6ce2d79b1d73a888d6d7d01eea 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
-@@ -1,7 +1,10 @@
+@@ -1,9 +1,12 @@
  [
  {"key":"1188532ee17f6696","at":"+116,8","box":"d","what":"the import refuses a curve or mode it would lose"},
  {"key":"1eae46daf85bc2e5","at":"+211,3","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
-+{"key":"3788586e382bcfc0","at":"+7,2","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"3f3eda502ab4abbf","at":"+224,81","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
 +{"key":"433e4291bd8c6278","at":"+306,2","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
  {"key":"4543e2b1a33152fd","at":"+176","box":"d","what":"the import refuses a curve or mode it would lose"},
-+{"key":"7b536519b1f36ba8","at":"+209,79","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
  {"key":"a1f3b8b9fcb13b00","at":"+4","box":"d","what":"the import refuses a curve or mode it would lose"},
  {"key":"a3ac71cd23158e6b","at":"+1","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
  {"key":"a6765562c6835fff","at":"+81,4","box":"d","what":"the import refuses a curve or mode it would lose"},
+-{"key":"d7ef07d477e249da","at":"+112","box":"d","what":"the import refuses a curve or mode it would lose"}
++{"key":"d7ef07d477e249da","at":"+112","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"dd94b51d4166c5cc","at":"+9,3","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/questionToolContract.js.json b/docs/plans/switch-ledger/src/platform/contract/questionToolContract.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..f5d4ace8fcf4bf78e42416cf2e87c2741fc23aa0
@@ -2709,19 +2712,20 @@ index 0000000000000000000000000000000000000000..442921cd77991986d8b0bc6cf5d9912f
 +  );
 +}
 diff --git a/src/platform/contract/authoringIntentV5.js b/src/platform/contract/authoringIntentV5.js
-index 80ed0065f69a7bdeb5d89c1b631ede3705addcd8..105a094395b9c3dcc44d886b903ac7c83afe0d4c 100644
+index 80ed0065f69a7bdeb5d89c1b631ede3705addcd8..fc808f14f15eedf3540fd6c8578cb4ffaa6a734b 100644
 --- a/src/platform/contract/authoringIntentV5.js
 +++ b/src/platform/contract/authoringIntentV5.js
-@@ -6,6 +6,8 @@ import {
+@@ -6,6 +6,9 @@ import {
  } from './authoringIntentV5Core.js';
  import { validateToolQuestion } from '../../tools/toolSchemas.js';
  import { allocateAssignmentQuestionValues } from '../../../functions/shared/questionValue.mjs';
++import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
 +import { toolDataGaps } from '../../../functions/shared/toolQuestionData.mjs';
 +import { noEffectFieldsSentence, toolDataGapMessage } from '../../../functions/shared/toolQuestionDataAuthoring.mjs';
  
  export * from './authoringIntentV5Core.js';
  
-@@ -218,12 +220,91 @@ const allocateCompiledQuestionValues = (compiledResult) => {
+@@ -218,12 +221,93 @@ const allocateCompiledQuestionValues = (compiledResult) => {
    return compiledResult;
  };
  
@@ -2774,6 +2778,8 @@ index 80ed0065f69a7bdeb5d89c1b631ede3705addcd8..105a094395b9c3dcc44d886b903ac7c8
 +  const nowhere = (name) => !text.includes(`${JSON.stringify(name)}:`);
 +  const suspects = Object.entries(question).flatMap(([field, value]) => {
 +    if (value === undefined || field === 'example') return [];
++    // Known, but read only with its switch on: not a misspelling.
++    if (field === 'planeSpace' && !(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) return [];
 +    const inside = isObject(value) ? Object.keys(value).filter((name) => value[name] !== undefined && nowhere(name)).map((name) => [field, name]) : [];
 +    return nowhere(field) ? [[field], ...inside] : inside;
 +  });
@@ -3412,6 +3418,26 @@ index 688db1cc6281386af6ae40ea09e480eebd6beba8..8584574724e69704b9027bd1e55b77bc
    });
    const load = (path) => server.ssrLoadModule(path);
    const registry = await load('/src/tools/toolRegistry.js');
+diff --git a/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs b/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs
+index 8e57a4cea6283766e9426d74f9ff3138dc87491e..fc2f2e08110db0f10a6c2d3b7db758d0c64a1042 100644
+--- a/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs
++++ b/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs
+@@ -79,10 +79,13 @@ test('the family still draws the line, and a line that was written is kept', ()
+ });
+ 
+ test('a graph question with no family and no line is still refused in review', () => {
+-  for (const written of [{}, { m: 3 }, { b: 2 }]) {
++  for (const [written, missing] of [[{}, 'line'], [{ m: 3 }, 'line.b'], [{ b: 2 }, 'line.m']]) {
+     const model = review(withQuestionTwo({ questionFamily: undefined, prompt: 'Graph y = 3x − 2.', ...written }));
+     assert.equal(model.isValid, false);
+-    assert.match(model.errors.join('\n'), /Question 2 \(graphing2\) is invalid: slopeIntercept mode requires finite line m and b values/);
++    const errors = model.errors.join('\n');
++    // Refused twice over: the tool's own check, and the sentence that names what is missing.
++    assert.ok(errors.includes(`Question 2 (graphing2) is invalid: This question has no numbers for the tool to use: \`${missing}\` is missing.`), errors);
++    assert.match(errors, /slopeIntercept mode requires finite line m and b values/);
+   }
+ });
+ 
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
 index 6ead753d56bd937297807dd11f234f68cdf1dfd7..0119beb0e5e11d1785162816b13f69428ca420e6 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs

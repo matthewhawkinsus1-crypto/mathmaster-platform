@@ -1,29 +1,30 @@
 # One ordered set for the after-release line
 
-Cut on `claude/lane-after-release-set` at `4be36a3b6` (tree `876ccf5dc8ba`), 30 December, by the integrator's order. **Nothing here is merged or deployed, and no stored work is marked again.** Row 324 has the owner's yes (Q316). Every other one waits for it.
+Cut on `claude/lane-after-release-set` at `6d31bab28` (tree `a5b906d7033a`), 30 December, by the integrator's order. **Nothing here is merged or deployed, and no stored work is marked again.** The owner's yes, as the integrator told this lane: Q715 for rows 549, 554, 555, 556, 412 laptop and 324; Q716 for the tool sample, switch off. 8 is one test. 9, 10 and the two counts are not named in either.
 
 Apply in this order. The third column is the tree after that patch.
 
 | Patch | sha256 | Tree after | What a student or teacher sees |
 | --- | --- | --- | --- |
-| `1-ROW-549.patch` | `7a03c14f918d` | `8e04df208915` | `\|x-3\|/2`, typed as the teacher keyed it, is right |
-| `2-ROW-554.patch` | `130678b0e348` | `8ffcbfcb3ef6` | The Polynomial Workshop reads 3/2 in a coefficient list |
-| `3-ROW-555.patch` | `52a3552c3b55` | `a55d3964494e` | Domain and range, intercepts and excluded values read 3/2 |
-| `4-ROW-556.patch` | `27f09a86ac4e` | `70bd21d0b053` | A tool's number box takes 2/3; it was turned into 23 |
-| `5-ROW-412-LAPTOP.patch` | `d79138061043` | `1cb1b420379d` | At 200% text on a laptop the button bar does not cover the answer box |
-| `6-ROW-324.patch` | `33a748beb182` | `48aaeb97ea93` | Refused work is not blamed on a closed assignment |
-| `7-TOOL-SAMPLE-NEVER-GRADED.patch` | `c2abba9b9274` | `03bb8558b3f2` | Import and Pre-Flight refuse a question whose numbers the tool cannot read. The student's half is behind `refuseToolSamples`, off |
-| `8-ROW-343-TEST.patch` | `39152a57139c` | `980d9502db8a` | Nothing: one test |
-| `9-SIGN-ROUNDED-CANDIDATE.patch` | `4d4361a9c707` | `547d670380e0` | 0.667 for 2/3 is a solution, not "extraneous" |
+| `1-ROW-549.patch` | `7a03c14f918d` | `0be53e9ba533` | `\|x-3\|/2`, typed as the teacher keyed it, is right |
+| `2-ROW-554.patch` | `130678b0e348` | `35a8b1b1a848` | The Polynomial Workshop reads 3/2 in a coefficient list |
+| `3-ROW-555.patch` | `52a3552c3b55` | `82202804ba04` | Domain and range, intercepts and excluded values read 3/2 |
+| `4-ROW-556.patch` | `27f09a86ac4e` | `cd337e6e8f90` | A tool's number box takes 2/3; it was turned into 23 |
+| `5-ROW-412-LAPTOP.patch` | `d79138061043` | `1b08c9a5af62` | At 200% text on a laptop the button bar does not cover the answer box |
+| `6-ROW-324.patch` | `33a748beb182` | `0a02d2035b1f` | Refused work is not blamed on a closed assignment |
+| `7-TOOL-SAMPLE-NEVER-GRADED.patch` | `031016c31e54` | `757d9ac3edbf` | Import and Pre-Flight refuse a question whose numbers the tool cannot read. The student's half is behind `refuseToolSamples`, off |
+| `8-ROW-343-TEST.patch` | `39152a57139c` | `d2ace1bc6976` | Nothing: one test |
+| `9-SIGN-ROUNDED-CANDIDATE.patch` | `4d4361a9c707` | `ddd22efb672b` | 0.667 for 2/3 is a solution, not "extraneous" |
+| `10-HALF-TYPED-INPUT.patch` | `b7e6e30b49d9` | `b235a85265a3` | In the inverse lab, a chosen x of "2/" is called not a number yet; no mark changes |
 
-Patches 1 to 4, 7 and 9 need a Functions deploy, with or before Hosting.
+Patches 1 to 4, 7, 9 and 10 need a Functions deploy, with or before Hosting.
 
 ## The two read-only counts, on their own
 
-On the same tip: `count-1-stored-questions.patch` (`53b6c3e319dc`, tree `cdf04fe1e229`), then `count-2-fraction-sum-keys.patch` (`3e90ffd69251`, tree `009c33c0a853`). The app loads neither. Only the owner's terminal runs them.
+On the same tip: `count-1-stored-questions.patch` (`53b6c3e319dc`, tree `896ac2de9a49`), then `count-2-fraction-sum-keys.patch` (`3e90ffd69251`, tree `d821ef6afec3`). The app loads neither. Only the owner's terminal runs them.
 
-- Patch 7 already holds the first count. If the pair lands first, use `7b-TOOL-SAMPLE-AFTER-THE-COUNTS.patch` (`b34a837caec0`) in place of 7.
-- Both ways end in the same tree, `620afb99557c`: the nine and the second count, or the pair, 1 to 6, 7b, 8 and 9.
+- Patch 7 already holds the first count. If the pair lands first, use `7b-TOOL-SAMPLE-AFTER-THE-COUNTS.patch` (`60808a3f7cef`) in place of 7.
+- Both ways end in the same tree, `5ebb3420c8e0`: the ten and the second count, or the pair, 1 to 6, 7b, 8, 9 and 10.
 
 ## What the recut changed
 
@@ -33,6 +34,14 @@ On the same tip: `count-1-stored-questions.patch` (`53b6c3e319dc`, tree `cdf04fe
 - **Tool sample:** `requireStepWork` is gone from main, so it is gone here. Four new question fields have their rows. Two test questions name their model, which Pre-Flight now asks for. Main now holds an old plain-text answer, or none, with the switch off too; the test says so. Plane Space, calculator techniques and place-a-point (all off) are not in the list of fields. The first two have import checks of their own; place-a-point has one in the Path bank only.
 - **9 is new.** The decision is asked of the exact candidate that the typed one is a rounding of. One line of `signSolutionAnalyzerSmallValues.test.mjs` had the fault written in as right, and is corrected. Three of its four tests fail without the mend. A student who wrote "extraneous" for a rounded real solution goes from right to wrong.
 
+- **10 is new,** the line audit ten asked for: it is named, and what depends on that x is unfinished.
+
 ## Checks
 
-Each patch's own test passes, and the switch ledger exits 0 after each. The full run is going on tree `620afb99557c`.
+**Audit ten: TAKE** on 1 to 9 and both counts as first cut on `4be36a3b6`, on a clean full run. That run (tree `620afb99557c`) was not clean. What it found:
+
+- **Two were this set's, both in 7, and are mended there.** The import said a Plane Space block "has no effect" while its switch is off; that block is now passed over until the switch is on. One test wanted the old opening words of a refusal; it now holds both sentences.
+- **Two were the line's own** (a counter's kind, the goals page's colours). Both are mended on the newer tip, so the set is cut again there.
+- **Six were this machine's:** the provider's package was not installed.
+
+The full run on the final tree, `5ebb3420c8e0`, is going.
