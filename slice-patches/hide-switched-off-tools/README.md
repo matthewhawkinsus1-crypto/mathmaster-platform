@@ -1,5 +1,7 @@
 # Hiding the tools a district has switched off: the patches
 
+**Replaced, 30 December 2026: read `on-launch-line/README.md`.** One patch there, on the launch line's own switch, takes the place of everything below. What follows is kept as the record.
+
 **The owner said yes to HT1 and HT2** (29 December 2026, 20:59 UTC, on the lanes lead's board under OWNER'S ANSWERS): the words and the building. Not a merge, not a release, not turning the switch on; each of those is asked by number. Off as shipped. What ran on the form that is to land, and what is still owed: `on-track-first-day/README.md`.
 
 **Base: commit `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`).** Apply in order.
