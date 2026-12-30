@@ -44,6 +44,23 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 
 
 
+## 2026-12-30 09:40 UTC: browser jobs for 437, 417 and O44 on the after-release set: 6 of 6 pass
+
+- **What ran:** `ef6131163379` plus the three patches, tree `11f6ff34f0cd`. Shared rig `8590bdb9345e`: `start.sh` on this tree ended in "proved", then `ci.mjs`, two jobs at a time.
+- **Result:** 6 jobs asked for, 6 run, 6 pass; 110 commands, all exit 0; no alarm line, and 0 in every alarm column.
+
+| Job | Commands | What it holds for these rows |
+|---|---|---|
+| `student-teacher-journeys/polish-screens` | 28 | weekly count as set |
+| `student-teacher-journeys/polish-screens-2` | 31 | sessions per week, each choice named |
+| `student-teacher-journeys/app-urls` | 19 | Weekly Path ready skills, page addresses |
+| `student-teacher-journeys/pass3-student-journeys` | 8 | a teacher with no class opens Weekly Path |
+| `student-teacher-journeys/teacher-new-view` | 3 | the new teacher view, a plain district |
+| `student-runtime-browser-gates/pass3-student-screens-2` | 21 | My Math Path's weekly panel and a session's end |
+
+- **Not run:** the other 78 browser jobs CI would choose for these files. Some of the accessibility ones (large text, keyboard and teacher screen sweeps) also open Weekly Path. The whole suite was run on `7e54fc738c6c`, not on this tip.
+- **The set moved again,** to `c501c212b1f1`: no file in common, all three apply in order (end tree `349005f80f74`). No test was run there.
+
 ## 2026-12-30 08:15 UTC: rows 437, 417 and O44 cut again for the after-release set
 
 Cut on `claude/lane-after-release-set` at `7e54fc738c6c`, in this order. In `slice-patches/on-after-release-set/`:
