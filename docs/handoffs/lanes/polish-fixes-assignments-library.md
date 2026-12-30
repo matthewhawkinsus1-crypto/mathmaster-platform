@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-30, 13:52 UTC: words from two lanes; the whole stack fits
+
+**Row 30's lane, 13:48 UTC:** it gets this line's trees; its eleven files with this line's SERVER and WORKFLOW files give `4c26ac285d80`, ledger 0. **Whole suite there: 28,262 run, 2 skipped, 6 failed,** all six for a server package its checkout lacked; those two test files with the package 30 of 30. Lint 0. No browser job there.
+
+**The question screen lane, 13:51 UTC:** after all eleven, row 71 needs `1-ONE-TRY-SAID-ONCE-AFTER-ROW-30`, `b735e7efd1dc`. **Tried here** on `9273dc6bcb06`: the eleven, then its three, all plain, end `17d5404677b7`, ledger 0. No test run.
+
+**The lead, 13:06 UTC:** item 2 has no yes; the question is on its board as PF1. Carry it through near tests, first load and audit three, marked OWNER-GATED, and stop there.
+
 ## 2026-12-30, 13:06 UTC: track 3 is LISTED (row 83); the emulator suites are running; item 2 is found to have no owner's yes
 
 **The lead, 12:59 UTC, what binds:** track 3 is listed, row 83, with its two gaps stated. In this order: (1) the emulator suites CI would choose, on `9273dc6bcb06`, sealed, by name; (2) the whole suite and browser jobs there: do NOT start until the lead says, the integrator is asked whether it runs them on the joined line; (3) step 2's item 2 on that end, no new sentence without bringing the words, near tests, ledger, first load by measure and really fetched if anything loads late, audit three.

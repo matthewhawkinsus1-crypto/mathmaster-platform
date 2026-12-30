@@ -24,6 +24,8 @@ Built from these files in a fresh checkout: these trees. Hashes: `SHA256SUMS`. L
 | N1 | `QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2`, the same branch | `b6983763f060` | `94845f340ddf` |
 | 70 | `3-DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES`, the same branch | `fee2977d5754` | `90091573f758` |
 
+**If all of row 30's eleven land** (`claude/lane-polish-student-screens`, `slice-patches/student-screens/on-launch-line-recut/`, 20c first, in name order), row 71 needs another file after them: `1-ONE-TRY-SAID-ONCE-AFTER-ROW-30`, `b735e7efd1dc`, in place of `4d40862a4e17` (one ledger record; audit two, confirmed). N1 and 70 stay. Tried on the full end `9273dc6bcb06`: all fourteen plain, end `17d5404677b7`, ledger 0.
+
 **With the trial list's second step (34 and on) underneath,** two ledger records stop: 0057 and 0084 (tried to 45, on `82562bd0f8bb`). They are cut when that step is on the line.
 
 **The numbers are the old ones.** Not here: `0092` and `SERVER-22` (the "Practice" spelling on the launch line and row 76 replace them), `0082` (one ledger record, nothing left in it). New: `0052-0-VITE-THREE-SETTINGS`, before `0052`. The first-hour lane's button cure `052182002c60` is **`0028`**, the same lines outside `docs/`. **No switch but Gate Rider's (`SERVER-06` to `21`), off.** Everything else shows as soon as it lands.
