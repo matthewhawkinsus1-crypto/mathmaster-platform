@@ -1,7 +1,7 @@
-From 44f7af2e621916460f5dee64e1a11928b122732b Mon Sep 17 00:00:00 2001
+From 28eed0d9d0cd7b7a1498ea53cc5ea989400c861f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 06:21:44 +0000
-Subject: [PATCH 1/7] Live Challenge: the careful clock, the pace and fair
+Subject: [PATCH 01/11] Live Challenge: the careful clock, the pace and fair
  guessing go on
 
 NOT APPLIED: for the owner's yes by number. Three constants, their
@@ -427,10 +427,10 @@ index 8d7f165cf9..b69f160e2a 100644
 2.43.0
 
 
-From 6a65f3cf6a17b9694d74793351a255445a00622c Mon Sep 17 00:00:00 2001
+From d9e856dbb35ed1eb43ab8f36ad582bf927bf191e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 06:22:12 +0000
-Subject: [PATCH 2/7] Switch ledger: the rows for Live Challenge's three
+Subject: [PATCH 02/11] Switch ledger: the rows for Live Challenge's three
  switches on
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -484,10 +484,10 @@ index 0000000000..312eb15788
 2.43.0
 
 
-From a0950b750b327d70f6d355d949096e1806a37311 Mon Sep 17 00:00:00 2001
+From 2d0d0df9935b8f8cc4960db37ba3660b6c48692b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 07:42:01 +0000
-Subject: [PATCH 3/7] Live Challenge's server and browser checks follow the
+Subject: [PATCH 03/11] Live Challenge's server and browser checks follow the
  three switches
 
 The server tests about the old rules hold the switches off. The launch
@@ -736,11 +736,11 @@ index 5265f34e7e..0f9acfe202 100644
 2.43.0
 
 
-From 14ebf704230b36be6e9f53e949237d961904871b Mon Sep 17 00:00:00 2001
+From 45beb724d3433c94173a7a8ebab964ad33d2b02e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 07:54:02 +0000
-Subject: [PATCH 4/7] Two browser checks say the closing threshold and the pace
- they mean
+Subject: [PATCH 04/11] Two browser checks say the closing threshold and the
+ pace they mean
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -818,10 +818,10 @@ index c1f477312e..ab9f563b3b 100644
 2.43.0
 
 
-From 4b5267b5b282f9d882402cba430ab5e114d15c0c Mon Sep 17 00:00:00 2001
+From c7e86bfefc303d00fe49934c80f6e49179feb663 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 08:16:20 +0000
-Subject: [PATCH 5/7] The Rush and Graph the Line browser games follow the
+Subject: [PATCH 05/11] The Rush and Graph the Line browser games follow the
  two-try rule
 
 Two misses end a graph and show its answer. A rush offers only equations
@@ -958,10 +958,10 @@ index af74a83c16..aebc616d44 100644
 2.43.0
 
 
-From 620ca1bbe459fedbea77896c9330e4192bd9e862 Mon Sep 17 00:00:00 2001
+From bf4196744321cf8dd74246bd091766af0e6f9f16 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 09:14:14 +0000
-Subject: [PATCH 6/7] The projector check waits as long as a question's clock
+Subject: [PATCH 06/11] The projector check waits as long as a question's clock
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -986,10 +986,10 @@ index 6c9fc36f62..a00f33b744 100644
 2.43.0
 
 
-From a837c3b1667e890641813c1e39d06ba3ae1a47c7 Mon Sep 17 00:00:00 2001
+From d5510fe8ad33cd702a3e71b2a18b54103e547fe1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 09:24:31 +0000
-Subject: [PATCH 7/7] The test of the line driver follows its Build it helper
+Subject: [PATCH 07/11] The test of the line driver follows its Build it helper
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -1011,6 +1011,207 @@ index eab958ae2e..372ecc8c6b 100644
    for (const moment of ['typing the first box', '"Fill in every box…"', 'the preview of a whole equation']) assert.ok(name.includes(`await hold.held('${moment}');`), moment);
    assert.match(name, /await hold\.held\(`a wrong equation's hint/);
    assert.match(line, /check\(S, sameBox\(base, grid\), `\$\{student\.studentId\} \(\$\{student\.device\}\): \$\{moment\} moved the grid/);
+-- 
+2.43.0
+
+
+From a1a093c730926b2a0233ed05ada19cb29c06c941 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 09:59:26 +0000
+Subject: [PATCH 08/11] A Live Challenge in progress keeps the clock it was
+ made with
+
+Whichever way the switches go between two rounds. A test each way, and
+one for No clock.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ functions/liveChallengeFunctions.js          |  8 +++-
+ tests/integration/liveChallengePace.test.mjs | 46 ++++++++++++++++++++
+ 2 files changed, 52 insertions(+), 2 deletions(-)
+
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 72e2612eac..5c4cf63697 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -1694,8 +1694,12 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
+   const { difficulty, switches, roundTiming } = await liveChallengeEngine();
+   const issued = solutionSink.issued || authoredQuestion || currentQuestion;
+   // While LIVE_CHALLENGE_CAREFUL_CLOCK is on, twice the careful seconds of the
+-  // version just issued (liveChallengeRoundTiming.mjs).
+-  const roundSeconds = switches.carefulClockOn()
++  // version just issued (liveChallengeRoundTiming.mjs). A game keeps the clock
++  // it was made with: a room with a pace runs by it also once the switch is
++  // off, and a timed room without one, made before the pace, keeps the old
++  // clock. (No clock carries no pace: its time only measures speed points.)
++  const careful = Boolean(room.clockPace) || (switches.carefulClockOn() && (room.timingMode === "pace" || !switches.paceSettingOn()));
++  const roundSeconds = careful
+     ? roundTiming.carefulClockSecondsFor({ question: issued, settingSeconds: room.roundSeconds, timingMode: room.timingMode, clockPace: room.clockPace })
+     : difficulty.timedRoundSecondsFor({
+       question: issued,
+diff --git a/tests/integration/liveChallengePace.test.mjs b/tests/integration/liveChallengePace.test.mjs
+index 814860806d..6c7dc65f34 100644
+--- a/tests/integration/liveChallengePace.test.mjs
++++ b/tests/integration/liveChallengePace.test.mjs
+@@ -22,6 +22,7 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challen
+ const functionsIndex = require(path.join(repo, 'functions/index.js'));
+ const { carefulClockSecondsFor } = await import('../../functions/shared/liveChallengeRoundTiming.mjs');
+ const { complexityAdjustedRoundSeconds } = await import('../../functions/shared/liveChallenge.mjs');
++const { timedRoundSecondsFor } = await import('../../functions/shared/liveChallengeDifficulty.mjs');
+ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+ const db = admin.firestore();
+ 
+@@ -153,6 +154,51 @@ test('a room keeps its pace when the setting is turned off in the middle of the
+   await cancel(roomId);
+ });
+ 
++const nextRound = async (roomId, room) => {
++  await call('closeLiveChallengeRound', teacher({ roomId, expectedRoundIndex: room.currentRound, expectedRoundVersion: room.roundVersion, force: true }));
++  const closed = await roomOf(roomId);
++  await call('advanceLiveChallenge', teacher({ roomId, expectedRoundIndex: closed.currentRound, expectedRoundVersion: closed.roundVersion }));
++  return roomOf(roomId);
++};
++const oldClockOf = async (room, setting) => timedRoundSecondsFor({
++  question: await heldQuestion(room), adjustedSeconds: complexityAdjustedRoundSeconds({ baselineSeconds: setting, question: await heldQuestion(room) }), timingMode: 'timed',
++});
++
++test('a game made before the switches go on keeps its old clock to the end', async () => {
++  turn(false);
++  const roomId = await create({ roundSeconds: 20 });
++  const first = await start(roomId, [STUDENTS[0]]);
++  assert.equal(seconds(first), await oldClockOf(first, 20));
++  turn(true);
++  const second = await nextRound(roomId, first);
++  assert.equal(second.currentRound, 1);
++  const old = await oldClockOf(second, 20);
++  assert.equal(seconds(second), old);
++  assert.notEqual(old, await clockOf(second, { settingSeconds: 20 }), 'the two clocks differ here');
++  await cancel(roomId);
++});
++
++test('a game made with a pace keeps it when all the switches go off', async () => {
++  turn(true);
++  const roomId = await create({ clockPace: 'more' });
++  const first = await start(roomId, [STUDENTS[0]]);
++  turn(false);
++  const second = await nextRound(roomId, first);
++  const paced = await clockOf(second, { clockPace: 'more', settingSeconds: 90 });
++  assert.equal(seconds(second), paced);
++  assert.notEqual(paced, await oldClockOf(second, 90), 'the two clocks differ here');
++  await cancel(roomId);
++});
++
++test('a No clock game measures speed against the question\'s own time', async () => {
++  turn(true);
++  const roomId = await create({ timingMode: 'pace' });
++  const room = await start(roomId, [STUDENTS[0]]);
++  assert.equal(room.clockPace ?? null, null);
++  assert.equal(room.activeRoundSeconds, carefulClockSecondsFor({ question: await heldQuestion(room), settingSeconds: room.roundSeconds, timingMode: 'pace' }));
++  await cancel(roomId);
++});
++
+ test('a dry run rehearses the pace, also in a round swapped for another', async () => {
+   const dry = (data) => call('createChallengeDryRun', teacher({ ...RACE, ...data }));
+   const stored = async (dryRunId) => (await db.collection('liveChallengeDryRuns').doc(dryRunId).get()).data();
+-- 
+2.43.0
+
+
+From 7b51742e935287bb65c5332aa7590ec1bf6e85e0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 09:59:30 +0000
+Subject: [PATCH 09/11] Switch ledger: the row for a game in progress keeping
+ its clock
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../switch-ledger/functions/liveChallengeFunctions.js.json     | 1 +
+ docs/plans/switch-ledger/notes/live-challenge-switch-on.md     | 3 ++-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index ac338be2dc..23bb5d583c 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -49,6 +49,7 @@
+ {"key":"c0a06732c42f6a1d#2","at":"+5078","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"c49d3fd4e5582d59","at":"+17","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"cd4126d9b542bfed","at":"+2980,5","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"d1a9b816bcad0e6b","at":"+1689,6","box":"d","what":"a game in progress keeps the clock it was made with when the pace switches go on or off between two rounds; with the switches off and no pace on the room, nothing changes. Test: tests/integration/liveChallengePace.test.mjs"},
+ {"key":"d247e8f6fb3b1c71","at":"+1685,14","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-switch-on.md b/docs/plans/switch-ledger/notes/live-challenge-switch-on.md
+index 312eb15788..a0cdab4287 100644
+--- a/docs/plans/switch-ledger/notes/live-challenge-switch-on.md
++++ b/docs/plans/switch-ledger/notes/live-challenge-switch-on.md
+@@ -4,5 +4,6 @@ For the owner's yes by number. Until then this patch is not applied.
+ 
+ - The three constants are box (a): what a teacher and a student see changes.
+ - The comments beside them are box (c).
+-- Nothing else under `functions/` or `src/` changes. A game already made keeps the rules it was made with.
++- One fix goes with them, box (d): a game in progress keeps the clock it was made with, whichever way the switches go. It already kept its pace and its guessing rule.
++- Nothing else under `functions/` or `src/` changes.
+ - Going back is the same three lines set to `false`, and a release of the server and the site.
+-- 
+2.43.0
+
+
+From 0076a04ec4544bf31f664f7884acb9019e0f48cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:27:32 +0000
+Subject: [PATCH 10/11] The test of a round's opening follows the clock a game
+ keeps
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ tests/platform/liveChallengeTeachingCore.test.mjs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/tests/platform/liveChallengeTeachingCore.test.mjs b/tests/platform/liveChallengeTeachingCore.test.mjs
+index b048d7f5b1..8eca38aa74 100644
+--- a/tests/platform/liveChallengeTeachingCore.test.mjs
++++ b/tests/platform/liveChallengeTeachingCore.test.mjs
+@@ -323,7 +323,8 @@ test('the DOK rule judges the round a question would really run, and the opening
+   assert.equal(timedRoundSecondsFor({ question: { dok: 2 }, adjustedSeconds: 50 }), 50);
+   assert.equal(timedRoundSecondsFor({ question: shallow, adjustedSeconds: 50, timingMode: 'pace' }), 50);
+   const opening = regionOf(server, 'async function prepareLiveChallengeRoundOpening(');
+-  assert.match(opening, /const roundSeconds = switches\.carefulClockOn\(\)\s*\? roundTiming\.carefulClockSecondsFor\(\{[^}]*\}\)\s*: difficulty\.timedRoundSecondsFor\(\{/);
++  assert.match(opening, /const careful = Boolean\(room\.clockPace\) \|\| \(switches\.carefulClockOn\(\) &&/);
++  assert.match(opening, /const roundSeconds = careful\s*\? roundTiming\.carefulClockSecondsFor\(\{[^}]*\}\)\s*: difficulty\.timedRoundSecondsFor\(\{/);
+   // The question's own clock keeps the same floor.
+   const { carefulClockSecondsFor } = await import('../../functions/shared/liveChallengeRoundTiming.mjs');
+   assert.equal(carefulClockSecondsFor({ question: shallow }), DOK3_MIN_ROUND_SECONDS);
+-- 
+2.43.0
+
+
+From 1f4cfbeadba7cdf4e1c0b2efbadcdae633d177d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 11:58:20 +0000
+Subject: [PATCH 11/11] The refreshed teacher check waits as long as its
+ question's clock
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ tests/browser/liveChallengeShellQa.mjs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
+index ab9f563b3b..362babf52e 100644
+--- a/tests/browser/liveChallengeShellQa.mjs
++++ b/tests/browser/liveChallengeShellQa.mjs
+@@ -918,7 +918,9 @@ await run('classic', async (S) => {
+   await shot(teacher, 'A08-console-after-refresh');
+   await wait(Math.max(0, ms(r2.startsAt) - Date.now()) + 300);
+   await botAnswer(roomId, ids[3], { correct: true });
+-  const closed3 = await waitForRoom(roomId, (room) => room.roundState === 'closed', 40_000);
++  // One classmate of six has answered, so this round runs to its own question's
++  // clock, which is longer for a longer question.
++  const closed3 = await waitForRoom(roomId, (room) => room.roundState === 'closed', Math.max(40_000, ms(r2.endsAt) - Date.now() + 15_000));
+   check(S, closed3, 'after a teacher refresh the round never closed');
+ 
+   // END GAME, asked first.
 -- 
 2.43.0
 

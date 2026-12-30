@@ -2,12 +2,13 @@
 
 **NOT APPLIED. It waits for the owner's yes, by number.** The report with the pictures is [REPORT.md](REPORT.md).
 
-- **What it does:** `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING` and `LIVE_CHALLENGE_PACE` become `true` in `functions/shared/liveChallengeSwitches.mjs`. Nothing else under `functions/` or `src/` changes but two comments. The rest is tests, browser checks, the switch list and the ledger.
-- **Base:** the launch line, `4be36a3b6`. It does not apply on main `7ee7fe4b1`.
-- **Patch:** `LC-THREE-SWITCHES-ON.patch`, 7 commits. sha256 `d42c33d657d571d5ec54338adc43ad43894606dc0c6a606e58f89926906090a3`.
-- **Tree:** `950ad863bd2868c29c046283fe1ea63ce13b2999`. `git am` on the base gives the same tree, and the switch ledger passes from the base.
-- **First load:** sign-in the same; student Home 85 bytes more (42 zipped); teacher Home 85 more (48 zipped). That needs the owner's yes too.
-- **A game already made** keeps the rules it was made with. No stored game or score is rewritten.
+- **What it does:** `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING` and `LIVE_CHALLENGE_PACE` become `true` in `functions/shared/liveChallengeSwitches.mjs`. One rule in the server changes with them, so that a game in progress keeps its clock. Nothing else under `functions/` or `src/` changes but comments. The rest is tests, browser checks, the switch list and the ledger.
+- **Goes on:** the launch line `c501c212b` with the [display patch](../projector-names-and-lobby/README.md) applied. The line's newer commits up to `0a79d6cda` change only its trial list. It does not apply on main.
+- **Goes with:** the [words patch](../pace-words/README.md), which goes on top of this one. My advice is to take the two together.
+- **Patch:** `LC-THREE-SWITCHES-ON.patch`, 11 commits. sha256 `ff32cb215bb5f4cbc4662e3540d3686000b98f79d78dbf5a0bb2ca55bfbe29db`.
+- **Tree:** `079c1ec968700da62c68813b71f51becab23e643`. `git am` gives the same tree, and the switch ledger passes from `c501c212b`.
+- **First load:** sign-in the same; student Home 85 bytes more and teacher Home 85 more (zipped, 49 and 46 more than the launch line with the display patch counted in). That needs the owner's yes too.
+- **A game already made** keeps the rules it was made with, its clock included, whichever way the switches go. A server test holds each way. No stored game or score is rewritten.
 - **Going back:** the same three lines set to `false`, and a release of the server and the site.
 - **Release the server and the site together.** Only the two together were played.
 
