@@ -3,7 +3,7 @@
 - **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627ce74d8b6dc4fb6a40b2bc006f3957`), the tip of `claude/lane-after-release-set` when I started, 30 December 2026.
 - **Patch:** `slice-patches/t19-lobby-records/01-LIST-OLD-LIVE-CHALLENGE-LOBBIES.patch`, sha256 `b78785fe9e67054f34bb8a05e2b2f74222cf5fadb6ebda762867517813765ce7`, tree after `a77cd7dc4e070138526a6ddf4e5dc6d00566f035`. The same change is applied on this branch.
 - **For the owner:** `docs/handoffs/lanes/t19-lobby-records-owner-page.md`.
-- **State:** third cut, with its auditor. The second (`16e7d092b3d8`) was TAKE WITH CHANGES for two lines of tests, now made; `scripts/` is the second cut's, byte for byte. The first (`62b952aac1e5`) was TAKE WITH CHANGES; all three changes are made: a student who joins or answers now counts as use (read from one time on the player changed last, instead of only saying it was not counted); a Warm-Up or a paused round is never called one the server should have ended; the command file is held to handing the database to the list and nothing else. The command has NOT been run on anything real.
+- **State:** READY, third cut. Its audit says TAKE, nothing owed (`claude/lane-audit-t19` at `d1436921d`). The first two cuts, `62b952aac1e5` and `16e7d092b3d8`, are dead. The command has NOT been run on anything real.
 
 ## What was found, by reading
 
@@ -21,7 +21,9 @@
 - Breaks by hand: 27, all red (in the unit file, the emulator file, or both): 18 on the first cut, 7 on what the second added, 2 on the two cases of the third. One more, a page read twice, loops without end instead of failing; it is not counted.
 - Lint: exit 0. Switch ledger against the base: 0, nothing under `src/` or `functions/`.
 - The command in a clean copy with only `functions/` installed, as the owner's page has it: runs, exit 0, against an empty emulator project.
-- Whole platform suite, tool tests, `test:live-challenge-launch:emulator`: RUNNING; the counts go here.
+- Whole platform suite, four shards: 25,571 tests, 25,569 pass, 0 fail, 2 skipped (two "real callable" cases in files this patch does not touch). Shard 1 ran while the second cut was being made; shards 2 to 4 ran after it. The third cut changed only the emulator test.
+- Tool tests: 2,165 of 2,165. `test:live-challenge-launch:emulator`: 11 of 11.
+- `test:challenge-finish` whole on the third cut: with the auditor, not finished at this report.
 
 ## What was not run
 
