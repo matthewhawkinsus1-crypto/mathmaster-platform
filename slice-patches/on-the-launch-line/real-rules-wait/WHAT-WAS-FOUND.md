@@ -52,4 +52,4 @@ Chromebook next.
 
 **Recommended:** Log Out waits for that last save, 2 s at most, then signs out as now.
 A student would see at most that short wait. It touches `handleLogout` in `src/App.jsx`
-and needs the owner's yes. Not built.
+and needs the owner's yes. Built since, waiting for it: [log-out-saves](../log-out-saves/README.md).

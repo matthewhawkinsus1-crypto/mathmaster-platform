@@ -1,0 +1,527 @@
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 887e8386a..8b84eb965 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -500,8 +500,8 @@ jobs:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',real-rules-browser,') }}
+     name: The app in a browser with the real rules and callables
+     runs-on: ubuntu-24.04
+-    # The eight steps' own limits add up to 68: the job outlasts them all, so a slow run never loses its last step.
+-    timeout-minutes: 78
++    # The nine steps' own limits add up to 76: the job outlasts them all, so a slow run never loses its last step.
++    timeout-minutes: 86
+     env:
+       PLAYWRIGHT_MODULE: playwright
+     steps:
+@@ -550,6 +550,11 @@ jobs:
+         timeout-minutes: 8
+         run: npm run test:student-first-sign-in-browser:emulator
+ 
++      - name: What a student typed just before Log Out is saved
++        if: ${{ !cancelled() }}
++        timeout-minutes: 8
++        run: npm run test:log-out-saves-browser:emulator
++
+   # The standalone tool tests, the release and content audits, the builds and
+   # lint.
+   audits-and-builds:
+diff --git a/docs/plans/switch-ledger/notes/log-out-saves-last-draft.md b/docs/plans/switch-ledger/notes/log-out-saves-last-draft.md
+new file mode 100644
+index 000000000..7f6ec9a88
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/log-out-saves-last-draft.md
+@@ -0,0 +1,11 @@
++# Log Out waits for the open lesson's last save (lane: teacher view)
++
++Box **a**: needs the owner's yes (Q777).
++
++**The rule:** what a student typed just before Log Out is on the server before they are signed out. Drafts are sent about 2.5 seconds after the last change; Log Out sent what was left but did not wait, and the server refuses a save whose account has gone.
++
++**What a student sees:** the lesson goes at once, as before. If something was still to be saved, the screen says "Saving your work…" until it is, two seconds at most. Then the sign-in screen, whether or not it was saved. With nothing to save, Log Out is as it was.
++
++**What does not change:** a teacher's Log Out, the question Log Out asks about submitted work not yet sent, a sign-out from another tab or at the end of a visit, and what the next student sees.
++
++Held by `logOutSavesLastDraft.test.mjs` and, in a browser, `tests/browser/realRules/logOutSavesDraft.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 13fa9aaa9..973629e62 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"011195c64a265181","at":"+960,2","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"02ddc56068592bfe","at":"+3927","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's value to the student shell; drawn only with QUERIES_ASK_BY_DISTRICT on"},
++{"key":"048ae5e1a2615fc3","at":"+2534,4","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
+ {"key":"070db4fba00097c2","at":"+3791","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"0830feb567ff3890","at":"+4560","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+@@ -56,9 +57,11 @@
+ {"key":"83bcae7d6fef490d","at":"+468","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"86b0b9f823133baf","at":"+699,5","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App holds the notice's state; set only with QUERIES_ASK_BY_DISTRICT on (null off)"},
+ {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
++{"key":"891d3a988b093586","at":"+735,2","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
+ {"key":"8c88196a866cee93","at":"+72","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"8e35b0dde147c60d","at":"+3667","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"9275f1086a554453","at":"+2322","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"97024ded097ca653","at":"+2570,9","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
+ {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"a8dda14b6b465f07","at":"+3662","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+@@ -70,6 +73,7 @@
+ {"key":"b1127e4fe13a3769","at":"+1546","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"b6601a9f4bf039fd","at":"+1326","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"b939f525b4702a5c","at":"+4068","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
+ {"key":"baf8fc53046c18c8","at":"+351","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"bbe39d347621d2a3","at":"+3687","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
+index e2af64165..f2409cbf1 100644
+--- a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
++++ b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"29aac1d1665f46e9","at":"+20","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
+ {"key":"2f126a26c3246ddb","at":"+26,2","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"},
+-{"key":"561ecf9fe7abc302","at":"+29","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"}
++{"key":"561ecf9fe7abc302","at":"+29","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"},
++{"key":"7b35bea6282b99d8","at":"+34","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftSync.js.json b/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftSync.js.json
+new file mode 100644
+index 000000000..92a018a67
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftSync.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4874c3908559a43e","at":"+374,20","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"},
++{"key":"858f06a98f35fb8b","at":"+47,7","box":"a","what":"NEEDS THE OWNER'S YES. Q777: Log Out waits for the open lesson's last save, two seconds at most (notes/log-out-saves-last-draft.md)"}
++]
+diff --git a/package.json b/package.json
+index 53f995afb..74793dc9f 100644
+--- a/package.json
++++ b/package.json
+@@ -91,6 +91,7 @@
+     "test:new-class-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/newClassJourney.mjs\"",
+     "test:stored-copy-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/storedCopyJourney.mjs\"",
+     "test:shared-device-supports-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSupportRecords.mjs\"",
++    "test:log-out-saves-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/logOutSavesDraft.mjs\"",
+     "test:late-sign-in-answer-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/lateSignInAnswer.mjs\"",
+     "test:shared-device-sign-out-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSignOut.mjs\"",
+     "test:student-first-sign-in-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentFirstSignIn.mjs\"",
+diff --git a/src/App.jsx b/src/App.jsx
+index dbbb458bf..617b36647 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -732,6 +732,8 @@ function App() {
+   const [draftRestoreFocus, setDraftRestoreFocus] = useState(null);
+   const currentQuestionIndexRef = useRef(0);
+   const workspaceDraftSyncRef = useRef(null);
++  // Log Out is waiting for the open lesson's last save (handleLogout).
++  const [loggingOutSaves, setLoggingOutSaves] = useState(false);
+   // The open assignment's server copy of its delivery pins (RT15): which
+   // version of each personalized question another of this student's devices
+   // showed before the first Submit. `known` once that copy has been read, or
+@@ -2529,6 +2531,10 @@ function App() {
+ 
+   const handleLogout = async () => {
+     await stopStudentSpotlight?.();
++    // Held here: the open lesson's sync is let go as its screen goes, below.
++    const lastDraft = workspaceDraftSyncRef.current;
++    const savingLastDraft = Boolean(lastDraft?.hasUnsaved());
++    if (savingLastDraft) setLoggingOutSaves(true);
+     setUser(null);
+     // The Today/Up-next cache holds this student's lessons and controls.
+     studentUpNextCacheRef.current = { inputs: null, dashboard: null };
+@@ -2561,7 +2567,15 @@ function App() {
+     // The next person on this Chromebook starts at their own Home, not at
+     // the address this account left in the bar.
+     resetAddressToHome();
+-    await auth.signOut();
++    // What the student typed in the last moments is still on its way, and the
++    // server refuses it once the account is signed out. Their screens are
++    // already gone; the sign-out waits for that save, but never for long.
++    if (savingLastDraft) await lastDraft.finish();
++    try {
++      await auth.signOut();
++    } finally {
++      setLoggingOutSaves(false);
++    }
+   };
+ 
+   const getModuleRecord = (assignmentTracker, index) =>
+@@ -4051,6 +4065,7 @@ function App() {
+         authStatus={auth.status}
+         hydrationError={sessionHydrationError}
+         hydrating={sessionHydrating}
++        savingBeforeLogout={loggingOutSaves}
+         launchAssignment={launchAssignment}
+         onSignOut={() => { resetAddressToHome(); auth.signOut(); }}
+       />
+diff --git a/src/app/shell/SessionGate.jsx b/src/app/shell/SessionGate.jsx
+index 0004038ff..ebae2589f 100644
+--- a/src/app/shell/SessionGate.jsx
++++ b/src/app/shell/SessionGate.jsx
+@@ -17,7 +17,7 @@ import { studentErrorSentence } from '../../platform/student/studentErrorWords.j
+ // roster.") is kept; App logs the technical text for support.
+ const ACCOUNT_LOAD_FALLBACK = 'Something went wrong while loading your account. Return to sign in and try again.';
+ 
+-export default function SessionGate({ authStatus, hydrationError, hydrating, launchAssignment, onSignOut }) {
++export default function SessionGate({ authStatus, hydrationError, hydrating, savingBeforeLogout = false, launchAssignment, onSignOut }) {
+   if (authStatus === 'signedOut' || authStatus === 'linking') return <LoginScreen launchAssignment={launchAssignment} />;
+   if (hydrationError) {
+     return (
+@@ -31,5 +31,5 @@ export default function SessionGate({ authStatus, hydrationError, hydrating, lau
+       </main>
+     );
+   }
+-  return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--mm-primary-text)', background: 'var(--mm-surface-sunken)' }}>{hydrating ? 'Loading your MathMaster workspace…' : 'Finishing sign in…'}</div>;
++  return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--mm-primary-text)', background: 'var(--mm-surface-sunken)' }}>{savingBeforeLogout ? 'Saving your work…' : hydrating ? 'Loading your MathMaster workspace…' : 'Finishing sign in…'}</div>;
+ }
+diff --git a/src/platform/persistence/workspaceDraftSync.js b/src/platform/persistence/workspaceDraftSync.js
+index 208860d79..eb0e863f8 100644
+--- a/src/platform/persistence/workspaceDraftSync.js
++++ b/src/platform/persistence/workspaceDraftSync.js
+@@ -44,6 +44,13 @@ export const WORKSPACE_DRAFT_REREAD_AFTER_HIDDEN_MS = 15_000;
+  */
+ export const FAMILY_PIN_SERVER_WAIT_MS = 2500;
+ 
++/*
++ * The longest Log Out waits for the last save (`finish`, below). After it the
++ * student is signed out whether or not the save got through: their copy on
++ * this device stays, and is offered again when they next open the lesson here.
++ */
++export const LOG_OUT_DRAFT_WAIT_MS = 2000;
++
+ /**
+  * @param flush  async ({ document }) => void — the only network call.
+  *               Injected so the engine is testable without Firestore, and so a
+@@ -364,6 +371,26 @@ export const createWorkspaceDraftSync = ({
+       }
+       stopped = true;
+     },
++    /** Is there anything a save has not yet taken to the server? */
++    hasUnsaved: () => Boolean(inFlight || dirtySinceFlush),
++    /**
++     * Send what is left now and wait for it, `limitMs` at most (Log Out: a save
++     * still on its way when the account signs out is refused, and the edit is
++     * on this device only). Resolves to whether everything got through; never
++     * rejects. More than one pass: an edit made while a save was on its way
++     * goes in the next. A save that fails is tried again only that often.
++     */
++    async finish(limitMs = LOG_OUT_DRAFT_WAIT_MS) {
++      let late = false;
++      let limit;
++      const save = async () => {
++        for (let pass = 0; pass < 3 && !late && (inFlight || dirtySinceFlush); pass += 1) await flushNow();
++      };
++      await Promise.race([save(), new Promise((resolve) => { limit = timers.set(resolve, limitMs); })]);
++      late = true;
++      timers.clear(limit);
++      return !inFlight && !dirtySinceFlush;
++    },
+     pendingKeys: () => [...pending.keys()],
+     stats: () => ({ ...stats, rejected: { ...stats.rejected } }),
+     snapshotPatch,
+diff --git a/tests/browser/realRules/logOutSavesDraft.mjs b/tests/browser/realRules/logOutSavesDraft.mjs
+new file mode 100644
+index 000000000..8815817b5
+--- /dev/null
++++ b/tests/browser/realRules/logOutSavesDraft.mjs
+@@ -0,0 +1,151 @@
++// WHAT A STUDENT TYPED JUST BEFORE LOG OUT IS SAVED, IN A REAL BROWSER.
++//
++//   npm run test:log-out-saves-browser:emulator
++//
++// The real app, its own sign-in screen, the real firestore.rules
++// (realRulesSchool.mjs). Drafts are sent a few seconds after the last change
++// (workspaceDraftSync.js); Log Out in the lesson comes sooner than that here.
++//
++//   saved      the answer is on the server, and there on another Chromebook;
++//              the next student on this page sees nothing of it
++//   unreached  the save never gets an answer: Log Out goes on all the same, soon,
++//              and the answer is still on this Chromebook for the student
++//   submitted  an answer submitted, then Log Out: its grade is on the server
++//
++// LOG_OUT_ONLY=saved|unreached|submitted runs one. Exit code 1 on any finding.
++import { PIN, newSchoolPage, openRealRulesSchool } from './realRulesSchool.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++const FIRST = '910001';
++const SECOND = '910003';
++const LESSON = 'a-today';
++// Log Out waits two seconds at most; the rest is the page's own, on a slow runner.
++const SOON_MS = 8000;
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const school = await openRealRulesSchool({ pinStudents: [FIRST, SECOND] });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++
++const draftOf = async (studentId) => (await school.db.doc(`studentWorkspaceDrafts/${studentId}__${LESSON}`).get()).data();
++const holds = (draft) => (draft?.entries || []).some(({ valueJson }) => String(valueJson).replace(/\\/g, '').includes('frac34'));
++const answerBox = (page) => page.locator('.mathmaster-question-stage math-field').first();
++const loginBox = (page) => page.getByPlaceholder('e.g. S1042').first();
++const signIn = async (page, studentId) => {
++  await loginBox(page).fill(studentId, { timeout: 180_000 });
++  await page.getByLabel('PIN', { exact: true }).fill(PIN);
++  await page.locator('.mm-login__submit').first().click();
++  await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
++};
++const openLesson = async (page) => {
++  await page.locator('section[aria-labelledby="what-now-heading"]').getByRole('button', { name: /^(Continue|Resume|Start)/ }).first().click({ timeout: 60_000 });
++  await answerBox(page).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(4000); // the server's copy is read, and the opening's own save is done
++};
++/** Log Out, answering its question if it asks; how long until the sign-in screen, and whether it asked. */
++const logOut = async (page) => {
++  const from = Date.now();
++  await page.getByRole('button', { name: /^Log Out$/i }).first().click({ timeout: 60_000 });
++  const anyway = page.getByRole('button', { name: /anyway/i }).first();
++  await loginBox(page).or(anyway).first().waitFor({ timeout: 60_000 });
++  const asked = await anyway.isVisible();
++  if (asked) await anyway.click();
++  await loginBox(page).waitFor({ timeout: 60_000 });
++  return { ms: Date.now() - from, asked };
++};
++const type = async (page) => {
++  await answerBox(page).click();
++  await page.keyboard.type('3/4', { delay: 60 });
++};
++
++const CASES = {
++  saved: async (page) => {
++    await type(page);
++    const { ms } = await logOut(page);
++    check(holds(await draftOf(FIRST)), 'the answer typed just before Log Out is on the server', `signed out in ${ms} ms`);
++
++    await signIn(page, SECOND);
++    check(new URL(page.url()).pathname === '/' && !await answerBox(page).isVisible(), 'the next student starts at their own Home');
++    await openLesson(page);
++    check(await answerBox(page).evaluate((box) => box.value) === '', 'and the answer is not there for them');
++    check(!holds(await draftOf(SECOND)), 'nor saved as theirs');
++
++    const { context, page: another } = await newSchoolPage(browser);
++    try {
++      await another.goto(`${school.origin}/`, { timeout: 180_000 });
++      await signIn(another, FIRST);
++      await openLesson(another);
++      const shown = await answerBox(another).evaluate((box) => box.value);
++      check(/frac34/.test(shown), 'on another Chromebook the answer is there', shown);
++    } finally { await context.close(); }
++  },
++  unreached: async (page) => {
++    await page.route(/\/documents:commit\b/, () => {}); // sent, and never answered
++    await type(page);
++    const told = page.getByText('Saving your work…').waitFor({ timeout: SOON_MS }).then(() => true, () => false);
++    const { ms } = await logOut(page);
++    check(await told, 'the screen says that work is being saved');
++    check(ms < SOON_MS, 'Log Out does not wait for a save that never gets through', `${ms} ms`);
++    check(!holds(await draftOf(FIRST)), 'which is not on the server');
++    await page.unroute(/\/documents:commit\b/);
++    await signIn(page, FIRST);
++    await openLesson(page);
++    const shown = await answerBox(page).evaluate((box) => box.value);
++    check(/frac34/.test(shown), 'the answer is still on this Chromebook', shown);
++  },
++  submitted: async (page) => {
++    const attempts = async () => Number((await school.db.doc(`grades/${FIRST}`).get()).data()?.gradesByAssignment?.[LESSON]?.[0]?.totalAttempts) || 0;
++    const graded = async () => {
++      for (const end = Date.now() + 8000; Date.now() < end && !await attempts();) await page.waitForTimeout(250);
++      return attempts();
++    };
++    await type(page);
++    await page.getByRole('button', { name: /^Submit/ }).first().click({ timeout: 20_000 });
++    const { ms, asked } = await logOut(page);
++    const before = await graded();
++    if (!before) {
++      check(asked, 'an answer submitted and not yet sent: Log Out asks first', `${ms} ms`);
++      await signIn(page, SECOND);
++      await page.waitForTimeout(3000);
++      check((await school.db.doc(`grades/${SECOND}`).get()).data()?.gradesByAssignment?.[LESSON] === undefined, 'the next student is not given that answer');
++      await logOut(page);
++      await signIn(page, FIRST);
++    }
++    check(await graded() === 1, 'the answer submitted just before Log Out is graded, once', before ? `at once; ${ms} ms` : 'when the student is back on this Chromebook');
++  },
++};
++
++try {
++  const only = process.env.LOG_OUT_ONLY;
++  for (const [name, run] of Object.entries(CASES)) {
++    if (only && only !== name) continue;
++    console.log(`\n== ${name}`);
++    await school.seed();
++    const { context, page } = await newSchoolPage(browser);
++    try {
++      await page.goto(`${school.origin}/`, { timeout: 180_000 });
++      await signIn(page, FIRST);
++      await openLesson(page);
++      await run(page);
++      check(page.realRules.pageErrors.length === 0, 'no error on the page', page.realRules.pageErrors.slice(0, 3).join(' | '));
++    } catch (error) {
++      if (process.env.REAL_RULES_SHOTS) await page.screenshot({ path: `${process.env.REAL_RULES_SHOTS}/log-out-${name}.png` });
++      check(false, `${name}: ran to its end`, String(error?.message || error).slice(0, 400));
++    } finally { await context.close(); }
++  }
++} catch (error) {
++  check(false, 'the journey ran to its end', String(error?.stack || error));
++} finally {
++  await browser.close();
++  await school.close();
++}
++
++console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nWhat was typed just before Log Out is saved, and Log Out never waits long for it.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
+index 63c12e9fd..5979eb3be 100644
+--- a/tests/platform/appShellSplit.test.mjs
++++ b/tests/platform/appShellSplit.test.mjs
+@@ -287,7 +287,9 @@ test('the session gate renders for any screen that does not belong to the accoun
+   // (pass 3, wave 7: studentErrorText.js; its own sentences are asserted in
+   // studentHonestFailures.test.mjs).
+   assert.match(gate, /if \(hydrationError\) \{[\s\S]*MathMaster could not load your account[\s\S]*\{studentErrorSentence\(hydrationError, ACCOUNT_LOAD_FALLBACK\)\}/);
+-  assert.match(gate, /\{hydrating \? 'Loading your MathMaster workspace…' : 'Finishing sign in…'\}/);
++  // Leaving is told apart from arriving: Log Out's last save (logOutSavesLastDraft.test.mjs) has its own words.
++  assert.match(call[1], /savingBeforeLogout=\{loggingOutSaves\}/);
++  assert.match(gate, /\{savingBeforeLogout \? 'Saving your work…' : hydrating \? 'Loading your MathMaster workspace…' : 'Finishing sign in…'\}/);
+ });
+ 
+ test('nothing under src/app imports App.jsx back (the shell depends on screens, never the reverse)', () => {
+diff --git a/tests/platform/logOutSavesLastDraft.test.mjs b/tests/platform/logOutSavesLastDraft.test.mjs
+new file mode 100644
+index 000000000..e0a4d8487
+--- /dev/null
++++ b/tests/platform/logOutSavesLastDraft.test.mjs
+@@ -0,0 +1,112 @@
++/*
++ * WHAT A STUDENT TYPED JUST BEFORE LOG OUT REACHES THE SERVER.
++ *
++ * A draft is sent a few seconds after its last change. Log Out sent what was
++ * left but signed out without waiting, and the server refuses a save whose
++ * account has gone: the answer stayed on that Chromebook, and the box was empty
++ * on the next one. In a browser: tests/browser/realRules/logOutSavesDraft.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { LOG_OUT_DRAFT_WAIT_MS, createWorkspaceDraftSync } from '../../src/platform/persistence/workspaceDraftSync.js';
++import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const KEY = `${buildQuestionDraftKey({ studentId: 'S1', assignmentId: 'A1', questionIndex: 0, variantIndex: 0, sessionMode: 'graded' })}:answer`;
++const turn = () => new Promise((resolve) => { setImmediate(resolve); });
++
++/** A sync on a clock of its own, whose saves are answered by hand. */
++const open = () => {
++  const timers = new Map();
++  let next = 0;
++  const saves = [];
++  const sync = createWorkspaceDraftSync({
++    studentId: 'S1',
++    assignmentId: 'A1',
++    scheduler: { set: (run, delay) => { next += 1; timers.set(next, { run, delay }); return next; }, clear: (handle) => timers.delete(handle) },
++    flush: ({ document }) => new Promise((resolve, reject) => { saves.push({ sent: JSON.stringify(document), resolve, reject }); }),
++  });
++  let at = 1000;
++  const type = (value) => { at += 1; sync.record({ key: KEY, value, savedAt: at }); };
++  return { sync, saves, timers, type };
++};
++const settled = async (promise) => {
++  let done = false;
++  promise.then(() => { done = true; });
++  await turn();
++  return done;
++};
++
++test('what is left is sent at once, and waited for', async () => {
++  const { sync, saves, timers, type } = open();
++  assert.equal(sync.hasUnsaved(), false);
++  type('3/4');
++  assert.equal(sync.hasUnsaved(), true);
++  const finished = sync.finish();
++  assert.equal(saves.length, 1);
++  assert.match(saves[0].sent, /3\/4/);
++  assert.equal(await settled(finished), false, 'not before the server has it');
++  assert.equal(sync.hasUnsaved(), true, 'on its way is not there yet');
++  saves[0].resolve();
++  assert.equal(await finished, true);
++  assert.equal(sync.hasUnsaved(), false);
++  assert.equal(timers.size, 0, 'no clock is left running');
++});
++
++test('an edit made while a save was on its way goes too, the lesson closed or not', async () => {
++  for (const closed of [false, true]) {
++    const { sync, saves, type } = open();
++    type('first');
++    void sync.flushNow();
++    type('second');
++    const finished = sync.finish();
++    if (closed) { void sync.flushNow(); sync.stop(); }
++    saves[0].resolve();
++    await turn();
++    assert.equal(saves.length, 2, `closed: ${closed}`);
++    assert.match(saves[1].sent, /second/);
++    assert.equal(await settled(finished), false);
++    saves[1].resolve();
++    assert.equal(await finished, true);
++  }
++});
++
++test('a save never answered is waited for two seconds, no longer', async () => {
++  const { sync, saves, timers, type } = open();
++  type('3/4');
++  const finished = sync.finish();
++  assert.equal(LOG_OUT_DRAFT_WAIT_MS, 2000);
++  const limits = [...timers.values()];
++  assert.deepEqual(limits.map(({ delay }) => delay), [2000]);
++  limits[0].run();
++  assert.equal(await finished, false, 'and it says so');
++  saves[0].reject(new Error('late'));
++  await turn();
++  assert.equal(saves.length, 1, 'nothing more is sent for it');
++});
++
++test('a save that keeps failing ends the wait, not in a loop', async () => {
++  let saves = 0;
++  const warn = console.warn;
++  console.warn = () => {};
++  try {
++    const sync = createWorkspaceDraftSync({ studentId: 'S1', assignmentId: 'A1', flush: () => { saves += 1; return Promise.reject(new Error('refused')); } });
++    sync.record({ key: KEY, value: '3/4', savedAt: 1000 });
++    assert.equal(await sync.finish(), false);
++    sync.stop();
++    assert.ok(saves >= 1 && saves <= 3, String(saves));
++  } finally { console.warn = warn; }
++});
++
++test('Log Out clears the screens, then waits for that save, then signs out', () => {
++  const app = executableSource(readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8'));
++  const logout = region(app, 'const handleLogout = async () => {', '\n  };', 'Log Out');
++  const at = (text) => { const index = logout.indexOf(text); assert.ok(index >= 0, text); return index; };
++  assert.ok(at('= workspaceDraftSyncRef.current;') < at('setUser(null);'), 'taken before its screen lets it go');
++  assert.ok(at('setUser(null);') < at('await lastDraft.finish();'), 'no screen of theirs is up while it waits');
++  assert.ok(at('await lastDraft.finish();') < at('await auth.signOut();'), 'signed out after it');
++  // With nothing to save (a teacher, or a lesson already saved) there is no wait.
++  assert.match(logout, /const savingLastDraft = Boolean\(lastDraft\?\.hasUnsaved\(\)\);/);
++  assert.match(logout, /if \(savingLastDraft\) await lastDraft\.finish\(\);/);
++});
+diff --git a/tests/tools/runCiPlanLocally.test.mjs b/tests/tools/runCiPlanLocally.test.mjs
+index c28db69b1..42c4c6bca 100644
+--- a/tests/tools/runCiPlanLocally.test.mjs
++++ b/tests/tools/runCiPlanLocally.test.mjs
+@@ -516,7 +516,7 @@ test('which steps the guard would refuse here: the real npm scripts, read throug
+   const host = 'tests/integration/callableBoundaries/callableHost.mjs';
+   assert.match(readFileSync(path.join(root, 'tests/browser/realRules/realRulesSchool.mjs'), 'utf8'), /await import\('\.\.\/\.\.\/integration\/callableBoundaries\/callableHost\.mjs'\)/);
+   const journeys = Object.keys(scripts).filter((name) => scripts[name].includes('tests/browser/realRules/'));
+-  assert.equal(journeys.length, 8);
++  assert.equal(journeys.length, 9);
+   for (const name of journeys) assert.equal(refused(`npm run ${name}`), host, name);
+   // Suites node --test runs as *.test.mjs (the guard's test mode), browser drivers, scripts that guard themselves.
+   for (const command of ['npm run test:callable-isolation:emulator', 'npm run test:district-jobs:emulator', 'npm run test:challenge-finish',
