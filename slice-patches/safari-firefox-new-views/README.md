@@ -1,12 +1,23 @@
-# Track 10: patches on the launch line. NOT DELIVERED YET, not audited
+# Track 10, batch 1: five patches on the launch line
 
-Base: `225bf1b91d64` with the trial list 02 to 60 in name order, without 26 and 27: tree `0dfd339e0660`. Each applies alone there and all four together (`ea2fa3c6525c`), ledger 0 against that tree. Not checked yet on `225bf1b91d64` alone. No browser job and no whole suite has run on them.
+**Base:** `225bf1b91d64` (tree `73912a073639`), then the integrator's trial list from `02` to `60` in name order, all 84 files, without 26 and 27, nothing joined by hand: tree `0dfd339e0660`. In the order below the end tree is `69218a40c5cb`, ledger 0 against that base. **On `225bf1b91d64` alone:** 4 applies; 1, 2, 3 and 5 do not.
 
-| File | Tree, alone | How the fault is known | Gate |
-|---|---|---|---|
-| 1 | `df3c4e55d60f` | read only: Safari's documented habit | none |
-| 2 | `95bf97c9fdcc` | read only: Safari's documented habit; Grab the Graph is new in it | none |
-| 3 | `d07aa4545d69` | seen in Chromium at 390 wide | OWNER-GATED, not asked |
-| 4 | `390273be927e` | seen in Chromium at 390 wide | OWNER-GATED, not asked |
+| File | sha256 | Tree, alone | Fault | How it is known | Gate |
+|---|---|---|---|---|---|
+| `1-SUBMIT-FIRST-IN-THE-PAGE.patch` | `2138f62aee7ec75477ba0ecb4753bb8525ecb1a5a8fa599517213ed393a4ca79` | `aa76e6c3002d` | New student view, question, laptop, keyboard: Tab reaches Submit last though it is drawn first | seen in real Firefox 155 (the Firefox half); the page's order seen in Chromium | switch NEW_STUDENT_VIEW, off |
+| `2-SAFARI-KEEPS-THE-DOWNLOAD.patch` | `a4bee9b4472265da74b7fec93046ec0dafd50d0e362dd444139ef34259193da7` | `df3c4e55d60f` | A saved file's address is let go before Safari has asked where to save it; eight teacher screens | read only: a documented habit of Safari | none; no other browser changes |
+| `3-SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `b55e80fc4139d9a164796fb6aa705b89cb99f721533cb1533d4471af244e5be9` | `95bf97c9fdcc` | A drag on a graph or a wheel selects words in Safari; seven components and the new Grab the Graph | read only: a documented habit of Safari | none; no other browser changes |
+| `4-OWNER-GATED-MONITOR-WORDS-IN-SIGHT.patch` | `ab5485d9eaa262e4f648f4e0135f4f6495e90998070957ecb4c207e052d434f6` | `d07aa4545d69` | Teacher, both views, Tests, 390 wide: "No secure exam sessions yet." cut off (polish walk row 529, that part) | seen in Chromium | OWNER-GATED, not asked |
+| `5-OWNER-GATED-CONTACT-BUTTONS-APART.patch` | `8e6ae57083688494b2a50d70a7270d5efbc8128d763f04a75450b4a915c3a1bc` | `a7ed5bcf1e9b`, on file 2 | Teacher, both views, Contacts, 390 wide: the export button touches the buttons under it | seen in Chromium | OWNER-GATED, not asked |
 
-Nobody has seen 1 or 2 in a real Safari. Before-and-after pictures follow.
+**Row 38's older drag patch (`f3a7e49ea949`) must not be used after trial file 24:** its own test looks at every component, and Grab the Graph would turn it red. File 3 here takes its place. File 2 is row 38's download patch, ledger records joined, code line for line.
+
+**Laptop pictures in Chromium,** before against after, 1366x768 at two pixels each: the same pixel for pixel for 1, 4 and 5. For 1 the phone's is the same too. **With the switch off, 1 leaves the built site as it was,** all 746 files, names and bytes. In Chromium the order a screen reader meets on two questions is the same before and after 1 (79 lines of the accessibility tree).
+
+**First load,** `measure.mjs`, all five: 133,820 / 629,041 / 758,579, against 133,820 / 629,042 / 758,580: 0 / -1 / -1.
+
+**Tests, each red without its cure.** 1: `newStudentViewQuestion.mjs --part=frame`, "Submit is first in the tools for every browser", red with the cure out, with the parts not keyed, and with the order never turned back. 2: `releaseDownload.test.mjs`. 3: `dragSelectsNoWords.test.mjs`. 4: `proctorMonitorEmptyInSight.test.mjs`. 5: `contactViewsStandApart.test.mjs`.
+
+**Not cured by 1:** "Learning goal" is drawn under the work and is before it in the page, as in today's view: one press more before the answer box in Firefox.
+
+**Not run yet:** the whole unit suite, CI's browser jobs, the emulator suites, 1 in real Firefox with the patch. Nobody has seen 2 or 3 in a real Safari.

@@ -1,0 +1,63 @@
+diff --git a/docs/plans/switch-ledger/notes/contact-views-stand-apart.md b/docs/plans/switch-ledger/notes/contact-views-stand-apart.md
+new file mode 100644
+index 000000000..8be7cc8f8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/contact-views-stand-apart.md
+@@ -0,0 +1,5 @@
++# Contacts: the export button stands apart on a phone
++
++OWNER-GATED: he has not been asked when this is written, and it does not land without his yes.
++
++On a phone "Export all contact history (CSV)" drops to a line of its own and touched the buttons under it, 0 px between them. It now has 12 px. A laptop's screen does not change. It is set in the component itself, so nothing is added to a first load.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index 7fde675f7..35fca6101 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"254810a022b79ed9","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"5ef165c098eaef23","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"a20ac7ac23f9b977","at":"+141,2","box":"d","what":"a fix, OWNER-GATED: the owner has not been asked and has not said yes. On a screen under 640 px wide, 12 px between the export button and the buttons under it; a wider screen is as it was (notes/contact-views-stand-apart.md)"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index e8a17a70d..9b436f474 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -138,7 +138,8 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     anchor.href = url; anchor.download = `parent-contact-history-${new Date().toISOString().slice(0, 10)}.csv`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 40_000);
+   };
+ 
+-  const viewTabs = <div role="group" aria-label="Parent Contact" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
++  // Under 640 px the export button drops onto a line of its own above these: 12 px between them there, and none above it.
++  const viewTabs = <div role="group" aria-label="Parent Contact" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: 'clamp(0px, (640px - 100vw) * 99, 12px) 0 16px' }}>
+     {VIEWS.map(([value, text]) => <button key={value} type="button" className={value === 'failureNotices' ? 'mm-classic-only' : undefined} aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
+   </div>;
+   if (view === 'message') {
+diff --git a/tests/platform/contactViewsStandApart.test.mjs b/tests/platform/contactViewsStandApart.test.mjs
+new file mode 100644
+index 000000000..94af1e61e
+--- /dev/null
++++ b/tests/platform/contactViewsStandApart.test.mjs
+@@ -0,0 +1,20 @@
++// ON A PHONE, "EXPORT ALL CONTACT HISTORY" DOES NOT TOUCH THE BUTTONS UNDER IT.
++//
++// Beside the title on a laptop, the button drops to a line of its own on a phone, and nothing stood between it and
++// Contacts, Message a family: 0 px at 390 wide (measured). Only a narrow screen gets the space. It is set in the
++// component, which comes with Contacts: a rule in a sheet added bytes to a teacher's first page.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const source = executableSource(readFileSync(new URL('../../src/components/teacher/ParentContactCenter.jsx', import.meta.url), 'utf8'));
++
++test('the buttons stand 12 px under the export button on a phone, and where they did on a laptop', () => {
++  const margin = source.match(/<div role="group" aria-label="Parent Contact" style=\{\{[^}]*\bmargin: 'clamp\((\d+)px, \((\d+)px - 100vw\) \* (\d+), (\d+)px\) 0 16px'/);
++  assert.ok(margin, 'the space above them follows the width of the screen');
++  const [least, from, steep, most] = margin.slice(1).map(Number);
++  const above = (width) => Math.min(most, Math.max(least, (from - width) * steep));
++  for (const width of [320, 360, 390, 430, 600]) assert.equal(above(width), 12, `${width} px wide`);
++  for (const width of [640, 768, 1024, 1366]) assert.equal(above(width), 0, `${width} px wide`);
++});

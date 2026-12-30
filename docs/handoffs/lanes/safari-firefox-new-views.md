@@ -2,6 +2,26 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-30, 17:19 UTC: TRACK 10, the list so far, and batch 1
+
+**THE LIST, worst first.** The walk tree is `223c3cfe13e9`; a fault's patch stands on the trial list alone.
+
+| # | Fault | Role, view, size, how | Known by | Patch |
+|---|---|---|---|---|
+| 1 | Tab reaches Submit last, after six other buttons, though it is drawn first | student, new view (off), laptop, keyboard | seen in Firefox 155 by the Firefox half | `1-` |
+| 2 | A saved file can be lost while Safari asks about it | teacher, both views, eight screens | read only | `2-` |
+| 3 | A drag on a graph selects words, in Grab the Graph too | student, both views, touch or mouse | read only | `3-` |
+| 4 | "No secure exam sessions yet." is cut off | teacher, both views, 390 wide | seen in Chromium. `pictures/track-10/4-monitor-words-before-after.png` | `4-`, OWNER-GATED |
+| 5 | The export button touches the buttons under it | teacher, both views, 390 wide | seen in Chromium. `pictures/track-10/5-contact-buttons-before-after.png` | `5-`, OWNER-GATED |
+
+Patches: `slice-patches/safari-firefox-new-views/`, README there. Fonts: CI's.
+
+**Walked:** every place and tab as student, teacher (both views) and administrator, 390x844 and 1366x768, in Chromium here and in Firefox by the other half: no page error, nothing sideways, no other fault that Firefox alone shows.
+
+**The launch list's own browser checks with three habits of Safari's imitated in Chromium** (`PRETEND=clickfocus,nofullscreen,noidle`; imitated, not Safari): still running. What is red so far is not yet known to be a fault: a page that opened too slowly beside my own work; time limits; focus not given back to a button that Safari never gave it to, which `Dialog.jsx` says is on purpose; and "Full screen" looked for where the habit takes it away. Each is run again without the habits before it is called anything.
+
+**Not walked yet:** a question answered on each changed tool, dialogs and forms at 390, Live Challenge on a phone, and what is behind the other switches.
+
 ## 2026-12-30, 15:38 UTC: TRACK 10 opened; the rig checked on the launch line, and mended for one ready row
 
 Base: `225bf1b91d64` (tree `73912a073639`) on `claude/lane-after-release-set`. Auditor: the session the lanes lead named.
