@@ -6,7 +6,7 @@
 
 The lanes lead asked for the pair to go alone; 01 is held for the integrator's word. The two files are the ones read below. On `ad2e1ba374aa` (tree `e0e6a530627c`): 02 gives `901943a04068`, 03 gives `2f9f1541bc78`. **TAKE, both, switched off,** on those trees.
 
-Run on `2f9f1541bc78`: switch off, 830 built files, none differs; first load 138,273 / 663,035 / 789,202, no change; ledger 0 in one step; lint 0; 68 near test files, 938 of 938. The whole unit suite on that tree is the lane's, running there. READY waits for its count.
+Run on `2f9f1541bc78`: switch off, 830 built files, none differs; first load 138,273 / 663,035 / 789,202, no change; ledger 0 in one step; lint 0; 68 near test files, 938 of 938. The whole unit suite on that tree is the lane's own run, by its word at 19:06 UTC and not seen by me: `tests/platform` 25,567 of 25,569 passed, 0 failed, 2 skipped; `tests/tools` 2,165 of 2,165. **Nothing is owed on the pair but CI's browser jobs, left by the lanes lead's word.**
 
 **04 since then:** the lane's list now says it mends the usual view only, and gives the new view a row of its own (16). That is the other way out named in change 3, so nothing is owed on its lines. It waits for its whole unit suite, which is in my run on all four together.
 
