@@ -1,16 +1,49 @@
 # Audit, track 19: the old Live Challenge lobby records, a dry run that lists them
 
-**Now (30 December 2026): ready, waiting for the lane's first piece.** The lane's branch `claude/lane-t19-lobby-records` was not on the remote when last looked for. No verdict yet.
+## Piece 1, first cut: TAKE WITH CHANGES (30 December 2026)
+
+Lane commit `e52cddbf9419`; patch `01-LIST-OLD-LIVE-CHALLENGE-LOBBIES.patch`, sha256 `62b952aac1e53a3664aeb6a6282e84e96239dd85358a10e4d3a1d78183789925` (checked). Applied from the file on `ad2e1ba374aa` (tree `e0e6a530627c`): tree `71e8383a8e9508013a9c78f10a586105443970c0`, the lane's. Six files, every line read.
+
+**The command is safe: it changes nothing and prints nothing private.** The changes are about what it says.
+
+### Changes needed
+
+1. **"Last used" and "nothing has happened" are not true when a student was in the game.** Joining and answering write only the player's record, never the game's (`joinLiveChallenge`, `submitLiveChallengeResponse`), and the command reads neither. On the emulator, a game with a student who joined one hour ago, and one with a student who answered one hour ago, were both listed as last used in November. It matters because the next question is whether to cancel these. Smallest cure: say "last changed", and say on the owner's page, in the comment and in the "Not listed" line that a student's join or answer is not counted. (Reading the newest player time is the other cure; then "no player's document is read" must change too.)
+2. **A Warm-Up still on the server's list is called "the server should have ended it: tell us".** The server never ends a Warm-Up. Ask about the Warm-Up (and the paused round) before the list in `whyStillOpen`, with a test.
+3. **Tests only: the command file itself is not held to reading.** The unit test's read-only database covers the library. I made the command file write the same value again to one game: unit and emulator tests both stayed green. Hold that the command uses `db` for nothing but `findOldLobbies`.
+
+### Notes, not owed
+
+- The comment says every id is 20 letters and digits; the check lets through any 1 to 64 letters, digits, `_` and `-`.
+- A game whose stored creation time cannot be read shows the document's own making as its age, so "last used" can be earlier than "made".
+- The owner's page says the server learned this in November; rounds and results were from 17 October, lobbies from 5 November (the lane's status file has it right).
+
+### What was run
+
+- The lane's unit file with the four `operatorTool*` files: 33 pass, 0 fail. Its emulator file: 5 pass, 0 fail, 0 skipped. Lint exit 0. Switch ledger against the base: 0.
+- **My own made-up games, on the emulator, in a project of my own: 18 games.** The 13 expected were listed, no other. All 38 records had the same contents, creation time and update time before and after everything below.
+- The calls it made to the database, traced: `RunQuery`, `BatchGetDocuments`, `RunAggregationQuery`. All three only read.
+- 12 extra arguments (`--execute`, `--delete=true`, `--cancel`, `--out x`, a second `--project` and others): each exit 2, nothing on the output. Also refused: the project not typed twice, a demo project with no emulator, an emulator on another machine, only the sign-in emulator set.
+- **24 breaks by my own hand: 23 red, 1 green (change 3).** Not counted: one more that could never run, because the argument is refused first. An unbroken copy was green in both files.
+- No test was skipped or loosened; the one existing test file gains one line, the new command's name.
+
+### What was not run
+
+- The whole platform suite and the tools tests are RUNNING; the counts go here.
+- `test:challenge-finish` whole (the lane reports 902 of 902), and the other emulator suites.
+- Sealed rig, build comparison and first load: nothing under `src/`, `functions/` or `public/` is changed and there is no screen.
+- Nothing was run against anything real.
+
+## Before the first cut
 
 - Base read: `ad2e1ba374aa` (tip of `claude/lane-after-release-set`), tree `e0e6a530627c`.
 - `npm ci` at the root and in `functions/`: both exit 0.
 - Shared sealed rig, commit `8590bdb9345e`, on that base: started once, ended in "chromium 159.0.8154.112: proved", then stopped.
 - Read: `functions/shared/liveChallengeServerSweep.mjs`; the first part of `liveChallengeLifecycle.mjs`; the create, recover, retire and sweep parts of `functions/liveChallengeFunctions.js`; two existing operator scripts and part of their shared opener.
-- Not run: any test suite, and nothing against anything real.
 
-## What the audit will hold the script to
+### What the audit said it would hold the script to
 
-From reading the code, not yet tested. A room can stay at status "lobby" in two ways:
+From reading the code. A room can stay at status "lobby" in two ways:
 
 1. Its private state has no `serverSweepDueAt` (it was made before that field): the sweep never looks at it.
 2. The sweep looked, and cleared the due time without cancelling: no host was ever heard, the game is tied to an assignment (a Warm-Up), or the switch for ending abandoned games was off.
