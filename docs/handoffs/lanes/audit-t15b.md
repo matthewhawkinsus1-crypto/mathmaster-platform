@@ -264,6 +264,31 @@ sha256 `671c6bf3efb9`, tree `c31f56916af9`, the same as the lane's. I compared t
 
 **Not run:** the whole suite (owed on the last cut), Safari and Firefox, and a Spanish-speaking teacher's read. The two mended examples will be played again on the next cut.
 
+### Batch 2, cut again: both changes are made (30 December 2026, 23:35 UTC)
+
+sha256 `2b3e95feb405`, tree `7bf3531fcd0d`, the same as the lane's. Only what was asked for has changed, and I played both examples again at both sizes. All 35 are now right. **The whole suite is still owed, so this is not yet TAKE.**
+
+## Batches 3 and 4: TAKE WITH CHANGES (30 December 2026, 23:35 UTC)
+
+`03-ABSOLUTE-VALUE-AND-REVIEW.patch` `08bbccb1c407` (58 examples, 49 questions), tree `b9b982c2f80d`. `04-THANKSGIVING-PACKET.patch` `5167c788fa2c` (71 examples, 68 questions), tree `a83d807f2251`. All trees are the same as the lane's.
+
+**The mathematics of all 129 is right, in both languages.** Three changes are needed first:
+
+1. **Batch 3, one example must not be shown as it is.** For about 1 student in 100 it works out a problem of that student's own exit ticket. The player's guard compares whole sentences only, so it lets it through.
+2. **Batch 3, one example shows a typed answer.** For about 1 student in 7, one of its lines is one of the answers that student is asked to type.
+3. **Batch 4, two examples cannot be read whole on a phone.** The end of the problem is cut off and cannot be reached.
+
+The lane has each by message, with a mend. I tried the mends for 1 and 2: with those plans out, both are gone and the checker stays green. Batches 1 and 2 were put through the same two new tests (same problem as the exit ticket, problem cut off on a phone) and have neither.
+
+- **By hand:** all 129 solved before any step was opened, then every step and both languages compared. The four steps the lane asked for are right.
+- **Made-up students:** 120 over 12 assignments with my first test (14,040 looks), then 1,000 over 60 assignments with a stricter one (117,000 looks), which found change 1. The questions with tools hand over no answers, so I compared their equations and graph numbers apart: nothing given away but one total, for about 1 student in 100, which I leave to the lane.
+- **Switch off:** byte for byte the build without the four batches (746 files, one fixed stamp).
+- **Ledger:** 0 unexplained and 0 gone, from `9c9f13f819e7` and from the tree under it. Plan tests and ledger tests: 32 of 32.
+- **Played:** all 129 to the last step on the sealed rig (it ended in "proved"), laptop and phone, 258 of 258. Five of them are not shown to the rig's student, rightly; I saw them with the player's guard off, in a copy only. One came up as today's example while three runs were busy at once, because its file was late; alone, it played.
+- **My breaks:** a false candidate, a wrong number in a step kept by its words, and a point off its place: all red.
+
+**Not run:** the whole suite (owed on the last cut), Safari and Firefox, and a Spanish-speaking teacher's read.
+
 # The hints on main's tree: 05 is the file I audited (30 December 2026, 23:05 UTC)
 
 **CONFIRMED.** Folder `slice-patches/hints-join/` at `ba1167241` on `claude/lane-t15-hints-algebra-2`.
