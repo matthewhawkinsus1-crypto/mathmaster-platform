@@ -1,6 +1,6 @@
 # R8, an answer that a grader never finishes: the prompt for the owner's terminal
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**It is not ready to paste.** Only the commit to release is still missing. The integrator fills it in once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
 **This page is not a yes.** It releases R8, a mend of the program, on its own typed yes. It turns no switch on or off and writes no record. Not run by anybody yet.
 
@@ -19,13 +19,13 @@ The order: R7, then the second publishing of the Path questions, then R8. **The 
 |---|---|
 | Live before it | `23f5bdcca7c9688419a0d0801bdf166149317472`: R7 |
 | The commit to release | `<R8_COMMIT>` |
-| Its tree | starts `<R8_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
+| Its tree | starts `0d5191cb13bc`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `1038` (tests only) and `1039` (R8) |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/algebra/simplifyFirstMatch.mjs`, and one new, `functions/shared/algebra/simplifyDidNotSettle.mjs` |
 | Website | the same two files, which the website uses too, and `src/StepByStepAlgebraCore.jsx` |
 | Rules, indexes, jobs, switches | no change |
 | What is sent | `functions,path-admin,hosting`. **`path-admin` too:** it carries its own copy of `functions/shared/`. No `indexes` and no `rules`, because nothing in them changes. All 287 functions go, so allow about two and a half hours |
-| The owner's yes | `<NUMBER>` for this release. The owner's yes to the merge was `Q841` |
+| The owner's yes | `Q843` for this release. The owner's yes to the merge was `Q841` |
 
 Tried on 30 December on the files as they will be merged, 1038 and 1039 on R7:
 
@@ -110,7 +110,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r8/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R8_TREE>`; the log shows exactly two, `1038` and then `1039`. `Provenance OK`, exit 0. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `23f5bdcca7c9688419a0d0801bdf166149317472`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `0d5191cb13bc`; the log shows exactly two, `1038` and then `1039`. `Provenance OK`, exit 0. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `23f5bdcca7c9688419a0d0801bdf166149317472`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -165,7 +165,7 @@ Expect: only the changed files of the table; `Every function's definition is ide
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
-`yes, release R8 (<NUMBER>), the grader that gives up`
+`yes, release R8 (Q843), the grader that gives up`
 
 ## 4. The release (this changes the live site)
 
