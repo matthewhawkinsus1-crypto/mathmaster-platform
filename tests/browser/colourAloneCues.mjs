@@ -49,6 +49,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+import { closeWithin, ReadingStalled, withinLimit } from './support/readingLimit.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -310,6 +311,15 @@ const READ_LARGE_TEXT = () => {
   return problems;
 };
 
+// One reading takes about four seconds. Its waits each keep their own limit (the longest 180 s); this is the limit of
+// the whole reading, so a call that has none cannot hold the job in silence until the job's own limit cancels it.
+const READING_LIMIT_DEFAULT_MS = 5 * 60_000;
+// COLOUR_ALONE_READING_LIMIT_MS can only shorten it (a planted stall is tried with a few seconds), never lengthen it.
+export const readingLimit = (asked) => (Number(asked) > 0 ? Math.min(Number(asked), READING_LIMIT_DEFAULT_MS) : READING_LIMIT_DEFAULT_MS);
+export const READING_LIMIT_MS = readingLimit(process.env.COLOUR_ALONE_READING_LIMIT_MS);
+const CLOSE_LIMIT_MS = 30_000;
+export const closeProblem = (what, closed) => (closed === 'gave up' ? `${what} did not close in ${CLOSE_LIMIT_MS / 1000} s` : `${what} failed to close`);
+
 const main = async () => {
   const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
   const artifacts = process.env.COLOUR_ALONE_ARTIFACTS || path.join(repo, 'tests/browser/artifacts/colourAlone');
@@ -320,27 +330,37 @@ const main = async () => {
   else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
   const browser = await chromium.launch(launchOptions);
   const results = [];
+  let stalled = null;
   const started = Date.now();
   try {
     for (const viewport of CUE_VIEWPORTS) {
+      if (stalled) break;
       for (const theme of CUE_THEMES) {
-        const context = await browser.newContext({
-          viewport: { width: viewport.width, height: viewport.height },
-          isMobile: Boolean(viewport.isMobile),
-          hasTouch: Boolean(viewport.hasTouch),
-          colorScheme: theme,
-          reducedMotion: 'reduce',
-        });
-        await context.route(/^(?!http:\/\/(127\.0\.0\.1|localhost)[:/])/, (route) => route.abort());
-        const page = await context.newPage();
-        const errors = [];
-        page.on('pageerror', (error) => errors.push(error.message));
+        let context = null;
         try {
+          await withinLimit(`${viewport.id} ${theme}`, async (at) => {
+          // Opening the window has no time limit of its own: it is inside the reading's.
+          at('opening the window');
+          context = await browser.newContext({
+            viewport: { width: viewport.width, height: viewport.height },
+            isMobile: Boolean(viewport.isMobile),
+            hasTouch: Boolean(viewport.hasTouch),
+            colorScheme: theme,
+            reducedMotion: 'reduce',
+          });
+          await context.route(/^(?!http:\/\/(127\.0\.0\.1|localhost)[:/])/, (route) => route.abort());
+          const page = await context.newPage();
+          const errors = [];
+          page.on('pageerror', (error) => errors.push(error.message));
+          at('opening the page');
           await openCues(page, origin, theme);
+          at('drawing the line');
           await drawLineWithoutMethod(page);
           // Colour taken away: what is left must still tell each thing apart.
+          at('reading the page without colour');
           await page.evaluate(() => { document.documentElement.style.filter = 'grayscale(1)'; });
           const reading = await page.evaluate(READ, { planeNames: PLANE_NAMES });
+          at('taking the pictures');
           for (const scene of await page.locator('[data-cue-scene]').evaluateAll((els) => els.map((el) => el.dataset.cueScene))) {
             await screenshotKeepingTouch(page.locator(`[data-cue-scene="${scene}"]`), { path: path.join(artifacts, `${scene}-${theme}-${viewport.id}-grey.png`) });
           }
@@ -350,6 +370,7 @@ const main = async () => {
           problems.forEach((problem) => console.log(`       ${problem}`));
           // 200% text (the browser's default size 16 → 32), where the screen follows it: the key and the list.
           if (theme === 'light') {
+            at('reading at 200% text');
             const cdp = await context.newCDPSession(page);
             await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
             await page.waitForTimeout(600);
@@ -359,48 +380,80 @@ const main = async () => {
             large.forEach((problem) => console.log(`       ${problem}`));
             await screenshotKeepingTouch(page.locator('[data-cue-scene="mastery-wheel"] [data-mastery-key]').locator('xpath=..'), { path: path.join(artifacts, `mastery-key-${viewport.id}-200pct-grey.png`) });
           }
+          }, { limitMs: READING_LIMIT_MS });
         } catch (error) {
           results.push({ viewport: viewport.id, theme, problems: [`could not read the page: ${error.message.split('\n')[0]}`] });
           console.log(`FAIL ${viewport.id} ${theme}: ${error.message.split('\n')[0]}`);
+          // A browser that stalled once is not read again: the run stops here, failed, with the reading named.
+          if (error instanceof ReadingStalled) stalled = error;
         } finally {
-          await context.close();
+          // A window that will not close, or fails to, is a failed reading as it was before (unless the reading has
+          // already stalled, which says more). One that never opened has nothing to close.
+          const closed = context ? await closeWithin(() => context.close(), CLOSE_LIMIT_MS) : 'closed';
+          if (closed !== 'closed' && !stalled) {
+            results.push({ viewport: viewport.id, theme, problems: [closeProblem('its window', closed)] });
+            console.log(`FAIL ${viewport.id} ${theme}: ${closeProblem('its window', closed)}`);
+          }
         }
+        if (stalled) break;
       }
     }
     // The planes' names again under a contrast theme (the page in the theme the device is in, as the forced-colours
     // walk puts it): there, and only there, two lines are drawn alike whatever their colours.
     for (const viewport of CUE_CONTRAST_VIEWPORTS) {
+      if (stalled) break;
       for (const scheme of CUE_CONTRAST_THEMES) {
         const theme = `forced ${scheme}`;
-        const context = await browser.newContext({
-          viewport: { width: viewport.width, height: viewport.height },
-          isMobile: Boolean(viewport.isMobile),
-          hasTouch: Boolean(viewport.hasTouch),
-          colorScheme: scheme,
-          forcedColors: 'active',
-          reducedMotion: 'reduce',
-        });
-        await context.route(/^(?!http:\/\/(127\.0\.0\.1|localhost)[:/])/, (route) => route.abort());
-        const page = await context.newPage();
-        const errors = [];
-        page.on('pageerror', (error) => errors.push(error.message));
+        let context = null;
         try {
+          await withinLimit(`${viewport.id} ${theme}`, async (at) => {
+          at('opening the window');
+          context = await browser.newContext({
+            viewport: { width: viewport.width, height: viewport.height },
+            isMobile: Boolean(viewport.isMobile),
+            hasTouch: Boolean(viewport.hasTouch),
+            colorScheme: scheme,
+            forcedColors: 'active',
+            reducedMotion: 'reduce',
+          });
+          await context.route(/^(?!http:\/\/(127\.0\.0\.1|localhost)[:/])/, (route) => route.abort());
+          const page = await context.newPage();
+          const errors = [];
+          page.on('pageerror', (error) => errors.push(error.message));
+          at('opening the page');
           await openCues(page, origin, scheme);
+          at('reading the names');
           const reading = await page.evaluate(READ, { planeNames: PLANE_NAMES, namesOnly: true });
           const problems = [...reading.problems, ...errors.map((message) => `page error: ${message}`)];
           results.push({ viewport: viewport.id, theme, problems, facts: reading.facts });
           console.log(`${problems.length ? 'FAIL' : 'ok  '} ${viewport.id.padEnd(10)} ${theme} names ${Object.values(reading.facts.names || {}).flat().length}`);
           problems.forEach((problem) => console.log(`       ${problem}`));
+          }, { limitMs: READING_LIMIT_MS });
         } catch (error) {
           results.push({ viewport: viewport.id, theme, problems: [`could not read the page: ${error.message.split('\n')[0]}`] });
           console.log(`FAIL ${viewport.id} ${theme}: ${error.message.split('\n')[0]}`);
+          // A browser that stalled once is not read again: the run stops here, failed, with the reading named.
+          if (error instanceof ReadingStalled) stalled = error;
         } finally {
-          await context.close();
+          // A window that will not close, or fails to, is a failed reading as it was before (unless the reading has
+          // already stalled, which says more). One that never opened has nothing to close.
+          const closed = context ? await closeWithin(() => context.close(), CLOSE_LIMIT_MS) : 'closed';
+          if (closed !== 'closed' && !stalled) {
+            results.push({ viewport: viewport.id, theme, problems: [closeProblem('its window', closed)] });
+            console.log(`FAIL ${viewport.id} ${theme}: ${closeProblem('its window', closed)}`);
+          }
         }
+        if (stalled) break;
       }
     }
   } finally {
-    await browser.close();
+    const closed = await closeWithin(() => browser.close(), CLOSE_LIMIT_MS);
+    if (closed !== 'closed' && !stalled) {
+      results.push({ viewport: 'all', theme: 'the end', problems: [closeProblem('the browser', closed)] });
+      console.log(`FAIL at the end: ${closeProblem('the browser', closed)}`);
+      // A browser that would not close can hold the process open: leave once the report is written.
+      stalled = stalled || new Error(closeProblem('the browser', closed));
+    }
   }
   const failing = results.filter((result) => result.problems.length);
   writeFileSync(path.join(artifacts, 'report.json'), `${JSON.stringify({ origin, results }, null, 2)}\n`);
@@ -408,6 +461,8 @@ const main = async () => {
   if (failing.length) {
     console.log(`Told apart without colour: ${failing.length} reading(s) failed. Report: ${path.relative(process.cwd(), path.join(artifacts, 'report.json'))}`);
     process.exitCode = 1;
+    // A stalled browser can hold the process open after the report is written: leave, failed.
+    if (stalled) process.exit(1);
   } else {
     console.log(`Told apart without colour: passed. Report: ${path.relative(process.cwd(), path.join(artifacts, 'report.json'))}`);
   }
