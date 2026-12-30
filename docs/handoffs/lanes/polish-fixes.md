@@ -300,6 +300,8 @@ Q531 and Q532 are on main (#1014, Q558).
 
 **The approved work of 23 and 24 December, five patches: READY.** Audit six: TAKE all five, 27 December, 17:06 UTC. Yeses: Q340 and Q400, Q353 and Q381, Q354 and Q393, Q287, Q431 (its functions release is a separate yes). Files, sha256 and trees for main `7205e19b49f0` and for the next main `54ecf00dcbd1`: `slice-patches/december-24/README.md`.
 
+**MIDDLE-SCHOOL-KEYS-STAY-RIGHT: READY, waits for a yes to merge.** One test file, nothing else. Audit seven: TAKE, 30 December. sha256 `932b94e29889…`, tree `156cf75ef96d` on main `9c66336b559e`.
+
 **STEP-KEPT-AS-THE-STUDENT-LEAVES: READY, waits for the owner's two yeses (first-load bytes; merge).** Audit seven: TAKE, 27 December. sha256 `c674d882aba7…`, tree `2d7a5e851132` on the next main `54ecf00dcbd1`. Lands after the CI set, together with that set's patch 16: `slice-patches/after-release/README.md`.
 
 ## Claim, 27 December 2026 (main `7205e19b49f0`)
@@ -312,7 +314,7 @@ A step taken as the student leaves the question, in step-by-step algebra, from a
 
 ## Claim, 30 December 2026 (main `9c66336b559e`)
 
-A test that holds two repaired questions, Grade 6 and Grade 7, asked for by the integrator. Tests only. Built: `slice-patches/after-release/on-9c66336b/`. With audit seven.
+A test that holds two repaired questions, Grade 6 and Grade 7, asked for by the integrator. Tests only. Built: `slice-patches/after-release/on-9c66336b/`. Audit seven: TAKE, 30 December.
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
