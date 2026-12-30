@@ -3,7 +3,8 @@
 **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set` when this lane started (30 December 2026).
 **This branch** stands on the lanes lead's tip `50263f6e0`, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
 
-**State, 30 December 2026.** Cut again, once, for the auditor's 12 to 15, and sent to it. None is READY until it says so. The whole unit suite has finished green on A alone and on the end tree.
+**State, 30 December 2026.** **The auditor says TAKE for A, B, the workflow file, D1, C1, C2 and D2-AFTER-C, nothing owed.** Ready to land: A, B with the workflow file, D1, C1. C2 waits for the owner's yes to its words, D2 for the integrator. The whole unit suite is green on A alone and on the end tree, on this lane's machine and, on the end tree, on the auditor's.
+In work: C3, each browser holding its own district's calendar from the sign-in.
 
 - **A:** also mends the script that copies the weekly planner to the server at deploy, which missed A's new file. **C2:** a save that worked is never called "Not saved"; one with no answer says "This may not have been saved."; the kinds of closed day are no longer cut off; its tab leaves the reset tab's line as it was. The other files are the same bytes.
 - **B and the workflow file land in one step.** A unit test is red with B alone.
@@ -37,7 +38,9 @@
 - The page in Chromium on the shared sealed rig ("proved"), on the end tree, at 1366 x 768 and 390 x 844, light and dark: 60 of 60 checks, axe finds nothing.
 - Lint 0. Switch ledger 0 at the end of both orders. The built site is the base's, and the trial's, file for file, so the first load is unchanged (138,273 / 663,035 / 789,202 bytes).
 
-**Not run:** the other emulator suites the planner names; CI's browser jobs; Firefox and WebKit; the whole unit suite over the trial; the district administrator's own tab over the trial, in a browser.
+- The other 39 emulator suites the planner names, on the end tree: all green (callable isolation among them).
+
+**Not run:** the rules suite on the end tree by this lane (no rules file changes in these pieces); CI's browser jobs; Firefox and WebKit; the whole unit suite over the trial; the district administrator's own tab over the trial, in a browser.
 
 ### The rules file, apart from the rest. NOT APPLIED
 
