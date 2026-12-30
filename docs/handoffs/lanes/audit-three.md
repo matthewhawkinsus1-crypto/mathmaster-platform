@@ -2,6 +2,24 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 10:59 UTC: row 55 over the trial, the later cut: TAKE WITH ONE CHANGE, ledger records only
+
+**This replaces my 10:48 verdict on row 55.** The lane had found the same two code faults by itself and cut again before my words reached it.
+
+**Covers:** `slice-patches/row-55-over-the-trial/`, `claude/lane-review-teacher-first-hour` at `c64b33c06`, sixteen files, all as `SHA256SUMS` says (`360ad539e566`), on `d84b42b9a5e7` with trial files 02 to 32 without 26 and 27 (tree `57992107ffcf`). End tree **`87405f6fc564`, the lane's.**
+
+**The code: TAKE, all sixteen.** Eleven are the files I took, 08 among them. 12 and 13 are ledger records only. 00 and 07 are as I read them at 10:48, and what I wrote there of them stands. 09 (`4e17bbebad76`) is read again: the stand-in now leaves its sentence where only the sign-in screen looks, so the remembered sign-in details are as they were, and patch 06's test passes untouched. One test went with the line it tested; the others say the same things of the new place.
+
+**The one change: a joined ledger record.** Patch by patch it is 0, but in one step it is not, and the README says it is. From the trial (`57992107ffcf`) it exits 1 from patch 07 on: at the end 2 hunks with no box, 4 records gone. From `9c9f13f819e7`, where the trial alone is 0, it exits 1 from patch 00 on: 3 and 15. All are in `docs/plans/switch-ledger/src/LoginScreen.jsx.json`. The trial's own joins are made for the second figure. I did not cut it; when it is cut I confirm by diff.
+
+**Driven again on this tree, built, at 1366 by 768:** in a browser set to block all site data a teacher signs in and reaches Home, also with the stand-in four seconds late; with it missing, as today. With either storage refused alone, the same. After ten seconds of waiting, "This is taking longer than usual. Try again". The student's panel, code and PIN as on the base. The sign-in service's answers were made up in the browser.
+
+**First load:** 133,676 / 628,768 / 758,400: **144, 140 and 21 bytes less** than the trial, the lane's figures. Counted in the browser on a plain opening: 152 less, no file more.
+
+**Tests:** 586 of 586 in the 64 files that name what 07 to 09 touch. The wider near set ran on the 10:48 form (11,186, its one red cured here), not again on this one. Four more breaks of mine in 09, all red.
+
+**The lane's:** the ledger record and the whole suite, running. It reports its sign-in walk 102 of 102; I have not run it. **No question for the owner.**
+
 ## 30 December 2026, 10:48 UTC: row 55 over the trial: TAKE WITH CHANGES (three)
 
 **Covers:** `slice-patches/row-55-over-the-trial/`, `claude/lane-review-teacher-first-hour` at `378801e34`, sixteen files, all as `SHA256SUMS` says (`3bb728718f39`), on `d84b42b9a5e7` with trial files 02 to 32 without 26 and 27 (tree `57992107ffcf`). End tree **`9135e31b5918`, the lane's.** It replaces the lane's records-only cut of 09:22 (end `c34cb9b276b9`), on which I give no word.
