@@ -6,9 +6,9 @@
 
 | Piece | State |
 | --- | --- |
-| Ten owner questions | Sent to the lanes lead, 30 December. **None answered yet.** |
+| Ten owner questions | Posted for the owner by the lanes lead as PV1 to PV10, 30 December. **None answered yet.** |
 | The design, `docs/plans/2026-12-30-parent-view-design.md` | Written. It points to the audited design of 22 December, which stays the build plan. |
-| Patch 01, a model of what a parent may read | Cut. **Not READY:** the whole suite is still running, no auditor has read it, and the lanes lead has not yet said yes to a new file under `functions/shared/`. |
+| Patch 01, a model of what a parent may read | Cut. **Not READY:** the whole suite is still running and the audit (`claude/lane-audit-t04`) is not in. The lanes lead said yes to the new files on 30 December. |
 
 ## The patch
 
@@ -37,6 +37,8 @@ Four new files and no changed one: `functions/shared/parentAccess.mjs`, `tests/p
 The ten are in the design page, in the same words and order as sent. I recommend yes to each. **Held for a second round:** PA1, PA5, PA6, PA9, PA12, PA14 to PA16 and PA20 to PA24 of the 22 December design, and whether parent sign-ins are included in the price.
 
 ## Files I will need, not touched
+
+A rules step comes before any parent can sign in: detail with the owner. The exact lines go to the lanes lead first.
 
 `firestore.rules`, `functions/lib/districtRequest.js`, `functions/accountsFunctions.js` and `functions/shared/districtServerFeatures.mjs`. All wait for question 10 and the lanes lead's word.
 

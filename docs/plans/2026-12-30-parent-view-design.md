@@ -26,7 +26,7 @@ A full design was written on 22 December and audited: `docs/plans/2026-12-22-par
 
 ## The ten questions
 
-Each can be answered yes or no. I recommend **yes** to every one.
+Each can be answered yes or no. I recommend **yes** to every one. They are posted for you as PV1 to PV10, in this order.
 
 | # | Question | Why |
 | --- | --- | --- |
@@ -66,6 +66,7 @@ No switch, district or teacher can open these: another student; any ranking or c
 
 - **It is off, and every part is closed.** It assumes none of your ten answers. Each part a parent may read is opened by its own yes.
 - **The answer is no unless everything is yes:** the switch, the part, the district's choice, the parent's sign-in, the child, the district's word that they belong together, and the record itself.
+- **A sign-in with no role is a stranger,** and reads nothing.
 - **One "no" from the district wins** over any "yes", and for that one parent only. The child's other household is not affected.
 - **Only named fields leave.** Something added to a record later cannot slip through.
 - **Every refusal is the same answer,** so it says nothing about anyone.
@@ -77,10 +78,13 @@ How families and districts are kept apart in the rest of the platform: **detail 
 
 ## What comes next
 
+**First, before any parent can sign in:** the database's own rules are made ready for parents, and tested. Detail with the owner.
+
 | Step | Waits for |
 | --- | --- |
+| **The rules step above** | Question 10, and a go-ahead for the exact lines. **Every step that lets a parent sign in waits for it.** |
 | Parent records and the district's list | Questions 1, 6, 7 and 10 |
-| Sign-in | Questions 2, 8 and 10, and a trial of the emailed link with made-up accounts |
+| Sign-in | The rules step, questions 2, 8 and 10, and a trial of the emailed link with made-up accounts |
 | The look-only lesson | Questions 3 and 10 |
 | The families page | Questions 3, 5 and 10 |
 | The district's list of students with no sign-in | Questions 9 and 10 |
