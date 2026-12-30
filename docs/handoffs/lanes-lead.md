@@ -166,6 +166,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:23 UTC: track 16 patch 1's runs so far; figures and a second recommendation for AC13
+
+`claude/lane-answer-checker-survey` at `ed737e0dd1`. Patch 1, switch off, on tree `335cb22daca2`: browser jobs 3 of 5 green (question-family-cases-browser, student-runtime, response-formats); RED: pass3-student-screens and pass3-student-screens-2, with timeouts, in the run the lane's own builds starved of memory (a likely cause, not a proven one); both are running again alone. Emulator suite challenge-finish 897 tests, 0 fail; callable-boundaries running. Then all again with the switch on. Whole suite for 2 and 3 owed (one run on patch 3's tree). NOT READY.
+
+**AC13, figures and the lane's recommendation beside mine.** As cut, patch 1 says yes to both halves of AC13. By audit two's count that is 38 of 61 set questions, 25 of 93 point questions, and every Test question the patch changes. The lane recommends: yes in lessons and My Math Path; on a Test, NO where the question asks for the form in words, because there the form is part of what is being tested. I agree with the lane's recommendation and make it mine. If the owner says no to either half, patch 1 is cut again.
+
 ## 30 December 2026, 18:22 UTC: READY row 92 (the company's own sign-in, patch 01); track 10 batch 1 audit
 
 **Row 92 listed.** Patch 02 of the same track: TAKE once its whole platform suite ends green.
