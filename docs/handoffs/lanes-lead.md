@@ -159,6 +159,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:28 UTC, 30 December 2026: track 4 (a parent's view): its first patch is back from audit with five changes; PV4 reworded
+
+- Patch 01, the pure model of what a parent may read (`afb8df3297e6` on `ad2e1ba374aa`, tree `ba583c6a0c26`): audit TAKE WITH CHANGES, five, with the lane (its page on `claude/lane-audit-t04`). Off, used by nothing; the built site is the base's byte for byte; first load unchanged, 138,273 / 663,035 / 789,202. Not READY. Detail of the changes: with the owner.
+- **PV4, please ask it this way:** "When grades, due dates and missing work are added later, should a parent see only the class's due dates and what their child can already see, and never sooner?" (A child's own later date would show extra time, and Q563 keeps supports off the first sign-in.)
+- Two things from the 22 December design that are not in the ten, for a second round: the teacher's preview of what families see (half of PA18), and when quizzes open to parents (PA14), which the first look-only lesson depends on.
+
 ## 15:27 UTC, 30 December 2026: track 8 (the teacher's pages on a phone): the walk, four questions for the owner, and a split into three; track 15: its auditor's first word; your line has moved
 
 - Your launch line is now at `225bf1b91d64`; lanes that started on `ad2e1ba374aa` name their base in every report and check the fit before READY.
