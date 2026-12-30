@@ -33,7 +33,12 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## Teacher view, the new view as the standard, for the list without track 3: TAKE `d05b72e99a96`; its release still needs the owner's own yes
+## Teacher view, the new view as the standard, for the list without track 3: `d05b72e99a96` SET ASIDE, a new cut is coming
+
+**Do not use this cut or `89892752d5c9`. I took both, and that word is withdrawn.** The lane then ran the real-rules journeys I had listed as not run, and two go red with either cut: `late-sign-in-answer` and `student-first-sign-in`. By the lane's account it is test set-up only: those two journeys make their staff without an id, so the test school's saved "Classic view" never reaches them. No line of the app is at fault, but the CI job would be red. I have not reproduced it. The next cut for this end is `c9a5531b3c55`, not read yet; it waits for the lane's eight real-rules journeys and its count on the draft.
+
+What I found on the cut set aside:
+
 
 At `ad0b5645a0f3`. The after-release lane placed the visitor set on its list without track 3 (`3c48a26ae`), so that end has its own cut. Use this one there, and `89892752d5c9` if track 3 is underneath.
 
@@ -48,7 +53,10 @@ At `ad0b5645a0f3`. The after-release lane placed the visitor set on its list wit
 - **Not run:** the other real-rules journeys and the CI browser jobs on this end.
 - **Owed:** nothing. One open point covers both cuts: the lane saw one real-rules journey, about a student's draft, go red once with this patch on. It is repeating it with and without the patch. That count should be in before either cut goes on the line.
 
-## Teacher view, the new view as the standard, joined after the visitor set: TAKE `89892752d5c9`; its release still needs the owner's own yes
+## Teacher view, the new view as the standard, joined after the visitor set: `89892752d5c9` SET ASIDE, see the section above
+
+What I found on it:
+
 
 Tree `560c8f467dfa`, at `e8b0c5502e`, on the same base (`d28eabf7acee`). It replaces `d2111727114e`, just below, which must not be used.
 
