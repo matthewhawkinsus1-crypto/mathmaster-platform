@@ -1,5 +1,22 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 05 mended, and 06 to 10, cut at 23:29 UTC: 05 TAKE, 06 held
+
+**Read:** 30 December 2026, at `69a312daa`. 01 to 04 are unchanged. Trees rebuilt here, all the lane's.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 05, the form reads `4x(x - 1)` | `a0472bec8afb` | `07179f4a68ea` | **TAKE**; it replaces `93521126f6bb` |
+| 06, a number only where it is one | `7f4a23c1ecfa` | `3880981848e4` | **NO, as it is.** Four changes owed; detail with the owner |
+| 07, what is drawn right | `fba7765049d9` | `844df934e304` | read, no fault found; verdict on the next cut |
+| 08, the walk sees more | `a04a4a662099` | `fa6beb68c799` | the same, and not yet run |
+| 09, second examples for Warm-Ups | `14999ad7d90e` | `cf3167aed779` | the same; its three problems solved by my own hand, right |
+| 10, the parts of a plan agree | `94bc79a7b8eb` | `8b8b101641a3` | the same |
+
+07 to 10 and the CI step sit on 06, so their trees move when it is cut again. On all of them together: 164 of 164 of their own tests and the ledger's; ledger 0. **Not run yet:** the built site, the sealed rig, the other tests that name a changed file. I run those once, on the next cut.
+
+# The cuts of 21:40, as read before
+
 ## The newest cuts: TAKE, but for changes owed in 03 and 05
 
 **Read:** 30 December 2026, at `aba08632b`. Same base, `0dfd339e0660`. Every tree below was rebuilt here with `git apply --index`.
