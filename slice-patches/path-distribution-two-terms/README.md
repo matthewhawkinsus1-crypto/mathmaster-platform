@@ -7,11 +7,13 @@
 | | |
 | --- | --- |
 | Base | `ad2e1ba374aa` with track 15's two Algebra I patches, tree `a03d0ee31f2b` |
-| Tree after | `918bd690bed3` |
-| sha256 | `543a0ade933d925880cda2e4b255ea5376ad9fec8341e18c7f8f50a4559d42f1` |
+| Tree after | `dc46d0947a52` |
+| sha256 | `e5579611d9c7241851e770359578b5dd87773b88847387d3fbada2d66cdfeced` |
 
 **It carries no built files,** and track 15's `rebuild.mjs` refuses it on purpose, because it changes a number range. Whoever joins it runs `npm run release:path:build` and writes the ledger boxes by hand, box (d).
 
-The test was red on both versions first, and is green after.
+It also printed `1(x + 6) = 2` in 25 of 400 draws of the first version, and said the student "forgets to multiply by 1", which is no mistake. The number in front can no longer be 1. The second version draws 2 to 5 there, so it never had this fault.
 
-**Not changed, and worth a decision:** the number in front can still be 1 in the first version (25 of 400 draws). It then says the student "forgets to multiply the second term inside the parentheses by 1", which is no mistake at all.
+The tests were red first: for the 0 on both versions, for the 1 on the first version, the only one that could draw it.
+
+**Withdrawn:** the first cut, sha256 `543a0ade933d`, which left the 1 in.
