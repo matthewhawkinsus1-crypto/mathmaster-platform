@@ -160,6 +160,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:02 UTC: track 9: cut once more; these replace every earlier sum
+
+`slice-patches/track-9/` on `claude/lane-polish-row-167-action-center-phone`, base `225bf1b91d64`. NOT READY. The whole suite found two faults of the lane's own: the switch's missing row (cured at 16:3x) and one text size in pixels, which would not grow with a person's larger text (cured now, and held by the browser walk).
+
+1. sha256 `2e3c911eea309cef91480bd98a61507fec137ab375d310e47578a427fa5f8610`, tree `e494669b7b37`.
+2. sha256 `c39edd42ca90b103a20762178a2fae0cf0e33090ad48d3a495ffa7bbc0195d4e`, END TREE `ca2b27cbcc5b49bcff1718556cd785b341102bb8`.
+
+Withdrawn: `30e74b0a6bb9`, `6845a9ee3d14`, `91c0128f9578`, `17a254e19e42`. Green: the walk 40 of 40; teacher-new-view 3 of 3; tool tests 2,165 of 2,165; switched off, the site is the base's byte for byte; first load +0 off and on. The whole platform suite is running again on this end tree (before: 25,567 pass, two fails now cured, 2 skipped). Owed: that suite, the audit (its auditor cannot be started), the owner's nine answers (FS1 to FS3, DV1 to DV5, FD1).
+
 ## 30 December 2026, 17:01 UTC: track 15 exams: a small patch 6, OWNER-GATED, NOT APPLIED; owner question H7
 
 `claude/lane-t15-hints-exams` at `758c3603e`; tree before `fcd91a4720c1` (after patch 5), after `c2beb725c8d9`; sha256 in the lane's status file. Not audited yet. One SAT circle question's line shown after a miss gives the rule its new hint no longer gives (it was so before these patches):
