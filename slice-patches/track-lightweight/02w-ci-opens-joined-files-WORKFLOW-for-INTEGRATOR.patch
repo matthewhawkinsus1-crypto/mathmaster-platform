@@ -1,0 +1,33 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index fe66240b5..68984cb7f 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -714,6 +714,28 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1440x900,390x844"
+         run: node tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
++      # The same App as production builds it: its first load joined into a few
++      # files (scripts/lib/firstLoadChunks.mjs), which no dev server makes.
++      - name: Build the teacher harness as production is built, and serve it
++        if: ${{ !cancelled() }}
++        run: |
++          OUT_DIR=/tmp/teacher-harness-built SOURCEMAP=off npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs --logLevel warn
++          node scripts/serve-static-spa.mjs /tmp/teacher-harness-built 5303 >/tmp/teacher-harness-built.log 2>&1 &
++          for i in {1..30}; do curl -fsS http://127.0.0.1:5303/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-harness-built.log; exit 1
++      - name: Built as production, a teacher's Home and Action Center open from the joined files
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          VIEWPORTS: "1440x900,390x844"
++          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5303"
++        run: node tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
++      - name: Built as production, a student's Home and lesson open from the joined files
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5303"
++        run: node tests/browser/teacherWorkflow/dividingPolynomialsPhoneJourneys.mjs
+       # A journey that stops keeps a picture of the screen as it stood. Kept
+       # only when the job failed: a passing run uploads nothing.
+       - uses: actions/upload-artifact@v4

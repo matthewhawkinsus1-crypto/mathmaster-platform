@@ -15,7 +15,11 @@ No file of the app and no `vite.config.js`: the three numbers stay 133,888 / 629
 - `harnessProduction.config.mjs` is used by one CI command: `mathFontsProduction.mjs`, in `student-runtime-4`. It builds a page of math fields, which does not hold the app. Its build is byte for byte the same with the patch and without.
 - `teacherWorkflow/vite.production.config.mjs` builds the real app, and **no CI job uses it**. Its drivers are started by hand: `teacherCodeRecovery`, `actionCenterReopenJourneys` (both run in CI on the dev server), `studentRuntimePerformance`, `sessionReadsProbe`, `gradeExportPerfProbe`.
 
-For CI to open joined files, a job must build this harness and point a driver at it: a workflow change, not made here.
+## Offered to the integrator: the workflow change that makes CI open them
+
+`02w-ci-opens-joined-files-WORKFLOW-for-INTEGRATOR.patch`, sha256 `992bb75e969d03eea05659cb596d756f4ba6df45879fda3367880478cdfc09cb`, on top of 02; end tree `35d6fc8fa017534047f37e304a35927777645ab0`. Not applied on this line. Three steps at the end of `district-id` in `student-teacher-journeys.yml`: build the teacher harness as production is built and serve it, then `actionCenterReopenJourneys` (teacher, 1440 and 390) and `dividingPolynomialsPhoneJourneys` (a student, `?questions=dividing`) on it.
+
+Run on the rig, the whole job each time: with 02 as it is, 7 of 7 commands pass, the two new ones in 22 and 96 seconds; with everything joined, as in the first cut below, the student's command goes red and the other six pass. The job has 20 minutes and took about seven here. `ciWorkflow`, `ciPlan`, `pass3BrowserDriversInCi` and `workflowTestRunsAreGuarded`: 172 tests, 0 fail. GitHub itself has not run it.
 
 ## One file is left as it was, and why
 
@@ -36,9 +40,9 @@ Mended rig `8590bdb9345e`, sealed, in CI's fonts.
 
 The ten findings are the base's own (a Submit draws the question 5 or 6 times, budget 4; opening Step Algebra parses 287 times, budget 100). CI does not run that driver. `sessionReadsProbe` and `gradeExportPerfProbe` were not run.
 
-## Still to come
+## Suite and CI job
 
-`student-runtime-4` and the whole suite on `0506440c165d`: RUNNING, no result yet.
+`student-runtime-4` on `0506440c165d`: 9 of 9 commands pass. The whole suite on it: RUNNING, no result yet.
 
 ## Audit three: TAKE, 30 December 2026
 
