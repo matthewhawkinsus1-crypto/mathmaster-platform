@@ -154,6 +154,15 @@ B and C start once A's switch and shared parts are pushed.
 - **Browser job `teacher-new-view`,** sealed rig: passes on the withdrawn 01 (same code), and with the workflow patch, whose new step runs piece 1's check. Not run on 02 to 04.
 - **The launch line at `745464a64`:** 01 stops at one import line of `vite.config.js`; all else applies.
 
+## The one WORKFLOW file, to be cut when lanes B and C are done
+
+All in `tests/browser/teacherWorkflow/`, all on the server of `teacherPhoneLayout.vite.config.mjs`. It replaces `WORKFLOW-TEACHER-PHONE-CHECK.patch`.
+
+- **Lane A (final):** `teacherPhoneLayoutJourneys`, `teacherPhoneClassGridJourneys`, `teacherPhoneStudentsJourneys`, `teacherPhoneMasteryTestsJourneys`.
+- **Lane B (told 22:07 UTC, audit owed, names may change; with its 06 to 12):** `teacherPhoneAssignJourneys`, `teacherPhoneAssignmentsJourneys`, `teacherPhoneLibraryJourneys`, `teacherPhoneReviewJourneys`, `teacherPhoneQuestionEditorJourneys`, `teacherPhoneWeeklyPathJourneys`, `teacherPhonePacingJourneys`. 30 to 90 seconds each on its machine.
+- **Lane C:** not told yet.
+- **To weigh:** eleven checks and lane C's are likely ten minutes and more, and `docs/ci.md` splits a job there. So a job of its own beside `teacher-new-view`, not more steps in it, and its place in the gate's lists.
+
 ## Run and not run
 
 Not run: the other browser jobs CI's planner names (88 job runs, as `vite.config.js` is touched), `teacher-new-view` on this cut by this lane, the emulator suites, Firefox, WebKit, a real phone, a real screen reader. The walk's scripts are in `t08-teacher-phone/walk/`.
