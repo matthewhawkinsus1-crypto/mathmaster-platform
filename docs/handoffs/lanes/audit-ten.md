@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Excluded values, no switch (`d95a2dbda972`) on `36f286413b13`, end tree `4ec761b51218`, held for the owner (Q758) | **TAKE WITH CHANGES** | Read more ways to say "none", Spanish among them, before it ships. |
 | Unfinished answer, 9 to 11 (`e81512ab480d`, `618f7ab85d36`, `900ee448a17e`), end tree `daa6068dd7eb` | **TAKE, switch off** | One thing owed before the switch goes on: more ways to write "none". One test to change at the join with ROW-555. |
 | Course patches 29 and 30 (`cb243ebf3994`, `697ddec86bc0`), end tree `f0bcf58f901a` | **TAKE, switch off** | Print lists and one line in a browser check. |
 | The two joined, third cut (`ab6c52f641a0`, `e1fefba53e56`), end tree `c1e41449b1b6` | **TAKE, switches off** | Only a line number in the ledger differs, beside the new patches under it. |
@@ -1403,6 +1404,22 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## The excluded-values box, the part with no switch (30 December): TAKE WITH CHANGES
+
+`slice-patches/excluded-values-no-switch/1-EXCLUDED-VALUES.patch` at `1ed3fd1db`, on the after-release set 1 to 10. Sha256 and tree are as stated; ledger 0; no test name removed, three added. It is one function, and it reads the whole entry.
+
+**Owed: more words for "none".** This has no switch, so an answer that is right today and wrong afterwards reaches students the day it ships. I put 50 ways to say "nothing is excluded" to the marking before and after. All 50 are right today and 42 become wrong, among them:
+
+- "none excluded", "nothing is excluded", "no values are excluded", "no x values" with a space, "not applicable", "N.A.", "D.N.E.", `Ø`, a dash, "empty set", "no solution";
+- "none; all real numbers" and "x = none";
+- **every Spanish one:** "ninguno", "ninguna", "nada", "no hay", "ningún valor". The tool's own words are shown in Spanish, so its answers must be read in it.
+
+A list of whole phrases will always miss some. A rule holds better: an entry with no digit in it that has a word or sign for "none" means none. "All real numbers" alone stays wrong, as I listed it. Use the same reading in patch 9.
+
+**Also worth keeping:** "2, x=2" where 2 is excluded is right today and becomes wrong. Patch 9 reads it. While patch 9's switch is off, a student is not told that an entry could not be read, only that it is wrong.
+
+**The two edited tests** hold the new rule, and are stricter. **I ran** 2,179 tool and list tests, all pass, and planted two faults, both red. **Not run:** the whole suite and the emulator on this tree.
 
 ## Unfinished answer 9 to 11, course patches 29 and 30, and the join (30 December): all TAKE
 
