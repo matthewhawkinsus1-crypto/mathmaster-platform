@@ -34,6 +34,7 @@ A kept sign-in is put in the browser's `localStorage`. Firebase's own start (`ge
 - Also passing: `log-out-saves`, `shared-device-sign-out`, `real-rules` on the final `src/`; `shared-device-supports`, `stored-copy`, `student-first-sign-in` on the cut just before a line that matters only in Node.
 - Related tests: 5,205, six fail, the built-in AI tests that need the package `@anthropic-ai/sdk`, missing in this checkout. One test's wording of the start line changed with it (`firstLoadSignInFirestore`); it still holds that Auth is started in one place.
 - **First load gets smaller:** sign-in 2,356 bytes (995 downloaded), both Homes 2,356 (978 student, 979 teacher).
+- CI jobs run here with all four patches on: `teacher` (12 steps), `polish-screens` (28), `polish-screens-2` (31), `teacher-new-view` (3): 0 failed. After them only the journey `late-sign-in-answer` was changed, which none of them runs.
 - Ledger 0, lint 0. No test name removed. No full run.
 
 **Not tried:** Google's own sign-in window, which the emulators cannot open. It is given to Firebase as `getAuth` gives it.

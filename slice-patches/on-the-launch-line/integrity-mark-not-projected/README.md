@@ -33,4 +33,5 @@ While the large tiles were on, Home's "Student Support & Intervention" panel was
 
 - The mark's own browser check now holds the panel too, and that nothing on the page speaks of integrity while projecting. Without the change it fails in both views at both sizes. No new CI step.
 - **First load:** teacher Home 4 bytes more (4 downloaded); the rest the same.
+- CI jobs run here with all four patches on: `teacher` (12 steps), `polish-screens` (28), `polish-screens-2` (31), `teacher-new-view` (3): 0 failed.
 - Ledger 0. No test name removed. No full run.
