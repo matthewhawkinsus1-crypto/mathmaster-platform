@@ -1,16 +1,19 @@
 diff --git a/docs/plans/switch-ledger/notes/math-comes-when-a-teacher-asks.md b/docs/plans/switch-ledger/notes/math-comes-when-a-teacher-asks.md
 new file mode 100644
-index 000000000..a53cae031
+index 000000000..61b3f5e5f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/math-comes-when-a-teacher-asks.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,12 @@
 +# The math-drawing code comes when a teacher needs it
 +
 +Track 11, T11-1. OWNER-GATED: the owner's answer Q____. No switch.
 +
 +A student's Spotlight and Ask my teacher's prompts draw with MathLive, and a teacher's Home fetched it at every visit while the browser was idle. Neither is on that list now. The Spotlight's is asked for from the moment a student is asked to present, so it comes while they decide; until they accept it shows nothing. Ask my teacher's was already asked for as soon as a question waits. Asked while the device is offline, the Spotlight says it shows once back online, and fetches nothing until then.
 +
-+What a teacher can notice: on a slow line, the first question to arrive in a visit shows about two seconds later than it did.
++What a teacher can notice:
++
++- On a slow line, the first question to arrive in a visit shows about two seconds later than it did.
++- When a new version is released while a teacher's Home is open: the first "Ask to Present" of the visit says "MathMaster was just updated", and the page has to be loaded again. A student's question still shows, without the assignment's own words, and says to load the page again to see them. Until now a question whose math could not load took the teacher's whole screen, with nothing pressed; it no longer does.
 +
 +Tests: `tests/platform/mathComesWhenATeacherAsks.test.mjs`; in the built app, `tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
@@ -43,6 +46,17 @@ index b2378dc6c..7459ee29a 100644
  {"key":"235ba50e742a50f2","at":"+985,0","box":"a","what":"Owner Q347, both teacher views: the live room is calm about Not started for the first five minutes after the bell, by row 638's rule, then says it once, with the follow-up buttons behind More; notes/polish-row-48-settling-in.md"},
  {"key":"28eef8ca5d5f4fee","at":"+814,5","box":"a","what":"PROPOSED, needs the owner's yes: with no class in session, a student in no lesson reads Not in a lesson, with no alarm, in the live room of both teacher views (notes/nobody-late-between-classes.md)"},
  {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentQuestionsPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentQuestionsPanel.jsx.json
+new file mode 100644
+index 000000000..fc8ee6241
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentQuestionsPanel.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0927cfe38b5064e7","at":"+160,4","box":"a","what":"OWNER-GATED, T11-1 (Q____): a question whose math could not load shows without its prompt and says to load the page again, in place of taking the teacher's screen. No switch."},
++{"key":"4d74792e6fc06e78","at":"+81","box":"a","what":"OWNER-GATED, T11-1 (Q____): a question whose math could not load shows without its prompt and says to load the page again, in place of taking the teacher's screen. No switch."},
++{"key":"80d449ffc31e843c","at":"+192","box":"a","what":"OWNER-GATED, T11-1 (Q____): a question whose math could not load shows without its prompt and says to load the page again, in place of taking the teacher's screen. No switch."}
++]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSpotlightView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSpotlightView.jsx.json
 new file mode 100644
 index 000000000..edbce7dcd
@@ -103,6 +117,45 @@ index 8b140a5da..26ed922fc 100644
        {activeSpotlight?.status === SPOTLIGHT_STATUS.REQUESTED && <div style={{ marginBottom: 12, padding: '10px 12px', borderRadius: 9, background: 'var(--mm-accent-subtle)', color: 'var(--mm-text)' }}>Waiting for {activeSpotlight.studentLabel || 'the student'} to choose <strong>Present Now</strong>. No work is visible.</div>}
        {spotlightMessage && <div role="status" style={{ marginBottom: 10, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{spotlightMessage}</div>}
        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
+diff --git a/src/components/teacher/StudentQuestionsPanel.jsx b/src/components/teacher/StudentQuestionsPanel.jsx
+index 990a9bb26..b843ae832 100644
+--- a/src/components/teacher/StudentQuestionsPanel.jsx
++++ b/src/components/teacher/StudentQuestionsPanel.jsx
+@@ -78,7 +78,7 @@ export function QuestionRow({ question, place, studentName, studentIdText, promp
+           <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--mm-primary-text)' }}>The question</summary>
+           <MathText as="p" style={{ margin: '6px 0 0', overflowWrap: 'anywhere' }}>{prompt}</MathText>
+         </details>
+-      ) : null}
++      ) : prompt ? <div className="tw-small tw-muted">Load the page again to see the question.</div> : null}
+       {followUp ? (
+         <div data-student-follow-up="" style={{ display: 'grid', gap: 4, padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-tint, var(--mm-surface))' }}>
+           <span className="tw-small tw-muted" style={{ fontWeight: 700 }}>Follow-up to an earlier question</span>
+@@ -157,12 +157,10 @@ export default function StudentQuestionsPanel({ teacherEmail = '', students = []
+     ) : null;
+   }
+   if (!waiting.length && !unavailable && !sentNotice) return null;
+-  if (waiting.length && !math.module) {
+-    // Code that cannot load (a deploy replaced it) reaches AppErrorBoundary's
+-    // "MathMaster was just updated" here, where the list needs it.
+-    if (math.failure) throw math.failure;
+-    return null;
+-  }
++  // Code that cannot load (a deploy replaced it): the questions show, each
++  // saying where its prompt is. A student's question arrives with nothing
++  // pressed, so it never takes the teacher's screen.
++  if (waiting.length && !math.module && !math.failure) return null;
+   return (
+     <details className="tw-disclosure" data-student-questions="" style={{ marginBottom: 16 }}>
+       <summary>
+@@ -191,7 +189,7 @@ export default function StudentQuestionsPanel({ teacherEmail = '', students = []
+                   teacherEmail={teacherEmail}
+                   onOpenStudent={onOpenStudent}
+                   onAnswered={(studentName) => setSentNotice(`Answer sent to ${studentName}.`)}
+-                  MathText={math.module.default}
++                  MathText={math.module?.default}
+                 />
+               );
+             })}
 diff --git a/src/components/teacher/StudentSpotlightView.jsx b/src/components/teacher/StudentSpotlightView.jsx
 index 9b53d6161..f1f003a48 100644
 --- a/src/components/teacher/StudentSpotlightView.jsx
@@ -124,10 +177,10 @@ index 9b53d6161..f1f003a48 100644
        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'start' }}>
 diff --git a/tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs b/tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs
 new file mode 100644
-index 000000000..ed3b10659
+index 000000000..04461e077
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,153 @@
 +// THE MATH-DRAWING CODE COMES WHEN A TEACHER NEEDS IT, AND HOW LONG THEY WAIT —
 +// IN THE BUILT APP.
 +//
@@ -145,6 +198,9 @@ index 000000000..ed3b10659
 +//              from its arrival is printed
 +//   offline    a student asked while offline: nothing is fetched (a browser
 +//              keeps a failed request) and it says so; back online it shows
++//   release    a new version released after Home drew, so no file it has not
++//              fetched is there: a student's question still shows, on Home,
++//              and says to load the page again for its prompt
 +// Exit code 1 on any failure.
 +import { createServer } from 'node:http';
 +import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -159,9 +215,10 @@ index 000000000..ed3b10659
 +const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 +const packed = new Map();
 +const gzipped = (file) => packed.get(file) || packed.set(file, gzipSync(readFileSync(file))).get(file);
++let released = false;
 +const server = createServer((request, response) => {
 +  const asked = path.join(DIST, decodeURIComponent(new URL(request.url, 'http://x').pathname));
-+  const file = asked.startsWith(DIST) && existsSync(asked) && statSync(asked).isFile() ? asked : HARNESS_PAGE;
++  const file = !(released && asked.includes('/assets/')) && asked.startsWith(DIST) && existsSync(asked) && statSync(asked).isFile() ? asked : HARNESS_PAGE;
 +  response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'content-encoding': 'gzip' });
 +  response.end(gzipped(file));
 +});
@@ -215,6 +272,12 @@ index 000000000..ed3b10659
 +  return true;
 +});
 +
++const question = (page) => page.evaluate(() => window.__mmHarnessStore.set('askTeacherQuestions/910020__a-p5__1', {
++  schemaVersion: 1, studentId: '910020', classId: 'c-alg1-p5', teacherEmail: 'teacher@harness.example', assignmentId: 'a-p5',
++  assignmentTitle: 'Linear Equations — Lesson 5', questionIndex: 1, questionLabel: 'Classwork · Question 1',
++  text: 'How do I make the fraction smaller?', status: 'open', createdAt: Date.now(), updatedAt: Date.now(),
++}));
++
 +try {
 +  for (const slow of [false, true]) {
 +    const line = slow ? 'slow line' : 'open line';
@@ -232,11 +295,7 @@ index 000000000..ed3b10659
 +
 +    const other = await teacherHome(slow, { betweenClasses: true });
 +    from = Date.now();
-+    await other.page.evaluate(() => window.__mmHarnessStore.set('askTeacherQuestions/910020__a-p5__1', {
-+      schemaVersion: 1, studentId: '910020', classId: 'c-alg1-p5', teacherEmail: 'teacher@harness.example', assignmentId: 'a-p5',
-+      assignmentTitle: 'Linear Equations — Lesson 5', questionIndex: 1, questionLabel: 'Classwork · Question 1',
-+      text: 'How do I make the fraction smaller?', status: 'open', createdAt: Date.now(), updatedAt: Date.now(),
-+    }));
++    await question(other.page);
 +    await other.page.locator('[data-student-questions]').first().waitFor({ state: 'attached', timeout: 60_000 }).then(
 +      () => { console.log(`     ${line}: a question arrives, Ask my teacher shows ${Date.now() - from} ms later`); check(true, `${line}: Ask my teacher shows the question`); },
 +      () => check(false, `${line}: Ask my teacher shows the question`),
@@ -254,6 +313,18 @@ index 000000000..ed3b10659
 +    check(asked.length > 0 && await accept(page), 'offline: back online, it is asked for');
 +    await page.getByRole('region', { name: 'Student Spotlight projector view' }).waitFor({ timeout: 30_000 }).then(() => check(true, 'offline: back online, the Spotlight shows'), () => check(false, 'offline: back online, the Spotlight shows'));
 +    await context.close();
++
++    const later = await teacherHome(false, { betweenClasses: true });
++    released = true;
++    await question(later.page);
++    const list = later.page.locator('details[data-student-questions]');
++    const shown = await list.waitFor({ timeout: 30_000 }).then(() => true, () => false);
++    check(shown && await later.page.locator('#home-live-class').isVisible(), 'release: a question arrives, and Home stays');
++    if (shown) await list.locator(':scope > summary').click();
++    const words = shown ? await list.innerText() : '';
++    check(words.includes('How do I make the fraction smaller?') && words.includes('Load the page again to see the question.'), 'release: it shows in the student\'s words, and says to load the page again');
++    released = false;
++    await later.context.close();
 +  }
 +} catch (error) {
 +  failures.push(`could not be driven: ${String(error.message).split('\n')[0]}`);
@@ -263,8 +334,49 @@ index 000000000..ed3b10659
 +}
 +if (failures.length) { console.error(`\n${failures.length} finding(s):\n- ${failures.join('\n- ')}`); process.exit(1); }
 +console.log('\nmath when a teacher asks: done.');
+diff --git a/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs b/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
+index 4f8a49709..e7c2f9129 100644
+--- a/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
++++ b/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
+@@ -36,9 +36,10 @@
+ //       Home stays; the details opened from Home: "MathMaster was just updated"
+ //   C6  Ask my teacher's math, with a student's question waiting: while
+ //       Period 3 is in session the panel only counts, which needs no math, so
+-//       its failure shows nothing; once the class ends the list needs it: the
+-//       same panel; the new version's page draws the question, its prompt's
+-//       mathematics typeset
++//       its failure shows nothing; once the class ends the list shows the
++//       question without its prompt, and says to load the page again (nothing
++//       was pressed, so it never takes the screen); the new version's page
++//       draws the question, its prompt's mathematics typeset
+ //   C7  Find, on a device that saves data: its code is asked for as the
+ //       workspace draws all the same (it opens on a keystroke), and its
+ //       failure shows nothing until Find is opened: then the same panel
+@@ -285,14 +286,16 @@ await scene('C6', async () => {
+   expect('C6 and Home stays', await homeHeading(page).isVisible(), 'Home\'s heading is gone');
+   // The class ends (the bell schedule is live): the list would draw its prompt.
+   await endPeriodThree(page);
+-  if (!await panelSays(page, 'C6 the class ends, the list needs the math')) { await context.close(); return; }
++  const questions = page.locator('details[data-student-questions]');
++  const listed = await questions.waitFor({ timeout: 60_000 }).then(() => true, () => false);
++  expect('C6 the class ends: the list shows, and the screen is not taken', listed && (await panel(page).count()) === 0 && await homeHeading(page).isVisible(), await panel(page).first().innerText().catch(() => 'no list within 60 s'));
++  if (!listed) { await context.close(); return; }
++  await questions.locator(':scope > summary').click();
++  const words = await questions.innerText();
++  expect('C6 the question shows without its prompt, and says to load the page again', words.includes(P5_QUESTION.text) && words.includes('Load the page again to see the question.') && !/\\frac|\$/.test(words), words.slice(0, 200));
+   await context.unroute(PROMPT_MATH);
+-  await Promise.all([
+-    page.waitForURL(/_mm_reload=/, { timeout: 60_000 }),
+-    page.getByRole('button', { name: 'Load the new version' }).click(),
+-  ]);
++  await page.reload({ waitUntil: 'domcontentloaded' });
+   await homeHeading(page).waitFor({ timeout: 120_000 });
+-  const questions = page.locator('details[data-student-questions]');
+   await questions.waitFor({ timeout: 60_000 });
+   await questions.locator(':scope > summary').click();
+   const prompt = questions.locator('[data-student-question] details');
 diff --git a/tests/platform/firstLoadTeacherHome.test.mjs b/tests/platform/firstLoadTeacherHome.test.mjs
-index e2b06034e..8f789d1f4 100644
+index e2b06034e..7c27febbc 100644
 --- a/tests/platform/firstLoadTeacherHome.test.mjs
 +++ b/tests/platform/firstLoadTeacherHome.test.mjs
 @@ -110,7 +110,8 @@ test('what Home and the workspace draw on demand comes from teacherPanels.js, ea
@@ -277,7 +389,51 @@ index e2b06034e..8f789d1f4 100644
    const home = executableSource(read('src/TeacherHome.jsx'));
    assert.match(region(home, '{recoveryAssignmentId && (', ')}', 'Submission recovery'), /<StudentPersistenceRecoveryPanel\s+key=\{`\$\{recoveryClassId\}::\$\{recoveryAssignmentId\}`\}/);
  });
-@@ -649,7 +650,7 @@ test('the questions panel asks before its early returns and holds only where its
+@@ -607,10 +608,9 @@ test('Ask my teacher: the math is asked for as soon as a question waits, and the
+   assert.equal(math.timesAsked(), 1);
+ });
+ 
+-test('Ask my teacher, when its math cannot load: the count still shows in class, and the list hands the failure to AppErrorBoundary', async () => {
+-  const { default: StudentQuestionsPanel } = await loader.ssrLoadModule('/src/components/teacher/StudentQuestionsPanel.jsx?mathFails');
++test('Ask my teacher, when its math cannot load: the count still shows in class, and the list shows each question without its prompt', async () => {
++  const { default: StudentQuestionsPanel, QuestionRow } = await loader.ssrLoadModule('/src/components/teacher/StudentQuestionsPanel.jsx?mathFails');
+   const store = await loader.ssrLoadModule('/tests/platform/helpers/askTeacherStoreStub.mjs');
+-  const { failure } = await loader.ssrLoadModule('/tests/platform/helpers/promptMathFailingStub.mjs');
+   const TEACHER = 'teacher@example.org';
+   const question = { id: 's1__A1__0', studentId: 's1', assignmentId: 'A1', questionIndex: 0, text: 'How do I start?', status: 'open', createdAt: 1, teacherEmail: TEACHER };
+   // What the render throws is caught here, as a boundary would catch it.
+@@ -627,8 +627,11 @@ test('Ask my teacher, when its math cannot load: the count still shows in class,
+   store.deliverQuestions([question]);
+   await settle();
+   assert.equal(inClass.output?.props?.['data-withheld'], '', 'in class: the count, which draws no mathematics, and no error');
+-  assert.equal(open.output?.type, 'boundary', 'the list needs the math: the failure is thrown');
+-  assert.equal(open.output.props.error, failure, 'the request\'s own failure, a chunk-load error for "MathMaster was just updated"');
++  // A student's question comes with nothing pressed: it never takes the teacher's screen (T11-1).
++  assert.equal(open.output?.type, 'details', 'the list is drawn, and nothing is thrown');
++  const row = findElement(open.output, (node) => node.type === QuestionRow);
++  assert.equal(row.props.question.text, 'How do I start?', 'with the student\'s own words');
++  assert.equal(row.props.MathText, undefined, 'and no math for its prompt: the row says so (mathComesWhenATeacherAsks.test.mjs)');
+ });
+ 
+ test('the questions panel asks before its early returns and holds only where its list is drawn', () => {
+@@ -637,19 +640,18 @@ test('the questions panel asks before its early returns and holds only where its
+   const asks = body.indexOf('const math = useOnDemandCode(promptMath, waiting.length > 0);');
+   assert.ok(asks > 0 && asks < body.indexOf('if (withheld) {'), 'asked for before the withheld count returns, so a class in session fetches it too');
+   const empty = body.indexOf('if (!waiting.length && !unavailable && !sentNotice) return null;');
+-  const hold = body.indexOf('if (waiting.length && !math.module) {');
++  const hold = body.indexOf('if (waiting.length && !math.module && !math.failure) return null;');
+   assert.ok(empty > 0 && hold > empty && hold < body.indexOf('<details className="tw-disclosure" data-student-questions=""'), 'held after "nothing waiting", before the panel');
+-  // A request that failed is thrown there, where the list needs the code
+-  // (AppErrorBoundary's "MathMaster was just updated"), never in the withheld
+-  // count, which draws no mathematics (teacherCodeRecovery.mjs C6).
+-  assert.match(region(body, 'if (waiting.length && !math.module) {', '\n  }\n', 'the hold'), /^if \(waiting\.length && !math\.module\) \{\s*if \(math\.failure\) throw math\.failure;\s*return null;$/);
++  // A request that failed is never thrown: the questions show without their
++  // prompts (teacherCodeRecovery.mjs C6), and the withheld count draws no math.
++  assert.doesNotMatch(body, /throw/);
+   assert.doesNotMatch(region(body, 'if (withheld) {', '\n  }\n', 'the withheld count'), /math/);
+-  assert.match(body, /MathText=\{math\.module\.default\}/);
++  assert.match(body, /MathText=\{math\.module\?\.default\}/);
+   assert.match(panel, /^import \{ promptMath \} from '\.\.\/\.\.\/app\/teacher\/teacherPanels\.js';$/m);
    assert.doesNotMatch(panel, /^import [^;]*MathText[^;]*;$/m, 'MathText is not imported statically');
  });
  
@@ -286,7 +442,7 @@ index e2b06034e..8f789d1f4 100644
    const workspace = executableSource(teacherWorkspaceSource());
    assert.match(workspace, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);\s*useEffect\(\(\) => prefetchAuthoringKit\(\), \[\]\);/, 'asked before the authoring code, which is larger');
    assert.match(workspace, /^import \{ followStoredCopy, logOutAndDelete, prefetchTeacherPanels, visitHome \} from '\.\/teacherPanelPrefetch\.js';$/m);
-@@ -659,11 +660,14 @@ test('the workspace fetches the closed panels and Home\'s math while the browser
+@@ -659,11 +661,14 @@ test('the workspace fetches the closed panels and Home\'s math while the browser
    // Nor the new teacher view's frame and Home (TeacherRail, TeacherTopBar,
    // NewTeacherHome): off by default, so a teacher who never turned the switch
    // on downloads none of it; the workspace draws them only while it is on.
@@ -304,10 +460,10 @@ index e2b06034e..8f789d1f4 100644
    TEACHER_PANEL_PREFETCH.forEach((member) => assert.equal(typeof member.prefetch, 'function'));
 diff --git a/tests/platform/mathComesWhenATeacherAsks.test.mjs b/tests/platform/mathComesWhenATeacherAsks.test.mjs
 new file mode 100644
-index 000000000..4a1930219
+index 000000000..42fa1c3c8
 --- /dev/null
 +++ b/tests/platform/mathComesWhenATeacherAsks.test.mjs
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,65 @@
 +// THE MATH-DRAWING CODE IS NOT FETCHED ON EVERY VISIT TO A TEACHER'S HOME.
 +//
 +// Two things on Home draw with it (MathText, and MathLive under it: about
@@ -352,6 +508,21 @@ index 000000000..4a1930219
 +    const drawn = (status) => renderToStaticMarkup(createElement(View, { request: { status, studentLabel: 'Avery A.' }, frame: null, onStop: () => {} }));
 +    for (const status of ['requested', 'declined', 'stopped', undefined]) assert.equal(drawn(status), '', String(status));
 +    assert.match(drawn('accepted'), /PRESENTING WITH CONSENT[\s\S]*Avery A\./);
++  } finally { await server.close(); }
++});
++
++test('a question whose math cannot load says where its prompt is, never the text with its $ signs', async () => {
++  const server = await createServer({ configFile: false, root: repo, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', esbuild: { jsx: 'automatic' } });
++  try {
++    const { QuestionRow } = await server.ssrLoadModule('/src/components/teacher/StudentQuestionsPanel.jsx');
++    const drawn = (props) => renderToStaticMarkup(createElement('ul', null, createElement(QuestionRow, { question: { id: 'q', text: 'How do I start?' }, place: { title: 'Lesson 4', label: 'Question 1' }, studentName: 'Avery A.', prompt: 'Write $\\frac{6}{8}$.', teacherEmail: '', onAnswered: () => {}, ...props })));
++    const without = drawn({ MathText: undefined });
++    assert.match(without, /How do I start\?/);
++    assert.match(without, /Load the page again to see the question\./);
++    assert.doesNotMatch(without, /frac|<details/);
++    assert.match(without, /Your answer/, 'and it can be answered');
++    assert.doesNotMatch(drawn({ MathText: ({ children }) => children }), /Load the page again/);
++    assert.doesNotMatch(drawn({ prompt: '' }), /Load the page again/, 'a question with no prompt says nothing');
 +  } finally { await server.close(); }
 +});
 +

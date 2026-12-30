@@ -1,6 +1,6 @@
 # Track 11: owner-gated patches, NOT APPLIED
 
-**None of these may be applied before the owner's yes, by number.** Each names its question; the number goes where the patch says `Q____`. (Figures of an earlier cut, on an earlier base, are in this file's history; do not use its T11-1 `8441bbf00ff3` or T11-2 `d89cbb1c6a32`.)
+**None of these may be applied before the owner's yes, by number.** Each names its question; the number goes where the patch says `Q____`. (Figures of an earlier cut, on an earlier base, are in this file's history; do not use its T11-1 `8441bbf00ff3` or `81fbe35eb469`, or its T11-2 `d89cbb1c6a32`.)
 
 **Base of each:** `claude/lane-after-release-set` at `3c48a26ae7e4eaf10c8701c8b6968be041b7702d` with its trial 02 to 61, tree `c6e8e9b791d18888f6b1752fc6754a69767899de`. The joined first load is in it. `git apply --index`; together, in the order of the table (`--3way` for lines beside another's; no conflict). Switch ledger 0 in one step from `9c9f13f819e7` on each and together.
 
@@ -8,18 +8,25 @@
 |---|---|---|---|---|
 | **The base** | | `c6e8e9b791d1` | **133,820 / 629,041 / 758,579** | **2,361,427 / 2,363,870** |
 | T11-5 answer-keeping | MOVE | `bdb8bceded33e77504807228f023ffa54549941f` | 133,305 / 604,534 / 735,594 | 2,363,570 / 2,366,405 (earlier base) |
-| T11-1 math | SAVING | `efa3649c0a17b0b175b4a71191be8c9f7488986a` | 133,820 / 629,041 / 758,562 | 2,361,438 / 2,136,274 |
+| T11-1 math | SAVING | `21be61b16b4b6fac279583b1f600ce0a40c29041` | 133,820 / 629,042 / 758,570 | 2,361,438 / 2,136,274 (the cut before; its code differs by a few lines) |
 | T11-2 authoring | SAVING | `a69504ff5553961311185f32c7dec89ea7deed56` | 133,820 / 629,042 / 758,570 | 2,361,436 / 1,345,673 |
-| **The three together** | | `ee50eeee3b485561671a1a7cc40e9a8e7965da01` | **133,305 / 604,534 / 735,567** | **2,363,509 / 1,102,293** |
+| **The three together** | | `e8adcdba8c8a14a14a754fa24fed9eb91e8e0f00` | **133,305 / 604,534 / 735,573** | **2,363,509 / 1,102,293** (the cut before) |
 | OFFLINE words | not about bytes | `4b5ff7d88ae19e622e7776adc26d56aa4cf7b9b4` | 1 more on each Home | |
-| All four | | `4ce559ff68d82c3d2992e8afc3ddd05173533eb5` | | |
+| All four | | `5e5629cadc0d86a02eb2c2188901c8ffc072ff4e` | | |
 
-**Each may land alone:** by itself none adds to Home. T11-2's 1 on student Home is not code: its 103 files are the same but for other files' names in them.
+**Each may land alone:** by itself none adds to Home. The 1 on student Home is not code: with T11-2 its 103 files are the same but for other files' names in them (the auditor found the same).
 
 ## T11-5: the code that keeps an answer comes with the question screen
 
 - **It is a move:** Home is drawn sooner, and about 2 KB more is fetched in all. Without the joined first load the Homes are 24,651 / 23,140 lighter; with `NEW_STUDENT_VIEW` on, 24,642 / 23,134 (earlier base).
-- **Home drawn, 1.6 Mbit/s, processor slowed four times, eleven loads each, median:** student 6.18 to **5.84** s, no load of one overlapping the other (6.10 to 6.23, against 5.76 to 5.98); teacher 8.63 to **8.34** s, overlapping (8.32 to 9.04, against 7.99 to 8.59). At 10 Mbit/s, on the trial build, the loads overlap.
+- **Home is drawn about a quarter of a second sooner on a slow line, and single loads overlap.** 1.6 Mbit/s, processor slowed four times, eleven loads each, median (range):
+
+  | | Student Home, before and after | Teacher Home, before and after |
+  |---|---|---|
+  | The auditor's | 5.87 to **5.61** s (5.59 to 6.17, against 5.37 to 5.72) | 8.53 to **8.28** s (8.23 to 8.89, against 8.09 to 8.50) |
+  | Mine | 6.18 to **5.84** s (6.10 to 6.23, against 5.76 to 5.98) | 8.63 to **8.34** s (8.32 to 9.04, against 7.99 to 8.59) |
+
+  At 10 Mbit/s, on the trial build, the loads overlap.
 - **A student never reaches a box before it.** `tests/platform/answerKeptBeforeTyping.test.mjs`, written first (4 of 6 red before the change); seven breaks, each red. In the built app, `tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs` cuts the line the moment a box can be typed in: on a slow line, from a link, over a restored draft, what is typed is kept. Offline from Home, before or after the idle fetch, no box is drawn, as today. At 1366 and 390. With the question screen's half taken out of the build it goes red.
 - **Five existing tests in four files change.** What each protected, and why it still does:
 
@@ -40,7 +47,16 @@
 - A Spotlight's code is asked for from the moment a student is asked to present, so it comes while they decide; it shows nothing until they accept. Ask my teacher's was already asked for as soon as a question waits.
 - **The wait** (built app, one run each): a Spotlight shows 0.04 s after the student accepts (today 0.04), on the slow line 0.15 s (0.12). **A student's question to Ask my teacher, the first of a visit: 0.09 s (0.01), on the slow line 1.8 s (0.06).**
 - **Offline:** a student asked while the teacher's device is offline: "This device is offline. The Spotlight shows when it is back online." (the app's own sentence, until now shown only later); it does.
-- `tests/platform/mathComesWhenATeacherAsks.test.mjs`, written first; five breaks, each red. Two lines of `firstLoadTeacherHome` change: the list names the two left out, and where the Spotlight is drawn from. In the built app: `mathComesWhenATeacherAsks.mjs`.
+- **When a new version is released while a teacher's Home is open** (driven in the built app: every file not yet fetched is gone):
+
+  | | Today | With the patch |
+  |---|---|---|
+  | The teacher presses "Ask to Present", the first time in the visit | works | **"MathMaster was just updated", over the whole screen; the page has to be loaded again** |
+  | A student's question arrives, nothing pressed | shows | shows in the student's words and can be answered. Where the assignment's own words would be: "Load the page again to see the question." |
+
+  The cut before (`81fbe35eb469`) took the whole screen in the second case too. I found that by driving it; do not use that file.
+- **This turns round something two tests held.** Until now a question whose math could not load handed the failure to the whole-screen message, and two assertions of `firstLoadTeacherHome` and scene C6 of `teacherCodeRecovery.mjs` said so. It could happen today only when the idle fetch had failed; with this patch it would be ordinary, and nobody pressed anything. They now hold that the question shows, says where its prompt is, never shows its $ signs, and that Home stays; C6 still ends with the page loaded again and the mathematics drawn.
+- `tests/platform/mathComesWhenATeacherAsks.test.mjs`; ten breaks over the two cuts, each red. Two more lines of `firstLoadTeacherHome` change: the list names the two left out, and where the Spotlight is drawn from. In the built app: `mathComesWhenATeacherAsks.mjs` (with the release) and C5 to C7 of `teacherCodeRecovery.mjs` pass; both go red on the cut before.
 
 ## T11-2: the code that makes assignments comes as a teacher nears it
 
@@ -55,6 +71,7 @@
   | 1.6 Mbit/s | 1.1 s | **4.7 s** | 3.6 s | 0.38 s |
 
   The screen itself waits, not only an action on it. The navigation stays while it loads, as for any screen.
+- **When a new version is released while a teacher's Home is open,** the first opening of Assignments says "MathMaster was just updated". So does today's app (driven on both, by the auditor too): that screen's own file was never fetched ahead. Not driven: the buttons in an assignment's details opened from Home.
 - **Offline from Home:** Assignments says "Check that this device is connected to the internet", as today.
 - `tests/platform/authoringCodeComesWithItsScreens.test.mjs`, written first; ten breaks, each red. Four existing tests (`appShellSplit`, `firstLoadTeacherHome`, `firstLoadTeacherWorkspace`, `firstLoadTeacherHeadroom`) change the line that said the code is fetched on every visit. In the built app: `authoringCodeComesWithItsScreens.mjs`.
 
@@ -78,8 +95,8 @@ A trial build saved 3,496 bytes of student Home, not the 12,650 estimated: other
 
 ## WORKFLOW, not applied: CI runs the three checks in the built app
 
-`WORKFLOW-NOT-APPLIED-ci-runs-the-three-later-code-checks.patch`, on the three together; end tree `1df3f68814c800d0af9d1427200ef468a2395d67`. It needs all three. One new job, `later-code`, in `student-teacher-journeys.yml`: builds the app as production does and runs the three. On the rig: 3 of 3 pass, 178, 84 and 119 seconds, **six and a half minutes for the job**, side by side with the others. The 792 tests that name a workflow or the CI plan pass. GitHub has not run it.
+`WORKFLOW-NOT-APPLIED-ci-runs-the-three-later-code-checks.patch`, on the three together; end tree `ca52e1960f85ee7b31280019c2a8d46134b29035`. It needs all three. One new job, `later-code`, in `student-teacher-journeys.yml`: builds the app as production does and runs the three. On the rig, with the T11-1 before this one: 3 of 3 pass, 178, 84 and 119 seconds, **six and a half minutes for the job**, side by side with the others. T11-1's check now has one more scene, about 15 seconds. The 792 tests that name a workflow or the CI plan pass. GitHub has not run it.
 
-## Not run yet, on any
+## Run, and not run yet
 
-RUNNING, no result yet: the whole unit suite and `tests/tools`, on the three together and then on each patch alone. Not run: CI's browser jobs, but for the new one above. Not audited yet.
+RUNNING, no result yet: the whole unit suite and `tests/tools`, on the three together and then on each patch alone (started again at 18:33 UTC on 30 December, for the new T11-1). Not run: CI's browser jobs, but for the new one above and C5 to C7. Audited (`docs/handoffs/lanes/audit-t11.md` on `claude/lane-audit-t06`): each TAKE once a whole suite ends green, the workflow TAKE after the three. **The new T11-1 is not audited yet.**
