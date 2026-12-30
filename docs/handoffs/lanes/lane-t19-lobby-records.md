@@ -21,9 +21,9 @@
 - Breaks by hand: 27, all red (in the unit file, the emulator file, or both): 18 on the first cut, 7 on what the second added, 2 on the two cases of the third. One more, a page read twice, loops without end instead of failing; it is not counted.
 - Lint: exit 0. Switch ledger against the base: 0, nothing under `src/` or `functions/`.
 - The command in a clean copy with only `functions/` installed, as the owner's page has it: runs, exit 0, against an empty emulator project.
-- Whole platform suite, four shards: 25,571 tests, 25,569 pass, 0 fail, 2 skipped (two "real callable" cases in files this patch does not touch). Shard 1 ran while the second cut was being made; shards 2 to 4 ran after it. The third cut changed only the emulator test.
+- Whole platform suite, four shards: 25,571 tests, 25,569 pass, 0 fail, 2 skipped (two "real callable" cases in files this patch does not touch). Shard 1 ran while the second cut was being made, so it was run again on the final tree: 6,142 of 6,142 (one more than before, a test the second cut added); shards 2 to 4 ran after it. The third cut changed only the emulator test.
 - Tool tests: 2,165 of 2,165. `test:live-challenge-launch:emulator`: 11 of 11.
-- `test:challenge-finish` whole on the third cut: with the auditor, not finished at this report.
+- `test:challenge-finish` whole on the third cut: run by the auditor, 902 of 902.
 
 ## What was not run
 
