@@ -2,6 +2,16 @@
 
 Lane: `claude/lane-teacher-view-standard`. Read against main `c874fbe1d87f`. This is the list that decides when the default can flip.
 
+
+## 30 December 2026: four things on the launch line
+
+Patches, trees and checksums: [slice-patches/on-the-launch-line](../../../slice-patches/on-the-launch-line/README.md). They replace this lane's older cuts of the same work: joining date 2b, the sign-in-off screen, their two rules patches, row 48, row 33 and `HELD-default-flip`.
+
+**Questions for the owner, with what I recommend (the integrator asks them):**
+
+1. May the rules patch go out in a rules release, and patch 1 merge once it is live? Recommended: yes.
+2. May the new teacher view become the standard, with Classic one press away? Recommended: yes, as its own release after the others. A teacher who tried it and went back would start on it once more.
+
 ## Headline
 
 **The new view lacks 10 things Classic has. Three of them should block the flip.** Everything else a teacher can do in Classic is in the new view, in the same component or in a new one.
@@ -164,8 +174,8 @@ Numbers are the "No." column of `polish-walk.md` on `claude/lane-polish-walk`. R
 
 | Row | What | State | New view today | Plan |
 |---|---|---|---|---|
-| 7 | Every page headed "Instructor Dashboard…" | **Held here** | Already right | The heading names the page |
-| 20 | Side menu: emoji, centred group names, a cut name | **Held here** | Already right | Names on the left, whole, no emoji beside them |
+| 7 | Every page headed "Instructor Dashboard…" | **Closed 30 December, no patch** | Already right | The heading names the page |
+| 20 | Side menu: emoji, centred group names, a cut name | **Closed 30 December, no patch** | Already right | Names on the left, whole, no emoji beside them |
 | 22 | "Final Podium" over an almost empty screen | **Held here**, the look only | Same screen in both | The rule that nobody is shown as last stays |
 | 33 | Blank strips down both sides | **Held here** for the usual teacher view and sign-in. **Not held** for student pages | Already right | The page fills the window |
 | 46 | Home during class about eight screens long | **Held here** | Already short | A second lesson folds to one line |
