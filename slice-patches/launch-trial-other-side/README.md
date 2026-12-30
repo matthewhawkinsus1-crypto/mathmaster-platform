@@ -51,10 +51,10 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 
 **Order: by file name, as `LC_ALL=C ls` gives it** (18 before 18b, 33 before 33b).
 
-**The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 53c, all off: the new student view's groups 5 to 9,
-moving examples and notes, Plane Space's student work, and two changes to CI**, tree `f8ab71d73fa5`. **The third step is 54 to 57v, everything that acts with no
-switch**: the server's refusals of what it cannot mark, step credit, the tool samples and typed fractions, excluded values, and the teacher view's visitor set, tree `eadd2d82bc7a`.
-**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `20f132861af7`. No step waits for a later one; each has its own runs.
+**The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 53f, all off: the new student view's groups 5 to 9,
+moving examples and notes, Plane Space's student work, and two changes to CI**, tree `803952bcfb09`. **The third step is 54 to 57w, everything that acts with no
+switch**: the server's refusals of what it cannot mark, step credit, the tool samples and typed fractions, excluded values, the teacher view's visitor set, and the brackets hint, tree `1e519f6047f2`.
+**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `9894b53b6e0c`. No step waits for a later one; each has its own runs.
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
@@ -80,6 +80,9 @@ switch**: the server's refusals of what it cannot mark, step credit, the tool sa
 | `53-MOVING-NOTES-FINISH-THE-EXAMPLE` | `2687bf3c706d4dd3d5571e62c7a69dd4fa83718c3c1513a55d8570d9079a06a2` | `78b810c0f29a` | moving examples and notes lane 04, `95b8856afa48`; off; Q728, Q729; audit four TAKE; its functions go out before any switch-on | `LessonPreflightModal.jsx`'s ledger records |
 | `53b-CI-PLACES-STEP-MOVES-AND-HIDE-CORNER` | `7465da43ae5c466d758e1c5d637e634eb82704f5eff241928eb12cfedaabdbbf` | `ce67c82d4c3c` | student view places lane, unchanged; a workflow step moves job; Q756; audit eleven TAKE | nothing |
 | `53c-CI-RUNS-THE-NEW-VIEWS-SCREENS` | `a6cb243e91f5975219903939302f7566da68dcaf6ec2b8fcc377ed4dfa7b51f0` | `f8ab71d73fa5` | CI repair lane, unchanged; one workflow step more, in place of row 45, never both; Q746; audit eleven TAKE | nothing |
+| `53d-PLANE-SPACE-12-PICTURE-IN-PIECES` | `f20fa5e393754b57c0436184e7ff129e8abb0bbcc83bd509128b0cb3d9b9d6ed` | `7ddf80cc818a` | Plane Space lane, unchanged; off; Q722, Q226; audit eleven TAKE | nothing |
+| `53e-PLANE-SPACE-13-STATUS-BOX-HEARD` | `31e41bfe8c20a70126ad52ee3b11705288ce6171c5b9b6f41aecbe60b21b7f40` | `b52dc5f77fac` | Plane Space lane, unchanged; off; Q722, Q226; audit eleven TAKE | nothing |
+| `53f-PLANE-SPACE-14-HEADING-SPACE` | `fa242274ec3e21247b41dc4188fd24582f97a9ebf51f36e88d3515abc8841e66` | `803952bcfb09` | Plane Space lane, unchanged; off; Q722, Q226; audit eleven TAKE | nothing |
 
 **47 adds a server function, `getClassNotesProgress`: functions must be released with the website or before it.** It refuses while its switch is off.
 53b goes with 53c or before it, never after a release of 53c alone: together they keep `pass3-student-screens` well inside its 35 minutes.
@@ -88,33 +91,34 @@ The third step, everything that acts once released:
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
-| `54-BLANK-SUBMIT-AUDIT-SERVER-MARKED-ONLY` | `a85f8099025772878ffaca9da6977e8d67623b8e38b05492b57dd1ecafb8f622` | `aeda960b7841` | blank-submit lane, unchanged; Q295, Q262, Q721; audit seven TAKE | nothing |
-| `55-BLANK-SUBMIT-REPLACEMENT-ASKS-THE-SECTION` | `8c1c688cc92f1d5172f6a52e7ae81f925d0371cea0b55bd079b7d54a74457f74` | `221bcff61c81` | blank-submit lane, unchanged; Q721; audit seven TAKE | nothing |
-| `56-BLANK-SUBMIT-LIVE-UPGRADE-SERVER-MARKED-ONLY` | `1dd5c9328a177780029e67a0a7a9d7b4f58f0fbe03d6165c4c777748af09de6a` | `da9375811a41` | blank-submit lane, unchanged; Q721; audit seven TAKE | nothing |
-| `57-BLANK-SUBMIT-TEACHER-REPAIR-SERVER-MARKED-ONLY` | `56e09163ef709e271e373165cfefc07eb0a1efac00512bb643fbc1e9d7b0014f` | `0e6aba956bd4` | blank-submit lane, unchanged; the integrator's word; audit seven TAKE | nothing |
-| `57b-STEP-CREDIT-1-RECOVERY-SCORE` | `5d55e441483ad8fd017cd786166ae5095e25a1786b0fae8b735580639d117cb6` | `71beeea09b54` | demo district lane, unchanged; Q755; audit four TAKE | nothing |
-| `57c-STEP-CREDIT-2-LOWERED-GRADE` | `ea4a26c1acc8814d3e9479d4b10609146df15b841d2de604e2dd7f4bd7f9c811` | `fe0eabff4ac0` | demo district lane, its copy for this list; Q754; audit four TAKE on `112ab5909be3`, the same lines but for the ledger's | nothing |
-| `57d-STEP-CREDIT-3-NEW-DOL-QUESTION` | `053e9f5b21d2dd0e65e7f57c75c15b3a2a4dff9c9dbb36cc747c5a2997c7a154` | `743e0c688d77` | demo district lane, its copy for this list, unchanged; Q757; audit four TAKE on `cc227e211405`, the same lines but for the ledger's | nothing |
-| `57e-TOOL-SAMPLE-1-ROW-549` | `7a03c14f918dd46c97ed9c734b04a9cfffe86873b78b5a3f6e5b365faad577b2` | `4c6976b6d1a2` | tool-sample lane, unchanged; no switch; Q715; audit ten TAKE | nothing |
-| `57f-TOOL-SAMPLE-2-ROW-554` | `130678b0e34865e454c32685f1cee0da439138039ceb3495b20f1a0bbf148f28` | `6651c49d79b6` | tool-sample lane, unchanged; no switch; Q715; audit ten TAKE | nothing |
-| `57g-TOOL-SAMPLE-3-ROW-555` | `52a3552c3b557d382f5b508845492015b6208bbf911e8fba7d5fa7c890db87df` | `6655aae52109` | tool-sample lane, unchanged; no switch; Q715; audit ten TAKE | nothing |
-| `57h-TOOL-SAMPLE-4-ROW-556` | `455b41326e2397ec54c7830e13164b997588d03b7808be88ada66a8e4c217d46` | `e5cf69075732` | tool-sample lane, `27f09a86ac4e`; no switch; Q715; audit ten TAKE | `TransformationsLab.jsx`: two imports, both kept; its ledger records |
-| `57i-TOOL-SAMPLE-5-ROW-412-LAPTOP` | `0c66b440f3a14a9789cf1f09b22edd87842989a0628eabfa121f8e46ffadd016` | `2e3834015459` | tool-sample lane, `d79138061043`; no switch; Q715; audit ten TAKE | `src/App.css`'s ledger records |
-| `57j-TOOL-SAMPLE-6-ROW-324` | `7658f9de9aee4439217edc4d7034a467eedd2227bd1dacf04efc311a35d65960` | `0f9d2c283206` | tool-sample lane, `33a748beb182`; no switch; Q715; audit ten TAKE | `App.jsx`'s ledger records |
-| `57k-TOOL-SAMPLE-7-NEVER-GRADED` | `75d5496e771f7a18bbad8fea4a41ad5271905b9cd10ce6f52ba29f06cb36a1b7` | `76709d5607b4` | tool-sample lane, `416f70ba4b1d`; the student half off, Import and Pre-Flight act; Q716, Q737 (74 bytes on student Home, 92 on teacher Home); audit ten TAKE | `submissionIngestion.mjs`'s ledger records |
-| `57l-TOOL-SAMPLE-8-ROW-343-TEST` | `39152a57139c5bbfed511b56e6c0b3ae3b0a19c6f10f98feffe7a8e37696a402` | `97b5fcb212c8` | tool-sample lane, unchanged; one test; audit ten TAKE | nothing |
-| `57m-TOOL-SAMPLE-9-SIGN-ROUNDED-CANDIDATE` | `4d4361a9c70700af9f35bead7f9637ce991885cc6e5a23c0ef9c691516d48d85` | `2ceec9156cc9` | tool-sample lane, unchanged; no switch; Q738; audit ten TAKE | nothing |
-| `57n-TOOL-SAMPLE-10-HALF-TYPED-INPUT` | `b7e6e30b49d9f98a1be1c7bc434ef688bcb1542c0f484723f133bfd5b0650d57` | `ff7271318bc2` | tool-sample lane, unchanged; no switch; Q738; audit ten TAKE | nothing |
-| `57o-TOOL-SAMPLE-COUNT-2-FRACTION-SUM-KEYS` | `3e90ffd69251caef7befb4930643bf02066726d9a7ce11f42a219352705e155b` | `352520ba7fd2` | tool-sample lane, the second count script (57k holds the first), unchanged; the app does not load it; Q738; audit ten TAKE | nothing |
-| `57p-GRAB-THE-GRAPH-FRACTIONS` | `8fbb24a81d06444cebfb75ba9ec27e01347921114fad9ebd047a97628fe20491` | `fc567c032193` | tool-sample lane, unchanged; acts only with Grab the Graph, off; Q737; audit ten TAKE | nothing |
-| `57p2-Ledger-joined-records-for-57p` | `7fad3f0e44e651ede6baa0f6ffe3985888b94a014e71ff24c199db2cb929a49f` | `3cc296759d92` | this lane's, records only | two records |
-| `57q-EXCLUDED-VALUES` | `39dde461d3125b28c590e2fd1f4346df80d686f708b5de82fff2097c8591fb7c` | `f5110f11bf83` | new courses lane, second cut, unchanged; no switch; Q758; audit ten TAKE | nothing |
-| `57q2-Ledger-joined-record-for-57q` | `4cdca179a14d10c5de6a9ec7647865945b54035cd865cb6725ba982ba3a94d84` | `1bca1c940289` | this lane's, records only | one record |
-| `57r-TEACHER-VIEW-VISITOR-A-PLAIN-WORDS` | `2d29fb314b5fa2efab0d3a1d6137f925e5847572d24a51eb0f1b1df42c6b3de4` | `f68f45801740` | teacher view lane, unchanged; shows in the new teacher view only; Q739; audit nine TAKE | nothing |
-| `57s-TEACHER-VIEW-VISITOR-B-WHICH-CLASS` | `ba94cc8aec64a8f4e355bce978b24c2839c2090d2ab1aebbe844dc6ae2f9870c` | `06acbbc727de` | teacher view lane, unchanged; shows in the new teacher view only; Q739; audit nine TAKE | nothing |
-| `57t-TEACHER-VIEW-VISITOR-C-ONE-TEAMS-CARD` | `8c27270393f72c8b70436e5d3b058a7330ad085f218704d29b7f4585d5edbd35` | `14eccea80f46` | teacher view lane, unchanged; shows in the new teacher view only; Q739; audit nine TAKE | nothing |
-| `57u-TEACHER-VIEW-VISITOR-D-ADMINISTRATION-LOOK` | `5371750503bd9ad501f075325e9ae06ca919292164dfb4201ff03b9096b1366c` | `e88addc5484d` | teacher view lane, unchanged; shows in the new teacher view only; Q739; audit nine TAKE | nothing |
-| `57v-TEACHER-VIEW-VISITOR-E-TEAMS-CARD-TESTS` | `6f31e3460d18fdb07bdc352b54aef2c73e4e54060953229524e68d3869c1fa3c` | `eadd2d82bc7a` | teacher view lane, unchanged; tests only; Q739; audit nine TAKE | nothing |
+| `54-BLANK-SUBMIT-AUDIT-SERVER-MARKED-ONLY` | `a85f8099025772878ffaca9da6977e8d67623b8e38b05492b57dd1ecafb8f622` | `91f8115db2a6` | blank-submit lane, unchanged; Q295, Q262, Q721; audit seven TAKE | nothing |
+| `55-BLANK-SUBMIT-REPLACEMENT-ASKS-THE-SECTION` | `8c1c688cc92f1d5172f6a52e7ae81f925d0371cea0b55bd079b7d54a74457f74` | `256428cdc381` | blank-submit lane, unchanged; Q721; audit seven TAKE | nothing |
+| `56-BLANK-SUBMIT-LIVE-UPGRADE-SERVER-MARKED-ONLY` | `1dd5c9328a177780029e67a0a7a9d7b4f58f0fbe03d6165c4c777748af09de6a` | `47c2b4f779a9` | blank-submit lane, unchanged; Q721; audit seven TAKE | nothing |
+| `57-BLANK-SUBMIT-TEACHER-REPAIR-SERVER-MARKED-ONLY` | `56e09163ef709e271e373165cfefc07eb0a1efac00512bb643fbc1e9d7b0014f` | `929aa080e6bc` | blank-submit lane, unchanged; the integrator's word; audit seven TAKE | nothing |
+| `57b-STEP-CREDIT-1-RECOVERY-SCORE` | `5d55e441483ad8fd017cd786166ae5095e25a1786b0fae8b735580639d117cb6` | `642c690f98cf` | demo district lane, unchanged; Q755; audit four TAKE | nothing |
+| `57c-STEP-CREDIT-2-LOWERED-GRADE` | `ea4a26c1acc8814d3e9479d4b10609146df15b841d2de604e2dd7f4bd7f9c811` | `eaa1b45f4aad` | demo district lane, its copy for this list; Q754; audit four TAKE on `112ab5909be3`, the same lines but for the ledger's | nothing |
+| `57d-STEP-CREDIT-3-NEW-DOL-QUESTION` | `053e9f5b21d2dd0e65e7f57c75c15b3a2a4dff9c9dbb36cc747c5a2997c7a154` | `f1eab4df90cf` | demo district lane, its copy for this list, unchanged; Q757; audit four TAKE on `cc227e211405`, the same lines but for the ledger's | nothing |
+| `57e-TOOL-SAMPLE-1-ROW-549` | `7a03c14f918dd46c97ed9c734b04a9cfffe86873b78b5a3f6e5b365faad577b2` | `d40652610be5` | tool-sample lane, unchanged; no switch; Q715; audit ten TAKE | nothing |
+| `57f-TOOL-SAMPLE-2-ROW-554` | `130678b0e34865e454c32685f1cee0da439138039ceb3495b20f1a0bbf148f28` | `86137be876d8` | tool-sample lane, unchanged; no switch; Q715; audit ten TAKE | nothing |
+| `57g-TOOL-SAMPLE-3-ROW-555` | `52a3552c3b557d382f5b508845492015b6208bbf911e8fba7d5fa7c890db87df` | `3af03467c46a` | tool-sample lane, unchanged; no switch; Q715; audit ten TAKE | nothing |
+| `57h-TOOL-SAMPLE-4-ROW-556` | `455b41326e2397ec54c7830e13164b997588d03b7808be88ada66a8e4c217d46` | `ad4986d57cce` | tool-sample lane, `27f09a86ac4e`; no switch; Q715; audit ten TAKE | `TransformationsLab.jsx`: two imports, both kept; its ledger records |
+| `57i-TOOL-SAMPLE-5-ROW-412-LAPTOP` | `0c66b440f3a14a9789cf1f09b22edd87842989a0628eabfa121f8e46ffadd016` | `9e528b3e0b18` | tool-sample lane, `d79138061043`; no switch; Q715; audit ten TAKE | `src/App.css`'s ledger records |
+| `57j-TOOL-SAMPLE-6-ROW-324` | `7658f9de9aee4439217edc4d7034a467eedd2227bd1dacf04efc311a35d65960` | `7abbdffbe991` | tool-sample lane, `33a748beb182`; no switch; Q715; audit ten TAKE | `App.jsx`'s ledger records |
+| `57k-TOOL-SAMPLE-7-NEVER-GRADED` | `75d5496e771f7a18bbad8fea4a41ad5271905b9cd10ce6f52ba29f06cb36a1b7` | `e0fbe9e406f8` | tool-sample lane, `416f70ba4b1d`; the student half off, Import and Pre-Flight act; Q716, Q737 (74 bytes on student Home, 92 on teacher Home); audit ten TAKE | `submissionIngestion.mjs`'s ledger records |
+| `57l-TOOL-SAMPLE-8-ROW-343-TEST` | `39152a57139c5bbfed511b56e6c0b3ae3b0a19c6f10f98feffe7a8e37696a402` | `afb8f3b3aabd` | tool-sample lane, unchanged; one test; audit ten TAKE | nothing |
+| `57m-TOOL-SAMPLE-9-SIGN-ROUNDED-CANDIDATE` | `4d4361a9c70700af9f35bead7f9637ce991885cc6e5a23c0ef9c691516d48d85` | `cad33ae2428e` | tool-sample lane, unchanged; no switch; Q738; audit ten TAKE | nothing |
+| `57n-TOOL-SAMPLE-10-HALF-TYPED-INPUT` | `b7e6e30b49d9f98a1be1c7bc434ef688bcb1542c0f484723f133bfd5b0650d57` | `46ce2a8cf142` | tool-sample lane, unchanged; no switch; Q738; audit ten TAKE | nothing |
+| `57o-TOOL-SAMPLE-COUNT-2-FRACTION-SUM-KEYS` | `3e90ffd69251caef7befb4930643bf02066726d9a7ce11f42a219352705e155b` | `66f1ae4c215a` | tool-sample lane, the second count script (57k holds the first), unchanged; the app does not load it; Q738; audit ten TAKE | nothing |
+| `57p-GRAB-THE-GRAPH-FRACTIONS` | `8fbb24a81d06444cebfb75ba9ec27e01347921114fad9ebd047a97628fe20491` | `aea0d9a5da59` | tool-sample lane, unchanged; acts only with Grab the Graph, off; Q737; audit ten TAKE | nothing |
+| `57p2-Ledger-joined-records-for-57p` | `7fad3f0e44e651ede6baa0f6ffe3985888b94a014e71ff24c199db2cb929a49f` | `65e7813d20df` | this lane's, records only | two records |
+| `57q-EXCLUDED-VALUES` | `54015cd57167a8544c7bbfd25879e40c1ebd4cdb858d54bd8b64a8e041029796` | `1e7f38aa9d12` | new courses lane, third cut, unchanged; no switch; Q758; audit ten TAKE | nothing |
+| `57q2-Ledger-joined-record-for-57q` | `7119fd9d4ecfe20f1a130ea1a608437e6ef3b3e6d4150412881527a737530a23` | `69cb600a65aa` | new courses lane, records only | one record |
+| `57r-TEACHER-VIEW-VISITOR-A-PLAIN-WORDS` | `2d29fb314b5fa2efab0d3a1d6137f925e5847572d24a51eb0f1b1df42c6b3de4` | `43f16df7a9b3` | teacher view lane, unchanged; shows in the new teacher view only; Q739; audit nine TAKE | nothing |
+| `57s-TEACHER-VIEW-VISITOR-B-WHICH-CLASS` | `ba94cc8aec64a8f4e355bce978b24c2839c2090d2ab1aebbe844dc6ae2f9870c` | `47a2f8c2aea9` | teacher view lane, unchanged; shows in the new teacher view only; Q739; audit nine TAKE | nothing |
+| `57t-TEACHER-VIEW-VISITOR-C-ONE-TEAMS-CARD` | `8c27270393f72c8b70436e5d3b058a7330ad085f218704d29b7f4585d5edbd35` | `1052be830a02` | teacher view lane, unchanged; shows in the new teacher view only; Q739; audit nine TAKE | nothing |
+| `57u-TEACHER-VIEW-VISITOR-D-ADMINISTRATION-LOOK` | `5371750503bd9ad501f075325e9ae06ca919292164dfb4201ff03b9096b1366c` | `428efdd6585f` | teacher view lane, unchanged; shows in the new teacher view only; Q739; audit nine TAKE | nothing |
+| `57v-TEACHER-VIEW-VISITOR-E-TEAMS-CARD-TESTS` | `6f31e3460d18fdb07bdc352b54aef2c73e4e54060953229524e68d3869c1fa3c` | `e74ace0476f1` | teacher view lane, unchanged; tests only; Q739; audit nine TAKE | nothing |
+| `57w-BRACKETS-HINT` | `e87e82feb6d8ee4668ebe3c35d403899677158de3ba522da581dc3eec4cebc5e` | `1e519f6047f2` | new courses lane, unchanged; no switch; Q750, Q714; audit ten TAKE | nothing |
 
 - **The functions go out with the website or before it.** 57e to 57h, 57m, 57n and 57q change marks. 57b to 57d change grades: some that read too high go down. The functions and the website go out together for those.
 - 54 to 57 go together, after 19. 57b and 57c only as a pair, 57d after them. 57r to 57v were cut without track 3. If track 3 goes first, the teacher view lane's `after-track-3/` copies replace them.
@@ -124,10 +128,10 @@ The fourth step:
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
-| `58-LIVE-CHALLENGE-PROJECTOR-NAMES-AND-LOBBY` | `26a315fd21d0b21b5274dc9facd3132ba26b942c08f258be15926283e30a391d` | `e44ca8825e23` | Live Challenge lane, unchanged; a visible change, no switch; Q760 to Q763; audit nine TAKE | nothing |
-| `59-LIVE-CHALLENGE-THREE-SWITCHES-ON` | `d75843498fc5faa3411568a4c0e2c9e616fcab17fbb1a8e26902c83f888e3980` | `61551bc81d43` | Live Challenge lane, `ff32cb215bb5`; turns on `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING`, `LIVE_CHALLENGE_PACE`; Q760 to Q763; audit nine TAKE | `vite.config.js`: only the lines around the change differ |
-| `60-LIVE-CHALLENGE-PACE-WORDS` | `64523b9ea9c8fc6adb9b88db56a24e5862cfc8178522b7e40ab94f5de2c54990` | `2772bcc7a2f4` | Live Challenge lane, `280584b0c8f3`; new words; Q760 to Q763; audit nine TAKE | `LiveChallengeStudent.jsx`'s ledger record: only the lines around the change differ |
-| `61-LIVE-CHALLENGE-NO-CLOCK-NO-SPEED-POINTS` | `6c7c7cdb782062aeffb1e33f691587ce811b82f6816925c302b6b04ee64731cc` | `20f132861af7` | Live Challenge lane, unchanged; no switch of its own; Q763; audit nine TAKE | nothing |
+| `58-LIVE-CHALLENGE-PROJECTOR-NAMES-AND-LOBBY` | `26a315fd21d0b21b5274dc9facd3132ba26b942c08f258be15926283e30a391d` | `108340e26987` | Live Challenge lane, unchanged; a visible change, no switch; Q760 to Q763; audit nine TAKE | nothing |
+| `59-LIVE-CHALLENGE-THREE-SWITCHES-ON` | `d75843498fc5faa3411568a4c0e2c9e616fcab17fbb1a8e26902c83f888e3980` | `ecd3cceea1c1` | Live Challenge lane, `ff32cb215bb5`; turns on `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING`, `LIVE_CHALLENGE_PACE`; Q760 to Q763; audit nine TAKE | `vite.config.js`: only the lines around the change differ |
+| `60-LIVE-CHALLENGE-PACE-WORDS` | `64523b9ea9c8fc6adb9b88db56a24e5862cfc8178522b7e40ab94f5de2c54990` | `f8803f8f96c1` | Live Challenge lane, `280584b0c8f3`; new words; Q760 to Q763; audit nine TAKE | `LiveChallengeStudent.jsx`'s ledger record: only the lines around the change differ |
+| `61-LIVE-CHALLENGE-NO-CLOCK-NO-SPEED-POINTS` | `6c7c7cdb782062aeffb1e33f691587ce811b82f6816925c302b6b04ee64731cc` | `9894b53b6e0c` | Live Challenge lane, unchanged; no switch of its own; Q763; audit nine TAKE | nothing |
 
 **58 to 61 act when released: the server and the website go out together.** As built, 58 to 60 add 85 bytes to each Home and 61 none.
 

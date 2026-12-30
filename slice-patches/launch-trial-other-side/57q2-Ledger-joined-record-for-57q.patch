@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
-index e43264f39b02129f33ec0d2296133951837faf74..bcffe0e57e4745f596fa59f7fc852db06487aebd 100644
+index 77c5c02756169bd8e99be2d204b2cbb9e85de0a6..f19ea21616db6d21f7a9aef64b38ec41d26423b3 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
 @@ -1,16 +1,10 @@
@@ -7,18 +7,17 @@ index e43264f39b02129f33ec0d2296133951837faf74..bcffe0e57e4745f596fa59f7fc852db0
  {"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
  {"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
 -{"key":"20728fc1ceaaa493","at":"+466,6","box":"d","what":"a comment: how each piece of the list is read"},
--{"key":"3bb2bb4fb91e8000","at":"+483","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
-+{"key":"50bf5babbafddd00","at":"+476,12","box":"a","what":"The owner's yes (Q758): the excluded-values box reads the whole entry, so a word for none, 'x = 2' and 'x ≠ 2' are read; notes/excluded-values-box.md. Joined with row 555 (d): 1/3, 1 1/2 or a pasted minus is that number, not a word to skip; typedListFractions.test.mjs"},
+-{"key":"3838bd6b7397c85a","at":"+479,3","box":"a","what":"The owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
+-{"key":"3bb2bb4fb91e8000","at":"+483","box":"a","what":"The owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
+-{"key":"3d0fe1abc0898ad3","at":"+476,2","box":"a","what":"The owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
  {"key":"55f5a90c5018550a","at":"+486","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"},
  {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
--{"key":"9d3ad315893f6971","at":"+479,3","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
 +{"key":"91674dc7edac6aaf","at":"+465,10","box":"a","what":"Comment only: how the excluded-values box reads an entry (Q758, joined with row 555)"},
  {"key":"9fd1f45448429c65","at":"+3","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
--{"key":"d0a2216d2793c824","at":"+484","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
--{"key":"de5e5b721226796b","at":"+465","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
--{"key":"e39bb731ea9b2e5f","at":"+469,6","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
--{"key":"e964ff77a78e9f6a","at":"+476,2","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
--{"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+-{"key":"d0a2216d2793c824","at":"+484","box":"a","what":"The owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
+-{"key":"de5e5b721226796b","at":"+465","box":"a","what":"The owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
+-{"key":"e39bb731ea9b2e5f","at":"+469,6","box":"a","what":"The owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
+ {"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
 -{"key":"fca798c68909d09d","at":"+473,10","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"}
-+{"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"}
++{"key":"f92eb1ac279900f7","at":"+476,12","box":"a","what":"The owner's yes (Q758): the excluded-values box reads the whole entry, so a word for none, 'x = 2' and 'x ≠ 2' are read; notes/excluded-values-box.md. Joined with row 555 (d): 1/3, 1 1/2 or a pasted minus is that number, not a word to skip; typedListFractions.test.mjs"}
  ]
