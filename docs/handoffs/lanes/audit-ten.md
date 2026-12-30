@@ -111,6 +111,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Excluded values, no switch (`d95a2dbda972`) on `36f286413b13`, end tree `4ec761b51218`, held for the owner (Q758) | **TAKE WITH CHANGES** | Read more ways to say "none", Spanish among them, before it ships. |
 | Unfinished answer, 9 to 11 (`e81512ab480d`, `618f7ab85d36`, `900ee448a17e`), end tree `daa6068dd7eb` | **TAKE, switch off** | One thing owed before the switch goes on: more ways to write "none". One test to change at the join with ROW-555. |
 | Course patches 29 and 30 (`cb243ebf3994`, `697ddec86bc0`), end tree `f0bcf58f901a` | **TAKE, switch off** | Print lists and one line in a browser check. The lane's full suite on the whole course set: 25,777 tests, 1 fails, the base's own. |
+| Course patches 31 and 32, reading a wave (`f72515830793`, `59ad956405a0`), end tree `5d2f44e3399e` | **TAKE, switch off** | Nothing owed. The new words wait for the owner. |
+| The two joined with reading a wave, 1 to 4 (`2a9c3337f8f7`, `adbb1e6d6628`, `35609e41d2e0`, `5f5e96df2afc`), end tree `055cc402e700` | **TAKE, switches off** | Nothing owed. No full suite on this tree yet. |
 | The two joined, third cut (`ab6c52f641a0`, `e1fefba53e56`), end tree `c1e41449b1b6` | **TAKE, switches off** | Only a line number in the ledger differs, beside the new patches under it. |
 | Brackets hint, third cut (`e87e82feb6d8`), tree `8fe34b842d23`, held for its words | **TAKE** once the words are agreed | Silent for `1+2n` too. |
 | Unfinished answer, recut (7 `acdbe6014dbb`, 8 `0e4ab19534c5`), end tree `ad3237045ec0` | **TAKE, switch off** | Done as asked. It still meets ROW-556 at one line, as its README says. |
@@ -227,6 +229,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 ## Polish notes
 
 - **Function Operations Lab, "Excluded x-value(s)", on main:** only plain numbers are read. `x = 2`, `x ≠ 2` and "2 and -2" are marked wrong where `2`, or `2, -2`, is right. ROW-555 mends fractions, not these. Read a leading "x =" or "x ≠" and the word "and", and tell the student when an entry could not be read.
+- **Reading a wave:** "1 1/2 π", "½π" and "2π units" are not read, so the student is asked to write one number. No try is lost once the unfinished rule is on. "1 1/2 π" could be read.
 - **View Student Work with Plane Space on:** every opening asks the server once more, whatever the question. The Gradebook knows the question's type, so it could ask only for a Plane Space one. Also, the dialog's heading still says "Student Scratchpad", and `planeSpaceStudentWorkFacts.js` names its test under `tests/tools`; it is in `tests/platform`.
 - **`districtWrappedTestCycle.test.mjs` needs more than 2 GB of memory** (30 December). With a 2 GB limit it stops with "heap out of memory" and no test runs; with 3 GB all 6 pass. It is on `main` too. A machine with a small default limit will show it as a failed test.
 - District R2: no test goes red when a reserved class id ("__x__") is read as an ordinary one (`isDocumentPath`).
@@ -1529,6 +1532,19 @@ At `2646b5c1f022` and `d74c76630825`. Made-up key, stand-in for the AI, network 
 **Polish:** the day's limit is read after the names. Reading it first would spare a teacher at the limit those reads.
 
 **Not run:** the whole suite (the lane's).
+
+## Reading a drawn wave (30 December): TAKE, both sets
+
+Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined set. Every sha256 and every tree is as stated, the merge `fd21c2d10da8` too.
+
+- **The marks.** 4,000 waves of my own, sine and cosine, with and without π, checked against the plain formula: 168,000 marks, none different. That covers stretches off the graph, reversed, too long, and of the wrong kind.
+- **What a box reads.** 3π/4, 3pi/4, (3/4)π, 1 1/2 and 0.75π are read; 6.28 is never 2π. "y =" is read only for heights and "x =" only for stretches. Text that is not one number is "not an answer yet" and is named to the student.
+- **The issued question.** It holds the grid, what is asked, and four numbers that place the curve. No equation, no sine or cosine, no shift. The four numbers say what the drawing says and no more, and such a question cannot be put on a DOL, a quiz or a test. An issued copy is never marked.
+- **Odd or oversized work** is refused or not right, with no crash and no delay.
+- **Unfinished rule.** It agrees with the grader on every text its test types, with the whole question and with the issued copy.
+- **Faults.** Nine of my own, all red.
+- **Numbers.** Ledger exit 0 over the whole joined set; lint 0; 94 test files near it on the joined tree, 1,249 tests, none fail. No test name removed; the edited tests are as strict or stricter. Built with switches off: 784 files, the same but for the date and commit. `waveReading.mjs` in a real browser on the joined tree: exit 0 on a computer, a phone and a small phone.
+- **Not run.** The full suite, on either tree. The lane ran it on 32 before two test-only repairs. `unfinishedAnswer.mjs` in a browser: the lane's, 215 checks. The printed sheet.
 
 ## Recovery reads the setting after refusing (30 December): TAKE
 
