@@ -1177,6 +1177,10 @@ Tip: `claude/lane-after-release-set` `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`,
 - **On the newer tip `82562bd0f8bb`, first step of its trial list:** all apply as they are; no test run there. Second step: 22 and 27 need one ledger record each joined.
 - **Not run:** the emulator suites. Nothing is merged or released; each is the owner's own yes.
 
+## 21 to 28 and row 50 on the launch list's fifth step (30 December, 19:50 UTC): CUT, CHECKS RUNNING
+
+**The forms to take: `slice-patches/student-screens/on-fifth-step-88ea35479521/`.** Base: track 3's end `88ea35479521`. End: `93ba2fa1faeb7da79677b1023c7c5f3d78c6d322`. Ledger from main `23f5bdcca`: 0. Only ledger records moved. The folder named in the section above is superseded.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |

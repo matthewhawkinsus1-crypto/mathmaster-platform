@@ -1,0 +1,243 @@
+From ecd6ca89250995d2d536be78abdef67d34295343 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:09:26 +0000
+Subject: [PATCH] Number Line: no graph is praised when none was asked for
+
+Cut again on 92c7fee40ce2; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-no-graph-praised.md | 17 +++++++++
+ .../IntervalNumberLine.jsx.json               |  7 +++-
+ .../intervalFeedback.js.json                  |  3 ++
+ .../intervalNumberLine/IntervalNumberLine.jsx | 10 +++---
+ .../intervalNumberLine/intervalFeedback.js    | 22 ++++++++++++
+ tests/browser/feedbackTeaches.mjs             | 22 ++++++++++++
+ tests/browser/feedbackTeachesMain.jsx         |  6 ++++
+ .../intervalSaysOnlyWhatWasAsked.test.mjs     | 35 +++++++++++++++++++
+ 8 files changed, 116 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-no-graph-praised.md
+ create mode 100644 docs/plans/switch-ledger/src/tools/intervalNumberLine/intervalFeedback.js.json
+ create mode 100644 tests/platform/intervalSaysOnlyWhatWasAsked.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-no-graph-praised.md b/docs/plans/switch-ledger/notes/student-screens-no-graph-praised.md
+new file mode 100644
+index 000000000..f3835b586
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-no-graph-praised.md
+@@ -0,0 +1,17 @@
++# Number Line: no graph is praised when none was asked for (lane: polish student screens, walk row 286)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** Number Line and Intervals, a question that asks only for the interval notation, or only for the inequality.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| Notation wrong | The graph is right but the interval notation is not. Fractions are allowed; square brackets include endpoints and round brackets exclude them. | The interval notation is not right yet. Fractions are allowed; square brackets include endpoints and round brackets exclude them. |
++| Inequality wrong | The graph is right but the inequality is not. Read the graph from left to right. | The inequality is not right yet. Check each endpoint, and whether it is included. |
++| Notation right | Correct — the graph and the notation agree. | Correct — your interval notation is right. |
++| Inequality right | Correct — the graph and the notation agree. | Correct — your inequality is right. |
++| Both asked, both right | Correct — the graph and the notation agree. | Correct — the interval notation and the inequality agree. |
++
++**What does not change:** a question that asks for a graph too, and the marking.
++
++Held by `tests/platform/intervalSaysOnlyWhatWasAsked.test.mjs` and `tests/browser/feedbackTeaches.mjs`.
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+index f2341d8ea..ef363cfee 100644
+--- a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+@@ -1,10 +1,15 @@
+ [
++{"key":"0e346735e18ec52c","at":"+26","box":"a","what":"NEEDS THE OWNER'S YES: a question that asks for no graph is not told its graph is right (notes/student-screens-no-graph-praised.md)"},
+ {"key":"22b1cf3be8f65cbf","at":"+1033","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"3746033c9c64d270","at":"+1015","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"42f8a635f6d00bcb","at":"+2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"736130ba712f8233","at":"+531","box":"a","what":"NEEDS THE OWNER'S YES: a question that asks for no graph is not told its graph is right (notes/student-screens-no-graph-praised.md)"},
++{"key":"8c2109e57ea38006","at":"+547","box":"a","what":"NEEDS THE OWNER'S YES: a question that asks for no graph is not told its graph is right (notes/student-screens-no-graph-praised.md)"},
+ {"key":"99acbae902c6da8c","at":"+508,9","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"9f1049a4a48a85cd","at":"+1026","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"b44ac13dde51f05f","at":"+550","box":"a","what":"NEEDS THE OWNER'S YES: a question that asks for no graph is not told its graph is right (notes/student-screens-no-graph-praised.md)"},
+ {"key":"bc43e9c89cd9613e","at":"+1029","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"c9fed0cc01f6c93c","at":"+14,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+-{"key":"d9b0910ddf932819","at":"+1008","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
++{"key":"d9b0910ddf932819","at":"+1008","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"ee701c0cb8d087f4","at":"+171","box":"a","what":"NEEDS THE OWNER'S YES: a question that asks for no graph is not told its graph is right (notes/student-screens-no-graph-praised.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/intervalFeedback.js.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/intervalFeedback.js.json
+new file mode 100644
+index 000000000..b65cd473f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/intervalFeedback.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d824c3905925ea58","at":"+42,22","box":"a","what":"NEEDS THE OWNER'S YES: a question that asks for no graph is not told its graph is right (notes/student-screens-no-graph-praised.md)"}
++]
+diff --git a/src/tools/intervalNumberLine/IntervalNumberLine.jsx b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+index cfd91cd30..46181e1e0 100644
+--- a/src/tools/intervalNumberLine/IntervalNumberLine.jsx
++++ b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+@@ -23,7 +23,7 @@ import { FIGURE_NAME_WORDS, nameFrom, namedIn } from '../../platform/language/fi
+ import { say } from '../../platform/language/figureSay.js';
+ import { intervalTickSteps, ticksFor } from './intervalTicks.js';
+ import { deriveInitialViewport, plainNumberLineWindow, tickLabelLayout } from './intervalViewport.js';
+-import { intervalGraphMissMessage } from './intervalFeedback.js';
++import { intervalCorrectMessage, intervalGraphMissMessage, intervalWordsMissMessage } from './intervalFeedback.js';
+ import {
+   INFINITY_BRACKET_MESSAGE,
+   intervalsToNotation,
+@@ -168,6 +168,7 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
+ 
+   // The same stage resolution the shared grader marks against.
+   const ask = useMemo(() => resolveIntervalAsk(questionData.ask), [questionData.ask]);
++  const asksGraph = ask.includes('graph');
+   const asksInterval = ask.includes('interval');
+   const asksInequality = ask.includes('inequality');
+   const asksNotation = asksInterval || asksInequality;
+@@ -527,8 +528,7 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
+ 
+   const message = () => {
+     if (feedback.isCorrect) {
+-      if (!asksNotation) return 'Correct — your graph matches the inequality.';
+-      return 'Correct — the graph and the notation agree.';
++      return intervalCorrectMessage({ asksGraph, asksInterval, asksInequality });
+     }
+ 
+     // One part per asked stage, from the shared grader.
+@@ -544,10 +544,10 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
+       // `[-1, ∞]` (tgp-u1-2): a square bracket on ∞ is never right, so say
+       // that first. Read from the notation the shared grader graded.
+       if (squareBracketOnInfinity(feedback.response?.notation ?? notation)) return INFINITY_BRACKET_MESSAGE;
+-      return 'The graph is right but the interval notation is not. Fractions are allowed; square brackets include endpoints and round brackets exclude them.';
++      return intervalWordsMissMessage({ stage: 'interval', asksGraph });
+     }
+     if (stageMissed('inequality')) {
+-      return 'The graph is right but the inequality is not. Read the graph from left to right.';
++      return intervalWordsMissMessage({ stage: 'inequality', asksGraph });
+     }
+     return 'Not quite. Compare each endpoint on your graph against the values in the question.';
+   };
+diff --git a/src/tools/intervalNumberLine/intervalFeedback.js b/src/tools/intervalNumberLine/intervalFeedback.js
+index a64ae5c14..fb1b114d5 100644
+--- a/src/tools/intervalNumberLine/intervalFeedback.js
++++ b/src/tools/intervalNumberLine/intervalFeedback.js
+@@ -39,3 +39,25 @@ export const intervalGraphMissMessage = ({ built = [], expected = [], methodWith
+   }
+   return INTERVAL_GRAPH_RETRY;
+ };
++
++/*
++ * WHAT IS SAID OF THE NOTATION OR THE INEQUALITY. "The graph is right but…"
++ * and "the graph and the notation agree" are true only where the question asks
++ * for a graph too; a question for the notation alone has nothing graphed
++ * (polish walk, row 286).
++ */
++export const intervalWordsMissMessage = ({ stage, asksGraph = true } = {}) => {
++  if (stage === 'inequality') {
++    return asksGraph
++      ? 'The graph is right but the inequality is not. Read the graph from left to right.'
++      : 'The inequality is not right yet. Check each endpoint, and whether it is included.';
++  }
++  return `${asksGraph ? 'The graph is right but the interval notation is not.' : 'The interval notation is not right yet.'} Fractions are allowed; square brackets include endpoints and round brackets exclude them.`;
++};
++
++export const intervalCorrectMessage = ({ asksGraph = true, asksInterval = false, asksInequality = false } = {}) => {
++  if (!asksInterval && !asksInequality) return 'Correct — your graph matches the inequality.';
++  if (asksGraph) return 'Correct — the graph and the notation agree.';
++  if (asksInterval && asksInequality) return 'Correct — the interval notation and the inequality agree.';
++  return asksInterval ? 'Correct — your interval notation is right.' : 'Correct — your inequality is right.';
++};
+diff --git a/tests/browser/feedbackTeaches.mjs b/tests/browser/feedbackTeaches.mjs
+index ed860262f..025f277fd 100644
+--- a/tests/browser/feedbackTeaches.mjs
++++ b/tests/browser/feedbackTeaches.mjs
+@@ -308,6 +308,28 @@ for (const device of DEVICES) {
+     await context.close();
+   }
+ 
++  /* ------------------------ the notation alone: no graph is praised */
++  {
++    const { page, context } = await open(device, 'q=intervalonly&role=practice');
++    const words = async () => (await page.locator('.mathmaster-question-tool-workspace').first().innerText()).replace(/\s+/g, ' ');
++    const say = async (typed) => {
++      const field = page.getByRole('textbox', { name: 'Interval notation' }).or(page.locator('math-field[aria-label="Interval notation"]')).first();
++      await field.waitFor();
++      await field.evaluate((element, next) => { element.setValue(next); element.dispatchEvent(new Event('input', { bubbles: true })); }, typed);
++      await page.waitForTimeout(250);
++      await page.locator('button[data-mm-enter-action="submit"]:visible').first().click();
++      await page.waitForTimeout(500);
++    };
++    await say('(-3, 5]');
++    const missed = await words();
++    check(/The interval notation is not right yet\./.test(missed) && !/graph is right/i.test(missed), `${device.name} notation alone: a miss says nothing of a graph`, missed.slice(-260));
++    await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `interval-notation-alone-${device.name}.png`), fullPage: true });
++    await say('[-3, 5)');
++    const right = await words();
++    check(/Correct — your interval notation is right\./.test(right) && !/the graph and the notation/i.test(right), `${device.name} notation alone: nor does a right answer`, right.slice(-260));
++    await context.close();
++  }
++
+   /* -------------------------------------------------------------- DOL */
+   {
+     const { page, context } = await open(device, 'q=multi&role=dol');
+diff --git a/tests/browser/feedbackTeachesMain.jsx b/tests/browser/feedbackTeachesMain.jsx
+index e82b3352b..337c18f69 100644
+--- a/tests/browser/feedbackTeachesMain.jsx
++++ b/tests/browser/feedbackTeachesMain.jsx
+@@ -255,6 +255,12 @@ const QUESTIONS = {
+     prompt: 'Graph x ≥ −3 and x < 5 together.', min: -8, max: 8, step: 1, variable: 'x', ask: ['graph'],
+     intervals: [{ min: -3, max: 5, minClosed: true, maxClosed: false }],
+   }, 'Grafica x ≥ −3 y x < 5 juntas.'),
++  // The notation alone: no graph is asked for, so none is praised (polish walk, row 286).
++  intervalonly: {
++    questionId: 'feedback-interval-only', type: 'intervalNumberLine', toolId: 'intervalNumberLine',
++    prompt: 'Write −3 ≤ x < 5 in interval notation.', min: -8, max: 8, step: 1, variable: 'x', ask: ['interval'],
++    intervals: [{ min: -3, max: 5, minClosed: true, maxClosed: false }],
++  },
+   // The dataAndModels family's: 2^(2x − 1) = 16, so 2x − 1 = 4 and x = 5/2 (CI02).
+   explog: {
+     questionId: 'feedback-explog',
+diff --git a/tests/platform/intervalSaysOnlyWhatWasAsked.test.mjs b/tests/platform/intervalSaysOnlyWhatWasAsked.test.mjs
+new file mode 100644
+index 000000000..b49d0e0fd
+--- /dev/null
++++ b/tests/platform/intervalSaysOnlyWhatWasAsked.test.mjs
+@@ -0,0 +1,35 @@
++/*
++ * A NUMBER LINE QUESTION THAT ASKS FOR NO GRAPH PRAISES NONE (polish walk,
++ * row 286). "The graph is right but the interval notation is not" was said to
++ * a student who had been asked for the notation alone.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { intervalCorrectMessage, intervalWordsMissMessage } from '../../src/tools/intervalNumberLine/intervalFeedback.js';
++
++const HOW = 'Fractions are allowed; square brackets include endpoints and round brackets exclude them.';
++
++test('with a graph asked for, the words are the ones a student had before', () => {
++  assert.equal(intervalWordsMissMessage({ stage: 'interval', asksGraph: true }), `The graph is right but the interval notation is not. ${HOW}`);
++  assert.equal(intervalWordsMissMessage({ stage: 'inequality', asksGraph: true }), 'The graph is right but the inequality is not. Read the graph from left to right.');
++  assert.equal(intervalCorrectMessage({ asksGraph: true }), 'Correct — your graph matches the inequality.');
++  assert.equal(intervalCorrectMessage({ asksGraph: true, asksInterval: true }), 'Correct — the graph and the notation agree.');
++  assert.equal(intervalCorrectMessage({ asksGraph: true, asksInequality: true }), 'Correct — the graph and the notation agree.');
++});
++
++test('with no graph asked for, nothing is said of one', () => {
++  assert.equal(intervalWordsMissMessage({ stage: 'interval', asksGraph: false }), `The interval notation is not right yet. ${HOW}`);
++  assert.equal(intervalWordsMissMessage({ stage: 'inequality', asksGraph: false }), 'The inequality is not right yet. Check each endpoint, and whether it is included.');
++  assert.equal(intervalCorrectMessage({ asksGraph: false, asksInterval: true }), 'Correct — your interval notation is right.');
++  assert.equal(intervalCorrectMessage({ asksGraph: false, asksInequality: true }), 'Correct — your inequality is right.');
++  assert.equal(intervalCorrectMessage({ asksGraph: false, asksInterval: true, asksInequality: true }), 'Correct — the interval notation and the inequality agree.');
++});
++
++test('the tool says so from what the question asks', () => {
++  const tool = readFileSync(new URL('../../src/tools/intervalNumberLine/IntervalNumberLine.jsx', import.meta.url), 'utf8');
++  assert.match(tool, /const asksGraph = ask\.includes\('graph'\);/);
++  for (const stage of ['interval', 'inequality']) assert.match(tool, new RegExp(`intervalWordsMissMessage\\(\\{ stage: '${stage}', asksGraph \\}\\)`));
++  assert.match(tool, /intervalCorrectMessage\(\{ asksGraph, asksInterval, asksInequality \}\)/);
++  assert.doesNotMatch(tool, /The graph is right|the graph and the notation agree/, 'no second copy of the words in the tool');
++});
+-- 
+2.43.0
+

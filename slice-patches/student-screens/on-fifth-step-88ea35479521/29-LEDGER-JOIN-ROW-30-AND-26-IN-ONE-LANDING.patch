@@ -1,0 +1,24 @@
+From d67ac4a10d94d40d5d1163289f521a45e36093e9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 14:19:26 +0000
+Subject: [PATCH] Ledger records only: rows 23 and 531 landed together
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../src/platform/interaction/closedQuestionEnter.js.json       | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
+index d577941a8..5acf9898d 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
+@@ -1,5 +1,4 @@
+ [
+-{"key":"652cd5540a50c964","at":"+17,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+ {"key":"7154d69b18fa4638","at":"+16,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+-{"key":"b3b9724457520ca3","at":"+16,0","box":"a","what":"NEEDS THE OWNER'S YES: one button goes back to a skipped question, and the card says which it is (notes/student-screens-one-way-back.md)"}
++{"key":"c484bd17b4bc2127","at":"+16,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md); NEEDS THE OWNER'S YES: one button goes back to a skipped question, and the card says which it is (notes/student-screens-one-way-back.md)"}
+ ]
+-- 
+2.43.0
+

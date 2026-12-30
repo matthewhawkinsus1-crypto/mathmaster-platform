@@ -1,6 +1,8 @@
 # 20c, 21 to 28 and row 50, on track 3's re-cut line (30 December 2026)
 
-**Use this folder for the launch line.** It takes the place of `../on-main-e621c17f/waits-for-the-owner/` and `../on-launch-line-tip-7e54fc73/`.
+**Superseded, 30 December, 19:50 UTC: use `../on-fifth-step-88ea35479521/`.** Kept for the record.
+
+It takes the place of `../on-main-e621c17f/waits-for-the-owner/` and `../on-launch-line-tip-7e54fc73/`.
 
 - **Base: step 2's end, tree `fcd18f39c50ed6d796de3c64889c9912b0051d64`** (`claude/lane-polish-fixes-assignments-library` at `db3265f19c`, `slice-patches/track-sleek-look-on-launch-line/`, on tip `b094128cc41d`, with `on-b094128cc/0088`). Rebuilt here from the files, every tree exact.
 - **End tree: `076285297981b0dc3ae723d4e925c2061051aea2`.** Plain `git am`, in name order.
