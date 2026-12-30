@@ -1,5 +1,9 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 03:39 UTC: N1's current file is green; it waits only for the owner
+
+`b6983763f060` on tree `4a748397529b`: 2,998 files, 27,829 tests, 27,827 pass, 0 fail, 2 skipped; lint exit 0. Audit two's TAKE stands on the owner's yes alone. Not run on track 3's newer full end `dfe325c7aaab`: the whole suite, lint, first load, browser jobs.
+
 ## 30 Dec, 03:09 UTC: N1 is with the owner; rows 70 and 71 (N96, N97) worded for the lead and tried on track 3's full end
 
 - **Audit two, 02:51 UTC, in full:** "N1, b6983763f060 (tree 4a748397529b), CONFIRMED: TAKE once the owner says yes and your suite is green. Tell me only of a red." The suite on that tree is still running.
