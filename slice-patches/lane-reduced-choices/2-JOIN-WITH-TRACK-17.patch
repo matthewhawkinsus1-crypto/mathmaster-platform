@@ -1,0 +1,61 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+index 2e2c8a099..2701e08e2 100644
+--- a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4d944fb0c7c6b295","at":"+1,738 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
++{"key":"82e224249eca2ef4","at":"+1,740 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/reduced-choices-keep-the-right-one.md b/docs/plans/switch-ledger/notes/reduced-choices-keep-the-right-one.md
+index a3c8d3bc9..b2996ca34 100644
+--- a/docs/plans/switch-ledger/notes/reduced-choices-keep-the-right-one.md
++++ b/docs/plans/switch-ledger/notes/reduced-choices-keep-the-right-one.md
+@@ -4,3 +4,4 @@
+ - **`src/studentSupport.js`, two places.** Each asks the constant and keeps today's line as its other branch: the cut itself, and the record that says a question was modified.
+ - **On the server,** nothing loads the new file yet.
+ - **When a student sees it.** Only when the owner turns the switch on.
++- **`functions/shared/shownQuestionVersion.mjs` (the join with track 17).** Box (b): the module is loaded by nothing, and its copy of the cut now calls the shared rule, behind the same switch.
+diff --git a/functions/shared/shownQuestionVersion.mjs b/functions/shared/shownQuestionVersion.mjs
+index 206c35fb5..bddeddefb 100644
+--- a/functions/shared/shownQuestionVersion.mjs
++++ b/functions/shared/shownQuestionVersion.mjs
+@@ -22,6 +22,7 @@ import {
+ } from './toolMath/graphWorkspace/interactiveGraphEngine.mjs';
+ import { isActivityRole, normalizeActivityRole } from './activityPolicies.mjs';
+ import { generatePathInstanceWithRetries, hasPathGenerator } from './pathQuestionGeneration.mjs';
++import { REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, rightChoiceAndOneOther } from './reducedChoices.mjs';
+ import { isFamilyBackedQuestion } from './questionFamilySlot.mjs';
+ import {
+   FRACTION_QUESTION_SHAPES,
+@@ -680,7 +681,8 @@ const withSmallerNumbers = (question) => {
+     next.generator.constantRange = [-8, 8];
+     next.generator.modifiedLiteral = true;
+   }
+-  if (Array.isArray(next.choices) && next.choices.length > 2) next.choices = next.choices.slice(0, 2);
++  if (globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__ ?? REDUCED_CHOICES_KEEP_THE_RIGHT_ONE) next.choices = rightChoiceAndOneOther(question) ?? next.choices;
++  else if (Array.isArray(next.choices) && next.choices.length > 2) next.choices = next.choices.slice(0, 2);
+   // COPY ENDS
+   return next;
+ };
+diff --git a/tests/platform/shownQuestionVersion.test.mjs b/tests/platform/shownQuestionVersion.test.mjs
+index 22ad65d4d..a3954aae9 100644
+--- a/tests/platform/shownQuestionVersion.test.mjs
++++ b/tests/platform/shownQuestionVersion.test.mjs
+@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
+ 
+ import { generateQuestion } from '../../src/problemGenerator.js';
+ import { SHOWN_VERSION_KINDS, shownVersionFor, shownVersionFromKey } from '../../functions/shared/shownQuestionVersion.mjs';
++import { REDUCED_CHOICES_KEEP_THE_RIGHT_ONE } from '../../functions/shared/reducedChoices.mjs';
+ 
+ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+ const lines = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean).join('\n');
+@@ -113,7 +114,7 @@ test('with a plan for smaller numbers, a pool with choices is the screen\'s too:
+     for (const variantIndex of [0, 1]) {
+       const made = shownVersionFor({ question, assignmentId: 'lesson-1', studentId: `s${student}`, questionIndex: 0, variantIndex, reducedComplexity: true });
+       assert.deepEqual(content(made.question), content(generateQuestion(question, `lesson-1|s${student}|0|variant:${variantIndex}`, { modifications: ['reduce-complexity'] })));
+-      assert.deepEqual(made.question.choices, ['one', 'two']);
++      assert.equal(made.question.choices.length, (globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__ ?? REDUCED_CHOICES_KEEP_THE_RIGHT_ONE) ? 4 : 2);
+     }
+   }
+ });

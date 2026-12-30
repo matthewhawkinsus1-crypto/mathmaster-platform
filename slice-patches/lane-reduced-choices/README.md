@@ -1,6 +1,6 @@
 # Fewer answer choices keep the right one
 
-**OWNER-GATED, behind a switch that is off. Not applied.** One patch, on `564ac79e69c6` (tree `544efecc0c01`). Tree after: `741378df108a`. Apply with `git apply --index`.
+**OWNER-GATED, behind a switch that is off. Not applied.** One patch that stands alone, on `564ac79e69c6` (tree `544efecc0c01`). Tree after: `741378df108a`. Apply with `git apply --index`.
 
 **DO NOT TURN THE SWITCH ON until track 17's server module calls the shared rule** (`functions/shared/shownQuestionVersion.mjs`, its patches 01 and 12). Before that the server and the screen would hold different choices.
 
@@ -55,15 +55,11 @@ Two exact builds, base and patch, are byte for byte the same (`diff -r`). First-
 | Switch off | 133,820 / 628,908 / 758,421 | 0 / 0 / 0 |
 | Switch on | 133,838 / 629,472 / 758,985 | +18 / +564 / +564 |
 
-## The join with track 17, whichever lands second
+## The join with track 17: `2-JOIN-WITH-TRACK-17.patch`
 
-The patch stands alone on the line's tip. Track 17's module holds a copy of the line that cuts. Its join is an import and that line:
+**It lands in the same step as whichever comes second,** patch 1 here or track 17's third cut. Without it one test of track 17's is red with the switch off, and four with it on.
 
-```js
-import { REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, rightChoiceAndOneOther } from './reducedChoices.mjs';
-
-  if (globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__ ?? REDUCED_CHOICES_KEEP_THE_RIGHT_ONE) next.choices = rightChoiceAndOneOther(question) ?? next.choices;
-  else if (Array.isArray(next.choices) && next.choices.length > 2) next.choices = next.choices.slice(0, 2);
-```
-
-These are the screen's own two lines, so its word-for-word test compares them again. `question` is the question before the cut, with no numbers drawn. The lines in `vite.config.js` may need placing by hand.
+- **Base:** `564ac79e69c6` with track 17's whole third cut (`01` to `12` and `12w`) and patch 1. Those apply cleanly in either order and give the same tree, `83b13403f812`. Tree after the join: `a71673eb066d`.
+- **What it does:** the server module calls the shared rule in place of its own copy, with the screen's own two lines. The module is still loaded by nothing.
+- **One line of a track 17 test changes,** as that lane asked: a pool of versions keeps all four choices with the switch on. The line above it still holds the whole question equal to the screen's.
+- **Its ledger record is a mark of the whole module,** so it fits the module as `12` leaves it. With fewer of track 17's patches under it, or a later cut, that one record is written again.
