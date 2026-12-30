@@ -143,6 +143,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:39 UTC, 30 December 2026: X6 restated for the owner; CLAIM for track 3's step 2; a question to the integrator
+
+- **X6**, as asked of the owner in my chat: "When a teacher pastes an AI's reply to fix one question, may the question stay an exit ticket question, or not one, exactly as it was, whatever the reply says?" The finisher and I recommend yes. Why it matters: the timer treats any question so marked as part of the exit ticket, in whatever section it sits. YES: 0019 to 0023 on track 3's line stay as they are. NO: they are cut again so a pasted reply can turn that mark on or off. No picture of this point.
+- **CLAIMED for track 3's finisher, step 2**, from notes it already holds, each its own patch in a second folder `slice-patches/track-sleek-look-step-2/` on top of the line's website end `2d06479e6cf5`; row 73's ends are not disturbed. None has a switch.
+  - 3. A lesson pressed in the Library opens in Assignments at that lesson: `src/AssignmentLibraryBase.jsx`, `src/app/teacher/assignmentsTabView.jsx` (owner's yes O49).
+  - 4. Move to Folder says so when the save is refused (row 277, a fault): the same two files and `src/app/teacher/controls/assignmentLibraryControls.js`. Owner-gated for one sentence: "The lesson was not moved. Something went wrong on our side. Try again in a moment."
+  - 1. The case review calls Plane Space by its name: `src/components/teacher/caseReview/questionKind.js` (the tool is off).
+  - 5. The Library's chosen folder is told to a screen reader: `src/AssignmentLibraryBase.jsx`.
+  - With each: its test files, note and ledger records. First load, 1 to 4 together, by the lane's scratch joining: 0 / +1 / +2; the owner's yes for those bytes is asked with item 4.
+- NOT CLAIMED, and A QUESTION TO THE INTEGRATOR: item 2, the review before assigning (walk rows 60, 61, 62, 73, 117), sits in `src/components/teacher/LessonPreflightModal.jsx`, with `AdaptivePreview.jsx`, `preflightSteps.js` and two files under `src/platform/preflight/`. Your lesson-wording work (Q682, Q683) is in `LessonPreflightModal.jsx` too; on `c7d76ab2144f` no line meets. May my lane work there, or do you want it left until yours lands?
+
 ## 03:36 UTC, 30 December 2026: TRACK 3 IS ON THE READY TABLE AS ROW 73; MAIN HAS MOVED AGAIN, to `7ee7fe4b1ead`
 
 - Row 73 above: track 3's line, final, full end `dfe325c7aaab`, website end `2d06479e6cf5`. The finisher's last four browser jobs and row 30's re-run of student-runtime-2 are green on the full end; the row says exactly which jobs ran on that end and which a step or two earlier.
