@@ -2,7 +2,7 @@
 
 **Every one waits for the owner's yes, Q739.** A to D show only in the new teacher view; E is tests only. The classic view is the same.
 
-**Audit nine:** A, B and C are TAKE. D was TAKE WITH CHANGES: in a Windows contrast theme its chosen tab lost its fill. D is mended here, and E adds the two checks the audit suggested for C. The audit has not read this D, E or `after-track-3/` yet.
+**Audit nine:** A, B and C are TAKE, in both cuts. D was TAKE WITH CHANGES: in a Windows contrast theme its chosen tab lost its fill. D is mended here, and E adds the two checks the audit suggested for C. The audit has not read this D or E yet.
 
 Cut on the launch line with the other side's list: commit `6d31bab28`, then `launch-trial-other-side/` 01 to 32 without `pair-off-the-line/` and without 18b, which joined the list later, tree `cf29e8ada983`. Apply in order. Checksums are in `SHA256SUMS`.
 
@@ -49,7 +49,7 @@ On both, the switch ledger's exit code is 0 over the whole set. After 33b, 874 n
 | Switch ledger from `9c9f13f81`, after each patch and over the whole set in one step | exit code 0 |
 | Lint | exit code 0 |
 | Platform tests that name a changed file (85 files) | 873 passed, 0 failed |
-| Every journey in `newTeacherViewParityJourneys.mjs` on the end tree, two sizes, light and dark | running now |
+| Every journey in `newTeacherViewParityJourneys.mjs` on the end tree, two sizes, light and dark | 140 passed |
 | Test names removed | 0. One test was changed: `teamsSyncPanel.test.mjs` counted one state in the panel, and now names the two there are |
 | Each platform test, with its change taken out | fails, as it should |
 | First load, sign-in, bytes as written / as downloaded | 432,161 / 132,934 before and after |
@@ -57,7 +57,7 @@ On both, the switch ledger's exit code is 0 over the whole set. After 33b, 874 n
 | First load, teacher Home | 2,374,618 / 747,937 before and after |
 | After track 3: ledger from `9c9f13f81` after each patch, and lint | exit code 0 |
 | After track 3: near platform tests | 945 passed, 0 failed |
-| After track 3: every journey in `newTeacherViewParityJourneys.mjs`, two sizes, light and dark | running now |
+| After track 3: every journey in `newTeacherViewParityJourneys.mjs`, two sizes, light and dark | 152 passed |
 | After track 3: first load | the same bytes before and after |
 | CI jobs on the end tree: `teacher-new-view` 3 steps, `polish-screens` 28, `polish-screens-2` 31, `teacher` 11 | 0 failed |
 
