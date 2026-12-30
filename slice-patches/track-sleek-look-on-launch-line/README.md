@@ -42,6 +42,17 @@ Base: that tip, its trial folder 02 to 25 and 28 to 32 (01 is on the line; 26 an
 
 Ledger from `9c9f13f819e7`: 0 on the base and on the end. Every added and removed line outside the ledger, from base to full end, is the same on both bases (compared by program). Row 48's patch 28 meets nothing here.
 
+## On the launch line at `82562bd0f8bb`, whose trial list ends in two steps
+
+Checked by applying these files (with `on-b094128cc/0088`); no test has run on either. Contacts and rows 34 to 36 (`base/27`, `base/28`) go under the line as before; piece 3 is the list's own 33 there.
+
+| Base | Stops | Base tree | Website end | Step 2's end | Full end |
+| --- | --- | --- | --- | --- | --- |
+| first step, 02 to 33b | none | `3005b5d57988` | `73f7af622e26` | `ec92813cd0d4` | `aa114ec44e07` |
+| second step, to 45 | two ledger records: 0057 (`StudentNextAssignment.jsx`), 0084 (`PathSessionPlayer.jsx`) | `1a7cbe920e49` | `7cd5ba4b16e7` | `ca1c22947d17` | `2b14dbcb21b2` |
+
+Ledger 0 on each base and each end. What the line changes outside the ledger is the same in all three places, by checksum. The two records are joined in scratch only; the files are cut when that step is on the line.
+
 ## Second form, 30 December: `0052-0` is cut again, and every tree from it on moved once
 
 The whole suite found one red: lightweight's own test, `firstLoadChunks.test.mjs`, counted one file group in every build setup, and `0052-0` adds one to the app's. The test now names exactly the groups there may be, in order, with no priority; each harness has the plan alone. **Only that test file differs between the old trees and the new.** No other file here has a new hash.

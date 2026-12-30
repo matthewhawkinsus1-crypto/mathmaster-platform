@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-30, 09:55 UTC: the line fits the launch line at 82562bd0f8bb
+
+On the trial list's first step (to 33b): no stop, full end `aa114ec44e07`. On its second step (to 45): two ledger records only, 0057 and 0084, full end `2b14dbcb21b2`. Ledger 0 on all. No test has run on either. The line's own test files and those that differ between the ends, on `04834baf7cde`: 1,053 of 1,053. The browser jobs are running there.
+
 ## 2026-12-30, 09:51 UTC: the first whole suite ended with one red, mended; the trees moved once; every audit is in
 
 **The suite on `03906f8da25b`:** 26,015 tests, 26,012 pass, 1 fail, 2 skipped; `tests/tools` 2,201 of 2,201; lint 0. The red: `firstLoadChunks.test.mjs` counted one file group. **`0052-0` is cut again, `f0988dd44d8b`;** full ends are now `76475806cc95` and, on `b094128cc`, **`04834baf7cde`**; step 2's end there `fcd18f39c50e`. Old and new trees side by side in the README.
