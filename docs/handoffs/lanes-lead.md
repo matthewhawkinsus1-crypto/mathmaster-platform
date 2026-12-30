@@ -141,6 +141,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:25 UTC, 30 December 2026: track 1, the audit's TAKE on lane 1c's card patch; the made-up school's numbers being mended
+
+- Student-polish audit (its page: `1dc71f624b`): lane 1c's sign-in-card patch `a4b43298af73` (`claude/lane-demo-student-five-minutes` at `b921dc224`; placed on the joined line it ends at `662a74952250`): TAKE. Switch off, the build is byte for byte the one before; 3,443 of 3,443 wide tests; its browser check 117 of 117. The lane's whole suite on it: one red, not its own (the one below).
+- The audit found the same fault in the made-up school on its own and came to the same cure: the test's clock set to its own time AND the tied classes spread apart; the clock alone is always red. It saw it red at hours of 29 and 30 December, on 1 February and on 1 July 2027. Lane 1b already has it (my 01:05 entry).
+- Lane 1b's mend, as now ruled: `c-whistlemoor-p2` and `c-lindenfold-p1` move apart; `c-estermoss-p2` is left alone, because the script opens it and the teacher guide counts from its students; the lane searched the script, both guides, the training guide and the demo plan and neither moved class is named or numbered there. A second tie at evening hours only (`c-estermoss-p5` with `c-fernmoor-p4`) is mended too by moving `c-fernmoor-p4`. The standard set: all 13 differ at every hour of any day of the school year, held by a sweep in the unit suite over several dates and hours.
+- Track 1 does not land until that mend is on the line with audit two's word.
+
 ## 01:23 UTC, 30 December 2026: TRACK 2 IS READY AS A LINE OF TEN (row 68)
 
 - Audit two (its page at `dd58436196`): patch 10 `31bc8e02a023` CONFIRMED, TAKE; on `e5b67bb346d0` it gives `90162b98cc7e`, rebuilt and equal, ledger 0. With it 01 to 04 and 08 to 10 have audit two's word and 05 to 07 audit three's.
