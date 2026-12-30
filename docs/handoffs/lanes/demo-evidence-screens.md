@@ -2,6 +2,17 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: track 3's ends moved by one test file (30 December 2026, 09:53 UTC)
+
+Assignments lane's branch at `db3265f19c`: only `firstLoadChunks.test.mjs` differs from the ends below. **`TEKS-FILES-TEXT-COLUMNS` `e2fe5cea9163` applies unchanged.** Audit three CONFIRMED it at 09:27 UTC on step 2's end as it was, `3626f2f704b2`.
+
+| On | End tree with it | Ledger, from its parent and from `9c9f13f819e7` |
+| --- | --- | --- |
+| Step 2's end `fcd18f39c50e` | `985b839d4ee10cdcdf9211f97148f863c1b9e168` | 0 and 0 |
+| Full end `04834baf7cde` | `33d55f8b49c54082864c5615caf10914e036df3b` | 0 and 0 |
+
+Its own test, the order test and the moved test pass on the first. Nothing else was run again.
+
 ## BASE: track 3 on the launch line's newer tip, step 2's end `3626f2f704b2` (30 December 2026, 08:56 UTC)
 
 This base replaces the one below. Rebuilt here from the assignments lane's branch at `e0056f813d`, on the launch line's `b094128cc41d`: base `96a469fee9ce`, step 2's end `3626f2f704b2fe0663deebecf825015d734fd87e`, full end `828eee887aad107c348efea30960162531ac8a35`; each as its README says.
