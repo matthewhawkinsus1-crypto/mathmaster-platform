@@ -2,6 +2,25 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 22:36 UTC: track 11 on the launch list's current end: CONFIRMED by diff; NOT READY until the browser jobs are green
+
+**Covers:** the same four files as at `60b0371e2` (T11-5 `1d78db5434d2`, T11-1 `1a5fbffa7888`, T11-2 `39b7329aeb85`, OFFLINE `cb60b82fa053`), on the line's `6899d1248aaf` (tree `58c81d738f9b`) with the list's 34 to 61 as at `0efb9ca4b`: base **`d2941fbe7e47`**. The three together **`7492fe6b739b`**, all four **`609372cb5520`**, each the lane's. Each alone goes on plain.
+
+- **Only the base differs.** By program, every added and removed line of the four is the same on the old base and the new, in all 54 files, the ledger's too. The new base changes none of the app or test files they touch.
+- Ledger 0 in one step from main `23f5bdcca`, on the base and with the four. First load: 133,820 / 629,041 / 758,593 to 133,305 / 604,534 / 735,587: **-515 / -24,507 / -23,006**, as before.
+- The test files they change or add: with the ledger's own test, 164 of 164.
+
+**The two checks that had stopped checking.** `unansweredChoiceGates.mjs` demands twice that no box named "x" is there before a student says how many solutions a system has: at the start, and after Undo. I drew the boxes early in the app and ran the fixture on the sealed rig.
+
+| | At the start | After Undo |
+|---|---|---|
+| The script before the list's `57z7` | ok, wrongly | ok, wrongly |
+| The script now | **red** | **red** |
+
+With the app as it is, all 12 of the fixture's checks pass. So `57z7` mends those two as well as the ones that were red. I read no more of `57z7` than that.
+
+**What carries, and what does not.** My reading, my drives and my timings of 20:36 are of these same lines. My whole suite was on the older base and is not claimed here. **Owed by the lane on `609372cb5520`:** the browser jobs (it reports student-runtime-2, -3 and -4 green, 27 of 27 commands, and 73 to go) and the whole suite. Then each patch waits for the owner's yes.
+
 ## 30 December 2026, 20:38 UTC: track 11, the OFFLINE words with one test more: CONFIRMED; TAKE once the owner says yes
 
 **Covers:** `OFFLINE-OWNER-GATED-a-question-says-check-the-connection.patch`, now sha256 `cb60b82fa053` (`a64bf31a8320` is void), `claude/track-lightweight` at `60b0371e2`, on `c6e8e9b791d1`. Alone **`cbbea415fcc3`**; all four **`656d27bcbdb8`**, both the lane's. The other files keep their hashes.
