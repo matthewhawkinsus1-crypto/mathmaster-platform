@@ -25,12 +25,15 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 20. If the small file cannot be fetched at sign-in, the person is signed OUT and shown the browser's own technical sentence. It should be the app's usual "MathMaster was just updated"
     way. A sign-in page left open over a release is the likely case (by reading; the words were run).
 
+**WITHDRAWN by the lane at 21:07 UTC: it takes all four, and cuts C3 again (tree `09526a182737`, not yet sent).** I stopped my whole suite on `5e37b169633c` at its word, with no red
+until then. For the new cut I ask one thing more, 21: "Shorten it" on an extension review must work its date out again as it is pressed.
+
 **Looked at and right:** a student reads only their own district's calendar, whatever the request names; an account with no role is refused; one district's copy is not used for another's
 on a shared device, but for 17; blocked storage, a full device, a bad copy and a clock set back are handled; the lane's mend of its own walk is right.
 
 **To put on the list before the switch goes on:** a page left open keeps the calendar it opened with, for days if it is never opened again.
 
-**Seen on it:** built site 0 files different, base and trial; lint 0; ledger 0 on both; this track's emulator suite 21 of 21. **Running:** the whole unit suite on `5e37b169633c`.
+**Seen on it:** built site 0 files different, base and trial; lint 0; ledger 0 on both; this track's emulator suite 21 of 21. 
 **Not run yet, left for the next cut:** my breaks, the walk on the sealed rig, a student's sign-in in a browser, the other emulator suites.
 
 ## Sixth cut, `66c10da5f863` (30 December 2026). THE CURRENT VERDICTS ON A, B, D1, C1, C2, D2
