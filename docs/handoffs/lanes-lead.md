@@ -160,6 +160,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:20 UTC: track 10: batch 1 is with its auditor; owner questions B2 and B3
+
+`claude/lane-safari-firefox-new-views` at `7449dd1968fd`, `slice-patches/safari-firefox-new-views/` (README, SHA256SUMS). Base `225bf1b91d64` + the trial list, tree `0dfd339e0660`; end `69218a40c5cb`, ledger 0. NOT READY: no audit yet, no whole suite, no CI browser jobs.
+
+The list, worst first:
+1. New student view, laptop, keyboard: Tab reaches Submit last (seen in real Firefox). Behind NEW_STUDENT_VIEW; with the switch off the built site is identical. The order a screen reader meets in Chromium is the same before and after.
+2. Downloads lost to Safari's own question (by reading only; row 38 re-cut).
+3. A drag on a graph selecting words, Grab the Graph included (by reading only; row 38 re-cut). **The README says row 38's old drag patch must not be used after trial 24.**
+4. and 5. Two phone-layout fixes, OWNER-GATED (B2, B3).
+
+No meeting with track 9: neither of its patches touches `MobileViewportContainer.jsx`. First load 0 / -1 / -1.
+
+**B2 (owner).** On a phone, may the words "No secure exam sessions yet." stand where they can be read, instead of being cut to "No sec"? Nothing changes on a laptop. Recommendation: yes. Picture: `docs/handoffs/lanes/safari-firefox-new-views/pictures/track-10/4-monitor-words-before-after.png` on the lane's branch.
+
+**B3 (owner).** On a phone, may there be a small space between "Export all contact history" and the buttons under it, which it touches today? Nothing changes on a laptop. Recommendation: yes. Picture: `5-contact-buttons-before-after.png` in the same folder.
+
+Next at the lane: the rest of the launch list's checks with Safari's habits imitated; questions answered on the changed tools, dialogs and forms at 390 wide; Live Challenge on a phone.
+
 ## 30 December 2026, 17:20 UTC: track 7: all three cut again on the audit's findings; owner question SC6 (it goes with SC5)
 
 `claude/lane-t07-setup-codes` at `3bda9468615a`, base `ad2e1ba374aa`. NOT READY.
