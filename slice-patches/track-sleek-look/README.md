@@ -29,7 +29,8 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 - The whole suite, once: **25,627 tests, 25,625 pass, 0 fail, 2 skipped**; `tests/tools` 2,201 of 2,201; lint 0; ledger 0.
 - Browser jobs, sealed rig at `8590bdb9345e`, once each, no alarm: `teacher-new-view` 4 of 4 steps, `app-urls` 19 of 19, `teacher-case-review` 9 of 9, `browser-accessibility-keyboard-and-names` 25 of 25 (this lane); `student-runtime-2` 8 of 8 (row 30's lane).
-- **Not run on this end:** the other ten jobs run by the lanes, last green one or two steps earlier, below. By this lane's reading of their checks none opens the four-function calculator, the only thing 0103 changes. The emulator suites, last run on `fb27995c347f`: 0098 to 0103 change nothing under `functions/` or in the rules. The rest of CI's browser jobs, left to CI.
+- **With the calculator but without 0098 to 0102** (`998f821ecd60`), row 39's lane, 29 and 30 December: 13 of 13 jobs, 76 of 76 commands, none red. They are the jobs that open a calculator, among them `pass3-student-journeys-2`, whose `calculatorKeypadJourneys` reads the four-function one key by key, `pass3-student-journeys`, `pass3-student-screens`, `pass3-secure-screens` and the keyboard sweeps. 0098 to 0102 change no calculator file.
+- **Not run on this end:** those jobs, except the two named above; `polish-screens` and `-2`, `student-runtime`, `browser-accessibility-ratchet`, `honors-ccmr` and `student-grade-journeys`, green on `fc3d062eb302`; `question-editor` and `step-algebra-operand`, green on `fb27995c347f`; the emulator suites, last run on `fb27995c347f` (0098 to 0103 change nothing under `functions/` or in the rules). The rest of CI's browser jobs are left to CI.
 
 **Proved before it, on the ends after 0097:**
 
