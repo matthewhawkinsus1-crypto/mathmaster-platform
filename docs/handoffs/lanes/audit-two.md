@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the launch line `55d8256278` with its trial folder, 02 to 33b** (tree `0843f23d9c94`)**:** top twenty, branch `claude/lane-polish-top-twenty` at `4268d6827f`**:** contacts, nothing more fetched, `1c-contacts-nothing-more-fetched.patch` `0377d93df2eb…`, tree `fdffdbf18a89`; rows 34 to 36 `02546d80aa50…`, unchanged, tree `3062b61d13a8`; row 330 `6e55f503cf42…`, tree `20714e5a2195` | **1c TAKE,** once the lane's whole suite and browser jobs are green; replaces `b0ef3841748b`. **Row 330's file CONFIRMED,** records only; it still waits for the owner's yes |
 | **On the launch line `af75ff2df5c7` with its trial folder:** track 1, the demo, 7 to 14, 17 and 18 of `slice-patches/track-demo-on-launch-line/` (track 1b's ten), branch `claude/track-demo` at `115431802`; both steps, tree `65ccb558d583`; the first step alone, tree `bdfa8dcedba4`. New bytes: 7 `7264706dccf9…` and 10 `2ee44d5fa138…` | **CONFIRMED: TAKE,** once the whole suite and browser jobs are green on this end. No added or removed line of 7 or 10 differs from the cuts I took; the other eight are the same bytes. 7 to 17 not without 18 |
 | **On the launch line `c501c212b1` with its trial folder, 02 to 25 and 28 to 33** (tree `9335f250c7d3`)**:** top twenty, contacts with nothing added to the first load, new cut of `1b-contacts-first-load-kept.patch` `b0ef3841748b…`, tree `bdc5e5ce8520`, branch `claude/lane-polish-top-twenty` at `abbd7c6e30` | **TAKE,** once the lane's whole suite and browser jobs are green on it. Replaces `0e28786c3796` and the withdrawn `b478eb715a13`, on which I said NOT YET |
 | **On the launch line `c501c212b1` with its trial folder, 02 to 25 and 28 to 33** (tree `9335f250c7d3`)**:** top twenty, contacts with nothing added to the first load, `1b-contacts-first-load-kept.patch` `b478eb715a13…`, tree `2b04722a5ba7`, branch `claude/lane-polish-top-twenty` at `5f4c9c3758` | **NOT YET.** The code does the same as before, but one of the platform's own tests goes red. A shape that keeps the test and still adds nothing is in the section |
@@ -492,6 +493,28 @@ Ledger 0 after each patch on both, and 0 in one step from `9c9f13f819e7`.
 - **In the browser,** sealed, nothing reached a real host, on `65ccb558d583`: the demo school's walk; its administrator, teacher and student walk; and the line's own walk of a new district being set up. All three pass.
 
 **Not run by me here:** the whole suite, tests/tools, CI's other browser jobs, emulators, and a browser on the first step's end. The other patches, 1 to 6, 15 and 16, are for their own audits; I applied them and did not read them.
+
+### Top twenty, contacts with nothing more fetched by every teacher: TAKE
+
+**COVERS** branch `claude/lane-polish-top-twenty` at `4268d6827f`, `slice-patches/polish-top-twenty/on-trial-folder/`: `1c-contacts-nothing-more-fetched.patch` `0377d93df2eb68221d3a344232cb3df77272fff6c188a846ecb39e86ee8aabd2` and `3c-row-330-progress-brief.patch` `6e55f503cf4275b47e9a55c4cb41611207b7c0c8ecb3642cb05c3b9f46ce1f05`. Base: `55d8256278` with the trial folder's 02 to 33b, without 26 and 27, tree `0843f23d9c94`. Applied from scratch: `fdffdbf18a89`, `3062b61d13a8` (rows 34 to 36, unchanged), `20714e5a2195`. All are the lane's trees. Ledger 0 for each, and 0 from `9c9f13f819e7`.
+
+**1c against `b0ef3841748b`, which I took.** Three things moved, and nothing else in source:
+
+- `storedCopy.js` asks a value on the page, `globalThis.mathmasterUnsavedContacts`, and no longer imports the contacts' module. The module sets it in `change()`, the one place its list of kept contacts is ever changed, so the value and the list cannot part. Before the module is loaded there can be no kept contact, and an unset value says so.
+- The comment I named is back above the two name lookups.
+- A new test holds what `storedCopy.js` may import.
+
+**Broken on purpose, each red:** the value stays true once set; is true only above one; is never set; is not asked; is asked by another name; the import is put back. `contactRefusedElsewhere.test.mjs`, unedited, holds the first five.
+
+**In the built site** the file `storedCopy` becomes no longer brings `parentContactCenter`; on `b0ef3841748b` it did. First load: 0 / 0 / −27 after 1c, the same after all three.
+
+**What is still fetched that was not before:** `ParentFollowUpRows.js`, 924 bytes here, on teacher Home while the page is idle. It is not in the first load. That one is for the lead to rule on, if it has not been.
+
+**Row 330's file** against `422f993be340`: one ledger record moved. No source, test or note line differs.
+
+- Tests near all three patches' files: 340 files, 4,115 pass, 0 fail, none skipped.
+
+**Not run by me:** a browser, and so not the lane's table of what is really fetched; the whole suite; emulators; tests/tools. The lane says its counting script has not run in the exact form it is pushed in.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
