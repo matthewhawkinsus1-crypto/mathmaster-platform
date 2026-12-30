@@ -1,6 +1,7 @@
 # Lane: blank submit
 
-**Now: [three patches on the launch line](../../../slice-patches/after-release/README.md)** (Q295, Q721), in audit.
+**Now: [six patches on the launch line's list](../../../slice-patches/after-release/README.md)** (Q262, Q295, Q721). Audit seven took
+the first three; the rest are with it.
 
 **The owner said yes to the two empty-answer patches a student sees (Q522).** They are the first two patches of the series below.
 
@@ -209,8 +210,9 @@ words (its own patch, on top).
 
 | Route | What happens | State |
 | --- | --- | --- |
-| Repair from Library, and a live content upgrade | Neither checked who marks a question | Closed by patch 3 of the three above (Q721) |
-| Teacher Review's question repair | The screen runs Pre-Flight and will not apply such a question. The server does not check again | Not built. It would take the same call before that repair writes |
+| A live content upgrade | Nothing checked who marks a question | Closed by patch 3 above (Q721) |
+| Repair from Library | Its screen checks. The server did not | Closed by patch 3 above (Q721) |
+| Teacher Review's question repair | The screen runs Pre-Flight and will not apply such a question. The server did not check again | Closed by patch 4 above |
 
 ## Part (a): what happens on the base, before these patches, when Submit is pressed with nothing entered
 

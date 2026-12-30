@@ -24,16 +24,19 @@ index 27cae4d77789cca59f782a5f45b445a48809c9d6..6c17a51dad446d3a535faa71393d0b85
  {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
  {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
-index 07e2e97489b3f5eaba7f17914544d0987059d35e..45419bf80a0f1f1e5ec1e8e8d3ff7c5b754109cf 100644
+index c4758a25cb98c0ea155e5984f686787f2e30851d..e3bfc99f1a30b929a7641a4701c8288d03adb02d 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
-@@ -1,4 +1,6 @@
+@@ -1,7 +1,9 @@
  [
  {"key":"01a1d32ddcf81d79","at":"+15","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
 +{"key":"5518edb0848e6c78","at":"+16","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
+ {"key":"69d61695f38d607d","at":"+19","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
+ {"key":"8e6f9762f1176bc2","at":"+64,3","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
 +{"key":"b9a7b251945c91cd","at":"+71,26","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
- {"key":"d511ee102a1b56aa","at":"+1,69 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
- ]
+ {"key":"d0c84a775907473a","at":"+61,2","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
+ {"key":"d511ee102a1b56aa","at":"+1,69 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
+ {"key":"dd224f8400e01571","at":"+7,2","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
 diff --git a/docs/plans/switch-ledger/notes/audit-server-marked-only.md b/docs/plans/switch-ledger/notes/audit-server-marked-only.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..947b5cdd231683f5494ae2b76ebe5283b2a579e8
@@ -104,7 +107,7 @@ index 770bfc858d1ed890512200d6e05590efb9bfffb8..4896e78a1825b6725442db920858987a
        const rawLineage = stored.contentLineage && typeof stored.contentLineage === "object"
          ? stored.contentLineage
 diff --git a/functions/shared/serverGrading/serverMarkedSections.mjs b/functions/shared/serverGrading/serverMarkedSections.mjs
-index dd38d9a4bc4428dfa9eec0891516914d45644992..4dd528f7c165af12a5fd4703d8317a03379dbaf8 100644
+index 4dd09df1214431e980948a7e4d68176735b2a704..064f9334db9eacbaf87f582e93abd056f4c6474c 100644
 --- a/functions/shared/serverGrading/serverMarkedSections.mjs
 +++ b/functions/shared/serverGrading/serverMarkedSections.mjs
 @@ -14,6 +14,7 @@ import { GRADING_AUTHORITY } from './gradingAuthority.mjs';
@@ -114,8 +117,8 @@ index dd38d9a4bc4428dfa9eec0891516914d45644992..4dd528f7c165af12a5fd4703d8317a03
 +import { isFamilyBackedQuestion, resolveFamilyPreviewInstance } from '../questionFamilyInstance.mjs';
  
  const clean = (value) => String(value ?? '').trim();
- const SECTION_NAME = Object.freeze({ dol: 'DOL', quiz: 'Quiz' });
-@@ -68,3 +69,29 @@ export const deviceMarkedRefusal = ({ where, role, reason = null }) => (
+ const SECTION_NAME = Object.freeze({ dol: 'DOL', quiz: 'Quiz', test: 'Test' });
+@@ -71,3 +72,29 @@ export const deviceMarkedRefusal = ({ where, role, reason = null }) => (
      ? 'Use a Question Family, write one question with its answer, or move this question to Classwork or Practice.'
      : 'Use another question type, or move this question to Classwork or Practice.'}`
  );
