@@ -32,7 +32,16 @@ On all three, the switch ledger's exit code is 0 over the whole set. After 33b, 
 
 Why the three lines: the cut before, `d05b72e99a96`, which audit nine took, turned two real-rules journeys red, `late-sign-in-answer` and `student-first-sign-in`. Both let the emulator choose the staff's account ids, so the harness did not open Classic for them, and in the new view "Log out" is inside the account menu. Their staff now have the ids the harness knows. `d05b72e99a96`, and `89892752d5c9` on track 3's end, are not to be used.
 
-**Not ready for the line yet:** the real-rules journeys are running again on this cut, the audit has not read the three lines, and one 409 in `real-rules-browser` is being counted with and without the patch. Ledger 0 on both ends; lint 0 after 61.
+**What is left: the audit's word on those three lines.** On this cut, after 61: all eight real-rules journeys pass, lint 0, ledger 0 on both ends. The four CI jobs (`teacher-new-view` 3 steps, `teacher` 11, `polish-screens` 28, `polish-screens-2` 31) and 1,236 related tests passed on the cut before, whose app code is the same. No full run. First load: sign-in and student Home the same bytes; teacher Home 2,375,039 to 2,375,100 as written (+61) and 748,107 to 748,141 as downloaded (+34), all in the file that keeps the choice. Two test names go, renamed because the default they name is the other one now.
+
+**The 409 is not this patch's.** `real-rules-browser` went red once on a lesson draft answered "already exists".
+
+| Runs, after 61 | Without the patch | With it |
+|---|---|---|
+| The journey as it is, watched | 6 of 6 pass, no 409 | 6 of 6 pass, no 409 |
+| The first save sent twice, so the server answers 409 | 2 of 4 red | 1 of 4 red |
+
+Each forced run opens the lesson twice. The draft was saved after the 409 in all 16, 0.4 to 1.3 seconds later, and the server held it. The journey goes red when it judges, a fixed 2.5 seconds after the question opens, before that second save is answered. So the red is a false alarm in the journey, on this list with or without the patch. A journey that waits for the second save, and still fails when none comes, would end it; not built here. Why the first save sometimes meets a draft already there is still not known.
 
 ## For the record: on track 3's end, `after-track-3/`
 
