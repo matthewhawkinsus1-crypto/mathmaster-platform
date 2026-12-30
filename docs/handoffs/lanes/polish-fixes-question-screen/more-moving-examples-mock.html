@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock: more moving examples</title>
+<!-- A THROWAWAY DESIGN MOCK. It imports nothing from the app and nothing from the internet.
+     It goes with docs/plans/2026-12-30-more-moving-examples-design.md.
+     Every picture depends only on (which example, which step, which moment). -->
+<style>
+:root { --bg:#eef2f8; --card:#fff; --ink:#1c2430; --soft:#5a6678; --line:#c9d3e2; --blue:#1558b0; --blue-soft:#e5eefb; --orange:#a94400; --orange-soft:#fff0e3; --green:#146c36; --green-soft:#e6f5ea; --red:#c5221f; --p1:#1a73e8; --p2:#ea4335; --p3:#34a853; }
+@media (prefers-color-scheme: dark) { :root { --bg:#10151d; --card:#1a212c; --ink:#eef2f8; --soft:#aab6c8; --line:#3b4759; --blue:#8ab8ff; --blue-soft:#1f3150; --orange:#ffb27a; --orange-soft:#44301f; --green:#8fd9a8; --green-soft:#1d3a28; --red:#ff8a80; } }
+* { box-sizing:border-box; }
+body { margin:0; padding:12px 16px; background:var(--bg); color:var(--ink); font:17px/1.45 system-ui, sans-serif; }
+main { max-width:680px; margin:0 auto; }
+h1 { font-size:20px; margin:0; } .about { color:var(--soft); margin:0 0 10px; font-size:15px; }
+button { font:inherit; min-height:44px; padding:6px 14px; border-radius:22px; border:1px solid var(--blue); background:var(--card); color:var(--blue); font-weight:700; cursor:pointer; }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+button[aria-pressed="true"], .go { background:var(--blue); color:var(--card); }
+button[aria-disabled="true"] { opacity:.6; cursor:default; border-style:dashed; }
+.tabs, .controls { display:flex; flex-wrap:wrap; gap:8px; }
+.sheet { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-top:10px; }
+.problem { margin:0 0 8px; font-weight:700; }
+.dots { display:flex; gap:6px; margin:0 0 10px; } .dots i { width:22px; height:7px; border-radius:4px; border:1px solid var(--blue); } .dots i.on { background:var(--blue); }
+.stage { height:316px; display:grid; place-items:center; overflow:hidden; border-radius:12px; background:var(--bg); }
+.words { min-height:62px; margin-bottom:10px; } .words p { margin:0; } .say { font-size:20px; font-weight:700; } .why { color:var(--soft); }
+.controls { margin-top:10px; align-items:center; } .place { margin-left:auto; color:var(--soft); } label { display:inline-flex; gap:8px; align-items:center; min-height:44px; }
+details { margin-top:4px; } summary { min-height:44px; padding-top:9px; cursor:pointer; color:var(--blue); font-weight:700; }
+.stack { display:grid; gap:8px; font:700 clamp(19px, 5.4vw, 28px)/1.4 "Cambria Math", "STIX Two Math", Georgia, serif; font-variant-numeric:tabular-nums; }
+.row { display:grid; align-items:center; column-gap:6px; padding:3px 6px; border-radius:10px; }
+.v2 .row { grid-template-columns:44px 92px 58px 78px 40px 50px; } .v3 .row { grid-template-columns:44px 52px 56px 72px 68px 38px 40px; }
+@media (max-width:520px) { .words { min-height:112px; } .v2 .row { grid-template-columns:34px 72px 40px 54px 24px 36px; } .v3 .row { grid-template-columns:30px 38px 36px 48px 44px 22px 28px; column-gap:3px; } }
+.row > * { text-align:right; } .row > .op, .row > .is { text-align:center; } .row > .lab { text-align:left; font:700 14px/1.3 system-ui, sans-serif; color:var(--soft); }
+.dim { opacity:.35; } .res { background:var(--blue-soft); } .keep { box-shadow:inset 0 0 0 1px var(--line); } .rule { border-top:3px solid var(--ink); margin:0 6px; }
+.tile { display:inline-block; padding:0 8px; border-radius:8px; border:2px solid var(--orange); background:var(--orange-soft); color:var(--orange); }
+.lab .tile { padding:0 5px; margin-left:4px; font-size:16px; }
+.gone { position:relative; display:inline-block; } .gone > b { font-weight:inherit; opacity:.6; } .gone::after { content:""; position:absolute; left:-2px; right:-2px; top:50%; height:3px; border-radius:3px; background:var(--red); transform:rotate(-32deg); transform-origin:center; }
+.eqs { display:grid; gap:12px; justify-items:center; font:700 clamp(21px, 6vw, 30px)/1.4 "Cambria Math", "STIX Two Math", Georgia, serif; }
+.eqs > div { padding:4px 16px; border-radius:10px; } .eqs .out { background:var(--blue-soft); } .done { background:var(--green-soft) !important; color:var(--green); }
+.under { display:inline-grid; justify-items:center; } .under i { font-style:normal; border-top:3px solid var(--ink); padding-top:4px; margin-top:2px; }
+.pair { display:flex; gap:16px; }
+.model { display:grid; grid-template-columns:auto auto; gap:14px; align-items:center; } .model svg { width:min(310px, 62vw); height:310px; }
+.names { display:grid; gap:10px; font-weight:700; font-size:16px; } .names span { border-left:7px solid; padding-left:8px; } .names .off { visibility:hidden; }
+@media (max-width:520px) { .model { grid-template-columns:auto; gap:2px; justify-items:center; } .model svg { height:226px; } .names { grid-auto-flow:column; font-size:12px; gap:6px; } .names span { border-left-width:4px; padding-left:4px; } }
+svg text { font:700 15px system-ui, sans-serif; fill:var(--ink); stroke:var(--bg); stroke-width:4; paint-order:stroke; }
+.edge { stroke:var(--line); stroke-width:1; } .axis { stroke:var(--soft); stroke-width:1.5; } .cross { stroke:var(--ink); stroke-width:2.6; stroke-dasharray:8 6; } .dot { fill:var(--orange); stroke:var(--bg); stroke-width:2.5; }
+/* The movement: position, size and fading only. */
+.move .new.drop { animation:drop calc(.5s * var(--slow, 1)) both; } .move .new.fade { animation:fade calc(.5s * var(--slow, 1)) both; } .move .new.pop { animation:pop calc(.6s * var(--slow, 1)) both; transform-box:fill-box; transform-origin:center; }
+.move .new.gone::after { animation:strike calc(.45s * var(--slow, 1)) both; }
+@keyframes drop { from { opacity:0; transform:translateY(-28px); } } @keyframes fade { from { opacity:0; } } @keyframes pop { from { opacity:0; transform:scale(.15); } } @keyframes strike { from { transform:rotate(-32deg) scaleX(0); } }
+@media (forced-colors: active) { .tile, .res, .out, .done { border:2px solid CanvasText; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Mock: more examples that move</h1>
+<p class="about">A drawing for a design page. Not the real app. Nothing you do here is saved.</p>
+<div class="tabs" id="tabs"></div>
+<section class="sheet" aria-label="Worked example">
+  <p class="problem" id="problem"></p>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="words" aria-live="polite" aria-atomic="true"><p class="say" id="say"></p><p class="why" id="why"></p></div>
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <div class="controls">
+    <button id="back">Back</button>
+    <button id="play">Play</button>
+    <span class="place" id="place"></span>
+    <button id="next" class="go">Next</button>
+  </div>
+  <div class="controls">
+    <button id="again">Watch this step again</button>
+    <label><input type="checkbox" id="slower"> Slower</label>
+    <label><input type="checkbox" id="still"> No movement</label>
+  </div>
+  <details><summary>The steps in words</summary><ol id="script"></ol></details>
+</section>
+</main>
+<script>
+// In the real thing every line comes from the tool's own math code, never from a script like this one.
+const M = '−';
+/* ---------------------------------------------------- stacked equations */
+// `cells`: one term per letter, then the right side. `cut`: the column struck out. `lab`: the equation's name.
+const row = (lab, cells, { op = '', cut = -1, cutNew = '', cls = '', tag = '', cell = () => '' } = {}) => {
+  const terms = cells.slice(0, -1).map((t, i) => `<span class="${cell(i)}" style="animation-delay:${cell(i) ? i * 130 : 0}ms">${i === cut ? `<span class="gone ${cutNew}"><b>${t}</b></span>` : t}</span>`).join('');
+  const last = cells.length - 1;
+  return `<div class="row ${cls}"><span class="op">${op}</span><span class="lab">${lab}${tag}</span>${terms}<span class="is">=</span><span class="${cell(last)}" style="animation-delay:${cell(last) ? last * 130 : 0}ms">${cells[last]}</span></div>`;
+};
+const stack = (n, inside) => `<div class="stack v${n}">${inside}</div>`;
+const RULE = '<div class="rule"></div>';
+const eqs = (...lines) => `<div class="eqs">${lines.filter(Boolean).join('')}</div>`;
+const line = (t, c = '') => `<div class="${c}">${t}</div>`;
+const tile = (t, c = '') => `<span class="tile ${c}">${t}</span>`;
+const under = (t, by, c) => `<span class="under"><span>${t}</span>${by ? `<i><span class="tile ${c}">${by}</span></i>` : ''}</span>`;
+
+/* ---------------------------------------------------------- the planes */
+// The geometry the three-plane tool uses: each plane cut to the box, a dashed line where two cross.
+const PLANES = [{ n:[1, 1, 1], d:6, text:'x + y + z = 6', c:'var(--p1)' }, { n:[2, -1, 1], d:3, text:`2x ${M} y + z = 3`, c:'var(--p2)' }, { n:[1, 2, -1], d:2, text:`x + 2y ${M} z = 2`, c:'var(--p3)' }];
+const R = 9, POINT = [1, 2, 3];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const CORNERS = Array.from({ length:8 }, (_, i) => [(i & 4) ? R : -R, (i & 2) ? R : -R, (i & 1) ? R : -R]);
+const EDGES = CORNERS.flatMap((_, i) => [4, 2, 1].map((b) => [i, i ^ b]).filter(([a, b]) => b > a));
+const cutPlane = ({ n, d }) => {
+  const at = CORNERS.map((c) => dot(n, c) - d), pts = [];
+  EDGES.forEach(([i, j]) => { if (at[i] * at[j] < 0) { const t = at[i] / (at[i] - at[j]); pts.push(CORNERS[i].map((v, k) => v + t * (CORNERS[j][k] - v))); } else if (at[i] === 0) pts.push(CORNERS[i]); else if (at[j] === 0) pts.push(CORNERS[j]); });
+  const uniq = pts.filter((p, i) => !pts.slice(0, i).some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 1e-6));
+  const mid = [0, 1, 2].map((k) => uniq.reduce((s, p) => s + p[k], 0) / uniq.length);
+  const u = cross(n, Math.abs(n[0]) < .9 * Math.hypot(...n) ? [1, 0, 0] : [0, 1, 0]), v = cross(n, u);
+  const angle = (p) => { const q = p.map((x, k) => x - mid[k]); return Math.atan2(dot(q, v) / Math.hypot(...v), dot(q, u) / Math.hypot(...u)); };
+  return uniq.sort((a, b) => angle(a) - angle(b));
+};
+// Every pair of these planes crosses in a line through POINT.
+const cutLine = (a, b) => { const way = cross(a.n, b.n); let lo = -Infinity, hi = Infinity; way.forEach((w, k) => { if (!w) return; const s = [(-R - POINT[k]) / w, (R - POINT[k]) / w].sort((p, q) => p - q); lo = Math.max(lo, s[0]); hi = Math.min(hi, s[1]); }); return [lo, hi].map((t) => POINT.map((p, k) => p + t * way[k])); };
+const POLYS = PLANES.map(cutPlane), CROSS = [[0, 1], [0, 2], [1, 2]].map(([i, j]) => ({ i, j, ends:cutLine(PLANES[i], PLANES[j]) }));
+const START = { azimuth:55 * Math.PI / 180, elevation:.5 }, TURN = 50 * Math.PI / 180;
+const flat = ([x, y, z], az) => { const c = Math.cos(az), s = Math.sin(az), z1 = x * s + z * c, e = START.elevation; return { x:155 + (x * c - z * s) * 10.2, y:155 - (y * Math.cos(e) - z1 * Math.sin(e)) * 10.2, deep:y * Math.sin(e) + z1 * Math.cos(e) }; };
+const model = (count, turned, { fresh = -1, crosses = '', point = '' } = {}) => {
+  const az = START.azimuth + turned * TURN, f = (p) => flat(p, az), seg = (a, b, c) => { const p = f(a), q = f(b); return `<line class="${c}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`; };
+  let s = '<svg viewBox="0 0 310 310">'; EDGES.forEach(([i, j]) => { s += seg(CORNERS[i], CORNERS[j], 'edge'); });
+  ['x', 'y', 'z'].forEach((name, k) => { const end = [0, 0, 0], from = [0, 0, 0]; end[k] = R * 1.12; from[k] = -R; s += seg(from, end, 'axis'); const p = f(end.map((v) => v * 1.07)); s += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle">${name}</text>`; });
+  POLYS.slice(0, count).map((poly, i) => ({ i, pts:poly.map(f) })).map((p) => ({ ...p, deep:p.pts.reduce((t, q) => t + q.deep, 0) / p.pts.length })).sort((a, b) => a.deep - b.deep).forEach(({ i, pts }) => { s += `<polygon class="${i === fresh ? 'new pop' : ''}" points="${pts.map((p) => `${p.x},${p.y}`).join(' ')}" fill="${PLANES[i].c}" fill-opacity=".34" stroke="${PLANES[i].c}" stroke-width="2"/>`; });
+  if (crosses !== 'none') CROSS.filter((c) => c.j < count).forEach((c) => { s += seg(...c.ends, `cross ${c.j === fresh || c.j === count - 1 ? crosses : ''}`); });
+  POLYS.slice(0, count).forEach((poly, i) => { const far = poly.map(f).sort((a, b) => (Math.hypot(b.x - 155, b.y - 155) - Math.hypot(a.x - 155, a.y - 155)))[0], m = f([0, 1, 2].map((k) => poly.reduce((t, p) => t + p[k], 0) / poly.length)); s += `<text class="${i === fresh ? 'new fade' : ''}" text-anchor="middle" x="${far.x * .74 + m.x * .26}" y="${far.y * .74 + m.y * .26 + 5}">${i + 1}</text>`; });
+  if (point) { const p = f(POINT); s += `<circle class="dot ${point}" cx="${p.x}" cy="${p.y}" r="7.5"/><text class="${point.replace('pop', 'fade')}" x="${p.x + 13}" y="${p.y + 20}">(1, 2, 3)</text>`; }
+  return `<div class="model">${s}</svg><div class="names">${PLANES.map((p, i) => `<span class="${i < count ? '' : 'off'}" style="border-color:${p.c}">${i + 1}. ${p.text}</span>`).join('')}</div></div>`;
+};
+/* ------------------------------------------------------------ the steps */
+const E1 = ['3x', '+ 2y', '16'], E2 = ['x', `${M} y`, '2'], E2x2 = ['2x', `${M} 2y`, '4'];
+const T = [['x', '+ y', '+ z', '6'], ['2x', `${M} y`, '+ z', '3'], ['x', '+ 2y', `${M} z`, '2']], R1 = ['2x', '+ 3y', '', '8'], R2 = ['3x', '+ y', '', '5'];
+const three = (b, n, a, r, name, kept) => { const quiet = [0, 1, 2].find((i) => i !== a && i !== 2);
+  return stack(3, `${T.map((t, i) => row(`Eq. ${i + 1}`, t, { cls:i === quiet && b >= 1 ? 'dim' : '', op:i === 2 && b >= 1 ? tile('+', `${n(1)} drop`) : '', cut:i !== quiet && b >= 2 ? 2 : -1, cutNew:n(2) })).join('')}${RULE}${kept ? row('R₁', R1, { cls:'keep' }) : ''}${b >= 3 ? row(name, r, { cls:`res fade ${n(3)}` }) : row('&nbsp;', ['', '', '', ''], { cls:'blank' }).replace('>=<', '><')}`); };
+const MOVIES = [
+  { tab:'Elimination, two equations', problem:`Solve 3x + 2y = 16 and x ${M} y = 2.`, steps:[
+    { say:'The problem', why:'', beats:1, draw:() => stack(2, row('Eq. 1', E1) + row('Eq. 2', E2)) },
+    { say:'Multiply every term of equation 2 by 2.', why:'Why: now the y-terms are opposites.', beats:3, draw:(b, n) => stack(2, row('Eq. 1', E1) + row('Eq. 2', b >= 2 ? E2x2 : E2, { tag:b >= 1 ? tile('· 2', `${n(1)} drop`) : '', cls:b >= 2 ? 'res' : '', cell:() => (n(2) ? 'new drop' : '') })) },
+    { say:'Add the equations. The y-terms cancel.', why:`Why: 2y and ${M}2y add to 0.`, beats:4, draw:(b, n) => stack(2, row('Eq. 1', E1, { cut:b >= 2 ? 1 : -1, cutNew:n(2) }) + row('Eq. 2 · 2', E2x2, { op:b >= 1 ? tile('+', `${n(1)} drop`) : '', cut:b >= 2 ? 1 : -1, cutNew:n(2) }) + RULE + (b >= 3 ? row('Sum', ['5x', '', '20'], { cls:`res fade ${n(3)}` }) : row('&nbsp;', ['', '', '']).replace('>=<', '><'))) },
+    { say:'Divide both sides by 5.', why:'Why: now x is alone.', beats:3, draw:(b, n) => eqs(line(`${under('5x', b >= 1 ? '5' : '', `${n(1)} drop`)} &nbsp;=&nbsp; ${under('20', b >= 1 ? '5' : '', `${n(1)} drop`)}`), b >= 2 && line('x = 4', `out fade ${n(2)}`)) },
+    { say:'Put 4 in for x. Then solve for y.', why:'', beats:3, draw:(b, n) => eqs(line(`${b >= 1 ? tile('4', `${n(1)} drop`) : 'x'} ${M} y = 2`), b >= 2 && line('y = 2', `out fade ${n(2)}`)) },
+    { say:'Check both equations.', why:'Why: the answer must work in both.', beats:3, draw:(b, n) => eqs(line(`3x + 2y = 16`), b >= 1 && line('3(4) + 2(2) = 16 &nbsp;✓', `done fade ${n(1)}`), line(`x ${M} y = 2`), b >= 2 && line(`4 ${M} 2 = 2 &nbsp;✓`, `done fade ${n(2)}`)) }] },
+  { tab:'Elimination, three equations', problem:`Solve x + y + z = 6, 2x ${M} y + z = 3 and x + 2y ${M} z = 2.`, steps:[
+    { say:'The problem', why:'', beats:1, draw:() => stack(3, T.map((t, i) => row(`Eq. ${i + 1}`, t)).join('')) },
+    { say:'Add equations 1 and 3. The z-terms cancel.', why:'', beats:4, draw:(b, n) => three(b, n, 0, R1, 'R₁', false) },
+    { say:'Add equations 2 and 3. Clear z again.', why:'Why: now two equations have only x and y.', beats:4, draw:(b, n) => three(b, n, 1, R2, 'R₂', true) },
+    { say:'Solve these two like any pair.', why:'', beats:2, draw:(b, n) => eqs(line('2x + 3y = 8'), line('3x + y = 5'), b >= 1 && line(`<span class="pair"><span>x = 1</span><span>y = 2</span></span>`, `out fade ${n(1)}`)) },
+    { say:'Put 1 and 2 in equation 1. Then solve for z.', why:'', beats:3, draw:(b, n) => eqs(line(b >= 1 ? `${tile('1', `${n(1)} drop`)} + ${tile('2', `${n(1)} drop`)} + z = 6` : 'x + y + z = 6'), b >= 2 && line('z = 3', `out fade ${n(2)}`)) },
+    { say:'Check all three equations.', why:'', beats:4, draw:(b, n) => eqs(...['1 + 2 + 3 = 6', `2(1) ${M} 2 + 3 = 3`, `1 + 2(2) ${M} 3 = 2`].map((t, i) => (b > i ? line(`${t} &nbsp;✓`, `done fade ${n(i + 1)}`) : line(PLANES[i].text)))) },
+    { say:'Here are the same three equations, drawn as planes.', why:'', beats:3, draw:(b, n) => model(b >= 1 ? 3 : 0, 0, { crosses:n(1) ? 'new fade' : '', point:b >= 2 ? `pop ${n(2)}` : '' }).replace(/<polygon class=""/g, `<polygon class="pop ${n(1)}"`) }] },
+  { tab:'Three planes', problem:`Look at x + y + z = 6, 2x ${M} y + z = 3 and x + 2y ${M} z = 2.`, steps:[
+    { say:'The problem', why:'', beats:1, draw:() => model(0, 0) },
+    { say:'Here is plane 1: x + y + z = 6.', why:'', beats:2, draw:(b, n) => model(b >= 1 ? 1 : 0, 0, { fresh:n(1) ? 0 : -1 }) },
+    { say:'Add plane 2. A dashed line marks where the planes cross.', why:'Why: two planes that are not parallel meet in a line.', beats:3, draw:(b, n) => model(b >= 1 ? 2 : 1, 0, { fresh:n(1) ? 1 : -1, crosses:b === 1 ? 'none' : n(2) ? 'new fade' : '' }) },
+    { say:'Add plane 3. Now there are three dashed lines.', why:'', beats:3, draw:(b, n) => (b === 1 ? model(3, 0, { fresh:n(1) ? 2 : -1, crosses:'hide' }).replace(/<line class="cross hide"[^>]*>/g, '') : model(b >= 1 ? 3 : 2, 0, { crosses:n(2) ? 'new fade' : '' })) },
+    { say:'Turn the model. Look at the lines from another side.', why:'', beats:2, turn:true, draw:(b) => model(3, b >= 1 ? 1 : 0) }] },
+];
+/* ----------------------------------------------------------- the player */
+const $ = (id) => document.getElementById(id);
+const wantsStill = matchMedia('(prefers-reduced-motion: reduce)');
+let movie = 0, step = 0, beat = 0, playing = false, timer = 0, frame = 0;
+$('still').checked = wantsStill.matches; wantsStill.addEventListener('change', (e) => { $('still').checked = e.matches; settle(); });
+const now = () => MOVIES[movie].steps[step], still = () => $('still').checked, slow = () => ($('slower').checked ? 1.7 : 1), last = () => now().beats - 1;
+const draw = (moving) => { const on = moving && !still(); $('stage').style.setProperty('--slow', slow()); $('stage').className = `stage ${on ? 'move' : ''}`; $('stage').innerHTML = now().draw(beat, (k) => (on && k === beat ? 'new' : '')); };
+const words = () => { const m = MOVIES[movie]; $('problem').textContent = m.problem; $('say').textContent = now().say; $('why').textContent = now().why; $('place').textContent = `${step + 1} of ${m.steps.length}`;
+  $('dots').innerHTML = m.steps.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join(''); $('next').textContent = step === m.steps.length - 1 ? 'Your turn' : 'Next'; $('back').setAttribute('aria-disabled', step === 0); };
+const quiet = () => { clearTimeout(timer); cancelAnimationFrame(frame); };
+const label = () => { $('play').textContent = playing ? 'Pause' : 'Play'; };
+const settle = () => { quiet(); beat = last(); draw(false); };
+const stop = () => { playing = false; label(); };
+const turn = (then) => { const length = 3000 * slow(); let from = 0; const tick = (t) => { from ||= t; const k = Math.min(1, (t - from) / length); $('stage').innerHTML = model(3, k * k * (3 - 2 * k)); if (k < 1) frame = requestAnimationFrame(tick); else then(); }; frame = requestAnimationFrame(tick); };
+const run = () => { quiet(); if (still()) { beat = last(); draw(false); }
+  if (beat < last()) { timer = setTimeout(() => { beat += 1; if (now().turn) { turn(run); return; } draw(true); run(); }, (beat ? 900 : 500) * slow()); return; }
+  if (!playing) return;
+  if (step >= MOVIES[movie].steps.length - 1) { stop(); return; }                 // it ends; it never loops
+  timer = setTimeout(() => { step += 1; begin(); }, (step ? 2200 : 1200) * slow()); }; // time to read
+const begin = () => { beat = still() ? last() : 0; words(); draw(false); run(); };
+const open = (i) => { stop(); quiet(); movie = i; step = 0; beat = 0; words(); draw(false); $('script').innerHTML = MOVIES[i].steps.slice(1).map((s) => `<li>${s.say} ${s.why}</li>`).join(''); document.querySelectorAll('#tabs button').forEach((t, k) => t.setAttribute('aria-pressed', k === i)); };
+$('tabs').innerHTML = MOVIES.map((m) => `<button>${m.tab}</button>`).join('');
+document.querySelectorAll('#tabs button').forEach((t, i) => t.addEventListener('click', () => open(i)));
+$('next').onclick = () => { stop(); if (step < MOVIES[movie].steps.length - 1) { step += 1; begin(); } else { quiet(); $('say').textContent = 'Here the student’s own question opens.'; $('why').textContent = ''; } };
+$('back').onclick = () => { if (step === 0) return; stop(); step -= 1; words(); settle(); };
+$('again').onclick = () => { stop(); begin(); };
+$('play').onclick = () => { if (playing) { stop(); settle(); return; } playing = true; label(); if (beat >= last() && step >= MOVIES[movie].steps.length - 1) step = 0; else if (beat >= last()) step += 1; begin(); };
+$('still').onchange = () => { if (still()) { stop(); settle(); } };
+open(0);
+// For the pictures beside this page: #example,step opens there, finished.
+if (location.hash) { const [m, s] = location.hash.slice(1).split(',').map(Number); open(m); step = s; words(); settle(); }
+</script>
+</body>
+</html>

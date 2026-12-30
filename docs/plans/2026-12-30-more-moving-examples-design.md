@@ -1,6 +1,7 @@
 # More moving examples
 
 **Date:** 30 December 2026. **For:** the owner. **Status:** a design. Nothing is built.
+**See it move:** three short animations and a mock page for elimination and three planes, in `docs/handoffs/lanes/polish-fixes-question-screen/` (`more-moving-examples-…`). They are drawings, not the app.
 **Read from:** `77a0767025f4` (tree `89678273d9ab`), the launch line's tip. **Follows:** `2026-12-22-moving-mini-explanations-design.md`.
 
 You asked for examples that move, "showing the work done in the tool". Some do today: solving simple equations, and graphing lines, systems and inequalities. This page says which skills come next, and what a student would see.
@@ -199,7 +200,7 @@ Today's graphs would ignore both. **I recommend yes.** Without it, planes could 
 - **Systems with no answer or endless answers.** The example always has one answer, as today's graph examples do, so it never hints at the student's own case.
 - **My Math Path.** Its help comes from the server and does not change.
 - **Turning the switch on.** That is a separate yes.
-- **Not tried:** nothing here has been drawn or opened on a screen, and no first-load number exists yet. The word lines are drafts.
+- **Not tried:** only elimination and three planes have been drawn, and only as a mock. Nothing has run in the app, and no first-load number exists yet. The word lines are drafts.
 
 ## 6. Questions for the owner
 
