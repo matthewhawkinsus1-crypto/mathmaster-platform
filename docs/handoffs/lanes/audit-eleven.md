@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| The Places CI step moves job, and the "Hide" corner check, for the trial line (places lane at `455fa4cea731`; tests and CI only) | `7465da43ae5c…` | launch line `b838b7303` with its trial list 02 to 53 applied (tree `9316596a852a`, rebuilt here and matched) | `b380044beb85` (matches) | **TAKE.** By parsed YAML one step leaves `pass3-student-screens` (13 to 12) and is the last of `student-runtime-3` (12 to 13), unchanged; all 114 steps of the file are the same steps. The five test lines are the ones I read in round 134. Screens check here: 115 pass; corner rule removed, 1 red, exit 1. Ledger 0, lint 0. The minutes are the lane's reckoning, not checked (hundred-and-thirty-sixth round) |
 | PLANE-SPACE-12-PICTURE-IN-PIECES: the picture's name is one sentence, the words on each plane a list beside it (Plane Space lane at `be5c90bdda`) | `f20fa5e39375…` | patches 9, 10, 11 on `4be36a3b6949` (tree after 11 `493d82bfd38b`, matched here; 9 and 11 not audited by me) | `8ce44637a2ce` (matches) | **TAKE, with two notes.** Where how the planes meet is withheld, no piece says it: planted, red. The name made to say it: red. `aria-details` removed: red. The list hidden from everyone: the browser check stays green, only the test that reads the source goes red (note 1). A comment says the audit "heard" nine sentences; nobody has listened (note 2). Switched-off build identical to the tree after 11 (830 files). Ledger 0 over 9 to 12 from the base. Lint 0. No test name removed (hundred-and-thirty-fifth round) |
 | New student view, groups 5 to 9 (files 51 to 94), cut again on today's main (places lane at `d9c3cde2d7d2`) | every sha256 as the lane's README | main `7ee7fe4b1ead` | `0acc51a4ea33` after 94, and each tree as the README | **TAKE, every group** (69 audit eight's; 94 still waits for the owner's yes to its bytes, round 127). Against the cut I took, the only new lines are a check in file 53 that Home's "Hide" sits in the card's corner; with the rule removed it is red, so my note of round 130 is answered. Places' CI step is now the last of `student-runtime-3`, Grades' the last of `pass3-student-screens`; no step gone. Each group's ledger 0, lint 0, switched-off build identical to main (830 files). The 5 test names removed are the 5 of the cut I took, each replaced in place (hundred-and-thirty-fourth round) |
 | CI runs the new view's Screens check (CI repair lane at `2e52c8356`; the mend for my finding of round 132) | `a6cb243e91f5…` | launch line `af75ff2df5c7` | `725164a94294` (matches) | **TAKE.** One step added to `pass3-student-screens`; by parsed YAML nothing else in the workflow differs, no step gone or moved. The check, run here on that tree: 78 pass in 40 s, exit 0; with a row press broken in the program, exit 1. Step dropped, let to fail two ways, or left to the night: the test is red each time. No test name removed. Ledger 0, lint 0 (hundred-and-thirty-third round) |
@@ -8169,6 +8170,32 @@ on a school Chromebook does is not known to me.
 
 **Not checked:** patches 9 and 11; a screen reader; a real Chromebook; 390 wide; `planeSpaceLesson`; the
 emulator; a full suite.
+
+## Hundred-and-thirty-sixth round, 30 December: the Places step moves job, on the trial line
+
+Places lane at `455fa4cea731`,
+`slice-patches/for-the-trial-line/NEW-STUDENT-VIEW-PLACES-CI-JOB-AND-HIDE-CORNER.patch`, `7465da43ae5c…`.
+Base: the launch line at `b838b7303` with its own trial list, `slice-patches/launch-trial-other-side/` 02
+to 53, applied in order. I rebuilt that here: tree `9316596a852a`, as the lane states. After the patch:
+`b380044beb85`, as stated. I did not read the trial list's patches; they are only the base. Two files: the
+student browser-gates workflow and `newStudentViewScreens.mjs`. Ledger 0. Lint 0.
+
+- **The step move.** By parsed YAML: the Places step leaves `pass3-student-screens` (13 steps to 12) and is
+  the last step of `student-runtime-3` (12 to 13), the same step whole, with `if: !cancelled()`. The other
+  steps of both jobs keep their order; no limit or condition changes; taken as a bag, the file's 114 steps
+  before are its 114 steps after. `student-runtime-3` has no condition of its own and sets up a browser;
+  the Places check starts its own server.
+- **The corner check.** The same five lines I read in round 134. Run here on this tree: the Screens check,
+  115 pass, exit 0, 78 seconds. With the corner rule removed: 1 red, exit 1.
+- **Tests,** no outside network: the 19 platform test files that read this workflow, the pass-3 drivers or
+  the CI areas: 310 tests, 309 pass; the one red is `testsAffected`'s "over past pull requests…", no
+  pull-request history here.
+
+**TAKE.**
+
+**Not checked:** the minutes of either job (the lane's figures are from one run in its container, and it
+says so); the Places, Grades and Frame checks on this tree; the patch after 44 or 45, or with the CI
+repair lane's Q746 patch; the workflow on GitHub; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
