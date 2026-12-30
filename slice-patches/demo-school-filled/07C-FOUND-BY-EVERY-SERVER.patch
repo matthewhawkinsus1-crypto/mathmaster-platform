@@ -1,0 +1,97 @@
+diff --git a/tests/browser/teacherWorkflow/demoDistrictLessons.mjs b/tests/browser/teacherWorkflow/demoDistrictLessons.mjs
+index 88cf205d6d506b481f0e16de3bfb6e19748361d3..89313866d73b2fda9b584976a5c034a1e382820d 100644
+--- a/tests/browser/teacherWorkflow/demoDistrictLessons.mjs
++++ b/tests/browser/teacherWorkflow/demoDistrictLessons.mjs
+@@ -5,7 +5,7 @@
+  * lessons (demoOwnLessons.js), compiled as a teacher's publish
+  * compiles them (demoSchoolLessons.js). That takes seconds for this many, so
+  * the server does it once, not the page each time it opens: demoDistrictPlugin.mjs
+- * serves what demoDistrictData() returns as `virtual:demo-district`.
++ * puts what demoDistrictData() returns into demoDistrictPage.js.
+  *
+  * And the practice coverage index the "Path content coverage" screen reads: the
+  * bank that ships with the platform (functions/seeds/pathQuestionBank), counted
+diff --git a/tests/browser/teacherWorkflow/demoDistrictPage.js b/tests/browser/teacherWorkflow/demoDistrictPage.js
+index 013bb3da79e09aeaae877d3d7b9bb21b21305424..948bb326f50043542621800b5c3f756806a89d34 100644
+--- a/tests/browser/teacherWorkflow/demoDistrictPage.js
++++ b/tests/browser/teacherWorkflow/demoDistrictPage.js
+@@ -1,10 +1,13 @@
+ /*
+  * THE DEMO DISTRICT, IN THE PAGE (`&demo=1&as=administrator`): loaded by fakeFirestore.js only then. The lessons
+- * come compiled from the server (demoDistrictPlugin.mjs); demoDistrictSeed.js gives the classes their work.
++ * come compiled from the server, which puts them in place of the `null` below (demoDistrictPlugin.mjs);
++ * demoDistrictSeed.js gives the classes their work. Nothing here is named that only this harness's server can find:
++ * the app's own server reads every page under tests/ before it starts (work-view-browser-matrix.yml).
+  */
+-import district from 'virtual:demo-district';
+ import { addDemoDistrict } from './demoDistrictSeed.js';
+ 
++const district = null;
++
+ if (!district) throw new Error('This build has no demo district. Build it with DEMO_DISTRICT=1 (npm run demo:administrator -- --production).');
+ 
+ export const addAdministratorDistrict = ({ fixture, now, Timestamp }) => addDemoDistrict({ fixture, now, Timestamp, ...district });
+diff --git a/tests/browser/teacherWorkflow/demoDistrictPlugin.mjs b/tests/browser/teacherWorkflow/demoDistrictPlugin.mjs
+index 25582a582b3b051b73330c1b1ebc6f99cf437649..919667584c2dd8ef82cac1eccc0077bd1cd62d61 100644
+--- a/tests/browser/teacherWorkflow/demoDistrictPlugin.mjs
++++ b/tests/browser/teacherWorkflow/demoDistrictPlugin.mjs
+@@ -1,18 +1,21 @@
+-// The Vite plugin that serves the demo district's compiled lessons (demoDistrictLessons.mjs) as
+-// `virtual:demo-district`. Only demoDistrictPage.js asks for it, on the administrator's page, so nothing is
+-// compiled, and nothing of the compiler loaded, for any other page or for a server started without one. A
++// The Vite plugin that puts the demo district's compiled lessons (demoDistrictLessons.mjs) into
++// demoDistrictPage.js, in place of its `null`. Only the administrator's page and the whole school's load that file,
++// so nothing is compiled, and nothing of the compiler loaded, for any other page or for a server started without one. A
+ // production build takes in every import it finds, asked for or not, so there it is compiled only for
+ // `demo:administrator -- --production` (DEMO_DISTRICT=1): the harness's other builds are as they were.
+-const VIRTUAL = 'virtual:demo-district';
++import { fileURLToPath } from 'node:url';
++
++const PAGE = fileURLToPath(new URL('./demoDistrictPage.js', import.meta.url));
++const EMPTY = 'const district = null;';
+ let building = false;
+ export const demoDistrictPlugin = () => ({
+   name: 'mm-demo-district',
+   configResolved: (config) => { building = config.command === 'build'; },
+-  resolveId: (id) => (id === VIRTUAL ? `\0${VIRTUAL}` : null),
+-  load: async (id) => {
+-    if (id !== `\0${VIRTUAL}`) return null;
+-    if (building && process.env.DEMO_DISTRICT !== '1') return 'export default null;';
++  transform: async (code, id) => {
++    if (id.split('?')[0] !== PAGE || (building && process.env.DEMO_DISTRICT !== '1')) return null;
++    if (code.split(EMPTY).length !== 2) throw new Error('demoDistrictPage.js has no one place for the demo district.');
+     const { demoDistrictData } = await import('./demoDistrictLessons.mjs');
+-    return `export default JSON.parse(${JSON.stringify(JSON.stringify(await demoDistrictData()))});`;
++    const data = JSON.stringify(JSON.stringify(await demoDistrictData()));
++    return { code: code.replace(EMPTY, () => `const district = JSON.parse(${data});`), map: null };
+   },
+ });
+diff --git a/tests/platform/demoSchoolAdministrator.test.mjs b/tests/platform/demoSchoolAdministrator.test.mjs
+index e7612332ee83ca0afc4e230699e671c6caa4068f..297e540a772072a90cacd23b94ef9ee29eee7b13 100644
+--- a/tests/platform/demoSchoolAdministrator.test.mjs
++++ b/tests/platform/demoSchoolAdministrator.test.mjs
+@@ -72,7 +72,23 @@ test('only the administrator\'s address is the administrator\'s page', async ()
+   // An ordinary production build of the harness compiles none of the district.
+   const plugin = demoDistrictPlugin();
+   plugin.configResolved({ command: 'build' });
+-  assert.equal(await plugin.load(plugin.resolveId('virtual:demo-district')), 'export default null;');
++  const page = path.join(root, 'tests/browser/teacherWorkflow/demoDistrictPage.js');
++  const stored = fs.readFileSync(page, 'utf8');
++  assert.match(stored, /^const district = null;$/m);
++  assert.equal(await plugin.transform(stored, page), null);
++  // The harness's server puts the lessons there, and in no other file.
++  plugin.configResolved({ command: 'serve' });
++  assert.match((await plugin.transform(stored, page)).code, /^const district = JSON\.parse\(".{100000}/m);
++  assert.equal(await plugin.transform(stored, page.replace('demoDistrictPage', 'demoSchoolPage')), null);
++});
++
++// The app's own server (`npx vite`, as work-view-browser-matrix.yml starts it) reads every page under tests/ for what it
++// must prepare. One name only this harness's server knows stops that, and pages then reload while a check is opening them.
++test('the harness imports nothing that only its own server can find', () => {
++  const folder = path.join(root, 'tests/browser/teacherWorkflow');
++  const files = fs.readdirSync(folder).filter((name) => /\.(js|jsx|mjs)$/.test(name));
++  assert.ok(files.length > 100);
++  files.forEach((name) => assert.doesNotMatch(fs.readFileSync(path.join(folder, name), 'utf8'), /(?:from|import)\s*\(?\s*['"]virtual:/, name));
+ });
+ 
+ test('several schools and teachers, every class with a teacher, students and a bell time', () => {
