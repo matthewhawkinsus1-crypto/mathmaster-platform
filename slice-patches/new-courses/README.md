@@ -40,8 +40,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 28 | New courses: the switch ledger counted over the whole set, with the note above each proof | `96b8772ff2ad9834153c49c4d8d6d7a8c57d0330` | `e23dd5a43c11b5c8449f187f7c9c357815328cff` | `902580e13dcd428d59c6e80a832051d53666f332bdc5f976355ccd9180482570` |
 | 29 | New courses: what the printed worksheet loads for them is on the build's list | `e623f64480febe501abb76c0f97c5bf6296bafdb` | `2d0dab0c80c7c2d829e1d20c4a034c1223b83fce` | `cb243ebf3994dfbcae60cff64e23d0a678bcee2d5363691d861e6ac8eae7a3a5` |
 | 30 | Geometry: the diagram check waits for the printed sheet, which main now builds later | `506480a182d611bba0782e02a9b37744e0475354` | `f0bcf58f901a34cffec19f7e3873eef419cca483` | `697ddec86bc0bf6e4913a4dd405131f649a4c6d6208b35ed5b8d62ea24b40303` |
-| 31 | A sine or cosine graph to read: its highest and lowest values, midline, amplitude, period, and where it rises or falls | `856bed102bd35bc8e3c5c999193963d4a25708f5` | `cf3a05060f601edbcbbed973f1e43fc0e44e2f99` | `f04bd20a63039a6c9187cf570d9652dc2247881cf5b1a4e2f91e8cb72de05e51` |
-| 32 | New courses: the switch ledger counted over the whole set, with reading a wave | `2040248803f10d600f9c2ee315796e0ba79742ae` | `de73fdbbb0e2e0bac2176c594aa6cef152afe4bc` | `7b845bdc574fd37af114aa52883362d5bbfb2ca1d2973de3918347e9c00ed7d7` |
+| 31 | A sine or cosine graph to read: its highest and lowest values, midline, amplitude, period, and where it rises or falls | `a3bece137a65ce66776a7758ee66936d78723201` | `c7be21c62d4d384abc0bb5f70116c2331af29f7c` | `f7251583079371535a798def32fd9f8239dc77a0f74b052d35fa3bbddb3cc654` |
+| 32 | New courses: the switch ledger counted over the whole set, with reading a wave | `4a1d035bd7cc225ce2ad9cb357373aa754315041` | `5d2f44e3399e6f905c82653e61772e64b88e0a22` | `59ad956405a0ac4e63a9888f2b461cc8484d2eed466045fb4ecbca461fc804d7` |
 
 ## What is not as the audits read it
 
@@ -70,9 +70,9 @@ Everything not named here is the audited code, moved.
 | Patches 31 and 32: switch ledger | exit 0 for 31 against 30, and over the whole set with 32 |
 | Patch 31: planted faults | 18 of 18 red |
 | Patch 31: browser | `waveReading.mjs` passes at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 43 questions, student 41 pages, answer key 40, teacher copy 40, nothing cut off |
-| Tool tests (`tests/tools`), patch 32 | still running |
-| Full platform suite, patch 32 | still running |
-| CI job `polish-screens`, patch 32 | not run yet |
+| Tool tests (`tests/tools`), patch 32 | 2,165 pass, none fail |
+| Full platform suite, patch 32 | 25,788 tests: 25,783 pass, 2 skipped, 3 fail. One is the base's own `recordsWithoutDistrict.test.mjs`. Two were 31's own: the new driver did not name the server it needs (`newCoursesBrowserCi.test.mjs`), and the new grid file was not on the contrast list (`forcedColorsStylesheet.test.mjs`). Both are mended in these files, in one test and one comment; the 377 tests near them pass. The whole suite was not run again after that |
+| CI job `polish-screens`, patch 32 | running |
 | Switches off, built, after each of 1 to 25, and after 27 and 29 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
 | Switches on, built | student Home 651.3 KB (limit 693.0), teacher Home 774.6 KB (limit 809.3) |
 | Switch ledger | exit 0 for each patch against the one below, over 1 to 26, and over the whole set |

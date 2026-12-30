@@ -1,6 +1,6 @@
-From aa94dc496354f4e00dd8ce2768d19c7a193e21a9 Mon Sep 17 00:00:00 2001
+From d5f705483a10eb944408ac391b961bc6d7d69611 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 19:44:30 +0000
+Date: Wed, 30 Dec 2026 20:39:10 +0000
 Subject: [PATCH] Reading a wave says what is still missing, behind both
  switches
 

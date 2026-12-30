@@ -12,16 +12,16 @@
 | 1 | The Geometry and Precalculus tools say what is still missing, behind both switches | `f5c2f273eb92ed807a3d495fe63375a8ae42d4fc` | `14f8096ff9bbe89bdc7994ee18fb8605e1c39247` | `ae532430e5c7ee583af01612c3c8924c0f5fc547bcf36e77dfd62c96bb0f2781` |
 | 2 | The two sets together: the switch ledger counted over both | `e1f3132422904493631364e10143c301f11bd81d` | `bf1405700a612c3e1f07b03a2b9e2cc6dbd5dccd` | `a2c5162cffdfb51ecb2c279ca5c64cb44730f08d9a60becaf33df5db89495bcd` |
 
-**With 31 and 32 of the course set** (reading a drawn wave), do step 1 with all 32, which gives the tree `ae42c613fc9f2b4f04a63074e909158f61ba1202`, and then the four patches in [`with-read-a-wave/`](with-read-a-wave/) in place of the two above. The third is the new rule: an empty box, or one that does not hold a number, is not finished. A rising or falling stretch has two boxes and is named once.
+**With 31 and 32 of the course set** (reading a drawn wave), do step 1 with all 32, which gives the tree `fd21c2d10da83b2a95db71ee9f9250f45140b6d2`, and then the four patches in [`with-read-a-wave/`](with-read-a-wave/) in place of the two above. The third is the new rule: an empty box, or one that does not hold a number, is not finished. A rising or falling stretch has two boxes and is named once.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
-| 1 | The Geometry and Precalculus tools say what is still missing, behind both switches | `ad6a6ca14bcbb2368edb522ab04115c24a690aad` | `547a577c59e39468187ca6da9db3443acbbbf798` | `1ac697e22ad1268b927e036f0a73a54a226d1d26ac148e51be640e9ddf7dbc97` |
-| 2 | The two sets together: the switch ledger counted over both | `9135637d7f09142bb23a259132dd4f842d3e8abb` | `51f1f82e2f944aeef6ce69b6d2e4d59dba53367a` | `5923d50794e96648d03a0861cd84408dd6559cfa3a852d891c809635a4ffaa47` |
-| 3 | Reading a wave says what is still missing, behind both switches | `aa94dc496354f4e00dd8ce2768d19c7a193e21a9` | `5c8669f30a53ec179ae698dec837ac272a471196` | `907e6bbe93471a0fcc9dda154ba70ce69d0630c3d44eff859eed1b749536cb58` |
-| 4 | The two sets together: the switch ledger with reading a wave | `4ebf364260b2b7b19b4967565509a1b19f9c2097` | `372b888095eef70bc82caeba503ea6ae5d16c182` | `98274b8005be5cf2f1ca5994daabda0f32bc2297f41b8f4206b28890b65cc464` |
+| 1 | The Geometry and Precalculus tools say what is still missing, behind both switches | `206b8aea4b15798145c7e6efed7d1da2f65cf441` | `b2184c4ab4b0af675fd2dbdb6e9e62d1bc8b02d1` | `2a9c3337f8f7537f94de59077fb647a59508bd5495ccb133b3b422b66db324ff` |
+| 2 | The two sets together: the switch ledger counted over both | `a941d06493572006142acd5c46941cad67a91113` | `c1d0535777fdd7d1fba34508d0fa07760861a537` | `adbb1e6d66280d9e587edfffb7021a57e6e9e181c1b3989675bb362150a95017` |
+| 3 | Reading a wave says what is still missing, behind both switches | `d5f705483a10eb944408ac391b961bc6d7d69611` | `ce22e14e5a724327b1119c374e2f9d626e208a80` | `35609e41d2e0a470b2623d333a9dc96d21b1a7c3c82b77185aa47d0b78ffcad4` |
+| 4 | The two sets together: the switch ledger with reading a wave | `8a5ad1f7e01bb91585ced6c7c2a01fe7ac30aa6f` | `055cc402e7004bdba82359ad6725173ba84f4321` | `5f5e96df2afc8a869db9e6e05a527446b1de3af9da8e3b2304d7cdd656cc78fe` |
 
-Its checks: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser: not run yet. The full suite was not run on this tree.
+Its checks: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser: running. The full suite was not run on this tree.
 
 The Unit Circle has no rule: a turned side is there or it is not, and how many marks a question wants is part of its answer. A proof's "lines it uses" are never called missing, because a given uses none.
 

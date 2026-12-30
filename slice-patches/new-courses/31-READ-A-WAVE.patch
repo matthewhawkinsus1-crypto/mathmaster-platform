@@ -1,6 +1,6 @@
-From 856bed102bd35bc8e3c5c999193963d4a25708f5 Mon Sep 17 00:00:00 2001
+From a3bece137a65ce66776a7758ee66936d78723201 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 19:40:57 +0000
+Date: Wed, 30 Dec 2026 20:36:33 +0000
 Subject: [PATCH] A sine or cosine graph to read: its highest and lowest
  values, midline, amplitude, period, and where it rises or falls
 
@@ -45,11 +45,12 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  tests/browser/waveReading.mjs                 | 174 ++++++++++++++++
  .../fixtures/capturedWaveReading.json         |  39 ++++
  tests/platform/fixtures/toolDraftScenes.mjs   |   4 +-
+ .../platform/forcedColorsStylesheet.test.mjs  |   3 +-
  tests/platform/newCourseWorksheet.test.mjs    |  24 ++-
  tests/platform/newCoursesBrowserCi.test.mjs   |   3 +
  tests/platform/siteClaimsNoTracking.test.mjs  |   2 +
  tests/platform/waveReading.test.mjs           | 193 ++++++++++++++++++
- 43 files changed, 1071 insertions(+), 71 deletions(-)
+ 44 files changed, 1073 insertions(+), 72 deletions(-)
  create mode 100644 docs/plans/new-courses/teacher-import/Reading_a_Wave.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
  create mode 100644 docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
@@ -1275,16 +1276,16 @@ index 2972d6c72ce7a8a7c46438094efdff858fa96667..50a1c8b075967eb558a69c4ad90304d2
 +};
 diff --git a/tests/browser/waveReading.mjs b/tests/browser/waveReading.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..98cc30241be9f7c00c135ce086651f9dd7f02fa7
+index 0000000000000000000000000000000000000000..1f5b7aada5bae0744138d4d3bb3100b9a9bab453
 --- /dev/null
 +++ b/tests/browser/waveReading.mjs
 @@ -0,0 +1,174 @@
 +/*
 + * READING A DRAWN WAVE, IN A REAL BROWSER, WITH THE SWITCH ON (waveGraph's describeWave,
 + * docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece F). Real Chromium at 1366x768,
-+ * 390x844 and 320x640, each question mounted through QuestionEngine on the dev server of
-+ * waveGraph.mjs:
++ * 390x844 and 320x640, each question mounted through QuestionEngine.
 + *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
 + *   node tests/browser/waveReading.mjs            (SHOTS=<folder> to write the pictures)
 + *
 + * The wave drawn is compared with Math.sin at places read off the screen; answers are typed
@@ -1520,6 +1521,27 @@ index 0b1c182e3c4b22ba703a172325cfde09b531a6f8..57deeee8075a683fea0eb71acc75e64d
  ].map((question) => Object.freeze(question)));
  
  /*
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 5e6d246f2a9734ba5155f31632e76f75cc3c7ecb..2b828d3067e5d6fc1aac116e9760be64f1536ee5 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -441,7 +441,7 @@ const NOT_A_BOARD = {
+   'src/components/liveChallenge/LineGridLayer.jsx': 'the grid under Graph the Line\'s planes, drawn inside their boards',
+   'src/tools/systemsWorkspace/InequalityBuildPanels.jsx': 'the Systems Workspace\'s marks, drawn inside the shared plane',
+   'src/tools/pieceGraph/PieceGraph.jsx': 'the grid a piecewise graph is drawn on, with its own edges and numbers: one of the other drawings (DRAWINGS, below)',
+-  'src/tools/waveGraph/WaveGraph.jsx': 'the grid a wave is drawn on, marked in π: one of the other drawings (DRAWINGS, below)',
++  'src/tools/waveGraph/WaveLines.jsx': 'the grid a wave is drawn on, marked in π, inside the drawings of WaveGraph.jsx and DescribeWave.jsx (DRAWINGS, below)',
+   'src/tools/unitCircle/UnitCircle.jsx': 'the unit circle and its axes, not a coordinate plane: one of the other drawings (DRAWINGS, below)',
+   'src/components/liveChallenge/InequalityNumberLine.jsx': 'a number line, not a plane: one of the other drawings (DRAWINGS, below)',
+   'src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx': 'three planes in a 3D model, not a coordinate plane: one of the other drawings (DRAWINGS, below)',
+@@ -488,6 +488,7 @@ const DRAWINGS = [
+   ['src/tools/unitCircle/UnitCircle.jsx', 'svg', 'data-unit-circle=""', ''],
+   ['src/tools/pieceGraph/PieceGraph.jsx', 'svg', 'data-piece-grid=""', ''],
+   ['src/tools/waveGraph/WaveGraph.jsx', 'svg', 'data-wave-grid=""', ''],
++  ['src/tools/waveGraph/DescribeWave.jsx', 'svg', 'data-wave-grid=""', ''],
+   ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
+   ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
+   ['src/components/student/DataDisplay.jsx', 'svg', 'viewBox={`0 0 ${room.width} ${height}`}', ''],
 diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
 index 9470207dcd7cc6c6317ad53fb4f160fe48c307c3..4c5ffb9deda9997155bedd0ac5887193636cd28b 100644
 --- a/tests/platform/newCourseWorksheet.test.mjs
