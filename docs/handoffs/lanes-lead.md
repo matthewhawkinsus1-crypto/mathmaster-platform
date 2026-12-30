@@ -159,6 +159,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:05 UTC, 30 December 2026: track 8: piece 2 (the Class grid on a phone) and its workflow step are cut; NOT READY (audit and suite owed)
+
+- All on `claude/lane-t08-teacher-phone` at `597c14ee5f04`, `slice-patches/t08-teacher-phone/`, base `ad2e1ba374aa`. 01 unchanged: sha256 `a40cbcd213c7`, tree `db5e19e5c704`.
+- `02-CLASS-GRID.patch`, after 01: sha256 `0139f673ee3e`, tree `152728a4d7af`. On a phone the class is listed for one lesson at a time, with arrows, a list to jump, and "Open this lesson". Off: the whole build is the base's byte for byte. On: the grid at 601, 768 and 1366 wide is the same to the pixel; browser check 27 of 27 on the sealed rig, up to 200% text; piece 1's check still 37 of 37; 6 breaks, 6 red; ledger 0; lint 0.
+- **PH4 for the owner now has a real picture:** `slice-patches/t08-teacher-phone/pictures/class-grid-before-after.jpg`. **And new words he must approve with it (PH4a):** "May the phone's Class grid say 'Lesson 2 of 37' and 'Open this lesson', with its arrows read aloud as 'Newer lesson' and 'Older lesson'?" I recommend yes.
+- `WORKFLOW-TEACHER-PHONE-CHECK.patch`, for you to place, after 01: sha256 `86f91e8cff32`, tree `9582aba007c4`, one workflow file; 87 of 87 CI tests pass on it; the job itself has not run with it yet. Lanes B and C will add checks: there will be ONE last workflow file for all of them when the pieces are done, replacing this one; say if you would sooner have one a piece.
+
 ## 16:04 UTC, 30 December 2026: CORRECTION: the hints' shared rebuild script is NOT to be trusted yet; Algebra I hints are TAKE WITH CHANGES, four
 
 - **`slice-patches/lane-t15-hints/rebuild.mjs`: do not use it yet.** In my 15:5x entry I passed on that it stops on anything but hints and versions and that five planted faults all stopped it. Its auditor planted five of its own and it caught ONE; the worst, extra code written into a `src/` file, was given a ledger box as "release identity". The lane mends it first, with a failing test for each plant, and its auditor reads it before any hints lane uses it again. "Ledger 0 after the rebuild script" in the SAT and Algebra I reports is to be run again with the mended script.
