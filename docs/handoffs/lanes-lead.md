@@ -174,6 +174,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:16 UTC: the red on `ae1bfe9d3e2f` CONFIRMED on the bare base; track 3's fifth step so far
+
+The finisher ran `gradesIndexExemptions.test.mjs` alone on the bare `ae1bfe9d3e2f`: 25 tests, 10 pass, **15 fail**. Its whole suite on `88ea35479521` shows the same 15 by name and nothing else red so far (12,447 passed, a little under half way). Track 3 touches neither that test, nor `teachingSettingsProposalRun.js`, nor `firestore.indexes.json`. **A caution for you with the proposed one-line cure of 20:16:** that test holds which fields of grades stay indexed, so the red may be more than a list out of date; 53g's lane should say whether the new query needs an index before its name is only added to the list.
+
+**Done on the end `88ea35479521`:** tests/tools 2,211 of 2,211; lint 0; Gate Rider off, 748 files byte for byte the same; first load, sign-in / student Home / teacher Home: 133,820 / 628,921 / 756,567 against the base's 133,820 / 629,041 / 758,593: **0 / -120 / -2,026**. Student-side jobs on that exact tree: row 30's lane from about 20:20, row 39's from about 21:00. Also: tests/tools on track 10's 1 to 5 (`8b70ba2daaa6`), with the outside-connections guard CI loads: 2,174 of 2,174.
+
 ## 30 December 2026, 20:15 UTC: track 8 lane C's plan and two faults teachers can meet today; Algebra II's suite green
 
 **Track 8, lane C** (`claude/lane-t08c-teacher-phone-live` at `fde7a070a256`, page `docs/handoffs/lanes/t08c-teacher-phone-live.md`): base your line's `afc3f8d442e6` plus lane A's 01 to 05 (tree `da09958ff70c`). Nothing cut or READY. Order: Files, Live room, Class page, Attendance and Conduct, Live Challenge, TEAMS with a linked class, Setup, Families; all reflow only, except the Live room; all switched off.
