@@ -159,6 +159,23 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:37 UTC: track 6: B cut again, D split into D1 and D2 on the auditor's word
+
+`claude/lane-t06-district-calendar` at `1c3efcb3917f`, `slice-patches/t06-district-calendar/` (README: order, full hashes, trees). NONE READY: the whole unit suite is running on the last tree; the auditor's last word is owed on B, D1, D2.
+
+| Piece | Sum | State |
+| --- | --- | --- |
+| A, closed days by district | `3c295d7604f4` (over the trial `6a3a452ae957`) | unchanged; the auditor owes only its own whole suite and the rig |
+| B, the calendar store | `dda44f386490` (replaces `b272307df6de`) | every school year is now kept, so next year's calendar never moves old work's dates; five smaller points cured |
+| D1, the course list in the menus | `2340a7bacf1d` (over the trial `cc845664fde2`) | does not wait for the integrator; until D2 lands the server still takes a course the list leaves off |
+| D2, the server refuses such a course | `3920ba8cce09` | changes `functions/accountsFunctions.js` (saveClass): WAITS for the integrator's word on that file |
+| Rules-only file, NOT APPLIED | `7495942455bb` | whole rules suite 625 of 625; to be replaced by the tightened cut I ordered |
+| Workflow file | `6f1a8a1fdb0d` | audit: TAKE, with B |
+
+Withdrawn: the old D (`790cec182f5d`, `2b7c090fc55b`). Holds, by the lane: site byte for byte the base's after each piece, first load 0 / 0 / 0, lint 0, ledger 0, emulator suite 15 of 15. Not run: whole unit suite to its end, the planner's other emulator suites, browser jobs, the sealed rig.
+
+Next at the lane: the administrator's screen for closed days and courses (part of C), behind the same switch, beside the trial's patch 11; what it shows waits for the owner's CAL answers.
+
 ## 30 December 2026, 16:36 UTC: track 13 (moving examples for the rest of the questions): the form patch 01 cut again; the player patch works; two points for the integrator
 
 `claude/lane-polish-fixes-question-screen`. NOT READY.
