@@ -1,0 +1,1650 @@
+diff --git a/docs/handoffs/lanes/tool-sample-never-graded.md b/docs/handoffs/lanes/tool-sample-never-graded.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6cd398007b2b7676bb406c8543a2598ccb1f354f
+--- /dev/null
++++ b/docs/handoffs/lanes/tool-sample-never-graded.md
+@@ -0,0 +1,216 @@
++# Lane: a tool's own example is never a student's question (TOOL-SAMPLE-NEVER-GRADED)
++
++Branch `claude/lane-tool-sample-never-graded`, from main `d542afea7`, main merged in at `3c11bfcef`. Nothing here is deployed. No stored data was read or changed.
++
++## The fault
++
++Many tools carry a built-in example, so a demonstration can open with nothing written for it. When a question's numbers were missing, or sat under a name the platform does not read (`coeffs` for `coefficients`), the tool opened on that example. The shared grader, the same code on the device and the server, marked the student against it. Nobody was told.
++
++Reproduced on unmodified main through the real import, Pre-Flight, the rendered tools and the server grader. Of the 93 student actions, given none of their data:
++
++- 19 are refused at import and 50 are blocked by Pre-Flight.
++- 24 are accepted. **17 of those show and mark the tool's example.** Each screen is byte for byte the example's. The other 7 have no example.
++- For 15 of the 17, an answer the grader accepts on the author's question is marked wrong. `findInverse` still marks it right, because its answer is the input itself. For `solveInequalitySystem` the point tried fits both systems, so a wrong mark was not shown.
++
++The device and the server always use the same example. The full table is at the end.
++
++## What was built
++
++| | What | When |
++| --- | --- | --- |
++| (a) | Import, Pre-Flight and the Path bank refuse a question whose tool or graph would use a number of its own: "This question has no numbers for the tool to use: `coefficients` is missing." A field nothing reads is named in a warning. | Always on |
++| (a) | A teacher's preview says "Example only" above the example. | Always on |
++| (b) | The student reads "This question is not ready. Tell your teacher." The tool is not mounted, so nothing can be drafted, sent or counted. | `refuseToolSamples` on |
++| (c) | The server gives no verdict, reason `tool-data-missing`. A submission is held for review with no score, whatever form its answer has; a deadline closes it unmarked; section Recovery takes no mark from it. | `refuseToolSamples` on |
++
++The switch is `refuseToolSamples` in the stored document `settings/serverGrading`. It is absent, so it is off. Only the root administrator can write it.
++
++**Decisions**
++
++- **A gap is an error, on every action.** A gap is a place where the tool would use a number of its own, or draw a picture with none (a sign chart whose factors are bare numbers had no critical points).
++- **An unknown extra field is a warning, on every action.** Alone it changes nothing a student sees, and lessons carry notes and tags. When it holds the missing numbers, the gap beside it is the error, and the message names both.
++- **A number that is written and cannot be read is a gap, agreed value or not.** `a: "1/2"` was read as "left out", so the line had slope 1; `[1, "1/2"]` was drawn as (x). The same for `"abc"`, a typeset minus, a blank, and the `null` import stored for one. Every number of every complete question is tested this way. `"0.5"` is read. The Matrix Lab and synthetic division read `"1/2"` themselves, so they keep it. Axis windows and slider limits are not checked: no answer is marked by them.
++- **A family no engine knows is a gap.** `absoluteValue` or `parabola` on a graph question, or in a drawn picture, drew nothing, and the right vertex was marked wrong. A Transformations target with such a type was marked as the question's own family.
++- **A matrix written as a bare grid is a gap.** `[[2, 1, 7], [1, -1, 2]]` was accepted and read by nothing, so the student got the tool's own system. Named entries, or three `rows` of four, are read.
++- **A convention is not a gap.** `{ type: 'quadratic' }` is y = x² by agreement: a = 1, h = 0, k = 0. A misspelt `h` there is warned about, not refused.
++- **A family, a base, a relation and a sequence's kind have no convention.** Left out, the engines put in a line (or a parabola, in the Transformations Lab), base 2, >= and arithmetic. Each is a gap, on the graph questions and in drawn pictures too. `type: 'geometric'` in a sequence is read by nothing, so it is a gap as well.
++- **Half an inequality is a gap.** A missing `m`, `b`, `A`, `B` or `C` was read as 0, a region nobody wrote. So is a test point with one coordinate, a zero with no `root`, and a graph card with no graph, which was drawn as y = x.
++- **A number under a name the engine does not read is a gap**, when the agreed 1 or 0 would stand in for it: a line with `slope` where the engine takes `a`, or a parabola written as ax² + bx + c where it takes h and k.
++- **A parabola with no `orientation` is not a gap.** h, k and p alone mean x² = 4py, which opens up or down, and authors write it so. The count lists it to look at. An open interval end and a product of two matrices are treated the same way.
++- **An input the tool picks inside the author's own mathematics is not a gap**, such as the x of a composition. It is shown on screen.
++- **The switch ships off.** No committed lesson has a gap, so there is no case from them for shipping it on. The owner's count of stored lessons decides.
++
++## The table of fields
++
++[docs/architecture/TOOL_QUESTION_FIELDS.md](../../architecture/TOOL_QUESTION_FIELDS.md) has 667 rows over 29 sections: the 27 tools, the four graph questions together, and a drawn picture. Each row is a field a tool asks for and may not find, the value it uses then, and what the platform does.
++
++It was recorded, not remembered. The real tools, graders and solution reviews ran on complete questions with each field taken out in turn, and every field asked for and absent was written down. `toolQuestionFields.test.mjs` records them again and fails on a field with no row. It also tests the rows: what each "Refused" says, both ways, and that each "its own import check asks for it" is true.
++
++| Decision | Rows |
++| --- | --- |
++| Refused | 144 |
++| Refused in the case the row names | 53 |
++| Agreed meaning, or a part that is or is not asked for | 149 |
++| Another name for a field with its own row | 60 |
++| No default; its own import check, the grader or Pre-Flight stops it | 71 |
++| The tool's pick inside the author's numbers, or worked out from them | 21 |
++| Labels, windows, optional parts, ids and words | 169 |
++
++What it cannot see: a field asked for only after a student does something, unless a render scene starts there, and a default inside a list of bare numbers. An empty place in such a list is refused separately.
++
++## The count
++
++`node scripts/report-tool-data-gaps.mjs --project <id> --confirm-project <id>` is for the owner's terminal only. It reads two collections by field mask, writes nothing and prints counts by district, with no name, id or question. It has not been run on any real project. It goes to the owner as its own patch, ahead of the fix.
++
++It prints four counts, each by itself:
++
++| Count | Meaning |
++| --- | --- |
++| WRONG: the tool does not get the question's numbers | This fault. |
++| WRONG: a number line drawn over the author's numbers | `chooseNumberLine`: `src/problemGenerator.js` draws a target and choices for each student over the author's own. The screen and the mark both use the drawn target, so the student is asked and marked on a question the author did not write. Not fixed here. |
++| LOOK AT: one number left out | The tool uses the agreed value (h = 0). Usually meant. If the author misnamed it, a right answer is marked wrong: shown for a composed function and for a radical's index and power. |
++| CANNOT TELL: a line with slope 1 or intercept 0 | Import writes those for a number left out, so an honest y = 2x is counted too. An upper bound. |
++
++It cannot count a line whose author wrote `h` (import dropped it, and stored nothing or `h: 0`), nor a function whose family was left out where import stored it as a line. A question under WRONG is not listed under LOOK AT as well.
++
++Committed files: 484 JSON files with 534 stored tool questions, and 68 lessons compiled to 1,829 questions. **No lesson would show a tool's example.** Every place the scan flagged is a template whose numbers arrive when a version is built, a board stored without its `mode`, or a test fixture. Three files do not compile, for other reasons: one needs a tool that is switched off, and two are test fixtures without a title. The authoring checks add 18 "has no effect" warnings to committed lessons and refuse none. The count's own reading of 64 compiled lessons (1,795 questions) finds 0, 0 and 10 for its first three; the ten are eight matrix questions without an `operation` and two intervals without `maxClosed`.
++
++## What a repair would be (listed, not done)
++
++The owner has ruled against rescoring without his choice. For each question the count finds:
++
++1. Put the numbers under the name the tool reads, or add them, through the ordinary question repair. The refusal message names the field.
++2. List the attempts already marked on that question. Every one was marked against the example, the right marks included.
++3. The owner chooses, per question: leave the marks, exclude the question, or regrade.
++
++## Limits
++
++- **With the switch on, an unready question stays unanswered.** It can count as a zero when the assignment closes, until the teacher fixes or excludes it. The student's message does not promise otherwise.
++- **The reason does not reach the teacher's screens.** A held submission's reason is on the student's device and in the checkpoint; the teacher sees the problem in Pre-Flight and in the preview.
++- **A stored lesson is not re-checked** until someone opens it in Pre-Flight or repairs it. The count finds them.
++- With the switch off, a student opening a question with a gap waits for one settings read, up to 4 seconds. Then, or if the setting cannot be read, the screen opens as before. The server reads it for itself.
++- The Response Inspector's replay and the preview of a recovered draft still show the old verdict. Neither writes a grade.
++- A misspelt name inside a list, such as one card's `label`, is not named in the warning. No tool shows its own example for one.
++- My Math Path has no such example: it does not issue a question whose data is missing (tested for every Path tool).
++- With the switch off, each section Recovery action reads one more settings document.
++
++## Found beside it (raise only)
++
++- **A linear function's `h` is lost at import.** `{ family: 'linear', a: 2, h: 3, k: 5 }` becomes y = 2x + 5, not 2(x − 3) + 5, without a word. Seen in `constructGraph`, `findXIntercepts`, `findInverse`, `composeFunctions`, `writeGraphStory` and `investigateFunction`; `analyzeTransformations` and `operateOnFunctions` keep it. The cause is `authoringIntentV5Core.js:344`. The 11 such functions in the import lessons and `docs/` all use `analyzeTransformations`, so none is affected. It is the next patch, IMPORT-KEEPS-EVERY-NUMBER.
++- **`solveLiteral` loses its key and its formula at import.** An author's `answer` is stored where neither grader looks, so every answer is marked wrong. Its own patch, SOLVELITERAL-KEEPS-ITS-KEY, with a read-only count for the owner. No committed lesson uses the action.
++- **`chooseNumberLine` draws over its author's numbers** (see The count). Its own patch, NUMBER-LINE-USES-THE-AUTHORS-TARGET. No committed lesson uses the action.
++- **With no family written, import stores a line.** `findVertex` with `{ a: 2, h: 2, k: -8 }` becomes y = 2x − 8, without a word. The stored question then has a family, so neither the refusal nor the count can see it. Same cause and same patch as the linear `h`. Until that patch, "a family has no convention" holds for what is stored, and at import only for the tools that keep the function as written.
++
++## Polish notes
++
++- A graph window given to the analysis actions (`findVertex` and the like) has no effect. The author is now told.
++
++## Verify
++
++```
++node --test tests/platform/toolQuestionFields.test.mjs tests/platform/toolSampleNeverGraded.test.mjs tests/platform/toolDataMustHave.test.mjs tests/platform/toolDataCount.test.mjs
++npm run test:challenge-finish      # includes tests/integration/toolDataGapsReport.test.mjs, in the emulator
++npm run ledger:switches
++```
++
++The gate numbers go to the reviewer with the patch, so the commit they were run on is the commit reviewed.
++
++## The 93 actions
++
++"None" is the question without any of the fields in the second column. "Misspelt" has them all under other names. "Partial" counts the versions with one field, or one number inside a field, missing or misspelt. The last two columns are after this patch; a partial version still accepted leaves the tool no number of its own to use.
++
++| Action | Needs | None, on main | Misspelt, on main | Partial accepted, on main | Student's screen and server, on main | None, now | Partial accepted, now |
++| --- | --- | --- | --- | --- | --- | --- | --- |
++| solveEquation | equation | **accepted** | **accepted** | one field only | no sample; server: no-readable-equation | **accepted** | – |
++| solveStepByStep | equation | **accepted** | **accepted** | one field only | no sample; server: no-readable-equation | **accepted** | – |
++| fractionAnswer | answer | **accepted** | **accepted** | one field only | random drill by design; device-graded | **accepted** | – |
++| chooseNumberLine | choices, answer | Pre-Flight blocks | Pre-Flight blocks | 2 of 4 | never reached | Pre-Flight blocks | 2 of 4 |
++| constructInterval | intervals | Pre-Flight blocks | Pre-Flight blocks | 1 of 4 | never reached | Pre-Flight blocks | 1 of 4 |
++| writeInterval | intervals | Pre-Flight blocks | Pre-Flight blocks | 1 of 4 | never reached | Pre-Flight blocks | 1 of 4 |
++| readGraph | graph, responses | import refuses | import refuses | 12 of 17 | never reached | import refuses | 12 of 17 |
++| constructGraph | function | Pre-Flight blocks | Pre-Flight blocks | 8 of 8 | never reached | Pre-Flight blocks | 8 of 8 |
++| investigateFunction | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 2 of 8 |
++| analyzeDomain | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| analyzeRange | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| analyzeIncreasing | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| analyzeDecreasing | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| analyzeConstant | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| analyzePositive | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| analyzeNegative | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| findVertex | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| findXIntercepts | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| findYIntercept | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| findMaximum | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| findMinimum | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
++| solveLiteral | equation, solveFor, answer | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 4 of 6 |
++| solveSystem | equations | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
++| graphSystem | system | Pre-Flight blocks | Pre-Flight blocks | 0 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
++| solveInequalitySystem | inequalities, testPoint | **accepted** | **accepted** | 11 of 11 | the tool's example; the author's right answer: not shown wrong: the point tried fits both | Pre-Flight blocks | 8 of 11 |
++| rowReduce | matrix | **accepted** | **accepted** | 12 of 12 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 12 |
++| completeTable | table | Pre-Flight blocks | Pre-Flight blocks | 0 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
++| stateOrderedPair | answer | **accepted** | **accepted** | one field only | no sample; server: no-answer-key | **accepted** | – |
++| multipleResponses | responses | Pre-Flight blocks | Pre-Flight blocks | 2 of 3 | never reached | Pre-Flight blocks | 2 of 3 |
++| identifyQuantities | quantities, correctIndependentId, correctDependentId | import refuses | import refuses | 2 of 9 | never reached | import refuses | 2 of 9 |
++| configureAxes | quantities, correctIndependentId, correctDependentId | import refuses | import refuses | 2 of 9 | never reached | import refuses | 2 of 9 |
++| writeEquation | correctEquation | **accepted** | **accepted** | one field only | that part is not asked | **accepted** | – |
++| classifyContinuity | relationshipType | **accepted** | **accepted** | one field only | that part is not asked | **accepted** | – |
++| matchGraphsToStories | scenarios, graphs, correctMatches | import refuses | import refuses | 2 of 15 | never reached | import refuses | 2 of 15 |
++| compareGraphs | graphs, fields | import refuses | import refuses | 5 of 10 | never reached | import refuses | 5 of 10 |
++| writeGraphStory | function | Pre-Flight blocks | Pre-Flight blocks | 6 of 6 | never reached | Pre-Flight blocks | 6 of 6 |
++| interpretPointInContext | point | **accepted** | **accepted** | one field only | point read from the author's graph and wording | **accepted** | – |
++| buildMapping | pairs | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
++| plotRelation | pairs | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
++| classifyFunction | pairs | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
++| analyzeSequence | sequence.first, sequence.difference, targetN | **accepted** | **accepted** | 6 of 6 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 2 of 6 |
++| findSequenceTerm | sequence.first, sequence.difference, targetN | **accepted** | **accepted** | 6 of 6 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 6 |
++| findMissingTerm | sequence.first, sequence.difference, missingIndex | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
++| writeRecursive | sequence.first, sequence.difference | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
++| writeExplicit | sequence.first, sequence.difference | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
++| compareSequences | left.first, left.difference, right.first, right.ratio, compareN | Pre-Flight blocks | Pre-Flight blocks | 8 of 10 | never reached | Pre-Flight blocks | 0 of 10 |
++| partialSum | sequence.first, sequence.difference, sumN | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
++| buildSequenceTable | sequence.first, sequence.difference | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
++| plotSequence | sequence.first, sequence.difference | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
++| connectRepresentations | sets, targetId | Pre-Flight blocks | Pre-Flight blocks | 6 of 9 | never reached | Pre-Flight blocks | 6 of 9 |
++| findRepresentationMismatch | sets, targetId, mixedSet | Pre-Flight blocks | Pre-Flight blocks | 4 of 17 | never reached | Pre-Flight blocks | 4 of 17 |
++| sortIntoOwnGroups | items, validSchemes | Pre-Flight blocks | Pre-Flight blocks | 3 of 9 | never reached | Pre-Flight blocks | 3 of 9 |
++| sortIntoCategories | items, categories, validSchemes | Pre-Flight blocks | Pre-Flight blocks | 2 of 12 | never reached | Pre-Flight blocks | 2 of 12 |
++| buildFunctionFromConstraints | constraints | Pre-Flight blocks | Pre-Flight blocks | 3 of 4 | never reached | Pre-Flight blocks | 3 of 4 |
++| analyzeData | data.points | **accepted** | **accepted** | one field only | the tool's example; the author's right answer: wrong | Pre-Flight blocks | – |
++| fitDataModel | data.points | **accepted** | **accepted** | one field only | the tool's example; the author's right answer: wrong | Pre-Flight blocks | – |
++| predictFromModel | data.points, data.predictionX | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 2 of 4 |
++| calculateCorrelation | data.points | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
++| findInverse | function | **accepted** | **accepted** | 8 of 8 | the tool's example; the author's right answer: right (the answer is the input itself) | Pre-Flight blocks | 8 of 8 |
++| composeFunctions | f, g, x | **accepted** | **accepted** | 22 of 22 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 18 of 22 |
++| analyzeParabolaGeometry | parabola.h, parabola.k, parabola.p | **accepted** | **accepted** | 6 of 6 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 6 |
++| factorPolynomial | coefficients | **accepted** | **accepted** | one field only | the tool's example; the author's right answer: wrong | Pre-Flight blocks | – |
++| dividePolynomial | dividend, divisor | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
++| longDivision | dividend, divisor | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
++| syntheticDivision | dividend, candidateRoot | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
++| multiplyPolynomials | leftBinomial, rightBinomial | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
++| addSubtractPolynomials | operation, firstPolynomial, secondPolynomial | Pre-Flight blocks | Pre-Flight blocks | 0 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
++| solveInequality | factors, relation | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 1 of 6 |
++| solveRadicalEquation | radicalEquation | Pre-Flight blocks | Pre-Flight blocks | 4 of 8 | never reached | Pre-Flight blocks | 4 of 8 |
++| complexOperations | complex.z, complex.w, complex.operation | Pre-Flight blocks | Pre-Flight blocks | 2 of 14 | never reached | Pre-Flight blocks | 0 of 14 |
++| analyzeComplex | complex.z | **accepted** | **accepted** | 0 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
++| exponentialLogBridge | base, exponent | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
++| solveExponential | equation.base, equation.m, equation.c, equation.rhs | Pre-Flight blocks | Pre-Flight blocks | 2 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
++| solveLogarithmic | equation.base, equation.m, equation.c, equation.result | Pre-Flight blocks | Pre-Flight blocks | 2 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
++| analyzeTransformations | function | Pre-Flight blocks | Pre-Flight blocks | 6 of 8 | never reached | Pre-Flight blocks | 6 of 8 |
++| constructLine | line.m, line.b | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
++| modelingLab | labDefinition | Pre-Flight blocks | Pre-Flight blocks | 2 of 4 | never reached | Pre-Flight blocks | 2 of 4 |
++| proveConstantRate | rows | Pre-Flight blocks | Pre-Flight blocks | 0 of 2 | never reached | Pre-Flight blocks | 0 of 2 |
++| interpretExpressionMeaning | expressions, choiceBanks | Pre-Flight blocks | Pre-Flight blocks | 0 of 15 | never reached | Pre-Flight blocks | 0 of 15 |
++| connectLinearRepresentations | source | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
++| locateMatrixElements | matrices, targets | Pre-Flight blocks | Pre-Flight blocks | 5 of 11 | never reached | Pre-Flight blocks | 5 of 11 |
++| operateOnMatrices | matrices, operation, left, right | Pre-Flight blocks | Pre-Flight blocks | 9 of 14 | never reached | Pre-Flight blocks | 9 of 14 |
++| writeMatrixEquation | equations | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
++| solveMatrixEquation | equations | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
++| completeSingularSystem | equations, targets | Pre-Flight blocks | Pre-Flight blocks | 1 of 6 | never reached | Pre-Flight blocks | 1 of 6 |
++| simplifyRadical | radical.radicand | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
++| radicalToExponent | radical.base, radical.power, radical.index | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 4 of 6 |
++| exponentToRadical | rationalExponent.base, rationalExponent.numerator, rationalExponent.denominator | Pre-Flight blocks | Pre-Flight blocks | 0 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
++| selectMultiple | options, correctChoices | Pre-Flight blocks | Pre-Flight blocks | 0 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
++| chooseFromDropdown | sentence, dropdowns | Pre-Flight blocks | Pre-Flight blocks | 1 of 8 | never reached | Pre-Flight blocks | 1 of 8 |
++| placeTiles | tiles, lines, boxes | Pre-Flight blocks | Pre-Flight blocks | 1 of 9 | never reached | Pre-Flight blocks | 1 of 9 |
++| matchTableGrid | columns, rows | Pre-Flight blocks | Pre-Flight blocks | 1 of 7 | never reached | Pre-Flight blocks | 1 of 7 |
++| operateOnFunctions | f, g, operations | import refuses | import refuses | 12 of 22 | never reached | import refuses | 12 of 22 |
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 98b0e2874bf9130bae5797c04b03706a927adcbc..c9c8e3adec4bb5e03fc9e7c2857bbcf7a4810054 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -7,8 +7,10 @@
+ {"key":"0b0c13297ab105f7","at":"+710,31","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a date moved either way wakes its rows, those given up on included; only when to look moves (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"0eb7cd58e92e2354","at":"+4034,2","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
+ {"key":"0ecdac16e94ca871","at":"+1642","box":"c","what":"loads the turn-in module beside the others; reads and writes nothing itself"},
++{"key":"0fdbd25d8e923595","at":"+261","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"107de673a18239f6","at":"+1505,2","box":"c","what":"the row this Recovery is found by, named once"},
+ {"key":"107de673a18239f6#2","at":"+1671,2","box":"c","what":"the row this Recovery is found by, named once"},
++{"key":"11fc1446e891a2da","at":"+1356","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"1560adf0c134e02a","at":"+3655","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"18e1948c744983d3","at":"+4370","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+@@ -56,6 +58,7 @@
+ {"key":"6ca0461bdc4895c9","at":"+4028","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
+ {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
+ {"key":"70e0cea3e1db079c","at":"+11","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
++{"key":"720eed89245ed2bd","at":"+1498,2","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"79f5a877d79d0efd","at":"+923,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"7fcca615e7621d1d","at":"+2243","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+@@ -68,6 +71,7 @@
+ {"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"8c2de76525c1b045","at":"+7","box":"c","what":"imports Timestamp for the read as of the close"},
+ {"key":"8e03f6668bf30461","at":"+1517","box":"c","what":"the same, only on Start"},
++{"key":"8e6899c8fbb199a4","at":"+1295,2","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"8fdf72464d35d83b","at":"+4828","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"90f6675992bea7d2","at":"+3640,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"915a743d023b2acc","at":"+837,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -118,6 +122,7 @@
+ {"key":"edef674b13cdeb3c","at":"+1070","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
+ {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"f3bba623d40213c6","at":"+722,11","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
++{"key":"f6f363e1bad51abc","at":"+853","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"f7552ce07d2778a9","at":"+1043","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
+ {"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"fbc7f6f9564fc0ef","at":"+1455","box":"c","what":"loads the turn-in module beside the service"},
+diff --git a/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
+index ff2ee2c14ad0462289e3521cc6613aaf5e30166b..55a6daebc705b4320bda5c4fda7b864a7a08d5ad 100644
+--- a/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"7bada2f3441ee423","at":"+303","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"ab6280c50010beae","at":"+230,3","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"bfbffe60fed8b2bf","at":"+36","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"e5568eea84fd0a0f","at":"+428,11","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+index 4d1640ad56b202ccabdcb604d32d5300876e22c9..d375a041e67d16bc157239e2b6dedf330dc2849c 100644
+--- a/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+@@ -1,7 +1,9 @@
+ [
+ {"key":"33c7bb28c8b9f55f","at":"+346,6","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"3abc38250590e640","at":"+204","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"691f8455b65b6957","at":"+478,0","box":"c","what":"the end of the Submit code moved into submitRecoveryAnswers (tests/platform/sectionRecovery.test.mjs)"},
+ {"key":"6eeb0d625ba93048","at":"+48,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank Recovery Practice press does not use the item"},
++{"key":"825d357f59300e96","at":"+278","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"8460e486db9d076f","at":"+473,4","box":"c","what":"Submit calls the same code from its new place (tests/platform/sectionRecovery.test.mjs, tests/integration/sectionRecoveryPlatformFailure.test.mjs)"},
+ {"key":"c4ff08a53440696f","at":"+237,90","box":"a","what":"Q196: time ended, so the saved answers are turned in through the same grading as Submit, (Q196 ends here) and the record says which unanswered questions had their tries used up: this lane's own addition (cut 1C), named in no decision; no score or screen changes (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"c73317a0cbd7f499","at":"+281,4","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank Recovery Practice press does not use the item"},
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverResponseGrading.mjs.json
+index 6eb8599494fa75149679dc11de330a74f4cb4e7d..4b17defea6e45efeac532a534fb97ef1b77abbfc 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/serverResponseGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/serverResponseGrading.mjs.json
+@@ -1,5 +1,10 @@
+ [
++{"key":"043543e8f21699e1","at":"+94,3","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"2367201f3ffb0f18","at":"+62","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the server asks the rule once a response is marked"},
++{"key":"3401294b3b59ba62","at":"+128","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"70104e9f481ed174","at":"+65,6","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"969f04af64ea0f89","at":"+37","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"a60523900a30cb49","at":"+100,25","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+-{"key":"c9f6846bed7367e1","at":"+36,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"}
++{"key":"c9f6846bed7367e1","at":"+36,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"f8844250d528ad90","at":"+72","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 11e54110bd9e09e885d9590ac359a26d294f65e0..52599e609078fa9106c5cc701f8644543775d89e 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -7,6 +7,7 @@
+ {"key":"24bdd6017c3b9abf","at":"+920,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"2ad31b2a9552eac5","at":"+689,13","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
++{"key":"2c8c74103441769c","at":"+678,10","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+@@ -15,9 +16,12 @@
+ {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"8bf0b4d653292147","at":"+900,13","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"9f4fc76fcb7897df","at":"+687","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"a88e91ca7d7d982c","at":"+603,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
++{"key":"b1385cb466510deb","at":"+90","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"bf9dd9e0b134a01c","at":"+566,5","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cd0f97af7692cd99","at":"+589,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+diff --git a/docs/plans/switch-ledger/notes/tool-sample-never-graded.md b/docs/plans/switch-ledger/notes/tool-sample-never-graded.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1401e394ac996aa1e1cd499994dbfb8024a6ae98
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/tool-sample-never-graded.md
+@@ -0,0 +1,17 @@
++# TOOL-SAMPLE-NEVER-GRADED: why each hunk is in its box
++
++Lane page: `docs/handoffs/lanes/tool-sample-never-graded.md`. Base: `d542afea7`.
++
++## Box (b): behind a switch that is off
++
++`settings/serverGrading.refuseToolSamples`, a stored setting the server reads as exactly `true`. No document carries it, so it is off as shipped. Only the root administrator can write it.
++
++- **The server.** `gradeServerResponse` takes `refuseToolSamples`, false unless a caller passes it. Ingestion, the deadline finalizer and section Recovery pass the setting. Off, each returns what it returned before (deep-equal in the test).
++- **The student's screen.** Only a question that lacks its numbers asks for the setting. Off, or when it cannot be read within 4 seconds, the tool opens as before.
++- One cost is there with the switch off: a section Recovery action reads the settings document once more.
++
++## Box (d): a fix, always on
++
++- **The author is refused or warned** at import, in Pre-Flight and in the Path bank. A lesson already stored is not changed or withdrawn by it. No committed lesson is refused.
++- **A teacher's preview** says "Example only" above a tool that shows its own example.
++- **The list** of what each tool reads (`toolQuestionData.mjs`) serves both boxes. It is a list and changes nothing alone.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 8a27005a4bb54fee1eb529b9caf35ec12cf4b9ed..68d9c8761ac56b3a9541e14e22f7a72862a62f7f 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"05a87a526142e970","at":"+95,2","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool question lacks its numbers reads \"This question is not ready\" and no tool is mounted. Off, or unread, the tool opens as before; a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -8,6 +9,7 @@
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"1e8f6a5f33a7c8e8","at":"+3039,5","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool or graph question lacks its numbers reads \"This question is not ready\" and nothing is mounted to answer. Off, or unread, it opens as before, after one settings read (up to 4 seconds); a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"255992a5eda70668","at":"+2035","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+@@ -25,6 +27,7 @@
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"7a54755d7964c282","at":"+3663","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
++{"key":"7e572f008022125b","at":"+2810","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: a teacher's preview of a tool question that lacks its numbers is labelled \"Example only\" above the tool, on every setting. Nothing is added to a student's screen. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
+@@ -36,6 +39,7 @@
+ {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"b174aff79154315b","at":"+1059,18","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool or graph question lacks its numbers reads \"This question is not ready\" and nothing is mounted to answer. Off, or unread, it opens as before, after one settings read (up to 4 seconds); a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b522509b7b0367c4","at":"+4072","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+diff --git a/docs/plans/switch-ledger/src/assignmentBlueprint.js.json b/docs/plans/switch-ledger/src/assignmentBlueprint.js.json
+index 1e45c533d91caf9810202b6016dd1efa6bb5bd07..4882b9624c089ed66865d9e986e1b7859f76c5e2 100644
+--- a/docs/plans/switch-ledger/src/assignmentBlueprint.js.json
++++ b/docs/plans/switch-ledger/src/assignmentBlueprint.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"0ddd14431a45d22c","at":"+760,15","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
++{"key":"2380dcf53f1dac6a","at":"+811,5","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: a graph question whose exponential or logarithm has no base is refused at import and in Pre-Flight, always on. The engine would draw and mark base 2. No committed question is affected. Tests: tests/platform/toolDataMustHave.test.mjs."},
+ {"key":"4611c1b079914aef","at":"+753,4","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named in plain words"},
+ {"key":"7a2ee4c144f2ac53","at":"+754","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
+-{"key":"83f2029e1c528a5f","at":"+725,26","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named in plain words"}
++{"key":"83f2029e1c528a5f","at":"+725,26","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named in plain words"},
++{"key":"c9facca1b7784ce0","at":"+16,2","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: a graph question whose exponential or logarithm has no base is refused at import and in Pre-Flight, always on. The engine would draw and mark base 2. No committed question is affected. Tests: tests/platform/toolDataMustHave.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/question/ToolDataNotReady.jsx.json b/docs/plans/switch-ledger/src/components/question/ToolDataNotReady.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2aad45602d6888c1b697e305586b8a65fec6bd8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/question/ToolDataNotReady.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"33e399cdcc4b0589","at":"+1,82 (added)","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool question lacks its numbers reads \"This question is not ready\" and no tool is mounted. Off, or unread, the tool opens as before; a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs. The same file holds the teacher's \"Example only\" label, a fix that is always on."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
+index 24f740e3485b4d512469f8f1daa831eacd522f5e..7c78cbb2c0cdf4d467a78c6de9cfa3eb2ec37d06 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
+@@ -1,7 +1,10 @@
+ [
+ {"key":"1188532ee17f6696","at":"+116,8","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"1eae46daf85bc2e5","at":"+211,3","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
++{"key":"3788586e382bcfc0","at":"+7,2","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"433e4291bd8c6278","at":"+306,2","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"4543e2b1a33152fd","at":"+176","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"7b536519b1f36ba8","at":"+209,79","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"a1f3b8b9fcb13b00","at":"+4","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"a3ac71cd23158e6b","at":"+1","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
+ {"key":"a6765562c6835fff","at":"+81,4","box":"d","what":"the import refuses a curve or mode it would lose"},
+diff --git a/docs/plans/switch-ledger/src/platform/contract/questionToolContract.js.json b/docs/plans/switch-ledger/src/platform/contract/questionToolContract.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f5d4ace8fcf4bf78e42416cf2e87c2741fc23aa0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/questionToolContract.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0eb9f43dd964e2cf","at":"+29","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"885dd474550f6065","at":"+192,14","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"f7a900f2b96fbd31","at":"+48","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+index d62d2fc941b62ae1b5fec7c1976015f6ececeac9..e4ccbdad3eb5f23710406c68b5ab8d88653e0666 100644
+--- a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+@@ -3,6 +3,8 @@
+ {"key":"19271e6025e14156","at":"+25","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"721d42d0a42275a9","at":"+427","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+ {"key":"7700ee50ae60be0a","at":"+436,2","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
++{"key":"95dba94c7f145d76","at":"+187,4","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"99ff558331030c4a","at":"+23","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"d11c8eeb5238fb1b","at":"+24,2","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 609f0fab9563bbbc6fe3427692f74ecef78365ad..5f0463f7682c1745a1a7513ea7008728e1a0ea48 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -264,6 +264,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
+       isSecureAssignment: excludedAsSecureWork({ testCycle: secureAssignmentMode(assignment), question }),
+       privateOverride,
+       now,
++      refuseToolSamples: serverGradingSettings?.refuseToolSamples === true,
+     });
+ 
+     if (decision.action === "skip") return "skipped";
+@@ -1231,6 +1232,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       classworkIndices,
+       dolIndices,
+       modelingLabMarker,
++      refuseToolSamples: serverGradingSettings.refuseToolSamples === true,
+       privateOverride,
+       countsFrom,
+       // `now` is when the SERVER heard about this, which is the receipt's
+@@ -1500,7 +1502,8 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
+   const db = getFirestore();
+   const now = Date.now();
+   // Platform switches for server grading (settings/serverGrading), read once
+-  // per call.
++  // per call. `refuseToolSamples` holds a tool question that lacks its numbers
++  // for the teacher instead of marking it against the tool's own example.
+   const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
+   const receipts = [];
+   const hints = {};
+@@ -1710,6 +1713,8 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
+   const misconceptionRecords = RECOVERY_ACTIONS_WITH_TARGETING.has(action)
+     ? await readRecoveryMisconceptionRecords(gradeRef, assignmentId, service.MISCONCEPTION_EVIDENCE_COLLECTION)
+     : null;
++  // Whether a tool question without its numbers is refused (settings/serverGrading).
++  const refuseToolSamples = (await getSharedSetting(db, "serverGrading")).data()?.refuseToolSamples === true;
+   const stamp = await districtStampFor(request.auth);
+ 
+   const turnInRowRef = db.collection(CHECKPOINT_COLLECTION).doc(turnIn.recoveryTurnInRowId({ studentId, assignmentId, section }));
+@@ -1774,7 +1779,7 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
+       });
+       const actedAt = Date.now();
+       const outcome = service.runSectionRecoveryAction({
+-        context,
++        context: { ...context, refuseToolSamples },
+         action,
+         payload: request.data?.payload && typeof request.data.payload === "object" ? request.data.payload : {},
+         at: actedAt,
+diff --git a/functions/shared/responseCheckpointFinalizer.mjs b/functions/shared/responseCheckpointFinalizer.mjs
+index a869c6f60d5beb80facb545b92b5af586ba61b9c..37096ecbf503e5facaa744c2e302422e76f9c29c 100644
+--- a/functions/shared/responseCheckpointFinalizer.mjs
++++ b/functions/shared/responseCheckpointFinalizer.mjs
+@@ -228,6 +228,9 @@ export const decideCheckpointFinalization = ({
+   privateOverride = undefined,
+   now = Date.now(),
+   timeZone = SCHOOL_TIME_ZONE,
++  // settings/serverGrading.refuseToolSamples: never auto-submit an answer
++  // marked against a tool's built-in example. The checkpoint closes ungraded.
++  refuseToolSamples = false,
+ } = {}) => {
+   if (!checkpoint || text(checkpoint.status) !== CHECKPOINT_STATUS.ACTIVE) {
+     return { action: 'skip', status: text(checkpoint?.status) || 'not-active', reason: 'not-active' };
+@@ -298,7 +301,7 @@ export const decideCheckpointFinalization = ({
+     return { action: 'close', status: CHECKPOINT_STATUS.SKIPPED_NEWER_SUBMISSION, reason: 'question-already-terminal', cutoff: close.closesAtMs };
+   }
+ 
+-  const grading = gradeServerResponse({ question: authorization.gradingQuestion, response });
++  const grading = gradeServerResponse({ question: authorization.gradingQuestion, response, refuseToolSamples });
+   if (!grading.graded) {
+     return {
+       action: 'close',
+diff --git a/functions/shared/sectionRecoveryActions.mjs b/functions/shared/sectionRecoveryActions.mjs
+index 818c7c3d698c4176aad28d63127d373b0d670f79..965099237c5f307d41fba0fdfd594a367df81699 100644
+--- a/functions/shared/sectionRecoveryActions.mjs
++++ b/functions/shared/sectionRecoveryActions.mjs
+@@ -203,7 +203,7 @@ const gradeRecoveryItem = ({ context, item, response, reported, onGraded = null
+   }
+   let grading;
+   try {
+-    grading = gradeFamilyInstanceResponse({ question: reproduced.question, response });
++    grading = gradeFamilyInstanceResponse({ question: reproduced.question, response, refuseToolSamples: context.refuseToolSamples === true });
+   } catch (error) {
+     return review(RECOVERY_GRADING_FAILURE.GRADING_EXCEPTION, `grading-threw:${String(error?.name || 'Error').slice(0, 40)}`);
+   }
+@@ -373,7 +373,7 @@ export const runSectionRecoveryAction = ({ context, action, payload = {}, at = D
+     // no free skip: moving on always costs the item.
+     const grading = payload.forfeit === true
+       ? { graded: true, isCorrect: false }
+-      : gradeFamilyInstanceResponse({ question: reproduced.question, response: payload.response });
++      : gradeFamilyInstanceResponse({ question: reproduced.question, response: payload.response, refuseToolSamples: context.refuseToolSamples === true });
+     if (!grading.graded) refuse('practice-response-ungradable', grading.reason || 'The answer could not be read.');
+     // An empty response does not use the item up. A forfeit does, on purpose.
+     if (payload.forfeit !== true && serverResponseIsBlank({ question: reproduced.question, response: payload.response, grading })) {
+diff --git a/functions/shared/serverGrading/serverResponseGrading.mjs b/functions/shared/serverGrading/serverResponseGrading.mjs
+index 32013bda3936fbafc19d4965cff7cab78f4593a7..014de5226df5f82478c3353aa354baf0ae9c96de 100644
+--- a/functions/shared/serverGrading/serverResponseGrading.mjs
++++ b/functions/shared/serverGrading/serverResponseGrading.mjs
+@@ -36,6 +36,7 @@ import { isToolResponse, readToolWork } from './toolResponseContract.mjs';
+ import { toolWorkIsBlank } from './blankRules.mjs';
+ import { workIsBlank } from './blankWork.mjs';
+ import { gradeWorkWithGrader } from './toolWorkGrading.mjs';
++import { TOOL_DATA_MISSING_REASON, toolDataGaps } from '../toolQuestionData.mjs';
+ // The factoredForm / simplestRadicalForm field comparators (answerUtils.mjs).
+ import '../formSpecificFieldGrading.mjs';
+ 
+@@ -63,8 +64,14 @@ const text = (value) => String(value ?? '');
+  * browser records it, while the deadline finalizer refuses to auto-submit
+  * anything that is not complete. Ordinary types keep their contract: an
+  * incomplete ordinary response is `graded: false, reason: incomplete-response`.
++ *
++ * `refuseToolSamples` (settings/serverGrading, off unless the caller passes
++ * true): a registry tool whose question lacks its numbers has no verdict, so
++ * nobody is marked against the tool's built-in example. It is a refusal of the
++ * WORK, never `supported: false`: an unsupported question keeps the browser's
++ * verdict, which was reached against that same example.
+  */
+-export const gradeServerResponse = ({ question, response } = {}) => {
++export const gradeServerResponse = ({ question, response, refuseToolSamples = false } = {}) => {
+   const support = serverResponseGradingSupport(question);
+   const surfaceId = support.surfaceId;
+   if (!support.supported) return { ...ungradedResult(support.reason), surfaceId, mode: support.mode || null };
+@@ -86,6 +93,9 @@ export const gradeServerResponse = ({ question, response } = {}) => {
+     // A newer client than this server. The work is kept; the verdict waits.
+     return { ...ungradedResult('response-contract-newer-than-server'), surfaceId, mode: support.mode };
+   }
++  if (refuseToolSamples === true && toolDataGaps(question).length) {
++    return { ...ungradedResult(TOOL_DATA_MISSING_REASON), surfaceId, mode: support.mode };
++  }
+   const work = readToolWork(response);
+   if (!work.ok) return { ...ungradedResult(work.reason), surfaceId, mode: support.mode };
+   const result = grader.grade(question, work.work);
+@@ -142,7 +152,7 @@ export const gradeToolWork = ({ toolId, question, work } = {}) => {
+  * dispatch as every other question, named for the Recovery and Pre-Flight
+  * callers that hold an instance rebuilt from a delivery pin.
+  */
+-export const gradeFamilyInstanceResponse = ({ question = null, response = null } = {}) => gradeServerResponse({ question, response });
++export const gradeFamilyInstanceResponse = ({ question = null, response = null, refuseToolSamples = false } = {}) => gradeServerResponse({ question, response, refuseToolSamples });
+ 
+ /**
+  * Is the shared grader for this question's surface consistent with its
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index d1eef3a09150f5e552df8d0328ca04d013481e16..616a556058489481bad98fe38ae92823c01138af 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -92,6 +92,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
+ import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
+ 
+ import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
++import { TOOL_DATA_MISSING_REASON, toolDataGaps } from './toolQuestionData.mjs';
+ import { calculatorTechniquesOn, isCalculatorTechniqueItem, isPlaneSpaceItem, planeSpaceOn } from './learningDesignSwitches.mjs';
+ 
+ export {
+@@ -596,6 +597,11 @@ export const buildIngestedAttempt = ({
+   // names (modelingLabGrading.mjs selectModelingLabMarker), read by the
+   // caller inside the same transaction. Never anything the browser sent.
+   modelingLabMarker = null,
++  // settings/serverGrading.refuseToolSamples: a tool question without its
++  // numbers is held for the teacher instead of being marked against the
++  // tool's built-in example (toolQuestionData.mjs). Off unless the setting
++  // says so.
++  refuseToolSamples = false,
+   // The student's private override record (studentAssignmentOverrides.mjs),
+   // read by the caller inside the same transaction: their own DOL attempt
+   // grant. The envelope is never consulted for it.
+@@ -720,6 +726,16 @@ export const buildIngestedAttempt = ({
+   if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) {
+     return { blocked: true, reason: 'plane-space-off' };
+   }
++  /*
++   * A TOOL QUESTION WITHOUT ITS NUMBERS IS HELD, WHATEVER WAS SENT
++   * (settings/serverGrading.refuseToolSamples). An answer the server cannot
++   * mark again (an older client's plain text, or none) would take the
++   * sanitized path below on the browser's verdict, which was reached on the
++   * tool's own example.
++   */
++  if (refuseToolSamples === true && envelope.kind !== 'questionReplacement' && toolDataGaps(gradingQuestion).length) {
++    return { blocked: true, reason: TOOL_DATA_MISSING_REASON };
++  }
+   /*
+    * A grader can learn only while grading that the student was shown a
+    * surface the server does not mark — a balance literal whose workspace
+@@ -730,7 +746,7 @@ export const buildIngestedAttempt = ({
+    */
+   let regradeGrading = null;
+   if (!modelingLab && regrade.regrade) {
+-    regradeGrading = gradeServerResponse({ question: gradingQuestion, response: envelope.response });
++    regradeGrading = gradeServerResponse({ question: gradingQuestion, response: envelope.response, refuseToolSamples });
+     if (!regradeGrading.graded && DEVICE_GRADED_REASON.test(text(regradeGrading.reason))) {
+       regrade = { regrade: false, reason: regradeGrading.reason };
+     }
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 32f7700bf8f75b4bbd77292eeed501cb04018b76..3edb34a7a1484febb405301b1d9d38f0ae3b9bd3 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -94,6 +94,8 @@ import { readableStoredResponseLatex } from './tools/graphing2/storedLineText.js
+ import { TOOL_GRADING_DECLARATIONS } from '../functions/shared/serverGrading/gradingManifest.mjs';
+ import { toolWorkIsBlank } from '../functions/shared/serverGrading/blankRules.mjs';
+ import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
++import { toolDataGaps } from '../functions/shared/toolQuestionData.mjs';
++import { ToolDataNotReady, ToolExampleNotice, useToolSampleRefusal } from './components/question/ToolDataNotReady.jsx';
+ import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
+ import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
+ import { buildModelingLabResponse, gradeModelingLabEvaluation } from '../functions/shared/serverGrading/modelingLabGrading.mjs';
+@@ -1083,6 +1085,24 @@ function QuestionEngineBody({
+   // (`viewAsStudent`): that preview is the student's screen, and no teacher
+   // badge or sentence is drawn into it.
+   const teacherPolicyView = (executionScope === 'teacherPreview' && viewAsStudent !== true) || executionScope === 'teacherRepairPreview';
++  // A tool or graph whose question lacks its numbers would open on numbers of
++  // its own (toolQuestionData.mjs). A student reads "This question is not
++  // ready" instead, with settings/serverGrading.refuseToolSamples on; a
++  // teacher's preview shows the example, labelled. A server-graded host's item
++  // is sent without its key, so a field it lacks there is not a gap.
++  const toolGaps = useMemo(
++    () => (serverGraded ? [] : toolDataGaps(processedQuestion)),
++    [serverGraded, processedQuestion],
++  );
++  const toolSampleRefused = useToolSampleRefusal(toolGaps.length > 0 && !teacherPolicyView);
++  const toolDataNotReady = toolSampleRefused === true;
++  useEffect(() => {
++    // Told to a host that asked (Recovery), so an item nobody could answer is
++    // not counted as unanswered.
++    if (!toolDataNotReady || typeof onResolutionFailure !== 'function') return;
++    try { onResolutionFailure({ classification: 'tool-data-missing', recovery: 'needs-repair' }); } catch { /* the host's problem, never this question's */ }
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [toolDataNotReady]);
+   const supplementResetKey = `${generationKey}|${record.variantIndex}|reset-${questionResetVersion}`;
+   const sameIncorrectResponse =
+     record.status === 'attempted' &&
+@@ -2881,6 +2901,7 @@ function QuestionEngineBody({
+                   (WorkViewShell.css). */}
+               <Suspense fallback={<p role="status" className="mathmaster-work-view-loading">Opening Work View…</p>}>
+                 <WorkViewReadySignal span={workViewSpan} />
++                {teacherPolicyView && toolGaps.length > 0 ? <ToolExampleNotice gaps={toolGaps} /> : null}
+                 <Tool questionData={presentationQuestion} onAction={handleMissingToolAction} draftKey={draftKey} />
+                 {/* After the tool, so its rungs are published first (hint-ladder timing). */}
+                 <ToolRungsReadySignal question={processedQuestion} onReady={setToolRungsReadyFor} />
+@@ -3081,6 +3102,11 @@ function QuestionEngineBody({
+       savedWorkNote={resolutionSavedWorkNote || ''}
+       draftKey={draftKey}
+     />
++  ) : toolSampleRefused === null ? (
++    // Only a question with a gap waits, and only for the setting.
++    <p role="status" className="mathmaster-work-view-loading">Opening question…</p>
++  ) : toolDataNotReady ? (
++    <ToolDataNotReady onNextQuestion={onNextQuestion} nextQuestionLabel={nextQuestionLabel} />
+   ) : null;
+ 
+   // One predicate for what the button refuses; auto-submit (autoSubmitWhenSolved) uses it too.
+diff --git a/src/assignmentBlueprint.js b/src/assignmentBlueprint.js
+index 5b18c7eb816e24e4b4f08ff38152b893fab4ca4b..72218b1dbc2278ca6accca5f96b5a1b6837e754a 100644
+--- a/src/assignmentBlueprint.js
++++ b/src/assignmentBlueprint.js
+@@ -13,6 +13,8 @@ import {
+   resolveFamilyPreviewInstance,
+ } from '../functions/shared/questionFamilyInstance.mjs';
+ import { allocateAssignmentQuestionValues } from '../functions/shared/questionValue.mjs';
++import { toolDataGaps } from '../functions/shared/toolQuestionData.mjs';
++import { toolDataGapMessage } from '../functions/shared/toolQuestionDataAuthoring.mjs';
+ import { explicitRelationGivenProducts } from './platform/contract/relationGivenProducts.js';
+ // A linear equation whose variable cancels opens in the relation workspace (one
+ // rule, shared with Pre-Flight's warning: specialCaseEquations.js).
+@@ -845,6 +847,11 @@ const typeChecks = ({ label, name, version, which, lab = version, labWhich = whi
+       throw new Error(`${label} (${name}) is invalid${which}: ${toolValidation.errors.join(' | ')}`);
+     }
+   }
++  // A registry tool's own check (validateToolQuestion, above) says this for it.
++  else {
++    const gaps = toolDataGaps({ ...version, type: name, toolId: name });
++    if (gaps.length) throw new Error(`${label} (${name}) is invalid${which}: ${toolDataGapMessage(gaps)}`);
++  }
+   // A fraction answer is graded as one written number, so an answer key
+   // that is not one ("three quarters", "3:4", "x/4") could never be matched.
+   // A fraction question with no answer is a drill and stays valid. A family
+diff --git a/src/components/question/ToolDataNotReady.jsx b/src/components/question/ToolDataNotReady.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..442921cd77991986d8b0bc6cf5d9912f29143525
+--- /dev/null
++++ b/src/components/question/ToolDataNotReady.jsx
+@@ -0,0 +1,82 @@
++import { useEffect, useState } from 'react';
++import RecoveryPanel from '../common/RecoveryPanel.jsx';
++import { refusesToolSamples } from '../../../functions/shared/toolQuestionData.mjs';
++
++/*
++ * A TOOL QUESTION WHOSE NUMBERS ARE MISSING, ON SCREEN (TOOL-SAMPLE-NEVER-GRADED).
++ *
++ * Left alone the tool opens on its built-in example. A student never works
++ * that as the question: they read ToolDataNotReady, the tool is not mounted,
++ * and so nothing can be drafted, submitted or counted. A teacher's preview
++ * keeps the tool, under ToolExampleNotice.
++ *
++ * The student's half waits for settings/serverGrading.refuseToolSamples, off
++ * as shipped, the same switch the server refuses by.
++ */
++
++// How long a student waits for the setting before the question opens as it
++// always has. The server reads the setting for itself either way.
++export const TOOL_SAMPLE_SETTING_TIMEOUT_MS = 4000;
++
++const readSetting = async () => {
++  const [{ db }, { readSharedSetting }] = await Promise.all([
++    import('../../firebase'),
++    import('../../platform/district/districtSettings.js'),
++  ]);
++  return refusesToolSamples((await readSharedSetting(db, 'serverGrading')).data());
++};
++
++/**
++ * null while it is being read, then whether the student's screen refuses.
++ * `asked` is true only for a question with a gap, so no other question reads
++ * anything. A setting that cannot be read is off.
++ */
++export function useToolSampleRefusal(asked, read = readSetting) {
++  const [refuses, setRefuses] = useState(null);
++  useEffect(() => {
++    if (!asked) return undefined;
++    let live = true;
++    const settle = (value) => { if (live) { live = false; setRefuses(value); } };
++    const timer = setTimeout(() => settle(false), TOOL_SAMPLE_SETTING_TIMEOUT_MS);
++    read().then(settle, () => settle(false));
++    return () => { live = false; clearTimeout(timer); };
++  }, [asked, read]);
++  return asked ? refuses : false;
++}
++
++const fieldNames = (gaps) => gaps.map((gap) => `${gap.field}${gap.problem === 'unreadable' ? ' (cannot be read)' : ''}`).join(', ');
++
++export function ToolDataNotReady({ onNextQuestion = null, nextQuestionLabel = '' }) {
++  return (
++    <div data-tool-data-not-ready="">
++      <RecoveryPanel
++        compact
++        title="This question is not ready"
++        offerReport={false}
++        {...(typeof onNextQuestion === 'function' ? {
++          secondaryLabel: nextQuestionLabel ? `Go to ${nextQuestionLabel}` : 'Go to the next question',
++          onSecondary: () => onNextQuestion(),
++        } : {})}
++      >
++        <p style={{ margin: 0 }}>Tell your teacher. Nothing you did caused this, and MathMaster is not recording an answer for it.</p>
++      </RecoveryPanel>
++    </div>
++  );
++}
++
++// "Open Work View" lies over the area's top right corner above 600px; a
++// phone keeps a row of its own for it (WorkViewShell.css).
++const WORK_VIEW_BUTTON_ROOM = 'clamp(14px, calc((100vw - 600px) * 999), 170px)';
++
++/** Above the tool in a teacher's preview: what is on screen is not the question. */
++export function ToolExampleNotice({ gaps }) {
++  return (
++    <p
++      role="note"
++      data-tool-example-notice=""
++      style={{ margin: '0 0 12px', padding: `12px ${WORK_VIEW_BUTTON_ROOM} 12px 14px`, borderRadius: 10, border: '1px solid var(--mm-warning-border, #f9ab00)', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', textAlign: 'left', lineHeight: 1.5 }}
++    >
++      <strong>Example only.</strong> This question has no numbers for the tool to use, so what you see is not your question. Missing: {fieldNames(gaps)}. Fix the question before students open it.
++    </p>
++  );
++}
+diff --git a/src/platform/contract/authoringIntentV5.js b/src/platform/contract/authoringIntentV5.js
+index 80ed0065f69a7bdeb5d89c1b631ede3705addcd8..105a094395b9c3dcc44d886b903ac7c83afe0d4c 100644
+--- a/src/platform/contract/authoringIntentV5.js
++++ b/src/platform/contract/authoringIntentV5.js
+@@ -6,6 +6,8 @@ import {
+ } from './authoringIntentV5Core.js';
+ import { validateToolQuestion } from '../../tools/toolSchemas.js';
+ import { allocateAssignmentQuestionValues } from '../../../functions/shared/questionValue.mjs';
++import { toolDataGaps } from '../../../functions/shared/toolQuestionData.mjs';
++import { noEffectFieldsSentence, toolDataGapMessage } from '../../../functions/shared/toolQuestionDataAuthoring.mjs';
+ 
+ export * from './authoringIntentV5Core.js';
+ 
+@@ -218,12 +220,91 @@ const allocateCompiledQuestionValues = (compiledResult) => {
+   return compiledResult;
+ };
+ 
++/*
++ * A FIELD THE COMPILER DROPS IS NAMED (TOOL-SAMPLE-NEVER-GRADED).
++ *
++ * The compiler builds the tool's question from the fields it knows and leaves
++ * the rest behind without a word, so `coeffs: [1, -3, -4]` compiled into a
++ * polynomial question with no polynomial, and `function: { vertexX: 3 }` into
++ * a graph with h = 0. A field is not read when compiling the question without
++ * it, and with another value in it, gives the very same question: there is no
++ * list of names to keep. Only a name that is nowhere in the compiled question
++ * is tried, so a question written in the tools' own names costs nothing.
++ *
++ * Here it is a warning. The question that lost its numbers this way is refused
++ * by validateToolQuestion, on every path a lesson is checked on.
++ */
++const compiledOrNull = (lesson, sectionIndex, question) => {
++  const section = lesson.sections[sectionIndex];
++  // The lesson's cards and examples name sections and questions that are not
++  // here, so with them no question would compile alone.
++  const { lessonSupports: _supports, ...rest } = lesson;
++  const { example: _example, ...asked } = question;
++  try {
++    const alone = { ...rest, sections: [{ ...section, questions: [asked] }] };
++    return JSON.stringify(applyFacadeContracts(alone, compileAuthoringIntentV5Core(prepareInputForCore(alone))).package.sections[0].questions[0]);
++  } catch {
++    return null;
++  }
++};
++
++const anotherValue = (value) => {
++  if (typeof value === 'number') return value + 17;
++  if (typeof value === 'boolean') return !value;
++  return typeof value === 'string' ? `${value}~` : undefined;
++};
++
++/** The question with one field, or one name inside a field's object, left out (`undefined`) or changed. */
++const withField = (question, [field, name], value) => {
++  const changed = { ...question };
++  if (name === undefined) changed[field] = value;
++  else changed[field] = { ...question[field], [name]: value };
++  const holder = name === undefined ? changed : changed[field];
++  if (value === undefined) delete holder[name ?? field];
++  return changed;
++};
++
++const unreadFields = (input, sectionIndex, question, compiled) => {
++  const text = JSON.stringify(compiled);
++  const nowhere = (name) => !text.includes(`${JSON.stringify(name)}:`);
++  const suspects = Object.entries(question).flatMap(([field, value]) => {
++    if (value === undefined || field === 'example') return [];
++    const inside = isObject(value) ? Object.keys(value).filter((name) => value[name] !== undefined && nowhere(name)).map((name) => [field, name]) : [];
++    return nowhere(field) ? [[field], ...inside] : inside;
++  });
++  if (!suspects.length) return [];
++  const whole = compiledOrNull(input, sectionIndex, question);
++  if (whole === null) return [];
++  const unread = suspects.filter(([field, name]) => {
++    const other = anotherValue(name === undefined ? question[field] : question[field][name]);
++    return compiledOrNull(input, sectionIndex, withField(question, [field, name], undefined)) === whole
++      && (other === undefined || compiledOrNull(input, sectionIndex, withField(question, [field, name], other)) === whole);
++  });
++  const wholeFields = new Set(unread.filter(([, name]) => name === undefined).map(([field]) => field));
++  // A field that is not read says it for everything inside it.
++  return unread.filter(([field, name]) => name === undefined || !wholeFields.has(field)).map((path) => path.join('.'));
++};
++
++const unreadFieldWarnings = (input, compiledResult) => {
++  let number = 0;
++  return asArray(input?.sections).flatMap((section, sectionIndex) => asArray(section?.questions).flatMap((question, questionIndex) => {
++    number += 1;
++    const compiled = compiledResult?.package?.sections?.[sectionIndex]?.questions?.[questionIndex];
++    if (!isObject(question) || !isObject(compiled) || !Array.isArray(question.studentActions)) return [];
++    const unread = unreadFields(input, sectionIndex, question, compiled);
++    if (!unread.length) return [];
++    // A family slot is a template: its numbers arrive when a version is built.
++    const gaps = compiled.questionFamily ? [] : toolDataGaps(compiled);
++    return [`Question ${number}: ${toolDataGapMessage(gaps, unread) || noEffectFieldsSentence(unread)}`];
++  }));
++};
++
+ export const compileAuthoringIntentV5 = (input = {}) => {
+   const prepared = prepareInputForCore(input);
+   const compiled = compileAuthoringIntentV5Core(prepared);
+   const result = allocateCompiledQuestionValues(applyFacadeContracts(input, compiled));
+-  const leftOut = leftOutOfTheLesson(input?.sections, result.package?.sections);
+-  return leftOut.length ? { ...result, warnings: [...(result.warnings || []), ...leftOut] } : result;
++  const more = [...leftOutOfTheLesson(input?.sections, result.package?.sections), ...unreadFieldWarnings(input, result)];
++  return more.length ? { ...result, warnings: [...asArray(result.warnings), ...more] } : result;
+ };
+ 
+ export const AUTHORING_INTENT_V5_ACTIONS = Object.freeze([
+diff --git a/src/platform/contract/questionToolContract.js b/src/platform/contract/questionToolContract.js
+index 925e9a2081d0dbe58ac0d607f662f10bd527dbe2..e05fcf46eead4e3c2d8f39e65badd966eaa65e70 100644
+--- a/src/platform/contract/questionToolContract.js
++++ b/src/platform/contract/questionToolContract.js
+@@ -26,6 +26,7 @@ import {
+ } from '../algebra/algebraWorkspaceRoute.js';
+ import { repairQuestionForCurrentRuntime, RUNTIME_REPAIR_KEYS } from '../assignments/assignmentRuntimeRepair.js';
+ import { flattenV5Sections } from './assignmentSchemaV5.js';
++import { unreadFieldsSentence, unreadSpecFields } from '../../../functions/shared/toolQuestionDataAuthoring.mjs';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ const lower = (value) => clean(value).toLowerCase();
+@@ -44,6 +45,7 @@ export const TOOL_CONTRACT_RULES = Object.freeze({
+   LEGACY_INTERCEPT_SOLVER: 'tool.legacyInterceptSolver',
+   CAPABILITY_MISSING: 'tool.capabilityMissing',
+   DISPLAYED_GRAPH_MISSING: 'tool.displayedGraphMissing',
++  DATA_FIELD_NOT_READ: 'tool.dataFieldNotRead',
+ });
+ 
+ // What an authored intent needs from the engine it reaches.
+@@ -187,6 +189,20 @@ export const auditQuestionToolContract = (stored = {}, index = 0) => {
+     }));
+   }
+ 
++  // A name inside the tool's data that nothing reads (`function.vertexX` for
++  // h). Where the tool cannot do without the number, validateToolQuestion
++  // refuses the question; here the tool has an agreed value for it, so a
++  // student would get a question, and perhaps not the author's.
++  const unread = unreadSpecFields(runtime);
++  if (unread.length) {
++    findings.push(finding({
++      question: stored, index, rule: TOOL_CONTRACT_RULES.DATA_FIELD_NOT_READ, severity: 'warning',
++      teacher: `${unreadFieldsSentence(unread)} Check the spelling: the tool uses its usual value (such as h = 0) for a number it is not given.`,
++      expected: 'data fields the tool reads',
++      actual: unread.join(', '),
++    }));
++  }
++
+   return findings;
+ };
+ 
+diff --git a/src/tools/toolSchemas.js b/src/tools/toolSchemas.js
+index 7dd68119bf0ea4126e771d3af08399c98ca7e2e3..c65e7b6abfeb660265965d2386665bcc0127d2bd 100644
+--- a/src/tools/toolSchemas.js
++++ b/src/tools/toolSchemas.js
+@@ -21,6 +21,8 @@ import { LINE_READOUT_VALUES } from './graphing2/lineReadoutPolicy.js';
+ import { radicalSolveKey } from './signSolutionAnalyzer/signSolutionMath.js';
+ import { SEQUENCE_NOTATIONS, sequenceWritesRules } from './sequenceExplorer/sequenceNotation.js';
+ import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
++import { toolDataGaps } from '../../functions/shared/toolQuestionData.mjs';
++import { toolDataGapMessage, unreadSpecFields } from '../../functions/shared/toolQuestionDataAuthoring.mjs';
+ import { calculatorTechniqueItemProblems } from '../../functions/shared/calculatorTechniques/catalog.mjs';
+ import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
+ const TOOL_IDS = new Set([
+@@ -185,6 +187,10 @@ export const validateToolQuestion = (question = {}) => {
+   const hasStandardsAlignment = Array.isArray(question.alignments) && question.alignments.some((entry) => entry && String(entry.framework || 'teks') === 'teks' && entry.code);
+   if (!question.masteryEvidenceKeys?.length && !hasStandardsAlignment) warnings.push('No standards alignment supplied; this item should not produce standards mastery until aligned.');
+ 
++  // The tool's own example is never a student's question (toolQuestionData.mjs).
++  const dataGaps = toolDataGaps({ ...question, toolId });
++  if (dataGaps.length) errors.push(toolDataGapMessage(dataGaps, unreadSpecFields(question)));
++
+   // A calculator technique item, checked against its technique. While the switch is off the id is not
+   // in TOOL_IDS, so the item is refused above as an unknown tool, on every import path.
+   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && toolId === 'calculatorTechnique') {
+diff --git a/tests/platform/authoringIntentV5Destinations.test.mjs b/tests/platform/authoringIntentV5Destinations.test.mjs
+index 4342e3e3f62c8d91ad5b656dc1f17a623d1db308..78844147b4020edca18711cecf49b6d8d03d8b07 100644
+--- a/tests/platform/authoringIntentV5Destinations.test.mjs
++++ b/tests/platform/authoringIntentV5Destinations.test.mjs
+@@ -30,7 +30,7 @@ const intents = [
+   q('Solve the system graphically.', ['graphSystem'], { system: { m1: 1, b1: 0, m2: -1, b2: 2 } }),
+   q('Analyze parabola geometry.', ['analyzeParabolaGeometry'], { parabola: { h: 0, k: 0, p: 2, orientation: 'vertical' } }),
+   q('Factor the polynomial.', ['factorPolynomial'], { polynomial: { coefficients: [1,-5,6] } }),
+-  q('Solve the inequality.', ['solveInequality'], { signChart: { mode: 'polynomial', factors: [-2,3], relation: '>=' } }),
++  q('Solve the inequality.', ['solveInequality'], { signChart: { mode: 'polynomial', factors: [{ root: -2 }, { root: 3 }], relation: '>=' } }),
+   q('Analyze the sequence.', ['analyzeSequence','findSequenceTerm'], { sequence: { kind: 'arithmetic', first: 3, difference: 2 }, targetN: 7, displayCount: 5 }),
+   q('Work with complex numbers.', ['complexOperations'], { complex: { mode: 'operations', z: { re: 1, im: 2 }, w: { re: 3, im: -1 }, operation: 'add' } }),
+   q('Solve the exponential equation.', ['solveExponential'], { exponentialLog: { mode: 'solveExponential', equation: { base: 2, m: 1, c: 0, rhs: 8 } } }),
+@@ -56,6 +56,13 @@ assert.equal(types.filter((type) => type === 'graphAnalysis').length, 2);
+ assert.equal(types.filter((type) => type === 'systemsWorkspace').length, 2);
+ validateAssignmentQuestions(parsed.questions);
+ 
++// A factor written as a bare number has no `root` for the sign chart to read:
++// it drew one interval, (−∞, ∞), and no critical point. Refused at import.
++const bareFactors = { ...payload, sections: [{ role: 'practice', title: 'Practice', questions: [
++  q('Solve the inequality.', ['solveInequality'], { signChart: { mode: 'polynomial', factors: [-2,3], relation: '>=' } }),
++] }] };
++assert.throws(() => validateAssignmentQuestions(parseAssignmentBlueprintText(JSON.stringify(bareFactors)).questions), /`factors\[0\]\.root` and `factors\[1\]\.root` are missing/);
++
+ // PR 303 follow-up (#4): graphSystem is the graph-based systems-of-equations
+ // action and must route to the interactive systemsWorkspace tool, not the
+ // older symbolic `system` question contract — and it must not require
+diff --git a/tests/platform/fixtures/toolActionData.mjs b/tests/platform/fixtures/toolActionData.mjs
+index 153efbd4f532dd2d9e4d79fdb510292ebc38ee3e..8827a78316db14310071fad773d77dfa37e2b09b 100644
+--- a/tests/platform/fixtures/toolActionData.mjs
++++ b/tests/platform/fixtures/toolActionData.mjs
+@@ -83,9 +83,9 @@ export const TOOL_ACTION_DATA = Object.freeze({
+   sortIntoOwnGroups: row({ items: ['a', 'b', 'c', 'd'].map((id) => ({ id, label: `Card ${id}` })), validSchemes: [{ id: 's', label: 'Letters', groups: [{ itemIds: ['a', 'b'] }, { itemIds: ['c', 'd'] }] }] }, ['items', 'validSchemes']),
+   sortIntoCategories: row({ items: ['a', 'b', 'c', 'd'].map((id) => ({ id, label: `Card ${id}` })), categories: [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }], validSchemes: [{ id: 's', groups: [{ categoryId: 'one', itemIds: ['a', 'b'] }, { categoryId: 'two', itemIds: ['c', 'd'] }] }] }, ['items', 'categories', 'validSchemes']),
+   buildFunctionFromConstraints: row({ constraints: [{ id: 'y', kind: 'yIntercept', value: 4, label: 'y-intercept 4' }, { id: 'x', kind: 'xIntercept', value: 2, label: 'x-intercept 2' }], allowedFamilies: ['linear'] }, ['constraints']),
+-  analyzeData: row({ data: { points: POINTS } }, ['data.points']),
++  analyzeData: row({ data: { points: POINTS }, expectedModel: 'linear' }, ['data.points']),
+   fitDataModel: row({ data: { points: POINTS } }, ['data.points']),
+-  predictFromModel: row({ data: { points: POINTS, predictionX: 8 } }, ['data.points', 'data.predictionX']),
++  predictFromModel: row({ data: { points: POINTS, predictionX: 8 }, expectedModel: 'linear' }, ['data.points', 'data.predictionX']),
+   calculateCorrelation: row({ data: { points: POINTS } }, ['data.points']),
+   findInverse: row({ function: { family: 'linear', a: 3, h: 2, k: -7 } }, ['function']),
+   composeFunctions: row({ f: { family: 'linear', a: 2, h: 3, k: 5 }, g: { family: 'linear', a: 3, h: 1, k: -4 }, x: 6 }, ['f', 'g', 'x']),
+diff --git a/tests/platform/sharedSettingsStep3.test.mjs b/tests/platform/sharedSettingsStep3.test.mjs
+index b4f9dd7849bb16444b3e974abe02722df82ba412..6e679876014c531c2ba789a74f494fc4a1b3fb50 100644
+--- a/tests/platform/sharedSettingsStep3.test.mjs
++++ b/tests/platform/sharedSettingsStep3.test.mjs
+@@ -189,6 +189,8 @@ const PINNED = [
+   'functions/gradingFunctions.js get serverGrading',
+   'functions/gradingFunctions.js get serverGrading',
+   'functions/gradingFunctions.js get serverGrading',
++  // Section Recovery's own read of refuseToolSamples (TOOL-SAMPLE-NEVER-GRADED).
++  'functions/gradingFunctions.js get serverGrading',
+   'functions/lib/disciplineFormBatch.js get classSchedule',
+   'functions/lib/disciplineFormBatch.js get familyMessaging',
+   'functions/lib/disciplineFormBatch.js set disciplineForm merge',
+@@ -262,7 +264,7 @@ const withSwitches = async (switches, run) => {
+ test('the server\'s references are the pinned ones, each a name the accessor knows', () => {
+   const found = serverReferences().map(label);
+   assert.deepEqual(found, [...PINNED].sort((a, b) => a.localeCompare(b)), 'a reference was added, moved or removed: add it here, and it is run below');
+-  assert.equal(found.length, 39);
++  assert.equal(found.length, 40);
+   for (const line of found) assert.doesNotThrow(() => sharedSettingsPath(line.split(' ')[2]), line);
+ });
+ 
+diff --git a/tests/platform/toolDataMustHave.test.mjs b/tests/platform/toolDataMustHave.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9bcf87b946cf2d6c379895ce354313d8b9f695d
+--- /dev/null
++++ b/tests/platform/toolDataMustHave.test.mjs
+@@ -0,0 +1,101 @@
++/*
++ * WHICH SINGLE FIELDS EACH TOOL CANNOT DO WITHOUT, WRITTEN OUT BY HAND
++ * (TOOL-SAMPLE-NEVER-GRADED).
++ *
++ * The list the platform uses is code (functions/shared/toolQuestionData.mjs).
++ * The other list, fixtures/toolMustHave.mjs, has one complete question for
++ * every tool mode with a row, and exactly the fields whose loss must be
++ * refused. Every field of the question is taken out in turn, so a field dropped from the
++ * code, or added to it, fails. It asks the import check, never the code's own
++ * list, what is refused.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { validateToolQuestion } from '../../src/tools/toolSchemas.js';
++import { validateAssignmentQuestions } from '../../src/assignmentBlueprint.js';
++import { TOOL_DATA_ROWS } from '../../functions/shared/toolQuestionData.mjs';
++import { MUST_HAVE } from './fixtures/toolMustHave.mjs';
++
++const power = { type: 'exponential', a: 1, base: 3, h: 0, k: 1 };
++const log = { type: 'logarithmic', a: 1, base: 5, h: 0, k: 1 };
++
++const isHolder = (value) => Boolean(value) && typeof value === 'object';
++/** Every field of the question, at every depth: `line`, `line.m`, `factors.0.root`. A bare number in a list is no field. */
++const fieldsOf = (value, prefix = '') => Object.entries(value).flatMap(([name, inner]) => {
++  const at = `${prefix}${name}`;
++  const inside = isHolder(inner) ? fieldsOf(inner, `${at}.`) : [];
++  return Array.isArray(value) ? inside : [at, ...inside];
++});
++/** The question with the field at `path` gone, or holding `value`. */
++const changed = (question, path, ...value) => {
++  const copy = structuredClone(question);
++  const names = path.split('.');
++  const holder = names.slice(0, -1).reduce((inner, name) => inner[name], copy);
++  if (value.length) [holder[names.at(-1)]] = value;
++  else delete holder[names.at(-1)];
++  return copy;
++};
++const REFUSED = /This question has no numbers for the tool to use/;
++const refused = (toolId, mode, data) => validateToolQuestion({ prompt: 'P', type: toolId, toolId, mode, ...data }).errors.some((error) => REFUSED.test(error));
++
++test('every tool mode with a row is written out here', () => {
++  const rows = Object.entries(TOOL_DATA_ROWS).flatMap(([tool, modes]) => Object.keys(modes).filter((mode) => modes[mode]).map((mode) => `${tool}:${mode}`));
++  assert.deepEqual(Object.entries(MUST_HAVE).flatMap(([tool, modes]) => Object.keys(modes).map((mode) => `${tool}:${mode}`)).sort(), rows.sort());
++});
++
++for (const [tool, modes] of Object.entries(MUST_HAVE)) {
++  test(`${tool}: exactly the fields written here are refused when they are left out`, () => {
++    for (const [mode, [question, needed]] of Object.entries(modes)) {
++      assert.equal(refused(tool, mode, question), false, `${mode}: complete`);
++      const lost = fieldsOf(question).filter((path) => refused(tool, mode, changed(question, path)));
++      assert.deepEqual(lost.sort(), [...needed].sort(), mode);
++    }
++  });
++}
++
++test('a number that is not one is refused as well', () => {
++  const NUMBERS = [
++    ['systemsWorkspace', 'linear', 'system.m1'], ['parabolaGeometryLab', 'features', 'p'], ['polynomialWorkshop', 'factorZero', 'candidateRoot'],
++    ['signSolutionAnalyzer', 'polynomial', 'factors.0.root'], ['sequenceExplorer', 'compare', 'compareN'], ['sequenceExplorer', 'ruleBridge', 'sequence.ratio'],
++    ['complexPlaneLab', 'rotation', 'quarterTurns'], ['complexPlaneLab', 'division', 'w.im'], ['functionInvestigation2', 'features', 'function.h'],
++    ['inverseCompositionLab', 'inverse', 'f.base'], ['graphing2', 'slopeIntercept', 'line.b'],
++  ];
++  for (const [tool, mode, path] of NUMBERS) {
++    for (const value of ['three', Number.POSITIVE_INFINITY, true, { value: 3 }]) {
++      assert.equal(refused(tool, mode, changed(MUST_HAVE[tool][mode][0], path, value)), true, `${tool} ${mode} ${path}: ${String(value)}`);
++    }
++    assert.equal(refused(tool, mode, changed(MUST_HAVE[tool][mode][0], path, '3')), false, `${tool} ${mode} ${path}: "3" is read as 3`);
++  }
++});
++
++test('a sequence whose kind the tool would have to choose is refused; one that says it is not', () => {
++  const asks = (sequence, extra = {}) => refused('sequenceExplorer', 'ruleBridge', { sequence, ...extra });
++  assert.equal(asks({ type: 'geometric', first: 2, change: 3 }), true, 'type is not read');
++  assert.equal(asks({ first: 2, change: 3 }), true);
++  assert.equal(asks({ first: 2, ratio: 3 }), true, 'read as arithmetic, its ratio would be lost');
++  assert.equal(asks({ kind: 'geometrical', first: 2, ratio: 3 }), true);
++  assert.equal(asks({ first: 2, difference: 3 }), false);
++  assert.equal(asks({ first: 2, commonDifference: 3 }), false);
++  assert.equal(asks({ first: 2, ratio: 3 }, { kind: 'geometric' }), false, 'the question may say it');
++});
++
++test('an exponential written as text, or with b for its base, is judged as its engine reads it', () => {
++  assert.equal(refused('exponentialLogBridge', 'inverse', { function: 'y=5^x', base: 5 }), true, 'the engine reads base 2 from the text');
++  assert.equal(refused('exponentialLogBridge', 'inverse', { function: { type: 'exponential', a: 2, b: 5 } }), false, 'this engine reads b');
++  assert.equal(refused('inverseCompositionLab', 'inverse', { f: { type: 'exponential', a: 2, b: 5 } }), true, 'this one does not');
++  const constraints = { studentBuild: true, expectedConstraints: [{ m: 1, b: 2, relation: '<' }, { m: 2, b: 1 }] };
++  assert.equal(refused('systemsWorkspace', 'inequalities', constraints), true);
++});
++
++test('a graph question with an exponential or a logarithm needs its base', () => {
++  for (const type of ['functionGraph', 'graphAnalysis', 'functionInvestigation', 'graphStory']) {
++    const refusal = (functionSpec) => {
++      const question = { type, prompt: 'P', questionId: 'q', functionSpec, ...(type === 'graphAnalysis' ? { analysisRequests: [{ id: 'y', kind: 'point', feature: 'yIntercept', label: 'y' }] } : {}) };
++      try { validateAssignmentQuestions([question]); } catch (error) { return error.message; }
++      return '';
++    };
++    assert.match(refusal({ type: 'exponential', a: 1, h: 0, k: 0 }), /`functionSpec\.base` is missing/, type);
++    assert.match(refusal({ type: 'logarithmic', a: 1, h: 0, k: 0 }), /`functionSpec\.base` is missing/, type);
++    for (const spec of [power, log, { type: 'exponential', a: 1, b: 3 }, { type: 'quadratic', a: 1 }]) assert.doesNotMatch(refusal(spec), REFUSED, `${type} ${spec.type}`);
++  }
++});
+diff --git a/tests/platform/toolSampleNeverGraded.test.mjs b/tests/platform/toolSampleNeverGraded.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..52dcec3d9cedf356ab4fca9fbc5725ee51c3d72c
+--- /dev/null
++++ b/tests/platform/toolSampleNeverGraded.test.mjs
+@@ -0,0 +1,493 @@
++/*
++ * A TOOL'S OWN EXAMPLE IS NEVER A STUDENT'S QUESTION (TOOL-SAMPLE-NEVER-GRADED).
++ *
++ * `studentActions: ['factorPolynomial']` with `coeffs` for `coefficients` was
++ * accepted without a word, opened on the workshop's own x² − 5x + 6, and
++ * marked the student who factored the author's polynomial wrong.
++ *
++ * Held here, for all of the student actions (fixtures/toolActionData.mjs):
++ * the author is refused or warned (always on); the student's screen and the
++ * server refuse the question with settings/serverGrading.refuseToolSamples on;
++ * with it off, both are exactly what they were. A new action without a row, or
++ * a new tool mode that can mark an empty question, fails.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { AUTHORING_INTENT_V5_ACTIONS } from '../../src/platform/contract/authoringIntentV5.js';
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { validateQuestionsSemantics } from '../../src/platform/contract/semanticValidation.js';
++import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
++import { TOOL_CONTRACT_RULES, auditQuestionToolContract } from '../../src/platform/contract/questionToolContract.js';
++import { sharedVerdictWithholdsAttempt } from '../../src/platform/grading/registryToolGrading.js';
++import {
++  TOOL_DATA_MISSING_REASON, TOOL_DATA_ROWS, refusesToolSamples, toolDataGaps,
++} from '../../functions/shared/toolQuestionData.mjs';
++import { toolDataGapMessage, unreadSpecFields } from '../../functions/shared/toolQuestionDataAuthoring.mjs';
++import { TOOL_GRADING_DECLARATIONS } from '../../functions/shared/serverGrading/gradingManifest.mjs';
++import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeFamilyInstanceResponse, gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { buildIngestedAttempt } from '../../functions/shared/submissionIngestion.mjs';
++import { buildSubmissionEnvelope, normalizeSubmissionEnvelope } from '../../functions/shared/submissionEnvelope.mjs';
++import { decideCheckpointFinalization } from '../../functions/shared/responseCheckpointFinalizer.mjs';
++import { CHECKPOINT_STATUS } from '../../functions/shared/responseCheckpointSchema.mjs';
++import { buildResponseCheckpointAction } from '../../src/platform/performance/responseCheckpoint.js';
++import { PATH_CONTRACT_TOOL_IDS } from '../../functions/shared/pathToolIds.mjs';
++import { isPathEligible } from '../../functions/shared/pathToolContracts.mjs';
++import { TOOL_ACTION_DATA } from './fixtures/toolActionData.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { openToolUndoRenderer } from './helpers/toolUndoRender.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const copy = (value) => JSON.parse(JSON.stringify(value));
++
++/* ------------------------------------------------- the author's own path */
++
++/** One question, by the import every lesson takes: { refused, warnings, question }. */
++const author = (action, fields, before_ = []) => {
++  const lesson = {
++    schemaVersion: 5,
++    assignment: { title: 'Probe', courseId: 'algebra2', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++    sections: [{ role: 'classwork', title: 'Classwork', questions: [{ prompt: 'Work this problem.', primaryStandard: 'A2.7E', dok: 2, difficultyBand: 2, studentActions: [...before_, action], ...copy(fields) }] }],
++  };
++  let parsed;
++  try { parsed = parseAssignmentBlueprintText(JSON.stringify(lesson)); } catch (error) { return { refused: error.message, warnings: [], question: null }; }
++  const semantics = validateQuestionsSemantics(parsed.questions);
++  const preflight = buildAssignmentV5PreflightModel(parsed.assignmentV5, { isNewAssignment: true });
++  const words = (list) => (list || []).map((entry) => entry?.message || String(entry));
++  return {
++    refused: [...words(semantics.errors), ...words(preflight.errors)].join(' | '),
++    preflightErrors: words(preflight.errors),
++    warnings: [...words(parsed.warnings), ...words(preflight.warnings)],
++    question: parsed.questions[0],
++  };
++};
++
++/** The question with the field at `path` gone, or under a name nothing reads. */
++const without = (question, path, misspelt = false) => {
++  const changed = copy(question);
++  const names = path.split('.');
++  const last = names.at(-1);
++  const holder = names.slice(0, -1).reduce((value, name) => value?.[name], changed);
++  if (!holder || !(last in holder)) return changed;
++  if (misspelt) holder[`my${last[0].toUpperCase()}${last.slice(1)}`] = holder[last];
++  delete holder[last];
++  return changed;
++};
++const withoutAll = ({ question, needs }, misspelt) => needs.reduce((left, path) => without(left, path, misspelt), question);
++const NOT_READ = /is not read|are not read|has no effect|have no effect/;
++
++/*
++ * With none of its data these are still accepted, and none of them has a
++ * sample: what the student and the server get instead.
++ */
++const NO_SAMPLE_WITHOUT_DATA = Object.freeze({
++  solveEquation: 'the server says no-readable-equation',
++  solveStepByStep: 'the server says no-readable-equation',
++  fractionAnswer: 'a practice drill by design, drawn at random and graded on the device',
++  stateOrderedPair: 'the server says no-answer-key',
++  writeEquation: 'the equation part is not asked; the model\'s other parts are the author\'s',
++  classifyContinuity: 'the continuity part is not asked; the model\'s other parts are the author\'s',
++  interpretPointInContext: 'the point is read from the author\'s own graph and wording',
++});
++
++test('every student action has its data row, and no row is left over', () => {
++  assert.deepEqual(Object.keys(TOOL_ACTION_DATA).sort(), [...AUTHORING_INTENT_V5_ACTIONS].sort());
++  for (const [action, { question, needs }] of Object.entries(TOOL_ACTION_DATA)) {
++    assert.ok(needs.length, `${action} names the data it cannot do without`);
++    for (const path of needs) assert.notDeepEqual(without(question, path), copy(question), `${action}: ${path} is in its question`);
++  }
++});
++
++for (const action of AUTHORING_INTENT_V5_ACTIONS) {
++  test(`${action}: complete is accepted; missing or misspelt data is refused, or named`, () => {
++    const data = TOOL_ACTION_DATA[action];
++    const complete = author(action, data.question, data.with);
++    assert.equal(complete.refused, '', 'the complete question is accepted');
++    assert.deepEqual(complete.warnings.filter((warning) => NOT_READ.test(warning)), [], 'and nothing in it goes unread');
++    assert.deepEqual(toolDataGaps(deliveredQuestionForGrading(complete.question)), []);
++
++    const none = author(action, withoutAll(data, false), data.with);
++    const misspelt = author(action, withoutAll(data, true), data.with);
++    if (action in NO_SAMPLE_WITHOUT_DATA) {
++      assert.equal(none.refused, '', 'listed as accepted without its data');
++      assert.deepEqual(toolDataGaps(deliveredQuestionForGrading(none.question)), []);
++    } else {
++      assert.notEqual(none.refused, '', 'refused with none of its data');
++      assert.notEqual(misspelt.refused, '', 'refused with its data under names nothing reads');
++    }
++
++    for (const path of data.needs) {
++      const slip = author(action, without(data.question, path, true), data.with);
++      assert.ok(slip.refused || slip.warnings.some((warning) => NOT_READ.test(warning)), `a misspelt ${path} is refused or named`);
++      const gone = author(action, without(data.question, path), data.with);
++      // Nothing accepted leaves the tool to its own number.
++      if (!gone.refused) assert.deepEqual(toolDataGaps(deliveredQuestionForGrading(gone.question)), [], `without ${path}`);
++    }
++  });
++}
++
++test('the finding itself: coeffs for coefficients is refused in plain words, on import and in Pre-Flight', () => {
++  const { refused, preflightErrors, warnings } = author('factorPolynomial', { coeffs: [1, -3, -4] });
++  const sentence = 'This question has no numbers for the tool to use: `coefficients` is missing. Students would not get this question as you wrote it.';
++  assert.ok(refused.includes(sentence), refused);
++  assert.ok(preflightErrors.some((error) => error.includes(sentence)), 'Pre-Flight blocks it');
++  assert.ok(warnings.some((warning) => warning.includes(`${sentence} The field \`coeffs\` is not read.`)), 'and the field that holds the numbers is named beside it');
++});
++
++test('a misspelt number inside the data is named where the tool has an agreed value for it', () => {
++  const { refused, warnings } = author('findVertex', { function: { family: 'quadratic', a: 2, vertexX: 3, k: -8 } });
++  assert.equal(refused, '');
++  assert.ok(warnings.some((warning) => /vertexX/.test(warning) && NOT_READ.test(warning)), warnings.join(' | '));
++  // A question already stored in the tool's own names: Pre-Flight's contract names it.
++  const [found] = auditQuestionToolContract({ type: 'transformationsLab', mode: 'describe', prompt: 'Describe it.', function: { type: 'quadratic', a: 2, hh: 3, k: -1 } })
++    .filter((finding) => finding.rule === TOOL_CONTRACT_RULES.DATA_FIELD_NOT_READ);
++  assert.equal(found?.severity, 'warning');
++  assert.match(JSON.stringify(found), /`function\.hh` is not read\. Check the spelling/);
++  assert.deepEqual(unreadSpecFields({ type: 'functionInvestigation2', function: { type: 'quadratic', a: 1, hh: 3 } }), ['function.hh']);
++  const interval = (closed) => ({ type: 'intervalNumberLine', intervals: [{ min: 1, max: 5, minInclusive: closed }] });
++  assert.deepEqual(unreadSpecFields(interval(true)), ['intervals[0].minInclusive'], 'the closed end the author asked for would be open');
++  assert.deepEqual(unreadSpecFields(interval(false)), [], 'an open end is what the tool draws without it');
++  assert.deepEqual(unreadSpecFields({ type: 'multiAnswer', function: { anything: 3 } }), [], 'a tool not on the list is not judged');
++});
++
++test('an extra field alone is a warning, never a refusal', () => {
++  const { refused, warnings } = author('factorPolynomial', { coefficients: [1, 7, 12], teacherMemo: 'from the old packet' });
++  assert.equal(refused, '');
++  assert.deepEqual(warnings.filter((warning) => NOT_READ.test(warning)), ['Question 1: The field `teacherMemo` has no effect on this question. Check the spelling, or leave it out.']);
++});
++
++test('a lesson with its own cards and worked examples is warned about in the same words', () => {
++  const question = { ...TOOL_ACTION_DATA.factorPolynomial.question, prompt: 'Factor it.', studentActions: ['factorPolynomial'], teacherMemo: 'old' };
++  const lesson = (supports, example) => parseAssignmentBlueprintText(JSON.stringify({
++    schemaVersion: 5, assignment: { title: 'T', courseId: 'algebra2' }, ...supports,
++    sections: ['warm', 'cw'].map((id) => ({ id, role: 'classwork', title: id, questions: [{ ...question, ...example }] })),
++  })).warnings.filter((warning) => NOT_READ.test(warning));
++  const plain = lesson({}, {});
++  assert.equal(plain.length, 2);
++  // The card names one section, so neither question alone is the whole lesson.
++  const lessonSupports = { referenceCards: [{ id: 'card', skill: 'factoring', sections: ['warm'] }], examples: [{ id: 'ex', skill: 'factoring', source: 'builtIn' }] };
++  assert.deepEqual(lesson({ lessonSupports }, { example: 'ex' }), plain);
++});
++
++test('the sentence names what is missing, what cannot be read, and nothing when nothing is wrong', () => {
++  assert.equal(toolDataGapMessage([], ['x']), '');
++  assert.match(toolDataGapMessage([{ field: 'a', problem: 'missing' }, { field: 'b', problem: 'unreadable' }]), /`a` is missing; `b` cannot be read\./);
++});
++
++/* -------------------------------------------- every tool, every mode */
++
++const NOTHING_TO_ANSWER = 'its key is the author\'s own data: with none, no answer can be marked right against numbers of the tool\'s';
++/** Modes whose grader marks a question with nothing in it, and that still have no example of their own. */
++const MARKS_NOTHING_OF_ITS_OWN = Object.freeze({
++  regressionCalculator: ['data', 'scatterplot'],
++  openSortBoard: ['open', 'controlled'],
++  constraintFunctionBuilder: ['default'],
++  linearTableWorkbench: ['constantRate', 'deriveEquation', 'repairValue'],
++  expressionMeaning: ['default'],
++  representationBridge: ['linear'],
++  matrixLab: ['locate', 'operate', 'equation', 'solve', 'completeSystem'],
++});
++
++const emptyQuestion = (toolId, mode) => ({
++  type: toolId, mode, prompt: 'Work this problem.', questionId: 'q1',
++  ...(toolId === 'systemsWorkspace' && mode === 'algebraic' ? { studentActions: ['solveSystem'], method: 'elimination' } : {}),
++});
++const workOn = (question, work = { answer: '1' }) => ({ question, response: buildToolResponse({ question, toolId: question.type, contractVersion: 1, work }) });
++const everyMode = Object.entries(TOOL_GRADING_DECLARATIONS)
++  .flatMap(([toolId, declaration]) => Object.keys(declaration.modes).map((mode) => [toolId, mode]))
++  // Refused as an unknown tool while its own switch is off; its items are checked against the catalog.
++  .filter(([toolId]) => toolId !== 'calculatorTechnique');
++
++test('every mode of every registry tool has a row, and every row a mode', () => {
++  const rows = Object.entries(TOOL_DATA_ROWS).flatMap(([toolId, modes]) => Object.keys(modes).map((mode) => `${toolId}:${mode}`));
++  // The sorting tool's rows cover its open form, which its declaration may name otherwise.
++  assert.deepEqual(rows.sort(), everyMode.map((entry) => entry.join(':')).sort());
++});
++
++test('a mode that can mark an empty question has a row that refuses it, or is listed as having no example', () => {
++  let refusedModes = 0;
++  for (const [toolId, mode] of everyMode) {
++    const question = emptyQuestion(toolId, mode);
++    const marked = gradeServerResponse(workOn(question));
++    const listed = MARKS_NOTHING_OF_ITS_OWN[toolId]?.includes(mode) === true;
++    const row = TOOL_DATA_ROWS[toolId][mode];
++    if (row) {
++      assert.equal(listed, false, `${toolId}:${mode} has a row, so it is not listed`);
++      assert.ok(toolDataGaps(question).length, `${toolId}:${mode} has a gap with nothing in it`);
++      const refused = gradeServerResponse({ ...workOn(question), refuseToolSamples: true });
++      assert.equal(refused.graded, false, `${toolId}:${mode}`);
++      assert.equal(refused.reason, TOOL_DATA_MISSING_REASON, `${toolId}:${mode}`);
++      refusedModes += 1;
++    } else {
++      assert.equal(marked.graded === true, listed, `${toolId}:${mode} marks a question with nothing in it: give it a row in TOOL_DATA_ROWS, or list it here because ${NOTHING_TO_ANSWER}`);
++    }
++  }
++  assert.ok(refusedModes >= 60, `${refusedModes} modes had an example`);
++});
++
++/* ------------------------------------------------------------ the server */
++
++const SAMPLE = Object.freeze({ type: 'polynomialWorkshop', mode: 'factorQuadratic', prompt: 'Factor x^2 - 3x - 4.', questionId: 'q1', coeffs: [1, -3, -4] });
++const SOUND = Object.freeze({ type: 'polynomialWorkshop', mode: 'factorQuadratic', prompt: 'Factor x^2 - 3x - 4.', questionId: 'q1', coefficients: [1, -3, -4] });
++// Right for x² − 3x − 4, and for the workshop's own x² − 5x + 6.
++const AUTHORS_ANSWER = Object.freeze({ p: '1', q: '-4' });
++const EXAMPLES_ANSWER = Object.freeze({ p: '-2', q: '-3' });
++
++test('off, a tool without its numbers is marked against its example as it always was; on, nobody is', () => {
++  assert.equal(gradeServerResponse(workOn(SAMPLE, AUTHORS_ANSWER)).isCorrect, false, 'the fault: the right answer is marked wrong');
++  assert.equal(gradeServerResponse(workOn(SAMPLE, EXAMPLES_ANSWER)).isCorrect, true, 'the fault: the example\'s answer is marked right');
++  for (const work of [AUTHORS_ANSWER, EXAMPLES_ANSWER]) {
++    for (const grade of [gradeServerResponse, gradeFamilyInstanceResponse]) {
++      const refused = grade({ ...workOn(SAMPLE, work), refuseToolSamples: true });
++      assert.equal(refused.graded, false);
++      assert.equal(refused.reason, TOOL_DATA_MISSING_REASON);
++      assert.notEqual(refused.isCorrect, true);
++      assert.equal(sharedVerdictWithholdsAttempt(refused), true, 'the device records no attempt on it either');
++    }
++  }
++  assert.equal(gradeServerResponse({ ...workOn(SOUND, AUTHORS_ANSWER), refuseToolSamples: true }).isCorrect, true);
++});
++
++test('the switch changes no verdict on any action\'s complete question', () => {
++  for (const action of AUTHORING_INTENT_V5_ACTIONS) {
++    const data = TOOL_ACTION_DATA[action];
++    const question = deliveredQuestionForGrading(author(action, data.question, data.with).question);
++    const work = workOn({ ...question, questionId: 'q1' });
++    assert.deepEqual(gradeServerResponse({ ...work, refuseToolSamples: true }), gradeServerResponse(work), action);
++  }
++});
++
++test('only an exact true turns it on', () => {
++  for (const settings of [undefined, null, {}, { refuseToolSamples: 'true' }, { refuseToolSamples: 1 }]) assert.equal(refusesToolSamples(settings), false);
++  assert.equal(refusesToolSamples({ refuseToolSamples: true }), true);
++  const off = gradeServerResponse(workOn(SAMPLE, AUTHORS_ANSWER));
++  assert.deepEqual(gradeServerResponse({ ...workOn(SAMPLE, AUTHORS_ANSWER), refuseToolSamples: 'true' }), off);
++});
++
++const CAPTURED_AT = Date.parse('2026-09-14T15:00:00Z');
++const ingest = (question, refuseToolSamples, { canonicalRecord = null, ...sent } = {}) => {
++  const stored = { ...question, activityRole: 'classwork' };
++  return buildIngestedAttempt({
++    envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++      actionId: 'act-1', kind: 'ordinarySubmission', studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: 'q1', variantIndex: 0,
++      activityRole: 'classwork', capturedAt: CAPTURED_AT, previousTotalAttempts: 0,
++      record: { status: 'attempted', attemptCount: 1, totalAttempts: 1, partialCredit: 0, variantIndex: 0 },
++      response: workOn(stored, AUTHORS_ANSWER).response,
++      ...sent,
++    })),
++    assignment: { id: 'A1', schemaVersion: 5, releaseAt: '2026-09-01T00:00:00Z' },
++    question: stored, canonicalRecord, gradeDocument: { classId: null }, ingestedAt: CAPTURED_AT + 1000,
++    ...(refuseToolSamples === undefined ? {} : { refuseToolSamples }),
++  });
++};
++
++test('a submission on it is held for review with its reason, and no score is built', () => {
++  const held = ingest(SAMPLE, true);
++  assert.equal(held.blocked, true);
++  assert.match(JSON.stringify(held.reason), new RegExp(TOOL_DATA_MISSING_REASON));
++  assert.equal(held.record, undefined, 'no record to write');
++  assert.equal(held.gradingEvidence, undefined);
++
++  const off = ingest(SAMPLE, false);
++  assert.equal(off.blocked, false);
++  assert.equal(off.record.status, 'attempted', 'off, it is marked wrong as before');
++  assert.deepEqual(off, ingest(SAMPLE), 'and off is what a caller that passes nothing gets');
++  assert.equal(ingest(SOUND, true).record.status, 'correct', 'a question with its numbers is marked as ever');
++});
++
++test('an answer the server could not mark again is held too, never credited on the browser\'s word', () => {
++  // The browser reached "correct" on the tool's own x² − 5x + 6.
++  const record = { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, variantIndex: 0 };
++  // The third is what the server does with the switch off, or for a question with its numbers.
++  const SENT = [
++    ['an older client\'s plain text', { record, response: { kind: 'scalar', value: '(x-2)(x-3)' } }, 'legacy-unstructured-response'],
++    ['an empty answer', { record, response: { kind: 'scalar', value: '' } }, 'blank-response'],
++    ['no answer at all', { record, response: null }, 'no-raw-response'],
++  ];
++  for (const [name, sent, otherwise] of SENT) {
++    const held = ingest(SAMPLE, true, sent);
++    assert.equal(held.blocked, true, name);
++    assert.equal(held.reason, TOOL_DATA_MISSING_REASON, name);
++    assert.equal(held.record, undefined, name);
++    assert.equal(ingest(SAMPLE, false, sent).reason, otherwise, `off, ${name} is taken as before`);
++    assert.deepEqual(ingest(SOUND, true, sent), ingest(SOUND, false, sent), `${name}, on a question with its numbers: on or off`);
++  }
++});
++
++test('a new version of the question is not held: it carries no answer', () => {
++  // One variant without its numbers, one with them.
++  const question = { ...SAMPLE, variants: [{ coeffs: [1, -3, -4] }, { coefficients: [1, 7, 12] }] };
++  const canonicalRecord = { status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 0, variantIndex: 0 };
++  const sent = { canonicalRecord, kind: 'questionReplacement', response: null, variantIndex: 1, record: { status: 'unattempted', attemptCount: 0, totalAttempts: 0, bestPartialCredit: 0, variantIndex: 1 } };
++  const replaced = ingest(question, true, sent);
++  assert.equal(replaced.blocked, false, JSON.stringify(replaced.reason));
++  assert.equal(replaced.record.status, 'unattempted');
++  assert.equal(replaced.record.variantIndex, 1);
++  assert.deepEqual(replaced, ingest(question, false, sent), 'on or off');
++  assert.equal(ingest(SAMPLE, true, sent).blocked, false, 'and the way out is open from a question with none');
++});
++
++const SCHEDULE = Object.freeze({
++  version: 2, daySchedules: { A: { periods: { 'Period 1': { enabled: true, start: '08:00', end: '08:50' } } } },
++  weeklyDayTypes: { 1: 'A' }, dayTypeOverrides: { '2026-09-14': 'A' }, modifiedSchedules: {},
++});
++const finalize = (question, refuseToolSamples) => {
++  const stored = { ...question, activityRole: 'warmup' };
++  const at = (time) => Date.parse(`2026-09-14T${time}-05:00`);
++  const assignment = { id: 'A1', schemaVersion: 5, assignedClassIds: ['class-1'], releaseAt: '2026-09-01T00:00:00-05:00', dueAt: '2026-09-20', lateDueAt: '2026-09-21', warmup: { enabled: true, instructionDate: '2026-09-14' }, sections: [{ id: 's', role: 'warmup', questions: [stored] }] };
++  const checkpoint = buildResponseCheckpointAction({
++    identity: { studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: 'q1', variantIndex: 0, generationKey: 'A1|S1|0|variant:0' },
++    question: stored, activityRole: 'warmup',
++    answerState: { isComplete: true, toolResponse: workOn(stored, AUTHORS_ANSWER).response, parts: [] },
++    revision: 1, finalizeAt: new Date(at('08:10:00')).toISOString(), finalizationReason: 'warmup-close',
++    finalizationContext: { classId: 'class-1', classPeriod: 'Period 1' }, previousTotalAttempts: 0, capturedAt: at('08:05:00'),
++  });
++  assert.ok(checkpoint, 'the browser builds a checkpoint for it');
++  return decideCheckpointFinalization({
++    checkpoint: { ...checkpoint.payload, classId: 'class-1', serverAcknowledgedAt: new Date(at('08:05:00')), status: CHECKPOINT_STATUS.ACTIVE },
++    assignment, gradeDocument: { studentId: 'S1', classId: 'class-1', classPeriod: 'Period 1', gradesByAssignment: {} }, gradeDocumentId: 'S1',
++    question: stored, schedule: SCHEDULE, classPeriod: 'Period 1', now: at('12:00:00'),
++    ...(refuseToolSamples === undefined ? {} : { refuseToolSamples }),
++  });
++};
++
++test('at a deadline it closes unmarked with its reason; a question with its numbers is still marked', () => {
++  const refused = finalize(SAMPLE, true);
++  assert.equal(refused.action, 'close');
++  assert.equal(refused.status, CHECKPOINT_STATUS.UNSUPPORTED_QUESTION);
++  assert.equal(refused.reason, TOOL_DATA_MISSING_REASON);
++  assert.equal(finalize(SAMPLE, false).action, 'finalize', 'off, it is marked against the example as before');
++  assert.deepEqual(finalize(SAMPLE, false), finalize(SAMPLE));
++  assert.equal(finalize(SOUND, true).action, 'finalize');
++});
++
++test('the finalizer, the ingestion and section Recovery each pass the setting, read as exactly true', () => {
++  const source = executableSource(read('functions/gradingFunctions.js'));
++  assert.equal(source.match(/refuseToolSamples: serverGradingSettings\??\.refuseToolSamples === true/g)?.length, 2);
++  assert.match(source, /const refuseToolSamples = \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\)\?\.refuseToolSamples === true;/);
++  assert.match(source, /context: \{ \.\.\.context, refuseToolSamples \}/);
++  const recovery = executableSource(read('functions/shared/sectionRecoveryActions.mjs'));
++  assert.equal(recovery.match(/gradeFamilyInstanceResponse\(\{/g).length, recovery.match(/refuseToolSamples: context\.refuseToolSamples === true/g).length, 'every grading call in Recovery');
++});
++
++test('My Math Path never issues a tool question without its numbers', () => {
++  let judged = 0;
++  for (const [toolId, mode] of everyMode.filter(([id]) => PATH_CONTRACT_TOOL_IDS.includes(id))) {
++    assert.equal(isPathEligible(emptyQuestion(toolId, mode)), false, `${toolId}:${mode}`);
++    judged += 1;
++  }
++  assert.ok(judged > 20);
++});
++
++/* ------------------------------------------------------------ the screen */
++
++// The one read of settings/serverGrading the screen makes, answered here.
++const settingsRead = {
++  name: 'tool-sample-setting',
++  enforce: 'pre',
++  transform(code, id) {
++    if (!id.includes('/src/platform/district/districtSettings.js')) return null;
++    const at = 'export const readSharedSetting = ';
++    if (!code.includes(at)) throw new Error('districtSettings.js no longer exports readSharedSetting this way: point this test at the new read.');
++    return code.replace(at, 'export const readSharedSetting = (db, name) => globalThis.__READ_SETTING__(name);\nexport const realReadSharedSetting = ');
++  },
++};
++let screen = null;
++before(async () => {
++  screen = await openToolUndoRenderer({ cacheName: 'tool-sample-never-graded', plugins: [settingsRead] });
++});
++after(async () => { delete globalThis.__READ_SETTING__; await screen?.close(); });
++
++/** The real QuestionEngine, mounted for one question, with settings/serverGrading as given. */
++const mountEngine = async (question, { serverGrading = {}, props = {}, wait = 300 } = {}) => {
++  const asked = [];
++  globalThis.__READ_SETTING__ = async (name) => {
++    asked.push(name);
++    if (serverGrading === 'offline') throw new Error('offline');
++    if (serverGrading === 'no answer') return new Promise(() => {});
++    return { data: () => serverGrading };
++  };
++  const failures = [];
++  const grades = [];
++  const mounted = await screen.openModule('/src/QuestionEngine.jsx', {
++    question,
++    render: ({ Module, h, draftKey }) => h(Module, {
++      question, draftKey, generationKey: 'g|0', activityRole: 'classwork', maximumAttempts: 3, executionScope: 'student', assignmentId: 'A1',
++      questionRecord: { status: 'unattempted', attemptCount: 0, totalAttempts: 0, variantIndex: 0 },
++      onGrade: async (grade) => { grades.push(grade); return null; },
++      onResolutionFailure: (failure) => failures.push(failure),
++      ...props,
++    }),
++  });
++  await new Promise((resolve) => { setTimeout(resolve, wait); });
++  await mounted.interact.undo();
++  const text = mounted.text();
++  await mounted.close();
++  return { text, asked, failures, grades, errors: mounted.errors };
++};
++const NOT_READY = 'This question is not ready';
++const TOOL_ON_SCREEN = /factor pair|Factor pair|Binomial|p\s*[·×]\s*q|Find two numbers/;
++
++test('on, the student reads that the question is not ready, and no tool is there to answer', async () => {
++  const { text, failures, grades, asked, errors } = await mountEngine(SAMPLE, { serverGrading: { refuseToolSamples: true } });
++  assert.deepEqual(errors, []);
++  assert.match(text, new RegExp(NOT_READY));
++  assert.match(text, /Tell your teacher\. Nothing you did caused this, and MathMaster is not recording an answer for it\./);
++  assert.doesNotMatch(text, TOOL_ON_SCREEN);
++  assert.deepEqual(asked, ['serverGrading']);
++  assert.deepEqual(failures, [{ classification: TOOL_DATA_MISSING_REASON, recovery: 'needs-repair' }]);
++  assert.deepEqual(grades, []);
++});
++
++test('off, or when the setting cannot be read, the student\'s screen is as it was', async () => {
++  const sound = await mountEngine(SOUND, { serverGrading: { refuseToolSamples: true } });
++  assert.match(sound.text, TOOL_ON_SCREEN, 'the tool, for a question with its numbers');
++  assert.deepEqual(sound.asked, [], 'which reads no setting at all');
++  for (const serverGrading of [{}, 'offline']) {
++    const { text, failures } = await mountEngine(SAMPLE, { serverGrading });
++    assert.doesNotMatch(text, new RegExp(NOT_READY));
++    assert.match(text, TOOL_ON_SCREEN);
++    assert.doesNotMatch(text, /Example only/, 'no teacher\'s note on a student\'s screen');
++    assert.deepEqual(failures, []);
++  }
++});
++
++test('a setting that never answers is off after the wait, and until then the student sees neither the tool nor a refusal', async () => {
++  const waiting = await mountEngine(SAMPLE, { serverGrading: 'no answer' });
++  assert.match(waiting.text, /Opening question/);
++  assert.doesNotMatch(waiting.text, TOOL_ON_SCREEN);
++  assert.doesNotMatch(waiting.text, new RegExp(NOT_READY));
++  const { text, failures } = await mountEngine(SAMPLE, { serverGrading: 'no answer', wait: 4500 });
++  assert.match(text, TOOL_ON_SCREEN);
++  assert.doesNotMatch(text, new RegExp(NOT_READY));
++  assert.deepEqual(failures, []);
++});
++
++test('a question marked by a server-graded host is sent without its key, so a field it lacks is no gap', async () => {
++  const { text, asked, failures } = await mountEngine(SAMPLE, { serverGrading: { refuseToolSamples: true }, props: { serverGrading: { pathToolId: 'polynomialWorkshop', submit: async () => null } } });
++  assert.doesNotMatch(text, new RegExp(NOT_READY));
++  assert.match(text, TOOL_ON_SCREEN);
++  assert.deepEqual(asked, []);
++  assert.deepEqual(failures, []);
++});
++
++test('a graph question without its base is refused on the screen and held by the server', async () => {
++  const graph = { type: 'functionGraph', prompt: 'Graph it.', questionId: 'q1', functionSpec: { type: 'exponential', a: 1, h: 0, k: 0 } };
++  const { text, errors } = await mountEngine(graph, { serverGrading: { refuseToolSamples: true } });
++  assert.deepEqual(errors, []);
++  assert.match(text, new RegExp(NOT_READY));
++  assert.equal(ingest(graph, true, { response: { kind: 'scalar', value: '1' } }).reason, TOOL_DATA_MISSING_REASON);
++});
++
++test('a teacher\'s preview keeps the example, labelled; seen as a student it is the student\'s screen', async () => {
++  const preview = await mountEngine(SAMPLE, { serverGrading: { refuseToolSamples: true }, props: { executionScope: 'teacherPreview' } });
++  assert.match(preview.text, /Example only\. This question has no numbers for the tool to use/);
++  assert.match(preview.text, /Missing: coefficients\. Fix the question before students open it\./);
++  assert.match(preview.text, TOOL_ON_SCREEN);
++  const asStudent = await mountEngine(SAMPLE, { serverGrading: { refuseToolSamples: true }, props: { executionScope: 'teacherPreview', viewAsStudent: true } });
++  assert.match(asStudent.text, new RegExp(NOT_READY));
++  assert.doesNotMatch(asStudent.text, /Example only/);
++});
