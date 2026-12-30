@@ -39,7 +39,11 @@ Seen on the way, on every build, and nothing to do with the switches: the tails 
 
 ## The suites with the three on
 
-Platform, on the finished patch: still running when this was first pushed.
+Platform: 25,560 of 25,565 pass, 2 are skipped and 3 fail, on the patch two small test-only commits before its end.
+
+- One is red on the launch line without the patch: the list of kinds the server writes without a district (`recordsWithoutDistrict.test.mjs`).
+- One was a test that reads the line game's own browser check, which I had changed. The last commit of the patch puts it right, and it passes.
+- One was a log file my browser runs had left in the folder. In a fresh copy it passes.
 
 | Suite | Result |
 | --- | --- |
