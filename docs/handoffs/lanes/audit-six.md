@@ -21,6 +21,20 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## Three mends found while filming (demo school administrator lane, 30 December)
+
+`slice-patches/found-while-filming/`, commit `0d01ef444`, on `7e54fc738`. Trees after 01, 02, 03: `f1df8339e5ce`, `db79e879d1e8`, `ea25b0dd345e`. The files are separate, so 01 and 02 can go without 03.
+
+**01 Regression Calculator: TAKE. 02 the Status label: TAKE. 03 the district's words: TAKE WITH CHANGES.**
+
+- 01, in full Chromium at seven widths from 1536 to 390, table open, before and after: the table was 640px in a box of 252, and the graph lost 91 to 261px on its right from 720 wide up. After, both fit at every width, and the open Work View is side by side again above the phone width. Lessons do not change: a student's question already sets every table to `min-width: 0 !important`, and the stacking is only for the Lab.
+- 02: at 150 to 230px wide the words fell under the circle before, and stay beside it after; the circle keeps its size.
+- 03, must change: two sentences on a student's result page still say "your Google Classroom score" to a district without it, `src/components/student/StudentAssignmentResult.jsx:365` and `:370`. Any closed assignment shows one of them. The switch is off, so nobody reads this today.
+- 03, to correct in its note: the notes request a teacher copies still names Google Classroom once, in the contract text added at its end.
+- 03, right as it is: with the switch off every sentence is today's. "Not counted in this grade" is true in both places it is drawn, because missing work is never in that average. An answer with notes only is accepted when it is pasted back.
+- Seven faults of mine, each red. 169 test files that reach these: 2,035 of 2,035. The Lab's list journey: green. Ledger and writing checks clean, lint no errors. Nothing removed or loosened.
+- Not run: the full platform suite, the build sizes, `regressionCalculatorPhone.mjs`, the other browser walks.
+
 ## The student's TEAMS card, a part never done after a Recovery only (support-records lane, 30 December)
 
 `slice-patches/teams-card-part-never-done/`, commit `99a39abb6257`, sha256 `429c19798d7a`, tree `247203f94616` on `4be36a3b6`. **TAKE.**
