@@ -48,11 +48,11 @@ Four content patches, in this order; each needs the ones before it. 03 and 04 ha
 | | sha256 | tree on main `98d633ee78cd` + the ones before |
 |---|---|---|
 | `03-ASVAB-ONE-RIGHT-CHOICE-ANYWHERE.patch` | `6bf4abcfb08dc01fad46968e81ae231f58df5eb9c660456282932350062c6fd2` | `1dc3a2343e14124c592a00123615742afc8ddf78` |
-| `04-COURSE-TABLES-NO-FIXED-PLACE.patch` | `5a2c368be3c7ce0ce38bc66cb8427ddd107515b1a11a7a216d77c604a17606d7` | `ffd465041ff5923eb30297c57ee690c7685369ab` |
+| `04-COURSE-TABLES-NO-FIXED-PLACE.patch` | `0a64d83762e9e9aa01600dd54ca21c54cde3cc5a1c9479d29b64dc9746ee8092` | `6a017329c389eddcb6b8bcc67bc9157b2cca5758` |
 
 **What a student sees change**
 
-- **03, ASVAB 7.10C** (which situation is described by an equation): two choices fitted the equation and one was marked wrong. That one now says the bill "was raised by" the fee; it said "was cut by". This is the only wording that changes in the four patches, and the owner should see it.
+- **03, ASVAB 7.10C** (which situation is described by an equation): two choices fitted the equation and one was marked wrong. That one now says the bill "was raised by" the fee; it said "was cut by". This is the only wording that changes in 03 and 04, and the owner should see it.
 - **03, ASVAB A.3F** (between which values two lines cross): the crossing was always in the middle of the table. It is now in any of the three gaps, equally often.
 - **04, Grade 6 6.4B** (which store costs less per item): Store A was always the answer. Now either store, equally often.
 - **04, Grade 7 7.11B** (the candidate table): the middle value was always right. Now any of the three, equally often.
@@ -61,4 +61,6 @@ Four content patches, in this order; each needs the ones before it. 03 and 04 ha
 
 **First load.** 03: +0. 04 changes one generated website file, the release's name, to one of the same length: +0 bytes raw on sign-in, student Home and teacher Home; compressed +3, +35 and +40, because the names of the built files change with it. No code or text is added.
 
-**Checks.** Each patch's tests are red before it and green after. 3,505 nearby tests, 0 fail. Lint 0. The ledger from main is 0 with 01 to 03 and with all four; if 01 and 02 merge in an earlier pull request, 03 needs two boxes written again. **Whole suites and build on all four:** still running when this was pushed. CI was not run.
+**Checks.** Each patch's tests are red before it and green after. 3,505 nearby tests, 0 fail. Lint 0. The ledger from main is 0 with 01 to 03 and with all four; if 01 and 02 merge in an earlier pull request, 03 needs two boxes written again. **Whole suites and build on all four:** still running, on 04's first cut (tree `ffd465041ff5`); the second cut differs in two test files only.
+
+**Audit seven:** 03 TAKE, 30 December. 04 cut again on its advice, back with it: the exact count of Grade 6 choice boxes goes from 88 to 89 for the second store version, and the fixed-place test leaves out a version whose table does not list the choices instead of excusing the whole question. CI was not run.

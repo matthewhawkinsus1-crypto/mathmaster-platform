@@ -606,11 +606,24 @@ index 830887d816..9040e895a8 100644
  });
  
  export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/choiceBoxKeysAreOptions.test.mjs b/tests/platform/choiceBoxKeysAreOptions.test.mjs
+index fe0b1e5fb8..5172b94c78 100644
+--- a/tests/platform/choiceBoxKeysAreOptions.test.mjs
++++ b/tests/platform/choiceBoxKeysAreOptions.test.mjs
+@@ -56,7 +56,7 @@ const CHOICE_BOXES = {
+   'algebra2_pathQuestionBank_seed.json': 209,
+   'asvab_pathQuestionBank_seed.json': 1176,
+   'digitalSAT_pathQuestionBank_seed.json': 497,
+-  'grade6_pathQuestionBank_seed.json': 88,
++  'grade6_pathQuestionBank_seed.json': 89,
+   'grade7_pathQuestionBank_seed.json': 80,
+   'grade8_pathQuestionBank_seed.json': 104,
+   'tsia2_pathQuestionBank_seed.json': 200,
 diff --git a/tests/platform/pathTableQuestionsServeTheirTable.test.mjs b/tests/platform/pathTableQuestionsServeTheirTable.test.mjs
-index 60063a2b9b..08532fdf44 100644
+index 60063a2b9b..6770cf5e1e 100644
 --- a/tests/platform/pathTableQuestionsServeTheirTable.test.mjs
 +++ b/tests/platform/pathTableQuestionsServeTheirTable.test.mjs
-@@ -102,7 +102,6 @@ const ASVAB_WITH_A_PLACE = [
+@@ -102,21 +102,23 @@ const ASVAB_WITH_A_PLACE = [
    'mm_asvab_mk_A_12E_rearrangement_that_keeps_the_constant_inside',
    'mm_asvab_mk_A_2C_equation_that_is_the_same_line',
  ];
@@ -618,8 +631,21 @@ index 60063a2b9b..08532fdf44 100644
  
  test('no table points at the right choice: a new question with a fixed place turns this red, and no row is a safe guess', () => {
    const fixed = new Map();
-@@ -116,7 +115,7 @@ test('no table points at the right choice: a new question with a fixed place tur
-       if (rows.size === 1 && !rows.has(null)) fixed.set(item.id, [...rows][0]);
+   for (const name of banks) {
+     for (const item of documentsOf(name)) {
+       if (item.active === false) continue;
+-      // Every version of the question together: versions with the right choice in
+-      // different rows are how a question with fixed choices moves it.
++      // Versions together: having the right choice in different rows is how a
++      // question with fixed choices moves it. A version whose table does not
++      // list the choices says nothing about the others, so it is left out.
+       const versions = versionsOf(item).filter((version) => authoredTable(version.stimulus));
+-      const rows = new Set(versions.flatMap((version) => Array.from({ length: 24 }, (unused, seat) => rowOfTheKey(draw(version, `row-${seat}`)))));
+-      if (rows.size === 1 && !rows.has(null)) fixed.set(item.id, [...rows][0]);
++      const rows = new Set(versions
++        .map((version) => Array.from({ length: 24 }, (unused, seat) => rowOfTheKey(draw(version, `row-${seat}`))))
++        .filter((places) => !places.includes(null)).flat());
++      if (rows.size === 1) fixed.set(item.id, [...rows][0]);
      }
    }
 -  assert.deepEqual([...fixed.keys()].sort(), [...ASVAB_WITH_A_PLACE, ...COURSE_WITH_A_PLACE].sort());
@@ -627,7 +653,7 @@ index 60063a2b9b..08532fdf44 100644
    const places = ASVAB_WITH_A_PLACE.map((id) => fixed.get(id));
    assert.deepEqual([0, 1, 2, 3].map((row) => places.filter((place) => place === row).length), [3, 3, 3, 3], 'questions per row');
  });
-@@ -137,3 +136,28 @@ test('the lines cross in each gap of the table, and the marked gap is the one th
+@@ -137,3 +139,28 @@ test('the lines cross in each gap of the table, and the marked gap is the one th
    }
    assert.ok(Math.min(...Object.values(gaps)) >= 60, JSON.stringify(gaps));
  });
