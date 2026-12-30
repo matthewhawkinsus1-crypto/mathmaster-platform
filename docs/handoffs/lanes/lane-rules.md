@@ -154,3 +154,10 @@ Only the rows that stand alone on bare `main` are re-stated on each new `main`: 
 - One switch hides what a district does not have: SCREENS_FOLLOW_DISTRICT, through `districtTools.js`. No second switch for that.
 - Ask the lanes lead before touching, and name each file first: `functions/lib/district*.js`, `functions/shared/districtTenancy.mjs`, `functions/shared/districtProfileData.mjs`, the goal files, the ASVAB question file, the course Path banks, `MovingBoard.jsx`, `movingStage.js`, `src/platform/notes/`, `src/components/student/next/`, `src/platform/student/nextView/`, and the standing list above.
 - The shared sealed rig (commit `8590bdb9345e` on `claude/lane-safari-firefox-new-views`) was made for `c7d76ab2144f`. If it stops on the tip, tell the lanes lead; do not open any page of the app without it.
+
+
+## FIRST-LOAD BYTES: COUNT WHAT IS REALLY FETCHED (10:48 UTC, 30 December 2026)
+
+- "Nothing is added to the first load" is measured over the integrator's trial on its launch line, not on the bare line: a saving that only comes from files happening to merge on the bare line is not a saving there.
+- `slice-patches/first-load-bytes/measure.mjs` cannot see a file the app fetches by itself just after opening. If a patch loads something late to save bytes, also open the built app on the sealed rig and count the bytes really fetched at opening for sign-in, student Home and teacher Home, before and after. Report both figures. A late file that every visitor fetches at every opening is an addition, whatever the measure says.
+- If zero cannot be reached without changing what a person sees, stop and bring the smallest figure and the reason to the lanes lead. Never raise the baseline.
