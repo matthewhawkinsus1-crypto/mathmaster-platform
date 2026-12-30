@@ -1,14 +1,14 @@
 # "Practice", not "practise"
 
-Two patches on `d2f9ed119`, in this order. The owner asked for it on 29 December 2026. It is a visible change, and **he said yes to both on 30 December (Q700)**, to ship with the launch releases. **Audit eight: take, with one test made stricter. That is done here; only the test changed.**
+Two patches on `d2f9ed119`, in this order. The owner asked for it on 29 December 2026. It is a visible change, and **he said yes to both on 30 December (Q700)**, to ship with the launch releases. **Audit eight: take, with one test made stricter. That is done here.** **Cut again after that (audit to read the difference):** the whole platform suite showed one more test that pins these words, by a sha256 over 600 made-up students (`assignmentAverageSecureAtMost`). Its value was made again. Every changed letter is an "s" to a "c", in three sentences; the product is the same.
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
-| `PRACTICE-SPELLING.patch` | `4809cc16d95e02cc30d3043910f9e6c27da7f7321d0824cbca274ed589e71b4c` | `8ae2e035fb85d622194990fd3c91a758ba4a59e6` |
-| `PRACTICE-SPELLING-2-TEACHER.patch` | `5ea8449adb66508573481206a49e432375416126351732c402ab50feab9cbece` | `8872a90e2f8b8b755b3443f759bd0cc4a9bdbd75` |
+| `PRACTICE-SPELLING.patch` | `683a54264c68e805269a4763bc567324ae147ddd999099ae13938597bc1969ce` | `3bf75616ba67d6e6f17ad9ad32adba9a1d90f48e` |
+| `PRACTICE-SPELLING-2-TEACHER.patch` | `5ea8449adb66508573481206a49e432375416126351732c402ab50feab9cbece` | `93994c2ba334d8ea74f56c8f8ced9df674fafc88` |
 
 The first: 42 words in 24 files; no other change to the product. "Practised" became "practiced" too, though he named only the other two: it stands on the same screens.
-The second: the four sentences only a teacher or an author reads, listed in `docs/plans/switch-ledger/notes/practice-spelling.md`. **Not audited yet.** Only two keys that nobody sees keep the "s".
+The second: the four sentences only a teacher or an author reads, listed in `docs/plans/switch-ledger/notes/practice-spelling.md`. **Audit eight: take.** Only two keys that nobody sees keep the "s".
 
 - **First load**, by `measure.mjs` (sign-in, student Home, teacher Home): 0, 5 fewer, 5 fewer gzip bytes.
 - **Tests:** the student path, recovery, test and progress tests pass; the ones that pin the words changed with them. A new test reads every
