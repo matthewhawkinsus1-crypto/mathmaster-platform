@@ -2,6 +2,25 @@
 
 **Branch:** `claude/lane-audit-t01`. **Audits:** `claude/lane-t01-second-district`, and nothing else. **Reports to:** the lanes lead.
 
+## The pass mark cut again, and 06 (30 December 2026), on the lane's commit `ea2a74f980db`
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK, second cut | `9cb2722ba1b4` | `9eaa8bb79d67`, on the bare base | **TAKE,** switched off |
+| 06 ON-THE-TRIAL-NO-FIRST-DAY-STEP-FOR-AN-ADMINISTRATOR-WITH-NO-CLASS | `609f3a672eb0` | `3e9074241c25`, on the trial's 33b | **TAKE,** switched off. Not to be applied before the integrator's word on the file |
+
+The first cut of the pass mark, `06d8686b6a75` in the section below, is withdrawn by the lane. **Owed by the lane for both:** the whole unit suite.
+
+- **The pass mark on the trial:** its code applies there; one ledger record, `gradebookTabView.jsx.json`, does not and has to be joined by whoever lands it. The lane's README says so.
+- **06 goes with 05,** or after it: by itself it takes the first-day card away and leaves the new view's old one.
+- **The assertion changed in `teacherFirstDay.test.mjs`** is as strict: it holds the whole line still, with the new exception written out. It goes red when the line's check for a connection is dropped.
+
+**Seen on the sealed rig,** "proved" first, with 02 to 06 and the pass mark together and four switches on, the first day's among them:
+- In a district that passes at 60, students at 55, 65 and 75: "Below 60%", one student; 65% is green in the table; the class grid marks only 55 low. In the current district: "Below 70%", two; the grid marks 55 and 65 low, as before.
+- An administrator with no class: "You teach no class", in both views, with the way to Administration and no first-day card. An administrator who teaches one class, a teacher with a class and a teacher of the current district: "Your next step: give your class its first lesson". A teacher with no class: the first-day card, as before. Nothing was refused.
+
+**Also run, for each:** trees and sums right; switch off, 830 and 744 built files, none differs; ledger 0; lint 0; breaks by my hand 10, five each, all red; near tests 39 files, 463 of 463 for the pass mark, and 124 files, 1397 of 1397 for 06.
+
 ## Two more patches (30 December 2026), on the lane's commit `e7a7b5199973`
 
 | Patch | sha256 | Tree | Verdict |
