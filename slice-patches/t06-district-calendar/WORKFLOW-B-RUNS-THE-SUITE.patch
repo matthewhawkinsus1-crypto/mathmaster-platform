@@ -1,0 +1,31 @@
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 887e8386abe278076e8c80bc9dd1b39200d61abf..5519cf37ed3c7495d26b707dfff6cdc06b50e071 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -366,6 +366,13 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:schools:emulator
+ 
++      # A district's own calendar (off as shipped; nothing calls its store): each administrator reads and
++      # saves its own district's and no other's, whatever the request names.
++      - name: Certify a district's own calendar against Firestore
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:own-calendar:emulator
++
+       - name: Certify sealing teachers' stored tokens against Firestore
+         if: ${{ !cancelled() }}
+         timeout-minutes: 10
+diff --git a/tests/platform/ciFirestoreSplit.test.mjs b/tests/platform/ciFirestoreSplit.test.mjs
+index cd8e2e170ddfb741159f4581df3711deebcd2a3f..ec59a48aaefc68c4c46df3da561abecb33956d24 100644
+--- a/tests/platform/ciFirestoreSplit.test.mjs
++++ b/tests/platform/ciFirestoreSplit.test.mjs
+@@ -72,6 +72,8 @@ const ADDED_SINCE = [
+   ['test:storage-rules:emulator', 10],
+   // The read-only count of stored empty attempts (scripts/count-blank-attempts.mjs).
+   ['test:blank-attempts-count:emulator', 10],
++  // A district's own calendar, each district's administrator held to its own (tests/integration/ownCalendar).
++  ['test:own-calendar:emulator', 10],
+ ];
+ const PINNED = [...BEFORE, ...ADDED_SINCE];
+ 

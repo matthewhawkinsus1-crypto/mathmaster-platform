@@ -46,12 +46,12 @@ index 7ad81c24c444a4aac1b94e74fa6843e9133feb9c..fda36c9b5af94577e9a744ae82577b12
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..22084a026e1837a3eed4af625ba788a1d7d5d6e2
+index 0000000000000000000000000000000000000000..74fb1f5e32eaff3a0b5b4d5f41a639f7d5c683b3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"063a24bc201b4dac","at":"+1,105 (added)","box":"b","what":"OWN_CALENDAR, off: loaded by nothing but its test (notes/own-closed-days.md); ownCalendar.test.mjs"}
++{"key":"d24d98e1d2fb44ae","at":"+1,107 (added)","box":"b","what":"OWN_CALENDAR, off: loaded by nothing but its test (notes/own-closed-days.md); ownCalendar.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json
 new file mode 100644
@@ -307,10 +307,10 @@ index fd27ee64c23303dd1eef1a801f465d929f1201b5..309bcdafb220188522a217dd7f6f7457
  });
 diff --git a/functions/shared/ownCalendar.mjs b/functions/shared/ownCalendar.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..008e136318e690e420277f8f3f4bfbbce67be178
+index 0000000000000000000000000000000000000000..57a905d3b9c2e134b6e1b0902e7b388e103c95e9
 --- /dev/null
 +++ b/functions/shared/ownCalendar.mjs
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,107 @@
 +/*
 + * WHICH DAYS A DISTRICT IS CLOSED: ITS OWN CALENDAR, NEVER ANOTHER DISTRICT'S.
 + *
@@ -334,7 +334,9 @@ index 0000000000000000000000000000000000000000..008e136318e690e420277f8f3f4bfbbc
 + * shipped, and where every reader asks).
 + */
 +import { answerClosedDays, setOwnCalendarForTest, shippedCalendar } from './closedDays.mjs';
-+import { CURRENT_DISTRICT_ID } from './districtProfileData.mjs';
++import { resolveDistrictProfile } from './districtProfile.mjs';
++
++const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
 +
 +export const CLOSED_DAY_KINDS = Object.freeze(['holiday', 'break', 'staff']);
 +export const MOST_CLOSED_ENTRIES = 120;
