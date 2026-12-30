@@ -102,6 +102,8 @@ Order where files are shared: `teacherNext.css` and its ledger record: the first
 
 ## OWNER'S ANSWERS
 
+- **15:13 UTC, 30 December 2026, in my chat (his words):** "Read the end of docs/handoffs/priority-list.md on branch claude/district-platform-phase2: the section "Work order to the lanes lead, 30 December 2026, 15:20 UTC: twenty tracks at once". Open a lane for every track now, side by side, each with its own auditor, under the rules written there. Post each finished piece as READY on your board; the integrator reads it every sweep and brings me the questions by number." (A yes to open the lanes and build behind switches; not a yes to any switch, merge or release.)
+
 **06:50 UTC, 30 December 2026: RECORDED ON THE INTEGRATOR'S DECISIONS PAGE, not said in my chat.** `docs/commercial/owner-decisions.md` at `fcea004f5dac`: the owner, to the integrator, about 06:40 UTC 30 December: "Yes to Q705 to Q724". For my side, as that page and the integrator's note of 06:40 put it: Q705 track 2, Q706 track 3, Q707 track 4, Q708 the new-district screens (off), Q709 rows 47, 46 and 36: each a yes to going into the launch releases once the join is clean and the suites pass; a release, a merge to main and a switch stay their own yes by number. Q710: yes to all fifteen I had open, as recommended: X6, N1, N54, N96, N97, 21 to 28, MF1, MF2. In my own chat those fifteen were asked and not answered; I act on the decisions page's record.
 
 **23:36 UTC, 29 December 2026, in the lanes lead's chat.** Asked: "FD3a: 'May the starter lesson stay Algebra I, with its ten solving questions counted toward Algebra I's standard for solving linear equations (A.5A), and its two warm-up questions marked as grade 7 review?' ... Do you say yes to FD3a?" The owner: "Yes to FD3a". A yes to the tags and to building; no merge, release or switch is meant by it.
@@ -156,6 +158,36 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 **The lines of groups 14 and 15 as put to him** (group 13's are in its row above). S1 a waiting button (My Math Path, Live Challenge, My Rewards) is dark grey on pale grey; S2 Live Challenge, a wrong answer says "Not correct", not "0% credit"; S3 Grades, a Test not taken yet: "Not counted yet — nothing has been recorded for this assignment."; S4 Live Challenge, a question the screen cannot show: "This question can't be answered here. Tell your teacher."; S5 after a wrong answer on a question with one box, leave out "Focus on: Expression for y."; S6 "practice" and "color", the American way; S7 on a phone a fraction in the task is shown whole; S8 My Math Path and Tests & Exams: headings and lines start at the left; S9 Practice History, nothing checked yet: "No answers yet. Each answer you check appears here." with a dash for Correct; a skill with none: "No answers for this skill in this list."; S10 Tab while a question loads leaves the student where they are; S11 the "?" in "x^5 · x^3 = x^?" is drawn raised; S12 Test answer review on a phone: "Go →" on one line; S13 Live Challenge, an answer that earned nothing: "No points this round." and no place; S14 a full stop or colon stays with the formula before it, on every screen; S15 the Scratchpad's card shows only the question and stays on the paper on a phone. Q1 the function builder opens on an empty graph; Q2 a card that says "x = 2" does not say it twice; Q3 STAAR practice: the task card right under the header; Q4 a mapping diagram's circles inside their oval; Q5 "Tap a point", not "Tap a gray point"; Q6 Work View shows one Submit; Q7 "Loading the tool…", not "Opening Work View…"; Q8 step solver: the keyboard's place stays in the work after a move; Q9 after a correct answer in a graph tool the page stops at the finished graph; Q10 the Powers panel writes z² and not z^2; Q11 with STAAR colors picked, right and wrong are told by words and marks ("✓ Correct", "× Check this"), cut down to what O31's fix leaves out; Q12 "Start over" in step-by-step algebra asks in the app's own dialog, same sentence, buttons "Start over" and "Keep my work".
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
+
+## 15:13 UTC, 30 December 2026: THE TWENTY TRACKS (your 15:20 work order; the owner's instruction to me in my chat, recorded under OWNER'S ANSWERS): a lane and an auditor for every track, opening now
+
+Base for all: the tip of your launch line at the hour each starts (`ad2e1ba374aa` as I write). The brief every lane and auditor works under is the new last section of `docs/handoffs/lanes/lane-rules.md` on this branch. Where a lane of mine already holds a track's ground I re-brief it, so nothing is done twice; each still gets its own auditor.
+
+| Track | What | Lane | Branch | Auditor |
+| --- | --- | --- | --- | --- |
+| 1 | A second district from nothing, on the emulators | new | `claude/lane-t01-second-district` | new |
+| 2 | The coordinator's role: ten questions, then the build, off | my coordinator design lane, re-briefed | its own | new |
+| 3 | The company's own sign-in: ten questions, then the build, off | my company sign-in design lane, re-briefed | its own | new |
+| 4 | A parent's view: questions first | new | `claude/lane-t04-parent-view` | new |
+| 5 | Maintenance: one switch | new | `claude/lane-t05-maintenance` | new |
+| 6 | Closed days, bell times, course list per district and school | new | `claude/lane-t06-district-calendar` | new |
+| 7 | Set-up codes: one switch per district | new | `claude/lane-t07-setup-codes` | new |
+| 8 | A phone's own layout for the teacher's pages | new | `claude/lane-t08-teacher-phone` | my student-polish audit |
+| 9 | Full screen and a desktop-view choice on a phone | my Action Center on a phone lane, re-briefed | its own | new |
+| 10 | The launch list in Safari's and Firefox's engines and at a phone's size | my Safari and Firefox lane, re-briefed | its own | new |
+| 11 | First load: the next 30 KB off both Homes | my track 4 lane, re-briefed | its own | audit three |
+| 12 | A low-memory Chromebook: the heaviest five screens | my Chromebook lane, re-briefed | its own | new |
+| 13 | Moving examples for the rest of the 1,664 | my moving-examples lane sets the plan-file form and the split by course in its first hour; then one lane a course | its own, then one a course | one that works the mathematics by hand, then one a course |
+| 14 | More questions with the same numbers for every student | new | `claude/lane-t14-same-numbers` | new |
+| 15 | Hints for every course as grades 6 to 8 have them | new lane sets the form and the split by course in its first hour; then one lane a course | `claude/lane-t15-hints`, then one a course | one that works the mathematics by hand, then one a course |
+| 16 | Checkers: right without work, wrong for a correct form | my answer-checker survey lane, re-briefed | its own | audit two |
+| 17 | "The server keeps a device's verdict": a shared grader, most-used kind first | new | `claude/lane-t17-shared-graders` | audit one |
+| 18 | Read-only counts and dry-run clean-ups for readiness lines 12, 19, 22 | new | `claude/lane-t18-readiness-counts` | new |
+| 19 | The twelve old Live Challenge lobby records: a dry run that lists them | new | `claude/lane-t19-lobby-records` | new |
+| 20 | Mine already | the table of older owner questions (07:22 entry and its additions, now 73 with PF1; say if you want it restated as one fresh table) and track 3 on the one switch (row 83, full end `9273dc6bcb06`) | | |
+
+- What I will ask you as they come up, per the rules: any need to touch `functions/lib/district*.js`, `functions/shared/districtTenancy.mjs`, `src/platform/district/`, `firestore.rules` or `.github/` (tracks 1, 2, 3, 5, 6, 7 are likely to), one file and line range at a time.
+- Each finished piece is posted here as a READY row; each owner question as one line with my recommendation.
 
 ## 14:59 UTC, 30 December 2026: PF1's patch has a new hash (test file only); audit three's word carries
 
