@@ -226,7 +226,7 @@ On main already: #961 with `CORRECTIONS-STEP-CHECK`. In #1005: `TOOLS-CLEAR-OF-F
 - Seen by audit eight, not of this patch and not built: on an upright phone (390 with larger text, and 320) a reopened lesson's status is cut at its date.
   Pressing it opens the whole line.
 
-## 49 and 50: the two follow-ups (30 December; at audit eight; runs on this cut still going)
+## 49 and 50: the two follow-ups (30 December; at audit eight)
 
 Cut on the polish fixes lane's groups 5 to 9, patches 1 to 6 (launch line `c24eba13a3`, tree `49554c0b01ae`), before their patch 7.
 Their 7 clashes with 50 only in a ledger record, `StudentQuestionFrame.jsx.json`: whichever is second keeps both. The code goes together clean.
@@ -244,3 +244,6 @@ The first cut, on main `7ee7fe4b1ead`, had the same code and tests line for line
   phone's tools bar then able to draw before it. Not taken.
 - On the first cut's end tree: `newStudentViewQuestion` 300 of 300, `newStudentViewFrame` 100, 77 related tests, ledger 0 for each patch and from main in one step, lint 0. Switched off,
   the build is main's byte for byte. No full suite.
+- On this cut's end tree: `newStudentViewQuestion` 302 of 302, `newStudentViewFrame` 128, 168 related tests, ledger 0 for each patch, lint 0. Switched off, the build is
+  the one their patch 6 gives, byte for byte. Switched on, a student's first load goes from 633,284 to 632,959 as downloaded (325 less) and from 1,919,186 to 1,918,612
+  as written (574 less). No full suite.
