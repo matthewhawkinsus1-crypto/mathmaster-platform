@@ -1,0 +1,626 @@
+From 17d6d839feec88e96e77db390700c7df170b9a85 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:45:15 +0000
+Subject: [PATCH] Unfinished answer: the owner's own words for what is missing
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/serverGrading/blankRules.mjs.json  |  2 +
+ .../serverGrading/unfinishedRules.mjs.json    |  5 ++
+ .../serverGrading/unfinishedWork.mjs.json     |  5 +-
+ .../notes/unfinished-uses-no-try.md           | 12 +++-
+ .../FunctionOperationsLab.jsx.json            |  4 +-
+ .../IntervalNumberLine.jsx.json               |  1 +
+ .../tools/shared/unfinishedSubmit.jsx.json    |  3 +
+ .../StudentBuildInequalityMode.jsx.json       |  5 +-
+ functions/shared/serverGrading/blankRules.mjs |  7 +-
+ .../shared/serverGrading/unfinishedRules.mjs  | 16 +++--
+ .../shared/serverGrading/unfinishedWork.mjs   | 12 +++-
+ .../FunctionOperationsLab.jsx                 |  6 +-
+ .../intervalNumberLine/IntervalNumberLine.jsx |  7 +-
+ src/tools/shared/unfinishedSubmit.jsx         | 11 ++--
+ .../StudentBuildInequalityMode.jsx            |  8 ++-
+ tests/browser/unfinishedAnswer.mjs            | 41 +++++++++++-
+ tests/platform/fixtures/finishedToolWork.mjs  |  8 +--
+ tests/platform/unfinishedAnswerRules.test.mjs | 20 +++---
+ .../platform/unfinishedAnswerScreen.test.mjs  | 66 +++++++++++++++++--
+ 19 files changed, 198 insertions(+), 41 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+index 7607a7d1e3a32a36b2015fabe430183c496b9780..2e9297e62ceb95ea5e93179f2c6bd3ee1fe0240b 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"9956ad8dab52646a","at":"+135,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"d4ee2b689c9fde23","at":"+147","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."},
++{"key":"e4c22ce21ad4c74f","at":"+132,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"f8dc24d426c80b3f","at":"+132,7","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+index 533c0fb12586ad98e062ed08a05e6ee8ac73d65f..3acd7a73b24d56f394008ac515b38b9a04f31863 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+@@ -1,4 +1,9 @@
+ [
++{"key":"2904a0cf6477d563","at":"+350","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"3558520b5a21b471","at":"+417,2","box":"c","what":"The name of the second button's mark, or an import for it."},
++{"key":"610aae48d585d6c0","at":"+300,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"6ac4f37e15fd105c","at":"+15,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"9dd34cdffe477e01","at":"+298,0","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"f36823dbe5e67cb4","at":"+334","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"f6b00986c40a6d32","at":"+1,449 (added)","box":"b","what":"The rule that lists what is missing from an answer in fourteen tools. Nothing asks it: no screen and no server file imports it, so on or off nothing changes yet."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
+index a44c9c7ac738cb10ef142a524ce7b16adbbe508a..ba2c93e9fa989603c3eb0ca4783f3080b79fd2d5 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
+@@ -2,5 +2,8 @@
+ {"key":"346ca147c423a21c","at":"+58,7","box":"c","what":"The name of the second button's mark, or an import for it."},
+ {"key":"5abb85b8241dcc82","at":"+10","box":"c","what":"A comment."},
+ {"key":"7096674e9c7cd268","at":"+1,58 (added)","box":"b","what":"What the rule is written with: an empty box, a half-typed one, an answer. Nothing asks it yet."},
+-{"key":"dd1541f49f3ca272","at":"+50","box":"c","what":"Each part also says whether it is a box the student types in. Nothing marks or shows anything from it with the switch off."}
++{"key":"d0312cee2760a461","at":"+57,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"dd1541f49f3ca272","at":"+50","box":"c","what":"Each part also says whether it is a box the student types in. Nothing marks or shows anything from it with the switch off."},
++{"key":"fb7c72b604f6858a","at":"+51,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"fc9b48470a7aab22","at":"+11,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+index 80a5a81411fc259bf15bcda75707f284eaefe3de..e5bf0717929ce798312df1579f6a6a6fdf9899f1 100644
+--- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
++++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+@@ -9,7 +9,7 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
+ **The second patch** is the server's. An unfinished answer from a screen that does not know the rule is handed back in the four places that count tries: assignments, Corrections, Recovery Practice and My Math Path. Nothing is recorded, right or wrong. A teacher's practice run of My Math Path does the same.
+ 
+ - *Assignments:* an older screen says "Nothing was entered, so no try was used. Enter an answer first.", because that is the only sentence of this kind it has. The receipt also carries `unfinished`, for the screens' own patch.
+-- *The other three:* the student reads "Your answer is not finished, so no try was used." **The owner has not seen these words yet.**
++- *The other three:* the student reads "Your answer is not finished, so no try was used." The owner said yes to these words (Q713).
+ - *After the close,* or when a teacher counts a late answer, it is marked as it stands: nobody can finish it any more.
+ - *My Math Path and Corrections* ask only for the boxes the student was shown, never for one that only the server's key has.
+ - *Not changed:* a secure Test, a Live Challenge, and any answer already marked.
+@@ -44,4 +44,14 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
+ - *The second button* is no larger than Submit.
+ - Tests now hold that a secure Test's "Save answer" sends unfinished work, and that the second button's mark is sent.
+ 
++**The seventh patch** is the owner's seven messages (Q713, as the lead passed it on). Where it differs from a patch above, this is what holds.
++
++- More than three things: "Not finished yet: Focus x, Focus y, Directrix, and 1 more."
++- Half of a number: "Finish the number in Real part." Half of an expression or an interval is named as an empty box is.
++- "Excluded x-value(s)" is always asked for: "Not finished yet: Excluded x-values (write none if there are none)." The line under the box says "Write none if there are none." where it said "Leave blank only when there are none." An older screen still says that, so blank is still an answer there.
++- Mapping Diagram: "Not finished yet: no arrows drawn yet."
++- Number Line: "Not finished yet: one end is placed. Place the other, or choose a ray." One end placed now counts as something entered, so this is read and not "enter an answer first".
++- A region with no corners: the choice reads "This region has no corners".
++- "Your answer is not finished, so no try was used." is approved as it stands.
++
+ Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs`, `tests/platform/unfinishedAnswerAtClose.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
+diff --git a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+index 85162a0b2445408af0bb3f5a90db82e8957ee099..b2ada8a965cc023d3ecdb3ae933df6aa52abc67e 100644
+--- a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"291a0e986df56b23","at":"+86,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"4673350740bc6d69","at":"+137","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"},
+-{"key":"7b720a7cbf98a768","at":"+122,2","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"}
++{"key":"7b720a7cbf98a768","at":"+122,2","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"},
++{"key":"d00507915afdb78f","at":"+157,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+index f2341d8eafccd556efee675e01c14e3d9f8b4ef1..0d3f1d0dbd05923a47c06aa4793a613e365a89f1 100644
+--- a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"42f8a635f6d00bcb","at":"+2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"99acbae902c6da8c","at":"+508,9","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"9f1049a4a48a85cd","at":"+1026","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"b16eb0365bae44e4","at":"+261,6","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"bc43e9c89cd9613e","at":"+1029","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"c9fed0cc01f6c93c","at":"+14,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"d9b0910ddf932819","at":"+1008","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
+index e83bc148e3eee1e823845dcb140b9e77e18deb54..5d2f4d83f89fc73c35306f8c2b4e93c890c2d460 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
+@@ -13,7 +13,10 @@
+ {"key":"49b1b3d7a5f16ee5","at":"+135,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+ {"key":"5225ef9e7cddd7ed","at":"+1,152 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what Submit does on an unfinished answer."},
+ {"key":"652551e2bd2f4547","at":"+126,8","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
++{"key":"669f6fb7134c2e37","at":"+70,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"82d3b13dbf5da31b","at":"+66,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"8b2aff7e912134b3","at":"+96,5","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
++{"key":"94fcf176de7fda91","at":"+64","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"a4a534550a505e0d","at":"+167","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+ {"key":"cce62918b58366b8","at":"+109,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+ {"key":"d1660a38cb022337","at":"+164","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+index 2371063fc0817ca0c6a27119568783c36154a284..c6f1aec528950b28c59ebacd99686b7b4b745e44 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+@@ -2,13 +2,16 @@
+ {"key":"0859ad0d9d8ec69b","at":"+21","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"1a010e319d195621","at":"+1134,2","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"204ca3c41551d25e","at":"+461,3","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
++{"key":"21ff689717a9cb2c","at":"+1173,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"24036f24e67ddff3","at":"+638","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"2b6b9afc385dab9e","at":"+1166","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"3c7bf72899697bbe","at":"+488,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"4427ef6e7b80dd0d","at":"+756,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the audits' points; notes/unfinished-uses-no-try.md, the sixth patch."},
++{"key":"7c7e7edd99548acf","at":"+1161","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"93a500c948f54607","at":"+476,3","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"a4f42860deaea32a","at":"+548","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"a5de51f1fef7f0a1","at":"+197","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"cdf471c3fd17e517","at":"+9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+-{"key":"dd5f180746b55599","at":"+755,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: \"There are no corners\", pressed, is that step's answer."}
++{"key":"dd5f180746b55599","at":"+755,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: \"There are no corners\", pressed, is that step's answer."},
++{"key":"f8f95315be78e851","at":"+755","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/functions/shared/serverGrading/blankRules.mjs b/functions/shared/serverGrading/blankRules.mjs
+index a45a41f07e1eabdf60cdd4d20ecdab37d5900262..438f03b44d12b5fed14ecbc26602eae2da562f8a 100644
+--- a/functions/shared/serverGrading/blankRules.mjs
++++ b/functions/shared/serverGrading/blankRules.mjs
+@@ -129,10 +129,11 @@ export const BLANK_RULES = Object.freeze({
+   ...(globalThis.__PLANE_SPACE__ !== false ? { planeSpace: planeSpaceBlankRule() } : null),
+ });
+ 
+-// "Submit it unfinished" adds a mark to the work it sends (SUBMITTED_UNFINISHED). It is no entry.
++// "Submit it unfinished" adds a mark to the work it sends (SUBMITTED_UNFINISHED),
++// and Function Operations says its excluded values are always asked for. Neither is an entry.
+ const withoutMark = (work) => {
+-  if (!work || typeof work !== 'object' || !('submittedUnfinished' in work)) return work;
+-  const { submittedUnfinished: _mark, ...entered } = work;
++  if (!work || typeof work !== 'object' || !('submittedUnfinished' in work || 'excludedAsked' in work)) return work;
++  const { submittedUnfinished: _mark, excludedAsked: _asked, ...entered } = work;
+   return entered;
+ };
+ 
+diff --git a/functions/shared/serverGrading/unfinishedRules.mjs b/functions/shared/serverGrading/unfinishedRules.mjs
+index 771229ad6a12fa3925f15a8b74c5a4ab46d93dfa..146098771fe8b7a43ba7d58b383ddd5096955e1f 100644
+--- a/functions/shared/serverGrading/unfinishedRules.mjs
++++ b/functions/shared/serverGrading/unfinishedRules.mjs
+@@ -12,9 +12,10 @@
+  *     so the same work under two keys gets the same list. That is why
+  *     the corners of a region are always asked for: naming them only when there
+  *     are some would say that there are some.
+- *   - A BOX THE SCREEN SAYS TO LEAVE BLANK IS NEVER MISSING. "Excluded
+- *     x-value(s)" says "Leave blank only when there are none", so blank there is
+- *     an answer: called unfinished, a right answer could never be submitted.
++ *   - A STUDENT CAN ALWAYS FINISH. "Excluded x-value(s)" is always asked for,
++ *     and "none" is its answer when there are none (the owner's Q713). An older
++ *     screen says "Leave blank only when there are none", so blank is an
++ *     answer there: its work does not carry `excludedAsked`.
+  *   - A GRADER'S OWN "COMPLETE" IS NOT CHANGED. The job that closes an
+  *     assignment reads that. The test holds the two to each other but for a
+  *     written list of differences.
+@@ -295,9 +296,10 @@ const functionOperationsLab = (question, mode, work) => normalizeFunctionOperati
+   const name = OPERATION_NAMES[operation] || (normalizeComposeOrder(question.composeOrder) === 'gOfF' ? '(g ∘ f)(x)' : '(f ∘ g)(x)');
+   const answer = box(operation, name, record(work.responses)[operation]);
+   if (operation !== 'quotient') return [answer];
+-  // Blank is this box's way to say "none", as the screen tells the student.
+   const excluded = box('quotient-restrictions', 'Excluded x-value(s)', work.restrictions);
+-  return excluded.state === PART_STATES.EMPTY ? [answer] : [answer, excluded];
++  if (excluded.state !== PART_STATES.EMPTY) return [answer, excluded];
++  // Always asked for, with or without any: naming it only when there are some would say so.
++  return work.excludedAsked === true ? [answer, { ...excluded, says: 'Excluded x-values (write none if there are none)' }] : [answer];
+ });
+ 
+ /* ---------- Inverse and Composition Lab ---------- */
+@@ -329,7 +331,7 @@ const relationMapping = (question, mode, work) => {
+   return [
+     ...(ask.includes('plot') ? [made('plot', 'Coordinate plot', list(work.plottedPoints).length > 0)] : []),
+     // Never how many arrows: that is the answer.
+-    ...(ask.includes('mapping') ? [made('mapping', 'Mapping diagram', list(work.arrows).length > 0)] : []),
++    ...(ask.includes('mapping') ? [{ ...made('mapping', 'Mapping diagram', list(work.arrows).length > 0), says: 'no arrows drawn yet' }] : []),
+     ...(ask.includes('domain') ? [box('domain', 'Domain', work.domainText)] : []),
+     ...(ask.includes('range') ? [box('range', 'Range', work.rangeText)] : []),
+     ...(ask.includes('isFunction') ? [choice('isFunction', 'Is this relation a function?', work.isFunction)] : []),
+@@ -345,7 +347,7 @@ const intervalNumberLine = (question, mode, work) => {
+   }
+   const ask = resolveIntervalAsk(question.ask);
+   return [
+-    ...(ask.includes('graph') ? [made('graph', 'Build the graph', list(work.intervals).length > 0)] : []),
++    ...(ask.includes('graph') ? [{ ...made('graph', 'Build the graph', list(work.intervals).length > 0), ...(work.oneEndPlaced === true ? { alone: 'one end is placed. Place the other, or choose a ray.' } : null) }] : []),
+     ...(ask.includes('interval') ? [box('interval', 'Interval notation', work.notation)] : []),
+     ...(ask.includes('inequality') ? [box('inequality', 'Inequality', work.inequality)] : []),
+   ];
+diff --git a/functions/shared/serverGrading/unfinishedWork.mjs b/functions/shared/serverGrading/unfinishedWork.mjs
+index 9c78df4d4a7b6bc6578b3733fd97b038fda14ce9..9557e91f23d68bfacdf0a64686afb95da37331dd 100644
+--- a/functions/shared/serverGrading/unfinishedWork.mjs
++++ b/functions/shared/serverGrading/unfinishedWork.mjs
+@@ -8,6 +8,10 @@
+  *                                'half'   typed, but not finished: `3/`, `x =`
+  *                                'done'   an entry, right or wrong
+  *                         typed  a box the student types in
++ *                         halfNumber  half of a number: `2/`
++ *                         says   what the message calls it, where the owner chose
++ *                                other words than the screen's name (Q713)
++ *                         alone  a whole sentence, said by itself
+  * Nothing here knows an answer. A part is never called unfinished because it
+  * is wrong, and no rule may name a part because of the key.
+  */
+@@ -44,10 +48,16 @@ export const isHalfTyped = (value) => {
+     || hasDanglingOperator(text);
+ };
+ 
++// 2/, 3+, −, \frac{3}{}: digits and signs, stopped half way. `x =` and `(2, 5` are no number.
++const NUMBER_BEGUN = /^[-−–]?(?:[\d.,\s]*[+\-−–×·⋅*/÷^])+$|^[-−–]?\\frac\{[\d.\s]*\}\{[\d.\s]*\}$/;
++
+ const stateOf = (value) => (!plain(value) ? PART_STATES.EMPTY : isHalfTyped(value) ? PART_STATES.HALF : PART_STATES.DONE);
+ 
+ /** A box the student types in. */
+-export const box = (id, name, value) => ({ id, name, state: stateOf(value), typed: true });
++export const box = (id, name, value) => {
++  const state = stateOf(value);
++  return { id, name, state, typed: true, ...(state === PART_STATES.HALF && NUMBER_BEGUN.test(plain(value)) ? { halfNumber: true } : null) };
++};
+ /** A choice: done once it holds one of its options (any choice, when none are listed). */
+ export const choice = (id, name, value, options = null) => ({
+   id, name, state: typeof value === 'string' && value.trim() !== '' && (!options || options.includes(value)) ? PART_STATES.DONE : PART_STATES.EMPTY,
+diff --git a/src/tools/functionOperations/FunctionOperationsLab.jsx b/src/tools/functionOperations/FunctionOperationsLab.jsx
+index dd2bb042826ad5422c8163bec9a223b5faff18fe..b45ad9c58514e0c58cacad16e930c0112ec1419f 100644
+--- a/src/tools/functionOperations/FunctionOperationsLab.jsx
++++ b/src/tools/functionOperations/FunctionOperationsLab.jsx
+@@ -83,6 +83,8 @@ export default function FunctionOperationsLab({ questionData = {}, onAction }) {
+   // The verdict comes from the shared grader the server runs; this view only
+   // shows it. The same work is reported live so a deadline can finalize it.
+   const work = { responses, restrictions: restrictionResponse };
++  // This screen says to write "none", so an empty box is not finished.
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && operations.includes('quotient')) work.excludedAsked = true;
+   useReportToolWork(work);
+ 
+   const check = () => {
+@@ -152,7 +154,9 @@ export default function FunctionOperationsLab({ questionData = {}, onAction }) {
+                     aria-label="Excluded denominator values"
+                   />
+                   <span style={{ display: 'block', marginTop: 5, color: 'var(--mm-text-muted)', fontWeight: 500, fontSize: 'calc(13 * var(--mm-px))' }}>
+-                    Enter all values excluded by the original denominator, separated by commas. Leave blank only when there are none.
++                    {globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true
++                      ? 'Enter all values excluded by the original denominator, separated by commas. Write none if there are none.'
++                      : 'Enter all values excluded by the original denominator, separated by commas. Leave blank only when there are none.'}
+                   </span>
+                 </label>
+               ) : null}
+diff --git a/src/tools/intervalNumberLine/IntervalNumberLine.jsx b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+index cfd91cd3006d472c5d01187bdf3c7024118ad8d6..eaf3e90d43c14d763264ecf6684c65cf3da59922 100644
+--- a/src/tools/intervalNumberLine/IntervalNumberLine.jsx
++++ b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+@@ -258,7 +258,12 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
+    * reads the same three fields). The pending, unpaired endpoint is not part
+    * of any answer and is not graded.
+    */
+-  const work = useMemo(() => ({ intervals: built, notation, inequality }), [built, notation, inequality]);
++  const oneEndPlaced = globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && pending != null && !built.length;
++  const work = useMemo(
++    // One end placed is said, so Submit can ask for the other. It is still not graded.
++    () => (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && oneEndPlaced ? { intervals: built, notation, inequality, oneEndPlaced } : { intervals: built, notation, inequality }),
++    globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true ? [built, notation, inequality, oneEndPlaced] : [built, notation, inequality],
++  );
+   useReportToolWork(work, { enabled: isIntervalNumberLineQuestion(questionData) });
+ 
+   const sx = (value) => PAD + ((Math.max(min, Math.min(max, value)) - min) / span) * (WIDTH - PAD * 2);
+diff --git a/src/tools/shared/unfinishedSubmit.jsx b/src/tools/shared/unfinishedSubmit.jsx
+index 2ce12a16b66c103a4223db08a369566b5ff72857..e9335947b96dc63c6097a91eccc3d235bac4e293 100644
+--- a/src/tools/shared/unfinishedSubmit.jsx
++++ b/src/tools/shared/unfinishedSubmit.jsx
+@@ -61,12 +61,15 @@ const focusHelper = () => (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true
+   ? import('./unfinishedFocus.js').catch(() => null) : Promise.resolve(null));
+ 
+ const MOST_NAMES = 3;
+-/** "Not finished yet: Explicit rule, a₁." A name two boxes share is said once. */
++/** "Not finished yet: Explicit rule, a₁." A name two boxes share is said once. The words are the owner's (Q374, Q713). */
+ export const unfinishedMessage = (parts) => {
+-  const names = [...new Set(parts.map(({ name }) => name))];
++  const alone = parts.find((part) => part.alone)?.alone;
++  if (alone) return `Not finished yet: ${alone}`;
++  const names = [...new Set(parts.map(({ name, says }) => says || name))];
+   const said = names.slice(0, MOST_NAMES).join(', ');
+-  const end = names.length > MOST_NAMES ? '…' : /[.?!]$/.test(said) ? '' : '.';
+-  return `Not finished yet: ${said}${end}`;
++  const more = names.length - MOST_NAMES;
++  const end = more > 0 ? `, and ${more} more.` : /[.?!]$/.test(said) ? '' : '.';
++  return `${names.length === 1 && parts.every((part) => part.halfNumber) ? 'Finish the number in' : 'Not finished yet:'} ${said}${end}`;
+ };
+ 
+ // Above the button, or above the row it sits in: a note inside a row of
+diff --git a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+index 2b6a5bcfe847e17f4d67794195a98d2b2ad26574..7569582a88b1b98dec7a5d759dbd47b069d6cb27 100644
+--- a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
++++ b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+@@ -752,7 +752,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+     vertices,
+     ...(buildGate.verdictsShown ? {} : { outcomesWithheld: true }),
+   };
+-  // "There are no corners", pressed: the answer to that step, not an empty one.
++  // "This region has no corners", pressed: the answer to that step, not an empty one.
+   // Said either way, so the server can tell this screen from an older one.
+   if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && plan.reasoningSteps.includes('vertices') && !vertices.length) work.noCorners = verticesChecked;
+   useReportToolWork(work);
+@@ -1158,7 +1158,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+ 
+           {combined && plan.reasoningSteps.includes('vertices') ? phaseCard('vertices', STEP_LABELS.vertices, (
+             <>
+-              <p className="mm-ineq-instruction">{`Click or tap each point where two boundary lines meet at a corner of the solution region, or ${PLANE_KEYS}.`} If the region has no corners, choose “There are no corners”.</p>
++              <p className="mm-ineq-instruction">{`Click or tap each point where two boundary lines meet at a corner of the solution region, or ${PLANE_KEYS}.`}{globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true ? ' If the region has no corners, choose “This region has no corners”.' : ' If the region has no corners, choose “There are no corners”.'}</p>
+               <VertexList
+                 vertices={vertices}
+                 reports={vertexReports}
+@@ -1170,7 +1170,9 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+                     (TL43): it was disabled, so a region with no corners could
+                     never finish this step. Offered on every item, so it gives
+                     nothing away. */}
+-                <button type="button" className="mm-ineq-action" onClick={() => checkReasoning('vertices')}>{vertices.length ? 'Check vertices' : 'There are no corners'}</button>
++                {globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== true || vertices.length
++                  ? <button type="button" className="mm-ineq-action" onClick={() => checkReasoning('vertices')}>{vertices.length ? 'Check vertices' : 'There are no corners'}</button>
++                  : <button type="button" className="mm-ineq-action" onClick={() => checkReasoning('vertices')}>This region has no corners</button>}
+               </div>
+               <StepFeedback tone={vertexCoverageReport()?.tone}>{vertexCoverageReport()?.text}</StepFeedback>
+             </>
+diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
+index bc09d77595f36a771ad5b227fb3ef0fe226cbeba..c88652043d9f145ddf07b93f459fa87eb8c379cb 100644
+--- a/tests/browser/unfinishedAnswer.mjs
++++ b/tests/browser/unfinishedAnswer.mjs
+@@ -11,6 +11,8 @@
+  *
+  *   node tests/browser/unfinishedAnswer.mjs [--shots=<dir>] [--only=<size/tool>]
+  *
++ * The owner's own words for five things (Q713) are read after the press that brings them.
++ *
+  * It starts its own harness on port 5291 and stops it at the end.
+  */
+ import { spawn } from 'node:child_process';
+@@ -156,7 +158,7 @@ const run = async (size, tool) => {
+     await wait(900);
+     const note = page.locator('[data-mm-unfinished-note]');
+     const said = (await note.allTextContents()).join('|');
+-    check(`${label}: a press names what is missing, once`, await note.count() === 1 && /^Not finished yet: \S.*[.…?!]$/.test(said), said);
++    check(`${label}: a press names what is missing, once`, await note.count() === 1 && /^(?:Not finished yet:|Finish the number in) \S.*[.?!]$/.test(said), said);
+     console.log(`     ${said}`);
+     const seen = await note.evaluate((node) => { const box = node.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, width: innerWidth, height: innerHeight, page: document.documentElement.scrollWidth, covered: [box.top + 4, box.bottom - 4].some((y) => { const at = document.elementFromPoint(box.left + box.width / 2, y); return at !== node && !node.contains(at); }) }; });
+     check(`${label}: the words are on screen, nothing covers them, and nothing scrolls sideways`, !seen.covered && seen.top >= 0 && seen.bottom <= seen.height && seen.left >= 0 && seen.right <= seen.width + 1 && seen.page <= seen.width + 1, JSON.stringify(seen));
+@@ -217,6 +219,42 @@ const roadToTheFirstTry = async (size) => {
+   await context.close();
+ };
+ 
++/** The owner's own words (Q713), each read after the student's press that brings it. */
++const inTheOwnersWords = async (size) => {
++  const boxNamed = (stage, name) => stage.getByRole('textbox', { name }).first();
++  const cases = [
++    ['a number half typed', { type: 'parabolaGeometryLab', mode: 'features', h: 1, k: 2, p: 3 }, async (page, stage) => {
++      const boxes = stage.locator(BOXES);
++      for (const [index, value] of ['1', '5', '2/', '12'].entries()) { await boxes.nth(index).focus(); await page.keyboard.type(value); }
++    }, 'Finish the number in Directrix.'],
++    ['more than three things', { type: 'functionOperationsLab', f: { type: 'linear', m: 1, b: 2 }, g: { type: 'linear', m: 1, b: -4 }, operations: ['sum', 'difference', 'product', 'quotient'] }, async (page, stage) => {
++      await boxNamed(stage, 'Excluded denominator values').fill('4');
++    }, 'Not finished yet: (f + g)(x), (f − g)(x), (fg)(x), and 1 more.'],
++    ['the excluded values', { type: 'functionOperationsLab', f: { type: 'linear', m: 1, b: 2 }, g: { type: 'linear', m: 1, b: -4 }, operations: ['quotient'] }, async (page, stage) => {
++      await stage.locator('math-field').first().focus(); await page.keyboard.type('5');
++    }, 'Not finished yet: Excluded x-values (write none if there are none).'],
++    ['one end placed', { type: 'intervalNumberLine', min: -5, max: 5, ask: ['graph'], intervals: [{ min: 1, max: 3, minClosed: true, maxClosed: true }] }, async (page, stage) => {
++      const line = stage.locator('svg[aria-describedby]').first();
++      await line.focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter');
++    }, 'Not finished yet: one end is placed. Place the other, or choose a ray.'],
++    ['no arrows', { type: 'relationMapping', pairs: [[1, 2], [3, 4]], ask: ['mapping', 'domain'] }, async (page, stage) => {
++      await stage.locator(BOXES).first().focus(); await page.keyboard.type('5');
++    }, 'Not finished yet: no arrows drawn yet.'],
++  ];
++  for (const [what, question, enter, words] of cases) {
++    const { context, page, stage, submit, errors } = await open(size, { prompt: 'Work the question.', ...question });
++    await enter(page, stage);
++    await wait(500);
++    await submit.click({ timeout: 5000 }).catch(() => {});
++    await wait(900);
++    const said = (await page.locator('[data-mm-unfinished-note]').allTextContents()).join('|');
++    check(`${size} / words, ${what}`, said === words, said || (await submit.innerText()));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `words-${size}-${what.replace(/ /g, '-')}.png`) });
++    check(`${size} / words, ${what}: no page error`, errors.length === 0, errors.join(' | '));
++    await context.close();
++  }
++};
++
+ /** In Work View: the side list's Submit does what the tool's button does, for a tool that publishes its own action and one whose button is mirrored. */
+ const inWorkView = async (tool) => {
+   const label = `Work View / ${tool}`;
+@@ -250,6 +288,7 @@ const jobs = Object.keys(SIZES).flatMap((size) => [
+   // On the small phone, the tools whose number pad opens under the button.
+   ...Object.keys(UNFINISHED_RULES).filter((tool) => size !== 'smallPhone' || ['functionOperationsLab', 'systemsWorkspace', 'transformationsLab'].includes(tool)).map((tool) => [`${size}/${tool}`, () => run(size, tool)]),
+   [`${size}/finished`, () => roadToTheFirstTry(size)],
++  [`${size}/words`, () => inTheOwnersWords(size)],
+ ]).concat(['functionInvestigation2', 'transformationsLab', 'relationMapping'].map((tool) => [`workView/${tool}`, () => inWorkView(tool)])).filter(([name]) => !only || name.includes(only));
+ const worker = async () => {
+   for (let job = jobs.shift(); job; job = jobs.shift()) await job[1]().catch((error) => check(`${job[0]}: ran`, false, String(error.message).slice(0, 400)));
+diff --git a/tests/platform/fixtures/finishedToolWork.mjs b/tests/platform/fixtures/finishedToolWork.mjs
+index 7ffa2d678817c26abad7aac9a8eb7799bba04510..e27c4a1ceb8e9408ceefc30b8ea47ba292712029 100644
+--- a/tests/platform/fixtures/finishedToolWork.mjs
++++ b/tests/platform/fixtures/finishedToolWork.mjs
+@@ -20,8 +20,8 @@ export const FINISHED_TOOL_WORK = Object.freeze([
+   },
+   {
+     scene: 'sample:functionOperationsLab', mode: 'functionOperations',
+-    work: { responses: { sum: '-2/3', difference: '-2/3', product: '-2/3', quotient: '-2/3' }, restrictions: '-2/3' },
+-    parts: { 'responses.sum': '(f + g)(x)', 'responses.difference': '(f − g)(x)', 'responses.product': '(fg)(x)', 'responses.quotient': '(f / g)(x)' },
++    work: { responses: { sum: '-2/3', difference: '-2/3', product: '-2/3', quotient: '-2/3' }, restrictions: '-2/3', excludedAsked: true },
++    parts: { 'responses.sum': '(f + g)(x)', 'responses.difference': '(f − g)(x)', 'responses.product': '(fg)(x)', 'responses.quotient': '(f / g)(x)', restrictions: 'Excluded x-value(s)' },
+   },
+   {
+     scene: 'sample:systemsWorkspace', mode: 'linearQuadratic',
+@@ -175,8 +175,8 @@ export const FINISHED_TOOL_WORK = Object.freeze([
+   },
+   {
+     scene: 'extra:functionOperationsLab-default', mode: 'functionOperations',
+-    work: { responses: { sum: '3x-1', difference: 'x+7', product: '2x^2-5x-12', quotient: '\\frac{\\left(2x+3\\right)}{\\left(x-4\\right)}' }, restrictions: '4' },
+-    parts: { 'responses.sum': '(f + g)(x)', 'responses.difference': '(f − g)(x)', 'responses.product': '(fg)(x)', 'responses.quotient': '(f / g)(x)' },
++    work: { responses: { sum: '3x-1', difference: 'x+7', product: '2x^2-5x-12', quotient: '\\frac{\\left(2x+3\\right)}{\\left(x-4\\right)}' }, restrictions: '4', excludedAsked: true },
++    parts: { 'responses.sum': '(f + g)(x)', 'responses.difference': '(f − g)(x)', 'responses.product': '(fg)(x)', 'responses.quotient': '(f / g)(x)', restrictions: 'Excluded x-value(s)' },
+   },
+   {
+     scene: 'extra:sequenceExplorer-ruleBridge', mode: 'ruleBridge',
+diff --git a/tests/platform/unfinishedAnswerRules.test.mjs b/tests/platform/unfinishedAnswerRules.test.mjs
+index dde26c37f80392e40100f263b6509e9216704787..a7f56b5aa2e19e7d21c6174f00a682403521fed8 100644
+--- a/tests/platform/unfinishedAnswerRules.test.mjs
++++ b/tests/platform/unfinishedAnswerRules.test.mjs
+@@ -79,10 +79,9 @@ test('GENERATED: with one box emptied, that box and no other is named, in every
+       if (named.length !== 1 || named[0].name !== name) wrong.push(`${question.type}.${entry.mode} ${path}: ${JSON.stringify(named.map((part) => part.name))}, not ${name}`);
+     });
+     // Every part the rule asks for is one of the boxes above. The sides an
+-    // algebra check prints for the student are not boxes, "Excluded x-value(s)"
+-    // may be left blank (below), and the board lists
++    // algebra check prints for the student are not boxes, and the board lists
+     // only what is missing.
+-    partsFor(question, entry.mode, entry.work).filter(({ id }) => !reached.has(id) && !/^(?:verify-E\d-right|quotient-restrictions)$/.test(id))
++    partsFor(question, entry.mode, entry.work).filter(({ id }) => !reached.has(id) && !/^verify-E\d-right$/.test(id))
+       .forEach(({ id }) => { if (question.mode !== 'plotTransform') wrong.push(`${question.type}.${entry.mode}: nothing here empties ${id}`); });
+   });
+   assert.deepEqual(wrong, []);
+@@ -155,7 +154,7 @@ test('GENERATED: every name is one the student can find on the screen', async ()
+     assert.deepEqual(errorText(view), []);
+     // A work written here has the places the real screen reports, and no other.
+     const reported = Object.keys(view.works[0]);
+-    assert.deepEqual(Object.keys(entry.work).filter((key) => !reported.includes(key) && !['outcome', 'noRealSolution', 'finalAnswer', 'noCorners'].includes(key)), [], entry.scene);
++    assert.deepEqual(Object.keys(entry.work).filter((key) => !reported.includes(key) && !['outcome', 'noRealSolution', 'finalAnswer', 'noCorners', 'excludedAsked'].includes(key)), [], entry.scene);
+     const shown = wordsOn(view.html);
+     // One letter is on every screen: it must be a label by itself.
+     const found = (words) => (words.length > 1 ? shown.includes(flat(words)) : new RegExp(`\\| ${words}(?: =|:)? \\|`).test(shown));
+@@ -195,7 +194,7 @@ test('GENERATED: on every answer recorded from real edits, "finished" is what th
+  * THE WRITTEN DIFFERENCES. Everything else agrees.
+  *   half       the graders call a half-typed box filled; the rule does not
+  *   none       "none of these" must be said: right with nothing pressed
+- *   blank      "Excluded x-value(s)" left blank says there are none
++ *   blank      "Excluded x-value(s)" left blank says there are none, on an older screen; now "none" is written
+  *   corners    a region's corners must be marked, or said to be none
+  */
+ test('the differences between the rule and a grader, one by one', () => {
+@@ -218,10 +217,15 @@ test('the differences between the rule and a grader, one by one', () => {
+   assert.deepEqual(read(strip, { build: [{}, {}], vertices: [], noCorners: true }).missing, []);
+ });
+ 
+-test('a box the screen says to leave blank is an answer when it is blank, and is named only half typed', async () => {
++test('"Excluded x-value(s)" is always asked for and "none" answers it; blank answers it on an older screen, which says so', async () => {
+   const question = quotient({ type: 'linear', m: 1, b: -4 });
+-  const read = (restrictions) => missing(question, null, { responses: { quotient: '5' }, restrictions }).map(({ name, state }) => `${name}:${state}`);
++  const read = (restrictions, asked = {}) => missing(question, null, { responses: { quotient: '5' }, restrictions, ...asked }).map(({ name, state }) => `${name}:${state}`);
+   assert.deepEqual([read(''), read('4'), read('4/')], [[], [], ['Excluded x-value(s):half']]);
++  const now = { excludedAsked: true };
++  assert.deepEqual([read('', now), read('4', now), read('none', now), read('4/', now)], [['Excluded x-value(s):empty'], [], [], ['Excluded x-value(s):half']]);
++  // "none" is right exactly when there are none.
++  const right = (g, restrictions) => gradeToolWork({ toolId: 'functionOperationsLab', question: quotient(g), work: { responses: { quotient: '' }, restrictions, ...now } }).parts.find(({ id }) => /restriction/i.test(id)).isCorrect;
++  assert.deepEqual([right({ type: 'quadratic', a: 1, h: 0, k: 4 }, 'none'), right({ type: 'linear', m: 1, b: -4 }, 'none')], [true, false]);
+   // Every place a tool's screen says so. A new one needs its blank read the same way.
+   const says = [];
+   const visit = async (folder) => {
+@@ -242,7 +246,7 @@ const matrix = (last) => ({ type: 'systemsWorkspace', mode: 'matrix3', requireTe
+ const region = (b) => ({ type: 'systemsWorkspace', mode: 'inequalities', reasoning: { vertices: true, classifyRegion: true }, inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: b, b: 4, relation: '<=' }] });
+ /* Questions that ask the same boxes and are answered differently. */
+ const SAME_BOXES = Object.freeze({
+-  'a quotient with an excluded value, and one with none': [quotient({ type: 'linear', m: 1, b: -4 }), quotient({ type: 'quadratic', a: 1, h: 0, k: 4 }), { responses: { quotient: '' }, restrictions: '' }],
++  'a quotient with an excluded value, and one with none': [quotient({ type: 'linear', m: 1, b: -4 }), quotient({ type: 'quadratic', a: 1, h: 0, k: 4 }), { responses: { quotient: '' }, restrictions: '', excludedAsked: true }],
+   'one solution, none, and infinitely many': [system('linear', ['y = 2x + 1', 'y = x + 3']), system('linear', ['y = 2x + 1', 'y = 2x + 3']), system('linear', ['y = 2x + 1', 'y = 2x + 1']), { classification: 'one', x: '2', y: '' }],
+   'the same by matrix': [matrix([1, 2, -1, 2]), matrix([2, 2, 2, 12]), matrix([2, 2, 2, 5]), { classification: 'one', x: '2', y: '', z: '', technologyUsed: true }],
+   'an algebra answer no student work has reached yet': [system('algebraic', ['x + y = 5', 'x - y = 1']), system('algebraic', ['x + y = 5', '2x + 2y = 10']), { dimension: 2, method: 'elimination', values: {}, verification: {}, reducedStatement: null, specialCase: {} }],
+diff --git a/tests/platform/unfinishedAnswerScreen.test.mjs b/tests/platform/unfinishedAnswerScreen.test.mjs
+index 2e98cf338e4df42ad3168881ceaf0ede4f846e6b..3419d59ab83a517c99e83419be3737d99c2f4edf 100644
+--- a/tests/platform/unfinishedAnswerScreen.test.mjs
++++ b/tests/platform/unfinishedAnswerScreen.test.mjs
+@@ -12,7 +12,7 @@ import { readFile, readdir } from 'node:fs/promises';
+ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+ import { TOOL_GRADING_DECLARATIONS } from '../../functions/shared/serverGrading/gradingManifest.mjs';
+-import { unfinishedParts } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
++import { UNFINISHED_RULES, unfinishedParts } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
+ import { box, made } from '../../functions/shared/serverGrading/unfinishedWork.mjs';
+ import { errorText, openToolDraftRenderer } from './helpers/toolDraftRender.mjs';
+ 
+@@ -21,15 +21,28 @@ let renderer;
+ before(async () => { renderer = await openToolDraftRenderer({ cacheName: 'unfinished-screen' }); });
+ after(() => renderer?.close());
+ 
+-test('the message: at most three names, each said once, and no names of its own', async () => {
++test('the message: at most three names, each said once, and the owner\'s own words for five things (Q713)', async () => {
+   const { unfinishedMessage } = await renderer.load('/src/tools/shared/unfinishedSubmit.jsx');
+   const say = (...names) => unfinishedMessage(names.map((name, index) => box(`b${index}`, name, '')));
+   assert.equal(say('Explicit rule', 'a₁'), 'Not finished yet: Explicit rule, a₁.');
+   assert.equal(say('Verify E1', 'Verify E1', 'x'), 'Not finished yet: Verify E1, x.');
+   assert.equal(say('a', 'h', 'k'), 'Not finished yet: a, h, k.');
+-  assert.equal(say('a', 'b', 'h', 'k'), 'Not finished yet: a, b, h…');
++  assert.equal(say('a', 'b', 'h', 'k'), 'Not finished yet: a, b, h, and 1 more.');
++  assert.equal(say('a', 'b', 'c', 'd', 'e', 'e'), 'Not finished yet: a, b, c, and 2 more.');
+   assert.equal(say('What kind of relation?'), 'Not finished yet: What kind of relation?');
+   assert.equal(unfinishedMessage([made('graph', 'Build the graph', false)]), 'Not finished yet: Build the graph.');
++  const typed = (...values) => unfinishedMessage(values.map((value, index) => box(`b${index}`, ['Real part', 'Imaginary part'][index], value)));
++  ['2/', '-2/', '3+', '−', '1.5*', '\\frac{3}{}', '\\frac{3}{\\placeholder{}}'].forEach((value) => assert.equal(typed(value), 'Finish the number in Real part.', value));
++  // Half an expression, an equation or an interval is no number, and two things missing are named.
++  ['x+', 'y =', '(2, 5', '2x^'].forEach((value) => assert.equal(typed(value), 'Not finished yet: Real part.', value));
++  assert.equal(typed('2/', ''), 'Not finished yet: Real part, Imaginary part.');
++  const from = (question, work) => unfinishedMessage(unfinishedParts(question.type, TOOL_GRADING_DECLARATIONS[question.type], question, work));
++  const quotient = { type: 'functionOperationsLab', f: { type: 'linear', m: 1, b: 2 }, g: { type: 'linear', m: 1, b: -4 }, operations: ['quotient'] };
++  assert.equal(from(quotient, { responses: { quotient: '5' }, restrictions: '', excludedAsked: true }), 'Not finished yet: Excluded x-values (write none if there are none).');
++  assert.equal(from({ type: 'relationMapping', pairs: [[1, 2]], ask: ['mapping', 'domain'] }, { arrows: [], domainText: '{1}' }), 'Not finished yet: no arrows drawn yet.');
++  const line = { type: 'intervalNumberLine', min: -5, max: 5, ask: ['graph', 'interval'], intervals: [{ min: 1, max: 3 }] };
++  assert.equal(from(line, { intervals: [], notation: '', inequality: '', oneEndPlaced: true }), 'Not finished yet: one end is placed. Place the other, or choose a ray.');
++  assert.equal(from(line, { intervals: [{ min: 1, max: 3 }], notation: '', inequality: '' }), 'Not finished yet: Interval notation.');
+ });
+ 
+ const buttonWords = async (name, props, parts) => {
+@@ -68,7 +81,7 @@ test('the side list\'s copy: the same words, open, once per set, and an action t
+   assert.equal(railWhileUnfinished(null), null);
+ });
+ 
+-test('"There are no corners", pressed, is that step\'s answer; not pressed, it says so; switched off, nothing is said', async () => {
++test('"This region has no corners", pressed, is that step\'s answer; not pressed, it says so; switched off, nothing is said', async () => {
+   const strip = { questionId: 'strip', toolId: 'systemsWorkspace', type: 'systemsWorkspace', mode: 'inequalities', prompt: 'Graph it.', reasoning: { vertices: true }, studentBuild: { enabled: true }, inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: 1, b: 4, relation: '<=' }] };
+   const workAfter = async (reasoningChecks, switchOn) => {
+     const opened = await renderer.open({ ...strip, ...(switchOn ? { switchOn } : {}) }, { record: { combined: true, vertices: [], reasoningChecks } });
+@@ -117,6 +130,51 @@ test('a secure Test\'s "Save answer" sends unfinished work as it is; anywhere el
+   } finally { await pressing.close(); }
+ });
+ 
++test('the three screens the owner\'s words are about: "none" is asked for, one end placed is said, and "no corners" is a choice', async () => {
++  const shows = async (question, record, switchOn) => {
++    const opened = await renderer.open({ questionId: 'q', toolId: question.type, prompt: 'Prompt.', ...question, ...(switchOn ? { switchOn } : {}) }, { record });
++    assert.deepEqual(opened.errors.map(errorText), []);
++    return { html: opened.html, work: opened.works.at(-1) };
++  };
++  const quotient = { type: 'functionOperationsLab', f: { type: 'linear', m: 1, b: 2 }, g: { type: 'linear', m: 1, b: -4 }, operations: ['quotient'] };
++  const [asks, asked] = [await shows(quotient, null, ON), await shows(quotient, null, null)];
++  assert.ok(asks.html.includes('Write none if there are none.') && !asks.html.includes('Leave blank'));
++  assert.ok(asked.html.includes('Leave blank only when there are none.') && !asked.html.includes('Write none'));
++  assert.deepEqual([asks.work.excludedAsked, 'excludedAsked' in asked.work], [true, false]);
++  assert.equal('excludedAsked' in (await shows({ ...quotient, operations: ['sum'] }, null, ON)).work, false, 'no such box');
++
++  const line = { type: 'intervalNumberLine', min: -5, max: 5, ask: ['graph'], intervals: [{ min: 1, max: 3, minClosed: true, maxClosed: true }] };
++  const end = { pending: { value: 1, closed: true } };
++  assert.equal((await shows(line, end, ON)).work.oneEndPlaced, true);
++  assert.equal('oneEndPlaced' in (await shows(line, end, null)).work, false);
++  assert.equal('oneEndPlaced' in (await shows(line, null, ON)).work, false);
++  assert.equal('oneEndPlaced' in (await shows(line, { ...end, built: [{ min: 1, max: 3, minClosed: true, maxClosed: true }] }, ON)).work, false, 'a graph is there');
++
++  const strip = { type: 'systemsWorkspace', mode: 'inequalities', reasoning: { vertices: true }, studentBuild: { enabled: true }, inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: 1, b: 4, relation: '<=' }] };
++  const none = await shows(strip, { combined: true, vertices: [] }, ON);
++  assert.ok(/<button[^>]*>This region has no corners<\/button>/.test(none.html) && none.html.includes('choose “This region has no corners”') && !none.html.includes('There are no corners'));
++  const before = await shows(strip, { combined: true, vertices: [] }, null);
++  assert.ok(/<button[^>]*>There are no corners<\/button>/.test(before.html) && !before.html.includes('This region has no corners'));
++  assert.match((await shows(strip, { combined: true, vertices: [{ x: 1, y: 1, includedAnswer: 'yes' }] }, ON)).html, />Check vertices<\/button>/);
++});
++
++test('GENERATED: switched on, a tool just opened still holds nothing entered; one end placed is an entry', async () => {
++  const { toolWorkIsBlank } = await import('../../functions/shared/serverGrading/blankRules.mjs');
++  const filled = [];
++  let opened = 0;
++  for (const scene of renderer.scenes.filter(({ type, switchOn }) => UNFINISHED_RULES[type] && !switchOn)) {
++    const [on, off] = [(await renderer.open({ ...scene, switchOn: ON })).works.at(-1), (await renderer.open(scene)).works.at(-1)];
++    if (off === undefined) continue;
++    opened += 1;
++    const blank = (work) => toolWorkIsBlank(scene.type, TOOL_GRADING_DECLARATIONS[scene.type], scene, work);
++    if (blank(on) !== blank(off)) filled.push(scene.id);
++  }
++  assert.deepEqual(filled, []);
++  assert.ok(opened > 40, `${opened} questions`);
++  const line = { type: 'intervalNumberLine', min: -5, max: 5, ask: ['graph'], intervals: [{ min: 1, max: 3 }] };
++  assert.equal(toolWorkIsBlank('intervalNumberLine', TOOL_GRADING_DECLARATIONS.intervalNumberLine, line, { intervals: [], notation: '', inequality: '', oneEndPlaced: true }), false);
++});
++
+ test('My Math Path and Corrections hand an unfinished answer back; no Live Challenge screen says it does', async () => {
+   const saying = [];
+   const walk = async (at) => {
+-- 
+2.43.0
+

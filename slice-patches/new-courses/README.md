@@ -64,4 +64,4 @@ Everything not named here is the audited code, moved.
 
 ## Waits for the owner
 
-The words of the proof check before assigning, the printed words for proofs and figures, and the owner's own reading of the proof reasons and the six example proofs, all before the switch goes on.
+The printed words for proofs and figures, and the owner's own reading of the proof reasons and the six example proofs, all before the switch goes on.

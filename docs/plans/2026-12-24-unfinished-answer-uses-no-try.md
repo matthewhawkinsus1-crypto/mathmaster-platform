@@ -13,13 +13,12 @@
 | A number is half typed (`2/`) | Marked wrong, or marked as 2 | **Finish the number in Real part.** |
 | Nothing is entered | Often marked wrong | As the waiting blank-answer patch has it: **Submit — enter an answer first** |
 
-At most three names, then "and 2 more". The message comes when they press, not while they type. The button stays reachable by keyboard and is read aloud. **The owner said yes to the button and to the "Not finished yet" message (Q374, as the lead passed it on).** The other words here are not yet shown to them.
+At most three names, then "and 2 more". The message comes when they press, not while they type. The button stays reachable by keyboard and is read aloud. **The owner said yes to the button and to the "Not finished yet" message (Q374, as the lead passed it on).**
 
 ## What was built differently
 
-- **Only words the owner has seen are on a student's screen.** So a half-typed number is named in the same sentence as an empty box ("Not finished yet: Real part."), and past three names the message ends in "…". "Finish the number in …" and "and 2 more" are not built.
-- **"Excluded x-value(s)" left blank is an answer.** The screen already says "Leave blank only when there are none." With the box always needed, a student with no excluded values could never submit a right answer. Blank is never named, whether or not there are some, so nothing is given away. It is named only when half typed.
-- **One sentence still waits for the owner:** an older screen is told "Your answer is not finished, so no try was used."
+- **The seven messages the owner approved on 30 December (Q713)** are built word for word: "…, and 1 more."; "Finish the number in Real part."; "Excluded x-values (write none if there are none)"; "no arrows drawn yet"; "one end is placed. Place the other, or choose a ray."; the choice "This region has no corners"; and the server's "Your answer is not finished, so no try was used."
+- **"Excluded x-value(s)" is always asked for,** and "none" is an answer. The line under the box says so. An older screen still says to leave it blank, so blank is taken there until the page is loaded again.
 - **The three `NEW_COURSES` tools** bring their rules when their own patches are cut again. Until then they work as today.
 - **No screen yet tells a teacher** that an answer was marked unfinished at the close. The record says it; the words are the owner's to choose.
 - **My Math Path** has three of the fourteen tools: Mapping Diagram, Number Line and Systems Workspace.

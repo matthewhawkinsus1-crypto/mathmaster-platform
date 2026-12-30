@@ -1,0 +1,161 @@
+From 60da1bb9db277f2341c29ba18e264f42c508fb9f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:45:23 +0000
+Subject: [PATCH] Unfinished answer: the switch ledger counted over the whole
+ set
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/serverGrading/blankRules.mjs.json  |  6 ++---
+ .../serverGrading/unfinishedResponse.mjs.json |  4 +--
+ .../serverGrading/unfinishedRules.mjs.json    |  8 +-----
+ .../serverGrading/unfinishedSystems.mjs.json  |  3 +--
+ .../serverGrading/unfinishedWork.mjs.json     |  8 +-----
+ .../shared/unfinishedAnswerSwitch.mjs.json    |  4 +--
+ .../tools/shared/unfinishedSubmit.jsx.json    | 25 +------------------
+ .../tools/shared/unfinishedToolWork.jsx.json  |  5 +---
+ .../StudentBuildInequalityMode.jsx.json       |  6 ++---
+ 9 files changed, 11 insertions(+), 58 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+index 2e9297e62ceb95ea5e93179f2c6bd3ee1fe0240b..d495b25aec7198aeb228a609ca4dd91d348bc971 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+@@ -1,7 +1,5 @@
+ [
++{"key":"1d0e38ae2228de3d","at":"+132,8","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+-{"key":"9956ad8dab52646a","at":"+135,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"d4ee2b689c9fde23","at":"+147","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."},
+-{"key":"e4c22ce21ad4c74f","at":"+132,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"f8dc24d426c80b3f","at":"+132,7","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."}
++{"key":"d4ee2b689c9fde23","at":"+147","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
+index aa57fe4b0d29738d51fe3e1971e284caa48f329c..84c04fd469874a21adc4ca917e896ba55ca4ef8a 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"1d6cb7ed906a0246","at":"+25,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the server takes unfinished work that carries the second button's mark."},
+-{"key":"63dfd75e1965f034","at":"+18","box":"c","what":"The name of the second button's mark, or an import for it."},
+-{"key":"de4c2e8e77f294a3","at":"+1,46 (added)","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"}
++{"key":"af7e2f8a17f6236e","at":"+1,47 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+index 3acd7a73b24d56f394008ac515b38b9a04f31863..e2da8b063b30016d75ba62a08d202644d58e0a04 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"2904a0cf6477d563","at":"+350","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"3558520b5a21b471","at":"+417,2","box":"c","what":"The name of the second button's mark, or an import for it."},
+-{"key":"610aae48d585d6c0","at":"+300,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"6ac4f37e15fd105c","at":"+15,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"9dd34cdffe477e01","at":"+298,0","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"f36823dbe5e67cb4","at":"+334","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"f6b00986c40a6d32","at":"+1,449 (added)","box":"b","what":"The rule that lists what is missing from an answer in fourteen tools. Nothing asks it: no screen and no server file imports it, so on or off nothing changes yet."}
++{"key":"c0f51f1313a1baa3","at":"+1,453 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedSystems.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedSystems.mjs.json
+index d5700e99b83773db85eb62d940673dbfc17c46ca..a8af5a4703dfb2baa55f92e423778e14a818a8bb 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedSystems.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedSystems.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"353d1e66b14ef232","at":"+111,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the audits' points; notes/unfinished-uses-no-try.md, the sixth patch."},
+-{"key":"a7c2248aa1edbd48","at":"+1,165 (added)","box":"b","what":"The same rule for the Systems Workspace. Nothing asks it yet."}
++{"key":"9727090eb64bec2a","at":"+1,167 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
+index ba2c93e9fa989603c3eb0ca4783f3080b79fd2d5..6db0c27a495fa10dad838f7b89aa07d9b1c14085 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"346ca147c423a21c","at":"+58,7","box":"c","what":"The name of the second button's mark, or an import for it."},
+-{"key":"5abb85b8241dcc82","at":"+10","box":"c","what":"A comment."},
+-{"key":"7096674e9c7cd268","at":"+1,58 (added)","box":"b","what":"What the rule is written with: an empty box, a half-typed one, an answer. Nothing asks it yet."},
+-{"key":"d0312cee2760a461","at":"+57,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"dd1541f49f3ca272","at":"+50","box":"c","what":"Each part also says whether it is a box the student types in. Nothing marks or shows anything from it with the switch off."},
+-{"key":"fb7c72b604f6858a","at":"+51,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"fc9b48470a7aab22","at":"+11,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
++{"key":"ed63f392e9418069","at":"+1,76 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
+index c709a558497af8f8e49ce03d34296a8fa8a06d74..ecd1178afebc87078eff8607c3b4d2477744ef28 100644
+--- a/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"4a19f4667c41b2a1","at":"+1,15 (added)","box":"b","what":"The switch, off as shipped."},
+-{"key":"650ea0e87be10d72","at":"+14,8","box":"c","what":"The date the switch goes on, empty: nothing is marked by it."},
+-{"key":"e8f4d4a40bfba97b","at":"+24,7","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: whether an assignment's close marks unfinished answers."}
++{"key":"0c6b53a98773f405","at":"+1,30 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
+index 5d2f4d83f89fc73c35306f8c2b4e93c890c2d460..8f3aa46843f733a757667cf1fbec602fc503ce76 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
+@@ -1,26 +1,3 @@
+ [
+-{"key":"08880cb9a166a6c6","at":"+139","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"09d14d5c824640c0","at":"+102","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"0c09c5217aae1766","at":"+54","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the audits' points; notes/unfinished-uses-no-try.md, the sixth patch."},
+-{"key":"0fe3b5879f78b13d","at":"+19,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"23ca53e182e1412c","at":"+93","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"2cf6368165e983d4","at":"+44,15","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"324ab0fd798369af","at":"+146,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"367dc0cc9f81ae49","at":"+149","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"369971e6fa1c2269","at":"+22","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"36bbf49418a2ef71","at":"+112,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"3b2b5663ef4a2905","at":"+151,11","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"49b1b3d7a5f16ee5","at":"+135,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"5225ef9e7cddd7ed","at":"+1,152 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what Submit does on an unfinished answer."},
+-{"key":"652551e2bd2f4547","at":"+126,8","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"669f6fb7134c2e37","at":"+70,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"82d3b13dbf5da31b","at":"+66,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"8b2aff7e912134b3","at":"+96,5","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"94fcf176de7fda91","at":"+64","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"a4a534550a505e0d","at":"+167","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"cce62918b58366b8","at":"+109,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"d1660a38cb022337","at":"+164","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."},
+-{"key":"e6eafca23bbc61be","at":"+49","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the audits' points; notes/unfinished-uses-no-try.md, the sixth patch."},
+-{"key":"fd32e05c99a8960a","at":"+145,5","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the audits' points; notes/unfinished-uses-no-try.md, the sixth patch."},
+-{"key":"ff2527a5d9c34f44","at":"+89,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."}
++{"key":"e64857f3b9013f59","at":"+1,201 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
+index 863882949ad80777a533a8d29268a78ee9b18ae6..c72ab68a04138bb11a818d488c2433bf90a9841d 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"154524bdd26ae562","at":"+37,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."},
+-{"key":"3e746ade04825e23","at":"+57","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."},
+-{"key":"732a469957a59e55","at":"+66,21","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."},
+-{"key":"b257b16c09509ff3","at":"+64","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."}
++{"key":"d1f2c9d26de843b1","at":"+1,105 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+index c6f1aec528950b28c59ebacd99686b7b4b745e44..9d3a98d5600273b00aa20bb320dd29560f0381b5 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+@@ -6,12 +6,10 @@
+ {"key":"24036f24e67ddff3","at":"+638","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"2b6b9afc385dab9e","at":"+1166","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"3c7bf72899697bbe","at":"+488,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+-{"key":"4427ef6e7b80dd0d","at":"+756,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the audits' points; notes/unfinished-uses-no-try.md, the sixth patch."},
++{"key":"4c628ed75d4aa54f","at":"+755,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"7c7e7edd99548acf","at":"+1161","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"93a500c948f54607","at":"+476,3","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"a4f42860deaea32a","at":"+548","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"a5de51f1fef7f0a1","at":"+197","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+-{"key":"cdf471c3fd17e517","at":"+9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+-{"key":"dd5f180746b55599","at":"+755,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: \"There are no corners\", pressed, is that step's answer."},
+-{"key":"f8f95315be78e851","at":"+755","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
++{"key":"cdf471c3fd17e517","at":"+9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
+ ]
+-- 
+2.43.0
+
