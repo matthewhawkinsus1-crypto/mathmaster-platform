@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| TEST-SERVER-MARKED-ONLY `409363907d54`, WRITE-IT-AS-A-ROOT `790ba1a5eabb`, CORRECTIONS-ON-HOLD `7c5d602c645c`, on `5e8730b0c765` | **TAKE**, all three, on the lane's full run | The second and third still need the owner's yes. The first and second are the site, the third is Functions. |
 | The after-release set, patches 1 to 9 on `4be36a3b6`, end tree `547d670380e0` | **TAKE**, all nine, on the lane's full run | One line to follow for the inverse lab. The owner's yes for every one but row 324. Functions with or before Hosting. |
 | The two read-only counts, end tree `009c33c0a853` | **TAKE** | Same code as the cuts already read. The app loads neither. |
 | The maintenance hold, second reading, `335b76324f7f` on `main` `87c8d9fbd69a` | **TAKE** | All three points fixed. Nothing owed. The lane reports its long runs clean: platform suite 24,997 passed, 2 skipped as before; `tests/integration` 871; `build:firebase`. I did not run those. CI is still to run. |
@@ -191,6 +192,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
+- **`districtWrappedTestCycle.test.mjs` needs more than 2 GB of memory** (30 December). With a 2 GB limit it stops with "heap out of memory" and no test runs; with 3 GB all 6 pass. It is on `main` too. A machine with a small default limit will show it as a failed test.
 - District R2: no test goes red when a reserved class id ("__x__") is read as an ordinary one (`isDocumentPath`).
 - District R2: a student already signed in keeps an unlabelled sign-in until they sign in again or the claims backfill runs. Only student goals need the label, and they are off.
 - **`functions-path-admin/lib/releaseService.js:48`** adds to `adminAuditLog` with no district label. Older than `d9b7ad8b57e4`; the stamping test does not read that folder.
@@ -1382,6 +1384,19 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## Three patches for the launch line (30 December): TAKE
+
+Folder `slice-patches/launch-line` at `9c274145d94e`, on `5e8730b0c765`, in the order A, B, C.
+
+- **Rebuilt:** sums and trees are as stated (`61a7ec9c3af2`, `a10b3bd43604`, `695881437c57`). The ledger is 0 after each. No test name removed.
+- **B and C are the same code** as `4417748bb759` and `e83572956a59`, line for line, outside the ledger records.
+- **A is the cut I read, less the Audit's repair.** Every other line of the rule is the same, and one test case is new. Until AUDIT-SERVER-MARKED-ONLY lands, a repair in the Full Assignment Audit can still write a question into a Test that MathMaster cannot mark. The lane's page says so.
+- **C, the read of a student's sessions with no district filter: right.** It asks for the signed-in student's own sessions only, uses them for a yes or no, and shows nothing from them. A start in another Test does not count, and a planted fault there goes red.
+- **B, the picture:** it fits and reads well. The note is folded with the other authoring notes, as every such note is. That is for the owner.
+- **What I ran on `695881437c57`:** related tests, 3,339 pass; the emulator files that touch Corrections or the hold, 184 pass; lint 0; two faults planted in A and three in C, all red. **Not run:** the whole suite (the lane's is going), the build, a browser.
+
+Two files failed in my first run, on the base as well, and neither was the patches. `secureTestQuestions.test.mjs` wants a `demo-` project, and I gave it another name. `districtWrappedTestCycle.test.mjs` is in the polish notes.
 
 ## The after-release set (30 December): TAKE
 
