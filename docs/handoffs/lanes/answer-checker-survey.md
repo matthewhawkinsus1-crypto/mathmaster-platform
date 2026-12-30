@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 23:21 UTC. Track 16, unworked answers: the eleventh fraction box is a last step of its own (08), so that a no takes it out alone (AC23).** 03 to 07 are cut again without it. With 08 the end is the same tree, so the whole suite now running still counts.
+  - **The counts are taken again on these trees and did not move:** 100,643 answers, none change under 01 or 02; 8 questions change under 01, 28 under 02, 32 with the four labels.
 - **2026-12-30 23:15 UTC. Track 16: the owner has said yes to AC14 to AC22. Everything is cut again on `main` `4c57c407a3e5`, eleven files.** `slice-patches/unworked-answers/`.
   - **New, 02b:** a student who types the question back, or an inequality not yet solved, reads what to do in one short line, and no try is used. The words wait for the owner's yes.
   - **New, 05 to 07:** the decimal setting, the simplest-form setting, and a pasted > or < read as the sign.

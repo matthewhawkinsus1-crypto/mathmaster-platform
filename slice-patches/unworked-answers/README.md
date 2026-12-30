@@ -13,24 +13,26 @@ questions, and how, is with the owner.
 | `02-AN-INEQUALITY-IS-SOLVED` | `d558f326177ce3459f2dd5683585bd0d5e119b150b344949f9906c0b86ffe0bc` | `8c03074d43c4` | where a solved inequality is asked for in words, the letter must stand alone |
 | `02b-WHAT-TO-DO-NEXT` | `b0a9ff4f64ba8cd3a500905436e05d0df17db27b268c240b832bb3c2ac18ff5e` | `1f320610ec3e` | the box tells the student what to do instead; no try is used |
 | `02c-A-FRACTION-IN-ITS-OWN-BRACKETS` | `c07559f7237143a347799e03eadaa903940c07fb66feb22882760dcef1fa14e7` | `91ecc45a6197` | a fraction in one pair of brackets is a fraction, before 03 puts the setting on more boxes |
-| `03-THE-FRACTION-SETTING-WHERE-IT-WAS-MISSED` | `8f1f0e2ca507f6a43735082cc0c61089e490b7308faf32037dad01c33cbc14c1` | `7ac5363275a4` | content: a box that asks for a fraction gets the owner's fraction setting (Q52) |
-| `04-FOUR-LABELS-SAY-SOLVED` | `2b21c9162f62d27951d299f5a96a69d1b77903d0f43072601d7fa09605413977` | `442ad7c15041` | content: four lesson labels say which letter to solve for |
-| `05-A-BOX-MAY-ASK-FOR-A-DECIMAL` | `f00b9df6932854e4df72b12ac48804bf489d1b56d7d1f933b65b8fe641aa8766` | `dd62a7063f46` | a setting, and the six boxes that ask for a decimal |
-| `06-A-BOX-MAY-ASK-FOR-SIMPLEST-FORM` | `e4a6b5fb49f235cece5ef9dd19aa32d00d9b4b845b1bda44a29a837dd4d12c91` | `24f07694bcb1` | a setting, and the six boxes that ask for simplest form |
-| `07-A-SIGN-PASTED-FROM-A-TYPESET-PAGE` | `17f653d63c94ec337cbd8f5fb5551e18d26e56e321345419d12cf28374801639` | `0db2d72b518f` | > and < pasted from a typeset page are read as the signs |
+| `03-THE-FRACTION-SETTING-WHERE-IT-WAS-MISSED` | `5ed8cfc17eefe299544ed90fcd48496a33fc93a1505b3978a15ff9574f4f34d8` | `7d18ae3489aa` | content: a box that asks for a fraction gets the owner's fraction setting (Q52) |
+| `04-FOUR-LABELS-SAY-SOLVED` | `128ddc0342bf1c485b56895724703a2f02909e68136194c9b854a59357eaafaf` | `f34566b4519c` | content: four lesson labels say which letter to solve for |
+| `05-A-BOX-MAY-ASK-FOR-A-DECIMAL` | `dbd4a074a7b8e52c2e40e6eeb2993b6a11bfa1e28e53cbe30786f23eca4a44cd` | `49993c6b7137` | a setting, and the six boxes that ask for a decimal |
+| `06-A-BOX-MAY-ASK-FOR-SIMPLEST-FORM` | `2c1b64ad425ab52ba271fefcd94a8dcc45957a1edc439fceebc457a5a919d1f5` | `d003bef62c45` | a setting, and the six boxes that ask for simplest form |
+| `07-A-SIGN-PASTED-FROM-A-TYPESET-PAGE` | `61731b0816fe81a67c2e481d12339927a6245f706dbab929d1129af3d06d6a30` | `bd05c2eba907` | > and < pasted from a typeset page are read as the signs |
+| `08-THE-ELEVENTH-BOX` | `f21fe070195e960da9ac96090441df2521537a78eb6ab9fcf179e4db8ae575a0` | `0db2d72b518f` | content: 03's setting on one box more. **Last, so that a no takes it out alone** |
 
 **On the queued launch list** (`launch-trial-other-side/` 34 to 61, tree `d2941fbe7e47`) the code of 00 to 02c, 04 and 07 applies as it is. The ledger's
-records are written again there, and 03, 05 and 06 need the question bank's release built again (`npm run release:path:build`), because it is one generated file.
+records are written again there, and 03, 05, 06 and 08 need the question bank's release built again (`npm run release:path:build`), because it is one generated file.
 
 **Withdrawn:** every earlier cut of 00, 01, 01b, 02 and 03: `8608b64420d6`, `c398f7ec3609` (00); `89ebf1a5b8ac`, `ad08226f7e0e`, `cb8cdde206c0`,
-`ca1010843625`, `f70a903b6aae` (01); `edc2ea60c882` (01b); `9d0d40a81a13`, `f36b17a14d80`, `360eba655012`, `21f318d13ee6` (02); `320dba8892c5` (03).
+`ca1010843625`, `f70a903b6aae` (01); `edc2ea60c882` (01b); `9d0d40a81a13`, `f36b17a14d80`, `360eba655012`, `21f318d13ee6` (02); `320dba8892c5`, `8f1f0e2ca507` (03); `2b21c9162f62` (04); `f00b9df69328` (05);
+`e4a6b5fb49f2` (06); `17f653d63c94` (07). The last five held the eleventh box inside 03; with 08 the end is the same tree.
 
-**The owner has said yes** to each rule: 00 (Q848), 01 (Q846), 02 (Q847), 03 (Q853, for ten boxes: the eleventh is asked for), 04 (Q854), 05 (Q850), 06
-(Q851), 07 (Q852, and the integrator rules that it needs no switch). Two figures he was given have changed: 02 was asked as 70 boxes and is 43 (47 with 04);
+**The owner has said yes** to each rule: 00 (Q848), 01 (Q846), 02 (Q847), 03 (Q853, ten boxes), 04 (Q854), 05 (Q850), 06
+(Q851), 07 (Q852, and the integrator rules that it needs no switch). 08 is asked for (AC23). Two figures he was given have changed: 02 was asked as 70 boxes and is 43 (47 with 04);
 00 was asked as 23 bytes on the first load and is 1 on the teacher's Home.
 
 **What each still waits for:** an audit's TAKE on these cuts, the runs named at the end, and his yes to the merge and the release by number. 02b: his yes to the
-two sentences. 03 and part of 05: a publish of the question bank. 04, 06 and part of 05: a re-import of the lessons.
+two sentences. 03, 08 and part of 05: a publish of the question bank. 04, 06 and part of 05: a re-import of the lessons.
 
 **No mark already given is read again,** and an item issued before keeps the marking it was issued with.
 
@@ -62,8 +64,7 @@ No other test of `main` changes its expectation under 01. Under 02 and 04, none 
 
 ## Proof, in counts
 
-The counts in this table were taken on the cuts before these. The rules' code differs from them in one thing: a product sign before a negative number is read.
-They are to be taken again on these trees.
+Taken again on these trees.
 
 | | 01 | 02 | 02 with 04 |
 | --- | ---: | ---: | ---: |
@@ -83,10 +84,10 @@ They are to be taken again on these trees.
 - **00 and a translated scenario:** the screen keeps no authored copy of a scenario. So one that has a translation is read on neither side. No question in the
   repository has one.
 
-## 03 to 07
+## 03 to 08
 
-- **03:** eleven My Math Path boxes ask for a fraction in words and lack the setting that sends a decimal back with a sentence, without using a try. They get it,
-  and each family's version moves. A new test finds any such box, in every version of a question. It leaves five boxes, each with its reason; four are the owner's to decide.
+- **03:** ten My Math Path boxes ask for a fraction in words and lack the setting that sends a decimal back with a sentence, without using a try. They get it,
+  and each family's version moves. A new test finds any such box, in every version of a question. It leaves six boxes, each with its reason; five are the owner's to decide, one of them in 08.
 - **04:** the labels of four boxes in three lessons.
 - **05:** "Write it as a decimal, not a fraction, a percent or a calculation." Four My Math Path boxes and two lesson boxes.
 - **06:** "This fraction can still be simplified. Write it in simplest form." Six boxes in two lessons.
@@ -96,4 +97,4 @@ They are to be taken again on these trees.
 
 - **Whole unit suite and tools tests, on the last tree `0db2d72b518f`:** running since 23:10 UTC, 30 December.
 - **The cut before, 00 to 02** (tree `fb449f09cc2e`): 26,206 tests, 26,204 pass, 0 fail, 2 skipped; tools 2,175, 0 fail.
-- **Not run yet on these cuts:** the counts above, the emulator suites, the browser jobs, a paste in a real browser, the first load of 07 after its last cut, an audit.
+- **Not run yet on these cuts:** the emulator suites, the browser jobs, a paste in a real browser, the first load of 07 after its last cut, an audit.

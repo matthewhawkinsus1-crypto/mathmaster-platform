@@ -1,0 +1,231 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+index 8f478bc054..74bae3e438 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+@@ -51,6 +51,7 @@
+ {"key":"21979c41fd9f9c3b#33","at":"+16314","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 3 are taken together, PR-3-WORDING-AND-EXPLANATIONS the last of them. No grader changes."},
+ {"key":"21979c41fd9f9c3b#34","at":"+16405","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 4 are taken together, PR-4-TAGS the last of them. No grader changes."},
+ {"key":"21979c41fd9f9c3b#4","at":"+7024","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
++{"key":"21979c41fd9f9c3b#5","at":"+7082","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"21979c41fd9f9c3b#6","at":"+15721","box":"d","what":"mm_gen_6_6_5B_find-the-whole: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"21979c41fd9f9c3b#7","at":"+16314","box":"d","what":"mm_gen_6_6_12C_outlier-moves-the-mean: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"21979c41fd9f9c3b#8","at":"+4969","box":"d","what":"mm_gen_6_6_4E_ratio-to-percent: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -101,6 +102,7 @@
+ {"key":"68203aa38114cc70","at":"+6614","box":"d","what":"mm_gen_6_6_5B_discount: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"6e83972579b75255","at":"+8565,19","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 8 questions rewritten and 17 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"70b53607e654de73","at":"+9305","box":"d","what":"mm_gen_6_6_7D_factor-gcf: the key no longer prints 1x, and the product is right in either order."},
++{"key":"7832fb396013e96c","at":"+7097","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52; the owner's yes Q853): the box's fraction setting on eleven My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"7878a3609348b1c2","at":"+12588,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 8 questions rewritten and 17 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"7ac7a0f3f1b278bb","at":"+3993,57","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"7cd02f199732d501","at":"+4144,5","box":"d","what":"mm_gen_6_6_4C_part-to-part-ratio: a ratio written a:b or a to b is right too."},
+diff --git a/docs/plans/switch-ledger/notes/answer-forms-the-boxes-that-were-missed.md b/docs/plans/switch-ledger/notes/answer-forms-the-boxes-that-were-missed.md
+index 866e57f42d..83490a6c3a 100644
+--- a/docs/plans/switch-ledger/notes/answer-forms-the-boxes-that-were-missed.md
++++ b/docs/plans/switch-ledger/notes/answer-forms-the-boxes-that-were-missed.md
+@@ -1,11 +1,11 @@
+ # The fraction setting on the boxes that were missed
+ 
+-**What changes.** Ten My Math Path boxes ask for a fraction in words and lacked the setting (`answerForm: "fraction"`) that holds a decimal back with a
++**What changes.** Eleven My Math Path boxes ask for a fraction in words and lacked the setting (`answerForm: "fraction"`) that holds a decimal back with a
+ sentence, without using a try. They get it. The setting and its sentence are the owner's (Q52); this is content only, and each family's version moves.
+ 
+ **Not applied, and what it needs.** The owner's yes to the change, and then a publish of the question bank, which is a yes of its own. An item issued
+ before keeps what it was issued with.
+ 
+ **Proof.** `tests/platform/answerFormRules.test.mjs`: every key of every such box is in its form, and no My Math Path box that asks for a fraction in
+-words is without the setting, variants included, but six named in the test with a reason. The answer-acceptance audit
++words is without the setting, variants included, but five named in the test with a reason. The answer-acceptance audit
+ (`scripts/lib/pathBankAnswerSweep.mjs`) wants a decimal refused in such a box.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index 5d4f5d1ac0..9629f78688 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"1cd3eac6b8b047e5","at":"+20","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+-{"key":"68b731631a98e504","at":"+13,2","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52; the owner's yes Q853): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"64940a385c4b215b","at":"+13,2","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"6f61542d3bec367e","at":"+17","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+@@ -12,6 +12,6 @@
+ {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"d409bcb7feae72f1","at":"+13,2","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"d6298d8fe809f7c8","at":"+13,2","box":"c","what":"The Path release identity, written by npm run release:path:build because the bank changed (Q29, Q363, set E). Publishing it is a separate step."},
+-{"key":"dfee4af24b5cc4af","at":"+20","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52; the owner's yes Q853): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+-{"key":"e252cfab07642178","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
++{"key":"e252cfab07642178","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"f17021dfb640782b","at":"+20","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
+ ]
+diff --git a/drafts/grade6.json b/drafts/grade6.json
+index bb9645323f..dcfb829950 100644
+--- a/drafts/grade6.json
++++ b/drafts/grade6.json
+@@ -7075,7 +7075,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.5C:gen-money-equivalence",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -7094,6 +7094,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{cents}}/100"
+         }
+       ],
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 726e849822..95ba4b4c36 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-ddd5c2ff7e3492a6",
+-  "contentHash": "ddd5c2ff7e3492a6d5d8f84173fdecd948fca143b0915a3d6449680dc4fdbd66",
++  "releaseId": "course-path-v2-439c4b3ece1adbde",
++  "contentHash": "439c4b3ece1adbde790536d9f2f7f06fa88295031126931c799f5b92e131fef2",
+   "questionCount": 1178,
+   "courses": [
+     "grade6",
+@@ -24,8 +24,8 @@
+     {
+       "courseId": "grade6",
+       "file": "grade6_pathQuestionBank_seed.json",
+-      "sha256": "6d0475cf83a82bf9ae87fe09befce1500ff40bb2bfcbed610185c3114166b07c",
+-      "bytes": 486724
++      "sha256": "3f0d2dbf266712afd0fd6feacb97e5f77489eaf2ca2e91c2670e3612170ae5ad",
++      "bytes": 486760
+     },
+     {
+       "courseId": "grade7",
+@@ -4579,7 +4579,7 @@
+       "id": "mm_gen_6_6_5C_money-equivalence",
+       "familyId": "mathmaster:6.5C:gen-money-equivalence",
+       "courseId": "grade6",
+-      "contentHash": "8f61f8a339af05ea2fc279860c2cec03bb83734a90184b96d2557a7cfa4f3e5b",
++      "contentHash": "19d0ace5e2727bc55c8582e96e6a9c01e9113b416f1a0d5cf10727c12dadfe23",
+       "samples": 12
+     },
+     {
+@@ -8301,10 +8301,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-30T23:18:39.671Z",
++    "builtAt": "2026-12-30T23:00:58.494Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "b93b97bb2ec698b8f0223b91d3e0bc6fd39597cb",
++    "gitCommit": "190b90180e1590a626cc14fe2fd7033a8b1fff44",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 4412
++    "certificationMs": 3859
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index dbbc41bd01..a6c5561b3b 100644
+--- a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -7079,7 +7079,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.5C:gen-money-equivalence",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -7098,6 +7098,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{cents}}/100"
+         }
+       ],
+diff --git a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index dbbc41bd01..a6c5561b3b 100644
+--- a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -7079,7 +7079,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.5C:gen-money-equivalence",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -7098,6 +7098,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{cents}}/100"
+         }
+       ],
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 3a44c40fc2..5816395c71 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-ddd5c2ff7e3492a6",
+-  contentHash: "ddd5c2ff7e3492a6d5d8f84173fdecd948fca143b0915a3d6449680dc4fdbd66",
++  releaseId: "course-path-v2-439c4b3ece1adbde",
++  contentHash: "439c4b3ece1adbde790536d9f2f7f06fa88295031126931c799f5b92e131fef2",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1178,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":241,"grade7":218,"grade8":234,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-30T23:18:39.671Z",
++  builtAt: "2026-12-30T23:00:58.494Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/answerFormKeyCheck.test.mjs b/tests/platform/answerFormKeyCheck.test.mjs
+index 35e15ef453..832ced1c5b 100644
+--- a/tests/platform/answerFormKeyCheck.test.mjs
++++ b/tests/platform/answerFormKeyCheck.test.mjs
+@@ -109,10 +109,10 @@ const outOfForm = (question) => {
+ test('condition (c): over every key a guarded screen can send, the screen\'s check and the server\'s give 0 differences', () => {
+   const lessons = lessonQuestions();
+   const seats = seedSeats();
+-  // The boxes the pair lists: 6 + 11 + 2 lesson boxes on their seats, 23 Path bank boxes on theirs.
++  // The boxes the pair lists: 6 + 11 + 2 lesson boxes on their seats, 24 Path bank boxes on theirs.
+   assert.ok(lessons.length >= 19, `${lessons.length} lesson questions drawn`);
+-  assert.equal(seedItems().length, 23, 'the Path bank has 23 questions with a box that asks for a form');
+-  assert.equal(seats.length, 23 * 8, 'each drawn on the issue plan\'s 8 seats');
++  assert.equal(seedItems().length, 24, 'the Path bank has 24 questions with a box that asks for a form');
++  assert.equal(seats.length, 24 * 8, 'each drawn on the issue plan\'s 8 seats');
+   const differences = [];
+   let keysCompared = 0;
+   let refusedBoth = 0;
+diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
+index 25ddae714d..e173a131ad 100644
+--- a/tests/platform/answerFormRules.test.mjs
++++ b/tests/platform/answerFormRules.test.mjs
+@@ -426,13 +426,12 @@ test('every key of every box that asks for a form is written in it: the Path ban
+       }
+     }
+   }
+-  assert.deepEqual(Object.fromEntries(Object.entries(boxes).map(([form, found]) => [form, found.size])), { complexStandardForm: 5, fraction: 14, decimal: 4 });
++  assert.deepEqual(Object.fromEntries(Object.entries(boxes).map(([form, found]) => [form, found.size])), { complexStandardForm: 5, fraction: 15, decimal: 4 });
+ });
+ 
+ // Boxes keyed with a fraction whose words mention one, left without the setting, each with its reason.
+ const LEFT_WITHOUT_A_FORM = Object.freeze({
+   'mm_sat_native_prob_ch1_union-overlap_v21': 'its own words offer a decimal too',
+-  'mm_gen_6_6_5C_money-equivalence': 'one box more than the owner was asked about: put to the owner by name',
+   'mm_gen_7_7_6G_fraction-of-total': 'asks "what fraction of": put to the owner by name',
+   'mm_gen_8_8_11B_mad-symmetric': 'a fraction only when it is not a whole number: put to the owner by name',
+   'mm_gen_8_8_11B_context-mad': 'a fraction only when it is not a whole number: put to the owner by name',
