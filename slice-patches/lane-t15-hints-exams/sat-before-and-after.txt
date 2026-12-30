@@ -1,0 +1,138 @@
+mm_sat_A_2C_5_table_parameter_v21 (batch 1; flag)
+  now Substitute either input-output pair into $g(x)={{m}}x+b$.
+  new Pick one column of the table. Put its x and its output into the rule.
+mm_sat_A_2E_8_parallel_x_intercept_v21 (batch 1; flag, last)
+  now Find the common slope, write the parallel-line relationship through the given point, then set $y=0$.
+  new Parallel lines have the same slope. Find it first from the two points on line ℓ.
+mm_sat_A_2H_6_greatest_integer_under_constraint_v21 (batch 1; long, last)
+  now Substitute the given value of $x$, isolate $y$, and use the greatest integer that satisfies the inequality.
+  new Put in the value of x first. How much of the limit is left for the y term?
+mm_sat_A_2H_8_minimum_integer_under_constraint_v21 (batch 1; long, last)
+  now Substitute the fixed value of $y$, isolate $x$, and round up to the least allowable integer.
+  new Put in the value of y first. How much must the x term still supply?
+mm_sat_A_3A_challenge_1_parameter-from-slope_v21 (batch 1; long, shared, weak)
+  now Keep the definition of slope fixed even when the line is given in a less familiar form.
+  new Get y alone on one side first. Which part of the equation is the slope then?
+mm_sat_A_3F_1_intersection-from-two-lines_v21 (batch 1; long, last)
+  now Two lines meet where their outputs are equal, so set the right-hand sides equal and solve.
+  new What is the same for both lines at the point where they meet? Write that as an equation.
+mm_sat_A_5B_5_constant_from_solution_set_v21 (batch 1; long)
+  now Substitute {{t}} for $x$ and replace the inequality sign with an equality to find the boundary constant.
+  new The end of the solution set is where the two sides are equal. Put that x in.
+mm_sat_A_7A_challenge_challenge-feature-from-expanded_v21 (batch 1; long, last)
+  now In vertex form the constant is what remains after subtracting the square of half the $x$-coefficient.
+  new Find h first. Which h makes the x terms match when you multiply out the square?
+mm_sat_A_8B_4_quadratic-residual_v21 (batch 1; shared)
+  now Find what the model predicts first. Then subtract it from the observed value.
+  new What does the model give at this x? Work out the squared part first.
+mm_sat_A_9E_4_exponential-residual_v21 (batch 1; shared)
+  now Find what the model predicts first. Then subtract it from the observed value.
+  new What does the model give at this x? Do the power before you multiply.
+mm_sat_A2_3F_challenge_3_challenge-three-constraint-vertex_v21 (batch 1; long, last)
+  now The corner where two constraints meet is the solution of the two equations taken with equality.
+  new Which two boundaries are not the axes? Write each one with an equals sign.
+mm_sat_A2_6I_challenge_1_two-reciprocal-sides_v21 (batch 1; shared)
+  now Cross-multiply to clear both fractions. Then bring the x terms together.
+  new What can you multiply both sides by to clear both fractions? Keep each bottom in parentheses.
+mm_sat_A2_8C_3_exponential-forecast_v21 (batch 1; shared)
+  now Put the time into the exponent. Do the power before you multiply.
+  new Put the time in for t. What does the exponent tell you to do first?
+mm_sat_native_1vd_1_mean-symmetric-data_v21 (batch 1; long, last)
+  now Add all five values and divide by 5; the mean need not be one of the values.
+  new Find the total of the values first. How many values share it equally?
+mm_sat_A_10C_4_quotient-parameter_v21 (batch 1; last)
+  now Divide each term on top by x. Then match the x terms on both sides.
+  new The bottom divides both terms on top. What is left of each term after you divide?
+mm_sat_A_11B_5_combine_rational_exponents_v21 (batch 1; answer)
+  now Multiplying powers of the same base adds the exponents. The bottoms already match.
+  new Both powers have the same base. What happens to the exponents when you multiply?
+mm_sat_A_12B_square-root-function-value_v21 (batch 1; last)
+  now Add under the root first. Take the root, then deal with the number outside.
+  new Put the input in for x. What number is under the root then?
+mm_sat_A_3B_psda_5_observed-vs-model-rate_v21 (batch 1; answer)
+  now A model's rate is its slope. Subtract in the order the question gives.
+  new Which number in the question is the model's rate? Think about what a slope tells you.
+mm_sat_A_3C_3_zero-function_v21 (batch 2; last)
+  now Set the rule equal to zero. Undo the constant, then the number multiplying x.
+  new Write the rule in place of f(x). Then which number would you undo first?
+mm_sat_A_3E_challenge_2_parameter-pass-through-point_v21 (batch 2; untrue)
+  now Find what f gives at that x. How far is it from there to the point's y?
+  new Find what f gives at that x first. What change takes it to the y of the point?
+mm_sat_A_5A_3_context_equation_v21 (batch 2; answer)
+  now The total equals the fixed fee plus the per-mile charge times the number of miles.
+  new Which part of the charge is paid only once? How much is left for the miles?
+mm_sat_A_5B_4_minimum_context_v21 (batch 2; last)
+  now Subtract the starting amount from the goal before dividing by the amount earned per item.
+  new How much more money does the club need to reach its goal? Start there.
+mm_sat_A_5B_challenge_2_budget_v21 (batch 2; last)
+  now Subtract the fixed sensor cost before dividing by the cost per probe.
+  new The sensor must be bought first. How much money is left for probes?
+mm_sat_A_5C_2_elimination_pair_v21 (batch 2; weak)
+  now You can also solve one equation for a variable and substitute into the other.
+  new Make the number in front of one letter match in both equations. What happens if you subtract?
+mm_sat_A_6B_standard-coefficient-from-vertex_v21 (batch 2; last)
+  now Multiply out the square first. Then use the number in front on its x term.
+  new Write the square as two factors and multiply. What does the number in front do to the result?
+mm_sat_A_7A_minimum-value_v21 (batch 2; answer)
+  now The smallest a square can be is zero. What is left of the rule then?
+  new Part of this rule is a square. What is the smallest value a square can have?
+mm_sat_A_8A_quadratic-formula-friendly_v21 (batch 3; untrue)
+  now Find two numbers that multiply to the last term and add to the middle one. Which is greater?
+  new Write the left side as two factors. Which x makes each factor zero?
+mm_sat_A_9B_decay-percent_v21 (batch 3; answer)
+  now The factor shows the percent that is kept each year. How much is lost?
+  new Write the factor as a percent. Does it tell you what is kept or what is lost?
+mm_sat_A_9B_recover-factor-two-periods_v21 (batch 3; last)
+  now The start is multiplied by b twice. Divide by the start, then undo the square.
+  new How many times is the start multiplied by b to reach the second value?
+mm_sat_A_9C_initial-from-later-value_v21 (batch 3; last)
+  now Work out the power at that time. Then undo the multiplication to get back to the start.
+  new Put in the time and work out the power. Then a is the only unknown.
+mm_sat_A2_2A_absolute-value-interval-maximum_v21 (batch 3; answer)
+  now The graph is a V, so look at both ends of the interval. Which end is farther from zero?
+  new Sketch the V on this interval. Where is it highest?
+mm_sat_A2_3F_2_vertical-slice-maximum_v21 (batch 3; answer)
+  now A strict inequality excludes the boundary value, so the greatest integer is one below it.
+  new Look at the symbol beside the upper limit. Can y be equal to that number?
+mm_sat_A2_3G_challenge_1_challenge-greatest-parameter_v21 (batch 3; weak)
+  now Put the point into the left side. How small can k be before the point fails?
+  new Only one inequality has k in it. What does its left side equal at this point?
+mm_sat_A2_3G_challenge_2_challenge-count-possible-y_v21 (batch 3; untrue)
+  now List the whole numbers between the limits. Which end is allowed, and which is not?
+  new List the integers from one limit to the other. Which end is allowed, and which is not?
+mm_sat_A2_4D_recover-vertical-parameter_v21 (batch 3; untrue)
+  now Multiply out the square. What must be added to reach the constant you were given?
+  new Multiply out the square. How does its constant compare with the one you were given?
+mm_sat_A2_5D_linear-exponents-both-sides_v21 (batch 3; answer)
+  now The bases match. Set the exponents equal and solve.
+  new The two bases are the same. What must be true of the exponents?
+mm_sat_A2_6E_greater_solution_basic_v21 (batch 4; last)
+  now The bars mean a distance from a center. Go that far to the right of it.
+  new The bars mean a distance from a center. Which number is the center here?
+mm_sat_A2_6F_greatest_value_closed_v21 (batch 4; last)
+  now The bars mean a distance from a center. Go as far right as you are allowed.
+  new The bars mean a distance from a center. How far from it can x be?
+mm_sat_A2_6G_point-from-reciprocal-structure_v21 (batch 4; last)
+  now Work out the bottom of the fraction first. Then divide, and use the constant last.
+  new Put the input in for x. What is the bottom of the fraction then?
+mm_sat_A2_6I_challenge_2_parameter-from-solution_v21 (batch 4; last)
+  now Put the solution in for x. Then undo the division to find k.
+  new The solution makes the equation true. Put it in for x and work out the bottom.
+mm_sat_A2_6L_constant-from-point_v21 (batch 4; last)
+  now Put in the known x and y. Then undo the division.
+  new Put in the known x and y. What is being done to k?
+mm_sat_A2_6L_product-structure-parameter_v21 (batch 4; answer)
+  now Multiply an input by its own output. What does that product tell you?
+  new Choose one input and its own output. Put both of them into the rule.
+mm_sat_A2_7B_cubic_coefficient_parameter_v21 (batch 4; last)
+  now Only the x³ terms make k. Find them on the left side and add.
+  new Which terms on the left side join to make the term with k?
+mm_sat_A2_7C_challenge_quotient_linear_coefficient_v21 (batch 4; last)
+  now Cancel the factor that is on the top and the bottom. Then match the x terms.
+  new Look for a factor on both the top and the bottom. What is left without it?
+mm_sat_native_circles_ch1_central-inscribed-algebra_v21 (batch 4; answer)
+  now Set the central-angle expression equal to twice the inscribed-angle expression.
+  new How does a central angle compare with an inscribed angle on the same arc?
+mm_sat_native_rightTrig_1_pythagorean-hypotenuse_v21 (batch 4; last)
+  now Square both legs and add. What undoes a square?
+  new Which theorem links the sides of a right triangle? Write it with the legs you know.

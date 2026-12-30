@@ -1,0 +1,58 @@
+# Track 15: hints, the exams
+
+**Base:** `3c48a26ae7e4eaf10c8701c8b6968be041b7702d` (tree `b2ba46937cc0`), the tip of `claude/lane-after-release-set` on 30 December. Nothing a student sees has changed. Four SAT patches are cut, owner-gated and not applied.
+
+## The count
+
+| Exam | Families | Allow three tries |
+| --- | --- | --- |
+| SAT | 664 | 166, one version each |
+| ACT | 136 | 0 |
+| TSIA2 | 200 | 0 |
+| ASVAB | 1,176 | 0 |
+
+So the whole job is the 166.
+
+## What the reading found
+
+Every one of the 166 was worked from its words, 12 draws each (1,992 questions): every key agrees. Then each hint was judged by hand.
+
+- **46 hints (28%) are written again.** The program had flagged 14 of these families; the other 32 it had not.
+- Of those 32: 16 named every step or the last one, 10 told the fact the question is about, 4 were untrue or misleading, and 2 did not help with a first move.
+- **The clearest faults.** "What is the greater solution of $x^2-15x+36=0$?" told students to find numbers that add to the middle one; that gives the wrong signs. "How far is it to the point's y?" loses the sign of a negative answer. "List the whole numbers" was said where the numbers can be negative.
+- 120 hints stay as they are.
+
+## The patches
+
+In `slice-patches/lane-t15-hints-exams/`. Each needs the one before it.
+
+| Patch | sha256 | Tree before | Tree after | State |
+| --- | --- | --- | --- | --- |
+| `1-HINTS-SAT-FLAGGED-AND-FIRST-40` | `5d9f23fe71debad1228f07ad86552dcd4072cbdcc98921081b775ea96e0e76f2` | `b2ba46937cc0` | `af9db42773a4` | waiting for its auditor |
+| `2-HINTS-SAT-NEXT-41` | `0561c6c77b319a7fba4340f93a7a66dd41f3e177f25c7b05e36964c3ebc71d30` | `af9db42773a4` | `14e8527e1418` | waiting for its auditor |
+| `3-HINTS-SAT-NEXT-43` | `627d0812d27198121829508a6443e1bb3fff9fe1c22d9e65e217e6eaa894d579` | `14e8527e1418` | `7fa5eec4fdd2` | waiting for its auditor |
+| `4-HINTS-SAT-LAST-42` | `011a5558230c08e1c1acd0c95e8eabc120cef5cffe25e4598aa60b2e071fd507` | `7fa5eec4fdd2` | `07c02b030b54` | waiting for its auditor |
+
+## Run and not run
+
+Run on all four patches together (tree `07c02b030b54`), or on each where it says so:
+
+- The new test `pathHintsExams.test.mjs`, 6 of 6 after each patch. It was red on the base in 4 of its 6 parts. All 7 breaks of a hint turn it red, and so does each of the 39 old hints a reader sent back.
+- The near tests: 495 of 495 (every exam bank test, the hint tests, and the four lessons built from this bank).
+- The bank equals a fresh build from the drafts after each patch. This caught a missed drafts folder, now fixed.
+- The switch ledger, in one step from the base: 0 after each patch.
+- The writing check, lint on the two changed tests, and the release manifest check.
+
+**In work:** the whole unit suite, on all four patches.
+
+**Not run:** the full lint, the build, the first-load figures (no file under `src/` changes), the browser jobs and the emulator suites. No hint was looked at on a Chromebook screen: the word limits are what keep it to about two lines.
+
+## For whoever joins the patches
+
+- The four lesson files above are outside this lane's list, but the tests need them to match the bank. `T1_L3`, the DOL #5 review, the DOL #2 review and the Thanksgiving packet are built from more than one bank: build them again after the Algebra lanes' patches go in.
+- `teacher-import-jsons/algebra2-honors-module1/` belongs to the Algebra II lane and was not touched.
+- **A hint with `$` signs makes Pre-Flight warn a teacher** when the question is in an assignment. All 46 new hints use plain letters. The other hint lanes may want to do the same.
+
+## Questions for the owner
+
+1. May the 46 new SAT hints go in, once their audit has passed? Recommendation: yes.
