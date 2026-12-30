@@ -47,6 +47,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
 import { roundBarAtNarrowWidths, roundBarProblems } from './support/roundBarFit.mjs';
 import { explainLateBatches } from './support/lateRushBatches.mjs';
 import { createRefusalLog } from './support/refusalLog.mjs';
+import { notePresses, pressStory } from './support/pressStory.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -274,6 +275,7 @@ const openPage = async ({ device = 'chromebook', url, init = null, colorScheme =
   });
   if (init) await context.addInitScript(init.fn, init.arg);
   const page = await context.newPage();
+  await notePresses(page);
   const errors = [];
   // What the page logged that is not counted as an error (a warning, or a known
   // transport message), kept so a stuck screen's report can show it.
@@ -828,7 +830,7 @@ await run('two-player-grand-prix', async () => {
   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
   const until = Date.now() + 20_000;
   while (Date.now() < until && (await roomOf(roomId)).status !== 'finished') await wait(400);
-  check(S, (await roomOf(roomId)).status === 'finished', 'the game did not finish');
+  check(S, (await roomOf(roomId)).status === 'finished', `the game did not finish: ${await pressStory(teacher.page, bridgeCalls)}`);
   for (const student of [a, b]) check(S, await waitForText(student, 'Challenge complete', 15_000), `${student.studentId}: no final standings`);
   check(S, /championship points · \d+ graphs/.test(await textOf(a)), 'A: the final summary does not read in championship points and graphs');
   // Rewards through the shared Rewards choice: 1st place holds a Practice Pass.
@@ -993,7 +995,7 @@ await run('class-of-twelve', async () => {
   // in correct-count-devices): a game left open stays the teacher's active
   // room, and the next scenario's teacher page reopened it instead of "Create
   // a challenge" (once in 2 runs on a loaded machine).
-  check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
+  check(S, await finishedBy(roomId), `Finish & Show Final Standings did not finish the game: ${await pressStory(teacher.page, bridgeCalls)}`);
   for (const handle of [teacher, ...students]) checkConsole(S, handle);
   await Promise.all([teacher, ...students].map((handle) => handle.context.close()));
 });
@@ -1060,7 +1062,7 @@ await run('tap-latency', async () => {
   check(S, at(0.95) < 150, `tap feedback p95 ${at(0.95)}ms on a 4× slower CPU`);
   await waitForRoundClosed(roomId, 0, 15_000);
   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
-  check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
+  check(S, await finishedBy(roomId), `Finish & Show Final Standings did not finish the game: ${await pressStory(teacher.page, bridgeCalls)}`);
   await Promise.all([teacher, student].map((handle) => handle.context.close()));
 });
 
@@ -1203,7 +1205,7 @@ await run('inequality-phones', async () => {
   }));
   await waitForRoundClosed(roomId, 0, 60_000);
   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
-  check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
+  check(S, await finishedBy(roomId), `Finish & Show Final Standings did not finish the game: ${await pressStory(teacher.page, bridgeCalls)}`);
   for (const handle of [teacher, ...phones]) checkConsole(S, handle);
   await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
 });
@@ -1240,7 +1242,7 @@ await run('kinds-on-phones', async () => {
   }));
   await waitForRoundClosed(roomId, 0, 60_000);
   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
-  check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
+  check(S, await finishedBy(roomId), `Finish & Show Final Standings did not finish the game: ${await pressStory(teacher.page, bridgeCalls)}`);
   for (const handle of [teacher, ...phones]) checkConsole(S, handle);
   await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
 });
