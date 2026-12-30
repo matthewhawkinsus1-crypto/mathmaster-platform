@@ -21,6 +21,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The timer named on a phone (polish fixes lane, 30 December)
+
+`slice-patches/new-student-view/after-44/16-TIMER-NAMED-ON-A-PHONE.patch`, sha256 `0f0b688567a8`, tree `e379ce091c30`, at `350d0577f` after 15. Q823. Switch off. **TAKE WITH CHANGES.**
+
+- **To change: on a lesson's own page the bar takes two rows on a phone 360 wide.** It was 53 pixels tall and is 101, for a Warm-Up and for an exit ticket, because "Assignments" has the Up arrow before it there. From 375 wide it is one row. Nothing is cut off or covered. The patch's own scene goes to five places, all at 360, and not to a lesson's page.
+- A mend I tried: 8 pixels at the chip's sides in place of 12 gives one row at 360, with nothing to spare. A time of ten minutes or more is one figure longer and by my sum needs the dot left out as well.
+- At 320 wide the Assignments page and a lesson's page take two rows too. I would leave that.
+- Sound: the words are the ones the owner said yes to; a screen reader's name for the button is the same as before, "Warm-Up open 7:53 left Go to Warm-Up"; with countdowns hidden it says "Warm-Up open"; at 200% text all of it is on the screen.
+- The two older checks that changed asked for the time alone, which is what Q823 ends. No test removed.
+- Trees match; ledger clean for the patch and for the set; lint 0 errors; 175 of 175 tests that reach it; four browser scenes, 41 checks. With the switch off, 0 of 745 built files differ. The line put back as it was: red in the unit test and in the scene.
+- Not run: the whole suites, the whole Frame run, Places, Question.
+
 ## No exit ticket notice in the new view (polish fixes lane, 30 December)
 
 `slice-patches/new-student-view/after-44/14-NO-EXIT-TICKET-NOTICE.patch`, sha256 `5f8376fcdcb2`, tree `33e9fd2f3f1c`, and `15-RECORDS-IF-13-AND-14-GO-TOGETHER.patch`, `29eeaed6f9c9`, tree `d7127aae9dcd`, at `e1cedff39` after C22. Q821. Switch off. **TAKE WITH CHANGES.**
