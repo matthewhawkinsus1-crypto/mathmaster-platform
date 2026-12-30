@@ -6,20 +6,22 @@ Base used here: `225bf1b91d64`, tree `73912a073639`, the tip of `claude/lane-aft
 
 ## Verdicts
 
-The lane's commit `730046c5f` on `claude/lane-t15-hints-algebra-2`, 30 December 2026.
+The lane's commit `41965063d` on `claude/lane-t15-hints-algebra-2`, 30 December 2026. All four changes asked for below are made.
 
 | Patch | sha256 | Tree after, rebuilt here | Verdict |
 | --- | --- | --- | --- |
 | 1, first twelve | `a75bb2fce811` | `854e88dc2589` | **TAKE** |
-| 2, the other 59 flagged | `7836f377b8e1` | `b41746b3cab3` | **TAKE WITH CHANGES** (change 4) |
-| 3, 72 read by hand | `01765d1dff17` | `85371b4d1959` | **TAKE WITH CHANGES** (changes 1 to 3) |
-| 4, three lesson questions | `39593a12608e` | `520f49f085a3` | **TAKE**, on the Algebra I lesson patch `15a1e6f88350`, which has its own audit |
+| 2, the other 59 flagged | `522f42b7244f` | `2164005a1d3a` | **TAKE** |
+| 3, 72 read by hand | `0ac90342712c` | `1cfe0a8150e4` | **TAKE** |
+| 4, three lesson questions | `39593a12608e` | `4ace7329a54c` | **TAKE**, on the Algebra I lesson patch `15a1e6f88350`, which has its own audit |
 
-All four wait for the whole unit suite, which is running here. No failure so far.
+**One thing is still owed before READY: the whole unit suite on this tree.** It is running here, and the lane runs it too. A run on the older cut was stopped about a fifth of the way through, with no failure, to start again on this one.
 
-**Newer cut, `65005d468`, checked:** patch 3 is now `67b89b9f0054` (tree `1ad4bc09e300`), and patch 4, the same file, ends on tree `371daa18379e`. The only difference is one switch-ledger note of five lines. No hint or test moved, so the verdicts above and the four changes stand for it. The release built here has the lane's id, `course-path-v2-60e6d4c113d18f7c`.
+**What moved since the first cut (`730046c5f`):** six hints and one switch-ledger note, nothing else. I read each hint against its question. Two of the six are the lane's own find of change 1's fault in other families. I worked the reduced equation by moving the line's terms, as the new hints say, and gave it to the server's own functions: the equation box took it in 300 of 300 draws, over the three families. The lane's `rebuild.mjs` was run here: the ledger is at 0, and the release id is the lane's, `course-path-v2-700cc43f9343f6b4`.
 
-### The changes
+The rest of this page is the first reading, of `730046c5f`.
+
+### The changes asked for, all made
 
 1. **`3C_v2_no-real-solution`, version 2: this hint costs the student the question.** It asks "Can you divide every term by the same number?" Every draw can be divided by 2. A student who does it writes `x^2-x-12=0` where the key is `2x^2-2x-24=0`. By the server's own issue and grading functions the box is then wrong, and so is the whole question, in 30 of 30 draws with every other box right. The hint comes before the last try. The question also asks for a quadratic that is not monic. Drop that sentence.
 2. **`6D_v2_missing-absolute-error-repair`, version 1: it settles the diagnosis.** "Allows two values" and "keeps the size and drops the sign" leave one choice standing. Version 2's hint asks the same thing without telling: "Which two ... does the student's equation give both of them?"
@@ -44,7 +46,7 @@ All four wait for the whole unit suite, which is running here. No failure so far
 
 ### Not run
 
-The build, the first-load figures, the switch ledger, the browser jobs, the emulator suites, and the lane's way of joining on top of PR-10 to PR-12. No page was opened, so how a hint looks on a phone was not seen.
+The build, the first-load figures, the browser jobs, the emulator suites, and the lane's way of joining on top of PR-10 to PR-12. No page was opened, so how a hint looks on a phone was not seen.
 
 ## What was run before the patches came
 
