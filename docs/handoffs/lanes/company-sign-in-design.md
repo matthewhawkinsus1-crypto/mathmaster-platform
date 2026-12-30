@@ -14,7 +14,7 @@
 
 - **Base:** `ad2e1ba374aa`, tip of `claude/lane-after-release-set`. Auditor: the track's own.
 - **Questions:** C1 to C10, posted by the lanes lead for the owner. None answered yet.
-- **Patch 02, A-VISIT-IS-HELD-TO-ITS-LIST:** `785cc0ed45ca`, on 01 and track 2's 01 and 02. Audit: TAKE, once its whole platform suite ends green; running.
+- **Patch 02, A-VISIT-IS-HELD-TO-ITS-LIST:** `785cc0ed45ca`, on 01 and track 2's 01 and 02. Audit: TAKE, once its whole platform suite ended green; it did (25,593 pass, 0 fail). **READY,** to land after track 2's 01 and 02.
 - **Waits for the integrator:** one line in `firestore.rules`, `signedIn()` (lines 9 to 11), the label `rulesUntil`. Not touched.
 - **Patch 01, A-VISIT-LEAVES-A-LINE:** `2526d8f0af28`, base to tree `24431d54103b`. Auditor's first word on `9651e11a5018`: TAKE WITH CHANGES, four. On this cut: **TAKE, nothing owed. READY.** Everything that was run, and what was not: `slice-patches/company-sign-in/README.md`.
 
