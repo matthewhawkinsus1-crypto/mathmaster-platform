@@ -27,7 +27,12 @@ Three pieces are cut and with the auditor. None is READY. In `slice-patches/lane
 | Built site, switches off | piece 2 against 1, piece 3 against 2 | the same, byte for byte |
 | Built site, piece 1 against the base | the tip alone, before its reader was split | the same, byte for byte |
 
-**Not run, or not finished:** the whole unit suite (running, on tree `98f173360e03`); every browser job and emulator suite. Nothing has been looked at in a browser.
+| Whole unit suite | tree `98f173360e03`, all three pieces | 25,893 tests: 25,891 pass, 0 fail, 2 skipped |
+| Looked at on the shared sealed rig ("proved"), as a made-up student, 1366 x 768 and 360 wide | the same tree, switches off, then on with the integrator's line and the note cards' switches in a scratch copy | see below |
+
+**What was seen, both widths.** Off: the example, and "Practice one like this", as today. On: a note card's "Watch it" plays a system drawn for everyone to its crossing point, which fits the grid, and Close brings the card back; the worked example plays to its answer and closes; one asked for on Practice opens; a practice problem stays the same after an answer is checked, and "Another one like this" gives a new one. No page error, nothing scrolls sideways.
+
+**Not finished:** two of CI's browser jobs, the ones with `workedExamplePlayer` and `afterLastMiss` (running). **Not run:** CI's other browser jobs and the emulator suites.
 
 ## Questions for the owner
 
