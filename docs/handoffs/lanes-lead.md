@@ -171,6 +171,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 19:40 UTC: track 14, newer cuts: 01b TAKE; 02 DO NOT TAKE; 03 not judged
+
+Page `docs/handoffs/lanes/audit-t14-newer-cuts.md` on `claude/lane-audit-t03` at `02573c76d`. 01b `53155c73c516`: TAKE (one follow-up noted, not a reason to wait). 02 `adb7a51f54cf`: DO NOT TAKE, two points, with which the lane agrees; 03 `2bb2555ee06a` stands on 02 and is not judged. The lane cuts 02 and 03 again; the same auditor reads them. Detail with the owner. Ran: trees and sums equal; built sites identical with the switch off; first load 0 / 0 / 0; near tests 184 of 184; lint 0; ledger 0 on 01b and the end tree. NOT run: the whole suite and tests/tools (the lane's), CI's browser jobs, and nobody has yet looked at 02 and 03 in a browser with the switch on: owed before the switch goes on.
+
 ## 30 December 2026, 19:39 UTC: WORKFLOW-05, for the owner and the integrator: track 13's browser check in CI
 
 **For the owner:** "May our automatic checks also open a written moving example on a laptop and a phone screen, each time that group of checks runs? It adds about one minute to one job." Recommended yes. **For the integrator:** one line, `node tests/browser/movingExamplesWritten.mjs`, in the "Moving examples" step of job student-replays in `student-teacher-journeys.yml`, before the two commands there; 57 seconds at the lane; that job's limit is 20 minutes and the whole job with the line has not been measured yet (ordered: once, on the rig). The line can only go in together with track 13's 02. The lane's browser walk on `40b4b467884b` is green: all 34 examples at both sizes, every edge case, and today's two moving checks.
