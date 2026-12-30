@@ -2,6 +2,8 @@
 
 By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:** `claude/lane-t17-shared-graders` at `d2e9394a0`, `slice-patches/t18-readiness-counts-third-cut`. Patch sha256 `25c9c8cb3989`, base `ad2e1ba374aa`, tree `141c516f1dde` (rebuilt from the file, equal to the lane's).
 
+**This cut is withdrawn.** The lane has cut a fourth, which it says has the change asked for below. Another auditor judges it, on the lanes lead's ruling; I have not read it.
+
 ## Verdict: TAKE WITH CHANGES, one small one
 
 **An error's code must come from a fixed list, with a test.** The screen shows an error's code when it has the shape of one: up to three digits, capitals beginning with E, or `auth/` and small letters. Some ids have that shape, and when I let every code through, every test stayed green. No library in use puts an id in a code, and I found no real way to it: I had to forge the error. But the ruling is "in every case". Wanted: the names and numbers themselves in a list, anything else "none", and a test that fails without it.
