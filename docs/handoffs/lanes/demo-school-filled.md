@@ -2,6 +2,19 @@
 
 Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`). Newest first.
 
+## 30 December 2026, 12:00 UTC: the ten apply on the launch line, as lane 1a cut them
+
+Rebuilt from the pushed files alone: `claude/lane-after-release-set`, then `slice-patches/track-demo-on-launch-line/` on `claude/track-demo` (`d082e0e83`). Every sha256 there checks.
+
+| Base | Base tree | End tree | |
+| --- | --- | --- | --- |
+| `af75ff2df5c7` with 02 to 45 | `6b749e4c8a91` | `65ccb558d583` | all 18 trees as lane 1a states them |
+| `af75ff2df5c7` with 02 to 33b | `eb7a89040faf` | `bdfa8dcedba4` | all 18 trees as lane 1a states them |
+| **The newest line, `0a79d6cda89c` with 02 to 52** (moved since the cut) | `1d456c1f318e` | `94aef0d0a377` | all 18 apply, in order, with no change |
+
+- **Take the ten from lane 1a's folder on that line, not from here.** Eight are the same bytes. 01 (its 07) and 04 (its 10) are its own cuts, because lines around them moved; their added and removed lines are this lane's, every one.
+- **On the newest line's end, `94aef0d0a377`:** the demo's tests 103 of 103, by the clock and at three other times (29 December 23:50, 30 December 00:20, 1 March 17:00 UTC); the administrator's walk, 36 of 36 steps; the switch ledger exits 0. **Not run there by this lane:** the whole suite and CI's browser jobs, which lane 1a runs on `65ccb558d583`.
+
 ## 30 December 2026, 11:52 UTC: DONE. On the end tree `6a5a6604a05f`, no red is this lane's
 
 | Run | Result |
