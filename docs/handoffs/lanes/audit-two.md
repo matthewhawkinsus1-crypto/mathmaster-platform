@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the after-release line `7e54fc738c6c`,** goal lane, branch `claude/lane-goal-setting-build` at `52353f70c`, in this order**:** row 437 `55af4147c7e5…`, tree `21c73fdc8c4a`; row 417 `4c59a409d79b…`, tree `186f24b5a81b`; O44, no count, `c48ee4cde506…`, tree `c314d3cf64dc` | **TAKE, all three.** 437 is a new fix since the one I took (`60d4868a6cd9`) and was read whole; 417 changed in one test; O44 in records only. The owner's yes: Q347, Q388, O44, by the lane's page |
 | **On the after-release line `7e54fc738c6c`,** top twenty, branch `claude/lane-polish-top-twenty` at `b7f0d7f7e`**:** contacts and follow-ups `4b257c42c3ba…`, tree `b3b212f8e73d`; rows 34 to 36, projector and medal `02546d80aa50…`, tree `223b130f040a`; row 330, the progress brief `422f993be340…`, tree `7d5c936f27d8` | **CONFIRMED: TAKE, all three,** once their browser jobs are green; row 330 also once the owner says yes. Replace `b4cd2cf86389`, `c384ed976a26`, `6a176efab6a8` |
 | **On track 3's full end with the calculator patch** (tree `998f821ecd60`)**:** question screen lane, N1, QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2 `b6983763f060…`, tree `4a748397529b`, branch `claude/lane-polish-fixes-question-screen` at `d80d6bdb38` | **CONFIRMED: TAKE once the owner says yes** and the lane's suite is green; after track 3's line. Replaces `266c0c451d96` |
 | **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 07, `07B-NO-TWO-CLASSES-ALIKE` `42034330f789…`, `07C-FOUND-BY-EVERY-SERVER` `c316699f9e5d…`, tree `2810da228b3b`, branch `claude/lane-demo-school-filled` at `a55736a08` | **TAKE,** once the lane's whole suite and browser jobs are green on the new end. Take 07B and 07C with it: 01 to 07 alone turn a check red |
@@ -366,6 +367,26 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
+
+**Covers.** Branch `claude/lane-goal-setting-build` at `52353f70c9`, `slice-patches/on-after-release-set/`. Rebuilt here; every tree equals the lane's; ledger from the base 0 after each.
+
+| Patch | sha256 | On `7e54fc738c6c` | On `ef6131163379` |
+| --- | --- | --- | --- |
+| row 437 | `55af4147c7e5788c289760aad59c899ed0e5fdbbb7a551e5ae8729622f3a5f8d` | `21c73fdc8c4a` | `b02aea7e30ee` |
+| row 417 | `4c59a409d79b9c37239101a44e020286c3cb6235ebaef355059d5b29fde9ac19` | `186f24b5a81b` | `e1b0739b15ec` |
+| O44 | `c48ee4cde50651e02514688111a35a5d194ef0d09225677aed25af62abb0c3ef` | `c314d3cf64dc` | `11f6ff34f0cd` |
+
+**"Only ledger records moved":** true against the cuts the lane names (`e3b380449bdf`, `fe3984b095ae`, `92e732f06b3f`): no other line differs, and each record keeps its key and words. **But the first two are not the cuts I took** (`60d4868a6cd9`, `201bfb1fadaf`), and the lane's page says audit one was asked and gave no word. So I read what changed since mine.
+
+- **Row 437 is a different fix.** Mine kept the last edit with its class's name. This one keeps no copy at all: the screen shows what the page above holds for the chosen class. That is right, and better. The page above takes an edit in at once in both ways it can save, and where the server's own save puts a refused edit back, the screen now shows it put back; the old copy would have gone on showing it.
+- **Row 417:** the source is the one I took. Its test now hands an edit back as the app does, which 437 needs.
+- **O44:** records only.
+
+**What I tried.** The old screen under the new tests: seven red. Seven breaks of mine, all red. 577 near tests in 59 files on `ef6131163379`, 0 fail. In the browser, sealed, made-up school, 1366x768, Weekly Path from the menu: one class set to 6 sessions, the next opened with its own 4, set to 3, and the first still at 6; what was stored agrees at each step, and "You select every session" is not offered.
+
+**Not run here:** the whole suite (the lane's: 25,574, 0 fail, on `7e54fc738c6c`), first load, and CI's browser jobs on this line.
 
 ## 30 December, 07:48 UTC: top twenty, contacts, rows 34 to 36 and row 330 on the after-release line: CONFIRMED, all three
 
