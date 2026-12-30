@@ -56,7 +56,12 @@ moving examples and notes, Plane Space's student work, two changes to CI, and th
 switch**: the server's refusals of what it cannot mark, step credit, the tool samples and typed fractions, excluded values, the teacher view's visitor set, the brackets hint, the saved Classic choice, the calculator on a short screen, simpler lines in examples, and Pre-Flight for Plane Space outside tests, tree `9d1c79f0a314`.
 **The third step, and what stands on it, is not released before the tool sample lane's patch 14 is in it.** With 57h a fraction box can lose the phone keypad, and with 57k
 browser test pages without a stand-in would read the new setting from the live database: run no browser script on these trees unless outside addresses are blocked.
-**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `d2941fbe7e47`. **Not in this list: the new teacher view as the standard** (`4d8191449905`, audit nine TAKE). It goes on last, after track 3, joined again there by its lane; its release waits for the owner's own yes and its lane's date rule. No step waits for a later one; each has its own runs.
+**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `d2941fbe7e47`. 
+**After track 3, a step of its own, "mends that act with no switch"; none is placed yet.** From the teacher view lane, all audit nine TAKE: `50f628aac953` (Log Out waits for the last draft; Q777, Q791, Q836, Q839), `5a647113dc7f` (the
+integrity mark is not projected; Q790, Q839), `5a10e6a830ae` (nor the support panel; Q837), `729732d2b121` (a kept sign-in in every tab; Q838). With them the polish lane's second student-view set and the Test's pause. **Two conditions on the release that carries
+`729732d2b121`: outside school hours, because a tab left open from before can be signed out when a second one is opened (load the old tab again, then the new one); and one real Google sign-in on the preview first, which no lane could try.**
+
+**Not in this list: the new teacher view as the standard** (`4d8191449905`, audit nine TAKE). It goes on last, after track 3, joined again there by its lane; its release waits for the owner's own yes and its lane's date rule. No step waits for a later one; each has its own runs.
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
