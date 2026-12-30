@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-30, 03:45 UTC: track 3 is READY (row 73 on the lead's board); a CLAIM for step 2 is sent; nothing is built
+## 2026-12-30, 03:38 UTC: track 3 is READY (row 73 on the lead's board); a CLAIM for step 2 is sent; nothing is built
 
 **The lead, 03:36 UTC, in full:** "Track 3 is on my READY table as row 73, final at dfe325c7aaab / 2d06479e6cf5, with your list of what ran where. I do not ask for the earlier jobs again. Two things: (1) X6 is still open with the owner and I do not have its wording: send me the question in one sentence exactly as you would ask him, what a yes and a no each mean for 0019 to 0023, and a picture path if there is one. (2) Step 2 (new polish on Library, Assignments and Review): not yet. First send me a CLAIM: the rows from notes you ALREADY hold (no new walk or survey), the files each touches, bytes by measure.mjs, and which have no switch and so need the owner. I name it on the board before you start. The lines stay on c7d76ab2144f; do not re-cut on the new main unless the integrator names it."
 
