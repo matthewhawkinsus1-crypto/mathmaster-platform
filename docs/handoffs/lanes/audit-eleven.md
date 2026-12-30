@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| PLANE-SPACE-16-FIT-FOR-ONE-TRY, second cut (Plane Space lane at `10e773531d`); replaces `b446dbc5558b…` | `5478c9b90b99…` | patch 15, tree `8da08b012705` | `591b7b138136` (matches) | **TAKE**, read before the lane's full gate ended. My one change is made: a new test holds the Test Cycle refusal (rule removed: 1 red; rule narrowed to the Test section: 1 red). Against the first cut only that test, `quiz` added to the screen check's two role lists, and one comment differ. Plane platform 61 of 61. Screen check passes with quiz. Switched-off build identical to the tree after 15 (830 files). Ledger 0. Lint 0. No test name removed (hundred-and-forty-first round) |
 | PLANE-SPACE-16-FIT-FOR-ONE-TRY: the tool allowed in an Exit Ticket and a Quiz, never a Test (Plane Space lane at `1ca917f3eb`; the lane says the owner's yes is Q766) | `b446dbc5558b…` | patch 15, tree `8da08b012705` | `1733d92c50ad` (matches) | **TAKE WITH ONE CHANGE**, read before the lane's full gate ended. The change: no test holds the Test Cycle refusal, and after this patch it is the only thing keeping the tool out of an Exit Ticket or Quiz section of a Test Cycle (rule removed: 21 of 21 still green; the rule itself works, checked here). Driven here as an exit ticket and as a quiz, before and after Submit: nothing on the page, in hidden text or in attributes says how the planes meet; no result line; no dot. Test rule removed: 5 red. Capability left false: 2 red. Switched-off build identical to the tree after 15 (830 files). Ledger 0. Lint 0. Three test names reworded, none lost (hundred-and-fortieth round) |
 | PLANE-SPACE-15-OUTSIDE-THE-BOX: which crossings are outside the box is a sentence of its own (Plane Space lane at `77da06de4b`; the lane says the owner's yes is Q767) | `68c7330bc966…` | patch 14, tree `e8ebe1899281` | `8da08b012705` (matches) | **TAKE**, read before the lane's own full gate ended. The new sentence checked here against the arithmetic for 44,408 whole-number planes: 0 wrong; exactly 6 is inside. Edge counted as outside: 2 red. Always plural: 1 red. Sentence dropped: 1 red in the maths tests and the Turn check red. The two assertions removed are replaced by the new words. Switched-off build identical to the tree after 14 (830 files). Ledger 0 over 9 to 15 from the base. Lint 0. No test name removed (hundred-and-thirty-ninth round) |
 | PLANE-SPACE-14-HEADING-SPACE: the space after the status box's heading sits outside the bold (Plane Space lane at `675ff88e93`) | `fa242274ec3e…` | patch 13, tree `580ca5ac3a5b` | `e8ebe1899281` (matches) | **TAKE.** Two program lines; the words on screen are the same. The space removed: red. The space put back inside the heading: red. Switched-off build identical to the tree after 13 (830 files). Ledger 0 over 9 to 14 from the base. Lint 0. No test name removed (hundred-and-thirty-eighth round) |
@@ -8346,6 +8347,29 @@ hold it.
 in a browser; what a student sees after results open, where verdicts are meant to show; a screen reader, by
 me; ChromeVox; a real Chromebook; 390 wide; the emulator; the signed-in live app; a full suite. Patches 9 and
 11 remain unread by me.
+
+## Hundred-and-forty-first round, 30 December: Plane Space, fit for one try, second cut
+
+Plane Space lane at `10e773531d`, the same file name, `5478c9b90b99…`, after patch 15 (unchanged): tree
+`591b7b138136`, as stated. The first cut (`b446dbc5558b…`, round 140) is replaced. Ledger from the launch
+base: 0. Lint 0. The lane's full gate was still running.
+
+**Against the first cut,** tree to tree, read whole: one comment in `toolCapabilities.js` with its ledger
+box; `quiz` added to the two role lists in `planeSpaceScreen.mjs`; one new test of 24 lines. No program line
+differs but the comment. No test name removed.
+
+**The new test** builds a Test Cycle both ways the app knows one, and asserts every role, Build and Turn, no
+role named, and a variant that becomes the tool are each refused with the Test Cycle sentence; and that the
+same sections on a plain assignment pass. Planted here: the rule removed, 1 red; the rule narrowed to the
+Test section alone, 1 red. Plane platform 61 of 61.
+
+**Browser.** `planeSpaceScreen` passes on my own harness, now driving a quiz as well.
+
+**Switched-off build,** built here: identical to the tree after 15, 830 files.
+
+**TAKE.** What round 140 found on the student's screen stands: no program line the student meets differs.
+
+**Not checked:** as round 140; the other three browser checks were not rerun on this cut.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
