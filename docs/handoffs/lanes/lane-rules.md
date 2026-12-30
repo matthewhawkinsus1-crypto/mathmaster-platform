@@ -145,3 +145,12 @@ Pull request 1024 is merged: the two answer repairs (`721e2925d01f`, `a228a77881
 ## Base since 14:38 UTC, 28 December: main `87c8d9fbd69a`, tree `e852b17dc3d2` (R3)
 
 Only the rows that stand alone on bare `main` are re-stated on each new `main`: 47, 35, 36 with 46, and 67. Every other lane stays on `e621c17f0d0d` and cuts nothing until the lead sends the base the integrator names. `main` will move again at R4 and at the settings release.
+
+
+## THE BASE FOR NEW WORK (06:50 UTC, 30 December 2026; the integrator's notes of 06:15 and 07:00 UTC)
+
+- What is already cut stays on `c7d76ab2144f`; the integrator's side joins it onto the launch line.
+- ALL NEW WORK is cut on `origin/claude/lane-after-release-set` at its tip. Fetch it, and NAME the exact commit you cut on in your first line. If the tip moves while you work, finish on the one you started and say so.
+- One switch hides what a district does not have: SCREENS_FOLLOW_DISTRICT, through `districtTools.js`. No second switch for that.
+- Ask the lanes lead before touching, and name each file first: `functions/lib/district*.js`, `functions/shared/districtTenancy.mjs`, `functions/shared/districtProfileData.mjs`, the goal files, the ASVAB question file, the course Path banks, `MovingBoard.jsx`, `movingStage.js`, `src/platform/notes/`, `src/components/student/next/`, `src/platform/student/nextView/`, and the standing list above.
+- The shared sealed rig (commit `8590bdb9345e` on `claude/lane-safari-firefox-new-views`) was made for `c7d76ab2144f`. If it stops on the tip, tell the lanes lead; do not open any page of the app without it.
