@@ -2,31 +2,17 @@
 
 The server keeps a device's verdict: detail with the owner.
 
+**01, 02 and 02w are being cut again** after the audit's first word (TAKE WITH CHANGES on 01 and 02). Nobody should take the cuts below.
+
 Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set`. This branch holds patches and this page only.
-
-## Questions in our lesson files, by kind
-
-70 lesson files, 1,875 questions: 0 of the kinds below. The counts are from the old sample files.
-
-| Kind | Count |
-| --- | --- |
-| `variants` | 12 |
-| `parentFunctionGraph` | 9 |
-| `stepLinearEquation` | 4 |
-| `functionTable` | 3 |
-| `linearSystem` | 2 |
-| `lineFeatures` | 1 |
-| `template`, `orderedPair`, `literalLinear`, `lineGraph`, `graphFeatureAnalysis` | 0 |
-| `fraction`, `numberLine` | 0 |
-| automatic difficulty | 0 |
 
 ## Patches (`slice-patches/lane-t17-shared-graders/`)
 
 | Patch | sha256 | Tree before | Tree after | Audit |
 | --- | --- | --- | --- | --- |
-| 01 | `0fc0f446de787cfe01cca33adcee18c17b33d2af61ba177d715238ac5791f239` | the base's | `c2ef50033a28` | waiting |
-| 02 | `91bae3b5462812380f4ee06125529623911397b1316e594105fd98f41679eb74` | `c2ef50033a28` | `d6c31182bb92` | waiting |
-| 02w (WORKFLOW) | `23e88574bb5c7d638595c16c33471faa51c41bc790977b18ea49c0ec57f6c532` | `d6c31182bb92` | `9457fe290996` | waiting |
+| 01 | `0fc0f446de787cfe01cca33adcee18c17b33d2af61ba177d715238ac5791f239` | the base's | `c2ef50033a28` | TAKE WITH CHANGES |
+| 02 | `91bae3b5462812380f4ee06125529623911397b1316e594105fd98f41679eb74` | `c2ef50033a28` | `d6c31182bb92` | TAKE WITH CHANGES |
+| 02w (WORKFLOW) | `23e88574bb5c7d638595c16c33471faa51c41bc790977b18ea49c0ec57f6c532` | `d6c31182bb92` | `9457fe290996` | read, the integrator's to place |
 
 **Run on the end tree of 02.** Each number is one run.
 
