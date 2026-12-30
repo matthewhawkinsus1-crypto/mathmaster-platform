@@ -159,6 +159,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:34 UTC: track 9 (full screen and desktop-view choice on a phone): cut again with the switch's row; earlier sums withdrawn
+
+`slice-patches/track-9/` on `claude/lane-polish-row-167-action-center-phone`, base `225bf1b91d64`. The row for PHONE_VIEW_CHOICES was missing and `switchLedger.test.mjs` was red; one line added, nothing else changed.
+
+1. `01-PHONE-VIEW-CHOICES.patch`, sha256 `91c0128f95782b2bd1058ed19daff0a244a2e73556e0e87bc7077c5166fb12f0`, tree `292cc54b6f682ad37cea43f6c28004ba1bdcf3ee`.
+2. `02-VITE-SWITCH-LINE.patch`, sha256 `17a254e19e42b1b72e064a865fb358cac0d2daf60e7a9a469792dad623fc9412`, tree `06684b7f2be9efd92489f4b08d889c95be6fa91e`.
+
+Withdrawn: `30e74b0a6bb9`, `6845a9ee3d14`, end `a1908e55cea6`. The test is green on the new tree with the other tests that read that page, 20 of 20. Both files also apply on the newer tip `3c48a26ae`, tree `c8b5d1d44329`. The whole suite is still running on the OLD tree (that row its only red so far); it is owed on the new end. NOT READY.
+
 ## 30 December 2026, 16:33 UTC: after track 3's end: row 39's three cut again (records only); the `grabTheGraph.mjs` red, side not yet shown
 
 - Row 39's three, cut again on `af1c704c6df7`, records only: 71 `37158ee7e9c3`, N1 `13222b0daad9`, 70 `8686f47e2879`, end `30e3951971ab`, ledger 0; audit two is asked. They are for a line without row 30's eleven.
