@@ -7,8 +7,8 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 | `01-ONE-EXAMPLE-FOR-EVERYONE.patch` | `6eb687277e71e4a10761d5f766c7ce2e1fe106424bcdfb02feefd52cfea9a0d5` | `49ded93b210f` | `6e849c67fbe9` |
 | `01b-LINES-GIVEN-IN-WORDS.patch` | `53155c73c516cb041f7d5c18dbf7d092d84287280d65cb32186aab05405ef402` | `6e849c67fbe9` | `135d7059f56c` |
 | `01c-PROMPTS-INSIDE-A-QUESTION.patch` | `bde20251f905b61f367ca563ae1d20e34dc962c9363902efc54a754c571832b4` | `135d7059f56c` | `52720b9c1d95` |
-| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `aabdaa16e564b57c47b4ade339e2131772153b8460535caa2744e29498f79d65` | `52720b9c1d95` | `dc9eb97804e2` |
-| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `db21bd52fdd820a0512586bea039ea0c9a31f2c65919a0156a40ec47efb9a96f` | `dc9eb97804e2` | `36fd64a55300` |
+| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `bb83316bfe91a56be0ab36e14232133b9dc5c87348bea3284aa87a90c91bae1f` | `52720b9c1d95` | `fda87647695e` |
+| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `c35029dee3464781e4415994c5dcdd64cd220b26fdd938d6f75fce391e7f7dba` | `fda87647695e` | `ec52e79eb753` |
 
 **01**, switch `NOTES_FIXED_EXAMPLE`. What it is, the counts, the line the integrator would add, and the proposal to choose once and save: `docs/plans/2026-12-30-same-numbers-for-watch-it.md`, in the patch.
 
@@ -16,7 +16,7 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 
 **01c**, the same switch: the same reading for a prompt inside a question (a source, a part). No example in the lesson files changes.
 
-**02 and 03**, one switch, `EXAMPLES_KEEP_CLEAR`. **OWNER-GATED (WI6), NOT APPLIED.** On, a worked example (02), or a problem drawn by "Practice one like this" (03), is never one of the student's own questions. Where a lesson wrote the only example there is, that question then offers none. **Known limit:** one version of one question in the lesson files is not covered, accepted by the auditor; detail with the owner. 02 needs 01, 01b and 01c under it, and 03 needs 02. Anything more: detail with the owner.
+**02 and 03**, one switch, `EXAMPLES_KEEP_CLEAR`. **OWNER-GATED (WI6), NOT APPLIED.** On, a worked example (02), or a problem drawn by "Practice one like this" (03), is never one of the student's own questions. Where a lesson wrote the only example there is, that question then offers none. How many, in which lessons, and what is left open: with the owner. 02 needs 01, 01b and 01c under it, and 03 needs 02. Anything more: detail with the owner.
 
 | Shared file | 02 | 03 |
 | --- | --- | --- |
@@ -26,4 +26,4 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 
 **The switch ledger's records are right for 02 and 03 taken together**, in one step from the line or from 01. Counted from 02 alone, 03's records need writing again.
 
-No server function, rule, index or stored record. **Withdrawn:** 01 as `e75443871e21` and `75c3fcdc6c22`, 02 as `896e1bfd6e5f` (their switches had no row in the switch table); 02 as `ce95df562566`, `bbe121256747`, `adb7a51f54cf` and `da8b71079e47`, 03 as `22069e2e46ad`, `d3620071b322`, `2bb2555ee06a` and `16ce62bae610` (the auditors asked for changes).
+No server function, rule, index or stored record. **Withdrawn:** 01 as `e75443871e21` and `75c3fcdc6c22`, 02 as `896e1bfd6e5f` (their switches had no row in the switch table); 02 as `ce95df562566`, `bbe121256747`, `adb7a51f54cf`, `da8b71079e47` and `aabdaa16e564`, 03 as `22069e2e46ad`, `d3620071b322`, `2bb2555ee06a`, `16ce62bae610` and `db21bd52fdd8` (the auditors asked for changes).

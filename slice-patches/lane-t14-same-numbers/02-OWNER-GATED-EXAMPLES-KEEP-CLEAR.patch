@@ -75,12 +75,12 @@ index 000000000..92b69fc9b
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 new file mode 100644
-index 000000000..867724820
+index 000000000..0bbd4b8d8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f4b38ba20ec57bcd","at":"+1,205 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"98c90268bd2f5d7f","at":"+1,216 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
 new file mode 100644
@@ -179,10 +179,10 @@ index 000000000..8899001f1
 +export const ownContextOf = (questions) => (questions && known.get(questions)) || null;
 diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
 new file mode 100644
-index 000000000..683707f82
+index 000000000..31c61ae83
 --- /dev/null
 +++ b/src/platform/supports/workedExample/clearOfOwn.js
-@@ -0,0 +1,205 @@
+@@ -0,0 +1,216 @@
 +/*
 + * A STUDENT'S WORKED EXAMPLE IS NOT ANOTHER OF THEIR OWN QUESTIONS
 + * (EXAMPLES_KEEP_CLEAR).
@@ -291,17 +291,18 @@ index 000000000..683707f82
 +    out = out.replace(/\\textcolor\s*\{[^{}]*\}\s*\{([^{}]*)\}/g, '$1').replace(/\\(?:cancel|boxed|mathbf|text|mathrm)\s*\{([^{}]*)\}/g, '$1')
 +      .replace(/\\sqrt\s*\{([\w.]*)\}/g, '√$1').replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)');
 +  }
-+  // Any other word of TeX ("\to") is a mark between two things, never a letter of the next one.
-+  return oneSpelling(plain(out)).replace(/\\(?:left|right|[dt]?frac)/g, '').replace(/\\[a-z]+/gi, ';').toLowerCase().replace(/[−–]/g, '-').replace(/[\s${}]+/g, '')
-+    .replace(/\(([\w.√]+)\)(?=\/)/g, '$1').replace(/([/^])\((-?[\w.√]+)\)/g, '$1$2');
++  return oneSpelling(plain(out)).replace(/\\(?:left|right|[dt]?frac)/g, '').toLowerCase().replace(/[−–]/g, '-')
++    // Words stand apart from mathematics: "between 7 and 8" is not "7and8", nor is a word of TeX ("\to") part of what follows it.
++    .replace(/\$|\s*[a-z]{2,}\s*/g, (word) => `;${word.replace(/[$\s]/g, '')};`).replace(/[\s{}]+/g, '')
++    .replace(/\(([\w.√]+)\)(?=\/)/g, '$1').replace(/([/^])\((-?[\w.√/]+)\)/g, '$1$2');
 +};
 +const shownBy = (example) => [...list(example?.steps).map((step) => (typeof step === 'string' ? step : step?.show)), example?.answer].map(uncolored).join('|');
 +const answersOf = (question) => [...new Set([...list(question.answerFields).map((field) => field?.answer), question.answer, ...list(question.acceptedAnswers)]
-+  .filter((value) => typeof value === 'string' || typeof value === 'number').map(uncolored).filter((value) => /\d/.test(value)))];
++  .filter((value) => typeof value === 'string' || typeof value === 'number').map((value) => uncolored(value).replace(/^;+|;+$/g, '')).filter((value) => /\d/.test(value)))];
 +const isShown = (answer, shown) => {
 +  for (let at = shown.indexOf(answer); at >= 0; at = shown.indexOf(answer, at + 1)) {
-+    // The 2 of 2/3 is not 2; the 5√2 of 5√2/3 is worked out on the way.
-+    if (!/[\w.√/^]/.test(shown[at - 1] || '') && !(PLAIN_NUMBER.test(answer) ? /[\w.√^/]/ : /[\w.√^]/).test(shown[at + answer.length] || '')) return true;
++    // The 2 of 2/3 or of 3^-2 is not 2; the 5√2 of 5√2/3 is worked out on the way.
++    if (!/(?:[\w.√/^]|\^-)$/.test(shown.slice(Math.max(0, at - 2), at)) && !(PLAIN_NUMBER.test(answer) ? /[\w.√^/]/ : /[\w.√^]/).test(shown[at + answer.length] || '')) return true;
 +  }
 +  return false;
 +};
@@ -311,7 +312,7 @@ index 000000000..683707f82
 +const inMath = (value) => [...value.matchAll(/\$([^$]+)\$/g)].map(([, math]) => math);
 +const partsOf = (prompt) => {
 +  const labelled = prompt.split(LABEL);
-+  const sentences = prompt.split(/[.?!](?=\s|$)/).filter((part) => part.includes('$'));
++  const sentences = prompt.split(/[.?!](?=\s|$)/).filter((part) => part.includes('$') || /[√^]/.test(part));
 +  const listed = inMath(prompt).flatMap((math) => (math.includes(',') ? math.split(',') : [])).filter((part) => /\\sqrt|√|\^/.test(part));
 +  return [labelled, sentences, listed].flatMap((parts) => (parts.length > 1 ? parts : []));
 +};
@@ -319,6 +320,11 @@ index 000000000..683707f82
 +  .filter((numbers) => numbers.some((number) => Number(number) >= TELLING));
 +/** All that a question (or a part of one) gives is in the example (or a part of it), and is at least half of what that gives: a story with a dozen numbers has most small ones. */
 +const sameNumbers = (own, example) => own.some((one) => example.some((given) => one.every((number) => given.includes(number)) && one.length * 2 >= given.length));
++/**
++ * The expressions a question sets in $…$, to be found in what an example writes: "$3^{-2}$" in "Follow the pattern for
++ * powers of 3", whose steps come to 3^-2 = 1/9. Only roots, powers and fractions: a plain sum is in many steps.
++ */
++const statedIn = (value) => inMath(text(value)).map(uncolored).map((key) => key.replace(/[.,;:?]+$/, '')).filter((key) => key.length >= 3 && /\d/.test(key) && /[√^/]/.test(key) && !/[=<>]/.test(key));
 +/** Any one of its answers, unless the example's own question simply gives it. */
 +const tellsAnswer = ({ answers }, given, shown) => answers.some((answer) => !given.has(answer) && isShown(answer, shown));
 +const RELATION = 3;
@@ -337,7 +343,7 @@ index 000000000..683707f82
 +    const math = [asked.prompt, ...[asked.expression, asked.equation, asked.equationLatex, asked.latex, asked.dividend].map((field) => (field ? `$${text(field).replace(/\$/g, '')}$` : ''))];
 +    const inWords = lineInWords(asked.prompt);
 +    const stated = linesOf(asked);
-+    return { written: assignmentProblemKeys([asked]), between: betweenIn(text(asked.prompt)), givens: [...givensOf(asked.prompt), ...givensOf(math.slice(1).join(' '))], answers: answersOf(withAnswers), relation: relationOf(asked), expressions: new Set(math.flatMap(expressionsIn)), inPrompt: expressionsIn(asked.prompt), equations: new Set([asked.prompt, asked.equation, asked.equationLatex, asked.inequality].flatMap(equationsIn)), asked: stated.length ? stated : inWords, lines: new Set([...linesOf(withAnswers), ...inWords]) };
++    return { stated: statedIn(math.join(' ')), written: assignmentProblemKeys([asked]), between: betweenIn(text(asked.prompt)), givens: [...givensOf(asked.prompt), ...givensOf(math.slice(1).join(' '))], answers: answersOf(withAnswers), relation: relationOf(asked), expressions: new Set(math.flatMap(expressionsIn)), inPrompt: expressionsIn(asked.prompt), equations: new Set([asked.prompt, asked.equation, asked.equationLatex, asked.inequality].flatMap(equationsIn)), asked: stated.length ? stated : inWords, lines: new Set([...linesOf(withAnswers), ...inWords]) };
 +  });
 +  return (example) => {
 +    const prompt = text(example?.prompt);
@@ -351,10 +357,14 @@ index 000000000..683707f82
 +    const given = new Set(givenIn(prompt));
 +    const givens = givensOf(prompt);
 +    let shown = null;
++    let writes = null;
++    // It writes the expression, and its steps show an answer: no number needs to be a telling one, nor be new to the example.
++    const states = (problem) => problem.stated.some((key) => isShown(key, writes ??= `${uncolored(prompt)}|${shownBy(example)}`))
++      && problem.answers.some((answer) => !problem.stated.includes(answer) && isShown(answer, shown ??= shownBy(example)));
 +    const solves = (problem) => sameNumbers(problem.givens, givens) && tellsAnswer(problem, given, shown ??= shownBy(example));
 +    const relation = relationOf({ prompt });
 +    const sameRelation = (own) => Math.min(own.length, relation.length) >= RELATION && (all(relation, new Set(own)) || all(own, new Set(relation)));
-+    return problems.some((problem) => all(wording, problem.written) || sameRelation(problem.relation) || solves(problem) || (lines.length
++    return problems.some((problem) => all(wording, problem.written) || sameRelation(problem.relation) || solves(problem) || states(problem) || (lines.length
 +      ? all(lines, problem.lines) || all(problem.asked, held)
 +      : all(equations, problem.equations) || (!otherTask(problem.between, between) && (all(expressions, problem.expressions) || all(problem.inPrompt, set)))));
 +  };
@@ -364,8 +374,9 @@ index 000000000..683707f82
 +
 +export const clearExampleFor = (question, options = {}, own = null) => {
 +  const example = workedExampleFor(question, options);
-+  if (!example || !list(own).length) return example;
-+  const matches = exampleMatcher(own);
++  if (!example || !Array.isArray(own)) return example;
++  // The question on screen too, as it was dealt: an example is like it, and is neither it nor its answer.
++  const matches = exampleMatcher([question, ...own]);
 +  if (!matches(example)) return example;
 +  // The lesson's own example would be the same at every seed: from here the built-in ones.
 +  for (let turn = 1; turn <= NEXT_TRIES; turn += 1) {
@@ -404,10 +415,10 @@ index 000000000..9cc923b1f
 +export const EXAMPLES_KEEP_CLEAR = false;
 diff --git a/tests/platform/examplesKeepClear.test.mjs b/tests/platform/examplesKeepClear.test.mjs
 new file mode 100644
-index 000000000..f4ee71458
+index 000000000..c0b545e62
 --- /dev/null
 +++ b/tests/platform/examplesKeepClear.test.mjs
-@@ -0,0 +1,330 @@
+@@ -0,0 +1,367 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readdirSync, readFileSync } from 'node:fs';
@@ -598,6 +609,7 @@ index 000000000..f4ee71458
 +  assert.ok(!holds(product, asks('(a) $\\sqrt{5} \\cdot \\sqrt{20}$ (b) $\\sqrt{10} \\cdot \\sqrt{7}$', '10', '2√15')), 'neither part');
 +  assert.ok(holds({ prompt: 'Evaluate $(25x^{6})^{1/2}$. Evaluate $(81t^{4})^{-3/4}$.', steps: [{ show: '$\\frac{1}{27t^3} \\to \\frac{1}{27}$' }], answer: '' }, asks('Evaluate $81^{-3/4}$.', '1/27')), 'one part of a bigger example');
 +  assert.ok(holds({ prompt: 'Is each in simplest form? $\\;\\sqrt{42},\\;\\; \\sqrt{28},\\;\\; 4\\sqrt{3}$', steps: [{ show: '$\\sqrt{28} = 2\\sqrt{7}$' }], answer: '' }, asks('A square garden has an area of $ 28 $ square feet. Find its side.', '2√7')), 'one of a list');
++  assert.ok(holds({ prompt: 'Evaluate (25x^6)^(1/2). Evaluate (81t^4)^(-3/4).', steps: [{ show: '1/(27t^3)' }, { show: '1/27' }], answer: '' }, asks('Evaluate $81^{-3/4}$.', '1/27')), 'the same, written with no $');
 +  const five = (show) => ({ prompt: 'Simplify $5\\sqrt{12}$.', steps: [{ show }], answer: '' });
 +  for (const show of ['$5 \\cdot 2\\sqrt{3}$', '$5 \\times 2\\sqrt{3}$', '$\\pm 2\\sqrt{3}$', '$12 \\to 2\\sqrt{3}$', '$12 \\Rightarrow 2\\sqrt{3}$']) assert.ok(holds(five(show), asks('Simplify $\\sqrt{ 12 }$.', '2√3')), `a word of TeX before it: ${show}`);
 +  const spelled = (show) => ({ prompt: 'Use 48.', steps: [{ show }], answer: '' });
@@ -729,15 +741,51 @@ index 000000000..f4ee71458
 +  for (const needed of ['processedQuestion', 'record.variantIndex', 'playStepAlgebraExample', 'lessonQuestions', 'question', 'stableStudentProfile']) assert.ok(on.split(',').map((part) => part.trim()).includes(needed), needed);
 +});
 +
-+test('a question is not compared with itself', () => {
-+  const question = line('q', 2, 1);
-+  const options = { seed: 0, sectionRole: 'classwork' };
-+  const before = workedExampleFor(question, options);
-+  const mine = { ...question, prompt: before.prompt };
-+  const questions = [mine, line('other', 9, 9)];
-+  keepOwnContext(questions, keyFor(1));
-+  assert.equal(clearExamples({ questions, question: mine })(question, options).prompt, before.prompt);
++/* An example that writes the question's own expression and comes to its answer, however small the numbers. */
++const asks = (prompt, ...answers) => ({ questionId: prompt, type: 'multiAnswer', activityRole: 'practice', prompt, answerFields: answers.map((answer, index) => ({ id: `f${index}`, label: 'Answer', answer })) });
++const lessonExample = (problem, ...shows) => ({ prompt: problem, steps: shows.map((show) => ({ show })), answer: shows.at(-1) });
++const POWERS = lessonExample('Follow the pattern for powers of 3.', '$3^1 = 3$', '$3^0 = 1$', '$3^{-1} = \\dfrac{1}{3}$', '$3^{-2} = \\dfrac{1}{\\textcolor{var(--mm-success-text)}{9}}$');
++
++test('an example that writes their expression in a step, and comes to its answer, is held back: roots, powers and fractions of any size', () => {
++  const holds = (example, ...own) => exampleMatcher(own)(example);
++  assert.ok(holds(POWERS, asks('Evaluate $3^{-2}$.', '1/9')), 'a power of a small number, in a step only');
++  assert.ok(holds(POWERS, asks('Fill in the pattern: $3^{0}$, $3^{-1}$ and $3^{-2}$.', '1', '1/3', '1/9')), 'one of several');
++  assert.ok(holds(lessonExample('Between which two whole numbers is $\\sqrt{50}$?', '$\\sqrt{49} = 7$', '$\\sqrt{64} = 8$'), asks('Perfect squares. Evaluate $\\sqrt{ 64 }$ and $ 5 ^2 $.', '8', '25')), 'a root in a step only');
++  assert.ok(holds(lessonExample('Evaluate 27^(1/3). Evaluate 243^(3/5).', '27^(1/3) = 3', '243^(3/5) = 27'), asks('Evaluate exactly: $243^{\\frac{ 3 }{ 5 }}$.', '3', '27')), 'one of two sentences, and the answer is a number the other one gives');
++  assert.ok(holds(lessonExample('Evaluate $9^{1/2}$. Evaluate $27^{2/3}$.', '$27^{2/3} = 9$'), asks('Evaluate $25^{-\\frac{1}{2}}$, $16^{\\frac{3}{4}}$ and $27^{\\frac{2}{3}}$.', '1/5', '8', '9')), 'one of three');
++  assert.ok(holds(lessonExample('Simplify it.', '$\\frac{4}{6} = \\frac{2}{3}$'), { ...asks('Simplify.', '2/3'), expression: '\\frac{4}{6}' }), 'an expression in its own field');
++  assert.ok(holds({ ...lessonExample('Follow the pattern.', '$3^{-1} = \\frac{1}{3}$, and $3^{-2}$ is next'), answer: '1/9' }, asks('Evaluate $3^{-2}$.', '1/9')), 'the answer is on the example, not in a step');
++  assert.ok(holds(lessonExample('Follow the pattern.', '3^(-2) is 1/9 here'), asks('Evaluate $3^{-2}$.', '1/9')) && holds(lessonExample('Follow the pattern.', '3^(-2)=1/9'), asks('Evaluate $3^{-2}$.', '$1/9$')) && holds(lessonExample('Follow the pattern.', 'So $3^{-2}$is$\\frac{1}{9}$and so on'), asks('Evaluate $3^{-2}$.', '$1/9$')), 'words beside it');
++  assert.ok(holds(POWERS, { type: 'numeric', prompt: 'Evaluate $3^{-2}$.', acceptedAnswers: ['0.111', '1/9'] }), 'an answer it accepts');
++  assert.ok(!holds(POWERS, asks('Evaluate $3^{-3}$.', '1/27')) && !holds(POWERS, asks('Evaluate $13^{-2}$.', '1/169')) && !holds(POWERS, asks('Evaluate $3^{-21}$.', '1')), 'another power, or one with this inside it');
++  assert.ok(!holds(POWERS, asks('Is $3^{-2}$ negative? How many threes?', '2')), 'the expression, and not its answer');
++  assert.ok(!holds(POWERS, asks('Copy $3^{-2}$.', '3^-2')), 'the expression is not its own answer');
++  assert.ok(!holds(lessonExample('Divide $x^2 + 7x + 13$ by $x + 2$.', '$x + 2$', '$3$'), asks('Is $x + 2$ a factor of $x^3 + 11$? Give the remainder.', '3')), 'a plain sum is in many steps');
 +});
++
++for (const [name, own, example] of [
++  ['a power', asks('Evaluate $3^{-2}$.', '1/9'), POWERS],
++  ['a root', asks('Simplify $\\sqrt{ 72 }$.', '6√2'), lessonExample('Simplify $\\sqrt{72}$.', '$\\sqrt{36} \\cdot \\sqrt{2}$', '$6\\sqrt{2}$')],
++  ['a number and a root', asks('Simplify $5\\sqrt{ 12 }$.', '10√3'), lessonExample('Simplify $5\\sqrt{12}$.', '$5 \\cdot 2\\sqrt{3}$', '$10\\sqrt{3}$')],
++  ['a root of a fraction', asks('Simplify $\\sqrt{\\dfrac{ 50 }{ 9 }}$.', '5√2/3'), lessonExample('Simplify $\\sqrt{\\dfrac{50}{9}}$.', '$\\dfrac{5\\sqrt{2}}{3}$')],
++  ['one part of two', asks('Multiply. (a) $\\sqrt{ 5 } \\cdot \\sqrt{ 20 }$ (b) $\\sqrt{ 10 } \\cdot \\sqrt{ 6 }$', '10', '2√15'), lessonExample('Multiply $\\sqrt{6} \\cdot \\sqrt{10}$.', '$2\\sqrt{15}$')],
++  ['a square of that area', asks('A square has an area of $ 72 $ square feet. Find its side.', '6√2'), lessonExample('Simplify $\\sqrt{72}$.', '$6\\sqrt{2}$')],
++]) {
++  test(`the question on screen: its example is not that question worked out (${name})`, () => {
++    const question = { ...own, example: 'ex' };
++    const lessonSupports = { examples: [{ id: 'ex', source: 'authored', problem: example.prompt, steps: example.steps }] };
++    const options = { seed: 0, sectionRole: 'practice', lessonSupports };
++    const today = workedExampleFor(question, options);
++    assert.equal(today?.prompt, example.prompt, 'control: it plays today');
++    assert.notEqual(clearExampleFor(question, options, [])?.prompt, example.prompt);
++    const other = { ...question, prompt: own.prompt.replace(/72|12|50|10|3\^/, '7$&'), answerFields: own.answerFields.map((field) => ({ ...field, answer: '987' })) };
++    assert.equal(clearExampleFor(other, options, [])?.prompt, example.prompt, 'control: with other numbers it plays');
++    // As the screen asks, before and after it is wanted: with no other question in the lesson, it is still compared.
++    const questions = [question];
++    keepOwnContext(questions, keyFor(1));
++    for (const playStepAlgebra of [false, true]) assert.notEqual(clearExamples({ questions, question })(question, { ...options, playStepAlgebra })?.prompt, example.prompt);
++  });
++}
 diff --git a/tests/platform/workedExamplePlayedWhenWanted.test.mjs b/tests/platform/workedExamplePlayedWhenWanted.test.mjs
 index 2946c7b7d..b50908203 100644
 --- a/tests/platform/workedExamplePlayedWhenWanted.test.mjs
