@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the launch line `c501c212b1` with its trial folder, 02 to 25 and 28 to 33** (tree `9335f250c7d3`)**:** top twenty, contacts with nothing added to the first load, `1b-contacts-first-load-kept.patch` `b478eb715a13…`, tree `2b04722a5ba7`, branch `claude/lane-polish-top-twenty` at `5f4c9c3758` | **NOT YET.** The code does the same as before, but one of the platform's own tests goes red. A shape that keeps the test and still adds nothing is in the section |
 | **On the launch line `d84b42b9a5` with its whole trial folder** (tree `57992107ffcf`)**:** top twenty, branch `claude/lane-polish-top-twenty` at `5a36d34c37`**:** contacts and follow-ups `0e28786c3796…`, tree `5ddfb51f50fc`; then the same bytes as before, rows 34 to 36 `02546d80aa50…`, tree `87bda281b7d3`, and row 330 `422f993be340…`, tree `1735569a69d0` | **CONFIRMED: records only.** The two others stand as before; row 330 still waits for the owner's yes |
 | **On step 2's end of the launch line** (tree `3626f2f704b2`)**:** question screen lane, `slice-patches/on-track-3-launch-line/`, in this order**:** row 71 ONE-TRY-SAID-ONCE `4d40862a4e17…`, tree `3b556e73dd97`; N1 `b6983763f060…`, tree `2a54613b0e61`; row 70 DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES `fee2977d5754…`, tree `0830d8f191a9`; branch `claude/lane-polish-fixes-question-screen` at `2433706bcc` | **Row 71 CONFIRMED,** records only. **N1 TAKE:** the owner's yes is in (Q710, as the lead reports it). **Row 70 TAKE,** once the lane's jobs are green; replaces `ced062a11c09` and the withdrawn `99804c823e0b` |
 | **On the launch line,** both bases, `ef6131163379` and `b094128cc`**:** track 3's re-cut, row 39's part, files 0060 to 0081 of `slice-patches/track-sleek-look-on-launch-line/`, trees `80f37357a33b` and `62c1d3e4ce2e`, branch `claude/lane-polish-fixes-assignments-library` at `e0056f813d` | **CONFIRMED.** No source, test or note line differs from the cut I took |
@@ -413,6 +414,35 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Tests near the changed files, on the tree after all three: 284 files, 3,644 pass, 0 fail, none skipped.
 
 **Not run by me on this tree:** a browser, first load, the whole suite, emulators, tests/tools. The lane has not run the whole suite or the first load here either, and its real-rules browser job was still running when it wrote. All three are owed before the merge.
+
+### Top twenty, contacts with nothing added to the first load: NOT YET, for one red test
+
+**COVERS** branch `claude/lane-polish-top-twenty` at `5f4c9c3758`, `slice-patches/polish-top-twenty/on-trial-folder/1b-contacts-first-load-kept.patch`, sha256 `b478eb715a13d514d2eef74df3b18592e0ee33c7e97b6c7597ef423ff8fe4547`. Base: `c501c212b1` with the trial folder's 02 to 25 and 28 to 33, tree `9335f250c7d3`. Applied from scratch: `2b04722a5ba7`, then rows 34 to 36 `016ef88d41d4` and row 330 `38dd5c0a128d`. All are the lane's trees. Ledger 0 for each, and 0 from `9c9f13f819e7`.
+
+**The fault.** `tests/platform/studentIdentityFoundation.test.mjs`, "historical support sessions and events resolve ids through the current roster" (line 97), is red. It reads the source between `const namedClassEvents =` and `const classAlerts =` in `StudentSupportDashboard.jsx` and looks there for the name of each event and each session being resolved from today's roster. The patch moved both into one function above that place. The rest of my near run is green: 3,648 of 3,649.
+
+**The code itself is sound.**
+
+- Old against new, drawn with 6,000 made-up classes, every button pressed, 4,726 records: no page and no record differs. With a fault planted, 213 of 800 and 337 of 800 differ.
+- The second name lookup that is gone: 324,000 made-up names, no stored name differs.
+- `source` does the same for every event handed in, a falsy one too: in the old line the event's own value already came last.
+- First load: 0 / 0 / −7 against the folder's tree; `0e28786c3796` was 0 / 0 / +27 by the same tool. Both as the lane says.
+
+**What I tried, so that no check is edited.** Keep one function for the class filter only, and leave the two name lookups where the test reads them:
+
+```js
+const inClass = (entry) => (
+  classId ? entry.classId === classId : classPeriod ? entry.classPeriod === classPeriod : true
+);
+const namedClassEvents = useMemo(() => supportEvents.filter(inClass).map((event) => ({ …as on the base… })), [supportEvents, classId, classPeriod, students]);
+const namedClassSessions = useMemo(() => sessionSummaries.filter(inClass).map((summary) => ({ …as on the base… })), [sessionSummaries, classId, classPeriod, students]);
+```
+
+With the patch's other two savings kept, the first load is 0 / 0 / −2, and the 612 tests that name this file or the pages that draw it pass, with no test touched.
+
+**One thing to add.** With the class filter taken out of that shape, none of the tests I ran went red. The patch rewrites the filter, so it should bring a drawn test: a class's cards show that class's events and sessions only, by class and by period.
+
+**Not run by me:** a browser, the whole suite, emulators, tests/tools. I did not put my shape through the 6,000 classes; I will do that on the new cut.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
