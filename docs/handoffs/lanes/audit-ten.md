@@ -92,6 +92,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| "An unfinished answer uses no try", second cut (eight patches) on `c24eba13a39c`, end tree `bb179f00e9a9` | **TAKE WITH CHANGES, switch off** | One test is red at its own end tree: patch 7 rewrote a line that a Number Line test quotes. The code is right; the test must follow. |
+| The 26 Geometry and Precalculus patches as one set on `c24eba13a39c`, end tree `d4becc873069` | **TAKE, switch off** | The marking is the marking already audited. Nothing owed. On the lane's full suite being clean. |
+| The two joined, end tree `d8f19738fc33` | **TAKE WITH CHANGES, switches off** | One test owed, on an empty piece. It carries the red test above until that is mended. |
 | PLANE-SPACE-9-STUDENT-WORK (`086d56e75eda`) on `4be36a3b6949`, end tree `2c8b61c475ac` | **TAKE, switch off** | Two small things are owed before Plane Space goes on. |
 | 11, a typed fraction in Grab the Graph (`8fbb24a81d06`), after the eight, end tree `db3c179490ac` | **TAKE** | Nothing owed. The switch stays off. |
 | An unfinished answer uses no try, six patches on `c24eba13a39c`, end tree `82f7d707b07c`: 1, 2, 4 and the server half of 5 | **TAKE, switch off**, on the lane's full runs | Three things are owed before the switch goes on. 2 waits for the owner's word on one sentence. The screens are audit eight's. |
@@ -196,6 +199,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
+- **Function Operations Lab, "Excluded x-value(s)", on main:** only plain numbers are read. `x = 2`, `x ≠ 2` and "2 and -2" are marked wrong where `2`, or `2, -2`, is right. ROW-555 mends fractions, not these. Read a leading "x =" or "x ≠" and the word "and", and tell the student when an entry could not be read.
 - **View Student Work with Plane Space on:** every opening asks the server once more, whatever the question. The Gradebook knows the question's type, so it could ask only for a Plane Space one. Also, the dialog's heading still says "Student Scratchpad", and `planeSpaceStudentWorkFacts.js` names its test under `tests/tools`; it is in `tests/platform`.
 - **`districtWrappedTestCycle.test.mjs` needs more than 2 GB of memory** (30 December). With a 2 GB limit it stops with "heap out of memory" and no test runs; with 3 GB all 6 pass. It is on `main` too. A machine with a small default limit will show it as a failed test.
 - District R2: no test goes red when a reserved class id ("__x__") is read as an ordinary one (`isDocumentPath`).
@@ -1389,6 +1393,43 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## Unfinished answer, second cut; the 26 course patches; the two joined (30 December)
+
+All three folders are at `6d81dfd37`. Every sha256 and every tree is as the READMEs state, on `c24eba13a39c`. The ledger exits 0 over each whole set.
+
+**With the switches off, nothing changes.** I built the base, the 26, and the joined tree. All three have the same 784 file names and the same contents but for the build's own date and commit.
+
+### Unfinished answer, eight patches: TAKE WITH CHANGES
+
+- **Owed: one red test.** `tests/tools/intervalNumberLineSharedGrading.test.mjs`, "the component reports the same live work it submits, and only as the question itself", is green after patches 1 to 6 and red after 7. It quotes, word for word, the line that builds the Number Line's work, and patch 7 rewrote that line for "one end is placed". What a student sends is unchanged with the switch off. Bring the test up to the new line, and no looser: it should still say what is sent with the switch off, and that `oneEndPlaced` is sent only with it on.
+- **What I asked for on the first cut is done.** On the real submit function: an older screen's right answer with no corners is accepted at 100; the new screen's "not said yet" is handed back and uses no try. After a question is replaced and answered again, it is no longer read as unfinished. Only My Math Path and Corrections read the second button's mark.
+- **"None" for the excluded values:** "none", "no", "N/A", "∅" and "DNE" all finish the box, and are right when nothing is excluded. The new screen names an empty box whether or not there is anything to exclude, so it gives nothing away. An empty box from an older screen still counts as an answer.
+- **One end placed on the Number Line** now counts as an entry, and at the close it is marked with no credit. I think that is right: the student did begin.
+- **Emulator, on this cut:** 40 files, 394 of 394, and My Math Path, 54 of 54. The same with the switch on.
+- **Faults:** seven planted in 6 and 7, seven red. No test name is removed; 41 are added.
+- **Still open at the join with ROW-556:** the one line the README names.
+
+### The 26 as one set: TAKE
+
+- **The marking is what was audited.** I compared the finished files with the last tree I audited (`47a6247cc809`). The mathematics, the marks and the My Math Path graders of all five tools, and the exact-answer checker, are the same files. The graders and declarations differ in one import and in where the "nothing entered" rule sits.
+- **The edits to files that were there before** are the same edits. What else differs is main's own later work.
+- **The standards:** all 106, sentence by sentence, are the audited ones.
+- **CI:** 17 jobs before, 18 after. None is lost; only `gate` changed, to wait for the new one.
+- **Faults:** six planted in the new wiring, six red. No test name is removed over the set; 194 are added.
+
+### The two joined: TAKE WITH CHANGES
+
+I merged them again with the five resolved files: `40283c36c704`, then `d8f19738fc33`, as stated.
+
+- **A right answer is never called unfinished.** I put about 29,000 made-up answers to the four new rules and to the graders. No right one was refused. Nor was a right answer typed as `1 1/2`, `3 / 2`, `\frac{3}{2}`, `+1.5` or with a pasted minus sign.
+- **Where the two disagree**, the rule says "finished" and the grader "not yet": two points one above the other, on a wave or a piece. Those go on as they do today, and the screen already says what is wrong.
+- **The rules give nothing away.** They read the question as it is handed out, with no answer in it, and give the same list. That the Unit Circle has no rule is right.
+- **Owed: one test.** "Add a piece", left empty, is not counted against a right piecewise graph. That is so today, but no test holds it: I made the rule count the empty piece, five right answers were refused, and every test stayed green. Add an empty piece to the captured right answers. Five other faults in the new rules went red.
+
+**With the after-release line:** both merge onto `55d8256278c5` with no conflict. On the joined tree there I ran 3,114 near and tool tests: 3,113 pass, and the one red is the Number Line test above.
+
+**What else I ran:** 949 near tests on the joined tree, all green; the 2,165 tool tests on the 26, all green, and on the unfinished-answer set, one red; lint 0. **Not run:** the whole suite on any of the three (the lane's), the browser journeys (audit eight's), and the emulator with the new tools' own questions and both switches on.
 
 ## PLANE-SPACE-9-STUDENT-WORK (30 December): TAKE, switch off; two things owed before it goes on
 
