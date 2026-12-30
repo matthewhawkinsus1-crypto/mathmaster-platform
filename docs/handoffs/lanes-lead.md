@@ -460,7 +460,7 @@ From row 30's lane. `claude/lane-polish-student-screens` at `04ead77fc2`, `slice
 
 **The red.** In the divided run on `33a7742af94e`, `maintenanceNotice` (closing notice and closed screen) failed once: on the phone the closed screen did not come within 30 s. It passed in all three undivided runs. The split changes neither its command nor its server; the lane does not know the cause and does not call it chance. It runs again after the lane's last six jobs; if red again it goes to the maintenance lane.
 
-**Audit:** ordered of the student-polish auditor. The owner's line is WORKFLOW-06 in the section at the top.
+**Audit, added 23:48 UTC: TAKE, no change owed** (`docs/handoffs/lanes/audit-r30-ci-split.md`): the four trees rebuilt from the files; the two tests pass on each; 574 of 574 tests that name a workflow or the CI plan; ledger 0; the jobs compared as data, 11 checks, each once, nothing else changed; the lane's seven breaks red. Two of the auditor's own six breaks stay green (the new job switched off with `if: false`); it does not make that a condition, and I have ordered the one test line that holds it as a small follow-on file. It did not run the browser checks, and nothing has run on CI. **Still NOT READY until `maintenanceNotice` has run again.** The owner's line is WORKFLOW-06 in the section at the top.
 
 ## 30 December 2026, 23:22 UTC: TRACK 16: AC23's box is now its own last file, 08; the sums of 03 to 07 change AGAIN (use these)
 
