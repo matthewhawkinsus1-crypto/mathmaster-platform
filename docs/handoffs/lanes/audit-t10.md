@@ -1,6 +1,6 @@
 # Audit of track 10, batch 1
 
-By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:** `claude/lane-safari-firefox-new-views` at `b7c1e2713`, `slice-patches/safari-firefox-new-views/`.
+By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:** `claude/lane-safari-firefox-new-views` at `b7c1e2713`, and patch 6 at `bc5f1193b`, `slice-patches/safari-firefox-new-views/`.
 
 | Patch | sha256 | Verdict |
 | --- | --- | --- |
@@ -9,8 +9,9 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 | 3 SAFARI-DRAG-SELECTS-NO-WORDS | `b55e80fc4139` | **TAKE.** No switch |
 | 4 MONITOR-WORDS-IN-SIGHT | `ab5485d9eaa2` | **TAKE, after the owner's yes** |
 | 5 CONTACT-BUTTONS-APART, second cut | `023bc712fbe0` | **TAKE, after the owner's yes.** The first cut, `8e6ae5708368`, was not: it left the fault at 640 to 1100 wide |
+| 6 IPHONE-ANSWER-BOXES | `707ae965c83a` | **TAKE WITH CHANGES, one, in its test only;** then after the owner's yes |
 
-**None is READY yet.** The whole unit suite, CI's browser jobs and the emulator suites have not been run on the five; the lane says so too.
+**None is READY yet.** The whole unit suite, CI's browser jobs and the emulator suites have not been run on them; the lane says so too.
 
 ## What was run
 
@@ -24,6 +25,14 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 - **1:** the repository's question driver, `--part=frame`, alone on the machine: 170 of 170. (An earlier run timed out while I had overloaded the machine, and counts for nothing.) In the page Submit is last before the patch and first after it. The order a screen reader meets is the same before and after. The question's picture is the same, dot for dot, on a laptop and on a phone. When the window is narrowed and widened, what has focus keeps it and an open tool stays open.
 - **4:** at 390 wide the words were cut and are now whole. They stay in sight when the table is slid, and at 600 and wider they stand where they did. At 320, in this machine's own wider font, the last 3 px are still cut.
 - **5:** 12 px wherever the button has dropped and 0 wherever it has not, at 16 widths from 320 to 1366, in the usual view and the new one, with text at 100% and at 150%.
+
+## Patch 6: an iPhone's answer boxes
+
+- **The change:** when I took lists and long text boxes out of the rule (`select, textarea`), the test stayed green, because its made-up box answers whatever it is asked. The test must fail then.
+- **Trees:** `95122c04bde2` alone, `7b38372e3076` after the five, both equal to the lane's. Every line read. First load 0 / 0 / 0 with all six. Lint 0, ledger 0.
+- **Breaks by my own hand:** 10, 9 red; the green one is the change.
+- **On the sealed rig, "proved" first:** its browser check is red on the base (15 px) and green with the patch: under an iPhone's name 16 px, tapped or reached by the keyboard, with what was typed kept; under an iPad's name 15 px, as before.
+- **Not known:** whether Safari then leaves the page the size it is. No Safari has seen it. An iPhone set to ask for desktop sites calls itself a Mac, and gets no cure.
 
 ## Seen by others, not by me
 
