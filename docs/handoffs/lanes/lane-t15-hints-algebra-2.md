@@ -17,7 +17,7 @@ Patch 4's tree before is patches 1 to 3 with the Algebra I lesson patch (`299b1f
 
 **Patches 3 and 4 were cut again.** The suite found a test that wanted the old hint of `2C_v2_unrestricted-quadratic-error`; the README says how that check moved. Patch 4 now sits on the Algebra I lane's new cut. Patch 3 now also carries a note for the switch ledger. A later cut made the auditor's four changes and two more like the first of them (below), and the auditor said TAKE to all four patches.
 
-**The cut in the table is newer than that verdict.** Older tests went red on the audited cut: they record family versions, and one checks that a graph's hint holds no point to plot. So the recorded versions moved with the hints, and three families were reworded: both versions of `2A_v2_symmetry-family-graph` and both of `2A_v2_reciprocal-graph-attributes` hold no number now, and version 1 of `6E_v2_scaled-linear-inside` no longer speaks of an added number that can be 0. The auditor has still to read these. The trees above are without the rebuilt files; with them, the release id is `course-path-v2-653fd71d0f7b7182`.
+**The cut in the table is newer than that verdict.** The auditor has read what moved and finds it sound; its TAKE waits for its own whole suite. Older tests went red on the audited cut: they record family versions, and one checks that a graph's hint holds no point to plot. So the recorded versions moved with the hints, and three families were reworded: both versions of `2A_v2_symmetry-family-graph` and both of `2A_v2_reciprocal-graph-attributes` hold no number now, and version 1 of `6E_v2_scaled-linear-inside` no longer speaks of an added number that can be 0. The trees above are without the rebuilt files; with them, the release id is `course-path-v2-653fd71d0f7b7182`.
 
 ## What reading the whole course shows
 
@@ -47,13 +47,16 @@ The first lane's newer check, which also reads what a graph asks for, flags 72 f
 
 - Patch 4's new lesson test: 4 breaks of 4 turn it red.
 
-- **Switch ledger: 0, UNCONFIRMED.** Run with the first lane's mended `rebuild.mjs` (sha256 `1d471c27b1be`), which its auditor has not passed yet. The count is made again after that. The release id is `course-path-v2-653fd71d0f7b7182`, also from the repository's own release build. The suite's tree does not hold the ledger records.
+- **Switch ledger: 0, counted by the auditor** on tree `6e2f0f974fa9`, with its own mended copy of the rebuild script. The first lane's trusted version (`5d8a8d11af60`) refuses this clean cut by a fault of its own; the auditor says that lane has the cure. Release id `course-path-v2-653fd71d0f7b7182`.
 
 - The 26 older tests that name a changed family, or record a version: all pass on this cut.
 
-**In work:** the whole unit suite and the full lint, on this cut. No earlier run was finished.
+- **The whole unit suite on this cut: 25,570 tests, 0 failed, 2 skipped.** Both skipped tests are Live Challenge ones that need the emulator, not ours. The release files and the writing list were rebuilt; the ledger records were not in that tree.
+- **Full lint:** exit 0.
+- **Build, and first load:** 138,273 / 663,035 / 789,202 bytes (sign-in, student Home, teacher Home), the same as the base.
+- **Emulator:** `test:path-release:emulator` 4 of 4, `test:my-path-journey:emulator` 54 of 54.
 
-**Not run yet:** the build, the first-load figures, and the browser jobs and emulator suites the planner chooses. No page was opened in a browser, so the fit on a Chromebook rests on the length limits, not on a picture.
+**Not run:** the other emulator suites and every browser job. For these files the planner chooses `full-platform-suite`, `accessibility-certification`, `answer-acceptance-audit`, `interactive-capability-certification`, `live-challenge-option-b`, `student-pass3-emulator-journeys`, `student-runtime-browser-gates`, `student-teacher-journeys` and `theme-certification`. No page was opened in a browser, so the fit on a Chromebook rests on the length limits, not on a picture.
 
 ## A fault the auditor found: hints that led to a form the box refuses
 
