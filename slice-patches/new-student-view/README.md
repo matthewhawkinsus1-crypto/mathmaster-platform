@@ -117,8 +117,10 @@ Answered: late answers on Home, patch 6, **yes, Q723**.
 | Of that, patch 6 | 0 | +53 | +1 |
 | Trial line's first 17, off | 0 | 0 | 0 |
 | Trial line's first 17, on | +122 | -566 | -30,368 |
+| Trial line with 02 to 33, off | 0 | 0 | 0 |
+| Trial line with 02 to 33, on | +122 | -566 | -30,366 |
 
   With the switch on the first-load budget check passes, student Home 34.3 KB under its limit. **Measure with the script as it stands after patch 4:** before it, the count leaves out the new view's own Home and reads 30 KB too low. **Q723 was put as about 40 bytes; here it is 53.**
-- **Still running:** the whole platform suite on 11, on the trial line as it is now, on `FOR-EVERY-STUDENT` and on N20; and the off build on the trial line as it is now.
+- **Whole platform suite, the rest:** the trial line at `c501c212b1` with 02 to 33 and then 1 to 11: 25,786 tests, 25,784 pass, 2 skipped, none fails; tools 2,165 of 2,165; lint, `build` and `build:firebase` pass; the off build is the same as that line's, every file. After 11 on the base, with `FOR-EVERY-STUDENT`, and with N20: `recordsWithoutDistrict.test.mjs` as above and no other; lint and `build` pass.
 - **Not run by CI:** `tests/browser/newStudentViewScreens.mjs`, and no test notices when a driver leaves CI (audit six). It was so before this set.
 
