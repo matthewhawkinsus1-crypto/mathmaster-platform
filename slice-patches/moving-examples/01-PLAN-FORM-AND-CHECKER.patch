@@ -1,34 +1,162 @@
-From ec353cf5a3076aebc1b1171dbdaf1129dca5475d Mon Sep 17 00:00:00 2001
+From 9ca70f249c78b4371b2c30e324b9189a5a2188dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 15:38:54 +0000
-Subject: [PATCH 1/3] Moving examples: the plan form, its checker, and a first
+Date: Wed, 30 Dec 2026 15:57:43 +0000
+Subject: [PATCH 1/2] Moving examples: the plan form, its checker, and a first
  two plans
 
 A plan is data: a problem like the student's, its steps, its answer. The
-form turns one into the example the player already plays; the checker tries
+form turns one into the example the player already plays, and picks, from a
+question's plans, the first that is safe for this student. The checker tries
 every line, the answer, and every covered question's own answers. Nothing in
 the app imports it yet, so the built site is unchanged.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- scripts/check-moving-examples.mjs             |  46 ++++
+ ...026-12-30-moving-examples-writers-guide.md | 102 +++++++
+ .../notes/moving-examples-plans.md            |   8 +
+ scripts/check-moving-examples.mjs             |  49 +++
  .../movingExamples/algebra1/module3-t1-l1.js  |  39 +++
- .../workedExample/movingExamples/planForm.js  | 164 +++++++++++
- .../platform/helpers/movingExamplesCheck.mjs  | 255 ++++++++++++++++++
- tests/platform/movingExamplesPlans.test.mjs   | 118 ++++++++
- 5 files changed, 622 insertions(+)
+ .../workedExample/movingExamples/planForm.js  | 189 ++++++++++++
+ .../platform/helpers/movingExamplesCheck.mjs  | 279 ++++++++++++++++++
+ tests/platform/movingExamplesPlans.test.mjs   | 134 +++++++++
+ 7 files changed, 800 insertions(+)
+ create mode 100644 docs/plans/2026-12-30-moving-examples-writers-guide.md
+ create mode 100644 docs/plans/switch-ledger/notes/moving-examples-plans.md
  create mode 100644 scripts/check-moving-examples.mjs
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
  create mode 100644 src/platform/supports/workedExample/movingExamples/planForm.js
  create mode 100644 tests/platform/helpers/movingExamplesCheck.mjs
  create mode 100644 tests/platform/movingExamplesPlans.test.mjs
 
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+new file mode 100644
+index 0000000000..4d0f3f4fa6
+--- /dev/null
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -0,0 +1,102 @@
++# Moving examples: the writer's guide
++
++**Date:** 30 December 2026. **For:** the lanes that write moving examples, and their auditors. **Base:** `225bf1b91d` (the launch line's tip) with its trial, 02 to 60.
++**Status:** the form and its checker are built, with a first two plans: `slice-patches/moving-examples/01-PLAN-FORM-AND-CHECKER.patch` on `claude/lane-polish-fixes-question-screen`. **Start from that patch.** It is not audited yet, and not on any line. The switch, `MOVING_EXPLANATIONS`, is off.
++
++A **plan** is plain data: one problem like the student's, with other numbers, and the steps that solve it. You write no drawing code. The program builds the picture from the plan, and refuses a plan it cannot build.
++
++## 1. Where a plan goes
++
++- **One file for each lesson,** with its Honors copy in the same file: `src/platform/supports/workedExample/movingExamples/<course>/<unit>.js`. The split in section 7 says who writes which. No two lanes write one file.
++- **Touch nothing else.** Not `movingPlan.js`, `movingStage.js`, `MovingBoard.jsx`, the form (`planForm.js`), or the checker. If the form cannot say what you need, tell track 13's first lane.
++- **One plan may cover many questions, and a question may have more than one plan** (section 5). A plan covers many questions when the same steps answer them. Do not stretch it: a student must see their own kind of problem.
++
++## 2. A plan, whole
++
++```js
++export default {
++  lessons: { a: 'algebra1-module3/T1_L1_….json', h: 'algebra1-module3/T1_L1_…_Honors.json' },
++  plans: [{
++    id: 'parentheses-one-side',
++    covers: ['a:m3l1-wu-2'],                      // lesson, then questionId
++    problem: 'Solve $4(x - 9) = -12$ for $x$.',
++    es: { problem: 'Resuelve $4(x - 9) = -12$ para $x$.' },
++    start: '4(x - 9) = -12',                      // the problem's mathematics. Several lines: an array
++    steps: [
++      { line: { doing: '4 \\cdot x - 4 \\cdot 9 = -12', gives: '4x - 36 = -12' }, keeps: 'solutions',
++        say: 'Multiply each term inside by 4.', why: 'The 4 multiplies the whole group.', es: { say: '…', why: '…' } },
++      { move: { do: 'add', by: '36' }, say: 'Add 36 to both sides.', why: '…', es: { … } },
++      { move: { do: 'divide', by: '4' }, say: 'Divide both sides by 4.', why: '…', es: { … } },
++      { check: { put: { x: '6' } }, say: 'Check. Put 6 in for x.', why: '…', es: { … } },
++    ],
++    answer: 'x = 6',
++  }],
++};
++```
++
++**How a question is named:** its lesson file and its `questionId`. The same `questionId` is used in different lessons for different questions (55 of them), so never the id alone.
++
++## 3. The four kinds of step
++
++| Kind | What the student sees | What you write | What the program works out |
++| --- | --- | --- | --- |
++| `move` | A tile lands on both sides. What cancels is struck out. The new line arrives. | `do` (add, subtract, multiply, divide) and `by` | The new line, by Step Algebra's own engine. The moves must be together and end at the solved line. One letter only. |
++| `line` | A line, what is being done to it, the new line | `doing`, `gives`, `keeps`; and `from` when it does not start on the line before | Whether each line is true (below) |
++| `check` | The values drop into the first problem | `put`, the values | Both sides |
++| `plane` | Points, lines, a rise and run, shading, one part at a time | `points: [[x, y]]` with `on` (the equation each is on), `lines: ['y = 2x + 1']` or `{ is, dashed: true }`, `shade: ['y > 2x + 1']`, `arrows: [[[0, 1], [1, 3]]]` | Where each line and the shading go |
++
++**`keeps` says why a `line` is true:**
++
++- `'solutions'`: the lines before and after have the same solutions (equations, inequalities).
++- `'value'`: the same value (expressions). With `with: { x: 4 }`, the same value at those numbers, for putting a number in.
++- `'true'`: each line is a true statement at `with`.
++- `'words'`: no program can check it. Then `because` must say why it is true, for the auditor. Use it last.
++
++Under `\overset{?}{=}` a line asks and does not claim. A function is `functions: { f: '2x + 1' }`. If the answer is in words, write `proof: 'words'`, `because`, and `answerSays`.
++
++**Not possible yet:** a curve, a number line, planes in space, cards that slide, `\hline` in a table. Show such a question with `line` and `plane` steps where they teach it well. Where they do not, leave it out and list it in your status file with the picture it needs. **A poor example is worse than none.**
++
++## 4. The words
++
++- Say one action in a step. Give its reason in `why`.
++- `say` is at most 90 letters, `why` at most 110, and a plan has 2 to 8 steps. A step moves for four seconds at most.
++- Short, plain words, as a teacher says them at the board. Never "simply", "just" or "easy".
++- Every sentence has its Spanish beside it, in `es`.
++- Never say "your problem is…". You do not know it.
++
++## 5. Numbers, and keeping the answer safe
++
++1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself.
++   - **Where each student has their own numbers, write two or three plans that cover the same question,** with numbers far apart. No one example is safe for every student. The player shows the first one that is safe for that student, and none if there is none. The program tries 30 made-up students and says how many have no safe example.
++2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
++3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
++4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move.
++5. **Exit tickets and tests show no example,** so nothing is written for them.
++
++Track 14 is finding which questions have the same numbers for every student. We have asked it to keep each `questionId`, so a plan still fits when a question changes and its check runs again. **Its answer is not in yet.**
++
++## 6. Check it, then hand it over
++
++- `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1` lists every fault, and what is not covered yet. It writes nothing.
++- `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --problems` prints **only the problems** and the questions each covers. **The auditor starts here, and solves each by hand.**
++- `… --working` then prints each step, and marks every line that only a person can check. The auditor compares.
++- `tests/platform/movingExamplesPlans.test.mjs` runs the same checks on every plan file it finds. You add no test. It is proved to fail on a false step, a wrong answer, and a student's answer shown.
++- **The switch ledger:** `node scripts/switch-ledger.mjs --base <your base> --write-pending` makes one record for each new plan file. Its box is `b`, and its note is `notes/moving-examples-plans.md`.
++- **Send one lesson at a time:** one patch, its sha256, its tree, how many questions it covers, and which it leaves out and why.
++
++## 7. The split
++
++Counted on this base, for one made-up student. **1,664 questions:** 149 are exit tickets or the unit test and never show an example. Of the other 1,515, 84 move today. **1,431 need one.** 779 of them have an example in words; 652 have nothing.
++
++| Lane | Course and files (`teacher-import-jsons/…`) | Its folder | Questions |
++| --- | --- | --- | --- |
++| **13a** (first lane) | Algebra 1, Module 3: equations, inequalities, systems. `algebra1-module3` | `algebra1/module3-*` | 359 |
++| **13b** | Algebra 1, the rest: `algebra1-dol1`, `-dol3`, `-dol5`, `-module2-topic2`, `-module4`, and the two Algebra 1 files of `thanksgiving-packet` | `algebra1/` all other names | 437 |
++| **13c** | Algebra 2, polynomials and radicals, both levels: `algebra2-polynomials-radicals`, `…-honors`, `algebra2-honors-radicals` | `algebra2/` | 386 |
++| **13d** | Algebra 2 Honors, functions and systems: `algebra2-honors-module1`, `-dol2`, and the Algebra 2 file of `thanksgiving-packet` | `algebra2-honors/` | 249 |
++
++Many are Honors copies or repeats, so there are fewer plans to write than questions: 1,200 different prompts, and one plan often covers several.
++
++## 8. What is not built yet
++
++**A student cannot see a plan yet.** The player must be told to look for one, and to load only the lesson's own file when a question opens, so that nothing joins the first load. The first lane builds that as a separate patch, behind the same switch. How the pictures look on a Chromebook and a phone is checked then.
+diff --git a/docs/plans/switch-ledger/notes/moving-examples-plans.md b/docs/plans/switch-ledger/notes/moving-examples-plans.md
+new file mode 100644
+index 0000000000..cfa9dbc72a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/moving-examples-plans.md
+@@ -0,0 +1,8 @@
++# Moving examples: the plan form and the plan files
++
++Every hunk is box b. The switch is `MOVING_EXPLANATIONS`, off as shipped.
++
++- `movingExamples/planForm.js` turns a written plan into the example the player plays.
++- `movingExamples/<course>/<unit>.js` are plans: data only, one file for each lesson and its Honors copy.
++- Nothing in the app imports either yet, so they are in no build, whatever the switch says. The patch that wires them in keeps them behind the switch.
++- How a plan is written and checked: `docs/plans/2026-12-30-moving-examples-writers-guide.md`.
 diff --git a/scripts/check-moving-examples.mjs b/scripts/check-moving-examples.mjs
 new file mode 100644
-index 0000000000..0a3e8f4ce2
+index 0000000000..e4fe4817af
 --- /dev/null
 +++ b/scripts/check-moving-examples.mjs
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,49 @@
++import './lib/operatorLoadGuard.mjs';
 +/*
 + * CHECK A FILE OF MOVING EXAMPLES. Reads files only; writes nothing, asks no network.
 + *
@@ -39,7 +167,7 @@ index 0000000000..0a3e8f4ce2
 + *
 + * docs/plans/2026-12-30-moving-examples-writers-guide.md says what a plan is.
 + */
-+import { coveredBy, lessonQuestions, planFaults, readUnit, safetyFaults, uncovered, unitFiles, wordFaults } from '../tests/platform/helpers/movingExamplesCheck.mjs';
++import { coveredBy, lessonQuestions, planFaults, readUnit, uncovered, unitFaults, unitFiles } from '../tests/platform/helpers/movingExamplesCheck.mjs';
 +
 +const [name, ...flags] = process.argv.slice(2).sort((a, b) => a.startsWith('--') - b.startsWith('--')).filter((word, index, all) => index || !word.startsWith('--') || all.length === 1);
 +const asked = name?.startsWith('--') ? undefined : name;
@@ -51,15 +179,12 @@ index 0000000000..0a3e8f4ce2
 +  const unit = await readUnit(file);
 +  console.log(`\n=== ${file}: ${unit.plans.length} plans, ${new Set(unit.plans.flatMap(({ covers }) => covers)).size} questions`);
 +  for (const plan of unit.plans) {
-+    const { faults: untrue, byEye, example } = planFaults(plan);
++    const { byEye, example } = planFaults(plan);
 +    if (show.includes('--problems')) {
 +      console.log(`\n[${plan.id}] ${plan.problem}`);
 +      plan.covers.forEach((cover) => { const { file: lesson, id } = coveredBy(unit, cover); console.log(`    for ${cover}: ${String(lessonQuestions(lesson).find(({ questionId }) => questionId === id)?.prompt || 'NOT FOUND').replace(/\s+/g, ' ').slice(0, 200)}`); });
 +      continue;
 +    }
-+    const all = [...untrue, ...wordFaults(plan), ...(example ? safetyFaults(unit, plan, example) : [])];
-+    faults += all.length;
-+    all.forEach((fault) => console.log(`  FAULT ${fault}`));
 +    if (show.includes('--working') && example) {
 +      console.log(`\n[${plan.id}] ${plan.problem}   |   ${plan.es?.problem || ''}`);
 +      example.steps.forEach(({ why, board }, index) => {
@@ -71,7 +196,12 @@ index 0000000000..0a3e8f4ce2
 +      byEye.forEach((line) => console.log(`  BY EYE: ${line}`));
 +    }
 +  }
-+  if (!show.includes('--problems')) { const left = uncovered(unit); console.log(`  no plan yet: ${left.length}${left.length ? ` (${left.join(', ')})` : ''}`); }
++  if (!show.includes('--problems')) {
++    const all = unitFaults(unit);
++    faults += all.length;
++    all.forEach((fault) => console.log(`  FAULT ${fault}`));
++    const left = uncovered(unit); console.log(`  no plan yet: ${left.length}${left.length ? ` (${left.join(', ')})` : ''}`);
++  }
 +}
 +if (!show.includes('--problems')) console.log(`\n${faults} faults.`);
 +process.exit(faults ? 1 : 0);
@@ -122,10 +252,10 @@ index 0000000000..ab3df0994b
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
 new file mode 100644
-index 0000000000..1302de23f2
+index 0000000000..f51190e41a
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/planForm.js
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,189 @@
 +/*
 + * A WRITTEN MOVING EXAMPLE, FROM ITS PLAN (docs/plans/2026-12-30-moving-examples-writers-guide.md).
 + *
@@ -141,6 +271,8 @@ index 0000000000..1302de23f2
 +import { latexToExpression, letterRunsAsProducts } from '../../../../../functions/shared/algebra/latexToExpression.mjs';
 +import { replayStepAlgebra } from '../stepAlgebraReplay.js';
 +import { withPlaneStages } from '../movingStage.js';
++import { authoredExampleLeak } from '../authoredExampleGuard.js';
++import { similarExampleIsSafe } from '../similarProblem.js';
 +
 +const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
 +const fail = (what) => { throw new Error(what); };
@@ -290,12 +422,35 @@ index 0000000000..1302de23f2
 +  const fadeLimit = Math.max(0, Math.min(plan.fade ?? 1, plan.steps.length - 1));
 +  return { source: 'written', format: 'replay', id: plan.id, prompt: plan.problem, steps: staged.map((step, index) => (steps[index].board.plane ? step : steps[index])), answer: plan.answerSays || `$${plan.answer}$`, handOverAfter: fadeLimit, fadeLimit };
 +};
++
++/* ------------------------------------------------------ is it safe for this student? */
++
++/** What an example would give away on this student's own question, in words, or null. */
++export const givesAway = (question, example) => {
++  const leak = authoredExampleLeak(question, example);
++  if (leak) return leak.reason;
++  const plain = { prompt: example.prompt, steps: example.steps.map(({ show, why }) => `${show} ${why}`), answer: example.answer };
++  return similarExampleIsSafe(question, plain) ? null : 'one of its answers is written in a step';
++};
++
++/**
++ * The first of a question's plans that can be shown to THIS student, or null.
++ * Where each student has their own numbers no one example is safe for all of
++ * them, so a question may have two or three.
++ */
++export const movingExampleFor = (question, plans, { isTaken = () => false } = {}) => {
++  for (const plan of plans) {
++    const example = buildMovingExample(plan);
++    if (!isTaken(example.prompt) && !givesAway(question, example)) return example;
++  }
++  return null;
++};
 diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
 new file mode 100644
-index 0000000000..957afb0cab
+index 0000000000..be9e7eac55
 --- /dev/null
 +++ b/tests/platform/helpers/movingExamplesCheck.mjs
-@@ -0,0 +1,255 @@
+@@ -0,0 +1,279 @@
 +/*
 + * IS A WRITTEN MOVING EXAMPLE TRUE, AND DOES IT KEEP THE STUDENT'S ANSWER?
 + * One place for both, so the test, the writer's script and the auditor's sheet
@@ -307,9 +462,7 @@ index 0000000000..957afb0cab
 +import { parseAssignmentBlueprintText } from '../../../src/assignmentBlueprint.js';
 +import { teacherWorksheetEntries } from '../../../src/platform/resources/teacherAssignmentWorksheetExport.js';
 +import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, workedExampleFor } from '../../../src/platform/supports/workedExample/examplePlayer.js';
-+import { authoredExampleLeak } from '../../../src/platform/supports/workedExample/authoredExampleGuard.js';
-+import { similarExampleIsSafe } from '../../../src/platform/supports/workedExample/similarProblem.js';
-+import { buildMovingExample, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
++import { buildMovingExample, givesAway, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
 +
 +// As a build with the switch on: a move is then handed over in parts, for the picture (stepAlgebraReplay.js reads it when it plays).
 +globalThis.__MOVING_EXPLANATIONS__ = true;
@@ -373,6 +526,8 @@ index 0000000000..957afb0cab
 +
 +const isTrue = (line, values, functions) => holds(readLine(line), values, functions);
 +const bare = (latex) => String(latex).replace(/\\left|\\right|[\s{}$]/g, '').replace(/−/g, '-');
++// Written either way round: x = 6 or 6 = x.
++const endsOn = (line, answer) => [answer, answer.split('=').reverse().join('=')].some((way) => bare(line).includes(bare(way)));
 +const KEEPS = ['solutions', 'value', 'true', 'words'];
 +
 +/** Every fault of one plan's mathematics, as sentences. `byEye` counts the lines only a person can check. */
@@ -445,7 +600,7 @@ index 0000000000..957afb0cab
 +        : SIGNED.test(start[0]) ? sameSolutions(start[0], answers[0], functions) : sameValue(start[0], answers[0], functions);
 +      if (!right) wrong('the answer', `${plan.answer} is not the answer to ${start.join(' and ')}`);
 +    }
-+    if (plan.proof !== 'words' && !now.concat(example.steps.map(({ show }) => show)).some((line) => bare(line).includes(bare(list(plan.answer)[0].split(',')[0])))) wrong('the answer', 'no step ends on it');
++    if (plan.proof !== 'words' && !now.concat(example.steps.map(({ show }) => show)).some((line) => endsOn(line, list(plan.answer)[0].split(',')[0]))) wrong('the answer', 'no step ends on it');
 +  } catch (error) { wrong('the answer', error.message); }
 +  return { faults, byEye, example };
 +};
@@ -497,34 +652,58 @@ index 0000000000..957afb0cab
 +const isAnyQuestion = (plan) => {
 +  everywhere ||= lessonFiles().flatMap((file) => [...assignmentProblemKeys(lessonQuestions(file))].map((key) => ({ file, key: spelled(key) })));
 +  const wanted = [plan.problem, ...list(plan.start).filter((line) => SIGNED.test(line) || bare(line).length >= 5)].map(spelled);
-+  return everywhere.find(({ key }) => wanted.some((problem) => key === problem || (problem.length >= 7 && key.includes(problem))));
++  return everywhere.find(({ key }) => wanted.some((problem) => problem.length >= 5 && key.includes(problem)));
 +};
 +
 +export const VIEWERS = 30;
 +export const coveredBy = (unit, cover) => { const [lesson, id] = cover.split(':'); return { file: unit.lessons[lesson], id }; };
-+export const safetyFaults = (unit, plan, example) => {
++/** What is wrong with a plan's problem, and with the questions it names. */
++export const placeFaults = (unit, plan) => {
 +  const faults = [];
 +  const taken = plan.card ? null : isAnyQuestion(plan);
 +  if (taken) faults.push(`${plan.id}: its problem is a question in ${taken.file}`);
 +  plan.covers.forEach((cover) => {
 +    const { file, id } = coveredBy(unit, cover);
-+    const find = (viewer) => lessonQuestions(file, viewer).find((question) => question.questionId === id);
-+    const first = file && find('made-up-viewer-1');
++    const first = file && lessonQuestions(file).find((question) => question.questionId === id);
 +    if (!first) { faults.push(`${plan.id}: no question ${cover}`); return; }
 +    const card = cardOf(file, first);
 +    if (card && card.id !== plan.card) faults.push(`${plan.id}: the lesson wrote ${cover} an example of its own, ${card.id}: write that problem and name it (\`card\`)`);
 +    if (plan.card && spelled(card?.problem ?? '') !== spelled(plan.problem)) faults.push(`${plan.id}: its problem is not the one on the lesson's card ${plan.card}`);
-+    const same = JSON.stringify(first) === JSON.stringify(find('made-up-viewer-2'));
-+    for (let viewer = 1; viewer <= (same ? 1 : VIEWERS); viewer += 1) {
-+      const question = find(`made-up-viewer-${viewer}`);
-+      const leak = authoredExampleLeak(question, example);
-+      if (leak || !similarExampleIsSafe(question, { prompt: example.prompt, steps: example.steps.map(({ show, why }) => `${show} ${why}`), answer: example.answer })) {
-+        faults.push(`${plan.id}: gives something away on ${cover}${same ? '' : `, version ${viewer}`}: ${leak?.reason || 'one of its answers is written in a step'}`);
-+        if (same) break;
-+      }
-+    }
 +  });
 +  return faults;
++};
++
++/**
++ * The questions some student would have no safe example for. Where every
++ * student has the same numbers, one version is tried; where they differ, 30.
++ * The player asks the same `givesAway` before it shows one.
++ */
++export const safetyFaults = (unit, plans) => {
++  const built = plans.flatMap((plan) => { try { return [{ plan, example: buildMovingExample(plan) }]; } catch { return []; } });
++  return [...new Set(plans.flatMap(({ covers }) => covers))].flatMap((cover) => {
++    const { file, id } = coveredBy(unit, cover);
++    const find = (viewer) => file && lessonQuestions(file, viewer).find((question) => question.questionId === id);
++    const first = find('made-up-viewer-1');
++    const pool = built.filter(({ plan }) => plan.covers.includes(cover));
++    if (!first || !pool.length) return [];
++    const same = JSON.stringify(first) === JSON.stringify(find('made-up-viewer-2'));
++    const left = Array.from({ length: same ? 1 : VIEWERS }, (_, index) => index + 1).flatMap((viewer) => {
++      const why = pool.map(({ plan, example }) => ({ id: plan.id, what: givesAway(find(`made-up-viewer-${viewer}`), example) }));
++      return why.every(({ what }) => what) ? [{ viewer, why }] : [];
++    });
++    if (!left.length) return [];
++    return [`${cover}: ${same ? 'its example gives something away' : `${left.length} of ${VIEWERS} students have no safe example; write one more with other numbers`}: ${left[0].why.map(({ id: plan, what }) => `${plan}: ${what}`).join('; ')}`];
++  });
++};
++
++/** Every fault of a unit, as sentences. */
++export const unitFaults = (unit) => {
++  const twice = unit.plans.map(({ id }) => id).filter((id, index, all) => all.indexOf(id) !== index);
++  return [
++    ...twice.map((id) => `${id}: two plans have this name`),
++    ...unit.plans.flatMap((plan) => [...planFaults(plan).faults, ...wordFaults(plan), ...placeFaults(unit, plan)]),
++    ...safetyFaults(unit, unit.plans),
++  ];
 +};
 +
 +/* ---------------------------------------------------------- the unit files */
@@ -553,10 +732,10 @@ index 0000000000..957afb0cab
 +};
 diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
 new file mode 100644
-index 0000000000..96ccef0977
+index 0000000000..b38c3f7072
 --- /dev/null
 +++ b/tests/platform/movingExamplesPlans.test.mjs
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,134 @@
 +/*
 + * EVERY WRITTEN MOVING EXAMPLE IS TRUE, ENDS ON ITS ANSWER, AND KEEPS THE STUDENT'S
 + * (docs/plans/2026-12-30-moving-examples-writers-guide.md).
@@ -566,22 +745,14 @@ index 0000000000..96ccef0977
 + */
 +import assert from 'node:assert/strict';
 +import test from 'node:test';
-+import { coveredBy, lessonQuestions, planFaults, readUnit, safetyFaults, sameSolutions, sameValue, unitFiles, wordFaults } from './helpers/movingExamplesCheck.mjs';
++import { coveredBy, lessonFiles, lessonQuestions, placeFaults, planFaults, readUnit, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
++import { buildMovingExample, givesAway, movingExampleFor } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
 +import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
 +
 +const files = unitFiles();
 +for (const file of files) {
 +  test(`${file}: every step is true, the end is the answer, and no student's answer is shown`, async () => {
-+    const unit = await readUnit(file);
-+    const faults = unit.plans.flatMap((plan) => {
-+      const { faults: untrue, example } = planFaults(plan);
-+      return [...untrue, ...wordFaults(plan), ...(example ? safetyFaults(unit, plan, example) : [])];
-+    });
-+    assert.deepEqual(faults, []);
-+    const ids = unit.plans.map(({ id }) => id);
-+    assert.equal(new Set(ids).size, ids.length, 'one name, one plan');
-+    const covers = unit.plans.flatMap((plan) => plan.covers);
-+    assert.equal(new Set(covers).size, covers.length, 'one plan for a question');
++    assert.deepEqual(unitFaults(await readUnit(file)), []);
 +  });
 +}
 +
@@ -613,8 +784,7 @@ index 0000000000..96ccef0977
 +});
 +const faultsOf = (change) => {
 +  const plan = good(); change(plan);
-+  const { faults, example } = planFaults(plan);
-+  return [...faults, ...wordFaults(plan), ...(example ? safetyFaults(unit, plan, example) : [])].join('\n');
++  return unitFaults({ ...unit, plans: [plan] }).join('\n');
 +};
 +
 +test('a good plan has no fault, and each broken one is caught for its own reason', () => {
@@ -640,21 +810,46 @@ index 0000000000..96ccef0977
 +  // 5(x - 14) = -55 has the answer 3, and so has 4(x - 6) = -12.
 +  const swap = (from, to) => (plan) => { Object.assign(plan, JSON.parse(JSON.stringify(plan).replaceAll(from, to))); };
 +  const sameAnswer = (plan) => { swap('x - 9', 'x - 6')(plan); swap('36', '24')(plan); swap('cdot 9', 'cdot 6')(plan); plan.steps[3].check.put.x = '3'; plan.answer = 'x = 3'; };
-+  assert.match(faultsOf(sameAnswer), /gives something away on a:m3l1-wu-2/);
++  assert.match(faultsOf(sameAnswer), /a:m3l1-wu-2: its example gives something away: good: /);
 +  assert.match(faultsOf((plan) => { plan.problem = question.prompt; }), /its problem is a question in/);
 +  // An exit ticket's equation, from this same lesson.
 +  const ticket = lessonQuestions(unit.lessons.a).find(({ questionId }) => questionId === 'm3l1-dol-1');
 +  assert.match(faultsOf((plan) => { plan.problem = ticket.prompt; }), /its problem is a question in/);
 +});
 +
-+test('a lesson\'s own example is not replaced: the plan must be that problem', async () => {
-+  const { lessonFiles } = await import('./helpers/movingExamplesCheck.mjs');
++test('where each student has their own numbers, a question needs an example safe for every one', () => {
++  const plan = (id, change) => { const made = { ...good(), id, covers: ['a:m3l1-pr-2'] }; change(made); return made; };
++  const seven = plan('answer-7', (made) => {
++    Object.assign(made, JSON.parse(JSON.stringify(made).replaceAll('x - 9', 'x - 10').replaceAll('cdot 9', 'cdot 10').replaceAll('36', '40')));
++    made.steps[3].check.put.x = '7'; made.answer = 'x = 7';
++  });
++  const faults = unitFaults({ ...unit, plans: [seven] });
++  assert.match(faults.join('\n'), /^a:m3l1-pr-2: \d+ of 30 students have no safe example; write one more/);
++  // Another beside it, whose answer no student has: each student now has one, and the player takes it.
++  const other = plan('answer-57', (made) => {
++    made.problem = 'Solve $3(x - 60) = -9$ for $x$.'; made.start = '3(x - 60) = -9';
++    made.steps[0].line = { doing: '3 \\cdot x - 3 \\cdot 60 = -9', gives: '3x - 180 = -9' };
++    made.steps[1].move.by = '180'; made.steps[1].say = 'Add 180.'; made.steps[2].move.by = '3'; made.steps[2].say = 'Divide by 3.';
++    made.steps[3].check.put.x = '57'; made.answer = 'x = 57';
++  });
++  assert.deepEqual(unitFaults({ ...unit, plans: [seven, other] }), []);
++  const student = Array.from({ length: 30 }, (_, index) => lessonQuestions(unit.lessons.a, `made-up-viewer-${index + 1}`).find(({ questionId }) => questionId === 'm3l1-pr-2')).find((question) => givesAway(question, buildMovingExample(seven)));
++  assert.equal(movingExampleFor(student, [seven, other]).id, 'answer-57');
++  assert.equal(movingExampleFor(student, [seven]), null);
++  // Both guards are asked: the lesson-card guard (the answer itself) and the similar-problem guard (an answer written on the way).
++  const reasons = Array.from({ length: 30 }, (_, index) => givesAway(lessonQuestions(unit.lessons.a, `made-up-viewer-${index + 1}`).find(({ questionId }) => questionId === 'm3l1-pr-2'), buildMovingExample(seven)));
++  assert.ok(reasons.includes('one of its answers is written in a step'));
++  assert.ok(reasons.some((reason) => /this question's answer/.test(reason || '')));
++  assert.equal(movingExampleFor(student, [seven, other], { isTaken: () => true }), null);
++});
++
++test('a lesson\'s own example is not replaced: the plan must be that problem', () => {
 +  const found = lessonFiles().flatMap((file) => lessonQuestions(file).map((question) => ({ file, question }))).find(({ question }) => typeof question.example === 'string');
 +  assert.ok(found, 'a lesson that wrote one');
 +  const plan = { ...good(), covers: [`a:${found.question.questionId}`] };
 +  const its = { lessons: { a: found.file } };
-+  assert.match(safetyFaults(its, plan, planFaults(plan).example).join('\n'), /wrote .* an example of its own/);
-+  assert.match(safetyFaults(its, { ...plan, card: found.question.example }, planFaults(plan).example).join('\n'), /not the one on the lesson's card/);
++  assert.match(placeFaults(its, plan).join('\n'), /wrote .* an example of its own/);
++  assert.match(placeFaults(its, { ...plan, card: found.question.example }).join('\n'), /not the one on the lesson's card/);
 +  assert.equal(coveredBy(its, plan.covers[0]).file, found.file);
 +});
 +
@@ -679,143 +874,19 @@ index 0000000000..96ccef0977
 2.43.0
 
 
-From e2d75e9c2d441d9530f8385fde507e140b1a394a Mon Sep 17 00:00:00 2001
+From 157cc6a8a0f0b244277a33717bc843b8b3b440e4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 15:39:30 +0000
-Subject: [PATCH 2/3] Ledger and guide: moving examples' plan form, box b
+Date: Wed, 30 Dec 2026 15:57:43 +0000
+Subject: [PATCH 2/2] Ledger: moving examples' plan form, box b
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- ...026-12-30-moving-examples-writers-guide.md | 100 ++++++++++++++++++
- .../notes/moving-examples-plans.md            |   8 ++
- .../algebra1/module3-t1-l1.js.json            |   3 +
- .../movingExamples/planForm.js.json           |   3 +
- 4 files changed, 114 insertions(+)
- create mode 100644 docs/plans/2026-12-30-moving-examples-writers-guide.md
- create mode 100644 docs/plans/switch-ledger/notes/moving-examples-plans.md
+ .../movingExamples/algebra1/module3-t1-l1.js.json              | 3 +++
+ .../supports/workedExample/movingExamples/planForm.js.json     | 3 +++
+ 2 files changed, 6 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 
-diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
-new file mode 100644
-index 0000000000..6ca14cf2b9
---- /dev/null
-+++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
-@@ -0,0 +1,100 @@
-+# Moving examples: the writer's guide
-+
-+**Date:** 30 December 2026. **For:** the lanes that write moving examples, and their auditors. **Base:** `225bf1b91d` (the launch line's tip) with its trial, 02 to 60.
-+**Status:** the form and its checker are built and run on a first unit. They are not on any line yet. The switch, `MOVING_EXPLANATIONS`, is off.
-+
-+A **plan** is plain data: one problem like the student's, with other numbers, and the steps that solve it. You write no drawing code. The program builds the picture from the plan, and refuses a plan it cannot build.
-+
-+## 1. Where a plan goes
-+
-+- **One file for each lesson,** with its Honors copy in the same file: `src/platform/supports/workedExample/movingExamples/<course>/<unit>.js`. The split in section 7 says who writes which. No two lanes write one file.
-+- **Touch nothing else.** Not `movingPlan.js`, `movingStage.js`, `MovingBoard.jsx`, the form (`planForm.js`), or the checker. If the form cannot say what you need, tell track 13's first lane.
-+- **One plan may cover many questions,** when the same steps answer them. Do not stretch it: a student must see their own kind of problem.
-+
-+## 2. A plan, whole
-+
-+```js
-+export default {
-+  lessons: { a: 'algebra1-module3/T1_L1_….json', h: 'algebra1-module3/T1_L1_…_Honors.json' },
-+  plans: [{
-+    id: 'parentheses-one-side',
-+    covers: ['a:m3l1-wu-2'],                      // lesson, then questionId
-+    problem: 'Solve $4(x - 9) = -12$ for $x$.',
-+    es: { problem: 'Resuelve $4(x - 9) = -12$ para $x$.' },
-+    start: '4(x - 9) = -12',                      // the problem's mathematics. Several lines: an array
-+    steps: [
-+      { line: { doing: '4 \\cdot x - 4 \\cdot 9 = -12', gives: '4x - 36 = -12' }, keeps: 'solutions',
-+        say: 'Multiply each term inside by 4.', why: 'The 4 multiplies the whole group.', es: { say: '…', why: '…' } },
-+      { move: { do: 'add', by: '36' }, say: 'Add 36 to both sides.', why: '…', es: { … } },
-+      { move: { do: 'divide', by: '4' }, say: 'Divide both sides by 4.', why: '…', es: { … } },
-+      { check: { put: { x: '6' } }, say: 'Check. Put 6 in for x.', why: '…', es: { … } },
-+    ],
-+    answer: 'x = 6',
-+  }],
-+};
-+```
-+
-+**How a question is named:** its lesson file and its `questionId`. The same `questionId` is used in different lessons for different questions (55 of them), so never the id alone.
-+
-+## 3. The four kinds of step
-+
-+| Kind | What the student sees | What you write | What the program works out |
-+| --- | --- | --- | --- |
-+| `move` | A tile lands on both sides. What cancels is struck out. The new line arrives. | `do` (add, subtract, multiply, divide) and `by` | The new line, by Step Algebra's own engine. The moves must be together and end at the solved line. One letter only. |
-+| `line` | A line, what is being done to it, the new line | `doing`, `gives`, `keeps`; and `from` when it does not start on the line before | Whether each line is true (below) |
-+| `check` | The values drop into the first problem | `put`, the values | Both sides |
-+| `plane` | Points, lines, a rise and run, shading, one part at a time | `points: [[x, y]]` with `on` (the equation each is on), `lines: ['y = 2x + 1']` or `{ is, dashed: true }`, `shade: ['y > 2x + 1']`, `arrows: [[[0, 1], [1, 3]]]` | Where each line and the shading go |
-+
-+**`keeps` says why a `line` is true:**
-+
-+- `'solutions'`: the lines before and after have the same solutions (equations, inequalities).
-+- `'value'`: the same value (expressions). With `with: { x: 4 }`, the same value at those numbers, for putting a number in.
-+- `'true'`: each line is a true statement at `with`.
-+- `'words'`: no program can check it. Then `because` must say why it is true, for the auditor. Use it last.
-+
-+Under `\overset{?}{=}` a line asks and does not claim. A function is `functions: { f: '2x + 1' }`. If the answer is in words, write `proof: 'words'`, `because`, and `answerSays`.
-+
-+**Not possible yet:** a curve, a number line, planes in space, cards that slide, `\hline` in a table. Show such a question with `line` and `plane` steps where they teach it well. Where they do not, leave it out and list it in your status file with the picture it needs. **A poor example is worse than none.**
-+
-+## 4. The words
-+
-+- Say one action in a step. Give its reason in `why`.
-+- `say` is at most 90 letters, `why` at most 110, and a plan has 2 to 8 steps. A step moves for four seconds at most.
-+- Short, plain words, as a teacher says them at the board. Never "simply", "just" or "easy".
-+- Every sentence has its Spanish beside it, in `es`.
-+- Never say "your problem is…". You do not know it.
-+
-+## 5. Numbers, and keeping the answer safe
-+
-+1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself. Where each student has their own numbers, it tries 30 made-up students' versions.
-+2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
-+3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
-+4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move.
-+5. **Exit tickets and tests show no example,** so nothing is written for them.
-+
-+Track 14 is finding which questions have the same numbers for every student. We have asked it to keep each `questionId`, so a plan still fits when a question changes and its check runs again. **Its answer is not in yet.**
-+
-+## 6. Check it, then hand it over
-+
-+- `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1` lists every fault, and what is not covered yet. It writes nothing.
-+- `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --problems` prints **only the problems** and the questions each covers. **The auditor starts here, and solves each by hand.**
-+- `… --working` then prints each step, and marks every line that only a person can check. The auditor compares.
-+- `tests/platform/movingExamplesPlans.test.mjs` runs the same checks on every plan file it finds. You add no test. The three ways it must fail (a false step, a wrong answer, the student's answer shown) are already proved red.
-+- **Send one lesson at a time:** one patch, its sha256, its tree, how many questions it covers, and which it leaves out and why.
-+
-+## 7. The split
-+
-+Counted on this base, for one made-up student. **1,664 questions:** 149 are exit tickets or the unit test and never show an example. Of the other 1,515, 84 move today. **1,431 need one.** 779 of them have an example in words; 652 have nothing.
-+
-+| Lane | Course and files (`teacher-import-jsons/…`) | Its folder | Questions |
-+| --- | --- | --- | --- |
-+| **13a** (first lane) | Algebra 1, Module 3: equations, inequalities, systems. `algebra1-module3` | `algebra1/module3-*` | 359 |
-+| **13b** | Algebra 1, the rest: `algebra1-dol1`, `-dol3`, `-dol5`, `-module2-topic2`, `-module4`, and the two Algebra 1 files of `thanksgiving-packet` | `algebra1/` all other names | 437 |
-+| **13c** | Algebra 2, polynomials and radicals, both levels: `algebra2-polynomials-radicals`, `…-honors`, `algebra2-honors-radicals` | `algebra2/` | 386 |
-+| **13d** | Algebra 2 Honors, functions and systems: `algebra2-honors-module1`, `-dol2`, and the Algebra 2 file of `thanksgiving-packet` | `algebra2-honors/` | 249 |
-+
-+Many are Honors copies or repeats, so there are fewer plans to write than questions: 1,200 different prompts, and one plan often covers several.
-+
-+## 8. What is not built yet
-+
-+**A student cannot see a plan yet.** The player must be told to look for one, and to load only the lesson's own file when a question opens, so that nothing joins the first load. The first lane builds that as a separate patch, behind the same switch. How the pictures look on a Chromebook and a phone is checked then.
-diff --git a/docs/plans/switch-ledger/notes/moving-examples-plans.md b/docs/plans/switch-ledger/notes/moving-examples-plans.md
-new file mode 100644
-index 0000000000..cfa9dbc72a
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/moving-examples-plans.md
-@@ -0,0 +1,8 @@
-+# Moving examples: the plan form and the plan files
-+
-+Every hunk is box b. The switch is `MOVING_EXPLANATIONS`, off as shipped.
-+
-+- `movingExamples/planForm.js` turns a written plan into the example the player plays.
-+- `movingExamples/<course>/<unit>.js` are plans: data only, one file for each lesson and its Honors copy.
-+- Nothing in the app imports either yet, so they are in no build, whatever the switch says. The patch that wires them in keeps them behind the switch.
-+- How a plan is written and checked: `docs/plans/2026-12-30-moving-examples-writers-guide.md`.
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
 new file mode 100644
 index 0000000000..b6814383d1
@@ -827,36 +898,13 @@ index 0000000000..b6814383d1
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 new file mode 100644
-index 0000000000..55cfcca7b8
+index 0000000000..891a277f13
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c7233eca63af626b","at":"+1,164 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +import { evaluate } from 'mathjs';"}
++{"key":"a250b70bf3901583","at":"+1,189 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +import { evaluate } from 'mathjs';"}
 +]
--- 
-2.43.0
-
-
-From 86e5e48a47f00c64cb21fd15cd9c496150fe6d07 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 15:47:52 +0000
-Subject: [PATCH 3/3] The checker's script starts with the scripts' guard
-
-Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
----
- scripts/check-moving-examples.mjs | 1 +
- 1 file changed, 1 insertion(+)
-
-diff --git a/scripts/check-moving-examples.mjs b/scripts/check-moving-examples.mjs
-index 0a3e8f4ce2..997bff2918 100644
---- a/scripts/check-moving-examples.mjs
-+++ b/scripts/check-moving-examples.mjs
-@@ -1,3 +1,4 @@
-+import './lib/operatorLoadGuard.mjs';
- /*
-  * CHECK A FILE OF MOVING EXAMPLES. Reads files only; writes nothing, asks no network.
-  *
 -- 
 2.43.0
 

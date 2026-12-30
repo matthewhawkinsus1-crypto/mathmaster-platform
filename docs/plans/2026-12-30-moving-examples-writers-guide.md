@@ -9,7 +9,7 @@ A **plan** is plain data: one problem like the student's, with other numbers, an
 
 - **One file for each lesson,** with its Honors copy in the same file: `src/platform/supports/workedExample/movingExamples/<course>/<unit>.js`. The split in section 7 says who writes which. No two lanes write one file.
 - **Touch nothing else.** Not `movingPlan.js`, `movingStage.js`, `MovingBoard.jsx`, the form (`planForm.js`), or the checker. If the form cannot say what you need, tell track 13's first lane.
-- **One plan may cover many questions,** when the same steps answer them. Do not stretch it: a student must see their own kind of problem.
+- **One plan may cover many questions, and a question may have more than one plan** (section 5). A plan covers many questions when the same steps answer them. Do not stretch it: a student must see their own kind of problem.
 
 ## 2. A plan, whole
 
@@ -66,7 +66,8 @@ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions:
 
 ## 5. Numbers, and keeping the answer safe
 
-1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself. Where each student has their own numbers, it tries 30 made-up students' versions.
+1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself.
+   - **Where each student has their own numbers, write two or three plans that cover the same question,** with numbers far apart. No one example is safe for every student. The player shows the first one that is safe for that student, and none if there is none. The program tries 30 made-up students and says how many have no safe example.
 2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
 3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
 4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move.
@@ -79,7 +80,7 @@ Track 14 is finding which questions have the same numbers for every student. We 
 - `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1` lists every fault, and what is not covered yet. It writes nothing.
 - `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --problems` prints **only the problems** and the questions each covers. **The auditor starts here, and solves each by hand.**
 - `… --working` then prints each step, and marks every line that only a person can check. The auditor compares.
-- `tests/platform/movingExamplesPlans.test.mjs` runs the same checks on every plan file it finds. You add no test. The three ways it must fail (a false step, a wrong answer, the student's answer shown) are already proved red.
+- `tests/platform/movingExamplesPlans.test.mjs` runs the same checks on every plan file it finds. You add no test. It is proved to fail on a false step, a wrong answer, and a student's answer shown.
 - **The switch ledger:** `node scripts/switch-ledger.mjs --base <your base> --write-pending` makes one record for each new plan file. Its box is `b`, and its note is `notes/moving-examples-plans.md`.
 - **Send one lesson at a time:** one patch, its sha256, its tree, how many questions it covers, and which it leaves out and why.
 
