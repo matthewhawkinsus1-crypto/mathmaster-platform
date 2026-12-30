@@ -118,7 +118,7 @@ The lanes lead's rule: the repository's own `switch-ledger.mjs`, in one step fro
 
 A comparison of my own, with hints and versions left out, finds each bank equal to its base, and every changed family one version up. The SAT hints themselves have their own auditor; only the ledger was proved here.
 
-## Algebra I, second cut: NOT YET, the suite is owed. By reading, TAKE
+## Algebra I, second cut: TAKE
 
 Asked by the lanes lead, because that course's auditor could not be started. `bc56231b8c16` and `299b1f388243` on `claude/lane-t15-hints`, base `ad2e1ba374aa`; trees rebuilt here: `d76c2e9a4910`, `a03d0ee31f2b`.
 
@@ -129,7 +129,9 @@ The first audit's four changes:
 3. **The fallback hint has its direct check again.** With that fallback taken away it goes red.
 4. **`rebuild.mjs`:** see the next section.
 
-Running here: the test files (168 and more) that read the bank, the drafts or the lesson. The whole suite is the lane's, in work.
+**The whole suite, run and reported by the lane on this cut with the files rebuilt:** 25,572 tests, 25,570 passed, 0 failed, 2 skipped. The release it names, `course-path-v2-b3b1a7830fef5de7`, is the one I built. The two skipped tests are the grade ones that need an emulator, not this cut's. I did not run the whole suite on this cut myself; the test files that read its bank, drafts and lesson are still running here, with no failure so far.
+
+**Not run by me:** the build, first load, the browser jobs and the emulator suites. The lane has the first three in work, and they are owed for READY.
 
 ## The distribution question, `e5579611d9c7`: TAKE as content, OWNER-GATED
 
