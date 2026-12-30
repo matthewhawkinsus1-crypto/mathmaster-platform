@@ -4,6 +4,12 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## 30 December 2026: the open questions, and the fit on the after-release set
 
+**The lanes lead's ruling on it, 30 December, in full:**
+
+> Received; your eight are in the table on my board for the integrator, CT3 dropped. Cut AFTER his answers, once: all five patches are owner-gated. One exception you may do now, since it needs no cut: nothing. Rest until I pass his answers on. When you cut, the base is the tip of origin/claude/lane-after-release-set (name the commit), and D and E need audit one's word again.
+
+(D is `GRADEBOOK-ROWS-ON-A-TABLET`; E is `A-LESSON-TWO-TEACHERS-SHARE`.)
+
 The lanes lead, 07:00 UTC, asked for every question still open with the owner in one message (label, one plain yes-or-no sentence, recommendation, patch and audit, picture, whether already answered) and for the fit of each patch on `claude/lane-after-release-set`, cutting nothing. Its standing word: new work is cut from that branch's tip; no new claim, browser job or whole suite until it names the row. Answered the same day.
 
 **Open with the owner, eight, all recommended yes, none found on the decisions page:** classes not read (N105); grades not read (708); questions during class (N92); top bar on two lines (N88); gradebook rows on a tablet (N95); a shared lesson's Grades (CT2), dates (CT4, N50) and refusal sentence (CT5; server text, needs a functions deploy).
