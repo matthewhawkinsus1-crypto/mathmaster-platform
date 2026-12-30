@@ -2,7 +2,7 @@
 
 ## Fourth cut: TAKE (30 December 2026)
 
-`01-READINESS-COUNTS-FOURTH-CUT.patch`, sha256 `f2cd1acd2c07`, on `claude/lane-t17-shared-graders`. From the file on `ad2e1ba374aa`: tree `57c2cb29a0aa`, the lane's. No change is owed. **Owed before READY: the whole unit suite and `tests/tools` on that tree.** The lane runs them next.
+`01-READINESS-COUNTS-FOURTH-CUT.patch`, sha256 `f2cd1acd2c07`, on `claude/lane-t17-shared-graders`. From the file on `ad2e1ba374aa`: tree `57c2cb29a0aa`, the lane's. No change is owed. **READY.** The lane's counts on that tree, by its own run: `tests/platform` 25,571, of which 25,569 pass, 0 fail and 2 are skipped, as on the base; `tests/tools` 2,165 of 2,165. The base has 25,565 and the patch adds six tests, none skipped and none removed, so the count is right. Not run: CI's `real-rules-browser` job, the other emulator suites, and CI's release checks, audits and builds.
 
 - All three changes asked of the third cut (below) are made, and nothing else moved in the tools.
 - The same 463 commands: private words on the screen in 2 cases, where the third cut had 66. Both are a warning I made Node print by hand, which no library here is known to do. After all failed reads, first writes and undos, every record was as before.
