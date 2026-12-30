@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 03:39 UTC. Rows 46 and 36 on main `7ee7fe4b1ead` (#1034, R5, merged): no file changed, ledger 0 in one step, no file shared with R5.** `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc` alone: tree `83583823e003`. `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` alone: `d29692b6f585`. Both, 46 then 36: `5a05f8258c74cfe907b1660657c0e0b0bb4b3f1c`.
+  - Own and near tests on both together, once, the tests R5 changed added: 8,375 in 709 files, 8,373 pass, 0 fail, 2 skipped (`retroactiveAccommodationEmulator.test.mjs`, which needs an emulator).
+  - On main `98d633ee78cd` (#1033), just before: the same, both together `28773acd90b6c29cd7d40c7efc03e2ca9c674882`; 7,455 tests in 640 files, 7,453 pass, 0 fail, the same 2 skipped. The server's packages were installed fresh from its new lockfile, and the run above uses them too.
+  - The whole suite, the emulator suites and the browser jobs were last run on main `e621c17f0d0d`; they wait for the rows' turn.
 - **2026-12-29 19:23 UTC. Rows 46 and 36 on main `9c66336b559e` (#1031, R6, merged): no file changed, ledger 0 in one step.** `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc` alone: tree `6d21432fdf17`. `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` alone: `5b19152ff823`. Both, 46 then 36: `3e27dcce9ea92f4c63670577db49859693768b64`.
   - **Neither patch touches a file R6 changed.** No server file R6 changed names the blank rule row 46 changes.
   - Own and near tests on both together, once, the tests R6 changed added: 7,451 in 638 files, 7,449 pass, 0 fail, 2 skipped. The two need an emulator (`retroactiveAccommodationEmulator.test.mjs`), which waits. The whole suite, the emulator suites and the browser jobs were last run on main `e621c17f0d0d`.
