@@ -1,4 +1,5 @@
 [
+{"key":"197a793e15619981","at":"+1653,7","box":"d","what":"after a move the board refuses, its placements are taken back off the sides: no side is left marked as placed and the line under the box no longer reads 'null side still needed' (a fix; notes/board-after-a-refused-move.md)"},
 {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 {"key":"272eba42a95317b7","at":"+563,3","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
 {"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},

@@ -1,0 +1,5 @@
+[
+{"key":"066956eed0213524","at":"+52,31","box":"d","what":"simplify gives up on an expression that never settles (after 200 passes, or once its text has grown past twice its length and two hundred letters), and the callers refuse it as text they cannot read; one that settles gets the same answer as before (a fix; notes/simplify-gives-up.md)"},
+{"key":"2f2ec075f97d6946","at":"+440,2","box":"d","what":"simplify gives up on an expression that never settles (after 200 passes, or once its text has grown past twice its length and two hundred letters), and the callers refuse it as text they cannot read; one that settles gets the same answer as before (a fix; notes/simplify-gives-up.md)"},
+{"key":"ddbdb75706528a67","at":"+436,3","box":"d","what":"simplify gives up on an expression that never settles (after 200 passes, or once its text has grown past twice its length and two hundred letters), and the callers refuse it as text they cannot read; one that settles gets the same answer as before (a fix; notes/simplify-gives-up.md)"}
+]

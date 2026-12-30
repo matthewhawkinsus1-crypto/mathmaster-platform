@@ -164,7 +164,7 @@ export async function newSchoolPage(browser, options = {}) {
     const answer = (await response.text().catch(() => '(not readable)')).replace(/\s+/g, ' ').slice(0, 400);
     console.log(`     a save was answered 409: ${commitWrites(body)?.join(', ') || body.slice(0, 200)}; ${Math.round(responseStart - requestStart)} ms, on ${connectStart < 0 ? 'a connection already open' : 'a new connection'}; ${answer}`);
   });
-  page.realRules = seen;
+  page.realRules = Object.assign(seen, { settled: judged.settled });
   return { context, page };
 }
 
