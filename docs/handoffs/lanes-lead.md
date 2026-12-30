@@ -160,6 +160,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:28 UTC: FOUND WHILE LOOKING AT THE HINTS: in My Math Path a question answered in a tool never shows its hint; owner question H8
+
+From track 15's Algebra II lane, seen on the sealed rig, proved, on the final tree `6e2f0f974fa9` with the release files rebuilt; bank published on the emulators with the app's own refresh (1,178 accepted, 0 refused, all 240 Algebra II families with the new hints); made-up students, two misses each, at 1366 x 768 and 390 x 844.
+
+- One of the twelve (a typed answer): the new hint word for word at both widths, nothing cut off. One found by reading: the same. No hint after a first miss; no page error in any of the six runs.
+- A graph question: the server SENDS the new hint word for word after the second miss, but the screen never shows it, at either width.
+- **The fault, in screen code the hint patches do not touch, and older than them:** in My Math Path, a question answered in a tool (graph, table lab, system workspace) never shows its hint; only the typed-answer screen draws it. It covers 130 course families: 35 in Algebra II, 66 in Algebra I, 29 in grades 6 to 8. Of the 143 Algebra II families these patches change, 25 are among them (1 of the twelve). Those hints are correct but no student sees them there until the screen is mended; the same holds for the Algebra I hints.
+- Ruling: the Algebra II hint patches may still go READY (after the auditor's TAKE), each row stating this plainly: 118 of the 143 changed families can show their hint now. The mend is a separate small patch, owner-gated, behind a switch, ordered from this lane once it has told me which files it touches. **For the integrator:** it may touch the question screen's shared files; I will name them before anything is cut.
+- Not run for the hint patches, by my ruling and named on the lane's page: the planner's browser jobs (full-platform-suite's, accessibility-certification, answer-acceptance-audit, interactive-capability-certification, live-challenge-option-b, student-pass3-emulator-journeys, student-runtime-browser-gates, student-teacher-journeys, theme-certification) and the other emulator suites; reason: the patches change words in the bank and one lesson file, no screen code. Ledger 0 also with the trusted helper `492bff62d9db`.
+
+**H8 (owner).** A graph or other tool question in My Math Path never shows its hint after a second miss; may a lane mend that screen so those students get the hint the others get? Recommendation: yes.
+
 ## 30 December 2026, 17:27 UTC: track 11: the offline message patch cut, OWNER-GATED, NOT APPLIED; owner question OFF-1; the three on the newer base
 
 `slice-patches/track-11-first-load/` on `claude/track-lightweight` at `40deab4af`. NOT READY (suites running, about five hours in all; no audit yet; CI's browser jobs not run on any).
