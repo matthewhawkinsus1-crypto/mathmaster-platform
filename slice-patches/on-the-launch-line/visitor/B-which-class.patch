@@ -1,0 +1,170 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
+index d8d76d158..8a34faf1d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"20db1b8f5d1acda8","at":"+1,29 (added)","box":"a","what":"The new view only: with no classes in hand it says to reload, then ask, not that none exist"}
++{"key":"0528fa500684c4d8","at":"+17,11","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: with no class chosen, a card says what the page is for and asks \"Which class?\"; the class buttons are the same"},
++{"key":"117987d8b5ff54ad","at":"+6","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: with no class chosen, a card says what the page is for and asks \"Which class?\"; the class buttons are the same"},
++{"key":"20db1b8f5d1acda8","at":"+1,29 (added)","box":"a","what":"The new view only: with no classes in hand it says to reload, then ask, not that none exist"},
++{"key":"72ca9ef1515a74a6","at":"+14,2","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: with no class chosen, a card says what the page is for and asks \"Which class?\"; the class buttons are the same"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
+index 985cbb27c..3e2779bc4 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"120db0baaeae57fc","at":"+182","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: says what Attendance shows once a class is chosen"},
+ {"key":"2139162f372edaa6","at":"+1,252 (added)","box":"a","what":"The new view only: Attendance offers the classes on the page"},
+ {"key":"762aa5a850fae791","at":"+193","box":"d","what":"a fix: a day after today, typed or given by an iPhone's picker past the box's own limit, shows no students to mark and says the day has not come. Today and past days are as before"},
+ {"key":"b5314661eb436767","at":"+70","box":"d","what":"a fix: a day after today, typed or given by an iPhone's picker past the box's own limit, shows no students to mark and says the day has not come. Today and past days are as before"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+index 16d4fb9eb..6454e9a61 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"3da7bf12bd95e508","at":"+89","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"610b07cd6ebbe54e","at":"+18,2","box":"a","what":"The new view only: Class grid offers the classes on the page"},
+ {"key":"9dfe08d160d4bedc","at":"+63","box":"a","what":"The new view only: Class grid offers the classes on the page"},
++{"key":"a61be2d7580543a1","at":"+66","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: says what the grid shows once a class is chosen"},
+ {"key":"b0c883a944b68b0b","at":"+25","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"c9c3533a2e1328e6","at":"+49","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"da3e0c83e3909160","at":"+86","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
+index f2a9d2f4d..dc547d579 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
+@@ -3,5 +3,6 @@
+ {"key":"3bf7aa316e0c9c60","at":"+42","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
+ {"key":"62c727d54d114bdc","at":"+219","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"788a12b92ee9061d","at":"+189","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
+-{"key":"d0ad5d80338acc2b","at":"+185,0","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"}
++{"key":"d0ad5d80338acc2b","at":"+185,0","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
++{"key":"f7e64bcf6632dd4f","at":"+189","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: says what the page is for once a class is chosen"}
+ ]
+diff --git a/src/components/teacher/next/ChooseClass.jsx b/src/components/teacher/next/ChooseClass.jsx
+index 96336fa92..a84af8d2c 100644
+--- a/src/components/teacher/next/ChooseClass.jsx
++++ b/src/components/teacher/next/ChooseClass.jsx
+@@ -3,7 +3,7 @@
+  * Class grid and Attendance opened blank, with a sentence sending them to the
+  * top bar, while Points & passes had the class buttons on the page).
+  *
+- * The teacher's classes as buttons, in the top bar's order. Pressing one
++ * A card that says what the page is for, and the teacher's classes as buttons, in the top bar's order. Pressing one
+  * chooses it in the top bar too, so there is one chosen class.
+  */
+ import { classChoice, orderClassesForChooser } from '../../../platform/teacher/nextView/teacherPlaces.js';
+@@ -11,19 +11,19 @@ import { classChoice, orderClassesForChooser } from '../../../platform/teacher/n
+ export default function ChooseClass({ classes = [], onSelectClass, children }) {
+   const ordered = orderClassesForChooser(classes);
+   const all = [...ordered.classes, ...ordered.testClasses];
++  // A read of the classes that failed arrives as none, so this does not say that none exist.
++  if (!all.length) return <p className="tn-empty">No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.</p>;
+   return (
+-    <>
+-      {/* A read of the classes that failed arrives as none, so this does not say that none exist. */}
+-      <p className="tn-empty">{all.length ? children : 'No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.'}</p>
+-      {all.length > 0 && (
+-        <div className="tw-row" role="group" aria-label="Choose a class">
+-          {all.map((entry) => (
+-            <button key={entry.classId} type="button" className="tw-chip" onClick={() => onSelectClass(classChoice(entry))}>
+-              {entry.name || entry.period}
+-            </button>
+-          ))}
+-        </div>
+-      )}
+-    </>
++    <section className="tn-first" aria-labelledby="tn-choose-class">
++      <h3 id="tn-choose-class" className="tw-card__title">Which class?</h3>
++      <p className="tw-muted tw-small">{children}</p>
++      <div className="tw-row" role="group" aria-label="Choose a class">
++        {all.map((entry) => (
++          <button key={entry.classId} type="button" className="tw-chip" onClick={() => onSelectClass(classChoice(entry))}>
++            {entry.name || entry.period}
++          </button>
++        ))}
++      </div>
++    </section>
+   );
+ }
+diff --git a/src/components/teacher/next/ClassAttendance.jsx b/src/components/teacher/next/ClassAttendance.jsx
+index d02df7eff..83968b38e 100644
+--- a/src/components/teacher/next/ClassAttendance.jsx
++++ b/src/components/teacher/next/ClassAttendance.jsx
+@@ -179,7 +179,7 @@ export default function ClassAttendance({
+         </section>
+       )}
+ 
+-      {!classRecord ? <ChooseClass classes={classes} onSelectClass={nv.setActiveClass}>Choose a class to see its marks.</ChooseClass> : (
++      {!classRecord ? <ChooseClass classes={classes} onSelectClass={nv.setActiveClass}>Attendance is one class at a time: who was here, late or absent on any day, and each mark can be corrected. Choose a class to see its marks.</ChooseClass> : (
+         <section aria-labelledby="tn-att-day" className="tn-needs">
+           <div className="tn-att__day">
+             <h3 id="tn-att-day" className="tn-needs__title">{isToday ? 'Today, ' : ''}{dayWords(dateKey)}</h3>
+diff --git a/src/components/teacher/next/GradebookGrid.jsx b/src/components/teacher/next/GradebookGrid.jsx
+index f104a4d9d..01e802091 100644
+--- a/src/components/teacher/next/GradebookGrid.jsx
++++ b/src/components/teacher/next/GradebookGrid.jsx
+@@ -63,7 +63,7 @@ export default function GradebookGrid({
+     return (
+       <div className="tn-home">
+         <h2 className="tn-home__title">Class grid</h2>
+-        <ChooseClass classes={classes} onSelectClass={onSelectClass}>The grid shows one class. Choose a class.</ChooseClass>
++        <ChooseClass classes={classes} onSelectClass={onSelectClass}>The grid shows every grade in one class on one page. Choose a class to open it.</ChooseClass>
+       </div>
+     );
+   }
+diff --git a/src/components/teacher/next/PointsAndPasses.jsx b/src/components/teacher/next/PointsAndPasses.jsx
+index 4b7b62171..3eeb3534e 100644
+--- a/src/components/teacher/next/PointsAndPasses.jsx
++++ b/src/components/teacher/next/PointsAndPasses.jsx
+@@ -186,7 +186,7 @@ export default function PointsAndPasses({
+     return (
+       <div className="tn-home">
+         <h2 className="tn-home__title">Points &amp; passes</h2>
+-        <ChooseClass classes={classes} onSelectClass={onSelectClass}>Rewards and passes are set for one class. Choose a class.</ChooseClass>
++        <ChooseClass classes={classes} onSelectClass={onSelectClass}>Rewards and passes are set for one class at a time. Choose a class to see its requests and change its settings.</ChooseClass>
+       </div>
+     );
+   }
+diff --git a/tests/platform/newTeacherViewWhichClass.test.mjs b/tests/platform/newTeacherViewWhichClass.test.mjs
+new file mode 100644
+index 000000000..c819ceb03
+--- /dev/null
++++ b/tests/platform/newTeacherViewWhichClass.test.mjs
+@@ -0,0 +1,33 @@
++// A PAGE FOR ONE CLASS, WITH NO CLASS CHOSEN: it says what the page is for, asks "Which class?", and the teacher's
++// classes are buttons on the page (src/components/teacher/next/ChooseClass.jsx).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++
++const CLASSES = [{ classId: 'c5', name: 'Algebra I, fifth', period: 'Period 5' }, { classId: 'c3', name: 'Algebra II, third', period: 'Period 3' }, { classId: 'old', name: 'Last year', period: 'Period 1', status: 'archived' }];
++
++test('the card names what the page is for and offers each class, once, in the top bar\'s order; with none it says so', async (t) => {
++  const loader = await startAppModuleLoader({ components: 'react' });
++  t.after(() => loader.close());
++  const { default: ChooseClass } = await loader.ssrLoadModule('/src/components/teacher/next/ChooseClass.jsx');
++  const draw = (classes) => renderToStaticMarkup(createElement(ChooseClass, { classes, onSelectClass: () => {} }, 'What this page is for.'));
++  const card = draw(CLASSES);
++  const labelled = /<section[^>]*aria-labelledby="([^"]+)"/.exec(card);
++  assert.ok(labelled, 'one card, with a name');
++  assert.match(card, new RegExp(`<h3 id="${labelled[1]}"[^>]*>Which class\\?</h3><p[^>]*>What this page is for\\.</p>`));
++  assert.deepEqual([...card.matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map((match) => match[1]), ['Algebra II, third', 'Algebra I, fifth']);
++  const none = draw([]);
++  assert.match(none, /No classes to show/);
++  assert.doesNotMatch(none, /<button|Which class|What this page is for/);
++});
++
++test('Class grid and Points & passes say why they need a class', async (t) => {
++  const loader = await startAppModuleLoader({ components: 'react' });
++  t.after(() => loader.close());
++  const [{ default: GradebookGrid }, { default: PointsAndPasses }] = await Promise.all(['GradebookGrid', 'PointsAndPasses'].map((name) => loader.ssrLoadModule(`/src/components/teacher/next/${name}.jsx`)));
++  const draw = (Screen, props) => renderToStaticMarkup(createElement(Screen, { classes: CLASSES, students: [], assignments: [], onSelectClass: () => {}, ...props }));
++  assert.match(draw(GradebookGrid, { classId: null }), /every grade in one class on one page\. Choose a class to open it\./);
++  assert.match(draw(PointsAndPasses, { activeClassId: null, parts: {} }), /set for one class at a time\. Choose a class to see its requests and change its settings\./);
++});

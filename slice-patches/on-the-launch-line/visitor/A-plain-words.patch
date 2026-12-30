@@ -1,0 +1,391 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 3a14a8157..1441c5c6e 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -229,3 +229,14 @@ or Google Classroom (two): the Practice Pass limit, two in Student Access, Math
+ Tools Lab and the path simulator. They now say the same with no name, in both
+ views, so no district check is needed. The walk of a district with every
+ feature off keeps no list of exceptions any more.
++
++## The visitor's walk, 30 December (four patches)
++
++What a visiting coordinator or teacher meets first in the new view: program
++words, pages that did not say what they are for until a class is chosen, four
++TEAMS tabs of cards that all said "not linked", and an Administration in the
++old look. All (a), asked as Q739, none given yet. The classic view is the same
++in every one: the words are chosen by `html[data-teacher-view]` as the screens
++already did, and every new style rule sits under it. The Pre-production reset
++is not touched: the live school does not offer it
++(`src/platform/runtime/liveProject.js`).
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 0a43d3739..9029a791e 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+-{"key":"1040d1f709b38b91","at":"+342","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the Texas standards page names the state test and the labels, not STAAR"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+@@ -33,6 +32,7 @@
+ {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"e576073e163a8f83","at":"+372","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Mastery's first line in plain words, in the new view only; the classic line is as it was. Joined with Q353 (the owner's yes, 24 December 2026): the Texas standards page names the state test and the labels, not STAAR"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+diff --git a/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json b/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json
+new file mode 100644
+index 000000000..5776a3fda
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"46b52a926f82885a","at":"+58","box":"a","what":"NEEDS THE OWNER'S YES (Q739). What the AI check does in plain words, in the new view only; the check is the same"},
++{"key":"bea449151e965320","at":"+63","box":"a","what":"NEEDS THE OWNER'S YES (Q739). What the AI check does in plain words, in the new view only; the check is the same"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+index 687fbbb34..3f30d0751 100644
+--- a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+@@ -1,5 +1,9 @@
+ [
+ {"key":"39e231c7309aaa2c","at":"+59,6","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"427235891fb5d783","at":"+84","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Readiness and its groups explained in plain words, in the new view only; no number changes"},
++{"key":"705072b3f99e1bc6","at":"+80","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Readiness and its groups explained in plain words, in the new view only; no number changes"},
+ {"key":"b0b99f2f2dfd385f","at":"+71,2","box":"a","what":"Polish groups 1 to 4, joined with the lines the queue changed; the words and looks are each group's own (approved 23 December 2026)"},
++{"key":"b503105e66e732cb","at":"+59,4","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Readiness and its groups explained in plain words, in the new view only; no number changes"},
++{"key":"dff3fc9957673f67","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Readiness and its groups explained in plain words, in the new view only; no number changes"},
+ {"key":"e3248c526a0fbd84","at":"+66","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+new file mode 100644
+index 000000000..9d600c8fc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"100697ace5744b03","at":"+10","box":"a","what":"NEEDS THE OWNER'S YES (Q739). What Honors means in plain words, in the new view only; the classic line is as it was"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index 37e9aa380..c71686297 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -1,9 +1,13 @@
+ [
+ {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"254810a022b79ed9","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
++{"key":"5ef165c098eaef23","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"e386619d1b042ebe","at":"+146","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
++{"key":"e386619d1b042ebe#2","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"e6df69f9bb762020","at":"+139","box":"a","what":"Q503, new teacher view only (classic is unchanged): Contact's buttons do not repeat the Failure notices tab; notes/new-view-names-and-buttons.md"},
+ {"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 3c63b96be..26385a0ed 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -8,6 +8,7 @@
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
++{"key":"85c6843927d187cb","at":"+455,4","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: Math Tools has one title, the bench's own"},
+ {"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
+ {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+index f3fff6ce8..3b2f46af7 100644
+--- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+@@ -1,8 +1,13 @@
+ [
++{"key":"02a709a2d3e6888c","at":"+119,2","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: one title and one line instead of two titles and a blue banner; the classic page is as it was"},
+ {"key":"06ac7539cf79e884","at":"+151","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
+ {"key":"0b0ef9e55a155f21","at":"+139,2","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
++{"key":"396e2a2533e43fe1","at":"+129","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: one title and one line instead of two titles and a blue banner; the classic page is as it was"},
+ {"key":"5156fe1925711dd5","at":"+136","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
+ {"key":"65a7558c5396a776","at":"+109,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceLabSample() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"7a9493dec31819d8","at":"+135","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: one title and one line instead of two titles and a blue banner; the classic page is as it was"},
++{"key":"86058f0f06310910","at":"+126","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: one title and one line instead of two titles and a blue banner; the classic page is as it was"},
+ {"key":"afea4b4ef2df0c12","at":"+112,4","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
++{"key":"cb53340c3b81582b","at":"+138","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: one title and one line instead of two titles and a blue banner; the classic page is as it was"},
+ {"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 68aeadfaa..7ad03d8c9 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -369,7 +369,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+         <div>
+           <h2 style={{ margin: 0 }}><span className="mm-classic-only">Texas Math TEKS & </span>Mastery</h2>
+           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
+-            Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official state test scores.
++            {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'What each student has shown on each TEKS, and how hard the questions were. These are estimates, not state test scores.' : 'Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official state test scores.'}
+           </p>
+           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
+             Only questions a student answered count here. A grade also counts a question left blank as 0.
+diff --git a/src/components/admin/AssignmentAiHealth.jsx b/src/components/admin/AssignmentAiHealth.jsx
+index a895385bb..11f4bac34 100644
+--- a/src/components/admin/AssignmentAiHealth.jsx
++++ b/src/components/admin/AssignmentAiHealth.jsx
+@@ -55,10 +55,12 @@ export default function AssignmentAiHealth() {
+     <section style={panel}>
+       <h2 style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))' }}>Assignment AI health</h2>
+       <p style={{ margin: '6px 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))', lineHeight: 1.5 }}>
++        {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Sends one very small test request to the AI service and says what came back. No lesson and no student information is sent.' : <>
+         Makes one very small real request to the AI provider and reports exactly what came back.
+         It proves the server credential, the model entitlement, the billing quota and the network
+         path in a single check, so &ldquo;the AI is not working&rdquo; resolves to one specific cause.
+         No assignment content and no student information is sent.
++        </>}
+       </p>
+ 
+       <button
+diff --git a/src/components/analytics/TeacherAnalyticsDashboard.jsx b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+index 49991d67e..fa5d2c6ae 100644
+--- a/src/components/analytics/TeacherAnalyticsDashboard.jsx
++++ b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+@@ -56,6 +56,10 @@ export const TeacherAnalyticsDashboard = ({
+     [profiles],
+   );
+ 
++  // The new teacher view says the note under the cards in a teacher's words; the classic view keeps its own.
++  const inNewView = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new';
++  const shown = inNewView ? { ...analytics, collegeReadiness: { ...analytics.collegeReadiness, note: "These count only students who have done enough work in each area. They are MathMaster's estimates, not official scores." } } : analytics;
++
+   // Each student's course is on their learning profile. Nobody's known yet: as before.
+   const courses = students.map((student) => learningProfilesByStudentId[student.id]?.courseId).filter(Boolean);
+   // A class in another course that has done Algebra I work keeps the table: its numbers are real.
+@@ -69,13 +73,15 @@ export const TeacherAnalyticsDashboard = ({
+ 
+   return (
+     <div style={{ textAlign: 'left' }}>
+-      <DistrictAnalyticsView analytics={analytics} title={typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Readiness' : 'Class analytics & readiness'} algebraOne={algebraOne} />
++      <DistrictAnalyticsView analytics={shown} title={inNewView ? 'Readiness' : 'Class analytics & readiness'} algebraOne={algebraOne} />
+ 
+       <h2 style={{ marginTop: 30, marginBottom: 4 }}>Suggested instructional groups</h2>
+       <p style={{ color: 'var(--mm-text-muted)', marginTop: 0, maxWidth: '70ch' }}>
++        {inNewView ? 'Worked out again from students\' work each time you open this page. No group is saved on a student. Each name shows the reason.' : <>
+         Recomputed from current evidence every time this screen opens. Nothing here is stored on a student,
+         so no group follows anyone into next week or next year. Every placement shows the reason behind it —
+         change the instruction and the groups change with it.
++        </>}
+       </p>
+ 
+       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 14 }}>
+diff --git a/src/components/teacher/ClassCourseSettings.jsx b/src/components/teacher/ClassCourseSettings.jsx
+index 49d3db70d..d368c9727 100644
+--- a/src/components/teacher/ClassCourseSettings.jsx
++++ b/src/components/teacher/ClassCourseSettings.jsx
+@@ -7,7 +7,7 @@ export default function ClassCourseSettings({ classPeriods = [], courseProfiles
+         <div>
+           <h3 style={{ margin: 0 }}>Course & rigor by class</h3>
+           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', maxWidth: 760, lineHeight: 1.5 }}>
+-            Honors is a class-level promise of rigor. Advanced readiness remains evidence-driven for each student and does not change course placement.
++            {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Honors is set for the whole class. A student who is ready for harder work gets it in either level, and stays in the same course.' : 'Honors is a class-level promise of rigor. Advanced readiness remains evidence-driven for each student and does not change course placement.'}
+           </p>
+         </div>
+         <button type="button" onClick={onSave} disabled={saving} style={{ padding: '9px 14px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 900, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : 'Save Course Settings'}</button>
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index 92cc7d32c..39b02243f 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -28,6 +28,9 @@ const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', bord
+ const field = { display: 'block', marginBottom: 12, fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' };
+ const box = { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontFamily: 'inherit', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 400 };
+ 
++// In the new teacher view this is a part of Families, under that page's own title; the classic view keeps the screen's name.
++const centerTitle = () => (typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Contacts and messages' : 'Parent Contact Center');
++
+ export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, teamsNoticeApi = null, familyOutreachApi = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
+   const [view, setView] = useState('contacts');
+   const [studentId, setStudentId] = useState('');
+@@ -140,7 +143,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+   </div>;
+   if (view === 'message') {
+     return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+-      <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
++      <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>{centerTitle()}</h2>
+       {viewTabs}
+       {/* Keyed by the student it was opened for, so a new "Message this family" starts fresh. */}
+       <Suspense fallback={<p>Loading…</p>}><FamilyMessageCreator key={sourceAction?.intent === 'message' ? String(sourceAction.studentId) : 'pick'} classes={classes} students={students} api={familyOutreachApi} initialStudentIds={sourceAction?.intent === 'message' ? [String(sourceAction.studentId)] : null} /></Suspense>
+@@ -148,14 +151,14 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+   }
+   if (view === 'failureNotices' && districtScreenOn('teacher.parentContacts.failureNotices')) {
+     return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+-      <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
++      <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>{centerTitle()}</h2>
+       {viewTabs}
+       <Suspense fallback={<p>Loading…</p>}><TeamsFailureNotices classes={classes} contacts={contacts} nowValue={nowValue} api={teamsNoticeApi} /></Suspense>
+     </section>;
+   }
+ 
+   return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+-    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><div><h2 id="contact-center-heading" style={{ margin: 0 }}>Parent Contact Center</h2><p style={{ color: 'var(--mm-text-muted)' }}>All classes · records stay connected by canonical student ID.</p></div><button type="button" style={button} onClick={exportAll}>Export all contact history (CSV)</button></div>
++    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><div><h2 id="contact-center-heading" style={{ margin: 0 }}>{centerTitle()}</h2><p style={{ color: 'var(--mm-text-muted)' }}>All classes · records stay connected by canonical student ID.</p></div><button type="button" style={button} onClick={exportAll}>Export all contact history (CSV)</button></div>
+     {viewTabs}
+     {returnCheckIns.length > 0 && <aside style={{ padding: 12, marginBottom: 16, borderRadius: 9, background: 'var(--mm-warning-bg)' }}><strong>Return-from-absence follow-up</strong><div>{returnCheckIns.map((item) => `${nameLabel(item.studentId, item.studentName)} (${item.classPeriod})`).join(', ')}</div></aside>}
+     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 18 }}>
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 3564c221c..5bcacfccb 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -452,6 +452,10 @@ html[data-teacher-view='new'] .mm-classic-only { display: none !important; }
+ /* The Gradebook and Schedule: this view's title, then the classic screen without its own (the first thing in it). */
+ .tn-tab-title { margin-top: 0; }
+ .tn-tab-title ~ div > h2:first-child { display: none; }
++/* Math Tools: the bench says its own title and line in this view (dev/MathToolsLab.jsx); the workspace's, just above it, are the classic view's. */
++html[data-teacher-view='new'] h2:has(~ .mm-tools-bench),
++html[data-teacher-view='new'] p:has(~ .mm-tools-bench) { display: none; }
++html[data-teacher-view='new'] .mm-tools-bench { text-align: left; }
+ html[data-teacher-view='new'] .mm-dashboard-content .mm-search__icon,
+ html[data-teacher-view='new'] .mm-dashboard-content .mm-empty__icon { display: none; }
+ html[data-teacher-view='new'] .mm-beside { font-size: calc(12 * var(--mm-px)); font-weight: 400; color: var(--mm-text-muted); }
+diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
+index abcc8a279..5a0e6250d 100644
+--- a/src/dev/MathToolsLab.jsx
++++ b/src/dev/MathToolsLab.jsx
+@@ -116,25 +116,26 @@ export default function MathToolsLab() {
+   // The new teacher view opens on the list: the first tool opens itself full screen, over the menu, before
+   // anyone asked for one (first-hour review, row 40). The classic view opens on it, as always.
+   const [picked, setPicked] = useState(false);
+-  const chosen = picked || typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new';
++  const inNewView = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new';
++  const chosen = picked || !inNewView;
+   const [eventLog, setEventLog] = useState([]);
+   const definition = getToolDefinition(toolId);
+   const Tool = definition.component;
+   const onAction = (type, payload) => setEventLog((log) => [{ type, payload, at:new Date().toLocaleTimeString() }, ...log].slice(0, 8));
+ 
+-  return <div style={{ minHeight:'100vh', background:'var(--mm-primary-subtle)', color:'var(--mm-text-strong)', fontFamily:'Inter, ui-sans-serif, system-ui, sans-serif' }}>
++  return <div className="mm-tools-bench" style={{ minHeight:'100vh', background: inNewView ? 'transparent' : 'var(--mm-primary-subtle)', color:'var(--mm-text-strong)', fontFamily:'Inter, ui-sans-serif, system-ui, sans-serif' }}>
+     {/* White text on this gradient has to stay opaque: dimmed to 85-90% it measured 4.1-4.4:1 against the lighter end,
+         and the pill is darkened, not lightened, for the same reason (TT27). */}
+-    <header style={{ background:'linear-gradient(135deg,#174ea6,#2468e5)', color:'#fff', padding:'24px 28px' }}>
++    {inNewView ? <><h2 style={{ margin: 0 }}>Math Tools</h2><p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)' }}>Try any tool the way a student sees it. Nothing here is graded or saved. Students never see the worked answers shown here.</p></> : <header style={{ background:'linear-gradient(135deg,#174ea6,#2468e5)', color:'#fff', padding:'24px 28px' }}>
+       <div style={{ maxWidth:1180, margin:'0 auto', display:'flex', justifyContent:'space-between', gap:18, alignItems:'center', flexWrap:'wrap' }}>
+         {/* The bench opens inside the teacher's workspace, under its level-2 "Math Tools Lab": for a screen reader its title is level 3, so the page keeps one level-1 heading. The tag, and so the look, stay. */}
+         <div><div style={{fontWeight:900,fontSize:'calc(13 * var(--mm-px))',letterSpacing:1.1}}>MATHMASTER · TOOL PREVIEW</div><h1 aria-level={3} style={{margin:'5px 0 0',fontSize:'calc(30 * var(--mm-px))',color:'inherit'}}>Math Tools Preview Bench</h1><p style={{margin:'6px 0 0'}}>Try any interactive tool the way a student sees it. Nothing here is graded or saved. Worked answers are shown on this page only — students never see them.</p></div>
+         <div style={{background:'rgba(0,0,0,.2)',border:'1px solid rgba(255,255,255,.28)',padding:'10px 14px',borderRadius:12,fontWeight:800}}>Teacher preview</div>
+       </div>
+-    </header>
++    </header>}
+     {/* Sidebar pattern: a 260px tool list beside the tool on wide screens, stacked
+         on a phone (the old fixed 260px column pushed the tool off-screen). */}
+-    <div style={{ maxWidth:1180, margin:'0 auto', padding:24, display:'flex', flexWrap:'wrap', alignItems:'flex-start', gap:20 }}>
++    <div style={{ maxWidth:1180, margin:'0 auto', padding: inNewView ? '16px 0' : 24, display:'flex', flexWrap:'wrap', alignItems:'flex-start', gap:20 }}>
+       <aside className="mm-tools-lab-list" style={{ flex:'1 1 260px', maxWidth:'100%', background:'var(--mm-surface)', border:'1px solid var(--mm-tint-border)', borderRadius:16, padding:14, height:'fit-content', position:'sticky', top:16, boxSizing:'border-box' }}>
+         <h2 style={{fontSize:'calc(15 * var(--mm-px))',margin:'4px 6px 10px'}}>Tools</h2>
+         <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setPicked(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 208f06875..cc18ed86f 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -797,6 +797,28 @@ const JOURNEYS = [
+     await page.waitForTimeout(1500);
+     if (await page.getByRole('button', { name: /In TEAMS by the sync/ }).count()) throw new Error('the classic list has the new view\'s group');
+   }, AT_SCALE],
++  // What a visitor meets first (the visitor walk, 30 December 2026).
++  ['visitor', 'Families and Math Tools have one title each, in plain words; the classic view keeps its own', async (page, done) => {
++    const main = page.locator('.mm-dashboard-content');
++    const headings = () => main.getByRole('heading').evaluateAll((list) => list.filter((node) => node.getClientRects().length).map((node) => node.textContent.trim()));
++    await place(page, 'families');
++    await tab(page, 'Contact');
++    await main.getByRole('heading', { name: 'Contacts and messages', exact: true }).waitFor({ timeout: WAIT });
++    if ((await headings()).includes('Parent Contact Center')) throw new Error('Families has the classic screen\'s name in it');
++    await done('visitor-families');
++    await place(page, 'setup');
++    await tab(page, 'Math Tools');
++    await main.getByRole('heading', { name: 'Math Tools', exact: true }).waitFor({ timeout: WAIT });
++    const titles = (await headings()).filter((text) => /Math Tools|Bench/.test(text));
++    if (titles.join('|') !== 'Math Tools') throw new Error(`Math Tools is titled ${titles.join(' and ')}`);
++    if (await main.getByText('A preview bench for the interactive tools.').isVisible()) throw new Error('the classic line is drawn too');
++    await done('visitor-tools');
++    await page.locator('summary[aria-label="Account menu"]').click();
++    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
++    await page.locator('nav, aside').getByRole('button', { name: /Math Tools Lab$/ }).first().evaluate((button) => button.click());
++    await main.getByText('A preview bench for the interactive tools.').waitFor({ timeout: WAIT });
++    await main.getByRole('heading', { name: 'Math Tools Preview Bench' }).waitFor({ timeout: WAIT });
++  }],
+ ];
+ 
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+diff --git a/tests/platform/helpers/appModuleLoader.mjs b/tests/platform/helpers/appModuleLoader.mjs
+index 2f8c6a881..576466356 100644
+--- a/tests/platform/helpers/appModuleLoader.mjs
++++ b/tests/platform/helpers/appModuleLoader.mjs
+@@ -20,6 +20,7 @@ const firebase = path.join(here, 'inertFirebase.mjs');
+ 
+ // `components: true`: also load .jsx, with React resolved to the hook shim that keeps one component's state
+ // from render to render (rerenderingHookShim.mjs; `mount` from RERENDERING_SHIM, loaded through this loader).
++// `components: 'react'`: load .jsx with React itself, for a whole screen drawn once with react-dom/server.
+ export const startAppModuleLoader = async ({ components = false } = {}) => {
+   const { createServer } = await import('vite');
+   return createServer({
+@@ -32,7 +33,7 @@ export const startAppModuleLoader = async ({ components = false } = {}) => {
+     ...(components ? { esbuild: { jsx: 'automatic' } } : {}),
+     resolve: {
+       alias: [
+-        ...(components ? [
++        ...(components === 'react' ? [{ find: /^.*\.css$/, replacement: empty }] : components ? [
+           { find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: path.join(here, 'rerenderingHookShim.mjs') },
+           { find: /^react-dom(?:\/client)?$/, replacement: path.join(here, 'rerenderingHookShim.mjs') },
+           { find: /^.*\.css$/, replacement: empty },
+diff --git a/tests/platform/newTeacherViewVisitorWords.test.mjs b/tests/platform/newTeacherViewVisitorWords.test.mjs
+new file mode 100644
+index 000000000..92669b673
+--- /dev/null
++++ b/tests/platform/newTeacherViewVisitorWords.test.mjs
+@@ -0,0 +1,45 @@
++// WHAT A VISITOR READS IN THE NEW TEACHER VIEW (the visitor walk, 30 December 2026).
++//
++// These screens said how the program works, not what the teacher is looking at. In the new view each says it plainly; the
++// classic view reads as it always has. Drawn for real, in both views. The browser journey `visitor` in
++// tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs opens Families, and Math Tools,
++// whose classic page opens a tool Node cannot draw.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++
++const PROGRAM_WORDS = /evidence-driven|promise of rigor|Course-aware|prerequisite support|Recomputed|domain coverage|model entitlement|server credential|Parent Contact Center/;
++
++const SCREENS = [
++  ['Families, under its own title', '/src/components/teacher/ParentContactCenter.jsx', {}, /Contacts and messages/, /Parent Contact Center/],
++  ['Readiness', '/src/components/analytics/TeacherAnalyticsDashboard.jsx', {}, /estimates, not official scores.*No group is saved on a student/s, /sufficient domain coverage.*Recomputed from current evidence/s],
++  ['Mastery', '/src/TexasStandardsDashboard.jsx', {}, /What each student has shown on each TEKS/, /Course-aware TEKS evidence/],
++  ['Schedule', '/src/components/teacher/ClassCourseSettings.jsx', {}, /Honors is set for the whole class/, /class-level promise of rigor/],
++  ['Assignment AI health', '/src/components/admin/AssignmentAiHealth.jsx', {}, /one very small test request/, /model entitlement/],
++];
++
++const words = (html) => html.replaceAll('&#x27;', "'").replaceAll('&amp;', '&');
++
++for (const [name, file, props, plain, classic] of SCREENS) {
++  test(`${name}: plain words in the new view, its own words in the classic one`, async (t) => {
++    const loader = await startAppModuleLoader({ components: 'react' });
++    t.after(() => loader.close());
++    const loaded = await loader.ssrLoadModule(file);
++    const Screen = loaded.default || loaded.TeacherAnalyticsDashboard;
++    const drawnIn = (view) => {
++      const before = Object.getOwnPropertyDescriptor(globalThis, 'document');
++      globalThis.document = { documentElement: { dataset: view ? { teacherView: view } : {} } };
++      try { return words(renderToStaticMarkup(createElement(Screen, props))); } finally {
++        if (before) Object.defineProperty(globalThis, 'document', before); else delete globalThis.document;
++      }
++    };
++    const inNew = drawnIn('new');
++    assert.match(inNew, plain);
++    assert.doesNotMatch(inNew, PROGRAM_WORDS);
++    const inClassic = drawnIn(null);
++    assert.match(inClassic, classic);
++    assert.doesNotMatch(inClassic, plain);
++  });
++}
