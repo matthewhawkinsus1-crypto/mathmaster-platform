@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the launch line `c501c212b1` with its trial folder, 02 to 25 and 28 to 33** (tree `9335f250c7d3`)**:** top twenty, contacts with nothing added to the first load, new cut of `1b-contacts-first-load-kept.patch` `b0ef3841748b…`, tree `bdc5e5ce8520`, branch `claude/lane-polish-top-twenty` at `abbd7c6e30` | **TAKE,** once the lane's whole suite and browser jobs are green on it. Replaces `0e28786c3796` and the withdrawn `b478eb715a13`, on which I said NOT YET |
 | **On the launch line `c501c212b1` with its trial folder, 02 to 25 and 28 to 33** (tree `9335f250c7d3`)**:** top twenty, contacts with nothing added to the first load, `1b-contacts-first-load-kept.patch` `b478eb715a13…`, tree `2b04722a5ba7`, branch `claude/lane-polish-top-twenty` at `5f4c9c3758` | **NOT YET.** The code does the same as before, but one of the platform's own tests goes red. A shape that keeps the test and still adds nothing is in the section |
 | **On the launch line `d84b42b9a5` with its whole trial folder** (tree `57992107ffcf`)**:** top twenty, branch `claude/lane-polish-top-twenty` at `5a36d34c37`**:** contacts and follow-ups `0e28786c3796…`, tree `5ddfb51f50fc`; then the same bytes as before, rows 34 to 36 `02546d80aa50…`, tree `87bda281b7d3`, and row 330 `422f993be340…`, tree `1735569a69d0` | **CONFIRMED: records only.** The two others stand as before; row 330 still waits for the owner's yes |
 | **On step 2's end of the launch line** (tree `3626f2f704b2`)**:** question screen lane, `slice-patches/on-track-3-launch-line/`, in this order**:** row 71 ONE-TRY-SAID-ONCE `4d40862a4e17…`, tree `3b556e73dd97`; N1 `b6983763f060…`, tree `2a54613b0e61`; row 70 DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES `fee2977d5754…`, tree `0830d8f191a9`; branch `claude/lane-polish-fixes-question-screen` at `2433706bcc` | **Row 71 CONFIRMED,** records only. **N1 TAKE:** the owner's yes is in (Q710, as the lead reports it). **Row 70 TAKE,** once the lane's jobs are green; replaces `ced062a11c09` and the withdrawn `99804c823e0b` |
@@ -443,6 +444,20 @@ With the patch's other two savings kept, the first load is 0 / 0 / −2, and the
 **One thing to add.** With the class filter taken out of that shape, none of the tests I ran went red. The patch rewrites the filter, so it should bring a drawn test: a class's cards show that class's events and sessions only, by class and by period.
 
 **Not run by me:** a browser, the whole suite, emulators, tests/tools. I did not put my shape through the 6,000 classes; I will do that on the new cut.
+
+### Top twenty, contacts with nothing added to the first load, second cut: TAKE
+
+**COVERS** branch `claude/lane-polish-top-twenty` at `abbd7c6e30`, `slice-patches/polish-top-twenty/on-trial-folder/1b-contacts-first-load-kept.patch`, sha256 `b0ef3841748b26eefd6fd867d98c218662dc5c0d98a4921b092a149661b49902`. Base: `c501c212b1` with the trial folder's 02 to 25 and 28 to 33, tree `9335f250c7d3`. Applied from scratch: `bdc5e5ce8520`, then rows 34 to 36 `02546d80aa50` to `09f36d064656` and row 330 `422f993be340` to `279a2679a234`. All are the lane's trees. Ledger 0 for each, and 0 from `9c9f13f819e7`.
+
+- **The fault is mended.** The two name lookups are back where the platform's own test reads them, and no existing test is touched.
+- **Same work as `0e28786c3796`.** Drawn old against new with 6,000 made-up classes, every button pressed, 4,726 records: no page and no record differs. With a fault planted, 183 of 800 differ.
+- **The new test holds the class filter.** `supportCardsKeepToTheClass.test.mjs` draws the cards by class, by period and with neither. My five faults are each red: events unfiltered; sessions unfiltered; period ignored; period put before class; nothing shown when neither is chosen.
+- Tests near all three patches' files: 286 files, 3,652 pass, 0 fail, none skipped.
+- First load: 0 / 0 / −4 against the folder's tree, the same with the other two on top.
+
+One small thing, for a later cut and not a reason to wait: the comment that begins "Historical support rows predate" now stands above `labelFor`, and belongs above the two name lookups.
+
+**Not run by me:** a browser, the whole suite, emulators, tests/tools. Row 330 still waits for the owner's yes.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
