@@ -28,22 +28,24 @@ In `slice-patches/lane-t15-hints-exams/`. Each needs the one before it.
 
 | Patch | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `1-HINTS-SAT-FLAGGED-AND-FIRST-40` | `5d9f23fe71debad1228f07ad86552dcd4072cbdcc98921081b775ea96e0e76f2` | `b2ba46937cc0` | `af9db42773a4` | waiting for its auditor |
-| `2-HINTS-SAT-NEXT-41` | `0561c6c77b319a7fba4340f93a7a66dd41f3e177f25c7b05e36964c3ebc71d30` | `af9db42773a4` | `14e8527e1418` | waiting for its auditor |
-| `3-HINTS-SAT-NEXT-43` | `627d0812d27198121829508a6443e1bb3fff9fe1c22d9e65e217e6eaa894d579` | `14e8527e1418` | `7fa5eec4fdd2` | waiting for its auditor |
-| `4-HINTS-SAT-LAST-42` | `011a5558230c08e1c1acd0c95e8eabc120cef5cffe25e4598aa60b2e071fd507` | `7fa5eec4fdd2` | `07c02b030b54` | waiting for its auditor |
+| `1-HINTS-SAT-FLAGGED-AND-FIRST-40` | `31b07f99d04f3f3f4480afb7221a27bbbb395050ca4297c5c4a2e1c96a7e68a1` | `b2ba46937cc0` | `642c8ea2e6ed` | with the auditor |
+| `2-HINTS-SAT-NEXT-41` | `76337ace651659c5e0ad9107884d9836168eca5045cb04519539b8ac68a134e8` | `642c8ea2e6ed` | `e6ce148666b9` | with the auditor |
+| `3-HINTS-SAT-NEXT-43` | `2c4b3e6a7929427c5d94630ba9b0c68bfb9f5b802f8f8305c12e793bfb0db0db` | `e6ce148666b9` | `9d43ee2e7a90` | with the auditor |
+| `4-HINTS-SAT-LAST-42` | `15563884508bae4234dfd4f903f69b3d65fa061be89ac3806c039e2276832c11` | `9d43ee2e7a90` | `38dcf19f2b92` | with the auditor |
+
+The trees are without the files a tool writes. The first lane's `rebuild.mjs` adds those: ledger at 0, release id `course-path-v2-65a44afd38ab611f`, the same as the base's.
 
 ## Run and not run
 
-Run on all four patches together (tree `07c02b030b54`), or on each where it says so:
+Run on all four patches together with the ledger record, or on each where it says so:
 
 - The new test `pathHintsExams.test.mjs`, 6 of 6 after each patch. It was red on the base in 4 of its 6 parts. All 7 breaks of a hint turn it red, and so does each of the 39 old hints a reader sent back.
 - The near tests: 495 of 495 (every exam bank test, the hint tests, and the four lessons built from this bank).
-- The bank equals a fresh build from the drafts after each patch. This caught a missed drafts folder, now fixed.
+- The two SAT release checks pass. The bank equals a fresh build from the drafts after each patch. This caught a missed drafts folder, now fixed.
 - The switch ledger, in one step from the base: 0 after each patch.
 - The writing check, lint on the two changed tests, and the release manifest check.
 
-**In work:** the whole unit suite, on all four patches.
+**In work:** the whole unit suite, on all four patches with the ledger record (tree `07c02b030b54`).
 
 **Not run:** the full lint, the build, the first-load figures (no file under `src/` changes), the browser jobs and the emulator suites. No hint was looked at on a Chromebook screen: the word limits are what keep it to about two lines.
 

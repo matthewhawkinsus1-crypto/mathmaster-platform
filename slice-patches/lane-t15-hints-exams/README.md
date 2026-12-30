@@ -6,10 +6,10 @@ Base: `3c48a26ae7e4`, tree `b2ba46937cc0`. Apply with `git apply --index`, in th
 
 | Patch | Families read | Hints written again | Tree after |
 | --- | --- | --- | --- |
-| `1-HINTS-SAT-FLAGGED-AND-FIRST-40.patch` | 40, with all 14 the program flagged | 18 | `af9db42773a4` |
-| `2-HINTS-SAT-NEXT-41.patch` | 41 | 8 | `14e8527e1418` |
-| `3-HINTS-SAT-NEXT-43.patch` | 43 | 10 | `7fa5eec4fdd2` |
-| `4-HINTS-SAT-LAST-42.patch` | 42 | 10 | `07c02b030b54` |
+| `1-HINTS-SAT-FLAGGED-AND-FIRST-40.patch` | 40, with all 14 the program flagged | 18 | `642c8ea2e6ed` |
+| `2-HINTS-SAT-NEXT-41.patch` | 41 | 8 | `e6ce148666b9` |
+| `3-HINTS-SAT-NEXT-43.patch` | 43 | 10 | `9d43ee2e7a90` |
+| `4-HINTS-SAT-LAST-42.patch` | 42 | 10 | `38dcf19f2b92` |
 
 All 166 SAT families that allow three tries were read: 46 have a new hint and 120 keep theirs. ACT, TSIA2 and ASVAB have no family that allows three tries, so nothing is changed there.
 
@@ -26,7 +26,9 @@ No prompt, number, key, accepted answer or grader changes. In the bank, only `su
 
 **Pinned values that move with a hint:** the digests in `ccmrContentFixPins.json`, `ccmrSolutionReviewPins.json` and `ccmrVisualPromisePins.json`, and two version numbers in `ccmrContentFixes.test.mjs`.
 
-**Not rebuilt, on purpose:** both `PATH_BANK_COVERAGE_MANIFEST.json`, `coursePathReleaseV2.manifest.json`, `pathReleaseManifest.generated.js`, their ledger records, and `long-explanations.txt`. `npm run release:path:build` was tried on all four patches and changed no file. `long-explanations.txt` still lists the old hints that were too long; whoever joins the patches can run `npm run check:writing -- --shrink`.
+**Left out, on purpose:** the files a tool writes: the release identity, the coverage manifest, `long-explanations.txt` and the switch-ledger record. Without them the ledger is red. To test or to join: apply and commit the patches, then run the first lane's `slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-SAT` (on `claude/lane-t15-hints`) and commit what it stages.
+
+It was run on these four: 46 families, 92 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
 
 ## For the auditor
 
