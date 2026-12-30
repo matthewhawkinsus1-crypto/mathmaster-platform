@@ -33,6 +33,27 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Live Challenge, three patches in one stack on `c501c212b`: TAKE all three, with two sentences to correct
+
+At `aa0252aad8a8`. Each waits for the owner's own yes. The second replaces `d42c33d657d5`, further down this page.
+
+| In order | Patch | Sum | Tree after | Verdict |
+|---|---|---|---|---|
+| 1 | Projector: whole names, whole lobby | `26a315fd21d0` | `fbcc7e869c08` | TAKE once its README is corrected |
+| 2 | Three switches on | `ff32cb215bb5` | `079c1ec96870` | TAKE once its README is corrected |
+| 3 | The pace words | `280584b0c8f3` | `6b59c51d060a` | TAKE |
+
+- **1, the sentence to correct:** "As many places are named as before." In one case it is one fewer: a championship Rush beside its guide, on a 1366 by 768 laptop, names two places where it named three. Before, all three names were cut short, so the new screen is still better.
+  - Larger text gains too, which the lane did not claim. At 150% on a 1920 screen, Rush names were cut and are now whole. At 150% on the laptop, a championship's names are still cut, as before.
+- **2, what I owed it is done.** A game being played keeps its clock whichever way the switches go. I broke the rule three ways, and a server test failed each time. No other timed game can fall back to the old clock by mistake: the games without a pace open their rounds another way.
+  - **The sentence to correct:** a game already made "keeps the rules it was made with, its clock included". A No clock game made before the switch is the exception: its speed points are measured by the new time afterwards. Nobody is shown that time.
+  - Still suggested, not owed: the two server tests named in the older section.
+- **3 says what is true now.** "No clock" stays inside its box at every screen and text size I tried. It takes two lines on a 1024 screen, and at 150% text on a laptop.
+- **Test names:** none removed. In 2, four changed and four are new. In 3, one is new.
+- **First load, compressed, all three together:** 3 bytes less on sign-in, 39 more on student Home, 34 more on teacher Home. The owner should be told of those with patch 2.
+- **Ran:** the ledger after each patch; lint; 2,340 related tests; the server files for the three switches, Graph the Line and Systems Rush, 44 tests; the projector's lobby journey, 83 checks, 10 of them failing on the old code; the lane's made-up game, its setup and No clock parts. Its only findings were font files my own checkout could not serve.
+- **Not run:** a full suite, the other whole games, Firefox, Safari. Nor a page opened before the release that joins a game made after it.
+
 ## Teacher view, what a visitor meets first: D mended and E added, TAKE all five in both cuts
 
 At `6af7f45bd`, `slice-patches/on-the-launch-line/visitor/`. A, B and C are unchanged from the section below. All five still wait for the owner's yes (Q739).
@@ -72,6 +93,8 @@ All four change the new view only, and all wait for the owner's yes (Q739). Base
   - Ran there: the ledger after each patch, lint, 1,909 related tests, and the six journeys nearest the change at two sizes, light and dark. Not run there: the other journeys, or the first load.
 
 ## Live Challenge, three switches on, on `4be36a3b6`: TAKE WITH CHANGES, and it waits for the owner's yes
+
+**Replaced by the cut `ff32cb215bb5`, above.**
 
 `d42c33d657d5`, end tree `950ad863bd28`. The careful clock, fair guessing and the pace go on. Only three constants change in the product.
 
