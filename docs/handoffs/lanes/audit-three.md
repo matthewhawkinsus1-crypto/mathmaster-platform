@@ -66,7 +66,7 @@ With the Wi-Fi dropped after Home has rested, Assignments and the Library say th
 
 **The whole suite, on the four with the T11-2 before this one (`5e5629cadc0d`):** `tests/platform` 26,157, 26,155 pass, 0 fail, 2 skipped (both need an emulator); `tests/tools` 2,174 of 2,174; lint 0. The final tree differs from it by that one browser script, so I ran on it the 107 test files that name such scripts: 1,148 of 1,148.
 
-**My breaks: 31, thirty red.** Still green: the offline question's words following the connection live, so that they turn to "just updated" as it comes back. The tool's half has a test for that; the question's could have the same line. Not a condition.
+**My breaks: 30, twenty-nine red.** Still green: the offline question's words following the connection live, so that they turn to "just updated" as it comes back. The tool's half has a test for that; the question's could have the same line. Not a condition.
 
 **Owed by the lane before anything is READY:** the browser jobs CI would choose, queued on `93f22673939f`. One existing check had gone red unseen, so I hold this to be a condition. **Not run by me:** those jobs, the whole suite on each patch alone, the emulator suites.
 
