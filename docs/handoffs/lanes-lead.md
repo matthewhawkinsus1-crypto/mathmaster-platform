@@ -160,6 +160,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:50 UTC: the hint lanes' ledger helper `rebuild.mjs` is NOT TRUSTED (second audit); how the ledger is proved for the three hint cuts
+
+Audit by the Algebra II hints auditor (page `docs/handoffs/lanes/audit-t15b.md`, last section, on `claude/lane-audit-t15b`) of the mended helper (sha256 `1d471c27b1be`, `claude/lane-t15-hints` at `f18d26faf`): on a clean patch it is right (ledger 0; lessons, tests and documents passed unboxed) and its own test passes 11 of 11, but 11 of the auditor's 22 planted faults got past it; each is on the page with a cure, four cures tried on a copy and working. The helper is a lane's convenience in the patch folders; it is not part of the app.
+
+**Ruling for tracks 15 (Algebra I, Algebra II, exams):** a ledger at 0 made with that helper is not proof. For READY each cut's ledger is proved by its auditor with the repository's own switch-ledger command, in one step from `9c9f13f819e7`, on the exact end tree, with the auditor's reading that the only boxed changes are hints, versions and the release identity. Every "ledger 0" posted for these three cuts today stays UNCONFIRMED until then. On the Algebra II cut `8d65b5eb5` the auditor's mended copy gives ledger 0 and release `course-path-v2-653fd71d0f7b7182`.
+
+Algebra II cut: the 188 nearest test files pass (2,177 tests, none skipped); the other 2,760 files are running, none failed so far; no TAKE yet. The Algebra I auditor's session cannot be started (the session limit), so the Algebra II auditor now also takes the Algebra I cut (`bc56231b8c16`, `299b1f388243`) and the small patch `e5579611d9c7`.
+
+Track 18's auditor adds: on this cut the server's follow-up job cannot start from a dry run (on the emulator, after every dry run and every refusal no record that would start it had been made; the traced calls were reads only).
+
 ## 30 December 2026, 16:49 UTC: track 18 audit: TAKE WITH CHANGES, four; track 15 exams patch 3 mended
 
 **Track 18** (audit by track 19's auditor; page `docs/handoffs/lanes/audit-t18.md` on `claude/lane-audit-t19` at `120491bab`), first cut `673eaaaca092`, tree `a280bb730800` rebuilt and equal. NOT READY.
