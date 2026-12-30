@@ -1,0 +1,78 @@
+# The new student view, groups 5 to 9, for the launch line
+
+Cut on the whole after-release join, `claude/lane-after-release-set` `c24eba13a3fd`, 30 December 2026. The switch `NEW_STUDENT_VIEW` stays **off**: no school sees any of this. Plain `git apply --index`, in this order.
+
+| Order | Patch | What | sha256 | Tree after |
+| --- | --- | --- | --- | --- |
+| 1 | `1-GROUP-5-GRADES.patch` | Grades, the Late Pass words, one "Hide grade" | `6bd52d49f2f6672b41e2aa75955596e84fc061dab56ee7c68d64ae08317e3a14` | `6bb56e7e5ceda4a497d1cd8ccfd20e8b5b304c73` |
+| 2 | `2-GROUP-6-WAY-OUT-AND-LIVE.patch` | Late Passes, one way out, the frame under a live round, larger text once | `2ffda948bf05908deddf2b493ab74249af4002328ea12508ffe73f9e68849938` | `207aab1cce38791197efaba086077f2b50d67975` |
+| 3 | `3-GROUP-7-PLACES.patch` | My Path, Recovery, Test Cycle, Tests, Rewards | `8951a2062b301f8338d3a5dc3165b9ca4316fb3b34fc877d184aee19bf549762` | `ce23705f4e80bcea73ab2d9a53e898af25ce1b52` |
+| 4 | `4-GROUP-8-HOME-ON-DEMAND.patch` | Home fetched on demand, the first-load check, Live Challenge | `2fab8e6f0e12e4f2bdb239fefdb9c58c9a6805ef3165ff249e5f3a32dfb44c42` | `3fa8f7ecde4edcddc8369288c6efe6469682ba24` |
+| 5 | `5-GROUP-9-NEW-HOME.patch` | The new Home, under the first-load limit; late answers on Grades | `211a9dd3b73e81d65773c2797f6bdda31a869d7535aed8a96796ea8e630080fb` | `158d8e3f517fc1b5b0753f92e7c5e69dbc0cd8f9` |
+| 6 | `6-GROUP-9-LATE-ANSWERS-ON-HOME-OWNER.patch` | Late answers on Home. **Owner: a few bytes of first load, only with the switch on** | `9b239e65cf1238d8dbd824cb22ba0630101ae0cf195c0c3c35df72350c1bd173` | `49554c0b01aeeea367ec6befef89ac108ca4af6d` |
+| 7 | `7-WALK-FIXES.patch` | What the walks found (below) | `c24f699862d5addba23fdb02675f7ffcfd6dbaff2c84819f926743ad9743e867` | `b83684f0412040b37bc6e42923f774b64b8960ff` |
+| 8 | `8-RECORDS-IF-TAKEN-TOGETHER.patch` | No code. Ledger records for all seven in ONE pull request. Leave it out if they go one by one | `cf0eec58a5dd49af8c401ac8b486e88769110b213982a451966da26d51afa6e8` | `80671b3cce4806e9ab82c91e7961d15a2d8079ea` |
+| apart | `NOT-APPLIED-SWITCH-ON.patch` | **Not to be applied without the owner's own yes** | `1c242f9be8314fd43ee1a6eb1f430c64d0034b6ce76029beba0bdaaed400f2e5` | `1017e4218c45cabe70fa34b4505a891acd76b009` |
+
+**What a user sees change:** nothing, with 1 to 8. With the switch on, a student sees the new view on a device where it was asked for (`?studentView=new`); every other student keeps today's screens.
+
+**Overlap:** nothing in `src/platform/notes/` or `src/platform/supports/workedExample/`, and no functions file.
+
+## Against the cut of 26 December (`claude/lane-student-view-places`)
+
+- The 22 patches `51` to `94` are here, one patch to a group. No line of the app was changed to fit them; four joins, in a CI file, `ciAreas.mjs` and `newStudentViewFold.test.mjs`, keep both sides. The fold test keeps the launch line's 37 arguments and its reason.
+- One change inside group 5: on a 360 wide phone, in the wide font CI draws, the three grade numbers took two lines, and the check that arrives with them would have been red in CI. The labels are a pixel smaller there.
+- Every ledger record is made again, all in box (b).
+
+## 7, what the walks found
+
+- From `claude/lane-walk-new-student-view`: 1 (a phone row says when work is due), 2 (the trail says "This assignment") and 16 (the view says "No internet connection"). 1 and 16 were joined by hand.
+- **New: a page with little on it scrolled** by the height of the top bar, 57 pixels on a laptop, 117 on a phone, with nothing there. On every place. It no longer does.
+- **New: on a phone, Submit was out of sight** as a My Path or Recovery question opened: at 1,037 to 1,194 pixels on an 844 tall screen, under a blank stretch. It is in sight. **Today's student view has the same fault** and is not changed (owner choice 5). Picture: `pictures/phone-submit-before-after.jpg`.
+
+Both new ones have a check in a driver CI runs, seen red without the change.
+
+**Not here:** `NEW-VIEWS-SCHOOL-HEIGHTS` changes the calculator every student has today, so it is not a switched-off patch; and every fix that changes today's screens.
+
+## Switching on: the tests that hold it off
+
+`NOT-APPLIED-SWITCH-ON.patch` turns one line and moves these five to hold it on:
+
+1. `newStudentViewFold.test.mjs`: "NEW_STUDENT_VIEW is off as shipped, and the build folds it"
+2. `studentHomeOnDemand.test.mjs`: "switch off: App.jsx's Home is today's own file, in the first load, and the build has no swap"
+3. `lazyStudentScreens.test.mjs`: "once Home's prefetch has fetched its code, a screen draws at once, exactly as the screen itself"
+4. `lazyStudentScreens.test.mjs`: "each screen wraps itself in its own boundary, with its retry and its way Home, and passes every prop through"
+5. `switchLedger.test.mjs`: the switch's row in the list of switches
+
+**It does not give the view to every student.** It opens only on a device that asked for it. Launch for everyone is one more change (owner choice 1).
+
+## The walk, switched on
+
+A scratch copy: this set with the filled made-up school (`claude/lane-demo-school-filled`, 01 to 08), at 1366x768, 1920x1080 and a 390x844 phone. It ran in a network of its own with no way out, and a real Firebase host was seen refused before any page opened. Places: Home, account and More, Assignments and its four lists, an assignment and its three tabs, a question, Grades and its lists, one grade, My Path and its five pages, Rewards, Tests. Recovery, Test Cycle, Corrections, Late Passes, a secure Test and a Live Challenge were seen in the repository's own browser checks, on a laptop and a phone. On every page walked: no accessibility finding, nothing scrolls sideways, no page error. Pictures in `pictures/`.
+
+**It looks finished.** What is left, none of it stopping a pilot:
+
+1. **On a phone, a notice covers the top of the page for some seconds** (the open Warm-Up on Home, Assignments and Grades; Recovery over a Live Challenge's title). The open Warm-Up is said three times at once: the notice, the time in the top bar, and the bar with Start.
+2. **An open question has two full-screen buttons on a laptop,** one in the top corner and one in the question's bar. They do the same.
+3. **On a 1920 screen the places are not one width.** Grades fills the window; Home, Assignments and an assignment stop at about 1,200.
+4. **One thing, several names.** "Exit ticket", "Exit ticket (DOL)", "Exit tkt" and, on Rewards, "DOL". "Not Started" on Grades is "To do" on Assignments. The way back from Corrections says "My assignment", from a Recovery "Assignment".
+5. **My Path is the plainest place.** Today's cards, a second heading ("Welcome back, …!"), another font on its tabs and buttons, and one British spelling, "What the colours mean".
+6. **"Hide grade" has a monkey emoji** where every other icon is drawn.
+7. On a phone with larger text, the arrow of the keypad's "move out" key is cut off. Today's keypad.
+
+Not judged: "My answers" (the made-up school has no server for it, so it shows its own "could not be loaded" words), and My Path's practice, which that school has none of.
+
+## Owner choices, with a recommendation
+
+1. **Launch for every student** needs the view on by default, with `?classic=1` as the way back. *Yes, but after a pilot on chosen devices.*
+2. **Late answers on Home** (patch 6). *Yes.*
+3. **The iPhone Home Screen icon and its tip** (slice 7): not built, and would show with the switch off too. *Leave it out of launch.*
+4. **My Path, Tests, Rewards, Test Cycle and Live Challenge keep today's cards** inside the new frame. *Launch as they are.*
+5. **Submit out of sight on a phone, in today's student view too** (My Path and Recovery). *Yes, mend it there as well: it is what students have now.*
+6. **The notice over the top of a phone's page** (1 above): do not show the Warm-Up notice in the new view, where the bar already says it. *Yes.*
+7. **Two full-screen buttons** (2 above): keep the one in the corner. *Yes.*
+
+## Checks
+
+Running. Group by group: ledger 0, lint 0, theme colors with nothing of this set. Results follow here.
+

@@ -1,0 +1,302 @@
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index d50844f7501f81daf38a0a4256f4371e6cac05f6..cca9b2d9694ad0f8d8e9658d241ab08e55996fca 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"02ddc56068592bfe","at":"+3927","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's value to the student shell; drawn only with QUERIES_ASK_BY_DISTRICT on"},
+ {"key":"070db4fba00097c2","at":"+3791","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"0830feb567ff3890","at":"+4560","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"093259d1e353b35a","at":"+2355","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"0955b734680359dd","at":"+3389","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"0d6577a3b5953b8c","at":"+3632","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+@@ -27,7 +28,6 @@
+ {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4aba8d83b54625f1","at":"+484","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+-{"key":"4efb64e21ceaf064","at":"+4556","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"50ec57d17ee57a72","at":"+497","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"5240f365d963e372","at":"+479,2","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+@@ -87,7 +87,6 @@
+ {"key":"e769883936370de9","at":"+3630","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+-{"key":"f15398deab834932","at":"+4556","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"f1a4f483cca0fe7d","at":"+1696","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App clears the notice with the signed-in account, only with QUERIES_ASK_BY_DISTRICT on"},
+ {"key":"f635abc3f7cfa04f","at":"+4698,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index 7c0bf6eecf9a0e648aa0cbdfd6136c3d05c9406a..f6db35aa26bfb0cec5d488f49cdbf7d9c47f99d9 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -1,21 +1,17 @@
+ [
+-{"key":"096d27f7ad57053c","at":"+14","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"1a2821ecab3f3c2e","at":"+47,6","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"1b4e1c2b7c9e185a","at":"+156,6","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"21a60110ace06a39","at":"+178","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"3e8f5568a6ab0a47","at":"+77,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"445080fdeeb98afe","at":"+178,10","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"871156395156c767","at":"+167,6","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"940c7387a7f534cb","at":"+13,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"a3aaa2a98bdbdc70","at":"+152,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"a4851b461a9354c8","at":"+13","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"cd643cdca20dea01","at":"+156","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"d6b833dc98debfac","at":"+15","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+-{"key":"e2e229b8c5a0ac7e","at":"+170,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"fe2fdc1d11161e84","at":"+176,9","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 7d39a3574d5bf4555073ebf18ed519ad65b3967f..0d9ae343a64d3b3bf4dcb2a919fb4c0189a6958a 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -1,27 +1,24 @@
+ [
+-{"key":"02dfc1574380dcdf","at":"+97,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"04fb2031d1ff40cc","at":"+95","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"056bb3de27d55187","at":"+138","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"0bdcd1fb75623ac0","at":"+152,10","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"1def002bcacc7310","at":"+87,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"288897a7945a9ac8","at":"+247","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"2a87b1551429fe7c","at":"+113","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"3ce7f9238717cfb6","at":"+161","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"3dd7d4252a31f342","at":"+65,4","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f1292e10ee2b445","at":"+54,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f5be7be17d14024","at":"+32,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"45dc83fd1037509e","at":"+54","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"50187acf5943cf4e","at":"+233","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"590554253a1e87a2","at":"+87,7","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"5a8e4e5b701b72ad","at":"+44,9","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"637bacd9c9d14838","at":"+97,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"6dc3ed8631473e59","at":"+55","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"658a8261385adb1d","at":"+74","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"74825806508e006e","at":"+228,0","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"7d59f9670653a940","at":"+60,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"83801bd8546f03a9","at":"+145,10","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"8935e27a7447790e","at":"+161,58","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"a017b8e22ae8aca0","at":"+87,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"95259e5201111a7c","at":"+54,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"a4a41f0558c3c627","at":"+101,6","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"a6d90ac656d7c714","at":"+91,2","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
+ {"key":"a907267bd2979257","at":"+93,17","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"aa4f0936eebe9b2a","at":"+229,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -33,10 +30,8 @@
+ {"key":"c71c587aaa93b977","at":"+210,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"d415856928636ff9","at":"+139,8","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"d65f9b105cf71e46","at":"+226,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"e0d88ec24346c719","at":"+73","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"e551e8468dcb7377","at":"+235","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"e67cd2e0422952a9","at":"+239","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ed7c36aa9659c5f4","at":"+220","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"f07296262dc19827","at":"+206","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"f6bd8207d780c44a","at":"+74","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"f07296262dc19827","at":"+206","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+index 1ffb71b4e4a7b5294e455d4ca6ad1009d162fb44..4d14b83bd6af9071cfe4383edfba84d5de2d60b4 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"ab4f8aaaeae56d81","at":"+27","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"b18973a4f49059f8","at":"+1,64 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"e5fa771c22e6b256","at":"+1,65 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+index 050594936046fd623499e8f814ded4a765bdcad5..c2a6c53722defdfc7e90d50bbb17262c1648d6b6 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"7d3b39dd6aecebbb","at":"+73","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"a9c39c9048695644","at":"+1,79 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"f695e55c10714445","at":"+64,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"8877526c22625f5a","at":"+1,80 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
+index 42bbea8704fb6689ab95547a082c8ffda5f204dd..3e65070032300989f4778e4783a0217a26da64db 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
+@@ -1,39 +1,3 @@
+ [
+-{"key":"070099671073d9a0","at":"+499,10","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"20ca9ff362ef2ef7","at":"+192","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"2126131a4bd7398c","at":"+511,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"2459d586dd092ddc","at":"+549,10","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"24b726e20504f48a","at":"+380","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"274de31c5090a20e","at":"+46","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"321e9d3e05aaa45d","at":"+466","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"3a779e10f2f2c989","at":"+40,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"40135832f365824e","at":"+546","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"466272675aab1680","at":"+535","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"466f1a624d490d0d","at":"+529","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"46ee465728c7fe2e","at":"+378,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"673790ea525b997d","at":"+537,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"691a050f55084472","at":"+535","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"7326a040f1fb515a","at":"+164","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"73e4921962654fdd","at":"+222","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"74bb6e274cfab5ce","at":"+195","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"776039acb13a0c23","at":"+216","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"7deb776eb4717a59","at":"+201","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"8b1bbcbf69f2726a","at":"+151","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"8c60de7a2d902e73","at":"+30","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"92ab710f6a3e1bf5","at":"+115,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"9dbb9af13df12713","at":"+107","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"a0f7c12718f65517","at":"+1,541 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"a46521cedf27d0af","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"a6bebe9ac139549f","at":"+140","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"a8ac14e183c1b750","at":"+445","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"c54383dd18e568aa","at":"+570","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"c6601d39640c3361","at":"+472","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"d011ec20f3f3a818","at":"+38","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"d24e091e6c192fc4","at":"+154","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"d4b071048fee9916","at":"+161","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"d7ebfeb18ff6392c","at":"+398,6","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"d9c40299ca841873","at":"+213","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"daf875332dc09446","at":"+522","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"e22188c52b1414a0","at":"+204","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"e5b8ae1015af9753","at":"+389,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"067bc2dac4bf5eef","at":"+1,578 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+index 7cf20e478eafdce6bfdc91345c2b07dd468effe2..ecda412470745953222a49433d5fb755572355c4 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+@@ -1,10 +1,9 @@
+ [
+ {"key":"2c4c425e31fcb9ad","at":"+189,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"429c921ca0b110ea","at":"+5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"4b215a58acac827b","at":"+1","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"4e0c636bfe0bddad","at":"+1,322 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"4f9ccd2ac12e7604","at":"+6,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"5fff2f462e10ae83","at":"+81","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"6b993b3ce3d79976","at":"+5,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"71ae4207b436be1d","at":"+21,3","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"75caebde4087e106","at":"+222,3","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"9590aa76e32ac44f","at":"+10,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+index 65c55159f3741d36195717b47622a66c4e86dc52..944054d0fea91bd1cfb85fba367e7691276a0dff 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+@@ -6,15 +6,14 @@
+ {"key":"1da0104f0dff8dd8","at":"+116,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"221a3a8ae846ddff","at":"+167","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"222b2f149f68032a","at":"+58,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"292097088f4acead","at":"+46","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"542c3ed744def011","at":"+1,294 (added)","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"5a040b21cac5726a","at":"+55","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"63340dba9f3b938c","at":"+47","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"75c32ebe1f266315","at":"+46,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"84fea58b78830a72","at":"+261","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"884d578dba066489","at":"+187,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ae25b9a27b2963bd","at":"+7","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ae38ad570fa914bc","at":"+145","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"c0b25d63610577dd","at":"+47","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"dea1ddd131a332f7","at":"+1,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"e3c21bdcbb56c853","at":"+8,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+index 8e2f16212ba99ff849928928e986ea4c0f6d8748..dee75f7d51a8776ff4ebb06f2a428e2bff20cb73 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"1a192bff3cbcb3f2","at":"+1,172 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"670db5d5d3175475","at":"+163,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"8515fb511e5a5b24","at":"+166,11","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"be0b731a0723b9d6","at":"+89,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"fc30c1d2e57a4930","at":"+28,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"06702f47d9c4a0fa","at":"+1,186 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextHomeLater.js.json b/docs/plans/switch-ledger/src/components/student/next/studentNextHomeLater.js.json
+index fa880d3c568bf01f594228555672ee0c39e6b61d..c46ea5f4e828202b9877334e89e27acad4df62ba 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNextHomeLater.js.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNextHomeLater.js.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"38639942d730d6c8","at":"+13","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"69a2c6f08165abbb","at":"+1,13 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"9cd39c0a1390ff9c","at":"+8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"31f5e61c9623d73a","at":"+1,15 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+index f8d5e65b30921d2e859d1e11d1c5c23d25dcc4a0..271ad9ccd642cc0012e5cfab375ff801e627f94c 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"1f4a1a0570d70efb","at":"+1,90 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"43df13c8d32ee80a","at":"+68,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"dec6a63bdfdff06e","at":"+1,95 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
+index f9020aca449773b9d98026418251f6cfbf62e3fc..054dd3ae01cee3e3c79afc0a733c428f4eb15fdf 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"12a8763f06529bf0","at":"+38","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"17bc3247e5baf760","at":"+30","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"4548419ec3cdaea0","at":"+12,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"481060ffe18d21cc","at":"+26","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"7882e9097a3ef124","at":"+35","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"d33444678c6ac884","at":"+1,35 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"0db5c58d01cc2162","at":"+1,39 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+index 9b12daed1673007c2462c862461b976b2620faf8..eb5589c595ddc1be80345e701c6553a4dfe88256 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"1a6f134c049b6aec","at":"+73,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"35ca44a973f27e54","at":"+73,6","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"87cada89a7912da4","at":"+1,105 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"b15ea2cd698c7d88","at":"+76","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"e18d11160d77e7de","at":"+22","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"d8ae33105fd2d12e","at":"+1,110 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+index 6a98160d42bfa5a5904360ed7c35cedcd0731e60..bb5a2de416b2a4208fdc3ed9966f0463c7515609 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+@@ -1,12 +1,10 @@
+ [
+ {"key":"096fecddb63da0ee","at":"+28","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+-{"key":"2832b0ef8416c297","at":"+27","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"10e3b1cc40261dcd","at":"+103,12","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"28b40df70898f7b5","at":"+30,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"43b390ddbce70226","at":"+118","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"48c295acbac579e3","at":"+108","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"5b917f8f0e1cdfc5","at":"+208","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+-{"key":"669699862662f4ee","at":"+102","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"82c90b544c413939","at":"+105,11","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"8520f5772f5f7ee8","at":"+2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"898cfaa70a699d75","at":"+32","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"8d55c09b021b7fe4","at":"+46","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+@@ -17,11 +15,11 @@
+ {"key":"cade6d1b8d3d2e6c","at":"+118,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"cb30fe99fca19820","at":"+146","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ced6e5af1b37658b","at":"+16,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"d0612615c4712527","at":"+26,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"dca3cd64d161cdfe","at":"+80","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"dca708a0e26bc6e3","at":"+1,338 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"dd888244adbeb353","at":"+167","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"e7a45d190f3dbb40","at":"+161,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"ea1abf3f4b5612c8","at":"+27","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"eb2e6d0670e358aa","at":"+105,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"f7a68019d5bc8509","at":"+221,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
+ ]

@@ -1,0 +1,106 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 35b93fac748e913f11a4fc59a1ee34fced0752f0..ad538f22ae3774f62be178654e6cd45a443ec29a 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -168,7 +168,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | on (R4: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R3) | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is on as shipped (R4)", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `SCREENS_FOLLOW_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__SCREENS_FOLLOW_DISTRICT__` from it, `vite.config.js`) | off | start the teacher's screens of any other district on that district's own list of tools, told by the sign-in (`functions/lib/districtScreens.js`): menus, tabs, addresses and the reads behind them leave out the tools that are off; a teacher of the current district sees no change | `screensFollowDistrict.test.mjs`: off, a list left on the page changes nothing, and the sign-in's answer for the current district is deep-equal to today's; the built site compared with `main`'s, file for file |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+-| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; slice 6: My Path, Recovery, the Test Cycle, Tests and My Rewards stay today's screens, inside one wrapping element that has a box and the new look only while the frame is drawn, with their own Back button pressed by the top bar's Up and an open question laid out by the question frame: the same reads, server calls and writes, counted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`, `newStudentViewPlaces.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | on | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; slice 6: My Path, Recovery, the Test Cycle, Tests and My Rewards stay today's screens, inside one wrapping element that has a box and the new look only while the frame is drawn, with their own Back button pressed by the top bar's Up and an open question laid out by the question frame: the same reads, server calls and writes, counted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`, `newStudentViewPlaces.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
+diff --git a/docs/plans/switch-ledger/notes/new-student-view-on.md b/docs/plans/switch-ledger/notes/new-student-view-on.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..588412c655d07646611f17345840b912b3887157
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-student-view-on.md
+@@ -0,0 +1,7 @@
++# The new student view, switched on
++
++Box **a**: it needs the owner's own yes, asked for by itself. **Not to be applied before that.**
++
++`NEW_STUDENT_VIEW` goes from off to on. A student sees the new view only on a device where it was asked for (`?studentView=new`; `?classic=1` goes back). Every other student keeps today's screens. Their Home is then fetched as a file of its own instead of with the first load.
++
++Five tests hold the switch off, and this changes each to hold it on: `newStudentViewFold`, `studentHomeOnDemand`, two in `lazyStudentScreens` (they compare today's screens to the letter, so they now ask for today's side by name), and the row in the list of switches that `switchLedger` reads.
+diff --git a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..10d70278246db849d66a701009dfe489fbc854c1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"05661239f56a14ee","at":"+16","box":"a","what":"The switch itself: needs the owner's own yes, asked for by itself."},
++{"key":"5f228d788c4b79ba","at":"+18","box":"a","what":"The switch itself: needs the owner's own yes, asked for by itself."},
++{"key":"8670bb0c2ae1b3ab","at":"+4","box":"a","what":"The switch itself: needs the owner's own yes, asked for by itself."}
++]
+diff --git a/src/platform/student/newStudentViewSwitch.js b/src/platform/student/newStudentViewSwitch.js
+index 3415798371e386432b2146e80ba62c341d5196ed..d07c3b8982371fceaa11b2c13874f0a20e0463a6 100644
+--- a/src/platform/student/newStudentViewSwitch.js
++++ b/src/platform/student/newStudentViewSwitch.js
+@@ -1,7 +1,7 @@
+ /*
+  * THE NEW STUDENT VIEW: ITS ONE SWITCH.
+  *
+- * OFF as shipped. The build turns it into the constant
++ * ON as shipped, by the owner's yes. The build turns it into the constant
+  * globalThis.__NEW_STUDENT_VIEW__ (vite.config.js). The student shell asks
+  * that constant in one place (renderStudentIdentityShell, studentShellViews.jsx),
+  * so set to false the built files are byte for byte what they were before the
+@@ -13,6 +13,6 @@
+  * teacher's preview. Turning it on in a release puts the new view's code in
+  * front of every student in every district, so it is the owner's decision:
+  * docs/plans/2026-12-19-student-view-build-design-check.md, section 2.
+- * tests/platform/newStudentViewFold.test.mjs holds it false.
++ * tests/platform/newStudentViewFold.test.mjs holds it true.
+  */
+-export const NEW_STUDENT_VIEW = false;
++export const NEW_STUDENT_VIEW = true;
+diff --git a/tests/platform/lazyStudentScreens.test.mjs b/tests/platform/lazyStudentScreens.test.mjs
+index facc69e5ffb552b3c8037fe9ac0bd484091d163c..72b79cd5f0477939a7b1a2aa14eb27f1356c1172 100644
+--- a/tests/platform/lazyStudentScreens.test.mjs
++++ b/tests/platform/lazyStudentScreens.test.mjs
+@@ -40,7 +40,8 @@ let server;
+ let screens;
+ let ScreenErrorBoundary;
+ test.before(async () => {
+-  server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  // Today's screens, as a device not in the new student view has them: newStudentViewPlaces.test.mjs reads the new view's side.
++  server = await createServer({ define: { 'globalThis.__NEW_STUDENT_VIEW__': 'false' }, server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+   screens = await server.ssrLoadModule('/src/app/lazyScreens.js');
+   ({ default: ScreenErrorBoundary } = await server.ssrLoadModule('/src/components/common/ScreenErrorBoundary.jsx'));
+ });
+diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
+index 0f728a0ac12a243924c48a85abe9109589710c97..0c229343cd6284a1727a6658f3001ffb0610036f 100644
+--- a/tests/platform/newStudentViewFold.test.mjs
++++ b/tests/platform/newStudentViewFold.test.mjs
+@@ -99,8 +99,8 @@ const shellFunction = (source) => {
+   return found;
+ };
+ 
+-test('NEW_STUDENT_VIEW is off as shipped, and the build folds it', () => {
+-  assert.equal(NEW_STUDENT_VIEW, false, 'turning the new student view on is the owner\'s decision, asked by the integrator');
++test('NEW_STUDENT_VIEW is on as shipped, and the build folds it', () => {
++  assert.equal(NEW_STUDENT_VIEW, true, 'turning the new student view on or off is the owner\'s decision, asked by the integrator');
+   const config = raw('vite.config.js');
+   assert.match(config, /^import \{ NEW_STUDENT_VIEW \} from '\.\/src\/platform\/student\/newStudentViewSwitch\.js'$/m);
+   assert.match(config, /^\s*'globalThis\.__NEW_STUDENT_VIEW__': JSON\.stringify\(NEW_STUDENT_VIEW\),$/m);
+diff --git a/tests/platform/studentHomeOnDemand.test.mjs b/tests/platform/studentHomeOnDemand.test.mjs
+index 25296e9ce5df77b8bd4449638c59a9e6e633301d..ff300eadbd980ab3c3ce4e262119e519cd95a640 100644
+--- a/tests/platform/studentHomeOnDemand.test.mjs
++++ b/tests/platform/studentHomeOnDemand.test.mjs
+@@ -21,10 +21,10 @@ import viteConfig from '../../vite.config.js';
+ const read = (file) => readFileSync(path.join(repo, file), 'utf8');
+ const TODAY = path.join(repo, 'src/components/student/StudentDashboardView.jsx');
+ 
+-test('switch off: App.jsx\'s Home is today\'s own file, in the first load, and the build has no swap', async () => {
+-  assert.equal(NEW_STUDENT_VIEW, false);
++test('switch on as shipped: the build swaps App.jsx\'s Home for the one fetched on demand', async () => {
++  assert.equal(NEW_STUDENT_VIEW, true);
+   const { resolve } = await viteConfig({ command: 'build', mode: 'production' });
+-  assert.equal(resolve.alias.filter(({ find }) => NEW_STUDENT_VIEW_ON_DEMAND.some((swap) => String(swap.find) === String(find))).length, 0);
++  assert.equal(resolve.alias.filter(({ find }) => NEW_STUDENT_VIEW_ON_DEMAND.some((swap) => String(swap.find) === String(find))).length, NEW_STUDENT_VIEW_ON_DEMAND.length);
+   assert.match(read('vite.config.js'), /^\s*\.\.\.\(NEW_STUDENT_VIEW \? NEW_STUDENT_VIEW_ON_DEMAND : \[\]\),$/m, 'the swap follows the one switch');
+   assert.equal(firstLoadGraph().get(TODAY), path.join(repo, 'src/App.jsx'), 'only App.jsx brings it');
+ });

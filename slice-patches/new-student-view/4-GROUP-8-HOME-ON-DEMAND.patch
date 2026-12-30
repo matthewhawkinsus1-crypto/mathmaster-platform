@@ -1,0 +1,1415 @@
+diff --git a/docs/plans/switch-ledger/notes/student-view-screens.md b/docs/plans/switch-ledger/notes/student-view-screens.md
+index 32a7e8ad44716ec904b3908168f8736ee4302ee1..ec20b4b556874a28d6a45aee471485930da461b5 100644
+--- a/docs/plans/switch-ledger/notes/student-view-screens.md
++++ b/docs/plans/switch-ledger/notes/student-view-screens.md
+@@ -53,3 +53,11 @@ does not read the policy: Home offers no pass. The TEAMS answer is the one
+ Home, Assignments and the assignment page read the one choice in
+ `studentGradeHidden.js`, and Home on a phone has a "Hide" button beside the
+ grade. No hunk is in a shared file, and there is no new read.
++
++## Today's Home on demand (after slice 6): every hunk is (b)
++
++With the switch on, `vite.config.js` resolves App.jsx's import of today's Home
++to `src/app/student/next/studentHomeOnDemand.js`, so only the Home that is drawn
++is fetched, and App.jsx asks for it, folded, when sign-in names the student.
++With the switch off there is no such alias, `StudentDashboardView.jsx` is
++main's file again, and the build is main's by `diff -r`. No new read.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 7aea56ae0156d4522e9b2eb268dd7a59c2c450b2..d50844f7501f81daf38a0a4256f4371e6cac05f6 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -17,6 +17,7 @@
+ {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"2be1c6c581d79467","at":"+1702","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's setter to useAssignmentListeners; called only with QUERIES_ASK_BY_DISTRICT on"},
+ {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
++{"key":"35436ef0adde268d","at":"+4703","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"3a6fd27797ba00d9","at":"+377","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+@@ -75,6 +76,7 @@
+ {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"c937e53ede85d8ac","at":"+2657,2","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
++{"key":"ca36c1985beea4c9","at":"+2340,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"d59d461950c073e2","at":"+3988","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -87,7 +89,9 @@
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"f15398deab834932","at":"+4556","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"f1a4f483cca0fe7d","at":"+1696","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App clears the notice with the signed-in account, only with QUERIES_ASK_BY_DISTRICT on"},
++{"key":"f635abc3f7cfa04f","at":"+4698,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
++{"key":"f9ce3a59404f11e3","at":"+2369,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"fb692b8d6f1d70de","at":"+739","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"fc8785cac3acf550","at":"+2074","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index aba2eacdee534c37e84aff97d2dd3ccf9b8ad833..2e53e06bf370d68806befe3f6e245d5bdb4fbf9c 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -7,7 +7,12 @@
+ {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"a3aaa2a98bdbdc70","at":"+152,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"a4851b461a9354c8","at":"+13","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"cd643cdca20dea01","at":"+156","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+-{"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
++{"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"fe2fdc1d11161e84","at":"+176,9","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 1332454d18bfb8228b9bb2e43aff17b648962ed2..db180022abc2013b8c465a314258fe2871c561bc 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"02dfc1574380dcdf","at":"+97,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"04fb2031d1ff40cc","at":"+95","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"056bb3de27d55187","at":"+138","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"288897a7945a9ac8","at":"+247","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"3dd7d4252a31f342","at":"+65,4","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -20,6 +21,7 @@
+ {"key":"a6d90ac656d7c714","at":"+91,2","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
+ {"key":"a907267bd2979257","at":"+93,17","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"aa4f0936eebe9b2a","at":"+229,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"aadccb7d0f7afb1f","at":"+131,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ba8f3a8d9c2b5c24","at":"+10,18","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"bfeb1d3ead90067c","at":"+263,5","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"c24e5742cb8a455b","at":"+246","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+index 96cadb84836fbc57619e6de8ef36db74a54564f2..1ffb71b4e4a7b5294e455d4ca6ad1009d162fb44 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"ab4f8aaaeae56d81","at":"+27","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"b18973a4f49059f8","at":"+1,64 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index 8c7c989d55be3d8e5b243be47665aa78a0e28d4b..aeca6ca8be1d3336b64df70dc1c0a34be2f72456 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -1,3 +1,8 @@
+ [
++{"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"4bbc2458da577de8","at":"+103,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"dacf8be8f21c8b90","at":"+42","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentHomeOnDemand.js.json b/docs/plans/switch-ledger/src/app/student/next/studentHomeOnDemand.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..705701eed58e28fc862742c4aa4db64d1c08f8ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/studentHomeOnDemand.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7024aed121c7d465","at":"+1,5 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json b/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
+index be157b0155a73cb58d62398e23fe9c81c4751ee0..9241f3a3829cb004387c1868d2413201c64c1f28 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
+@@ -1,3 +1,10 @@
+ [
++{"key":"230bd94c6bc3ad7d","at":"+60","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"343b0ff656da7db3","at":"+49,9","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"347fdced011e9e05","at":"+23,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"48cf4128546d2d54","at":"+81,27","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"987b0112c9385d86","at":"+64,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"c1bff26a2a4d9fc0","at":"+28,7","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"d94c62cb59bc4a3f","at":"+16,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"f29dc034b2626d8d","at":"+1,59 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index 790f93a3abcaf325a7df48bfe240b86644eeaceb..d5ccc4302a8e1617d5ce388f783e72b7f31025a5 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -13,6 +13,7 @@
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"4f9484fc4b440d33","at":"+736,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"56cbe35ec962357f","at":"+466,9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
++{"key":"5a2ca06eefc87d53","at":"+1527","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"6019c052cf5e0ffb","at":"+564","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
+ {"key":"6262668956278e0c","at":"+520","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
+ {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+index c9b6f277f2b6667bf1c678121e1149745ffe2555..3e16f3ad825dcd71ecddb282ddbc00baa8be9c02 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+@@ -9,5 +9,6 @@
+ {"key":"6ab2b9084701c069","at":"+337,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"78011f3b1714e32a","at":"+549,6","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"99839744bcf67668","at":"+410","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+-{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
++{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"eff979355b961292","at":"+474,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..06471ca6c165e06d4fce39395b85b31ff456c446
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5b9c3a39e9943f61","at":"+109,11","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++]
+diff --git a/scripts/check-first-load-budget.mjs b/scripts/check-first-load-budget.mjs
+index 5047d72ce4d598bab8eb0bfde5a9d4e93137c33c..1b1c15ae88b451291ef0596949cebf15766c2a70 100644
+--- a/scripts/check-first-load-budget.mjs
++++ b/scripts/check-first-load-budget.mjs
+@@ -16,6 +16,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { gzipSync } from 'node:zlib';
+ import { baselineFrom, compareToBaseline, criticalPaths, measurePaths } from './lib/firstLoadBudget.mjs';
++import { NEW_STUDENT_VIEW } from '../src/platform/student/newStudentViewSwitch.js';
+ 
+ const root = process.cwd();
+ const distIndex = process.argv.indexOf('--dist');
+@@ -44,7 +45,7 @@ const sizeOf = (file) => {
+ };
+ let paths;
+ try {
+-  paths = criticalPaths(manifest);
++  paths = criticalPaths(manifest, { newStudentView: NEW_STUDENT_VIEW });
+ } catch (error) {
+   console.error(error.message);
+   process.exit(1);
+diff --git a/scripts/lib/firstLoadBudget.mjs b/scripts/lib/firstLoadBudget.mjs
+index a05126c71b2072e237b4be4feeadc003c882f03c..2669a9c99bf14972ae97f4f1c6b37dd8855e7f9b 100644
+--- a/scripts/lib/firstLoadBudget.mjs
++++ b/scripts/lib/firstLoadBudget.mjs
+@@ -9,7 +9,9 @@
+  *
+  *   signIn        index.html's entry: what the sign-in screen needs.
+  *   studentHome   signIn plus the app a signed-in student loads to see Home.
+- *   teacherHome   studentHome plus what a signed-in teacher's Home asks for
++ *                 With NEW_STUDENT_VIEW on, also what the new view fetches after
++ *                 App and before its Home draws (NEW_STUDENT_HOME_KEYS).
++ *   teacherHome   the student's app plus what a signed-in teacher's Home asks for
+  *                 before it draws (TEACHER_HOME_KEYS, each with its static
+  *                 imports): the teacher kit and the workspace, which App
+  *                 fetches at a teacher's sign-in (app/teacher/teacherKitLoader
+@@ -46,6 +48,14 @@ export const TEACHER_HOME_KEYS = Object.freeze([
+   'src/components/teacher/ClassContextBar.jsx',
+ ]);
+ 
++// With NEW_STUDENT_VIEW on, the chunks a student in the new view asks for before Home draws, beyond App: the frame
++// (StudentFrameSlot's lazy) and the new Home (lazyScreens.js). They are dynamic imports, but Home waits for both: a
++// production build in a browser requests exactly these and what they import. With the switch off the build has neither.
++export const NEW_STUDENT_HOME_KEYS = Object.freeze([
++  'src/app/student/next/StudentFrameChrome.js',
++  'src/components/student/next/StudentNextHome.jsx',
++]);
++
+ const entryKeyOf = (manifest) => {
+   const entries = Object.entries(manifest).filter(([, chunk]) => chunk.isEntry);
+   const html = entries.find(([key]) => key === 'index.html');
+@@ -74,8 +84,10 @@ export const staticClosure = (manifest, startKeys = []) => {
+  * (src/app/shell/AppShell.jsx lazy-loads src/App.jsx), and `teacherHomeKeys`
+  * those a teacher's Home asks for beyond it. A build without one of them
+  * throws: that Home cannot be measured, so the budget cannot pass.
++ * `newStudentView`: the build's switch. A build holding any of the new view's
++ * keys is measured as on whatever it says (--dist may be another build's).
+  */
+-export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacherHomeKeys = TEACHER_HOME_KEYS } = {}) => {
++export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacherHomeKeys = TEACHER_HOME_KEYS, newStudentView = false, newStudentHomeKeys = NEW_STUDENT_HOME_KEYS } = {}) => {
+   const entry = entryKeyOf(manifest);
+   const signIn = staticClosure(manifest, [entry]);
+   // The student's app must be a chunk of its own. If its key disappears (a
+@@ -90,14 +102,20 @@ export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacher
+   if (missing.length) {
+     throw new Error(`The build has no chunk for ${missing.join(', ')}: update TEACHER_HOME_KEYS in scripts/lib/firstLoadBudget.mjs to the modules a signed-in teacher's Home asks for.`);
+   }
++  const newView = newStudentView || newStudentHomeKeys.some((key) => manifest[key]);
++  const missingNew = newView ? newStudentHomeKeys.filter((key) => !manifest[key]) : [];
++  if (missingNew.length) {
++    throw new Error(`The build has no chunk for ${missingNew.join(', ')}: update NEW_STUDENT_HOME_KEYS in scripts/lib/firstLoadBudget.mjs to the modules the new student view asks for before Home draws.`);
++  }
+   const app = !manifest[studentAppKey].isEntry
+     ? staticClosure(manifest, [studentAppKey])
+     : new Set();
+-  const studentHome = new Set([...signIn, ...app]);
++  const studentApp = new Set([...signIn, ...app]);
++  const studentHome = new Set([...studentApp, ...(newView ? staticClosure(manifest, newStudentHomeKeys) : [])]);
+   return {
+     signIn: [...signIn].sort(),
+     studentHome: [...studentHome].sort(),
+-    teacherHome: [...new Set([...studentHome, ...staticClosure(manifest, teacherHomeKeys)])].sort(),
++    teacherHome: [...new Set([...studentApp, ...staticClosure(manifest, teacherHomeKeys)])].sort(),
+   };
+ };
+ 
+diff --git a/scripts/lib/studentHomeOnDemand.mjs b/scripts/lib/studentHomeOnDemand.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..25a685780d0ebc150a9e1be5e2cf45a274b4e7db
+--- /dev/null
++++ b/scripts/lib/studentHomeOnDemand.mjs
+@@ -0,0 +1,23 @@
++/*
++ * WITH NEW_STUDENT_VIEW ON, APP.JSX'S HOME LOADS ON DEMAND.
++ *
++ * A student in the new view never sees today's Home, and it is about 15 KB
++ * gzip of the first load. App.jsx imports it statically, and a static import
++ * cannot be folded: its file stays in the first load for its own top-level
++ * code even when nothing uses it, and choosing between the two in App.jsx
++ * leaves bytes behind with the switch off (both tried). So the choice is made
++ * where the import is resolved: with the switch on, App.jsx's import, and only
++ * that one, is src/app/student/next/studentHomeOnDemand.js. With it off this
++ * alias is not there, and App.jsx is today's file.
++ *
++ * vite.config.js adds it with the switch, and so must any other config that
++ * defines globalThis.__NEW_STUDENT_VIEW__ as true
++ * (tests/platform/studentHomeOnDemand.test.mjs).
++ */
++import { fileURLToPath } from 'node:url';
++
++export const STUDENT_HOME_ON_DEMAND = Object.freeze({
++  // App.jsx's own spelling: the teacher's preview of a student's Home, and the on-demand import itself, spell it differently.
++  find: /^\.\/components\/student\/StudentDashboardView\.jsx$/,
++  replacement: fileURLToPath(new URL('../../src/app/student/next/studentHomeOnDemand.js', import.meta.url)),
++});
+diff --git a/src/App.jsx b/src/App.jsx
+index ca277a96d8ed1a857c05e724af2f957a39a6950c..5f66a08fa4b8ad121e0c390956c35f3c83e47f05 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -2337,6 +2337,8 @@ function App() {
+           throw new Error('Your signed-in account does not have a MathMaster student ID.');
+         }
+         const studentId = session.studentId;
++        // The student's Home, and the new view's frame, beside their record: the first draw then holds them (off: null).
++        const homeReady = globalThis.__NEW_STUDENT_VIEW__ ? StudentDashboardView.prefetchFor(studentId) : null;
+         holdSignInTarget(doc(db, 'grades', studentId));
+         const studentSnapshot = await getDoc(doc(db, 'grades', studentId));
+         markStartupStage('record');
+@@ -2364,6 +2366,8 @@ function App() {
+           // A secure Test this student was added to on their own.
+           individualAssignmentIds: individuallyAssignedTestCycleIds(studentData.testCycleGrades),
+         });
++        // Before the first of this sign-in's own state changes, so they still reach the screen as they do today.
++        if (globalThis.__NEW_STUDENT_VIEW__) await homeReady;
+         if (cancelled) return;
+         const studentProfile = normalizeStudentProfile(studentData.profile || studentData);
+         studentClassAssignmentsRef.current = fetchedAssignments
+@@ -4691,11 +4695,12 @@ function App() {
+           student: studentRecord,
+           assignments: studentPathAssignments,
+           courseId: studentCourseId,
+-          pacing: studentPacingNow(),
+-          pathOptions: studentPathOptionsNow(),
++          // The new Home has no such card: with it on they are worked out only if today's is drawn (`next.forToday`).
++          pacing: globalThis.__NEW_STUDENT_VIEW__ ? null : studentPacingNow(),
++          pathOptions: globalThis.__NEW_STUDENT_VIEW__ ? null : studentPathOptionsNow(),
+           onChooseSkill: handleChooseSkill,
+         }}
+-        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
++        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { arriving: Boolean(urlArrival), forToday: () => ({ pacing: studentPacingNow(), pathOptions: studentPathOptionsNow() }), student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
+         />
+       </>,
+     );
+diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
+index 4e720b1a8c6d9d5be6b2df9de381bc2192f49750..f0daffb7ad23067edec0dcb177971016272fb7c6 100644
+--- a/src/app/lazyScreens.js
++++ b/src/app/lazyScreens.js
+@@ -10,7 +10,7 @@ import ScreenErrorBoundary from '../components/common/ScreenErrorBoundary.jsx';
+ import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.js';
+ import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
+ import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
+-import { StudentNextScreen, withNextScreen } from './student/next/studentNextScreen.js';
++import { StudentNextScreen, withNextHome, withNextScreen } from './student/next/studentNextScreen.js';
+ import { inPlace } from './student/next/studentPlaceLoad.js';
+ 
+ export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
+@@ -64,7 +64,9 @@ export const PacingControls = lazy(() => import('../components/teacher/PacingCon
+ export const MarkingPeriodSettings = lazy(() => import('../components/teacher/MarkingPeriodSettings.jsx'));
+ export const WarmupChallengeGate = lazy(() => import('../components/liveChallenge/WarmupChallengeGate.jsx'));
+ export const LiveChallengeTeacher = lazy(() => import('../components/liveChallenge/LiveChallengeTeacher.jsx'));
+-export const LiveChallengeStudent = lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
++export const LiveChallengeStudent = globalThis.__NEW_STUDENT_VIEW__
++  ? lazy(inPlace(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'), 'liveChallenge'))
++  : lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
+ // Only a student opening a Test Cycle needs this, and it brings the secure
+ // exam player, the calculator and all of MathLive with it — about 1 MB that a
+ // static import put in front of every sign-in.
+@@ -147,10 +149,11 @@ const studentScreen = (load, opening) => {
+   const StudentScreen = (props) => {
+     // The way Home each screen is handed: Grades, Assignments and Rewards
+     // navigate (onNavigate); the result page has its own (onBackToHome).
+-    const home = props.onBackToHome || (props.onNavigate ? () => props.onNavigate(STUDENT_DESTINATION.HOME) : null);
++    // Home itself has none (isHome, set only with the new student view on: off, folded away).
++    const home = globalThis.__NEW_STUDENT_VIEW__ && StudentScreen.isHome ? null : props.onBackToHome || (props.onNavigate ? () => props.onNavigate(STUDENT_DESTINATION.HOME) : null);
+     // The new student view's screen in its place, where it has one (off: folded away).
+     if (globalThis.__NEW_STUDENT_VIEW__ && StudentScreen.next) {
+-      return createElement(StudentNextScreen, { props, next: StudentScreen.next, today: () => createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home }, createElement(Visit, props)) });
++      return createElement(StudentNextScreen, { props, next: StudentScreen.next, today: () => createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home }, createElement(Visit, StudentScreen.forToday ? StudentScreen.forToday(props) : props)) });
+     }
+     return createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home },
+       createElement(Visit, props));
+@@ -170,9 +173,15 @@ if (globalThis.__NEW_STUDENT_VIEW__) {
+   withNextScreen(StudentGradeCenter, studentScreen(() => import('../components/student/next/StudentGradesNext.jsx'), 'Opening your grades…'));
+   withNextScreen(StudentAssignmentsCenter, studentScreen(() => import('../components/student/next/StudentNextAssignments.jsx'), 'Opening your assignments…'));
+   withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
+-  // Home is not on demand today: App hands StudentDashboardView.jsx this to draw its new screen (slice 4).
+-  const StudentNextHome = studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…');
+-  StudentAssignmentsCenter.drawNextHome = (props, today) => createElement(StudentNextScreen, { props, next: StudentNextHome, today });
++  // Home's two (slice 4). A student in the new view never sees today's, so with the switch on it leaves the first load:
++  // App.jsx's import of it is this instead (scripts/lib/studentHomeOnDemand.mjs).
++  StudentAssignmentsCenter.home = withNextHome(
++    studentScreen(() => import('../components/student/StudentDashboardView.jsx'), 'Opening Home…'),
++    studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…'),
++  );
++  // On a device that may open the new view, as soon as this file runs. Asked for only when drawn, the frame and then Home
++  // each waited behind App's own draws, and the first assignment came later than today's.
++  StudentAssignmentsCenter.home.prefetchEarly();
+ }
+ 
+ /*
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index ae330fb3571c5ca7fba91ca6061ba0ad52cc468d..6704274599abcfc6989866954e7f9d51b9b0fb76 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -128,13 +128,14 @@ export const studentRewardsNote = (classPoints, points, nowMs) => {
+ 
+ export default function StudentFrameChrome({ frame = null }) {
+   const layout = useStudentFrameLayout();
+-  useEffect(() => {
++  // Before the page is painted: the screen drawn with the chrome looks for this mark (studentNextScreen.js).
++  useLayoutEffect(() => {
+     const root = typeof document !== 'undefined' ? document.documentElement : null;
+     if (!root) return undefined;
+     root.dataset.studentView = 'new';
+     return () => { delete root.dataset.studentView; };
+   }, []);
+-  useEffect(() => {
++  useLayoutEffect(() => {
+     const root = typeof document !== 'undefined' ? document.documentElement : null;
+     if (!root) return undefined;
+     root.dataset.studentLayout = layout;
+diff --git a/src/app/student/next/StudentPlace.jsx b/src/app/student/next/StudentPlace.jsx
+index b4d93c90f5c4533e45135014a57b3e689f8fa3c4..18c3a54827e8a4621555fb4bc0305134facc4919 100644
+--- a/src/app/student/next/StudentPlace.jsx
++++ b/src/app/student/next/StudentPlace.jsx
+@@ -24,6 +24,7 @@ export const PLACES = Object.freeze({
+   testCycle: Object.freeze({ level: LEVEL.TEST_CYCLE, back: 'Back to Test' }),
+   tests: Object.freeze({ level: LEVEL.SECURE_EXAMS, back: 'Back to Tests' }),
+   rewards: Object.freeze({ level: LEVEL.REWARDS, back: '' }),
++  liveChallenge: Object.freeze({ level: LEVEL.LIVE_CHALLENGE, back: '' }),
+ });
+ 
+ // The Up place says where today's own button says it goes: "Back to my corrections" is "My corrections". No words: the place's name.
+diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
+index 79803aca9b86b7ef018eef25c3fef381372775a3..b1e239df712b0159749146f2df811faf5061d813 100644
+--- a/src/app/student/next/studentFrameSlot.js
++++ b/src/app/student/next/studentFrameSlot.js
+@@ -37,11 +37,18 @@
+  *
+  * Plain JS (createElement, no JSX), so a node test can draw it.
+  */
+-import { Component, Suspense, createElement, lazy } from 'react';
++import { Component, Suspense, createElement, lazy, useState } from 'react';
+ import { isChunkLoadError } from '../../../platform/runtime/chunkLoadRecovery.js';
+-import { saveNewStudentView, startingNewStudentView } from '../../../platform/student/nextView/studentViewPreference.js';
++import { saveNewStudentView, startingNewStudentView, studentViewMayOpen } from '../../../platform/student/nextView/studentViewPreference.js';
+ 
+-const StudentFrameChrome = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentFrameChrome.js')) : null;
++let arrived = null;
++/** Fetch the chrome's code. Asked for as soon as App's own file runs (withNextHome), so it is here for the first draw. */
++export const loadStudentFrame = globalThis.__NEW_STUDENT_VIEW__ ? () => import('./StudentFrameChrome.js').then((module) => { arrived = module; return module; }) : null;
++/** Whether the chrome can be drawn at once, with no moment of today's screen first. */
++export function studentFrameIsHere() {
++  return Boolean(arrived);
++}
++const StudentFrameChrome = globalThis.__NEW_STUDENT_VIEW__ ? lazy(loadStudentFrame) : null;
+ 
+ let decided = null;
+ 
+@@ -57,6 +64,11 @@ export function studentViewOptedIn(studentId, options) {
+   return decided.on;
+ }
+ 
++/** Whether this device may be about to open it, before a student is known (App's own file runs before sign-in is read). */
++export function studentViewMayBeNext() {
++  return studentViewMayOpen();
++}
++
+ export class StudentFrameBoundary extends Component {
+   constructor(props) {
+     super(props);
+@@ -88,7 +100,10 @@ export class StudentFrameBoundary extends Component {
+  * `frame` is what the shell's fold hands the chrome (StudentFrameChrome.js):
+  * it goes to the chrome only, so today's screen is drawn as it always is.
+  */
+-export function StudentFrameSlot({ children, chrome = StudentFrameChrome, frame = null }) {
++export function StudentFrameSlot({ children, chrome: given, frame = null }) {
++  // Chosen once: the chrome itself when its code is here (a lazy() draws nothing the first time, even then), else a lazy one.
++  const [chosen] = useState(() => ({ chrome: arrived?.default || StudentFrameChrome }));
++  const chrome = given === undefined ? chosen.chrome : given;
+   return createElement(
+     'div',
+     { 'data-student-frame-slot': '' },
+diff --git a/src/app/student/next/studentHomeOnDemand.js b/src/app/student/next/studentHomeOnDemand.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d1101b703f2d7a38418ff3e41ff425f9649a8bc3
+--- /dev/null
++++ b/src/app/student/next/studentHomeOnDemand.js
+@@ -0,0 +1,5 @@
++// What App.jsx's StudentDashboardView is while NEW_STUDENT_VIEW is on (scripts/lib/studentHomeOnDemand.mjs): both Homes,
++// each loaded only when it is drawn (app/lazyScreens.js). With the switch off nothing imports this file.
++import { StudentAssignmentsCenter } from '../../lazyScreens.js';
++
++export default StudentAssignmentsCenter.home;
+diff --git a/src/app/student/next/studentNextScreen.js b/src/app/student/next/studentNextScreen.js
+index 0a495c84bce3bf509d4769671e4e96b641ba2987..aa83f9888298590b319d4180da030167bde270ac 100644
+--- a/src/app/student/next/studentNextScreen.js
++++ b/src/app/student/next/studentNextScreen.js
+@@ -13,16 +13,25 @@
+  * the page (<html data-student-view="new">, which the chrome sets while it is
+  * mounted). On a device opted in whose chrome is still on its way this waits a
+  * moment, marked busy, so the student does not see one screen turn into the
+- * other. With no chrome (not opted in, or it could not load, or it failed)
+- * the student has today's screen, with its own way around.
++ * other. When the chrome's code is already here (App's sign-in step waits for
++ * it, withNextHome) the two are drawn together, with no such moment. With no
++ * chrome (not opted in, or it could not load, or it failed) the student has
++ * today's screen, with its own way around.
+  *
+  * Plain JS (createElement, no JSX), so a node test can draw it.
+  */
+-import { createElement, useEffect, useState, useSyncExternalStore } from 'react';
+-import { studentViewOptedIn } from './studentFrameSlot.js';
++import { createElement, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
++import { loadStudentFrame, studentFrameIsHere, studentViewMayBeNext, studentViewOptedIn } from './studentFrameSlot.js';
+ 
+ const FRAME_WAIT_MS = 4000;
+ 
++/** Sign-in waits for the new view's code no longer than a screen waits for its frame: a slow file never holds a student out. */
++export const withinFrameWait = (ready, waitMs = FRAME_WAIT_MS) => {
++  let timer = null;
++  const limit = new Promise((done) => { timer = setTimeout(done, waitMs); });
++  return Promise.race([ready, limit]).finally(() => clearTimeout(timer));
++};
++
+ const frameIsDrawn = () => typeof document !== 'undefined' && document.documentElement?.dataset?.studentView === 'new';
+ const watchFrame = (onChange) => {
+   if (typeof MutationObserver !== 'function') return () => {};
+@@ -37,14 +46,26 @@ export function StudentNextScreen({ next, today, props, waitMs = FRAME_WAIT_MS }
+   const [waiting, setWaiting] = useState(() => !drawn && studentViewOptedIn(props.next?.student?.id));
+   // Once today's screen is drawn it stays for this visit: a screen never changes under a student.
+   const [settled, setSettled] = useState(() => !drawn && !waiting);
++  // The chrome's code is here, so it is drawn in this same draw, just above: no wait. Looked at before the page is
++  // painted: if it could not draw after all, the student has today's screen, as below.
++  const [together, setTogether] = useState(() => waiting && studentFrameIsHere());
++  useLayoutEffect(() => {
++    if (!together) return;
++    // Only then: a state change here is a whole redraw of the app before the student sees anything.
++    if (!frameIsDrawn()) { setTogether(false); setWaiting(false); setSettled(true); }
++  }, [together]);
++  const screen = useMemo(() => createElement(next, props), [next, props]);
+   useEffect(() => {
+     if (!waiting) return undefined;
+-    if (drawn) { setWaiting(false); return undefined; }
++    if (drawn) { setWaiting(false); setTogether(false); return undefined; }
+     const timer = setTimeout(() => { setWaiting(false); setSettled(true); }, waitMs);
+     return () => clearTimeout(timer);
+   }, [waiting, drawn, waitMs]);
+-  if (drawn && !settled) return createElement(next, props);
+-  if (waiting) return createElement('div', { 'aria-busy': 'true', 'data-student-screen-opening': '', style: { minHeight: '100vh' } }, createElement('p', { role: 'status', style: { margin: 0, padding: 20 } }, 'Opening…'));
++  const opening = createElement('div', { 'aria-busy': 'true', 'data-student-screen-opening': '', style: { minHeight: '100vh' } }, createElement('p', { role: 'status', style: { margin: 0, padding: 20 } }, 'Opening…'));
++  // The page was opened at another place's address, which App opens in a moment (`next.arriving`): Home is not drawn on
++  // the way there, and asks for nothing.
++  if ((drawn || together) && !settled) return props.next?.arriving ? opening : screen;
++  if (waiting) return opening;
+   return today();
+ }
+ 
+@@ -57,3 +78,30 @@ export function withNextScreen(screen, next) {
+   const { prefetch } = screen;
+   return Object.assign(screen, { next, prefetch: () => Promise.all([prefetch(), frameIsDrawn() ? next.prefetch() : null]) });
+ }
++
++/**
++ * Home's pair. Unlike the other screens Home is what the student is waiting
++ * for, so App asks for its code as soon as sign-in names the student, beside
++ * their record, and sign-in waits for it (withinFrameWait): the one Home this
++ * device will draw, never both, and the frame with the new one. What only
++ * today's Home reads, App works out when today's is drawn (`next.forToday`).
++ */
++export function withNextHome(today, next) {
++  const { prefetch } = today;
++  const prefetchNew = () => Promise.all([loadStudentFrame().catch(() => { /* the slot asks again, and says so */ }), next.prefetch()]);
++  const here = new Set();
++  Object.assign(next, { isHome: true });
++  return Object.assign(today, {
++    next,
++    isHome: true,
++    // Before anyone's sign-in is read, on a device that may be about to open the new view.
++    prefetchEarly: () => { if (studentViewMayBeNext()) prefetchNew(); },
++    // Nothing to wait for once it is here: a second sign-in on the page (another account, a refreshed session) then
++    // makes its state changes together, as today.
++    prefetchFor: (studentId) => {
++      const load = studentViewOptedIn(studentId) ? prefetchNew : prefetch;
++      return here.has(load) ? null : withinFrameWait(load().then(() => { here.add(load); }));
++    },
++    forToday: (props) => ({ ...props, recommended: { ...props.recommended, ...props.next?.forToday?.() } }),
++  });
++}
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index 2dfe539e744bbb7b2d8cb46875d8b1fcd58f20f3..9257dccc9f5d8fc56bd4f2df7e27483924801dc2 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -1524,6 +1524,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+               {soundOn ? 'Sound on' : 'Sound off'}
+             </button>
+             <button
++              {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(room.title, exitLabel) : null)}
+               type="button"
+               onClick={onExit}
+               style={{ minHeight: 44, padding: '9px 14px', border: '1px solid rgba(255,255,255,.35)', borderRadius: 8, background: 'transparent', color: '#eef1f6', fontWeight: 900, cursor: 'pointer' }}
+diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
+index e6293ad7d7a5eb5b7e4431e9b65c0f3ac74457ff..97724c6b89ec3d4ebbf53c48a6f1066f71b6fbcf 100644
+--- a/src/components/student/StudentDashboardView.jsx
++++ b/src/components/student/StudentDashboardView.jsx
+@@ -472,10 +472,6 @@ export default function StudentDashboardView({
+   const openGrades = onNavigate ? () => onNavigate(STUDENT_DESTINATION.GRADES) : null;
+   const raiseCount = Number(waysToRaise?.count) || 0;
+ 
+-  // The new student view's Home in its place, for a student opted in (slice 4; lazyScreens.js). Off, this folds away.
+-  // eslint-disable-next-line prefer-rest-params
+-  if (globalThis.__NEW_STUDENT_VIEW__ && arguments[0].next) return arguments[0].next.draw(arguments[0], () => <StudentDashboardView {...arguments[0]} next={null} />);
+-
+   return (
+     <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)' }}>
+       <div style={{ maxWidth: '920px', margin: '0 auto' }}>
+diff --git a/src/platform/student/nextView/studentViewPreference.js b/src/platform/student/nextView/studentViewPreference.js
+index 927308ee82c6e6ed9022ef4f4152429a3a4edfbd..f573592619a42bc1e363a178039703d217dbb979 100644
+--- a/src/platform/student/nextView/studentViewPreference.js
++++ b/src/platform/student/nextView/studentViewPreference.js
+@@ -106,3 +106,14 @@ export const startingNewStudentView = (studentId, { search = currentSearch(), st
+   if (asked === 'on' && newStudentViewStorageKey(studentId)) return true;
+   return readNewStudentView(studentId, storage);
+ };
++
++/** Whether this device may be about to open the new view, before anyone's sign-in is read: the link asks, or a student here opted in. */
++export const studentViewMayOpen = ({ search = currentSearch(), storage = defaultStorage() } = {}) => {
++  const asked = studentViewLinkRequest(search);
++  if (asked) return asked === 'on';
++  try {
++    return Array.from({ length: storage?.length || 0 }, (_, index) => storage.key(index)).some((key) => key?.startsWith(NEW_STUDENT_VIEW_STORAGE_PREFIX));
++  } catch {
++    return false;
++  }
++};
+diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
+index eb89748fdc2a685008d07fac6d8927d82ee9b94b..ad07d218939c15400eae6ba726bc8e4df2475398 100644
+--- a/tests/browser/newStudentViewPlaces.mjs
++++ b/tests/browser/newStudentViewPlaces.mjs
+@@ -28,7 +28,8 @@
+  * NEW_STUDENT_VIEW_HARNESS_ORIGIN names a running harness; without it one is
+  * started and stopped (support/newStudentViewHarness.mjs).
+  */
+-import { mkdirSync } from 'node:fs';
++import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
+ import { auditAccessibility } from './accessibilityAudit.mjs';
+ import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+ import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
+@@ -536,6 +537,116 @@ const tryToLeave = async (kind, size) => {
+   check(`${name}: a typed address is asked about first, as today`, now.asks.includes('beforeunload') && JSON.stringify(now.asks) === JSON.stringify(before.asks), JSON.stringify([now.asks, before.asks]));
+ };
+ 
++// A Live Challenge joined from Grades: its lobby, an ordinary round, a full-screen round (a Rush, which keeps its own
++// Exit), and the game cancelled by the teacher. The top bar has the way out, it goes where today's button goes, and the
++// game says what it says today. This harness serves no rush graphs, so the Rush stays on its "Loading…".
++// A real choice question of the Path bank, issued by the server's own code (as accessibilityCertification.mjs does).
++const roundQuestion = async () => {
++  const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++  const bank = new URL('../../functions/seeds/pathQuestionBank/', import.meta.url);
++  for (const file of readdirSync(bank).filter((name) => name.endsWith('.json')).sort()) {
++    const parsed = JSON.parse(readFileSync(new URL(file, bank), 'utf8'));
++    for (const item of Array.isArray(parsed) ? parsed : (parsed.documents || parsed.items || parsed.questions || [])) {
++      const made = await mathPath.instantiateQuestion(item, `places|${item.id}`);
++      const plan = made?.question && mathPath.isChoiceOnlyPathQuestion(made.question) ? await mathPath.buildIssuePlan(made.question) : null;
++      if (plan?.issuable) return { ...mathPath.buildSanitizedQuestion(made.question, { questionInstanceId: 'challenge_places-room_r1', attemptsAllowed: 1, attemptsUsed: 0, toolPayload: plan.toolPayload }), challengeRound: 0 };
++    }
++  }
++  throw new Error('No choice question in the Path bank for the Live Challenge round.');
++};
++const liveChallenge = async (view) => {
++  const room = { schemaVersion: 2, roomId: 'places-room', title: 'Period 3 Live Challenge', status: 'lobby', roundCount: 2, roundSeconds: 30, currentRound: -1, currentQuestion: null, roundStartedAt: null, roundEndsAt: null };
++  const question = await roundQuestion();
++  const game = async (today) => {
++    const { context, page, errors } = await openPage({ ...view, today, path: `/grades?${SCHOOL}` });
++    const set = (path, value) => page.evaluate(([where, what]) => window.__mmHarnessStore.set(where, what), [path, value]);
++    await page.waitForFunction(() => window.__mmHarnessStore && document.querySelector('h1'), null, { timeout: 60000 });
++    await page.waitForTimeout(3000);
++    const join = async () => {
++      await set('liveChallengeRooms/places-room', room);
++      await set('liveChallengeRooms/places-room/players/places-player', { playerKey: 'places-player', alias: 'Swift Otter', joined: false, score: 0, correctCount: 0, roundsAnswered: 0, streak: 0, answeredRound: -1 });
++      await set('liveChallengeInvites/910975', { roomId: 'places-room', title: room.title, alias: 'Swift Otter', playerKey: 'places-player', status: 'invited' });
++      const enter = page.getByRole('button', { name: 'Enter Challenge Lobby' }).filter({ visible: true }).first();
++      await enter.waitFor({ timeout: 20000 });
++      await enter.focus();
++      await page.keyboard.press('Enter');
++      await page.getByText('Waiting for your teacher to start').first().waitFor({ timeout: 30000 });
++      await page.waitForTimeout(1200);
++    };
++    await join();
++    const look = (name) => page.evaluate((shot) => {
++      const seen = (element) => element.checkVisibility({ visibilityProperty: true });
++      const said = (element) => (element.getAttribute('aria-label') || element.innerText).replace(/\s+/g, ' ').trim();
++      const up = document.querySelector('.sv-top button[data-student-up]');
++      return { shot, up: up && seen(up) ? said(up) : null, back: [...document.querySelectorAll('.mm-gp-arena-page button')].filter((button) => seen(button) && /^(Back|Exit)/.test(said(button))).map(said), box: document.querySelector('[data-student-place]')?.dataset.studentPlace || null, says: document.querySelector('[data-mm-student-stage]')?.innerText.replace(/\s+/g, ' ').replace(/Back to Grades ?/g, '').trim(), wide: document.documentElement.scrollWidth > innerWidth };
++    }, name);
++    const shoot = async (name) => { if (SHOTS && !today) await page.screenshot({ path: `${SHOTS}/live-${name}-${view.name}.png` }); };
++    const lobby = await look('lobby');
++    await shoot('lobby');
++    const leave = async () => {
++      const button = today ? page.getByRole('button', { name: 'Back to Grades' }).first() : page.locator('.sv-top button[data-student-up]');
++      await button.focus();
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(1500);
++      return new URL(page.url()).pathname;
++    };
++    const left = await leave();
++    await join();
++    // Started two seconds ago by the page's own (school) clock.
++    const started = async (more) => { const startsAt = await page.evaluate(() => Date.now()) - 2000; return { ...room, status: 'running', currentRound: 0, roundVersion: 1, roundState: 'open', phase: 'answering', startsAt, endsAt: startsAt + 600000, roundStartedAt: startsAt, roundEndsAt: startsAt + 600000, ...more }; };
++    await set('liveChallengeRooms/places-room', await started({ roundToken: 'places-1', currentQuestion: question }));
++    await page.locator('[role="radio"], input[type="radio"]').first().waitFor({ timeout: 30000 });
++    await page.waitForTimeout(1200);
++    const round = await look('round');
++    await shoot('round');
++    await set('liveChallengeRooms/places-room', await started({ roundToken: 'places-2', challengeMode: 'graphFeatureRush', currentQuestion: { questionInstanceId: 'challenge_places-room_r1', prompt: 'Tap each feature you are asked for.', challengeRound: 0 } }));
++    await page.waitForSelector('.mm-rush-shell', { timeout: 30000 });
++    await page.waitForTimeout(1200);
++    const rush = await look('rush');
++    await shoot('rush');
++    const shell = await page.evaluate(() => { const box = document.querySelector('.mm-rush-shell').getBoundingClientRect(); const top = document.querySelector('.sv-top')?.getBoundingClientRect(); return { top: Math.round(box.top), under: top ? Math.round(top.bottom) : null }; });
++    // What a student sees over the round that is not the round's, at points all over it.
++    const over = await page.evaluate(() => {
++      const round = document.querySelector('.mm-rush-shell');
++      const box = round.getBoundingClientRect();
++      const found = new Set();
++      for (let x = box.left + 6; x < box.right; x += 24) for (let y = box.top + 6; y < box.bottom; y += 24) {
++        const at = document.elementFromPoint(x, y);
++        if (at && !round.contains(at)) found.add(`${at.tagName}.${String(at.className?.baseVal ?? at.className).split(' ')[0]} ${at.innerText?.slice(0, 30) || ''}`);
++      }
++      return [...found];
++    });
++    // Tab from the top bar, right round: nothing outside the round and the top bar takes the focus.
++    const strays = [];
++    await page.locator('.mm-rush-exit').focus();
++    for (let step = 0; step < 40; step += 1) {
++      await page.keyboard.press('Tab');
++      const stray = await page.evaluate(() => { const at = document.activeElement; return !at || at === document.body || at.closest('.mm-rush-shell, .sv-top') ? null : (at.getAttribute('aria-label') || at.innerText || at.tagName).slice(0, 40); });
++      if (stray && !strays.includes(stray)) strays.push(stray);
++    }
++    await set('liveChallengeRooms/places-room', await started({ roundVersion: 2, status: 'cancelled', roundState: 'closed' }));
++    await page.getByText('This challenge was cancelled.').waitFor({ timeout: 15000 });
++    await page.waitForTimeout(800);
++    const cancelled = await look('cancelled');
++    await shoot('cancelled');
++    const leftAgain = await leave();
++    await context.close();
++    return { lobby, round, rush, shell, over, strays, cancelled, left, leftAgain, errors };
++  };
++  const before = await game(true);
++  const now = await game(false);
++  const name = `Live Challenge, ${view.name}`;
++  const seen = JSON.stringify([now, before]);
++  check(`${name}: the lobby's one way out is the top bar's, and names where it goes`, now.lobby.box === 'liveChallenge' && now.lobby.up === 'Up to Grades' && now.lobby.back.length === 0 && before.lobby.back.length === 1, seen);
++  check(`${name}: it goes where today's button goes, from the lobby and from a cancelled game`, now.left === before.left && now.leftAgain === before.leftAgain && /grades/.test(now.left), seen);
++  check(`${name}: the game says what it says today, lobby and cancelled`, Boolean(before.lobby.says) && now.lobby.says === before.lobby.says && now.cancelled.says === before.cancelled.says, seen);
++  check(`${name}: in a round the top bar still has it, and today's button is not drawn twice`, now.round.up === 'Up to Grades' && !now.round.back.length && before.round.back.length === 1, seen);
++  check(`${name}: over a full-screen round too, which starts under the top bar and keeps its own Exit`, now.rush.up === 'Up to Grades' && now.rush.back.join() === before.rush.back.join() && now.shell.top === now.shell.under, seen);
++  check(`${name}: nothing of the page is drawn over a full-screen round, but what is today`, now.over.every((seenOver) => before.over.includes(seenOver)), JSON.stringify([now.over, before.over]));
++  check(`${name}: Tab reaches nothing behind a full-screen round, but what it does today`, now.strays.every((stray) => before.strays.includes(stray)), JSON.stringify([now.strays, before.strays]));
++  check(`${name}: no sideways scroll, no error`, !now.lobby.wide && !now.round.wide && !now.cancelled.wide && !now.errors.length, seen);
++};
++
+ // `--part=looks,reads,…` runs some of them.
+ const runs = Object.entries({
+   ...Object.fromEntries(VIEWS.map((view) => [`looks ${view.name}`, () => audit(view)])),
+@@ -549,6 +660,7 @@ const runs = Object.entries({
+   path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
+   'leave class': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('class', size); },
+   'leave practice': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('practice', size); },
++  live: async () => { for (const view of VIEWS.filter((entry) => !entry.dark)) await liveChallenge(view); },
+   secure: async () => { await calculators(); await secureTest(LAPTOP); await secureTest(PHONE); },
+ }).filter(([name]) => !arg('part') || arg('part').split(',').some((part) => name.startsWith(part))).map(([, run]) => run);
+ let next = 0;
+diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
+index 56a3b01f13d20395f6c61452e733d16d9db5ec50..4b3892ad95c54140dd76cc6fe5089e9e984fdbd2 100644
+--- a/tests/browser/newStudentViewScreens.mjs
++++ b/tests/browser/newStudentViewScreens.mjs
+@@ -285,8 +285,54 @@ const hideEverywhere = async () => {
+   await context.close();
+ };
+ 
++// With the switch on, a page fetches the Home it draws and not the other, and asks for it before the student's record is read.
++const oneHome = async () => {
++  for (const [what, view, drawn, mine, other] of [
++    ['opted in', '&studentView=new', '[data-student-next="home"]', 'StudentNextHome.jsx', 'StudentDashboardView.jsx'],
++    ['not opted in', '', '#root nav', 'StudentDashboardView.jsx', 'StudentNextHome.jsx'],
++  ]) {
++    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
++    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++    const page = await context.newPage();
++    const asked = [];
++    page.on('request', (request) => asked.push(request.url()));
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002${view}`, { waitUntil: 'load', timeout: 180000 });
++    await page.waitForSelector(drawn, { timeout: 90000 });
++    await page.waitForFunction(() => !document.querySelector('[data-student-screen-opening]') && /Systems of Equations/.test(document.body.innerText), null, { timeout: 60000 });
++    await page.waitForTimeout(1500);
++    const times = (name) => asked.filter((url) => url.includes(`/src/components/student/${name.startsWith('StudentNext') ? 'next/' : ''}${name}`)).length;
++    check(`one Home is fetched, ${what}`, times(mine) === 1 && times(other) === 0, `${times(mine)} and ${times(other)}`);
++    await context.close();
++  }
++};
++
++// Home is drawn with its frame in the first draw: nothing says "Opening…" on the way. And a frame whose file cannot be
++// fetched leaves today's Home, whole.
++const firstDraw = async () => {
++  const watch = () => { window.__said = []; const see = () => { const text = document.body?.innerText || ''; if (/Opening…|Opening Home/.test(text)) window.__said.push(text.slice(0, 80)); requestAnimationFrame(see); }; requestAnimationFrame(see); };
++  const start = async (prepare) => {
++    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
++    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++    const page = await context.newPage();
++    await page.addInitScript(watch);
++    await prepare?.(page);
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&studentView=new`, { waitUntil: 'load', timeout: 180000 });
++    return { context, page };
++  };
++  const good = await start();
++  await good.page.waitForSelector('[data-student-next="home"]', { timeout: 90000 });
++  const said = await good.page.evaluate(() => window.__said);
++  check('Home and its frame are drawn together, with no "Opening…" first', said.length === 0, JSON.stringify(said.slice(0, 2)));
++  await good.context.close();
++  const bad = await start((page) => page.route(/StudentFrameChrome/, (route) => route.abort()));
++  await bad.page.getByRole('heading', { name: /^Welcome,/ }).waitFor({ timeout: 90000 });
++  check('a frame that cannot be fetched leaves today\'s Home and its way around', await bad.page.locator('[data-student-next]').count() === 0 && await bad.page.getByRole('button', { name: 'Continue' }).count() === 1 && await bad.page.getByRole('button', { name: 'Tests & Exams' }).count() + await bad.page.getByRole('link', { name: 'Tests & Exams' }).count() === 1);
++  if (SHOTS) await bad.page.screenshot({ path: `${SHOTS}/home-no-frame.png` });
++  await bad.context.close();
++};
++
+ // Three at a time: each page runs the whole app.
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['hide', hideEverywhere], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['first draw', firstDraw], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
+ const worker = async () => {
+   for (let job = jobs.shift(); job; job = jobs.shift()) {
+     const [name, run] = job;
+diff --git a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+index f892b506a86497f9a4fb2548bd50070f7294acd6..2e1860b5fd3a7597827610c34cc8a7e1a8fbe4b3 100644
+--- a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
++++ b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+@@ -9,10 +9,13 @@
+  *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort
+  */
+ import base from './vite.config.mjs';
++import { STUDENT_HOME_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
+ 
+ export default {
+   ...base,
+   define: { ...base.define, 'globalThis.__NEW_STUDENT_VIEW__': 'true' },
++  // As vite.config.js does with the switch on: App.jsx's Home loads on demand.
++  resolve: { ...base.resolve, alias: [...base.resolve.alias, STUDENT_HOME_ON_DEMAND] },
+   // Its own dependency cache, so it never invalidates the plain harness's when both run.
+   cacheDir: `${base.cacheDir}-new-student-view`,
+ };
+diff --git a/tests/platform/firstLoadBudget.test.mjs b/tests/platform/firstLoadBudget.test.mjs
+index fd1babfc23d874c791ebf81257dd914782d2d6cf..6b762b0a29b9817745ee2dbf77b135b240e84e9d 100644
+--- a/tests/platform/firstLoadBudget.test.mjs
++++ b/tests/platform/firstLoadBudget.test.mjs
+@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import {
+   DEFAULT_ALLOWANCE_BYTES,
++  NEW_STUDENT_HOME_KEYS,
+   TEACHER_HOME_KEYS,
+   baselineFrom,
+   compareToBaseline,
+@@ -111,6 +112,41 @@ test("the teacher's Home keys are the screens the workspace draws on Home, and n
+   assert.match(workspace, /\{!newView\.on && CLASS_SCOPED_TABS\[teacherTab\] && \([\s\S]{0,120}<ClassContextBar\b/);
+ });
+ 
++test('with the new student view on, Home counts the frame and the new Home, which are fetched after App and before Home draws', () => {
++  const newStudentHomeKeys = ['src/Frame.js', 'src/NextHome.jsx'];
++  const at = (build, newStudentView) => criticalPaths(build, { teacherHomeKeys, newStudentHomeKeys, newStudentView });
++  const off = at(manifest, false);
++  const on = {
++    ...manifest,
++    'src/Frame.js': { file: 'assets/Frame.js', isDynamicEntry: true, imports: ['_react.js', '_layout.js'], css: ['assets/frame.css'] },
++    '_layout.js': { file: 'assets/layout.js' },
++    'src/NextHome.jsx': { file: 'assets/NextHome.js', isDynamicEntry: true, imports: ['_mathjs.js', '_layout.js'], dynamicImports: ['src/Dialog.jsx'] },
++    'src/Dialog.jsx': { file: 'assets/Dialog.js', isDynamicEntry: true },
++  };
++  // Whatever the switch in this checkout says: --dist may name another build.
++  for (const flag of [true, false]) {
++    const paths = at(on, flag);
++    assert.deepEqual(paths.studentHome.filter((file) => !off.studentHome.includes(file)), ['assets/Frame.js', 'assets/NextHome.js', 'assets/frame.css', 'assets/layout.js']);
++    assert.deepEqual([paths.signIn, paths.teacherHome], [off.signIn, off.teacherHome], 'sign-in and a teacher do not fetch them');
++  }
++  // One of them renamed, or both with the switch on: the budget fails, never measures a Home without them.
++  const { 'src/NextHome.jsx': gone, ...without } = on;
++  assert.ok(gone);
++  assert.throws(() => at(without, false), /no chunk for src\/NextHome\.jsx: update NEW_STUDENT_HOME_KEYS/);
++  assert.throws(() => at(manifest, true), /no chunk for src\/Frame\.js, src\/NextHome\.jsx/);
++});
++
++test('NEW_STUDENT_HOME_KEYS are the frame and the Home the app fetches, and the check hands it the build\'s switch', () => {
++  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++  const [frame, home] = NEW_STUDENT_HOME_KEYS;
++  assert.equal(NEW_STUDENT_HOME_KEYS.length, 2);
++  const slot = read('src/app/student/next/studentFrameSlot.js');
++  assert.match(slot, new RegExp(`export const loadStudentFrame = globalThis\\.__NEW_STUDENT_VIEW__ \\? \\(\\) => import\\('\\./${frame.split('/').pop()}'\\)`));
++  assert.match(slot, /const StudentFrameChrome = globalThis\.__NEW_STUDENT_VIEW__ \? lazy\(loadStudentFrame\) : null;/);
++  assert.match(region(read('src/app/lazyScreens.js'), 'StudentAssignmentsCenter.home = withNextHome(', ');\n', 'the new view\'s Home'), new RegExp(`import\\('${home.replace('src/', '\\.\\./')}'\\)`));
++  assert.match(read('scripts/check-first-load-budget.mjs'), /criticalPaths\(manifest, \{ newStudentView: NEW_STUDENT_VIEW \}\)/);
++});
++
+ test('the ratchet fails growth past the allowance and a path with no baseline, and passes a reduction', () => {
+   const measured = measurePaths({ signIn: ['a', 'b'], studentHome: ['a', 'b', 'c'] }, (file) => ({ a: 1000, b: 2000, c: 50_000 })[file]);
+   assert.deepEqual(measured, { signIn: { bytes: 3000, files: 2 }, studentHome: { bytes: 53_000, files: 3 } });
+diff --git a/tests/platform/liveChallengeStudentScreen.test.mjs b/tests/platform/liveChallengeStudentScreen.test.mjs
+index eb4f63272015993700ed1bc4abd6696ad888e870..03360d42afd17201d59e2c1e0ae384bb29bb4466 100644
+--- a/tests/platform/liveChallengeStudentScreen.test.mjs
++++ b/tests/platform/liveChallengeStudentScreen.test.mjs
+@@ -36,7 +36,8 @@ test('no board and no rank under the question while the student is thinking', ()
+ });
+ 
+ test('the header shows the student\'s own score and never their place', () => {
+-  const code = executableSource(header);
++  // This one mark hands the exit button to the new student view's top bar ("place" there is a screen, not a rank).
++  const code = executableSource(header).replace('{...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(room.title, exitLabel) : null)}', '');
+   assert.match(code, /Your score/);
+   assert.doesNotMatch(code, /headerPlace|standings|shortPlaceText|place/i);
+ });
+diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
+index 98c6c9650c875f773b62292b64356226767ff5fe..0f728a0ac12a243924c48a85abe9109589710c97 100644
+--- a/tests/platform/newStudentViewFold.test.mjs
++++ b/tests/platform/newStudentViewFold.test.mjs
+@@ -21,8 +21,9 @@
+ //   folded trailing argument to createStudentShellViews instead (V1) leaves
+ //   `,void 0)` in App's chunk and every hash after it moves: tried, do not;
+ // - the one other thing App.jsx does for the new view is hand two of its
+-//   screens a `next` prop, each a folded spread of null (slice 3), and
+-//   lazyScreens.js mounts them in two folded `if` statements;
++//   screens a `next` prop, each a folded spread of null (slice 3), and ask for
++//   Home's code when sign-in names the student (slice 4), and lazyScreens.js
++//   mounts them in folded `if` statements;
+ // - in studentFrameSlot.js every lazy() and import() sits in the consequent of
+ //   a `globalThis.__NEW_STUDENT_VIEW__ ?` test, every top-level statement is a
+ //   declaration with nothing to run, and the only static imports are ones the
+@@ -63,7 +64,13 @@ const APP_SCREEN_LINES = [
+   '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}',
+ ];
+ // Slice 4: Home's, between the list's and the page's.
+-const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
++const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { arriving: Boolean(urlArrival), forToday: () => ({ pacing: studentPacingNow(), pathOptions: studentPathOptionsNow() }), student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
++
++// And Home's code is asked for when sign-in names the student, and sign-in waits for it (studentHomeOnDemand.test.mjs,
++// studentNextTimeToHome.test.mjs). What only today's Home reads is worked out only for it.
++const APP_HOME_AHEAD = 'const homeReady = globalThis.__NEW_STUDENT_VIEW__ ? StudentDashboardView.prefetchFor(studentId) : null;';
++const APP_HOME_WAIT = 'if (globalThis.__NEW_STUDENT_VIEW__) await homeReady;';
++const APP_TODAY_LINES = ['pacing: globalThis.__NEW_STUDENT_VIEW__ ? null : studentPacingNow(),', 'pathOptions: globalThis.__NEW_STUDENT_VIEW__ ? null : studentPathOptionsNow(),'];
+ 
+ // Slices 2b and 2c: Grades', between the list's and the page's.
+ const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}';
+@@ -127,15 +134,17 @@ test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as
+   assert.equal(squash(source.slice(last.start, last.end)), FOLDED_RETURN);
+ });
+ 
+-test('App.jsx reaches the new view in one folded statement, straight after the shell is made', () => {
++test('App.jsx reaches the new view in two folded statements: the wait for Home\'s code, and the routes straight after the shell is made', () => {
+   const source = raw(APP);
+   const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
+   const touching = [];
+   walk(ast, (node, parents) => {
+     if (node.type === 'IfStatement' && isSwitch(node.test)) touching.push({ node, parents });
+   });
+-  assert.equal(touching.length, 1, 'one statement in App.jsx tests the switch');
+-  const [{ node, parents }] = touching;
++  assert.equal(touching.length, 2, 'two statements in App.jsx test the switch');
++  const [wait, { node, parents }] = touching;
++  assert.equal(squash(source.slice(wait.node.start, wait.node.end)), APP_HOME_WAIT);
++  assert.equal(wait.node.alternate, null, 'nothing runs with the switch off');
+   assert.equal(squash(source.slice(node.start, node.end)), APP_STATEMENT);
+   assert.equal(node.alternate, null, 'nothing runs with the switch off');
+ 
+@@ -150,7 +159,7 @@ test('App.jsx reaches the new view in one folded statement, straight after the s
+ 
+   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
+     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
+-  assert.deepEqual(mentions, [APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
++  assert.deepEqual(mentions, [APP_HOME_AHEAD, APP_HOME_WAIT, APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, ...APP_TODAY_LINES, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
+   // 37 arguments: today's 36 and R4's studentAssignmentsLoadProblem (the student's "could not load" line, shown
+   // only behind QUERIES_ASK_BY_DISTRICT, on as shipped since R4). None of them is the new view's.
+   assert.equal(made.init.arguments.length, 37, 'createStudentShellViews is called with today\'s arguments and R4\'s studentAssignmentsLoadProblem only (V1, a folded extra argument, left `,void 0)` in the build)');
+@@ -206,7 +215,7 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
+   const outside = [];
+   walk(ast, (node, parents) => {
+     const imports = node.type === 'ImportExpression' && node.source.value.includes('/student/next/');
+-    const uses = node.type === 'Identifier' && ['StudentNextScreen', 'withNextScreen'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration');
++    const uses = node.type === 'Identifier' && ['StudentNextScreen', 'withNextHome', 'withNextScreen'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration');
+     if (imports) newScreens.push(node.source.value);
+     if ((imports || uses) && !inFoldedIf(parents, node)) outside.push(squash(source.slice(node.start, node.end)));
+   });
+@@ -222,14 +231,6 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
+   }
+ });
+ 
+-test('today\'s Home has one new statement, folded away, and imports nothing of the new view (slice 4)', () => {
+-  const source = raw('src/components/student/StudentDashboardView.jsx');
+-  const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
+-  const imported = ast.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value);
+-  assert.deepEqual(imported.filter((name) => /next/i.test(name)), [], 'an import here, off, makes a shared file and moves every hash');
+-  const body = ast.body.find((node) => node.type === 'ExportDefaultDeclaration').declaration.body.body;
+-  const [added, last] = body.slice(-2);
+-  assert.deepEqual([last.type, last.argument.type], ['ReturnStatement', 'JSXElement']);
+-  assert.ok(added.type === 'IfStatement' && switchGuards(added.test) && !added.alternate);
+-  assert.equal(source.split('__NEW_STUDENT_VIEW__').length - 1, 1);
++test('today\'s Home knows nothing of the new view: the choice is made above it (slice 4)', () => {
++  assert.doesNotMatch(raw('src/components/student/StudentDashboardView.jsx'), /__NEW_STUDENT_VIEW__|studentNext|student\/next|StudentNext/);
+ });
+diff --git a/tests/platform/newStudentViewPlaces.test.mjs b/tests/platform/newStudentViewPlaces.test.mjs
+index c0aa2bcef10c288db037891d14406875153a05ed..1c87c9eb0ade02b3d288a4f0b3ed178b150f3766 100644
+--- a/tests/platform/newStudentViewPlaces.test.mjs
++++ b/tests/platform/newStudentViewPlaces.test.mjs
+@@ -152,6 +152,7 @@ test('each place is today\'s own screen, and with the switch off it is today\'s
+   assert.deepEqual(called, [
+     ['path', 'lazy', "() => import('../components/student/MyMathPathApp.jsx')"],
+     ['tests', 'lazy', "() => import('../components/assessment/StudentSecureExamDashboard.jsx')"],
++    ['liveChallenge', 'lazy', "() => import('../components/liveChallenge/LiveChallengeStudent.jsx')"],
+     ['testCycle', 'lazy', "() => import('../components/student/TestCycleCard.jsx')"],
+     ['recovery', 'lazy', "() => import('../components/student/SectionRecoveryRunner.jsx')"],
+     ['rewards', 'studentScreen', "() => import('../components/student/rewards/StudentRewardsCenter.jsx')"],
+@@ -192,6 +193,7 @@ const MARKED = {
+   'src/components/student/TestCycleCorrections.jsx': ['placeExit', 'placeExit'],
+   'src/components/assessment/SecureExamReview.jsx': ['placeGrade', 'placeGradeAway', 'placeGradeAway', 'placeExit', 'placeGrade', 'placeGradeAway', 'placeExit'],
+   'src/components/student/WeeklyPathGoalPanel.jsx': ['placeGrade'],
++  'src/components/liveChallenge/LiveChallengeStudent.jsx': ['placeExit'],
+ };
+ const same = (a, b) => JSON.stringify(a, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value)) === JSON.stringify(b, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value));
+ test('today\'s screens are marked in folds only: `{...(switch ? globalThis.mathmasterPlace?.mark(…) : null)}`, or `{switch ? globalThis.mathmasterPlace?.placeGrade(today) ?? today : today}`', () => {
+diff --git a/tests/platform/studentHomeOnDemand.test.mjs b/tests/platform/studentHomeOnDemand.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba9b0d0f64de40891849aa2f70b39a4b373d3684
+--- /dev/null
++++ b/tests/platform/studentHomeOnDemand.test.mjs
+@@ -0,0 +1,193 @@
++// TODAY'S HOME AND THE FIRST LOAD (the student view build, after slice 4).
++//
++// With NEW_STUDENT_VIEW off, App.jsx draws today's Home from the first load,
++// and the build is main's, file for file. With it on, a student in the new
++// view never sees today's Home, so App.jsx's import of it becomes an on-demand
++// pair (scripts/lib/studentHomeOnDemand.mjs): only the Home that is drawn is
++// fetched, asked for as soon as sign-in names the student.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { readFileSync, readdirSync } from 'node:fs';
++import { pathToFileURL } from 'node:url';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
++import { STUDENT_HOME_ON_DEMAND } from '../../scripts/lib/studentHomeOnDemand.mjs';
++import { NEW_STUDENT_VIEW } from '../../src/platform/student/newStudentViewSwitch.js';
++import { newStudentViewStorageKey } from '../../src/platform/student/nextView/studentViewPreference.js';
++import viteConfig from '../../vite.config.js';
++
++const read = (file) => readFileSync(path.join(repo, file), 'utf8');
++const TODAY = path.join(repo, 'src/components/student/StudentDashboardView.jsx');
++const isHomeAlias = ({ find }) => String(find) === String(STUDENT_HOME_ON_DEMAND.find);
++
++test('switch off: App.jsx\'s Home is today\'s own file, in the first load, and the build has no swap', async () => {
++  assert.equal(NEW_STUDENT_VIEW, false);
++  const { resolve } = await viteConfig({ command: 'build', mode: 'production' });
++  assert.equal(resolve.alias.filter(isHomeAlias).length, 0);
++  assert.match(read('vite.config.js'), /^\s*\.\.\.\(NEW_STUDENT_VIEW \? \[STUDENT_HOME_ON_DEMAND\] : \[\]\),$/m, 'the swap follows the one switch');
++  assert.equal(firstLoadGraph().get(TODAY), path.join(repo, 'src/App.jsx'), 'only App.jsx brings it');
++});
++
++test('switch on: the swap takes App.jsx\'s import and no other, so nothing in the first load reaches today\'s Home', () => {
++  const spelled = [];
++  const visit = (dir) => readdirSync(path.join(repo, dir), { withFileTypes: true }).forEach((entry) => {
++    const file = `${dir}/${entry.name}`;
++    if (entry.isDirectory()) visit(file);
++    else if (/\.jsx?$/.test(entry.name)) {
++      for (const [, specifier] of read(file).matchAll(/(?:from\s+|import\()['"]([^'"]*\/StudentDashboardView\.jsx)['"]/g)) spelled.push([file, STUDENT_HOME_ON_DEMAND.find.test(specifier)]);
++    }
++  });
++  visit('src');
++  assert.deepEqual(spelled.sort(), [
++    ['src/App.jsx', true],
++    ['src/app/lazyScreens.js', false], // the import() itself: swapped, it would load itself for ever
++    ['src/components/teacher/SimulatedStudentExperience.jsx', false], // a teacher's preview draws today's Home
++  ]);
++  const imports = [...read(path.relative(repo, STUDENT_HOME_ON_DEMAND.replacement)).matchAll(/from '([^']+)'/g)].map((match) => match[1]);
++  assert.deepEqual(imports, ['../../lazyScreens.js'], 'what stands in for it brings only a file the first load has');
++});
++
++test('every config that turns the switch on makes the swap too', async () => {
++  const dir = path.join(repo, 'tests/browser');
++  const configs = readdirSync(dir, { recursive: true }).filter((file) => /vite\.config\.m?js$/.test(file))
++    .filter((file) => /'globalThis\.__NEW_STUDENT_VIEW__': *'true'/.test(readFileSync(path.join(dir, file), 'utf8')));
++  assert.ok(configs.length > 0);
++  for (const file of configs) {
++    const { default: config } = await import(pathToFileURL(path.join(dir, file)));
++    assert.equal(config.resolve.alias.filter(isHomeAlias).length, 1, file);
++    assert.ok(config.resolve.alias.length > 1, `${file} keeps the harness's own`);
++  }
++});
++
++const saved = new Map();
++const localStorage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, String(value)), removeItem: (key) => saved.delete(key) };
++const asked = [];
++// Files that cannot be fetched, by name.
++const missing = new Set();
++let server;
++let restoreDom;
++let React;
++let createRoot;
++test.before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({
++    root: repo, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null },
++    plugins: [{
++      // The two Homes, as names: what matters here is which one is asked for.
++      name: 'two-homes', enforce: 'pre',
++      load: (id) => {
++        const [, name] = /\/(StudentDashboardView|StudentNextHome|StudentAssignmentsCenter|StudentFrameChrome)\.jsx?$/.exec(id) || [];
++        if (missing.has(name)) return `throw new TypeError('Failed to fetch dynamically imported module: ${name}');`;
++        return /Home|Dashboard/.test(name) ? `import { createElement } from 'react'; globalThis.__homesAskedFor.push('${name}'); export default (props) => createElement('p', null, '${name} ' + props.dashboard + (props.recommended?.pacing || ''));` : null;
++      },
++    }],
++  });
++  restoreDom = installMinimalDom({ localStorage });
++  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, __NEW_STUDENT_VIEW__: true, __homesAskedFor: asked });
++  React = (await import('react')).default;
++  ({ createRoot } = await import('react-dom/client'));
++});
++test.after(async () => { restoreDom?.(); await server?.close(); delete globalThis.__NEW_STUDENT_VIEW__; delete globalThis.__homesAskedFor; });
++const settle = () => React.act(async () => { await new Promise((resolve) => setTimeout(resolve, 60)); });
++
++for (const [what, optedIn, frame, expected] of [
++  ['a device not opted in is given today\'s Home, and never fetches the new one', false, false, 'StudentDashboardView'],
++  ['a device opted in is given the new Home, and never fetches today\'s', true, true, 'StudentNextHome'],
++]) {
++  test(`${what}; its code is asked for before Home is drawn`, async () => {
++    server.moduleGraph.invalidateAll();
++    asked.length = 0;
++    const studentId = `student-${optedIn}`;
++    if (optedIn) saved.set(newStudentViewStorageKey(studentId), 'on');
++    if (frame) document.documentElement.dataset.studentView = 'new'; else delete document.documentElement.dataset.studentView;
++    const { default: Home } = await server.ssrLoadModule('/src/app/student/next/studentHomeOnDemand.js');
++    assert.deepEqual(asked, [], 'importing it loads neither');
++    await Home.prefetchFor(studentId);
++    assert.deepEqual(asked, [expected]);
++
++    const container = document.createElement('div');
++    document.body.appendChild(container);
++    const reactRoot = createRoot(container);
++    await React.act(async () => { reactRoot.render(React.createElement(Home, { dashboard: 'week', recommended: { pacing: null }, next: { student: { id: studentId }, forToday: () => ({ pacing: ', its pacing' }) } })); });
++    // Its code was here: no "Opening Home…" on the way.
++    assert.equal(container.textContent, `${expected} week${optedIn ? '' : ', its pacing'}`, 'and today\'s has what only it reads (next.forToday)');
++    await settle();
++    assert.deepEqual(asked, [expected], 'the other Home was not fetched');
++    await React.act(async () => { reactRoot.unmount(); });
++  });
++}
++
++test('a device someone opted in on asks for the new Home as soon as the app\'s file runs, and any other for neither', async () => {
++  for (const [keys, expected] of [[[], []], [[newStudentViewStorageKey('early')], ['StudentNextHome']]]) {
++    server.moduleGraph.invalidateAll();
++    asked.length = 0;
++    Object.defineProperties(localStorage, { length: { value: keys.length, configurable: true }, key: { value: (index) => keys[index], configurable: true } });
++    await server.ssrLoadModule('/src/app/lazyScreens.js');
++    await settle();
++    assert.deepEqual(asked, expected);
++  }
++  delete localStorage.length;
++  delete localStorage.key;
++});
++
++test('a frame whose file cannot be fetched still signs the student in, at once', async () => {
++  server.moduleGraph.invalidateAll();
++  asked.length = 0;
++  missing.add('StudentFrameChrome');
++  saved.set(newStudentViewStorageKey('frame-lost'), 'on');
++  try {
++    const { default: Home } = await server.ssrLoadModule('/src/app/student/next/studentHomeOnDemand.js');
++    const { loadStudentFrame } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
++    await assert.rejects(loadStudentFrame(), /Failed to fetch/, 'the file really is missing');
++    const started = performance.now();
++    // App awaits this inside sign-in: a rejection here would stop it.
++    await assert.doesNotReject(Home.prefetchFor('frame-lost'));
++    assert.ok(performance.now() - started < 3000, 'and does not sit out the four seconds');
++    assert.deepEqual(asked, ['StudentNextHome']);
++  } finally { missing.clear(); server.moduleGraph.invalidateAll(); }
++});
++
++test('a Home that could not load does not offer the way to Home; another screen does', async () => {
++  for (const [file, studentId, screenOf, offered] of [
++    ['StudentDashboardView', 'lost-today', (center) => center.home, false],
++    ['StudentNextHome', 'lost-new', (center) => center.home, false],
++    ['StudentAssignmentsCenter', 'lost-today', (center) => center, true],
++  ]) {
++    server.moduleGraph.invalidateAll();
++    missing.add(file);
++    if (studentId === 'lost-new') { saved.set(newStudentViewStorageKey(studentId), 'on'); document.documentElement.dataset.studentView = 'new'; } else delete document.documentElement.dataset.studentView;
++    const { StudentAssignmentsCenter } = await server.ssrLoadModule('/src/app/lazyScreens.js');
++    const container = document.createElement('div');
++    document.body.appendChild(container);
++    const reactRoot = createRoot(container, { onCaughtError: () => {} });
++    try {
++      await React.act(async () => { reactRoot.render(React.createElement(screenOf(StudentAssignmentsCenter), { onNavigate: () => {}, next: { student: { id: studentId } } })); });
++      await settle();
++      assert.match(container.textContent, /could not load/i, file);
++      assert.equal(/Back to Home/.test(container.textContent), offered, file);
++    } finally {
++      await React.act(async () => { reactRoot.unmount(); });
++      missing.clear();
++    }
++  }
++  server.moduleGraph.invalidateAll();
++  delete document.documentElement.dataset.studentView;
++});
++
++test('a new view whose frame never arrives still gets today\'s Home, fetched then', async () => {
++  server.moduleGraph.invalidateAll();
++  asked.length = 0;
++  saved.set(newStudentViewStorageKey('no-frame'), 'on');
++  delete document.documentElement.dataset.studentView;
++  const { default: Home } = await server.ssrLoadModule('/src/app/student/next/studentHomeOnDemand.js');
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const reactRoot = createRoot(container);
++  await React.act(async () => { reactRoot.render(React.createElement(Home, { dashboard: 'week', next: { student: { id: 'no-frame' } } })); });
++  assert.match(container.textContent, /Opening/);
++  await React.act(async () => { await new Promise((resolve) => setTimeout(resolve, 4200)); });
++  await settle();
++  assert.equal(container.textContent, 'StudentDashboardView week');
++  await React.act(async () => { reactRoot.unmount(); });
++});
+diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
+index 3ff5fad4a55f66ff2eac904caeead42306cfa1dc..7dca89989720d73275887c279d3cbb78a42494c7 100644
+--- a/tests/platform/studentNextHome.test.mjs
++++ b/tests/platform/studentNextHome.test.mjs
+@@ -229,6 +229,23 @@ test('a student who sees no countdowns sees none on Home', async () => {
+   }
+ });
+ 
++test('a Class Points message and a Live Challenge invite reach the student, on a laptop and on a phone', async () => {
++  const later = new Date(Date.now() + 60 * 60 * 1000).toISOString();
++  const classPoints = { announcements: [{ publicStudentLabel: 'Oakley G.', amount: 25, reasonLabel: 'Helping a classmate', createdAt: new Date().toISOString(), expiresAt: later }] };
++  for (const phone of [false, true]) {
++    await drawn({ classPoints }, async ({ container }) => assert.match(container.textContent, /Class celebrationsOakley G\. earned \+25/), { phone });
++    for (const [status, words, says] of [['invited', 'Enter the lobby', 'Your teacher opened the lobby. You will play as Blue Fox.'], ['running', 'Join the challenge', 'It is running now. You will play as Blue Fox.']]) {
++      const opened = [];
++      await drawn({ liveChallengeInvite: { status, title: 'Slope Showdown', alias: 'Blue Fox' }, onOpenLiveChallenge: () => opened.push(status) }, async ({ container, press }) => {
++        assert.ok(container.textContent.includes(`Slope Showdown${says}`), container.textContent.slice(0, 200));
++        await press(buttonNamed(container, words));
++        assert.deepEqual(opened, [status]);
++      }, { phone });
++    }
++    await drawn({ liveChallengeInvite: { status: 'finished', title: 'Slope Showdown' } }, async ({ container }) => assert.doesNotMatch(container.textContent, /Slope Showdown/, 'over: no card'), { phone });
++  }
++});
++
+ test('each button is today\'s own handler', async () => {
+   await drawn({ recoveryOpportunities: [{ assignmentId: 'recovery', section: 'dol' }] }, async ({ container, calls, press }) => {
+     await press(buttonNamed(container, 'Continue'));
+diff --git a/tests/platform/studentNextTimeToHome.test.mjs b/tests/platform/studentNextTimeToHome.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cbbd3860723dbc698d60941c03a8b80e413f853c
+--- /dev/null
++++ b/tests/platform/studentNextTimeToHome.test.mjs
+@@ -0,0 +1,161 @@
++// THE NEW HOME IS DRAWN IN THE FIRST DRAW (the student view build, slice 4).
++//
++// The new view showed a student's first assignment over half a second later
++// than today's on a slow Chromebook: "Opening…" first, then the frame, then
++// Home, each waiting behind App's own draws. Now sign-in waits for the two
++// files beside the student's record, and one draw holds the frame and Home.
++// React really draws the slot, its chrome and the screen here.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++
++const ID = '910004';
++const values = new Map([[`mathmaster:newStudentView:${ID}`, 'on']]);
++const storage = {
++  getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, String(value)); }, removeItem: (key) => { values.delete(key); },
++  key: (index) => [...values.keys()][index] ?? null, get length() { return values.size; },
++};
++installMinimalDom({ localStorage: storage, sessionStorage: storage });
++globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++globalThis.__NEW_STUDENT_VIEW__ = true;
++Object.defineProperty(globalThis.navigator, 'onLine', { value: false, configurable: true });
++const html = document.documentElement;
++html.dataset ||= {};
++
++const { createServer } = await import('vite');
++const server = await createServer({ configFile: false, root: new URL('../../', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++test.after(() => server.close());
++const React = (await import('react')).default;
++const { createRoot } = await import('react-dom/client');
++const { flushSync } = (await import('react-dom')).default;
++const slot = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
++const { StudentNextScreen, withinFrameWait } = await server.ssrLoadModule('/src/app/student/next/studentNextScreen.js');
++const { studentViewMayOpen } = await server.ssrLoadModule('/src/platform/student/nextView/studentViewPreference.js');
++const { createElement: h } = React;
++
++// What the page says at each commit, before it is painted, and how often the shell above was drawn for it.
++const visit = async ({ chrome, id = ID, atOnce = false, arriving = false, waitMs = 20 } = {}) => {
++  const said = [];
++  const draws = { shell: 0, home: 0 };
++  const props = { next: { student: { id }, arriving } };
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const Home = () => { draws.home += 1; return h('p', null, 'new Home'); };
++  const Watch = () => { React.useLayoutEffect(() => { said.push(container.textContent); }); return null; };
++  const Shell = () => { draws.shell += 1; return h(slot.StudentFrameSlot, { chrome, frame: null }, h(StudentNextScreen, { next: Home, today: () => h('p', null, 'today\'s Home'), props: { ...props }, waitMs }), h(Watch)); };
++  const root = createRoot(container, { onCaughtError: () => {} });
++  await React.act(async () => { if (atOnce) flushSync(() => root.render(h(Shell))); else root.render(h(Shell)); });
++  return { said, draws, container, props, text: () => container.textContent, redraw: () => React.act(async () => { root.render(h(Shell)); }), close: () => React.act(async () => { root.unmount(); }) };
++};
++
++test('before the code is here the student waits; once it is, the first draw holds the frame and Home', async () => {
++  assert.equal(slot.studentFrameIsHere(), false);
++  assert.equal(slot.studentViewOptedIn(ID, { search: '', storage }), true);
++  let release;
++  const late = React.lazy(() => new Promise((resolve) => { release = resolve; }));
++  const before = await visit({ chrome: late });
++  assert.equal(before.said[0], 'Opening…', 'the code is still on its way');
++  release({ default: () => null });
++  await before.close();
++
++  const { default: Chrome } = await slot.loadStudentFrame();
++  assert.equal(typeof Chrome, 'function');
++  assert.equal(slot.studentFrameIsHere(), true);
++  // The first draw after the code arrived, one React may not interrupt: a lazy() would draw nothing in it.
++  const page = await visit({ atOnce: true });
++  assert.equal(page.said[0], 'new Home', 'nothing else first');
++  assert.ok(!page.said.includes('Opening…'));
++  assert.equal(html.dataset.studentView, 'new', 'the frame is on the page with it');
++  assert.equal(page.draws.home, 1, 'and Home is worked out once');
++  assert.equal(page.draws.shell, 1, 'nothing above it is drawn again for it');
++  await page.close();
++  assert.equal(html.dataset.studentView, undefined);
++});
++
++test('a frame that is here but cannot be drawn leaves today\'s Home, before anything is painted', async () => {
++  await slot.loadStudentFrame();
++  // A long wait, so that waiting for it at all would show.
++  const page = await visit({ waitMs: 60000, chrome: () => { throw new Error('the rail could not be drawn'); } });
++  assert.equal(page.text(), 'today\'s Home');
++  assert.ok(!page.said.includes('Opening…'), 'no wait for a frame that will not come');
++  assert.equal(html.dataset.studentView, undefined);
++  await page.close();
++});
++
++test('the frame leaving later still gives today\'s Home back', async () => {
++  await slot.loadStudentFrame();
++  const page = await visit();
++  assert.equal(page.text(), 'new Home');
++  delete html.dataset.studentView;
++  await page.redraw();
++  assert.equal(page.text(), 'today\'s Home', 'drawn together is not kept once the frame has gone');
++  await page.close();
++});
++
++test('sign-in\'s wait covers the Home this student will have, and the frame only with the new one', async () => {
++  const { withNextHome } = await server.ssrLoadModule('/src/app/student/next/studentNextScreen.js');
++  let arrive;
++  const asked = [];
++  const pair = withNextHome({ prefetch: async () => { asked.push('today'); } }, { prefetch: () => { asked.push('new'); return new Promise((resolve) => { arrive = resolve; }); } });
++  let ready = false;
++  const waiting = pair.prefetchFor(ID).then(() => { ready = true; });
++  await new Promise((resolve) => { setTimeout(resolve, 20); });
++  assert.deepEqual([asked, ready], [['new'], false], 'opted in: waits for the new Home');
++  arrive();
++  await waiting;
++  assert.equal(ready, true);
++  values.set(`mathmaster:newStudentView:${ID}`, 'on');
++  pair.prefetchEarly();
++  assert.deepEqual(asked, ['new', 'new'], 'this device has opted in: asked for before sign-in is read');
++  asked.pop();
++  const held = [...values];
++  values.clear();
++  pair.prefetchEarly();
++  assert.deepEqual(asked, ['new'], 'a device nobody opted in on fetches nothing early');
++  held.forEach(([key, value]) => values.set(key, value));
++  assert.equal(pair.prefetchFor(ID), null, 'a second sign-in on the page has nothing to wait for');
++  await pair.prefetchFor('910005');
++  assert.deepEqual(asked, ['new', 'today'], 'not opted in: today\'s, and only that');
++});
++
++test('what only today\'s Home reads is worked out when it is drawn, and never for the new one', async () => {
++  const { StudentAssignmentsCenter } = await server.ssrLoadModule('/src/app/lazyScreens.js');
++  const { home } = StudentAssignmentsCenter;
++  const worked = [];
++  const props = { recommended: { student: { id: ID }, pacing: null, pathOptions: null }, next: { student: { id: ID }, forToday: () => { worked.push('path'); return { pacing: 'its pacing', pathOptions: 'its choices' }; } } };
++  assert.deepEqual(home.forToday(props).recommended, { student: { id: ID }, pacing: 'its pacing', pathOptions: 'its choices' });
++  assert.equal(home.next.forToday, undefined, 'the new Home has no such card');
++  assert.deepEqual(worked, ['path']);
++  assert.equal(home.forToday({ next: null }).next, null, 'and a page that hands none is drawn as it is');
++});
++
++test('a page opened at another place\'s address never draws Home on the way there; when it stays on Home, Home is drawn', async () => {
++  await slot.loadStudentFrame();
++  values.set('mathmaster:newStudentView:910006', 'on');
++  const page = await visit({ arriving: true, id: '910006' });
++  assert.equal(page.text(), 'Opening…');
++  assert.equal(html.dataset.studentView, 'new', 'the frame is there, with its places');
++  assert.equal(page.draws.home, 0, 'so Home reads nothing');
++  page.props.next = { ...page.props.next, arriving: false };
++  await page.redraw();
++  assert.equal(page.text(), 'new Home');
++  await page.close();
++});
++
++test('sign-in waits for the new view\'s code, and never longer than its limit', async () => {
++  assert.equal(await withinFrameWait(Promise.resolve('here'), 5000), 'here');
++  const started = Date.now();
++  await withinFrameWait(new Promise(() => {}), 20);
++  assert.ok(Date.now() - started < 1000, 'a file that never comes holds no student out');
++});
++
++test('a device asks for the new view\'s files early only when it may open it', () => {
++  const holding = (...keys) => ({ length: keys.length, key: (index) => keys[index] });
++  assert.equal(studentViewMayOpen({ search: '', storage: holding('mathmaster:theme') }), false, 'every device today');
++  assert.equal(studentViewMayOpen({ search: '', storage: holding() }), false);
++  assert.equal(studentViewMayOpen({ search: '', storage: holding('mathmaster:theme', `mathmaster:newStudentView:${ID}`) }), true);
++  assert.equal(studentViewMayOpen({ search: '?studentView=new', storage: holding() }), true);
++  assert.equal(studentViewMayOpen({ search: '?classic=1', storage: holding(`mathmaster:newStudentView:${ID}`) }), false);
++  assert.equal(studentViewMayOpen({ search: '', storage: null }), false);
++  assert.equal(studentViewMayOpen({ search: '', storage: { length: 1, key: () => { throw new Error('blocked'); } } }), false);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 8d7f165cf937d5ee6efc183d3a08f1db544eada9..0dae519870ce94da3ca553cbc93aa3e9cc00fc68 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -21,6 +21,7 @@ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { DISTRICT_CALENDAR_SETS, PACING_BY_DISTRICT } from './functions/shared/pacingCalendars.mjs'
+ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
++import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+ import { CLASS_RULES, LATE_PASS_CHOICES, LATE_POINTS, LESSON_RULES, OWN_CLASS_CHOICES } from './functions/shared/teachingSettingsSwitch.mjs'
+@@ -152,6 +153,8 @@ export default defineConfig(() => {
+       // tests/platform/firstLoadRe2jsAlias.test.mjs).
+       alias: [
+         { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
++        // With the new student view on, today's Home is not in the first load. Off, there is no such alias.
++        ...(NEW_STUDENT_VIEW ? [STUDENT_HOME_ON_DEMAND] : []),
+       ],
+     },
+   }
