@@ -64,7 +64,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   // On a phone, one who has not started is one line; a press opens the card.
   if (label === 'phone') await page.locator(`[data-not-started-line="${never.id}"] > summary`).click();
   const other = (await tile(never).innerText()).replace(/\s+/g, ' ');
-  check(/Not started/.test(other) && /Has not started/.test(other), `${label}: ${nameOf(never)}, who did not work, still reads "Not started"`, other);
+  check((other.match(/not started/gi) || []).length === 1, `${label}: ${nameOf(never)}, who did not work, still reads "Not started"`, other);
   await tile(left).scrollIntoViewIfNeeded();
   await shot(page, `left-${label}`);
   const newView = page.getByRole('button', { name: 'Try the new teacher view' });

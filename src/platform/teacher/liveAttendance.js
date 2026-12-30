@@ -190,9 +190,16 @@ export const liveRowGroup = ({ flags, severity, leftLesson, nothingOpen }, inGra
       : leftLesson || nothingOpen ? 'all' : 'working';
 };
 
+const inFirstMinutes = (period, now) => period && now >= period.start && now - period.start < NOT_STARTED_GRACE_MS;
+
+/** The live room's cards by the same rule: in the first minutes, whoever is only not started yet has a calm one. Counted before this, not after. */
+export const settleRows = (rows, period, now) => (inFirstMinutes(period, now)
+  ? rows.map((row) => (liveRowGroup(row, true) === 'notStarted' ? { ...row, flags: [], severity: LIVE_SEVERITY.OK, settling: true } : row))
+  : rows);
+
 /** The classic Live Class's two numbers. `period` is the class's bell times today, or null: with no bell, "not started" always needs a look. */
 export const liveRoomCounts = (rows, period, now) => {
-  const inGrace = period && now >= period.start && now - period.start < NOT_STARTED_GRACE_MS;
+  const inGrace = inFirstMinutes(period, now);
   const count = (group) => rows.filter((row) => liveRowGroup(row, inGrace) === group).length;
   return { working: count('working'), needsYou: count('needsYou') };
 };

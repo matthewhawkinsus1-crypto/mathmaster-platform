@@ -39,6 +39,7 @@ import {
   liveRoomCounts,
   localAttendanceDateKey,
   normalizeLiveAttendance,
+  settleRows,
   testOpenLine,
 } from '../../platform/teacher/liveAttendance.js';
 import { studentsInClass } from '../../../functions/shared/classModel.mjs';
@@ -177,6 +178,12 @@ function ClassPointsMiniControl({ balance, unavailable, onAward }) {
   );
 }
 
+// What a teacher can record about a student, under a rule; behind "More…" for one who has not started.
+const SupportActions = ({ folded, style, children }) => {
+  const buttons = <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} style={style}>{children}</div>;
+  return folded ? <details className="tw-more" onClick={(event) => event.stopPropagation()}><summary className="tw-btn tw-btn--sm" style={{ marginTop: 9 }}>More…</summary>{buttons}</details> : buttons;
+};
+
 function StudentTile({
   row,
   onOpenStudent,
@@ -204,6 +211,8 @@ function StudentTile({
   // One line for assistive tech: the name, or "Name unavailable · ID 101410".
   const tileLabel = formatStudentLabel({ studentId: row.id, displayName: row.nameMissing ? '' : row.name }, { lastFirst: false });
   const live = row.live;
+  // The name row says "Not started": the lines below it do not say it again.
+  const notStarted = row.flags.includes(LIVE_FLAGS.NOT_STARTED);
   const glyph = REPRESENTATION_GLYPH[live?.representation] || '';
 
   // The tile is a group, and its name row is the button that opens the student.
@@ -214,7 +223,7 @@ function StudentTile({
     <>
       <span style={{ fontWeight: 700, color: 'var(--mm-text-strong)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.name}</span>
       {/* With nothing to open, the line below says so; here it would only cut the name short. */}
-      {!row.nothingOpen && <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: style.chip, whiteSpace: 'nowrap' }}>{row.headline}</span>}
+      {!row.nothingOpen && <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: row.settling ? 'var(--mm-text-muted)' : style.chip, whiteSpace: 'nowrap' }}>{row.headline}</span>}
     </>
   );
   const nameRowStyle = { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 };
@@ -296,13 +305,13 @@ function StudentTile({
             </button>
           )}
         </>
-      ) : (
-        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : row.nothingOpen ? row.headline : 'No assignment open'}</div>
+      ) : (row.leftLesson || row.nothingOpen) && (
+        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : row.headline}</div>
       )}
 
-      {suggestion && (
+      {suggestion && !(notStarted && roomMode) && (
         <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-glass)' }}>
-          <div style={{ fontWeight: 800, fontSize: roomMode ? 'calc(15 * var(--mm-px))' : 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)', lineHeight: 1.35 }}>{suggestion.headline}</div>
+          {!notStarted && <div style={{ fontWeight: 800, fontSize: roomMode ? 'calc(15 * var(--mm-px))' : 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)', lineHeight: 1.35 }}>{suggestion.headline}</div>}
           {!roomMode && (
             <>
               <div style={{ marginTop: 3, fontSize: 'calc(11.5 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{suggestion.why}</div>
@@ -316,7 +325,7 @@ function StudentTile({
         </div>
       )}
 
-      {(row.flags.length > 0 || integritySignal) && (
+      {((row.flags.length > 0 && !notStarted) || integritySignal) && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
           {(row.openedOnly ? [] : row.flags).map((flag) => (
             <span key={flag} style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 600, padding: '2px 7px', borderRadius: 999, background: 'var(--mm-surface)', border: `1px solid ${style.border}`, color: style.chip }}>
@@ -342,7 +351,7 @@ function StudentTile({
       )}
 
       {onSupportAction && (row.flags.length > 0 || integritySignal) && !roomMode && (
-        <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} style={{ marginTop: 9, paddingTop: 8, borderTop: '1px solid rgba(95,99,104,.18)', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <SupportActions folded={notStarted} style={{ marginTop: 9, paddingTop: 8, borderTop: '1px solid rgba(95,99,104,.18)', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           <button type="button" onClick={() => onSupportAction(SUPPORT_EVENT_KIND.WATCH_PRACTICE, SUPPORT_EVENT_STAGE.ACTION_TAKEN)} style={smallButtonStyle}>Watch Practice</button>
           {onRecommendPath && live?.currentTeksCode && (
             <button type="button" disabled={pathInterventionBusy} onClick={() => onRecommendPath(live.currentTeksCode)} title="Put this TEKS at the front of this student's personal My Math Path recommendations for 48 hours. Normal prerequisites still apply." style={{ ...smallButtonStyle, borderColor: '#188038', background: pathInterventionBusy ? 'var(--mm-surface-control)' : 'var(--mm-success-bg)', color: 'var(--mm-success-text)', cursor: pathInterventionBusy ? 'wait' : 'pointer' }}>
@@ -361,7 +370,7 @@ function StudentTile({
               <button type="button" onClick={() => onSupportAction(SUPPORT_EVENT_KIND.SIGNAL_DISMISSED, SUPPORT_EVENT_STAGE.DISMISSED, integritySignal)} style={smallButtonStyle}>Dismiss pattern</button>
             </>
           )}
-        </div>
+        </SupportActions>
       )}
       {onSpotlight && live?.assignmentId && (
         <button type="button" onClick={(event) => { event.stopPropagation(); onSpotlight(row); }} style={{ ...smallButtonStyle, marginTop: 8, borderColor: '#681da8', background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)' }}>Ask to Present</button>
@@ -995,7 +1004,6 @@ export default function LiveClassMonitor({
   }), nothingOpen), [monitoredRoster, nowValue, displayAssignmentId, nothingOpen]);
 
   const absentCount = Math.max(0, roster.length - monitoredRoster.length);
-  const visibleRows = mode === 'attention' ? rows.filter((row) => row.severity !== LIVE_SEVERITY.OK) : rows;
   // TT16: who to see next, from the rows above (no new data). It names
   // students, so it is a teacher's list and never shown while projecting.
   const seeNext = useMemo(() => seeNextQueue({ rows, classStats, nowValue }), [rows, classStats, nowValue]);
@@ -1010,6 +1018,9 @@ export default function LiveClassMonitor({
 
   // Counted by the new Home's rule, with the bell of the class shown: all periods together have none.
   const { working: workingCount, needsYou: needLookCount } = liveRoomCounts(rows, timerContext && classSchedule && getPeriodWindow(classSchedule, timerContext.classPeriod, nowValue), nowValue);
+  // Shown by the same rule: whoever it excuses in a class's first minutes has a calm card.
+  const shownRows = useMemo(() => settleRows(rows, timerContext && classSchedule && getPeriodWindow(classSchedule, timerContext.classPeriod, nowValue), nowValue), [rows, timerContext, classSchedule, nowValue]);
+  const visibleRows = mode === 'attention' ? shownRows.filter((row) => row.severity !== LIVE_SEVERITY.OK) : shownRows;
 
   const activeSectionTimers = useMemo(() => {
     if (!timerContext || !classSchedule) return [];

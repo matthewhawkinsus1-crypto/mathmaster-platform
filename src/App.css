@@ -195,22 +195,6 @@
   animation: algebraShake 0.45s ease-in-out;
 }
 
-@keyframes algebraMirrorSlide {
-  from { opacity: 0; transform: translateY(-12px) scale(0.92); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.algebra-mirror-chip {
-  padding: 7px 11px;
-  border-radius: 999px;
-  background: var(--mm-primary-soft);
-  color: var(--mm-primary-text);
-  border: 1px solid var(--mm-primary-border);
-  font-size: calc(13 * var(--mm-px));
-  font-weight: 800;
-  animation: algebraMirrorSlide 0.28s ease-out;
-}
-
 @media (max-width: 720px) {
   .algebra-operation-grid {
     grid-template-columns: repeat(2, minmax(105px, 1fr));
@@ -282,17 +266,8 @@
   100% { opacity: 0; transform: rotate(-5deg) scaleX(0.15); }
 }
 
-@keyframes algebraMirrorArrive {
-  from { opacity: 0; transform: translateX(24px) scale(0.86); }
-  to { opacity: 1; transform: translateX(0) scale(1); }
-}
-
 .algebra-cancel-fade {
   animation: algebraCancelFade 520ms ease-in both;
-}
-
-.algebra-mirror-arrive {
-  animation: algebraMirrorArrive 320ms ease-out both;
 }
 
 @keyframes algebraTermPop {
@@ -303,51 +278,6 @@
 
 .algebra-term-pop {
   animation: algebraTermPop 0.32s cubic-bezier(0.3, 0.9, 0.3, 1.25);
-}
-
-@keyframes algebraTentativePulse {
-  0%, 100% { outline-color: rgba(26, 115, 232, 0.45); }
-  50% { outline-color: rgba(26, 115, 232, 0.95); }
-}
-
-.algebra-factor-tentative {
-  outline: 2px dashed rgba(26, 115, 232, 0.7);
-  outline-offset: 4px;
-  border-radius: 10px;
-  padding: 4px 8px;
-  animation: algebraTentativePulse 1.3s ease-in-out 3;
-}
-
-.algebra-factor-tentative.algebra-factor-armed {
-  outline-style: solid;
-  outline-color: #1a73e8;
-  background: rgba(26, 115, 232, 0.08);
-  animation: none;
-}
-
-.algebra-factor-value {
-  font-family: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
-  font-weight: 800;
-  font-size: 0.6em;
-  color: var(--mm-primary-text);
-  padding: 0 6px;
-}
-
-.algebra-paren-inner {
-  padding: 0 3px;
-  white-space: nowrap;
-}
-
-.algebra-div-num {
-  padding: 0 6px;
-}
-
-.algebra-div-den {
-  font-family: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
-  font-size: 0.55em;
-  font-weight: 800;
-  color: var(--mm-primary-text);
-  text-align: center;
 }
 
 .mathmaster-support-high-contrast {
@@ -386,11 +316,6 @@
    rather than pushing the whole page sideways. */
 .mm-dashboard-content table {
   min-width: 640px;
-}
-
-.mm-dashboard-content .mm-table-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 @media (max-width: 860px) {
@@ -785,8 +710,6 @@
 @media (prefers-reduced-motion: reduce) {
   .algebra-shake,
   .algebra-term-pop,
-  .algebra-mirror-chip,
-  .algebra-mirror-arrive,
   .algebra-cancel-fade,
   .algebra-term-highlight,
   .algebra-strike-lock,
@@ -1074,7 +997,6 @@
 
   .mathmaster-assignment-screen .mathmaster-assignment-header,
   .mathmaster-assignment-screen .mathmaster-question-navigation,
-  .mathmaster-assignment-screen .mathmaster-current-section-banner,
   .mathmaster-assignment-screen .mathmaster-assignment-banner {
     display: none !important;
   }
@@ -1207,19 +1129,6 @@
    making the student scroll through the assignment map again. */
 .mathmaster-question-stage {
   scroll-margin-top: 78px;
-}
-
-/* The large section cards are now an optional overview. The compact rail is
-   the primary navigator; the overview is for checking section progress or
-   jumping visually, not a wall the student must cross on every question. */
-.mathmaster-assignment-overview-toggle {
-  box-shadow: 0 2px 8px rgba(32, 33, 36, 0.05);
-}
-
-@media (max-width: 768px) and (orientation: portrait) {
-  .mathmaster-assignment-screen .mathmaster-assignment-overview-toggle {
-    display: none !important;
-  }
 }
 
 /* --- Unified assignment navigator ---------------------------------------

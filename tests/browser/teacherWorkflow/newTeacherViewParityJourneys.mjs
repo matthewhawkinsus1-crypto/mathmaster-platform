@@ -448,6 +448,32 @@ const JOURNEYS = [
     await done('counts-classic');
     if (JSON.stringify(classic) !== JSON.stringify(next)) throw new Error(`the classic view says ${JSON.stringify(classic)}, the new view ${JSON.stringify(next)}`);
   }, AT_SCALE.replace('p3Over=1', 'conduct=1&p3StartMin=20')],
+  ['settling', 'in the first five minutes the Live room is calm: only as many cards need a look as it says, on every tab', async (page, done) => {
+    await page.goto(page.url().replace(/#.*/, ''), { waitUntil: 'domcontentloaded' });
+    await page.locator('.tn-now button', { hasText: 'Live room' }).first().click();
+    await page.waitForFunction(() => /[1-9]\d* of \d+ present students working/.test(document.body.innerText), null, { timeout: WAIT });
+    const calm = page.locator('[data-live-tile]', { hasText: 'Not started' }).first();
+    // On a phone, one who has not started is one line; a press opens the card.
+    if (page.viewportSize().width < 500) await page.locator('[data-not-started-line] > summary').first().click();
+    await calm.waitFor({ timeout: WAIT });
+    await done('settling');
+    // Its colour is the page's quiet one, not an alarm's; a mark drawn in that colour beside it says which that is.
+    const colours = await calm.evaluate((tile) => {
+      const word = [...tile.querySelectorAll('span')].find((span) => span.textContent === 'Not started');
+      const probe = tile.appendChild(Object.assign(document.createElement('i'), { style: 'color: var(--mm-text-muted)' }));
+      const both = [getComputedStyle(word).color, getComputedStyle(probe).color];
+      probe.remove();
+      return both;
+    });
+    if (colours[0] !== colours[1]) throw new Error(`"Not started" is drawn in ${colours[0]}, not the quiet ${colours[1]}`);
+    const tab = page.getByRole('tab', { name: /^Attention/ });
+    const said = Number(/\d+/.exec(await tab.innerText())?.[0] || 0);
+    await tab.click();
+    await page.waitForFunction(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent.startsWith('Attention'));
+    const drawn = await page.locator('[data-live-tile]').count();
+    if (said !== drawn) throw new Error(`the tab says ${said} and lists ${drawn}`);
+    if (await page.locator('[data-live-tile]', { hasText: 'Not started' }).count()) throw new Error('a student who has only not started yet is on the Attention tab');
+  }, AT_SCALE.replace('p3Over=1', 'conduct=1&p3StartMin=2')],
   ['elsewhere', 'the Live room counts out of the same students on every tab, and says who is on another lesson', async (page, done) => {
     await page.goto(page.url().replace(/#.*/, ''), { waitUntil: 'domcontentloaded' });
     await page.locator('.tn-now button', { hasText: 'Live room' }).first().click();
