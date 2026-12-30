@@ -3,13 +3,13 @@
 Cut on **`main` `7ee7fe4b1`**, 30 December. Plain `git apply --index`, in this order, one group per pull request. The switch `NEW_STUDENT_VIEW` stays off.
 
 - **Groups 2 to 4 are on `main` (#1016).** Their patches are in this branch's history at `bbec2e6db`.
-- **STATUS: GROUPS 5 TO 9 ARE CUT AGAIN AND CHECKED; AUDIT ELEVEN IS ASKED TO READ WHAT CHANGED.** Audit eleven took the cut before this one (its page, round 130). No owner's yes for them is on this page yet.
+- **STATUS: REPLACED, DO NOT LAND.** The owner said yes to finishing groups 5 to 9 (Q704, Q723), and the polish fixes lane has them: `slice-patches/new-student-view/` on `claude/lane-polish-fixes`, 34 to 44 on the integrator's trial list, audit six TAKE. That cut holds this one and its own fixes. Audit eleven took this cut too (its page, round 134). What that cut lacks is in `slice-patches/for-the-trial-line/`.
 - **What this cut changed:**
   - `52`, `81`: `newStudentViewFold.test.mjs` keeps `main`'s count of 37 arguments and its new check, beside this set's list of `App.jsx` lines.
   - `53`: a new check in `newStudentViewScreens.mjs` that the phone Home's "Hide" is in the card's corner. Audit eleven found that nothing held it. It goes red with the rule removed.
   - `71`: its CI step now goes to the end of `student-runtime-3` (10.6 minutes on `main` `7ee7fe4b1`), not `pass3-student-screens`. That job takes 23 to 25 of its 35 minutes since #1016; with Grades (`52`) and Places it would take about 34. Grades stays there, about 26.
   - Every other line outside the ledger's records is as audited, compared by script.
-- **`94` is owner-gated:** about 40 bytes more in the student's first load with the switch on. The question is on `docs/handoffs/lanes/student-view-screens.md`.
+- **`94`: the owner said yes (Q723).** About 40 bytes more in the student's first load with the switch on.
 - **`93` and `94`** say when a student's late answers wait for the teacher, on the new Grades and the new Home. The switch must not go on without them, nor without the rest of group 9.
 - **The records** (`docs/plans/switch-ledger/src/`) are cut for each group against the group before it. Every hunk is in box (b).
 - **Land the groups in order, and check the next one again if `main` moved.**

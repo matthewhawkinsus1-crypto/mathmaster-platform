@@ -8,7 +8,7 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 
 ## State, 30 December
 
-**Groups 2 to 4 are on `main` (#1016). Groups 5 to 9 are cut on `main` `7ee7fe4b1`,** in `slice-patches/landing/`; its `README.md` has the files, trees and **current status**.
+**Groups 2 to 4 are on `main` (#1016). Groups 5 to 9 are the polish fixes lane's now** (Q704, Q723): `slice-patches/new-student-view/` on `claude/lane-polish-fixes`, 34 to 44 on the trial list of `claude/lane-after-release-set`. This lane's own cut on `main` `7ee7fe4b1`, `slice-patches/landing/`, is replaced: do not land it. One small patch goes on top of theirs, tests and CI only: `slice-patches/for-the-trial-line/`.
 
 **Focus hidden behind the "Your task" card in the new view (raised by the Plane Space lane): already fixed in groups 2 to 4,** by file 31's rule, with file 41 taking the old 72 px padding out. Checked with Plane Space's eight patches on tree `1a39e4fe77a2`, both kinds of question, Tab and Shift+Tab: nothing focused is fully hidden at 1366 x 768, 1024 x 600 or 390 wide. With 72 px put back at the two larger sizes, 26 stops are. Not checked: other tools at their tallest, dark, larger text, controls only partly covered. On the firm base without these groups the fault is still there.
 
