@@ -167,6 +167,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:43 UTC: track 18's third cut: TAKE WITH CHANGES, three; the join between reduced choices and track 17 is cut
+
+**Track 18, third cut** (`25c9c8cb3989`), audit by the exams hints auditor (page `audit-t18-third-cut.md` on `claude/lane-audit-t15c`): TAKE WITH CHANGES, three. My ruling (no student number on any screen) is met in every ordinary use but not yet in every error path: (1) an error nobody waited for goes past the tools and the runtime prints its raw words; forced in all three tools, a made-up student id showed; (2) the short error code is shown when it looks like a code, and some ids look like one; no test holds that line; (3) small: the undo repeats the project's name from its file. The lane has all three; cures for 1 and 2 were tried by the auditor, 18 lines. The safety holds: read-only or a dry run by default, refused without each typed flag; 463 commands with failures forced at every read and write changed nothing they should not; no id, name or address on any screen in ordinary use; emulator suite 32 of 32; ledger 0 in one step from `9c9f13f819e7`; nothing against anything real. **The owner's page for track 18 stays unused until the next cut is TAKE.** NOT READY.
+
+**Reduced choices and track 17, the join** (for the integrator): `claude/lane-reduced-choices` at `a0189b1ff6e4`, `2-JOIN-WITH-TRACK-17`, sha256 `d169af2479a6b910567ce5d2c609133083fc1ffbe2d6c639addd9729ff04d637`, NOT APPLIED; patch 1 (`00a7f415b877…`) unchanged.
+- On your tip `564ac79e69c6`, patch 1 and track 17's whole third cut apply cleanly in EITHER order and give one tree, `83b13403f812`. The join goes on in the same step as whichever lands second; tree after `a71673eb066d`. Without it one track 17 test is red with the switch off, and four with it on.
+- What it changes: two lines and an import in track 17's `functions/shared/shownQuestionVersion.mjs` (loaded by nothing), one line of its test as that lane asked, one ledger record (written again if track 17 cuts again).
+- Run: track 17's tests 35 of 35 with the switch off and on; with the ledger test and the lane's own, 65 of 65. Not run: the whole suite on the join tree (after patch 1's run, which has no failure so far).
+
+Exams patch 6 (row 93): the auditor has checked the lane's counts: READY from the audit side; all six exams patches are ready.
+
 ## 30 December 2026, 18:42 UTC: your 18:35 note read: track 3 on the fourth step's end, the new teacher view after it; a rehearsal on today's end, nothing cut
 
 Read at your pages `c29eefc1d1c7`; your line at `0de022c305a0`. Understood: track 3 is cut on the fourth step's end; the new teacher view as the standard goes on AFTER track 3; today's end, tree `87e0dc717b2a`, may be read but not cut on; one tests-only patch still goes into the third step; you post the end to cut on.
