@@ -1,4 +1,32 @@
-# On the whole trial folder, 30 December, 09:16 UTC
+# Contacts with nothing added to the first load, 30 December, on the trial folder to 33
+
+**`1b-contacts-first-load-kept.patch` is the one to take; it stands in place of `1-contacts-and-follow-ups.patch`, which is kept here beside it.** Never both.
+
+Under it: `claude/lane-after-release-set` at `c501c212b1`, the folder's 02 to 25 and 28 to 33 applied. Last patch: `33-THE-LAST-PLACES-FOLLOW-THE-DISTRICT`. Tree with the folder applied: `9335f250c7d3`.
+
+| # | Patch | sha256 | Tree after | Owner |
+| --- | --- | --- | --- | --- |
+| 1 | `1b-contacts-first-load-kept.patch` | `b478eb715a13d514d2eef74df3b18592e0ee33c7e97b6c7597ef423ff8fe4547` | `2b04722a5ba7` | yes to build, 25 December, group 3; the launch release is being asked |
+| 2 | `../on-after-release/2-rows-34-35-36-projector-and-medal.patch`, unchanged | `02546d80aa50` | `016ef88d41d4` | yes, 23 December, group 8 |
+| 3 | `../on-after-release/3-row-330-progress-brief.patch`, unchanged | `422f993be340` | `38dd5c0a128d` | **OWNER-GATED**; stands on 1 |
+
+**First load** (sign-in / student Home / teacher Home), by `slice-patches/first-load-bytes/measure.mjs`, against the folder's own tree: **0 / 0 / -7** after 1, the same after all three. The cut before it, `0e28786c3796`: 0 / 0 / +27.
+
+**What moved from `0e28786c3796`:** one source file, `src/components/teacher/StudentSupportDashboard.jsx`, its ledger record and its note. No word a person reads.
+
+- The class's events and its sessions were each picked by class, then named, by two copies of the same lines. One function does both.
+- "Observed off-task" and "Dismiss / legitimate" looked up a name that was looked up already; `record` looks it up again in any case.
+- `source` is a plain default. Of what this screen records, only a teacher's note names another.
+
+**Old against new:** 3,000 made-up classes (names missing, last name first, an ID for a name, students gone), every button pressed: the same drawing and the same records each time. With a fault put in the new one, it goes red.
+
+**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`. The whole suite and the browser jobs that open contacts: running.
+
+---
+
+# The cut before it
+
+**On the whole trial folder, 30 December, 09:16 UTC**
 
 Under it: `claude/lane-after-release-set` at `d84b42b9a5`, with `slice-patches/launch-trial-other-side/` 02 to 25 and 28 to 32 applied (01 is on the line itself; 26 and 27 are kept off it). Last patch: `32-SUPPORT-STATUS-LABEL`. Tree with the folder applied: `57992107ffcf`.
 
