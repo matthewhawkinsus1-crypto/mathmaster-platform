@@ -2,6 +2,51 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## Patches 9 and 10, on the launch line (30 December)
+
+The owner's yes to Q722, and the words rework of Q226. Both are cut on the launch line's tip as the integrator named it, `origin/claude/lane-after-release-set` at `4be36a3b6949fde5d3e85ef23196ca739345da8b`, one commit each, and apply by plain `git am` in order. `PLANE_SPACE` stays off; `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` stays false.
+
+| Patch | Applies onto | Tree after | sha256 of the file | Files, lines |
+|---|---|---|---|---|
+| `PLANE-SPACE-9-STUDENT-WORK.patch` | launch tip `4be36a3b6949` | `2c8b61c475ac90375d64161d0d938d2bc64b0cd7` | `086d56e75eda18d18c181f800ca6d09e45662482fc1bf58ce3112d0059814018` | 13 files, +586 −3 |
+| `PLANE-SPACE-10-WORDS.patch` | patch 9 | `ce2bb4427a03af13bb908ae1e381c90a9939fbb4` | `0cdc663c734e69b39d0ebb97ef38d3764c6167218b2da7ef720a803daf4047f1` | 9 files, +145 −9 |
+
+Both also apply, unchanged, on that lane's later tip `ef61311633` (tree after both `813a9af3850b`); nothing was gated there.
+
+**Patch 9: View Student Work shows what the student built (Q722).** The Gradebook's View Student Work opened the scratchpad alone, so for a Plane Space answer a teacher met "No saved scratchpad". With the switch on, the same dialog now lists, between its heading and the scratchpad, the three equations and how the planes meet ("What the student built"), or where a turn started, each move and where it ended ("What the student did"). It reads the Response Inspector's own model through the `inspectStudentResponse` callable, which decides who may see the answer. A question that is not Plane Space, and an answer not yet submitted, show the scratchpad alone as before.
+
+One existing file is changed, `src/app/teacher/controls/teacherDialogViews.jsx` (+50 −1; no other lane had it in flight, by the launch lane's word and the open pull requests). It gains no import. A helper that is `null` unless the switch is on puts an empty holder into the drawn dialog, and the code that fills it is asked for only then. Every file of an off build is the launch tip's, byte for byte. Three earlier forms were measured and taken out (an import from `react`: 94 bytes; an import of the app's on-demand helper: a chunk moved; a child inside the dialog's JSX: 3 bytes), and a fourth that put the switch in the factory's return line broke five existing tests that hold that line (`tests/platform/helpers/appScreens.mjs`); the full suite found it and the patch was cut again.
+
+**Patch 10: the picture in words says where each plane sits (Q226).** `planeSitsWords` in `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` says, for one plane, where it crosses each axis ("It crosses the x-axis at −3 and the z-axis at −3. It does not cross the y-axis."), or for a plane through the centre, the centre and one or two other points it holds. The picture's label now carries those words after each equation, in every role; the status line that withholds how the planes meet says which plane is chosen and where it sits; after a move in Turn the planes the announcement adds where the turned plane now sits. None of these words says how the planes meet. **The flag is not flipped**: whether these words meet Q226's bar is the screen audit's to judge, and `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` and `supportsAssessmentMode` change together in a later patch only after that. Two older browser checks (`planeSpaceFit.mjs`, `planeSpaceTurn.mjs`) pinned the old label and announcement; their pinned words were updated to the new ones, which is a change of behaviour and not a loosened check.
+
+**How each was checked** (each on a clean worktree of its own commit):
+
+| Gate | Patch 9 | Patch 10 |
+|---|---|---|
+| `npm run lint` | exit 0 | exit 0 |
+| `node --test tests/tools/*.test.mjs` | 2165 tests, 2165 pass | 2169 tests, 2169 pass |
+| Off build against the launch tip's, fixed stamp, `diff -r` | 830 files, no difference | 830 files, no difference |
+| First-load budget, off and on | within baseline, both | within baseline, both |
+| First-load bytes by `slice-patches/first-load-bytes/measure.mjs`, off (sign-in / student Home / teacher Home) | 138273 / 663035 / 789202, change 0 / 0 / 0 | the same, change 0 / 0 / 0 |
+| The same, switch on, against the launch tip switched on (138273 / 663417 / 789601) | 138279 / 663422 / 789908, change +6 / +5 / +307 | the same as patch 9 (the words are in the tool's own chunks, not in a first load) |
+| `npm run build:firebase` | exit 0 | exit 0 |
+| Functions manifest against the launch tip | 292 functions, every definition identical | the same |
+| `npm run check:writing` | exit 0 | exit 0 |
+| `npm run test:platform` | 25570 tests, 25567 pass, 1 fail, 2 skipped | 25570 tests, 25567 pass, 1 fail, 2 skipped |
+| Grading function and inspector on the Firestore emulator (switch on, switch off, grade-authority suite) | 29 tests, 29 pass | 29 tests, 29 pass |
+| Switch ledger from the launch tip | every hunk has a box | every hunk has a box (measured over both patches in one step) |
+
+The one failing platform test, on both, is `tests/platform/recordsWithoutDistrict.test.mjs` ("every kind the server writes without a district is on the list"). It fails the same way on the launch tip `4be36a3b6949` with neither patch, and that lane's later tip changes that test and its list. `npm run audit:theme-colors` also exits 1 on the launch tip itself (`GoalEvidencePage.jsx`), likewise fixed on the later tip. Neither is touched here.
+
+Tests that fail without the change: `tests/platform/planeSpaceStudentWork.test.mjs` (6) and three new cases in `tests/integration/planeSpaceServerGrading.test.mjs` for patch 9; four new tests in `tests/tools/planeSpaceMath.test.mjs` and new assertions in `tests/browser/planeSpaceScreen.mjs` for patch 10 (two planted faults, the words taken out of the label and out of the status line, each turned it red).
+
+In a browser, 1366 by 768, desktop Chromium:
+- Patch 9: `tests/browser/teacherWorkflow/planeSpaceStudentWorkJourneys.mjs` against the teacher harness built with the switch on (`tests/browser/teacherWorkflow/planeSpace.vite.config.mjs`). A made-up student submits Build it and one move of Turn the planes; the teacher presses the real View Student Work button by mouse, and opens and closes it by keyboard alone (Enter, Escape). 6 steps pass. The harness's stand-in server does not keep the grading evidence the real function writes, so the journey keeps it itself; the real function writing and the real inspector reading are held on the emulator instead.
+- Patch 10: the five tool checks (`planeSpace`, `planeSpaceTurn`, `planeSpaceFit`, `planeSpaceScreen`, `planeSpaceLesson`) pass, by mouse and by keyboard as they did.
+- The CI job `polish-screens`, run here on the end tree `ce2bb4427a03`: its 59 browser checks, 59 pass.
+
+Not checked, for these two: a real Chromebook; a screen reader (nobody listened to the new words; they were read as the browser exposes them); the signed-in live app and the deployed function; `npm run test:rules`; the new teacher views with a Plane Space answer other than through the harness.
+
 ## Ready on main's tip (25 December)
 
 By the integrator's rule of 25 December the base is main's tip, `bbd2fce5a9fd`. All eight files apply there by plain `git am`, with the same sha256s; the lesson patch is already on main. Trees: `262686120ec8`, `ceab3e91a36d`, `836245d8c1f7`, `ff2a6ba3251b`, `cb1cc25cdbef`, `5fe3840c0d43`, `ecb6587d5f62`, and `4e4dad8a9f4d49432c0b2f520d58a818e1889bca` after patch 8. The switch ledger, measured from main over the whole set in one step, exits 0. The CI job `polish-screens`, run here on the end tree (its 54 browser checks against the teacher harness): 54 pass, 0 fail. No full suite was run on this tree; the last clean full run is the one recorded below, on the tree of 23 December.
@@ -346,6 +391,11 @@ Things passed by that a person would notice. None stops the tool working.
 | Turn the planes, a long session | The move log is one running line: "Moves (9 of 40): 1. …; 2. …". | It wraps and is hard to scan after about ten moves. | Students |
 | Math Tools Lab (developers' page), switch on | One sample item. | Only Build it has a sample there. | Developers |
 | The browser checks | The assignment's bars are a copy made from the app's class names. | If the real bars change height, the copy will not know. | Whoever maintains the checks |
+| Gradebook, View Student Work on a Plane Space answer (patch 9, switch on) | The scratchpad drops by about 88 pixels a moment after the dialog opens, when the list of planes arrives (about 300 ms the first time, under 100 after). | No room is kept for the list, because the dialog does not know the question is Plane Space until the server answers. | Teachers |
+| The same dialog | Its title is still "Student Scratchpad", above a list of planes or moves. | The title was not changed; it is the dialog's own, in a file this lane changed as little as it could. | Teachers |
+| The same dialog, when the server cannot be reached | The scratchpad alone, with no word that the planes could not be shown. | The list fails quietly. | Teachers |
+| Any View Student Work, any question, switch on | Nothing to see; one more read-only call to the server each time the dialog opens. | The dialog asks before it knows whether the question is Plane Space. | Nobody sees it; it is a cost |
+| Either activity with a screen reader (patch 10) | The picture's label is now three equations each followed by a sentence or two on where the plane sits. | It is long to listen to in one go. Not listened to by anyone. | Students who use a screen reader |
 
 - From the screen audit, on the lesson patch: in the teacher's preview of question 3x3-d1-pr-4 at 1366 by 768, the last 10 pixels of the teacher's note sit under the support bar. Not fixed.
 - `tests/browser/planeSpaceLesson.mjs` is run by hand; no workflow runs it.

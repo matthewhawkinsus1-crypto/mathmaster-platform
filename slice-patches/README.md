@@ -93,3 +93,15 @@ What each one is:
 To check a file: `sha256sum slice-patches/<name>.patch`. To check the trees: in a fresh worktree of the base, `git am` the files in order and read `git rev-parse 'HEAD^{tree}'` after each.
 
 The gates each patch passed, with exact counts, what was not checked, and the polish notes are in `docs/handoffs/lanes/build-plane-space.md`.
+
+## Patches 9 and 10 (30 December), on the launch line
+
+Cut on `origin/claude/lane-after-release-set` at `4be36a3b6949fde5d3e85ef23196ca739345da8b`, one commit each. The switch stays off.
+
+| Patch | Applies onto | Tree after | sha256 of the file | Full platform suite on that tree |
+|---|---|---|---|---|
+| `PLANE-SPACE-9-STUDENT-WORK.patch` | launch tip `4be36a3b6949` | `2c8b61c475ac90375d64161d0d938d2bc64b0cd7` | `086d56e75eda18d18c181f800ca6d09e45662482fc1bf58ce3112d0059814018` | 25570 tests, 25567 pass, 1 fail (fails on the base too), 2 skipped |
+| `PLANE-SPACE-10-WORDS.patch` | `PLANE-SPACE-9-STUDENT-WORK` | `ce2bb4427a03af13bb908ae1e381c90a9939fbb4` | `0cdc663c734e69b39d0ebb97ef38d3764c6167218b2da7ef720a803daf4047f1` | the same counts |
+
+- **PLANE-SPACE-9-STUDENT-WORK** (the owner's yes, Q722): the Gradebook's View Student Work shows the planes and moves a student built, above the scratchpad.
+- **PLANE-SPACE-10-WORDS** (Q226): the picture in words says where each plane sits, and not how the planes meet. The graded-check flag is not flipped; that is a later patch, after the screen audit.
