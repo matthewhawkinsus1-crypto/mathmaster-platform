@@ -176,7 +176,8 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 **Whole suites: `03`, which holds 01 and 02, is clean** on the tree in the table: 25,446 passed, 0 failed, 2 skipped (they need the emulators, and are skipped without them); tools 2,165 of 2,165. Audit four: take 01, 02 and 03, nothing owed. **These three can be placed.**
 **`04` is clean** on the tree in the table: 25,459 passed, 0 failed, 2 skipped (the same two); tools 2,165 of 2,165. Audit four's TAKE waited only on this. **It can be placed, after 03.**
 **`ALL-THREE-ON` is clean** on the tree in the table: 25,447 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. Audit four's TAKE on it still waits for the owner's yes to turn things on. **It does not go on before that.** Its whole run was on 03, without 04.
-`MOVING-ON`, `NOTES-ON` and `BOTH-ON` have had no whole run.
+**`MOVING-ON` is clean** on the tree in the table: 25,417 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. **It does not go on before the owner's yes.**
+`NOTES-ON` and `BOTH-ON` have had no whole run that finished.
 
 ## For the owner: seven choices
 
