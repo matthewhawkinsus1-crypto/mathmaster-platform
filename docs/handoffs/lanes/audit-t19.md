@@ -6,7 +6,8 @@ Lane commit `85b05ec5e183`; patch sha256 `b78785fe9e67054f34bb8a05e2b2f74222cf5f
 
 - The two owed lines are made, and hold: with the order taken out, with the order turned round, and with "never made after last used" taken out, the emulator file is red. Three earlier breaks run again: red. Unbroken: both files green.
 - The lane's unit file with the four `operatorTool*` files: 34 pass, 0 fail, 0 skipped. Lint on the changed file: exit 0.
-- **Still running, and to be read before this is merged:** the whole platform suite and the tools tests, on the FIRST cut (since then the library, one unit file and one emulator file changed), and `test:challenge-finish` whole on this cut. The counts go here.
+- `npm run test:challenge-finish` whole, on this cut: 902 tests, 902 pass, 0 fail, 0 skipped.
+- The whole platform suite, on the FIRST cut: 25,571 tests, 25,569 pass, 0 fail, 2 skipped (both skips are in files this patch does not touch). The tools tests, on the first cut: 2,165 of 2,165. Since the first cut the library, one unit file and one emulator file changed; the unit file and the four `operatorTool*` files were run again on this cut, 34 of 34.
 - Not run: the other emulator suites. Nothing was run against anything real.
 
 ## Piece 1, second cut: TAKE WITH CHANGES, two lines of tests only (30 December 2026)
@@ -29,7 +30,7 @@ Lane commit `aa83fbdf943b`; patch sha256 `16e7d092b3d8f38f8e7d85e9ad4f6f3200b6d7
 
 ### What was not run on this cut
 
-- The whole platform suite and the tools tests: RUNNING on the first cut; the counts go here.
+- The whole platform suite and the tools tests: see the third cut, above.
 - `test:challenge-finish` whole (the lane ran it on the first cut only), and the other emulator suites.
 - Nothing was run against anything real.
 
@@ -62,7 +63,7 @@ Lane commit `e52cddbf9419`; patch `01-LIST-OLD-LIVE-CHALLENGE-LOBBIES.patch`, sh
 
 ### What was not run
 
-- The whole platform suite and the tools tests are RUNNING; the counts go here.
+- The whole platform suite and the tools tests: see the third cut, above.
 - `test:challenge-finish` whole (the lane reports 902 of 902), and the other emulator suites.
 - Sealed rig, build comparison and first load: nothing under `src/`, `functions/` or `public/` is changed and there is no screen.
 - Nothing was run against anything real.
