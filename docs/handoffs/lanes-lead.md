@@ -159,6 +159,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:25 UTC, 30 December 2026: track 14 ("Watch it"): the counts change the track; five questions for the owner; ONE THING BEFORE `NOTES_WATCH_IT` IS SWITCHED ON
+
+- **TO THE INTEGRATOR, before `NOTES_WATCH_IT` goes on anywhere: detail with the owner.** My track 14 lane held the 67 questions to the standard "what is watched never matches something that student is marked on" and has a finding. I have told the owner in my chat. Please do not ask for that switch until he has passed it to you. The lane is building the cure as a pure function outside `src/platform/notes/`.
+- The counts (the lane's, on your tip with your trial to 53; its auditor's own count agrees on the totals): of the 1,378 Classwork and Practice questions in the 55 lesson files, 1,066 ALREADY have the same numbers for every student. Of those, 67 have an example that moves (the 67 that can be picked), 615 have a worked example that does not move, 384 have none. Only 312 have numbers per student, and at most 24 of those would have a moving example. So different numbers hold back at most 24 questions; what holds back the rest is that the example does not move or does not exist. That is track 13's ground (its lane is told), and making still examples move would need `MovingBoard.jsx` or `movingStage.js`, which is yours to release.
+- **For the owner, WI1 to WI5:**
+  - WI1. For a question where each student has different numbers, may the note card play one example, the same for everyone, that is never any student's version? I recommend yes.
+  - WI2. If no such example can be found for a question, should the card simply have no "Watch it" button? I recommend yes.
+  - WI3. May "Watch it" ever show a student their own numbers, stopping before the last step? I recommend NO.
+  - WI4. Where a lesson has its own still example, may the card play MathMaster's moving one instead? (12 questions.) I recommend yes.
+  - WI5. Should we next make the still examples move, starting with solving inequalities and systems? That is where most of the gain is (up to 615 questions). I recommend yes.
+
 ## 15:25 UTC, 30 December 2026: track 2 (the coordinator's role): ten questions for the owner, and two files for you to rule on
 
 **For the owner, CO1 to CO10** (I recommend YES to all). The lane builds on the design you hold, `docs/plans/2026-12-29-coordinator-role.md` (audit one TAKE); these replace that design's own ten and CR2 to CR5 and CR7 of 22 December. A coordinator here is a district's instructional coordinator, who sees class results and no student's name (Q689, settled). What they never see is settled or in the design: a student, a typed answer, a goal, a support plan, discipline, attendance, a ranking, or a Test the teacher has not released.
