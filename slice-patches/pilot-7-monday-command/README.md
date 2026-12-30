@@ -4,7 +4,7 @@
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-The-Monday-command-store-a-pilot-s-ended-weeks-from-.patch` | `0b341d883ac99ba1dfc68908a38783690e689247` | `b5558a2b66005a981b49d394db007544cbfe4429` | `751bad6dc8a9b4f84c819ad355bbef92a0d3e40b81706576a306df088a2014c6` |
+| `0001-The-Monday-command-store-a-pilot-s-ended-weeks-from-.patch` | `f3aa234fd4fd5acacb6aa0d057479ba65983ca39` | `0fa4a3871beb54820ab6a8aa0fd9fdaeea9ac172` | `e9447a93161daaab1d847ebd8bef4591e07c4d449e1c9dd32c8caa6990c5fca2` |
 
 **What it does:** counts a pilot's ended weeks and stores them, and its growth once every week is stored. It is run each Monday, in two steps:
 
@@ -26,4 +26,4 @@
 
 - The real command and the pilot report's functions against the database emulator: 47 of 47, five of them new. One runs the command, then the function on the same records, and compares every record in the database.
 - Lint: no errors. The data map is up to date. The switch ledger: every hunk has a box.
-- The tests every operator tool is held to: running; added here when done.
+- The tests every operator tool is held to, and the pilot, district and tenancy tests round it: 858 of 858. One of them lists the files that may load the report; it now names the shared file too, and holds that only the functions and this command load it.

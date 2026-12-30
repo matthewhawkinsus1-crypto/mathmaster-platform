@@ -19,7 +19,7 @@
 - My Math Path against the database emulator: 54 of 54. With the switch stood in as off, nothing new is written.
 - The tests round it: 289 of 289. Lint: no errors. The switch ledger: every hunk has a box (one *a*, the rest *c*).
 - First load: 0 bytes on sign-in, student Home and teacher Home.
-- Full platform suite: to be run on this cut; added here when done.
+- Full platform suite: 25,052 of 25,054 pass, none fails; the other two are skipped on main as well.
 
 **Audit seven, first cut:** the code change is right; recut for words only. One list still said the switch ships off, which turned a test red, and the second place the seconds are kept was not named. Both are mended here.
 

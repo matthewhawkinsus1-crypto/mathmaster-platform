@@ -4,7 +4,7 @@
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-The-pilot-report-s-growth-between-the-start-check-an.patch` | `a161a901aaf1cdfd2cbc4f1574b456dcdb0afc80` | `0b341d883ac99ba1dfc68908a38783690e689247` | `7069f425fc690160edaeac09ce0b193818fa02ce576027894be4bdba90bed81c` |
+| `0001-The-pilot-report-s-growth-between-the-start-check-an.patch` | `a161a901aaf1cdfd2cbc4f1574b456dcdb0afc80` | `f3aa234fd4fd5acacb6aa0d057479ba65983ca39` | `ec5bfa975ed9c74e2e38ff2e6db670b747caf3ffcfa078b9c91a47fcf8088676` |
 
 **What it says:** for the students who took both checks, the average at the start, the average at the end, the points between them, how many took both, and the share who gained.
 

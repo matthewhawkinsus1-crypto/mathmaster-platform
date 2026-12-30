@@ -1,6 +1,6 @@
-From 060b5c3ac01058c3c9acfd60e4189fe24504278b Mon Sep 17 00:00:00 2001
+From 57f0ed45dc6eafe9c625e15ba2dfc8dc8ab9beae Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:25:50 +0000
+Date: Wed, 30 Dec 2026 22:45:29 +0000
 Subject: [PATCH] The Monday command: store a pilot's ended weeks from the
  terminal
 
@@ -21,7 +21,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../storePilotWeeksCommand.test.mjs           | 161 ++++++++++++++++++
  .../operatorToolConfirmProject.test.mjs       |   1 +
  tests/platform/operatorToolDefaults.test.mjs  |   1 +
- 11 files changed, 449 insertions(+), 50 deletions(-)
+ tests/platform/pilotReport.test.mjs           |   6 +-
+ 12 files changed, 454 insertions(+), 51 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/pilotWeekRun.js.json
  create mode 100644 docs/plans/switch-ledger/notes/pilot-monday-command.md
  create mode 100644 functions/lib/pilotWeekRun.js
@@ -602,29 +603,46 @@ index 0000000000..c4050216cd
 +  assert.match(run().stdout, /Growth: already counted/);
 +});
 diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
-index e892ff54a4..dba2549fd6 100644
+index e892ff54a4..9f042896b1 100644
 --- a/tests/platform/operatorToolConfirmProject.test.mjs
 +++ b/tests/platform/operatorToolConfirmProject.test.mjs
-@@ -22,6 +22,7 @@ const WRITES = {
-   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
-   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
-   'set-district-messaging-switches.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--family-messaging', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
-+  'store-pilot-weeks.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--pilot', 'p', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+@@ -25,6 +25,7 @@ const WRITES = {
    'write-demo-people.mjs': ['--execute', '--project', 'demo-x', '--input', out, '--operator-email', 'o@x.org', '--readiness', out, '--out', out, '--plan', 'p', '--operator', 'O', '--confirm', 'c'],
    'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
    'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
++  'store-pilot-weeks.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--pilot', 'p', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'],
+ };
+ 
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
-index 11633e24d4..63b4f94151 100644
+index 11633e24d4..53eae60e41 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs
 +++ b/tests/platform/operatorToolDefaults.test.mjs
-@@ -88,6 +88,7 @@ export const OPERATOR_TOOLS = Object.freeze({
-   'scripts/undo-district-backfill.mjs': 'refuses',
+@@ -89,6 +89,7 @@ export const OPERATOR_TOOLS = Object.freeze({
    'scripts/write-district-record.mjs': 'plan',
    'scripts/set-district-messaging-switches.mjs': 'refuses',
-+  'scripts/store-pilot-weeks.mjs': 'refuses',
    'scripts/write-demo-people.mjs': 'refuses',
++  'scripts/store-pilot-weeks.mjs': 'refuses',
  });
  const NOT_RUN = Object.keys(OPERATOR_TOOLS).filter((file) => OPERATOR_TOOLS[file].endsWith(': not run'));
+ 
+diff --git a/tests/platform/pilotReport.test.mjs b/tests/platform/pilotReport.test.mjs
+index 83ce1756f3..142bf5980c 100644
+--- a/tests/platform/pilotReport.test.mjs
++++ b/tests/platform/pilotReport.test.mjs
+@@ -284,7 +284,11 @@ test('only the pilot report\'s callables load the gatherer; they and the student
+   // The growth calculation (pilotGrowth.mjs) shares the report's printing rule and is loaded by the gatherer.
+   // The gatherer and the snapshot store load the calculation; the callables (functions/pilotReportFunctions.js) load
+   // all three; the student deletion (functions/accountsFunctions.js) loads the store alone, to forget a student.
+-  assert.deepEqual(loaders, ['functions/accountsFunctions.js', 'functions/lib/pilotReportGatherer.js', 'functions/lib/pilotSnapshotStore.js', 'functions/pilotReportFunctions.js', 'functions/shared/pilotGrowth.mjs']);
++  assert.deepEqual(loaders, ['functions/accountsFunctions.js', 'functions/lib/pilotReportGatherer.js', 'functions/lib/pilotSnapshotStore.js', 'functions/lib/pilotWeekRun.js', 'functions/pilotReportFunctions.js', 'functions/shared/pilotGrowth.mjs']);
++  // Storing the weeks (pilotWeekRun.js) is the callables' and the Monday command's, and nobody else's.
++  const weekRunners = ['functions', 'scripts'].flatMap((dir) => walk(path.join(repoRoot, dir)))
++    .filter((file) => /pilotWeekRun/.test(executableSource(fs.readFileSync(file, 'utf8')))).map((file) => path.relative(repoRoot, file).split(path.sep).join('/')).sort();
++  assert.deepEqual(weekRunners, ['functions/pilotReportFunctions.js', 'scripts/store-pilot-weeks.mjs']);
+   const accounts = executableSource(fs.readFileSync(path.join(repoRoot, 'functions/accountsFunctions.js'), 'utf8'));
+   assert.ok(!/pilotReportGatherer|pilotReport\.mjs/.test(accounts), 'the deletion loads the store alone');
+ });
 -- 
 2.43.0
 
