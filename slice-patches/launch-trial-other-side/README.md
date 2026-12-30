@@ -84,6 +84,9 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 (7 is `416f70ba4b1d`) and 11, `8fbb24a81d06`, wait for Q737; its 9, 10 and two counts for Q738. Tried after 45: 1 to 8 and 11 join, tree `f4b48fafc399`, ledger 0.
 By hand: two imports in `TransformationsLab.jsx`, and the ledger records of `App.jsx`, `TransformationsLab.jsx` and Grab the Graph's two files.
 
+**Waiting for the integrator and the owner's yes (Q746), not on the list:** CI runs the new views' screens, in place of row 45
+(`claude/lane-ci-repair` at `b33409bec`, `a6cb243e91f5`; audit eleven TAKE). It applies on the line's tip and after 45. It changes a workflow.
+
 **Left out:** first day 05 to 07 as first cut (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; 33 replaces them); track 3 (cut again after 33);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
 the integrator's to place). Row 35's `6f25abf7efde` and `566ca184d98d` are on this line already.
