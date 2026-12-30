@@ -2,6 +2,12 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 14:59 UTC: the review before assigning, two test cases more: CONFIRMED; TAKE once the owner says yes (PF1)
+
+**Covers:** the same patch file, now sha256 `a07ede58eb2df411414e0dfee2aedef63484c92ae653da73131c4a196202c7fc`, `claude/lane-polish-fixes-assignments-library` at `652aa52064`, on track 3's full end `9273dc6bcb06`. End tree **`ac7296069056`, the lane's.** It stands in place of `a9a93ab5b7ff`.
+
+Against the tree I took at 14:54 only `tests/platform/reviewSaysWhatTheLessonHas.test.mjs` differs: 19 lines added, none removed. The page is the same, so my 14:54 verdict carries whole. The file passes 10 of 10. The three breaks of mine that had stayed green are now red, and so are two more: the Warm-Up box asked by the DOL's rule, and the Practice date asked by Classwork. Ledger 0 in one step from `9c9f13f819e7`. Nothing else was run again.
+
 ## 30 December 2026, 14:54 UTC: the review before assigning speaks of the lesson in front of it, on track 3's full end: CONFIRMED; TAKE once the owner says yes (PF1)
 
 **Covers:** `slice-patches/track-sleek-look-on-launch-line/after-the-line-OWNER-GATED/REVIEW-SAYS-WHAT-THE-LESSON-HAS.patch`, `claude/lane-polish-fixes-assignments-library` at `6c5ae240d1`, sha256 `a9a93ab5b7ff84e3a37cce6fc2e559c10c97304f80bec435d88e6864120d3b6b`. Built from `b838b7303c45` by the README's steps 1 to 5, every tree the lane's: `41aaa78efe5e`, `e6e75cbc3c31`, the full end `9273dc6bcb06`. End tree **`9ee1b95def0a`, the lane's.**
