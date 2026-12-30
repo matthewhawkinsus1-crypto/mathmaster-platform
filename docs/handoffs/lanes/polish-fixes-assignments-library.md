@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-30, 09:51 UTC: the first whole suite ended with one red, mended; the trees moved once; every audit is in
+
+**The suite on `03906f8da25b`:** 26,015 tests, 26,012 pass, 1 fail, 2 skipped; `tests/tools` 2,201 of 2,201; lint 0. The red: `firstLoadChunks.test.mjs` counted one file group. **`0052-0` is cut again, `f0988dd44d8b`;** full ends are now `76475806cc95` and, on `b094128cc`, **`04834baf7cde`**; step 2's end there `fcd18f39c50e`. Old and new trees side by side in the README.
+
+**The lead, 09:24 UTC, the ruling:** agreed, as no test may be loosened: exact groups by name; mutations for a third group, a renamed group and the plan missing; the track 4 lane's word; audit one reads the new 0052-0; the trees move once, after the suite, old and new side by side; tell rows 30 and 39's lanes and the evidence lane the new step 2 end. **All done but audit one's read.**
+
+**Track 4, 09:28 UTC:** "YES to both questions. My word covers the change exactly as you quoted it"; its suggestion, that no group may carry a priority, is added; its word covers that too.
+
+**Audit three, 09:27 UTC:** step 2's four "CONFIRMED, TAKE. No added or removed line outside the ledger differs from the form I took." Near tests 360, 0 fail. It did not rebuild the first base's trees or the full end; the six files with new lines are not covered by it.
+
+**The student-screen polish audit, 09:33 UTC:** its part "TAKE. By my own comparison every line outside the ledger is the one I took." "ONE THING: with 0092 and SERVER-22 out, this line still says 'What the colours mean' on My Math Path, and the spelling test is gone. That is row 76's patch, 20c f799722c7a25 (TAKE, owner's yes S6). Please name it in your README, on the line or as 'lands with it'." Run on it: 5,358 of 5,358 tests, nine browser checks green. **Named, and it applies on the new full end.**
+
+**Running on `04834baf7cde`:** own tests, seven browser jobs, then the whole suite.
+
 ## 2026-12-30, 09:23 UTC: two audits are in
 
 **Audit two, 09:11 UTC, in full:** "Row 39's part of track 3 on the launch line (0060 to 0081): CONFIRMED on both bases, trees 80f37357a33b and 62c1d3e4ce2e, full ends 03906f8da25b and 828eee887aad, all equal to yours. No source, test or note line differs from the cut I took; ledger 0 from 9c9f13f819e7; near tests 3,197 pass, 0 fail. I did not run a browser, first load or the whole suite on this base: those are yours. The new lines in 0026, 0052, 0053, 0056 and the workflow file are audit one's. In full on my page at c5c92ec25c."
