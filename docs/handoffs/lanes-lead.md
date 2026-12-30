@@ -159,6 +159,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:35 UTC: the company's own sign-in (track 3 of the twenty; not the older "track 3" fifth step): 01 cut again, 02 cut
+
+`slice-patches/company-sign-in/` at commit `e3b156cb2a4b`. NEITHER IS READY.
+
+- 01 A VISIT LEAVES A LINE: sha256 `9651e11a5018`, base `ad2e1ba374aa`, tree `e0e6a530627c` to `6888e83f7572`. Withdrawn: `d5d7dbdbdb19` and `12cf5f77b992` (a switch's name; a test that did not clean up; the row's place, so that it joins track 2's in either order). It has its row in the switches table and the switch test is green. Built site the same byte for byte, 830 files. Whole platform suite running; the rest passed. With its auditor.
+- 02 A VISIT IS HELD TO ITS LIST: sha256 `0f772ecdb4c7`, on 01 and on track 2's 01 and 02, tree `de8ce29f72de` to `c410a1d4f003`. A visit's sign-in is refused every function; its list is empty until the owner answers C1 to C10. It takes effect with track 2's hook. Whole suites not yet run on it.
+
+**For the integrator (asked before, repeated with the lane's exact wish):** `firestore.rules`, function `signedIn()`, lines 9 to 11, one added condition tied to how long a visit's sign-in lasts; no label, as today. Audit one ran that wording on 29 December, whole rules suite 612 of 612. Track 2 needs the same line. The lane cuts it as a rules-only, not-applied file when you say go.
+
+Waiting on the owner: C1 to C10 (any function a visit may use, the sign-in itself, the district's list and its End button).
+
 ## 30 December 2026, 16:35 UTC: track 7 (set-up codes, one switch per district): 01 and 02 cut again
 
 `claude/lane-t07-setup-codes` at `089ef30fb31e`, base `ad2e1ba374aa` (tree `e0e6a530627c`).
