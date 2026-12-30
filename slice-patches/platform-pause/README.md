@@ -10,19 +10,20 @@ name them, so each is a patch of its own and can wait for its own yes. No stored
 | `02-A-FRESH-COUNT-ON-THE-RETURN` | When the teacher lets the student back in, the count toward the next pause starts again. The teacher still sees the full total. |
 | `03-A-HELD-KEY-COUNTS-ONCE` | One press is one event. |
 
-Apply in number order with `git apply --index`. 02 needs 01. 03 stands alone. The two folders hold the same change; only the
-switch ledger's records and the lines around them differ.
+Apply in number order with `git apply --index`. 02 needs 01. 03 stands alone. The two folders hold the same change. Only the
+switch ledger's records differ, and one test that is not on main (see Runs).
 
-`on-main/` goes on main `23f5bdcca7c9`. `launch-list/` goes on the end of the launch list's third step (57z7, tree `1417aa82a3cc`).
+`on-main/` goes on main `23f5bdcca7c9`. `launch-list/` goes on the end of the
+launch list's fourth step (61, tree `d2941fbe7e47`), in a step of its own.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
 | `on-main/01-PLATFORM-PAUSE-STOPS-THE-CLOCK.patch` | `ffd3d27b0012125fec4756b07293150ae9567103f605c041fd907160fcbdbbad` | `add003eacbc9` |
 | `on-main/02-A-FRESH-COUNT-ON-THE-RETURN.patch` | `4f2da0673d1fbba17a7d683788f7cb6c48a547b9aa39e6fe15f2cf0be7822bd5` | `e7d3f135bf0e` |
 | `on-main/03-A-HELD-KEY-COUNTS-ONCE.patch` | `51d6377e3429211d431fd56247d61dbf6d02ece525215c4dd8a9a837863d21ca` | `6eacd0e613c6` |
-| `launch-list/01-PLATFORM-PAUSE-STOPS-THE-CLOCK.patch` | `f6bb38699d4c53876a81316febfca906904af17d7af78d9ed7d917cd8205809d` | `c1cb6d951987` |
-| `launch-list/02-A-FRESH-COUNT-ON-THE-RETURN.patch` | `89864e41cfc3a0eca95df8284549e9399506404d9278d0cd42ab93bbf3454651` | `d1f7295c1393` |
-| `launch-list/03-A-HELD-KEY-COUNTS-ONCE.patch` | `51d6377e3429211d431fd56247d61dbf6d02ece525215c4dd8a9a837863d21ca` | `69b2761afe09` |
+| `launch-list/01-PLATFORM-PAUSE-STOPS-THE-CLOCK.patch` | `f6bb38699d4c53876a81316febfca906904af17d7af78d9ed7d917cd8205809d` | `cfa9c330a74b` |
+| `launch-list/02-A-FRESH-COUNT-ON-THE-RETURN.patch` | `89864e41cfc3a0eca95df8284549e9399506404d9278d0cd42ab93bbf3454651` | `c85c9bf66c8b` |
+| `launch-list/03-A-HELD-KEY-COUNTS-ONCE.patch` | `51d6377e3429211d431fd56247d61dbf6d02ece525215c4dd8a9a837863d21ca` | `c5737a401f7d` |
 
 ## What people see
 
@@ -51,9 +52,8 @@ after its time was already up waits for the teacher, who can add time or submit 
 
 ## Runs
 
-On the launch-list end tree: callable boundaries 206, isolation 5, challenge finish 913, Test Cycle certification 41, secure
-test navigation 26, abandoned tests 17, none failed. The switch ledger is clean after every patch, on both bases, and each patch
-passes the tests of its own step without the next. Sixteen planted faults, all caught. The platform suite, the browser checks, the screens and the first-load bytes are running.
+The switch ledger is clean after every patch on both bases. Each patch passes the tests of its own step without the next.
+Sixteen planted faults, all caught. The full run on the launch-list end tree is under way.
 
 `launch-list/01` also changes one test that is not on main, `maintenanceTestStart`: the maintenance rule does not let a stopped clock
 start again in the 15 minutes before a closing, and a Test the platform paused now has a stopped clock.
