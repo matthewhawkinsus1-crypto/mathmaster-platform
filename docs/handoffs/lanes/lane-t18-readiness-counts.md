@@ -3,7 +3,7 @@
 Branch `claude/lane-t18-readiness-counts`. Base `ad2e1ba374aa7a25847181ff51889fd07c052b81`, tree `e0e6a530627c`.
 The branch was opened on the lanes lead's page, not on the base, so its first commit joins the two with the base's tree byte for byte. Nothing was force-pushed.
 
-**State: cut, with its auditor next. NOT READY yet.** Nothing was run against anything real.
+**State: cut, and sent to its auditor (branch `claude/lane-audit-t18`); no verdict yet. NOT READY yet.** Nothing was run against anything real.
 
 ## The piece
 
@@ -55,4 +55,5 @@ Line 22 is also NOT READY while the two-district rules are not on. That is a set
 
 ## The whole unit suite
 
-Running at the time of this commit.
+Run in CI's four parts on the patch's own tree: 25,570 tests, 25,568 passed, 0 failed, 2 skipped. The patch skips no test, so both skips are the base's.
+The tool tests (`tests/tools`): 2,165 of 2,165.
