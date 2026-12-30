@@ -2,6 +2,30 @@
 
 **Branch:** `claude/lane-audit-t01`. **Audits:** `claude/lane-t01-second-district`, and nothing else. **Reports to:** the lanes lead.
 
+## Two more patches (30 December 2026), on the lane's commit `e7a7b5199973`
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK | `06d8686b6a75` | `10307e3b5d22`, on the bare base | **TAKE WITH CHANGES,** below |
+| 05 ON-THE-TRIAL-NEW-VIEW-HOME-FOR-AN-ADMINISTRATOR-WITH-NO-CLASS | `e5c37e2039e8` | `c9ea0f0767e2`, on the trial's 33b | **TAKE,** switched off. Not to be applied before the integrator's word on the file |
+
+The whole unit suite is owed by the lane for both.
+
+**The change to the pass mark patch.** The count follows the district's mark, and the colours beside it do not. Seen in a district that passes at 60, with students at 55, 65 and 75:
+- **The gradebook's own table,** under the count: 75% is green and 65% is not, though the line above says one student is below 60%. `src/app/teacher/gradebookTabView.jsx:243` holds its own `score >= 70`. Both views draw this table. Before the patch the count and the colour agreed; after it they do not. It has to follow the same mark, with a test. The list's row 18 names the colour as part of the fault and the patch as its cure.
+- **The Class grid,** the next tab in the new view: 65 is marked low, in red (`src/platform/teacher/nextView/gradebookGridModel.js:20`). The lane has named this one. I would put it in the same patch, since a teacher goes from one tab to the other; if it is left out, row 18 should say so.
+
+**The lane's claim that nothing but the screen follows the mark: right.** The constant is read by the gradebook's bar, the assignment page and `isBelowThreshold`, and that only makes the list of who is below, which counts and filters rows. The support evidence report takes the student's progress from the same file, which does not read the mark.
+
+**05, for whoever turns `DISTRICT_SETUP_SCREENS` on:** with today's server the sentence in 04 and 05 is followed by a screen that contradicts it. The button opens Administration, which says "Your district has no classes yet", because the server does not yet admit a district's administrator (the list's row 1). The set-up design already puts that switch after the server's gates; this is one more reason to keep that order.
+
+**What I ran:**
+- Trees and sums right. 04 also applies after 05, and the pass mark patch after both.
+- Switch off: 830 and 744 built files, none differs from the base's, so first load is the same.
+- Breaks by my hand: 9 (five on the pass mark, four on 05), all red. Ledger 0 and lint 0 for each.
+- Near tests: 37 files for the pass mark, 435 of 435; 14 files for 05, 157 of 157.
+- The sealed rig, "proved" first, with 02 to 05 and the pass mark patch together and three switches on. Pass mark: "Below 60%", one student, in the new district; "Below 70%", two students, in the current one; both views. 05: the new words at a laptop's and a phone's size, and the button opens Administration. A district with no class was not driven again; its test holds it.
+
 ## The pair 02 and 03 without 01, confirmed (30 December 2026)
 
 The lanes lead asked for the pair to go alone; 01 is held for the integrator's word. The two files are the ones read below. On `ad2e1ba374aa` (tree `e0e6a530627c`): 02 gives `901943a04068`, 03 gives `2f9f1541bc78`. **TAKE, both, switched off,** on those trees.
