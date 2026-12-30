@@ -2,6 +2,20 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## Patch 12: the picture in words, in pieces (30 December)
+
+The integrator's word after the screen audit of patch 10: no flip yet; first cut the picture's label down so it is heard in short pieces, then have the accessibility lane listen.
+
+`PLANE-SPACE-12-PICTURE-IN-PIECES.patch` applies after patch 11; tree after `8ce44637a2cea0c8032c6b106b7b1b354717197c`; sha256 `f20fa5e393754b57c0436184e7ff129e8abb0bbcc83bd509128b0cb3d9b9d6ed`; 10 files, +98 −14. The switch stays off and `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` is not changed.
+
+- The picture's name is one sentence: "Three planes in a box; plane A is chosen."
+- The rest is a list beside the picture, not drawn (`mm-visually-hidden`), named "The picture in words, one plane at a time", with one item for each plane (its equation and where it sits). The picture points at it with `aria-details`, and it comes next in reading order. Where verdicts are told, a last item begins "How the planes meet:"; where they are withheld there is no such item.
+- `aria-describedby` is deliberately not used: it would say every piece in one go again.
+
+Checked on a clean worktree of its commit: lint exit 0; tools tests 2169 of 2169; off build 830 files, every file the launch tip's; first-load budget within baseline off and on; bytes by `measure.mjs` off 0 / 0 / 0, on +6 / +5 / +307 (unchanged); `build:firebase` 0; 292 functions identical; `check:writing` 0; `npm run test:platform` 25577 tests, 25574 pass, 1 fail (the same base failure), 2 skipped; emulator 29 of 29; ledger clean over patches 9 to 12 in one step. The five Plane Space browser checks pass at 1366 by 768, by mouse and by keyboard as before; `planeSpaceScreen.mjs` holds the new shape in every role, and two planted faults (a withheld role given the "How the planes meet" item; the label made long again) each turned it red. `tests/platform/planeSpacePictureInPieces.test.mjs` (3 tests) holds it from the source for CI. The checks that read the label now read the name and the items together (`tests/browser/planeSpacePictureWords.mjs`).
+
+**Not checked, and it is the point of this patch: nobody has listened.** Whether a screen reader says "has details", or steps into the list after the picture, differs by screen reader; ChromeVox on a Chromebook was not tried. `aria-details` is the less widely supported of the two ways to tie a description to a picture; the list being next in reading order is the fallback. Sent to the accessibility lane to listen.
+
 ## Patch 11, and the audits' words on 9 and 10 (30 December)
 
 **Grading audit, patch 9: take, switch off.** It named two things owed before `PLANE_SPACE` goes on. **Screen audit, patch 10: take.** It ran `planeSitsWords` over 13,851 whole-number planes and found no wrong sentence, and none that tells how the planes meet. Its yes does **not** cover lifting `PLANE_SPACE_FIT_FOR_GRADED_CHECKS`: nobody has listened in a screen reader, and the picture's label is nine sentences in one go. That is the owner's to decide; the flag is still false and no patch flips it.
@@ -410,7 +424,8 @@ Things passed by that a person would notice. None stops the tool working.
 | The same dialog | Its title is still "Student Scratchpad", above a list of planes or moves. | The title was not changed; it is the dialog's own, in a file this lane changed as little as it could. | Teachers |
 | The same dialog, when the server cannot be reached (after patch 11) | A note beginning "If this is a Plane Space question", on any kind of question. | The dialog does not know the kind of question when the server does not answer. | Teachers |
 | Any View Student Work, any question, switch on | Nothing to see; one more read-only call to the server each time the dialog opens. | The dialog asks before it knows whether the question is Plane Space. | Nobody sees it; it is a cost |
-| Either activity with a screen reader (patch 10) | The picture's label is now three equations each followed by a sentence or two on where the plane sits. | It is long to listen to in one go. Not listened to by anyone. | Students who use a screen reader |
+| Either activity with a screen reader (after patch 12) | The picture says one sentence; the words on each plane are a hidden list after it. | A student has to know to read on, or to follow "has details" where the screen reader says it. Not listened to by anyone. | Students who use a screen reader |
+| A plane far from the box, with a screen reader | "at 40, outside the box, the y-axis at 40, outside the box and…" | It runs together by ear (the screen audit of patch 10). Not reworded. | Students who use a screen reader |
 
 - From the screen audit, on the lesson patch: in the teacher's preview of question 3x3-d1-pr-4 at 1366 by 768, the last 10 pixels of the teacher's note sit under the support bar. Not fixed.
 - `tests/browser/planeSpaceLesson.mjs` is run by hand; no workflow runs it.
