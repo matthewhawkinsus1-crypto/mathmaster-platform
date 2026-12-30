@@ -1,0 +1,196 @@
+diff --git a/docs/plans/switch-ledger/notes/simpler-example-words.md b/docs/plans/switch-ledger/notes/simpler-example-words.md
+new file mode 100644
+index 000000000..5a85d8616
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/simpler-example-words.md
+@@ -0,0 +1,12 @@
++# Four simpler lines (lane: moving explanations and guided notes)
++
++The owner said yes on 30 December 2026 (Q749). Only words change.
++
++| Where a student reads it | Before | Now |
++| --- | --- | --- |
++| Notes, after a wrong word | Not yet. Look at the board, then try another word. | Not yet. Try another word. |
++| A worked equation, moving the numbers | Collect the numbers on the other side. | Move the plain numbers to the other side. |
++| A worked equation, the check | Put the value back into the first equation: both sides must match. | Put your answer back into the equation. Both sides must match. |
++| The end of a worked example | Your question uses different numbers — use the same steps on it. | Your question has different numbers. Use the same steps. |
++
++The first is behind `CLASSWORK_NOTES`, off (box **b**). The other three are in worked examples students have today, so they change with the release (box **a**). An example a teacher or a lesson file wrote keeps its own words. `tests/platform/stepAlgebraReplayOnce.test.mjs` holds that nothing else in the examples changed.
+diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+index 3bf2b53cb..54b70c064 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"16a6fef0192a322b","at":"+128","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"1c7b0ac7b5e59eeb","at":"+128","box":"b","what":"The finish-the-example note cards and simpler words, behind CLASSWORK_NOTES and NOTES_EXAMPLES, which are off (Q749); notes/notes-examples.md, notes/simpler-example-words.md"},
+ {"key":"4e653af47e3d8e2a","at":"+164,11","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"7734e4c258ac23e5","at":"+141,20","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"85ab82d660ae17f1","at":"+1","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+diff --git a/docs/plans/switch-ledger/src/platform/supports/hints/hintCopy.js.json b/docs/plans/switch-ledger/src/platform/supports/hints/hintCopy.js.json
+new file mode 100644
+index 000000000..c18563d12
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/hints/hintCopy.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b1258772c9487eea","at":"+41","box":"a","what":"Simpler words for students, owner's yes (Q749); notes/simpler-example-words.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/exampleSlides.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/exampleSlides.js.json
+new file mode 100644
+index 000000000..c13b9a187
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/exampleSlides.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f27c5f5feb89cddc","at":"+68","box":"a","what":"Simpler words for students, owner's yes (Q749); notes/simpler-example-words.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
+index 2064c0d4b..4dfee9a60 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"247befb564596b2b","at":"+50,2","box":"b","what":"MOVING_EXPLANATIONS: +import { MOVING_EXPLANATIONS } from '../../../../functions/shared/learningDesignSwitches.mjs';"},
+ {"key":"3b292649e04fa052","at":"+151,2","box":"b","what":"MOVING_EXPLANATIONS: +      ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? algebraMoveStage({ equation, operation, operand: move.operandExpres"},
+-{"key":"7530bacc9dd15c12","at":"+189","box":"b","what":"MOVING_EXPLANATIONS: +    ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? { stage: { kind: 'lines' } } : {}),"}
++{"key":"7530bacc9dd15c12","at":"+189","box":"b","what":"MOVING_EXPLANATIONS: +    ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? { stage: { kind: 'lines' } } : {}),"},
++{"key":"91cc8ceee7859fad","at":"+316","box":"a","what":"Simpler words for students, owner's yes (Q749); notes/simpler-example-words.md"},
++{"key":"e6500650b2fb3195","at":"+318","box":"a","what":"Simpler words for students, owner's yes (Q749); notes/simpler-example-words.md"}
+ ]
+diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
+index b6b2a94af..f46e302db 100644
+--- a/src/platform/notes/ClassworkNotes.jsx
++++ b/src/platform/notes/ClassworkNotes.jsx
+@@ -125,7 +125,7 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
+     const next = placeWord(saved, card, blank, word, { shown });
+     if (!next) {
+       setMisses(misses + 1);
+-      setSaid(globalThis.__NOTES_EXAMPLES__ && card.rows ? 'Not yet. Look at the line above, then try again.' : 'Not yet. Look at the board, then try another word.');
++      setSaid(globalThis.__NOTES_EXAMPLES__ && card.rows ? 'Not yet. Look at the line above, then try again.' : 'Not yet. Try another word.');
+       return;
+     }
+     setStored(next, { edit: true });
+diff --git a/src/platform/supports/hints/hintCopy.js b/src/platform/supports/hints/hintCopy.js
+index 5bc44509f..e6fb8c58c 100644
+--- a/src/platform/supports/hints/hintCopy.js
++++ b/src/platform/supports/hints/hintCopy.js
+@@ -38,4 +38,4 @@ export const PENDING_RUNG_TEXT = 'Loading the hint for this question…';
+ // from the player's own module (workedExample/exampleSlides.js), which only
+ // the player's chunk loads.
+ export const EXAMPLE_COULD_NOT_LOAD_TEXT = 'The step-by-step player could not load, so here is the whole example.';
+-export const EXAMPLE_USE_THE_STEPS_TEXT = 'Your question uses different numbers — use the same steps on it.';
++export const EXAMPLE_USE_THE_STEPS_TEXT = 'Your question has different numbers. Use the same steps.';
+diff --git a/src/platform/supports/workedExample/exampleSlides.js b/src/platform/supports/workedExample/exampleSlides.js
+index 1e976f2e0..f02bd1c37 100644
+--- a/src/platform/supports/workedExample/exampleSlides.js
++++ b/src/platform/supports/workedExample/exampleSlides.js
+@@ -65,7 +65,7 @@ export const shownHowSlideIndex = (example, skill) => {
+ 
+ export const EXAMPLE_SLIDE = Object.freeze({ PROBLEM: 'problem', STEP: 'step', ANSWER: 'answer' });
+ export const EXAMPLE_PROBLEM_NOTE = 'This problem is like yours, with different numbers. Go through each step, then do yours.';
+-export const EXAMPLE_YOUR_TURN_TEXT = 'Your question uses different numbers — use the same steps on it.';
++export const EXAMPLE_YOUR_TURN_TEXT = 'Your question has different numbers. Use the same steps.';
+ export const EXAMPLE_YOUR_TURN_LABEL = 'Your turn';
+ export const EXAMPLE_OPENED_BY_ITSELF_TEXT = 'New skill. Here is one like it, worked step by step, before you start yours.';
+ // A faded example (the second Classwork question on a skill): the first moves
+diff --git a/src/platform/supports/workedExample/stepAlgebraReplay.js b/src/platform/supports/workedExample/stepAlgebraReplay.js
+index 230b5e02c..5fa0be1ad 100644
+--- a/src/platform/supports/workedExample/stepAlgebraReplay.js
++++ b/src/platform/supports/workedExample/stepAlgebraReplay.js
+@@ -313,9 +313,9 @@ const plainSide = (side) => {
+ 
+ export const REPLAY_WHY = Object.freeze({
+   variables: 'Collect the variable terms on one side.',
+-  constants: 'Collect the numbers on the other side.',
++  constants: 'Move the plain numbers to the other side.',
+   coefficient: 'Undo the multiplication, so the variable stands alone.',
+-  check: 'Put the value back into the first equation: both sides must match.',
++  check: 'Put your answer back into the equation. Both sides must match.',
+ });
+ 
+ /**
+diff --git a/tests/browser/classworkNotes.mjs b/tests/browser/classworkNotes.mjs
+index d7f02d4e3..c9bc104ae 100644
+--- a/tests/browser/classworkNotes.mjs
++++ b/tests/browser/classworkNotes.mjs
+@@ -71,7 +71,7 @@ const said = (page) => page.locator('[data-notes-said]').innerText();
+   await fits(page, 'laptop');
+   await page.screenshot({ path: path.join(ARTIFACTS, 'laptop.png') });
+   await word(page, 'solution');
+-  check(/^Not yet/.test(await said(page)) && !(await page.locator('[data-notes-show]').count()), 'a wrong word: not yet', await said(page));
++  check(/^Not yet\. Try another word\.$/.test((await said(page)).trim()) && !(await page.locator('[data-notes-show]').count()), 'a wrong word: not yet', await said(page));
+   await word(page, 'solution');
+   check(await page.locator('[data-notes-show]').count() === 1, 'after two misses there is Show me');
+   await page.locator('[data-notes-show]').click();
+diff --git a/tests/browser/workedExamplePlayer.mjs b/tests/browser/workedExamplePlayer.mjs
+index 75e5a6a4b..7b1c6e754 100644
+--- a/tests/browser/workedExamplePlayer.mjs
++++ b/tests/browser/workedExamplePlayer.mjs
+@@ -543,7 +543,7 @@ for (const device of DEVICES) {
+     await page.waitForTimeout(200);
+     spoken = await lastSpoken();
+   }
+-  if (spoken) check(/^The answer\. Answer:/.test(spoken.text) && /Your question uses different numbers/.test(spoken.text), `${where}: Read aloud says the slide on screen, and that it is the student's turn`, spoken.text.replace(/\s+/g, ' ').slice(0, 80));
++  if (spoken) check(/^The answer\. Answer:/.test(spoken.text) && /Your question has different numbers/.test(spoken.text), `${where}: Read aloud says the slide on screen, and that it is the student's turn`, spoken.text.replace(/\s+/g, ' ').slice(0, 80));
+   await context.close();
+ }
+ 
+diff --git a/tests/platform/stepAlgebraReplayOnce.test.mjs b/tests/platform/stepAlgebraReplayOnce.test.mjs
+index 109e998de..4d0eba6eb 100644
+--- a/tests/platform/stepAlgebraReplayOnce.test.mjs
++++ b/tests/platform/stepAlgebraReplayOnce.test.mjs
+@@ -13,16 +13,25 @@
+  * (and the runtime harness's) at twelve seeds, and the built-in moves for 720
+  * linear equations, with the sha256 of each output as main computed it before
+  * this change. Each is computed again here and must match.
++ *
++ * Two of the platform's own sentences were made simpler since (Q749). They are
++ * put back to the old words before the sum, so the fixture is the one main
++ * made and the words are all that may differ.
+  */
+ import assert from 'node:assert/strict';
+ import { createHash } from 'node:crypto';
+ import { readFileSync } from 'node:fs';
+ import test from 'node:test';
+-import { replayStepAlgebra, stepAlgebraMovesFor } from '../../src/platform/supports/workedExample/stepAlgebraReplay.js';
++import { REPLAY_WHY, replayStepAlgebra, stepAlgebraMovesFor } from '../../src/platform/supports/workedExample/stepAlgebraReplay.js';
+ import { workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
+ 
+ const fixture = JSON.parse(readFileSync(new URL('./fixtures/stepAlgebraReplaySnapshot.json', import.meta.url), 'utf8'));
+-const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
++const WORDS_SINCE = [
++  ['Move the plain numbers to the other side.', 'Collect the numbers on the other side.'],
++  ['Put your answer back into the equation. Both sides must match.', 'Put the value back into the first equation: both sides must match.'],
++];
++const oldWords = (text) => WORDS_SINCE.reduce((said, [now, before]) => said.replaceAll(now, before), text);
++const sha = (value) => createHash('sha256').update(oldWords(JSON.stringify(value))).digest('hex');
+ const outputOf = ({ kind, input }) => {
+   if (kind === 'authored') return replayStepAlgebra({ sibling: input.sibling, moves: input.moves });
+   if (kind === 'family') return workedExampleFor(input.question, { seed: input.seed, sectionRole: 'classwork' });
+@@ -48,3 +57,12 @@ test('played a second time, in another order, every example is still the same',
+   const changed = [...fixture.cases].reverse().filter((entry) => sha(outputOf(entry)) !== entry.sha256).map(({ kind }) => kind);
+   assert.deepEqual(changed, []);
+ });
++
++test('the simpler sentences are the ones a student is shown', () => {
++  assert.deepEqual([REPLAY_WHY.constants, REPLAY_WHY.check], WORDS_SINCE.map(([now]) => now));
++  const shown = JSON.stringify(replayStepAlgebra({ sibling: { equation: '5x + 3 = 2x - 9' }, moves: stepAlgebraMovesFor({ equation: '5x + 3 = 2x - 9' }) }));
++  WORDS_SINCE.forEach(([now, before]) => {
++    assert.ok(shown.includes(now), now);
++    assert.ok(!shown.includes(before), before);
++  });
++});
+diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
+index 88bc17436..25247a117 100644
+--- a/tests/platform/workedExamplePlayer.test.mjs
++++ b/tests/platform/workedExamplePlayer.test.mjs
+@@ -754,3 +754,8 @@ test('the player changes a button\'s whole border, never one border property on
+   assert.doesNotMatch(source, /border(Style|Width|Color)\s*:/);
+   assert.equal((source.match(/border: '1px dashed var\(--mm-primary-border\)'/g) || []).length, 2, 'Back on the first slide, and a choice not chosen');
+ });
++
++test('the two places that end an example say the same simple words', () => {
++  assert.equal(EXAMPLE_YOUR_TURN_TEXT, 'Your question has different numbers. Use the same steps.');
++  assert.equal(EXAMPLE_USE_THE_STEPS_TEXT, EXAMPLE_YOUR_TURN_TEXT);
++});

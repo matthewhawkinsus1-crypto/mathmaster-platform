@@ -164,6 +164,7 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | `02-WHO-FINISHED` | `01-WATCH-IT` | `53ed41c4d7a2e83f677b94673814763ba108866bccefa4e5c636714958935244` | `e0cfb97d72c92815bd44745e617ee522400a8500` |
 | `03-WATCH-COUNTS-AS-HELP.patch` | `02-WHO-FINISHED` | `d650b38f5285c84923f46819da95b9a85a4e6ad82ec7f755933d947a43afb524` | `e78f063072b8bb7de03cb69f849882b1e73c6b47` |
 | `04-FINISH-THE-EXAMPLE.patch` | `03-WATCH-COUNTS-AS-HELP` | `95b8856afa4839d8520a0e47f630e6c0bcfcc7692ffb3696f99b3d992a301b1c` | `42ec6d63227149aee78ce0ebed5c30bf12751f19` |
+| `05-FOUR-SIMPLER-LINES.patch` | `04-FINISH-THE-EXAMPLE` | `40e71ce6a1ca9ed82fd2eda5c4207999125d1e0ac95816bee383ab289d6f0e9f` | `8f81cde5f97989e1110e0a97adb063f210dc3099` |
 | `not-applied/MOVING-ON.patch` | the base | `4aeb9ce3e4861b9a11566b5d799a9896c7f47086020517c8fb3767085e9ef8ae` | `f1f9966e64be3a626de1f6a85744b7dda6e02e19` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
 | `not-applied/BOTH-ON.patch` | the base | `9c2fd3a93f45037119572cdd4633008246b62cf43499b61f02881e8a1f4f82aa` | `808125542fecf366e50346e7be6ebed67254c409` |
@@ -176,6 +177,8 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 **Whole suites: `03`, which holds 01 and 02, is clean** on the tree in the table: 25,446 passed, 0 failed, 2 skipped (they need the emulators, and are skipped without them); tools 2,165 of 2,165. Audit four: take 01, 02 and 03, nothing owed. **These three can be placed.**
 **`04` is clean** on the tree in the table: 25,459 passed, 0 failed, 2 skipped (the same two); tools 2,165 of 2,165. Audit four's TAKE waited only on this. **It can be placed, after 03.**
 **`ALL-THREE-ON` is clean** on the tree in the table: 25,447 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. Audit four's TAKE on it still waits for the owner's yes to turn things on. **It does not go on before that.** Its whole run was on 03, without 04.
+**`05` is new** (the owner's yes, Q749). It changes only words: choice 6 below. **Three of its four lines are in worked examples students have today, so they show as soon as it is released.** The fourth is in notes, which are off. No stored test value was changed: the test puts the two new sentences back to the old words and gets the same 922 examples. 1,110 related tests, none failed; both browser checks passed (notes; the worked-example player, 454 checks). It goes on after 57 of the after-release list too, tree `7c78d52d5d7add8064aa6994b499d6372614fe43`. No whole run, and audit four has not read it.
+**The four in `not-applied/` do not go on after `04` or `05`.** They were cut below 04. They must be cut again on the end of the list they will be released with, and that tree needs its own whole run.
 **`MOVING-ON` is clean** on the tree in the table: 25,417 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. **It does not go on before the owner's yes.**
 `NOTES-ON` and `BOTH-ON` have had no whole run that finished.
 
