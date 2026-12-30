@@ -1,5 +1,7 @@
 # AUDIT-SERVER-MARKED-ONLY
 
+**The cut to use is in [after-release](after-release/README.md).** The table below is the first cut.
+
 Full Assignment Audit's two commits, `commitFullAssignmentRepair` and `createAssignmentContentVersion`, write
 questions without going through Pre-Flight. Each now refuses a DOL or Quiz question MathMaster cannot mark
 itself, by Pre-Flight's own rule and in its words, before anything is written.

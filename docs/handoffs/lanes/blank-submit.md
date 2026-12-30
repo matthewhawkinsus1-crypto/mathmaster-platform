@@ -1,5 +1,7 @@
 # Lane: blank submit
 
+**Now: [three patches on the launch line](../../../slice-patches/after-release/README.md)** (Q295, Q721), in audit.
+
 **The owner said yes to the two empty-answer patches a student sees (Q522).** They are the first two patches of the series below.
 
 **LATE-ANSWER-MOVES and HOME-SAYS-LATE-ANSWERS-WAIT are pull request #991.** The owner said yes to its merge (Q479, Q484).
@@ -203,12 +205,12 @@ It then names each question it stops, by number and section, and says why, in th
 Full Assignment Audit's two commits do not go through Pre-Flight, so the server refuses there, in the same
 words (its own patch, on top).
 
-**Known gaps, not built:**
+**Known gaps:**
 
-| Route | What happens today | What closing it would take |
+| Route | What happens | State |
 | --- | --- | --- |
-| Repair from Library | Copies a Library question into an assignment without this check | The server check already written for Full Assignment Audit, called before that repair writes, with its own emulator test |
-| Live content upgrade | Moves an assignment to newer content without this check | The same call before the upgrade writes, and a decision on an assignment that already holds such a question: refuse the upgrade, or leave that question as it is |
+| Repair from Library, and a live content upgrade | Neither checked who marks a question | Closed by patch 3 of the three above (Q721) |
+| Teacher Review's question repair | The screen runs Pre-Flight and will not apply such a question. The server does not check again | Not built. It would take the same call before that repair writes |
 
 ## Part (a): what happens on the base, before these patches, when Submit is pressed with nothing entered
 

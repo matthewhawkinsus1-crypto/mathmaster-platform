@@ -1,5 +1,7 @@
 # REPLACEMENT-ASKS-THE-SECTION
 
+**The cut to use is in [after-release](after-release/README.md).** The table below is the first cut.
+
 The server now starts a new version of a finished question by the same rule the student's screen offers one:
 the section allows it, and the question can produce a different version. Otherwise the record stands as it is
 and the device gets a receipt.
