@@ -1,7 +1,7 @@
 # Hiding the tools a district has switched off
 
 Piece 3 of 3 of Q684. Branch `claude/lane-hide-switched-off-tools`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`).
-Status, 30 December 2026: **re-cut as one patch on the launch line's switch, `SCREENS_FOLLOW_DISTRICT`, off. Whole suite green; browser jobs running; to be audited.** Patch: `slice-patches/hide-switched-off-tools/on-launch-line/`. Below is the first list, made for the older base. Six places were added after the list was first sent: T12, A8 and C28 to C31, in the tables.
+Status, 30 December 2026: **re-cut as one patch on the launch line's switch, `SCREENS_FOLLOW_DISTRICT`, off. Whole suite green, 10 of 10 browser jobs pass, audit three: TAKE. Delivered; not merged.** Patch: `slice-patches/hide-switched-off-tools/on-launch-line/`. Below is the first list, made for the older base. Six places were added after the list was first sent: T12, A8 and C28 to C31, in the tables.
 
 ## Where the answer comes from
 

@@ -34,9 +34,14 @@
 - **Ledger** from `9c9f13f819e7` in one step: exit 0.
 - **The five new tests:** 18 deliberate breaks, each red.
 - **With the rest of the trial list:** its patches 09 to 17 still apply after it.
+- **Browser jobs**, on the sealed rig: 10 of 10 pass, 88 commands, 0 alarms. teacher-case-review, teacher-drafts, question-editor, district-id, honors-ccmr, student-grade-journeys, app-urls, teacher-new-view, pass3-student-screens-2, real-rules-browser. The run was stopped once by a time limit after three jobs and went on from there on the same files; the job it cut off ran again whole.
+- **Audit three: TAKE** (`docs/handoffs/lanes/audit-three.md` on `claude/lane-audit-three`, 30 December, 09:05 UTC). It also looked at the switch turned on: 66 screens the same in the current district, and no tool named on any of them in a made-up district without the tools.
 
-## Owed
+## Not seen on a screen, by test only
 
-- Ten browser jobs on the sealed rig: running.
-- These places on a screen with the switch on, in a made-up district: not looked at yet; by test only.
+The closed lesson's sentence "Opening it again"; "Topic name is missing."; the case review's source label; the guide "Build a new lesson" (no screen on this line opens the guides yet).
+
+## Open
+
 - The title "Grades and Gradebook" is left as the launch line has it until the integrator answers.
+- The `MANIFEST.txt` in a grade export still answers "Overwrite existing grades?" in a district without the sync, as it did before this patch.
