@@ -165,6 +165,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:22 UTC: track 16: audit two says TAKE on patches 1, 2 and 3; owner question AC13 (it sharpens AC1 and AC3)
+
+Audit two's page at `85471d8659`. All behind OTHER_WRITTEN_FORMS, off. TAKE, each once the owner says yes to the forms and the lane's owed runs are green.
+
+- Files: 1 `ab4d7399d847`, over the trial `5e0f884b7efd` (tree `0d411d0630c5`). 2 `383e8390786e`, over the trial `86a10386d649` (`c152a3f797b3`); its join with trial file 57m keeps both. 3 `57b0f2aacd09`, over the trial `d9c4bd165ae4` (`75071cbef9c5`). All trees equal the lane's; ledger 0 in one step from `9c9f13f819e7`.
+- The withdrawn tree `e3b166a97b8a` and the present `335cb22daca2` differ by the one row in the switches page and nothing else, so the lane's whole suite stands for patch 1.
+- Off: every verdict is the base's, over 163,429 answers of the auditor's own for 1, 8,766 for 2 and 11,436 for 3; the built site is the same in every file. On: no wrong answer became right and no right one became wrong.
+- Owed by the lane: browser jobs and two emulator suites for 1; the whole suite for 2 and 3; browser jobs for 3.
+- The list: 35 rows of W1 to W5 hand-worked by the auditor, all right; the rest still to be read.
+
+**AC13 (owner), to be answered with AC1 and AC3.** The lane's page said a form the question asks for is left untouched; the audit finds that is not so for sets and points: about four in ten of the lesson and My Math Path questions the patches change, and every Test question they change, ask in words for a set or an ordered pair. So: when a question says "write it as a set" or "as an ordered pair", should the right numbers written without the set or pair marks still be marked right? And is it the same on a Test? Recommendation: yes in lessons and My Math Path; for Tests no recommendation: it is how strict the owner wants a Test to be (the switch can leave Tests out if he says no).
+
+**A note on AC2:** a school keyboard has no plus-or-minus key, and "+-5" typed as two signs is not read, so a yes to AC2 helps only a student who finds the sign.
+
 ## 30 December 2026, 18:19 UTC: TRACK 11: T11-1 (`81fbe35eb469`) IS HELD; a fault found by driving it; corrections to my last entry
 
 - **T11-1 is HELD and is being cut again.** The lane drove, in the built app on the sealed rig, what the audit had only read: a new version released while a teacher's Home is open. With T11-1, a student's question arriving replaces the teacher's whole screen with "MathMaster was just updated", with nothing pressed; the base shows the question as usual. The cure: the question shows without its prompt. After Ask to Present the same message shows with T11-1 and not on the base; that will be said in the owner's question T11-1. New sum to follow; `81fbe35eb469` is not to be taken.
