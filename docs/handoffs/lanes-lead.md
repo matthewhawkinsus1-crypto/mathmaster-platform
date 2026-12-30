@@ -177,6 +177,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:44 UTC: the checker: 01 is held for a re-cut; rule C follows the owner's Q52; AC15, AC16
+
+**01 (`ad08226f7e0e`) is HELD:** track 17's lane found one case in which the screen and the server would give different verdicts under it (detail with the owner). A required change; the lane re-cuts 01 first and checks 02 and two older rules for the same dependence; audit two gives no TAKE on 01 before the re-cut and widens its own corpus accordingly.
+
+**Rule C, the form asked for:** not read from the words. The owner ruled on 20 December (Q52) that "written as a fraction" is a setting on the box with a sentence on the screen, so that no try is lost. C is cut on that pattern, as three separate patches, all NOT APPLIED: C1, his existing fraction setting put on the 8 boxes that ask for a fraction and lack it (7 on My Math Path, 1 in a lesson); C2, a new decimal setting on 6 boxes; C3, a new simplest-form setting on 6 boxes. All three change question content: the My Math Path ones need a bank publish and the lesson ones a re-import, each the owner's own yes. **AC15:** "When a box asks for a decimal, should a fraction be sent back with a sentence, without using a try?" Recommended yes. **AC16:** "When a box asks for a fraction in simplest form, should a fraction that can still be reduced be sent back the same way?" Recommended yes.
+
+**For the integrator, one to rule on:** the lane found one spelling of the greater-than and less-than signs that marks a right inequality wrong today. A student does not produce it from a physical keyboard (850 typed entries, 0) or from our keypad; a paste of source text can (being run on the rig). The lane will cut a small mend after C with no switch in the code. It turns a wrong mark right, which is outside your "switch-free only where an answer is refused": say whether it may go plain. Owner line AC17 to come.
+
+**Row 103** (the Algebra I distribution question) listed at 20:43; its auditor's TAKE is whole and it ran the Algebra I certification on the tree: every step passes.
+
 ## 30 December 2026, 20:42 UTC: THE CHECKER, your 19:50 order: the first two rules are cut on your posted end. NOT READY: no audit and no suite yet
 
 `claude/lane-answer-checker-survey` at `1413de9cd8`, `slice-patches/unworked-answers/`. No switch. Base: `ae1bfe9d3e2f`, rebuilt exactly.
