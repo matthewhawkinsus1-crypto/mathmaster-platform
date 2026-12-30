@@ -2,6 +2,25 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 14:54 UTC: the review before assigning speaks of the lesson in front of it, on track 3's full end: CONFIRMED; TAKE once the owner says yes (PF1)
+
+**Covers:** `slice-patches/track-sleek-look-on-launch-line/after-the-line-OWNER-GATED/REVIEW-SAYS-WHAT-THE-LESSON-HAS.patch`, `claude/lane-polish-fixes-assignments-library` at `6c5ae240d1`, sha256 `a9a93ab5b7ff84e3a37cce6fc2e559c10c97304f80bec435d88e6864120d3b6b`. Built from `b838b7303c45` by the README's steps 1 to 5, every tree the lane's: `41aaa78efe5e`, `e6e75cbc3c31`, the full end `9273dc6bcb06`. End tree **`9ee1b95def0a`, the lane's.**
+
+**By my own comparison, every added and removed line outside the ledger's records is that of `87c8c07a5df2`,** which I confirmed. **It has no switch:** a yes shows it to every teacher.
+
+**The two things the lane asked:**
+
+1. **The ledger record is right.** The same one-line change stands at lines 2022, 2048 and 2079 of `LessonPreflightModal.jsx`. The first two close the Warm-Up and DOL boxes and are this patch's; the third closes the Classroom box and is `SCREENS_FOLLOW_DISTRICT`'s. Ledger 0 in one step from `9c9f13f819e7`. Counted from this patch's own parent it exits 1, one record gone: the third is not in so short a count. Do not "mend" it.
+2. **No sentence of it is untrue beside the new ones under it.** I drove the page before and after, at 1366 by 768: a full lesson, the same lesson with every time field taken out, and a quiz alone, each in the current district and in a made-up one with no tools and the district switch on. The changes are the ones the note names and no others, the same in both districts. The two sentences that speak of other screens still hold: a DOL shows how they did as each question is finished, and nothing in Walkthrough's own code has moved since the older cut's base.
+
+**Tests:** its five files 71 of 71; near tests 1,246 of 1,246 in 100 files, none skipped. My breaks: 11, eight red. Still green: the DOL box asked by the Warm-Up's rule, the menus' width, and "Review" in small letters. The first is worth a test line, a lesson with a Warm-Up and no DOL; not a condition.
+
+**First load:** 0 / -1 / -1, the lane's figures; no built file added.
+
+**For the question to the owner.** PF1 says "use plain words for the rest". The page keeps some that are not plain, and a yes does not change them: "no attempt feedback (attemptFeedback)", "accuracyWithRecovery", "the authored Warm-Up section", and "Roles, DOL and posting" over a quiz. The question is fair as an account of what changes, if he is told it is not all of them.
+
+**Not run by me or the lane on this base:** the whole suite, the browser jobs, the emulators. The lane's pictures are of the older cut.
+
 ## 30 December 2026, 11:27 UTC: row 55 over the trial, with its ledger joined: CONFIRMED, TAKE
 
 **Covers:** `slice-patches/row-55-over-the-trial/`, `claude/lane-review-teacher-first-hour` at `8744d6611`, seventeen files, all as `SHA256SUMS` says (`85fd30615a00`), on `d84b42b9a5e7` with trial files 02 to 32 without 26 and 27 (tree `57992107ffcf`). End tree **`f25fe079539c`, the lane's.** The change I asked for at 10:59 is made.
