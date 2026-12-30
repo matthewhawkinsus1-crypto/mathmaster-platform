@@ -450,6 +450,7 @@ Raised only; none of these holds a patch.
 | A roster row: two fields only the server may set (rules lane) | `8909fbc72` | tree `add22b0e602a` on `b094128cc` plus 1b | TAKE. |
 | The blank-submit lane's six on the launch line's list (1 to 3 again, 4 Teacher Review's repair, 5 Test sections, 6 one ledger record) | `81fbe0a9a` | end tree `1030053a3fef` on `cf29e8ada983` | TAKE all six, in order and together. 25 emulator tests pass. Teacher Review's screen passes a correction the server refuses in two cases, and the server is right in both. |
 | The blank-submit lane's four, new rule: one already there may be changed (replaces the six above) | `adff465d0` | end tree `58ca97bc4110` on `e8cce7e568fe` | TAKE all four, in order. 38 emulator tests pass; ten planted faults are all caught. A reworded question can lose its only equation: the upgrade's preview passes it, the save refuses it, nothing is written. |
+| Records lane, pilot patch 1: minutes on My Math Path are recorded | `25c9596aa` | `679052a1d7f0` on `23f5bdcca7c9` | RECUT, words only. The code change is right: the time caps hold, grades are the same with the switch on and off, and the 54 Path journeys pass. Two things to mend. `switchLedger.test.mjs` is red, because the switch page still says off. And the two new fields are also stored on `pathSubmissions`, inside the stored reply, which the data map does not say. |
 
 An answer that a grader never finishes: mend audited, TAKE, sum c5ec1b42c8bf3ff7a3fc7ec37fcfc1b7210c9d2e9525fde29b1e83e7b8b67c7b.
 
