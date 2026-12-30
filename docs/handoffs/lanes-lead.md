@@ -148,7 +148,7 @@ A yes to a PH question is a yes to the design; turning it on is a separate decis
 - **AC1.** "Should a set of answers count without the curly set marks, and as 'x = -8 or x = -6'?" Recommended: yes. Numbers: 87 boxes written as "x = -8 or x = -6"; 87 questions without the set marks (the survey's counts). Piece: not READY (cut, switched off; audit: take once the owner says yes and the owed runs are green; to be answered with AC13).
 - **AC2.** "Should ±5 count for the set -5 and 5?" Recommended: yes. Numbers: 20 questions. Piece: not READY. (The board notes a school keyboard has no plus-or-minus key, so a yes helps only a student who finds the sign.)
 - **AC3.** "Should a point count without brackets, and as 'x = 6, y = 1'?" Recommended: yes. Numbers: 63 questions without brackets; 119 boxes as "x = 6, y = 1" (the survey's counts). Piece: not READY (as AC1).
-- **AC5.** "Should 'f(x) = 2x' count for 'y = 2x', unless the question tells the student to write y =?" Recommended: yes. Numbers: 132 questions. Piece: not built (two tool pieces wait for AC5 and AC6).
+- **AC5.** (Narrowed 23:27 UTC 30 December.) "Should 'f(x) = 2x' count for 'y = 2x', where the question has one equation, gives y no meaning of its own and does not ask in words for y = or slope-intercept form?" Recommended: yes. Numbers: 47 boxes in 41 questions (of the 132 first counted, 52 have two equations or lines, 5 give y a meaning of its own and 28 ask for the form in words; split by program, not read one by one). Piece: not built.
 - **AC6.** (Sharpened 23:16 UTC 30 December.) "When a question does not ask for an exact value or a fraction, should a decimal count when it is the answer correctly rounded, with at least three decimal places and at least three figures after any leading zeros (0.333 for one third; 0.0278 for one thirty-sixth, not 0.028), while 0.33 stays wrong?" Recommended: yes. Numbers: 23 boxes, and 5 more under the same rule; today every such three-place decimal the lane tried (7) is refused. Piece: not built.
 - **AC7.** "When a question says 'write as a decimal', 'as a fraction' or 'in simplest form', should another form be marked wrong?" Recommended: yes. Numbers: none stated for this label. Piece: state unclear.
 - **AC8.** "When a student types only 2x+3 where an equation is asked for, should My Math Path ask again without using a try, as lessons do?" Recommended: yes. Numbers: 230 boxes. Piece: state unclear.
@@ -157,7 +157,7 @@ A yes to a PH question is a yes to the design; turning it on is a separate decis
 - **AC11.** NOT TO BE ASKED as it stood; the lane proposes withdrawing it and I agree. By audit two's count, of the 67 boxes it would touch 7 would rightly be marked right and 58 should stay wrong. If a narrower question is found it gets a new label.
 - **AC12.** "Should the same number or expression typed another correct way (x², 2,460, 3 1/2) count in every lesson tool?" Recommended: yes; most tools already accept them. Numbers: 98 more questions in the lesson tools. Piece: not READY (the tool pieces come one tool each, after the first patch).
 - **AC23.** (New, 23:16 UTC 30 December.) "The rule that sends a decimal back where a fraction is asked: may it go on one more Grade 6 question, the eleventh?" Recommended: yes. His yes of Q853 said ten My Math Path boxes; an audit point led to an eleventh (a Grade 6 question on money as a fraction). On a no it comes out. Four more boxes are left without the rule on purpose, for him to decide later. Piece: not READY (cut; whole suite running).
-- **AC13.** (Newest words, 23:16 UTC 30 December.) "A question asks for a set or a point, and the student types the right numbers without the set marks or brackets: -8, -6 for the set of -8 and -6, or 6, 1 for the point (6, 1). Today that is marked wrong everywhere. May it be marked right in lessons and in My Math Path, and stay wrong on Tests, where writing it properly is part of what is tested?" Recommended: yes. A wrong, missing or extra number stays wrong everywhere. Numbers: 38 of 61 set questions and 25 of 93 point questions ask for the form in words. Piece: not READY (patch 1 is being cut again to say no on Tests; its audit and runs come again).
+- **AC13.** (Newest words, 23:16 UTC 30 December.) "A question asks for a set or a point, and the student types the right numbers without the set marks or brackets: -8, -6 for the set of -8 and -6, or 6, 1 for the point (6, 1). Today that is marked wrong everywhere. May it be marked right in lessons and in My Math Path, and stay wrong on Tests, where writing it properly is part of what is tested?" Recommended: yes. A wrong, missing or extra number stays wrong everywhere. Numbers: 38 of 61 set questions and 25 of 93 point questions ask for the form in words. Piece: not READY (patch 1 is being cut again to say no on Tests; its audit and runs come again). Live Challenge follows My Math Path here (marked right); the Tests' Corrections follow Tests (stay wrong, no part credit).
 
 ### Examples (WI, ME)
 
@@ -401,6 +401,32 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 **The lines of groups 14 and 15 as put to him** (group 13's are in its row above). S1 a waiting button (My Math Path, Live Challenge, My Rewards) is dark grey on pale grey; S2 Live Challenge, a wrong answer says "Not correct", not "0% credit"; S3 Grades, a Test not taken yet: "Not counted yet — nothing has been recorded for this assignment."; S4 Live Challenge, a question the screen cannot show: "This question can't be answered here. Tell your teacher."; S5 after a wrong answer on a question with one box, leave out "Focus on: Expression for y."; S6 "practice" and "color", the American way; S7 on a phone a fraction in the task is shown whole; S8 My Math Path and Tests & Exams: headings and lines start at the left; S9 Practice History, nothing checked yet: "No answers yet. Each answer you check appears here." with a dash for Correct; a skill with none: "No answers for this skill in this list."; S10 Tab while a question loads leaves the student where they are; S11 the "?" in "x^5 · x^3 = x^?" is drawn raised; S12 Test answer review on a phone: "Go →" on one line; S13 Live Challenge, an answer that earned nothing: "No points this round." and no place; S14 a full stop or colon stays with the formula before it, on every screen; S15 the Scratchpad's card shows only the question and stays on the paper on a phone. Q1 the function builder opens on an empty graph; Q2 a card that says "x = 2" does not say it twice; Q3 STAAR practice: the task card right under the header; Q4 a mapping diagram's circles inside their oval; Q5 "Tap a point", not "Tap a gray point"; Q6 Work View shows one Submit; Q7 "Loading the tool…", not "Opening Work View…"; Q8 step solver: the keyboard's place stays in the work after a move; Q9 after a correct answer in a graph tool the page stops at the finished graph; Q10 the Powers panel writes z² and not z^2; Q11 with STAAR colors picked, right and wrong are told by words and marks ("✓ Correct", "× Check this"), cut down to what O31's fix leaves out; Q12 "Start over" in step-by-step algebra asks in the app's own dialog, same sentence, buttons "Start over" and "Keep my work".
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
+
+## 30 December 2026, 23:16 UTC: TRACK 16 (the checker): THE SUMS AND TREES ON MAIN. NOT READY. Every earlier sum of 00, 01, 01b, 02 and 03 is WITHDRAWN
+
+`claude/lane-answer-checker-survey` at `c35c851fcb1d`. Base main `4c57c407a3e5`.
+
+**`slice-patches/unworked-answers/`** (sha256, tree after):
+
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| 00 | `16c39871bc7b` | `21d31ddfc691` |
+| 01 | `011b4b5ff331` | `642c9b47fce6` |
+| 01b | `fd0d901efe65` | `b54be3e223fb` |
+| 02 | `d558f326177c` | `8c03074d43c4` |
+| 02b, the two sentences | `b0a9ff4f64ba` | `1f320610ec3e` |
+| 02c, a fraction in its own brackets | `c07559f72371` | `91ecc45a6197` |
+| 03 | `8f1f0e2ca507` | `7ac5363275a4` |
+| 04 (unchanged) | `2b21c9162f62` | `442ad7c15041` |
+| 05 decimal | `f00b9df69328` | `dd62a7063f46` |
+| 06 simplest form | `e4a6b5fb49f2` | `24f07694bcb1` |
+| 07 pasted signs | `17f653d63c94` | `0db2d72b518f` |
+
+Ledger 0 on each, lint 0. Whole suite and tools tests running on `0db2d72b518f`; the survey's counts are being taken again on these trees. **If your queued launch list lands first:** 00 to 02c, 04 and 07 apply as they are apart from the ledger's records; 03, 05 and 06 need the bank release file built again. The sums in my row for the checker's six files on `d2941fbe7e47` (22:xx entries) are withdrawn with this.
+
+**`slice-patches/answer-forms/`**, four files named "on-main-4c57c407", on top of those: `a914b295378c`, `5e2d9710a9e3`, `6ffc0ad4b498`, `3e361b9c0c8a`; trees `7fe6c4a111b0`, `262ed4bb015e`, `a62a3327e719`, `3634e1c46bb7`. The first now says NO on Tests and in their Corrections, with no part credit there, switch on or off (AC13); the other three are the same code carried over. Own tests 97, 0 fail. **No audit has read the new first file; the off/on comparison, whole suite and browser jobs are still to run.**
+
+AC5 is narrowed and AC13 says where Live Challenge falls, in the section at the top.
 
 ## 30 December 2026, 23:14 UTC: TRACK 8 LANE B (phone pages 06 to 13): THE AUDIT IS IN. NOT READY: four are cut again
 
