@@ -23,7 +23,16 @@
 
 With 33 and 34 of the course set too, `git am` those two after the four: they apply as they are, ledger 0, tree `35341f53985f4ea1b6b48d7ce321d54d9cff3058`.
 
-Its checks: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
+**With 35 and 36 too** (reading a drawn piecewise graph), `git am` 33 to 36 after the four, and then the two patches in [`with-read-a-piecewise-graph/`](with-read-a-piecewise-graph/). The first is the new rule: a box that is empty, or that holds nothing its question can be answered with, is not finished.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | Unfinished answers: a piecewise graph to read, by the names of its boxes | `c7006efc42c802bf616ebabad3941289d30e9eda` | `5bfdc0a904809240d602b3a9162d38dd4207895c` | `01f50948171b2620471a0885da70ab112c653e2cf767c2d6d4c2415b3209cc16` |
+| 2 | Both sets: the switch ledger with a piecewise graph to read | `8da8b33f87c8d7ce976458bd3aaaa73d4046d049` | `07152094c33fbeff9376ddc7af2b641ed8e01875` | `ef841d34999634aa67109a0df23823227f555cba303d196e4b197702b1fbcec2` |
+
+On that last tree: full platform suite 25,861 tests, 25,858 pass, 2 skipped, 1 fails, the base's own `recordsWithoutDistrict.test.mjs`; tool tests 2,165 pass, none fail; browser `unfinishedAnswer.mjs --new-courses`, all 258 checks pass; CI job `polish-screens`, all 59 checks pass; switches off, built, the same as the base; switch ledger exit 0 over everything; the new rule's planted fault red.
+
+Checks of the four in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 
 The Unit Circle has no rule: a turned side is there or it is not, and how many marks a question wants is part of its answer. A proof's "lines it uses" are never called missing, because a given uses none.
 

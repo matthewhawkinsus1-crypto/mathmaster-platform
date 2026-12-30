@@ -1,0 +1,158 @@
+From 17c6eea65a2f0ad516bf104a7988af1b47118dca Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:39:23 +0000
+Subject: [PATCH] New courses: the switch ledger with a piecewise graph to read
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/pathPieceGraphGrading.mjs.json   |  9 +--------
+ .../serverGrading/declarations/pieceGraph.mjs.json    |  4 +---
+ .../shared/serverGrading/tools/pieceGraph.mjs.json    |  6 +-----
+ .../shared/toolMath/pieceGraph/pieceMath.mjs.json     | 11 +----------
+ .../src/platform/contract/newCourseIntents.js.json    |  3 +--
+ .../src/platform/contract/pieceGraphIntent.js.json    |  7 +------
+ .../src/platform/contract/semanticValidation.js.json  |  3 +--
+ .../src/platform/resources/newCourseWorksheet.js.json |  5 +----
+ .../src/tools/pieceGraph/PieceGraph.jsx.json          |  9 +--------
+ .../src/tools/toolStatePersistence.js.json            |  3 +--
+ 10 files changed, 10 insertions(+), 50 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json
+index cf083d479be1ce647b3bcb9fbea8fd0f2105429f..c0bc6301b17c15f6e50af125ea93fecba31c0bcf 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"003ee3a8946ce63b","at":"+10","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"14099cc4a4ca5e41","at":"+18,3","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"1995c2095f51479c","at":"+13","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"3eb7d66e602cf0d8","at":"+1,33 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"},
+-{"key":"53357123cb493505","at":"+30","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"5f7fdcc816a2d254","at":"+34","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"7c141c46be7c50bb","at":"+28","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"8da71f4933065d28","at":"+5,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"035785c76713b579","at":"+1,37 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/pieceGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/pieceGraph.mjs.json
+index 49ecf862af9821ae7c4475ac1861b10b1c9df705..773943e741f43a329c2c1f1dd1f4589e9be0cd01 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/pieceGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/pieceGraph.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"37c338a4e7fc23cf","at":"+19,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"5402a4f1403d4560","at":"+23","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"90605fd70fa22fec","at":"+1,25 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."}
++{"key":"d18f24c5acd6e40a","at":"+1,27 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/pieceGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/pieceGraph.mjs.json
+index 2cc0cb5f7c5f2a5f7b712e424d0194b25865a766..e431a4362136423d5fa7db854a7352296e14eca8 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/pieceGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/pieceGraph.mjs.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"1a89bb59056a9933","at":"+31","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"52e60182704dd0ad","at":"+22","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"7a585ff8c45263fb","at":"+17","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"9b563107a98bc8e9","at":"+6,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"efbfe666ae84d61c","at":"+1,31 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."}
++{"key":"14d13ac79fb4f4ec","at":"+1,33 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
+index ab3bf50ff90d2fdabe30bd9b969ec0ea09c7eab2..78c862739ef513b87f3a8f41afdb4fddbc9090e5 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
+@@ -1,12 +1,3 @@
+ [
+-{"key":"129abf0770fca95b","at":"+205","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"15bab146000d0695","at":"+22,3","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"2ec65bfdc502fba6","at":"+118,3","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"6f15ed7ac32fb453","at":"+150,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"814eabddcf98c303","at":"+210","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"81f4e8f1609830ea","at":"+157,7","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"951d76fb63a58189","at":"+17,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"9d382ef8583d168b","at":"+1,203 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"},
+-{"key":"f72de0427a903e92","at":"+175,4","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"fe6f64ad039b0d81","at":"+155","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"99660554bfba2178","at":"+1,220 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index 335260de43eb4269882f7ea2d59bc40d7948c632..0bb2ca80e24376bf8c9ad06201a60b7187e947f1 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"8cecfccc4c444113","at":"+43","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"ea528c8df09f15c5","at":"+1,54 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
++{"key":"27706727054266f7","at":"+1,54 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/pieceGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/pieceGraphIntent.js.json
+index f41fc4280a8e5e877d5d35ceb54aa9fb6c56f92b..3684261cf411a2b08171f48cc03decd22249ae9a 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/pieceGraphIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/pieceGraphIntent.js.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"21311ba31f0ca26e","at":"+17","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"32237e954a0f6a46","at":"+11,4","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"488d391ba7b32993","at":"+1,23 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"},
+-{"key":"8fdaaba41f213f25","at":"+21,3","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"d498bbfa064117ba","at":"+6,3","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"da359fdba39c77dc","at":"+3","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"b424fd3507804618","at":"+1,28 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+index 7ae2f65ab1bb6eff14ac51ae14c0b41624cf6643..f4a042ace81776ab5651a0b8f290c11e833127fe 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+@@ -1,5 +1,4 @@
+ [
+-{"key":"a05b6a2c4b58a3c6","at":"+231,2","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"c0aae40f32336c76","at":"+233,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"5fa4e500d56e317b","at":"+231,4","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+ {"key":"d20dfbca4d1abad1","at":"+15","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 3c94b03a4a10ecb0a94c5e745aa8d0a7bf904f5f..859b9912657598fd1906b783a43eff618ad9ab5e 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"3aa224eec16b885a","at":"+160,7","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"4674e896d51a35df","at":"+20","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"79574c94a0c9a677","at":"+156","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"c969b1ca732c62f2","at":"+1,184 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
++{"key":"543002529f547c05","at":"+1,192 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+index b659e9f1edb924aceb6d32abb12f395cf2979981..837731ef4d1b946e0083cc7bf179f1e6ef631936 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"0f4f8bfaf4de2a59","at":"+44","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"40d1388a3848d369","at":"+148","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"760aa1169d16cbf3","at":"+144","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"8e69a0da46bab602","at":"+20,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"af000f10c483ce48","at":"+117,0","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"bb60a86c2514180f","at":"+1,198 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"},
+-{"key":"d2d303997d495bb8","at":"+12,3","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"ea6c076310295f52","at":"+146","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"e1b1b9224a7193eb","at":"+1,191 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index ddb2b67abb13653d2676f726aa53767e938f3863..a6f1df2a63dd34dd68c35275f9e831bd6d0d474a 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,9 +1,8 @@
+ [
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"2a9f181d3599f34a","at":"+216,19","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"cbcf6f1d61d8fca8","at":"+227,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"d18f39070a27c6c0","at":"+216,20","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+-- 
+2.43.0
+

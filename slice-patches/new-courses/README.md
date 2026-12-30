@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 34 patches, in order
+# Geometry and Precalculus: 36 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 34. Applied in order, they give the last tree below.
-- **31 and 32 are new** (reading a drawn wave). Audits eight and ten: TAKE, with the four in `with-read-a-wave/`.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 36. Applied in order, they give the last tree below.
+- **35 and 36 are new, for both audits** (reading a drawn step or piecewise graph, item 12 below). 1 to 34 are the same files.
+- **31 and 32** (reading a drawn wave). Audits eight and ten: TAKE, with the four in `with-read-a-wave/`.
 - **33 and 34:** audit eight's two small points. Audit ten: TAKE, nothing owed. A number with brackets round it is read, such as -(3π/4), (-3π)/4 and (-4π), and a test goes red if the screen stops reporting what is typed. Tests only near it were run (246 pass); two planted faults red; switched off, built, the same as the base; ledger 0 over the whole set. 1 to 30 are the files both audits took, unchanged, and can be placed without them. The owner has approved its words (Q842).
 - **29 and 30 are new since `7847486d4`,** for audit eight and the full suite; 1 to 28 are the same files. 27 and 28 were new there: the note above each proof, and the ledger count with it.
 - 1 to 26 merge onto the launch line's tip of 30 December (`d84b42b9a`) with no conflict. No tests were run on that merged tree.
@@ -45,6 +46,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 32 | New courses: the switch ledger counted over the whole set, with reading a wave | `4a1d035bd7cc225ce2ad9cb357373aa754315041` | `5d2f44e3399e6f905c82653e61772e64b88e0a22` | `59ad956405a0ac4e63a9888f2b461cc8484d2eed466045fb4ecbca461fc804d7` |
 | 33 | Reading a wave: brackets round a number are read | `c44fe2b23698470cf18cc9a3c5d5cbd6baba94b3` | `3a67c0147b3e329b4c48c72fe30e22075321418d` | `a759f854270cd6d3f10083661089234bf65a6cf02862a221489649fcb987c6d9` |
 | 34 | New courses: the switch ledger with the brackets read | `c65a9ea5ecbf703fbd68870027b8274deb84e3ed` | `34b336e1c4290e2bdec4b5cbcefea4256be9123d` | `b2972a69f600412a878ee2a133e10bc56171f1426c0fd45ddb7601702ad71740` |
+| 35 | Precalculus: read a drawn piecewise graph (P.2I, P.2D) | `57895c362a455c43c9d0946abf1e5d9ec2cbade6` | `2447bc3858060b51143c2c831e3d46c727d2272c` | `2c322c9cfca81a72758a5dfc8aae18c03006bbc8060efc29ae664793db52471c` |
+| 36 | New courses: the switch ledger with a piecewise graph to read | `17c6eea65a2f0ad516bf104a7988af1b47118dca` | `927ca6a31b63f8844d68344d122e583a809450ae` | `48b6ffdb39759d2e3111d06be53f112ce946c5a057df21299869bf4092cb4b4f` |
 
 ## What is not as the audits read it
 
@@ -63,11 +66,18 @@ Everything not named here is the audited code, moved.
 10. **The diagram check** (30) waits for the printed sheet, which main now builds later. Without it the job of these tools would have been red.
 
 11. **Reading a drawn wave** (31): the wave graph tool's second kind of question, `describeWave`. The student types the maximum, minimum, midline, amplitude and period, and one whole stretch where the wave rises or falls. A teacher's question picks which. The server marks it, and the question it hands a student has the curve to draw but not the equation. The check that a prompt's graph is really there now knows that this question draws its own.
+12. **Reading a drawn step or piecewise graph** (35): the piecewise tool's second kind of question, `describePieces`. The student types the domain, the range and where the graph is increasing, decreasing or constant; a teacher's question may also ask for the zeros, the maximum, the minimum and the symmetry. The rules of what is asked follow `graphFeatureFamilies.mjs`: no jump between two rising (or two falling) pieces. A square bracket on a stretch is taken where that end is on the stretch, which that file does not say. The server marks it, and hands a student the drawing and what is asked, not the rule. The grid's drawing moved out of `PieceGraph.jsx` into `PieceLines.jsx`, for both screens. **Its words wait for the owner** (the plan page).
 
 ## Checks
 
 | Check | Result |
 |---|---|
+| Patch 35: switches off, built | the same as the base, file by file |
+| Patch 35: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as with 34 |
+| Patches 35 and 36: switch ledger | exit 0 for 35 against 34, and over the whole set with 36 |
+| Patch 35: planted faults | 32 of 32 red |
+| Patch 35: browser | `pieceReading.mjs` and `pieceGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 47 questions, student 45 pages, answer key 44, teacher copy 44, nothing cut off |
+| Patches 35 and 36: full platform suite, tool tests, `polish-screens` | run on the tree joined with the unfinished-answer set: [the joining folder](../new-courses-and-unfinished-answer/README.md) |
 | Patch 31: switches off, built | the same as the base, file by file; first load unchanged |
 | Patch 31: switches on, built | student Home 651.3 KB (limit 693.0), teacher Home 774.7 KB (limit 809.3) |
 | Patches 31 and 32: switch ledger | exit 0 for 31 against 30, and over the whole set with 32 |

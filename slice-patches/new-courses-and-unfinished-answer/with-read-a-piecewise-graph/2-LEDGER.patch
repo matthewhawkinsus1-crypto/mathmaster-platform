@@ -1,0 +1,25 @@
+From 8da8b33f87c8d7ce976458bd3aaaa73d4046d049 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:41:52 +0000
+Subject: [PATCH] Both sets: the switch ledger with a piecewise graph to read
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/serverGrading/unfinishedNewCourses.mjs.json       | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+index c27341814c7b84b9b7baf7b9bb1fa0baf789f04c..a245177e6c059072ba5b1c264ca0b00441ff3ac7 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"7a79bb0027dfa8b6","at":"+13,2","box":"b","what":"an unfinished answer uses no try, for a piecewise graph to read (P.2I), behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES, both off; notes/precalculus-f5-piecewise.md"},
+-{"key":"8956e846fd5bc76c","at":"+66,6","box":"b","what":"an unfinished answer uses no try, for a piecewise graph to read (P.2I), behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES, both off; notes/precalculus-f5-piecewise.md"},
+-{"key":"cf96b43f5b39eaf4","at":"+74","box":"b","what":"an unfinished answer uses no try, for a piecewise graph to read (P.2I), behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES, both off; notes/precalculus-f5-piecewise.md"},
+-{"key":"d6dc77b251af0414","at":"+1,80 (added)","box":"b","what":"Behind NEW_COURSES and UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-new-courses.md"}
++{"key":"4292fb98907272e2","at":"+1,87 (added)","box":"b","what":"an unfinished answer uses no try, for a piecewise graph to read (P.2I), behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES, both off; notes/precalculus-f5-piecewise.md"}
+ ]
+-- 
+2.43.0
+
