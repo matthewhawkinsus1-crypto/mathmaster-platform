@@ -100,21 +100,21 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PLANE-SPACE-16-FIT-FOR-ONE-TRY, second cut (`5478c9b90b99`), after 9 to 15, end tree `591b7b138136` | **TAKE, switch off** | On its full suite being clean. One thing is asked for before Plane Space goes on. |
 | Excluded values, no switch, third cut (`54015cd57167`), tree `c4bff630b826` | **TAKE** | Nothing owed. The lane's full suite is clean: 25,761 tests, 0 fail. The lane reports the owner's yes to Q758. |
 | Excluded values, no switch, second cut (`39dde461d312`), tree `77b419c32c8a`, held for the owner (Q758) | **TAKE** once the owner says yes | Done as asked. A few rare phrases are polish. |
-| Unfinished answer, 12 and 13 (`a3a7f05f7aea`, `4e5c5e72b299`), end tree `d2caee385929` | **TAKE, switch off** | Done as asked. Nothing owed before the switch but the joins with ROW-555 and ROW-556. |
+| Unfinished answer, 12 and 13 (`a3a7f05f7aea`, `4e5c5e72b299`), end tree `d2caee385929` | **TAKE, switch off** | Done as asked. Nothing owed before the switch but the joins with ROW-555 and ROW-556. The lane's full suite: 25,613 tests, 1 fails, the base's own. |
 | The two joined, fourth cut (`ae532430e5c7`, `a2c5162cffdf`), end tree `bf1405700a61` | **TAKE, switches off** | Nothing owed. |
 | Excluded values, no switch (`d95a2dbda972`) on `36f286413b13`, end tree `4ec761b51218`, held for the owner (Q758) | **TAKE WITH CHANGES** | Read more ways to say "none", Spanish among them, before it ships. |
 | Unfinished answer, 9 to 11 (`e81512ab480d`, `618f7ab85d36`, `900ee448a17e`), end tree `daa6068dd7eb` | **TAKE, switch off** | One thing owed before the switch goes on: more ways to write "none". One test to change at the join with ROW-555. |
-| Course patches 29 and 30 (`cb243ebf3994`, `697ddec86bc0`), end tree `f0bcf58f901a` | **TAKE, switch off** | Print lists and one line in a browser check. |
+| Course patches 29 and 30 (`cb243ebf3994`, `697ddec86bc0`), end tree `f0bcf58f901a` | **TAKE, switch off** | Print lists and one line in a browser check. The lane's full suite on the whole course set: 25,777 tests, 1 fails, the base's own. |
 | The two joined, third cut (`ab6c52f641a0`, `e1fefba53e56`), end tree `c1e41449b1b6` | **TAKE, switches off** | Only a line number in the ledger differs, beside the new patches under it. |
 | Brackets hint, third cut (`e87e82feb6d8`), tree `8fe34b842d23`, held for its words | **TAKE** once the words are agreed | Silent for `1+2n` too. |
 | Unfinished answer, recut (7 `acdbe6014dbb`, 8 `0e4ab19534c5`), end tree `ad3237045ec0` | **TAKE, switch off** | Done as asked. It still meets ROW-556 at one line, as its README says. |
-| The two joined, recut (`650430515d2e`, `62d040ec5ea1`), end tree `87d184381ba2` | **TAKE, switches off** | Done as asked. On the course set's full suite being clean. |
+| The two joined, recut (`650430515d2e`, `62d040ec5ea1`), end tree `87d184381ba2` | **TAKE, switches off** | Done as asked. The course set's full suite is in: nothing new fails. |
 | Brackets hint, recut (`2b27cb036cb4`), tree `368e747e4113`, still held for its words | **TAKE** once the words are agreed | Nothing owed. No switch: students see it as soon as it is live. |
 | PLANE-SPACE-11-STUDENT-WORK-OWED (`ae5999a7e881`), after 9 and 10, end tree `493d82bfd38b` | **TAKE, switch off** | Both things owed on patch 9 are done. Nothing owed. |
 | Course patches 27 and 28 (`b2919cf62300`, `902580e13dcd`), end tree `e23dd5a43c11` | **TAKE, switch off** | A teacher's note and the ledger count. No marking. |
 | Brackets hint (`fb6cb25665f0`), held for its words | Asked, not a verdict | One case where the sentence is untrue: the student did type brackets, in the wrong place. |
 | "An unfinished answer uses no try", second cut (eight patches) on `c24eba13a39c`, end tree `bb179f00e9a9` | **TAKE WITH CHANGES, switch off** | One test is red at its own end tree: patch 7 rewrote a line that a Number Line test quotes. The code is right; the test must follow. |
-| The 26 Geometry and Precalculus patches as one set on `c24eba13a39c`, end tree `d4becc873069` | **TAKE, switch off** | The marking is the marking already audited. Nothing owed. On the lane's full suite being clean. |
+| The 26 Geometry and Precalculus patches as one set on `c24eba13a39c`, end tree `d4becc873069` | **TAKE, switch off** | The marking is the marking already audited. Nothing owed. The lane's full suite, on the set that now holds them (`f0bcf58f901a`), is in: nothing new fails. |
 | The two joined, end tree `d8f19738fc33` | **TAKE WITH CHANGES, switches off** | One test owed, on an empty piece. It carries the red test above until that is mended. |
 | PLANE-SPACE-9-STUDENT-WORK (`086d56e75eda`) on `4be36a3b6949`, end tree `2c8b61c475ac` | **TAKE, switch off** | Two small things are owed before Plane Space goes on. |
 | 11, a typed fraction in Grab the Graph (`8fbb24a81d06`), after the eight, end tree `db3c179490ac` | **TAKE** | Nothing owed. The switch stays off. |
@@ -1591,6 +1591,8 @@ At `7847486d4`. Every tree is as stated and the ledger exits 0 over each.
 - **The brackets hint** is now silent for `(-2^n)` and for a power written `2n+1`. It still speaks for the same power written `1+2n`: true, but no help. That is rare, and only a polish note.
 
 **Not run:** the whole suite. The lane reports 25,602 pass, 2 skipped and 1 fail on the unfinished-answer set, the fail being the base's own `recordsWithoutDistrict`; the course set's run is still going.
+
+**The runs, 30 December.** The lane reports: course set `f0bcf58f901a`, 25,777 tests, 25,774 pass, 2 skipped, 1 fails; unfinished-answer set `d2caee385929`, 25,613 tests, 25,610 pass, 2 skipped, 1 fails. The one is `recordsWithoutDistrict`, and I ran that file on the base `c24eba13a39c` and on both sets: the same failure, word for word. That test stops at its first complaint, so I set the first aside and ran it again on all three: the same second one. Neither set adds a record without a district. The launch line `694dccb80` has the test mended already: 8 of 8 there. **Still going:** the `polish-screens` job on both trees.
 
 ## PLANE-SPACE-11, course patches 27 and 28, and the brackets hint (30 December)
 
