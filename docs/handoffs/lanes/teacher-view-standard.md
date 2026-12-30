@@ -9,10 +9,12 @@ Patches, trees and checksums: [slice-patches/on-the-launch-line](../../../slice-
 
 **Questions for the owner, with what I recommend (the integrator asks them):**
 
-1. May the rules patch go out in a rules release, and patch 1 merge once it is live? Recommended: yes.
+1. May the rules patch go out in a rules release? Patch 1 has its yes (Q719) and should merge once the rules are live. Recommended: yes. The rules lane has read it and says take.
 2. May the new teacher view become the standard, with Classic one press away? Recommended: yes, as its own release after the others. A teacher who tried it and went back would start on it once more.
 
 ## Headline
+
+**30 December: none of the three blockers below is left.** Read in the code of the launch line `4be36a3b6`: rows 1, 2 and 3 are all in the new view. The table is how it stood when first written.
 
 **The new view lacks 10 things Classic has. Three of them should block the flip.** Everything else a teacher can do in Classic is in the new view, in the same component or in a new one.
 

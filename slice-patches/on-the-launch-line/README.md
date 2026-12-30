@@ -4,8 +4,8 @@ Cut on the launch line's tip `4be36a3b6` (tree `876ccf5dc8ba`). They also apply,
 
 | In order | Patch | Tree on `4be36a3b6` | Tree on `7e54fc738` | Whose yes |
 |---|---|---|---|---|
-| 1 | `1-past-classes-and-sign-in-off-on-the-screens.patch` | `98f3ee8aa561` | `0e7067a14e9d` | the owner's, to merge, and only after the rules in 1b are live |
-| 2 | `2-row-48-settling-in.patch` | `69a763e53abd` | `c9ff80b98bae` | given, Q347 |
+| 1 | `1-past-classes-and-sign-in-off-on-the-screens.patch` | `98f3ee8aa561` | `0e7067a14e9d` | given, Q719, with the rules in 1b live first: they are not deployed by that yes |
+| 2 | `2-row-48-settling-in.patch` | `69a763e53abd` | `c9ff80b98bae` | given, Q347 and Q720 |
 | 3 | `3-row-33-page-fills-the-window.patch` | `400a634b769a` | `80c785aa10cb` | given, Q347 |
 | apart | `1b-RULES-ONLY-past-classes-and-sign-in-off.patch` | `92d3e09c6a1e` | `1c072427a5df` | the owner's, for a rules release |
 | HELD | `HELD-new-view-is-the-standard.patch`, on top of 1 to 3 | `024420e33fbf` | `63e6c03a686b` | the owner's. Q213 said "not yet" |
@@ -47,6 +47,24 @@ This is the counted first load. A teacher on the new view also fetches its own f
 
 Rows 7 and 20 are closed with no patch: they are on Classic screens only, and the new view is already right.
 
-## If the launch trial's sixteen patches go in first
+## After the launch trial's seventeen patches
 
-1b and 1 apply as they are. 2 and 3 clash in switch-ledger files only, two each; the code joins by itself. HELD also clashes in one place in `TeacherWorkspace.jsx`. Ask this lane for a recut.
+If patches 01 to 17 of `slice-patches/launch-trial-other-side/` go in first (on `dbba8e702`, tree `f8b8b1179028`), take 1b and 1 as they are, and these cuts of the other three from `after-the-trial/`:
+
+| In order | Tree |
+|---|---|
+| `../1-past-classes-and-sign-in-off-on-the-screens.patch` | `dfc6dc8a410c` |
+| `after-the-trial/2-row-48-settling-in.patch` | `53ac99b9b8d2` |
+| `after-the-trial/3-row-33-page-fills-the-window.patch` | `29a416d8728e` |
+| `after-the-trial/HELD-new-view-is-the-standard.patch` | `c03e5fb42986` |
+
+The code is the same; the ledger records are joined, and one comment. On those trees: switch ledger 0 for each and in one step, lint 0, the 248 test files that read these screens pass (2,579 tests, and 2,580 with HELD), and the live-room journeys pass. No full run there yet. The trial's list has grown since; ask this lane for a recut if a later patch touches these files.
+
+## Checks on `4be36a3b6`
+
+- **Switch ledger:** exit code 0 for each patch and in one step. **Lint:** 0. **Test names removed:** 0 in patches 1, 1b, 2 and 3; two are renamed in HELD, because the default they name is the other one now.
+- **Full run with the new view as the standard:** 7 failures, none from these patches. Six are the AI provider's tests, which need a package my machine did not have; with it they pass. The seventh, `recordsWithoutDistrict`, fails on `4be36a3b6` itself and is mended on `7e54fc738`. The tool tests: 2,165 pass.
+- **Browser, with 1 to 3 and again with HELD:** both polish-screens jobs (28 and 31 steps) and the new-view job (3) pass. The teacher job: 10 of 11 steps. `recoveryDraftCrossDevice` reported two math fonts my linked packages folder refused to serve; the launch line refuses the same two, and with a real packages folder the journey passes twice. The landmarks check passes with 1 to 3.
+- **The journeys against the real rules, with HELD:** district switches and stored copy pass. New class fails on `4be36a3b6` too; with the trial's first patch it passes with HELD.
+- **The browser harness opens Classic** for a journey that does not say, so most journeys still drive Classic with HELD on. The new view is driven by its own.
+- **Rules (1b):** all rules tests pass. The rules lane read it on 30 December: take.
