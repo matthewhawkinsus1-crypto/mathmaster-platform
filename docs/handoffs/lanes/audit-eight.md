@@ -295,6 +295,32 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The question frame's two follow-ups (`claude/lane-student-view-question-frame` at `deb204110a27`): TAKE both, in order
+
+New student view only, switch off. On main `7ee7fe4b1e` with `68-05-G` (`e6dd6acc9d1a`) and `48-05-J` (`03c02fbcd403`), tree `85b7de810ba0`, as stated.
+
+| Patch | sha256 | Tree after it | Ledger |
+| --- | --- | --- | --- |
+| `49-05-K-saved-words-when-closed` | `15eb9a02185c` | `e43020033aaf` | 0 |
+| `50-05-L-calculator-place-later` | `f32ad57d431d` | `7b33d3119d97` | 0, and 0 from main in one step |
+
+Lint 0. **Switched off, the build is main's, file for file.** Nothing here touches grading, a key, or who may have a calculator.
+
+**49.** The strip now uses the same words, under the same condition, as the line under the question. Its check passed 3 times of 3, and once with the machine kept busy; with the old line put back, both of its lines go red.
+
+**50, which the lane asked me to try to break. I could not.** I ran both calculators in six situations each, on the tree before the patch and the tree after it:
+the frame's file held back with the calculator open; the same with the calculator dragged first; opened and closed before the file came; the file failing; failing with it dragged; and the file on time.
+In each I typed, dragged, closed and opened again, and went to another question where the frame was there. Position, size and what was typed were the same before and after the patch in all twelve, with no page error.
+`2x + 3` on the graphing calculator stayed, with its graph, when the file came late. With the patch's new line taken out, the lane's calculator checks go red (5 lines), so the place cannot be lost unseen.
+
+**Seen, not of these patches, and the same before them:** on a slow connection, a *graphing* calculator opened before the frame's file comes stays where it opened when the frame arrives, over Submit and the tools (x 746 to 1350 at 1366 wide). It is put right by closing and opening it.
+If the student drags it instead, it goes from 604 by 604 to 360 by 562 at the first move. The keypad calculator does move beside the work by itself. For the lane to choose: tell an open graphing calculator when the room changes.
+
+**First load, switch on, both patches together, by my own count of the built files:** student Home 657,287 to 656,638, 649 less; sign-in 19 less. The lane counts another way and reports 333 less as downloaded. Both go down. The budget passes.
+
+**Ran on the end tree:** `newStudentViewQuestion` 300 of 300 and `newStudentViewFrame` 100 of 100 (these hold the light and dark, laptop and phone, keyboard and accessibility checks); 4,035 platform tests, 1 red, the one that is red in this container without the patches.
+**Not run:** the whole suite; the coming cut on the polish fixes lane's groups 5 to 9.
+
 ### "Practice", the fingerprint as a third patch (`claude/lane-demo-district-rehearsal` at `55ef176b2`): TAKE
 
 `PRACTICE-SPELLING-3-FINGERPRINT` (`fe3686359962`), for `claude/lane-after-release-set`, where the pair was already pushed in its earlier cut. On `fff149971`: tree `89678273d9ab`, as stated. The test change is the same as in the recut below. The pair's product code and tests there are line for line what I audited.
