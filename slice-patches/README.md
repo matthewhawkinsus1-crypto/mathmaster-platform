@@ -225,3 +225,20 @@ On main already: #961 with `CORRECTIONS-STEP-CHECK`. In #1005: `TOOLS-CLEAR-OF-F
 - Ledger from 68 0, lint 0. The rest of the places lane's set applies on top (tree `c25d808c8cab`).
 - Seen by audit eight, not of this patch and not built: on an upright phone (390 with larger text, and 320) a reopened lesson's status is cut at its date.
   Pressing it opens the whole line.
+
+## 49 and 50: the two follow-ups (30 December; at audit eight; to be cut on the polish fixes lane's groups 5 to 9)
+
+Cut for now on main `7ee7fe4b1ead` with files 68 and 69 (tree `85b7de810ba0`). New student view only, behind NEW_STUDENT_VIEW.
+
+| Patch | sha256 | Tree after it |
+| --- | --- | --- |
+| `49-05-K-saved-words-when-closed.patch` | `15eb9a02185c2f5ff3bfe5c1c55abe0d980e954aaf53763e7f8b34d832738aa3` | `e43020033aaf` |
+| `50-05-L-calculator-place-later.patch` | `f32ad57d431debac566a1db92fd5d33eebc4f34d500e755afd1c71e3adb66321` | `7b33d3119d97` |
+
+- 49: in full screen, once a section has closed, the strip's save line leaves off "You may keep working.", as the line under the question does on main. No new words.
+  Its check closes Classwork while a draft is on its way; red without the line.
+- 50: where the calculator opens is said by the frame's own file and not by the slot. With the switch on, a student's first load is 333 bytes less as downloaded
+  (672,205 to 671,872) and 561 less as written, both patches together; not the 900 hoped for. Moving the whole slot out was measured: 303 as downloaded, with the
+  phone's tools bar then able to draw before it. Not taken.
+- On the end tree: `newStudentViewQuestion` 300 of 300, `newStudentViewFrame` 100, 77 related tests, ledger 0 for each patch and from main in one step, lint 0. Switched off,
+  the build is main's byte for byte. No full suite.
