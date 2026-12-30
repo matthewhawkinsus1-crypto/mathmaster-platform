@@ -165,6 +165,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:47 UTC: track 18: the replacement is cut (by track 17's lane, on its branch); `673eaaaca092` is WITHDRAWN
+
+Branch `claude/lane-t17-shared-graders`, folder `slice-patches/t18-readiness-counts-second-cut`. Patch sha256 `84636475c77d424ae448c18ba25c9a8a96f77f5e7409de380804fd8b1d50bdbd`; base `ad2e1ba374aa`; tree `e0e6a530627c` before, `525aa0179cb9` after. NOT READY: no audit yet (audit one takes it), whole suite running.
+
+1. No record's id on any screen, in a dry run, a run or the undo: counts and the code only. The list needs a flag of its own naming a new folder, and is refused inside the repository, in a folder already there, or together with the execute flag; folder and file are the person's alone. The owner's page warns never to paste or send it, for the clean-up and for the undo.
+2. Line 19 counts a combined account apart, for a person, and leaves it alone.
+3. The untrue words now read "no teacher it names is known".
+4. The two undo tests are written; taking either line out turns them red.
+5. One more, found by the lane: a failed write could put the database's own message on the screen; taken out.
+
+Run: district-readiness emulator suite 31 of 31; operator-tool and unit files 32 of 32; 12 of 12 breaks red; ledger 0. Nothing run against anything real. Not run: CI's other emulator suites, its browser job, audits and builds.
+
+Track 17: 01 and 03 to 12 are being cut again (the audit's one change, and a second of the same family the lane found following it); the suite on `87bb2af13c11` was stopped with three of four parts passed, since that tree is replaced. 02 with 12w stays TAKE.
+
 ## 30 December 2026, 17:45 UTC: track 3 fifth step: row 76's file TAKE, so its audits are complete; a finding on the base for the integrator
 
 - **Track 3, fifth step, T-ROW-76-20c: TAKE** (audit one). One word on My Math Path ("What the colors mean"), on the owner's yes of 25 December that the file names; its new test reads every sentence on the student's screens; two breaks, both red. End `af1c704c6df7` as before. With the three joined files (TAKE, 17:4x) every file of the fifth step now has an audit's word. Left for READY, all runs on `af1c704c6df7`: the seven teacher-side browser jobs (running), the 48 emulator suites, the five student-side jobs, `grabTheGraph.mjs` alone on both trees.
