@@ -205,3 +205,7 @@ Only the rows that stand alone on bare `main` are re-stated on each new `main`: 
 ## EVERY NEW SWITCH NEEDS ITS ROW (30 December 2026, 16:33 UTC)
 
 A patch that adds a switch must also add that switch's row to `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` (ships off; what it does when on; the test that proves off changes nothing). `tests/platform/switchLedger.test.mjs` wants a row for every switch and fails without one. The switch-ledger command exits 0 all the same, so that command alone does not show it. Before saying a piece with a new switch is cut: run `tests/platform/switchLedger.test.mjs` on the patch's own tree. Auditors: run it too. Several lanes add rows to that one page, so each row is a join for the integrator: add yours as one line at the end of its table and nothing else.
+
+## A NEW FILE THE WEEKLY PLANNER IMPORTS (30 December 2026, 17:10 UTC)
+
+If your patch adds a file that the weekly My Math Path planner imports (directly or through another file), the server's copy of the planner will not load unless `scripts/sync-functions-weekly-planner.mjs` copies it too. This acts with every switch off. The check is already in the suite: `weeklyPathShortWeek`. Run it on your patch's own tree before saying a piece is cut, and never call a piece ready for audit before the WHOLE unit suite has finished once on its tree. Track 6's piece A was caught by its auditor's whole suite after the lane's own had never finished.

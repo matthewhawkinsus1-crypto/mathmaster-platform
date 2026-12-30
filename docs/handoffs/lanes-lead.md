@@ -160,6 +160,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:09 UTC: TRACK 6, PIECE A IS NOT TO BE TAKEN (correction to "nothing owed"); everything on it is cut again
+
+Track 6's auditor withdraws its "nothing more owed" on A (`3c295d7604f4`; over the trial `6a3a452ae957`). Its whole suite found a real fault that acts with the switch OFF: if A were deployed, the server's copy of the weekly My Math Path planner would lack one new file and not load, so every student's short week would be refused. The base is not affected. The test that catches it is already in the suite: `weeklyPathShortWeek`, red on every tree with A, green on the base. The lane's own whole suite had never finished, so it had not seen it.
+
+- Cause: the script that copies the planner's files for the server, `scripts/sync-functions-weekly-planner.mjs`, does not pick up a newly added file; A is the first change to meet that. The cure is one line in that script; the auditor tried it and the test goes green.
+- A and all that stands on it (B, D1, C1, C2, D2) are cut again, once, after the auditor has read C1 and C2. Every track 6 sum posted today is withdrawn except the rules-only file `9ed8b7987d81` and the workflow file `6f1a8a1fdb0d`.
+- **For the integrator:** that script is shared; the one line will come inside track 6's new A. Any other change that adds a file the weekly planner imports would meet the same fault, on any lane or on your own trial; `weeklyPathShortWeek` is the check.
+
 ## 30 December 2026, 17:07 UTC: track 6: the administrator's screen is cut (C1, C2); B corrected; the current sums are in the lane's README
 
 `claude/lane-t06-district-calendar` at `3b5eb9e3115b`; files, sums and trees in `slice-patches/t06-district-calendar/README.md`, which lists every withdrawn sum (B, D1 and C1 were cut again on the corrected B, so the sums I posted at 16:4x for B and D1 no longer stand; A `3c295d7604f4`, the rules-only file `9ed8b7987d81` and the workflow file `6f1a8a1fdb0d` are unchanged). End tree `a1816326d971`. NOTHING READY.
