@@ -30,21 +30,21 @@ index ff5c9c84f5..c70a49715c 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json b/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json
 new file mode 100644
-index 0000000000..b461e27cf4
+index 0000000000..b4b0064ba7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7ba2c449bc9497b6","at":"+1,79 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"ea0906ef3f35bde6","at":"+1,79 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json
 new file mode 100644
-index 0000000000..8fcfff2fca
+index 0000000000..e300d939a8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"6a0e06503cb58a7f","at":"+1,90 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"88ee37567d38eac0","at":"+1,97 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
 index 85969655c6..e7cf74e482 100644
@@ -191,7 +191,7 @@ index 5630eeaf5d..5a6ba04635 100644
    // hour") is that number, graded exactly as the number alone. A different
 diff --git a/functions/shared/givenTypedBack.mjs b/functions/shared/givenTypedBack.mjs
 new file mode 100644
-index 0000000000..84ce05eebe
+index 0000000000..aac713785c
 --- /dev/null
 +++ b/functions/shared/givenTypedBack.mjs
 @@ -0,0 +1,79 @@
@@ -221,7 +221,7 @@ index 0000000000..84ce05eebe
 +    .replace(/\\cdot(?![A-Za-z])|\\times(?![A-Za-z])|[·×⋅∙]/g, '*')
 +    // The commands above end at a letter, so the spaces go after them: `y\ge x`.
 +    .replace(/\s+/g, '')
-+    .replace(/²/g, '^2').replace(/³/g, '^3')
++    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (power) => `^${[...power].map((sign) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(sign)).join('').replace(/-1/g, '-')}`)
 +    .replace(/\\[dt]?frac(\d)(\d)/g, '\\frac{$1}{$2}');
 +  for (let round = 0; round < 6 && /\\[dt]?frac/.test(text); round += 1) text = text.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))');
 +  // As a key may be written by a program: abs(x-(-3)) is |x+3|, sqrt(x) is \\sqrt{x}, 1x + 0 is x.
@@ -276,10 +276,10 @@ index 0000000000..84ce05eebe
 +  && String(entry ?? '').length <= MAX_GIVEN && field.givens.includes(givenAsRead(entry));
 diff --git a/functions/shared/givenTypedBackPolicy.mjs b/functions/shared/givenTypedBackPolicy.mjs
 new file mode 100644
-index 0000000000..b78acfb890
+index 0000000000..29d5de7852
 --- /dev/null
 +++ b/functions/shared/givenTypedBackPolicy.mjs
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,97 @@
 +/*
 + * THE QUESTION TYPED BACK IS NOT ITS ANSWER.
 + *
@@ -289,7 +289,8 @@ index 0000000000..b78acfb890
 + *
 + * So a box refuses an entry that is one of the question's own GIVENS: the
 + * mathematics an instruction of the question works on ("solve", "simplify",
-+ * "find", "write"), as it stands in the prompt or in the box's own label.
++ * "find", "write"), as it stands in the prompt or in the box's own label, and
++ * the problem a label states with nothing after its equals sign (`1/2 + 1/3 =`).
 + * Its terms in another order, and an inequality with its sides turned round,
 + * are the same given.
 + *
@@ -344,6 +345,12 @@ index 0000000000..b78acfb890
 +  ...(type === 'fraction' && [n1, d1, n2, d2].every((part) => /^-?\d+$/.test(String(part))) ? [`${n1}/${d1}+${n2}/${d2}`] : []),
 +];
 +
++// A box that states its own problem: `1/2 + 1/3 =` beside it, whatever the prompt says.
++const statedByLabel = ({ label } = {}) => {
++  const stated = typeof label === 'string' ? /^([^=<>≤≥]+)=\s*$/.exec(label.replace(/\$|\\[()]/g, '').trim()) : null;
++  return stated ? [stated[1]] : [];
++};
++
 +const keysOf = (field = {}) => [field?.answer, field?.expected, ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : []), ...(Array.isArray(field?.accepted) ? field.accepted : [])]
 +  .filter((key) => typeof key === 'string' || typeof key === 'number');
 +
@@ -351,7 +358,7 @@ index 0000000000..b78acfb890
 +export const givensFor = (question = {}, field = {}) => {
 +  const keys = new Set(keysOf(field).map(givenAsRead));
 +  const texts = [...questionTexts(question), ...fieldTexts(field)].filter((text) => text.length <= 4000);
-+  return [...new Set([...texts.flatMap(givensIn), ...shownGivens(question)].filter((given) => given.length <= MAX_GIVEN && hasWork(given)).map(givenAsRead))]
++  return [...new Set([...texts.flatMap(givensIn), ...shownGivens(question), ...statedByLabel(field)].filter((given) => given.length <= MAX_GIVEN && hasWork(given)).map(givenAsRead))]
 +    .filter((given) => !keys.has(given)).slice(0, 12);
 +};
 +
@@ -513,10 +520,10 @@ index 40655a1881..d748a9cd88 100644
      // writes the student's own values into its label. Its answer moves
 diff --git a/tests/platform/givenTypedBack.test.mjs b/tests/platform/givenTypedBack.test.mjs
 new file mode 100644
-index 0000000000..cca1365094
+index 0000000000..8843b831de
 --- /dev/null
 +++ b/tests/platform/givenTypedBack.test.mjs
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,109 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
@@ -592,6 +599,15 @@ index 0000000000..cca1365094
 +  assert.equal(inLesson('Simplify $3x+4x$.', '7x', '3x+4x', { acceptedAnswers: ['4x+3x'] }), true);
 +});
 +
++test('a box that states its own problem refuses it, whatever the prompt says', () => {
++  assert.equal(inLesson('Evaluate each one.', '5/6', '1/2+1/3', { label: '1/2 + 1/3 =' }), false);
++  assert.equal(inLesson('Evaluate each one.', '5/6', '5/6', { label: '1/2 + 1/3 =' }), true);
++  assert.equal(inLesson('Evaluate $10^0$.', '1', '10⁰', { label: '10⁰ =' }), false);
++  assert.equal(inLesson('Simplify each one.', 'x^6', 'x²·x⁴', { label: '$x^{2}\\cdot x^{4}$ =' }), false);
++  assert.equal(inLesson('Write each one again.', '2x+3', '3+2x', { label: '3 + 2x =' }), true, 'already the key');
++  assert.equal(inLesson('Find each one.', '7', '7', { label: 'f(2) =' }), true);
++});
++
 +test('a one-box question refuses the formula and the sum it shows', () => {
 +  const formula = { type: 'literal', formula: 'x + 2x = P', solveFor: 'P', acceptedAnswers: ['P=3x'] };
 +  assert.equal(gradeLiteralResponse(formula, 'P=3x').isCorrect, true);
@@ -629,3 +645,27 @@ index e02da6a2f5..a70e65f271 100644
    ['a line form named by the scenario', 'Write the line.', 'Escribe la recta.', 'Use slope-intercept form.', 'Usa la forma pendiente-intersección.', 'y=-3x+5', ['3x+y=5', 'y=-3x+5']],
  ];
  test('a translation leaves every answer box marked as the server marks it', () => {
+diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
+index 12f3fd2a60..7c5bd54d34 100644
+--- a/tests/platform/lessonAnswerCheck.test.mjs
++++ b/tests/platform/lessonAnswerCheck.test.mjs
+@@ -488,7 +488,8 @@ test('boxes that state their own problem: arithmetic left to do needs a look', (
+     ['Evaluate $\\frac{1}{2} + \\frac{1}{3}$.', '1/2 + 1/3 =', '1/2+1/3'], ['Evaluate $\\frac{3}{4} + 1$.', '3/4 + 1 =', '1+3/4'], ['Simplify $\\frac{x}{2} + \\frac{x}{3}$.', 'x/2 + x/3 =', 'x/3+x/2'],
+     ['Evaluate $(\\frac{1}{2})(\\frac{1}{3})$.', '(1/2)(1/3) =', '(1/3)(1/2)'], ['Evaluate $2(-3)$.', '2(−3) =', '2(-3)'], ['Simplify $x - (-3)$.', 'x − (−3) =', 'x-(-3)'],
+   ]) says(asks(prompt, [box(label, key)]), 'needsYourLook');
+-  says(asks('Evaluate $\\frac{1}{2} + \\frac{1}{3}$.', [box('1/2 + 1/3 =', '5/6')]), 'needsYourLook', undefined, /takes 1\/2 \+ 1\/3 itself/);
++  // The box no longer takes the problem typed back (givenTypedBackPolicy.mjs), so there is nothing to warn of: it was a look before.
++  says(asks('Evaluate $\\frac{1}{2} + \\frac{1}{3}$.', [box('1/2 + 1/3 =', '5/6')]), 'checked');
+ });
+ 
+ test('boxes that state their own problem: what else the question says about the answer', () => {
+@@ -504,7 +505,8 @@ test('boxes that state their own problem: what else the question says about the
+   says({ ...plain, sectionTitle: 'Opposites' }, 'needsYourLook', undefined, /words may ask for something more/);
+   says({ ...plain, instructions: 'Opposites' }, 'needsYourLook', undefined, /words may ask for something more/);
+   says(asks('Simplify $\\sqrt[3]{x^2}$. Write the answer as a radical.', [box('∛(x²) =', 'x^(2/3)')]), 'needsYourLook', undefined, /words may ask for something more/);
+-  says(asks('Evaluate $10^0$.', [box('10⁰ =', '1')]), 'needsYourLook', undefined, /takes 10⁰ itself/);
++  says(asks('Evaluate $10^0$.', [box('10⁰ =', '1')]), 'checked');
++  says(asks('Evaluate $10^0$.', [box('10⁰ =', '10^0')]), 'needsYourLook');
+ });
+ 
+ test('a lesson: every question is listed, in order, and counted; and the lesson is not changed', () => {

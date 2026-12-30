@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 21:26 UTC. Track 16: the whole suite is green on answer-forms 1 to 3 together; 01 of the unworked answers cut again; 03 cut.**
+  - **Answer forms 1 to 3,** tree `d66d2ee672af`: 25,640 tests, 25,638 pass, 0 fail, 2 skipped; tools 2,165, 0 fail. Patch 1 on its own tree is still owed.
+  - **Unworked answers:** 01 is now `ca1010843625`; its old cut turned one test red that pinned the fault itself. 03 is content: the owner's fraction setting on ten boxes that lack it. Not applied; it needs his yes and a bank publish.
+  - **Running:** the whole suite on 00 to 02 over the integrator's new end. **Next:** the decimal and simplest-form settings (AC15, AC16), then the small sign mend (AC17).
 - **2026-12-30 20:51 UTC. Track 16, unworked answers: 01 and 02 cut again on a new 00.** Track 17 found that a student with a translated prompt was told one mark by the screen and given another by the server. Two older rules do it on `main` today. 00 cures all of them where they read the question's words. The counts of 01 and 02 did not move. The first cuts are withdrawn.
   - **Not run yet:** the whole suite (next, on 02's tree), emulator suites, browser jobs, first load, an audit of the new cuts.
 - **2026-12-30 20:40 UTC. Track 16, new order from the integrator: unworked answers first.** Two rules are cut, one patch each, no switch: `slice-patches/unworked-answers/`. 01 refuses the question typed back as its own answer; 02 refuses an inequality with the solving left to do. On the integrator's posted end, tree `ae1bfe9d3e2f`.

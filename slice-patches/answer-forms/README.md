@@ -114,7 +114,7 @@ rounded candidate stands for its exact value: both are kept.
 **The first counts, 142,904 and 4,807, came from a poor random draw** (almost no made-up equation had the letter on both sides). They were
 true, and are replaced by the ones above, from a sound draw, on both trees.
 
-**Wider near tests** (419 files) on 02's tree: 5,576, 0 fail. **Not run yet:** the whole unit suite and a browser. **Stored grades:** as for 01.
+**Wider near tests** (419 files) on 02's tree: 5,576, 0 fail. **Whole unit suite,** on 03's tree, which holds this one: 25,640 tests, 25,638 pass, 0 fail, 2 skipped; tools 2,165, 0 fail. **Not run yet:** a browser. **Stored grades:** as for 01.
 
 ## 03
 
@@ -139,7 +139,7 @@ cases, the switch's table row, the ledger.
 - **Ledger** 0 in one step from `9c9f13f819e7`. **Lint** 0. **Near tests:** 98 on the trial, 0 fail.
 - **On the trial** only the ledger's records differ from the first cut; no code or test line does.
 
-**Not run yet:** the whole unit suite, a browser, and the wider near tests. **Stored grades:** as for 01.
+**Whole unit suite,** on this tree `d66d2ee672af`: 25,640 tests, 25,638 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165, 0 fail. **Not run yet:** a browser. **Stored grades:** as for 01.
 
 ## 04
 

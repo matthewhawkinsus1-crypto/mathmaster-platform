@@ -1,0 +1,917 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+index 583a5ec913..f27250575a 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+@@ -353,7 +353,7 @@
+ {"key":"587a102428ef7082","at":"+30816","box":"d","what":"mm_A2_7D_v2_quartic-repeated-root-multiplicity: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"597e5a8d18fbc77d","at":"+14985","box":"d","what":"mm_A2_4H_v2_number-line-exterior-inclusive: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"5986edd1e01f0ce2","at":"+26658","box":"d","what":"mm_A2_6K_v2_two-vertical-asymptotes-domain: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+-{"key":"5a2a7fce5a9afacc","at":"+16443","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
++{"key":"5a2a7fce5a9afacc","at":"+10428","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"5a2a7fce5a9afacc#2","at":"+16906","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"5a2a7fce5a9afacc#3","at":"+28424","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"5a2a7fce5a9afacc#4","at":"+36569","box":"d","what":"a fix from the content review. No grader changes."},
+@@ -594,6 +594,7 @@
+ {"key":"8a75205e62a80e62","at":"+19675,6","box":"d","what":"mm_A2_6B_v2_scaled-linear-radicand: a cube root written with the exponent 1/3 is right too."},
+ {"key":"8aa5772fcf3febf6","at":"+27626","box":"d","what":"mm_A2_6L_v2_fixed-distance-time-context: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"8af29af368d554b9","at":"+32372","box":"d","what":"mm_A2_7F_v2_product-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"8b6b0610a0b9af08","at":"+10449","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"8bb77c0580d65de5","at":"+30353,2","box":"d","what":"mm_A2_7D_v2_cubic-integer-roots-synthetic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"8bbbac5b99fee24e","at":"+31093,4","box":"d","what":"mm_A2_7D_v2_synthetic-sign-error-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"8d944cdfec308664","at":"+31210","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 3 are taken together, PR-3-WORDING-AND-EXPLANATIONS the last of them. No grader changes."},
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+index 23b3d565b0..0868897608 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+@@ -66,7 +66,7 @@
+ {"key":"587adb40490965d6","at":"+11493","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"58e0702547e94d25","at":"+10129","box":"d","what":"mm_gen_7_7_10B_at-least-ray: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"5a3e3f4dbcc71667","at":"+9280","box":"d","what":"mm_gen_7_7_9C_decomposition-choice: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+-{"key":"5c703ccca9c3c34d","at":"+11937","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
++{"key":"5c703ccca9c3c34d","at":"+5058","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"5dbda4277099af3a","at":"+11023","box":"d","what":"mm_gen_7_7_11A_solve-at-least: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"5e537cca93427d94","at":"+444","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"5e537cca93427d94#10","at":"+3417","box":"d","what":"mm_gen_7_7_5B_compare-circles: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -161,11 +161,13 @@
+ {"key":"85ad1b2a8ecd3fad","at":"+2333,3","box":"d","what":"mm_gen_7_7_4D_sales-tax-total: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"85ad1b2a8ecd3fad#2","at":"+13221,3","box":"d","what":"mm_gen_7_7_13A_pretax-price: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"8617883ade21b54b","at":"+12148","box":"d","what":"mm_gen_7_7_12A_shape-center-spread: a fix from the content review: explanations that match the question. No grader changes."},
+-{"key":"86915fb8c0064577","at":"+7190","box":"d","what":"a fix from the content review. No grader changes."},
+-{"key":"86915fb8c0064577#2","at":"+11159","box":"d","what":"a fix from the content review. No grader changes."},
+-{"key":"86915fb8c0064577#3","at":"+11247","box":"d","what":"a fix from the content review. No grader changes."},
+-{"key":"86915fb8c0064577#4","at":"+11407","box":"d","what":"a fix from the content review. No grader changes."},
+-{"key":"86915fb8c0064577#5","at":"+11480","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"86915fb8c0064577","at":"+585","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"86915fb8c0064577#2","at":"+5121","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"86915fb8c0064577#3","at":"+5184","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"86915fb8c0064577#4","at":"+5398","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"86915fb8c0064577#5","at":"+5521","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"86915fb8c0064577#6","at":"+6798","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"86915fb8c0064577#7","at":"+6919","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"86c7ef57aab59076","at":"+3217","box":"d","what":"mm_gen_7_7_5B_circumference-diameter-ratio: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"8751a5c92d896dda","at":"+9181","box":"d","what":"mm_gen_7_7_9C_semicircle-rectangle: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"87909f5b13c078af","at":"+7133","box":"d","what":"a fix from the content review. No grader changes."},
+@@ -235,6 +237,14 @@
+ {"key":"c8e843e3b5b19fa5","at":"+11420","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"c971034a52ce48c5","at":"+5550","box":"d","what":"mm_gen_7_7_6E_complement-check: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"c971034a52ce48c5#2","at":"+11362","box":"d","what":"mm_gen_7_7_11B_boundary-inclusive: a fix from the content review: explanations that match the question. No grader changes."},
++{"key":"cbcf1de6bb0f40ce","at":"+604","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"cbcf1de6bb0f40ce#2","at":"+5077","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"cbcf1de6bb0f40ce#3","at":"+5140","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"cbcf1de6bb0f40ce#4","at":"+5203","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"cbcf1de6bb0f40ce#5","at":"+5417","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"cbcf1de6bb0f40ce#6","at":"+5540","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"cbcf1de6bb0f40ce#7","at":"+6817","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
++{"key":"cbcf1de6bb0f40ce#8","at":"+6938","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"cc36b63e0e25d7d7","at":"+13786","box":"d","what":"mm_gen_7_7_13F_rebate-final: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"ccce814786a6a8f0","at":"+13292","box":"d","what":"mm_gen_7_7_13A_compare-tax-rates: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"cccff7327e36da07","at":"+9272","box":"d","what":"mm_gen_7_7_9C_decomposition-choice: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+index 1c657efe66..190cc0ece9 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+@@ -469,12 +469,13 @@
+ {"key":"e4f8d21439d21d75","at":"+14394","box":"d","what":"mm_gen_8_8_12A_reverse-years: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e61a442f05d4e575","at":"+4890","box":"d","what":"mm_gen_8_8_5D_predict-line: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e62dc39210a1e3a8","at":"+6003","box":"d","what":"mm_gen_8_8_5G_mapping-function: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
++{"key":"e6ea70c27bef507e","at":"+2789","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"e6f1f4e069e8c4fc","at":"+1033","box":"d","what":"mm_gen_8_8_2C_compare-magnitudes: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e7920620253be0ad","at":"+14339","box":"d","what":"mm_gen_8_8_12A_table-length-cost: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e82ecacf54236749","at":"+15873","box":"d","what":"mm_gen_8_8_12G_compare-programs: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e89a9ed3ae124531","at":"+15298","box":"d","what":"mm_gen_8_8_12D_compound-two-years: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e9584a149b88f729","at":"+2231","box":"d","what":"mm_gen_8_8_3B_compare-attributes: a fix from the content review: explanations that match the question. No grader changes."},
+-{"key":"ea0bfef99396e009","at":"+4057","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"ea0bfef99396e009","at":"+2770","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"ea0bfef99396e009#2","at":"+4446","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"ea0bfef99396e009#3","at":"+4515","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"ea0bfef99396e009#4","at":"+6045","box":"d","what":"a fix from the content review. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/answer-forms-the-boxes-that-were-missed.md b/docs/plans/switch-ledger/notes/answer-forms-the-boxes-that-were-missed.md
+new file mode 100644
+index 0000000000..9c58f78fb7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-forms-the-boxes-that-were-missed.md
+@@ -0,0 +1,10 @@
++# The fraction setting on the boxes that were missed
++
++**What changes.** Ten My Math Path boxes ask for a fraction in words and lacked the setting (`answerForm: "fraction"`) that holds a decimal back with a
++sentence, without using a try. They get it. The setting and its sentence are the owner's (Q52); this is content only, and each family's version moves.
++
++**Not applied, and what it needs.** The owner's yes to the change, and then a publish of the question bank, which is a yes of its own. An item issued
++before keeps what it was issued with.
++
++**Proof.** `tests/platform/answerFormRules.test.mjs`: every key of every such box is in its form, and no My Math Path box that asks for a fraction in
++words is without the setting.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index 44f9eaf393..21a529713e 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,15 +1,15 @@
+ [
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"1cd3eac6b8b047e5","at":"+20","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
++{"key":"3191a0dc7cb69139","at":"+13,2","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"6f61542d3bec367e","at":"+17","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"850648b4b5ff28e7","at":"+19,2","box":"c","what":"The question counts of the Path release, written by npm run release:path:build because the bank changed (Q29, Q363, set E). Only the administrator release panel reads them; publishing is a separate step."},
+ {"key":"880b2d37cc601531","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+-{"key":"aa6195330383fce7","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed: the regression questions of the launch list's 14 on the question mends (release id, content hash and build time only). No behaviour change beyond naming the new release; publishing it is a separate step."},
++{"key":"9f8384e210354c66","at":"+20","box":"a","what":"FRACTION-SETTING-WHERE-MISSED (Q52, waits for the owner's yes to this change): the box's fraction setting on ten My Math Path boxes that ask for a fraction; answerFormRules.test.mjs"},
+ {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+-{"key":"c5ba56631a4e602c","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed: the regression questions of the launch list's 14 on the question mends (release id, content hash and build time only). No behaviour change beyond naming the new release; publishing it is a separate step."},
+ {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"d409bcb7feae72f1","at":"+13,2","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"d6298d8fe809f7c8","at":"+13,2","box":"c","what":"The Path release identity, written by npm run release:path:build because the bank changed (Q29, Q363, set E). Publishing it is a separate step."},
+diff --git a/drafts/algebra2.json b/drafts/algebra2.json
+index beb51ee63f..a96052a52c 100644
+--- a/drafts/algebra2.json
++++ b/drafts/algebra2.json
+@@ -10421,7 +10421,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4C:v2-combined-symbolic-effects",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -10442,6 +10442,7 @@
+           "id": "horizontal-scale",
+           "label": "Horizontal scale factor $1/|b|$, as a fraction",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "1/{{b}}"
+         },
+         {
+diff --git a/drafts/fidelity-v2/algebra2/A2.4C.json b/drafts/fidelity-v2/algebra2/A2.4C.json
+index 73f882bc39..7c985f65fd 100644
+--- a/drafts/fidelity-v2/algebra2/A2.4C.json
++++ b/drafts/fidelity-v2/algebra2/A2.4C.json
+@@ -12,7 +12,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4C:v2-combined-symbolic-effects",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -33,6 +33,7 @@
+           "id": "horizontal-scale",
+           "label": "Horizontal scale factor $1/|b|$, as a fraction",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "1/{{b}}"
+         },
+         {
+diff --git a/drafts/grade7.json b/drafts/grade7.json
+index 5e0e24559e..aea4c65aae 100644
+--- a/drafts/grade7.json
++++ b/drafts/grade7.json
+@@ -582,7 +582,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.3A:gen-divide-fractions",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -601,6 +601,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{num}}/{{den}}"
+         }
+       ],
+@@ -5054,7 +5055,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6D:gen-spinner-favorable",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -5073,6 +5074,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{fav}}/{{total}}"
+         }
+       ],
+@@ -5116,7 +5118,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6D:gen-compound-independent",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5135,6 +5137,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "1/{{total}}"
+         }
+       ],
+@@ -5178,7 +5181,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6D:gen-die-greater",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5197,6 +5200,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{fav}}/{{s}}"
+         }
+       ],
+@@ -5391,7 +5395,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6E:gen-simple-complement",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -5410,6 +5414,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{comp}}/{{den}}"
+         }
+       ],
+@@ -5513,7 +5518,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6E:gen-missing-event",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5532,6 +5537,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{a}}/{{den}}"
+         }
+       ],
+@@ -6789,7 +6795,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6I:gen-coin-experimental",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -6808,6 +6814,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{h}}/{{t}}"
+         }
+       ],
+@@ -6909,7 +6916,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6I:gen-die-experimental",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -6928,6 +6935,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{s}}/{{t}}"
+         }
+       ],
+diff --git a/drafts/grade8.json b/drafts/grade8.json
+index 616b4e43eb..d1c34ebb54 100644
+--- a/drafts/grade8.json
++++ b/drafts/grade8.json
+@@ -2763,7 +2763,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.4A:gen-ramp-context",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -2782,6 +2782,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{num}}/{{run}}"
+         }
+       ],
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 92b0b2b91a..ba9f78b8ea 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-eb4e6c92e8d0a58f",
+-  "contentHash": "eb4e6c92e8d0a58f0f1ec0fe960c6e824776f1e582b5c0ed1885c3f75b41b9f1",
++  "releaseId": "course-path-v2-ea0bcc9454a6cd33",
++  "contentHash": "ea0bcc9454a6cd33d3a3bd545d68457d0ca8e9518ce647d6329bd707a940683c",
+   "questionCount": 1178,
+   "courses": [
+     "grade6",
+@@ -30,14 +30,14 @@
+     {
+       "courseId": "grade7",
+       "file": "grade7_pathQuestionBank_seed.json",
+-      "sha256": "0d81783fb3066274467ceb626581a84c0e1255d1e918d29a890056aac86f3ef4",
+-      "bytes": 446092
++      "sha256": "61a9cc55639792e3c8782f4bb630ba7b6a277aa12d2aad51c2446b1b81a7b051",
++      "bytes": 446380
+     },
+     {
+       "courseId": "grade8",
+       "file": "grade8_pathQuestionBank_seed.json",
+-      "sha256": "15f002117c1bb13464a234047633fbdfb57760e5b4ef04248cb83909381fd6ba",
+-      "bytes": 510902
++      "sha256": "29171f67a5856a56cd7c56948c553ffe2709297e57387cd24794e9e67aa64a6d",
++      "bytes": 510938
+     },
+     {
+       "courseId": "algebra1",
+@@ -48,8 +48,8 @@
+     {
+       "courseId": "algebra2",
+       "file": "algebra2_pathQuestionBank_seed.json",
+-      "sha256": "b572af52ef64af67f1beb08915a2acac2c5e8c3aca0217835286d52340a898fc",
+-      "bytes": 1190450
++      "sha256": "c82993c7ceab4b4605fd6dcc9b700041ac23a67055d8c95500c232a67643da6c",
++      "bytes": 1190486
+     }
+   ],
+   "documents": [
+@@ -512,7 +512,7 @@
+       "id": "mm_A2_4C_v2_combined-symbolic-effects",
+       "familyId": "mathmaster:A2.4C:v2-combined-symbolic-effects",
+       "courseId": "algebra2",
+-      "contentHash": "6c967b147075423e70771e380b1485579af448e4a2ea09066d4418cd2e5af66d",
++      "contentHash": "6a633697ef70655d20233f3fc53c6cf912403ba7603fc1e46eaa210ae4af1e2e",
+       "samples": 12
+     },
+     {
+@@ -5643,7 +5643,7 @@
+       "id": "mm_gen_7_7_3A_divide-fractions",
+       "familyId": "mathmaster:7.3A:gen-divide-fractions",
+       "courseId": "grade7",
+-      "contentHash": "9707a864a82d432774263743bf9d879c7782a188f1b03765c92aa6da53a508ce",
++      "contentHash": "729349819092e4e04ff817dbbc06f84ff868c059074f53bbb125911c832d0352",
+       "samples": 12
+     },
+     {
+@@ -6147,14 +6147,14 @@
+       "id": "mm_gen_7_7_6D_compound-independent",
+       "familyId": "mathmaster:7.6D:gen-compound-independent",
+       "courseId": "grade7",
+-      "contentHash": "f6d3426c43e65431001e966c15dbcfcdb178e6d37a9ffcae6924d3d7f85bb035",
++      "contentHash": "9f422a319308891f2b216b3015144e57712d3feb140b729cdf2bc55450bdf0b7",
+       "samples": 12
+     },
+     {
+       "id": "mm_gen_7_7_6D_die-greater",
+       "familyId": "mathmaster:7.6D:gen-die-greater",
+       "courseId": "grade7",
+-      "contentHash": "31a47f1e76b572eeac962e6b67c32ce151c8eadb7a376c400a3fe9647941edaf",
++      "contentHash": "b9c33e2883dc7bb35b472db358a9304fb0f6047e21804aa4215f4f512c3c4e6b",
+       "samples": 12
+     },
+     {
+@@ -6168,7 +6168,7 @@
+       "id": "mm_gen_7_7_6D_spinner-favorable",
+       "familyId": "mathmaster:7.6D:gen-spinner-favorable",
+       "courseId": "grade7",
+-      "contentHash": "1c0b4b2fe9f8b8e0df250c71609f2627eb3ff72c98615aec6adbcc1399fb2e4f",
++      "contentHash": "acddcd4ad3ea29955d65036280d8407993a4ba6d45b5f7dcf57362e6118b42c4",
+       "samples": 12
+     },
+     {
+@@ -6196,7 +6196,7 @@
+       "id": "mm_gen_7_7_6E_missing-event",
+       "familyId": "mathmaster:7.6E:gen-missing-event",
+       "courseId": "grade7",
+-      "contentHash": "b09b8dc55b4ee2ba09b557f4cdfc20f32cd9fefdaead68f5d3a91c926765fc18",
++      "contentHash": "d965ca84ffd792be1069ba518d1fc1be7e88899901725c30eb24bf73618a1271",
+       "samples": 12
+     },
+     {
+@@ -6210,7 +6210,7 @@
+       "id": "mm_gen_7_7_6E_simple-complement",
+       "familyId": "mathmaster:7.6E:gen-simple-complement",
+       "courseId": "grade7",
+-      "contentHash": "6b9eeb3266e591fffe8ff3293b64b678265c1229f3e6a7f8f18a542f1659c067",
++      "contentHash": "ce929a7f0e8b5d7f3ec0ef3ac2bd8159c34297253d27389a424ce4c7e7c0a9a4",
+       "samples": 12
+     },
+     {
+@@ -6329,7 +6329,7 @@
+       "id": "mm_gen_7_7_6I_coin-experimental",
+       "familyId": "mathmaster:7.6I:gen-coin-experimental",
+       "courseId": "grade7",
+-      "contentHash": "a122b4593174fae162aa6f293a0be59d7469e6a5415172c79d9093987c816b73",
++      "contentHash": "e2d57e922f886b98c18f29b3b7b940d5be587497703daa84b76149893652be84",
+       "samples": 12
+     },
+     {
+@@ -6343,7 +6343,7 @@
+       "id": "mm_gen_7_7_6I_die-experimental",
+       "familyId": "mathmaster:7.6I:gen-die-experimental",
+       "courseId": "grade7",
+-      "contentHash": "c586203e16e2edf49712a7191490383028cb7b8e6889e98264f76dbc42bd2ff0",
++      "contentHash": "37b6e616c735848c457604f39736137f7007e3380e8d90ab2a61a6267ee147ce",
+       "samples": 12
+     },
+     {
+@@ -7372,7 +7372,7 @@
+       "id": "mm_gen_8_8_4A_ramp-context",
+       "familyId": "mathmaster:8.4A:gen-ramp-context",
+       "courseId": "grade8",
+-      "contentHash": "b2077f702f29b6797174f5aa34646eada25b206ec305ca4293a51536d6c4ea9f",
++      "contentHash": "0be859f4c131fb7d932d8bf5952bdae30f6f621f8ac3776852610bee450976ac",
+       "samples": 12
+     },
+     {
+@@ -8301,10 +8301,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-30T17:38:05.157Z",
++    "builtAt": "2026-12-30T21:15:57.109Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "eaf8497a023b1f708c50d1ba58ebf4e1e26b5e94",
++    "gitCommit": "40e00de1fd88b71b8a7a0c5a0cf8ab9c93bb4485",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 2641
++    "certificationMs": 4442
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index a0569db512..d29d49f512 100644
+--- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -10425,7 +10425,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4C:v2-combined-symbolic-effects",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -10446,6 +10446,7 @@
+           "id": "horizontal-scale",
+           "label": "Horizontal scale factor $1/|b|$, as a fraction",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "1/{{b}}"
+         },
+         {
+diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index 336e6d07c7..45c58cd208 100644
+--- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -582,7 +582,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.3A:gen-divide-fractions",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -601,6 +601,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{num}}/{{den}}"
+         }
+       ],
+@@ -5054,7 +5055,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6D:gen-spinner-favorable",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -5073,6 +5074,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{fav}}/{{total}}"
+         }
+       ],
+@@ -5116,7 +5118,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6D:gen-compound-independent",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5135,6 +5137,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "1/{{total}}"
+         }
+       ],
+@@ -5178,7 +5181,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6D:gen-die-greater",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5197,6 +5200,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{fav}}/{{s}}"
+         }
+       ],
+@@ -5391,7 +5395,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6E:gen-simple-complement",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -5410,6 +5414,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{comp}}/{{den}}"
+         }
+       ],
+@@ -5513,7 +5518,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6E:gen-missing-event",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5532,6 +5537,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{a}}/{{den}}"
+         }
+       ],
+@@ -6789,7 +6795,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6I:gen-coin-experimental",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -6808,6 +6814,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{h}}/{{t}}"
+         }
+       ],
+@@ -6909,7 +6916,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6I:gen-die-experimental",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -6928,6 +6935,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{s}}/{{t}}"
+         }
+       ],
+diff --git a/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json
+index 89d31ac8b7..59f2345c89 100644
+--- a/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json
+@@ -2767,7 +2767,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.4A:gen-ramp-context",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -2786,6 +2786,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{num}}/{{run}}"
+         }
+       ],
+diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index a0569db512..d29d49f512 100644
+--- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -10425,7 +10425,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4C:v2-combined-symbolic-effects",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -10446,6 +10446,7 @@
+           "id": "horizontal-scale",
+           "label": "Horizontal scale factor $1/|b|$, as a fraction",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "1/{{b}}"
+         },
+         {
+diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index 336e6d07c7..45c58cd208 100644
+--- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -582,7 +582,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.3A:gen-divide-fractions",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -601,6 +601,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{num}}/{{den}}"
+         }
+       ],
+@@ -5054,7 +5055,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6D:gen-spinner-favorable",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -5073,6 +5074,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{fav}}/{{total}}"
+         }
+       ],
+@@ -5116,7 +5118,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6D:gen-compound-independent",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5135,6 +5137,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "1/{{total}}"
+         }
+       ],
+@@ -5178,7 +5181,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6D:gen-die-greater",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5197,6 +5200,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{fav}}/{{s}}"
+         }
+       ],
+@@ -5391,7 +5395,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6E:gen-simple-complement",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -5410,6 +5414,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{comp}}/{{den}}"
+         }
+       ],
+@@ -5513,7 +5518,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6E:gen-missing-event",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5532,6 +5537,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{a}}/{{den}}"
+         }
+       ],
+@@ -6789,7 +6795,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6I:gen-coin-experimental",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -6808,6 +6814,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{h}}/{{t}}"
+         }
+       ],
+@@ -6909,7 +6916,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.6I:gen-die-experimental",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -6928,6 +6935,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{s}}/{{t}}"
+         }
+       ],
+diff --git a/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json
+index 89d31ac8b7..59f2345c89 100644
+--- a/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json
+@@ -2767,7 +2767,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.4A:gen-ramp-context",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -2786,6 +2786,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "number",
++          "answerForm": "fraction",
+           "expected": "{{num}}/{{run}}"
+         }
+       ],
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 830a0469ab..e8b4a01a25 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-eb4e6c92e8d0a58f",
+-  contentHash: "eb4e6c92e8d0a58f0f1ec0fe960c6e824776f1e582b5c0ed1885c3f75b41b9f1",
++  releaseId: "course-path-v2-ea0bcc9454a6cd33",
++  contentHash: "ea0bcc9454a6cd33d3a3bd545d68457d0ca8e9518ce647d6329bd707a940683c",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1178,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":241,"grade7":218,"grade8":234,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-30T17:38:05.157Z",
++  builtAt: "2026-12-30T21:15:57.109Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/answerFormKeyCheck.test.mjs b/tests/platform/answerFormKeyCheck.test.mjs
+index 6ea9e58071..8a41f98399 100644
+--- a/tests/platform/answerFormKeyCheck.test.mjs
++++ b/tests/platform/answerFormKeyCheck.test.mjs
+@@ -109,10 +109,10 @@ const outOfForm = (question) => {
+ test('condition (c): over every key a guarded screen can send, the screen\'s check and the server\'s give 0 differences', () => {
+   const lessons = lessonQuestions();
+   const seats = seedSeats();
+-  // The boxes the pair lists: 6 + 11 lesson boxes on their seats, 9 Path bank boxes on theirs.
++  // The boxes the pair lists: 6 + 11 lesson boxes on their seats, 19 Path bank boxes on theirs.
+   assert.ok(lessons.length >= 17, `${lessons.length} lesson questions drawn`);
+-  assert.equal(seedItems().length, 9, 'the Path bank has 9 questions with a box that asks for a form');
+-  assert.equal(seats.length, 9 * 8, 'each drawn on the issue plan\'s 8 seats');
++  assert.equal(seedItems().length, 19, 'the Path bank has 19 questions with a box that asks for a form');
++  assert.equal(seats.length, 19 * 8, 'each drawn on the issue plan\'s 8 seats');
+   const differences = [];
+   let keysCompared = 0;
+   let refusedBoth = 0;
+diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
+index a2c8c0967a..ad0e77e07c 100644
+--- a/tests/platform/answerFormRules.test.mjs
++++ b/tests/platform/answerFormRules.test.mjs
+@@ -368,7 +368,7 @@ test('every key of every box that asks for a form is written in it: the lessons'
+ 
+ test('every key of every box that asks for a form is written in it: the Path bank', async () => {
+   const counts = {};
+-  for (const file of ['../../drafts/grade6.json', '../../drafts/algebra2.json']) {
++  for (const file of ['../../drafts/grade6.json', '../../drafts/grade7.json', '../../drafts/grade8.json', '../../drafts/algebra2.json']) {
+     const { documents } = JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
+     for (const document of Array.isArray(documents) ? documents : Object.values(documents)) {
+       if (!(document.responseFields || []).some((field) => rules.answerFormRuleOf(field))) continue;
+@@ -383,7 +383,22 @@ test('every key of every box that asks for a form is written in it: the Path ban
+       }
+     }
+   }
+-  assert.deepEqual(counts, { complexStandardForm: 5, fraction: 4 });
++  assert.deepEqual(counts, { complexStandardForm: 5, fraction: 13 });
++});
++
++test('My Math Path: where the words ask for a fraction, the box asks for one', () => {
++  const missing = [];
++  for (const name of ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2', 'digitalSAT', 'act', 'asvab', 'tsia2']) {
++    const { documents } = JSON.parse(fs.readFileSync(new URL(`../../functions/seeds/pathQuestionBank/${name}_pathQuestionBank_seed.json`, import.meta.url), 'utf8'));
++    for (const document of documents) {
++      const fields = document.responseFields || [];
++      for (const field of fields) {
++        const words = `${field.label || ''} ${fields.length === 1 ? document.prompt : ''}`;
++        if (field.inputProfile === 'number' && /as a fraction/i.test(words) && /^[^/]+\/[^/]+$/.test(String(field.expected)) && !field.answerForm) missing.push(`${document.id} ${field.id}`);
++      }
++    }
++  }
++  assert.deepEqual(missing, []);
+ });
+ 
+ test('with the Path shape guard (Q53) too: an equals sign is held by its own sentence first, then the form', () => {
