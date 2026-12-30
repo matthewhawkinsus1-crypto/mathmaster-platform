@@ -1,0 +1,60 @@
+# Audit, track 11: first load, four owner-gated patches (30 December 2026)
+
+Asked for by the lanes lead, as audit three could not be started. The lane: `claude/track-lightweight` at `40deab4af`, `slice-patches/track-11-first-load/`.
+Base: `3c48a26ae7e4` with its trial 02 to 61, tree `c6e8e9b791d1`, rebuilt. NOT APPLIED; each waits for the owner's yes by number.
+
+| Patch | sha256 | Tree, rebuilt and equal | Verdict |
+| --- | --- | --- | --- |
+| T11-5, the answer-keeping code comes with the question | `1d78db5434d2` | `bdb8bceded33` | TAKE once the whole suite has ended green. Correct its time figure (1) |
+| T11-1, math comes when a teacher asks | `8441bbf00ff3` | `0c1d5df943a9` | the same; tell the owner (2) |
+| T11-2, authoring code comes with its screens | `d89cbb1c6a32` | `3502c11ead17` | the same; tell the owner (2) |
+| The offline message | `a64bf31a8320` | `4b5ff7d88ae1` | TAKE once the whole suite has ended green |
+
+The four together: `864d075f9d03`, equal.
+
+## T11-5: can what a student types be lost? No case found
+
+- **By reading.** App calls these functions from one place, `handleResponseCheckpoint`; only the question screen calls that; and that screen imports the
+  code itself, so the browser has run it before the screen can draw. Submit's own part stays with Home.
+- **In the built app, on the sealed rig, at 1366 and 390, the line cut the moment a box shows:** the lane's driver (slow line, from a link, over a restored
+  draft, offline) passes all 20 checks. My own cases pass too, and the same on the base: a second tab on the same question, the first tab taken up
+  again, and the page left at once, before the 1.2 seconds an answer waits.
+- **These checks can fail:** with the code not handed over, all four of my checks at 390 go red.
+- **The five changed tests: none is loosened.** Each held "the code is on Home" for the sake of "it is there before a student answers". They now hold
+  that for the question screen. The list of graders kept off Home is untouched, one test now also refuses the marking list at startup, and the one
+  exception in the pair-key test is held by a new check on every file that brings that list.
+
+## Measures, repeated
+
+| | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| `measure.mjs`, base | 133,820 | 629,041 | 758,579 |
+| T11-5 | 515 less | 24,507 less | 22,985 less |
+| T11-1 | 0 | 0 | **55 more** |
+| T11-2 | 0 | **12 more** | **145 more** |
+| Offline message | 0 | 1 more | 1 more |
+| All four | 515 less | 24,499 less | 22,779 less |
+| Really fetched in 30 s, base (real app, HTTP/2, empty cache, one load each) | not measured | 2,367,336 | 2,369,563 |
+| T11-5 | | 2,205 more | 2,706 more |
+| T11-1 | | the same | 228,188 less |
+| T11-2 | | the same | 1,037,649 less |
+| All four | | 2,322 more | 1,281,397 less |
+
+- **The few bytes more are real**, not noise: they are the lines that ask for the code later. They are on the first load for good. With T11-5 the total is
+  far below the base; T11-1 or T11-2 ALONE is an addition, so it needs the owner's yes as one. The repository's own budget check passes on each.
+- **Home drawn, 1.6 Mbit/s, processor slowed four times, 11 loads each taking turns, median:** student 5.87 to 5.61 s (5.59 to 6.17, against 5.37 to 5.72);
+  teacher 8.53 to 8.28 s (8.23 to 8.89, against 8.09 to 8.50).
+
+## For the lane and the owner
+
+1. T11-5: say "about a quarter of a second sooner". The lane's 0.34 s for a student, with no overlap, is 0.26 s here, and my loads overlap.
+2. T11-1 and T11-2, by reading: today this code is fetched early, so it is still there if a new version is released during a teacher's visit. With these
+   patches, a teacher whose page is older than the release meets "MathMaster was just updated" on first opening Assignments, or a Spotlight, and must
+   load again. The README does not say so. It belongs beside the wait it does name: up to 4.6 s on a slow line, the first time Assignments opens.
+
+## Also run, and not run
+
+- My breaks: 16 of 16 red over the four. The lane's drivers for T11-1 and T11-2 pass. The offline message, driven by me: it says to check the connection, the
+  button pressed offline loses nothing, and back online the question opens. The base fails the same check.
+- **Running:** the whole unit suite on the four together. **Not run:** the suite on each patch alone; the waits in T11-1's and T11-2's tables; NEW_STUDENT_VIEW on;
+  10 Mbit/s; CI's browser jobs. Lint 0 and ledger 0 (from `9c9f13f819e7`) on each and on the four.
