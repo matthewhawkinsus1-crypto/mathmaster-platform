@@ -142,6 +142,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:58 UTC, 30 December 2026: track 1b, one browser job RED, and by its log it is the lane's own
+
+- Lane 1b's 27 browser jobs on `cd27235803d7`: 24 pass, two still to finish, ONE RED: work-view-browser-matrix/work-view-matrix fails at "Certify IndexedDB reload recovery" (the page load is aborted). The later steps of that job were skipped and have no result.
+- The lane's likely cause, from that job's own log, not yet proved: a made-up-school page file imports a name that only the teacher harness's build knows; in this job's build the opening scan fails, a dependency is bundled late and the page reloads while it opens. Test tooling only; by the lane's reading nothing in the shipped app reads it. It has been in the lane's line since the school came to this base, so it is in the joined line from lane 1b's first patches on, and audit two's TAKE did not have this result.
+- The lane is proving it with and without the import, then a small patch in its own files and the whole job re-run. So track 1's end `8a9d7f814ae1` will move once more, and the suite now running on it will need running again. Track 1 is NOT READY.
+
 ## 01:54 UTC, 30 December 2026: track 1, 16 on the line and green; 17 placed, waiting for audit two
 
 - Lane 1a: 16 (lane 1c's `a4b43298af73`, audit TAKE) is on the line, end `662a749522501e3a3ed89bbbe9cc8fb4a595252b`. Ledger 0; the built app byte for byte as after 15, so no first load moves; lane 1c's check 117 of 117; the teacher guide's walk 60 of 60.
