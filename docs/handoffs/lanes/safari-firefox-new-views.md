@@ -4,6 +4,10 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 21:35 UTC: every patch has the audit's TAKE
+
+1 to 11. **4, 5, 6, 10 and 11 only after the owner's yes; none given yet.** 8 is READY (board row 105). The others wait for the long runs: the whole unit suite on 1 to 7 is running, then `tests/tools`, CI's other 85 browser jobs, the emulator suites. Current sums are in `SHA256SUMS`: 9 is `1f8e71f78382`, 10 is `5da67d3a7b27`.
+
 ## 2026-12-30, 21:13 UTC: 8 has the audit's TAKE; 9, 10 and 11 work in both browsers
 
 - **8** (test only): TAKE on main. CI's whole student job with it: PASS on main (780 s) and on the integrator's end `d2941fbe7e47` (762 s), 0 calls to the live project on either, 3 before.
