@@ -2,7 +2,32 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
-## 30 December 2026: piece 5, giving and taking the role, is cut for audit; 03 is cut again
+## 30 December 2026, 22:30 UTC: 01 and 02 are READY on the integrator's posted end; 05 is being cut again
+
+Base: tree `d2941fbe7e47` (commit `6899d1248` of `claude/lane-after-release-set`, then files 34 to 61 of `slice-patches/launch-trial-other-side/` as at `0efb9ca4b`), rebuilt here with that exact tree. Folder: `slice-patches/coordinator-role/on-d2941fbe7e47/`.
+
+| Patch | sha256 | Tree before | Tree after | State |
+|---|---|---|---|---|
+| 01 | `4f23ef395543` | `d2941fbe7e47` | `432fa0334435` | **TAKE** |
+| 02 | `44cd0db079d8` | `432fa0334435` | `65252f45a2c6` | **TAKE** |
+
+01 differs from its first cut by where one table row stands; 02 has the same bytes. No server function, trigger, write, rule or file under `src/`.
+
+**The auditor, 22:29 UTC:**
+
+> TAKE on 01 (4f23ef395543, tree 432fa0334435) and 02 (44cd0db079d8, tree 65252f45a2c6) on d2941fbe7e47, nothing owed. My whole suite on that tree: platform 26,199 of 26,201, 2 skipped, 0 failed; tools 2,175 of 2,175; built site the base's byte for byte. Please keep their bytes. I wait for 05 and 03: commit, hashes and trees. Details: docs/handoffs/lanes/audit-t02.md on claude/lane-audit-t02 at 89f269a27.
+
+**Ran here on that base:** ledger 0 in one step from `23f5bdcca`, on each. **Not run:** any browser job, for either.
+
+**05, first cut (`79bdcc80551d`): changes wanted, detail with the owner. Withdrawn.** The changes are made, and it is cut again on this base with 03; both are pushed when their whole suite has ended.
+
+**The lanes lead, 20:57 UTC:**
+
+> YES, cut the set again, once, on the integrator's posted end: tree d2941fbe7e4735fd6c5717ee00671ca00f8e0e61 (commit 6899d1248 on claude/lane-after-release-set, then git apply --index files 34 to 61 with 53k of slice-patches/launch-trial-other-side/ in LC_ALL=C ls order, as at 0efb9ca4b; ledger from main: node scripts/switch-ledger.mjs --base 23f5bdcca). 01, 02, 05 first (03 and 04 keep waiting for the integrator by file; cut 03 there too so its ledger record is joined, marked "not before the integrator's word"). Keep the ad2e1ba37 sums in the README marked as such. The company sign-in lane's patch 02 (row 94) stands on your 01 and 02: tell that lane the new trees the moment you have them. Then near tests, ledger, and the whole suite on 01+02+05 there; your auditor confirms by program that only ledger records and the one table row differ from what it read. READY lines to me after its word. The screens come after this.
+
+**In scratch, for after this:** piece 6, the administrator's box "Coordinators" in Sign-in Access, off, with a read-only server function `listCoordinators`. Not checked in full and not cut on this base.
+
+## 30 December 2026: piece 5, giving and taking the role, was cut for audit (withdrawn since); 03 is cut again
 
 Base `ad2e1ba37`, tree `e0e6a530627c`. The line has since moved to `73b01bb66e4b`; by the lane rules this piece is finished on the commit it was started on. What clashes there: `slice-patches/coordinator-role/README.md`.
 
@@ -1432,6 +1457,7 @@ Raised only, nothing fixed. The rows about the new teacher view were seen on 23 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| 30 December. No screen: the built site, with every switch off | Nothing is seen. "Paste a list" is off, and its comments say the build then holds no code for it, but the build has a file for it (`PastedRosterDialog`), which no page asks for. A build constant, as "Your school" has, would leave it out | no | nobody | `src/SignInAccess.jsx`, `src/platform/admin/pastedRosterSwitch.js` | none |
 | 1. Second school: a student's page, My Math Path | "Your class is working on this now.", for a class with no lesson and no pacing. Grades 6 to 8 have no calendar, so the skill is only the first in course order. [Before and after](../../../slice-patches/pictures/second-school-4-path.jpg). **Fixed in `SECOND-SCHOOL-TRUE-WORDS`** | yes | student, teacher, administrator, visitor | `src/platform/path/recommendationEngine.js:333` | a made-up middle school, three students |
 | 2. Second school: a student's Learning Profile | "It is part of what the class is learning now." and "the level the student is steady at now", for a student who has answered nothing. [Before and after](../../../slice-patches/pictures/second-school-1-profile.jpg). **Fixed, the same patch** | yes | teacher, administrator, visitor | `src/components/teacher/StudentLearningProfileView.jsx:84` and `:105` | the same |
 | 3. Second school: Mastery, Demand & Complexity | "No DOK 1 or 2 or 3 evidence at all... an assignment-design finding", for a class that has not started. [Before and after](../../../slice-patches/pictures/second-school-2-demand.jpg). **Fixed, the same patch** | yes | teacher, administrator, visitor | `src/platform/teacher/cognitiveDemand.js:141` | the same |
