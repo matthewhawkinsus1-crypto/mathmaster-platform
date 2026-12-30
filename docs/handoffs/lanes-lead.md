@@ -160,6 +160,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:42 UTC: track 6: the rules-only file tightened as ordered; B and D1 cut again; these replace the 16:3x sums
+
+`claude/lane-t06-district-calendar` at `babdf4f1d76a`, `slice-patches/t06-district-calendar/` (full hashes there). NONE READY.
+
+| Piece | Sum now | Replaces |
+| --- | --- | --- |
+| A | `3c295d7604f4` (over the trial `6a3a452ae957`) | unchanged |
+| B | `eec435bd15ad` | `dda44f386490` |
+| D1 | `a28bc6ac5bef` (over the trial `310aae63966e`) | `2340a7bacf1d`, `cc845664fde2` |
+| D2 | `3920ba8cce09` | same file; its trees move; waits for the word on `functions/accountsFunctions.js` |
+| Rules-only, NOT APPLIED | `9ed8b7987d81`, tree `e0e6a530627c` to `df1660c8d761` | `7495942455bb` |
+| Workflow | `6f1a8a1fdb0d` | unchanged |
+
+- The rule now asks for the district label AND a student role, a teacher role or the district administrator's label, by the same tests the rules already use for roles; an account with no role reads nothing. Its test 12 of 12, breaks 9 of 9 red. The whole rules suite and the unit tests that read the rules are running again on this cut.
+- The lane checked, by reading the code and not by looking at any live account, that every kind of student and teacher sign-in is given a role. **For the integrator:** before this rule is ever deployed, a read-only count on the owner's terminal of current accounts that would be refused would settle it (it could ride with track 18's read-only counts).
+- Who saved a calendar is now kept in the audit log alone, not in the document a browser reads; that is why B and D1 changed.
+- On these trees: emulator suite 15 of 15; site byte for byte the base's after D2 and the trial's after all; lint 0; ledger 0. OWN_CALENDAR's row is in A and the switch test is green. The whole unit suite is running on the tree just before this one (since then only the store, its emulator test and one ledger record changed); it is owed on the final tree.
+
 ## 30 December 2026, 16:41 UTC: THE SESSION LIMIT: nine auditors and lanes cannot be started; audits given to auditors that are running
 
 The service starts no further session on this account while about twenty are at work. Not running now, each with its message stored: audit one (track 17, track 3's three joined files), audit two, audit three (track 11), the auditors of tracks 5, 7, 8, 18 and of Algebra I hints, row 30's lane; and the new lanes 8B, 8C, 13b, 13c, 13d.
