@@ -295,6 +295,41 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Content fixes, the last cut (`claude/lane-content-fixes` at `d017e7e37a05`): TAKE both
+
+On `694dccb80`, the tip of `claude/lane-after-release-set`. All six sha256s and trees are as stated. The two to land, in order:
+
+| Set | sha256 | Tree | Release id |
+|---|---|---|---|
+| `PR-10-11-12-TOGETHER` | `9e2eca4b9a61` | `a4706dc73366` | `course-path-v2-91ce4df9ffbeedcd` |
+| `HINTS-GRADES-6-TO-8-AFTER-PR-10-11-12` | `0514c70c58a1` | `6d2c82de155a` | `course-path-v2-0d41894362598de1` |
+
+`HINTS-GRADES-6-TO-8`, the same hints without the first set (`c9c482e06601`, tree `3a952e3d38e9`), is good too: its ledger and release check pass. Its other tests I ran only in the pair.
+
+**It is what I read.** I compared the question banks, field by field, with the cut of my first reading.
+- **Algebra:** 38 new versions, all off. One field differs from what I read: the A.11B hint, reworded as asked.
+- **Grades 6 to 8:** 649 questions change, and only in the hint and a version number one higher. Of the 649 hints, 15 differ from what I read, and they are the 15 reworded ones I have read since. Every fault I listed in the first reading is mended.
+- `7.11B candidate-table` goes from 4 to 5, because the question itself was mended on the base. Its hint, "Put each value in place of x, one at a time. Which one makes both sides match?", fits the mended question.
+- Both copies of each bank are the same.
+
+**The changed test loosens nothing.** `pathRegressionUsesEveryPoint` leaves out one version, by name, and fails if any other leaves the regression tool, or if the named one comes back to it. I planted five faults: another version leaving the tool, the first version leaving it, the named one put back, the slope tolerance at its old 0.2, and the three tolerances gone. All five went red.
+
+**The three tolerances do not reach the version fitted by hand.** I marked all 96 possible questions of it, 16 answers each, through the server's own marking. No mark was wrong: a slope 0.01 or 0.02 off, an intercept 0.04 off, an estimate 0.1 off and each wrong pair of points are refused, and the right forms are taken. One to know: the line without `y =`, such as `3x+2`, is refused. The question asks for "the form y = mx + b".
+
+| Check | Result |
+|---|---|
+| Live Algebra questions before and after both sets, 30 draws each of 485 families | 14,550 draws, none different but for the hidden record fields; no switched-off version drawn |
+| Switch ledger: files 1, 2 and 3 each on the one before; each set, and both together, from the base | 0, all six |
+| Release check on four trees | passes |
+| Lint, whole tree | exit 0 |
+| First load, both sets | sign-in 130.7 KB, teacher Home 740.6 KB, as the base; student Home 614.1 KB, was 614.2 |
+| 257 test files, on the tree with both: those that change, those that read the question banks, and those that pin a fingerprint | 2,925 tests, all pass |
+| Tests taken away | none |
+
+**Not run:** the whole suite (the lane's, running), a browser, the emulator. The new recorded result in `answerFormKeyServerUnchanged` I read but did not make again: two fingerprints change, both for grade 6 questions with a new hint.
+
+**For the owner:** nothing of the first set reaches a student, because every new version is off. The hints reach students when the question bank is next published, and that yes has not been asked for.
+
 ### The import mended (new courses lane, `eddac9b337`): TAKE, both sets and the join
 
 On `c24eba13a3`. The new files' sha256s and every tree are as stated: `unfinished-answer` 1 to 13 `d2caee385929`, the join `bf1405700a61`. `new-courses` is the same 30 files.
