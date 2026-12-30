@@ -1,6 +1,6 @@
 # R7, the districts are read from their own records: the prompt for the owner's terminal
 
-**It is not ready to paste.** Only the commit to release and its pull request's number are still missing. The integrator fills them in once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**It is not ready to paste.** Only the commit to release is still missing. The integrator fills it in once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
 **This page is not a yes.** It releases R7, the switch `knownDistrictsFromRecords`, on its own typed yes. It writes no record. Not run by anybody yet.
 
@@ -20,8 +20,8 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 |---|---|
 | Live before it | `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`: R5 |
 | The commit to release | `<R7_COMMIT>` |
-| Its tree | starts `664faf19442b`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in order | `1035` (the four question mends) and `<R7_PULL_REQUEST>` (R7) |
+| Its tree | starts `c367b14effcb`. **Another tree means `main` holds something else: this page is measured again first** |
+| Pull requests, in order | `1035` (the four question mends) and `1036` (R7) |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/oneKnownDistrict.js`, `districtRequest.js`, `districtRecords.js` (a comment); and from the question mends `asvab_`, `grade6_` and `grade7_pathQuestionBank_seed.json` in `functions/seeds/pathQuestionBank/`, and `functions-path-admin/release/coursePathReleaseV2.manifest.json` |
 | Website, rules, index | one file of the website changes, `src/platform/path/pathReleaseManifest.generated.js`: the name of the course questions' release, of the same length as before. No rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
@@ -29,7 +29,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 
 Measured on 28 December on the last-three-switches lane's commit `e9cc70b5e780`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
 
-Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. **Tried again on 30 December on the files as they will be merged, 1035 and R7 on R5 (tree `664faf19442b`):** the same answers, also with the district ended; 287 definitions identical, and the changed files are those of the table. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. **Tried again on 30 December on the files as they will be merged, 1035 and R7 on R5:** the same answers, also with the district ended; 287 definitions identical, and the changed files are those of the table. The merged tree differs from the one tried in four files of notes under `docs/plans/switch-ledger/`, nothing else. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -89,7 +89,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r7/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `664faf19442b`; the log shows exactly two, `1035` and then `<R7_PULL_REQUEST>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `c367b14effcb`; the log shows exactly two, `1035` and then `1036`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
