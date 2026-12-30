@@ -2,6 +2,24 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## Patch 14: the space after the status heading (30 December)
+
+**Screen audit, patch 13: take.** One note for polish: where verdicts are withheld the box says the plane's name twice ("Plane B is chosen. Plane B: y + z = 0."). Left; it is in the table below.
+
+**The accessibility lane listened again, with patch 13 applied** (Orca 46.1, Chromium, six pages, reading the log of what was sent to the voice; not by ear, and not ChromeVox, NVDA, JAWS or VoiceOver):
+- Read down the page, every sentence of the status box is now said, on all six pages. Cured.
+- Where verdicts are withheld the chosen plane is said first, as meant, and nothing told how the student's planes meet.
+- Not cured: the heading still ran into the sentence when the box was announced ("How the planes meet.A and B"). The space was inside the bold heading, at its end, and was dropped there.
+
+`PLANE-SPACE-14-HEADING-SPACE.patch` applies after patch 13; tree after `e8ebe1899281d0d958a6c9e15135b091f1e9637c`; sha256 `fa242274ec3e21247b41dc4188fd24582f97a9ebf51f36e88d3515abc8841e66`; 5 files, +21 −10. Switch off; the graded-check flag not changed.
+- The space now comes just after the heading, not inside it (two lines of `PlaneSpace.jsx`). The words on screen are the same.
+- The accessibility lane tried exactly these two lines on this lane's page before the patch was cut and heard the stop and the space; it said it need not listen again if that is all that changes. It has not listened to the patch file itself.
+- The platform test holds where the space is in the source; `planeSpaceScreen.mjs` holds, in the browser, that the heading ends in a full stop and that the next thing after it is a space.
+
+Checked on a clean worktree of its commit: lint exit 0; tools tests 2169 of 2169; off build 830 files, every file the launch tip's; first-load budget within baseline off and on; bytes by `measure.mjs` off 0 / 0 / 0, on +6 / +5 / +306 against the launch tip switched on; `build:firebase` 0; 292 functions identical; `check:writing` 0; `npm run test:platform` 25578 tests, 25575 pass, 1 fail (the same base failure, `recordsWithoutDistrict.test.mjs`), 2 skipped; emulator 29 of 29; ledger clean over patches 9 to 14 in one step. The five Plane Space browser checks pass at 1366 by 768.
+
+Still nobody has tried ChromeVox, which is what a school Chromebook has, and nobody has heard any of this by ear.
+
 ## Patch 13: what was heard, and the status box (30 December)
 
 **Screen audit, patch 12: take, two notes** (nothing in a browser held that the list reaches a screen reader: with `hidden` planted on it the browser check stayed green; and a comment said the audit "heard" nine sentences when it counted them). It also notes the ledger records fit the set measured from the base, not each patch from the one before; the patches are meant to land together.
@@ -449,6 +467,7 @@ Things passed by that a person would notice. None stops the tool working.
 | Any View Student Work, any question, switch on | Nothing to see; one more read-only call to the server each time the dialog opens. | The dialog asks before it knows whether the question is Plane Space. | Nobody sees it; it is a cost |
 | Either activity with a screen reader (after patch 12) | The picture says one sentence; the words on each plane are a hidden list after it. | A student has to know to read on, or to follow "has details" where the screen reader says it. Not listened to by anyone. | Students who use a screen reader |
 | A plane far from the box, with a screen reader | "at 40, outside the box, the y-axis at 40, outside the box and…" | It runs together by ear (the screen audit of patch 10). Not reworded. | Students who use a screen reader |
+| Exit ticket or Test, with a screen reader, after choosing a plane (patch 13) | "Plane B is chosen. Plane B: y + z = 0." | The name is said twice running. Found by the screen audit of patch 13. | Students who use a screen reader |
 
 - From the screen audit, on the lesson patch: in the teacher's preview of question 3x3-d1-pr-4 at 1366 by 768, the last 10 pixels of the teacher's note sit under the support bar. Not fixed.
 - `tests/browser/planeSpaceLesson.mjs` is run by hand; no workflow runs it.

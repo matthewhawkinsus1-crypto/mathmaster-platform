@@ -1,0 +1,121 @@
+From ae16f6a9995f0c7cd6b543bdbe597b1ff3952b24 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:36:05 +0000
+Subject: [PATCH] PLANE-SPACE-14-HEADING-SPACE: the space after the status
+ box's heading is outside the heading
+
+Heard again with a screen reader (Orca; the accessibility lane): with
+patch 13 the sentences are no longer skipped, but when the box was
+announced the space at the end of the bold heading was dropped, so the
+voice said "How the planes meet.A and B" with no stop. The space is now
+a piece of text after the heading. That lane tried exactly these two
+lines on this page and heard the stop.
+
+The words on the screen are the same either way, so the tests hold
+where the space is, not the text.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ docs/plans/switch-ledger/notes/build-plane-space.md       | 4 ++++
+ .../src/tools/planeSpace/PlaneSpace.jsx.json              | 6 +++---
+ src/tools/planeSpace/PlaneSpace.jsx                       | 8 +++++---
+ tests/browser/planeSpaceScreen.mjs                        | 7 +++++--
+ tests/platform/planeSpacePictureInPieces.test.mjs         | 6 ++++--
+ 5 files changed, 21 insertions(+), 10 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index 4e6fce2396..837209088d 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -79,3 +79,7 @@ Hunks in two files the tool already owned (`src/tools/planeSpace/PlaneSpace.jsx`
+ Hunks in three files the tool already owned (`PlaneSpace.jsx`, `planeSpace.css`, and a comment), all box b: the status box becomes one paragraph whose heading ends in a full stop, and where verdicts are withheld the chosen plane comes first. The tool's own chunks only; the off build is again the base's, byte for byte.
+ 
+ The records are keyed to the set measured from the base (patches 9 to 13 in one step), as every earlier patch of this lane was. Measured from one patch to the next the ledger reports a record of the earlier patch as gone, because a later patch moves the same hunk (the screen audit of patch 12 saw this for 11 and 12). The patches are meant to land together.
++
++## PLANE-SPACE-14-HEADING-SPACE (from the second listening)
++
++Two lines of `src/tools/planeSpace/PlaneSpace.jsx`, box b: the space after the status box's heading moves outside the `<strong>`. The tool's own chunk only; the off build is again the base's, byte for byte.
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+index c9b957f766..3a47d7e896 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+@@ -1,10 +1,10 @@
+ [
+ {"key":"2d22013f83a97efa","at":"+1,308 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component, loaded on demand and only through the switched loader. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"4944175bfba133a7","at":"+253","box":"b","what":"PLANE-SPACE-12-PICTURE-IN-PIECES: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The picture in words comes in pieces: a one-sentence name on the picture and a list beside it, one piece for each plane, in files the tool already owned. This hunk: +          pieces={picturePieces} Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"6ed7237ac64179d5","at":"+279,21","box":"b","what":"PLANE-SPACE-13-STATUS-BOX-HEARD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The status box is one paragraph with a stopped heading and the chosen plane first, from listening with a screen reader; in files the tool already owned. This hunk: -            {turning ? ( Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7ae5401cff97f88a","at":"+25","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component says where each plane sits in the picture's label, where the chosen plane sits where verdicts are withheld, and where a turned plane now sits after a move. The file is loaded only through the switched loader. This hunk: +  planeSitsWords, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7dee85fd54168404","at":"+215,8","box":"b","what":"PLANE-SPACE-13-STATUS-BOX-HEARD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The status box is one paragraph with a stopped heading and the chosen plane first, from listening with a screen reader; in files the tool already owned. This hunk: -  const picture = `Three planes in a box. ${builtWords.join(' ')} ${tellsHowTheyMeet ? sentences.join(' ') :  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"ab7c7305b5e53ffd","at":"+273,5","box":"b","what":"PLANE-SPACE-13-STATUS-BOX-HEARD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The status box is one paragraph with a stopped heading and the chosen plane first, from listening with a screen reader; in files the tool already owned. This hunk: +          {/* One paragraph, heading and sentences together, and the heading ends in a full stop. A screen re Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"ba6c5bc012a2fa9c","at":"+281,21","box":"b","what":"PLANE-SPACE-14-HEADING-SPACE: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The status box, as a screen reader says it: one paragraph, a stopped heading with the space after it outside the heading, and the chosen plane first; in files the tool already owned. This hunk: -            {turning ? ( Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"dc6eea23ec922272","at":"+195,2","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component says where each plane sits in the picture's label, where the chosen plane sits where verdicts are withheld, and where a turned plane now sits after a move. The file is loaded only through the switched loader. This hunk: -    setSaid(`Move ${moves.length + 1}: ${moveText(move)}. Plane ${PLANE_NAMES[move.target]} is now ${equation Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"e2e0d2c4d746f6f5","at":"+161,3","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component says where each plane sits in the picture's label, where the chosen plane sits where verdicts are withheld, and where a turned plane now sits after a move. The file is loaded only through the switched loader. This hunk: +  const sitsWords = shown.map((plane) => planeSitsWords(plane)); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"e2e0d2c4d746f6f5","at":"+161,3","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component says where each plane sits in the picture's label, where the chosen plane sits where verdicts are withheld, and where a turned plane now sits after a move. The file is loaded only through the switched loader. This hunk: +  const sitsWords = shown.map((plane) => planeSitsWords(plane)); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"f69fb04b73b29c8b","at":"+273,7","box":"b","what":"PLANE-SPACE-14-HEADING-SPACE: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The status box, as a screen reader says it: one paragraph, a stopped heading with the space after it outside the heading, and the chosen plane first; in files the tool already owned. This hunk: +          {/* One paragraph, heading and sentences together, and the heading ends in a full stop. A screen re Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/src/tools/planeSpace/PlaneSpace.jsx b/src/tools/planeSpace/PlaneSpace.jsx
+index d071045265..9d9e388e59 100644
+--- a/src/tools/planeSpace/PlaneSpace.jsx
++++ b/src/tools/planeSpace/PlaneSpace.jsx
+@@ -274,18 +274,20 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+               listened to (Orca; the accessibility lane, 30 December): with the heading and the sentences as bare
+               pieces side by side it ran them together ("How the planes meetA and B…") and, reading down the page,
+               said the heading and skipped the sentences. Where verdicts are withheld the chosen plane comes first,
+-              because that is the news after each change; the other two follow. */}
++              because that is the news after each change; the other two follow. The space after the heading is outside
++              the <strong>: at its end the space was dropped when the box was announced ("meet.A and B"), heard again
++              with Orca. */}
+           <div className="ps-meeting" role="status" aria-live="polite" data-plane-space-description="">
+             <p>
+               {turning ? (
+                 <>
+-                  <strong>Where you are. </strong>
++                  <strong>Where you are.</strong>{' '}
+                   <span>{said || 'All three planes meet in one point. Each move keeps that point where it is.'} </span>
+                   <span data-plane-space-alone={tellsHowTheyMeet ? alone : undefined}>{said || !tellsHowTheyMeet ? '' : `${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`}</span>
+                 </>
+               ) : (
+                 <>
+-                  <strong>{tellsHowTheyMeet ? 'How the planes meet. ' : 'What you have built. '}</strong>
++                  <strong>{tellsHowTheyMeet ? 'How the planes meet.' : 'What you have built.'}</strong>{' '}
+                   {tellsHowTheyMeet
+                     ? sentences.map((sentence) => <span key={sentence}>{sentence} </span>)
+                     : (
+diff --git a/tests/browser/planeSpaceScreen.mjs b/tests/browser/planeSpaceScreen.mjs
+index 2a9db5f3c4..3b61847579 100644
+--- a/tests/browser/planeSpaceScreen.mjs
++++ b/tests/browser/planeSpaceScreen.mjs
+@@ -264,9 +264,12 @@ for (const role of ['practice', 'dol']) {
+     //   - the status box is one paragraph, heading and sentences together, and the heading ends in a full stop, so
+     //     the two are not run together and the sentences are not skipped when read down the page;
+     //   - the picture's list is there, named, with one item for each plane.
+-    const box = await region.evaluate((node) => ({ children: [...node.children].map((child) => child.tagName), heading: node.querySelector('p > strong')?.textContent }));
++    const box = await region.evaluate((node) => ({ children: [...node.children].map((child) => child.tagName), heading: node.querySelector('p > strong')?.textContent, next: node.querySelector('p > strong')?.nextSibling?.nodeType === Node.TEXT_NODE ? node.querySelector('p > strong').nextSibling.textContent : null }));
+     assert.deepEqual(box.children, ['P'], `${role}: the status box holds one paragraph`);
+-    assert.match(box.heading, /\. $/, `${role}: the heading ends in a full stop and a space: "${box.heading}"`);
++    // The full stop ends the heading; the space after it is a piece of text of its own, outside the <strong>. Inside,
++    // at its end, a screen reader dropped the space when it announced the box ("meet.A and B"; heard with Orca).
++    assert.match(box.heading, /\.$/, `${role}: the heading ends in a full stop: "${box.heading}"`);
++    assert.equal(box.next, ' ', `${role}: a space follows the heading, outside it: ${JSON.stringify(box.next)}`);
+     const boxTree = await region.ariaSnapshot();
+     assert.match(boxTree, role === 'practice' ? /- status:\s+- paragraph:\s+- strong: How the planes meet\.\s+- text: A and B / : /- status:\s+- paragraph:\s+- strong: What you have built\.\s+- text: "?Plane B is chosen\./, `${role}: the status box in the accessibility tree: ${boxTree}`);
+     const pictureTree = await page.locator(`${ROOT} .ps-picture`).ariaSnapshot();
+diff --git a/tests/platform/planeSpacePictureInPieces.test.mjs b/tests/platform/planeSpacePictureInPieces.test.mjs
+index c9d5ca4198..06501c4175 100644
+--- a/tests/platform/planeSpacePictureInPieces.test.mjs
++++ b/tests/platform/planeSpacePictureInPieces.test.mjs
+@@ -38,7 +38,9 @@ test('the pieces are a list beside the picture, not drawn, that the picture poin
+ test('the status box is one paragraph, its heading ends in a full stop, and the chosen plane comes first where verdicts are withheld', () => {
+   const tool = read('src/tools/planeSpace/PlaneSpace.jsx');
+   assert.match(tool, /<div className="ps-meeting" role="status" aria-live="polite" data-plane-space-description="">\n\s+<p>\n/);
+-  assert.match(tool, /<strong>Where you are\. <\/strong>/);
+-  assert.match(tool, /<strong>\{tellsHowTheyMeet \? 'How the planes meet\. ' : 'What you have built\. '\}<\/strong>/);
++  // The space is outside the <strong>: inside, at its end, a screen reader dropped it ("meet.A and B"). The words on
++  // screen are the same either way, so the place of the space is what is held.
++  assert.match(tool, /<strong>Where you are\.<\/strong>\{' '\}\n/);
++  assert.match(tool, /<strong>\{tellsHowTheyMeet \? 'How the planes meet\.' : 'What you have built\.'\}<\/strong>\{' '\}\n/);
+   assert.match(tool, /<span data-plane-space-sits="">Plane \{PLANE_NAMES\[selected\]\} is chosen\. \{builtWords\[selected\]\} \{sitsWords\[selected\]\} <\/span>\n\s+\{builtWords\.map\(\(words, index\) => \(index === selected \? null : /);
+ });
+-- 
+2.43.0
+
