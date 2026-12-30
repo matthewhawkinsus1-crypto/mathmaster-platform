@@ -1,0 +1,49 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-find-key-one-line.md b/docs/plans/switch-ledger/notes/teacher-find-key-one-line.md
+new file mode 100644
+index 000000000..79497be16
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-find-key-one-line.md
+@@ -0,0 +1 @@
++In Firefox at 1366 wide, on Setup in the new teacher view, Ctrl K in Find took two lines. It keeps to one now. Not yet asked of the owner.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 26385a0ed..74819be13 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -4,6 +4,7 @@
+ {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
++{"key":"3af00b099590f89e","at":"+110","box":"d","what":"a fix, OWNER-GATED: the owner has not been asked. The words Ctrl K in Find are not broken in two where a browser's letters are wide; elsewhere nothing changes"},
+ {"key":"6e1f960bae8b15cd","at":"+57","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 5bcacfccb..eab4e8d38 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -107,7 +107,7 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+   color: var(--mm-text-muted); font: inherit; font-size: calc(13.5 * var(--mm-px)); font-weight: 700; cursor: pointer;
+ }
+ .tn-find .tn-icon { width: 17px; height: 17px; }
+-.tn-find__key { padding: 1px 5px; border: 1px solid var(--mm-border); border-radius: 4px; font: inherit; font-size: calc(11 * var(--mm-px)); }
++.tn-find__key { padding: 1px 5px; white-space: nowrap; border: 1px solid var(--mm-border); border-radius: 4px; font: inherit; font-size: calc(11 * var(--mm-px)); }
+ .tn-find:focus-visible, .tn-menu__button:focus-visible, .tn-class__select:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+ /* Too narrow for the class, the tabs and Find on one line (six tabs need 664px): the tabs take a line of their own. */
+ @media (min-width: 761px) and (max-width: 1240px) {
+diff --git a/tests/platform/teacherNextFindKey.test.mjs b/tests/platform/teacherNextFindKey.test.mjs
+new file mode 100644
+index 000000000..becff5774
+--- /dev/null
++++ b/tests/platform/teacherNextFindKey.test.mjs
+@@ -0,0 +1,11 @@
++// "Ctrl K" IN THE NEW TEACHER VIEW'S FIND STAYS ON ONE LINE, however wide the browser's letters (Firefox broke it in two).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { parseCss } from './helpers/cssRules.mjs';
++
++test('the key\'s two words are never broken apart', () => {
++  const sheet = fs.readFileSync(new URL('../../src/components/teacher/next/teacherNext.css', import.meta.url), 'utf8');
++  const [rule] = parseCss(sheet).filter((entry) => entry.selectors.length === 1 && entry.selectors[0] === '.tn-find__key');
++  assert.match(JSON.stringify(rule.declarations ?? rule), /nowrap/);
++});

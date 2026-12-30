@@ -1,0 +1,76 @@
+diff --git a/docs/plans/switch-ledger/notes/keypad-way-out-key-whole.md b/docs/plans/switch-ledger/notes/keypad-way-out-key-whole.md
+new file mode 100644
+index 000000000..c1e4a837c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/keypad-way-out-key-whole.md
+@@ -0,0 +1 @@
++In Firefox on a 390 wide screen the arrow of the keypad's 'move out' key was cut off: its letters are wider there. The words may take two lines now. Where they fit on one, as in Chromium, nothing changes. Not yet asked of the owner.
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+index f05fa36bf..042a95b5d 100644
+--- a/docs/plans/switch-ledger/src/MathInput.jsx.json
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"8c1ef6b234f62e78","at":"+26,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
+ {"key":"96a4e8006cb9a553","at":"+878","box":"a","what":"THE OWNER'S YES IS Q476. F39: the answer box's edge is a name high contrast can change"},
+ {"key":"99406473b82f2338","at":"+545","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"ab367c6d2a2d66df","at":"+1144,0","box":"d","what":"a fix, OWNER-GATED: the owner has not been asked. Where the key's words do not fit on one line they take two, and the arrow is not cut; where they fit nothing changes"},
+ {"key":"b03b1d8714a3c325","at":"+657,17","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
+ {"key":"bb5e218b5b97e365","at":"+899","box":"a","what":"THE OWNER'S YES IS Q476. F39: that name's own colour, the blue the edge has always had"},
+ {"key":"d1bdd1af9b4cc811","at":"+697,6","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
+@@ -14,5 +15,6 @@
+ {"key":"f5dde36b92d0a94f","at":"+734,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
+ {"key":"f5dde36b92d0a94f#2","at":"+769,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
+ {"key":"f5dde36b92d0a94f#3","at":"+855,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
++{"key":"fa53a6764dd0112e","at":"+1140,2","box":"d","what":"a fix, OWNER-GATED: the owner has not been asked. Where the key's words do not fit on one line they take two, and the arrow is not cut; where they fit nothing changes"},
+ {"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."}
+ ]
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index c4f937201..ee9eee974 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -1137,11 +1137,11 @@ export default function MathInput({
+                   color: 'var(--mm-primary-text)',
+                 } : {}),
+                 // The one key that is words (TL23): two keys wide, like a
+-                // space bar, so "move out →" reads on one line.
++                // space bar, so "move out →" reads on one line; in wider
++                // letters than ours it takes two, and its arrow is not cut.
+                 ...(tool === EXIT_GROUP_KEY ? {
+                   gridColumn: 'span 2',
+                   fontSize: 'calc(15 * var(--mm-px))',
+-                  whiteSpace: 'nowrap',
+                 } : {}),
+               }}
+             >
+diff --git a/tests/browser/mathKeypadToolbar.mjs b/tests/browser/mathKeypadToolbar.mjs
+index 200dde029..0d1f493dc 100644
+--- a/tests/browser/mathKeypadToolbar.mjs
++++ b/tests/browser/mathKeypadToolbar.mjs
+@@ -130,6 +130,15 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+       };
+     });
+     assert.deepEqual(outKey, { text: 'move out →', whole: true, oneLine: true }, `${at}: the way-out key reads in full on one line`);
++    // A browser whose own letters are wider (Firefox on Linux): two lines, nothing cut, and no taller a key.
++    const wide = await page.locator('[role="toolbar"][aria-label="Math tools"] button[aria-label="Move the cursor out of the fraction, exponent or bracket"]').evaluate((button) => {
++      const before = button.offsetHeight;
++      button.style.letterSpacing = '0.15em';
++      const seen = { whole: button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight, taller: button.offsetHeight - before };
++      button.style.letterSpacing = '';
++      return seen;
++    });
++    assert.deepEqual(wide, { whole: true, taller: 0 }, `${at}: in wider letters the way-out key is still whole`);
+     console.log(`ok ${at}: ${expectedToolbars.join(' + ')} one Tab stop each; ${keyNames.length} named keys; arrows/Home/End; Enter types and returns focus; keypad toggle and way-out key read`);
+   } catch (error) {
+     failures.push(error);
+diff --git a/tests/platform/mathKeypadToolbar.test.mjs b/tests/platform/mathKeypadToolbar.test.mjs
+index 4d4574c72..cc682dae7 100644
+--- a/tests/platform/mathKeypadToolbar.test.mjs
++++ b/tests/platform/mathKeypadToolbar.test.mjs
+@@ -82,6 +82,7 @@ test('TL23: the keypad toggle and the way-out key say what they do', () => {
+   assert.doesNotMatch(exit, /↷/);
+   assert.match(exit, /ariaLabel: 'Move the cursor out of the fraction, exponent or bracket',/);
+   assert.match(region(source, '...(tool === EXIT_GROUP_KEY ? {', '} : {}),', 'the way-out key\'s place'), /gridColumn: 'span 2',/);
++  assert.doesNotMatch(region(source, '...(tool === EXIT_GROUP_KEY ? {', '} : {}),', 'the way-out key\'s place'), /whiteSpace/, 'in wide letters it takes two lines: its arrow is not cut');
+ });
+ 
+ test('only the key last used is in the Tab order', () => {

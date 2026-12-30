@@ -49,6 +49,15 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 
 At step 3 the open hint pushes the answer box under the window's edge and nothing is ringed: real Firefox at 1366x768, 3 of 3 (the Firefox half), and Chromium in a window 660 high. The guide scrolls to the box once, on a laptop only, never after it has been seen or the visitor has scrolled. Its check has a short laptop window more: red without the cure. **This cut has not been run in a browser yet**; the one before it was green on the laptops, and on a phone put the guide's card over the formula, so a phone is left as it was. Not audited.
 
+## 10 and 11, two small ones from Firefox's wider letters
+
+Each alone on the trial list `0dfd339e0660`, ledger 0. Both seen in real Firefox 155 by the Firefox half (its rows 7 and 8). OWNER-GATED: not yet asked. **Neither has been run in a browser yet, nor audited.**
+
+| File | sha256 | Tree alone | What |
+|---|---|---|---|
+| `10-OWNER-GATED-WAY-OUT-KEY-WHOLE.patch` | `5b40effbf31b701f12ac3ee73a1da8662e03a8b8e24c344a2e3fbde7f832ed85` | `dd334897bf55` | The arrow of the keypad's "move out →" is cut at 390. The words may take two lines; where one is enough nothing changes. Unit test red without it; the keypad's driver has a check in wider letters more |
+| `11-OWNER-GATED-CTRL-K-ONE-LINE.patch` | `70f781714ae18629aee9e8627b1aa9877ed5ded2bcaa42fbbd911d74e243e42c` | `7745e8b4882a` | "Ctrl K" in the new teacher view's Find is not broken in two. Unit test red without it. The last tab of Setup stays out of sight there: that row scrolls, and is left |
+
 ## 8, asked for by the lanes lead: a check of CI's asks nobody outside (test only)
 
 `8-THE-PIN-CHECK-ASKS-NOBODY-OUTSIDE.patch`, sha256 `0dd73239d7f53b7c9f9aeca21628b7a07e8b021f692f6acfee6cfed345438246`. **One file for both:** on main `23f5bdcca7c9`, tree `e711c8bc2732`; on the integrator's posted end `ae1bfe9d3e2f`, tree `9101dae7abba`. NOT APPLIED; the integrator places it.
