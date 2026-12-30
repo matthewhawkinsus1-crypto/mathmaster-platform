@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| PLANE-SPACE-9-STUDENT-WORK (`086d56e75eda`) on `4be36a3b6949`, end tree `2c8b61c475ac` | **TAKE, switch off** | Two small things are owed before Plane Space goes on. |
 | 11, a typed fraction in Grab the Graph (`8fbb24a81d06`), after the eight, end tree `db3c179490ac` | **TAKE** | Nothing owed. The switch stays off. |
 | An unfinished answer uses no try, six patches on `c24eba13a39c`, end tree `82f7d707b07c`: 1, 2, 4 and the server half of 5 | **TAKE, switch off**, on the lane's full runs | Three things are owed before the switch goes on. 2 waits for the owner's word on one sentence. The screens are audit eight's. |
 | The after-release set, second cut, patches 1 to 10 on `6d31bab28`, with 7 cut once more; with the second count `721a35f35e53` | **TAKE**, all ten and both counts, on a clean full run | 7 is `416f70ba4b1d`, 7b `2b52a944bee1`, 10 is new, `b7e6e30b49d9`. The other sums are the ones already read. |
@@ -195,6 +196,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
+- **View Student Work with Plane Space on:** every opening asks the server once more, whatever the question. The Gradebook knows the question's type, so it could ask only for a Plane Space one. Also, the dialog's heading still says "Student Scratchpad", and `planeSpaceStudentWorkFacts.js` names its test under `tests/tools`; it is in `tests/platform`.
 - **`districtWrappedTestCycle.test.mjs` needs more than 2 GB of memory** (30 December). With a 2 GB limit it stops with "heap out of memory" and no test runs; with 3 GB all 6 pass. It is on `main` too. A machine with a small default limit will show it as a failed test.
 - District R2: no test goes red when a reserved class id ("__x__") is read as an ordinary one (`isDocumentPath`).
 - District R2: a student already signed in keeps an unlabelled sign-in until they sign in again or the claims backfill runs. Only student goals need the label, and they are off.
@@ -1387,6 +1389,22 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## PLANE-SPACE-9-STUDENT-WORK (30 December): TAKE, switch off; two things owed before it goes on
+
+`slice-patches/PLANE-SPACE-9-STUDENT-WORK.patch` at `66cf97be5f`, sha256 `086d56e75eda`. By plain `git am` on `4be36a3b6949` it gives `2c8b61c475ac`, as stated. It also applies unchanged on `6d31bab28` and `d84b42b9a`; I ran nothing there. The ledger exits 0. No test is removed, nine are added.
+
+- **Switch off, nothing changes:** the two builds have the same 784 file names and the same contents but for the build's own date and commit. None of the new code is in them.
+- **Switch on, it is right:** the dialog shows the student's three planes and how they meet, or the moves they made, above the scratchpad. Another kind of question shows the scratchpad alone. By mouse and by keyboard.
+- **Who may see it:** the server decides, by the rule the Response Inspector has now: the student's teacher of record, and never a secure Test. No function changes. The call writes nothing.
+- **It is taken away with the dialog.** The holder hands React its own clean-up, which React 19, the version here, calls.
+
+**Owed before the switch goes on**
+
+1. **A request that fails looks like no work.** The new section then draws nothing, and the teacher reads "No saved scratchpad is available for this question" over an answer that is there. The same dialog already takes care with this for the scratchpad: "it is not known whether the student saved any". For a Plane Space question, say that what the student built could not be opened.
+2. **Nothing in CI sees the section vanish.** It is put in only while the dialog has exactly two parts. I changed that count: every platform test stayed green, and the section was gone. Only the browser journey went red, and no workflow runs that journey. Add it to one, or add a test that draws the dialog.
+
+**What I ran on `2c8b61c475ac`:** 2,616 related tests in 239 files. One failed only under my own network guard; its file passes on its own, 45 of 45. Lint 0; the real marking function and inspector on the emulator, 12 of 12; the browser journey, all seven checks. Six faults planted: four red in the platform tests, the two above red only in the browser. **Not run:** the whole suite (the lane's: one failure, the base's own), first-load bytes with the switch on, a Chromebook, a screen reader.
 
 ## 11, a typed fraction in Grab the Graph (30 December): TAKE
 
