@@ -293,6 +293,10 @@ The lane has each by message, with a mend. I tried the mends for 1 and 2: with t
 
 The lane is cutting both again. Its own scan, by value and not by text, found two more examples that touch an answer, one in each batch. **My tests compared text and did not find them, so "all 35 are now right" for batch 2 holds for the mathematics, not for what it gives away.** The new cuts will be tested by value as well. Batch 4 still needs its change.
 
+### My test by value, on the cuts I have: batch 1 changes too (31 December 2026, 00:10 UTC)
+
+The new test compares values, not text, reads the middle line and the drawn lines, and looks at every choice of the exit ticket: 360 made-up students over 120 assignments on all ten lessons, 66,960 looks. It finds the leaks that were already known, and **two in batch 1 that my first tests missed: two examples share a rule with that lesson's exit ticket, for every student.** The lane found one of the two itself. **So "all 34 examples are now right" for batch 1 holds for the mathematics only, and that cut must not be taken.** The packet of batch 4 and the other lessons have nothing of the kind.
+
 # The hints on main's tree: 05 is the file I audited (30 December 2026, 23:05 UTC)
 
 **CONFIRMED.** Folder `slice-patches/hints-join/` at `ba1167241` on `claude/lane-t15-hints-algebra-2`.
