@@ -2,6 +2,17 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: track 3 as the launch list's fifth step (30 December 2026, 19:46 UTC)
+
+Rebuilt here from the assignments lane's branch at `0ace1eeb76`, `slice-patches/track-3-fifth-step/`, on base `ae1bfe9d3e2f`, with `main` `23f5bdcca7c9` in the line; each tree as its README says. **`TEKS-FILES-TEXT-COLUMNS` `e2fe5cea9163` applies unchanged.**
+
+| On | End tree with it | Ledger, from its parent and from `main` |
+| --- | --- | --- |
+| Step 2's end `4877de328a7a` | `7725ae8abc4c58b4405227625508f316030889f6` | 0 and 0 |
+| The end `88ea35479521` | `12293170c2b84fa6bca25bae8fd95ce8a71c136c` | 0 and 0 |
+
+167 of 167 near tests on the first, in 22 files. The provisional cut before this one was skipped. Not run there: the whole suite, first load, browser jobs.
+
 ## BASE: track 3 on the launch line's `b838b7303c45` (30 December 2026, 13:01 UTC)
 
 Rebuilt here from the assignments lane's branch at `38315be272`; each tree as its README says. **`TEKS-FILES-TEXT-COLUMNS` `e2fe5cea9163` applies unchanged.**
