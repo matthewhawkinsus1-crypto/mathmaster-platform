@@ -32,7 +32,7 @@ const COPY_FLOOR = 3;
 /** On a copy without students, the class needs this many before it has numbers (the owner's Q186). */
 const COPY_CLASS_FLOOR = 10;
 export const TOO_FEW_STUDENTS = 'Too few students to show numbers without names.';
-export const EVERY_STUDENT_ON_ONE_LINE = 'These numbers would describe every student.';
+export const EVERY_STUDENT_ON_ONE_LINE = 'Numbers are left out because they would describe every student.';
 
 export const INCLUDE_CHOICES = Object.freeze([['no', 'No'], ['initials', 'Initials'], ['names', 'Names']]);
 
@@ -107,8 +107,8 @@ export const limitLines = ({ limits = {}, undatedClassWork = false } = {}) => [
 ].filter(Boolean);
 
 /**
- * WHY A COPY WITHOUT STUDENTS HAS NO NUMBERS, SKILLS OR LEVELS, in the words it says instead; null when it has them (the
- * owner's Q186). A reader who knows the class would know who each number is: a class under 10, only 1 or 2 students with
+ * WHY A COPY WITHOUT STUDENTS HAS NO NUMBERS, SKILLS OR LEVELS, in the words it says instead, on the copy and beside the
+ * choice on the screen (the owner's Q186 and Q206); null when it has them. A reader who knows the class would know who each number is: a class under 10, only 1 or 2 students with
  * a goal, or every student of the class on the same one of the four lines.
  */
 export const copyWithoutNumbers = ({ studentsInClass, totals }) => {

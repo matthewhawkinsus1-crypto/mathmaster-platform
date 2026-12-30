@@ -121,7 +121,7 @@ test('nor when only 1 or 2 students set a goal, however large the class; 3 have 
 });
 
 test('nor when every student of a class of 10 or more is on the same line, whichever line; one on another line, and they are there', () => {
-  assert.equal(EVERY_STUDENT_ON_ONE_LINE, 'These numbers would describe every student.');
+  assert.equal(EVERY_STUDENT_ON_ONE_LINE, 'Numbers are left out because they would describe every student.');
   const ten = (level) => Array(10).fill(level);
   const movedUp = classOf(10, ten(S));
   assertNoNumbers(movedUp, EVERY_STUDENT_ON_ONE_LINE, 'all reached');
@@ -262,6 +262,27 @@ test('the students choice starts at No, is on the copy before any print, and goe
   assert.equal(globalThis.document.title, 'MathMaster', 'put back');
   assert.equal(page.chosen(), 'No');
   assert.equal(page.copy().includes('Rosa'), false);
+});
+
+test('while "No" is chosen, the screen says beside the choice that the copy will have no numbers, in the copy\'s own words; not with initials or names, nor when it has them', async () => {
+  const beside = (page) => textOf(all(page.tree, (node) => node.props?.['data-goal-copy-without-numbers'] !== undefined));
+  for (const [report, sentence] of [[classOf(9, [S, S, D]), TOO_FEW_STUDENTS], [classOf(30, [S]), TOO_FEW_STUDENTS], [classOf(10, Array(10).fill(D)), EVERY_STUDENT_ON_ONE_LINE]]) {
+    const page = openPage(async () => report);
+    await settle();
+    assert.equal(beside(page), sentence);
+    assert.ok(page.copy().includes(sentence), 'the same words on the copy');
+    const [group] = all(page.tree, (node) => node.type === 'fieldset');
+    assert.ok(textOf(group).includes('Include students') && textOf(group).includes(sentence), 'beside the choice');
+    for (const words of ['Initials', 'Names']) {
+      page.include(words);
+      assert.equal(beside(page), '', words);
+    }
+    page.include('No');
+    assert.equal(beside(page), sentence, 'and again at No');
+  }
+  const page = openPage(async () => classOf(10, [S, D, D]));
+  await settle();
+  assert.equal(beside(page), '');
 });
 
 test('each class has a report component of its own', () => {
