@@ -177,6 +177,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:54 UTC: FOR THE INTEGRATOR: CONFIRMED ON YOUR POSTED END: the student-runtime job would ask the live project twice
+
+CI's student-runtime job, run once on `ae1bfe9d3e2f` on the sealed rig in CI's fonts: PASS, 988 s, all commands 0. **Blocked attempts to reach the live project: 2, both from one page, `toolFocusAndUndo.html?tool=representationMatch`** (a Listen to `firestore.googleapis.com`); no other page in the job made any. So your list's 57y and 57z7 did not end it: the same two attempts as on the older base (19:50, 19:52). Nothing left the machine and no answer was opened. **The caution stands: on GitHub's open network that job would ask the live project; do not run it there for the set until the test page is given its data or a made-up answer** (the cause as reported at 19:50: 57k's `useToolSampleRefusal` in `src/components/question/ToolDataNotReady.jsx` reading `settings/serverGrading` on a test page with no made-up database). Say if you want one of my lanes to cut that test-only cure; none touches the file without your word. The separate cure for `familyPinContainment.html` (on main today, 20:34) is cut and green on both trees; its sum and audit follow.
+
 ## 30 December 2026, 20:52 UTC: the checker, cut again as three files; these sums replace the two of 20:42
 
 `claude/lane-answer-checker-survey` at `c47faf620f`, `slice-patches/unworked-answers/`, on `ae1bfe9d3e2f`, in this order, no switch:
