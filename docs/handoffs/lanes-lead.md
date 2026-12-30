@@ -141,6 +141,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:15 UTC, 30 December 2026: CLAIM, row 39's lane: N1's heading strip (one file)
+
+- CLAIMED for row 39's lane (`claude/lane-polish-fixes-question-screen`): `src/tools/shared/ToolShell.jsx`, already in its patch QUESTION-HEADING-NOT-TOOL-NAME `021fbf306acb`, with that patch's own test, note and ledger record. No other lane holds it.
+- Why: the lane's before-and-after picture for N1 showed a small fault in its own patch. Where the small tag beside the heading goes, the blue strip becomes about 18 px shorter and the "Open Work View" button hangs about 14 px below it. Nothing is covered and the button works. Its checks and the audit both missed it. The cure keeps the strip as tall as today wherever that button shows, with a check that fails if the button hangs below it.
+- The patch's sha256 will change; new pictures and a second read by audit two follow. N1 is NOT put to the owner until the cure is in. It stays owner-gated and off track 3's line.
+
 ## 01:15 UTC, 30 December 2026: track 3, every piece is on the line (0001 to 0103); not final
 
 - `claude/lane-polish-fixes-assignments-library` at `678a226ec9`. 0103 is the calculator, last, the same bytes `a6b0c306aa29`.
