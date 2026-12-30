@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
 
-import { cardOffersAStart, cardOnHold, TEST_ON_HOLD, isPublishedQuestion, publishedQuestionIndex, testHoldMessage, TEST_ON_HOLD_STUDENT } from '../../functions/shared/heldSecureQuestions.mjs';
+import { cardOffersAStart, cardOnHold, TEST_ON_HOLD, isPublishedQuestion, publishedQuestionIndex, testHoldMessage, TEST_ON_HOLD_STUDENT, CORRECTIONS_ON_HOLD_STUDENT } from '../../functions/shared/heldSecureQuestions.mjs';
 import { SESSION_STATE } from '../../functions/shared/testCycleRecord.mjs';
 import { TEST_CYCLE_STAGE } from '../../functions/shared/testCycleStages.mjs';
 
@@ -56,9 +56,9 @@ test('a Test with any held question is held, in one plain sentence; every other 
   assert.equal(testHoldMessage([fresh], index), null);
   assert.equal(testHoldMessage([], index), null);
   assert.match(TEST_ON_HOLD, /^This Test is on hold until its questions have new numbers/);
-  for (const words of [TEST_ON_HOLD, TEST_ON_HOLD_STUDENT]) words.split(/(?<=\.)\s/).forEach((sentence) => assert.ok(sentence.split(' ').length <= 25, sentence));
+  for (const words of [TEST_ON_HOLD, TEST_ON_HOLD_STUDENT, CORRECTIONS_ON_HOLD_STUDENT]) words.split(/(?<=\.)\s/).forEach((sentence) => assert.ok(sentence.split(' ').length <= 25, sentence));
   // A student is not told why: it would send them looking for the questions.
-  assert.doesNotMatch(TEST_ON_HOLD_STUDENT, /number|question|seen|publish/i);
+  for (const words of [TEST_ON_HOLD_STUDENT, CORRECTIONS_ON_HOLD_STUDENT]) assert.doesNotMatch(words, /number|question|seen|publish/i);
 });
 
 test('the server compares with every secure question file in the repository', () => {

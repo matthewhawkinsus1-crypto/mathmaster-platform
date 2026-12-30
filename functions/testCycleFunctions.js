@@ -2673,7 +2673,7 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
     }
   }
   // A Test whose questions are on hold is not offered. A Retest the hold kept from being made is made here once it ends.
-  const { cardOffersAStart, cardOnHold } = await import("./shared/heldSecureQuestions.mjs");
+  const { cardOffersAStart, cardOnHold, CORRECTIONS_ON_HOLD_STUDENT } = await import("./shared/heldSecureQuestions.mjs");
   if (availability.open && cardOffersAStart(state, record)) {
     if (await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint)))) {
       state = cardOnHold(state);
@@ -2686,8 +2686,11 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
   }
 
   let corrections = null;
+  const correctionsHeld = availability.open && state.stage === shared.stages.TEST_CYCLE_STAGE.CORRECTIONS
+    && await heldForAStudentWhoNeverBegan(db, { assignmentId, blueprint, record, studentId });
+  if (correctionsHeld) state = cardOnHold(state, CORRECTIONS_ON_HOLD_STUDENT);
   const inCorrections = !preview && state.stage === shared.stages.TEST_CYCLE_STAGE.CORRECTIONS && availability.open;
-  if (inCorrections) {
+  if (inCorrections && !correctionsHeld) {
     const planSnapshot = await db.collection(TEST_CYCLE_CORRECTION_PLANS).doc(record.recordId).get();
     const plan = planSnapshot.exists ? planSnapshot.data()?.plan : null;
     corrections = plan ? studentVisibleCorrectionPlan(plan) : null;
@@ -2888,6 +2891,24 @@ function assertCorrectionsOpenFor(shared, record) {
   }
 }
 
+/*
+ * NO HELD QUESTION BY WAY OF CORRECTIONS (functions/shared/heldSecureQuestions.mjs).
+ *
+ * A teacher can submit the Test of a student who never started it, and release it. Corrections then open, and their questions
+ * come from the Test's own: the student would meet them for the first time. While the Test is on hold, that student gets none.
+ * A student who did start the Test, this one or one a reset replaced, goes on with Corrections. `startedAt` is written only by
+ * the student's own start; an answer proves a start too, on a session older than that rule.
+ */
+async function heldForAStudentWhoNeverBegan(db, { assignmentId, blueprint, record, studentId }) {
+  if (record.test.answeredQuestions > 0) return false;
+  const began = (session) => Number(session?.startedAt) > 0;
+  const current = record.test.examSessionId ? await db.collection("examSessions").doc(record.test.examSessionId).get() : null;
+  if (began(current?.data())) return false;
+  const sessions = await db.collection("examSessions").where("studentId", "==", studentId).get();
+  if (sessions.docs.some((doc) => doc.data().courseTest?.assignmentId === assignmentId && began(doc.data()))) return false;
+  return Boolean(await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint))));
+}
+
 /**
  * Is the home window (Corrections and the Retest) open for this student?
  *
@@ -2917,7 +2938,7 @@ exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestC
   const correctionId = String(request.data?.correctionId || "").trim();
   if (!correctionId) throw new HttpsError("invalid-argument", "A correctionId is required.");
   const db = getFirestore();
-  const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, request.data?.assignmentId);
+  const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, request.data?.assignmentId);
   await assertTestCycleAssessmentOpen(shared, assignment);
   const correctionsRecord = await readTestCycleRecord(db, assignmentId, studentId, shared);
   assertCorrectionsOpenFor(shared, correctionsRecord);
@@ -2934,6 +2955,11 @@ exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestC
   const target = (stored.plan?.targets || []).find((entry) => entry.correctionId === correctionId);
   if (!target) throw new HttpsError("not-found", "That correction is not part of your plan.");
   if (target.complete === true) throw new HttpsError("failed-precondition", "That correction is already complete.");
+  // Once the plan is known to be this student's, and before the question already open: that one may have been issued before the hold.
+  if (await heldForAStudentWhoNeverBegan(db, { assignmentId, blueprint, record: correctionsRecord, studentId })) {
+    const { CORRECTIONS_ON_HOLD_STUDENT } = await import("./shared/heldSecureQuestions.mjs");
+    throw new HttpsError("failed-precondition", CORRECTIONS_ON_HOLD_STUDENT, { reason: "testOnHold" });
+  }
 
   const open = stored.activeQuestions?.[correctionId];
   if (open) {

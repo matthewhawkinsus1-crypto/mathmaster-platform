@@ -11,6 +11,8 @@
 export const TEST_ON_HOLD = 'This Test is on hold until its questions have new numbers, so that no student can have seen them before. No student can start it or its Retest, even on a Test day already set. Please use another Test for now.';
 /** What a student reads. It does not say why: that would send them looking. */
 export const TEST_ON_HOLD_STUDENT = 'This Test is on hold, so you cannot start it or its Retest right now. Your teacher will tell you what to do next. All the work you have done is saved.';
+/** What a student reads in place of Corrections, when they never started the Test (heldForAStudentWhoNeverBegan). */
+export const CORRECTIONS_ON_HOLD_STUDENT = 'This Test is on hold, so its Corrections are not open for you right now. Your teacher will tell you what to do next. All the work you have done is saved.';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 /** One spelling for a value, whatever order its fields come back from the database in. */
@@ -56,4 +58,4 @@ export const cardOffersAStart = (state, record) => {
   return ['retest', 'retestReady'].includes(state?.stage) && record?.retest?.state !== 'inProgress';
 };
 /** The card of a student who cannot start: the stage they have earned, with the hold in place of its button and its times. */
-export const cardOnHold = (state) => ({ ...state, canEnter: false, actionLabel: 'On hold', detail: TEST_ON_HOLD_STUDENT });
+export const cardOnHold = (state, detail = TEST_ON_HOLD_STUDENT) => ({ ...state, canEnter: false, actionLabel: 'On hold', detail });
