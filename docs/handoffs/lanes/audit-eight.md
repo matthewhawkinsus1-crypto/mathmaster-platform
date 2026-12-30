@@ -295,6 +295,59 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Unfinished answer second cut, the new courses set, the join, and the brackets hint (new courses lane, `7847486d46`)
+
+All on `c24eba13a3`. I ran most checks on the cut at `6d81dfd37`; at `7847486d46` no screen code of those patches differs (compared file by file). Every sha256 and tree I applied is as stated: unfinished answer `ad3237045ec0`, new courses `e23dd5a43c11`, the join `87d184381ba2`, brackets hint `368e747e4113`.
+
+| Set | Verdict |
+|---|---|
+| `unfinished-answer`, 8 patches | **TAKE WITH CHANGES**: 1 |
+| `new-courses`, the screens, 28 patches | **TAKE WITH CHANGES**: 2 and 3 |
+| `new-courses-and-unfinished-answer` | nothing of its own to change; it carries 1, 2 and 3 |
+| `brackets-hint` | **TAKE**, once the lead has said yes to the words |
+
+**To change before they land**
+
+1. **The new marks in a tool's work are read as an answer where nobody asks "is it finished?"** Behind the switch only. `oneEndPlaced: true` (Number Line) and `excludedAsked: true` (Function Operations) are sent on every screen, including the two kinds the feature leaves alone. I mounted both tools with the switch on and off and gave their work to the real checks:
+
+   | Work | Off | On |
+   |---|---|---|
+   | Number Line, one end placed: blank? | yes | **no** |
+   | the same, in a secure test: counted as answered? | no | **yes** |
+   | Function Operations, every box empty, in a secure test: counted as answered? | no | **yes** |
+
+   - **Secure test:** a student who places one end, or types in a quotient box and clears it, is counted as having answered (`payloadHasWork`), and the screen's own gate saves it. The question holds nothing that can be marked. The student and the teacher's table both read the count.
+   - **Live Challenge:** by the code, one end placed now opens Submit, and with no message there (the host does not hand unfinished work back) a press sends an empty graph as the round's answer. Off, both the screen and the server refuse it as blank. I did not press it in a running round.
+   - **Mend:** send a mark only where the tool is wrapped (`handsBackUnfinished`, and no "Save answer"). One condition covers both. Test it with `payloadHasWork` and `hasMeaningfulRawPathResponse`, on mounted tools. `noCorners` has the same shape, but that tool's empty work is already counted as answered on the base, switch off: an older fault, not this set's.
+2. **New courses, patch 9 turns an existing test red, and it stays red to 28 and in the join.** `printLoadsAreListed.test.mjs`: `assignmentWorksheetPdfModel.js` now loads `newCoursesSwitch.mjs` and `newCourseWorksheet.js`, which are on neither of the test's lists. Green on the base. The test says what to do: mark them in `PRINT_LOADS`, or measure and name them.
+3. **New courses, `diagramLooks.mjs` fails at the printed sheet, so the set's own GitHub job would be red.** `buildAssignmentWorksheetModel` is asynchronous on this base, and `diagramLooksMain.jsx` (patch 13) does not wait for it: "No currently available assignment questions can be exported yet." With `await` put in, all four printed copies pass, 11 diagrams each. Only the test page is wrong.
+
+**The first cut's four points are mended.** `workViewStage3A` is green; "Save answer" and the lost mark each go red when I break them; the second button is no larger than Submit on any screen the driver opens.
+
+**The Number Line, looked at hardest, in ordinary classwork, laptop and phone:** one end placed uses no try and says "one end is placed. Place the other, or choose a ray."; Undo and Start over bring back "enter an answer first"; a ray makes it a normal Submit; the second button uses exactly one try. Excluded values: "none" is right where there are none, "None" is wrong where there is one, "4" is right for 4.
+
+**Could be better, not held for:**
+- On a question with two pieces, a finished piece and one loose end still reads "Submit — uses 1 of 3 tries". That is how it is today.
+- "Choose a ray": the buttons say "Shade left" and "Shade right".
+
+**What I ran**
+
+| Check | Result |
+|---|---|
+| Switched off, built, against the base: both sets and the join at `6d81dfd37`, and the new join | 830 files, none different, all four |
+| Switch ledger | both sets whole and the join: 0. Each patch alone: 0, but for the last of each set, which holds records counted over the whole set, as its README says |
+| Lint, whole tree at the join | exit 0 |
+| `unfinishedAnswer.mjs`; the same with `--new-courses` | 505 and 172 checks, none failed |
+| `planeFigures`, `proofBuilder`, `exactAnswers`, `unitCircle`, `pieceGraph`, `waveGraph`, `newCourseWorksheet`, GitHub's font | all pass; `diagramLooks` fails (3) |
+| First load with the new courses on | within the limit |
+| Workflow file | valid; two jobs, nothing taken away elsewhere |
+| 680 related test files of 2,818, on the join at `6d81dfd37` | 7,416 tests, 7,413 pass. Red: (2), and the two the base has here |
+| `tests/tools`, `printLoadsAreListed` and the changed tests, on the new join | 2,184 tests, 2,183 pass. Red: (2) |
+| The note above each proof (27) | shown on the test page, light and dark, 390 wide, in the owner's words; axe clean; drawn without the switch, its test goes red |
+| Brackets hint: its tests and every test that names a changed file | 200 of 200; three planted faults, three red; first load unchanged (135.0, 647.5, 770.7 KB) |
+
+**Not run:** the whole suite and `polish-screens`, the emulator, a running Live Challenge or secure test with the switch on, Safari, a real screen reader, the brackets hint on a real question screen, and the proof note inside the real Pre-Flight. Nobody who speaks Spanish has read the hint's Spanish.
+
 ### An unfinished answer uses no try, the screens (new courses lane, `e514c56a3`): TAKE WITH CHANGES
 
 `slice-patches/unfinished-answer/`, on `c24eba13a3`. Mine: 3-SCREEN and the screen half of 5-SECOND-BUTTON. The rule, the server and the close are audit ten's. All six sha256s and trees are as stated.
