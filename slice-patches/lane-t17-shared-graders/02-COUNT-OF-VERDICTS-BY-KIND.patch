@@ -1,0 +1,320 @@
+diff --git a/package.json b/package.json
+index 53f995afb0c3c564573d4d988b35a3bc797de6d5..b9001b2710394d6c8a5016dd91bce043f661147c 100644
+--- a/package.json
++++ b/package.json
+@@ -76,6 +76,7 @@
+     "test:district-settings-copy:emulator": "firebase emulators:exec --only firestore --project demo-district-settings-copy --config tests/integration/districtSettingsCopy/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtSettingsCopy/*.test.mjs\"",
+     "test:district-readiness:emulator": "firebase emulators:exec --only firestore,auth --project demo-district-readiness --config tests/integration/districtReadiness/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtReadiness/*.test.mjs\"",
+     "test:blank-attempts-count:emulator": "firebase emulators:exec --only firestore --project demo-blank-attempts-count --config tests/integration/blankAttemptsCount/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/blankAttemptsCount/*.test.mjs\"",
++    "test:device-verdict-count:emulator": "firebase emulators:exec --only firestore --project demo-device-verdict-count --config tests/integration/deviceVerdictCount/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/deviceVerdictCount/*.test.mjs\"",
+     "test:unverified-teacher-sign-ins:emulator": "firebase emulators:exec --only firestore,auth --project demo-unverified-teacher-sign-ins --config tests/integration/unverifiedTeacherSignIns/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/unverifiedTeacherSignIns/*.test.mjs\"",
+     "test:outside-ids:emulator": "firebase emulators:exec --only firestore,auth --project demo-outside-ids --config tests/integration/outsideIds/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/outsideIds/*.test.mjs\"",
+     "test:teacher-tokens:emulator": "firebase emulators:exec --only firestore --project demo-teacher-tokens --config tests/integration/teacherTokens/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/teacherTokens/*.test.mjs\"",
+diff --git a/scripts/count-device-verdicts.mjs b/scripts/count-device-verdicts.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f98c530a859c37ae207043b48e571cdac0e5baca
+--- /dev/null
++++ b/scripts/count-device-verdicts.mjs
+@@ -0,0 +1,60 @@
++#!/usr/bin/env node
++/*
++ * THE SERVER KEEPS A DEVICE'S VERDICT: HOW OFTEN, BY KIND. READ ONLY.
++ * (scripts/lib/deviceVerdictCount.mjs)
++ *
++ *   node scripts/count-device-verdicts.mjs --project <project-id> --confirm-project <project-id>
++ *       # Prints COUNTS ONLY, by kind of question.
++ *       # No name, student, class, lesson or answer is printed.
++ *
++ *   [--weeks <n>]       how many weeks back to count (default 8, at most 52)
++ *   [--page-size <n>]   records read at a time (default 300, at most 500)
++ *
++ * Every number is a floor: only the last counted attempt of a question is
++ * stored. It writes nothing, to the database or to a file, and there is no
++ * --execute. Nothing is marked again.
++ *
++ * It reads every stored attempt's date, so it costs about one read for each.
++ * Run only by the owner, or the one person the owner names.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { openDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { DEFAULT_PAGE_SIZE, DEFAULT_WEEKS, countDeviceVerdicts, countLines } from './lib/deviceVerdictCount.mjs';
++
++const HELP = 'See the top of scripts/count-device-verdicts.mjs. It only reads, and prints counts.';
++if (process.argv.includes('--help')) {
++  console.log(HELP);
++  process.exit(0);
++}
++const args = readArguments(process.argv.slice(2), { values: ['--project', '--confirm-project', '--weeks', '--page-size'] });
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time. This reads every stored attempt of it.');
++const whole = (name, fallback, most) => {
++  if (args.values[name] === undefined) return fallback;
++  const value = Number(args.values[name]);
++  if (!Number.isInteger(value) || value < 1 || value > most) problems.push(`${name} must be a whole number from 1 to ${most}.`);
++  return value;
++};
++const weeks = whole('--weeks', DEFAULT_WEEKS, 52);
++const pageSize = whole('--page-size', DEFAULT_PAGE_SIZE, 500);
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read or written. ${HELP}`);
++  process.exit(2);
++}
++
++try {
++  const { db } = openDatabase(project);
++  const counted = await countDeviceVerdicts({ db, weeks, pageSize });
++  console.log(`READ ONLY. Stored attempts of project "${project}". Nothing was written.\n`);
++  countLines(counted).forEach((line) => console.log(line));
++  console.log('\nEach number is a floor: only the last counted attempt of a question is stored.');
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  console.error('Nothing was written. No count above, if any, is complete.');
++  process.exit(1);
++}
+diff --git a/scripts/lib/deviceVerdictCount.mjs b/scripts/lib/deviceVerdictCount.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f089429c1c5e9de861c06d0c0f8b0465003aad69
+--- /dev/null
++++ b/scripts/lib/deviceVerdictCount.mjs
+@@ -0,0 +1,98 @@
++/*
++ * THE SERVER KEEPS A DEVICE'S VERDICT: HOW OFTEN, BY KIND. COUNTS ONLY.
++ * (scripts/count-device-verdicts.mjs)
++ *
++ * Reads grades/{student}/responseInspectionEvidence, which holds the last
++ * counted attempt of each question, so every number is a floor. It returns
++ * numbers and kind names. No name, id, class, answer or lesson title is in the
++ * result.
++ */
++import { resolveGradingSurfaceId, GRADING_MANIFEST } from '../../functions/shared/serverGrading/gradingManifest.mjs';
++import { LEGACY_GENERATOR_KINDS } from '../../functions/shared/questionVariability.mjs';
++import { isFamilyBackedQuestion } from '../../functions/shared/questionFamilyInstance.mjs';
++import { shownVersionKindsOf } from '../../functions/shared/shownQuestionVersion.mjs';
++import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++
++export const DEFAULT_PAGE_SIZE = 300;
++export const DEFAULT_WEEKS = 8;
++export const UNREADABLE_LESSON = '(lesson no longer readable)';
++export const OTHER_KIND = '(another kind)';
++const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
++const EVIDENCE_FIELDS = Object.freeze(['assignmentId', 'questionIndex', 'evidence.gradingAuthority', 'evidence.submittedAt']);
++const ASSIGNMENT_FIELDS = Object.freeze(['schemaVersion', 'sections']);
++const KNOWN_KINDS = new Set([...LEGACY_GENERATOR_KINDS, 'template', 'variants', 'fraction', 'numberLine', 'algebra']);
++
++async function* paged(query, pageSize) {
++  let last = null;
++  for (;;) {
++    let page = query.limit(pageSize);
++    if (last) page = page.startAfter(last);
++    // eslint-disable-next-line no-await-in-loop
++    const { docs } = await page.get();
++    yield docs;
++    if (docs.length < pageSize) return;
++    last = docs.at(-1);
++  }
++}
++
++/** A question's kind, from a fixed list of names: nothing a lesson's author typed is ever returned. */
++export const kindOfQuestion = (question) => {
++  if (!question || typeof question !== 'object') return UNREADABLE_LESSON;
++  if (isFamilyBackedQuestion(question)) return 'question family';
++  if (String(question.differentiation?.mode || '') === 'auto') return 'automatic difficulty';
++  const kinds = shownVersionKindsOf(question);
++  if (kinds.length) return kinds.map((kind) => (KNOWN_KINDS.has(kind) ? kind : OTHER_KIND)).sort().join(' + ');
++  const surface = resolveGradingSurfaceId(question);
++  return surface && Object.hasOwn(GRADING_MANIFEST, surface) ? `one version: ${surface}` : OTHER_KIND;
++};
++
++/** `db` is a Firestore; only collection, collectionGroup, select, limit, startAfter, get, doc and getAll are used. */
++export const countDeviceVerdicts = async ({ db, weeks = DEFAULT_WEEKS, pageSize = DEFAULT_PAGE_SIZE, now = Date.now() } = {}) => {
++  const since = now - weeks * WEEK_MS;
++  const kinds = {};
++  const totals = { server: 0, device: 0 };
++  const left = { older: 0, undated: 0, unlabelled: 0 };
++  const questionsOf = new Map();
++  const loadAssignments = async (ids) => {
++    const missing = [...new Set(ids)].filter((id) => id && !questionsOf.has(id));
++    if (!missing.length) return;
++    const snapshots = await db.getAll(...missing.map((id) => db.collection('assignments').doc(id)), { fieldMask: [...ASSIGNMENT_FIELDS] });
++    snapshots.forEach((snapshot, index) => {
++      let questions = [];
++      try { questions = snapshot.exists ? getStoredAssignmentQuestions(snapshot.data()) : []; } catch { questions = []; }
++      questionsOf.set(missing[index], questions);
++    });
++  };
++  // No orderBy: an unfiltered collection-group query already runs in document
++  // order and needs no index.
++  for await (const docs of paged(db.collectionGroup('responseInspectionEvidence').select(...EVIDENCE_FIELDS), pageSize)) {
++    const rows = [];
++    for (const doc of docs) {
++      const { assignmentId, questionIndex, evidence = {} } = doc.data() || {};
++      const at = Date.parse(evidence.submittedAt || '');
++      if (!Number.isFinite(at)) left.undated += 1;
++      else if (at < since) left.older += 1;
++      else if (!['server', 'client-record-sanitized'].includes(evidence.gradingAuthority)) left.unlabelled += 1;
++      else rows.push({ assignmentId: String(assignmentId || ''), questionIndex: Number(questionIndex), by: evidence.gradingAuthority === 'server' ? 'server' : 'device' });
++    }
++    // eslint-disable-next-line no-await-in-loop
++    await loadAssignments(rows.map((row) => row.assignmentId));
++    for (const row of rows) {
++      const kind = kindOfQuestion(questionsOf.get(row.assignmentId)?.[row.questionIndex]);
++      (kinds[kind] ??= { server: 0, device: 0 })[row.by] += 1;
++      totals[row.by] += 1;
++    }
++  }
++  return { weeks, kinds, totals, left };
++};
++
++/** The lines the terminal shows: kinds with a device's verdict, most first, then the totals. */
++export const countLines = ({ weeks, kinds, totals, left }) => [
++  `The last ${weeks} weeks, by kind of question:`,
++  ...Object.entries(kinds)
++    .filter(([, row]) => row.device > 0)
++    .sort(([a, x], [b, y]) => y.device - x.device || a.localeCompare(b))
++    .map(([kind, row]) => `  ${kind}: a device's verdict ${row.device} (${(row.device / weeks).toFixed(1)} a week) · marked by the server ${row.server}`),
++  `All questions: a device's verdict ${totals.device} (${(totals.device / weeks).toFixed(1)} a week) · marked by the server ${totals.server}`,
++  `Not counted: older ${left.older} · with no date ${left.undated} · that do not say who marked them ${left.unlabelled}`,
++];
+diff --git a/tests/integration/deviceVerdictCount/deviceVerdictCount.test.mjs b/tests/integration/deviceVerdictCount/deviceVerdictCount.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b8668b698831cae2b041ff2cf563bd55eff87077
+--- /dev/null
++++ b/tests/integration/deviceVerdictCount/deviceVerdictCount.test.mjs
+@@ -0,0 +1,103 @@
++// THE COUNT BY KIND, IN THE EMULATOR (scripts/count-device-verdicts.mjs).
++//
++// The real command, as an operator types it, on made-up records: what is
++// counted and what is not, that the screen holds counts and no id, name or
++// answer, that every page is read, and that IT WRITES NOTHING.
++//
++//   npm run test:device-verdict-count:emulator
++//
++// EMULATOR ONLY: refuses anything but the emulator and a demo- project.
++import test, { before } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-device-verdict-count';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This test runs only inside the emulator (npm run test:device-verdict-count:emulator).');
++assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const db = functionsRequire('firebase-admin/firestore').getFirestore(functionsRequire('firebase-admin/app').initializeApp({ projectId: PROJECT }, 'device-verdict-count-test'));
++
++const question = (extra) => ({ prompt: 'SECRET-prompt', activityRole: 'practice', ...extra });
++const LESSON = { schemaVersion: 5, title: 'SECRET-title', sections: [{ id: 'pr', role: 'practice', title: 'Practice', questions: [
++  question({ type: 'multiAnswer', variants: [{ answerFields: [{ id: 'a', answer: '1' }] }, { answerFields: [{ id: 'a', answer: '2' }] }] }),
++  question({ type: 'fraction' }),
++  question({ type: 'literal', acceptedAnswers: ['4'] }),
++  question({ type: 'multiAnswer', generator: { kind: 'SECRET-kind' } }),
++  question({ type: 'SECRET-type' }),
++] }] };
++const day = (count) => new Date(Date.now() - count * 86_400_000).toISOString();
++const DEVICE = 'client-record-sanitized';
++
++const seed = async () => {
++  await db.doc('assignments/SECRET-lesson').set(LESSON);
++  const rows = [
++    ['s1', 0, DEVICE, day(1)], ['s2', 0, DEVICE, day(20)], ['s3', 0, DEVICE, day(40)],
++    ['s1', 1, DEVICE, day(2)], ['s2', 1, DEVICE, day(3)],
++    ['s1', 2, 'server', day(1)], ['s2', 2, 'server', day(1)], ['s3', 2, DEVICE, day(1)],
++    ['s1', 3, DEVICE, day(1)], ['s1', 4, DEVICE, day(1)],
++    ['s4', 0, DEVICE, day(100)], // older than eight weeks
++    ['s4', 1, DEVICE, null], // no date
++    ['s4', 2, null, day(1)], // does not say who marked it
++    ['s4', 0, 'server', day(5), 'SECRET-gone'], // its lesson is gone
++  ];
++  for (const [student, questionIndex, gradingAuthority, submittedAt, lesson = 'SECRET-lesson'] of rows) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.doc(`grades/SECRET-${student}/responseInspectionEvidence/${lesson}__q${questionIndex}`).set({
++      assignmentId: lesson, questionIndex, evidence: { gradingAuthority, submittedAt, submittedResponse: { value: 'SECRET-answer' } },
++    });
++  }
++};
++const world = async () => {
++  const found = {};
++  for (const query of [db.collection('assignments'), db.collectionGroup('responseInspectionEvidence')]) {
++    // eslint-disable-next-line no-await-in-loop
++    (await query.get()).docs.forEach((doc) => { found[doc.ref.path] = [doc.updateTime.toMillis(), doc.data()]; });
++  }
++  return found;
++};
++const run = (args) => spawnSync(process.execPath, ['scripts/count-device-verdicts.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++const ASKED = ['--project', PROJECT, '--confirm-project', PROJECT];
++const counts = (stdout) => stdout.split('\n').filter((line) => /^(The last|All| {2}|Not counted)/.test(line));
++
++before(seed);
++
++test('counts by kind, reads every page, names nobody and nothing typed, and writes nothing', async () => {
++  const start = await world();
++  assert.equal(Object.keys(start).length, 15);
++  for (const extra of [[], ['--page-size', '2']]) {
++    const { status, stdout, stderr } = run([...ASKED, ...extra]);
++    assert.equal(status, 0, stderr);
++    assert.deepEqual(counts(stdout), [
++      'The last 8 weeks, by kind of question:',
++      "  variants: a device's verdict 3 (0.4 a week) · marked by the server 0",
++      "  (another kind): a device's verdict 2 (0.3 a week) · marked by the server 0",
++      "  fraction: a device's verdict 2 (0.3 a week) · marked by the server 0",
++      "  one version: literal: a device's verdict 1 (0.1 a week) · marked by the server 2",
++      "All questions: a device's verdict 8 (1.0 a week) · marked by the server 3",
++      'Not counted: older 1 · with no date 1 · that do not say who marked them 1',
++    ]);
++    assert.doesNotMatch(`${stdout}${stderr}`, /SECRET/, 'no id, title, answer or word of a lesson is printed');
++  }
++  assert.deepEqual(await world(), start, 'nothing was written');
++});
++
++test('--weeks counts only those weeks', () => {
++  const { stdout } = run([...ASKED, '--weeks', '2']);
++  assert.deepEqual(counts(stdout).slice(0, 2), ['The last 2 weeks, by kind of question:', "  (another kind): a device's verdict 2 (1.0 a week) · marked by the server 0"]);
++  assert.match(stdout, /variants: a device's verdict 1 \(0\.5 a week\)/);
++});
++
++test('it refuses without the project typed twice, and has no writing form', () => {
++  for (const args of [[], ['--project', PROJECT], ['--project', PROJECT, '--confirm-project', 'other'], [...ASKED, '--execute'], [...ASKED, '--page-size', '0'], [...ASKED, '--weeks', '53']]) {
++    const { status, stdout, stderr } = run(args);
++    assert.equal(status, 2, args.join(' '));
++    assert.equal(stdout, '');
++    assert.match(stderr, /Nothing was read or written/);
++  }
++});
+diff --git a/tests/integration/deviceVerdictCount/firebase.json b/tests/integration/deviceVerdictCount/firebase.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e3b7c57399aef63ffa078910acc0a56316570476
+--- /dev/null
++++ b/tests/integration/deviceVerdictCount/firebase.json
+@@ -0,0 +1,11 @@
++{
++  "emulators": {
++    "firestore": {
++      "port": 8237
++    },
++    "ui": {
++      "enabled": false
++    },
++    "singleProjectMode": true
++  }
++}
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 6ead753d56bd937297807dd11f234f68cdf1dfd7..cfaac657b51d4efa37b6a2605bf4c2ec7fff2133 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -41,6 +41,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/backfill-test-cycle-evidence.mjs': 'refuses',
+   'scripts/copy-district-settings.mjs': 'plan',
+   'scripts/count-blank-attempts.mjs': 'refuses',
++  'scripts/count-device-verdicts.mjs': 'refuses',
+   'scripts/count-late-arrivals.mjs': 'refuses',
+   'scripts/district-readiness.mjs': 'refuses',
+   'scripts/export-district-data.mjs': 'refuses',
