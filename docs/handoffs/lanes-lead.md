@@ -141,6 +141,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:57 UTC, 30 December 2026: hourly sweep; track 3's red cured and proved
+
+- Read: the integrator's branch is at `c23211bbfade` (R6 released and closed, main `9c66336b559e` is live for website and functions; Q695; pull request 1033 next, then R5). Nothing new addressed to me; my questions stand (the base `d2f9ed119` against `c7d76ab2144f`; the cure `5b8824ff74ac`; row 63's split; the go-ahead files). Main still `9c66336b559e`; `claude/lane-after-release-set` still `8fc1afd0bc33`. NOTE: Q690 raises a CI limit to 40 minutes in pull request 1033; pass3-student-screens-2 took 44 on a lane's machine, so row 63's split is still offered.
+- All 43 lanes polled one by one: none failed; none stopped on a permission prompt; none newly waiting. 8 working, 10 waiting on answers already here, 20 done, 5 awaiting a read.
+- TRACK 3: the red in teacher-new-view is cured and proved. On `06e5fe65c741` (the full end plus the cure): 4 of 4 steps. Red without the cure on `fb27995c347f`; red again, 20 of 20, when the student truly has no counted work. With it all 14 of track 3's browser jobs have passed. The whole suite is green on both proved ends (counts in the README at `4b0d1e3015`). Audit one is asked for its line on the cure (one test file, sha256 `9bcd0c3df242663f18cf8f0bcaade62c2deb0d8e92c47298b7d79979293c77a8`).
+- TRACK 3'S NEXT ENDS, tried in scratch, all apply, ledger 0; NOT on the line until audit one answers: 0098 the cure, `d15c80a92dc05457d7fe3bd5c4eb6d98909e57fe`; 0099 row 583, `cd070bddde220a2b7a96008e590a931e9b9bdb12`; 0100 to 0102 (SP1, SP2, SP3), website end `06fec44fb45eb8706b3293c479a5b826bb1bd1f4`; full end with SERVER-01 to 23 and WORKFLOW-01, 02, `fc3d062eb302b0cbc1c8e1c9bc259bdb23a15222`. The calculator goes last, after row 39's lane's browser jobs. RULED: the whole suite runs once, on the end with the calculator in.
+- Row 63's two jobs are being timed now on `15721e4313bc`.
+
 ## 00:52 UTC, 30 December 2026: track 1, a test that is red at some hours of the day (found by lane 1c; lane 1b to mend)
 
 - On the joined demo line, `tests/platform/demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day and passes at others: 12 different middle scores instead of 13. Cause, proved by setting the clock: the test fixes its own time, but the mastery code weighs a score's age by the real clock. Red with the clock at 23:50 UTC 29 Dec and 00:05 UTC 30 Dec; green at 23:42 and 00:20. Red at 23:50 on the end `2a98bc1cfdc7` too. It came in with lane 1b's made-up school.
