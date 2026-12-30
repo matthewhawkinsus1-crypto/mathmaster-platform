@@ -1,6 +1,6 @@
 # Two designs, before any code (Q729)
 
-The first is built, off: `04-FINISH-THE-EXAMPLE.patch`, described in the README. The second is not built. Its first step, the list of every place a question's value is used, is `GRADED-NOTES-VALUE-USES.md`.
+The first is built, off: `04-FINISH-THE-EXAMPLE.patch`, described in the README. The second is not built. Its first step, the list of every place a question's value is used, is `GRADED-NOTES-VALUE-USES.md`. The owner said yes to its choices on 30 December. The teacher settings they become are in `GRADED-NOTES-SETTINGS.md`, words only.
 
 ## 1. Finish-the-example cards
 
