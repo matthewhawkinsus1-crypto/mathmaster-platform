@@ -1,5 +1,7 @@
 # Two patches for the after-release list, and where they fit
 
+**Placed on 30 December** at that lane's `78bd469b4`: 57q, 57q2 and 57w (the hint). Its trees there differ from those below, because other files went in before them.
+
 Tried on that lane's list as it stood at `3c48a26ae`: from `6d31bab28`, 01 to 61 in file-name order. The trees up to 57p2 came out as its page gives them.
 
 | Place | Patch | sha256 | Tree after |
