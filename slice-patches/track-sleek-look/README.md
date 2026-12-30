@@ -19,7 +19,9 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 **The order changed at 21:33 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
-**State, 29 December 2026, 21:38 UTC: all four rows are on. NOT FINAL.** The whole suite has run on the website end `6b3a99816a7a`: **25,553 tests, 25,551 pass, 0 fail, 2 skipped**; `tests/tools` 2,165 of 2,165; lint 0. It is running on the full end `fb27995c347f`. 
+**State, 30 December 2026, 00:57 UTC: NOT FINAL. One test-only cure and four approved pieces are still to go on.**
+
+**The whole suite is green on both ends:** website end `6b3a99816a7a`, 25,553 tests, 25,551 pass, 0 fail, 2 skipped; full end `fb27995c347f`, 25,623 tests, 25,621 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165 and 2,201 of 2,201. Lint 0 on both.
 
 **Emulator suites on the full end, under the district's rules,** run by the teacher data lane, 29 December, reported 23:05 UTC: **51 of 52 pass.** The 44 ordinary suites: 2,334 tests, 0 fail. Of the eight that open a browser, seven pass. **The one red is the base's:** `test:new-class-browser:emulator` waits for an ID box with the pattern `[0-9]{1,20}` (`tests/browser/realRules/newClassJourney.mjs:118`), and the base's commit `4f978af2da` took that pattern off the box. This line changes neither file. **Confirmed by that lane, 23:12 UTC:** it fails the same way on the bare base and on the base with track 2. With the one-line, tests-only cure `REAL-RULES-STUDENT-ID-BOX` (sha256 begins `5b8824ff74ac`, `claude/lane-new-district-setup`) on this full end it passes to its end, 17 checks. So every emulator suite is green here once that cure is in; it is not on this line.
 
@@ -27,12 +29,14 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 | Run by | Jobs | Result |
 | --- | --- | --- |
-| this lane | `teacher-new-view`, `app-urls`, `teacher-case-review` | waits for the two suites |
+| this lane | `teacher-new-view`, `app-urls`, `teacher-case-review` | `app-urls` **pass**, 19 of 19 steps, 22 min; `teacher-case-review` **pass**, 9 of 9, 14 min; `teacher-new-view` **red in step 4 of 4**, see below |
 | row 39's lane | `question-editor`, `step-algebra-operand`, `pass3-student-journeys`, `pass3-student-journeys-2` | **pass:** 5 of 5, 1 of 1, 8 of 8 and 12 of 12 steps |
 | row 30's lane | `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2` | **pass:** 7, 22, 15 and 8 steps, none bad; 32, **44**, 19 and 26 minutes |
 | row 60's lane | `polish-screens`, `polish-screens-2`, and its own ride at 844 by 390 | **pass:** 28 of 28 steps, 31 of 31 steps, and the ride 3 of 3 |
 
 **`pass3-student-screens-2` took 44 minutes on that lane's machine; CI stops it at 35.** Row 63 splits that job in two and has to land with this line or before it. It is here as WORKFLOW-03 and 04, as the worksheet lane sent it (`claude/lane-worksheet-whole` at `e43d6e38c2`). Checked on this line: the planner names `pass3-student-screens-2` with 17 steps and the new `pass3-student-screens-3` with 5, and the file's 78 `run: node` lines are the same before and after. Not yet timed here. `pass3-student-screens-3` is a new check name, for the integrator's list of required checks.
+
+**The red, and its cure.** `learningProfileFitsPhone.mjs`, row 59's own check: "the student has counted work, so the table is there", 20 times. The check adds a lesson of its own to the made-up school, without a district label; the new base's lists ask by district, so the lesson is not listed. The app is right. The cure gives the lesson the school's label (tests only, one line and a comment): `for-audit/The-Learning-Profile-phone-check-carries-the-district-label.patch`, sha256 `9bcd0c3df242663f18cf8f0bcaade62c2deb0d8e92c47298b7d79979293c77a8`. With it the whole job passes, 4 of 4 steps, on full end `06e5fe65c741`; with the student's work taken out, the check is red again, 20 of 20. It waits for audit one's word, then goes on first after 0097.
 
 **The other 75 are left to CI:** the planner names most of the 88 because `src/App.css` changes. They are too many for these machines; the 13 are the ones that open the screens these rows change.
 
