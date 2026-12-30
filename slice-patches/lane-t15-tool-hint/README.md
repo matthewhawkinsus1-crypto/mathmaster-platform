@@ -63,9 +63,12 @@ bar. Mended by `slice-patches/lane-t15-result-in-view/`, behind its own switch. 
 - The last cut moved two lines and gave the open hint 28 pixels of room below it, for mathematics that draws late on a phone. It was
   walked again, all three tools at both widths, with RESULT-IN-VIEW on beside it: the hint opens with that room.
 - That log is what the page hands to a screen reader. No real screen reader was run.
-- **Still to come:** the whole unit suite (`tests/platform` and `tests/tools`), running; then the browser jobs of
-  `student-runtime-browser-gates` and `student-teacher-journeys` with the switch off, and
-  `browser-accessibility-keyboard-and-names` with it on.
+- **The whole unit suite,** on the base with this and `RESULT-IN-VIEW`: 27,747 tests, 27,745 pass, none fail, 2 skipped (they need the
+  Firestore emulator).
+- **Browser jobs on the sealed rig.** Switch on: `browser-accessibility-keyboard-and-names` passes, 25 commands. Switch off: 14 of the 37
+  jobs of `student-runtime-browser-gates` and `student-teacher-journeys` ran and pass. A time limit then stopped the run. The rest run on
+  the joined tree, `slice-patches/hints-join/`.
+- **Second audit: TAKE** on this cut, once the owner says yes and the suite and browser jobs are green.
 - **Not run:** the other browser jobs CI would choose, and the emulator suites on this patch. Off, the site is the base's byte
   for byte, and no server file changes.
 

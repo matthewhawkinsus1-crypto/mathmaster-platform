@@ -54,10 +54,14 @@ sign-in, Chromium, headless:
 - No page errors. No sideways slide was seen (`scrollX` 0 throughout); I did not find a case that slides, so putting the page back
   is held by the unit test alone.
 - Switch off, the build is byte for byte the same as without the patch, on both bases (830 files on `225bf1b91d64`). So first load
-  does not change with it off. **First load with it on was not measured**; its code is only in the My Math Path file.
+  does not change with it off. First load with it on: change 0 / 0 / 0.
 - The test: 5 tests, 4 red before the change (the fifth reads names in other files). 11 of 11 deliberate breaks red. Lint clean.
   Switch ledger 0 against `9c9f13f819e7`.
-- **Still running:** the whole unit suite, on the base with both patches.
-- **Not run:** CI's browser jobs and the emulator suites on this patch. Safari and Firefox.
+- **The whole unit suite,** on the base with this and `TOOL-HINT`: 27,747 tests, 27,745 pass, none fail, 2 skipped (they need the
+  Firestore emulator).
+- **Second audit: TAKE** on both cuts, once the owner says yes and the browser jobs are green. It pushed the page 400 px sideways and saw it
+  put back, and it saw the same fault, mended, on the interval number line. A tool that shows its result inside itself is not covered: only
+  the regression calculator does, and no question in the bank uses it.
+- **Not run yet:** CI's browser jobs and the emulator suites on this patch. Safari and Firefox.
 
 `walk/` holds the browser check: `publish.mjs`, `find.mjs`, `result.mjs`, each through the rig's `in.sh`.

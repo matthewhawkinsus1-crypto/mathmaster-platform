@@ -1,0 +1,227 @@
+diff --git a/docs/plans/switch-ledger/notes/path-distribution-two-terms.md b/docs/plans/switch-ledger/notes/path-distribution-two-terms.md
+new file mode 100644
+index 000000000..178207996
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-distribution-two-terms.md
+@@ -0,0 +1,5 @@
++# the distribution question always has two terms to distribute to
++
++- **Under `functions/seeds/pathQuestionBank/`.** Box (d), a content fix waiting for the owner's yes. `mm_A_5A_v2_distribution` could draw a constant of 0 and then ask about a second term that was not printed. Both of its versions now leave 0 out. The first could also draw 1 in front and call forgetting to multiply by 1 a mistake; it now leaves 1 out. No prompt, key or grader changes.
++- **familyVersion** rises by one.
++- **When a student sees it.** Nothing changes until a Path release that holds this question is published.
+diff --git a/drafts/algebra1.json b/drafts/algebra1.json
+index 3b83b4386..5604c0e47 100644
+--- a/drafts/algebra1.json
++++ b/drafts/algebra1.json
+@@ -12864,7 +12864,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.5A:v2-distribution",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -12895,13 +12895,17 @@
+             "min": -7,
+             "max": 7,
+             "exclude": [
+-              0
++              0,
++              1
+             ]
+           },
+           "b": {
+             "type": "int",
+             "min": -8,
+-            "max": 8
++            "max": 8,
++            "exclude": [
++              0
++            ]
+           },
+           "x": {
+             "type": "int",
+@@ -12998,7 +13002,10 @@
+               "b": {
+                 "type": "int",
+                 "min": -5,
+-                "max": 5
++                "max": 5,
++                "exclude": [
++                  0
++                ]
+               },
+               "x": {
+                 "type": "int",
+diff --git a/drafts/fidelity-v2/algebra1/A.5A.json b/drafts/fidelity-v2/algebra1/A.5A.json
+index 001d09201..70f168591 100644
+--- a/drafts/fidelity-v2/algebra1/A.5A.json
++++ b/drafts/fidelity-v2/algebra1/A.5A.json
+@@ -211,7 +211,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.5A:v2-distribution",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -242,13 +242,17 @@
+             "min": -7,
+             "max": 7,
+             "exclude": [
+-              0
++              0,
++              1
+             ]
+           },
+           "b": {
+             "type": "int",
+             "min": -8,
+-            "max": 8
++            "max": 8,
++            "exclude": [
++              0
++            ]
+           },
+           "x": {
+             "type": "int",
+@@ -345,7 +349,10 @@
+               "b": {
+                 "type": "int",
+                 "min": -5,
+-                "max": 5
++                "max": 5,
++                "exclude": [
++                  0
++                ]
+               },
+               "x": {
+                 "type": "int",
+diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 59e3fa5e8..b8343f457 100644
+--- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -12868,7 +12868,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.5A:v2-distribution",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -12899,13 +12899,17 @@
+             "min": -7,
+             "max": 7,
+             "exclude": [
+-              0
++              0,
++              1
+             ]
+           },
+           "b": {
+             "type": "int",
+             "min": -8,
+-            "max": 8
++            "max": 8,
++            "exclude": [
++              0
++            ]
+           },
+           "x": {
+             "type": "int",
+@@ -13002,7 +13006,10 @@
+               "b": {
+                 "type": "int",
+                 "min": -5,
+-                "max": 5
++                "max": 5,
++                "exclude": [
++                  0
++                ]
+               },
+               "x": {
+                 "type": "int",
+diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 59e3fa5e8..b8343f457 100644
+--- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -12868,7 +12868,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.5A:v2-distribution",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -12899,13 +12899,17 @@
+             "min": -7,
+             "max": 7,
+             "exclude": [
+-              0
++              0,
++              1
+             ]
+           },
+           "b": {
+             "type": "int",
+             "min": -8,
+-            "max": 8
++            "max": 8,
++            "exclude": [
++              0
++            ]
+           },
+           "x": {
+             "type": "int",
+@@ -13002,7 +13006,10 @@
+               "b": {
+                 "type": "int",
+                 "min": -5,
+-                "max": 5
++                "max": 5,
++                "exclude": [
++                  0
++                ]
+               },
+               "x": {
+                 "type": "int",
+diff --git a/tests/platform/pathDistributionHasTwoTerms.test.mjs b/tests/platform/pathDistributionHasTwoTerms.test.mjs
+new file mode 100644
+index 000000000..f37ceb4bf
+--- /dev/null
++++ b/tests/platform/pathDistributionHasTwoTerms.test.mjs
+@@ -0,0 +1,30 @@
++/*
++ * A.5A "DISTRIBUTION": TWO TERMS IN THE PARENTHESES, AND A NUMBER IN FRONT THAT MATTERS.
++ *
++ * The question asks about "the second term inside the parentheses", and its
++ * other version about "BOTH terms". A drawn constant of 0 printed 6(x) = 36,
++ * where there is no second term. A drawn 1 in front printed 1(x + 6) = 2 and said
++ * the student "forgets to multiply by 1", which is no mistake.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++
++const family = JSON.parse(readFileSync(new URL('../../seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents
++  .find((entry) => entry.id === 'mm_A_5A_v2_distribution');
++
++effectivePathVariants(family).forEach(({ template }, version) => {
++  test(`version ${version}: every draw has a constant beside x, positive in some and negative in others`, () => {
++    const inside = Array.from({ length: 400 }, (_, seed) => generatePathInstanceWithRetries(template, `two-terms-${seed}`, 4).question.prompt.match(/\(x([^)]*)\)/)[1].replace(/\s/g, ''));
++    assert.deepEqual(inside.filter((term) => !/^[+-][1-9]\d*$/.test(term)), []);
++    assert.ok(inside.some((term) => term.startsWith('+')) && inside.some((term) => term.startsWith('-')));
++  });
++});
++
++effectivePathVariants(family).forEach(({ template }, version) => {
++  test(`version ${version}: the number in front is never 0 or 1`, () => {
++    const front = Array.from({ length: 400 }, (_, seed) => Number(generatePathInstanceWithRetries(template, `two-terms-${seed}`, 4).question.prompt.match(/\$(-?\d*)\(x/)[1]));
++    assert.deepEqual(front.filter((number) => number === 0 || number === 1), []);
++  });
++});

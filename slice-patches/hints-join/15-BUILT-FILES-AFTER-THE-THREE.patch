@@ -1,0 +1,241 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+index bdfdc0803..1c906b9e2 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+@@ -23,6 +23,7 @@
+ {"key":"085b42b7635b661a","at":"+13505","box":"d","what":"mm_A_5B_v2_error-negative-division: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"085c561a1666a455","at":"+7805","box":"d","what":"mm_A_3C_v2_graph-standard-form: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"094698220ba09a1f","at":"+22667","box":"d","what":"mm_A_10A_v2_error-analysis-subtraction: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"098258e3bf4e2961","at":"+13009,4","box":"d","what":"PATH-DISTRIBUTION-TWO-TERMS (H6): the constant can no longer be 0, nor the number in front 1, or the familyVersion that goes with it. No prompt, key or grader changes."},
+ {"key":"09b75c09ce373b5d","at":"+29735,2","box":"d","what":"mm_A_12D_v2_nonconsecutive-terms-to-formula: the rule in the form dn + b is right too."},
+ {"key":"0a3a9d3dfde339df","at":"+27217","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"0a540275e464190f","at":"+3301","box":"d","what":"mm_A_2E_v2_error-copies-intercept: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -266,6 +267,7 @@
+ {"key":"3c6345d2ed6fa480#4","at":"+21112","box":"d","what":"mm_A_9D_v2_construct-growth: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"3c6345d2ed6fa480#5","at":"+21234","box":"d","what":"mm_A_9D_v2_construct-decay: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"3c6345d2ed6fa480#6","at":"+21733","box":"d","what":"mm_A_9D_v2_error-asymptote-shift: a fix from the content review: wording a student can read. No grader changes."},
++{"key":"3c7962cc31a1e012","at":"+12902,2","box":"d","what":"PATH-DISTRIBUTION-TWO-TERMS (H6): the constant can no longer be 0, nor the number in front 1, or the familyVersion that goes with it. No prompt, key or grader changes."},
+ {"key":"3c8f2a7a96be9f92","at":"+16091","box":"d","what":"mm_A_6C_v2_projectile-model-from-roots-point: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"3c979f59735d4747","at":"+12535","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"3cb88e8e662a4f8b","at":"+12449","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+@@ -563,7 +565,7 @@
+ {"key":"9123674e31d07b96","at":"+10507","box":"d","what":"mm_A_3H_v2_system-dashed-overlap: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"92383bc02b3c188b","at":"+24917","box":"d","what":"mm_A_10D_v2_reverse-factor-from-expanded: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"92ead51c00badbcc","at":"+25063","box":"d","what":"mm_A_10D_v2_reverse-factor-from-expanded: a fix from the content review: explanations that solve the question. No grader changes."},
+-{"key":"930b75fea4aa516c","at":"+13468,4","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"930b75fea4aa516c","at":"+12909,4","box":"d","what":"PATH-DISTRIBUTION-TWO-TERMS (H6): the constant can no longer be 0, nor the number in front 1, or the familyVersion that goes with it. No prompt, key or grader changes."},
+ {"key":"931ea149ed1048fe","at":"+22136,3","box":"d","what":"mm_A_9E_v2_exponential-regression-growth: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"93651b643dcd62c4","at":"+1346","box":"d","what":"mm_A_2B_v2_error-point-slope-sign: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"93846c4cf9d6814a","at":"+3546","box":"d","what":"mm_A_2F_v2_perpendicular-through-point: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -964,7 +966,6 @@
+ {"key":"ebd0af8d00112422#22","at":"+25995","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"ebd0af8d00112422#23","at":"+27825","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"ebd0af8d00112422#24","at":"+29235","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+-{"key":"ebd0af8d00112422#25","at":"+30309","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"ebd0af8d00112422#3","at":"+4371","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"ebd0af8d00112422#4","at":"+4685","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"ebd0af8d00112422#5","at":"+5002","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+@@ -1029,7 +1030,7 @@
+ {"key":"f827550906685719","at":"+16578","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"f84c9a8043810761","at":"+7956","box":"d","what":"mm_A_3C_v2_error-zero-vs-intercept: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"f8b9536322af3f18","at":"+13242,5","box":"d","what":"mm_A_5B_v2_variables-both-sides: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+-{"key":"f8df5803301cb80f","at":"+88","box":"d","what":"mm_A_2A_v2_context-domain-range: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"f8df5803301cb80f","at":"+12871","box":"d","what":"PATH-DISTRIBUTION-TWO-TERMS (H6): the constant can no longer be 0, nor the number in front 1, or the familyVersion that goes with it. No prompt, key or grader changes."},
+ {"key":"f8df5803301cb80f#2","at":"+8453","box":"d","what":"mm_A_3D_v2_graph-context-constraint: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"f8df5803301cb80f#3","at":"+14633","box":"d","what":"mm_A_6A_v2_downward-range-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"f8df5803301cb80f#4","at":"+16368","box":"d","what":"mm_A_7A_v2_zeros-intercepts-full-attributes: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/digitalSAT_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/digitalSAT_pathQuestionBank_seed.json.json
+index e5a01c257..140fe5c7e 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/digitalSAT_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/digitalSAT_pathQuestionBank_seed.json.json
+@@ -3,6 +3,7 @@
+ {"key":"0044d4cc62693cf7","at":"+33817","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"0064017b007db7d5","at":"+31844,2","box":"d","what":"mm_sat_A_5B_1_positive_coefficient_v21: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"0064017b007db7d5#2","at":"+31965,2","box":"d","what":"mm_sat_A_5B_2_negative_coefficient_v21: a fix from the content review: explanations that solve the question. No grader changes."},
++{"key":"00f011cf9422d020","at":"+14721","box":"d","what":"SAT-TABLES-PRINT-NO-CODE (H5): \\hline taken out of a table that printed it. Numbers, key and choices stay."},
+ {"key":"014f9ecaa1a96873","at":"+2726","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"0232517957b13c00","at":"+31600,3","box":"d","what":"mm_sat_A_5A_challenge_2_equal_cost_v21: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"023a101cd67e7b10","at":"+54062","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+@@ -74,6 +75,7 @@
+ {"key":"12bd0580bee0a009","at":"+37542","box":"d","what":"mm_sat_A_7C_challenge_challenge-compare-values_v21: a fix from the content review: four families rewritten to fit their standard. No grader changes."},
+ {"key":"12d27257dd92bfec","at":"+41408","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"12fd559722a5bac4","at":"+82225,3","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"130786bb2a7a1499","at":"+14342","box":"d","what":"SAT-TABLES-PRINT-NO-CODE (H5): \\hline taken out of a table that printed it. Numbers, key and choices stay."},
+ {"key":"131382828f15d6ea","at":"+49511","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"13247dc06d60e4ab","at":"+45736","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"1380f1edb73e7c3c","at":"+31034,2","box":"d","what":"mm_sat_A_5A_2_two_step_v21: a fix from the content review: explanations that solve the question. No grader changes."},
+@@ -231,6 +233,7 @@
+ {"key":"3ccbae5cb87dfabe","at":"+57716","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"3cef525b011d9014","at":"+39936","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"3d2196513d227a33","at":"+32766,3","box":"d","what":"mm_sat_A_5C_1_sum_system_v21: a fix from the content review: explanations that solve the question. No grader changes."},
++{"key":"3d555cbe9515cab5","at":"+74422","box":"d","what":"SAT-CIRCLE-FEEDBACK (H7): the line after a miss no longer states the rule its hint asks about. No key or grader changes."},
+ {"key":"3d7bce33be5467ad","at":"+47500,2","box":"d","what":"mm_sat_A2_3D_no-intersection-horizontal-below_v21: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"3d8183452c6a6951","at":"+34159","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"3d8d4d7c5cc4d35f","at":"+71127,2","box":"d","what":"mm_sat_native_1vd_1_mean-symmetric-data_v21: a fix from the content review: explanations that solve the question. No grader changes."},
+@@ -470,7 +473,7 @@
+ {"key":"796852cb998501b7","at":"+39706","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"7994d800d104a1cb","at":"+32522,3","box":"d","what":"mm_sat_A_5B_challenge_2_budget_v21: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"79a8a7ee7cc80e6a","at":"+46832","box":"d","what":"mm_sat_A2_3D_challenge_classify-intersections-discriminant_v21: a fix from the content review: numbers written the way a textbook writes them; explanations that solve the question. No grader changes."},
+-{"key":"79e8bbbee8d37cdc","at":"+12604","box":"d","what":"mm_sat_A_12E_challenge_2_solve-parameter-generated_v21: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"79e8bbbee8d37cdc","at":"+14325","box":"d","what":"SAT-TABLES-PRINT-NO-CODE or SAT-CIRCLE-FEEDBACK (H5, H7): the familyVersion raised with its question. No key or grader changes."},
+ {"key":"79e8bbbee8d37cdc#10","at":"+51466","box":"d","what":"mm_sat_A2_4A_table-consecutive-inputs_v21: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"79e8bbbee8d37cdc#11","at":"+51466","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"79e8bbbee8d37cdc#12","at":"+13092","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
+@@ -481,7 +484,7 @@
+ {"key":"79e8bbbee8d37cdc#17","at":"+25837","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
+ {"key":"79e8bbbee8d37cdc#18","at":"+26204","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
+ {"key":"79e8bbbee8d37cdc#19","at":"+27896","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
+-{"key":"79e8bbbee8d37cdc#2","at":"+13092","box":"d","what":"mm_sat_A_2B_3_point_slope_form_v21: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"79e8bbbee8d37cdc#2","at":"+74357","box":"d","what":"SAT-TABLES-PRINT-NO-CODE or SAT-CIRCLE-FEEDBACK (H5, H7): the familyVersion raised with its question. No key or grader changes."},
+ {"key":"79e8bbbee8d37cdc#20","at":"+28706","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
+ {"key":"79e8bbbee8d37cdc#21","at":"+28992","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
+ {"key":"79e8bbbee8d37cdc#22","at":"+31177","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
+@@ -667,6 +670,7 @@
+ {"key":"8bf57d17152237ae#32","at":"+71100","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"8bf57d17152237ae#33","at":"+80615","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"8bf57d17152237ae#34","at":"+81740","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
++{"key":"8bf57d17152237ae#35","at":"+81740","box":"d","what":"SAT-TABLES-PRINT-NO-CODE or SAT-CIRCLE-FEEDBACK (H5, H7): the familyVersion raised with its question. No key or grader changes."},
+ {"key":"8bf57d17152237ae#4","at":"+23345","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"8bf57d17152237ae#5","at":"+24038","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"8bf57d17152237ae#6","at":"+26483","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+@@ -701,6 +705,7 @@
+ {"key":"9374b40ae4744cd9","at":"+15959","box":"d","what":"mm_sat_A_2E_2_parallel_standard_form_v21: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"93802842995eda42","at":"+52841","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"93927b6c7b9bdeec","at":"+41292","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"9392cf17644d2027","at":"+14450","box":"d","what":"SAT-TABLES-PRINT-NO-CODE (H5): \\hline taken out of a table that printed it. Numbers, key and choices stay."},
+ {"key":"942b1a3fde6d36da","at":"+58978","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"943912e4502eceeb","at":"+35122,3","box":"d","what":"mm_sat_A_6C_from-two-zeros_v21: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"943aa52223f750b5","at":"+29526","box":"d","what":"mm_sat_A_3H_challenge_2_integer-points-vertical-slice_v21: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -760,6 +765,7 @@
+ {"key":"a238240806f8763c#2","at":"+51703","box":"d","what":"mm_sat_A2_4A_three-points-standard-form_v21: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"a2930c77f33423e8","at":"+53076","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"a2c7af3731fe9f86","at":"+7148,2","box":"d","what":"mm_sat_A_11A_challenge_3_radical-coefficient-parameter_v21: a fix from the content review: wording a student can read. No grader changes."},
++{"key":"a2e877f670151e3f","at":"+20437","box":"d","what":"SAT-TABLES-PRINT-NO-CODE (H5): \\hline taken out of a table that printed it. Numbers, key and choices stay."},
+ {"key":"a3481ae639abd9dd","at":"+77062","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"a3b7895ee144b31d","at":"+13044","box":"d","what":"mm_sat_A_2B_2_two_points_equation_v21: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"a3e8a31b24a9a095","at":"+37420","box":"d","what":"mm_sat_A_7B_zeros-to-factors_v21: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -808,6 +814,7 @@
+ {"key":"ae7094213d9de0a5","at":"+69153","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"ae9ada651bbf08ed","at":"+52375","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"aec6fd5cf015e381","at":"+27518","box":"d","what":"mm_sat_A_3F_challenge_2_intersection-derived-sum_v21: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"af081584ae1c1333","at":"+13868","box":"d","what":"SAT-TABLES-PRINT-NO-CODE (H5): \\hline taken out of a table that printed it. Numbers, key and choices stay."},
+ {"key":"af355fcfdf689f2b","at":"+52375","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+ {"key":"b00830b177785bc6","at":"+31809,2","box":"d","what":"mm_sat_A_5B_1_positive_coefficient_v21: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"b015208f36af98c0","at":"+7762","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. A hint reworded, or the familyVersion that goes with it. No key, prompt or grader changes."},
+@@ -1281,6 +1288,7 @@
+ {"key":"d536fd2756e25384","at":"+37538","box":"d","what":"mm_sat_A_7C_challenge_challenge-compare-values_v21: a fix from the content review: four families rewritten to fit their standard. No grader changes."},
+ {"key":"d594fc711c5d7fa7","at":"+11093","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"d61b538522191237","at":"+63330","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"d64e64ac31cbf392","at":"+20145","box":"d","what":"SAT-TABLES-PRINT-NO-CODE (H5): \\hline taken out of a table that printed it. Numbers, key and choices stay."},
+ {"key":"d6740af7e29b76f6","at":"+17140","box":"d","what":"mm_sat_A_2F_3_perpendicular_slope_two_points_v21: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"d6d2b5116a30a09a","at":"+46949","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"d6e072f9832c2b05","at":"+82078,3","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+@@ -1533,7 +1541,7 @@
+ {"key":"f5c8278033fc5c9b#57","at":"+40966","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"f5c8278033fc5c9b#58","at":"+41060","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"f5c8278033fc5c9b#59","at":"+41479","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+-{"key":"f5c8278033fc5c9b#6","at":"+3900","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"f5c8278033fc5c9b#6","at":"+35764","box":"d","what":"SAT-TABLES-PRINT-NO-CODE or SAT-CIRCLE-FEEDBACK (H5, H7): the familyVersion raised with its question. No key or grader changes."},
+ {"key":"f5c8278033fc5c9b#60","at":"+41578","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"f5c8278033fc5c9b#61","at":"+42357","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"f5c8278033fc5c9b#62","at":"+42605","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+@@ -1544,7 +1552,7 @@
+ {"key":"f5c8278033fc5c9b#67","at":"+44118","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"f5c8278033fc5c9b#68","at":"+44225","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"f5c8278033fc5c9b#69","at":"+44880","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+-{"key":"f5c8278033fc5c9b#7","at":"+4163","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"f5c8278033fc5c9b#7","at":"+49693","box":"d","what":"SAT-TABLES-PRINT-NO-CODE or SAT-CIRCLE-FEEDBACK (H5, H7): the familyVersion raised with its question. No key or grader changes."},
+ {"key":"f5c8278033fc5c9b#70","at":"+45021","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"f5c8278033fc5c9b#71","at":"+45162","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"f5c8278033fc5c9b#72","at":"+45846","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index 34f36d8b5..28c0bf33b 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"1cd3eac6b8b047e5","at":"+20","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+-{"key":"3a4c95abe7f8e2cc","at":"+20","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. The Path release identity and build time, written by npm run release:path:build because the bank changed. Publishing it is a separate step."},
++{"key":"3a95a5088f2006ea","at":"+20","box":"d","what":"HINTS-ALL-COURSES and PATH-DISTRIBUTION-TWO-TERMS: the Path release identity and build time, written by npm run release:path:build because the bank changed. Publishing it is a separate step."},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"6f61542d3bec367e","at":"+17","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+@@ -13,5 +13,5 @@
+ {"key":"d409bcb7feae72f1","at":"+13,2","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+ {"key":"d6298d8fe809f7c8","at":"+13,2","box":"c","what":"The Path release identity, written by npm run release:path:build because the bank changed (Q29, Q363, set E). Publishing it is a separate step."},
+ {"key":"e252cfab07642178","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+-{"key":"e86f29e74772b5c1","at":"+13,2","box":"d","what":"HINTS-ALL-COURSES: waits for the owner. The Path release identity and build time, written by npm run release:path:build because the bank changed. Publishing it is a separate step."}
++{"key":"e6d57704fbd7657c","at":"+13,2","box":"d","what":"HINTS-ALL-COURSES and PATH-DISTRIBUTION-TWO-TERMS: the Path release identity and build time, written by npm run release:path:build because the bank changed. Publishing it is a separate step."}
+ ]
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 658c854f9..8bf45f385 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-a00d29f0c55b20eb",
+-  "contentHash": "a00d29f0c55b20ebb40d29cc207e93ebd52f7aec47ed4aba0e7733ee0728e30e",
++  "releaseId": "course-path-v2-7060b26d689853a2",
++  "contentHash": "7060b26d689853a26bb6f6a8ad32348e9ec4c219402bb59509c351a20db59799",
+   "questionCount": 1178,
+   "courses": [
+     "grade6",
+@@ -42,8 +42,8 @@
+     {
+       "courseId": "algebra1",
+       "file": "algebra1_pathQuestionBank_seed.json",
+-      "sha256": "55d5ca7e6384a68c070079d61f152f867a5de2e45258234322fce002d7fe8080",
+-      "bytes": 966492
++      "sha256": "ed1839989746654c24d6802e2b12b5d1e5378361a9f23ee78f34ace11ead680c",
++      "bytes": 966633
+     },
+     {
+       "courseId": "algebra2",
+@@ -2906,7 +2906,7 @@
+       "id": "mm_A_5A_v2_distribution",
+       "familyId": "mathmaster:A.5A:v2-distribution",
+       "courseId": "algebra1",
+-      "contentHash": "a93d37810ba34243b6151b85c8de06c5b25fc1ee969be90d4cf2ac7452dbd6c3",
++      "contentHash": "15aedef3ad945b8866c48e8c7fc9ba9446d9d0e94a9a52b6278ccad2b0fcec67",
+       "samples": 12
+     },
+     {
+@@ -8301,10 +8301,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-30T22:50:39.316Z",
++    "builtAt": "2026-12-30T22:51:20.973Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "e3e06577cd6a13006238dfe0743dce898621138b",
++    "gitCommit": "f26bd6b307a1decbb1f9544be04d87063c9db41f",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 1230
++    "certificationMs": 1241
+   }
+ }
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 4f8bead76..71630adc6 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-a00d29f0c55b20eb",
+-  contentHash: "a00d29f0c55b20ebb40d29cc207e93ebd52f7aec47ed4aba0e7733ee0728e30e",
++  releaseId: "course-path-v2-7060b26d689853a2",
++  contentHash: "7060b26d689853a26bb6f6a8ad32348e9ec4c219402bb59509c351a20db59799",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1178,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":241,"grade7":218,"grade8":234,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-30T22:50:39.316Z",
++  builtAt: "2026-12-30T22:51:20.973Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;

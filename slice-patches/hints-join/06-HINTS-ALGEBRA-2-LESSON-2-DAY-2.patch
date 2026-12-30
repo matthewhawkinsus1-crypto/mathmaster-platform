@@ -1,0 +1,126 @@
+diff --git a/teacher-import-jsons/algebra2-honors-module1/L2_Day2_Transformations.json b/teacher-import-jsons/algebra2-honors-module1/L2_Day2_Transformations.json
+index c96e01c63..f972952cf 100644
+--- a/teacher-import-jsons/algebra2-honors-module1/L2_Day2_Transformations.json
++++ b/teacher-import-jsons/algebra2-honors-module1/L2_Day2_Transformations.json
+@@ -72,7 +72,10 @@
+               "So: Family: absolute value; Vertex: (0, 0)."
+             ],
+             "answerSummary": "Family: absolute value; Vertex: (0, 0)"
+-          }
++          },
++          "hints": [
++            "What do the two bars tell you to do to x? Then ask which x gives the smallest output."
++          ]
+         },
+         {
+           "standard": "A2.2A",
+@@ -201,7 +204,10 @@
+             "k": 3
+           },
+           "dok": 2,
+-          "difficultyBand": 3
++          "difficultyBand": 3,
++          "hints": [
++            "The parent curve starts at the origin. Where does this curve start, and does it rise or fall?"
++          ]
+         },
+         {
+           "standard": "A2.2A",
+@@ -490,7 +496,10 @@
+             "k": 1
+           },
+           "dok": 2,
+-          "difficultyBand": 3
++          "difficultyBand": 3,
++          "hints": [
++            "The parent curve flattens out along the x-axis. What level line does this curve flatten toward?"
++          ]
+         },
+         {
+           "standard": "A2.2A",
+diff --git a/tests/platform/assignmentKeyExposureReport.test.mjs b/tests/platform/assignmentKeyExposureReport.test.mjs
+index 22176bdd0..6cdcdced8 100644
+--- a/tests/platform/assignmentKeyExposureReport.test.mjs
++++ b/tests/platform/assignmentKeyExposureReport.test.mjs
+@@ -235,9 +235,10 @@ test('on the 16 lesson files it reproduces the design\'s count (§1.2): question
+     // DOL 1 review's Warm-Up 2-4, CW 12, PR 7 and PR 8, and the transformations bridge's
+     // PR 3 (8 -> 11, 27 -> 28, 37 -> 40). The design's other counts are unchanged.
+     // Lesson 3's three choose-the-line questions have hints since track 15: 2 on Classwork, 1 on Practice.
+-    warmup: { questions: 44, withStoredKey: 27, serverGradable: 42, familySlots: 2, deviceOnly: 0, withHints: 11 },
+-    classwork: { questions: 108, withStoredKey: 51, serverGradable: 105, familySlots: 3, deviceOnly: 0, withHints: 32 },
+-    practice: { questions: 110, withStoredKey: 55, serverGradable: 107, familySlots: 3, deviceOnly: 0, withHints: 47 },
++    // So do three questions of Algebra II Honors Lesson 2 Day 2: one more on each of the three parts.
++    warmup: { questions: 44, withStoredKey: 27, serverGradable: 42, familySlots: 2, deviceOnly: 0, withHints: 12 },
++    classwork: { questions: 108, withStoredKey: 51, serverGradable: 105, familySlots: 3, deviceOnly: 0, withHints: 33 },
++    practice: { questions: 110, withStoredKey: 55, serverGradable: 107, familySlots: 3, deviceOnly: 0, withHints: 48 },
+     dol: { questions: 45, withStoredKey: 30, serverGradable: 44, familySlots: 1, deviceOnly: 0, withHints: 0 },
+   });
+ });
+diff --git a/tests/platform/hintsThatFit.test.mjs b/tests/platform/hintsThatFit.test.mjs
+index e558417bc..fb5e5b8f2 100644
+--- a/tests/platform/hintsThatFit.test.mjs
++++ b/tests/platform/hintsThatFit.test.mjs
+@@ -35,6 +35,7 @@ import { auditAssignmentHiddenHints, auditAssignmentHintAnswers } from '../../sr
+ import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
+ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+ import { buildPreflightReviewedAssignmentV5 } from '../../src/components/teacher/preflightV5Review.js';
++import { writingFaults } from '../../scripts/lib/writingStandard.mjs';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ import { TRANSLATION_COVERAGE, loadLanguagePack, translateWithPack } from '../../src/platform/language/translationProviders.js';
+ import { hintRelease } from '../../src/platform/supports/hints/questionHints.js';
+@@ -250,8 +251,9 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
+   // #5 STAAR Format Practice 96 (three on each of the 14 questions of the
+   // regular file and the 18 of its Honors file), and the 3×3 systems Day 1 lesson 8 (one on
+   // each Classwork and Practice question but the first), and 12 since track 15 (two on each of the
+-  // three choose-the-line questions of Lesson 3 and of its Honors file), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
+-  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96 + 8 + 12);
++  // three choose-the-line questions of Lesson 3 and of its Honors file), and 3 more in Algebra II Honors
++  // Module 1 (one on each of three questions of Lesson 2 Day 2), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
++  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96 + 8 + 12 + 3);
+   assert.equal(BASE_DROPPED.length, 32);
+   // The Lesson 3 Honors file repeats the Regular lesson's questions (and their
+   // ids), so each hint that is shown now is listed once, not once per file.
+@@ -349,6 +351,22 @@ test('Lesson 3: its three choose-the-line questions have hints of their own, in
+   });
+ });
+ 
++test('Algebra II Honors Lesson 2 Day 2: three questions have a hint of their own, and none names what the student must report', () => {
++  const RIGHT = {
++    'q_warmup-1_1_1': /absolute|\(0,\s*0\)|origin/i,
++    'q_classwork-2_2_2': /\b(?:left|up|down|2|3|0\.5|half)\b|compress|reflect/i,
++    'q_practice-3_3_2': /\b(?:right|up|down|1|2)\b|stretch|reflect|y\s*=/i,
++  };
++  const asked = realQuestions().filter(({ file, question }) => file.endsWith('L2_Day2_Transformations.json') && RIGHT[question.questionId]);
++  assert.equal(asked.length, 3);
++  asked.forEach(({ question }) => {
++    const shown = buildQuestionHints(question);
++    assert.deepEqual(shown.map((hint) => hint.source), ['authored'], question.questionId);
++    assert.deepEqual(writingFaults('hint', shown[0].text), [], question.questionId);
++    assert.doesNotMatch(shown[0].text, RIGHT[question.questionId], shown[0].text);
++  });
++});
++
+ test('the fallback fits the kind of question, and names no method step the item measures', async () => {
+   const genericOnly = realQuestions()
+     .filter(({ role }) => getEffectiveActivityPolicy(role)?.hintsAllowed)
+@@ -360,8 +378,9 @@ test('the fallback fits the kind of question, and names no method step the item
+   // DOL 1 review's three sorts, its vertex choice and its two sequences, and the
+   // transformations bridge's |x| item. Seven more since 2026-12-22: the 3×3
+   // systems Day 1 lesson's elimination and plane questions. The six graph-choice
+-  // items of Lesson 3 and its Honors file since track 15: the test below.
+-  assert.equal(genericOnly.length, 50 + 3 - 7 - 7 - 6, 'the report counted 50, the Lesson 3 Honors file repeats 3, and 20 have their own hints now');
++  // items of Lesson 3 and its Honors file since track 15: the test above. So do three of
++  // Algebra II Honors Module 1 Lesson 2 Day 2: the |x| review and two graphs to describe.
++  assert.equal(genericOnly.length, 50 + 3 - 7 - 7 - 6 - 3, 'the report counted 50, the Lesson 3 Honors file repeats 3, and 23 have their own hints now');
+   const kinds = {};
+   genericOnly.forEach((question) => {
+     const kind = fallbackKind(question);
+@@ -371,7 +390,7 @@ test('the fallback fits the kind of question, and names no method step the item
+   // No systems, matrix, sort, graph or build item gets "keep the two sides equal" now.
+   // Less the walkthrough's seven: sorts 3, graph choice 1, general 2 (the
+   // sequences), choice 1 (the |x| item).
+-  assert.deepEqual(kinds, { sort: 7 - 3, choice: 10 - 1, graph: 2, build: 5, systems: 20 - 7 });
++  assert.deepEqual(kinds, { sort: 7 - 3, choice: 10 - 1 - 1, build: 5, systems: 20 - 7 });
+   const systems = genericOnly.filter((question) => question.type === 'systemsWorkspace');
+   assert.equal(systems.length, 20 - 7);
+   systems.forEach((question) => assert.equal(fallbackKind(question), 'systems'));

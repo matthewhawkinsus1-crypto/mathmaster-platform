@@ -109,4 +109,12 @@ auto-finalize 11, secure exam navigation 26, demo people writer 27, canonical pe
 Firestore rules suite was stopped by a time limit, was run again from the start, and passed: 616.
 
 **The result of a try comes into view (H10):** `slice-patches/lane-t15-result-in-view/`, owner-gated, not applied, `225bf1b91d64` ->
-tree `2ee01feac33e` (sha256 `8d75f603b989`), and a cut that goes after TOOL-HINT (sha256 `45d1c3a46abd`). Not yet audited.
+tree `2ee01feac33e` (sha256 `8d75f603b989`), and a cut that goes after TOOL-HINT (sha256 `45d1c3a46abd`). The second auditor says TAKE on this and on
+TOOL-HINT, once the owner says yes and the suite and browser jobs are green. The whole unit suite is green with both: 27,747 tests,
+none failed, 2 skipped.
+
+## The join of the three hint lanes, 30 December 2026
+
+`slice-patches/hints-join/`: all the hint patches of Algebra I, Algebra II and the SAT, the three small mends beside them, then TOOL-HINT and
+RESULT-IN-VIEW with their switches off, on `main` at `4c57c407a3e5`. End tree `afcb9d8a6ec6`, release `course-path-v2-7060b26d689853a2`,
+ledger 0. Not applied. The checks on the end tree are running; the README there says which.
