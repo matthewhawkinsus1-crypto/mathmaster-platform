@@ -2,14 +2,14 @@
 
 Branch `claude/lane-audit-t02`. No product code here. A security finding is never described on this page: it says "detail with the owner".
 
-## State: 01 and 02 being finished on the new base; 05 and 03 wait for a new cut (30 December 2026, 21:50 UTC)
+## State: 01 and 02 are TAKE; 05 and 03 wait for a new cut (30 December 2026)
 
-**No verdict yet on any piece.** The lane is on `claude/lane-coordinator-reports-design`.
+The lane is on `claude/lane-coordinator-reports-design`.
 
 | Piece | Trees rebuilt by this audit | State |
 |---|---|---|
-| 01, the role as rules, `4f23ef395543` | `d2941fbe7e47` to `432fa0334435` | Read whole. Whole suite running on the new base |
-| 02, a sign-in held to a short list, `44cd0db079d8` | to `65252f45a2c6` | The same |
+| 01, the role as rules, `4f23ef395543` | `d2941fbe7e47` to `432fa0334435` | **TAKE**, nothing owed |
+| 02, a sign-in held to a short list, `44cd0db079d8` | to `65252f45a2c6` | **TAKE**, nothing owed |
 | 05, giving the role, `79bdcc80551d` | on the first base, `a1bb25f9e97b` to `92b355c33f7d` | **Changes wanted, detail with the owner.** Withdrawn by the lane; the next cut is awaited |
 | 03, the hook, `46f839286ec2` | on the first base, to `84d152cac5a9` | Read whole. **One change wanted:** its switch ledger is not 0 in one step from `9c9f13f819e7` (2 hunks with no box, 4 gone). Still waits for the integrator's word on `districtRequest.js` |
 
@@ -21,9 +21,16 @@ Branch `claude/lane-audit-t02`. No product code here. A security finding is neve
 - Broken by hand: 01 to 03, 26 of 27 red, and the 27th changes nothing a caller could see; 05, 20 of 20 red.
 - No test is skipped or loosened. The pinned counts that move are the ones the lane's README names.
 
-**Run on the new base (`d2941fbe7e47`), 01 and 02:** ledger 0 from `23f5bdcca`; near tests 49 of 49.
+**Run on the new base (`d2941fbe7e47`), 01 and 02, after a fresh install of `functions/`:**
 
-**Not run:** the rules suite, the other emulator suites, any browser job. No file under `src/` and no rule changes, so there is nothing a person would see to drive on the sealed rig.
+- `tests/platform` 26,199 of 26,201, 2 skipped, 0 failed; `tests/tools` 2,175 of 2,175; lint 0; ledger 0 in one step from `23f5bdcca`.
+- The built site is the base's byte for byte (746 files). First load 133,820 / 629,041 / 758,593, change 0 / 0 / 0.
+- Every one of the 294 deployed functions is defined as before. No product code loads either file.
+- `release:path:verify`, `validate:authoring-v5`, `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source`, `audit:theme-colors` and `audit:answer-acceptance`: each exit 0.
+
+**Before the role's switch goes on (nothing owed by 01 or 02):** the database's rules must read `rulesUntil`, and 03, the sign-in and the refusal to "restore" a coordinator as a teacher must be in. The words a coordinator or an administrator would read are the owner's.
+
+**Not run:** the rules suite, the other emulator suites, any browser job, the seed and release `--check` scripts of `full-platform-suite.yml`. No file under `src/` and no rule changes, so there is nothing a person would see to drive on the sealed rig.
 
 ## What each piece will be tried against
 
