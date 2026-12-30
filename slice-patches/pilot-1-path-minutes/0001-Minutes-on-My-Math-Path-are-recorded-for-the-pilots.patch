@@ -1,0 +1,220 @@
+From 2ef6b3c09ecb546efc4223e00e7161f2cbbc4867 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:35:59 +0000
+Subject: [PATCH] Minutes on My Math Path are recorded, for the pilots
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ docs/commercial/data-map.md                       |  2 +-
+ .../functions/lib/pathActiveTime.js.json          |  4 ++++
+ .../functions/mathPathFunctions.js.json           |  1 +
+ .../notes/pilot-records-path-minutes.md           | 12 ++++++++++++
+ functions/lib/pathActiveTime.js                   | 15 ++++++++-------
+ functions/mathPathFunctions.js                    |  2 +-
+ scripts/lib/districtDataMapNotes.mjs              |  2 +-
+ .../integration/myPathJourney/classWeek.test.mjs  |  9 ++++++---
+ .../myPathJourney/weeksAndBoundaries.test.mjs     |  9 ++++-----
+ tests/platform/pathActiveTime.test.mjs            | 12 ++++++------
+ 10 files changed, 44 insertions(+), 24 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/pathActiveTime.js.json
+ create mode 100644 docs/plans/switch-ledger/notes/pilot-records-path-minutes.md
+
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 3919eb1cf..54cc580c1 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -132,7 +132,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `outsideIds` | An id another system (a student information system, a sign-in provider) gave a student, teacher, class, school, course or term, and the MathMaster record it means. Ids only: no names, email or student numbers. Record id: fingerprint (SHA-256) of the district, the system, the kind and the outside id. | ID | a teacher's email as the record a teacher's entry points at, until teachers get their own ids | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `parentContactLogs` | One logged contact with a student's family: date, method, category, notes, outcome and follow-up date. Record id: random id, or familyEmail_ + hash for emails sent from the platform. | name, ID, messages | teacher emails; notes about the family contact | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `pathHistory` | One student's My Math Path route history: the list of routing decisions and why each was made. Record id: student id. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `pathSessions` | One student's My Math Path practice session: the target skill, questions issued, answers so far and progress; with its switch on (functions/lib/pathActiveTime.js, off as shipped), the bounded active seconds the student's browser counted on it (activeSeconds, activeCountedAt). Record id: random id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `pathSessions` | One student's My Math Path practice session: the target skill, questions issued, answers so far and progress; with its switch on (functions/lib/pathActiveTime.js, on as shipped), the bounded active seconds the student's browser counted on it (activeSeconds, activeCountedAt). Record id: random id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `pathSubmissions` | A marker that one My Math Path answer submission was processed, with its stored grading result and, once the question closes, a recap holding the question, the student’s answer and the correct answer. Record id: hash of session id + submission id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `presence` | The live heartbeat of one student who is working now: name, class, current question, counts right and focus losses. Record id: student id. | name, ID, work, grades | help-request time; deleted when the student leaves | Deleted automatically a few minutes after the student stops being active (expireStaleStudentPresence). |
+ | `rewardGrants` | One item reward a student holds (a Practice Pass, Late Pass or badge) and its available/redeemed/expired/revoked history. Record id: grant id. | ID | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/switch-ledger/functions/lib/pathActiveTime.js.json b/docs/plans/switch-ledger/functions/lib/pathActiveTime.js.json
+new file mode 100644
+index 000000000..a0aaac083
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/pathActiveTime.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"7810cec3fd32607f","at":"+5,7","box":"c","what":"Comment only: the switch it names ships on (docs/plans/switch-ledger/notes/pilot-records-path-minutes.md)"},
++{"key":"a2cdd686ee603178","at":"+14","box":"a","what":"Minutes on My Math Path are recorded, for the pilots (docs/plans/switch-ledger/notes/pilot-records-path-minutes.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index c3d80582b..b7da9059e 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -4,6 +4,7 @@
+ {"key":"0ac273cf296ac555","at":"+1047,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"13446ff12ad3e5b7","at":"+308,5","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
++{"key":"1e44136af88f88a9","at":"+3169","box":"c","what":"Comment only: the switch it names ships on (docs/plans/switch-ledger/notes/pilot-records-path-minutes.md)"},
+ {"key":"3265dab6cdf76f8b","at":"+21","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"339761f33c79573f","at":"+978,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"391a00d26c9a0821","at":"+1034,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+diff --git a/docs/plans/switch-ledger/notes/pilot-records-path-minutes.md b/docs/plans/switch-ledger/notes/pilot-records-path-minutes.md
+new file mode 100644
+index 000000000..fca841475
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pilot-records-path-minutes.md
+@@ -0,0 +1,12 @@
++# Minutes on My Math Path, recorded for the pilots
++
++`PATH_ACTIVE_TIME_SWITCHES.record` (`functions/lib/pathActiveTime.js`) goes from off to on. The page is `docs/plans/pilot-capture-before-22-february.md` on the records lane.
++
++**What a student or teacher sees:** nothing new. No screen shows the number.
++
++**What changes:** each My Math Path answer adds the student's active seconds to that Path session. A second counts while the tab shows and the student did something in the last two minutes. No answer adds more than the time since the last one, or more than 15 minutes. The student's device has been sending the count all along; the server now keeps it.
++
++- **a:** the one word. It writes two new fields about a student, on a record they already have. Its merge and release wait for the owner's yes by number.
++- **c:** the comments that said the switch ships off.
++
++**Back out:** set it to `false` and release the functions. Seconds already recorded stay. **District, deletion, purge and export:** as the Path session already has. Off still means nothing new is written: `tests/integration/myPathJourney/classWeek.test.mjs` holds that with the switch stood in as off.
+diff --git a/functions/lib/pathActiveTime.js b/functions/lib/pathActiveTime.js
+index c9b5b8a08..902a56852 100644
+--- a/functions/lib/pathActiveTime.js
++++ b/functions/lib/pathActiveTime.js
+@@ -2,15 +2,16 @@
+ 
+ /**
+  * THE SWITCH FOR RECORDING ACTIVE TIME ON MY MATH PATH (F7; the owner,
+- * 2026-12-11). OFF AS SHIPPED: submitPathResponse then writes nothing new.
+- * On, each answer adds bounded active seconds to its Path session
+- * (functions/shared/pathActiveTime.mjs says what is counted and the bound).
+- * Turning it on is a change here, reviewed and deployed with a release, as
+- * OUTSIDE_ID_SWITCHES (functions/lib/outsideIdStore.js) and DISTRICT_TENANCY
+- * (functions/shared/districtTenancy.mjs) are. Nothing turns it on at run time.
++ * 2026-12-11). ON AS SHIPPED, for the pilots' records: each answer adds
++ * bounded active seconds to its Path session (functions/shared/pathActiveTime.mjs
++ * says what is counted and the bound). Off, submitPathResponse writes nothing
++ * new; seconds already recorded stay. Turning it off is a change here,
++ * reviewed and deployed with a release, as OUTSIDE_ID_SWITCHES
++ * (functions/lib/outsideIdStore.js) and DISTRICT_TENANCY
++ * (functions/shared/districtTenancy.mjs) are. Nothing changes it at run time.
+  */
+ const PATH_ACTIVE_TIME_SWITCHES = Object.freeze({
+-  record: false,
++  record: true,
+ });
+ 
+ let switches = PATH_ACTIVE_TIME_SWITCHES;
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index ea6ba9a93..5d23b9ab3 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -3183,7 +3183,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
+   const retentionSchedules = retentionSnapshotForRouting.data()?.schedules || {};
+   const stamp = await districtStampFor();
+ 
+-  // Active time (F7): off as shipped (lib/pathActiveTime.js), when nothing new is written.
++  // Active time (F7): on as shipped (lib/pathActiveTime.js); off, nothing new is written.
+   const recordActiveTime = require("./lib/pathActiveTime").recordingPathActiveTime();
+   const activeTime = recordActiveTime ? await import("./shared/pathActiveTime.mjs") : null;
+   // Every attempt's answer (capture C2): noted inside the transaction, written
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 9a0980d68..a5383e703 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -1001,7 +1001,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   pathSessions: {
+-    holds: 'One student\'s My Math Path practice session: the target skill, questions issued, answers so far and progress; with its switch on (functions/lib/pathActiveTime.js, off as shipped), the bounded active seconds the student\'s browser counted on it (activeSeconds, activeCountedAt).',
++    holds: 'One student\'s My Math Path practice session: the target skill, questions issued, answers so far and progress; with its switch on (functions/lib/pathActiveTime.js, on as shipped), the bounded active seconds the student\'s browser counted on it (activeSeconds, activeCountedAt).',
+     keyedBy: 'random id',
+     studentData: ['ids', 'work', 'grades'],
+     other: '',
+diff --git a/tests/integration/myPathJourney/classWeek.test.mjs b/tests/integration/myPathJourney/classWeek.test.mjs
+index b79e97c7e..e222de773 100644
+--- a/tests/integration/myPathJourney/classWeek.test.mjs
++++ b/tests/integration/myPathJourney/classWeek.test.mjs
+@@ -37,6 +37,9 @@ standInDistrictsFromTheList();
+ 
+ const h = await import('./journeyHarness.mjs');
+ const grade = await import('../../../functions/shared/weeklyPathGrade.mjs');
++// My Path active time ships on (functions/lib/pathActiveTime.js). This file holds what switched OFF means, that
++// nothing new is written, so it stands the switch in as off, by name. Not undone, as above.
++h.pathActiveTime.standInPathActiveTimeSwitchesForTest({ record: false });
+ 
+ const S = {
+   meets: { id: 'jr-meets', googleUserId: 'g-meets' },
+@@ -143,11 +146,11 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
+   assert.deepEqual([retryMastery[h.SKILL].mastery.estimate, retryMastery[h.PREREQ].mastery.estimate], [33, 100], 'RIGHT: the missed skill reads low, the prerequisite it practised high');
+   // RIGHT: the session's independent successes equal the mastery profile's, across both skills.
+   assert.equal(runs.retry[0].session.summary.independentSuccesses, retryMastery[h.SKILL].accumulator.independentSuccesses + retryMastery[h.PREREQ].accumulator.independentSuccesses);
+-  // RIGHT (F7, built behind a switch off as shipped): with the switch off nothing new is written; the session holds
+-  // no active time (weeksAndBoundaries.test.mjs drives it with the switch on).
++  // RIGHT (F7): with the switch off (stood in at the top of this file; it ships on) nothing new is written; the
++  // session holds no active time (weeksAndBoundaries.test.mjs drives it as shipped, on).
+   assert.equal(h.pathActiveTime.recordingPathActiveTime(), false);
+   const sessionFields = Object.keys(runs.meets[0].session);
+-  assert.equal(sessionFields.some((field) => /minute|seconds|active(Time|Ms|Seconds|CountedAt)|duration/i.test(field)), false, 'off as shipped: nothing new');
++  assert.equal(sessionFields.some((field) => /minute|seconds|active(Time|Ms|Seconds|CountedAt)|duration/i.test(field)), false, 'switched off: nothing new');
+ });
+ 
+ test('the closed week, published: who gets which grade in Classroom, and why', async () => {
+diff --git a/tests/integration/myPathJourney/weeksAndBoundaries.test.mjs b/tests/integration/myPathJourney/weeksAndBoundaries.test.mjs
+index 3921bb757..c63f89166 100644
+--- a/tests/integration/myPathJourney/weeksAndBoundaries.test.mjs
++++ b/tests/integration/myPathJourney/weeksAndBoundaries.test.mjs
+@@ -147,12 +147,13 @@ test('a class whose week starts on Sunday: its students\' weeks are published an
+   assert.deepEqual([week.hasGoal, week.completed, week.grade, week.gradeSource], [true, 3, 100, 'classroom']);
+ });
+ 
+-test('active time on My Path, with its switch on: counted per session and per week, bounded by the wall clock (F7)', async () => {
++test('active time on My Path, as shipped: counted per session and per week, bounded by the wall clock (F7)', async () => {
+   await h.emptyProject();
+   const active = { id: 'jw-active' };
+   await h.writeAll(h.classWorld([active]));
+-  const putBack = h.pathActiveTime.standInPathActiveTimeSwitchesForTest({ record: true });
+-  try {
++  // The switch as shipped, on: nothing is stood in here.
++  assert.equal(h.pathActiveTime.recordingPathActiveTime(), true);
++  {
+     const goal = (await h.freezeWeek(active.id)).goal;
+     const startedAgo = (ms) => async (sessionId) => { await h.db.collection('pathSessions').doc(sessionId).update({ createdAt: Date.now() - ms }); };
+     // A session started ten minutes ago: the first answer claims 30 seconds, kept; the next answers come within the
+@@ -174,8 +175,6 @@ test('active time on My Path, with its switch on: counted per session and per we
+     const again = await h.asStudent(active.id, 'submitPathResponse', { sessionId: honest.sessionId, questionInstanceId: 'any', submissionId: honest.results[0].submitted.submissionId, responsePayload: { responses: {} }, activeSeconds: 500 });
+     assert.equal(again.refused ?? null, null);
+     assert.equal((await h.db.collection('pathSessions').doc(honest.sessionId).get()).data().activeSeconds, 30);
+-  } finally {
+-    putBack();
+   }
+ });
+ 
+diff --git a/tests/platform/pathActiveTime.test.mjs b/tests/platform/pathActiveTime.test.mjs
+index eda5c05c5..721bbae3a 100644
+--- a/tests/platform/pathActiveTime.test.mjs
++++ b/tests/platform/pathActiveTime.test.mjs
+@@ -1,5 +1,5 @@
+ // ACTIVE TIME ON MY MATH PATH: what counts, the bound the server puts on what a browser reports, and the switch,
+-// off as shipped (F7 of docs/plans/2026-12-11-my-path-journey.md; the owner, 2026-12-11).
++// on as shipped, for the pilots' records (F7 of docs/plans/2026-12-11-my-path-journey.md; the owner, 2026-12-11).
+ 
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -38,13 +38,13 @@ test('the server keeps what was reported, never more than the wall clock since t
+   assert.equal(weeklyActiveSeconds([{ activeSeconds: 40 }, { activeSeconds: 60 }, {}, { activeSeconds: -3 }]), 100);
+ });
+ 
+-test('the switch is off as shipped, and only the stand-in turns it on', () => {
+-  assert.deepEqual(PATH_ACTIVE_TIME_SWITCHES, { record: false });
+-  assert.equal(recordingPathActiveTime(), false);
+-  const putBack = standInPathActiveTimeSwitchesForTest({ record: true });
++test('the switch is on as shipped, and only the stand-in turns it off', () => {
++  assert.deepEqual(PATH_ACTIVE_TIME_SWITCHES, { record: true });
+   assert.equal(recordingPathActiveTime(), true);
+-  putBack();
++  const putBack = standInPathActiveTimeSwitchesForTest({ record: false });
+   assert.equal(recordingPathActiveTime(), false);
++  putBack();
++  assert.equal(recordingPathActiveTime(), true);
+ });
+ 
+ test('submitPathResponse writes active time only with the switch on, bounded, on the session; no new callable', () => {
+-- 
+2.43.0
+
