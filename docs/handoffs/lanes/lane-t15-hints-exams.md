@@ -47,7 +47,10 @@ Run on all four patches together with the ledger record, or on each where it say
 
 **In work:** the whole unit suite, on all four patches with the ledger record (tree `07c02b030b54`).
 
-**Not run:** the full lint, the build, the first-load figures (no file under `src/` changes), the browser jobs and the emulator suites. No hint was looked at on a Chromebook screen: the word limits are what keep it to about two lines.
+- The full lint and the build pass.
+- **On screen.** All 46 new hints were opened on the sealed rig (its start ended in "proved"), in the real My Math Path player at 1366 by 768 with CI's fonts, after two misses. Every one fits on one line inside its panel; nothing runs off the page and no page error was seen. I looked at ten pictures by eye. The question and hint were handed to the player directly, not through a signed-in student.
+
+**Not run:** the first-load figures (no file under `src/` changes), the browser jobs CI would choose, and the emulator suites.
 
 ## For whoever joins the patches
 

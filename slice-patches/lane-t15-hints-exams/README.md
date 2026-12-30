@@ -24,6 +24,15 @@ No prompt, number, key, accepted answer or grader changes. In the bank, only `su
 | `algebra2-honors-dol2/District_DOL2_..._Review.json` | 3 | one hint |
 | `thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json` | 4 | two hints |
 
+**Build these four again after the Algebra hint patches go in**, because they take questions from more than one bank:
+
+```
+node scripts/content/build-algebra1-dol5-review.mjs
+node scripts/content/build-algebra1-m4-exponents-radicals.mjs
+node scripts/content/build-algebra2-honors-thanksgiving-packet.mjs
+python3 scripts/content/build_algebra2_honors_dol2_review.py
+```
+
 **Pinned values that move with a hint:** the digests in `ccmrContentFixPins.json`, `ccmrSolutionReviewPins.json` and `ccmrVisualPromisePins.json`, and two version numbers in `ccmrContentFixes.test.mjs`.
 
 **Left out, on purpose:** the files a tool writes: the release identity, the coverage manifest, `long-explanations.txt` and the switch-ledger record. Without them the ledger is red. To test or to join: apply and commit the patches, then run the first lane's `slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-SAT` (on `claude/lane-t15-hints`) and commit what it stages.
