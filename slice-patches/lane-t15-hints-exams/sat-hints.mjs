@@ -46,6 +46,8 @@ export const NEW_HINTS = [
   [2, 'A_5C_2_elimination_pair', 'weak', 'Make the number in front of one letter match in both equations. What happens if you subtract?'],
   [2, 'A_6B_standard-coefficient-from-vertex', 'last', 'Write the square as two factors and multiply. What does the number in front do to the result?'],
   [2, 'A_7A_minimum-value', 'answer', 'Part of this rule is a square. What is the smallest value a square can have?'],
+  [2, 'A_3G_5_graph-solution-context', 'last', 'What is the same for both models at that week? Write it as an equation in x.'],
+  [2, 'A_7B_challenge_challenge-coefficient-from-roots', 'last', 'Write a factor for each zero and multiply them out. Where does b come from?'],
   // Batch 3: the next 43.
   [3, 'A_8A_quadratic-formula-friendly', 'untrue', 'Write the left side as two factors. Which x makes each factor zero?'],
   [3, 'A_9B_decay-percent', 'answer', 'Write the factor as a percent. Does it tell you what is kept or what is lost?'],
@@ -57,6 +59,11 @@ export const NEW_HINTS = [
   [3, 'A2_3G_challenge_2_challenge-count-possible-y', 'untrue', 'List the integers from one limit to the other. Which end is allowed, and which is not?'],
   [3, 'A2_4D_recover-vertical-parameter', 'untrue', 'Multiply out the square. How does its constant compare with the one you were given?'],
   [3, 'A2_5D_linear-exponents-both-sides', 'answer', 'The two bases are the same. What must be true of the exponents?'],
+  [3, 'A2_3F_challenge_2_challenge-two-boundary-max', 'untrue', 'Work out both limits at this x. Which one stops y first?'],
+  [3, 'A2_5D_same-base-equation', 'untrue', 'Write the right side as a product of the base only. How many factors is that?'],
+  [3, 'A2_3F_3_boundary-intersection-x', 'last', 'What is the same for both lines where they cross? Write that with the two rules.'],
+  [3, 'A_9B_recover-initial-from-output', 'last', 'Put in the input and its output. What does the power come to?'],
+  [3, 'A_9E_5_constant-ratio-model', 'last', 'Compare each output with the one before it. What is it multiplied by?'],
   // Batch 4: the last 42.
   [4, 'A2_6E_greater_solution_basic', 'last', 'The bars mean a distance from a center. Which number is the center here?'],
   [4, 'A2_6F_greatest_value_closed', 'last', 'The bars mean a distance from a center. How far from it can x be?'],
@@ -68,6 +75,8 @@ export const NEW_HINTS = [
   [4, 'A2_7C_challenge_quotient_linear_coefficient', 'last', 'Look for a factor on both the top and the bottom. What is left without it?'],
   [4, 'native_circles_ch1_central-inscribed-algebra', 'answer', 'How does a central angle compare with an inscribed angle on the same arc?'],
   [4, 'native_rightTrig_1_pythagorean-hypotenuse', 'last', 'Which theorem links the sides of a right triangle? Write it with the legs you know.'],
+  [4, 'A2_7E_cube_parameter', 'untrue', 'Multiply out the right side. Which part of the left side must match its constant?'],
+  [4, 'native_rru_1_ratio-scale', 'last', 'Which ingredient do you know in both the ratio and the mixture? Compare its two numbers.'],
 ];
 
 const root = new URL('../../', import.meta.url);

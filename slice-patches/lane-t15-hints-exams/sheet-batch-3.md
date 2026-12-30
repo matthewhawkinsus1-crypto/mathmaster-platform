@@ -410,9 +410,9 @@
 - **mm_sat_A_9B_recover-factor-two-periods_v21 [0] draw 1** How many times is the start multiplied by b to reach the second value?
 - **mm_sat_A_9B_recover-factor-two-periods_v21 [0] draw 2** How many times is the start multiplied by b to reach the second value?
 - **mm_sat_A_9B_recover-factor-two-periods_v21 [0] draw 3** How many times is the start multiplied by b to reach the second value?
-- **mm_sat_A_9B_recover-initial-from-output_v21 [0] draw 1** Work out the power first. What number times that gives the output?
-- **mm_sat_A_9B_recover-initial-from-output_v21 [0] draw 2** Work out the power first. What number times that gives the output?
-- **mm_sat_A_9B_recover-initial-from-output_v21 [0] draw 3** Work out the power first. What number times that gives the output?
+- **mm_sat_A_9B_recover-initial-from-output_v21 [0] draw 1** Put in the input and its output. What does the power come to?
+- **mm_sat_A_9B_recover-initial-from-output_v21 [0] draw 2** Put in the input and its output. What does the power come to?
+- **mm_sat_A_9B_recover-initial-from-output_v21 [0] draw 3** Put in the input and its output. What does the power come to?
 - **mm_sat_A_9C_factor-from-two-values_v21 [0] draw 1** One step takes you from the first value to the second. What was it multiplied by?
 - **mm_sat_A_9C_factor-from-two-values_v21 [0] draw 2** One step takes you from the first value to the second. What was it multiplied by?
 - **mm_sat_A_9C_factor-from-two-values_v21 [0] draw 3** One step takes you from the first value to the second. What was it multiplied by?
@@ -422,9 +422,9 @@
 - **mm_sat_A_9D_point-from-equation_v21 [0] draw 1** Put the point's x into the rule. Do the power before you multiply.
 - **mm_sat_A_9D_point-from-equation_v21 [0] draw 2** Put the point's x into the rule. Do the power before you multiply.
 - **mm_sat_A_9D_point-from-equation_v21 [0] draw 3** Put the point's x into the rule. Do the power before you multiply.
-- **mm_sat_A_9E_5_constant-ratio-model_v21 [0] draw 1** What is each output multiplied by to get the next? Do that once more.
-- **mm_sat_A_9E_5_constant-ratio-model_v21 [0] draw 2** What is each output multiplied by to get the next? Do that once more.
-- **mm_sat_A_9E_5_constant-ratio-model_v21 [0] draw 3** What is each output multiplied by to get the next? Do that once more.
+- **mm_sat_A_9E_5_constant-ratio-model_v21 [0] draw 1** Compare each output with the one before it. What is it multiplied by?
+- **mm_sat_A_9E_5_constant-ratio-model_v21 [0] draw 2** Compare each output with the one before it. What is it multiplied by?
+- **mm_sat_A_9E_5_constant-ratio-model_v21 [0] draw 3** Compare each output with the one before it. What is it multiplied by?
 - **mm_sat_A_9E_ch2_compare-exponential-models_v21 [0] draw 1** Work out each model's prediction. How far is each one from the observed value?
 - **mm_sat_A_9E_ch2_compare-exponential-models_v21 [0] draw 2** Work out each model's prediction. How far is each one from the observed value?
 - **mm_sat_A_9E_ch2_compare-exponential-models_v21 [0] draw 3** Work out each model's prediction. How far is each one from the observed value?
@@ -452,15 +452,15 @@
 - **mm_sat_A2_3F_2_vertical-slice-maximum_v21 [0] draw 1** Look at the symbol beside the upper limit. Can y be equal to that number?
 - **mm_sat_A2_3F_2_vertical-slice-maximum_v21 [0] draw 2** Look at the symbol beside the upper limit. Can y be equal to that number?
 - **mm_sat_A2_3F_2_vertical-slice-maximum_v21 [0] draw 3** Look at the symbol beside the upper limit. Can y be equal to that number?
-- **mm_sat_A2_3F_3_boundary-intersection-x_v21 [0] draw 1** The two lines have the same height where they cross. Set the right sides equal.
-- **mm_sat_A2_3F_3_boundary-intersection-x_v21 [0] draw 2** The two lines have the same height where they cross. Set the right sides equal.
-- **mm_sat_A2_3F_3_boundary-intersection-x_v21 [0] draw 3** The two lines have the same height where they cross. Set the right sides equal.
+- **mm_sat_A2_3F_3_boundary-intersection-x_v21 [0] draw 1** What is the same for both lines where they cross? Write that with the two rules.
+- **mm_sat_A2_3F_3_boundary-intersection-x_v21 [0] draw 2** What is the same for both lines where they cross? Write that with the two rules.
+- **mm_sat_A2_3F_3_boundary-intersection-x_v21 [0] draw 3** What is the same for both lines where they cross? Write that with the two rules.
 - **mm_sat_A2_3F_5_axis-maximum_v21 [0] draw 1** What is y at every point on the x-axis? Put that into the last inequality.
 - **mm_sat_A2_3F_5_axis-maximum_v21 [0] draw 2** What is y at every point on the x-axis? Put that into the last inequality.
 - **mm_sat_A2_3F_5_axis-maximum_v21 [0] draw 3** What is y at every point on the x-axis? Put that into the last inequality.
-- **mm_sat_A2_3F_challenge_2_challenge-two-boundary-max_v21 [0] draw 1** Work out both limits at this x. A point must stay under each of them.
-- **mm_sat_A2_3F_challenge_2_challenge-two-boundary-max_v21 [0] draw 2** Work out both limits at this x. A point must stay under each of them.
-- **mm_sat_A2_3F_challenge_2_challenge-two-boundary-max_v21 [0] draw 3** Work out both limits at this x. A point must stay under each of them.
+- **mm_sat_A2_3F_challenge_2_challenge-two-boundary-max_v21 [0] draw 1** Work out both limits at this x. Which one stops y first?
+- **mm_sat_A2_3F_challenge_2_challenge-two-boundary-max_v21 [0] draw 2** Work out both limits at this x. Which one stops y first?
+- **mm_sat_A2_3F_challenge_2_challenge-two-boundary-max_v21 [0] draw 3** Work out both limits at this x. Which one stops y first?
 - **mm_sat_A2_3G_challenge_1_challenge-greatest-parameter_v21 [0] draw 1** Only one inequality has k in it. What does its left side equal at this point?
 - **mm_sat_A2_3G_challenge_1_challenge-greatest-parameter_v21 [0] draw 2** Only one inequality has k in it. What does its left side equal at this point?
 - **mm_sat_A2_3G_challenge_1_challenge-greatest-parameter_v21 [0] draw 3** Only one inequality has k in it. What does its left side equal at this point?
@@ -506,9 +506,9 @@
 - **mm_sat_A2_5D_linear-exponents-both-sides_v21 [0] draw 1** The two bases are the same. What must be true of the exponents?
 - **mm_sat_A2_5D_linear-exponents-both-sides_v21 [0] draw 2** The two bases are the same. What must be true of the exponents?
 - **mm_sat_A2_5D_linear-exponents-both-sides_v21 [0] draw 3** The two bases are the same. What must be true of the exponents?
-- **mm_sat_A2_5D_same-base-equation_v21 [0] draw 1** How many times do you multiply the base by itself to reach the right side?
-- **mm_sat_A2_5D_same-base-equation_v21 [0] draw 2** How many times do you multiply the base by itself to reach the right side?
-- **mm_sat_A2_5D_same-base-equation_v21 [0] draw 3** How many times do you multiply the base by itself to reach the right side?
+- **mm_sat_A2_5D_same-base-equation_v21 [0] draw 1** Write the right side as a product of the base only. How many factors is that?
+- **mm_sat_A2_5D_same-base-equation_v21 [0] draw 2** Write the right side as a product of the base only. How many factors is that?
+- **mm_sat_A2_5D_same-base-equation_v21 [0] draw 3** Write the right side as a product of the base only. How many factors is that?
 - **mm_sat_A2_5D_scaled-exponential-equation_v21 [0] draw 1** Divide by the number in front first. Then write what is left as a power of the base.
 - **mm_sat_A2_5D_scaled-exponential-equation_v21 [0] draw 2** Divide by the number in front first. Then write what is left as a power of the base.
 - **mm_sat_A2_5D_scaled-exponential-equation_v21 [0] draw 3** Divide by the number in front first. Then write what is left as a power of the base.

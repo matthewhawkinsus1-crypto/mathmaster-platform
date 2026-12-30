@@ -7,11 +7,11 @@ Base: `3c48a26ae7e4`, tree `b2ba46937cc0`. Apply with `git apply --index`, in th
 | Patch | Families read | Hints written again | Tree after |
 | --- | --- | --- | --- |
 | `1-HINTS-SAT-FLAGGED-AND-FIRST-40.patch` | 40, with all 14 the program flagged | 18 | `642c8ea2e6ed` |
-| `2-HINTS-SAT-NEXT-41.patch` | 41 | 8 | `e6ce148666b9` |
-| `3-HINTS-SAT-NEXT-43.patch` | 43 | 10 | `9d43ee2e7a90` |
-| `4-HINTS-SAT-LAST-42.patch` | 42 | 10 | `38dcf19f2b92` |
+| `2-HINTS-SAT-NEXT-41.patch` | 41 | 10 | `57c03f63d360` |
+| `3-HINTS-SAT-NEXT-43.patch` | 43 | 15 | `0b6018fdda48` |
+| `4-HINTS-SAT-LAST-42.patch` | 42 | 12 | `d04f6aaed3b0` |
 
-All 166 SAT families that allow three tries were read: 46 have a new hint and 120 keep theirs. ACT, TSIA2 and ASVAB have no family that allows three tries, so nothing is changed there.
+All 166 SAT families that allow three tries were read: 55 have a new hint and 111 keep theirs. ACT, TSIA2 and ASVAB have no family that allows three tries, so nothing is changed there.
 
 No prompt, number, key, accepted answer or grader changes. In the bank, only `supportHints` and `familyVersion` differ.
 
@@ -37,11 +37,11 @@ python3 scripts/content/build_algebra2_honors_dol2_review.py
 
 **Left out, on purpose:** the files a tool writes: the release identity, the coverage manifest, `long-explanations.txt` and the switch-ledger record. Without them the ledger is red. To test or to join: apply and commit the patches, then run the first lane's `slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-SAT` (on `claude/lane-t15-hints`) and commit what it stages.
 
-Use the mended form (`aa029d5e5`), not an earlier one. It was run on patches 1 to 4: 46 families, 92 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
+Use the mended form (`aa029d5e5`), not an earlier one. It was run on patches 1 to 4: 55 families, 110 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
 
 ## Patch 5: six SAT tables print raw code
 
-`5-SAT-TABLES-PRINT-NO-CODE.patch`, OWNER-GATED, not applied. It goes on after patches 1 to 4; tree after `9d1c36a5b2d2`. To send it first, it must be cut again on the base, because one question is in both.
+`5-SAT-TABLES-PRINT-NO-CODE.patch`, OWNER-GATED, not applied. It goes on after patches 1 to 4; tree after `8ca3348a23a5`. To send it first, it must be cut again on the base, because one question is in both.
 
 - **The fault.** In My Math Path, six SAT questions show `\hline` beside a table row. MathLive, which draws the mathematics, has no such command and prints it. See `5-tables-before-and-after.png`: before on the left, after on the right.
 - **The cure is in the content.** The command is taken out of the six prompts. No player file changes. The numbers, keys and choices stay, and the words a screen reader speaks are the same.
@@ -52,7 +52,7 @@ Use the mended form (`aa029d5e5`), not an earlier one. It was run on patches 1 t
 ## For the auditor
 
 - `sheet-batch-1.md` to `sheet-batch-4.md`: every family of the batch, changed or not. First the questions, then the hints (new where they changed), then the keys. Work the questions before reading on.
-- `sat-before-and-after.txt`: the 46 old hints, the new ones, and why each changed.
+- `sat-before-and-after.txt`: the 55 old hints, the new ones, and why each changed.
 - `solve-all.mjs`: the lane's own working of all 166, from the words of each question. Do not read it before your own.
 - `sat-hints.mjs`: the new hints as data. `check-hints.mjs`: the first lane's check, unchanged. `count.mjs`: the count of three-try families.
 

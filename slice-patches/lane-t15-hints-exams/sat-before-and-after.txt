@@ -76,6 +76,12 @@ mm_sat_A_6B_standard-coefficient-from-vertex_v21 (batch 2; last)
 mm_sat_A_7A_minimum-value_v21 (batch 2; answer)
   now The smallest a square can be is zero. What is left of the rule then?
   new Part of this rule is a square. What is the smallest value a square can have?
+mm_sat_A_3G_5_graph-solution-context_v21 (batch 2; last)
+  now Set the two expressions for $y$ equal and solve for the number of weeks.
+  new What is the same for both models at that week? Write it as an equation in x.
+mm_sat_A_7B_challenge_challenge-coefficient-from-roots_v21 (batch 2; last)
+  now Write a factor for each zero and multiply. The x terms add to make b.
+  new Write a factor for each zero and multiply them out. Where does b come from?
 mm_sat_A_8A_quadratic-formula-friendly_v21 (batch 3; untrue)
   now Find two numbers that multiply to the last term and add to the middle one. Which is greater?
   new Write the left side as two factors. Which x makes each factor zero?
@@ -106,6 +112,21 @@ mm_sat_A2_4D_recover-vertical-parameter_v21 (batch 3; untrue)
 mm_sat_A2_5D_linear-exponents-both-sides_v21 (batch 3; answer)
   now The bases match. Set the exponents equal and solve.
   new The two bases are the same. What must be true of the exponents?
+mm_sat_A2_3F_challenge_2_challenge-two-boundary-max_v21 (batch 3; untrue)
+  now Work out both limits at this x. A point must stay under each of them.
+  new Work out both limits at this x. Which one stops y first?
+mm_sat_A2_5D_same-base-equation_v21 (batch 3; untrue)
+  now How many times do you multiply the base by itself to reach the right side?
+  new Write the right side as a product of the base only. How many factors is that?
+mm_sat_A2_3F_3_boundary-intersection-x_v21 (batch 3; last)
+  now The two lines have the same height where they cross. Set the right sides equal.
+  new What is the same for both lines where they cross? Write that with the two rules.
+mm_sat_A_9B_recover-initial-from-output_v21 (batch 3; last)
+  now Work out the power first. What number times that gives the output?
+  new Put in the input and its output. What does the power come to?
+mm_sat_A_9E_5_constant-ratio-model_v21 (batch 3; last)
+  now What is each output multiplied by to get the next? Do that once more.
+  new Compare each output with the one before it. What is it multiplied by?
 mm_sat_A2_6E_greater_solution_basic_v21 (batch 4; last)
   now The bars mean a distance from a center. Go that far to the right of it.
   new The bars mean a distance from a center. Which number is the center here?
@@ -136,3 +157,9 @@ mm_sat_native_circles_ch1_central-inscribed-algebra_v21 (batch 4; answer)
 mm_sat_native_rightTrig_1_pythagorean-hypotenuse_v21 (batch 4; last)
   now Square both legs and add. What undoes a square?
   new Which theorem links the sides of a right triangle? Write it with the legs you know.
+mm_sat_A2_7E_cube_parameter_v21 (batch 4; untrue)
+  now Multiply out the right side. The middle terms cancel, so what constant is left?
+  new Multiply out the right side. Which part of the left side must match its constant?
+mm_sat_native_rru_1_ratio-scale_v21 (batch 4; last)
+  now How many times larger is the amount of B than its ratio number? Do the same to A.
+  new Which ingredient do you know in both the ratio and the mixture? Compare its two numbers.

@@ -155,21 +155,21 @@
 
 - **mm_sat_A_2C_5_table_parameter_v21 [0] draw 1** A linear function $g$ is shown in the table.
 
-$\begin{array}{c|cc}x&-2&0\\\hline g(x)&-10&2\end{array}$
+$\begin{array}{c|cc}x&-2&0\\g(x)&-10&2\end{array}$
 
 If $g(x)=6x+b$, what is the value of $b$?
   - Box: Answer
 
 - **mm_sat_A_2C_5_table_parameter_v21 [0] draw 2** A linear function $g$ is shown in the table.
 
-$\begin{array}{c|cc}x&-3&1\\\hline g(x)&-11&9\end{array}$
+$\begin{array}{c|cc}x&-3&1\\g(x)&-11&9\end{array}$
 
 If $g(x)=5x+b$, what is the value of $b$?
   - Box: Answer
 
 - **mm_sat_A_2C_5_table_parameter_v21 [0] draw 3** A linear function $g$ is shown in the table.
 
-$\begin{array}{c|cc}x&1&6\\\hline g(x)&7&-18\end{array}$
+$\begin{array}{c|cc}x&1&6\\g(x)&7&-18\end{array}$
 
 If $g(x)=-5x+b$, what is the value of $b$?
   - Box: Answer

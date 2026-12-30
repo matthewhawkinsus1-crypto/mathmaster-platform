@@ -392,9 +392,9 @@
 - **mm_sat_A_3G_4_context-intersection-output_v21 [0] draw 1** Which number in the pair is the revenue, the first or the second?
 - **mm_sat_A_3G_4_context-intersection-output_v21 [0] draw 2** Which number in the pair is the revenue, the first or the second?
 - **mm_sat_A_3G_4_context-intersection-output_v21 [0] draw 3** Which number in the pair is the revenue, the first or the second?
-- **mm_sat_A_3G_5_graph-solution-context_v21 [0] draw 1** Set the two expressions for $y$ equal and solve for the number of weeks.
-- **mm_sat_A_3G_5_graph-solution-context_v21 [0] draw 2** Set the two expressions for $y$ equal and solve for the number of weeks.
-- **mm_sat_A_3G_5_graph-solution-context_v21 [0] draw 3** Set the two expressions for $y$ equal and solve for the number of weeks.
+- **mm_sat_A_3G_5_graph-solution-context_v21 [0] draw 1** What is the same for both models at that week? Write it as an equation in x.
+- **mm_sat_A_3G_5_graph-solution-context_v21 [0] draw 2** What is the same for both models at that week? Write it as an equation in x.
+- **mm_sat_A_3G_5_graph-solution-context_v21 [0] draw 3** What is the same for both models at that week? Write it as an equation in x.
 - **mm_sat_A_4C_4_residual_from_observation_v21 [0] draw 1** Find what the line predicts first. Then subtract it from the observed value.
 - **mm_sat_A_4C_4_residual_from_observation_v21 [0] draw 2** Find what the line predicts first. Then subtract it from the observed value.
 - **mm_sat_A_4C_4_residual_from_observation_v21 [0] draw 3** Find what the line predicts first. Then subtract it from the observed value.
@@ -473,9 +473,9 @@
 - **mm_sat_A_7A_minimum-value_v21 [0] draw 1** Part of this rule is a square. What is the smallest value a square can have?
 - **mm_sat_A_7A_minimum-value_v21 [0] draw 2** Part of this rule is a square. What is the smallest value a square can have?
 - **mm_sat_A_7A_minimum-value_v21 [0] draw 3** Part of this rule is a square. What is the smallest value a square can have?
-- **mm_sat_A_7B_challenge_challenge-coefficient-from-roots_v21 [0] draw 1** Write a factor for each zero and multiply. The x terms add to make b.
-- **mm_sat_A_7B_challenge_challenge-coefficient-from-roots_v21 [0] draw 2** Write a factor for each zero and multiply. The x terms add to make b.
-- **mm_sat_A_7B_challenge_challenge-coefficient-from-roots_v21 [0] draw 3** Write a factor for each zero and multiply. The x terms add to make b.
+- **mm_sat_A_7B_challenge_challenge-coefficient-from-roots_v21 [0] draw 1** Write a factor for each zero and multiply them out. Where does b come from?
+- **mm_sat_A_7B_challenge_challenge-coefficient-from-roots_v21 [0] draw 2** Write a factor for each zero and multiply them out. Where does b come from?
+- **mm_sat_A_7B_challenge_challenge-coefficient-from-roots_v21 [0] draw 3** Write a factor for each zero and multiply them out. Where does b come from?
 - **mm_sat_A_7B_product-of-zeros_v21 [0] draw 1** Write the quadratic as two factors. How do the zeros make the last term?
 - **mm_sat_A_7B_product-of-zeros_v21 [0] draw 2** Write the quadratic as two factors. How do the zeros make the last term?
 - **mm_sat_A_7B_product-of-zeros_v21 [0] draw 3** Write the quadratic as two factors. How do the zeros make the last term?

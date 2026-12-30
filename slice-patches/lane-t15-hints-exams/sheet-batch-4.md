@@ -449,9 +449,9 @@
 - **mm_sat_A2_7D_parameter_factor_theorem_v21 [0] draw 1** The factor tells you a zero of the polynomial. Put that x in and solve for k.
 - **mm_sat_A2_7D_parameter_factor_theorem_v21 [0] draw 2** The factor tells you a zero of the polynomial. Put that x in and solve for k.
 - **mm_sat_A2_7D_parameter_factor_theorem_v21 [0] draw 3** The factor tells you a zero of the polynomial. Put that x in and solve for k.
-- **mm_sat_A2_7E_cube_parameter_v21 [0] draw 1** Multiply out the right side. The middle terms cancel, so what constant is left?
-- **mm_sat_A2_7E_cube_parameter_v21 [0] draw 2** Multiply out the right side. The middle terms cancel, so what constant is left?
-- **mm_sat_A2_7E_cube_parameter_v21 [0] draw 3** Multiply out the right side. The middle terms cancel, so what constant is left?
+- **mm_sat_A2_7E_cube_parameter_v21 [0] draw 1** Multiply out the right side. Which part of the left side must match its constant?
+- **mm_sat_A2_7E_cube_parameter_v21 [0] draw 2** Multiply out the right side. Which part of the left side must match its constant?
+- **mm_sat_A2_7E_cube_parameter_v21 [0] draw 3** Multiply out the right side. Which part of the left side must match its constant?
 - **mm_sat_A2_7G_3_radical-product-variable_v21 [0] draw 1** Put both under one radical. Then take out the perfect squares.
 - **mm_sat_A2_7G_3_radical-product-variable_v21 [0] draw 2** Put both under one radical. Then take out the perfect squares.
 - **mm_sat_A2_7G_3_radical-product-variable_v21 [0] draw 3** Put both under one radical. Then take out the perfect squares.
@@ -497,9 +497,9 @@
 - **mm_sat_native_rightTrig_3_30-60-90_v21 [0] draw 1** This triangle is half of an equal-sided one. Which leg is the short one?
 - **mm_sat_native_rightTrig_3_30-60-90_v21 [0] draw 2** This triangle is half of an equal-sided one. Which leg is the short one?
 - **mm_sat_native_rightTrig_3_30-60-90_v21 [0] draw 3** This triangle is half of an equal-sided one. Which leg is the short one?
-- **mm_sat_native_rru_1_ratio-scale_v21 [0] draw 1** How many times larger is the amount of B than its ratio number? Do the same to A.
-- **mm_sat_native_rru_1_ratio-scale_v21 [0] draw 2** How many times larger is the amount of B than its ratio number? Do the same to A.
-- **mm_sat_native_rru_1_ratio-scale_v21 [0] draw 3** How many times larger is the amount of B than its ratio number? Do the same to A.
+- **mm_sat_native_rru_1_ratio-scale_v21 [0] draw 1** Which ingredient do you know in both the ratio and the mixture? Compare its two numbers.
+- **mm_sat_native_rru_1_ratio-scale_v21 [0] draw 2** Which ingredient do you know in both the ratio and the mixture? Compare its two numbers.
+- **mm_sat_native_rru_1_ratio-scale_v21 [0] draw 3** Which ingredient do you know in both the ratio and the mixture? Compare its two numbers.
 - **mm_sat_native_rru_3_feet-inches_v21 [0] draw 1** Every foot holds the same number of inches. How many feet are there?
 - **mm_sat_native_rru_3_feet-inches_v21 [0] draw 2** Every foot holds the same number of inches. How many feet are there?
 - **mm_sat_native_rru_3_feet-inches_v21 [0] draw 3** Every foot holds the same number of inches. How many feet are there?
