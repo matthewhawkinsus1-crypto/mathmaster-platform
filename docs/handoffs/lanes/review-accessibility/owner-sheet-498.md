@@ -1,5 +1,7 @@
 # The STAAR screen's colours, before and after (rows 491 and 226)
 
+**Replaced on 30 December 2026 by [new pictures](owner-sheet-226-30-december.md).**
+
 24 December 2026, 02:14 to 02:17 UTC. For the owner. **Nothing here is live or merged.**
 
 **Left: today**, main `498674247c56`. **Right: row 491's approved patch with row 226 on top**, a draft made for these pictures only. The final row 226 is cut once the owner has answered, and is audited then. The real app with made-up students, a laptop-size window in Chromium, no request let out. The "Select TWO" question is a stand-in written for the test.
