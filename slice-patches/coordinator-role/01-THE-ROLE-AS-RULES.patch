@@ -1,0 +1,444 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 658148f29..13e6a4498 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -155,6 +155,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
++| `COORDINATOR_SWITCHES.giveRole` | `functions/shared/coordinatorRole.mjs` (the coordinator's role, design `docs/plans/2026-12-29-coordinator-role.md` on `claude/lane-company-sign-in-design`, the owner's Q689) | off | let a district's instructional coordinator be given a role of their own: a sign-in that is no teacher's, carries `rulesUntil: 0` so the database's rules never let it in, and may ask only the functions on its own list. Not to go on while `signedIn()` in `firestore.rules` does not read `rulesUntil` | `coordinatorRole.test.mjs` ("off as shipped", "the switch cannot go on while the database's rules") |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+ | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
+diff --git a/docs/plans/switch-ledger/functions/shared/coordinatorRole.mjs.json b/docs/plans/switch-ledger/functions/shared/coordinatorRole.mjs.json
+new file mode 100644
+index 000000000..f6282cd51
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/coordinatorRole.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1b05276d64c14c4e","at":"+1,184 (added)","box":"b","what":"the coordinator's role, loaded by nothing, its switch off (notes/coordinator-role.md)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/coordinator-role.md b/docs/plans/switch-ledger/notes/coordinator-role.md
+new file mode 100644
+index 000000000..675d91cbc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/coordinator-role.md
+@@ -0,0 +1,12 @@
++# The coordinator's role (track 2)
++
++The owner's Q689: a read-only role that shows class results without student names. The design: `docs/plans/2026-12-29-coordinator-role.md` on `claude/lane-company-sign-in-design`.
++
++## Piece 1: who one is, and what their sign-in may ask
++
++**Box b.** `functions/shared/coordinatorRole.mjs`, a new server-only file of pure rules. **Nothing loads it yet.** Its switch, `COORDINATOR_SWITCHES.giveRole`, is off.
++
++- The switch only lets the role be given. What refuses never asks it.
++- It cannot be turned on while `signedIn()` in `firestore.rules` does not read `rulesUntil`: a test holds that.
++- The role is one field of a staff record, `coordinator`, and not a word in the record's `roles` list, as the design first had it. One field holds what they see and when the role starts, and nothing that reads `roles` today changes.
++- Held by `tests/platform/coordinatorRole.test.mjs`.
+diff --git a/functions/shared/coordinatorRole.mjs b/functions/shared/coordinatorRole.mjs
+new file mode 100644
+index 000000000..3d27cefd5
+--- /dev/null
++++ b/functions/shared/coordinatorRole.mjs
+@@ -0,0 +1,184 @@
++// A COORDINATOR: a district's instructional coordinator, who sees how classes are doing and no student's name
++// (the owner's Q689; the design, docs/plans/2026-12-29-coordinator-role.md on claude/lane-company-sign-in-design).
++//
++// This file says who one is and what their sign-in may ask, as pure functions of the verified sign-in and of their own
++// staff record. It reads and writes nothing.
++//
++// SERVER ONLY. Nothing in src/ imports it (a test holds that), so it adds nothing to the browser's first load.
++//
++// A coordinator's sign-in is NOT a teacher's with things hidden. It carries exactly:
++//
++//   role: 'coordinator'   no check of a teacher, a student or an administrator says yes to it
++//   rulesUntil: 0         the database's rules let a sign-in in until this time: never
++//   district              added by signInClaims from the same record, as for a teacher
++//
++// Two kinds of person hold the role, by one staff record (teacherDirectory):
++//
++//   - one who does not teach: `active: false`, so every check of a teacher refuses them, on older releases too;
++//   - one who also teaches: `active` as any teacher's. They sign in as a teacher, never with the sign-in above.
++//
++// The role is the record's `coordinator` field, and only this shape of it:
++//
++//   { on: true, sees: 'district' | 'someSchools', schools: [school ids], startsAtMs: whole milliseconds }
++//
++// Anything else is no role at all: a field half written gives nothing.
++import { isSchoolId } from './schools.mjs';
++
++export const COORDINATOR_ROLE = 'coordinator';
++export const COORDINATOR_FIELD = 'coordinator';
++
++/** What a coordinator is shown: every class of their district, or the classes of the schools listed. */
++export const COORDINATOR_SEES = Object.freeze({ DISTRICT: 'district', SCHOOLS: 'someSchools' });
++
++/**
++ * THE SWITCH. Off as shipped: nobody is given the role and nobody signs in with it. It only lets the role be given;
++ * what refuses a coordinator's sign-in never asks it. It must not go on until firestore.rules reads `rulesUntil`
++ * (tests/platform/coordinatorRole.test.mjs holds that), and going on is the owner's word.
++ */
++export const COORDINATOR_SWITCHES = Object.freeze({ giveRole: false });
++
++let switchesForTest = null;
++
++/** TESTS ONLY: run as if these switches were set, until the returned function is called. */
++export const standInCoordinatorSwitchesForTest = (switches) => {
++  switchesForTest = switches && typeof switches === 'object' ? { ...COORDINATOR_SWITCHES, ...switches } : null;
++  return () => { switchesForTest = null; };
++};
++
++/** The switches in force. */
++export const coordinatorSwitches = () => switchesForTest || COORDINATOR_SWITCHES;
++
++/**
++ * Functions a coordinator's sign-in may call that decide for themselves and answer nothing about a district: who am I,
++ * a crash report, which version is running, whether MathMaster is closed.
++ */
++export const COORDINATOR_MAY_ALWAYS_ASK = Object.freeze(['resolveSignedInRole', 'reportClientCrashes', 'platformBuildInfo', 'maintenanceStatus']);
++
++/**
++ * The questions made for a coordinator. Each is asked of the person's staff record afresh. Empty until the first is
++ * built: a function not named in these two lists is refused, one added next year included.
++ */
++export const COORDINATOR_QUESTIONS = Object.freeze([]);
++
++/**
++ * An hour. A teacher's sign-in already issued is good for up to an hour after it is ended, so someone who has signed in
++ * as a teacher becomes a coordinator when that hour is over: never both at once.
++ */
++export const HOUR_AFTER_TEACHING_MS = 60 * 60 * 1000;
++
++const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const isText = (value) => typeof value === 'string' && value !== '';
++const isWholeTime = (value) => Number.isSafeInteger(value) && value >= 0;
++const normalizeEmail = (value) => String(value ?? '').trim().toLowerCase();
++
++/**
++ * The role a staff record holds, or null:
++ * { district, teaches, sees, schools, startsAtMs }. The record must name its own district: a coordinator is never of a
++ * district that was guessed.
++ */
++export const coordinatorOf = (record) => {
++  if (!isPlainObject(record) || !isText(record.district)) return null;
++  const role = record[COORDINATOR_FIELD];
++  if (!isPlainObject(role) || role.on !== true || !isWholeTime(role.startsAtMs)) return null;
++  const { sees, schools } = role;
++  if (sees !== COORDINATOR_SEES.DISTRICT && sees !== COORDINATOR_SEES.SCHOOLS) return null;
++  if (!Array.isArray(schools) || !schools.every(isSchoolId)) return null;
++  // The whole district is said, never read from an empty list; a list beside "the whole district" is a contradiction.
++  if (sees === COORDINATOR_SEES.DISTRICT && schools.length) return null;
++  return Object.freeze({
++    district: record.district, teaches: record.active !== false, sees, schools: Object.freeze([...schools]), startsAtMs: role.startsAtMs,
++  });
++};
++
++/** The labels of a coordinator's sign-in, before signInClaims adds the district from the same record. */
++export const coordinatorClaims = () => ({ role: COORDINATOR_ROLE, rulesUntil: 0 });
++
++/** Whether a sign-in says it is a coordinator's. Whether it still is one is mayCoordinatorAsk's to say. */
++export const isCoordinatorSignIn = (auth) => Boolean(auth && auth.uid) && auth.token?.role === COORDINATOR_ROLE;
++
++/**
++ * What a staff record gives at sign-in:
++ *   { gives: 'nothing' }                 the record holds no role, or its holder teaches (they sign in as a teacher)
++ *   { gives: 'off' }                     the role is there and the switch is off
++ *   { gives: 'later', startsAtMs }       the role has not started
++ *   { gives: 'coordinator', claims }
++ */
++export const coordinatorSignInOf = (record, { nowMs = Date.now(), switches = coordinatorSwitches() } = {}) => {
++  const role = coordinatorOf(record);
++  if (!role || role.teaches) return { gives: 'nothing' };
++  if (switches.giveRole !== true) return { gives: 'off' };
++  if (nowMs < role.startsAtMs) return { gives: 'later', startsAtMs: role.startsAtMs };
++  return { gives: 'coordinator', claims: coordinatorClaims() };
++};
++
++/** Whether a function may be asked by a coordinator's sign-in at all, before anything is read. */
++export const isAskedWithoutRecord = (name) => COORDINATOR_MAY_ALWAYS_ASK.includes(name);
++
++/**
++ * THE GUARD, for a sign-in that says it is a coordinator's: may it call this function now?
++ * { allowed, reason }. `record` is the person's own staff record, read afresh; the sign-in alone is never enough, so a
++ * role taken away is refused at the next question.
++ */
++export const mayCoordinatorAsk = ({ auth, name, record = null, nowMs = Date.now(), switches = coordinatorSwitches(), questions = COORDINATOR_QUESTIONS } = {}) => {
++  const refused = (reason) => ({ allowed: false, reason });
++  if (!isCoordinatorSignIn(auth)) return refused('not_a_coordinator');
++  if (isAskedWithoutRecord(name)) return { allowed: true, reason: null };
++  if (!questions.includes(name)) return refused('not_on_the_list');
++  if (switches.giveRole !== true) return refused('switched_off');
++  if (!isText(auth.token.email) || auth.token.email_verified === false) return refused('address_not_verified');
++  const role = coordinatorOf(record);
++  if (!role) return refused('no_longer_a_coordinator');
++  if (role.teaches) return refused('signs_in_as_a_teacher');
++  if (auth.token.district !== role.district) return refused('another_district');
++  if (nowMs < role.startsAtMs) return refused('not_started');
++  return { allowed: true, reason: null };
++};
++
++/**
++ * Whether a coordinator is shown a class. `classDistrict` is the class's district as the server reads it (a record with
++ * no label is the current district's: the caller works that out, never this).
++ */
++export const coordinatorSeesClass = (role, { classDistrict, school = null } = {}) => {
++  if (!role || classDistrict !== role.district) return false;
++  if (role.sees === COORDINATOR_SEES.DISTRICT) return true;
++  return role.sees === COORDINATOR_SEES.SCHOOLS && isSchoolId(school) && role.schools.includes(school);
++};
++
++/** Why an address may not be made a coordinator, in the order asked; null when it may. */
++export const coordinatorAppointmentProblem = ({
++  district, record = null, teaches = false, sees = COORDINATOR_SEES.DISTRICT, schools = [],
++  schoolsOfDistrict = [], isAdministrator = false, isStudentAddress = false, classesTaught = 0,
++} = {}) => {
++  if (!isText(district)) return 'no_district';
++  if (isAdministrator) return 'an_administrator';
++  if (isStudentAddress) return 'a_students_address';
++  if (isPlainObject(record) && isText(record.district) && record.district !== district) return 'another_districts_staff';
++  if (sees !== COORDINATOR_SEES.DISTRICT && sees !== COORDINATOR_SEES.SCHOOLS) return 'what_they_see_is_not_said';
++  if (!Array.isArray(schools) || !schools.every(isSchoolId)) return 'not_a_school';
++  if (sees === COORDINATOR_SEES.DISTRICT && schools.length) return 'the_whole_district_and_some_schools';
++  if (schools.some((school) => !schoolsOfDistrict.includes(school))) return 'another_districts_school';
++  if (teaches && !(isPlainObject(record) && record.active !== false)) return 'not_a_teacher';
++  if (!teaches && classesTaught > 0) return 'still_has_classes';
++  return null;
++};
++
++/**
++ * What is written on the staff record when someone is made a coordinator. One who does not teach is kept as not active
++ * as a teacher. One who has ever signed in as a teacher starts an hour later (HOUR_AFTER_TEACHING_MS).
++ */
++export const coordinatorAppointment = ({ teaches = false, sees = COORDINATOR_SEES.DISTRICT, schools = [], hasSignedInAsTeacher = false, nowMs = Date.now() } = {}) => ({
++  active: teaches === true,
++  [COORDINATOR_FIELD]: {
++    on: true, sees, schools: [...new Set(schools)].sort(), startsAtMs: teaches !== true && hasSignedInAsTeacher ? nowMs + HOUR_AFTER_TEACHING_MS : nowMs,
++  },
++});
++
++/** What is written when the role is taken away. `active` is not named: a person who did not teach does not become a teacher. */
++export const coordinatorRemoval = () => ({ [COORDINATOR_FIELD]: { on: false } });
++
++/** Whether a staff record is a coordinator's who does not teach, so "Restore" must not make them a teacher. */
++export const isCoordinatorWhoDoesNotTeach = (record) => isPlainObject(record) && record.active === false
++  && isPlainObject(record[COORDINATOR_FIELD]) && record[COORDINATOR_FIELD].on === true;
++
++/** The staff record a coordinator's own is kept at: by their verified address. */
++export const coordinatorRecordId = (auth) => (isCoordinatorSignIn(auth) && isText(auth.token.email) && auth.token.email_verified !== false ? normalizeEmail(auth.token.email) : null);
+diff --git a/tests/platform/coordinatorRole.test.mjs b/tests/platform/coordinatorRole.test.mjs
+new file mode 100644
+index 000000000..720066a30
+--- /dev/null
++++ b/tests/platform/coordinatorRole.test.mjs
+@@ -0,0 +1,209 @@
++// WHO A COORDINATOR IS, AND WHAT THEIR SIGN-IN MAY ASK (functions/shared/coordinatorRole.mjs; the owner's Q689).
++//
++// What is held here:
++//   - the switch is off as shipped, and cannot go on while the database's rules do not read `rulesUntil`;
++//   - a staff record gives the role only in its exact shape, and only with its own district;
++//   - a coordinator's sign-in is nobody else: every check of a teacher, a student and an administrator says no;
++//   - the guard refuses every other sign-in, every function not on the list, a role taken away, another district, one
++//     that has not started, an address not verified, and everyone while the switch is off;
++//   - a class of another district is not shown, nor one of a school not listed, nor one with no school to a
++//     coordinator kept to some schools; an empty list of schools shows nothing, never everything;
++//   - who may not be made one, and that one who has taught starts an hour later;
++//   - nothing in the browser imports the file.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
++import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
++import { ROLE_SWITCHES, isDistrictAdmin, isPlatformAdmin, signInRoleClaims } from '../../functions/shared/platformRoles.mjs';
++import { ADMIN_ONLY_OPERATIONS, authorizeAdminOperation, canReadStudent, isRootAdmin, isStudent, isTeacher, ownsStudentRecord } from '../../functions/shared/rolePolicy.mjs';
++import {
++  COORDINATOR_MAY_ALWAYS_ASK, COORDINATOR_QUESTIONS, COORDINATOR_SWITCHES, HOUR_AFTER_TEACHING_MS, coordinatorAppointment, coordinatorAppointmentProblem,
++  coordinatorClaims, coordinatorOf, coordinatorRecordId, coordinatorRemoval, coordinatorSeesClass, coordinatorSignInOf, coordinatorSwitches,
++  isCoordinatorSignIn, isCoordinatorWhoDoesNotTeach, mayCoordinatorAsk, standInCoordinatorSwitchesForTest,
++} from '../../functions/shared/coordinatorRole.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const NOW = 1_800_000_000_000;
++const ON = { giveRole: true };
++const NORTH = 'sch-aaaaaaaaaaaa';
++const SOUTH = 'sch-bbbbbbbbbbbb';
++const EMAIL = 'coordinator@district-one.example';
++const ASKED = 'coordinatorResults';
++const role = (over = {}) => ({ on: true, sees: 'district', schools: [], startsAtMs: NOW - 1, ...over });
++const record = (over = {}, roleOver = {}) => ({ email: EMAIL, district: 'district-one', active: false, coordinator: role(roleOver), ...over });
++const signedIn = (token = {}) => ({ uid: 'u-1', token: { email: EMAIL, email_verified: true, ...token } });
++const coordinator = (token = {}) => signedIn({ ...coordinatorClaims(), district: 'district-one', ...token });
++const ask = (over = {}) => mayCoordinatorAsk({ auth: coordinator(), name: ASKED, record: record(), nowMs: NOW, switches: ON, questions: [ASKED], ...over });
++
++test('off as shipped, and no question is on the list yet', () => {
++  assert.deepEqual({ ...COORDINATOR_SWITCHES }, { giveRole: false }, 'turning it on is the owner\'s word');
++  assert.equal(coordinatorSwitches(), COORDINATOR_SWITCHES);
++  assert.deepEqual([...COORDINATOR_QUESTIONS], []);
++  assert.deepEqual([...COORDINATOR_MAY_ALWAYS_ASK], ['resolveSignedInRole', 'reportClientCrashes', 'platformBuildInfo', 'maintenanceStatus']);
++  const undo = standInCoordinatorSwitchesForTest(ON);
++  assert.equal(coordinatorSwitches().giveRole, true);
++  undo();
++  assert.equal(coordinatorSwitches(), COORDINATOR_SWITCHES);
++});
++
++test('the switch cannot go on while the database\'s rules let a sign-in in without reading rulesUntil', () => {
++  const rules = readFileSync(path.join(root, 'firestore.rules'), 'utf8');
++  const signedInRule = /function signedIn\(\) \{([\s\S]*?)\n {4}\}/.exec(rules)?.[1] ?? '';
++  assert.ok(signedInRule.includes('request.auth != null'), 'the rule every other asks is still found');
++  assert.ok(COORDINATOR_SWITCHES.giveRole === false || signedInRule.includes('rulesUntil'),
++    'giveRole is on and signedIn() does not read rulesUntil: a coordinator could read whatever any signed-in person can');
++});
++
++test('the role is the staff record\'s own, in its exact shape, with its own district', () => {
++  assert.deepEqual(coordinatorOf(record()), { district: 'district-one', teaches: false, sees: 'district', schools: [], startsAtMs: NOW - 1 });
++  assert.deepEqual(coordinatorOf(record({ active: true }, { sees: 'someSchools', schools: [NORTH] })), { district: 'district-one', teaches: true, sees: 'someSchools', schools: [NORTH], startsAtMs: NOW - 1 });
++  assert.equal(coordinatorOf(record({ active: undefined })).teaches, true, 'a teacher\'s record that says nothing is an active one, as everywhere');
++  for (const [why, bad] of Object.entries({
++    'no record': null, 'a list': [], 'no role': { district: 'district-one', active: false }, 'no district': record({ district: undefined }), 'an empty district': record({ district: '' }),
++    'a district that is not text': record({ district: 7 }), 'role is true': record({ coordinator: true }), 'role is text': record({ coordinator: 'coordinator' }),
++    'off': record({}, { on: false }), 'on is "true"': record({}, { on: 'true' }), 'no word for what they see': record({}, { sees: undefined }), 'an unknown word': record({}, { sees: 'all' }),
++    'no list of schools': record({}, { schools: undefined }), 'a school that is not one of ours': record({}, { sees: 'someSchools', schools: ['North'] }),
++    'the whole district and a school': record({}, { schools: [NORTH] }), 'no start': record({}, { startsAtMs: undefined }), 'a start in words': record({}, { startsAtMs: '2026-12-30' }),
++    'a start before time': record({}, { startsAtMs: -1 }), 'a start that is not a number': record({}, { startsAtMs: NaN }),
++  })) assert.equal(coordinatorOf(bad), null, why);
++});
++
++test('what a record gives at sign-in', () => {
++  const at = (rec, over = {}) => coordinatorSignInOf(rec, { nowMs: NOW, switches: ON, ...over });
++  assert.deepEqual(at(record()), { gives: 'coordinator', claims: { role: 'coordinator', rulesUntil: 0 } });
++  assert.deepEqual(at(record({}, { startsAtMs: NOW })), { gives: 'coordinator', claims: { role: 'coordinator', rulesUntil: 0 } });
++  assert.deepEqual(at(record({}, { startsAtMs: NOW + 1 })), { gives: 'later', startsAtMs: NOW + 1 });
++  assert.deepEqual(at(record({ active: true })), { gives: 'nothing' }, 'one who teaches signs in as a teacher');
++  assert.deepEqual(at(record({}, { on: false })), { gives: 'nothing' });
++  assert.deepEqual(at(record(), { switches: { giveRole: false } }), { gives: 'off' });
++  assert.deepEqual(coordinatorSignInOf(record(), { nowMs: NOW }), { gives: 'off' }, 'as shipped');
++});
++
++test('a coordinator\'s sign-in is nobody else: no check of a teacher, a student or an administrator says yes', () => {
++  // The worst case each: the address of today's administrator, a student's id, the administrators' labels left out.
++  for (const auth of [coordinator(), coordinator({ email: ROOT_ADMIN_EMAIL }), coordinator({ studentId: 's-1' })]) {
++    assert.equal(isTeacher(auth), false);
++    assert.equal(isStudent(auth), false);
++    assert.equal(isRootAdmin(auth), false);
++    assert.equal(isRootAdmin({ uid: 'u-1', token: { ...auth.token, admin: true, rootAdmin: true } }), false);
++    assert.equal(isDistrictAdmin(auth, 'district-one'), false);
++    assert.equal(isPlatformAdmin(auth, { emails: [auth.token.email] }), false);
++    assert.equal(ownsStudentRecord(auth, 's-1'), false);
++    assert.equal(canReadStudent(auth, { student: { studentId: 's-1', classId: 'c-1' }, classes: [{ classId: 'c-1', teacherOfRecord: auth.token.email }] }), false, 'not even a class they are named the teacher of');
++    ADMIN_ONLY_OPERATIONS.forEach((operation) => assert.equal(authorizeAdminOperation(auth, { operation }).allowed, false, operation));
++  }
++  // The administrators' role labels are never added to it, with their switch on.
++  assert.equal(ROLE_SWITCHES.issueRoleClaims, false);
++  assert.deepEqual(signInRoleClaims(coordinatorClaims(), { ...record(), roles: ['districtAdmin'] }, { districtLabelIssued: true }), coordinatorClaims());
++});
++
++test('the guard: every other sign-in is refused', () => {
++  const others = {
++    'nobody': null, 'no account': { token: coordinator().token }, 'no role': signedIn({ district: 'district-one' }), 'a teacher': signedIn({ role: 'teacher', district: 'district-one' }),
++    'a teacher who coordinates': signedIn({ role: 'teacher', district: 'district-one', coordinator: true }), 'a student': signedIn({ role: 'student', studentId: 's-1', district: 'district-one' }),
++    'today\'s administrator': signedIn({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL }), 'a district\'s administrator': signedIn({ role: 'teacher', districtAdmin: true, district: 'district-one' }),
++    'the platform\'s administrator': signedIn({ platformAdmin: true }), 'a company visit': signedIn({ companyVisit: 'v-1', rulesUntil: 0, district: 'district-one' }),
++    'the word in capitals': coordinator({ role: 'Coordinator' }), 'the word in a list': coordinator({ role: ['coordinator'] }),
++  };
++  for (const [who, auth] of Object.entries(others)) {
++    assert.equal(isCoordinatorSignIn(auth), false, who);
++    assert.deepEqual(ask({ auth }), { allowed: false, reason: 'not_a_coordinator' }, who);
++    assert.deepEqual(ask({ auth, name: 'resolveSignedInRole' }), { allowed: false, reason: 'not_a_coordinator' }, `${who}: this guard answers for a coordinator only`);
++  }
++});
++
++test('the guard: a coordinator of this district, in time, asks what is on the list, and nothing else', () => {
++  assert.deepEqual(ask(), { allowed: true, reason: null });
++  const refusals = {
++    another_district: [{ record: record({ district: 'district-two' }) }, { auth: coordinator({ district: 'district-two' }) }, { auth: coordinator({ district: undefined }) }, { auth: coordinator({ district: null }) }],
++    no_longer_a_coordinator: [{ record: null }, { record: record({}, { on: false }) }, { record: { ...record(), ...coordinatorRemoval() } }, { record: record({ district: undefined }) }],
++    signs_in_as_a_teacher: [{ record: record({ active: true }) }],
++    not_started: [{ record: record({}, { startsAtMs: NOW + 1 }) }],
++    address_not_verified: [{ auth: coordinator({ email_verified: false }) }, { auth: coordinator({ email: '' }) }, { auth: coordinator({ email: undefined }) }],
++    switched_off: [{ switches: { giveRole: false } }, { switches: undefined }],
++    not_on_the_list: [{ name: 'coordinatorLibrary' }, { name: '' }, { name: undefined }, { name: 'toString' }, { questions: undefined }],
++  };
++  for (const [reason, cases] of Object.entries(refusals)) cases.forEach((over, index) => assert.deepEqual(ask(over), { allowed: false, reason }, `${reason} ${index}`));
++});
++
++test('the guard as shipped: of every function a page can call, a coordinator may call four, and none of them needs the record', () => {
++  const callables = listDeployableFunctions().functions.filter(({ trigger }) => trigger === 'callable').map(({ name }) => name);
++  assert.ok(callables.length > 200, `the list is found (${callables.length})`);
++  const allowed = callables.filter((name) => mayCoordinatorAsk({ auth: coordinator(), name, record: record(), nowMs: NOW }).allowed);
++  assert.deepEqual(allowed.sort(), [...COORDINATOR_MAY_ALWAYS_ASK].sort());
++  // With the switch on nothing is added until a question is.
++  assert.deepEqual(callables.filter((name) => mayCoordinatorAsk({ auth: coordinator(), name, record: record(), nowMs: NOW, switches: ON }).allowed).sort(), [...COORDINATOR_MAY_ALWAYS_ASK].sort());
++});
++
++test('which classes: the district\'s, or the listed schools\'; never another district\'s, never by default', () => {
++  const whole = coordinatorOf(record());
++  const north = coordinatorOf(record({}, { sees: 'someSchools', schools: [NORTH] }));
++  const none = coordinatorOf(record({}, { sees: 'someSchools', schools: [] }));
++  const here = { classDistrict: 'district-one' };
++  assert.equal(coordinatorSeesClass(whole, here), true);
++  assert.equal(coordinatorSeesClass(whole, { ...here, school: SOUTH }), true);
++  assert.equal(coordinatorSeesClass(north, { ...here, school: NORTH }), true);
++  assert.equal(coordinatorSeesClass(north, { ...here, school: SOUTH }), false, 'another school');
++  assert.equal(coordinatorSeesClass(north, here), false, 'a class with no school is not shown to one kept to some schools');
++  assert.equal(coordinatorSeesClass(north, { ...here, school: '' }), false);
++  assert.equal(coordinatorSeesClass(none, { ...here, school: NORTH }), false, 'an empty list shows nothing');
++  assert.equal(coordinatorSeesClass(none, here), false);
++  for (const who of [whole, north, none]) {
++    assert.equal(coordinatorSeesClass(who, { classDistrict: 'district-two', school: NORTH }), false, 'another district');
++    assert.equal(coordinatorSeesClass(who, { school: NORTH }), false, 'a class whose district was not worked out');
++    assert.equal(coordinatorSeesClass(who), false);
++  }
++  assert.equal(coordinatorSeesClass(null, here), false);
++});
++
++test('who may not be made a coordinator', () => {
++  const problem = (over = {}) => coordinatorAppointmentProblem({ district: 'district-one', schoolsOfDistrict: [NORTH, SOUTH], ...over });
++  const teacher = { district: 'district-one', active: true };
++  assert.equal(problem(), null, 'someone new');
++  assert.equal(problem({ record: teacher }), null, 'a teacher with no class, who stops teaching');
++  assert.equal(problem({ record: teacher, teaches: true, classesTaught: 5 }), null, 'a teacher who keeps teaching keeps their classes');
++  assert.equal(problem({ record: { active: false } }), null, 'a record with no label is this district\'s, not another\'s');
++  assert.equal(problem({ sees: 'someSchools', schools: [NORTH] }), null);
++  for (const [reason, cases] of Object.entries({
++    no_district: [{ district: '' }, { district: undefined }], an_administrator: [{ isAdministrator: true }], a_students_address: [{ isStudentAddress: true }],
++    another_districts_staff: [{ record: { ...teacher, district: 'district-two' } }], what_they_see_is_not_said: [{ sees: 'everything' }, { sees: null }],
++    not_a_school: [{ sees: 'someSchools', schools: ['North'] }, { sees: 'someSchools', schools: NORTH }], the_whole_district_and_some_schools: [{ schools: [NORTH] }],
++    another_districts_school: [{ sees: 'someSchools', schools: ['sch-cccccccccccc'] }], not_a_teacher: [{ teaches: true }, { teaches: true, record: { ...teacher, active: false } }],
++    still_has_classes: [{ record: teacher, classesTaught: 1 }],
++  })) cases.forEach((over, index) => assert.equal(problem(over), reason, `${reason} ${index}`));
++});
++
++test('what is written: one who does not teach is not active as a teacher, and one who has taught starts an hour later', () => {
++  assert.deepEqual(coordinatorAppointment({ nowMs: NOW }), { active: false, coordinator: { on: true, sees: 'district', schools: [], startsAtMs: NOW } });
++  assert.deepEqual(coordinatorAppointment({ nowMs: NOW, hasSignedInAsTeacher: true }).coordinator.startsAtMs, NOW + HOUR_AFTER_TEACHING_MS);
++  assert.equal(HOUR_AFTER_TEACHING_MS, 3_600_000, 'a sign-in already issued lasts up to an hour');
++  assert.deepEqual(coordinatorAppointment({ nowMs: NOW, teaches: true, hasSignedInAsTeacher: true }), { active: true, coordinator: { on: true, sees: 'district', schools: [], startsAtMs: NOW } }, 'nothing of theirs changes, so nothing waits');
++  assert.deepEqual(coordinatorAppointment({ nowMs: NOW, sees: 'someSchools', schools: [SOUTH, NORTH, SOUTH] }).coordinator.schools, [NORTH, SOUTH]);
++  // What is written is read back as the role, and taken away it is no role and no teacher.
++  const written = { district: 'district-one', ...coordinatorAppointment({ nowMs: NOW }) };
++  assert.equal(coordinatorSignInOf(written, { nowMs: NOW, switches: ON }).gives, 'coordinator');
++  const removed = { ...written, ...coordinatorRemoval() };
++  assert.equal(coordinatorSignInOf(removed, { nowMs: NOW, switches: ON }).gives, 'nothing');
++  assert.equal(removed.active, false, 'taking the role away does not make them a teacher');
++  assert.equal(isCoordinatorWhoDoesNotTeach(written), true);
++  assert.equal(isCoordinatorWhoDoesNotTeach(removed), false);
++  assert.equal(isCoordinatorWhoDoesNotTeach({ ...written, active: true }), false);
++  assert.equal(isCoordinatorWhoDoesNotTeach({ active: false }), false, 'a teacher who was turned off can still be turned on');
++});
++
++test('the record asked is the one at the verified address of the sign-in', () => {
++  assert.equal(coordinatorRecordId(coordinator({ email: ` ${EMAIL.toUpperCase()} ` })), EMAIL);
++  assert.equal(coordinatorRecordId(coordinator({ email_verified: false })), null);
++  assert.equal(coordinatorRecordId(coordinator({ email: undefined })), null);
++  assert.equal(coordinatorRecordId(signedIn({ role: 'teacher' })), null);
++});
++
++test('nothing in the browser imports it', () => {
++  const files = readdirSync(path.join(root, 'src'), { recursive: true }).map(String).filter((file) => /\.(js|jsx|mjs)$/.test(file));
++  assert.ok(files.length > 500);
++  assert.deepEqual(files.filter((file) => /coordinatorRole/.test(readFileSync(path.join(root, 'src', file), 'utf8'))), []);
++});

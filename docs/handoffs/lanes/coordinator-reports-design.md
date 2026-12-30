@@ -2,6 +2,39 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 30 December 2026: track 2, the coordinator's role; pieces 1 to 3 are cut, checks still running
+
+**The lanes lead, 15:20 UTC (work order):** this lane holds track 2 of twenty, "THE COORDINATOR'S ROLE: the design as TEN QUESTIONS for the owner, then the build, OFF", on the tip of `claude/lane-after-release-set`, `ad2e1ba37`. "What you were waiting on stays as it is." Build first what depends on no unanswered question: the role's model and its guards, with emulator tests that every other role, and a coordinator of another school or district, is refused; then screens no one can reach while it is off. District files and `firestore.rules`: ask first. Auditor: the session on `claude/lane-audit-t02`.
+
+**The lanes lead, 15:25 UTC (rulings):**
+
+1. This lane writes the one hook in `withCallerDistrict` and the new `functions/lib/narrowSignIn.js`, which both roles use; track 3 fills in its part. `districtRequest.js` is the integrator's to release: until it answers, `narrowSignIn.js` and its tests only, with the hook as a separate patch ready.
+2. `firestore.rules` lines 9 to 11: track 3 writes it; this lane only uses it, with a test that the switch cannot go on without it.
+3. `accountsFunctions.js`: named for the integrator; edits stay in the two places given (`resolveSignedInRole` before its teacher check; one refusal in `setTeacherAccess`).
+
+**Cut** (`slice-patches/coordinator-role/`; hashes in its `SHA256SUMS`), from tree `e0e6a530627c`: 01, tree `1127645667e7`; 02, `a1bb25f9e97b`; 03, `3c73d1b543bc`, which waits for the integrator. An earlier 02 (tree `9625bcbf0c88`) was never pushed and is replaced: a check may now name the district a request runs in, for track 3.
+
+**Ran:**
+
+- 01: its own tests 13 of 13; 42 of 43 breaks red, and the 43rd showed a check that was not needed, now removed; near tests 566 of 566; ledger 0; lint 0.
+- 02: its own tests 6 of 6; 11 of 11 breaks red; near tests 1051 of 1051; ledger 0.
+- 03: its own tests 4 of 4; 5 of 5 breaks red; ledger 0.
+
+**Not finished when this was written:** lint for 02 and 03, near tests for 03, and the callable emulator suite on 03 as cut (its new file passed 4 of 4 on an earlier form of the hook). **Not run:** the whole unit suite, any browser job, the first-load measure.
+
+**Questions for the owner, CO1 to CO10, with the lanes lead, none answered; yes is recommended to each:**
+
+1. A class is shown under a number, with no teacher's name and no name a teacher typed.
+2. A class or group of under 10 students shows no numbers, and counts are to the nearest 5.
+3. The server counts at set times and keeps the counts until 30 days after the contract ends.
+4. At launch a coordinator sees the whole district; some schools only, later.
+5. The district's administrator appoints and removes coordinators.
+6. In the Library a coordinator changes only their own lessons, and only ones no class uses.
+7. A teacher who is also a coordinator keeps one sign-in and gains a page; one who does not teach can never have a class or act as a teacher.
+8. Results are off for a district until it asks, and its administrator can stop them.
+9. Only coordinators see the results, on the screen only.
+10. The role is included for every district.
+
 ## 28 December 2026, 01:18 UTC: re-based once; every file unchanged
 
 **The lanes lead, 01:08:**

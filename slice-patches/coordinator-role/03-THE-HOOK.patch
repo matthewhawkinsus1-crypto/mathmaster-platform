@@ -1,0 +1,292 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+index 576f738eab..157c0608da 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"02c53dd6f8a6f89a","at":"+212","box":"b","what":"A coordinator's or a company visit's sign-in is held to its list; nobody carries one as shipped, and for every other nothing is read or awaited."},
+ {"key":"04d15bd72f921788","at":"+130,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message; reached only when accountRecordFor reads, i.e. requestDistrictFromAccount on"},
+ {"key":"068eb9e39318c185","at":"+849","box":"b","what":"Design (C), slice 1 (the owner's answer to Q93, 2026-12-21), joined: the trigger hands the assignment's own district to assignmentAnchorsDistrict; read only with knownDistrictsFromRecords on"},
+ {"key":"0737b6cfaca6d17b","at":"+908,2","box":"b","what":"A job is held while closed; a tool that runs its work through this wrapper, with no event, is not (holdWhileClosed, off)"},
+@@ -14,6 +15,7 @@
+ {"key":"1e67169a633206a0","at":"+569","box":"b","what":"Design (C), slice 1, joined: assignmentAnchorsDistrict takes the record's own district; read only with knownDistrictsFromRecords on"},
+ {"key":"1f92571117825927","at":"+224,3","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): accountRecordFor passes a roster row through studentRecordFromClass; reads only with requestDistrictFromAccount on"},
+ {"key":"231f69099613e520","at":"+65","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the tenancy module is handed the provider of a request's own answer"},
++{"key":"2d23ca3e54604636","at":"+35,4","box":"b","what":"A coordinator's or a company visit's sign-in is held to its list; nobody carries one as shipped, and for every other nothing is read or awaited."},
+ {"key":"353c780d9b9ad22e","at":"+598,5","box":"a","what":"The whole set from next main, measured in one step (releases R5 and R7, each with the owner's go-ahead named in its own note): an assignment in no class is the one known district's while one is known, and with a second known its own district only while the rules are enforced (R7); docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+ {"key":"359667bd86d74800","at":"+468,6","box":"b","what":"R2: anchorEntry's comment: district, whether the record exists, and a class's teachers from one read; reached only with an R2 switch on"},
+ {"key":"39405aadf0a7c2ee","at":"+729","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+@@ -28,6 +30,7 @@
+ {"key":"4b80001085963e22","at":"+308","box":"b","what":"R2: an empty district on the caller's record is none (the integrator's ruling of 2026-12-27); reached only with requestDistrictFromAccount on"},
+ {"key":"5b9e2cf6e9f13e70","at":"+60","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: loadTenancyAndOneKnown: the one known district read for this request, with claimRequired on only"},
+ {"key":"6cdfd58d195d452e","at":"+475,5","box":"b","what":"R2: keptAnchor, the kept entry while fresh, so a teacher mismatch can tell a kept class from one just read (audit ten); reached only with an R2 switch on"},
++{"key":"72e53ca9d754a75e","at":"+177,4","box":"b","what":"A coordinator's or a company visit's sign-in is held to its list; nobody carries one as shipped, and for every other nothing is read or awaited."},
+ {"key":"77f3d7985b71d4fd","at":"+170","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
+ {"key":"7991cf56c64ac433","at":"+147","box":"b","what":"A callable is refused as unavailable while closed (holdWhileClosed, off: nothing awaited)"},
+ {"key":"7ed652f5fd9b17ae","at":"+523,2","box":"b","what":"R2: the districts a set of teachers' staff records name; asked only with an R2 switch on"},
+@@ -45,11 +48,13 @@
+ {"key":"a353f2c7cfcf4688","at":"+758","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
+ {"key":"a48221b8e9ba4899","at":"+48","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the import of RECORDS_UNAVAILABLE"},
+ {"key":"a5e0fc1e5d51e918","at":"+500,4","box":"b","what":"R2: the anchor read is kept whole, for a class's teachers and whether the record exists; a class id no document can have is a class that is gone; reached only with an R2 switch on"},
++{"key":"a83cb9f970a747c6","at":"+171","box":"b","what":"A coordinator's or a company visit's sign-in is held to its list; nobody carries one as shipped, and for every other nothing is read or awaited."},
+ {"key":"b327fe4cb4f5217a","at":"+866","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the scheduled jobs' check asks that same reader; the same answer"},
+ {"key":"b39ba91806bd8382","at":"+715","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"b86c06dadf588a23","at":"+815,2","box":"b","what":"R2: withRecordDistrict holds the record so a grade in no class can be judged by it; inside the requestDistrictFromAccount branch"},
+ {"key":"bfeac2fb2dee4727","at":"+595,2","box":"c","what":"The whole set from next main: comment only, an assignment in no class"},
+ {"key":"d37daf861a333568","at":"+217","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the request runs with its own answer and its 'try again' words"},
++{"key":"d547c0a9631c3c8a","at":"+61","box":"b","what":"A coordinator's or a company visit's sign-in is held to its list; nobody carries one as shipped, and for every other nothing is read or awaited."},
+ {"key":"d709ca2aef70949a","at":"+979,9","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the refusals and helpers exported"},
+ {"key":"d9e9d822a3ad1f53","at":"+182,3","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the decision is made on this request's own answer, handed in again with no await before it"},
+ {"key":"da94c220060a168e","at":"+549,66","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): an assignment's anchors and a class's district while one is known, its teacher's staff record asked; reached only with an R2 switch on"},
+diff --git a/docs/plans/switch-ledger/notes/coordinator-role.md b/docs/plans/switch-ledger/notes/coordinator-role.md
+index 68b5fa52e8..f03e62c5f1 100644
+--- a/docs/plans/switch-ledger/notes/coordinator-role.md
++++ b/docs/plans/switch-ledger/notes/coordinator-role.md
+@@ -19,3 +19,12 @@ The owner's Q689: a read-only role that shows class results without student name
+ - For every other sign-in it reads and awaits nothing.
+ - Each kind has a list, read before its own check, and its check may name the district the request runs in (the visit's will; a coordinator's never does). A sign-in that is two kinds at once is refused everything.
+ - Held by `tests/platform/narrowSignIn.test.mjs`.
++
++## Piece 3: the hook
++
++**Box b.** Seven lines in `withCallerDistrict` (`functions/lib/districtRequest.js`), which every function a page can call runs through. A sign-in of a kind in `narrowSignIn.js` is held to its list before the function starts.
++
++- As shipped nobody carries such a sign-in: for every caller there is today, one look at the sign-in's labels, nothing read, nothing awaited.
++- It comes after the hold for closed hours, which refuses everyone alike, and before anything is read for the caller.
++- A check that names no district (a coordinator's): the request goes on as anyone's, so its district is worked out and its record asked whether it is open. A check that names one: the request runs in that one.
++- Held by `tests/platform/districtRequestNarrowSignIn.test.mjs`, and with real sign-ins over HTTP by `tests/integration/callableBoundaries/coordinatorSignIn.test.mjs`: every deployed function but four refuses a coordinator, and nothing is written.
+diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
+index 5b3f624355..1768fe9754 100644
+--- a/functions/lib/districtRequest.js
++++ b/functions/lib/districtRequest.js
+@@ -32,6 +32,10 @@
+  * is refused as "unavailable" and a scheduled job returns without working. A
+  * document trigger never is. Off: nothing is read and nothing awaited.
+  *
++ * AND A PERSON WHOSE SIGN-IN MAY ASK ONLY A SHORT LIST (functions/lib/narrowSignIn.js: a coordinator's), with no
++ * switch: a callable not on the list is refused before its handler runs, and a check that names a district is the
++ * one that decides it. Nobody carries such a sign-in as shipped, and for every other nothing is read or awaited.
++ *
+  *   withCallerDistrict(name, handler)                  a callable (onCall): the caller's district
+  *   withRecordDistrict(name, handler)                  a document trigger: the record's district
+  *   withEachDistrict(name, listDistricts, handler)     a scheduled job: once per district, in turn
+@@ -54,6 +58,7 @@ const {
+   DISTRICTS_UNAVAILABLE, RECORDS_UNAVAILABLE, isDocumentPath, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
+ } = require("./oneKnownDistrict");
+ const { isHeldToItsDistrict, refuseAnotherDistrictsRecords } = require("./administratorDistrict");
++const { isNarrowSignIn, refuseWhatANarrowSignInMayNotAsk } = require("./narrowSignIn");
+ 
+ const DISTRICT_FIELD = "district";
+ let platformRolesModule = null;
+@@ -163,12 +168,16 @@ function withCallerDistrict(name, handler) {
+   if (typeof handler !== "function") throw new Error("withCallerDistrict needs the handler it wraps.");
+   return async function callerDistrictHandler(request, ...rest) {
+     if (holdIsOn()) await refuseWhileClosed(name, request);
++    const narrow = isNarrowSignIn(request?.auth) ? await refuseWhatANarrowSignInMayNotAsk(name, request) : null;
+     let district = null;
+     let unknownDistrict = false;
+     let awaitingDistrict = false;
+     let districtUnavailable = null;
+     const { tenancy: loaded, known } = await loadTenancyAndOneKnown();
+-    if (request?.auth && awaitsItsDistrict(loaded, name, request.auth)) {
++    if (narrow?.district) {
++      // Decided by the check that let this sign-in through: the district it names need not be one that is open yet.
++      district = narrow.district;
++    } else if (request?.auth && awaitsItsDistrict(loaded, name, request.auth)) {
+       awaitingDistrict = true;
+     } else if (request?.auth) {
+       // The caller's own record, in its own step (audit four): with requestDistrictFromAccount off, or a label on
+@@ -200,7 +209,7 @@ function withCallerDistrict(name, handler) {
+     }
+     // Gap 12, behind refuseInactiveDistrict (off: no read, no await): the district this request is in, or the one
+     // its label names when the platform does not know it, refused when its record says it is not active.
+-    if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(district ?? labelOf(request?.auth))) {
++    if (!narrow?.district && loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(district ?? labelOf(request?.auth))) {
+       throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
+     }
+     // The administrator (and anyone at the callables in ASKED_OF_EVERYONE) names records of its own district only (Q40; functions/lib/administratorDistrict.js). With
+diff --git a/tests/integration/callableBoundaries/coordinatorSignIn.test.mjs b/tests/integration/callableBoundaries/coordinatorSignIn.test.mjs
+new file mode 100644
+index 0000000000..a2f4687054
+--- /dev/null
++++ b/tests/integration/callableBoundaries/coordinatorSignIn.test.mjs
+@@ -0,0 +1,100 @@
++/*
++ * A COORDINATOR'S SIGN-IN IS REFUSED EVERY FUNCTION THAT IS NOT ON ITS LIST, WITH REAL SIGN-INS OVER HTTP.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * A coordinator who does not teach (the owner's Q689; functions/shared/coordinatorRole.mjs) signs in with
++ * { role: 'coordinator', rulesUntil: 0, district }. Each deployed callable is called as one, the way a browser calls
++ * it, and every one but the four that answer nothing about a district refuses, in the same words, before its handler
++ * starts; nothing in the project is written. A question on the list then passes the guard for a coordinator of this
++ * district and for nobody whose record says otherwise. Made-up people only.
++ *
++ * As shipped the role cannot be given: here its labels are put on the account by the test.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++import { COORDINATOR_MAY_ALWAYS_ASK, coordinatorAppointment, coordinatorClaims, coordinatorRemoval, standInCoordinatorSwitchesForTest } from '../../../functions/shared/coordinatorRole.mjs';
++import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++
++const { adminAuth, db, fns, projectSnapshot, refusalOf, repo, shutdown, signedIn } = await import('./callableHost.mjs');
++const require = createRequire(path.join(repo, 'functions/package.json'));
++const { ACCESS_ENDED, ACCESS_NOT_STARTED, NOT_ON_THE_LIST, standInCoordinatorQuestionsForTest } = require('./lib/narrowSignIn.js');
++
++const HERE = resolveDistrictProfile().id;
++const callables = Object.keys(fns).filter((name) => fns[name]?.__endpoint?.callableTrigger).sort();
++const guarded = callables.filter((name) => !COORDINATOR_MAY_ALWAYS_ASK.includes(name));
++// A function every teacher may ask: past the guard, its own check answers a coordinator "Only a teacher ...".
++const STANDS_IN_FOR_A_QUESTION = 'listClasses';
++const uids = [];
++const records = [];
++let people;
++
++const person = async (label, { claims, staff = null, email = `coordinator.${label}@example.test` }) => {
++  if (staff) {
++    await db.collection('teacherDirectory').doc(email).set({ email, ...staff });
++    records.push(email);
++  }
++  const account = await signedIn({ label, email, claims });
++  uids.push(account.uid);
++  return account;
++};
++const started = { nowMs: Date.now() - 1000 };
++const coordinatorOf = (district) => ({ claims: { ...coordinatorClaims(), district } });
++
++before(async () => {
++  people = {
++    coordinator: await person('here', { ...coordinatorOf(HERE), staff: { district: HERE, ...coordinatorAppointment(started) } }),
++    elsewhere: await person('elsewhere', { ...coordinatorOf('district-two'), staff: { district: HERE, ...coordinatorAppointment(started) } }),
++    removed: await person('removed', { ...coordinatorOf(HERE), staff: { district: HERE, active: false, ...coordinatorRemoval() } }),
++    noRecord: await person('norecord', coordinatorOf(HERE)),
++    waiting: await person('waiting', { ...coordinatorOf(HERE), staff: { district: HERE, ...coordinatorAppointment({ hasSignedInAsTeacher: true }) } }),
++    teacher: await person('teacher', { claims: { role: 'teacher', district: HERE }, staff: { district: HERE, active: true } }),
++  };
++});
++
++after(async () => {
++  if (uids.length) await adminAuth.deleteUsers(uids);
++  for (const email of records) await db.collection('teacherDirectory').doc(email).delete(); // eslint-disable-line no-await-in-loop
++  await shutdown();
++});
++
++test('the sign-in carries the role, the label the database\'s rules read, and its district; and no teacher\'s, student\'s or administrator\'s', () => {
++  const { claims } = people.coordinator;
++  assert.deepEqual({ role: claims.role, rulesUntil: claims.rulesUntil, district: claims.district }, { role: 'coordinator', rulesUntil: 0, district: HERE });
++  for (const label of ['admin', 'rootAdmin', 'districtAdmin', 'platformAdmin', 'studentId', 'assignmentRepairer']) assert.equal(claims[label], undefined, label);
++});
++
++test('every deployed function but four refuses a coordinator, in the same words, and nothing is written', async () => {
++  assert.ok(guarded.length > 200, `the deployed callables are found (${callables.length})`);
++  const before_ = await projectSnapshot();
++  const answers = {};
++  for (const name of guarded) {
++    const refusal = await refusalOf(people.coordinator.call(name, { classId: 'c-1', studentId: 's-1', assignmentId: 'a-1', email: 'x@example.test' })); // eslint-disable-line no-await-in-loop
++    if (refusal?.code !== 'functions/permission-denied' || refusal.message !== NOT_ON_THE_LIST) answers[name] = refusal;
++  }
++  assert.deepEqual(answers, {});
++  assert.deepEqual(await projectSnapshot(), before_);
++});
++
++test('the control: a teacher is answered as before, and a coordinator may still ask which version is running', async () => {
++  assert.ok(Array.isArray((await people.teacher.call(STANDS_IN_FOR_A_QUESTION, {})).classes));
++  assert.equal(await refusalOf(people.coordinator.call('platformBuildInfo', {})), null);
++});
++
++test('a question on the list: past the guard for a coordinator of this district; refused for each whose record says otherwise', async () => {
++  const undo = [standInCoordinatorSwitchesForTest({ giveRole: true }), standInCoordinatorQuestionsForTest([STANDS_IN_FOR_A_QUESTION])];
++  const asked = (who) => refusalOf(people[who].call(STANDS_IN_FOR_A_QUESTION, {}));
++  try {
++    const own = await asked('coordinator');
++    assert.equal(own.code, 'functions/permission-denied');
++    assert.ok(![NOT_ON_THE_LIST, ACCESS_ENDED, ACCESS_NOT_STARTED].includes(own.message), `the function's own check answered: ${own.message}`);
++    for (const who of ['elsewhere', 'removed', 'noRecord']) assert.deepEqual(await asked(who), { code: 'functions/permission-denied', message: ACCESS_ENDED }, who); // eslint-disable-line no-await-in-loop
++    assert.deepEqual(await asked('waiting'), { code: 'functions/permission-denied', message: ACCESS_NOT_STARTED });
++    // Taken away while the sign-in is still good: the next question is refused.
++    await db.collection('teacherDirectory').doc(people.coordinator.email).set(coordinatorRemoval(), { merge: true });
++    assert.deepEqual(await asked('coordinator'), { code: 'functions/permission-denied', message: ACCESS_ENDED });
++  } finally { undo.forEach((put) => put()); }
++});
+diff --git a/tests/platform/districtRequestNarrowSignIn.test.mjs b/tests/platform/districtRequestNarrowSignIn.test.mjs
+new file mode 100644
+index 0000000000..cbd99e8093
+--- /dev/null
++++ b/tests/platform/districtRequestNarrowSignIn.test.mjs
+@@ -0,0 +1,73 @@
++// THE REQUEST WRAPPER HOLDS A NARROW SIGN-IN TO ITS LIST (functions/lib/districtRequest.js withCallerDistrict asking
++// functions/lib/narrowSignIn.js; what each kind may ask is held in narrowSignIn.test.mjs). With made-up handlers:
++//   - refused: the handler never starts;
++//   - let through with no district named: the request runs in the district on its sign-in, as everyone's does, and
++//     that district's record is still asked whether it is open;
++//   - let through with a district named (the company's own visit, to come): it runs in exactly that one, open or not;
++//   - every other sign-in, and nobody signed in: the handler runs as before.
++// The same with real sign-ins over HTTP: tests/integration/callableBoundaries/coordinatorSignIn.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { coordinatorAppointment, coordinatorClaims, standInCoordinatorSwitchesForTest } from '../../functions/shared/coordinatorRole.mjs';
++
++const require = createRequire(import.meta.url);
++const { INACTIVE_DISTRICT_REFUSAL, currentDistrictRequest, standInActiveRecordIdsForTest, standInDistrictAnswerReaderForTest, standInDistrictRecordProfilesForTest, withCallerDistrict } = require('../../functions/lib/districtRequest.js');
++const { NOT_ON_THE_LIST, standInCoordinatorQuestionsForTest, standInNarrowKindForTest, standInStaffRecordReaderForTest } = require('../../functions/lib/narrowSignIn.js');
++
++const HERE = resolveDistrictProfile().id;
++const ASKED = 'coordinatorResults';
++const EMAIL = 'coordinator@district-one.example';
++standInActiveRecordIdsForTest(async () => []);
++standInDistrictRecordProfilesForTest(async () => ({}));
++
++const signedIn = (token) => ({ uid: 'u-1', token: { email: EMAIL, email_verified: true, ...token } });
++const coordinator = () => signedIn({ ...coordinatorClaims(), district: HERE });
++const visit = () => signedIn({ companyVisit: 'district-two' });
++
++/** Calls `name` through the wrapper; { ran: whose request the handler saw, or null; refused: what the caller is told }. */
++const call = async (name, auth) => {
++  let ran = null;
++  const handler = withCallerDistrict(name, async () => { ran = currentDistrictRequest(); });
++  try { await handler({ auth, data: {} }); return { ran, refused: null }; } catch (error) { return { ran, refused: `${error.code}: ${error.message}` }; }
++};
++const withThem = async (run, { closed = [] } = {}) => {
++  const undo = [
++    standInDistrictTenancyForTest({ refuseInactiveDistrict: true }), standInDistrictAnswerReaderForTest(async (district) => ({ code: closed.includes(district) ? 'suspended' : 'active' })),
++    standInCoordinatorSwitchesForTest({ giveRole: true }), standInCoordinatorQuestionsForTest([ASKED]),
++    standInStaffRecordReaderForTest(async () => ({ email: EMAIL, district: HERE, ...coordinatorAppointment({ nowMs: Date.now() - 1000 }) })),
++    standInNarrowKindForTest({
++      is: (token) => token.companyVisit !== undefined, lists: async () => ({ always: [], asks: [ASKED] }), notOnTheList: 'not in a visit',
++      check: async (name, request) => ({ district: request.auth.token.companyVisit }),
++    }),
++  ];
++  try { await run(); } finally { undo.reverse().forEach((put) => put()); }
++};
++
++test('a coordinator asking what is not on the list: refused, and the handler never starts', () => withThem(async () => {
++  assert.deepEqual(await call('listClasses', coordinator()), { ran: null, refused: `permission-denied: ${NOT_ON_THE_LIST}` });
++}));
++
++test('a coordinator asking what is on it runs in the district on the sign-in, and not while that district is closed', async () => {
++  await withThem(async () => {
++    assert.deepEqual(await call(ASKED, coordinator()), { ran: { district: HERE, name: ASKED, unknownDistrict: false }, refused: null });
++  });
++  await withThem(async () => {
++    assert.deepEqual(await call(ASKED, coordinator()), { ran: null, refused: `permission-denied: ${INACTIVE_DISTRICT_REFUSAL}` });
++  }, { closed: [HERE] });
++});
++
++test('a sign-in whose check names the district runs in exactly that one, open or not; off its list it never starts', () => withThem(async () => {
++  assert.deepEqual(await call(ASKED, visit()), { ran: { district: 'district-two', name: ASKED, unknownDistrict: false }, refused: null });
++  assert.deepEqual(await call('listClasses', visit()), { ran: null, refused: 'permission-denied: not in a visit' });
++}, { closed: ['district-two'] }));
++
++test('every other sign-in, and nobody signed in, runs as before', () => withThem(async () => {
++  const teacher = { role: 'teacher', district: HERE };
++  for (const [auth, district] of [[signedIn(teacher), HERE], [signedIn({ ...teacher, admin: true }), HERE], [signedIn({ role: 'student', studentId: 's-1', district: HERE }), HERE], [undefined, null]]) {
++    assert.deepEqual(await call('listClasses', auth), { ran: { district, name: 'listClasses', unknownDistrict: false }, refused: null }); // eslint-disable-line no-await-in-loop
++  }
++}));
