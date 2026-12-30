@@ -13,7 +13,7 @@ Not applied. It is a visible change, so it needs the owner's own yes by number. 
 
 ## What a teacher sees now
 
-- Every name is whole. What the player did goes under the name when both do not fit on one line. As many places are named as before.
+- Every name is whole. What the player did goes under the name when both do not fit on one line. As many places are named as before, but for one case: a championship Rush beside its guide at 1366x768 names two places, whole, where it named three, all cut short. Championship names at that size with text at 150% are still cut, as before.
 - "Waiting for teacher to start" is whole. In a game with rewards the number of students is a little smaller.
 - Three small things on the same screens: "Round results · championship points" stays on one line, the game's title keeps the tails of its letters, and the names line up on the left as they do in the standings.
 

@@ -8,7 +8,7 @@
 - **Patch:** `LC-THREE-SWITCHES-ON.patch`, 11 commits. sha256 `ff32cb215bb5f4cbc4662e3540d3686000b98f79d78dbf5a0bb2ca55bfbe29db`.
 - **Tree:** `079c1ec968700da62c68813b71f51becab23e643`. `git am` gives the same tree, and the switch ledger passes from `c501c212b`.
 - **First load:** sign-in the same; student Home 85 bytes more and teacher Home 85 more (zipped, 49 and 46 more than the launch line with the display patch counted in). That needs the owner's yes too.
-- **A game already made** keeps the rules it was made with, its clock included, whichever way the switches go. A server test holds each way. No stored game or score is rewritten.
+- **A game already made** keeps the rules it was made with, its clock included, whichever way the switches go. A server test holds each way. One exception: a No clock game made before the switch has its speed points measured by the question's own time from then on. No stored game or score is rewritten.
 - **Going back:** the same three lines set to `false`, and a release of the server and the site.
 - **Release the server and the site together.** Only the two together were played.
 

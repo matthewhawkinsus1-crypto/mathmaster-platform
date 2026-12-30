@@ -37,7 +37,7 @@ The first time the game was played, six things read wrong. Five are put right in
 
 **Three display faults were put right too.** On a laptop, names in a Rush game's results were cut short, and "Waiting for teacher to start" was partly behind Start Challenge: the [display patch](../projector-names-and-lobby/README.md) mends both. The tails of letters such as g were [cut off](pictures/26-letters-cut-off.jpg) in the projector's title and podium names. The title is mended in the display patch and the podium in the words patch. See the [round results](pictures/27-round-results-projector.jpg) and the [podium](pictures/28-podium-projector.jpg) now.
 
-**One rule was put right.** A game already being played when the switches change now keeps the clock it was made with, in both directions. A test holds each way.
+**One rule was put right.** A game already being played when the switches change now keeps the clock it was made with, in both directions. A test holds each way. One exception: a No clock game made before the switch has its speed points measured by the question's own time from then on.
 
 Seen and left alone: the end of a game can say "Hardest for this class: 100% correct". It says so on every build.
 
