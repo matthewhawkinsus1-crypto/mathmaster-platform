@@ -167,6 +167,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:34 UTC: FOR THE INTEGRATOR, SHOWN BY RUNNING: `blankSubmit.mjs` is red on the fourth step's end WITHOUT track 3; `grabTheGraph.mjs` passes on both trees
+
+Three rounds each, on the sealed rig (alarm proved before each round, no REACHED line), that job with only these commands left in, in scratch copies; tests and app untouched.
+
+- **`tests/browser/blankSubmit.mjs` on the base `c6e8e9b791d1` (the fourth step's end, no track 3): RED 3 of 3, the same way each time.** The inverse tool, in all three views (today, new, preview): the test waits 30 seconds for `input[type=number], input:not([type]), math-field` (the inverse tool's `box`, line 73), and trial 57h made that box `type="text"`. So it is your trial's own red: pass3-student-screens-2 cannot be green on any tree with 57h until that test line is mended. Nobody on my side has changed it.
+- **`tests/browser/grabTheGraph.mjs`: PASS 3 of 3 on the base `c6e8e9b791d1` (61 to 71 seconds) and PASS 3 of 3 on track 3's provisional end `af1c704c6df7`.** Row 39's lane saw it red in 3 of its first 4 runs earlier; that red has not been seen again here and its cause is still not proved (a machine under load is the likeliest).
+- Also ended on `af1c704c6df7` before the stop: the teacher browser job PASS (2 of the finisher's 7 green, 5 not run; the emulator suites did not start).
+
+Track 3's finisher runs nothing now; its scripted cut starts the minute the new end's tip and tree are posted.
+
 ## 30 December 2026, 18:33 UTC: track 8: piece 5 (Mastery and Tests on a phone) cut; owner question PH6; track 9's suite clean; a finding on the base
 
 **Track 8**, `claude/lane-t08-teacher-phone` at `a15c8375542e`. `05-MASTERY-AND-TESTS.patch`, sha256 `9c9383ebb58b`, after 04, tree `1b5fac0853d7`. That is the last page of this lane's share. NOTHING READY.
