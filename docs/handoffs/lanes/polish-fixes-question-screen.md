@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 01:20 UTC: N1's pictures are taken; they show one small fault of my own patch, claimed
+
+- **Pictures:** [before and after, four kinds of question](polish-fixes-question-screen/n1-question-headings-before-after.jpg). The real app with the made-up school, a student opening a class assignment in the new student view, 1366 by 768, sealed rig, no outside address reached. Before is tree `998f821ecd60`; after is `d52c99833159`, the same with `QUESTION-HEADING-NOT-TOOL-NAME` `021fbf306acb` on it.
+- **Headings read from the page:** "Systems of Equations" and "Function Table" become "Your answer"; "Systems Workspace" with its tag "Matrix / Row Reduction", and "Function Operations Workbench" with its tag "Algebra II · Function Operations", become "Your work".
+- **A fault, from this patch:** on the two tools, taking the tag away makes the blue heading strip about 18 pixels lower, so the "Open Work View" button hangs about 14 pixels below it. Nothing is covered and the button works, but it looks unfinished. The two older answer boxes have no strip and are not affected. Neither my checks nor the audit caught it.
+- **Claimed to the lead, not started:** `src/tools/shared/ToolShell.jsx`, already in this patch: keep the strip as tall as it is today where that button is shown, so a phone gets no taller strip; and a check for it. The patch would then need new pictures and the audit's read again.
+- **For the owner, once cured:** "Inside a question, may the heading say 'Your answer' or 'Your work' in place of our tool's name?" I recommend yes.
+
 ## 30 Dec, 01:14 UTC: the calculator is whole on the track's full end: 13 of 13 browser jobs pass
 
 - **Tree `998f821ecd609caa15ca06d12930c90c60112114`,** rig `8590bdb9345e`, two at a time, each job's seal proved, no outside address reached. **13 of 13 jobs, 76 of 76 browser commands, none red.** The five that were left: `pass3-student-screens` 7 of 7, `pass3-secure-screens` 5 of 5, `student-teacher-journeys/student` 4 of 4, `pass3-student-journeys` 8 of 8, `pass3-student-journeys-2` 12 of 12 (its last is `calculatorKeypadJourneys`).
