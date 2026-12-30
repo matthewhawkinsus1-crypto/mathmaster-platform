@@ -103,8 +103,10 @@ word stands. Every part but C now has a TAKE.
 **Still open:**
 - C's help sentence: mended and read before the question goes out.
 - 987: its functions release needs a yes of its own, after its count script has run.
-- #977 (tests): its guard, loaded before main's, does not fail the test that tried to reach an outside address; not seen closed.
 - Before the set-up codes switch goes on: one point, with the integrator. Before the new district's screens go on: they are to be driven switched on.
+
+**Closed since:** #977's guard order, by repair 09 (a test that tries an outside address fails in either order, tried on this line); list 13's browser job, `pass3-student-screens-2`, green
+with 01 to 25 in; list 14's run, the platform suite on step 1, 0 failed; #953's yeses, Q636 and Q305.
 
 ## Workflow files
 
