@@ -1,0 +1,443 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index bcc6dda4b854102d758a3c9ed7c80a371cbf2657..033d586e50724ae1e530471cf236a13927709d99 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -540,6 +540,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/day1SystemsJourney.mjs
++      - name: The calculator on a school Chromebook, 560 to 768 tall
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/newViewsSchoolHeights.mjs
+       - name: "Day 2 non-unique 3×3 systems (#390, #392)"
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/calculator-on-a-short-chromebook.md b/docs/plans/switch-ledger/notes/calculator-on-a-short-chromebook.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ccbeb0e730888dd5cacbc9050473e446221407ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/calculator-on-a-short-chromebook.md
+@@ -0,0 +1,9 @@
++# The calculator on a short school Chromebook
++
++Box **a**, a visible change with no switch, in today's student view. **It waits for the owner's yes (N20).** One hunk is box (b): `studentQuestion.css`, a sheet only the new student view loads, whose switch is off.
++
++On a Chromebook window 560 or 600 tall, the calculator's top went under the name bar, and at 560 its last row of keys was cut in half. In the new view the lower rows were out of sight at 633 and less. Now it opens, and stays when it is dragged, below the name bar, with every key whole. Its keys give up a little height where the window is short, never under 32 pixels. Windows taller than that, and phones, are as they were. Nothing graded, saved or sent changes.
++
++This is the student half of `NEW-VIEWS-SCHOOL-HEIGHTS` (`claude/lane-chromebook-heights-new-views`). The teacher half is not here.
++
++Held by `tests/browser/newViewsSchoolHeights.mjs`, which CI runs, and `tests/platform/newViewsSchoolHeights.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+index c8fc3e96b49e5e54d2c76d9accc15aa3bcd3edc3..d74cac85a7f69d0b5b272bd4e59a48ed0434a630 100644
+--- a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+@@ -1,5 +1,13 @@
+ [
++{"key":"04cffbb5098460e5","at":"+15","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"209494987d3532e2","at":"+278","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"227a02343adce5b9","at":"+664","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"4a90ca877292352b","at":"+672,2","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"8e90e5dffc96ce2a","at":"+348","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"8e90e5dffc96ce2a#2","at":"+505","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
+ {"key":"966069165b1a635a","at":"+264,2","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"a39dbcd2d1b2ef08","at":"+595","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
+ {"key":"bfbcd43e8f649057","at":"+70","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"e33e4cf02529b9b0","at":"+297","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
+ {"key":"fcaf3981486ece34","at":"+321,14","box":"a","what":"NEEDS THE OWNER'S YES. While the keypad calculator is open, Escape pressed on the button that opened it closes the calculator; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). No switch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/calculatorPanelGeometry.js.json b/docs/plans/switch-ledger/src/components/calculatorPanelGeometry.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d83f0c9739add2dff23994927f10e73a8cdb9dc4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/calculatorPanelGeometry.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"14e022bdd5ba2a2f","at":"+3,5","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"37dfc00510dc4a78","at":"+60","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"61bc4b4a3f4c4541","at":"+67","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"78bf85e8b34d5d76","at":"+24,2","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"b48a9b1234036b01","at":"+29","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"df4d61ff94190dc3","at":"+16","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+index fc7de7a6bff6216205d9ee277a8d3d0bbeb8a51b..65dc412a5af598ec840f9411623d1a6354a9c918 100644
+--- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0932d933158ef9ad","at":"+1157,14","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
+ {"key":"33ce9a0c2dffc005","at":"+1112,8","box":"a","what":"PROPOSED, needs the owner's yes: on a phone the Language tools sit 6 px below a task that has mathematics in it, not hard against its fraction (notes/tools-clear-of-a-fraction.md)"},
+ {"key":"8b3f544a8f512be2","at":"+505,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index c94563f0aad66912e8efa01d1eda32b1abe4ca1a..e554ce5faeed5d9670b70199f2c0438b44f5aa83 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"063ea129772aba60","at":"+132,9","box":"b","what":"A sheet only the new student view loads, whose switch is off."},
+ {"key":"4b6019235eafebdd","at":"+155","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"7b9a1814e0af6c96","at":"+56,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 3c8a0499c89d0bdcd8b2ce0462f9d4e9998ff607..c79a526bf589dbe91cde77f6525b3842549c396e 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -346,6 +346,8 @@ export const CI_AREAS = {
+     'scripts/check-teacher-import.mjs',
+     'tests/browser/renderStability*',
+     'tests/browser/errorRecovery*',
++    // The calculator at a school Chromebook's heights, on the new student view's harness (pass3-student-screens).
++    'tests/browser/newViewsSchoolHeights.mjs',
+     'tests/browser/duplicateTabs.mjs',
+     'tests/browser/graphPointCheck*',
+     'tests/browser/phoneToolPanelReach*',
+diff --git a/src/components/CalculatorPanel.jsx b/src/components/CalculatorPanel.jsx
+index 3b49ae0811918ee55b6dfa9ce006deb87d26a234..a765820d0a173829a65c2a623921103cd4adcce8 100644
+--- a/src/components/CalculatorPanel.jsx
++++ b/src/components/CalculatorPanel.jsx
+@@ -12,6 +12,7 @@ import { typedFractionKeyStep, typedFractionValueStep } from '../platform/math/t
+ import { climbToDepth } from '../platform/math/typedRootEntry.js';
+ import { insertIntoPower, rejoinDigitExponent, typedExponentKeyStep } from '../platform/math/typedExponentEntry.js';
+ import { revealMathFieldHost } from '../platform/layout/pinchZoomReveal.js';
++import { identityStackOffset } from '../platform/layout/stickyReveal.js';
+ import CalculatorIcon from './common/CalculatorIcon.jsx';
+ import { calculatorButtonsFor, calculatorErrorMessage, calculatorResultAnnouncement, deleteKeyClearsError, keypadGraphingNote, typedKeyReplacesPlaceholder, valueWithoutPlaceholder } from './calculatorKeys.js';
+ 
+@@ -274,6 +275,7 @@ export const CalculatorPanel = ({
+         panelHeight: rect.height,
+         viewportWidth: window.innerWidth,
+         viewportHeight: window.innerHeight,
++        topInset: identityStackOffset(),
+       })) : current));
+     });
+     return () => window.cancelAnimationFrame(frame);
+@@ -292,6 +294,7 @@ export const CalculatorPanel = ({
+           panelHeight: rect.height,
+           viewportWidth: window.innerWidth,
+           viewportHeight: window.innerHeight,
++          topInset: identityStackOffset(),
+         }));
+       });
+     };
+@@ -342,6 +345,7 @@ export const CalculatorPanel = ({
+       panelHeight: rect?.height ?? 0,
+       viewportWidth: window.innerWidth,
+       viewportHeight: window.innerHeight,
++      topInset: identityStackOffset(),
+     };
+   };
+ 
+@@ -498,6 +502,7 @@ export const CalculatorPanel = ({
+       panelHeight: drag.panelHeight,
+       viewportWidth: window.innerWidth,
+       viewportHeight: window.innerHeight,
++      topInset: identityStackOffset(),
+     }));
+     event.preventDefault();
+   };
+@@ -587,7 +592,7 @@ export const CalculatorPanel = ({
+           style={{
+             position: 'fixed',
+             width: 'min(320px, calc(100vw - 16px))',
+-            maxHeight: 'calc(100vh - 88px)',
++            maxHeight: 'calc(100vh - 80px - var(--mm-student-identity-stack-offset, 0px))',
+             overflowY: 'auto',
+             background: 'var(--mm-surface)',
+             borderRadius: '12px',
+@@ -656,7 +661,7 @@ export const CalculatorPanel = ({
+                 {resultAnnouncement.text ? `${resultAnnouncement.text}${resultAnnouncement.count % 2 ? '' : '\u00a0'}` : ''}
+               </span>
+               {graphingNote ? <p data-calculator-graphing-note="" style={{ margin: '-3px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{graphingNote}</p> : null}
+-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
++              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--mm-calculator-key-gap, 6px)' }}>
+                 {buttons.map((button) => (
+                   <button
+                     key={`${button.label}-${button.action || button.command}`}
+@@ -664,8 +669,8 @@ export const CalculatorPanel = ({
+                     onClick={() => handleCalculatorButton(button)}
+                     aria-label={button.ariaLabel}
+                     style={{
+-                      padding: '10px 5px',
+-                      minHeight: '42px',
++                      padding: 'var(--mm-calculator-key-pad, 10px) 5px',
++                      minHeight: 'var(--mm-calculator-key, 42px)',
+                       fontSize: button.label.length > 3 ? 'calc(12 * var(--mm-px))' : 'calc(15 * var(--mm-px))',
+                       fontWeight: 'bold',
+                       borderRadius: '6px',
+diff --git a/src/components/calculatorPanelGeometry.js b/src/components/calculatorPanelGeometry.js
+index cfcfa66ac7c25101f0b4eccf78bb4abccf8c1130..a29c4d334d9fe01e4534af6aad2390f274e4a33a 100644
+--- a/src/components/calculatorPanelGeometry.js
++++ b/src/components/calculatorPanelGeometry.js
+@@ -1,6 +1,10 @@
+ const finiteOr = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
+ 
+-/** Keep the draggable calculator panel inside the visible viewport. */
++/**
++ * Keep the draggable calculator panel inside the visible viewport.
++ * `topInset`: how far down the student's pinned name bar reaches. The bar is
++ * drawn over the panel, so a panel up there loses its handle and its ✕.
++ */
+ export const clampCalculatorPosition = ({
+   x,
+   y,
+@@ -9,6 +13,7 @@ export const clampCalculatorPosition = ({
+   viewportWidth,
+   viewportHeight,
+   margin = 8,
++  topInset = 0,
+ }) => {
+   const safeMargin = Math.max(0, finiteOr(margin, 8));
+   const width = Math.max(0, finiteOr(panelWidth, 0));
+@@ -16,11 +21,12 @@ export const clampCalculatorPosition = ({
+   const viewportW = Math.max(0, finiteOr(viewportWidth, width + safeMargin * 2));
+   const viewportH = Math.max(0, finiteOr(viewportHeight, height + safeMargin * 2));
+   const maxX = Math.max(safeMargin, viewportW - width - safeMargin);
+-  const maxY = Math.max(safeMargin, viewportH - height - safeMargin);
++  const minY = safeMargin + Math.max(0, finiteOr(topInset, 0));
++  const maxY = Math.max(minY, viewportH - height - safeMargin);
+ 
+   return {
+     x: Math.min(maxX, Math.max(safeMargin, finiteOr(x, safeMargin))),
+-    y: Math.min(maxY, Math.max(safeMargin, finiteOr(y, safeMargin))),
++    y: Math.min(maxY, Math.max(minY, finiteOr(y, minY))),
+   };
+ };
+ 
+@@ -51,14 +57,14 @@ export const nextCalculatorCorner = (corner) => {
+   return CALCULATOR_CORNERS[(index + 1) % CALCULATOR_CORNERS.length];
+ };
+ 
+-export const calculatorCornerPosition = (corner, { panelWidth, panelHeight, viewportWidth, viewportHeight, margin = 8 }) => {
++export const calculatorCornerPosition = (corner, { panelWidth, panelHeight, viewportWidth, viewportHeight, margin = 8, topInset = 0 }) => {
+   const right = String(corner).endsWith('right');
+   const bottom = String(corner).startsWith('bottom');
+   return clampCalculatorPosition({
+     // Past the far edge on purpose: the clamp pulls it back to the margin.
+     x: right ? Number(viewportWidth) || 0 : 0,
+     y: bottom ? Number(viewportHeight) || 0 : 0,
+-    panelWidth, panelHeight, viewportWidth, viewportHeight, margin,
++    panelWidth, panelHeight, viewportWidth, viewportHeight, margin, topInset,
+   });
+ };
+ 
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index ef458c8550180cf1809f5efb92229b9b0b51a641..eb767a09dc546808afb9f902b498075f1e02d900 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -1154,3 +1154,17 @@
+ .mathmaster-question-support-fold .mathmaster-support-tray-name {
+   display: none;
+ }
++
++/*
++ * THE CALCULATOR ON A SHORT SCHOOL SCREEN. At 1366 by 560 the panel's last row,
++ * 0 . a/b =, was cut in half by the panel's own edge. Between the pinned name
++ * bar and the question's buttons there is less than the panel's 502px, so its
++ * seven rows of keys share what is left: 42px each where they fit, never under
++ * 32. Phones keep their own sizes (above).
++ */
++@media (min-width: 769px) and (min-height: 501px) and (max-height: 640px) {
++  .mathmaster-calculator-panel {
++    --mm-calculator-key-pad: 2px;
++    --mm-calculator-key: clamp(32px, calc((100vh - 80px - var(--mm-student-identity-stack-offset, 0px) - 208 * var(--mm-px)) / 7), 42px);
++  }
++}
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index c40c1b3efc5ce12cb8cc7382a9b56724c5c180ef..587c61dfa8981b9c9d4f3f759beee9f94a3fcb63 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -129,6 +129,15 @@ html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathma
+   left: var(--sv-q-calculator-x) !important; right: auto !important; top: var(--sv-q-calculator-top) !important; bottom: auto !important;
+   max-height: calc(100dvh - var(--sv-q-calculator-top) - 8px) !important;
+ }
++/* Under the question's own bar a window 600 tall leaves 408px for the calculator's 502: 1, 2, 3, 0 and = were below its
++   edge until it was scrolled. Its seven rows share what is left, 42px each where they fit and never under 32. */
++@media (max-height: 760px) {
++  html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'] {
++    --mm-calculator-key-gap: 4px; --mm-calculator-key-pad: 2px;
++    --mm-calculator-key: clamp(32px, calc((100dvh - var(--sv-q-calculator-top) - 8px - 182 * var(--mm-px)) / 7), 42px);
++  }
++  html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'] [data-calculator-expression] { padding-block: 4px !important; margin-bottom: 8px !important; }
++}
+ html[data-question-layout='columns'] [data-graphing-calculator='docked'] > header { border-radius: 11px 11px 0 0; }
+ html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-work { border-radius: 0 0 11px 11px; overflow: hidden; }
+ html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active),
+diff --git a/tests/browser/newViewsSchoolHeights.mjs b/tests/browser/newViewsSchoolHeights.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f6508dc514e410526b1076e00de43ee147a25459
+--- /dev/null
++++ b/tests/browser/newViewsSchoolHeights.mjs
+@@ -0,0 +1,98 @@
++/*
++ * THE CALCULATOR ON A SCHOOL CHROMEBOOK, IN BOTH STUDENT VIEWS: 1366 WIDE, AND 560, 600, 633, 681 AND 768 TALL.
++ *
++ * A Chromebook's page is 768 tall only on paper: the browser's bars, a bookmarks bar and the shelf leave 560 to 681.
++ * Each line below is a fault that was there at one or more of those heights. At all five:
++ *   student  calculator  in both student views, opened or dragged to the top corner, the calculator is below the name bar
++ *                        with every key whole (today's view: its top was under the bar at 600 and 560, and 0 . a/b = cut
++ *                        in half at 560; the new view: 1 2 3 0 and = were out of sight at 600, and 0 and = at 633).
++ *                        At 633 and 600 the same with the browser's text at 125%
++ *
++ *   node tests/browser/newViewsSchoolHeights.mjs [--only=calculator] [--heights=560,633] [--shots=<dir>]
++ *
++ * It starts its own harness (support/newStudentViewHarness.mjs), or uses NEW_STUDENT_VIEW_HARNESS_ORIGIN's. To measure
++ * what CI measures, run it with FONTCONFIG_FILE="$PWD/tests/browser/support/ciFonts.conf".
++ */
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
++
++const HEIGHTS = (arg('heights') || '768,681,633,600,560').split(',').map(Number);
++const ONLY = arg('only')?.split(',') || null;
++const SHOTS = arg('shots');
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const { browser, origin, openStudent } = await startNewStudentView();
++// The same school with the browser's own text size at 125%, on the server just started.
++process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN = origin;
++const larger = await startNewStudentView({ args: ['--blink-settings=defaultFontSize=20'] });
++const failures = [];
++const check = (ok, words, detail = '') => {
++  console.log(`${ok ? '✓' : '✗'} ${words}${ok || !detail ? '' : ` — ${detail}`}`);
++  if (!ok) failures.push(words);
++};
++const size = (height) => ({ viewport: { width: 1366, height } });
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const openQuestion = async (height, questions, label, today, open = openStudent) => {
++  const view = await open({ studentId: '910002', today, params: { questions }, ...size(height) });
++  const { page } = view;
++  await page.getByRole('button', { name: /^(Continue|Start)/ }).first().click();
++  const pick = page.getByLabel('Choose a question').first();
++  await pick.waitFor({ timeout: 30000 });
++  await pick.selectOption({ label });
++  await page.waitForTimeout(1500);
++  return view;
++};
++const calculator = async (height, today, open = openStudent) => {
++  const view = `${today ? 'today' : 'new view'}${open === openStudent ? '' : ' at 125% text'}`;
++  const { page, context } = await openQuestion(height, 'real', 'Classwork Q1', today, open);
++  await page.getByRole('button', { name: 'Calculator', exact: true }).first().click();
++  const panel = page.locator('.mathmaster-calculator-panel');
++  await panel.waitFor();
++  await page.waitForTimeout(500);
++  const look = () => panel.evaluate((node) => {
++    const bar = Math.max(...[...document.querySelectorAll('.sv-top, .mm-identity-bar')].filter((node) => node.checkVisibility()).map((node) => node.getBoundingClientRect().bottom));
++    const whole = (el) => {
++      const r = el.getBoundingClientRect();
++      return [r.top + 2, r.bottom - 2].every((y) => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
++    };
++    const keys = [...node.querySelectorAll('button')];
++    return { below: Math.round(node.getBoundingClientRect().top - bar), cut: keys.filter((key) => !whole(key)).map((key) => key.getAttribute('aria-label') || key.innerText), least: Math.min(...keys.map((key) => key.getBoundingClientRect().height)) };
++  });
++  const good = (seen) => seen.below >= 0 && !seen.cut.length && seen.least >= 32;
++  const opened = await look();
++  await shot(page, `calculator-${view}-${height}`);
++  check(good(opened), `${height}: ${view}, the calculator opens below the name bar with every key whole`, JSON.stringify(opened));
++  const handle = await page.getByRole('button', { name: 'Move calculator' }).boundingBox();
++  await page.mouse.move(handle.x + 10, handle.y + 10);
++  await page.mouse.down();
++  await page.mouse.move(handle.x - 200, 5, { steps: 6 });
++  await page.mouse.up();
++  await page.waitForTimeout(200);
++  const dragged = await look();
++  check(good(dragged), `${height}: ${view}, dragged to the top, it stays below the name bar`, JSON.stringify(dragged));
++  await context.close();
++};
++
++const JOURNEYS = {
++  calculator: async (height) => {
++    for (const today of [false, true]) await calculator(height, today);
++    // Larger text makes the panel's heading and entry line taller, and its keys gave up too little for them.
++    if ([633, 600].includes(height)) for (const today of [false, true]) await calculator(height, today, larger.openStudent);
++  },
++};
++
++const jobs = Object.entries(JOURNEYS).filter(([name]) => !ONLY || ONLY.includes(name)).flatMap(([name, run]) => HEIGHTS.map((height) => [name, height, run]));
++if (!jobs.length) { console.error(`no journey is called ${ONLY}; there are ${Object.keys(JOURNEYS).join(', ')}`); process.exit(1); }
++// Three at a time: each page runs the whole app.
++await Promise.all([0, 1, 2].map(async () => {
++  for (let job = jobs.shift(); job; job = jobs.shift()) {
++    const [name, height, run] = job;
++    try { await run(height); } catch (error) { check(false, `${height}: ${name}`, error.message.split('\n').slice(0, 2).join(' ')); }
++  }
++}));
++await browser.close();
++await larger.browser.close();
++if (failures.length) { console.error(`\n${failures.length} failure(s).`); process.exit(1); }
++console.log('\nThe calculator fits a school Chromebook at every height measured.');
++process.exit(0);
+diff --git a/tests/browser/support/newStudentViewHarness.mjs b/tests/browser/support/newStudentViewHarness.mjs
+index 7a241a5d40f7f03bdf96ba51f4cce4c1063d6991..daa9c1e0836aa85ea19a5e64b5a95a198d1cc868 100644
+--- a/tests/browser/support/newStudentViewHarness.mjs
++++ b/tests/browser/support/newStudentViewHarness.mjs
+@@ -11,7 +11,8 @@ const PORT = 5289;
+ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+ export const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
+ 
+-export const startNewStudentView = async () => {
++/** `args`: more of the browser's own launch settings, as a larger default text size. */
++export const startNewStudentView = async ({ args = [] } = {}) => {
+   const origin = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
+   if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
+     const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+@@ -28,7 +29,7 @@ export const startNewStudentView = async () => {
+     if (!up) { console.error(`the harness did not start on ${origin}`); process.exit(1); }
+   }
+   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+-  const launchOptions = {};
++  const launchOptions = { args };
+   if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
+   else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
+   const browser = await chromium.launch(launchOptions);
+diff --git a/tests/platform/newViewsSchoolHeights.test.mjs b/tests/platform/newViewsSchoolHeights.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e060f81db408544b80b4dfad48a4a5b26706dc9e
+--- /dev/null
++++ b/tests/platform/newViewsSchoolHeights.test.mjs
+@@ -0,0 +1,43 @@
++// The new views on a short school Chromebook (1366 by 560 to 768). What is drawn where is measured in a browser by
++// tests/browser/newViewsSchoolHeights.mjs; this holds what can be held without one.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { calculatorCornerPosition, clampCalculatorPosition, nudgeCalculatorPosition } from '../../src/components/calculatorPanelGeometry.js';
++
++const source = (file) => readFile(new URL(`../../${file}`, import.meta.url), 'utf8');
++const screen = { panelWidth: 320, panelHeight: 441, viewportWidth: 1366, viewportHeight: 560 };
++
++test('the calculator never goes up under the pinned name bar: dragged, moved by a key, or sent to a top corner', () => {
++  const topInset = 39;
++  assert.equal(clampCalculatorPosition({ ...screen, x: 500, y: -40, topInset }).y, 47);
++  assert.equal(calculatorCornerPosition('top-left', { ...screen, topInset }).y, 47);
++  assert.equal(nudgeCalculatorPosition({ x: 500, y: 50 }, { key: 'ArrowUp' }, { ...screen, topInset }).y, 47);
++  // A panel taller than the room keeps its handle and its close button in sight, and runs off at the foot.
++  assert.equal(clampCalculatorPosition({ ...screen, panelHeight: 540, x: 500, y: 300, topInset }).y, 47);
++});
++
++test('with no name bar the calculator may go where it always could', () => {
++  assert.equal(clampCalculatorPosition({ ...screen, x: 500, y: -40 }).y, 8);
++  assert.equal(calculatorCornerPosition('top-left', screen).y, 8);
++  assert.equal(clampCalculatorPosition({ ...screen, x: 500, y: 900 }).y, 560 - 441 - 8);
++});
++
++test('every place the calculator panel is put measures the name bar', async () => {
++  const panel = await source('src/components/CalculatorPanel.jsx');
++  const measured = panel.match(/viewportHeight: window\.innerHeight,\s*topInset: identityStackOffset\(\),/g) || [];
++  assert.equal(measured.length, panel.match(/viewportHeight: window\.innerHeight,/g).length);
++  assert.ok(measured.length >= 4);
++});
++
++test('on a short screen the keys give up height, and keep 32px of it, in both student views', async () => {
++  const panel = await source('src/components/CalculatorPanel.jsx');
++  assert.match(panel, /minHeight: 'var\(--mm-calculator-key, 42px\)'/);
++  assert.match(panel, /gap: 'var\(--mm-calculator-key-gap, 6px\)'/);
++  for (const file of ['src/components/student/MathToolMobileLayout.css', 'src/components/student/next/studentQuestion.css']) {
++    const least = /--mm-calculator-key: clamp\((\d+)px, .+, 42px\);/.exec(await source(file));
++    assert.ok(Number(least?.[1]) >= 32, file);
++    // What is not keys grows with the student's text size, so the keys give way by as much.
++    assert.match(least[0], /\d+ \* var\(--mm-px\)\) \/ 7\)/, file);
++  }
++});
