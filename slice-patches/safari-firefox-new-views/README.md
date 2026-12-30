@@ -72,6 +72,6 @@ Each alone on the trial list `0dfd339e0660`, ledger 0. Both seen in real Firefox
 | the end: the same | 77 pass, calls blocked | 78 pass, none |
 | main, with a saved question that no longer matches let through | | red, 5 findings |
 
-CI's own student job, sealed: 3 blocked calls before (on patches 1 to 6), **0 with 8 on main, job PASS (780 s)**. On the integrator's end it is running.
+CI's own student job, sealed: 3 blocked calls before (on patches 1 to 6), **0 with 8 on main, job PASS (780 s)**. On the integrator's end `d2941fbe7e47`: PASS (762 s), 0 calls.
 
 **The audit: TAKE** on main, 3 breaks more, all red. It logged what the app asks: the one read, three times. The answer for a transaction's end is not used today and does no harm; a write is still a finding. The integrator's end it has not rebuilt yet.
