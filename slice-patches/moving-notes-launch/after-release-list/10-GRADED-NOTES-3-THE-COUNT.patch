@@ -1,0 +1,765 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index a07b19fba..83dfb0dc7 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -182,7 +182,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | on | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded or kept; opened from the Notes button on a question, it marks the next try as helped (`workedExampleUsed`), as an example the student asks for does | `notesWatchIt.test.mjs` ("on, and the build is told so; off, nothing is stored and no card or teacher is offered it") |
+ | `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish and how often you use Show me."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
+ | `NOTES_EXAMPLES` | `functions/shared/learningDesignSwitches.mjs` (finish the example, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_EXAMPLES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`; the server reads the two constants) | off | let a teacher type an equation in Pre-Flight, have its steps worked out, and tick what students fill in; show it as a note card; count its blanks in who finished the notes |
+-| `GRADED_NOTES` | `functions/shared/learningDesignSwitches.mjs` (notes graded for finishing, `functions/shared/gradedNotes.mjs`; the server asks `gradedNotesOn`, and the build defines `globalThis.__GRADED_NOTES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | the record's name (`grades.gradedNotesByAssignment`, which no page may write) and, with `LESSON_RULES` on too, a teacher's three choices about it on the starting values page; and the notes' part of a Classwork grade in the gradebook, the Grades page, Classroom and TEAMS, on a lesson marked for it; nothing marks a lesson or writes the record yet | `gradedNotes.test.mjs` ("it ships off", "off, no teacher is offered a choice about it"), `gradedNotesFourWays.test.mjs` ("off, a graded lesson and a record change no grade anywhere") |
++| `GRADED_NOTES` | `functions/shared/learningDesignSwitches.mjs` (notes graded for finishing, `functions/shared/gradedNotes.mjs`; the server asks `gradedNotesOn`, and the build defines `globalThis.__GRADED_NOTES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | the record's name (`grades.gradedNotesByAssignment`, which no page may write) and, with `LESSON_RULES` on too, a teacher's three choices about it on the starting values page; and the notes' part of a Classwork grade in the gradebook, the Grades page, Classroom and TEAMS, on a lesson marked for it; the server's count of the notes into that record (`functions/lib/gradedNotesStore.js`); nothing marks a lesson yet | `gradedNotes.test.mjs` ("it ships off", "off, no teacher is offered a choice about it"), `gradedNotesFourWays.test.mjs` ("off, a graded lesson and a record change no grade anywhere"), `gradedNotesRecorded.test.mjs` ("nothing is recorded on a lesson not marked for it") |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index e75452e7c..a29036929 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -17,6 +17,7 @@
+ {"key":"1ac905b713b32f43","at":"+766","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"1bdb28023e388f59","at":"+3641","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"1c2ceb254175d3f4","at":"+3727","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"1e33623a82bd48f1","at":"+3279,8","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"1f5a390443009e29","at":"+4816","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"1f746ecdd874a687","at":"+1201,12","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
+ {"key":"1f8157e611e3d171","at":"+419,183","box":"a","what":"Q196: time ended, so the saved answers are turned in through the same grading as Submit, (Q196 ends here) and the record says which unanswered questions had their tries used up: this lane's own addition (cut 1C), named in no decision; no score or screen changes (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+@@ -67,6 +68,7 @@
+ {"key":"802627a7e01599dd","at":"+1297","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"80609c8ee743533b","at":"+1024","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
+ {"key":"81623983d5cee8ca","at":"+3681,11","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"8513da61087bb024","at":"+2555","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"8559b64ec0c2f9a8","at":"+742,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the assignment trigger calls it, and an error there stops nothing else (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"877eda9a037a9154","at":"+3978,5","box":"c","what":"Before a second district, a: the comment says how a student in no class is compared with the request's district"},
+ {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+@@ -80,6 +82,7 @@
+ {"key":"956524b22cb70f6e","at":"+688,7","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"992bcb81b62eda72","at":"+3297","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"a0380e6916c5ed8b","at":"+2263,12","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too; off, one place as before"},
+ {"key":"a05e6c3b496348d3","at":"+3633","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -118,6 +121,7 @@
+ {"key":"db10ac9bd92932db","at":"+1898","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"db62b4a5e83c742e","at":"+1677","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
+ {"key":"e27952fd8c0bde49","at":"+1646","box":"c","what":"loads the turn-in module"},
++{"key":"e2d700e7ae040520","at":"+848,7","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"e33268791bbd68be","at":"+1578,4","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: Start writes the row the minute job finds it by (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"e809637e152c5dc7","at":"+3659","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"eaca4384c75f9c05","at":"+1718","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+diff --git a/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json b/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json
+new file mode 100644
+index 000000000..beffb7029
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c9452fdcaf442841","at":"+1,68 (added)","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json b/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json
+index 4e7df7cf1..b3063f6f0 100644
+--- a/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json
++++ b/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"4f8d35c8da990574","at":"+45,4","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"5016761e6d065c75","at":"+145,6","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+ {"key":"63e6ec3572b19cd5","at":"+111,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"93b907d3f5a8fd20","at":"+120,5","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+diff --git a/docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json b/docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json
+new file mode 100644
+index 000000000..aa9225489
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"35f4d16c11b6a6f6","at":"+44,2","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"732435dd0b8ee80b","at":"+34,2","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json b/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
+index 5c9077565..fe431a5a2 100644
+--- a/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
+@@ -1,5 +1,18 @@
+ [
++{"key":"0d58129b86870537","at":"+49","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"110a37dc4fbe250a","at":"+116","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"182b8997d7143ec5","at":"+98","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"280c3d326f3ffab5","at":"+90","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"4b57c14005a9604a","at":"+10","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"4e04a45b491a8c83","at":"+46,2","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"5ae69bb5ccfdc07f","at":"+92","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"62413af535fcc77b","at":"+51,2","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"6b005e7ef072fe8b","at":"+1,48 (added)","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
++{"key":"84bc08c98eac595c","at":"+40,3","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"8746df6fef6b78d4","at":"+133,9","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"87c1385ec91f5820","at":"+35","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"b32c842e8542741e","at":"+21","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"bacab381197c7911","at":"+51,74","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"cc32813232dd90fb","at":"+17,3","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"f611d5837f003192","at":"+20,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+index eb0d74c53..4d5eb81ca 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+@@ -23,6 +23,7 @@
+ {"key":"af054da242f311f4","at":"+660,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"bda489cba4228e53","at":"+1161","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"},
+ {"key":"d39a06b7ed33f5d0","at":"+992","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"d57e97aa3257166e","at":"+668","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"dbc8793637507942","at":"+1005,4","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"e741168e8e200b49","at":"+470","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"e9256e9043be3995","at":"+37","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+diff --git a/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json b/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json
+index 3cd4b1de4..bc8e1a641 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"12b52e3a154037c3","at":"+55,2","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"36e8492f18d88d18","at":"+21,2","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"6e0b34cfd98643ec","at":"+63,3","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"be6840ba59005a93","at":"+1,63 (added)","box":"b","what":"late points given back when time is given afterwards, behind LATE_POINTS, off; notes/teacher-settings-step-4.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
+index 55a6daebc..13bdfafbf 100644
+--- a/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"5ef2906d7730f1e3","at":"+26","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"7bada2f3441ee423","at":"+303","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"ab6280c50010beae","at":"+230,3","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"bfbffe60fed8b2bf","at":"+36","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+-{"key":"e5568eea84fd0a0f","at":"+428,11","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"e5568eea84fd0a0f","at":"+428,11","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"e8a1bbc8cc26aa00","at":"+522","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json
+index c652f949a..f4662ed19 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json
+@@ -1,5 +1,9 @@
+ [
++{"key":"27f47c365ec29918","at":"+122","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"4b94036a43b8c335","at":"+258","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
++{"key":"8dd544adc2d29153","at":"+130","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"a18a92a2b01a3547","at":"+119,2","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"d1136c03552c5720","at":"+126,3","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"e1c3bb011fbb0bee","at":"+115,14","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"f7ca7250e0e3db6a","at":"+51","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index e74e6cb59..03a62c315 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -5,6 +5,7 @@
+ {"key":"0d904cd24d0236a3","at":"+264","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"14cacefc302bba1d","at":"+59","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"163125b8112b6ab2","at":"+67","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
++{"key":"174c73383c8d7791","at":"+1017","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"189cade5912e1702","at":"+62","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
+ {"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"24bdd6017c3b9abf","at":"+920,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+@@ -15,6 +16,7 @@
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"4eefdcec1b823462","at":"+91","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"570fe0715b423aca","at":"+41","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
+ {"key":"63b1f893a691c8d1","at":"+708,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"8bf0b4d653292147","at":"+900,13","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+diff --git a/docs/plans/switch-ledger/notes/graded-notes.md b/docs/plans/switch-ledger/notes/graded-notes.md
+index dae7dce7b..2bdb4b758 100644
+--- a/docs/plans/switch-ledger/notes/graded-notes.md
++++ b/docs/plans/switch-ledger/notes/graded-notes.md
+@@ -2,7 +2,7 @@
+ 
+ A teacher may mark a lesson's notes "Graded for finishing". The owner's yes: Q734, Q751 to Q753 and Q764, 30 December 2026. The switch: `GRADED_NOTES`, **off as shipped**; it means nothing without `CLASSWORK_NOTES`.
+ 
+-**These are steps 1 and 2 of 4.** Nothing writes the record yet, and no lesson can be marked, so no grade can change.
++**These are steps 1 to 3 of 4.** No lesson can be marked yet, so nothing is recorded and no grade can change.
+ 
+ ## Step 1: the record
+ 
+@@ -27,4 +27,15 @@ The gradebook, the student's Grades page, Google Classroom and TEAMS show one Cl
+ 
+ With the switch off, or on a lesson whose notes are not marked, every sum gets the tracker it had.
+ 
+-Next: 3, the server counts the notes, and the next-lesson rule; 4, the choice in Pre-Flight and what a student is told.
++## Step 3: the server counts the notes
++
++- **No new server function.** `reconcileAssignmentActivityProjection` already lets a student's page ask for their Classwork record to be worked out again, and takes nothing from the page but the lesson's name. The page asks when it saves its time and when the student leaves. So a set of notes is one change to the grade, not one for each blank.
++- `functions/lib/gradedNotesStore.js` (new) reads the student's own backup and counts as the card does. It writes only when more is filled in than was recorded.
++- **When they were filled in** is when the backup was saved, by the server's clock. Notes saved on time are on time though the page asks later. Notes saved after the lesson closed are not counted. An extension or extra time moves the close.
++- **Late notes** lose what a late Classwork answer loses, and get it back the same way (`latePoints.mjs`, `studentAssignmentOverrideStore.mjs`, `latePassStore.mjs`, `latePointsReturn.mjs`). Only with `LATE_POINTS` on and a class that takes points off.
++- **The next lesson** (`assignmentProjections.mjs`): notes are one more item only where the class chose that. As shipped they are not.
++- `firestore.indexes.json`: the record is not indexed, as the other maps by lesson are not. This acts whatever the switch says.
++
++**One limit:** the backup has one clock for everything in it. If the page never asked before the lesson closed, and the student then saves other work on it, older notes can no longer be shown to be on time, and are not counted.
++
++Next: 4, the choice in Pre-Flight and what a student is told.
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 51eacf36b..77f339e22 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -850,6 +850,13 @@ async function submissionIngestion() {
+   return submissionIngestionModule;
+ }
+ 
++let gradedNotesModule = null;
++/** Classwork notes graded for finishing (GRADED_NOTES). */
++async function gradedNotes() {
++  if (!gradedNotesModule) gradedNotesModule = await import("./shared/gradedNotes.mjs");
++  return gradedNotesModule;
++}
++
+ let submissionDispositionModule = null;
+ async function submissionDisposition() {
+   if (!submissionDispositionModule) {
+@@ -2555,6 +2562,7 @@ exports.overrideStudentResponseGrade = onCall(withCallerDistrict("overrideStuden
+           gradeData.assignmentActivity?.[assignmentId]?.totalTimeSeconds,
+         ) || 0,
+         completionRule: assignment.completionRule || {},
++        notes: (await gradedNotes()).nextLessonNotes({ assignment, assignmentId, gradeData }),
+       });
+       const classworkGrade = projections.classworkGradeProjection({
+         completion,
+@@ -3281,6 +3289,14 @@ exports.reconcileAssignmentActivityProjection = onCall(withCallerDistrict("recon
+     return { reconciled: false, reason: "secure-assignment", classworkGrade: null };
+   }
+ 
++  // Classwork notes the teacher marked "Graded for finishing": counted here,
++  // from the student's saved notes, for the same reason. The page asks at a
++  // save of its time and as the student leaves, so a set of notes is one
++  // change to the grade and not one for each blank.
++  const notesRecord = (await gradedNotes()).notesAreGraded(assignment)
++    ? await require("./lib/gradedNotesStore").recordGradedNotes(db, { studentId, assignment, now: Date.now() })
++    : null;
++
+   const { classworkGradeProjection, evaluateClassworkCompletionRule } = await import("./shared/assignmentProjections.mjs");
+   // The student's own required classwork (a reduced-item-count accommodation
+   // omits some; see studentOmittedFor) — what ingestion would have counted.
+@@ -3291,6 +3307,7 @@ exports.reconcileAssignmentActivityProjection = onCall(withCallerDistrict("recon
+     assignmentTracker: gradeData?.gradesByAssignment?.[assignmentId] || {},
+     totalTimeSeconds: Number(gradeData?.assignmentActivity?.[assignmentId]?.totalTimeSeconds) || 0,
+     completionRule: assignment?.completionRule || {},
++    notes: (await gradedNotes()).nextLessonNotes({ assignment, assignmentId, gradeData: notesRecord ? { ...gradeData, gradedNotesByAssignment: { [assignmentId]: notesRecord } } : gradeData }),
+   });
+   const existingGrade = gradeData?.classworkGradesByAssignment?.[assignmentId] || null;
+   const classworkGrade = classworkGradeProjection({
+diff --git a/functions/lib/gradedNotesStore.js b/functions/lib/gradedNotesStore.js
+new file mode 100644
+index 000000000..b62a5aace
+--- /dev/null
++++ b/functions/lib/gradedNotesStore.js
+@@ -0,0 +1,68 @@
++"use strict";
++
++/*
++ * WHAT A STUDENT'S FINISHED NOTES ARE WORTH: THE WRITE (the rule is
++ * shared/gradedNotes.mjs, the counting shared/classworkNotesProgress.mjs).
++ *
++ * Called by reconcileAssignmentActivityProjection (gradingFunctions.js) for the
++ * signed-in student, on a lesson given to their class whose notes are graded.
++ * The caller sends no count: it is worked out here, from the notes saved in the
++ * student's own backup, and only a word that matches the card is counted.
++ *
++ * WHEN THE NOTES WERE FILLED IN is when that backup was saved, by the server's
++ * own clock (firestore.rules hold `updatedAt` to it), and never later than now.
++ * So notes saved on time are on time though this is asked late. The backup has
++ * one clock for everything in it, so work saved after the lesson closed hides
++ * when older notes were filled in: those are not counted, and what was recorded
++ * before stays.
++ *
++ * A teacher's extension and a student's extra time move the close, and late
++ * notes lose what a late Classwork answer loses (shared/latePoints.mjs).
++ */
++const { FieldPath } = require("firebase-admin/firestore");
++const { privateOverrideFrom, studentOverrideRef } = require("../functionsCommon");
++
++const millisOf = (value) => (typeof value?.toMillis === "function" ? value.toMillis() : typeof value?.getTime === "function" ? value.getTime() : null);
++
++/** The student's record after counting, or null when they have none. Writes only when more is filled in than was recorded. */
++async function recordGradedNotes(db, { studentId, assignment, now }) {
++  const [notes, progress, { workspaceDraftDocumentId }, { assignmentFinalCloseAt }, late] = await Promise.all([
++    import("../shared/gradedNotes.mjs"),
++    import("../shared/classworkNotesProgress.mjs"),
++    import("../shared/workspaceDraftSchema.mjs"),
++    import("../shared/sectionDeadline.mjs"),
++    import("../shared/latePoints.mjs"),
++  ]);
++  const cards = progress.progressCards(assignment);
++  const gradeRef = db.collection("grades").doc(studentId);
++  const backupRef = db.collection("studentWorkspaceDrafts").doc(workspaceDraftDocumentId({ studentId, assignmentId: assignment.id }));
++  const overrideRef = await studentOverrideRef(db, studentId, assignment.id);
++
++  return db.runTransaction(async (transaction) => {
++    const [grade, backup, controls] = await Promise.all([
++      transaction.get(gradeRef), transaction.get(backupRef), overrideRef ? transaction.get(overrideRef) : null,
++    ]);
++    const gradeData = grade.exists ? grade.data() || {} : {};
++    const stored = notes.gradedNotesFor(gradeData, assignment.id);
++    const savedAt = backup.exists ? millisOf(backup.data()?.updatedAt) : null;
++    if (!grade.exists || savedAt === null) return stored;
++
++    const counted = { filled: progress.notesProgress(cards, backup.data()).filled, blanks: progress.blanksOf(cards) };
++    const filledAt = Math.min(savedAt, now);
++    const privateOverride = privateOverrideFrom(controls);
++    const profile = gradeData.profile || null;
++    const { SUPPORT_DEADLINE_TIME_ZONE } = await import("../shared/supportDeadline.mjs");
++    const closesAt = assignmentFinalCloseAt(assignment, SUPPORT_DEADLINE_TIME_ZONE, studentId, profile, { privateOverride });
++    if (closesAt !== null && filledAt > closesAt) return stored;
++
++    const next = notes.gradedNotesAfter(stored, counted, new Date(filledAt).toISOString(), late.latePointsForAnswer({
++      assignment, role: "classwork", classId: gradeData.classId || null, studentId, profile, privateOverride,
++      // What the notes had earned already is never taken away.
++      previous: { status: "attempted", bestPartialCredit: notes.gradedNotesCredit(stored) * 100 }, answeredAtMs: filledAt,
++    }));
++    if (next !== stored) transaction.update(gradeRef, new FieldPath(notes.GRADED_NOTES_FIELD, assignment.id), next);
++    return next;
++  });
++}
++
++module.exports = { recordGradedNotes };
+diff --git a/functions/lib/sectionRecoveryGrades.js b/functions/lib/sectionRecoveryGrades.js
+index bc0b7e551..ff6fc087a 100644
+--- a/functions/lib/sectionRecoveryGrades.js
++++ b/functions/lib/sectionRecoveryGrades.js
+@@ -42,7 +42,10 @@ function warmupChallengeCreditSignature(credit) {
+ }
+ 
+ // The grade-deciding part of a graded notes record (functions/shared/gradedNotes.mjs).
+-const gradedNotesSignature = (record) => (Number(record?.blanks) > 0 ? Number(record.filled) / Number(record.blanks) : 0);
++const gradedNotesSignature = (record) => {
++  const { days, keeps, floor } = record?.latePoints || {};
++  return JSON.stringify([Number(record?.blanks) > 0 ? Number(record.filled) / Number(record.blanks) : 0, days, keeps, floor]);
++};
+ 
+ let gradedNotesModule = null;
+ /** The tracker with the student's graded notes on it, or the same tracker. */
+diff --git a/functions/shared/assignmentProjections.mjs b/functions/shared/assignmentProjections.mjs
+index bbe43b09a..20acd456a 100644
+--- a/functions/shared/assignmentProjections.mjs
++++ b/functions/shared/assignmentProjections.mjs
+@@ -31,6 +31,8 @@ export const evaluateClassworkCompletionRule = ({
+   assignmentTracker = {},
+   totalTimeSeconds = 0,
+   completionRule = {},
++  // Graded notes as one more item, { done }, when the class counts them (gradedNotes.mjs nextLessonNotes).
++  notes = null,
+ } = {}) => {
+   const indices = Array.isArray(classworkIndices) ? classworkIndices : [];
+   if (!indices.length) return { met: false, score: null };
+@@ -39,8 +41,8 @@ export const evaluateClassworkCompletionRule = ({
+   const completed = indices.reduce((total, index) => {
+     const status = assignmentTracker?.[index]?.status;
+     return total + (status && status !== 'unattempted' ? 1 : 0);
+-  }, 0);
+-  const completionPercent = Math.round((completed / indices.length) * 100);
++  }, notes?.done ? 1 : 0);
++  const completionPercent = Math.round((completed / (indices.length + (notes ? 1 : 0))) * 100);
+   const engagedSeconds = seconds(totalTimeSeconds);
+   const met = engagedSeconds >= minSeconds && completionPercent >= requiredPercent;
+   return { met, score: met ? 100 : null, engagedSeconds, completionPercent, minSeconds, requiredPercent };
+diff --git a/functions/shared/gradedNotes.mjs b/functions/shared/gradedNotes.mjs
+index cb1c4d4f5..499d3b498 100644
+--- a/functions/shared/gradedNotes.mjs
++++ b/functions/shared/gradedNotes.mjs
+@@ -7,15 +7,18 @@
+  * number, and must never meet it.
+  *
+  *   grades/{studentId}.gradedNotesByAssignment.{assignmentId}
+- *     = { filled, blanks, firstAt, updatedAt }
++ *     = { filled, blanks, firstAt, updatedAt, latePoints? }
+  *
+  * THE SERVER WRITES IT, from the notes the student saved. firestore.rules
+  * refuses it to every page, a teacher's too (gradeDocumentAuthority.mjs).
+  *
+  * IT ONLY GOES UP. A card the teacher reworded is empty again, and a full
+  * backup can drop the notes: neither takes credit away. Show me does not lower
+- * it. Pure: no Firebase, no clock.
++ * it. Notes finished late lose what a late Classwork answer loses, by the same
++ * rule and in the same shape (latePoints.mjs), and get it back the same way.
++ * Pure: no Firebase, no clock.
+  */
++import { creditAfterLate } from './attemptPolicy.mjs';
+ import { gradedNotesOn } from './learningDesignSwitches.mjs';
+ import { blanksOf, progressCards } from './classworkNotesProgress.mjs';
+ import { lessonKeepsTodaysRules, lessonRulesFor } from './lessonRules.mjs';
+@@ -29,20 +32,24 @@ export const gradedNotesRecord = (value) => (value && typeof value === 'object'
+   && count(value.filled) && count(value.blanks) && value.blanks > 0 && value.filled <= value.blanks ? value : null);
+ 
+ /** How much of the notes is done, from 0 to 1. */
+-export const gradedNotesCredit = (value) => {
++export const gradedNotesDone = (value) => {
+   const record = gradedNotesRecord(value);
+   return record ? record.filled / record.blanks : 0;
+ };
+ 
++/** What that is worth, from 0 to 1: the same, less what it lost for being late. */
++export const gradedNotesCredit = (value) => creditAfterLate(gradedNotesDone(value), gradedNotesRecord(value));
++
+ /**
+  * The record after a student's notes were counted again: the same object when
+  * there is nothing better to say, so the caller writes nothing. Notes with
+- * nothing filled in make no record.
++ * nothing filled in make no record. `latePoints` is what this count loses for
++ * being late, or null; it never takes away credit already earned.
+  */
+-export const gradedNotesAfter = (stored, counted, at) => {
++export const gradedNotesAfter = (stored, counted, at, latePoints = null) => {
+   const next = gradedNotesRecord(counted);
+-  if (!next || !next.filled || gradedNotesCredit(next) <= gradedNotesCredit(stored)) return stored ?? null;
+-  return { filled: next.filled, blanks: next.blanks, firstAt: gradedNotesRecord(stored)?.firstAt || at, updatedAt: at };
++  if (!next || !next.filled || gradedNotesDone(next) <= gradedNotesDone(stored)) return stored ?? null;
++  return { filled: next.filled, blanks: next.blanks, firstAt: gradedNotesRecord(stored)?.firstAt || at, updatedAt: at, ...(latePoints ? { latePoints } : {}) };
+ };
+ 
+ /** One student's record for one assignment, or null; null for every student while the switch is off. */
+@@ -80,14 +87,15 @@ export const gradedNotesWeight = (classworkWeight, most) => (classworkWeight > 0
+ const notesPart = ({ record, zero, classworkIndices, rules }) => {
+   const classwork = new Set(classworkIndices);
+   const credit = gradedNotesCredit(record);
++  const done = gradedNotesDone(record);
+   return Object.freeze({
+-    worked: credit > 0,
++    worked: done > 0,
+     addTo: (indices, weightOf) => {
+       const weight = gradedNotesWeight(
+         indices.filter((index) => classwork.has(index)).reduce((sum, index) => sum + weightOf(index), 0), rules.gradedNotesMost,
+       );
+       if (!weight) return null;
+-      return { weight, credit: zero ? 0 : credit, worked: credit > 0, waiting: !zero && credit < 1 && rules.gradedNotesUnfinished === 'wait' };
++      return { weight, credit: zero ? 0 : credit, worked: done > 0, waiting: !zero && done < 1 && rules.gradedNotesUnfinished === 'wait' };
+     },
+   });
+ };
+@@ -105,7 +113,7 @@ const notesPart = ({ record, zero, classworkIndices, rules }) => {
+ export const withGradedNotes = ({ tracker = null, assignment = null, assignmentId = assignment?.id, gradeData = null, classworkIndices = [] } = {}) => {
+   if (!notesAreGraded(assignment)) return tracker;
+   const record = gradedNotesFor(gradeData, assignmentId);
+-  if (!tracker && !gradedNotesCredit(record)) return tracker;
++  if (!tracker && !record?.filled) return tracker;
+   return {
+     ...(tracker || {}),
+     [GRADED_NOTES_PART]: notesPart({
+@@ -122,3 +130,12 @@ export const withNotesOf = (tracker, other) => (other?.[GRADED_NOTES_PART] ? { .
+ 
+ /** Has the student filled in any of the notes a tracker carries? */
+ export const trackerHasNotesWork = (tracker) => tracker?.[GRADED_NOTES_PART]?.worked === true;
++
++/**
++ * The notes as one more Classwork item in the rule that opens the next lesson
++ * (assignmentProjections.mjs), or null: only when the lesson's class counts
++ * them there (`gradedNotesNextLesson`, not as shipped).
++ */
++export const nextLessonNotes = ({ assignment, assignmentId = assignment?.id, gradeData }) => (notesAreGraded(assignment)
++  && lessonRulesFor(assignment, gradeData?.classId || null).gradedNotesNextLesson
++  ? { done: gradedNotesDone(gradedNotesFor(gradeData, assignmentId)) === 1 } : null);
+diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
+index 2518ff9a4..9dab8b1be 100644
+--- a/functions/shared/latePassStore.mjs
++++ b/functions/shared/latePassStore.mjs
+@@ -667,7 +667,7 @@ export async function spendLatePass(db, {
+     transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), districtStamp(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp }));
+     applySharedWrites(transaction, assignmentRef, overridePlan.sharedWrites);
+     // Full credit is what a Late Pass is: what was done late in its sections gets its points back.
+-    if (latePassChoicesOn()) returnLatePoints({ transaction, gradeRef, gradeData, assignment, untilMsOf: () => nowMs, onlyIndices: reopenedIndices });
++    if (latePassChoicesOn()) returnLatePoints({ transaction, gradeRef, gradeData, assignment, untilMsOf: () => nowMs, onlyIndices: reopenedIndices, notesToo: decision.reopens.includes('classwork') });
+     // Lazy expiry, as the Practice Pass does: passes past their end are recorded in the same commit.
+     grantsDueToExpire(held, nowMs).forEach((stale) => {
+       const expiry = planGrantTransition(stale, { to: REWARD_GRANT_STATUS.EXPIRED, at: grantExpiryTime(stale) }, nowMs);
+diff --git a/functions/shared/latePointsReturn.mjs b/functions/shared/latePointsReturn.mjs
+index 88a7d193e..79ce5ff51 100644
+--- a/functions/shared/latePointsReturn.mjs
++++ b/functions/shared/latePointsReturn.mjs
+@@ -18,6 +18,8 @@ import { returnLatePoints } from './studentAssignmentOverrideStore.mjs';
+ import { SUPPORT_DEADLINE_TIME_ZONE } from './supportDeadline.mjs';
+ 
+ const hasLatePoints = (tracker) => Object.values(tracker || {}).some((record) => record?.latePoints);
++// A lesson's graded notes can be late too (gradedNotes.mjs): `grades` is a grade document, or the parts of one read here.
++const anyLate = (grades, assignmentId) => hasLatePoints(grades?.gradesByAssignment?.[assignmentId]) || hasLatePoints({ notes: grades?.gradedNotesByAssignment?.[assignmentId] });
+ const dueMs = (lesson) => parseInstant(lesson?.dueAt || lesson?.dueDate, { endOfDay: true, timeZone: SUPPORT_DEADLINE_TIME_ZONE });
+ 
+ /** One student's late answers on one lesson, counted again. How many gave points back. */
+@@ -50,14 +52,15 @@ export async function returnLatePointsForLesson(db, { assignmentId, before = nul
+   if (!after || was === null || (is !== null && is <= was)) return 0;
+   const classIds = (after.assignedClassIds || []).filter((classId) => storedLessonRules(after, classId)?.rules?.latePointsEachDay > 0);
+   return inTurn(classIds, async (classId) => {
+-    const students = await db.collection('grades').where(...studentsOfClassFilter(classId)).select(new FieldPath('gradesByAssignment', assignmentId)).get();
+-    return inTurn(students.docs.filter((student) => hasLatePoints(student.data().gradesByAssignment?.[assignmentId])), (student) => returnFor(db, { studentId: student.id, assignmentId }));
++    const students = await db.collection('grades').where(...studentsOfClassFilter(classId)).select(new FieldPath('gradesByAssignment', assignmentId), new FieldPath('gradedNotesByAssignment', assignmentId)).get();
++    return inTurn(students.docs.filter((student) => anyLate(student.data(), assignmentId)), (student) => returnFor(db, { studentId: student.id, assignmentId }));
+   });
+ }
+ 
+ /** After a change to a student's plan: their lessons with late answers. */
+ export async function returnLatePointsForStudent(db, { studentId }) {
+   const grade = await db.collection('grades').doc(studentId).get();
+-  const lessons = Object.entries(grade.data()?.gradesByAssignment || {}).filter(([, tracker]) => hasLatePoints(tracker));
+-  return inTurn(lessons, ([assignmentId]) => returnFor(db, { studentId, assignmentId }));
++  const grades = grade.data() || {};
++  const lessons = [...new Set([...Object.keys(grades.gradesByAssignment || {}), ...Object.keys(grades.gradedNotesByAssignment || {})])].filter((assignmentId) => anyLate(grades, assignmentId));
++  return inTurn(lessons, (assignmentId) => returnFor(db, { studentId, assignmentId }));
+ }
+diff --git a/functions/shared/responseCheckpointFinalizer.mjs b/functions/shared/responseCheckpointFinalizer.mjs
+index 37096ecbf..b547553c9 100644
+--- a/functions/shared/responseCheckpointFinalizer.mjs
++++ b/functions/shared/responseCheckpointFinalizer.mjs
+@@ -23,6 +23,7 @@
+  * does not match, a type the server cannot mark — all of them stop the
+  * checkpoint rather than letting it through on a default.
+  */
++import { nextLessonNotes } from './gradedNotes.mjs';
+ import { resolveAuthoritativeClose, SCHOOL_TIME_ZONE } from './sectionDeadline.mjs';
+ import {
+   gradeServerResponse,
+@@ -518,6 +519,7 @@ export const buildCheckpointFinalization = ({
+     assignmentTracker,
+     totalTimeSeconds: Number(gradeDocument?.assignmentActivity?.[assignmentId]?.totalTimeSeconds) || 0,
+     completionRule: assignment?.completionRule || {},
++    notes: nextLessonNotes({ assignment, assignmentId, gradeData: gradeDocument }),
+   });
+   const classworkGrade = classworkGradeProjection({
+     completion,
+diff --git a/functions/shared/studentAssignmentOverrideStore.mjs b/functions/shared/studentAssignmentOverrideStore.mjs
+index 7fdcbd6fe..fab233fc8 100644
+--- a/functions/shared/studentAssignmentOverrideStore.mjs
++++ b/functions/shared/studentAssignmentOverrideStore.mjs
+@@ -117,14 +117,18 @@ const storageModeFrom = (snapshot) => resolveOverrideStorageMode(snapshot?.exist
+  * Time given after a late answer was marked: what its new count takes off its
+  * late points is given back, in the transaction that gives the time (latePoints.mjs
+  * latePointsAfterTime). Writes nothing when no answer gets any back; answers how
+- * many did. `onlyIndices`: the questions a Late Pass was used for.
++ * many did. `onlyIndices`: the questions a Late Pass was used for; `notesToo`:
++ * whether Classwork, and so its graded notes, was one of its sections.
+  */
+-export const returnLatePoints = ({ transaction, gradeRef, gradeData, assignment, untilMsOf, onlyIndices = null }) => {
++export const returnLatePoints = ({ transaction, gradeRef, gradeData, assignment, untilMsOf, onlyIndices = null, notesToo = !onlyIndices }) => {
+   const changes = latePointsAfterTime({ assignment, tracker: gradeData?.gradesByAssignment?.[assignment.id], untilMsOf })
+     .filter(([index]) => !onlyIndices || onlyIndices.map(String).includes(index));
+   const args = changes.flatMap(([index, late]) => [new FieldPath('gradesByAssignment', assignment.id, index, 'latePoints'), late || FieldValue.delete()]);
++  // Classwork notes graded for finishing lose and get back late points as an answer does (gradedNotes.mjs).
++  const notes = notesToo ? latePointsAfterTime({ assignment, tracker: { notes: gradeData?.gradedNotesByAssignment?.[assignment.id] }, untilMsOf }) : [];
++  notes.forEach(([, late]) => args.push(new FieldPath('gradedNotesByAssignment', assignment.id, 'latePoints'), late || FieldValue.delete()));
+   if (args.length) transaction.update(gradeRef, ...args);
+-  return changes.length;
++  return changes.length + notes.length;
+ };
+ 
+ /* ---------------------------------------------------------- teacher changes */
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index ba8eb9339..48335a2b2 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -38,6 +38,7 @@
+  *   - Secure Test Cycle, My Math Path and server-graded tools never enter here
+  *     at all; they keep their own server-authoritative state machines.
+  */
++import { nextLessonNotes } from './gradedNotes.mjs';
+ import {
+   normalizeOrdinaryResponse,
+   responseIsBlank,
+@@ -1013,6 +1014,7 @@ export const buildIngestedAttempt = ({
+     assignmentTracker,
+     totalTimeSeconds: finite(gradeDocument?.assignmentActivity?.[assignmentId]?.totalTimeSeconds, 0),
+     completionRule: assignment?.completionRule || {},
++    notes: nextLessonNotes({ assignment, assignmentId, gradeData: gradeDocument }),
+   });
+   const classworkGrade = classworkGradeProjection({
+     completion,
+diff --git a/tests/platform/gradedNotesRecorded.test.mjs b/tests/platform/gradedNotesRecorded.test.mjs
+new file mode 100644
+index 000000000..e3f7a4f79
+--- /dev/null
++++ b/tests/platform/gradedNotesRecorded.test.mjs
+@@ -0,0 +1,175 @@
++// THE SERVER COUNTS THE NOTES (functions/lib/gradedNotesStore.js), run on the
++// server's own code: reconcileAssignmentActivityProjection, asked by the
++// student with the lesson's name and nothing else.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++globalThis.__GRADED_NOTES__ = true;
++globalThis.__LESSON_RULES__ = true;
++globalThis.__LATE_POINTS__ = true;
++const { documentDb, runOnce } = await import('./helpers/wrappedFunctionsHarness.mjs');
++const { CALLERS, CURRENT, TEACHER, modulesOf, uidOf } = await import('./helpers/wrappedFunctionsProof.mjs');
++const { A, isolationWorld } = await import('../integration/callableIsolation/callableIsolationWorld.mjs');
++const { NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, noteCards, notesRecord, placeWord } = await import('../../src/platform/notes/classworkNotes.js');
++const { buildQuestionDraftKey } = await import('../../src/questionDraftStorage.js');
++const { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument, workspaceDraftDocumentId } = await import('../../functions/shared/workspaceDraftSchema.mjs');
++const { gradedNotesAfter, gradedNotesCredit, nextLessonNotes } = await import('../../functions/shared/gradedNotes.mjs');
++const { evaluateClassworkCompletionRule } = await import('../../functions/shared/assignmentProjections.mjs');
++const { returnLatePoints } = await import('../../functions/shared/studentAssignmentOverrideStore.mjs');
++
++const NOW = Date.parse('2026-12-09T18:00:00.000Z'); // a Wednesday, noon in Texas
++const HOUR = 3_600_000;
++const DAY = 24 * HOUR;
++const SPEC = { file: 'gradingFunctions.js', nowMs: NOW, fresh: true };
++const asThisDistrict = (value) => {
++  if (typeof value === 'string') return value === A.teacherEmail ? TEACHER : value === A.teacherUid ? uidOf('teacher') : value === 'district-a' ? CURRENT : value;
++  if (Array.isArray(value)) return value.map(asThisDistrict);
++  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([key, entry]) => [asThisDistrict(key), asThisDistrict(entry)]));
++  return value;
++};
++const WORLD = Object.fromEntries(isolationWorld({ nowMs: NOW }).filter(([path]) => !path.includes('iso-b')).map(([path, data]) => [asThisDistrict(path), asThisDistrict(data)]));
++const LINES = ['An [[equation]] shows that two [[expressions]] are equal.', 'To undo adding, [[subtract]] the same number from [[both]] sides.'];
++const cards = noteCards(LINES);
++const BLANKS = [[0, 0], [0, 1], [1, 0], [1, 1]];
++const filledIn = (many, shown = false) => BLANKS.slice(0, many).reduce((saved, [card, blank]) => placeWord(saved, cards[card], blank, cards[card].answers[blank], { shown }), notesRecord({ started: true }));
++const backup = (record, savedAt = NOW) => ({
++  ...mergeWorkspaceDraftDocument({ patch: buildWorkspaceDraftPatch({
++    studentId: A.student, assignmentId: A.assignment, classId: A.class,
++    entries: [{ key: `${buildQuestionDraftKey({ studentId: A.student, assignmentId: A.assignment, questionIndex: NOTES_DRAFT_INDEX })}:${NOTES_DRAFT_SUFFIX}`, value: record, savedAt: 6, questionIndex: NOTES_DRAFT_INDEX, variantIndex: 0 }],
++  }) }),
++  updatedAt: new Date(savedAt),
++});
++const LESSON = `assignments/${A.assignment}`;
++const GRADE = `grades/${A.student}`;
++const BACKUP = `studentWorkspaceDrafts/${workspaceDraftDocumentId({ studentId: A.student, assignmentId: A.assignment })}`;
++const rules = (values) => ({ lessonRules: { byClassId: { [A.class]: { version: 1, rules: values } } } });
++const world = ({ record = filledIn(4), savedAt, notes = null, ...lesson } = {}) => ({
++  ...WORLD,
++  [LESSON]: { ...WORLD[LESSON], classworkNotes: { on: true, graded: true, cards: LINES }, dueAt: new Date(NOW + DAY).toISOString(), lateDueAt: null, ...lesson },
++  [GRADE]: { ...WORLD[GRADE], ...(notes ? { gradedNotesByAssignment: { [A.assignment]: notes } } : {}) },
++  ...(record ? { [BACKUP]: backup(record, savedAt) } : {}),
++});
++const ask = async (seed, data = {}) => {
++  const request = { data: { assignmentId: A.assignment, ...data }, auth: { uid: uidOf('student'), token: { ...CALLERS['student, this district']?.token, role: 'student', studentId: A.student } }, rawRequest: { headers: {} } };
++  const ran = await runOnce(modulesOf(SPEC).wrapped, 'reconcileAssignmentActivityProjection', request, { makeDb: () => documentDb(seed), dump: (db) => db.dump(), nowMs: NOW });
++  assert.ok(ran.outcome.answered, JSON.stringify(ran.outcome));
++  const after = Object.fromEntries(ran.after ?? ran.dump ?? []);
++  return { ran, after, notes: after[GRADE]?.gradedNotesByAssignment?.[A.assignment] ?? null };
++};
++
++const AT_NOW = new Date(NOW).toISOString();
++const later = (ms) => new Date(NOW + ms).toISOString();
++
++test('what is filled in is counted from the saved notes, and the grade record is all that changes', async () => {
++  const seed = world();
++  const { ran, after, notes } = await ask(seed);
++  assert.deepEqual(notes, { filled: 4, blanks: 4, firstAt: AT_NOW, updatedAt: AT_NOW });
++  const before = JSON.parse(JSON.stringify(seed));
++  const { gradedNotesByAssignment, ...grade } = JSON.parse(JSON.stringify(after[GRADE]));
++  assert.deepEqual(Object.keys(gradedNotesByAssignment), [A.assignment]);
++  // Answers, mastery's inputs, completion and time: all as they were.
++  assert.deepEqual(grade, before[GRADE]);
++  for (const path of Object.keys(before)) if (path !== GRADE) assert.deepEqual(JSON.parse(JSON.stringify(after[path])), before[path], path);
++  assert.deepEqual(Object.keys(after).filter((path) => !(path in before)), [], 'no new record of any kind');
++  assert.equal(ran.wrote, true);
++});
++
++test('a page cannot say how much is done: whatever it sends, the saved notes are counted', async () => {
++  const { notes } = await ask(world({ record: filledIn(1) }), { filled: 4, blanks: 4, gradedNotes: { filled: 4, blanks: 4 }, notes: { done: true } });
++  assert.deepEqual([notes.filled, notes.blanks], [1, 4]);
++  // A word that is not the card's is not one.
++  const wrong = { started: true, filled: { [cards[0].id]: ['anything', 'expressions'] }, helped: {} };
++  assert.equal((await ask(world({ record: wrong }))).notes.filled, 1);
++});
++
++test('Show me does not lower it', async () => {
++  assert.equal(gradedNotesCredit((await ask(world({ record: filledIn(4, true) }))).notes), 1);
++});
++
++test('it only goes up, and the same notes are not written twice', async () => {
++  const stored = { filled: 3, blanks: 4, firstAt: later(-DAY), updatedAt: later(-DAY) };
++  for (const record of [filledIn(3), filledIn(2), filledIn(0), null]) {
++    const { ran, notes } = await ask(world({ record, notes: stored }));
++    assert.deepEqual(notes, stored);
++    assert.equal(ran.wrote, false);
++  }
++  assert.deepEqual((await ask(world({ notes: stored }))).notes, { filled: 4, blanks: 4, firstAt: later(-DAY), updatedAt: AT_NOW });
++  // A card reworded after the notes were finished is empty again; the credit stays.
++  const done = { ...stored, filled: 4 };
++  const reworded = world({ notes: done, classworkNotes: { on: true, graded: true, cards: [LINES[0], 'To undo adding, [[subtract]] on [[both]] sides.'] } });
++  assert.deepEqual((await ask(reworded)).notes, done);
++});
++
++test('nothing is recorded on a lesson not marked for it, on a Test, or with the switch off', async () => {
++  const none = async (given) => { const { ran, notes } = await ask(world(given)); assert.equal(notes, null); assert.equal(ran.wrote, false); };
++  await none({ classworkNotes: { on: true, cards: LINES } });
++  await none({ classworkNotes: { on: false, graded: true, cards: LINES } });
++  await none({ assessmentPolicy: { mode: 'testCycle' } });
++  globalThis.__GRADED_NOTES__ = false;
++  try { await none({}); } finally { globalThis.__GRADED_NOTES__ = true; }
++});
++
++test('after the lesson closes nothing more is counted, but notes saved before it closed are, however late the page asks', async () => {
++  const closed = { dueAt: later(-2 * HOUR), lateDueAt: null };
++  assert.equal((await ask(world({ ...closed, savedAt: NOW - HOUR }))).notes, null);
++  assert.deepEqual((await ask(world({ ...closed, savedAt: NOW - 3 * HOUR }))).notes, { filled: 4, blanks: 4, firstAt: later(-3 * HOUR), updatedAt: later(-3 * HOUR) });
++  // A clock ahead of the server's is the server's.
++  assert.equal((await ask(world({ savedAt: NOW + HOUR }))).notes.updatedAt, AT_NOW);
++  // The student's own extension moves their close.
++  const extended = world({ ...closed, savedAt: NOW - HOUR, studentOverrides: { [A.student]: { lateDueAt: later(DAY) } } });
++  assert.equal((await ask(extended)).notes?.filled, 4);
++});
++
++const TEN_A_DAY = rules({ latePointsEachDay: 10, lateLowestCredit: 50 });
++const LATE = { dueAt: later(-2 * DAY), lateDueAt: later(5 * DAY) };
++
++test('late notes lose what a late Classwork answer loses, and never what they had already earned', async () => {
++  const { notes } = await ask(world({ ...LATE, ...TEN_A_DAY }));
++  assert.deepEqual([notes.latePoints.days, notes.latePoints.keeps, notes.latePoints.role], [2, 80, 'classwork']);
++  assert.equal(gradedNotesCredit(notes), 0.8);
++  const early = { filled: 3, blanks: 4, firstAt: later(-3 * DAY), updatedAt: later(-3 * DAY) };
++  assert.equal(gradedNotesCredit((await ask(world({ ...LATE, ...rules({ latePointsEachDay: 50 }), notes: early }))).notes), 0.75, 'three on time are worth 75 and the late one adds nothing');
++  assert.equal((await ask(world({ ...LATE }))).notes.latePoints, undefined, 'a class with no late points takes none');
++});
++
++test('time given afterwards gives the notes their points back, with the answers or alone', async () => {
++  const seed = world({ ...LATE, ...TEN_A_DAY });
++  const { notes } = await ask(seed);
++  const give = (until, more = {}) => {
++    const written = [];
++    const returned = returnLatePoints({
++      transaction: { update: (_ref, ...args) => { for (let at = 0; at < args.length; at += 2) written.push([args[at].segments.join('.'), args[at + 1]?.days ?? null]); } },
++      gradeRef: {}, gradeData: { gradedNotesByAssignment: { [A.assignment]: notes } }, assignment: { id: A.assignment, ...seed[LESSON] }, untilMsOf: () => until, ...more,
++    });
++    assert.equal(returned, written.length);
++    return written;
++  };
++  const path = `gradedNotesByAssignment.${A.assignment}.latePoints`;
++  assert.deepEqual(give(NOW + DAY), [[path, null]]);
++  assert.deepEqual(give(NOW - DAY), [[path, 1]]);
++  assert.deepEqual(give(NOW - 3 * DAY), [], 'never more taken');
++  assert.deepEqual(give(NOW + DAY, { onlyIndices: [0] }), [], 'a Late Pass used on another section');
++  assert.deepEqual(give(NOW + DAY, { onlyIndices: [0], notesToo: true }), [[path, null]]);
++});
++
++test('the next lesson: notes are one more item only when the class says so', () => {
++  const lesson = (values) => ({ id: 'A1', classworkNotes: { on: true, graded: true, cards: LINES }, lessonRules: { byClassId: { c1: { version: 1, rules: values } } } });
++  const student = (filled) => ({ classId: 'c1', gradedNotesByAssignment: { A1: { filled, blanks: 4 } } });
++  assert.equal(nextLessonNotes({ assignment: lesson({}), gradeData: student(4) }), null, 'as shipped they do not count');
++  const counted = lesson({ gradedNotesNextLesson: true });
++  assert.deepEqual([nextLessonNotes({ assignment: counted, gradeData: student(4) }), nextLessonNotes({ assignment: counted, gradeData: student(3) })], [{ done: true }, { done: false }]);
++  const opens = (answered, notes) => evaluateClassworkCompletionRule({
++    classworkIndices: [0, 1, 2, 3], assignmentTracker: Object.fromEntries(Array.from({ length: answered }, (_, at) => [at, { status: 'correct' }])), totalTimeSeconds: 600, notes,
++  }).met;
++  assert.deepEqual([opens(3, null), opens(4, null)], [false, true], 'the rule as it is');
++  assert.deepEqual([opens(3, { done: true }), opens(3, { done: false }), opens(4, { done: false })], [true, false, true]);
++});
++
++test('the late part of a record is part of what sends the grade to Classroom again', async () => {
++  const { createRequire } = await import('node:module');
++  const { recoveryChangedAssignmentIds } = createRequire(import.meta.url)('../../functions/lib/sectionRecoveryGrades.js');
++  const record = { filled: 4, blanks: 4 };
++  const at = (value) => ({ gradedNotesByAssignment: { A1: value } });
++  assert.deepEqual(recoveryChangedAssignmentIds(at(record), at({ ...record, latePoints: { days: 2, keeps: 80, floor: 0 } })), ['A1']);
++  assert.equal(gradedNotesAfter(record, { filled: 4, blanks: 4 }, AT_NOW), record);
++});
+diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
+index 9bb17b78d..476a11ab9 100644
+--- a/tests/platform/gradesIndexExemptions.test.mjs
++++ b/tests/platform/gradesIndexExemptions.test.mjs
+@@ -33,6 +33,7 @@ const GROWING_MAPS = [
+   'assignmentActivity',
+   'classroomReleaseSignals',
+   'sectionRecoveryByAssignment',
++  'gradedNotesByAssignment',
+   'dolGradesByAssignment',
+   'classworkGradesByAssignment',
+   'supportUsageByAssignment',

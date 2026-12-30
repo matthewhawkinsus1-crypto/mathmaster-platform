@@ -188,8 +188,12 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | `06-MOVING-EXAMPLES-AND-NOTES-ON.patch` | turns on moving examples and notes (yes: Q747, Q748) | `4588f129f66029b9dce188795325ef387ac97df63825e6117e7c338a0ba9bf47` | `96ad3f49c2e7c7926045a0f771f449e00e441a4a` |
 | `07-WATCH-IT-ON.patch` | turns on "Watch it" (yes: Q765) | `764277b9b7ad15549971a476152db8e329758a4d672a1d72e9ec32fd2570990d` | `4c8ca9ab10d19f244e20b585b6657961ed19c85b` |
 | `08-GRADED-NOTES-1-THE-RECORD.patch` | graded notes, step 1 of 4: off, and no grade reads it | `0dd497fd3eef76f2602501db77cffea496a79c29fd92b101fae9452a24a345f9` | `15bbc397fdbe2a34fe244c7120db57240564812b` |
+| `09-GRADED-NOTES-2-THE-GRADE.patch` | step 2: one Classwork grade in all four places, off | `6b7cd39aac75c3fd10e24a91220d483dc225d7194cba6408a5d8bf91e9798972` | `b2c780783c92d8094f67b13b4e1f2bfb422a5822` |
+| `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `50f7dff17c7f00b6df145b3ff197e8a7f9afb3111204f28f344e2e862eb7211b` | `595bf9635c1292364622a57a786dfc5788974472` |
 
-"Who finished" and finish-the-example stay off. The whole run is going on the tree after 07. **06 and 07 are not to be placed before it is clean.** 08 is not finished work: it waits for its audit and for steps 2 to 4.
+"Who finished" and finish-the-example stay off. The whole run is going on the tree after 07. **06 and 07 are not to be placed before it is clean.** 08 to 10 are not finished work: they wait for their audit, for step 4, and for a whole run.
+
+**The list has since grown by one, 61** (tree `20f132861af7`). All of these go on after it with no clash. After 07 there the tree is `8cd7cb3f71c4e0059b46e200bfb4614faa9cd04a`. No test was run on that tree.
 **`MOVING-ON` is clean** on the tree in the table: 25,417 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. **It does not go on before the owner's yes.**
 `NOTES-ON` and `BOTH-ON` have had no whole run that finished.
 

@@ -1,0 +1,1060 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 218542898..a07b19fba 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -182,7 +182,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | on | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded or kept; opened from the Notes button on a question, it marks the next try as helped (`workedExampleUsed`), as an example the student asks for does | `notesWatchIt.test.mjs` ("on, and the build is told so; off, nothing is stored and no card or teacher is offered it") |
+ | `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish and how often you use Show me."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
+ | `NOTES_EXAMPLES` | `functions/shared/learningDesignSwitches.mjs` (finish the example, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_EXAMPLES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`; the server reads the two constants) | off | let a teacher type an equation in Pre-Flight, have its steps worked out, and tick what students fill in; show it as a note card; count its blanks in who finished the notes |
+-| `GRADED_NOTES` | `functions/shared/learningDesignSwitches.mjs` (notes graded for finishing, `functions/shared/gradedNotes.mjs`; the server asks `gradedNotesOn`, and the build defines `globalThis.__GRADED_NOTES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | so far only the record's name (`grades.gradedNotesByAssignment`, which no page may write) and, with `LESSON_RULES` on too, a teacher's three choices about it on the starting values page; nothing writes the record and no grade reads it | `gradedNotes.test.mjs` ("it ships off", "off, no teacher is offered a choice about it") |
++| `GRADED_NOTES` | `functions/shared/learningDesignSwitches.mjs` (notes graded for finishing, `functions/shared/gradedNotes.mjs`; the server asks `gradedNotesOn`, and the build defines `globalThis.__GRADED_NOTES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | the record's name (`grades.gradedNotesByAssignment`, which no page may write) and, with `LESSON_RULES` on too, a teacher's three choices about it on the starting values page; and the notes' part of a Classwork grade in the gradebook, the Grades page, Classroom and TEAMS, on a lesson marked for it; nothing marks a lesson or writes the record yet | `gradedNotes.test.mjs` ("it ships off", "off, no teacher is offered a choice about it"), `gradedNotesFourWays.test.mjs` ("off, a graded lesson and a record change no grade anywhere") |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index e5a8ca9b7..e593ff91e 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -10,6 +10,7 @@
+ {"key":"430a17082b7c2a10","at":"+811,9","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"45b78525b4db3410","at":"+8","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"4cdc702c2aa52d6a","at":"+3559,10","box":"a","what":"a grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"4f38eae3bb2dde4c","at":"+3463,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"56201c5cc149b73e","at":"+368","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"5c63060da30df42b","at":"+313","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"5e96f9b349ecf6f1","at":"+3002,22","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
+diff --git a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+index 59c50a25b..96d3976f6 100644
+--- a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
++++ b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+@@ -1,10 +1,12 @@
+ [
+ {"key":"15f3c4e7f9482ee3","at":"+983","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+ {"key":"3deec01c5dd53492","at":"+55","box":"a","what":"a section grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"597537c058f825f2","at":"+982","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"6ea8936e3abe7d7a","at":"+1004,4","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+ {"key":"9091ab4535493e55","at":"+1421","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"9091ab4535493e55#2","at":"+1564","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"bbf66e10a32b20cc","at":"+986,2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
++{"key":"c710d7e00cd8b391","at":"+803,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"cc631ef589f1ac20","at":"+52","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+ {"key":"df07179580628150","at":"+9","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"e1e48b4317678770","at":"+970,11","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index ec572a28f..4a07bc3bf 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -3,10 +3,12 @@
+ {"key":"11d9747930c4bd22","at":"+1393","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"13de1a3b8c3d9d02","at":"+185,12","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"18b940b20b3c352d","at":"+30","box":"d","what":"A Test Cycle callable checks the Test's own student records, which only the server writes, before trusting the class list a browser may write."},
++{"key":"192d2307bc03b458","at":"+429","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"1996c3e094997781","at":"+332","box":"b","what":"late points given back when time is given afterwards, behind LATE_POINTS, off; notes/teacher-settings-step-4.md"},
+ {"key":"249ff227e8506bf3","at":"+1119,17","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"46d2524653721909","at":"+602","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
+ {"key":"4bcd1acbde8aaa2d","at":"+11","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): loadClasses asks classDocsOf"},
++{"key":"4da95fa2fef91581","at":"+375,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"4eca9a1876311342","at":"+28","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"52159d139ca2da7a","at":"+224","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"5c327e4b12961d0a","at":"+1394,4","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+@@ -29,5 +31,6 @@
+ {"key":"f1bd49a2c78a75c8","at":"+567","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"f21bc17a69581da4","at":"+852,7","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"f4e847bc86377cba","at":"+1055,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+-{"key":"f8c3b4b995b375de","at":"+1462,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"}
++{"key":"f8c3b4b995b375de","at":"+1462,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"f8ce31c529dc6c02","at":"+435,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/classroomGradeRuntime.js.json b/docs/plans/switch-ledger/functions/lib/classroomGradeRuntime.js.json
+index f9ed3ffee..940851533 100644
+--- a/docs/plans/switch-ledger/functions/lib/classroomGradeRuntime.js.json
++++ b/docs/plans/switch-ledger/functions/lib/classroomGradeRuntime.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"17e73e17d363e90c","at":"+166,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"7558e94439764748","at":"+4","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"8edbc14fd9079ded","at":"+131","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"d970f5bf095bb29d","at":"+126","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
+diff --git a/docs/plans/switch-ledger/functions/lib/classroomMissingWork.js.json b/docs/plans/switch-ledger/functions/lib/classroomMissingWork.js.json
+index ebb9f56ce..bd2abd798 100644
+--- a/docs/plans/switch-ledger/functions/lib/classroomMissingWork.js.json
++++ b/docs/plans/switch-ledger/functions/lib/classroomMissingWork.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"4a5ce90066ce8c6b","at":"+73","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
++{"key":"4da1342a595d900d","at":"+28,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"8cddb54f7b81c121","at":"+51,2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+ {"key":"b9c7bb0ea897df56","at":"+54","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+ {"key":"f7cb48e881c8d274","at":"+23,4","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+diff --git a/docs/plans/switch-ledger/functions/lib/questionWeights.js.json b/docs/plans/switch-ledger/functions/lib/questionWeights.js.json
+new file mode 100644
+index 000000000..19a7204cc
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/questionWeights.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"6a68f24ac57a5008","at":"+50","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"caeae1dabbdafec5","at":"+40,9","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"dd7cdd354592fb1f","at":"+13,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json b/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json
+index 10653d2b1..4e7df7cf1 100644
+--- a/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json
++++ b/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json
+@@ -1,4 +1,8 @@
+ [
+ {"key":"5016761e6d065c75","at":"+145,6","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+-{"key":"f0ed63408a5e4f0c","at":"+190","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
++{"key":"63e6ec3572b19cd5","at":"+111,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"93b907d3f5a8fd20","at":"+120,5","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"c91b4378e35ec31c","at":"+92,8","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"f0ed63408a5e4f0c","at":"+190","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
++{"key":"f871588aefc51bb9","at":"+44,13","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json b/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
+index 29efe3434..5c9077565 100644
+--- a/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"6b005e7ef072fe8b","at":"+1,48 (added)","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"}
++{"key":"6b005e7ef072fe8b","at":"+1,48 (added)","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
++{"key":"bacab381197c7911","at":"+51,74","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"f611d5837f003192","at":"+20,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json
+index cf8e826ac..6617269a3 100644
+--- a/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"30a4083951f7e43b","at":"+203","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"69d37ca088177f06","at":"+206,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"874d27edcb601292","at":"+92","box":"a","what":"A Recovery or Live Challenge score is not raised by the stored step credit under it (Q755, waits for the owner's yes; notes/recovery-score-and-step-credit.md)."},
+ {"key":"8ac3c29282919eab","at":"+88,3","box":"a","what":"A Recovery or Live Challenge score is not raised by the stored step credit under it (Q755, waits for the owner's yes; notes/recovery-score-and-step-credit.md)."},
+ {"key":"c0847a71753f5f46","at":"+187,33","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
+diff --git a/docs/plans/switch-ledger/notes/graded-notes.md b/docs/plans/switch-ledger/notes/graded-notes.md
+index f3cb6be1a..dae7dce7b 100644
+--- a/docs/plans/switch-ledger/notes/graded-notes.md
++++ b/docs/plans/switch-ledger/notes/graded-notes.md
+@@ -2,7 +2,9 @@
+ 
+ A teacher may mark a lesson's notes "Graded for finishing". The owner's yes: Q734, Q751 to Q753 and Q764, 30 December 2026. The switch: `GRADED_NOTES`, **off as shipped**; it means nothing without `CLASSWORK_NOTES`.
+ 
+-**This is step 1 of 4.** Nothing writes the record yet, and no grade reads it.
++**These are steps 1 and 2 of 4.** Nothing writes the record yet, and no lesson can be marked, so no grade can change.
++
++## Step 1: the record
+ 
+ - `functions/shared/gradedNotes.mjs` (new): one student's record for one lesson, `grades/{id}.gradedNotesByAssignment.{assignmentId}`. It only goes up.
+ - `firestore.rules`, `gradeDocumentAuthority.mjs`: no page may write it. **The rules go live before the switch is on.** They act whatever the switch says. No page has ever written the field, so nothing a page does today is refused.
+@@ -13,4 +15,16 @@ A teacher may mark a lesson's notes "Graded for finishing". The owner's yes: Q73
+ 
+ **Notes a student's plan fills in always earn full credit** (the owner's words: "Always full credit"). It is no setting, and the built-in AI cannot propose a change to it.
+ 
+-Next: 2, both copies of the grade sum; 3, the server counts the notes; 4, the choice in Pre-Flight and what a student is told.
++## Step 2: the grade
++
++The gradebook, the student's Grades page, Google Classroom and TEAMS show one Classwork grade. `gradedNotesFourWays.test.mjs` holds the four together.
++
++- **The rule is in one place,** `gradedNotes.mjs`. A tracker made for a grade carries the notes under a symbol. Each of the two sums (`src/platform/grading/questionWeights.js`, `functions/lib/questionWeights.js`) asks it what to add. Nothing that reads answers by question can meet it.
++- **It is put on in two places,** where a Recovery and a Live Challenge result already go in: `src/platform/grading/sectionRecoveryGrades.js` and `functions/lib/sectionRecoveryGrades.js`.
++- **The six problems:** a zero for Classwork takes the notes too. Notes alone are work in all four places. A changed record wakes both Classroom senders. "Only a Recovery" is not said of a student who did the notes. The other two (one send, not one for each blank; a late fill) are step 3's.
++- **Only the notes left:** `complete` in the two server sums stays false until the notes are done or the grade is final by date, unless the class chose to give it back now.
++- `App.jsx`, `useStudentGradeDocument.js`, `assignmentWorkspaceView.jsx`: the student's own page.
++
++With the switch off, or on a lesson whose notes are not marked, every sum gets the tracker it had.
++
++Next: 3, the server counts the notes, and the next-lesson rule; 4, the choice in Pre-Flight and what a student is told.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 13fa9aaa9..057f5f2bf 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"0830feb567ff3890","at":"+4560","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"093259d1e353b35a","at":"+2355","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"0955b734680359dd","at":"+3389","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"0d3e81c38ac61ce1","at":"+4008","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"0d6577a3b5953b8c","at":"+3632","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"1237da6f8a4f1d0b","at":"+4646,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"13d5da5f262bbe58","at":"+3779","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+@@ -42,6 +43,7 @@
+ {"key":"6d338ce849318c65","at":"+3976","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"6edb8aab6e839bef","at":"+845,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"6efcaa40c3d5dab7","at":"+2643,3","box":"d","what":"a refused support record is told apart from one already saved: logged, sent once more, asked again at the next opening; a student sees nothing new (notes/support-record-refused.md)"},
+ {"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"7510a9d127079792","at":"+359","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+@@ -81,16 +83,20 @@
+ {"key":"c937e53ede85d8ac","at":"+2657,2","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
+ {"key":"ca36c1985beea4c9","at":"+2340,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"d59d461950c073e2","at":"+3988","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"d917eee88280d712","at":"+1003","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e10d9860d2bec0ec","at":"+3643","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
++{"key":"e2e0ff93d4872035","at":"+1005","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"e6fe9a3df2089d22","at":"+4840,3","box":"b","what":"Loads the notice and the closed screen, apart from the app, only with SHOW_MAINTENANCE on (off: folded out)"},
+ {"key":"e769883936370de9","at":"+3630","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
++{"key":"e9375f30abe54b25","at":"+2449","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"f1a4f483cca0fe7d","at":"+1696","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App clears the notice with the signed-in account, only with QUERIES_ASK_BY_DISTRICT on"},
++{"key":"f62e8f087fc64af6","at":"+3442","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"f635abc3f7cfa04f","at":"+4698,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"f9ce3a59404f11e3","at":"+2369,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 0f032512c..58e568af7 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -4,16 +4,19 @@
+ {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"2820673a09f73397","at":"+855,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"4adb4dbad06a82c2","at":"+156,2","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"5598c8e95ec44f96","at":"+1532","box":"a","what":"The owner's yes Q217, words only: a closed Warm-Up no longer says the teacher closed it when its time ran out (warmup-closed-words, finding 21)"},
+ {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"672ecb9f268ce161","at":"+89","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"702dc8fb5bebf97a","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"712e046f90181e33","at":"+996","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
++{"key":"861896fb4d469949","at":"+53","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"91e79783f50e93fe","at":"+56","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
+ {"key":"94106f331e028b39","at":"+1019","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -41,6 +44,7 @@
+ {"key":"e84940a6b5dbf96a","at":"+1015,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"e99d4a5d7b8c365a","at":"+196,4","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
++{"key":"f38c20f5fa6630bc","at":"+148,7","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"f62ccba94e0f979a","at":"+14","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"},
+ {"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
+diff --git a/docs/plans/switch-ledger/src/app/student/useStudentGradeDocument.js.json b/docs/plans/switch-ledger/src/app/student/useStudentGradeDocument.js.json
+index 8dfe89c79..540e4d0aa 100644
+--- a/docs/plans/switch-ledger/src/app/student/useStudentGradeDocument.js.json
++++ b/docs/plans/switch-ledger/src/app/student/useStudentGradeDocument.js.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"02827fa2b25fdde4","at":"+48","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"c68656add37fc7df","at":"+74","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+-{"key":"dfe88157b5d5fb6d","at":"+20","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"dfe88157b5d5fb6d","at":"+20","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"e71196f59a80a84d","at":"+112","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"f7801e485e658a39","at":"+25","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/classroomGradeSyncUi.js.json b/docs/plans/switch-ledger/src/classroomGradeSyncUi.js.json
+index d043724bc..5d9062524 100644
+--- a/docs/plans/switch-ledger/src/classroomGradeSyncUi.js.json
++++ b/docs/plans/switch-ledger/src/classroomGradeSyncUi.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1c5c56d5692545c5","at":"+1","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+ {"key":"7fb4ca2c7f1a628d","at":"+31","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+-{"key":"8594351053abbda1","at":"+113,15","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
++{"key":"8594351053abbda1","at":"+113,15","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
++{"key":"b8fec2e101195645","at":"+124","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json b/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
+index 8435225d0..6801df697 100644
+--- a/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
++++ b/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"2d1b14874ebe6f2f","at":"+2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+ {"key":"2d873421773ffb76","at":"+5","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
++{"key":"5c22d64eb2928800","at":"+97","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"7345e49259d1b65c","at":"+216,3","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
++{"key":"7abb44d00f30f99f","at":"+133","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"d5d24e3aa0729fe1","at":"+126,17","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json b/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json
+new file mode 100644
+index 000000000..6b975f69d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"18502de1e25a9c20","at":"+55","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"990053a96892aab3","at":"+17,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"a53c4ba7ed73f228","at":"+45,9","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/grading/sectionRecoveryGrades.js.json b/docs/plans/switch-ledger/src/platform/grading/sectionRecoveryGrades.js.json
+index 17cbc88e9..c8efa241a 100644
+--- a/docs/plans/switch-ledger/src/platform/grading/sectionRecoveryGrades.js.json
++++ b/docs/plans/switch-ledger/src/platform/grading/sectionRecoveryGrades.js.json
+@@ -1,5 +1,11 @@
+ [
++{"key":"0a4b399e945cd38c","at":"+102","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"576d70ee6771ab37","at":"+23","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"5fa3a07f9a9f7ca3","at":"+58","box":"d","what":"A completed Recovery counts for a student with no answer of their own, as Classroom passback counts it."},
++{"key":"63ec6ee53695bb3f","at":"+94,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"686c9bd45c787227","at":"+98,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"7e4ee74392534b5c","at":"+118","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
++{"key":"93fae2aefb99d20c","at":"+26,14","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"b05ec4525f520f60","at":"+45,4","box":"d","what":"A completed Recovery counts for a student with no answer of their own, as Classroom passback counts it."},
+ {"key":"ff6372510bfcab30","at":"+66,4","box":"d","what":"A completed Recovery counts for a student with no answer of their own, as Classroom passback counts it."}
+ ]
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index 2392caca9..2766c4719 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -3476,6 +3476,8 @@ exports.syncGradeToClassroom = onDocumentWritten(
+         ? { tracker: assignmentTracker, overrides: authoritativeOverrides }
+         : await sectionRecoveryGrades.projectRecoveredGradeInputs({
+           assignment,
++          assignmentId,
++          gradeData: afterData,
+           tracker: assignmentTracker,
+           questions,
+           overrides: authoritativeOverrides,
+diff --git a/functions/classroomSectionEntry.js b/functions/classroomSectionEntry.js
+index 51d3be5b3..90e94410d 100644
+--- a/functions/classroomSectionEntry.js
++++ b/functions/classroomSectionEntry.js
+@@ -805,6 +805,8 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+       // eslint-disable-next-line no-await-in-loop
+       const recovered = await sectionRecoveryGrades.projectRecoveredGradeInputs({
+         assignment,
++        assignmentId,
++        gradeData: afterData,
+         tracker: afterByAssignment[assignmentId] || {},
+         questions,
+         overrides: teacherOverrides,
+@@ -982,6 +984,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+           recoveryForAssignment: afterData.sectionRecoveryByAssignment?.[assignmentId] || null,
+           tracker: afterByAssignment[assignmentId] || null,
+           challengeCredit: afterData.warmupChallengeByAssignment?.[assignmentId] || null,
++          notesCredit: afterData.gradedNotesByAssignment?.[assignmentId] || null,
+           overrides: teacherOverrides,
+         });
+         // No work at the due date: nothing is sent, and Classroom shows the
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index e97c7e141..9333aa3aa 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -373,7 +373,9 @@ function assignmentGradeProgress(
+     terminal,
+     grade: weighted.score ?? 0,
+     creditOnAttempted: weighted.creditOnAttempted,
+-    complete: indices.length > 0 && terminal === indices.length,
++    // Notes left to finish keep the grade open, when the lesson's rule says they do.
++    complete: indices.length > 0 && terminal === indices.length && !weighted.notes?.waiting,
++    ...(weighted.notes?.worked ? { notesWorked: true } : {}),
+     meaningfulProgress: attempted >= minimumProgressQuestions,
+     minimumProgressQuestions,
+   };
+@@ -425,13 +427,14 @@ async function serverAssignmentTrackerGrade({ assignment, gradeData, practiceWai
+   const indices = runtimeIncludedQuestionIndices(assignment).filter((index) => !practiceWaived.includes(index) && !omitted.has(index));
+   if (!indices.length) return null;
+   const inputs = await sectionRecoveryGrades.projectRecoveredGradeInputs({
+-    assignment, tracker: originalTracker || {}, questions,
++    assignment, assignmentId: assignment.id, gradeData, tracker: originalTracker || {}, questions,
+     overrides: gradeData.teacherGradeOverridesByAssignment?.[assignment.id] || {},
+     recoveryForAssignment: gradeData.sectionRecoveryByAssignment?.[assignment.id] || null,
+     challengeCredit: gradeData.warmupChallengeByAssignment?.[assignment.id] || null,
+     gradeProgress: assignmentGradeProgress, omittedIndices: omitted,
+   });
+-  if (!originalTracker && !Object.keys(inputs.tracker).length) return null;
++  const { trackerHasNotesWork } = await import("./shared/gradedNotes.mjs");
++  if (!originalTracker && !Object.keys(inputs.tracker).length && !trackerHasNotesWork(inputs.tracker)) return null;
+   return calculateAssignmentGrade(inputs.tracker, indices, questions, inputs.overrides);
+ }
+ 
+diff --git a/functions/lib/classroomGradeRuntime.js b/functions/lib/classroomGradeRuntime.js
+index 7b84ad2f6..8b6d55886 100644
+--- a/functions/lib/classroomGradeRuntime.js
++++ b/functions/lib/classroomGradeRuntime.js
+@@ -163,7 +163,9 @@ function assignmentGradeProgress(assignmentTracker, questionIndices, questions =
+     terminal,
+     grade: weighted.score ?? 0,
+     creditOnAttempted: weighted.creditOnAttempted,
+-    complete: indices.length > 0 && terminal === indices.length,
++    // Notes left to finish keep the grade open, when the lesson's rule says they do.
++    complete: indices.length > 0 && terminal === indices.length && !weighted.notes?.waiting,
++    ...(weighted.notes?.worked ? { notesWorked: true } : {}),
+     meaningfulProgress: attempted >= minimumProgressQuestions,
+     minimumProgressQuestions,
+   };
+diff --git a/functions/lib/classroomMissingWork.js b/functions/lib/classroomMissingWork.js
+index 7a2d1cb8e..5f795c202 100644
+--- a/functions/lib/classroomMissingWork.js
++++ b/functions/lib/classroomMissingWork.js
+@@ -25,7 +25,9 @@ function noWorkIsMissingNotZero({ stage, progress } = {}) {
+   // final cutoff either. Only the section trigger marks one.
+   if (progress?.leftBlankAfterRecovery === true) return true;
+   return ["due-checkpoint", "manual-retry"].includes(String(stage || ""))
+-    && !(Number(progress?.attempted) > 0);
++    && !(Number(progress?.attempted) > 0)
++    // Notes a student filled in are work (functions/shared/gradedNotes.mjs).
++    && progress?.notesWorked !== true;
+ }
+ 
+ /*
+diff --git a/functions/lib/questionWeights.js b/functions/lib/questionWeights.js
+index 7f1efcb84..39fbb0b17 100644
+--- a/functions/lib/questionWeights.js
++++ b/functions/lib/questionWeights.js
+@@ -10,6 +10,9 @@ function normalizeQuestionWeight(question = {}) {
+   return Math.max(MIN_QUESTION_WEIGHT, Math.min(MAX_QUESTION_WEIGHT, parsed));
+ }
+ 
++// The key of functions/shared/gradedNotes.mjs, by name: this file is loaded without waiting.
++const GRADED_NOTES_PART = Symbol.for("mathmaster.gradedNotesPart");
++
+ function weightedQuestionTotals({
+   tracker = null,
+   questions = [],
+@@ -34,7 +37,17 @@ function weightedQuestionTotals({
+     }
+   });
+ 
++  // Classwork notes graded for finishing: what they add, and by which rule, is
++  // functions/shared/gradedNotes.mjs's alone. They are no question, so the
++  // credit on attempted questions leaves them out.
++  const notes = tracker?.[GRADED_NOTES_PART]?.addTo(Array.isArray(indices) ? indices : [], (index) => normalizeQuestionWeight(questions?.[index] || {}));
++  if (notes) {
++    possibleWeight += notes.weight;
++    earnedWeight += notes.credit * notes.weight;
++  }
++
+   return {
++    ...(notes ? { notes } : {}),
+     possibleWeight,
+     earnedWeight,
+     attemptedWeight,
+diff --git a/functions/lib/sectionRecoveryGrades.js b/functions/lib/sectionRecoveryGrades.js
+index a559978f5..bc0b7e551 100644
+--- a/functions/lib/sectionRecoveryGrades.js
++++ b/functions/lib/sectionRecoveryGrades.js
+@@ -41,6 +41,19 @@ function warmupChallengeCreditSignature(credit) {
+   return `${Math.round(correct)}/${Math.round(available)}`;
+ }
+ 
++// The grade-deciding part of a graded notes record (functions/shared/gradedNotes.mjs).
++const gradedNotesSignature = (record) => (Number(record?.blanks) > 0 ? Number(record.filled) / Number(record.blanks) : 0);
++
++let gradedNotesModule = null;
++/** The tracker with the student's graded notes on it, or the same tracker. */
++async function trackerWithGradedNotes({ tracker, assignment, assignmentId, gradeData }) {
++  if (!assignment?.classworkNotes?.graded || !gradeData) return tracker;
++  if (!gradedNotesModule) gradedNotesModule = await import("../shared/gradedNotes.mjs");
++  return gradedNotesModule.withGradedNotes({
++    tracker, assignment, assignmentId, gradeData, classworkIndices: runtimeIncludedQuestionIndicesForSection(assignment, "classwork"),
++  });
++}
++
+ // A Recovery score that exists: Number(null) is 0, and null means "none".
+ function recoveryScoreOf(record) {
+   const raw = record?.rawScore;
+@@ -76,7 +89,14 @@ function recoveryChangedAssignmentIds(afterData = {}, beforeData = {}) {
+   const challengeChanged = [...new Set([...Object.keys(challengeAfter), ...Object.keys(challengeBefore)])].filter(
+     (assignmentId) => warmupChallengeCreditSignature(challengeAfter[assignmentId]) !== warmupChallengeCreditSignature(challengeBefore[assignmentId])
+   );
+-  return [...new Set([...recoveryChanged, ...challengeChanged])];
++  // Notes graded for finishing are part of the Classwork grade, and their
++  // record is the only thing a finished note changes.
++  const notesAfter = afterData?.gradedNotesByAssignment || {};
++  const notesBefore = beforeData?.gradedNotesByAssignment || {};
++  const notesChanged = [...new Set([...Object.keys(notesAfter), ...Object.keys(notesBefore)])].filter(
++    (assignmentId) => gradedNotesSignature(notesAfter[assignmentId]) !== gradedNotesSignature(notesBefore[assignmentId])
++  );
++  return [...new Set([...recoveryChanged, ...challengeChanged, ...notesChanged])];
+ }
+ 
+ /**
+@@ -88,13 +108,20 @@ function recoveryChangedAssignmentIds(afterData = {}, beforeData = {}) {
+  * grade function, so the original section score is computed exactly the way
+  * that caller computes every other grade.
+  *
++ * `gradeData` and `assignmentId` put the student's graded Classwork notes into
++ * the same grade (functions/shared/gradedNotes.mjs).
++ *
+  * `omittedIndices` is the Set of items the student's reduced-item-count
+  * accommodation omits (functions/lib/studentWorkloadIndices.js). The section
+  * original is then the student's own required items — the same denominator
+  * the caller grades with — and a Recovery credits only those. Without it every
+  * included item counts, as before.
+  */
+-async function projectRecoveredGradeInputs({
++async function projectRecoveredGradeInputs({ gradeData = null, assignmentId = null, tracker = {}, ...input } = {}) {
++  return projectRecoveries({ ...input, tracker: await trackerWithGradedNotes({ tracker, assignment: input.assignment, assignmentId, gradeData }) });
++}
++
++async function projectRecoveries({
+   assignment = {},
+   tracker = {},
+   questions = [],
+diff --git a/functions/shared/gradedNotes.mjs b/functions/shared/gradedNotes.mjs
+index c33bfa89f..cb1c4d4f5 100644
+--- a/functions/shared/gradedNotes.mjs
++++ b/functions/shared/gradedNotes.mjs
+@@ -17,6 +17,8 @@
+  * it. Pure: no Firebase, no clock.
+  */
+ import { gradedNotesOn } from './learningDesignSwitches.mjs';
++import { blanksOf, progressCards } from './classworkNotesProgress.mjs';
++import { lessonKeepsTodaysRules, lessonRulesFor } from './lessonRules.mjs';
+ 
+ export const GRADED_NOTES_FIELD = 'gradedNotesByAssignment';
+ 
+@@ -46,3 +48,77 @@ export const gradedNotesAfter = (stored, counted, at) => {
+ /** One student's record for one assignment, or null; null for every student while the switch is off. */
+ export const gradedNotesFor = (gradeData, assignmentId) => (gradedNotesOn()
+   ? gradedNotesRecord(gradeData?.[GRADED_NOTES_FIELD]?.[assignmentId]) : null);
++
++/** Are this lesson's notes graded: the teacher marked them so, it is no Test, and there is a blank to fill in? */
++export const notesAreGraded = (assignment) => gradedNotesOn() && assignment?.classworkNotes?.graded === true
++  && !lessonKeepsTodaysRules(assignment) && blanksOf(progressCards(assignment) || []) > 0;
++
++/*
++ * THE NOTES IN A GRADE. There are two copies of the grade sum, the browser's
++ * (src/platform/grading/questionWeights.js) and the server's
++ * (functions/lib/questionWeights.js). So that they cannot disagree about
++ * notes, neither holds the rule: the tracker a grade is worked out from
++ * carries this part under a symbol, and each sum asks it what to add.
++ *
++ * A symbol, because everything that reads a tracker by question (mastery, who
++ * answered, what is stored) walks its keys and never meets one. It is put on
++ * a copy made for showing or sending a grade, never on what is stored.
++ */
++export const GRADED_NOTES_PART = Symbol.for('mathmaster.gradedNotesPart');
++
++/** All the notes are one ordinary question (x1), but never more than `most` percent of Classwork. */
++export const gradedNotesWeight = (classworkWeight, most) => (classworkWeight > 0
++  ? Math.min(1, (most * classworkWeight) / (100 - most)) : 0);
++
++/**
++ * What one student's notes add to a sum over `indices`: { weight, credit,
++ * worked, waiting }, or null when the sum holds no Classwork (a Warm-Up's own
++ * grade). The share is of the Classwork this student must do, so a plan with
++ * fewer questions keeps the same limit. `waiting`: they are not finished, and
++ * the lesson says the grade waits for them.
++ */
++const notesPart = ({ record, zero, classworkIndices, rules }) => {
++  const classwork = new Set(classworkIndices);
++  const credit = gradedNotesCredit(record);
++  return Object.freeze({
++    worked: credit > 0,
++    addTo: (indices, weightOf) => {
++      const weight = gradedNotesWeight(
++        indices.filter((index) => classwork.has(index)).reduce((sum, index) => sum + weightOf(index), 0), rules.gradedNotesMost,
++      );
++      if (!weight) return null;
++      return { weight, credit: zero ? 0 : credit, worked: credit > 0, waiting: !zero && credit < 1 && rules.gradedNotesUnfinished === 'wait' };
++    },
++  });
++};
++
++/**
++ * The tracker with the notes' part on it, or the same tracker when the
++ * lesson's notes are not graded. A student who only filled in notes has no
++ * tracker: they get an empty one, for filled notes are work. With no notes
++ * either there is still no tracker, so nobody reads the lesson as begun.
++ *
++ * A teacher's zero for Classwork (an integrity consequence) is written
++ * question by question; its state is kept beside them and is read here, so
++ * the notes earn 0 while it stands and come back when it is lifted.
++ */
++export const withGradedNotes = ({ tracker = null, assignment = null, assignmentId = assignment?.id, gradeData = null, classworkIndices = [] } = {}) => {
++  if (!notesAreGraded(assignment)) return tracker;
++  const record = gradedNotesFor(gradeData, assignmentId);
++  if (!tracker && !gradedNotesCredit(record)) return tracker;
++  return {
++    ...(tracker || {}),
++    [GRADED_NOTES_PART]: notesPart({
++      record,
++      zero: gradeData?.teacherGradeOverridesByAssignment?.[assignmentId]?.__sectionIntegrity_classwork?.active === true,
++      classworkIndices: [...classworkIndices],
++      rules: lessonRulesFor(assignment, gradeData?.classId || null),
++    }),
++  };
++};
++
++/** A tracker with the notes' part another tracker of the same lesson carries, or the same tracker. */
++export const withNotesOf = (tracker, other) => (other?.[GRADED_NOTES_PART] ? { ...tracker, [GRADED_NOTES_PART]: other[GRADED_NOTES_PART] } : tracker);
++
++/** Has the student filled in any of the notes a tracker carries? */
++export const trackerHasNotesWork = (tracker) => tracker?.[GRADED_NOTES_PART]?.worked === true;
+diff --git a/functions/shared/sectionRecoveryProjection.mjs b/functions/shared/sectionRecoveryProjection.mjs
+index 59612a8d5..1cddf5d24 100644
+--- a/functions/shared/sectionRecoveryProjection.mjs
++++ b/functions/shared/sectionRecoveryProjection.mjs
+@@ -200,9 +200,11 @@ const answeredRecord = (record) => isObject(record) && (
+ );
+ 
+ /** A Recovery, completed or held for the teacher, and nothing else the student did on the lesson. */
+-export const hasOnlyRecoveryWork = ({ recoveryForAssignment = null, tracker = null, challengeCredit = null } = {}) => (
++export const hasOnlyRecoveryWork = ({ recoveryForAssignment = null, tracker = null, challengeCredit = null, notesCredit = null } = {}) => (
+   Object.keys({ ...completedSectionRecoveries(recoveryForAssignment), ...heldSectionRecoveries(recoveryForAssignment) }).length > 0
+   && !challengeCredit
++  // Classwork notes they filled in, graded for finishing (gradedNotes.mjs), are their own work.
++  && !(Number(notesCredit?.filled) > 0)
+   && !Object.values(tracker || {}).some(answeredRecord)
+ );
+ 
+diff --git a/src/App.jsx b/src/App.jsx
+index dbbb458bf..9e9c3dbde 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -842,6 +842,8 @@ function App() {
+   // The student's Live Challenge Warm-Up results (server-written when a match
+   // finishes). A result is the Warm-Up grade, so the Grade Center reads it.
+   const [warmupChallengeByAssignment, setWarmupChallengeByAssignment] = useState({});
++  // What the student's finished Classwork notes are worth (server-written; functions/shared/gradedNotes.mjs).
++  const [gradedNotesByAssignment, setGradedNotesByAssignment] = useState({});
+   // The Recovery the student has open ({ assignmentId, section, mode }), and
+   // the section whose Start is waiting on the server.
+   const [recoverySession, setRecoverySession] = useState(null);
+@@ -998,8 +1000,9 @@ function App() {
+       // A Recovery credits only this student's own items (never one their
+       // reduced-item-count accommodation omits).
+       user?.role === 'student' ? user.profile || null : null,
++      { gradedNotesByAssignment, teacherGradeOverridesByAssignment, classId: user?.classId || null },
+     ),
+-    [tracker, teacherGradeOverridesByAssignment, sectionRecoveryByAssignment, assignments, warmupChallengeByAssignment, user?.role, user?.profile],
++    [tracker, teacherGradeOverridesByAssignment, sectionRecoveryByAssignment, assignments, warmupChallengeByAssignment, gradedNotesByAssignment, user?.role, user?.profile, user?.classId],
+   );
+ 
+   // Recovery for the assignment whose result is open. The original section is
+@@ -2443,6 +2446,7 @@ function App() {
+         setTeacherGradeOverridesByAssignment(studentData.teacherGradeOverridesByAssignment || {});
+         setSectionRecoveryByAssignment(studentData.sectionRecoveryByAssignment || {});
+         setWarmupChallengeByAssignment(studentData.warmupChallengeByAssignment || {});
++        setGradedNotesByAssignment(studentData.gradedNotesByAssignment || {});
+         setAssignmentActivity(studentData.assignmentActivity || {});
+         setDolGradesByAssignment(studentData.dolGradesByAssignment || {});
+         setClassworkGradesByAssignment(studentData.classworkGradesByAssignment || {});
+@@ -3435,7 +3439,7 @@ function App() {
+   const { studentRosterMembership } = useStudentGradeDocument({
+     toastSuccess, setUser, user, assignmentsRef, setTracker, setDolGradesByAssignment, setClassworkGradesByAssignment,
+     setClassroomSyncStatusByAssignment, setTestCycleGrades, setTeacherGradeOverridesByAssignment,
+-    setSectionRecoveryByAssignment, setWarmupChallengeByAssignment, liveSessionAttemptBaselineRef,
++    setSectionRecoveryByAssignment, setWarmupChallengeByAssignment, setGradedNotesByAssignment, liveSessionAttemptBaselineRef,
+     classroomSyncNoticeRef,
+   });
+ 
+@@ -4001,7 +4005,7 @@ function App() {
+     handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor, countedQuestionKnownFor,
+     handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
+     renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult, openStudentRecovery,
+-    startAssignment, reopenedWork,
++    startAssignment, reopenedWork, gradeDisplayTracker,
+   );
+ 
+   useUrlArrival({
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index 1fb7e6361..37a7fe821 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -50,6 +50,7 @@ import {
+   shouldShowWarmupWaitingPanel,
+ } from '../../platform/liveChallenge/warmupChallengeLink.js';
+ import { NO_RECORDS } from './noRecords.js';
++import { withNotesOf } from '../../../functions/shared/gradedNotes.mjs';
+ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
+ import QuestionChooser from './QuestionChooser.jsx';
+ import { db } from '../../firebase.js';
+@@ -85,7 +86,7 @@ export function createAssignmentWorkspaceView(
+   handleFamilyDelivery, handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor,
+   countedQuestionKnownFor, handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
+   renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
+-  openStudentRecovery, startAssignment, reopenedWork,
++  openStudentRecovery, startAssignment, reopenedWork, gradeDisplayTracker,
+ ) {
+   const renderAssignmentWorkspace = (preview = false) => {
+     const assignment = activeAssignmentData;
+@@ -144,11 +145,16 @@ export function createAssignmentWorkspaceView(
+     // assignment and the profiles they read (and of the clock, for the
+     // reduced-workload revision in effect today), not on each of a Submit's
+     // renders. recordedGrade is calculateGrade's own answer from the split.
+-    const [gradeSplit, progress, currentSectionGrades, currentSectionOfficialGrades] = renderMemo('grades', [recordedTracker, workingTracker, assignment, officialSupportProfile, workspaceSupportProfile, hasPracticePass, now], () => [
+-      splitGrade({ tracker: recordedTracker, assignment, supportProfile: officialSupportProfile }),
++    // With the graded Classwork notes the shown grade has (GRADED_NOTES), so these lines say the grade every other page says.
++    const gradedTracker = globalThis.__GRADED_NOTES__ && !preview
++      ? renderMemo('gradedTracker', [recordedTracker, gradeDisplayTracker?.[activeAssignmentId]], () => withNotesOf(recordedTracker, gradeDisplayTracker?.[activeAssignmentId]))
++      : recordedTracker;
++    const shownTracker = workingTracker === recordedTracker ? gradedTracker : workingTracker;
++    const [gradeSplit, progress, currentSectionGrades, currentSectionOfficialGrades] = renderMemo('grades', [gradedTracker, workingTracker, assignment, officialSupportProfile, workspaceSupportProfile, hasPracticePass, now], () => [
++      splitGrade({ tracker: gradedTracker, assignment, supportProfile: officialSupportProfile }),
+       calculatePracticeProgress(workingTracker, assignment, { hasPracticePass }),
+-      splitGradesBySection({ tracker: workingTracker, assignment, supportProfile: workspaceSupportProfile }),
+-      splitGradesBySection({ tracker: recordedTracker, assignment, supportProfile: officialSupportProfile }),
++      splitGradesBySection({ tracker: shownTracker, assignment, supportProfile: workspaceSupportProfile }),
++      splitGradesBySection({ tracker: gradedTracker, assignment, supportProfile: officialSupportProfile }),
+     ]);
+     const recordedGrade = questions.length ? gradeSplit.score ?? 0 : 0;
+     const classroomReceipt = !preview ? classroomSyncStatusByAssignment?.[assignment.id] || null : null;
+diff --git a/src/app/student/useStudentGradeDocument.js b/src/app/student/useStudentGradeDocument.js
+index 014819247..fcb065a4b 100644
+--- a/src/app/student/useStudentGradeDocument.js
++++ b/src/app/student/useStudentGradeDocument.js
+@@ -22,7 +22,7 @@ import { withServerLatePoints } from '../../platform/persistence/serverLatePoint
+ export function useStudentGradeDocument({
+   toastSuccess, setUser, user, assignmentsRef, setTracker, setDolGradesByAssignment, setClassworkGradesByAssignment,
+   setClassroomSyncStatusByAssignment, setTestCycleGrades, setTeacherGradeOverridesByAssignment,
+-  setSectionRecoveryByAssignment, setWarmupChallengeByAssignment, liveSessionAttemptBaselineRef,
++  setSectionRecoveryByAssignment, setWarmupChallengeByAssignment, setGradedNotesByAssignment, liveSessionAttemptBaselineRef,
+   classroomSyncNoticeRef,
+ }) {
+   // The server writes one compact receipt only after Google Classroom accepts
+@@ -45,6 +45,7 @@ export function useStudentGradeDocument({
+       setTeacherGradeOverridesByAssignment({});
+       setSectionRecoveryByAssignment({});
+       setWarmupChallengeByAssignment({});
++      setGradedNotesByAssignment({});
+       setDolGradesByAssignment({});
+       setClassworkGradesByAssignment({});
+       classroomSyncNoticeRef.current = {};
+@@ -108,6 +109,7 @@ export function useStudentGradeDocument({
+         // and Recovery panel without a reload.
+         setSectionRecoveryByAssignment(keepSame(snapshot.data()?.sectionRecoveryByAssignment || {}));
+         setWarmupChallengeByAssignment(keepSame(snapshot.data()?.warmupChallengeByAssignment || {}));
++        setGradedNotesByAssignment(keepSame(snapshot.data()?.gradedNotesByAssignment || {}));
+         setDolGradesByAssignment(keepSame(snapshot.data()?.dolGradesByAssignment || {}));
+         setClassworkGradesByAssignment(keepSame(snapshot.data()?.classworkGradesByAssignment || {}));
+         // The profile the server grades with: a revision a teacher saves while
+diff --git a/src/classroomGradeSyncUi.js b/src/classroomGradeSyncUi.js
+index 72a0a4424..a957aa594 100644
+--- a/src/classroomGradeSyncUi.js
++++ b/src/classroomGradeSyncUi.js
+@@ -121,6 +121,7 @@ export function recoveryOnlyBlankNotice(students, assignmentId) {
+     recoveryForAssignment: student?.sectionRecoveryByAssignment?.[id] || null,
+     tracker: student?.gradesByAssignment?.[id] || null,
+     challengeCredit: student?.warmupChallengeByAssignment?.[id] || null,
++    notesCredit: student?.gradedNotesByAssignment?.[id] || null,
+   })).length;
+   if (!n) return '';
+   return `${n} student${n === 1 ? ' has' : 's have'} only a Recovery on this assignment: the parts they did not answer are left blank, not sent as 0.`;
+diff --git a/src/platform/grading/canonicalGradeProjection.js b/src/platform/grading/canonicalGradeProjection.js
+index ed01193cc..463abc9a6 100644
+--- a/src/platform/grading/canonicalGradeProjection.js
++++ b/src/platform/grading/canonicalGradeProjection.js
+@@ -94,6 +94,7 @@ export const projectedAssignmentTrackerFor = ({ student = null, assignment = nul
+     recoveryByAssignment: student?.sectionRecoveryByAssignment || null,
+     challengeByAssignment: student?.warmupChallengeByAssignment || null,
+     supportProfile: supportProfileOf(student),
++    gradeData: student,
+   }).tracker;
+ };
+ 
+@@ -129,6 +130,7 @@ export const isSectionLeftBlankAfterRecovery = ({ student, assignment, sectionKe
+     recoveryForAssignment: student?.sectionRecoveryByAssignment?.[assignment?.id] || null,
+     tracker: student?.gradesByAssignment?.[assignment?.id] || null,
+     challengeCredit: student?.warmupChallengeByAssignment?.[assignment?.id] || null,
++    notesCredit: student?.gradedNotesByAssignment?.[assignment?.id] || null,
+   };
+   // Asked first: the lesson's content is only read for a student it can apply to.
+   if (!hasOnlyRecoveryWork(record)) return false;
+diff --git a/src/platform/grading/questionWeights.js b/src/platform/grading/questionWeights.js
+index 8a42d1e2e..bfbf5e270 100644
+--- a/src/platform/grading/questionWeights.js
++++ b/src/platform/grading/questionWeights.js
+@@ -14,6 +14,9 @@ export const normalizeQuestionWeight = (question = {}) => {
+   return Math.max(MIN_QUESTION_WEIGHT, Math.min(MAX_QUESTION_WEIGHT, raw));
+ };
+ 
++// The key of functions/shared/gradedNotes.mjs, by name: this file is in the first load.
++const GRADED_NOTES_PART = Symbol.for('mathmaster.gradedNotesPart');
++
+ export const weightedQuestionTotals = ({
+   tracker = null,
+   questions = [],
+@@ -39,7 +42,17 @@ export const weightedQuestionTotals = ({
+     }
+   });
+ 
++  // Classwork notes graded for finishing: what they add, and by which rule, is
++  // functions/shared/gradedNotes.mjs's alone. They are no question, so the
++  // credit on attempted questions leaves them out.
++  const notes = tracker?.[GRADED_NOTES_PART]?.addTo(Array.isArray(indices) ? indices : [], (index) => normalizeQuestionWeight(questions?.[index] || {}));
++  if (notes) {
++    possibleWeight += notes.weight;
++    earnedWeight += notes.credit * notes.weight;
++  }
++
+   return {
++    ...(notes ? { notes } : {}),
+     possibleWeight,
+     earnedWeight,
+     attemptedWeight,
+diff --git a/src/platform/grading/sectionRecoveryGrades.js b/src/platform/grading/sectionRecoveryGrades.js
+index a86cb441a..9a16c1ba8 100644
+--- a/src/platform/grading/sectionRecoveryGrades.js
++++ b/src/platform/grading/sectionRecoveryGrades.js
+@@ -20,9 +20,23 @@ import {
+   completedSectionRecoveries,
+ } from '../../../functions/shared/sectionRecoveryProjection.mjs';
+ import { warmupChallengeScore } from '../../../functions/shared/warmupChallengeGrade.mjs';
++import { withGradedNotes } from '../../../functions/shared/gradedNotes.mjs';
+ import { filterStudentRequiredIndices, studentOmittedIndices } from '../../../functions/shared/reducedWorkload.mjs';
+ 
+-export const projectSectionRecoveryForAssignment = ({
++/** The tracker with the student's graded Classwork notes on it (functions/shared/gradedNotes.mjs), or the same tracker. */
++// `!== false`: a build with the switch off folds this away; the server's copy asks gradedNotesOn.
++const trackerWithGradedNotes = (tracker, assignment, gradeData) => (globalThis.__GRADED_NOTES__ !== false && assignment?.classworkNotes?.graded === true && gradeData
++  ? withGradedNotes({
++    tracker, assignment, gradeData,
++    classworkIndices: projectCurrentAssignmentContent(assignment).entries.filter((entry) => entry.logicalRole === 'classwork').map((entry) => entry.storageIndex),
++  })
++  : tracker);
++
++export const projectSectionRecoveryForAssignment = ({ tracker = null, gradeData = null, ...input } = {}) => projectRecoveries({
++  ...input, tracker: trackerWithGradedNotes(tracker, input.assignment, gradeData),
++});
++
++const projectRecoveries = ({
+   tracker = null,
+   assignment = null,
+   recoveryByAssignment = null,
+@@ -77,8 +91,15 @@ export const projectSectionRecoveriesForDisplay = (
+   challengeByAssignment = {},
+   // The student's own support profile (see projectSectionRecoveryForAssignment).
+   supportProfile = null,
++  // { gradedNotesByAssignment, teacherGradeOverridesByAssignment, classId } of
++  // the same student: finished notes, and what decides their part of the grade.
++  gradeData = null,
+ ) => {
++  // A lesson whose notes are graded, begun or not: unfinished notes count too.
++  const notesIds = globalThis.__GRADED_NOTES__ !== false && gradeData ? Object.keys(assignmentsById || {}).filter((id) => assignmentsById[id]?.classworkNotes?.graded === true
++    && (gradesByAssignment?.[id] || gradeData.gradedNotesByAssignment?.[id])) : [];
+   const assignmentIds = [...new Set([
++    ...notesIds,
+     ...Object.keys(recoveryByAssignment || {}),
+     ...Object.keys(challengeByAssignment || {}),
+   ])];
+@@ -94,6 +115,7 @@ export const projectSectionRecoveriesForDisplay = (
+       recoveryByAssignment,
+       challengeByAssignment,
+       supportProfile,
++      gradeData,
+     });
+     if (projected.tracker && projected.tracker !== next[assignmentId]) {
+       next[assignmentId] = projected.tracker;
+diff --git a/tests/platform/appRenderWork.test.mjs b/tests/platform/appRenderWork.test.mjs
+index 97fc6b7f9..eab9c52cc 100644
+--- a/tests/platform/appRenderWork.test.mjs
++++ b/tests/platform/appRenderWork.test.mjs
+@@ -280,7 +280,7 @@ test('App renders nothing for a snapshot, a resume, a report or a drain that cha
+   const gradeDocument = executableSource(appHookSource('useStudentGradeDocument'));
+   const gradeDocumentCall = region(code, 'useStudentGradeDocument({', '});', "App's call of the grade document hook");
+   const listener = region(gradeDocument, "doc(db, 'grades', user.id),\n      (snapshot) => {", 'const liveProfile = ', 'the grade document listener');
+-  const maps = ['classroomSyncStatusByAssignment', 'testCycleGrades', 'teacherGradeOverridesByAssignment', 'sectionRecoveryByAssignment', 'warmupChallengeByAssignment', 'dolGradesByAssignment', 'classworkGradesByAssignment'];
++  const maps = ['classroomSyncStatusByAssignment', 'testCycleGrades', 'teacherGradeOverridesByAssignment', 'sectionRecoveryByAssignment', 'warmupChallengeByAssignment', 'gradedNotesByAssignment', 'dolGradesByAssignment', 'classworkGradesByAssignment'];
+   for (const map of maps) {
+     const setter = `set${map[0].toUpperCase()}${map.slice(1)}(`;
+     const calls = listener.split(setter).slice(1);
+diff --git a/tests/platform/gradedNotesFourWays.test.mjs b/tests/platform/gradedNotesFourWays.test.mjs
+new file mode 100644
+index 000000000..764aa5220
+--- /dev/null
++++ b/tests/platform/gradedNotesFourWays.test.mjs
+@@ -0,0 +1,165 @@
++// NOTES GRADED FOR FINISHING, IN ALL FOUR PLACES A GRADE IS SHOWN
++// (functions/shared/gradedNotes.mjs). Every number is worked out by hand.
++//
++// The lesson has one Warm-Up question and Classwork questions worth 1 each.
++// All the notes are one more question, held to a tenth of Classwork: with 4
++// questions that is 4/9 of a question, so all right and no notes is 90.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++globalThis.__GRADED_NOTES__ = true;
++globalThis.__LESSON_RULES__ = true;
++const { DAY, answered, everywhere, fourWays, lesson, only, recoveryOf, teacherGrade } = await import('./helpers/fourWayGrade.mjs');
++const { GRADED_NOTES_PART, gradedNotesWeight, notesAreGraded, trackerHasNotesWork, withGradedNotes, withNotesOf } = await import('../../functions/shared/gradedNotes.mjs');
++const { splitIntegrityConsequence } = await import('../../functions/shared/integrityOverridePrivacy.mjs');
++const { buildSupportProjection } = await import('../../functions/shared/supportProfileModel.mjs');
++const { hasOnlyRecoveryWork } = await import('../../functions/shared/sectionRecoveryProjection.mjs');
++const { projectedAssignmentTrackerFor } = await import('../../src/platform/grading/canonicalGradeProjection.js');
++const { splitGradesBySection } = await import('../../src/platform/teacher/gradeEvidence.js');
++const require = createRequire(import.meta.url);
++const { recoveryChangedAssignmentIds } = require('../../functions/lib/sectionRecoveryGrades.js');
++const { serverAssignmentTrackerGrade, assignmentGradeProgress } = require('../../functions/functionsCommon.js');
++const { noWorkIsMissingNotZero } = require('../../functions/lib/classroomMissingWork.js');
++const runtime = require('../../functions/lib/classroomGradeRuntime.js');
++
++const NOTES = { on: true, cards: ['A [[slope]] is a [[rate]] of change.', 'The [[y-intercept]] is where x is [[0]].'], graded: true };
++const graded = (options = {}, extra = {}) => ({ ...lesson({ values: [1, 1, 1, 1], ...options }), classworkNotes: NOTES, ...extra });
++const rules = (values) => ({ lessonRules: { byClassId: { c1: { version: 1, rules: values } } } });
++const did = (filled) => ({ filled, blanks: 4, firstAt: '2026-11-10T15:00:00.000Z', updatedAt: '2026-11-10T15:00:00.000Z' });
++const right = (...indices) => Object.fromEntries(indices.map((index) => [index, answered(index, 'correct')]));
++const ALL = right(1, 2, 3, 4);
++const zero = splitIntegrityConsequence({
++  scope: 'section', reasonCode: 'academicDishonesty', reasonLabel: 'Unauthorized assistance / cheating', sectionRole: 'classwork',
++  participantRole: 'individual', note: '', actor: { uid: 't1' }, incidentId: 'i1', at: '2026-11-10T15:00:00.000Z',
++}).studentOverride;
++const classworkZero = {
++  ...Object.fromEntries([1, 2, 3, 4].map((index) => [index, zero])),
++  __sectionIntegrity_classwork: { active: true, incidentId: 'i1', sectionRole: 'classwork', previousOverridesByQuestion: {} },
++};
++const halfPlan = buildSupportProjection({
++  revisions: [{
++    id: 'r1', revisionId: 'r1', revision: 1, status: 'active', effectiveStart: '2026-08-17',
++    accommodations: [{ id: 'reduced-item-count-same-rigor', params: { itemReduction: { mode: 'percent', value: 50 } }, appliesTo: [] }], modifications: [],
++  }],
++  todayKey: new Date().toISOString().slice(0, 10),
++});
++
++// [what, given, Classwork, whole]. Whole adds the Warm-Up's one question.
++const CASES = [
++  ['every answer right and no notes', { work: ALL }, 90, 73],
++  ['every answer right and the notes finished', { work: ALL, notes: did(4) }, 100, 82],
++  ['every answer right and half the notes', { work: ALL, notes: did(2) }, 95, 78],
++  ['two of four right and the notes finished', { work: right(1, 2), notes: did(4) }, 55, 45],
++  ['ten questions: the notes are one ordinary question', { assignment: graded({ values: Array(10).fill(1) }), work: right(1, 2, 3, 4, 5, 6, 7, 8, 9, 10) }, 91, 83],
++  ['the class chose 50 percent: one question, never more', { assignment: graded({}, rules({ gradedNotesMost: 50 })), work: ALL }, 80, 67],
++  ['the class chose 1 percent', { assignment: graded({}, rules({ gradedNotesMost: 1 })), work: ALL }, 99, 79],
++  ['questions worth different amounts', { assignment: graded({ values: [3, 0.5, 2] }), work: right(1), notes: did(4) }, 59, 51],
++  ['a zero for Classwork takes the notes too', { work: { 0: answered(0, 'correct'), ...ALL }, notes: did(4), overrides: classworkZero }, 0, 18],
++  ['the teacher lowers an answer', { work: ALL, notes: did(4), overrides: { 1: teacherGrade(ALL[1], 0) } }, 78, 63],
++  ['a grade for the whole assignment', { work: ALL, notes: did(4), overrides: { __assignment: { active: true, score: 72, source: 'teacher-override' } } }, 72, 72],
++  ['notes that are not graded change nothing', { assignment: { ...graded(), classworkNotes: { ...NOTES, graded: false } }, work: ALL, notes: did(2) }, 100, 80],
++  ['notes turned off change nothing', { assignment: { ...graded(), classworkNotes: { ...NOTES, on: false } }, work: ALL, notes: did(2) }, 100, 80],
++  ['notes with no blank change nothing', { assignment: { ...graded(), classworkNotes: { on: true, graded: true, cards: ['A slope.'] } }, work: ALL }, 100, 80],
++];
++for (const [name, given, classwork, whole] of CASES) {
++  test(`the same grade in all four places: ${name}`, async () => {
++    assert.deepEqual(only('classwork', await fourWays({ assignment: graded(), ...given })), everywhere('classwork', classwork, whole));
++  });
++}
++
++test('only the notes done, after the due date: a grade in every place, not a blank in some', async () => {
++  const given = { assignment: graded({ due: -DAY }), work: null, notes: did(4) };
++  assert.deepEqual(only('classwork', await fourWays(given)), everywhere('classwork', 10, 8));
++});
++
++test("a plan with fewer questions: the notes' limit is a tenth of that student's own Classwork", async () => {
++  // Of ten questions the plan keeps five, three of them right: the notes are 5/9 of a question.
++  const assignment = graded({ values: Array(10).fill(1) });
++  const given = { assignment, work: right(1, 2, 3), profile: halfPlan };
++  assert.equal(splitGradesBySection({ tracker: given.work, assignment: { id: 'A1', ...assignment }, supportProfile: halfPlan }).classwork.total, 5, 'control');
++  assert.deepEqual((await fourWays(given)).classwork, everywhere('classwork', 54, null).classwork);
++  assert.deepEqual((await fourWays({ ...given, notes: did(4) })).classwork, everywhere('classwork', 64, null).classwork);
++  assert.equal(new Set(Object.values((await fourWays({ ...given, notes: did(4) })).whole)).size, 1);
++});
++
++test('a Recovery of the Warm-Up moves the Warm-Up alone, and notes are the student\'s own work beside it', async () => {
++  const grades = await fourWays({ assignment: graded({ due: -DAY }), work: null, notes: did(4), recovery: recoveryOf(80, 100) });
++  assert.deepEqual(only('classwork', grades), everywhere('classwork', 10, 23));
++  assert.equal(new Set(Object.values(grades.warmup)).size, 1);
++  assert.equal(grades.warmup.classroom, 80);
++  const record = { recoveryForAssignment: { warmup: recoveryOf(80, 100) } };
++  assert.equal(hasOnlyRecoveryWork(record), true);
++  assert.equal(hasOnlyRecoveryWork({ ...record, notesCredit: did(0) }), true);
++  assert.equal(hasOnlyRecoveryWork({ ...record, notesCredit: did(1) }), false);
++});
++
++test('off, a graded lesson and a record change no grade anywhere', async () => {
++  globalThis.__GRADED_NOTES__ = false;
++  try {
++    assert.deepEqual(only('classwork', await fourWays({ assignment: graded(), work: ALL, notes: did(2) })), everywhere('classwork', 100, 80));
++  } finally { globalThis.__GRADED_NOTES__ = true; }
++});
++
++test('only the notes left: the grade waits for the due date, unless the class gives it back now', async () => {
++  const progress = async (assignment, notes) => {
++    const gradeData = { classId: 'c1', gradedNotesByAssignment: { A1: notes } };
++    const tracker = withGradedNotes({ tracker: ALL, assignment, assignmentId: 'A1', gradeData, classworkIndices: [1, 2, 3, 4] });
++    const both = [assignmentGradeProgress, runtime.assignmentGradeProgress].map((sum) => sum(tracker, [1, 2, 3, 4], Array(5).fill({})));
++    assert.deepEqual(both[0], both[1], 'the two server sums');
++    return both[0];
++  };
++  const now = graded({}, rules({ gradedNotesUnfinished: 'now' }));
++  assert.deepEqual([(await progress(graded(), did(3))).complete, (await progress(graded(), did(4))).complete], [false, true]);
++  assert.deepEqual([(await progress(now, did(3))).complete, (await progress(now, null)).complete], [true, true]);
++  assert.equal((await progress(graded(), null)).attempted, 4, 'notes are never counted as a question');
++  assert.equal((await progress(graded(), null)).total, 4);
++});
++
++test('only the notes done, at the due date: Classroom is sent a grade, and with nothing done it still says Missing', () => {
++  const atDue = (notes) => {
++    const gradeData = { classId: 'c1', gradedNotesByAssignment: { A1: notes } };
++    const tracker = withGradedNotes({ tracker: {}, assignment: graded(), assignmentId: 'A1', gradeData, classworkIndices: [1, 2, 3, 4] });
++    return noWorkIsMissingNotZero({ stage: 'due-checkpoint', progress: runtime.assignmentGradeProgress(tracker, [1, 2, 3, 4], Array(5).fill({})) });
++  };
++  assert.deepEqual([atDue(did(1)), atDue(null)], [false, true]);
++});
++
++test('the grade the server compares by has the notes too', async () => {
++  const assignment = { id: 'A1', ...graded() };
++  assert.equal(await serverAssignmentTrackerGrade({ assignment, gradeData: { classId: 'c1', gradesByAssignment: { A1: ALL }, gradedNotesByAssignment: { A1: did(4) } } }), 82);
++  assert.equal(await serverAssignmentTrackerGrade({ assignment, gradeData: { classId: 'c1', gradedNotesByAssignment: { A1: did(4) } } }), 8);
++  assert.equal(await serverAssignmentTrackerGrade({ assignment, gradeData: { classId: 'c1' } }), null, 'nothing done is still no grade');
++});
++
++test('a finished note sends the grade to Classroom, and a record that says the same does not', () => {
++  const at = (record) => ({ gradedNotesByAssignment: { A1: record } });
++  assert.deepEqual(recoveryChangedAssignmentIds(at(did(2)), {}), ['A1']);
++  assert.deepEqual(recoveryChangedAssignmentIds(at(did(4)), at(did(2))), ['A1']);
++  assert.deepEqual(recoveryChangedAssignmentIds(at({ ...did(2), updatedAt: 'later' }), at(did(2))), []);
++  assert.deepEqual(recoveryChangedAssignmentIds({}, {}), []);
++});
++
++test("the notes are on a tracker made for a grade and never among its questions", () => {
++  const assignment = { id: 'A1', ...graded() };
++  const student = { classId: 'c1', gradesByAssignment: { A1: ALL }, gradedNotesByAssignment: { A1: did(4) } };
++  const tracker = projectedAssignmentTrackerFor({ student, assignment });
++  assert.ok(tracker[GRADED_NOTES_PART]);
++  assert.equal(trackerHasNotesWork(tracker), true);
++  assert.deepEqual(Object.keys(tracker), ['1', '2', '3', '4']);
++  assert.equal(JSON.stringify(tracker), JSON.stringify(ALL));
++  assert.equal(ALL[GRADED_NOTES_PART], undefined, "the student's own record is not touched");
++  // The score line of an open lesson reads the student's own answers, with the shown grade's notes.
++  assert.equal(splitGradesBySection({ tracker: withNotesOf(right(1, 2), tracker), assignment }).classwork.score, 55);
++  assert.equal(withNotesOf(ALL, null), ALL);
++  assert.equal(projectedAssignmentTrackerFor({ student: { classId: 'c1' }, assignment }), null, 'nothing done is no tracker');
++});
++
++test('never on a Test, and never without Classwork', () => {
++  assert.equal(notesAreGraded(graded()), true);
++  assert.equal(notesAreGraded({ ...graded(), assessmentPolicy: { mode: 'testCycle' } }), false);
++  assert.equal(gradedNotesWeight(0, 10), 0);
++  assert.equal(gradedNotesWeight(4, 10), 4 / 9);
++  assert.equal(gradedNotesWeight(9, 10), 1);
++  assert.equal(gradedNotesWeight(100, 50), 1);
++});
+diff --git a/tests/platform/helpers/fourWayGrade.mjs b/tests/platform/helpers/fourWayGrade.mjs
+index 0f3f864b5..c5e666ef0 100644
+--- a/tests/platform/helpers/fourWayGrade.mjs
++++ b/tests/platform/helpers/fourWayGrade.mjs
+@@ -58,7 +58,7 @@ export const teacherGrade = (record, score) => buildGradeOverride({
+ }).override;
+ 
+ /** The grade each place shows for one student's work. */
+-export const fourWays = async ({ assignment = lesson(), work, overrides = {}, profile = {}, recovery = null, challenge = null }) => {
++export const fourWays = async ({ assignment = lesson(), work, overrides = {}, profile = {}, recovery = null, challenge = null, notes = null }) => {
+   const db = passbackFirestore({
+     assignments: { A1: assignment },
+     classroomLinks: { 'pub-warmup': link('warmup'), 'pub-classwork': link('classwork'), 'pub-whole': link('whole') },
+@@ -68,9 +68,10 @@ export const fourWays = async ({ assignment = lesson(), work, overrides = {}, pr
+   await writeGrades({
+     db, google: fakeGoogle(), studentId: STUDENT, triggers: ['section', 'whole'],
+     change: (grades) => ({
+-      ...grades, gradesByAssignment: { A1: work }, teacherGradeOverridesByAssignment: { A1: overrides },
++      ...grades, ...(work ? { gradesByAssignment: { A1: work } } : {}), teacherGradeOverridesByAssignment: { A1: overrides },
+       ...(recovery ? { sectionRecoveryByAssignment: { A1: { warmup: recovery } } } : {}),
+       ...(challenge ? { warmupChallengeByAssignment: { A1: challenge } } : {}),
++      ...(notes ? { gradedNotesByAssignment: { A1: notes } } : {}),
+     }),
+   });
+   const sent = (key) => db.data(`classroomGradeSyncs/${gradeSyncDocumentId(`pub-${key}`, STUDENT)}`)?.grade ?? null;
+@@ -82,7 +83,7 @@ export const fourWays = async ({ assignment = lesson(), work, overrides = {}, pr
+     assignments: [lessonRecord], classId: 'c1', studentId: STUDENT, supportProfile: profile,
+     tracker: projectSectionRecoveriesForDisplay(
+       projectTeacherOverridesForDisplay(student.gradesByAssignment, student.teacherGradeOverridesByAssignment),
+-      student.sectionRecoveryByAssignment || {}, { A1: lessonRecord }, student.warmupChallengeByAssignment || {}, profile,
++      student.sectionRecoveryByAssignment || {}, { A1: lessonRecord }, student.warmupChallengeByAssignment || {}, profile, { ...student, classId: 'c1' },
+     ),
+     teacherGradeOverridesByAssignment: student.teacherGradeOverridesByAssignment,
+   }).entries;
