@@ -318,7 +318,7 @@ function StudentTile({
 
       {(row.flags.length > 0 || integritySignal) && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
-          {row.flags.map((flag) => (
+          {(row.openedOnly ? [] : row.flags).map((flag) => (
             <span key={flag} style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 600, padding: '2px 7px', borderRadius: 999, background: 'var(--mm-surface)', border: `1px solid ${style.border}`, color: style.chip }}>
               {FLAG_LABEL[flag] || flag}
             </span>

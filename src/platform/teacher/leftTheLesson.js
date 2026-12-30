@@ -10,8 +10,11 @@
  *   leftRow: what classifyLiveStudent (livePresence.js) says of them instead
  *   of "Not started", with leftLesson: { assignmentTitle, answered }
  *
- * only when they answered something since the class began. Opening a lesson and
- * closing it is still "Not started", and so is work from another time of day.
+ * when they finished a question since the class began. A visit counts a question
+ * once it is right or out of tries, so one with none finished may still hold a
+ * wrong try: that student counts as not started, in red, as before, but reads
+ * "Opened, then left", with no advice to check a device that works. Work from
+ * another time of day is nothing.
  * A student with a lesson open is untouched.
  */
 import { LIVE_SEVERITY } from '../../livePresence.js';
@@ -25,14 +28,17 @@ export const withLeftLessons = (students, sessionSummaries, classStartMs) => {
   const since = classStartMs - BEFORE_CLASS_MS;
   const byStudent = new Map();
   sessionSummaries.forEach((visit) => {
-    if (!(Number(visit?.endedAt) >= since) || !(Number(visit.answered) > 0)) return;
+    if (!(Number(visit?.endedAt) >= since)) return;
     if (!byStudent.has(visit.studentId)) byStudent.set(visit.studentId, []);
     byStudent.get(visit.studentId).push(visit);
   });
   if (!byStudent.size) return students;
   return students.map((student) => {
-    const visits = byStudent.get(student.id);
-    if (!visits || student.liveStatus?.assignmentId) return student;
+    const opened = byStudent.get(student.id);
+    if (!opened || student.liveStatus?.assignmentId) return student;
+    const visits = opened.filter((visit) => Number(visit.answered) > 0);
+    // Over "Not started": its red and its flag stay (classifyLiveStudent).
+    if (!visits.length) return { ...student, leftRow: { headline: 'Opened, then left', openedOnly: true } };
     const last = visits.reduce((latest, visit) => (Number(visit.endedAt) > Number(latest.endedAt) ? visit : latest));
     // A visit counts what was answered in it, so visits to one lesson add up.
     const answered = visits.filter((visit) => visit.assignmentId === last.assignmentId)

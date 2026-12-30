@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { classifyLiveStudent, LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../src/livePresence.js';
 import { withLeftLessons } from '../../src/platform/teacher/leftTheLesson.js';
+import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
+import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
 import { suggestMove } from '../../src/platform/teacher/liveCoaching.js';
 import { buildWalkthroughMonitor } from '../../src/platform/teacher/walkthroughMonitor.js';
 
@@ -24,8 +26,39 @@ test('work in this class, then nothing open: said so, in amber, with no advice a
   assert.equal(suggestMove({ row }), null);
 });
 
-test('still "Not started": nothing answered, work before class, or no visit at all', () => {
-  for (const visits of [[], [visit({ answered: 0 })], [visit({ endedAt: START - 3 * 60 * MIN })], [visit({ studentId: 's2' })]]) {
+test('opened, and no question finished: still red and still counted as not started, but not sent to check a device that works', () => {
+  const visits = [visit({ answered: 0 })];
+  const row = read(visits);
+  assert.deepEqual([row.headline, row.severity, row.flags, row.leftLesson], ['Opened, then left', LIVE_SEVERITY.ALERT, [LIVE_FLAGS.NOT_STARTED], undefined]);
+  assert.equal(suggestMove({ row }), null);
+  assert.match(suggestMove({ row: read([]) }).why, /Check the device/, 'one who never came: as before');
+  assert.equal(read([visit({ answered: 0 }), visit()]).leftLesson.answered, 3, 'an answer in any visit wins');
+  assert.equal(read([visit({ answered: 0, endedAt: START - 3 * 60 * MIN })]).headline, 'Not started', 'this morning is not this class');
+});
+
+test('the card of one who opened a lesson and left says that, and not "Not started" beside it', async (t) => {
+  const loader = await startAppModuleLoader({ components: true });
+  t.after(() => loader.close());
+  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+  const LiveClassMonitor = (await loader.ssrLoadModule('/src/components/teacher/LiveClassMonitor.jsx')).default;
+  const find = (node, want) => (Array.isArray(node) ? node : [node?.props?.children]).reduce((found, child) => found || (child && typeof child === 'object' ? (want(child) ? child : find(child, want)) : null), null);
+  const words = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(words).join(' ') : typeof node === 'object' ? words(node.props?.children) : String(node));
+  const card = (visits) => {
+    const { output } = mount(LiveClassMonitor, {
+      students: withLeftLessons([{ ...student, classId: 'c3', classPeriod: 'Period 3' }], visits, START), activeClassId: 'c3', classes: [{ classId: 'c3', name: 'Algebra I', period: 'Period 3' }], classPeriods: ['Period 3'],
+      assignments: [{ id: 'a1', title: 'Lesson 3', assignedClassIds: ['c3'], dueAt: '2026-12-20T23:59:00', questions: [] }], nowValue: START + 30 * MIN,
+    });
+    const tile = find(output, (node) => node.props?.row?.id === 's1' && 'suggestion' in node.props);
+    return words(mount(tile.type, tile.props).output);
+  };
+  const left = card([visit({ answered: 0 })]);
+  assert.match(left, /Opened, then left/);
+  assert.doesNotMatch(left, /Not started|Check the device/i);
+  assert.match(card([]), /Not started/, 'one who never came: as before');
+});
+
+test('still "Not started": work before class, or no visit at all', () => {
+  for (const visits of [[], [visit({ endedAt: START - 3 * 60 * MIN })], [visit({ studentId: 's2' })]]) {
     const row = read(visits);
     assert.equal(row.headline, 'Not started');
     assert.deepEqual(row.flags, [LIVE_FLAGS.NOT_STARTED]);
