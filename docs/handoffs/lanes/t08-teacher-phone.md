@@ -127,6 +127,12 @@ B and C start once A's switch and shared parts are pushed.
 - **Not seen:** a test under way or paused, "Unlock", "Release results".
 - **PH6, for the owner:** Mastery's Item Analysis and the Tests list on a phone as blocks, as in `pictures/mastery-tests.jpg`? Recommended: yes.
 
+## 01 to 04: the audit's TAKE, and the cut on the launch line
+
+- **TAKE, nothing owed,** 30 December, 19:19 UTC, switched off, all four together, never 02 without 04 (`docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`, `ff88d0cd6`). Its run, with track 9 below: `tests/platform` 25,577, 0 fail; `tests/tools` 2,165 of 2,165; `teacher-new-view` 3 of 3.
+- **Cut again on the tip `afc3f8d442e6`:** `slice-patches/t08-teacher-phone/on-the-line-afc3f8d44/`, end tree `847c12d5511c`. No app code differs but the join in `vite.config.js`. NOT READY there until both suites have run on it.
+- **05 will be cut again:** its audit found that the check "the proctor's other buttons answer" could not fail. And the proctor table must be seen with a test in every state.
+
 ## The whole unit suite: green on 01 to 03
 
 - On the tree of 03, `0d7eb59b8c5d`, alone on the machine, ended before 18:12 UTC: **25,570 tests, 25,568 pass, 0 fail, 2 skipped.**

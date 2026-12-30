@@ -1,0 +1,501 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 16:33:44 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 1: the switch, off, and the
+ Gradebook as one block a student
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../switch-ledger/notes/teacher-phone.md      |  10 ++
+ .../teacher/next/TeacherRail.jsx.json         |   4 +-
+ .../teacher/phone/gradebookPhone.css.json     |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   3 +
+ .../teacher/phone/teacherPhoneSwitch.js.json  |   3 +
+ src/components/teacher/next/TeacherRail.jsx   |   3 +
+ .../teacher/phone/gradebookPhone.css          |  55 +++++++
+ src/platform/teacher/phone/phoneLayouts.js    |  11 ++
+ .../teacher/phone/teacherPhoneSwitch.js       |  17 ++
+ .../teacherPhoneLayout.vite.config.mjs        |  14 ++
+ .../teacherPhoneLayoutJourneys.mjs            | 153 ++++++++++++++++++
+ tests/platform/teacherPhoneLayout.test.mjs    |  70 ++++++++
+ vite.config.js                                |   3 +
+ 14 files changed, 349 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teacher-phone.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/gradebookPhone.css.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/phone/teacherPhoneSwitch.js.json
+ create mode 100644 src/components/teacher/phone/gradebookPhone.css
+ create mode 100644 src/platform/teacher/phone/phoneLayouts.js
+ create mode 100644 src/platform/teacher/phone/teacherPhoneSwitch.js
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs
+ create mode 100644 tests/platform/teacherPhoneLayout.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 2d0ea026d7de5ccba9d724f86fa7f8642794ede9..331a9b9dc1c95332e0c0c086239e35fe56f687d5 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -213,6 +213,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
++| `TEACHER_PHONE_LAYOUT` | `src/platform/teacher/phone/teacherPhoneSwitch.js` (the build defines `globalThis.__TEACHER_PHONE_LAYOUT__` from it, `vite.config.js`; `docs/plans/switch-ledger/notes/teacher-phone.md`) | off | `true`: in the new teacher view, on a window 600px wide or less, a page that has a phone layout is drawn in it, from a stylesheet fetched when the page opens. Wider, and in the usual view, nothing changes. `tests/platform/teacherPhoneLayout.test.mjs` holds that a build with it off has none of it. |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone.md b/docs/plans/switch-ledger/notes/teacher-phone.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..aff26c0a585901b4f53f3eed5030d68f2b284d44
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-phone.md
+@@ -0,0 +1,10 @@
++# A phone's own layout for the teacher's pages
++
++Lane `claude/lane-t08-teacher-phone`. Every hunk is box **b**: behind `TEACHER_PHONE_LAYOUT`
++(`src/platform/teacher/phone/teacherPhoneSwitch.js`), which is off. Turning it on is the owner's decision (PH1 to PH4).
++
++- **Off:** the whole build is the base's, byte for byte (two builds with one stamp, `diff -r`: no difference). Nothing is added to any first load.
++- **On:** the new teacher view only, and 600px wide or less. A page's layout is a stylesheet fetched when that page opens, never with Home.
++- **Piece 1, the Gradebook:** the same table as one block a student. No score, word or button is added or taken away; pressing the block presses "Details".
++
++Held by `tests/platform/teacherPhoneLayout.test.mjs` and, in a browser, `tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json
+index 0de22da63c2801ac628011d5c9882d6539db5e54..d7e2947cc061988d40f84b349cda6d640dbc3934 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"1dcd1a8aedbeaf50","at":"+45,8","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"}
++{"key":"1dcd1a8aedbeaf50","at":"+45,8","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
++{"key":"5ce2711d5a22ca11","at":"+22,2","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: the line is in no build; notes/teacher-phone.md"},
++{"key":"ffd358d3fdbce9fc","at":"+14","box":"b","what":"TEACHER-PHONE: The import that line uses: off, it is dropped from the build; notes/teacher-phone.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/gradebookPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/gradebookPhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..045e76ec84b71c62bc645091f6239523bf503464
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/gradebookPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"97a4b4611ad51773","at":"+1,55 (added)","box":"b","what":"TEACHER-PHONE: The Gradebook's phone layout: a stylesheet fetched only by code behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7d37da1f84836b927d38dcad179e34cf80fee5d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"de801a2ca99ed0f5","at":"+1,11 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/teacherPhoneSwitch.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/teacherPhoneSwitch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..63898772c5a668e8eadb3b0d4cac30769d1f43a0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/teacherPhoneSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c2c8c3dfc916b697","at":"+1,17 (added)","box":"b","what":"TEACHER-PHONE: The switch itself, off as shipped; notes/teacher-phone.md"}
++]
+diff --git a/src/components/teacher/next/TeacherRail.jsx b/src/components/teacher/next/TeacherRail.jsx
+index 07ea53fd84d6c41525db2fee9de15ee7b4bff3f9..1ca0f093a80c187d3c13aee1787530718615ce5d 100644
+--- a/src/components/teacher/next/TeacherRail.jsx
++++ b/src/components/teacher/next/TeacherRail.jsx
+@@ -11,6 +11,7 @@
+  */
+ import { useEffect, useRef } from 'react';
+ import { PHONE_BAR_PLACES, TEACHER_PLACES, classToOpenOn, landingTabFor, landingViewFor, placeForTab, rememberTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import { openPhoneLayout } from '../../../platform/teacher/phone/phoneLayouts.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+@@ -18,6 +19,8 @@ export default function TeacherRail({ activeTab, activeView = null, onSelectTab,
+   const current = placeForTab(activeTab);
+   // Whichever way the screen was reached (a tab, Find, a link), its place opens on it next time.
+   rememberTab(activeTab, activeView);
++  // A phone's own layout for this page (TEACHER_PHONE_LAYOUT, off as shipped: this line is in no build).
++  if (globalThis.__TEACHER_PHONE_LAYOUT__) openPhoneLayout(activeTab);
+   const moreRef = useRef(null);
+   const open = (placeId) => {
+     if (moreRef.current) moreRef.current.open = false;
+diff --git a/src/components/teacher/phone/gradebookPhone.css b/src/components/teacher/phone/gradebookPhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..9010a0cd7445a8621e19c91befb9b472c42e6650
+--- /dev/null
++++ b/src/components/teacher/phone/gradebookPhone.css
+@@ -0,0 +1,55 @@
++/*
++ * THE GRADEBOOK ON A PHONE: one block a student in place of a table that
++ * slides. Loaded only behind TEACHER_PHONE_LAYOUT (phoneLayouts.js). It is
++ * the same table, moved by this sheet alone: every score, mark and button is
++ * the one a laptop has. The whole block presses "Details"; the name still
++ * opens the student.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] #gradebook-scores { overflow-x: visible !important; }
++  html[data-teacher-view='new'] #gradebook-scores table { display: block; min-width: 0; }
++  html[data-teacher-view='new'] #gradebook-scores tbody { display: block; }
++  /* The headings stay for a screen reader; each score carries its own on screen. */
++  html[data-teacher-view='new'] #gradebook-scores thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++
++  /* As many columns as whole words fit in: four, and with large text three or two. */
++  html[data-teacher-view='new'] #gradebook-scores tbody tr {
++    position: relative; display: grid; align-items: start; gap: 4px 8px; padding: 8px 28px 10px 4px;
++    grid-template-columns: repeat(auto-fit, minmax(calc(66 * var(--mm-px)), 1fr));
++    border-bottom: 1px solid var(--mm-border-soft);
++  }
++  /* The name's line keeps room for the score at its end. */
++  html[data-teacher-view='new'] #gradebook-scores tbody tr > * { display: block; min-width: 0; padding: 0 !important; border: 0 !important; }
++  html[data-teacher-view='new'] #gradebook-scores tbody th { grid-row: 1; grid-column: 1 / -1; padding-right: calc(54 * var(--mm-px)) !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; text-align: left; font-size: calc(15 * var(--mm-px)) !important; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(2) { grid-row: 1; grid-column: 1 / -1; justify-self: end; text-align: right; line-height: 1.2; font-size: calc(18 * var(--mm-px)) !important; }
++  /* Work not finished says what is missing, in words that need the block's whole width: the score takes a line of its own. */
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(2):has(> div) { grid-row: 2; justify-self: stretch; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(2) > div { justify-content: flex-end; min-width: 0 !important; max-width: none !important; text-align: left; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(n + 3):nth-child(-n + 6) { font-size: calc(14 * var(--mm-px)) !important; line-height: 1.4; }
++  /* A mark beside a score goes to the next line whole. */
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(n + 3):nth-child(-n + 6) > span { display: inline-block; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(7), html[data-teacher-view='new'] #gradebook-scores td:nth-child(8) { grid-column: span 2; white-space: normal !important; line-height: 1.4 !important; color: var(--mm-text-muted); }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(n + 3):nth-child(-n + 6)::before { display: block; color: var(--mm-text-muted); font-size: calc(12 * var(--mm-px)); font-weight: 600; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(3)::before { content: 'Warm-Up'; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(4)::before { content: 'Classwork'; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(5)::before { content: 'Practice'; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(6)::before { content: 'DOL'; }
++
++  /* "Details" is the block itself, with an arrow at its edge. The name and its band stand above it. */
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) { position: static; grid-row: 1; grid-column: -2 / -1; width: 0; height: 0; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) button {
++    position: absolute; inset: 0; width: 100%; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: 0;
++  }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) button::after {
++    content: ''; position: absolute; top: 50%; right: 10px; width: 8px; height: 8px; border: solid var(--mm-text-muted); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg);
++  }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) button:active { background: color-mix(in srgb, var(--mm-primary) 10%, transparent) !important; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) button:focus-visible { outline: 3px solid var(--mm-primary); outline-offset: -3px; }
++  html[data-teacher-view='new'] #gradebook-scores tbody th button { position: relative; z-index: 1; }
++  html[data-teacher-view='new'] #gradebook-scores tbody th button { min-height: 32px !important; }
++
++  /* The five counts, which filter the list, are one row that slides. */
++  html[data-teacher-view='new'] [aria-label='Filter students by progress'] { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
++  html[data-teacher-view='new'] [aria-label='Filter students by progress'] > button { flex: 0 0 auto; display: flex; align-items: baseline; gap: 6px; width: auto; min-width: 0; min-height: 44px; padding: 8px 12px; }
++  html[data-teacher-view='new'] [aria-label='Filter students by progress'] .tw-stat__value { font-size: calc(17 * var(--mm-px)); }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7a6f2ea4ae0a29f0019be670f8069dc19287a2f
+--- /dev/null
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -0,0 +1,11 @@
++/*
++ * Which stylesheet lays a teacher's page out on a phone, by the page's tab
++ * (src/app/routes/appUrl.js TEACHER_TABS). Fetched when the page first opens,
++ * never with Home. A page not named here is drawn as it was.
++ */
++export const PHONE_LAYOUTS = {
++  grades: () => import('../../../components/teacher/phone/gradebookPhone.css'),
++};
++
++/** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
++export const openPhoneLayout = (tabId, layouts = PHONE_LAYOUTS) => (Object.hasOwn(layouts, tabId) ? layouts[tabId]().catch(() => {}) : null);
+diff --git a/src/platform/teacher/phone/teacherPhoneSwitch.js b/src/platform/teacher/phone/teacherPhoneSwitch.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fa8f65974a2d3f50f514544b212711ca62b6580
+--- /dev/null
++++ b/src/platform/teacher/phone/teacherPhoneSwitch.js
+@@ -0,0 +1,17 @@
++/*
++ * A PHONE'S OWN LAYOUT FOR THE TEACHER'S PAGES: ITS ONE SWITCH
++ * (docs/handoffs/lanes/t08-teacher-phone.md).
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__TEACHER_PHONE_LAYOUT__ (vite.config.js). TeacherRail.jsx, which
++ * only the new teacher view draws, asks that constant in one place, so set to
++ * false the built files are byte for byte what they were before the layouts
++ * existed. In node, where nothing defines it, it reads undefined: off as well.
++ *
++ * On, a page's phone layout is a stylesheet fetched when that page opens
++ * (phoneLayouts.js). Every rule in it is under html[data-teacher-view='new']
++ * and a width of 600px or less, so a laptop, a tablet and the usual view look
++ * as they did. Turning it on is the owner's decision:
++ * tests/platform/teacherPhoneLayout.test.mjs holds it false.
++ */
++export const TEACHER_PHONE_LAYOUT = false;
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs b/tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e91c57651102ec183ffef344a5645fe0e0b99262
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs
+@@ -0,0 +1,14 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs) with a phone's own layout on, for teacherPhoneLayoutJourneys.mjs.
++ * Test only: the app's own switch stays false (tests/platform/teacherPhoneLayout.test.mjs).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__TEACHER_PHONE_LAYOUT__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-teacher-phone`,
++};
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f1345f7b764df8ddc0829f0fca9299dc8560ddc
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs
+@@ -0,0 +1,153 @@
++// THE GRADEBOOK ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08-teacher-phone.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs
++//
++// At 390 and 360 wide: nothing slides sideways, every score is on the screen and is the one a laptop shows, nothing
++// lies over anything else, a press anywhere in a student's block but the name opens their details, the name still
++// opens the student, and a screen reader still reads a table. At 601 wide and on a laptop: the table, as it was.
++// The usual view: the table, and no phone stylesheet fetched. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++/** The gradebook of one class, in either view: the page, its table, and the phone stylesheets it fetched. */
++const openGradebook = async (width, height, { view = 'new', colorScheme = 'light' } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  if (view === 'new') await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  const sheets = [];
++  page.on('request', (request) => { if (/teacher\/phone\/\w+\.css|gradebookPhone/.test(request.url())) sheets.push(request.url()); });
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  const onHome = sheets.length;
++  if (view === 'new') {
++    await page.locator('.tn-class__select').selectOption('c-alg2-p3');
++    await page.locator('nav[aria-label="Teacher places"] button[data-place="grading"]').first().click();
++  } else {
++    await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Grades"]').click();
++    await page.getByRole('region', { name: 'Which class?' }).getByRole('button', { name: /Algebra II — Period 3/ }).click();
++  }
++  const table = page.locator('#gradebook-scores');
++  await table.locator('tbody tr').nth(20).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(1500);
++  return { context, page, table, sheets, onHome };
++};
++// Each student's cells as words, without the labels the phone layout draws.
++const scores = (table) => table.locator('tbody tr').evaluateAll((rows) => rows.map((row) => [...row.cells].map((cell) => cell.textContent.replace(/\s+/g, ' ').trim())));
++
++// Words cut in two by a line's end, and students one of whose parts lies over another or leaves the screen.
++const faults = (table) => table.evaluate((region) => {
++  const span = (node, from, to) => { const range = document.createRange(); range.setStart(node, from); range.setEnd(node, to); return range; };
++  const broken = [];
++  const words = document.createTreeWalker(region.querySelector('tbody'), NodeFilter.SHOW_TEXT);
++  while (words.nextNode()) {
++    const node = words.currentNode;
++    if (node.parentElement.closest('td:last-child')) continue;
++    for (const word of node.data.matchAll(/\S+/g)) if (new Set([...span(node, word.index, word.index + word[0].length).getClientRects()].map((box) => Math.round(box.top))).size > 1) broken.push(word[0]);
++  }
++  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
++  const laid = [...region.querySelectorAll('tbody tr')].filter((row) => {
++    // What can be seen: each line of words, and each pill or button whole. (An empty wrapper round them is not seen.)
++    const cells = [...row.cells].slice(0, 8).map((cell) => {
++      const seen = [...cell.querySelectorAll('*')].filter((node) => !node.childElementCount).flatMap((node) => [...node.getClientRects()]);
++      const text = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
++      while (text.nextNode()) seen.push(...span(text.currentNode, 0, text.currentNode.data.length).getClientRects());
++      return seen.filter((box) => box.width);
++    });
++    return cells.some((lines, i) => lines.some((box) => box.left < 0 || box.right > document.documentElement.clientWidth || cells.slice(i + 1).some((others) => others.some((other) => over(box, other)))));
++  }).length;
++  return { broken, laid };
++});
++
++const laptop = await openGradebook(1366, 768);
++const known = await scores(laptop.table);
++check(await laptop.table.locator('table').evaluate((node) => getComputedStyle(node).display) === 'table', 'laptop: the table, as it was');
++await laptop.context.close();
++
++for (const [width, height, colorScheme] of [[390, 844, 'light'], [360, 740, 'dark']]) {
++  const { context, page, table, onHome, sheets } = await openGradebook(width, height, { colorScheme });
++  check(onHome === 0 && sheets.length > 0, `${width}: the layout is fetched with the gradebook, not with Home`, `${onHome} on Home, ${sheets.length} in all`);
++  const read = await table.evaluate((region) => {
++    const wide = document.documentElement.clientWidth;
++    const rows = [...region.querySelectorAll('tbody tr')];
++    return {
++      slides: region.scrollWidth - region.clientWidth,
++      page: document.documentElement.scrollWidth - wide,
++      narrow: rows.filter((row) => [...row.cells[1].querySelectorAll('div')].some((box) => box.textContent.length > 60 && box.getBoundingClientRect().width < wide / 2)).length,
++      lines: [...new Set(rows.map((row) => [2, 3, 4, 5].map((at) => { const box = row.cells[at].getBoundingClientRect(); return `${Math.round(box.left)},${Math.round(box.top - row.cells[2].getBoundingClientRect().top)}`; }).join(' ')))],
++      labels: [2, 3, 4, 5].map((at) => getComputedStyle(rows[0].cells[at], '::before').content.replaceAll('"', '')),
++      press: rows.every((row) => { const button = row.cells[8].querySelector('button').getBoundingClientRect(); return button.height >= 44 && button.width >= wide - 40; }),
++      unfinished: rows.filter((row) => row.cells[1].querySelector('div')).length,
++    };
++  });
++  check(read.slides === 0 && read.page <= 0, `${width}: nothing slides sideways`, JSON.stringify(read));
++  const plain = await faults(table);
++  check(plain.broken.length === 0 && plain.laid === 0, `${width}: every word of every student is on the screen, whole, and nothing lies over anything else`, `${plain.laid} students; ${plain.broken}`);
++  check(read.unfinished > 0 && read.narrow === 0, `${width}: what is missing is said across the block, not in a narrow column`, `${read.narrow} of ${read.unfinished}`);
++  check(read.lines.length === 1, `${width}: the four parts of every student stand on one line, in the same places`, read.lines.join(' / '));
++  check(read.labels.join('|') === 'Warm-Up|Classwork|Practice|DOL', `${width}: each part's score says which part it is`, read.labels.join('|'));
++  check(read.press, `${width}: each student's block is one big button`);
++  check(JSON.stringify(await scores(table)) === JSON.stringify(known), `${width}: the same students and the same scores as on a laptop`);
++  const tree = await table.ariaSnapshot();
++  check(/columnheader "Overall"/.test(tree) && /rowheader "Adler, Kai/.test(tree) && /button "Details for Adler, Kai"/.test(tree), `${width}: a screen reader still reads a table`, tree.slice(0, 300));
++
++  const row = table.locator('tbody tr').nth(1);
++  await row.scrollIntoViewIfNeeded();
++  // On its classwork score: a place that did nothing before.
++  const at = await row.locator('td').nth(2).boundingBox();
++  await page.touchscreen.tap(at.x + 10, at.y + at.height - 6);
++  await page.getByRole('button', { name: 'Back to class list' }).waitFor({ timeout: 10_000 }).catch(() => {});
++  check(await page.getByRole('heading', { name: /^Adler, Parker · / }).count() === 1, `${width}: a tap on a score opens that student's details`);
++  await page.getByRole('button', { name: 'Back to class list' }).click();
++  await table.waitFor();
++  check(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === 'Details for Adler, Parker', `${width}: the way back returns to the same student`);
++  await table.getByRole('button', { name: 'Adler, Parker', exact: true }).tap();
++  await page.getByRole('button', { name: 'Close student profile' }).waitFor({ timeout: 10_000 }).catch(() => {});
++  check(await page.getByRole('button', { name: 'Close student profile' }).count() === 1, `${width}: a tap on the name still opens the student`);
++  await page.getByRole('button', { name: 'Close student profile' }).click();
++  await page.getByRole('group', { name: 'Filter students by progress' }).getByRole('button', { name: /In progress/ }).tap();
++  await page.waitForTimeout(400);
++  const left = await table.locator('tbody tr').count();
++  check(left > 0 && left < known.length, `${width}: a count still filters the list`, `${left} of ${known.length}`);
++
++  // What the made-up class lacks, as the page writes it: marks beside a score, a Practice Pass, supports, times. And large text.
++  await page.getByRole('group', { name: 'Filter students by progress' }).getByRole('button', { name: /Students/ }).tap();
++  await table.locator('tbody tr').nth(20).waitFor();
++  await table.evaluate((region) => {
++    const [first, second] = region.querySelectorAll('tbody tr');
++    const mark = (cell, words) => { const span = document.createElement('span'); span.title = 'What the mark means'; span.textContent = words; span.style.cssText = 'margin-left:4px;padding:1px 5px;font-size:calc(10 * var(--mm-px))'; cell.append(span); };
++    mark(first.cells[2], 'LC'); mark(first.cells[2], 'R'); mark(first.cells[5], 'Held'); first.cells[4].textContent = 'Excused (Pass)';
++    second.cells[6].textContent = 'Accommodated: extended time, read aloud, calculator on every section, reduced workload';
++    second.cells[7].innerText = 'Total 42m 10s\nOn time 30m 0s · Late 12m 10s\nLast on-time: Dec 15, 2026, 10:12 PM\nLast late: Dec 16, 2026, 8:03 AM';
++  });
++  for (const percent of [100, 150, 200]) {
++    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++    await page.waitForTimeout(200);
++    const { broken, laid } = await faults(table);
++    check(broken.length === 0 && laid === 0, `${width}: at ${percent}% text no word is cut in two and nothing lies over anything`, `${laid} students; ${[...new Set(broken)].join(', ')}`);
++  }
++  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
++  await table.locator('tbody tr').first().scrollIntoViewIfNeeded();
++  const held = await table.getByText('Held', { exact: true }).boundingBox();
++  await page.touchscreen.tap(held.x + held.width / 2, held.y + held.height / 2);
++  check(await page.getByRole('heading', { name: /^Adler, Kai · / }).waitFor({ timeout: 10_000 }).then(() => true, () => false), `${width}: a tap on a mark opens the details, which say what it means`);
++  await context.close();
++}
++
++const tablet = await openGradebook(601, 844);
++check(await tablet.table.locator('table').evaluate((node) => getComputedStyle(node).display) === 'table', '601: the table, as it was');
++await tablet.context.close();
++const usual = await openGradebook(390, 844, { view: 'usual' });
++check(usual.sheets.length === 0 && await usual.table.locator('table').evaluate((node) => getComputedStyle(node).display) === 'table', 'the usual view on a phone: the table, and no phone layout fetched');
++await usual.context.close();
++
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe gradebook fits a phone.');
+diff --git a/tests/platform/teacherPhoneLayout.test.mjs b/tests/platform/teacherPhoneLayout.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9320840b301437171d1bea8589fd28881d364cbd
+--- /dev/null
++++ b/tests/platform/teacherPhoneLayout.test.mjs
+@@ -0,0 +1,70 @@
++// A PHONE'S OWN LAYOUT FOR THE TEACHER'S PAGES IS OFF, IS IN NO BUILD WHILE OFF, AND REACHES ONLY A PHONE IN THE NEW TEACHER VIEW.
++//
++// How it looks is in a browser: tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { build } from 'vite';
++import { TEACHER_PHONE_LAYOUT } from '../../src/platform/teacher/phone/teacherPhoneSwitch.js';
++import { PHONE_LAYOUTS, openPhoneLayout } from '../../src/platform/teacher/phone/phoneLayouts.js';
++import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
++
++const root = new URL('../../', import.meta.url);
++const SHEETS = new URL('src/components/teacher/phone/', root);
++const NAME = 'globalThis.__TEACHER_PHONE_LAYOUT__';
++const appConfig = async () => (await import('../../vite.config.js')).default({ command: 'build', mode: 'production' });
++
++test('it is off as shipped, and the build reads the one switch', async () => {
++  assert.equal(TEACHER_PHONE_LAYOUT, false, 'turning it on is the owner\'s decision, by number');
++  assert.equal((await appConfig()).define[NAME], JSON.stringify(TEACHER_PHONE_LAYOUT));
++  assert.match(readFileSync(new URL('vite.config.js', root), 'utf8'), /'globalThis\.__TEACHER_PHONE_LAYOUT__': JSON\.stringify\(TEACHER_PHONE_LAYOUT\),/, 'read from the switch, never typed');
++});
++
++/** The new view's navigation, built with the app's own settings and the switch either way: its files. */
++const builtRail = async (on) => {
++  const app = await appConfig();
++  const { output } = await build({
++    configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve,
++    define: { ...app.define, [NAME]: String(on) },
++    build: { write: false, minify: false, rolldownOptions: { treeshake: app.build.rolldownOptions.treeshake, input: fileURLToPath(new URL('src/components/teacher/next/TeacherRail.jsx', root)), preserveEntrySignatures: 'strict', external: [/^react/] } },
++  });
++  return output.map((file) => ({ name: file.fileName, text: String(file.code ?? file.source) }));
++};
++
++test('off, no file of the build holds any of it; on, the gradebook\'s sheet is a file of its own', async () => {
++  const [off, on] = await Promise.all([builtRail(false), builtRail(true)]);
++  const holds = (files) => files.filter(({ name, text }) => /gradebookPhone|openPhoneLayout|PHONE_LAYOUTS/.test(`${name} ${text}`)).map(({ name }) => name);
++  assert.deepEqual(holds(off), []);
++  assert.ok(on.some(({ name }) => /gradebookPhone.*\.css$/.test(name)), 'on, the sheet is fetched by itself');
++  assert.ok(!on.some(({ name, text }) => /\.css$/.test(name) && !/gradebookPhone/.test(name) && text.includes('#gradebook-scores tbody tr:has')), 'and is in no other stylesheet');
++});
++
++test('a page\'s layout is fetched when that page opens, by a tab the app has; a failed fetch changes nothing', async () => {
++  for (const tab of Object.keys(PHONE_LAYOUTS)) assert.ok(TEACHER_TABS.includes(tab), `${tab} is not a teacher's tab`);
++  assert.ok(!('home' in PHONE_LAYOUTS), 'Home is the first load: nothing is added to it');
++  const asked = [];
++  const layouts = { grades: async () => { asked.push('grades'); }, library: async () => { throw new Error('offline'); } };
++  assert.equal(openPhoneLayout('home', layouts), null);
++  assert.equal(openPhoneLayout('toString', layouts), null);
++  await openPhoneLayout('grades', layouts);
++  await openPhoneLayout('library', layouts);
++  assert.deepEqual(asked, ['grades']);
++});
++
++test('every rule of every phone sheet is under a phone\'s width and the new teacher view', () => {
++  const sheets = readdirSync(SHEETS).filter((name) => name.endsWith('.css'));
++  assert.ok(sheets.length > 0);
++  for (const name of sheets) {
++    const css = readFileSync(new URL(name, SHEETS), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim();
++    // One block, from the first letter to the last.
++    let depth = 0;
++    const ends = [...css].flatMap((letter, at) => { depth += letter === '{' ? 1 : letter === '}' ? -1 : 0; return letter === '}' && depth === 0 ? [at] : []; });
++    assert.match(css, /^@media \(max-width: 600px\) \{/, `${name} starts with a phone's width`);
++    assert.deepEqual(ends, [css.length - 1], `${name} has nothing outside it`);
++    const inside = css.slice(css.indexOf('{') + 1, -1);
++    const selectors = [...inside.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap(([, list]) => list.split(/,(?![^()]*\))/)).map((entry) => entry.trim());
++    assert.ok(selectors.length > 5);
++    for (const selector of selectors) assert.ok(selector.startsWith("html[data-teacher-view='new'] "), `${name}: ${selector}`);
++  }
++});
+diff --git a/vite.config.js b/vite.config.js
+index c1473b81b5f2d5d2c69c7402ddac4de54c2275ba..73b6940bcd068d8faf1316bc7d449167dc7597bf 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -7,6 +7,7 @@ import { joinFirstLoad } from './scripts/lib/firstLoadChunks.mjs'
+ import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+ import { TEACHER_FIRST_DAY } from './src/platform/teacher/firstDay/firstDaySwitch.js'
++import { TEACHER_PHONE_LAYOUT } from './src/platform/teacher/phone/teacherPhoneSwitch.js'
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+@@ -94,6 +95,8 @@ export default defineConfig(() => {
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
+       // A new teacher's first day (src/platform/teacher/firstDay/firstDaySwitch.js), OFF as shipped: folded out.
+       'globalThis.__TEACHER_FIRST_DAY__': JSON.stringify(TEACHER_FIRST_DAY),
++      // A phone's own layout for the teacher's pages (src/platform/teacher/phone/teacherPhoneSwitch.js), OFF as shipped: folded out.
++      'globalThis.__TEACHER_PHONE_LAYOUT__': JSON.stringify(TEACHER_PHONE_LAYOUT),
+       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
+       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+       // Each district paced by its own teaching calendars, or by none (functions/shared/pacingCalendars.mjs), OFF as
+-- 
+2.43.0
+
