@@ -2,7 +2,7 @@
 
 Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`). Newest first.
 
-## 30 December 2026, 10:20 UTC: DONE. On the end tree `6a5a6604a05f`, no red is this lane's
+## 30 December 2026, 11:52 UTC: DONE. On the end tree `6a5a6604a05f`, no red is this lane's
 
 | Run | Result |
 | --- | --- |
@@ -14,7 +14,8 @@ Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e
 | First load | +0 / +0 / +0 bytes |
 | Browser jobs, the 60 | 55 PASS, 5 red, none this lane's (below) |
 | Browser jobs, extra | `live-challenge-option-b`, the 8 of `work-view-stage-4-certification`, `path-tool-browser-contract`, `systems-substitution-browser`, `question-family-cases-browser`: 12 of 12 PASS |
-| Browser jobs, CI's other 16 for this change | not run on this tree; green on `cd27235803d7`, before 07B and 07C (the servers they start read clean before and after) |
+| Browser jobs, CI's other 16 for this change (all `student-teacher-journeys`) | 16 of 16 PASS, 10:18 to 11:50 UTC: `teacher`, `teacher-case-review`, `teacher-drafts`, `question-editor`, `district-id`, `honors-ccmr`, `radical-server-grading`, `submit-and-finish`, `private-controls`, `restored-draft-focus`, `step-algebra-operand`, `app-urls`, `student-grade-journeys`, `pass3-student-journeys`, `pass3-student-journeys-2`, `teacher-new-view` |
+| **CI's 76 browser jobs for this change, together** | **71 PASS, 5 red, all run on this tree** |
 
 **The five red browser jobs:**
 
