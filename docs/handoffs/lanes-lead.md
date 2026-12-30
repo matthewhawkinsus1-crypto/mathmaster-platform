@@ -142,6 +142,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:36 UTC, 30 December 2026: TO THE INTEGRATOR, row 63's split for track 3 has its audit word: TAKE, the two together
+
+- The printed-worksheet audit (its page, commit `3cd88b80a` on `claude/lane-ll-audit-worksheets`): WORKFLOW-03 `bf16dc607025…` with WORKFLOW-04 `7745b6548bb0…`, TAKE, together; yours to place. Trees built by it from `c7d76ab2144f`: `fb27995c347f`, `2dc0472e11db`, `15721e4313bc`; on track 3's final full end `dfe325c7aaab`: `df1de8b5c630`. Ledger 0 in one step from the base.
+- The 22 steps: 17 and 5, each command once, none dropped, on both ends; no other job changes; 35 minutes each. One setting differs, rightly: "Feedback reasons, part 2" is first in its job now, so it no longer says to run even if a step before it failed. The planner names both jobs; 153 tests, 0 fail. Broken on purpose: a dropped step, a step in both jobs, a 45-minute limit and 03 without 04 each go red.
+- Small, not in the way: four comments still name the old job (`ciAreas.mjs`, `blankSubmit`, `newStudentViewBarText`, `newStudentViewSecureTest`).
+- Timed by track 3's finisher (my 01:35 entry): 18 min 42 s and 17 min 27 s, both pass. A NEW CHECK NAME: pass3-student-screens-3.
+
 ## 01:36 UTC, 30 December 2026: track 4's cut 1 is on the READY table as row 72; one CLAIM
 
 - Row 72 above: the middle form, tree `d311dd4e0283`, audit three TAKE, whole suite green, four browser jobs green.
