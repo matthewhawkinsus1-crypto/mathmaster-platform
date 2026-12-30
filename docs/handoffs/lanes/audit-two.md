@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `4c57c407a3e5`, after files 01 to 15 of `slice-patches/hints-join/`:** track 15, Algebra II lane, branch `claude/lane-t15-hints-algebra-2` at `ba1167241`, both off**:** `16-TOOL-HINT` `a381b5fb0552…`, tree `c5fbf567e098`; `17-RESULT-IN-VIEW-AFTER-TOOL-HINT` `0dd83d715d5a…`, tree `afcb9d8a6ec6` | **CONFIRMED, both.** No added or removed line differs from the cuts I took (`437aada71b86`, `45d1c3a46abd`). The owner's yes is still needed, and the lane's whole suite and browser jobs. Files 01 to 15 are not in this word |
 | **Track 16's list,** `docs/handoffs/lanes/answer-checker-survey-track16.md` on `claude/lane-answer-checker-survey` at `960da25d5f`, rows W6 to W12, read by hand (no patch) | **Cut nothing from W12, W7 or W8 as they stand.** W12: a multiple is what the box asks for in 7 of its 67 boxes. W10 is right. W6 and W9 are the owner's |
 | **On the posted end of the launch line** (tree `ae1bfe9d3e2f`)**:** track 16, unworked answers 00, second cut, `8608b64420d6…`, tree `c2ded8301b09`, branch `claude/lane-answer-checker-survey` at `09fb11d363` | **TAKE, once the owner says yes** to 1 byte of first load, and the lane's whole suite and browser jobs are green. Replaces `c398f7ec3609`. 01 and 02 are being cut again: no word on them yet. 03, the content patch, is audit one's |
 | **On the posted end of the launch line** (tree `ae1bfe9d3e2f`)**:** track 16, unworked answers, survey lane, branch `claude/lane-answer-checker-survey` at `c47faf620f`, no switch, in this order**:** 00 `c398f7ec3609…`, tree `786a9a084cb5`; 01 `cb8cdde206c0…`, tree `d704c4b32e8a`; 02 `360eba655012…`, tree `adbadb190a03` | **00 TAKE WITH ONE CHANGE. 01 NOT YET. 02 TAKE WITH TWO CHANGES.** Each also waits for the owner's yes. The first cuts, `ad08226f7e0e` and `f36b17a14d80`, are withdrawn |
@@ -738,6 +739,19 @@ Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 **Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
 
 **Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
+
+## Track 15, the hint on a tool question and the result in view, joined to main (30 December)
+
+**Covers:** branch `claude/lane-t15-hints-algebra-2` at `ba1167241`, `slice-patches/hints-join/`: `16-TOOL-HINT.patch` `a381b5fb05522f037fb9d37306d1984ab82e000e028612bce9449541c080e0e0` and `17-RESULT-IN-VIEW-AFTER-TOOL-HINT.patch` `0dd83d715d5a80f8a453757e3d54ff15aec82b0f34cf5af92e8334c9c8174ca3`. Base: main `4c57c407a3e5`. The 17 files applied from a clean main in name order: tree `fc9c1dd2e5a8` after 15, `c5fbf567e098` after 16, `afcb9d8a6ec6` after 17. All three are the lane's. Ledger from main over the 17: 0.
+
+**Verdict: CONFIRMED, both.** My words on `437aada71b86` and `45d1c3a46abd` stand: TAKE once the owner says yes.
+
+- **Lines:** 8 files in each patch, the same 8 as before. In each, the added and removed lines are the same, in the same order.
+- **Where they landed:** in `vite.config.js` the two imports and the two switch lines stand among main's own, each whole, and no line of main is lost. In `PathSessionPlayer.jsx` each piece is in the function it was cut for: the scroll keeper, its undo, and the place before the worked solution.
+- **Both switches off:** I built the site after 15 and after 17, with the build's name and time held still. 830 files, every one the same byte for byte.
+- **Tests:** the two patches' own tests and every platform test that names a screen or setting they change, 3,123, 0 fail.
+
+**Not in this word:** files 01 to 15. I applied them and did not read them. **Not run by me:** the whole unit suite, the browser jobs, and the two switches on over main.
 
 ## Track 16's list, W6 to W12, by my own hand (30 December)
 
