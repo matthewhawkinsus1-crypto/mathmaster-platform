@@ -17,19 +17,20 @@
 
 | | sha256 | Tree after | Examples | Questions | Auditor |
 | --- | --- | --- | --- | --- | --- |
-| 01 | `671c6bf3efb9` | `c31f56916af9` | 34 | 41 | One change asked, made and seen. **The whole suite is owed.** |
-| 02 | `2b3e95feb405` | `7bf3531fcd0d` | 35 | 42 | **Do not take: to be cut again.** |
-| 03 | `08bbccb1c407` | `b9b982c2f80d` | 58 | 49 | **Do not take: to be cut again.** |
-| 04 | `5167c788fa2c` | `a83d807f2251` | 71 | 68 | Sent |
+| 01 | `a2110591cc16` | `c78d6cf3c082` | 34 | 41 | Right in its last cut; one example changed since. **To be seen again.** |
+| 02 | `839554c7120c` | `7a959d576915` | 35 | 42 | Right in its last cut; one example changed since. **To be seen again.** |
+| 03 | `03a80a2246e0` | `e7025b5cb008` | 59 | 49 | TAKE WITH CHANGES; the changes are made. **To be seen again.** |
+| 04 | `9461bc9c4c7a` | `cad4d9b85174` | 71 | 68 | TAKE WITH CHANGES; the change is made. **To be seen again.** |
 
-198 examples, 200 questions. The start is the tree `6dfb800e415c`.
+199 examples, 200 questions. The start is the tree `6dfb800e415c`. Every cut before these is withdrawn.
 
-- The checker: 0 faults in all ten files. Ledger 0 after each cut.
+- The checker: 0 faults in all ten files, on the first lane's 01 and on its 01 to 10 (tree `bbfc6333b9b3`). Ledger 0 after each cut.
+- With the switch off the built site is the base's, byte for byte (746 files). First load 0 / 0 / 0.
 - Played on the sealed rig (`946e22f43098`, "proved") with the first lane's 02: every step of every example, at 1366 by 768 and 360 by 740, and again for each one changed since.
 - By script, then by reading: every problem against its working, every written answer against the answer checked, and no checked line uses a function whose rule is not written out.
-- Every question tried with 60 made-up assignments as well as 30 made-up students. One question has no safe example for 1 assignment in 60; today's example stays there.
+- Every question tried with 90 made-up assignments as well as 30 made-up students, and each example's equations compared with every question of the same student.
 - **The owner's answer ME1:** written examples wait for their audit, his own yes and a Spanish-speaking teacher's read. **No Spanish-speaking teacher has read the Spanish.**
-- **Being run on the last tree:** the whole suite and `tests/tools`, the build with the switch off against the base, and first load.
+- **Being run on the last tree:** the whole suite and `tests/tools`.
 
 ## For the first lane
 

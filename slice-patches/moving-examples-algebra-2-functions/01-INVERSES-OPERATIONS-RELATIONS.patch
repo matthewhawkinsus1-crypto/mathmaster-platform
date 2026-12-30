@@ -18,12 +18,12 @@ index 000000000..240158efa
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
 new file mode 100644
-index 000000000..baebee231
+index 000000000..fb06a1842
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"73ca631ac383eb19","at":"+1,233 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"be8767141e514c24","at":"+1,233 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json
 new file mode 100644
@@ -235,7 +235,7 @@ index 000000000..692f6a275
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
 new file mode 100644
-index 000000000..bdb967e3f
+index 000000000..ecf3225e7
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
 @@ -0,0 +1,233 @@
@@ -457,18 +457,18 @@ index 000000000..bdb967e3f
 +    {
 +      id: 'a-point-that-does-not-move',
 +      covers: ['h:q_practice-3_3_6'],
-+      problem: 'The line $g(x) = 4x + 9$ meets its inverse at $(-3, -3)$. Show what each one does at $-3$.',
-+      es: { problem: 'La recta $g(x) = 4x + 9$ se cruza con su inversa en $(-3, -3)$. Muestra qué hace cada una en $-3$.', answer: '$g(-3) = -3$ y $g^{-1}(-3) = -3$.' },
-+      start: 'y = 4x + 9',
++      problem: 'The line $g(x) = 2x + 7$ meets its inverse at $(-7, -7)$. Show what each one does at $-7$.',
++      es: { problem: 'La recta $g(x) = 2x + 7$ se cruza con su inversa en $(-7, -7)$. Muestra qué hace cada una en $-7$.', answer: '$g(-7) = -7$ y $g^{-1}(-7) = -7$.' },
++      start: 'y = 2x + 7',
 +      steps: [
-+        { line: { from: '4x + 9', doing: '4(-3) + 9', gives: '-3' }, keeps: 'value', with: { x: -3 }, ...w('Put $-3$ into g.', 'A point on the graph shows the input first, then the output.', 'Pon $-3$ en g.', 'Un punto de la gráfica muestra primero la entrada y luego la salida.') },
-+        { line: { from: '\\frac{x - 9}{4}', doing: '\\frac{-3 - 9}{4}', gives: '-3' }, keeps: 'value', with: { x: -3 }, ...w('Put $-3$ into the inverse: subtract 9, then divide by 4.', 'Turning the pair around leaves it the same.', 'Pon $-3$ en la inversa: resta 9 y luego divide entre 4.', 'Darle la vuelta al par lo deja igual.') },
-+        { plane: { points: [[-3, -3]], on: ['y = 4x + 9'], lines: ['y = 4x + 9', 'y = \\frac{x - 9}{4}'] }, ...w('Draw g and its inverse.', 'They cross at the one point that stays where it is.', 'Dibuja g y su inversa.', 'Se cruzan en el único punto que se queda donde está.') },
++        { line: { from: '2x + 7', doing: '2(-7) + 7', gives: '-7' }, keeps: 'value', with: { x: -7 }, ...w('Put $-7$ into g.', 'A point on the graph shows the input first, then the output.', 'Pon $-7$ en g.', 'Un punto de la gráfica muestra primero la entrada y luego la salida.') },
++        { line: { from: '\\frac{x - 7}{2}', doing: '\\frac{-7 - 7}{2}', gives: '-7' }, keeps: 'value', with: { x: -7 }, ...w('Put $-7$ into the inverse: subtract 7, then divide by 2.', 'Turning the pair around leaves it the same.', 'Pon $-7$ en la inversa: resta 7 y luego divide entre 2.', 'Darle la vuelta al par lo deja igual.') },
++        { plane: { points: [[-7, -7]], on: ['y = 2x + 7'], lines: ['y = 2x + 7', 'y = \\frac{x - 7}{2}'] }, ...w('Draw g and its inverse.', 'They cross at the one point that stays where it is.', 'Dibuja g y su inversa.', 'Se cruzan en el único punto que se queda donde está.') },
 +      ],
 +      proof: 'words',
-+      because: '4(-3) + 9 = -3, and the inverse (x - 9)/4 at -3 is -12/4 = -3',
-+      answer: 'both give -3',
-+      answerSays: '$g(-3) = -3$ and $g^{-1}(-3) = -3$.',
++      because: '2(-7) + 7 = -7, and the inverse (x - 7)/2 at -7 is -14/2 = -7',
++      answer: 'both give -7',
++      answerSays: '$g(-7) = -7$ and $g^{-1}(-7) = -7$.',
 +    },
 +  ],
 +};

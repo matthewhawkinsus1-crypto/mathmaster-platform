@@ -6,10 +6,10 @@
 
 | Patch | sha256 | Tree before | Tree after | Examples | Questions |
 | --- | --- | --- | --- | --- | --- |
-| `01-INVERSES-OPERATIONS-RELATIONS.patch` | `671c6bf3efb91a409f64914d4e604d7e0767711b3c7a596e79a0acc1f812d3cf` | `6dfb800e415c` | `c31f56916af9` | 34 | 41 |
-| `02-MATRICES-AND-TRANSFORMATIONS.patch` | `2b3e95feb405ba62e843d557d41b088c9a473a148ba3e5359ddc2b105dd4abdb` | `c31f56916af9` | `7bf3531fcd0d` | 35 | 42 |
-| `03-ABSOLUTE-VALUE-AND-REVIEW.patch` | `08bbccb1c4072b1231cf358cffb5094a76a8ed730fa7b995a3a12a8d28ff9613` | `7bf3531fcd0d` | `b9b982c2f80d` | 58 | 49 |
-| `04-THANKSGIVING-PACKET.patch` | `5167c788fa2c8617690ea178f6df24354fc4ca567f0ede36fdabf2d61c97549d` | `b9b982c2f80d` | `a83d807f2251` | 71 | 68 |
+| `01-INVERSES-OPERATIONS-RELATIONS.patch` | `a2110591cc16f1b3d29e4cfcf78cb140a8fe2b8f321a9bf1138762eb9da1bef7` | `6dfb800e415c` | `c78d6cf3c082` | 34 | 41 |
+| `02-MATRICES-AND-TRANSFORMATIONS.patch` | `839554c7120c7efc7562f86ebf141abf9160bda79de19737232f5f9814960cd0` | `c78d6cf3c082` | `7a959d576915` | 35 | 42 |
+| `03-ABSOLUTE-VALUE-AND-REVIEW.patch` | `03a80a2246e08016ff090c612f68c51812ac6d4b2d6805fcfd866619a4a0c9b3` | `7a959d576915` | `e7025b5cb008` | 59 | 49 |
+| `04-THANKSGIVING-PACKET.patch` | `9461bc9c4c7a4a071b35b3887eab7f8f50e1e3f54c294d948d740489db15604e` | `e7025b5cb008` | `cad4d9b85174` | 71 | 68 |
 
 **The auditor starts here** (problems only, no working):
 
@@ -20,6 +20,6 @@ for u in module1-l1-bridge dol2; do node scripts/check-moving-examples.mjs algeb
 for u in thanksgiving; do node scripts/check-moving-examples.mjs algebra2-honors/$u --problems; done   # 04
 ```
 
-**Withdrawn:** 01 `69d72a7b6502`, and 01 `c8405d944890` (one problem did not match its working; mended); 02 `8be37385dd39` (two of its examples mended).
+**Withdrawn:** 01 `69d72a7b6502`, `c8405d944890`, `671c6bf3efb9`; 02 `8be37385dd39`, `2b3e95feb405`; 03 `08bbccb1c407`; 04 `5167c788fa2c`.
 
 What ran, and what is left out: `docs/handoffs/lanes/moving-examples-algebra-2-functions.md`. Which examples, and how, stays in messages.

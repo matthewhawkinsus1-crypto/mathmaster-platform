@@ -1,15 +1,15 @@
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json
 new file mode 100644
-index 000000000..759d24d4d
+index 000000000..044cc736b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b7dfbb4b9bcff9a9","at":"+1,870 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"de61ea115cd562d0","at":"+1,870 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js
 new file mode 100644
-index 000000000..52ad434ee
+index 000000000..e68b6b109
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js
 @@ -0,0 +1,870 @@
@@ -822,8 +822,8 @@ index 000000000..52ad434ee
 +    },
 +    {
 +      id: 'match-one-coefficient', covers: ['h:tgp-sat-4'],
-+      problem: 'For all values of $x$, $(23x^{3} + 9x + 1) + (18x^{3} + 6x + 5) = kx^{3} + 15x + 6$. What is $k$?',
-+      es: { problem: 'Para todos los valores de $x$, $(23x^{3} + 9x + 1) + (18x^{3} + 6x + 5) = kx^{3} + 15x + 6$. ¿Cuánto vale $k$?', answer: '41' },
++      problem: 'For all values of $x$, $(23x^{3} + 9x + 1)$ $+\\; (18x^{3} + 6x + 5)$ $= kx^{3} + 15x + 6$. What is $k$?',
++      es: { problem: 'Para todos los valores de $x$, $(23x^{3} + 9x + 1)$ $+\\; (18x^{3} + 6x + 5)$ $= kx^{3} + 15x + 6$. ¿Cuánto vale $k$?', answer: '41' },
 +      start: '(23x^{3} + 9x + 1) + (18x^{3} + 6x + 5)',
 +      steps: [
 +        line(null, '(23 + 18)x^{3} + (9 + 6)x + (1 + 5)', '41x^{3} + 15x + 6', 'value', w('Add the like terms on the left.', 'Only the numbers in front change.', 'Suma los términos semejantes de la izquierda.', 'Solo cambian los números de delante.')),
@@ -834,12 +834,12 @@ index 000000000..52ad434ee
 +    },
 +    {
 +      id: 'match-one-coefficient-elsewhere', covers: ['h:tgp-sat-4'],
-+      problem: 'For all values of $x$, $(57x^{3} + 31x + 48) + (29x^{3} + 46x + 27) = kx^{3} + 77x + 75$. What is $k$?',
-+      es: { problem: 'Para todos los valores de $x$, $(57x^{3} + 31x + 48) + (29x^{3} + 46x + 27) = kx^{3} + 77x + 75$. ¿Cuánto vale $k$?', answer: '86' },
-+      start: '(57x^{3} + 31x + 48) + (29x^{3} + 46x + 27)',
++      problem: 'For all values of $x$, $(57x^{3} + 3x + 4)$ $+\\; (29x^{3} + 4x + 4)$ $= kx^{3} + 7x + 8$. What is $k$?',
++      es: { problem: 'Para todos los valores de $x$, $(57x^{3} + 3x + 4)$ $+\\; (29x^{3} + 4x + 4)$ $= kx^{3} + 7x + 8$. ¿Cuánto vale $k$?', answer: '86' },
++      start: '(57x^{3} + 3x + 4) + (29x^{3} + 4x + 4)',
 +      steps: [
-+        line(null, '(57 + 29)x^{3} + (31 + 46)x + (48 + 27)', '86x^{3} + 77x + 75', 'value', w('Add the like terms on the left.', 'Only the numbers in front change.', 'Suma los términos semejantes de la izquierda.', 'Solo cambian los números de delante.')),
-+        byEye(null, 'kx^{3} + 77x + 75', 'k = 86', 'the two sides are equal for every x, so the numbers in front of x cubed match', w('Match the $x^{3}$ terms on both sides.', 'The sides are equal for every x, so each power must match.', 'Compara los términos con $x^{3}$ de los dos lados.', 'Los lados son iguales para toda x, así que cada potencia debe coincidir.')),
++        line(null, '(57 + 29)x^{3} + (3 + 4)x + (4 + 4)', '86x^{3} + 7x + 8', 'value', w('Add the like terms on the left.', 'Only the numbers in front change.', 'Suma los términos semejantes de la izquierda.', 'Solo cambian los números de delante.')),
++        byEye(null, 'kx^{3} + 7x + 8', 'k = 86', 'the two sides are equal for every x, so the numbers in front of x cubed match', w('Match the $x^{3}$ terms on both sides.', 'The sides are equal for every x, so each power must match.', 'Compara los términos con $x^{3}$ de los dos lados.', 'Los lados son iguales para toda x, así que cada potencia debe coincidir.')),
 +      ],
 +      proof: 'words', because: '57 + 29 = 86',
 +      answer: '86', answerSays: '86',
