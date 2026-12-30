@@ -2,7 +2,7 @@
 
 **What reaches students:** nothing from PR-10 to PR-12, because every new question is switched off. The hints reach students only when the question bank is next published. That publish is the owner's yes.
 
-**The owner's yes to merge:** PR-10 to PR-12, Q717, once audited and clean. The hints: not asked yet.
+**The owner's yes to merge:** PR-10 to PR-12, Q717, once audited and clean. The hints: Q820, after the Q717 set.
 
 **Base:** `694dccb80` on `claude/lane-after-release-set`. It holds main `23f5bdcca7`, with the question mends, and row 36.
 
