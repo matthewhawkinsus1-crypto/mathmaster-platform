@@ -15,7 +15,7 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D7 | `58072d77b664…` | `40b408c9603f` |
 | D8 | `e2aec1a8308f…` | `365f7d9d1c18` |
 
-Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,746 pass, 0 fail. **R5 changes one file of the six:** `graphFeatureRushGame.mjs`, which D7 changes too, in other lines (R5 gives the test's callers their district). It changes nothing in `src/` and none of the made-up school's files. **Not run on this main:** the whole suite, any browser test, D7 beside R5's change among them.
+Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,746 pass, 0 fail. **R5 changes one file of the six:** `graphFeatureRushGame.mjs`, which D7 changes too, in other lines (R5 gives the test's callers their district). It changes nothing in `src/` and none of the made-up school's files. **D7 beside R5's change, run at the lanes lead's order,** 03:43 to 03:57: the whole `pass3-graph-feature-rush` job, shared sealed rig `308fa23a5`, seal and page block proved, once each. Bare main: exit 0, 7 of 7 parts, no findings, 404 s. The six: exit 0, 7 of 7, no findings, 396 s. No page asked for an outside address; the same 11 background calls refused and logged on both sides. **Not run on this main:** the whole suite, any other browser test.
 
 **The base before (30 December, 02:54): main `98d633ee78cdef3d39b8515d76c349c177ccf8e8`** (tree `7df50e3edc6e`, #1033). Row 35, D3 to D8, applies unchanged, no new cut; every sha256 below stands. **End tree of the six: `ec72c773b2bb49ccac74dcafafd79c9e6b5dfbb7`.**
 
