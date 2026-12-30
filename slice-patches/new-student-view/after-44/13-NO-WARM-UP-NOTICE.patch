@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..5af42f8b7f4c91e9a94542d0b180e3a39441861e
+index 0000000000000000000000000000000000000000..872c88e4c6d2a253ab9cbe6fdc56fcb697386f99
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
 @@ -0,0 +1,9 @@
@@ -10,20 +10,63 @@ index 0000000000000000000000000000000000000000..5af42f8b7f4c91e9a94542d0b180e3a3
 +
 +While a Warm-Up is open, a notice came over the top of the page every two minutes. On a phone it hid the page's heading for some seconds. The new view's top bar already names the open Warm-Up, with its time and the way there, so the notice does not come.
 +
-+**It still comes where that bar is not drawn:** in a question of another lesson, on a phone, in a short window or in full screen, within half a minute. It goes when the student is back under the bar. The exit ticket's notice is as it was.
++**It still comes where that bar is not drawn:** in a question of another lesson on a phone, in a short window or in full screen, and when the bar's code could not be fetched. It comes at once as the bar goes, and goes as the bar comes back. The exit ticket's notice is as it was.
 +
 +**Held by:** `tests/platform/studentFrameSlot.test.mjs` and the `told` scene of `tests/browser/newStudentViewFrame.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/src/app/shell/useSchoolClock.js.json b/docs/plans/switch-ledger/src/app/shell/useSchoolClock.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d670b0555dbe6d7c7be6170ad0f88030572aec55
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/shell/useSchoolClock.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"8730c9d2919d133f","at":"+16,3","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
++{"key":"91f378a9ac7cbabd","at":"+11","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 44c0cf5ad51b565946ef92d8880280f6156c2363..64c3c12afe3114fa583ac826dfe55ed891faee45 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -12,6 +12,7 @@
+ {"key":"590554253a1e87a2","at":"+87,7","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"5a8e4e5b701b72ad","at":"+44,9","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"658a8261385adb1d","at":"+74","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"6d164a6a1c3216da","at":"+212","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"74825806508e006e","at":"+228,0","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"7d59f9670653a940","at":"+60,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -24,6 +25,7 @@
+ {"key":"a907267bd2979257","at":"+93,17","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"aa4f0936eebe9b2a","at":"+229,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"aadccb7d0f7afb1f","at":"+131,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"b2fd2889b7007f74","at":"+64","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"ba8f3a8d9c2b5c24","at":"+10,18","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"bfeb1d3ead90067c","at":"+263,5","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"c24e5742cb8a455b","at":"+246","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -31,6 +33,7 @@
+ {"key":"c71c587aaa93b977","at":"+210,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"d415856928636ff9","at":"+139,8","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"d65f9b105cf71e46","at":"+226,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"e0409c474b80810c","at":"+203","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"e551e8468dcb7377","at":"+235","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"e67cd2e0422952a9","at":"+239","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ed7c36aa9659c5f4","at":"+220","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
-index aeca6ca8be1d3336b64df70dc1c0a34be2f72456..3bbe7701e24b03de6901e6627c3c3a9d5e8a276a 100644
+index aeca6ca8be1d3336b64df70dc1c0a34be2f72456..be7e038ffb8f13f940c64eaa5ae3eb77cd4b463e 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
-@@ -4,5 +4,6 @@
+@@ -1,8 +1,11 @@
+ [
+ {"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"1d28db6f5ee2abb4","at":"+85,10","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"4bbc2458da577de8","at":"+103,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"b74a3e8b7e214620","at":"+59","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
  {"key":"dacf8be8f21c8b90","at":"+42","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 -{"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"}
 +{"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"},
-+{"key":"ef3306bfe2449326","at":"+72,10","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."}
++{"key":"e5b55830a8c63fcf","at":"+45,13","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
 index aee889ba0772df09b90199a00ae57172ee5de4c3..5498f50f3ae891f583272b480583a6beb65e2a49 100644
@@ -43,22 +86,93 @@ index aee889ba0772df09b90199a00ae57172ee5de4c3..5498f50f3ae891f583272b480583a6be
  {"key":"fd5298a381e3fd47","at":"+79","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"fd5298a381e3fd47#2","at":"+163","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"}
  ]
+diff --git a/src/app/shell/useSchoolClock.js b/src/app/shell/useSchoolClock.js
+index d3368c7496417d2f1cd7654535dc6cbeb0be64f7..42de0f4ebfb05c0b7fad3a1480c90f68feacf473 100644
+--- a/src/app/shell/useSchoolClock.js
++++ b/src/app/shell/useSchoolClock.js
+@@ -8,11 +8,14 @@
+  */
+ import { useEffect } from 'react';
+ import { assignmentIsForStudent, getClassPackUpState, getDOLState, getWarmupState } from '../../assignmentLifecycle';
++import { onStudentTopBar } from '../student/next/studentFrameSlot.js';
+ 
+ export function useSchoolClock({ user, assignments, now, setNow, classSchedule }) {
+   useEffect(() => {
+     const clock = window.setInterval(() => setNow(Date.now()), 30000);
+-    return () => window.clearInterval(clock);
++    // The new student view: when its top bar comes or goes, what is said in its place is asked again at once.
++    const stop = globalThis.__NEW_STUDENT_VIEW__ ? onStudentTopBar(() => setNow(Date.now())) : null;
++    return () => { window.clearInterval(clock); if (globalThis.__NEW_STUDENT_VIEW__) stop(); };
+   }, []);
+ 
+   // The general dashboard clock can stay inexpensive at 30 seconds, while
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index f9db9391c989930942734d623aa70f583955226a..4581c9d6a10e005d3ee35512688e1926ed545efd 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -61,6 +61,7 @@ import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentU
+ import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
+ import { useQuestionFrame } from './questionFrameStore.js';
+ import { useTellFrameAccount } from './studentFrameAccount.js';
++import { tellStudentTopBar } from './studentFrameSlot.js';
+ import '../../../components/student/next/studentNext.css';
+ 
+ /** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
+@@ -199,6 +200,7 @@ export default function StudentFrameChrome({ frame = null }) {
+       publish: () => {
+         const height = top.offsetHeight;
+         const line = packUpNow?.offsetHeight || 0;
++        tellStudentTopBar(height > 0);
+         write(STUDENT_TOP_HEIGHT, `${height}px`);
+         write(STUDENT_STACK_HEIGHT, `${height + line}px`);
+       },
+@@ -207,6 +209,7 @@ export default function StudentFrameChrome({ frame = null }) {
+     return () => {
+       stop();
+       delete root.dataset.studentFrame;
++      tellStudentTopBar(false);
+       write(STUDENT_TOP_HEIGHT, null);
+       write(STUDENT_STACK_HEIGHT, null);
+     };
 diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
-index b1e239df712b0159749146f2df811faf5061d813..109b32cd4ad41ab6bf3f1c0fc57ffa73524cfcec 100644
+index b1e239df712b0159749146f2df811faf5061d813..dcc182293278243836391ad9a0df70a08001804d 100644
 --- a/src/app/student/next/studentFrameSlot.js
 +++ b/src/app/student/next/studentFrameSlot.js
-@@ -69,6 +69,16 @@ export function studentViewMayBeNext() {
+@@ -42,8 +42,21 @@ import { isChunkLoadError } from '../../../platform/runtime/chunkLoadRecovery.js
+ import { saveNewStudentView, startingNewStudentView, studentViewMayOpen } from '../../../platform/student/nextView/studentViewPreference.js';
+ 
+ let arrived = null;
++let lost = false;
++let topBarShown = null;
++const TOP_BAR = 'mm:student-top-bar';
++/** The top bar came or went (StudentFrameChrome.js), or its code could not be fetched: whoever speaks in its place asks again. */
++export function tellStudentTopBar(shown) {
++  if (shown === topBarShown) return;
++  topBarShown = shown;
++  window.dispatchEvent?.(new Event(TOP_BAR));
++}
++export function onStudentTopBar(ask) {
++  window.addEventListener(TOP_BAR, ask);
++  return () => window.removeEventListener(TOP_BAR, ask);
++}
+ /** Fetch the chrome's code. Asked for as soon as App's own file runs (withNextHome), so it is here for the first draw. */
+-export const loadStudentFrame = globalThis.__NEW_STUDENT_VIEW__ ? () => import('./StudentFrameChrome.js').then((module) => { arrived = module; return module; }) : null;
++export const loadStudentFrame = globalThis.__NEW_STUDENT_VIEW__ ? () => import('./StudentFrameChrome.js').then((module) => { arrived = module; return module; }, (error) => { lost = true; tellStudentTopBar(false); throw error; }) : null;
+ /** Whether the chrome can be drawn at once, with no moment of today's screen first. */
+ export function studentFrameIsHere() {
+   return Boolean(arrived);
+@@ -69,6 +82,16 @@ export function studentViewMayBeNext() {
    return studentViewMayOpen();
  }
  
 +/**
 + * Whether the new view's top bar is what tells this student of an open Warm-Up: it is on the screen, or its code is still
-+ * on its way. Not in a question on a phone, in a short window or in full screen, nor in a secure Test: no bar there.
++ * on its way, not lost. Not in a question on a phone, in a short window or in full screen, nor in a secure Test: no bar there.
 + */
 +export function studentFrameSaysWarmup(studentId) {
 +  if (!studentViewOptedIn(studentId)) return false;
 +  const bar = document.querySelector('.sv-top');
-+  return bar ? bar.getClientRects().length > 0 : !studentFrameIsHere();
++  return bar ? bar.getClientRects().length > 0 : !studentFrameIsHere() && !lost;
 +}
 +
  export class StudentFrameBoundary extends Component {
@@ -89,7 +203,7 @@ index 8f7e0bd19e3a81a80f506ae4ccc391d6d63c95f8..c9b21532a2a3cc65429bbf436093867e
        if (lastReminderAt && now - lastReminderAt < 120000) return;
  
 diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
-index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..4c49faa80a9ea7361b661584ead931e64df4bb8e 100644
+index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..1304dc5e102d9c1ded2318851baad0bc0cda5331 100644
 --- a/tests/browser/newStudentViewFrame.mjs
 +++ b/tests/browser/newStudentViewFrame.mjs
 @@ -358,6 +358,33 @@ const row = page.locator('[data-next-row]').first();
@@ -111,8 +225,8 @@ index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..4c49faa80a9ea7361b661584ead931e6
 +      if (name === 'phone') {
 +        await page.goto(page.url().replace(/^(https?:\/\/[^/]+)[^?]*\?.*$/, `$1/assignments/a-today-2/classwork/1?${new URLSearchParams({ as: 'student', studentId: PLAIN, studentView: 'new', ...WARM_UP_OPEN, twoToday: '1' })}`), { timeout: 180000 });
 +        await page.waitForSelector('html[data-question-layout="phone"]', { timeout: 60000 });
-+        // The school clock asks twice a minute.
-+        await notices(page).waitFor({ timeout: 40000 }).catch(() => {});
++        // At once, not at the school clock's next half minute.
++        await notices(page).waitFor({ timeout: 5000 }).catch(() => {});
 +        check(await notices(page).count() === 1 && await shown(page, '.sv-top') === 0, 'told phone: in another lesson\'s question, with no top bar, the notice comes');
 +        await page.locator('.mathmaster-unified-nav-back:visible').first().click();
 +        await page.waitForSelector('html:not([data-question-layout]) .sv-top', { timeout: 60000 });
@@ -127,7 +241,7 @@ index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..4c49faa80a9ea7361b661584ead931e6
    once: async () => {
      const { context, page } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...PHONE, viewport: { width: 390, height: 844 } });
 diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs
-index 30c61291f9de8c82c14847e17b188b4427424528..340ba9310f94368f75745430388548b255697024 100644
+index 30c61291f9de8c82c14847e17b188b4427424528..049363f02f1fd16eb41a754b2490375bf653168d 100644
 --- a/tests/platform/studentFrameSlot.test.mjs
 +++ b/tests/platform/studentFrameSlot.test.mjs
 @@ -92,7 +92,7 @@ const openSlot = async () => {
@@ -139,7 +253,7 @@ index 30c61291f9de8c82c14847e17b188b4427424528..340ba9310f94368f75745430388548b2
      state: () => ({
        field: container.querySelector('input'),
        value: container.querySelector('input')?.value,
-@@ -177,3 +177,22 @@ test('the chrome throws while drawing: today\'s screen is untouched and the devi
+@@ -177,3 +177,38 @@ test('the chrome throws while drawing: today\'s screen is untouched and the devi
      await page.close();
    }
  });
@@ -157,6 +271,22 @@ index 30c61291f9de8c82c14847e17b188b4427424528..340ba9310f94368f75745430388548b2
 +      assert.equal(studentFrameSaysWarmup('910004'), true, 'drawn');
 +      bar = { getClientRects: () => [] };
 +      assert.equal(studentFrameSaysWarmup('910004'), false, 'hidden: a phone\'s question, a short window, full screen');
++      bar = null;
++      // The small DOM here has a window that hears nothing.
++      const events = new EventTarget();
++      for (const name of ['addEventListener', 'removeEventListener', 'dispatchEvent']) window[name] = events[name].bind(events);
++      let asked = 0;
++      const stop = page.slot.onStudentTopBar(() => { asked += 1; });
++      await assert.rejects(page.slot.loadStudentFrame(), 'node cannot load the chrome\'s file');
++      assert.equal(studentFrameSaysWarmup('910004'), false, 'the bar\'s code is lost, not on its way');
++      assert.equal(asked, 1, 'and the reminders are asked again at once');
++      page.slot.tellStudentTopBar(false);
++      assert.equal(asked, 1, 'only when it changes');
++      page.slot.tellStudentTopBar(true);
++      assert.equal(asked, 2);
++      stop();
++      page.slot.tellStudentTopBar(false);
++      assert.equal(asked, 2);
 +      bar = { getClientRects: () => [{}] };
 +      assert.equal(studentFrameSaysWarmup('910002'), false, 'a student in today\'s view');
 +    } finally { document.querySelector = ask; }

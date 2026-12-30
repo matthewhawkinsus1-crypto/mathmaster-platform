@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/new-view-one-full-screen-button.md b/docs/plans/switch-ledger/notes/new-view-one-full-screen-button.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..a847532dd9914d91ac83e1801cb45e73ca0d710e
+index 0000000000000000000000000000000000000000..1281644d444836b0b20461ce3457d9b8dcefd086
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/new-view-one-full-screen-button.md
 @@ -0,0 +1,9 @@
@@ -12,7 +12,7 @@ index 0000000000000000000000000000000000000000..a847532dd9914d91ac83e1801cb45e73
 +
 +The corner's button does all the strip's did: where a browser refuses full screen, the question still gets the whole window. Pressed from the keyboard, focus goes to "Exit full screen", and back to the corner on the way out.
 +
-+**Held by:** `tests/browser/newStudentViewQuestion.mjs`, which CI runs. **Changed there:** the presses that named the strip's button now name the one on the screen, and "focus stays on the full screen button" is now two checks, one for each way.
++**Held by:** `tests/browser/newStudentViewQuestion.mjs`, which CI runs. **Changed there:** the presses that named the strip's button now name the one on the screen, and "focus stays on the full screen button" is now two checks, one for each way. `tests/platform/logOutCheckWaitsForFullScreen.test.mjs` spells out one of those presses and follows it.
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 index 0d9ae343a64d3b3bf4dcb2a919fb4c0189a6958a..44c0cf5ad51b565946ef92d8880280f6156c2363 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
@@ -202,3 +202,16 @@ index 14302b1a8dc89a97bc9cfe01f2412c3baa40aece..ef7681a786732befce0d4c969b471fba
        await page.locator('html[data-question-full]').waitFor({ state: 'attached', timeout: 10_000 });
        const seen = await page.evaluate(() => {
          const way = () => [...document.querySelectorAll('[data-question-full-screen="on"]')].find((entry) => entry.checkVisibility()).getBoundingClientRect();
+diff --git a/tests/platform/logOutCheckWaitsForFullScreen.test.mjs b/tests/platform/logOutCheckWaitsForFullScreen.test.mjs
+index 1ce85d109cc3cc875e21638f29af36949fe8e656..8db3f56aa2871cbd065e8b2e3255b04add42456f 100644
+--- a/tests/platform/logOutCheckWaitsForFullScreen.test.mjs
++++ b/tests/platform/logOutCheckWaitsForFullScreen.test.mjs
+@@ -26,7 +26,7 @@ test('logging out from a question is read once the question, full screen and its
+ test('a page that is not in full screen never passes for one that is', () => {
+   const driver = executableSource(readFileSync('tests/browser/newStudentViewQuestion.mjs', 'utf8'));
+   const enter = region(driver, 'const toFullScreen = async (page, label) => {', '\n};', 'the way into full screen');
+-  assert.ok(enter.includes("await press(page, /Full screen$/, 'Enter', { key: 'Shift+Tab' });"), 'reached backwards');
++  assert.ok(enter.includes("await press(page, FULL_SCREEN, 'Enter', { key: 'Shift+Tab' });"), 'reached backwards');
+   assert.ok(enter.includes('check(await page.evaluate(() => Boolean(document.fullscreenElement)), label);'), 'and held');
+   const asks = region(driver, 'prepare: installDeviceStorageFault', "with work not sent, Log Out asks first, in the window`", 'the case that asks first');
+   const full = asks.indexOf('if (full) await toFullScreen(page, `frame: on ${name}, with work not sent, the page is in full screen before it is typed`);');
