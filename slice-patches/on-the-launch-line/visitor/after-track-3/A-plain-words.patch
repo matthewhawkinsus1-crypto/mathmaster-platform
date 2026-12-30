@@ -18,7 +18,7 @@ index 3a14a8157..1441c5c6e 100644
 +is not touched: the live school does not offer it
 +(`src/platform/runtime/liveProject.js`).
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 54b2dc733..724d60ac2 100644
+index 3c6086ab3..b24262e60 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -1,7 +1,6 @@
@@ -28,15 +28,15 @@ index 54b2dc733..724d60ac2 100644
 -{"key":"1040d1f709b38b91","at":"+342","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the Texas standards page names the state test and the labels, not STAAR"},
  {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
- {"key":"2ec9976399f8d41e","at":"+404,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
-@@ -23,6 +22,7 @@
- {"key":"7ac06c12d3a5563b","at":"+22","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
- {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
- {"key":"99296abf43def6c8","at":"+417","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
-+{"key":"994de3e70d5fa51d","at":"+365","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Mastery's first line in plain words, in the new view only; the classic line is as it was"},
- {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
- {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
- {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"2ec9976399f8d41e","at":"+415,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+@@ -40,6 +39,7 @@
+ {"key":"d989099e5fe64213","at":"+386","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"e576073e163a8f83","at":"+372","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Mastery's first line in plain words, in the new view only; the classic line is as it was. Joined with Q353 (the owner's yes, 24 December 2026): the Texas standards page names the state test and the labels, not STAAR"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"f6a2e681bc5e2082","at":"+28,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json b/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json
 new file mode 100644
 index 000000000..5776a3fda
@@ -71,24 +71,34 @@ index 000000000..9d600c8fc
 +{"key":"100697ace5744b03","at":"+10","box":"a","what":"NEEDS THE OWNER'S YES (Q739). What Honors means in plain words, in the new view only; the classic line is as it was"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-index 7a7a1d050..40b52ec1a 100644
+index 2f0dce65a..269f1770d 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-@@ -1,10 +1,13 @@
+@@ -1,7 +1,6 @@
  [
--{"key":"09742774eba75a11","at":"+158","box":"a","what":"Parent Contacts says what a teacher needs to know, words for the owner's yes (notes/parent-contacts-words.md)"},
-+{"key":"0090506ea7ee188b","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
++{"key":"0090506ea7ee188b","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"0386965a2e00f92e","at":"+29,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed; a contact is saved with its own words only"},
+-{"key":"09742774eba75a11","at":"+230","box":"a","what":"Parent Contacts says what a teacher needs to know, words for the owner's yes (notes/parent-contacts-words.md)"},
+-{"key":"0f6b550d1ba991f0","at":"+38,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
-+{"key":"254810a022b79ed9","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"1bcd196ce290b228","at":"+90,13","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
+ {"key":"339f2496b9da769f","at":"+49,14","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
+@@ -11,12 +10,15 @@
  {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"8110e0a5993701f4","at":"+161,5","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
+ {"key":"85095533c44d8dc2","at":"+123,22","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"9501d728e3bdc701","at":"+38,7","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"9c6d192d0f0c8d80","at":"+9,2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
  {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b1ad6f21ed26423f","at":"+2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
  {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
  {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"d8260c185d7b29b4","at":"+153,6","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
 +{"key":"e386619d1b042ebe","at":"+146","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
 +{"key":"e386619d1b042ebe#2","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
  {"key":"e6df69f9bb762020","at":"+139","box":"a","what":"Q503, new teacher view only (classic is unchanged): Contact's buttons do not repeat the Failure notices tab; notes/new-view-names-and-buttons.md"},
+ {"key":"eb309b7d22d80a63","at":"+243,9","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 index 7fcaad160..3824b94ae 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
@@ -122,10 +132,10 @@ index 9d3df6f4a..ea60976e8 100644
  {"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 285730731..98bf0b0cf 100644
+index 0807b3288..ba7d393c8 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -362,7 +362,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -373,7 +373,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
          <div>
            <h2 style={{ margin: 0 }}><span className="mm-classic-only">Texas Math TEKS & </span>Mastery</h2>
            <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
@@ -197,20 +207,20 @@ index 49d3db70d..d368c9727 100644
          </div>
          <button type="button" onClick={onSave} disabled={saving} style={{ padding: '9px 14px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 900, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : 'Save Course Settings'}</button>
 diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
-index 2a461dc6d..05038b19c 100644
+index b6ba85a02..139d32c98 100644
 --- a/src/components/teacher/ParentContactCenter.jsx
 +++ b/src/components/teacher/ParentContactCenter.jsx
-@@ -28,6 +28,9 @@ const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', bord
+@@ -35,6 +35,9 @@ const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', bord
  const field = { display: 'block', marginBottom: 12, fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' };
  const box = { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontFamily: 'inherit', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 400 };
  
 +// In the new teacher view this is a part of Families, under that page's own title; the classic view keeps the screen's name.
-+const centerTitle = () => (typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Contacts and messages' : 'Parent Contact Center');
++const centerTitle = () => (typeof document !== 'undefined' && document.documentElement?.dataset?.teacherView === 'new' ? 'Contacts and messages' : 'Parent Contact Center');
 +
- export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, teamsNoticeApi = null, familyOutreachApi = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
-   const [view, setView] = useState('contacts');
-   const [studentId, setStudentId] = useState('');
-@@ -140,7 +143,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+ // What was written, for the teacher to read or copy, set out as the history does.
+ const Written = ({ entry }) => <div style={{ margin: '8px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)', color: 'var(--mm-text)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate}</div>}</div>;
+ 
+@@ -212,7 +215,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
    </div>;
    if (view === 'message') {
      return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
@@ -219,7 +229,7 @@ index 2a461dc6d..05038b19c 100644
        {viewTabs}
        {/* Keyed by the student it was opened for, so a new "Message this family" starts fresh. */}
        <Suspense fallback={<p>Loading…</p>}><FamilyMessageCreator key={sourceAction?.intent === 'message' ? String(sourceAction.studentId) : 'pick'} classes={classes} students={students} api={familyOutreachApi} initialStudentIds={sourceAction?.intent === 'message' ? [String(sourceAction.studentId)] : null} /></Suspense>
-@@ -148,14 +151,14 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -220,14 +223,14 @@ export default function ParentContactCenter({ students = [], classes = [], assig
    }
    if (view === 'failureNotices' && districtScreenOn('teacher.parentContacts.failureNotices')) {
      return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
@@ -288,10 +298,10 @@ index f0aec4794..7564402dd 100644
          <h2 style={{fontSize:'calc(15 * var(--mm-px))',margin:'4px 6px 10px'}}>Tools</h2>
          <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setPicked(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 8e87ef496..818b16089 100644
+index 98d4c736f..960293c91 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -866,6 +866,28 @@ const JOURNEYS = [
+@@ -892,6 +892,28 @@ const JOURNEYS = [
      await page.waitForTimeout(1500);
      if (await page.getByRole('button', { name: /In TEAMS by the sync/ }).count()) throw new Error('the classic list has the new view\'s group');
    }, AT_SCALE],

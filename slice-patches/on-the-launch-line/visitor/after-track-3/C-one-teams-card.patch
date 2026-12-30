@@ -120,7 +120,7 @@ index fa5ddbaa3..0792a7df9 100644
      );
    }
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 818b16089..332cad4ad 100644
+index 960293c91..f48c4cf7a 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 @@ -126,17 +126,18 @@ const JOURNEYS = [
@@ -146,7 +146,7 @@ index 818b16089..332cad4ad 100644
      await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
      await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
    }],
-@@ -888,6 +889,32 @@ const JOURNEYS = [
+@@ -914,6 +915,32 @@ const JOURNEYS = [
      await main.getByText('A preview bench for the interactive tools.').waitFor({ timeout: WAIT });
      await main.getByRole('heading', { name: 'Math Tools Preview Bench' }).waitFor({ timeout: WAIT });
    }],

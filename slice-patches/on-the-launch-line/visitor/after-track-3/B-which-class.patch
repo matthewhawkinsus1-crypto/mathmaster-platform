@@ -33,12 +33,12 @@ index 16d4fb9eb..6454e9a61 100644
  {"key":"c9c3533a2e1328e6","at":"+49","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
  {"key":"da3e0c83e3909160","at":"+86","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
-index 0eeb43915..515c0203e 100644
+index f2a9d2f4d..dc547d579 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
-@@ -1,5 +1,6 @@
- [
+@@ -3,5 +3,6 @@
  {"key":"3bf7aa316e0c9c60","at":"+42","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
+ {"key":"62c727d54d114bdc","at":"+219","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
  {"key":"788a12b92ee9061d","at":"+189","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
 -{"key":"d0ad5d80338acc2b","at":"+185,0","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"}
 +{"key":"d0ad5d80338acc2b","at":"+185,0","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
@@ -117,7 +117,7 @@ index f104a4d9d..01e802091 100644
      );
    }
 diff --git a/src/components/teacher/next/PointsAndPasses.jsx b/src/components/teacher/next/PointsAndPasses.jsx
-index ef9774578..8b9d528aa 100644
+index 4b7b62171..3eeb3534e 100644
 --- a/src/components/teacher/next/PointsAndPasses.jsx
 +++ b/src/components/teacher/next/PointsAndPasses.jsx
 @@ -186,7 +186,7 @@ export default function PointsAndPasses({

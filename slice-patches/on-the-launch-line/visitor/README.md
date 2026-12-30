@@ -18,9 +18,9 @@ The list has grown since. They apply unchanged on its two newer ends too:
 | 33b, tree `b679f27f6333` | `2164e37d7b64` | `a284edc5add2` | `055e2d1e1508` | `53587a6fc234` |
 | 45, tree `d1714262a568` | `4cc227956338` | `8a3b7a595bce` | `e3a06146d1c0` | `139a376b07cd` |
 
-On both, the switch ledger's exit code is 0 over the whole set. After 33b, 874 near platform tests pass and the first load is the same bytes. The browser jobs below ran on `95df371a2c59`: the end tree `2832e176e06f` but for four lines of one test file.
+On both, the switch ledger's exit code is 0 over the whole set. After 33b, 874 near platform tests pass and the first load is the same bytes. The browser jobs below ran on `95df371a2c59`: the end tree `2832e176e06f` but for a few lines of one test file, `teamsNotLinkedCard.test.mjs`.
 
-If track 3 of the polish lane lands first, take A, B and C from `after-track-3/` instead. Trees there, on track 3 whole (`df1de8b5c630`): `eca73c816442`, `88883521f937`, `caf0effe595c`. D meets nothing in track 3, so there is one cut of it. Their ledger records were measured on track 3's own base, so measure again on the line.
+**If track 3 lands first, take all four from `after-track-3/` instead.** Cut on track 3's full end on the launch line at `82562bd0f8bb`, first step (tree `aa114ec44e07`). Trees: A `842beb8f62d8`, B `dfb599f7c97b`, C `62f47c6a5d23`, D `8af887a11191`. If either track 3 or this set changes, these are cut again.
 
 ## What each does
 
@@ -28,7 +28,7 @@ If track 3 of the polish lane lands first, take A, B and C from `after-track-3/`
 
 **B. No class chosen.** Attendance, Class grid and Points & passes say what the page is for, ask "Which class?" and show the class buttons.
 
-**C. TEAMS before a class is linked.** On Differences, Routes & make-ups, Outlook and TEAMS gradebook, the classes with no TEAMS section are one card with a button to the Sync tab. Sync still shows every class, because the box for the section is there. A class whose state could not be read keeps its own card. In `after-track-3/`, track 3's browser journey `unlinked` asks the same of the one card that it asked of each class's card.
+**C. TEAMS before a class is linked.** On Differences, Routes & make-ups, Outlook and TEAMS gradebook, the classes with no TEAMS section are one card with a button to the Sync tab. Sync still shows every class, because the box for the section is there. A class whose state could not be read keeps its own card. Track 3 has the same idea, a button on each class's card; this makes it one. In `after-track-3/`, track 3's browser journey `unlinked` asks the same of the one card that it asked of each class's card.
 
 **D. Administration's look.** A light bar, this view's tabs, and text that starts at the left. No button does anything new.
 
@@ -49,7 +49,10 @@ If track 3 of the polish lane lands first, take A, B and C from `after-track-3/`
 | First load, sign-in, bytes as written / as downloaded | 432,161 / 132,934 before and after |
 | First load, student Home | 1,998,172 / 622,200 before and after |
 | First load, teacher Home | 2,374,618 / 747,937 before and after |
-| On track 3: A to C, 964 platform tests, 5 browser journeys at two sizes in light and dark | passed |
+| After track 3: ledger from `9c9f13f81` after each patch, and lint | exit code 0 |
+| After track 3: near platform tests | 945 passed, 0 failed |
+| After track 3: every journey in `newTeacherViewParityJourneys.mjs`, two sizes, light and dark | 148 passed. One line of A changed after that run; `visitor` and `names`, which read it, were run again and passed |
+| After track 3: first load | the same bytes before and after |
 | CI jobs on the end tree: `teacher-new-view` 3 steps, `polish-screens` 28, `polish-screens-2` 31, `teacher` 11 | 0 failed |
 
 Not run: the full test suite, and any emulator run. Nothing here changes `functions` or the rules.
