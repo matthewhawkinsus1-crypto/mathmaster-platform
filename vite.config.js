@@ -8,6 +8,7 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
 import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+import { NOTES_FIXED_EXAMPLE } from './functions/shared/learningDesignSwitches.mjs'
 import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
@@ -108,6 +109,7 @@ export default defineConfig(() => {
       'globalThis.__OWN_CLASS_CHOICES__': JSON.stringify(OWN_CLASS_CHOICES),
       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
+      'globalThis.__NOTES_FIXED_EXAMPLE__': JSON.stringify(NOTES_FIXED_EXAMPLE),
       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
       // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.

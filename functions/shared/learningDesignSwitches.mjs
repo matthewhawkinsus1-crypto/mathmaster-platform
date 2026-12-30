@@ -52,6 +52,17 @@ export const MOVING_EXPLANATIONS = false;
 export const CLASSWORK_NOTES = false;
 
 /*
+ * NOTES_FIXED_EXAMPLE: a note card's example is drawn clear of every version of
+ * every question in the lesson, so a question whose numbers are each student's
+ * own can have one too (src/platform/supports/workedExample/fixedExample.js,
+ * docs/plans/2026-12-30-same-numbers-for-watch-it.md). OFF as shipped, and
+ * nothing asks it yet: the line that does belongs to the note cards. Only the
+ * browser reads it; vite.config.js defines globalThis.__NOTES_FIXED_EXAMPLE__.
+ * tests/platform/fixedExample.test.mjs holds what is drawn, and the switch.
+ */
+export const NOTES_FIXED_EXAMPLE = false;
+
+/*
  * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
  * question whose results the teacher still holds waits for the release, then
  * counts (functions/lib/heldResults.js; the owner's Q482, 2026-12-24). OFF as
