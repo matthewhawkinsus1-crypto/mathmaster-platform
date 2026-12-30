@@ -11,6 +11,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { PHONE_BAR_PLACES, TEACHER_PLACES, classToOpenOn, landingTabFor, landingViewFor, placeForTab, rememberTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import { openPhoneLayout } from '../../../platform/teacher/phone/phoneLayouts.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -18,6 +19,8 @@ export default function TeacherRail({ activeTab, activeView = null, onSelectTab,
   const current = placeForTab(activeTab);
   // Whichever way the screen was reached (a tab, Find, a link), its place opens on it next time.
   rememberTab(activeTab, activeView);
+  // A phone's own layout for this page (TEACHER_PHONE_LAYOUT, off as shipped: this line is in no build).
+  if (globalThis.__TEACHER_PHONE_LAYOUT__) openPhoneLayout(activeTab);
   const moreRef = useRef(null);
   const open = (placeId) => {
     if (moreRef.current) moreRef.current.open = false;

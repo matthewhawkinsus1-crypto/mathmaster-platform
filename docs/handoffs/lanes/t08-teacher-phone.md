@@ -55,7 +55,7 @@ Picture: `t08-teacher-phone/three-worst-today-and-proposed.jpg` (today, then dra
 | The same, W9, W11, W12 | the message after "Assign to class"; Mastery's part and the math tool brought on screen | not redone here |
 | Row 167 | the usual view's Action Center as cards on a phone (`c74ca7383ddc`, the owner's yes, Q347, held); the bell schedule | not redone here |
 | Teacher view lane, P5 and T1 | the bottom bar, 32 px controls, tablet widths | kept as the start |
-| Track 9 | full screen and a desktop view on a phone | its "desktop view" must turn this layout off: one agreed mark on the page is needed |
+| Track 9 | full screen and a desktop view on a phone | **the one mark agreed is the page's width.** Desktop view makes the page report a laptop's width. Every rule here is under `@media (max-width: 600px)`, never by the device's name or by touch, so this layout goes away by itself. Track 9's control is one row in the teacher's account menu |
 
 ## Proposed split
 
