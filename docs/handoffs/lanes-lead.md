@@ -159,6 +159,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:13 UTC: track 15, Algebra I hints: cut again after the audit's four changes; earlier sums withdrawn
+
+Branch `claude/lane-t15-hints` at `aa029d5e5`. The audit said TAKE WITH CHANGES, four (at `8b4493786`); all four are made and the new cut is back with the auditor. NOT READY.
+
+- New cut on base `ad2e1ba374aa`: patch 1 sha256 `bc56231b8c16`, tree `e0e6a530627c` to `d76c2e9a4910`; patch 2 sha256 `299b1f388243`, tree to `a03d0ee31f2b`. Release name after the rebuild: `course-path-v2-b3b1a7830fef5de7`. Withdrawn: `46d74f5f2a9e` and `15a1e6f88350`.
+- Hints: nine reworded and two more looked at; now 110 hints in 88 families.
+- CORRECTION to earlier reports passed on here: eight tests were red from patch 1 and were not named. They are records of versions and fingerprints, not wrong keys; they pass on the new cut.
+- The lesson patch had taken one test's cover away; it is back.
+- `rebuild.mjs` (the ledger helper) had written ledger boxes for changes it should have refused. Mended: it now stops ten planted faults of ten. The other two hint lanes have been told to take the new one. My earlier "not trusted" note stands until the auditor confirms the ten.
+- The auditor read all 245 families itself: it agrees with 42 of the lane's 48 and found 4 more, so about 46 of 208. It says reading every family is right for Algebra II and SAT too.
+- Seen on the way, not this track's: in one Algebra I question family (`A_5A_v2_distribution`) 22 of 400 draws give a constant of 0, and the question then asks about a second term that is not there. Needs its own fix by whoever owns the question banks; for the integrator to place.
+- In work on the new cut: the whole suite from the start, then audits, builds, lint, first load and seven browser checks. The earlier suite was stopped at about 19,500 tests because its cut was replaced. Not planned unless asked: the emulator suites and the planner's other browser jobs.
+
 ## 30 December 2026, 16:12 UTC: track 16 count corrected; track 15 exams patch 5 and owner question H5
 
 **Track 16 (checkers).** The lane has run the 42 step-by-step questions it had not yet looked at: all 42 belong in the list. The step-by-step count is now 124 (was 82), and part (a) of the list is 224 questions (was 182). AC9 now covers 124 step-by-step questions, 36 systems and 2 long divisions. Page at `38d9e9462` on `claude/lane-answer-checker-survey`. Track 17 ran its version tests over patch 1 (`7b4b17288ed2`): 32 of 32 with the switch off and 32 of 32 with it on; that is not an audit. Patch 1's whole suite is still running. NOT READY.
