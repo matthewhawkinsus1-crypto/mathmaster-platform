@@ -47,10 +47,10 @@ index df28247ae..917ad1be3 100644
 +
 +One test pinned it off, in `classworkNotes.test.mjs`. It now pins on and still checks that every place asks the switch first.
 diff --git a/docs/plans/switch-ledger/notes/moving-explanations.md b/docs/plans/switch-ledger/notes/moving-explanations.md
-index 4b82039c9..6236b6dd6 100644
+index 4b82039c9..aa4c5706a 100644
 --- a/docs/plans/switch-ledger/notes/moving-explanations.md
 +++ b/docs/plans/switch-ledger/notes/moving-explanations.md
-@@ -13,3 +13,9 @@ Every hunk is box **b**: off, a worked example is drawn and played as it was.
+@@ -13,3 +13,10 @@ Every hunk is box **b**: off, a worked example is drawn and played as it was.
  
  - `movingStage.js` (`withPlaneStages`) and the hunks in `planeReplay.js`: with the switch on, each step of a graph example also says what it adds to the picture. Off, the replay is returned as it was.
  - `MovingBoard.jsx` (`MovingPlane`), `movingPlan.js`, and the hunks in `WorkedExamplePlayer.jsx`: what a step adds comes in one part at a time, on the player's own figure. `PlaneFigure`'s `arrive` is undefined off, so its marks have no `style`, as before; the why is drawn where it was.
@@ -59,9 +59,10 @@ index 4b82039c9..6236b6dd6 100644
 +
 +**For the owner's yes only.** It sets `MOVING_EXPLANATIONS` to true. It needs a website release and no server change. The ledger's other rows here are boxed (b), "behind a switch that is off"; with this in, they are what the owner turned on. To turn it back: the constant to false, and a website release.
 +
-+One test file pinned it off, `movingExplanationsOff.test.mjs`. Its first test now pins on; its other two stand the switch off by name and check the same things as before, so off still means off.
++Two test files pinned it off. In `movingExplanationsOff.test.mjs` the first test now pins on; its other two stand the switch off by name and check the same things as before, so off still means off.
++- `tests/platform/stepAlgebraReplayOnce.test.mjs`: its byte comparison now stands the switch off by name, and the same comparison is made with it on, without `stage`. The fixture is not changed.
 diff --git a/docs/plans/switch-ledger/notes/notes-watch-it.md b/docs/plans/switch-ledger/notes/notes-watch-it.md
-index 3d30fcc49..a529a0105 100644
+index e76275b04..d4cdb49fb 100644
 --- a/docs/plans/switch-ledger/notes/notes-watch-it.md
 +++ b/docs/plans/switch-ledger/notes/notes-watch-it.md
 @@ -12,3 +12,9 @@ Every hunk is box **b**. Off, the built files are the same, file for file and by
@@ -181,7 +182,7 @@ index b1405aab7..8bb7a1e36 100644
      const { default: Player } = await server.ssrLoadModule('/src/platform/supports/workedExample/WorkedExamplePlayer.jsx');
      const step = { ...replay.steps[0], board: { ...replay.steps[0].board, stage: { kind: 'lines' } } };
 diff --git a/tests/platform/notesWatchIt.test.mjs b/tests/platform/notesWatchIt.test.mjs
-index 4eebae227..21fd70ced 100644
+index 4ab0f20e5..443e05520 100644
 --- a/tests/platform/notesWatchIt.test.mjs
 +++ b/tests/platform/notesWatchIt.test.mjs
 @@ -23,11 +23,11 @@ const switchedOn = (run) => {
@@ -199,6 +200,66 @@ index 4eebae227..21fd70ced 100644
    // It plays a moving example on a note card: without either of those it is off whatever it says.
    assert.match(read('vite.config.js'), /JSON\.stringify\(NOTES_WATCH_IT && CLASSWORK_NOTES && MOVING_EXPLANATIONS\)/);
    assert.deepEqual(classworkNotesSetting({ on: true, cards: [LINE], watch: ['q1'] }), { on: true, cards: [LINE] });
+diff --git a/tests/platform/stepAlgebraReplayOnce.test.mjs b/tests/platform/stepAlgebraReplayOnce.test.mjs
+index 109e998de..16e90d8ba 100644
+--- a/tests/platform/stepAlgebraReplayOnce.test.mjs
++++ b/tests/platform/stepAlgebraReplayOnce.test.mjs
+@@ -13,6 +13,10 @@
+  * (and the runtime harness's) at twelve seeds, and the built-in moves for 720
+  * linear equations, with the sha256 of each output as main computed it before
+  * this change. Each is computed again here and must match.
++ *
++ * Moving explanations (MOVING_EXPLANATIONS) are on as shipped, and add to a
++ * step's board one thing: `stage`, the parts that move. So each is checked with
++ * the switch stood off by name, whole, and with it on, without `stage`.
+  */
+ import assert from 'node:assert/strict';
+ import { createHash } from 'node:crypto';
+@@ -30,6 +34,13 @@ const outputOf = ({ kind, input }) => {
+   return { moves, replay: moves ? replayStepAlgebra({ sibling: { equation: input.equation }, moves }) : null };
+ };
+ 
++const withMoving = (on, run) => {
++  const before = globalThis.__MOVING_EXPLANATIONS__;
++  globalThis.__MOVING_EXPLANATIONS__ = on;
++  try { return run(); } finally { globalThis.__MOVING_EXPLANATIONS__ = before; }
++};
++const withoutStage = (value) => JSON.parse(JSON.stringify(value, (key, part) => (key === 'stage' ? undefined : part)));
++
+ test('the snapshot covers every kind of Step Algebra example the platform plays', () => {
+   assert.ok(fixture.counts.authored >= 10, `${fixture.counts.authored} authored replays`);
+   assert.ok(fixture.counts.family >= 190, `${fixture.counts.family} family examples`);
+@@ -37,14 +48,26 @@ test('the snapshot covers every kind of Step Algebra example the platform plays'
+   assert.equal(fixture.cases.length, fixture.counts.authored + fixture.counts.family + fixture.counts.builtIn);
+ });
+ 
+-test('every Step Algebra example plays byte for byte as it did before', () => {
++test('every Step Algebra example plays byte for byte as it did before', () => withMoving(false, () => {
+   const changed = fixture.cases.filter((entry) => sha(outputOf(entry)) !== entry.sha256)
+     .map(({ kind, input }) => `${kind}: ${input.equation || input.question?.equation || input.sibling?.equation}${input.seed !== undefined ? ` (seed ${input.seed})` : ''}`);
+   assert.deepEqual(changed, []);
+-});
++}));
+ 
+-test('played a second time, in another order, every example is still the same', () => {
++test('played a second time, in another order, every example is still the same', () => withMoving(false, () => {
+   // The kept answers must never stand in for a different question.
+   const changed = [...fixture.cases].reverse().filter((entry) => sha(outputOf(entry)) !== entry.sha256).map(({ kind }) => kind);
+   assert.deepEqual(changed, []);
+-});
++}));
++
++// Last, because the replay keeps the last few moves it played, with their parts: a build never changes its switch.
++test('moving, every example says the same, byte for byte, beside the parts that move', () => withMoving(true, () => {
++  let moving = 0;
++  const changed = [...fixture.cases, ...[...fixture.cases].reverse()].filter((entry) => {
++    const output = outputOf(entry);
++    if (JSON.stringify(output).includes('"stage":')) moving += 1;
++    return sha(withoutStage(output)) !== entry.sha256;
++  }).map(({ kind }) => kind);
++  assert.deepEqual(changed, []);
++  assert.ok(moving > 0, 'control: some of them do move');
++}));
 diff --git a/vite.config.js b/vite.config.js
 index 4cdb7ba46..cd935504b 100644
 --- a/vite.config.js

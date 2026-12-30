@@ -56,10 +56,11 @@ All four are within the first-load budget. The example player itself grows from 
 
 ### Tests that pin "off"
 
-- Moving examples: three, all in `movingExplanationsOff.test.mjs`.
+- Moving examples: five. Three in `movingExplanationsOff.test.mjs` and two in `stepAlgebraReplayOnce.test.mjs`, which compare every worked example byte for byte.
+  The words have not changed: with the moving parts left out, every example matches. The switch-on patches now check that both ways.
 - Notes: one, in `classworkNotes.test.mjs`.
 
-Found by running the platform suite with both on. I stopped that run a little over half way (12,795 passed, those four failed) to start the clean runs below, which cover everything.
+I first reported three. Audit four found the other two, in the part of the suite I had stopped before reaching.
 
 ### Checks run with the switches on
 
@@ -69,19 +70,28 @@ Found by running the platform suite with both on. I stopped that run a little ov
 
 ## Part 2. "Watch it" on a note card: `01-WATCH-IT.patch`
 
-**Built, off behind its own switch `NOTES_WATCH_IT`, not yet audited.** With it off, every built file is the same as the base's, byte for byte. The same is true with only this switch on: it needs both others.
+**Built, off behind its own switch `NOTES_WATCH_IT`.** Audit four: take with changes. This third cut makes them; it has not been read again yet. With it off, every built file is the same as the base's, byte for byte. The same is true with only this switch on: it needs both others.
 
-- **Teacher:** under the cards in Pre-Flight, each card has a list: "No Watch it button", or one of the lesson's questions, by name and by the problem it plays. Only questions whose example moves are listed. No card has one until the teacher picks. "Match n cards for me" fills in cards made from tips where the standard matches. A lesson with none says so.
+- **Teacher:** under the cards in Pre-Flight, each card has a list: "No Watch it button", or one of the lesson's questions, by name and by the problem it plays. Only questions whose example moves are listed. No card has one until the teacher picks. "Match n cards for me" fills in cards made from tips where the standard matches. A lesson with none says so. If a picked question is later edited, moved to the DOL or
+  removed, Pre-Flight drops the pick and names the card that lost it, and the student gets no button once it is out of Classwork and Practice.
 - **Student:** "▶ Watch it" under the card. The example takes the card's place and starts to play, with Pause, watch again, Slower and No movement. "Back to the note" or Close brings the card back as it was. It is behind the Notes button too.
 - **Never** an item on the assignment. Never on a DOL, quiz or test, nor anywhere hints are withheld.
 - **Nothing** is graded, recorded or kept, and nothing is fetched before the press (checked). The press then loads about 11.5 KB.
-- **Its numbers differ** from the example that opens before the first question, so a student does not watch the same one twice.
+- **Its numbers usually differ** from the question's own example. Not where the lesson wrote that example itself: then there is only the one. Audit four counted
+  9 of the 86 questions on offer that play the very same problem.
+- **Questions whose numbers vary by student:** 19 of the 86. Audit four made 5,700 students' versions. None was the same problem as the card's example, 37 (0.6%)
+  had the same final answer, and 494 (9%) would have been refused by the check that runs on the question itself, mostly because a step states a number that is
+  also in that student's answer. The simple cure is to offer only the other 67 questions.
 - **Its limit:** of the 56 cards the tips make, only 9 match a moving example by question or standard. For most cards the teacher picks by hand, and 40 of 55 lessons have nothing to pick.
 
-Checks: `tests/platform/notesWatchIt.test.mjs` 9 of 9; `tests/browser/notesWatchIt.mjs` 27 of 27 (keyboard only, reduced motion, 360 px phone, 200% text, dark).
+Checks: `tests/platform/notesWatchIt.test.mjs` 13 of 13; `tests/browser/notesWatchIt.mjs`, all passed (keyboard only, reduced motion, 360 px phone, 200% text, dark).
 
 **Second cut.** Recording the clips showed two faults, now fixed: "This card is done." stayed under the player, and on a short screen the
 step's sentence was below the fold. The first cut (`f8dd5dff…`) is withdrawn.
+
+**Third cut, from audit four.** A pick that had gone stale is dropped and said. Three claims that no test held now have one: an assignment item is never the example,
+the numbers differ from the question's own generated example, and only Classwork and Practice are offered. I broke the code four ways and each turned a test red.
+One test that pinned the player's old source line follows the new one. The second cut (`622f3752…`) is withdrawn.
 
 ### Two clips for the owner (made-up school, 1920x1080, no sound)
 
@@ -117,23 +127,24 @@ Pictures: [`clips/who-finished-teacher.jpg`](clips/who-finished-teacher.jpg), [`
 
 | Patch | Goes on | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| `01-WATCH-IT.patch` | the base | `622f3752e24438278b4b1a5f745d1ec9847c7b394e8ff70e6826a04d36d33a04` | `43843ec816f1fcd647863755ece8e091fba645d9` |
-| `02-WHO-FINISHED` | `01-WATCH-IT` | `3fbc3fe7625910046251de0a758262a4fcddc3e5bcf0c8762587525b5e7464de` | `9a8e6baf28f661ca79bf5896327ac895817f6499` |
-| `not-applied/MOVING-ON.patch` | the base | `5fb2bafbabc38ac90d1cc87581630749943566e780a453561956c9527f0059b4` | `eada5cfadb34e537aa14fff604c8d80e2a88c9e4` |
+| `01-WATCH-IT.patch` | the base | `f8e54872c575f2bb8afba137d75796ab4ea19c8483cc85de1f0e40d67b4d3e06` | `b4e24662da538da5354adb3f3a2af65c3ca276a3` |
+| `02-WHO-FINISHED` | `01-WATCH-IT` | `50b29faa9df9adba67e9ebb3be83c68181c7cc250eb834320eccaa1b6f90df69` | `15abff699f14baf65c35b89d66987f2434531d22` |
+| `not-applied/MOVING-ON.patch` | the base | `4aeb9ce3e4861b9a11566b5d799a9896c7f47086020517c8fb3767085e9ef8ae` | `f1f9966e64be3a626de1f6a85744b7dda6e02e19` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
-| `not-applied/BOTH-ON.patch` | the base | `921e8aed78ef31c8aa2d9108aac2333cdc791247985849998ef68fbb86906d1e` | `21808b28b1ddadeb0294fdc5bff03ff430afddd0` |
-| `not-applied/ALL-THREE-ON.patch` | `01-WATCH-IT` | `eb4b4985f1c25a5790933b4314a405555ad27289ea99cf05b16c6e9d0b070183` | `6441bc94b74f92b43078fa2a9468b0b75415ec5f` |
+| `not-applied/BOTH-ON.patch` | the base | `9c2fd3a93f45037119572cdd4633008246b62cf43499b61f02881e8a1f4f82aa` | `808125542fecf366e50346e7be6ebed67254c409` |
+| `not-applied/ALL-THREE-ON.patch` | `01-WATCH-IT` | `32c5022110555f1eb83208bd474819a0b9fcfb1862308fb884940a84700f1476` | `08df1a45680df6254c968e423075afad66c8b471` |
 
 **The four in `not-applied/` are for the owner's yes only. Take one of them, not several:** they change neighbouring lines. None loosens a test. What pinned "off" now pins "on", and what off means is still checked, with the switch stood off by name.
 
-**Whole suites:** running now on `01-WATCH-IT`, then `BOTH-ON`, then `ALL-THREE-ON`. No result yet.
+**Whole suites:** running on this cut: `01-WATCH-IT`, then `02-WHO-FINISHED`, then each switch-on. No result yet. The earlier runs were stopped, because the audit had already found red tests.
 
 ## For the owner: seven choices
 
 1. **Turn moving examples on for launch?** Recommended: yes. They cost nothing at first load and are off wherever help is off.
 2. **Turn notes on for launch?** Recommended: yes, offered as optional and ungraded. No lesson gets notes until its teacher ticks them. The honest cost: the teacher cannot yet see who did them.
 3. **Should watching from the Notes button on a question count as help?** Today, opening an example on a question marks that try as helped. As built, watching from Notes marks nothing, because notes never touch grades. Recommended: leave it unmarked at the start of Classwork, but mark it like any example when opened from Notes on a question. Otherwise it is a way round the mark. That is a small further change, not built.
-4. **Who picks the cards that get "Watch it"?** Recommended: the teacher, as built, with "Match for me".
+4. **Who picks the cards that get "Watch it"?** Recommended: the teacher, as built, with "Match for me". A smaller choice with it: offer only questions whose numbers
+   are the same for every student (67 of 86)? Recommended: yes, it closes the 9% above.
 5. **After the notes, should the example still open by itself before question 1?** Recommended: yes for now, as it uses other numbers.
 6. **Simpler words** for items 5, 6 and 7 above. Recommended: "Not yet. Try another word."; "Move the plain numbers to the other side."; "Put your answer back into the equation. Both sides must match."; "Your question has different numbers. Use the same steps."
 7. **What next?** Recommended, in this order: a "who finished the notes" view for the teacher, then finish-the-example cards, then a grading choice. Moving examples for Algebra II are a separate, larger piece.

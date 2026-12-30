@@ -132,16 +132,16 @@ index 000000000..4c4a0b18f
 +{"key":"c92a01b5ac126cb5","at":"+1,64 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
-index 9c621d308..e350c7780 100644
+index bc81b0d07..b74a0eb50 100644
 --- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 +++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 @@ -1,8 +1,8 @@
  [
-+{"key":"64105e8d1b357f4a","at":"+91,2","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"2c270211626d91ba","at":"+95,2","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
  {"key":"901f97bcd3e7d0dd","at":"+7","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
- {"key":"98058e42afb1047c","at":"+24,33","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
  {"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"},
--{"key":"f3837ef5b3b9b587","at":"+91","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"ad04ea89646185d0","at":"+24,37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+-{"key":"c62f27b23e1a56f8","at":"+95","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
  {"key":"f677ec7f48162825","at":"+120","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
  {"key":"f895c907d98dc0a4","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
  ]
@@ -576,15 +576,15 @@ index 000000000..d7f9d0118
 +  );
 +}
 diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
-index d3c86bfe8..87920bb62 100644
+index 2f6dc4644..66b60b501 100644
 --- a/src/platform/notes/ClassworkNotes.jsx
 +++ b/src/platform/notes/ClassworkNotes.jsx
-@@ -88,6 +88,7 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
+@@ -92,6 +92,7 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
    return (
      <section data-classwork-notes="" aria-label="Notes" style={{ display: 'grid', gap: 14, minWidth: 0, textAlign: 'left' }}>
        <p ref={cardRef} tabIndex={-1} data-notes-place="" style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Notes · {at + 1} of {cards.length}</p>
 +      {globalThis.__NOTES_PROGRESS__ ? <p data-notes-seen="" style={{ margin: 0, lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>Your teacher can see when you finish.</p> : null}
-       <Card {...(globalThis.__NOTES_WATCH_IT__ ? { key: card.id, question: watchedQuestion(watch, lines, card), watch, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
+       <Card {...(globalThis.__NOTES_WATCH_IT__ ? { question: watchedQuestion(watch, lines, card), watch, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
          <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
            {card.parts.map((part, index) => {
 diff --git a/src/platform/notes/classworkNotes.js b/src/platform/notes/classworkNotes.js
