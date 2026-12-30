@@ -30,7 +30,9 @@ Sign-in / student Home / teacher Home, gzip bytes, by `slice-patches/first-load-
 
 **Budget marks: leave them as they are,** 133,900 / 629,877 / 759,098. Two builds of the end tree weigh 133,903 to 133,904 / 629,865 to 629,886 / 759,163 to 759,194 by CI's own way of counting: at most 96 bytes over a mark, where 8,192 are allowed. The check exits 0.
 
-Row 55 is not in the trial. Audit three measured 134,271 / 630,266 / 759,626 with it underneath: also inside the allowance, so the marks need no change then either.
+Row 55 is not in the trial. Audit three measured 134,271 / 630,266 / 759,626 with it underneath: also inside the allowance, so the marks need no change then either. The limit of 134,200 in `firstLoadChunks.test.mjs` is on the recorded mark (133,900), not on what a build weighs, so it stays green.
+
+**Audit three: CONFIRMED** 09 (`4d5e3fcdbd29`), 30 December 2026, with the same figures from its own build of 01 to 10. File 10 is audit four's to read.
 
 ## Next
 
