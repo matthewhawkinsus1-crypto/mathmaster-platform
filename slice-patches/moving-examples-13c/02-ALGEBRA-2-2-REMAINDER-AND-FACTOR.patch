@@ -1,33 +1,33 @@
-From b974129eb593ed5d77084b32d44e7342b3dd6d1f Mon Sep 17 00:00:00 2001
+From 1df8f92f335acc297af4e4d4a247eb236fbba1f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:58:50 +0000
+Date: Wed, 30 Dec 2026 23:34:55 +0000
 Subject: [PATCH] Moving examples: Algebra 2, the Remainder and Factor Theorems
 
-46 examples for 52 of the lesson's questions and its Honors copy's.
+49 examples for 55 of the lesson's questions and its Honors copy's.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 ---
  .../algebra2/2-remainder-and-factor.js.json   |   3 +
- .../algebra2/2-remainder-and-factor.js        | 728 ++++++++++++++++++
- 2 files changed, 731 insertions(+)
+ .../algebra2/2-remainder-and-factor.js        | 780 ++++++++++++++++++
+ 2 files changed, 783 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 new file mode 100644
-index 000000000..b6f732274
+index 000000000..b86d2a166
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e52e41e69eeead87","at":"+1,728 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"fa96fb9cbaf89820","at":"+1,780 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 new file mode 100644
-index 000000000..fc88d3b94
+index 000000000..65948014d
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
-@@ -0,0 +1,728 @@
+@@ -0,0 +1,780 @@
 +// Algebra 2: the Remainder and Factor Theorems. `a` is the lesson, `h` its Honors copy.
 +// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `s` the same solutions; `sf` the same solutions, from another line; `b` a line a person checks; `at` the value at these numbers.
 +const r = String.raw;
@@ -279,6 +279,24 @@ index 000000000..fc88d3b94
 +      answerSays: r`The remainder is zero, so here $x + 7$ is a factor.`,
 +    },
 +    {
++      id: 'is-a-difference-a-factor',
++      covers: ['a:rf-p-3'],
++      problem: r`Is $x - 11$ a factor of $x^3 - 4x^2 - 80x + 33$? Use synthetic division.`,
++      es: { problem: r`¿Es $x - 11$ un factor de $x^3 - 4x^2 - 80x + 33$? Usa la división sintética.`, answer: r`El residuo es cero, así que aquí $x - 11$ es un factor.` },
++      start: 'x^3 - 4x^2 - 80x + 33',
++      steps: [
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^3 - 4x^2 - 80x + 33', r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \end{array}`, r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, r`Put $11$ in front of the coefficients. Bring down the first one.`, r`$x - 11$ is zero at $11$, so $11$ goes in front.`, r`Pon $11$ delante de los coeficientes. Baja el primero.`, r`$x - 11$ es cero en $11$, así que $11$ va delante.`),
++        b('11 times 1 is 11; -4 plus 11 is 7', r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, [r`11 \cdot 1 = 11`, r`-4 + 11 = 7`], r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 &  &  \\ & 1 & 7 &  &  \end{array}`, r`Multiply $1$ by $11$. Add it to $-4$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $11$. Súmalo a $-4$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('11 times 7 is 77; -80 plus 77 is -3', r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 &  &  \\ & 1 & 7 &  &  \end{array}`, [r`11 \cdot 7 = 77`, r`-80 + 77 = -3`], r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 & 77 &  \\ & 1 & 7 & -3 &  \end{array}`, r`Multiply $7$ by $11$. Add it to $-80$.`, 'Do the same with the new number below.', r`Multiplica $7$ por $11$. Súmalo a $-80$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('11 times -3 is -33; 33 plus -33 is 0', r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 & 77 &  \\ & 1 & 7 & -3 &  \end{array}`, [r`11 \cdot (-3) = -33`, r`33 + (-33) = 0`], r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 & 77 & -33 \\ & 1 & 7 & -3 & 0 \end{array}`, r`Multiply $-3$ by $11$. Add it to $33$.`, 'The last number below is the remainder.', r`Multiplica $-3$ por $11$. Súmalo a $33$.`, 'El último número de abajo es el residuo.'),
++        f('x^3 - 4x^2 - 80x + 33', r`(x - 11)(1x^2 + 7x - 3) + 0`, '(x - 11)(x^2 + 7x - 3)', 'Read the last row. A factor leaves a remainder of zero.', r`Here nothing is left over. The other numbers are the quotient.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí no sobra nada. Los otros números son el cociente.`),
++      ],
++      proof: 'words',
++      because: '(x - 11)(x^2 + 7x - 3) = x^3 - 4x^2 - 80x + 33, so the remainder is 0',
++      answer: 'x - 11 is a factor',
++      answerSays: r`The remainder is zero, so here $x - 11$ is a factor.`,
++    },
++    {
 +      id: 'is-it-a-factor-of-a-quartic',
 +      covers: ['a:rf-p-12'],
 +      problem: r`Is $x + 4$ a factor of $x^4 - 19x^2 + 8x + 60$? Use synthetic division.`,
@@ -334,6 +352,7 @@ index 000000000..fc88d3b94
 +    },
 +    {
 +      id: 'finish-factoring-and-list-zeros',
++      notUsed: ['3', '34', '56'],
 +      covers: ['a:rf-cw-4', 'a:rf-cw-11'],
 +      problem: r`$x^3 - x^2 - 34x - 56$ is $(x - 7)(x^2 + 6x + 8)$. Finish the factoring. Then list the zeros.`,
 +      es: { problem: r`$x^3 - x^2 - 34x - 56$ es $(x - 7)(x^2 + 6x + 8)$. Termina la factorización. Luego escribe los ceros.`, answer: r`$(x - 7)(x + 4)(x + 2)$. Los ceros son $\{-4, -2, 7\}$.` },
@@ -577,6 +596,39 @@ index 000000000..fc88d3b94
 +      because: '(x^2 + 5x - 7)(x^2 - 6x + 8) + 8x + 5 = x^4 - x^3 - 29x^2 + 90x - 51',
 +      answer: 'x^2 - 6x + 8, remainder 8x + 5',
 +      answerSays: r`The quotient is $x^2 - 6x + 8$ and the remainder is $8x + 5$.`,
++    },
++    {
++      id: 'long-division-linear',
++      covers: ['h:rfh-cw-5', 'h:rfh-p-10'],
++      problem: r`Divide $42x^3 + 11x^2 - 7x + 103$ by $7x + 10$ with long division.`,
++      es: { problem: r`Divide $42x^3 + 11x^2 - 7x + 103$ entre $7x + 10$ con división larga.`, answer: r`El cociente es $6x^2 - 7x + 9$ y el residuo es $13$.` },
++      start: '42x^3 + 11x^2 - 7x + 103',
++      steps: [
++        f('42x^3 + 11x^2', '(42x^3 + 60x^2) - 49x^2', '6x^2(7x + 10) - 49x^2', r`$42x^3$ divided by $7x$ is $6x^2$. Multiply it by the divisor.`, r`Take that away, and $-49x^2$ is left.`, r`$42x^3$ entre $7x$ es $6x^2$. Multiplícalo por el divisor.`, r`Réstalo, y queda $-49x^2$.`),
++        f('-49x^2 - 7x', '(-49x^2 - 70x) + 63x', '-7x(7x + 10) + 63x', r`Bring down $-7x$. $-49x^2$ divided by $7x$ is $-7x$.`, r`Take the product away, and $63x$ is left.`, r`Baja $-7x$. $-49x^2$ entre $7x$ es $-7x$.`, r`Resta el producto, y queda $63x$.`),
++        f('63x + 103', '(63x + 90) + 13', '9(7x + 10) + 13', r`Bring down $103$. $63x$ divided by $7x$ is $9$.`, r`$13$ has no $x$, so the division stops here.`, r`Baja $103$. $63x$ entre $7x$ es $9$.`, r`$13$ no tiene $x$, así que la división termina aquí.`),
++        f('(7x + 10)(6x^2 - 7x + 9) + 13', '42x^3 + 11x^2 - 7x + 90 + 13', '42x^3 + 11x^2 - 7x + 103', 'Put the quotient together. Multiply back to check.', 'The first polynomial returns.', 'Junta el cociente. Multiplica de regreso para comprobar.', 'Vuelve el primer polinomio.'),
++      ],
++      proof: 'words',
++      because: '(7x + 10)(6x^2 - 7x + 9) + 13 = 42x^3 + 11x^2 - 7x + 103',
++      answer: '6x^2 - 7x + 9, remainder 13',
++      answerSays: r`The quotient is $6x^2 - 7x + 9$ and the remainder is $13$.`,
++    },
++    {
++      id: 'long-division-missing-term',
++      covers: ['h:rfh-p-4'],
++      problem: r`Divide $5x^4 - 22x^3 + 25x + 54$ by $x^2 - 6x + 8$. There is no $x^2$ term, so start with $0x^2$.`,
++      es: { problem: r`Divide $5x^4 - 22x^3 + 25x + 54$ entre $x^2 - 6x + 8$. No hay término con $x^2$, así que empieza con $0x^2$.`, answer: r`El cociente es $5x^2 + 8x + 8$ y el residuo es $9x - 10$.` },
++      start: '5x^4 - 22x^3 + 25x + 54',
++      steps: [
++        f('5x^4 - 22x^3', '(5x^4 - 30x^3 + 40x^2) + 8x^3 - 40x^2', '5x^2(x^2 - 6x + 8) + 8x^3 - 40x^2', r`$5x^4$ divided by $x^2$ is $5x^2$. Multiply it by the divisor.`, r`Take that away, and $8x^3 - 40x^2$ is left.`, r`$5x^4$ entre $x^2$ es $5x^2$. Multiplícalo por el divisor.`, r`Réstalo, y queda $8x^3 - 40x^2$.`),
++        f('8x^3 - 40x^2 + 25x', '(8x^3 - 48x^2 + 64x) + 8x^2 - 39x', '8x(x^2 - 6x + 8) + 8x^2 - 39x', r`Bring down $25x$. $8x^3$ divided by $x^2$ is $8x$.`, r`Take the product away, and $8x^2 - 39x$ is left.`, r`Baja $25x$. $8x^3$ entre $x^2$ es $8x$.`, r`Resta el producto, y queda $8x^2 - 39x$.`),
++        f('8x^2 - 39x + 54', '(8x^2 - 48x + 64) + 9x - 10', '8(x^2 - 6x + 8) + 9x - 10', r`Bring down $54$. $8x^2$ divided by $x^2$ is $8$.`, r`$9x - 10$ has no $x^2$, so the division stops here.`, r`Baja $54$. $8x^2$ entre $x^2$ es $8$.`, r`$9x - 10$ no tiene $x^2$, así que la división termina aquí.`),
++      ],
++      proof: 'words',
++      because: '(x^2 - 6x + 8)(5x^2 + 8x + 8) + 9x - 10 = 5x^4 - 22x^3 + 25x + 54',
++      answer: '5x^2 + 8x + 8, remainder 9x - 10',
++      answerSays: r`The quotient is $5x^2 + 8x + 8$ and the remainder is $9x - 10$.`,
 +    },
 +    {
 +      id: 'two-divisions-compared',

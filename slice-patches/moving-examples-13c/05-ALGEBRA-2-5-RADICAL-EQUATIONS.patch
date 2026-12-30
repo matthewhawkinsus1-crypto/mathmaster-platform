@@ -1,0 +1,620 @@
+From 7fe5dff3a3d522beda8490ef8278d21c0d4b5c7c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 23:35:25 +0000
+Subject: [PATCH] Moving examples: Algebra 2, radical equations
+
+40 examples for 73 of the lesson's questions, its Honors copy's and the step-by-step copy's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
+---
+ .../algebra2/5-radical-equations.js.json      |   3 +
+ .../algebra2/5-radical-equations.js           | 587 ++++++++++++++++++
+ 2 files changed, 590 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json
+new file mode 100644
+index 000000000..18d3f2f80
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"739aa79ba6741dc8","at":"+1,587 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js b/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js
+new file mode 100644
+index 000000000..1a3c5a27a
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js
+@@ -0,0 +1,587 @@
++// Algebra 2: solving radical equations. `a` is the lesson, `h` its Honors copy, `s` the Honors copy solved step by step.
++// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `s` the same solutions; `sf` the same solutions, from another line; `b` a line a person checks; `c` a check.
++const r = String.raw;
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const v = (doing, gives, ...words) => ({ line: { doing, gives }, keeps: 'value', ...w(...words) });
++const f = (from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'value', ...w(...words) });
++const t = (from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'true', ...w(...words) });
++const s = (doing, gives, ...words) => ({ line: { doing, gives }, keeps: 'solutions', ...w(...words) });
++const sf = (from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'solutions', ...w(...words) });
++const b = (because, from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'words', because, ...w(...words) });
++const c = (put, ...words) => ({ check: { put }, ...w(...words) });
++
++export default {
++  lessons: {
++    a: 'algebra2-polynomials-radicals/5_Solving_Radical_Equations.json',
++    h: 'algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors.json',
++    s: 'algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json',
++  },
++  plans: [
++    {
++      id: 'root-first-then-power',
++      covers: ['a:sr-wu-1', 'h:srh-wu-3', 's:srh-wu-3'],
++      problem: r`Evaluate $100000^{\frac{3}{5}}$ and $100000^{-\frac{3}{5}}$. Take the root first.`,
++      es: { problem: r`Calcula $100000^{\frac{3}{5}}$ y $100000^{-\frac{3}{5}}$. Saca primero la raíz.`, answer: r`$1000$ y $\frac{1}{1000}$` },
++      start: r`100000^{\frac{3}{5}}`,
++      steps: [
++        v(r`(100000^{\frac{1}{5}})^3`, '10^3', 'The bottom number is the root. Take the fifth root.', r`$10 \cdot 10 \cdot 10 \cdot 10 \cdot 10$ is $100000$.`, 'El número de abajo es la raíz. Saca la raíz quinta.', r`$10 \cdot 10 \cdot 10 \cdot 10 \cdot 10$ es $100000$.`),
++        v(r`10 \cdot 10 \cdot 10`, '1000', 'The top number is the power. Cube the root.', 'Root first keeps the numbers small.', 'El número de arriba es la potencia. Eleva la raíz al cubo.', 'Sacar primero la raíz deja números pequeños.'),
++        f(r`100000^{-\frac{3}{5}}`, r`\frac{1}{100000^{\frac{3}{5}}}`, r`\frac{1}{1000}`, 'A negative exponent means one over the power.', 'It does not make the answer negative.', 'Un exponente negativo significa uno sobre la potencia.', 'No hace negativa la respuesta.'),
++      ],
++      proof: 'words',
++      because: 'the fifth root of 100000 is 10, and 10 cubed is 1000',
++      answer: '1000',
++      answerSays: r`$1000$ and $\frac{1}{1000}$`,
++    },
++    {
++      id: 'root-first-then-power-again',
++      covers: ['a:sr-wu-1', 'h:srh-wu-3', 's:srh-wu-3'],
++      problem: r`Evaluate $169^{\frac{3}{2}}$ and $169^{-\frac{3}{2}}$. Take the root first.`,
++      es: { problem: r`Calcula $169^{\frac{3}{2}}$ y $169^{-\frac{3}{2}}$. Saca primero la raíz.`, answer: r`$2197$ y $\frac{1}{2197}$` },
++      start: r`169^{\frac{3}{2}}`,
++      steps: [
++        v(r`(169^{\frac{1}{2}})^3`, '13^3', 'The bottom number is the root. Take the square root.', r`$13 \cdot 13$ is $169$.`, 'El número de abajo es la raíz. Saca la raíz cuadrada.', r`$13 \cdot 13$ es $169$.`),
++        v(r`13 \cdot 13 \cdot 13`, '2197', 'The top number is the power. Cube the root.', 'Root first keeps the numbers small.', 'El número de arriba es la potencia. Eleva la raíz al cubo.', 'Sacar primero la raíz deja números pequeños.'),
++        f(r`169^{-\frac{3}{2}}`, r`\frac{1}{169^{\frac{3}{2}}}`, r`\frac{1}{2197}`, 'A negative exponent means one over the power.', 'It does not make the answer negative.', 'Un exponente negativo significa uno sobre la potencia.', 'No hace negativa la respuesta.'),
++      ],
++      proof: 'words',
++      because: 'the square root of 169 is 13, and 13 cubed is 2197',
++      answer: '2197',
++      answerSays: r`$2197$ and $\frac{1}{2197}$`,
++    },
++    {
++      id: 'product-of-fraction-powers',
++      covers: ['a:sr-wu-2'],
++      problem: r`Simplify: $n^{\frac{8}{5}} \cdot n^{\frac{12}{5}}$`,
++      es: { problem: r`Simplifica: $n^{\frac{8}{5}} \cdot n^{\frac{12}{5}}$` },
++      start: r`n^{\frac{8}{5}} \cdot n^{\frac{12}{5}}`,
++      steps: [
++        v(r`n^{\frac{8}{5} + \frac{12}{5}}`, r`n^{\frac{20}{5}}`, 'Same base multiplied: add the exponents.', 'Add the tops. Keep the bottom.', 'La misma base multiplicada: suma los exponentes.', 'Suma los números de arriba. Deja el de abajo.'),
++        v(r`n^{20 \div 5}`, 'n^4', 'Divide.', r`The exponent is a whole number, so no root is left.`, 'Divide.', 'El exponente es un número entero, así que no queda ninguna raíz.'),
++      ],
++      answer: 'n^4',
++    },
++    {
++      id: 'product-of-fraction-powers-again',
++      covers: ['a:sr-wu-2'],
++      problem: r`Simplify: $n^{\frac{25}{6}} \cdot n^{\frac{17}{6}}$`,
++      es: { problem: r`Simplifica: $n^{\frac{25}{6}} \cdot n^{\frac{17}{6}}$` },
++      start: r`n^{\frac{25}{6}} \cdot n^{\frac{17}{6}}`,
++      steps: [
++        v(r`n^{\frac{25}{6} + \frac{17}{6}}`, r`n^{\frac{42}{6}}`, 'Same base multiplied: add the exponents.', 'Add the tops. Keep the bottom.', 'La misma base multiplicada: suma los exponentes.', 'Suma los números de arriba. Deja el de abajo.'),
++        v(r`n^{42 \div 6}`, 'n^7', 'Divide.', r`The exponent is a whole number, so no root is left.`, 'Divide.', 'El exponente es un número entero, así que no queda ninguna raíz.'),
++      ],
++      answer: 'n^7',
++    },
++    {
++      id: 'reduce-the-index',
++      covers: ['a:sr-wu-3'],
++      problem: r`Simplify by reducing the index: $\sqrt[4]{529}$`,
++      es: { problem: r`Simplifica reduciendo el índice: $\sqrt[4]{529}$` },
++      start: r`\sqrt[4]{529}`,
++      steps: [
++        v(r`(23^2)^{\frac{1}{4}}`, r`23^{\frac{2}{4}}`, 'Write what is inside as a square. Use a fraction exponent.', r`$23$ squared is $529$.`, 'Escribe lo de adentro como un cuadrado. Usa un exponente fraccionario.', r`$23$ al cuadrado es $529$.`),
++        v(r`23^{\frac{1}{2}}`, r`\sqrt{23}`, 'Reduce the exponent. Write it as a root again.', 'A half power is a square root.', 'Reduce el exponente. Escríbelo otra vez como raíz.', 'Una potencia de un medio es una raíz cuadrada.'),
++      ],
++      answer: r`\sqrt{23}`,
++    },
++    {
++      id: 'reduce-the-index-again',
++      covers: ['a:sr-wu-3'],
++      problem: r`Simplify by reducing the index: $\sqrt[4]{841}$`,
++      es: { problem: r`Simplifica reduciendo el índice: $\sqrt[4]{841}$` },
++      start: r`\sqrt[4]{841}`,
++      steps: [
++        v(r`(29^2)^{\frac{1}{4}}`, r`29^{\frac{2}{4}}`, 'Write what is inside as a square. Use a fraction exponent.', r`$29$ squared is $841$.`, 'Escribe lo de adentro como un cuadrado. Usa un exponente fraccionario.', r`$29$ al cuadrado es $841$.`),
++        v(r`29^{\frac{1}{2}}`, r`\sqrt{29}`, 'Reduce the exponent. Write it as a root again.', 'A half power is a square root.', 'Reduce el exponente. Escríbelo otra vez como raíz.', 'Una potencia de un medio es una raíz cuadrada.'),
++      ],
++      answer: r`\sqrt{29}`,
++    },
++    {
++      id: 'one-square-root',
++      covers: ['a:sr-cw-1', 'a:sr-cw-2', 'a:sr-p-1'],
++      problem: r`Solve $\sqrt{x - 5} + 4 = 11$ and check.`,
++      es: { problem: r`Resuelve $\sqrt{x - 5} + 4 = 11$ y comprueba.` },
++      start: r`\sqrt{x - 5} + 4 = 11`,
++      steps: [
++        s(r`\sqrt{x - 5} + 4 - 4 = 11 - 4`, r`\sqrt{x - 5} = 7`, 'Get the root alone. Subtract 4 from both sides.', 'Square only when the root is alone on its side.', 'Deja sola la raíz. Resta 4 de los dos lados.', 'Eleva al cuadrado solo cuando la raíz está sola en su lado.'),
++        s(r`(\sqrt{x - 5})^2 = 7^2`, 'x - 5 = 49', 'Square both sides.', 'Squaring undoes the square root.', 'Eleva al cuadrado los dos lados.', 'Elevar al cuadrado deshace la raíz cuadrada.'),
++        s('x - 5 + 5 = 49 + 5', 'x = 54', 'Add 5 to both sides.', r`Now $x$ is alone.`, 'Suma 5 a los dos lados.', r`Ahora $x$ está sola.`),
++        c({ x: '54' }, 'Check. Put 54 in the first equation.', r`$\sqrt{49}$ is $7$, and both sides match.`, 'Comprueba. Pon 54 en la primera ecuación.', r`$\sqrt{49}$ es $7$, y los dos lados coinciden.`),
++      ],
++      answer: 'x = 54',
++    },
++    {
++      id: 'one-square-root-again',
++      covers: ['a:sr-cw-9', 'a:sr-p-1', 'a:sr-p-9'],
++      problem: r`Solve $\sqrt{x + 13} - 6 = 5$ and check.`,
++      es: { problem: r`Resuelve $\sqrt{x + 13} - 6 = 5$ y comprueba.` },
++      start: r`\sqrt{x + 13} - 6 = 5`,
++      steps: [
++        s(r`\sqrt{x + 13} - 6 + 6 = 5 + 6`, r`\sqrt{x + 13} = 11`, 'Get the root alone. Add 6 to both sides.', 'Look at what the root equals before you square.', 'Deja sola la raíz. Suma 6 a los dos lados.', 'Mira a qué es igual la raíz antes de elevar al cuadrado.'),
++        s(r`(\sqrt{x + 13})^2 = 11^2`, 'x + 13 = 121', 'Square both sides.', 'Squaring undoes the square root.', 'Eleva al cuadrado los dos lados.', 'Elevar al cuadrado deshace la raíz cuadrada.'),
++        s('x + 13 - 13 = 121 - 13', 'x = 108', 'Subtract 13 from both sides.', r`Now $x$ is alone.`, 'Resta 13 de los dos lados.', r`Ahora $x$ está sola.`),
++        c({ x: '108' }, 'Check. Put 108 in the first equation.', 'A value counts only if it works in the first equation.', 'Comprueba. Pon 108 en la primera ecuación.', 'Un valor cuenta solo si funciona en la primera ecuación.'),
++      ],
++      answer: 'x = 108',
++    },
++    {
++      id: 'square-root-with-a-number-in-front',
++      covers: ['a:sr-p-2'],
++      problem: r`Solve $5\sqrt{x - 8} + 3 = 38$ and check.`,
++      es: { problem: r`Resuelve $5\sqrt{x - 8} + 3 = 38$ y comprueba.` },
++      start: r`5\sqrt{x - 8} + 3 = 38`,
++      steps: [
++        s(r`5\sqrt{x - 8} + 3 - 3 = 38 - 3`, r`5\sqrt{x - 8} = 35`, 'Subtract 3 from both sides.', 'Undo the number that is added first.', 'Resta 3 de los dos lados.', 'Deshaz primero el número que se suma.'),
++        s(r`\frac{5\sqrt{x - 8}}{5} = \frac{35}{5}`, r`\sqrt{x - 8} = 7`, 'Divide both sides by 5.', 'Now the root is alone.', 'Divide los dos lados entre 5.', 'Ahora la raíz está sola.'),
++        s(r`(\sqrt{x - 8})^2 = 7^2`, 'x - 8 = 49', 'Square both sides.', 'Squaring undoes the square root.', 'Eleva al cuadrado los dos lados.', 'Elevar al cuadrado deshace la raíz cuadrada.'),
++        s('x - 8 + 8 = 49 + 8', 'x = 57', 'Add 8 to both sides.', r`Now $x$ is alone.`, 'Suma 8 a los dos lados.', r`Ahora $x$ está sola.`),
++        c({ x: '57' }, 'Check. Put 57 in the first equation.', r`$\sqrt{49}$ is $7$, and $35 + 3$ is $38$.`, 'Comprueba. Pon 57 en la primera ecuación.', r`$\sqrt{49}$ es $7$, y $35 + 3$ es $38$.`),
++      ],
++      answer: 'x = 57',
++    },
++    {
++      id: 'square-root-with-a-number-in-front-again',
++      covers: ['a:sr-p-2'],
++      problem: r`Solve $6\sqrt{x + 4} - 7 = 59$ and check.`,
++      es: { problem: r`Resuelve $6\sqrt{x + 4} - 7 = 59$ y comprueba.` },
++      start: r`6\sqrt{x + 4} - 7 = 59`,
++      steps: [
++        s(r`6\sqrt{x + 4} - 7 + 7 = 59 + 7`, r`6\sqrt{x + 4} = 66`, 'Add 7 to both sides.', 'Undo the number that is taken away first.', 'Suma 7 a los dos lados.', 'Deshaz primero el número que se resta.'),
++        s(r`\frac{6\sqrt{x + 4}}{6} = \frac{66}{6}`, r`\sqrt{x + 4} = 11`, 'Divide both sides by 6.', 'Now the root is alone.', 'Divide los dos lados entre 6.', 'Ahora la raíz está sola.'),
++        s(r`(\sqrt{x + 4})^2 = 11^2`, 'x + 4 = 121', 'Square both sides.', 'Squaring undoes the square root.', 'Eleva al cuadrado los dos lados.', 'Elevar al cuadrado deshace la raíz cuadrada.'),
++        s('x + 4 - 4 = 121 - 4', 'x = 117', 'Subtract 4 from both sides.', r`Now $x$ is alone.`, 'Resta 4 de los dos lados.', r`Ahora $x$ está sola.`),
++        c({ x: '117' }, 'Check. Put 117 in the first equation.', r`$\sqrt{121}$ is $11$, and $66 - 7$ is $59$.`, 'Comprueba. Pon 117 en la primera ecuación.', r`$\sqrt{121}$ es $11$, y $66 - 7$ es $59$.`),
++      ],
++      answer: 'x = 117',
++    },
++    {
++      id: 'two-roots-square-twice',
++      covers: ['a:sr-cw-3', 'a:sr-p-4'],
++      problem: r`Solve $\sqrt{x + 35} = 7 - \sqrt{x}$. Check your answer.`,
++      es: { problem: r`Resuelve $\sqrt{x + 35} = 7 - \sqrt{x}$. Comprueba tu respuesta.` },
++      start: r`\sqrt{x + 35} = 7 - \sqrt{x}`,
++      steps: [
++        s(r`(\sqrt{x + 35})^2 = (7 - \sqrt{x})^2`, r`x + 35 = 49 - 14\sqrt{x} + x`, 'Square both sides. The right side has a middle term.', r`$7 \cdot \sqrt{x}$ is there twice, so the middle term is $14\sqrt{x}$.`, 'Eleva al cuadrado los dos lados. El lado derecho tiene un término del medio.', r`$7 \cdot \sqrt{x}$ está dos veces, así que el término del medio es $14\sqrt{x}$.`),
++        s(r`14\sqrt{x} = 49 - 35`, r`\sqrt{x} = 1`, 'Get the root that is left alone.', r`Each side has an $x$, so they cancel. Then divide by $14$.`, 'Deja sola la raíz que queda.', r`Cada lado tiene una $x$, así que se cancelan. Luego divide entre $14$.`),
++        s(r`(\sqrt{x})^2 = 1^2`, 'x = 1', 'Square again.', 'This undoes the last root. It is only a candidate until you check.', 'Eleva al cuadrado otra vez.', 'Esto deshace la última raíz. Es solo un candidato hasta que compruebes.'),
++        t(r`\sqrt{x + 35} = 7 - \sqrt{x}`, r`\sqrt{1 + 35} \overset{?}{=} 7 - \sqrt{1}`, '6 = 6', 'Check in the first equation, one side at a time.', 'Here the two sides match. If they did not, the candidate would go.', 'Comprueba en la primera ecuación, un lado a la vez.', 'Aquí los dos lados coinciden. Si no, el candidato se descartaría.'),
++      ],
++      answer: 'x = 1',
++    },
++    {
++      id: 'power-of-one-third-negative',
++      covers: ['a:sr-cw-4', 'a:sr-p-13'],
++      problem: r`Solve $(4n + 1)^{\frac{1}{3}} + 3 = 0$.`,
++      es: { problem: r`Resuelve $(4n + 1)^{\frac{1}{3}} + 3 = 0$.`, answer: r`$n = -7$` },
++      start: r`\sqrt[3]{4n + 1} + 3 = 0`,
++      steps: [
++        b('a power of 1/3 is a cube root, and 3 is subtracted from both sides', r`(4n + 1)^{\frac{1}{3}} + 3 = 0`, r`\sqrt[3]{4n + 1} + 3 - 3 = 0 - 3`, r`\sqrt[3]{4n + 1} = -3`, 'A power of one third is a cube root. Get it alone.', 'A cube root may be negative, so this can happen.', 'Una potencia de un tercio es una raíz cúbica. Déjala sola.', 'Una raíz cúbica puede ser negativa, así que esto puede pasar.'),
++        s(r`(\sqrt[3]{4n + 1})^3 = (-3)^3`, '4n + 1 = -27', 'Cube both sides.', 'Cubing undoes the cube root. A negative cubed is negative.', 'Eleva al cubo los dos lados.', 'Elevar al cubo deshace la raíz cúbica. Un negativo al cubo es negativo.'),
++        s('4n = -28', 'n = -7', 'Subtract 1. Then divide by 4.', r`Now $n$ is alone.`, 'Resta 1. Luego divide entre 4.', r`Ahora $n$ está sola.`),
++        c({ n: '-7' }, 'Check. Put -7 in for n.', r`$4 \cdot (-7) + 1$ is $-27$, and its cube root is $-3$.`, 'Comprueba. Pon -7 en lugar de n.', r`$4 \cdot (-7) + 1$ es $-27$, y su raíz cúbica es $-3$.`),
++      ],
++      answer: 'n = -7',
++    },
++    {
++      id: 'power-of-one-third',
++      covers: ['a:sr-cw-5'],
++      problem: r`Solve $(3n + 10)^{\frac{1}{3}} - 10 = 0$.`,
++      es: { problem: r`Resuelve $(3n + 10)^{\frac{1}{3}} - 10 = 0$.`, answer: r`$n = 330$` },
++      start: r`\sqrt[3]{3n + 10} - 10 = 0`,
++      steps: [
++        b('a power of 1/3 is a cube root, and 10 is added to both sides', r`(3n + 10)^{\frac{1}{3}} - 10 = 0`, r`\sqrt[3]{3n + 10} - 10 + 10 = 0 + 10`, r`\sqrt[3]{3n + 10} = 10`, 'A power of one third is a cube root. Get it alone.', 'Add 10 to both sides.', 'Una potencia de un tercio es una raíz cúbica. Déjala sola.', 'Suma 10 a los dos lados.'),
++        s(r`(\sqrt[3]{3n + 10})^3 = 10^3`, '3n + 10 = 1000', 'Cube both sides.', 'Cubing undoes the cube root.', 'Eleva al cubo los dos lados.', 'Elevar al cubo deshace la raíz cúbica.'),
++        s('3n = 990', 'n = 330', 'Subtract 10. Then divide by 3.', r`Now $n$ is alone.`, 'Resta 10. Luego divide entre 3.', r`Ahora $n$ está sola.`),
++        c({ n: '330' }, 'Check. Put 330 in for n.', r`$3 \cdot 330 + 10$ is $1000$, and its cube root is $10$.`, 'Comprueba. Pon 330 en lugar de n.', r`$3 \cdot 330 + 10$ es $1000$, y su raíz cúbica es $10$.`),
++      ],
++      answer: 'n = 330',
++    },
++    {
++      id: 'cube-root-with-a-number-in-front',
++      covers: ['a:sr-cw-7', 'a:sr-p-3', 'h:srh-p-12', 's:srh-p-12'],
++      problem: r`Solve $3\sqrt[3]{2x - 7} + 4 = 19$.`,
++      es: { problem: r`Resuelve $3\sqrt[3]{2x - 7} + 4 = 19$.` },
++      start: r`3\sqrt[3]{2x - 7} + 4 = 19`,
++      steps: [
++        s(r`3\sqrt[3]{2x - 7} = 15`, r`\sqrt[3]{2x - 7} = 5`, 'Subtract 4. Then divide by 3.', 'Now the cube root is alone.', 'Resta 4. Luego divide entre 3.', 'Ahora la raíz cúbica está sola.'),
++        s(r`(\sqrt[3]{2x - 7})^3 = 5^3`, '2x - 7 = 125', 'Cube both sides.', 'Cubing undoes the cube root.', 'Eleva al cubo los dos lados.', 'Elevar al cubo deshace la raíz cúbica.'),
++        s('2x = 132', 'x = 66', 'Add 7. Then divide by 2.', r`Now $x$ is alone.`, 'Suma 7. Luego divide entre 2.', r`Ahora $x$ está sola.`),
++        c({ x: '66' }, 'Check. Put 66 in for x.', r`The cube root of $125$ is $5$, and $15 + 4$ is $19$.`, 'Comprueba. Pon 66 en lugar de x.', r`La raíz cúbica de $125$ es $5$, y $15 + 4$ es $19$.`),
++      ],
++      answer: 'x = 66',
++    },
++    {
++      id: 'cube-root-with-a-number-in-front-again',
++      covers: ['a:sr-p-3', 'h:srh-p-12', 's:srh-p-12'],
++      problem: r`Solve $8\sqrt[3]{x - 11} - 9 = 39$.`,
++      es: { problem: r`Resuelve $8\sqrt[3]{x - 11} - 9 = 39$.` },
++      start: r`8\sqrt[3]{x - 11} - 9 = 39`,
++      steps: [
++        s(r`8\sqrt[3]{x - 11} = 48`, r`\sqrt[3]{x - 11} = 6`, 'Add 9. Then divide by 8.', 'Now the cube root is alone.', 'Suma 9. Luego divide entre 8.', 'Ahora la raíz cúbica está sola.'),
++        s(r`(\sqrt[3]{x - 11})^3 = 6^3`, 'x - 11 = 216', 'Cube both sides.', 'Cubing undoes the cube root.', 'Eleva al cubo los dos lados.', 'Elevar al cubo deshace la raíz cúbica.'),
++        s('x - 11 + 11 = 216 + 11', 'x = 227', 'Add 11 to both sides.', r`Now $x$ is alone.`, 'Suma 11 a los dos lados.', r`Ahora $x$ está sola.`),
++        c({ x: '227' }, 'Check. Put 227 in for x.', r`The cube root of $216$ is $6$, and $48 - 9$ is $39$.`, 'Comprueba. Pon 227 en lugar de x.', r`La raíz cúbica de $216$ es $6$, y $48 - 9$ es $39$.`),
++      ],
++      answer: 'x = 227',
++    },
++    {
++      id: 'fourth-root-equation',
++      covers: ['a:sr-cw-6', 'a:sr-p-8', 'h:srh-p-2', 's:srh-p-2'],
++      problem: r`Solve $4\sqrt[4]{2x + 15} - 7 = 5$ and check.`,
++      es: { problem: r`Resuelve $4\sqrt[4]{2x + 15} - 7 = 5$ y comprueba.` },
++      start: r`4\sqrt[4]{2x + 15} - 7 = 5`,
++      steps: [
++        s(r`4\sqrt[4]{2x + 15} = 12`, r`\sqrt[4]{2x + 15} = 3`, 'Add 7. Then divide by 4.', 'Now the root is alone.', 'Suma 7. Luego divide entre 4.', 'Ahora la raíz está sola.'),
++        s(r`(\sqrt[4]{2x + 15})^4 = 3^4`, '2x + 15 = 81', 'Raise both sides to the fourth power.', 'Use the same number as the index of the root.', 'Eleva los dos lados a la cuarta potencia.', 'Usa el mismo número que el índice de la raíz.'),
++        s('2x = 66', 'x = 33', 'Subtract 15. Then divide by 2.', r`Now $x$ is alone.`, 'Resta 15. Luego divide entre 2.', r`Ahora $x$ está sola.`),
++        c({ x: '33' }, 'Check. Put 33 in the first equation.', r`The fourth root of $81$ is $3$, and $12 - 7$ is $5$.`, 'Comprueba. Pon 33 en la primera ecuación.', r`La raíz cuarta de $81$ es $3$, y $12 - 7$ es $5$.`),
++      ],
++      answer: 'x = 33',
++    },
++    {
++      id: 'fifth-root-equation',
++      covers: ['h:srh-p-2', 's:srh-p-2', 'h:srh-p-12', 's:srh-p-12'],
++      problem: r`Solve $6\sqrt[5]{x + 10} + 14 = 2$ and check.`,
++      es: { problem: r`Resuelve $6\sqrt[5]{x + 10} + 14 = 2$ y comprueba.` },
++      start: r`6\sqrt[5]{x + 10} + 14 = 2`,
++      steps: [
++        s(r`6\sqrt[5]{x + 10} = -12`, r`\sqrt[5]{x + 10} = -2`, 'Subtract 14. Then divide by 6.', 'The index is odd, so the root may be negative.', 'Resta 14. Luego divide entre 6.', 'El índice es impar, así que la raíz puede ser negativa.'),
++        s(r`(\sqrt[5]{x + 10})^5 = (-2)^5`, 'x + 10 = -32', 'Raise both sides to the fifth power.', 'Use the same number as the index of the root.', 'Eleva los dos lados a la quinta potencia.', 'Usa el mismo número que el índice de la raíz.'),
++        s('x + 10 - 10 = -32 - 10', 'x = -42', 'Subtract 10 from both sides.', r`Now $x$ is alone.`, 'Resta 10 de los dos lados.', r`Ahora $x$ está sola.`),
++        c({ x: '-42' }, 'Check. Put -42 in the first equation.', r`The fifth root of $-32$ is $-2$, and $-12 + 14$ is $2$.`, 'Comprueba. Pon -42 en la primera ecuación.', r`La raíz quinta de $-32$ es $-2$, y $-12 + 14$ es $2$.`),
++      ],
++      answer: 'x = -42',
++    },
++    {
++      id: 'check-both-candidates',
++      covers: ['a:sr-cw-8', 'a:sr-p-6', 'a:sr-p-10'],
++      problem: r`Solve $\sqrt{7x + 121} = x + 13$. Check both candidates.`,
++      es: { problem: r`Resuelve $\sqrt{7x + 121} = x + 13$. Comprueba los dos candidatos.` },
++      start: r`\sqrt{7x + 121} = x + 13`,
++      steps: [
++        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{7x + 121} = x + 13`, r`(\sqrt{7x + 121})^2 = (x + 13)^2`, '7x + 121 = x^2 + 26x + 169', 'Square both sides. Square the whole right side.', r`$(x + 13)^2$ has a middle term, $26x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(x + 13)^2$ tiene un término del medio, $26x$.`),
++        s('0 = x^2 + 19x + 48', '0 = (x + 3)(x + 16)', 'Move everything to one side. Factor.', r`$3$ and $16$ multiply to $48$ and add to $19$.`, 'Pasa todo a un lado. Factoriza.', r`$3$ y $16$ tienen producto $48$ y suma $19$.`),
++        t(r`\sqrt{7x + 121} = x + 13`, r`\sqrt{7(-3) + 121} \overset{?}{=} -3 + 13`, '10 = 10', r`Check $x = -3$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = -3$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
++        t(r`\sqrt{7x + 121} = x + 13`, r`\sqrt{7(-16) + 121} \overset{?}{=} -16 + 13`, r`3 \ne -3`, r`Check $-16$ too.`, 'The sides differ. Squaring brought this one in, so leave it out.', r`Comprueba también $-16$.`, 'Los lados son distintos. Elevar al cuadrado trajo este valor, así que déjalo fuera.'),
++      ],
++      answer: 'x = -3',
++    },
++    {
++      id: 'check-both-candidates-again',
++      covers: ['a:sr-p-10', 'a:sr-p-6'],
++      problem: r`Solve $\sqrt{10x + 121} = x + 13$. Check both candidates.`,
++      es: { problem: r`Resuelve $\sqrt{10x + 121} = x + 13$. Comprueba los dos candidatos.`, answer: r`$x = -4$ o $x = -12$: los dos funcionan` },
++      start: r`\sqrt{10x + 121} = x + 13`,
++      steps: [
++        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{10x + 121} = x + 13`, r`(\sqrt{10x + 121})^2 = (x + 13)^2`, '10x + 121 = x^2 + 26x + 169', 'Square both sides. Square the whole right side.', r`$(x + 13)^2$ has a middle term, $26x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(x + 13)^2$ tiene un término del medio, $26x$.`),
++        s('0 = x^2 + 16x + 48', '0 = (x + 4)(x + 12)', 'Move everything to one side. Factor.', r`$4$ and $12$ multiply to $48$ and add to $16$.`, 'Pasa todo a un lado. Factoriza.', r`$4$ y $12$ tienen producto $48$ y suma $16$.`),
++        t(r`\sqrt{10x + 121} = x + 13`, r`\sqrt{10(-4) + 121} \overset{?}{=} -4 + 13`, '9 = 9', r`Check $-4$ in the first equation.`, 'The two sides match.', r`Comprueba $-4$ en la primera ecuación.`, 'Los dos lados coinciden.'),
++        t(r`\sqrt{10x + 121} = x + 13`, r`\sqrt{10(-12) + 121} \overset{?}{=} -12 + 13`, '1 = 1', r`Check $-12$ too.`, 'It matches as well, so here both stay. You must check to know.', r`Comprueba también $-12$.`, 'También coincide, así que aquí se quedan los dos. Hay que comprobar para saberlo.'),
++      ],
++      answer: r`x = -4 \text{ or } x = -12`,
++      proof: 'words',
++      because: 'at -4 both sides are 9, and at -12 both sides are 1; the quadratic has no other roots',
++      answerSays: r`$x = -4$ or $x = -12$: both work`,
++    },
++    {
++      id: 'isolate-then-check-both',
++      covers: ['h:srh-cw-1', 'h:srh-p-3', 's:srh-cw-1', 's:srh-p-3'],
++      problem: r`Solve $\sqrt{-2x + 41} + 13 = x$. Check both candidates.`,
++      es: { problem: r`Resuelve $\sqrt{-2x + 41} + 13 = x$. Comprueba los dos candidatos.` },
++      start: r`\sqrt{-2x + 41} + 13 = x`,
++      steps: [
++        s(r`\sqrt{-2x + 41} + 13 - 13 = x - 13`, r`\sqrt{-2x + 41} = x - 13`, 'Get the root alone. Subtract 13 from both sides.', 'If you square too early, a root is still there.', 'Deja sola la raíz. Resta 13 de los dos lados.', 'Si elevas al cuadrado demasiado pronto, todavía queda una raíz.'),
++        b('squaring both sides; every solution of the line before is a solution of this one', r`\sqrt{-2x + 41} = x - 13`, r`(\sqrt{-2x + 41})^2 = (x - 13)^2`, '-2x + 41 = x^2 - 26x + 169', 'Square both sides.', r`$(x - 13)^2$ has a middle term, $-26x$.`, 'Eleva al cuadrado los dos lados.', r`$(x - 13)^2$ tiene un término del medio, $-26x$.`),
++        s('0 = x^2 - 24x + 128', '0 = (x - 16)(x - 8)', 'Move everything to one side. Factor.', r`$-16$ and $-8$ multiply to $128$ and add to $-24$.`, 'Pasa todo a un lado. Factoriza.', r`$-16$ y $-8$ tienen producto $128$ y suma $-24$.`),
++        t(r`\sqrt{-2x + 41} + 13 = x`, r`\sqrt{-2(16) + 41} + 13 \overset{?}{=} 16`, '16 = 16', r`Check $x = 16$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 16$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
++        t(r`\sqrt{-2x + 41} + 13 = x`, r`\sqrt{-2(8) + 41} + 13 \overset{?}{=} 8`, r`18 \ne 8`, r`Check $8$ too.`, 'The sides differ, so leave it out.', r`Comprueba también $8$.`, 'Los lados son distintos, así que déjalo fuera.'),
++      ],
++      answer: 'x = 16',
++    },
++    {
++      id: 'which-candidates-work',
++      covers: ['a:sr-p-5', 'a:sr-p-7', 'h:srh-p-7', 's:srh-p-7'],
++      problem: r`Squaring $\sqrt{8x + 153} = x$ gives $x^2 - 8x - 153 = 0$. Find the candidates. Which are solutions of the first equation?`,
++      es: { problem: r`Al elevar al cuadrado $\sqrt{8x + 153} = x$ se obtiene $x^2 - 8x - 153 = 0$. Halla los candidatos. ¿Cuáles son soluciones de la primera ecuación?` },
++      start: r`\sqrt{8x + 153} = x`,
++      steps: [
++        sf('x^2 - 8x - 153 = 0', '(x - 17)(x + 9) = 0', r`x = 17 \text{ or } x = -9`, 'Factor. Set each factor equal to zero.', r`$-17$ and $9$ multiply to $-153$ and add to $-8$.`, 'Factoriza. Iguala cada factor a cero.', r`$-17$ y $9$ tienen producto $-153$ y suma $-8$.`),
++        t(r`\sqrt{8x + 153} = x`, r`\sqrt{8(17) + 153} \overset{?}{=} 17`, '17 = 17', r`Put $17$ in the first equation, before the squaring.`, 'The two sides match.', r`Pon $17$ en la primera ecuación, la de antes de elevar.`, 'Los dos lados coinciden.'),
++        t(r`\sqrt{8x + 153} = x`, r`\sqrt{8(-9) + 153} \overset{?}{=} -9`, r`9 \ne -9`, r`Put $-9$ in the first equation.`, 'The sides differ. It solves only the squared equation.', r`Pon $-9$ en la primera ecuación.`, 'Los lados son distintos. Resuelve solo la ecuación elevada al cuadrado.'),
++      ],
++      answer: 'x = 17',
++    },
++    {
++      id: 'numbers-on-both-sides',
++      covers: ['h:srh-p-1', 's:srh-p-1'],
++      problem: r`Solve $\sqrt{-2x + 43} - 6 = x - 20$. Check every candidate.`,
++      es: { problem: r`Resuelve $\sqrt{-2x + 43} - 6 = x - 20$. Comprueba cada candidato.` },
++      start: r`\sqrt{-2x + 43} - 6 = x - 20`,
++      steps: [
++        s(r`\sqrt{-2x + 43} = x - 20 + 6`, r`\sqrt{-2x + 43} = x - 14`, 'Get the root alone. Add 6 to both sides.', r`$-20 + 6$ is $-14$.`, 'Deja sola la raíz. Suma 6 a los dos lados.', r`$-20 + 6$ es $-14$.`),
++        b('squaring both sides; every solution of the line before is a solution of this one', r`\sqrt{-2x + 43} = x - 14`, r`(\sqrt{-2x + 43})^2 = (x - 14)^2`, '-2x + 43 = x^2 - 28x + 196', 'Square both sides.', r`$(x - 14)^2$ has a middle term, $-28x$.`, 'Eleva al cuadrado los dos lados.', r`$(x - 14)^2$ tiene un término del medio, $-28x$.`),
++        s('0 = x^2 - 26x + 153', '0 = (x - 17)(x - 9)', 'Move everything to one side. Factor.', r`$-17$ and $-9$ multiply to $153$ and add to $-26$.`, 'Pasa todo a un lado. Factoriza.', r`$-17$ y $-9$ tienen producto $153$ y suma $-26$.`),
++        t(r`\sqrt{-2x + 43} - 6 = x - 20`, r`\sqrt{-2(17) + 43} - 6 \overset{?}{=} 17 - 20`, '-3 = -3', r`Check $x = 17$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 17$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
++        t(r`\sqrt{-2x + 43} - 6 = x - 20`, r`\sqrt{-2(9) + 43} - 6 \overset{?}{=} 9 - 20`, r`-1 \ne -11`, r`Check $9$ too.`, 'The sides differ, so leave it out.', r`Comprueba también $9$.`, 'Los lados son distintos, así que déjalo fuera.'),
++      ],
++      answer: 'x = 17',
++    },
++    {
++      id: 'a-fraction-candidate',
++      covers: ['h:srh-cw-2', 'h:srh-p-4', 's:srh-cw-2', 's:srh-p-4'],
++      problem: r`Solve $\sqrt{5x + 10} = 2x - 1$. Check both candidates.`,
++      es: { problem: r`Resuelve $\sqrt{5x + 10} = 2x - 1$. Comprueba los dos candidatos.` },
++      start: r`\sqrt{5x + 10} = 2x - 1`,
++      steps: [
++        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{5x + 10} = 2x - 1`, r`(\sqrt{5x + 10})^2 = (2x - 1)^2`, '5x + 10 = 4x^2 - 4x + 1', 'Square both sides. Square the whole right side.', r`$(2x)^2$ is $4x^2$, and the middle term is $-4x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(2x)^2$ es $4x^2$, y el término del medio es $-4x$.`),
++        s('0 = 4x^2 - 9x - 9', '0 = (4x + 3)(x - 3)', 'Move everything to one side. Factor.', r`$-12$ and $3$ multiply to $4 \cdot (-9)$ and add to $-9$.`, 'Pasa todo a un lado. Factoriza.', r`$-12$ y $3$ tienen producto $4 \cdot (-9)$ y suma $-9$.`),
++        t(r`\sqrt{5x + 10} = 2x - 1`, r`\sqrt{5(3) + 10} \overset{?}{=} 2(3) - 1`, '5 = 5', r`Check $x = 3$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 3$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
++        t(r`\sqrt{5x + 10} = 2x - 1`, r`\sqrt{5(-\frac{3}{4}) + 10} \overset{?}{=} 2(-\frac{3}{4}) - 1`, r`\frac{5}{2} \ne -\frac{5}{2}`, r`Check $-\frac{3}{4}$ too.`, 'A fraction is checked the same way. The sides differ.', r`Comprueba también $-\frac{3}{4}$.`, 'Una fracción se comprueba igual. Los lados son distintos.'),
++      ],
++      answer: 'x = 3',
++    },
++    {
++      id: 'formula-with-a-square-root',
++      covers: ['a:sr-p-11', 'h:srh-cw-9', 's:srh-cw-9'],
++      problem: r`A formula says $v = \sqrt{1.2n}$. Which $n$ makes $v$ equal to $12$? Solve $\sqrt{1.2n} = 12$.`,
++      es: { problem: r`Una fórmula dice $v = \sqrt{1.2n}$. ¿Qué $n$ hace que $v$ sea $12$? Resuelve $\sqrt{1.2n} = 12$.` },
++      start: r`\sqrt{1.2n} = 12`,
++      steps: [
++        s(r`(\sqrt{1.2n})^2 = 12^2`, '1.2n = 144', 'The root is alone already. Square both sides.', 'Squaring undoes the square root.', 'La raíz ya está sola. Eleva al cuadrado los dos lados.', 'Elevar al cuadrado deshace la raíz cuadrada.'),
++        s(r`\frac{1.2n}{1.2} = \frac{144}{1.2}`, 'n = 120', 'Divide both sides by 1.2.', r`This undoes the $1.2$ that multiplies $n$.`, 'Divide los dos lados entre 1.2.', r`Esto deshace el $1.2$ que multiplica a $n$.`),
++        c({ n: '120' }, 'Check. Put 120 in for n.', r`$1.2 \cdot 120$ is $144$, and its root is $12$.`, 'Comprueba. Pon 120 en lugar de n.', r`$1.2 \cdot 120$ es $144$, y su raíz es $12$.`),
++      ],
++      answer: 'n = 120',
++    },
++    {
++      id: 'formula-and-scaling',
++      covers: ['h:srh-p-9', 's:srh-p-9'],
++      problem: r`A formula says $v = \sqrt{0.8n}$. Which $n$ gives $v = 12$? If $n$ is multiplied by $25$, what happens to $v$? To make $v$ ten times as large, what must happen to $n$?`,
++      es: { problem: r`Una fórmula dice $v = \sqrt{0.8n}$. ¿Qué $n$ da $v = 12$? Si $n$ se multiplica por $25$, ¿qué pasa con $v$? Para que $v$ sea diez veces mayor, ¿qué debe pasar con $n$?`, answer: r`$n = 180$. $v$ se multiplica por $5$. $n$ se debe multiplicar por $100$.` },
++      start: r`\sqrt{0.8n} = 12`,
++      steps: [
++        s('0.8n = 144', 'n = 180', r`Square both sides. Then divide by $0.8$.`, r`$144$ divided by $0.8$ is $180$.`, r`Eleva al cuadrado los dos lados. Luego divide entre $0.8$.`, r`$144$ entre $0.8$ es $180$.`),
++        f(r`\sqrt{0.8 \cdot 25n}`, r`\sqrt{25} \cdot \sqrt{0.8n}`, r`5\sqrt{0.8n}`, r`Multiply $n$ by $25$ inside the root. Take $25$ out.`, r`It comes out as its square root, so $v$ is $5$ times as large.`, r`Multiplica $n$ por $25$ dentro de la raíz. Saca el $25$.`, r`Sale como su raíz cuadrada, así que $v$ es $5$ veces mayor.`),
++        f(r`10\sqrt{0.8n}`, r`\sqrt{10^2} \cdot \sqrt{0.8n}`, r`\sqrt{0.8 \cdot 100n}`, r`Now go the other way: put the $10$ inside.`, r`It goes in squared, so $n$ must be multiplied by $100$.`, r`Ahora ve al revés: mete el $10$ adentro.`, r`Entra al cuadrado, así que $n$ se debe multiplicar por $100$.`),
++      ],
++      answer: 'n = 180',
++      answerSays: r`$n = 180$. $v$ is multiplied by $5$. $n$ must be multiplied by $100$.`,
++    },
++    {
++      id: 'root-equals-root',
++      covers: ['a:sr-p-12'],
++      problem: r`Solve $\sqrt{5x - 2} = \sqrt{3x + 20}$ and check.`,
++      es: { problem: r`Resuelve $\sqrt{5x - 2} = \sqrt{3x + 20}$ y comprueba.` },
++      start: r`\sqrt{5x - 2} = \sqrt{3x + 20}`,
++      steps: [
++        s(r`(\sqrt{5x - 2})^2 = (\sqrt{3x + 20})^2`, '5x - 2 = 3x + 20', 'Square both sides.', 'Each side is one root alone, so both roots go at once.', 'Eleva al cuadrado los dos lados.', 'Cada lado es una sola raíz, así que las dos se van a la vez.'),
++        s('2x = 22', 'x = 11', r`Collect the $x$-terms. Then divide by $2$.`, r`Subtract $3x$ and add $2$ on both sides.`, r`Junta los términos con $x$. Luego divide entre $2$.`, r`Resta $3x$ y suma $2$ en los dos lados.`),
++        t(r`\sqrt{5x - 2} = \sqrt{3x + 20}`, r`\sqrt{5(11) - 2} \overset{?}{=} \sqrt{3(11) + 20}`, r`\sqrt{53} = \sqrt{53}`, r`Check $11$ in the first equation.`, 'The inside must not be negative, and the sides must match.', r`Comprueba $11$ en la primera ecuación.`, 'Lo de adentro no debe ser negativo, y los lados deben coincidir.'),
++      ],
++      answer: 'x = 11',
++    },
++    {
++      id: 'solve-by-factoring',
++      covers: ['h:srh-wu-1', 's:srh-wu-1'],
++      problem: r`Solve by factoring: $x^2 - 24x + 143 = 0$`,
++      es: { problem: r`Resuelve factorizando: $x^2 - 24x + 143 = 0$` },
++      start: 'x^2 - 24x + 143 = 0',
++      steps: [
++        s('x^2 - 11x - 13x + 143 = 0', '(x - 11)(x - 13) = 0', r`Find two numbers with product $143$ and sum $-24$.`, r`They are $-11$ and $-13$.`, r`Halla dos números con producto $143$ y suma $-24$.`, r`Son $-11$ y $-13$.`),
++        s(r`x - 11 = 0 \text{ or } x - 13 = 0`, r`x = 11 \text{ or } x = 13`, 'Set each factor equal to zero.', 'A product is zero only when a factor is zero.', 'Iguala cada factor a cero.', 'Un producto es cero solo cuando un factor es cero.'),
++      ],
++      answer: r`x = 11 \text{ or } x = 13`,
++    },
++    {
++      id: 'square-a-binomial',
++      covers: ['h:srh-wu-2', 's:srh-wu-2'],
++      problem: r`Expand: $(x - 13)^2$`,
++      es: { problem: r`Desarrolla: $(x - 13)^2$` },
++      start: '(x - 13)^2',
++      steps: [
++        v('(x - 13)(x - 13)', 'x^2 - 13x - 13x + 169', 'Write the group twice. Multiply each part by each part.', r`$-13$ times $-13$ is $169$.`, 'Escribe el grupo dos veces. Multiplica cada parte por cada parte.', r`$-13$ por $-13$ es $169$.`),
++        v('x^2 - (13 + 13)x + 169', 'x^2 - 26x + 169', 'Add the two middle terms.', 'Do not leave them out: this is where most mistakes are made.', 'Suma los dos términos del medio.', 'No los olvides: aquí se comete la mayoría de los errores.'),
++      ],
++      answer: 'x^2 - 26x + 169',
++    },
++    {
++      id: 'power-with-an-even-top',
++      covers: ['h:srh-cw-4', 's:srh-cw-4'],
++      problem: r`Solve $x^{\frac{2}{3}} = 49$.`,
++      es: { problem: r`Resuelve $x^{\frac{2}{3}} = 49$.`, answer: r`$x = 343$ o $x = -343$` },
++      start: r`(\sqrt[3]{x})^2 = 49`,
++      steps: [
++        b('x^(2/3) is the cube root of x, squared', r`x^{\frac{2}{3}} = 49`, r`(\sqrt[3]{x})^2 = 49`, r`\sqrt[3]{x} = 7 \text{ or } \sqrt[3]{x} = -7`, 'Write it as a cube root, squared. Undo the square.', r`Both $7$ and $-7$ give $49$ when squared.`, 'Escríbelo como una raíz cúbica al cuadrado. Deshaz el cuadrado.', r`Tanto $7$ como $-7$ dan $49$ al cuadrado.`),
++        s(r`x = 7^3 \text{ or } x = (-7)^3`, r`x = 343 \text{ or } x = -343`, 'Cube both sides of each one.', 'Cubing undoes the cube root.', 'Eleva al cubo los dos lados de cada una.', 'Elevar al cubo deshace la raíz cúbica.'),
++        t(r`(\sqrt[3]{x})^2 = 49`, r`(\sqrt[3]{-343})^2 \overset{?}{=} 49`, '49 = 49', r`Check $-343$.`, r`Its cube root is $-7$, and $-7$ squared is $49$.`, r`Comprueba $-343$.`, r`Su raíz cúbica es $-7$, y $-7$ al cuadrado es $49$.`),
++      ],
++      answer: r`x = 343 \text{ or } x = -343`,
++    },
++    {
++      id: 'power-with-an-even-top-and-a-group',
++      covers: ['h:srh-p-14', 's:srh-p-14'],
++      problem: r`Solve $(x - 10)^{\frac{2}{3}} = 36$.`,
++      es: { problem: r`Resuelve $(x - 10)^{\frac{2}{3}} = 36$.`, answer: r`$x = 226$ o $x = -206$` },
++      start: r`(\sqrt[3]{x - 10})^2 = 36`,
++      steps: [
++        b('the power 2/3 is the cube root, squared', r`(x - 10)^{\frac{2}{3}} = 36`, r`(\sqrt[3]{x - 10})^2 = 36`, [r`\sqrt[3]{x - 10} = 6`, r`\sqrt[3]{x - 10} = -6`], 'Write it as a cube root, squared. Undo the square.', r`Both $6$ and $-6$ give $36$ when squared.`, 'Escríbelo como una raíz cúbica al cuadrado. Deshaz el cuadrado.', r`Tanto $6$ como $-6$ dan $36$ al cuadrado.`),
++        s(['x - 10 = 216', 'x - 10 = -216'], ['x = 226', 'x = -206'], r`Cube both sides. Then add $10$.`, r`$6$ cubed is $216$, and $-6$ cubed is $-216$.`, r`Eleva al cubo los dos lados. Luego suma $10$.`, r`$6$ al cubo es $216$, y $-6$ al cubo es $-216$.`),
++      ],
++      proof: 'words',
++      because: 'the numbers 6 and -6 both give the right power, their cubes are 216 and -216, and 10 then moves over',
++      answer: 'x = 226 or x = -206',
++      answerSays: r`$x = 226$ or $x = -206$`,
++    },
++    {
++      id: 'power-with-an-even-top-and-a-group-again',
++      covers: ['h:srh-p-14', 's:srh-p-14'],
++      problem: r`Solve $(x + 20)^{\frac{2}{3}} = 144$.`,
++      es: { problem: r`Resuelve $(x + 20)^{\frac{2}{3}} = 144$.`, answer: r`$x = 1708$ o $x = -1748$` },
++      start: r`(\sqrt[3]{x + 20})^2 = 144`,
++      steps: [
++        b('the power 2/3 is the cube root, squared', r`(x + 20)^{\frac{2}{3}} = 144`, r`(\sqrt[3]{x + 20})^2 = 144`, [r`\sqrt[3]{x + 20} = 12`, r`\sqrt[3]{x + 20} = -12`], 'Write it as a cube root, squared. Undo the square.', r`Both $12$ and $-12$ give $144$ when squared.`, 'Escríbelo como una raíz cúbica al cuadrado. Deshaz el cuadrado.', r`Tanto $12$ como $-12$ dan $144$ al cuadrado.`),
++        s(['x + 20 = 1728', 'x + 20 = -1728'], ['x = 1708', 'x = -1748'], r`Cube both sides. Then subtract $20$.`, r`$12$ cubed is $1728$, and $-12$ cubed is $-1728$.`, r`Eleva al cubo los dos lados. Luego resta $20$.`, r`$12$ al cubo es $1728$, y $-12$ al cubo es $-1728$.`),
++      ],
++      proof: 'words',
++      because: 'the numbers 12 and -12 both give the right power, their cubes are 1728 and -1728, and 20 then moves over',
++      answer: 'x = 1708 or x = -1748',
++      answerSays: r`$x = 1708$ or $x = -1748$`,
++    },
++    {
++      id: 'power-of-four-thirds',
++      covers: ['h:srh-p-5', 's:srh-p-5'],
++      problem: r`Solve $5(x - 9)^{\frac{4}{3}} = 1280$.`,
++      es: { problem: r`Resuelve $5(x - 9)^{\frac{4}{3}} = 1280$.`, answer: r`$x = 73$ o $x = -55$` },
++      start: r`5(\sqrt[3]{x - 9})^4 = 1280`,
++      steps: [
++        b('both sides are divided by 5', r`5(x - 9)^{\frac{4}{3}} = 1280`, r`\frac{5(x - 9)^{\frac{4}{3}}}{5} = \frac{1280}{5}`, r`(x - 9)^{\frac{4}{3}} = 256`, r`Get the power alone. Divide both sides by $5$.`, r`The $5$ is not inside the power, so it goes first.`, r`Deja sola la potencia. Divide los dos lados entre $5$.`, r`El $5$ no está dentro de la potencia, así que se quita primero.`),
++        b('the fourth powers equal to 256 are those of 4 and -4', r`(x - 9)^{\frac{4}{3}} = 256`, r`(\sqrt[3]{x - 9})^4 = 256`, [r`\sqrt[3]{x - 9} = 4`, r`\sqrt[3]{x - 9} = -4`], 'Write it as a cube root to the fourth power. Undo that power.', r`Both $4$ and $-4$ give $256$.`, 'Escríbelo como raíz cúbica a la cuarta. Deshaz esa potencia.', r`Tanto $4$ como $-4$ dan $256$.`),
++        s(['x - 9 = 64', 'x - 9 = -64'], ['x = 73', 'x = -55'], r`Cube both sides. Then add $9$.`, r`$4$ cubed is $64$, and $-4$ cubed is $-64$.`, r`Eleva al cubo los dos lados. Luego suma $9$.`, r`$4$ al cubo es $64$, y $-4$ al cubo es $-64$.`),
++      ],
++      proof: 'words',
++      because: 'the numbers 4 and -4 both give the right power, their cubes are 64 and -64, and 9 then moves over',
++      answer: 'x = 73 or x = -55',
++      answerSays: r`$x = 73$ or $x = -55$`,
++    },
++    {
++      id: 'power-with-an-even-bottom',
++      covers: ['h:srh-cw-5', 's:srh-cw-5'],
++      problem: r`Solve $(x + 6)^{\frac{3}{8}} = 8$.`,
++      es: { problem: r`Resuelve $(x + 6)^{\frac{3}{8}} = 8$.` },
++      start: r`(x + 6)^{\frac{3}{8}} = 8`,
++      steps: [
++        s(r`((x + 6)^{\frac{3}{8}})^{\frac{8}{3}} = 8^{\frac{8}{3}}`, 'x + 6 = 2^8', 'Raise both sides to the upside-down exponent.', r`On the left the exponents multiply to $1$. On the right, take the cube root of $8$.`, 'Eleva los dos lados al exponente al revés.', r`A la izquierda los exponentes dan $1$. A la derecha, saca la raíz cúbica de $8$.`),
++        s('x + 6 - 6 = 256 - 6', 'x = 250', r`$2^8$ is $256$. Subtract $6$ from both sides.`, r`Now $x$ is alone.`, r`$2^8$ es $256$. Resta $6$ de los dos lados.`, r`Ahora $x$ está sola.`),
++        c({ x: '250' }, 'Check. Put 250 in for x.', r`The eighth root of $256$ is $2$, and $2$ cubed is $8$.`, 'Comprueba. Pon 250 en lugar de x.', r`La raíz octava de $256$ es $2$, y $2$ al cubo es $8$.`),
++      ],
++      answer: 'x = 250',
++    },
++    {
++      id: 'two-power-equations',
++      covers: ['h:srh-p-11', 's:srh-p-11'],
++      problem: r`Solve $x^{\frac{3}{4}} = 125$ and $x^{\frac{4}{3}} = 10000$.`,
++      es: { problem: r`Resuelve $x^{\frac{3}{4}} = 125$ y $x^{\frac{4}{3}} = 10000$.`, answer: r`$x = 625$. Luego $x = 1000$ o $x = -1000$.` },
++      start: r`(\sqrt[4]{x})^3 = 125`,
++      steps: [
++        sf(r`(\sqrt[4]{x})^3 = 125`, r`\sqrt[4]{x} = 5`, 'x = 625', 'First one: undo the cube. Then undo the fourth root.', r`$5$ cubed is $125$, and $5$ to the fourth power is $625$.`, 'La primera: deshaz el cubo. Luego deshaz la raíz cuarta.', r`$5$ al cubo es $125$, y $5$ a la cuarta es $625$.`),
++        sf(r`(\sqrt[3]{x})^4 = 10000`, r`x = 10^3 \text{ or } x = (-10)^3`, r`x = 1000 \text{ or } x = -1000`, 'Second one: undo the fourth power. Then undo the cube root.', 'Ask each time which numbers give that power.', 'La segunda: deshaz la cuarta potencia. Luego deshaz la raíz cúbica.', 'Pregunta cada vez qué números dan esa potencia.'),
++      ],
++      proof: 'words',
++      because: 'the fourth root of 625 is 5 and 5^3 = 125; the cube roots of 1000 and -1000 are 10 and -10, and both give 10000',
++      answer: 'x = 625, then 1000 or -1000',
++      answerSays: r`$x = 625$. Then $x = 1000$ or $x = -1000$.`,
++    },
++    {
++      id: 'two-roots-two-solutions',
++      covers: ['h:srh-cw-6', 's:srh-cw-6', 'h:srh-p-13', 's:srh-p-13'],
++      problem: r`Solve $\sqrt{3x + 4} - \sqrt{x - 4} = 4$. Check every candidate.`,
++      es: { problem: r`Resuelve $\sqrt{3x + 4} - \sqrt{x - 4} = 4$. Comprueba cada candidato.`, answer: r`$x = 4$ o $x = 20$` },
++      start: r`\sqrt{3x + 4} - \sqrt{x - 4} = 4`,
++      steps: [
++        s(r`\sqrt{3x + 4} = 4 + \sqrt{x - 4}`, r`3x + 4 = 16 + 8\sqrt{x - 4} + x - 4`, 'Put one root on each side. Square both sides.', r`$4 \cdot \sqrt{x - 4}$ is there twice, so the middle term has an $8$.`, 'Pon una raíz en cada lado. Eleva al cuadrado los dos lados.', r`$4 \cdot \sqrt{x - 4}$ está dos veces, así que el término del medio tiene un $8$.`),
++        s(r`2x - 8 = 8\sqrt{x - 4}`, r`x - 4 = 4\sqrt{x - 4}`, 'Get the root that is left alone. Make the numbers smaller.', 'Every term could be cut in half.', 'Deja sola la raíz que queda. Haz más pequeños los números.', 'Cada término se pudo dividir a la mitad.'),
++        s('(x - 4)^2 = 16(x - 4)', '(x - 4)(x - 20) = 0', 'Square again. Move everything to one side and factor.', r`Both parts share $x - 4$, and $x - 4 - 16$ is $x - 20$.`, 'Eleva al cuadrado otra vez. Pasa todo a un lado y factoriza.', r`Las dos partes comparten $x - 4$, y $x - 4 - 16$ es $x - 20$.`),
++        t(r`\sqrt{3x + 4} - \sqrt{x - 4} = 4`, [r`\sqrt{16} - \sqrt{0} \overset{?}{=} 4`, r`\sqrt{64} - \sqrt{16} \overset{?}{=} 4`], ['4 = 4', '4 = 4'], r`Check $4$, then $20$, in the first equation.`, 'Here both work. Check every time, because squaring can add one.', r`Comprueba $4$ y luego $20$ en la primera ecuación.`, 'Aquí los dos funcionan. Comprueba siempre: elevar al cuadrado puede añadir uno.'),
++      ],
++      proof: 'words',
++      because: 'at 4 the roots are 4 and 0, at 20 they are 8 and 4, and the last quadratic has no other roots',
++      answer: 'x = 4 or x = 20',
++      answerSays: r`$x = 4$ or $x = 20$`,
++    },
++    {
++      id: 'difference-of-two-roots',
++      covers: ['h:srh-p-6', 's:srh-p-6'],
++      problem: r`Solve $\sqrt{x + 24} - \sqrt{x} = 2$.`,
++      es: { problem: r`Resuelve $\sqrt{x + 24} - \sqrt{x} = 2$.` },
++      start: r`\sqrt{x + 24} - \sqrt{x} = 2`,
++      steps: [
++        s(r`\sqrt{x + 24} = 2 + \sqrt{x}`, r`x + 24 = 4 + 4\sqrt{x} + x`, 'Put one root on each side. Square both sides.', r`$2 \cdot \sqrt{x}$ is there twice, so the middle term is $4\sqrt{x}$.`, 'Pon una raíz en cada lado. Eleva al cuadrado los dos lados.', r`$2 \cdot \sqrt{x}$ está dos veces, así que el término del medio es $4\sqrt{x}$.`),
++        s(r`20 = 4\sqrt{x}`, r`5 = \sqrt{x}`, r`Take $x$ and $4$ from both sides. Divide by $4$.`, 'Now the root that is left is alone.', r`Quita $x$ y $4$ de los dos lados. Divide entre $4$.`, 'Ahora la raíz que queda está sola.'),
++        s(r`5^2 = (\sqrt{x})^2`, '25 = x', 'Square again.', 'This undoes the last root.', 'Eleva al cuadrado otra vez.', 'Esto deshace la última raíz.'),
++        t(r`\sqrt{x + 24} - \sqrt{x} = 2`, r`\sqrt{49} - \sqrt{25} \overset{?}{=} 2`, '2 = 2', r`Check $25$ in the first equation.`, r`$7 - 5$ is $2$.`, r`Comprueba $25$ en la primera ecuación.`, r`$7 - 5$ es $2$.`),
++      ],
++      answer: 'x = 25',
++    },
++    {
++      id: 'cube-both-sides',
++      covers: ['h:srh-cw-7', 's:srh-cw-7'],
++      problem: r`Solve $\sqrt[3]{4x - 9} = \sqrt[3]{x + 12}$ and $\sqrt[3]{x^2 - 17} = 4$.`,
++      es: { problem: r`Resuelve $\sqrt[3]{4x - 9} = \sqrt[3]{x + 12}$ y $\sqrt[3]{x^2 - 17} = 4$.`, answer: r`$x = 7$. Luego $x = 9$ o $x = -9$.` },
++      start: r`\sqrt[3]{4x - 9} = \sqrt[3]{x + 12}`,
++      steps: [
++        s('4x - 9 = x + 12', '3x = 21', 'First one: cube both sides. Collect like terms.', 'Both cube roots go at once.', 'La primera: eleva al cubo los dos lados. Junta los términos semejantes.', 'Las dos raíces cúbicas se van a la vez.'),
++        s(r`\frac{3x}{3} = \frac{21}{3}`, 'x = 7', r`Divide both sides by $3$.`, r`Check: both sides are $\sqrt[3]{19}$.`, r`Divide los dos lados entre $3$.`, r`Comprueba: los dos lados son $\sqrt[3]{19}$.`),
++        sf(r`\sqrt[3]{x^2 - 17} = 4`, 'x^2 - 17 = 64', 'x^2 = 81', 'Second one: cube both sides. Get the square alone.', r`$4$ cubed is $64$.`, 'La segunda: eleva al cubo los dos lados. Deja solo el cuadrado.', r`$4$ al cubo es $64$.`),
++        s(r`x = \sqrt{81} \text{ or } x = -\sqrt{81}`, r`x = 9 \text{ or } x = -9`, 'Take both square roots.', r`$-9$ squared is $81$ too.`, 'Saca las dos raíces cuadradas.', r`$-9$ al cuadrado también es $81$.`),
++      ],
++      proof: 'words',
++      because: 'at 7 both cube roots are of 19; 81 - 17 = 64, whose cube root is 4, for 9 and for -9',
++      answer: 'x = 7, then 9 or -9',
++      answerSays: r`$x = 7$. Then $x = 9$ or $x = -9$.`,
++    },
++    {
++      id: 'squares-inside-the-roots',
++      covers: ['h:srh-p-10', 's:srh-p-10'],
++      problem: r`Solve $\sqrt[3]{x^2 + 25} = 5$ and $\sqrt{x^2 + 15} = x + 5$.`,
++      es: { problem: r`Resuelve $\sqrt[3]{x^2 + 25} = 5$ y $\sqrt{x^2 + 15} = x + 5$.`, answer: r`$x = 10$ o $x = -10$. Luego $x = -1$.` },
++      start: r`\sqrt[3]{x^2 + 25} = 5`,
++      steps: [
++        s('x^2 + 25 = 125', 'x^2 = 100', 'First one: cube both sides. Get the square alone.', r`$5$ cubed is $125$.`, 'La primera: eleva al cubo los dos lados. Deja solo el cuadrado.', r`$5$ al cubo es $125$.`),
++        s(r`x = \sqrt{100} \text{ or } x = -\sqrt{100}`, r`x = 10 \text{ or } x = -10`, 'Take both square roots.', 'A square comes from a positive and a negative number.', 'Saca las dos raíces cuadradas.', 'Un cuadrado viene de un número positivo y de uno negativo.'),
++        sf(r`\sqrt{x^2 + 15} = x + 5`, 'x^2 + 15 = x^2 + 10x + 25', '-10 = 10x', r`Second one: square both sides. The $x^2$ parts cancel.`, r`Take $25$ from both sides.`, r`La segunda: eleva al cuadrado los dos lados. Las partes $x^2$ se cancelan.`, r`Quita $25$ de los dos lados.`),
++        s(r`\frac{-10}{10} = \frac{10x}{10}`, '-1 = x', r`Divide by $10$. Then check in the first equation.`, r`At $-1$ the left side is $\sqrt{16}$, and the right side is $4$.`, r`Divide entre $10$. Luego comprueba en la primera ecuación.`, r`En $-1$ el lado izquierdo es $\sqrt{16}$, y el derecho es $4$.`),
++      ],
++      proof: 'words',
++      because: '100 + 25 = 125, whose cube root is 5; at -1, sqrt(16) = 4 = -1 + 5',
++      answer: '10 or -10, then -1',
++      answerSays: r`$x = 10$ or $x = -10$. Then $x = -1$.`,
++    },
++    {
++      id: 'missing-number-under-the-root',
++      covers: ['h:srh-p-8', 's:srh-p-8'],
++      problem: r`The equation $\sqrt{x + k} = x - 7$ has $x = 15$ as a solution. What is the value of $k$?`,
++      es: { problem: r`La ecuación $\sqrt{x + k} = x - 7$ tiene $x = 15$ como solución. ¿Cuál es el valor de $k$?` },
++      start: r`\sqrt{15 + k} = 15 - 7`,
++      steps: [
++        s(r`\sqrt{15 + k} = 15 - 7`, r`\sqrt{15 + k} = 8`, r`Put $15$ in for $x$.`, 'A solution makes the equation true.', r`Pon $15$ en lugar de $x$.`, 'Una solución hace verdadera la ecuación.'),
++        s(r`(\sqrt{15 + k})^2 = 8^2`, '15 + k = 64', 'Square both sides.', 'Squaring undoes the square root.', 'Eleva al cuadrado los dos lados.', 'Elevar al cuadrado deshace la raíz cuadrada.'),
++        s('15 + k - 15 = 64 - 15', 'k = 49', 'Subtract 15 from both sides.', r`Now $k$ is alone.`, 'Resta 15 de los dos lados.', r`Ahora $k$ está sola.`),
++      ],
++      answer: 'k = 49',
++    },
++    {
++      id: 'missing-number-under-the-root-again',
++      covers: ['h:srh-p-8', 's:srh-p-8'],
++      problem: r`The equation $\sqrt{x + k} = x - 30$ has $x = 42$ as a solution. What is the value of $k$?`,
++      es: { problem: r`La ecuación $\sqrt{x + k} = x - 30$ tiene $x = 42$ como solución. ¿Cuál es el valor de $k$?` },
++      start: r`\sqrt{42 + k} = 42 - 30`,
++      steps: [
++        s(r`\sqrt{42 + k} = 42 - 30`, r`\sqrt{42 + k} = 12`, r`Put $42$ in for $x$.`, 'A solution makes the equation true.', r`Pon $42$ en lugar de $x$.`, 'Una solución hace verdadera la ecuación.'),
++        s(r`(\sqrt{42 + k})^2 = 12^2`, '42 + k = 144', 'Square both sides.', 'Squaring undoes the square root.', 'Eleva al cuadrado los dos lados.', 'Elevar al cuadrado deshace la raíz cuadrada.'),
++        s('42 + k - 42 = 144 - 42', 'k = 102', 'Subtract 42 from both sides.', r`Now $k$ is alone.`, 'Resta 42 de los dos lados.', r`Ahora $k$ está sola.`),
++      ],
++      answer: 'k = 102',
++    },
++  ],
++};
+-- 
+2.43.0
+

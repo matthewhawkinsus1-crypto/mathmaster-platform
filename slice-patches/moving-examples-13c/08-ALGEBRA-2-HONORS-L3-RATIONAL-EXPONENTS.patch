@@ -1,6 +1,6 @@
-From 06450cada5634e986b0f2476c4eaa4cce890bfd7 Mon Sep 17 00:00:00 2001
+From 353e60b7564af145921a8954574325475772ce92 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:59:43 +0000
+Date: Wed, 30 Dec 2026 23:35:56 +0000
 Subject: [PATCH] Moving examples: Algebra 2 Honors, rational exponents
 
 26 examples for 26 of the lesson's questions.
