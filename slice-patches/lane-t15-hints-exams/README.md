@@ -37,7 +37,7 @@ python3 scripts/content/build_algebra2_honors_dol2_review.py
 
 **Left out, on purpose:** the files a tool writes: the release identity, the coverage manifest, `long-explanations.txt` and the switch-ledger record. Without them the ledger is red. To test or to join: apply and commit the patches, then run the first lane's `slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-SAT` (on `claude/lane-t15-hints`) and commit what it stages.
 
-Use the mended form (`aa029d5e5`), not an earlier one. It was run on patches 1 to 4: 55 families, 110 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
+**The script is not trusted yet:** an auditor got planted faults past the form that was used here (`aa029d5e5`), so wait for the next one, and give it the exact commit under the patches as `--base`. A ledger at 0 is not proof by itself. The proof that does not use it is `only-hints-moved.py`, which compares every changed bank and draft file with the base: 44 files and 55 families in patches 1 to 4, with only the hint and version moved; 6 families in patch 5, with only `\hline` taken out and the version moved. The script was run on patches 1 to 4: 55 families, 110 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
 
 ## Patch 5: six SAT tables print raw code
 

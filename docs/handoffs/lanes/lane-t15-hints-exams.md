@@ -37,6 +37,8 @@ In `slice-patches/lane-t15-hints-exams/`. Each needs the one before it.
 
 The trees are without the files a tool writes. The first lane's mended `rebuild.mjs` (`aa029d5e5`) adds those. Run on patches 1 to 4: 55 families and 42 drafts differ in hints and versions alone, ledger at 0, release id `course-path-v2-65a44afd38ab611f`, the same as the base's. It refuses patch 5, as it should, because that changes prompts; boxed by hand, the ledger is at 0 with patch 5 too.
 
+**`rebuild.mjs` is not trusted yet:** an auditor got planted faults past the form used here. The proof that does not rest on it is this lane's `only-hints-moved.py`: in patches 1 to 4, 44 bank and draft files and 55 families, only the hint and version moved, and every copy agrees; in patch 5, six families, only the raw code gone and the version moved. The ledger is to be run again when that script is trusted.
+
 ## Run and not run
 
 Run on all four patches together with the ledger record, or on each where it says so:
