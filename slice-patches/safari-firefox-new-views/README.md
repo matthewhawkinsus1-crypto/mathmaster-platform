@@ -36,4 +36,6 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 
 **The audit's word (docs/handoffs/lanes/audit-t10.md, claude/lane-audit-t03):** 1, 2 and 3 TAKE; 4 and 5 TAKE after the owner's yes. 6, second cut: TAKE after the owner's yes. No yes has been given for 4, 5 or 6.
 
-**Not run yet:** the whole unit suite, CI's browser jobs, the emulator suites; 6 in Firefox, where it does nothing. Nobody has seen 2 or 3 in a real Safari.
+**The whole unit suite on 1 to 5** (`8b70ba2daaa6`), run by the earlier auditor (docs/handoffs/lanes/audit-t10.md on claude/lane-audit-t10, 8080ce649): 26,140 tests, 26,138 pass, 0 fail, 2 skipped, both the base's own.
+
+**Not run yet:** the whole unit suite with 6, `tests/tools`, CI's browser jobs, the emulator suites; 6 in Firefox, where it does nothing. Nobody has seen 2 or 3 in a real Safari.
