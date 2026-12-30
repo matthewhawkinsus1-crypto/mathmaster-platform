@@ -4,6 +4,10 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 20:16 UTC: all seven have the audit's TAKE
+
+4, 5 and 6 only after the owner's yes, not given yet. Patch 7 is `c7138a3eb966`; where 3 is on, `7-after-3-`, `4cdaa39f7396`, instead. All seven: tree `d2905c6ec976`, ledger 0. The whole unit suite on 1 to 5: 26,138 pass, 0 fail, 2 skipped (the earlier auditor). CI's student-runtime and teacher jobs pass on 1 to 6. Owed before READY: the unit suite and `tests/tools` on all seven, CI's other browser jobs, the emulator suites; all but the last are queued here.
+
 ## 2026-12-30, 20:05 UTC: patch 7 works in real Firefox
 
 Red without it (22 of 33 cases in Firefox, 8 in Chromium), green with it in both, the drag lands right 3 of 3: the Firefox half. Cut again for its driver only: `c7138a3eb966`, tree `02ae64159b2a`. The app's code is the same.
