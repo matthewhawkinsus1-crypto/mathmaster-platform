@@ -2,6 +2,24 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026, 15:05 UTC: light check on the new main; nothing is cut again
+
+**The lanes lead, 14:57 UTC:**
+
+> MAIN HAS MOVED: pull request 1041 (the second settings release) merged at 14:22 UTC; main is 39c9edb0c2582c0b894734e84a6e5f164bf5177e, tree 64c2a6711931 (was 06614a7ee2e2). It reads the district's settings now; five "as shipped" test names left and twenty arrived. The integrator: nothing else merges until main's own run on it is read. LIGHT CHECK ONLY, no recut, no whole suite yet: (1) do your READY files still apply unchanged on the new main, in your posted order, and to which tree; (2) switch ledger in ONE step from the new main; (3) your near tests; (4) for anything with first-load bytes, say only whether a file you measure changed. If a file no longer applies, STOP and tell me which hunk; do not recut before I answer. Reply by message with one line per file set, and write it in your status file.
+
+Each set applied to `39c9edb0c258` with its bytes unchanged, as one commit; ledger with `--base 39c9edb0c2`.
+
+| Set | Applies | Tree | Ledger | Near tests |
+|---|---|---|---|---|
+| rows 742, 743 and N98 together (alone: `6e623025df2e`, `56ab0015a676`, `0c8c0b3e97de`, each ledger 0) | yes | `f1e4197cd19c` | 0 | 228 of 228 |
+| row 630, on the coordinator walk's `READINESS-BASELINE-SAID-ONCE` `18c1416ed6c2` | yes | `9272ed305b0c` | 0 | 21 of 21 |
+| `CR-1`, `CR-1-VITE` | **no: one hunk**, `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` at line 162, its row in the switches table. No other hunk of `CR-1` fails | | | not run |
+| `EV-1` and with it `EV-1-VITE`, `EV-1C`; the two second-school patches | no, as before: they stand on the fourth set, which is not on main | | | not run |
+| the coordinator's role, 01, 02, 05, 06 | no, as expected: they stand on the integrator's line (tree `d2941fbe7e47`), which is not on main | | | not run |
+
+**First load:** no file that rows 742, 743, N98 or 630 change is in the first load of sign-in, Student Home or Teacher Home. **Not run:** any whole suite, browser job, emulator suite or build.
+
 ## 31 December 2026, 08:33 UTC: the switch ledger, measured as one landing
 
 **The lanes lead, 08:28 UTC:**
