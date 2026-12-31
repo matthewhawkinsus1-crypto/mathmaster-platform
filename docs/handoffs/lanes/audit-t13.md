@@ -1,5 +1,16 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 31 December, 16:50 UTC: 28, CI tries the moving pictures alone: TAKE
+
+`workflow-28/28-CI-TRIES-THE-MOVING-PICTURES-ALONE.patch`, sha256 `32962bdd3d43`, at `2fb7b5070f`. On `1ceccc9b0b9d`, to `9bd212e2330d`, rebuilt here. **No change is owed. 01 to 27 do not need it, and their READY stands.** It changes a workflow, so it needs the owner's own yes.
+
+- **What it does:** the two older walks of the moving pictures run with `MOVING_EXPLANATIONS` on alone, as they did before 27, which is what may go out first. The written examples' walk gets a server of its own with both switches on. No file of the app moves.
+- **The renamed row in `pass3BrowserDriversInCi.test.mjs` loosens nothing.** The row came with file 02 of this track and held that one walk only; what it asks is the same, of the new server. The new test asks more: the two older walks are now held to their server too.
+- **Tests:** 695 of 695, none skipped, in the 56 files that name a changed file or read the workflows. Six breaks, each red. Lint: no error. Ledger 0 in one step.
+- **The CI job `student-replays`, its own commands taken from the workflow, on the sealed rig:** all eight steps pass. The new server starts in 2 seconds, the written walk takes about two minutes, and the job has 20.
+
+**Owed before 28 is READY:** the whole suite with `tests/tools` on `9bd212e2330d`, which the lane is running, and the owner's yes.
+
 ## 31 December, 15:40 UTC: 01 to 27 are READY, but for the integrator's word on two files
 
 **End tree `de14080e211a`; with the CI step `1ceccc9b0b9d`. No change is owed.** The sums are in the entries below; 26 is `bf560f9d01cc`, 27 is `d020b0dc89d6`.
