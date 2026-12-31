@@ -810,6 +810,36 @@ const frame = () => [
       check(large.words && large.cut <= 1 && plain.cut <= 1, `frame: on ${name}, the strip's status is whole`, JSON.stringify([plain, large]));
     }));
   }],
+  ['frame: a section closed while a draft is being saved', async () => {
+    // The strip's save line, which only full screen shows, says what the line under the question says, and never "You
+    // may keep working." in a section that has closed (saveStatusModel.js, saveLineWhenClosed). The teacher closes
+    // Classwork at the moment the draft is on the device and on its way.
+    const { page, errors, close } = await openQuestion('classwork/1', { lesson: 'questions=real', prepare: (target) => target.addInitScript(() => {
+      window.__saveLines = [];
+      const words = (selector) => document.querySelector(selector)?.textContent.trim() || '';
+      new MutationObserver(() => {
+        const now = [words('[data-save-line]'), words('.sv-q-saved')];
+        if (window.__saveLines.at(-1)?.join() !== now.join()) window.__saveLines.push(now);
+        if (!window.__closeOnDraft || !/ You may keep working\.$/.test(now[1])) return;
+        const classId = window.__closeOnDraft; window.__closeOnDraft = null;
+        window.__mmHarnessStore.update('assignments/a-today', { sectionAccess: { classwork: { overridesByClassId: { [classId]: { state: 'closed', changedAt: new Date().toISOString() } } } } });
+      }).observe(document, { subtree: true, childList: true, characterData: true });
+    }) });
+    await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
+    await page.locator('html[data-question-full]').waitFor({ state: 'attached', timeout: 10_000 });
+    // The save waits until the closed section has been drawn, however slow the machine.
+    await page.evaluate(() => { window.__closeOnDraft = window.__mmHarnessStore.get('grades/910004').classId; window.__mmHarnessStore.holdWrites(true); });
+    await typeIn(page, '.mathmaster-question-stage math-field', '8');
+    const DRAFT = 'Draft saved on this device.';
+    await page.waitForFunction((line) => window.__saveLines.some(([, strip]) => strip === line), DRAFT, { timeout: 15_000 }).catch(() => {});
+    const lines = await page.evaluate(() => window.__saveLines);
+    await page.evaluate(() => { window.__mmHarnessStore.holdWrites(false); });
+    const strip = lines.map(([, words]) => words);
+    const open = strip.indexOf(`${DRAFT} You may keep working.`);
+    check(open >= 0 && strip.indexOf(DRAFT) > open, 'frame: in full screen, a section that closes no longer says to keep working', JSON.stringify(lines));
+    check(lines.every(([under, above]) => under === above) && errors.length === 0, 'frame: in full screen, the strip and the line under the question say the same', JSON.stringify([lines, errors]));
+    await close();
+  }],
   ['frame: a long status in full screen', async () => {
     // The longest real one, a reopened lesson's (myTeamsGrades.js, describeReopenedWork), written into the chip.
     await Promise.all([[1366, '910005'], [1200, '910005'], [1200, '910004']].map(async ([width, student]) => {
