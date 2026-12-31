@@ -54,7 +54,8 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - The 30 tests of the plans and the player. Ledger 0 after 10 and after the workflow file, from both bases. `git apply --index` and `git am` give the same trees. Each new part was broken once and its test was red.
 - **Every lane's plans on this checker, 537 in 21 files:** eight faults left; each lane is told its own.
 - **On the launch line's posted end** (`d2941fbe7e47`): all apply as they are, `c0718f0f1028` after 10, `65284de127fa` after the workflow file, ledger 0 from main.
-- **Running:** the 224 near test files. **Queued on `407be586f7b1`:** the new walk, `student-replays`, the whole suite with `tests/tools`, the switch-off build.
+- **Every test that names a file these patches change:** 224 files, 2,634 of 2,634.
+- **Queued on `407be586f7b1`:** the new walk, `student-replays`, the whole suite with `tests/tools`, the switch-off build.
 
 ## Ran on the cuts of 23:20 UTC (before the last changes in 03, 06 and 10)
 

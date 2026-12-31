@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 00:35 UTC: the keypad defect shown in a built site; the four-function calculator looked at; my own end's five jobs
+
+- **Keypad:** `af28d6324600` to `9e91f66743f4` on `d2941fbe7e47`, now with a unit test. In a built site a 768 by 1024 tablet that is turned and turned back loses the keypad; a phone does not. `slice-patches/phone-keypad-mark/README.md`.
+- **Four-function calculator (0103 with 57z), on track 3's end, 1366 wide, at 768, 681, 633, 600 and 560:** every key whole, both student views, with the text at 125% too. Pictures looked at: both views at 768 and 560. The check had to be given another student: the one it signs in as has a scientific calculator as an accommodation, which wins over the question.
+- **The five jobs on `b3c7ad67e7e3`** (rows 71, N1 and 70 on track 3): question-editor, step-algebra-operand and pass3-student-journeys PASS. `pass3-student-journeys-2` red by the keypad defect only. `pass3-student-screens-2` red by `grabTheGraph.mjs` only, ten page timeouts; it runs alone next.
+- **Track 13:** near tests on the new end, 2,634 of 2,634 in 224 files. The new walk has started.
+
 ## 30 December, 23:55 UTC: 03, 06, 07, 09 and 10 cut again for the audit's later word; ME1 answered
 
 - **The owner's answers, from the lanes lead:** ME1: the written examples WAIT (their audit, the owner's own yes, a Spanish-speaking teacher's read). WORKFLOW-05: yes.
@@ -1789,7 +1796,8 @@ Newest first.
 ## Polish notes
 
 - **A half-open interval written `$(-2, 4]$` is drawn wrong anywhere in the app:** as `(-2, 4])`, and `$[-2, 4)$` loses its first bracket. A formula with no command in it is read as plain-typed mathematics (`mathDisplayFormat.js`). `\left(-2, 4\right]` is right. No lesson in our folder writes one as a whole formula. Told to the lanes lead, 21:52 UTC.
-- **No browser check opens the four-function calculator** at school heights; `newViewsSchoolHeights.mjs` opens the scientific one.
+- **No browser check in CI opens the four-function calculator** at school heights: `newViewsSchoolHeights.mjs` signs in a student whose accommodation makes it the scientific one. By hand it is whole at every height (31 December).
+- **The square-root calculator loses half of its "=" key** in today's view, 1366 by 600 with the browser's text at 125%, while the Warm-Up banner takes two lines. Its two-line title takes the room. At every other height it is whole.
 
 - **`tests/browser/grabTheGraph.mjs` is red more often than not here (30 December).** Three of four runs, one of them with none of this lane's patches; row 30's lane had it green once. It opens ten first pages at once on a server it has just started. Opening one page first, then the ten, is likely to settle it. Raised only; it may go red on CI for somebody else's change.
 
