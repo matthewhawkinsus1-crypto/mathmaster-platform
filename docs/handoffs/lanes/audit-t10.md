@@ -2,6 +2,14 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 02:03 UTC: track 8, lane B: nothing owed to this audit. TAKE, all ten files
+
+06 to 12, 12b, 12c and 13, in that order; at `0a9e5e4bf` still the very files read here.
+
+- **The whole suites, run by the lane, not by me:** on `309d3aa3ec3d`, `tests/platform` 25,717 tests, 25,715 pass, 0 fail, 2 skipped; on `0c128b898c89` (the line at `ca7dc16a5`) 25,728, 25,726 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165 on both.
+- **On the line's tip `293a25167`:** they apply unchanged, `bbc86ef2c350`, rebuilt here. Two app files changed on the line since `ca7dc16a5`; these patches touch neither. Off: that tip's build byte for byte, 744 files. Ledger 0. No whole suite there.
+- **Never run by anyone, as far as I know:** CI's planned browser jobs on the pieces, a real phone, Safari, a screen reader. To be done before the switch is turned on, not before this lands off.
+
 ## 2026-12-31, 01:59 UTC: WORKFLOW-07, second cut `fc8570e268e7`: TAKE, to be placed only AFTER the clock cure. And a correction of mine
 
 `69d3d9ae2`. `a010106264ec` is withdrawn. Against it only `tests/platform/teacherPhoneChecksInCi.test.mjs` differs, six lines; the `.github/` part is the same to the byte, so the four jobs were not run again.
