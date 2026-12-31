@@ -85,7 +85,10 @@ The line moved after these were cut. Its tip is `293a25167` (tree `fed0db34ca8d`
 | 6 | `6-CALENDAR-DAY...` | `e42ced6aff76` | the same file | `35e04280973e` |
 
 - `4-ON-THE-TIP-293a25167` is new. Its app and test lines are file 4's, line for line; only the place of its rows in the shared ledger record differs. The auditor says TAKE, and got the same six trees on the tip by its own build; it did not rebuild the order over the trial.
-- Ledger: exit 0 on the tip after each step, and over the trial from the trial's own base, `23f5bdcca`. (From the tip, the trial by itself is not clean, with or without these.)
+- **Ledger, all six in ONE landing** (one commit of the end tree on its base, `node scripts/switch-ledger.mjs --base <base>`):
+  - on the tip, `--base 293a25167`, tree `e42ced6aff76`: **exit 0**; also 0 after each file.
+  - over the trial's 34 to 61, `--base` the trial's end `aa6bf0cc8267`, tree `35e04280973e`: **exit 0**. From `23f5bdcca`, the base the trial's page names: **exit 0**.
+  - the trial and these six landed together on the tip, `--base 293a25167`: exit 1, 19 with no box and 13 gone. The same 32 without these six, and none is in a file of theirs: it is the trial's own.
 - The tests named here pass on both, 44 of 44; lint exit 0 on both. **Whole unit suite on the tip with the six (`e42ced6aff76`): `tests/platform` exit 0, 25,751 tests, 25,749 passed, 0 failed, 2 skipped (the same two); `tests/tools` exit 0, 2,165 passed.**
 - The browser jobs below were run on the first base. 27 of the 60 are being run again on the tip: those whose page loads `src/App.jsx` or `src/TeacherHome.jsx`, the two app files changed both here and on the line.
 
