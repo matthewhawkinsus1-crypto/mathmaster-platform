@@ -1577,7 +1577,7 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 | Switches off | the same 784 files, neither screen in the build; sign-in, student Home and teacher Home not a byte larger |
 | Test names | removed 0, added 35 |
 
-**The weak test the lane named (Start beside a result).** I put the result's read back outside the one step and it stayed green five times; my race did not catch it either. So no test guards that line. The code itself is right by reading. Asked for, not blocking: a test that pins where the result is read.
+**The weak test the lane named (Start beside a result).** I put the result's read back outside the one step. The emulator test stayed green five times, and my race did not catch it either. The lane's unit test does: it pins where Start reads the result, and turns red. (Corrected: I first wrote that no test guards that line. I had run only the emulator tests on that fault.)
 
 **Not run by me:** the full suite (the lane's: 25,085 of 25,087 pass, 2 skipped, 0 fail).
 
