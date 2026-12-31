@@ -17,10 +17,10 @@
 
 | | sha256 | Tree after | Examples | Questions | Auditor |
 | --- | --- | --- | --- | --- | --- |
-| 01 | `86abeb32e726` | `3f35a2030bf2` | 34 | 41 | Right in the cut it saw; examples changed since. **To be seen again.** |
-| 02 | `59eae53c76a3` | `6597e21ae569` | 35 | 42 | Right in the cut it saw; examples changed since. **To be seen again.** |
-| 03 | `904c4d15d0d3` | `621b97292c6b` | 59 | 49 | TAKE WITH CHANGES; the changes are made. **To be seen again.** |
-| 04 | `9461bc9c4c7a` | `b4795df276dd` | 71 | 68 | TAKE WITH CHANGES; the change is made. **To be seen again.** |
+| 01 | `86abeb32e726` | `3f35a2030bf2` | 34 | 41 | Right, no change asked. TAKE waits only for the suite's counts, now sent. |
+| 02 | `59eae53c76a3` | `6597e21ae569` | 35 | 42 | Right, no change asked. TAKE waits only for the suite's counts, now sent. |
+| 03 | `904c4d15d0d3` | `621b97292c6b` | 59 | 49 | Right, no change asked. TAKE waits only for the suite's counts, now sent. |
+| 04 | `9461bc9c4c7a` | `b4795df276dd` | 71 | 68 | Right, no change asked. TAKE waits only for the suite's counts, now sent. |
 
 199 examples, 200 questions. The start is the tree `6dfb800e415c`. Every cut before these is withdrawn.
 
@@ -30,7 +30,7 @@
 - By script, then by reading: every problem against its working, every written answer against the answer checked, and no checked line uses a function whose rule is not written out.
 - Every question tried with 90 made-up assignments as well as 30 made-up students, and each example's equations compared with every question of the same student.
 - **The owner's answer ME1:** written examples wait for their audit, his own yes and a Spanish-speaking teacher's read. **No Spanish-speaking teacher has read the Spanish.**
-- **Being run on the last tree:** the whole suite and `tests/tools`.
+- Whole suite on `b4795df276dd`: 26,153 tests, 26,151 passed, 0 failed, 2 skipped by themselves. `tests/tools`: 2,174 of 2,174. **Not run:** Safari, Firefox.
 
 ## For the first lane
 
