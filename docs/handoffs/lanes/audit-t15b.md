@@ -330,7 +330,7 @@ All sums and trees are the same as the lane's. 199 examples for 200 questions of
 - **By value:** 360 made-up students over 120 assignments, 68,400 looks: nothing given away, and nothing new in any exit ticket.
 - **Switch off:** byte for byte the base (746 files). 195 near tests pass. The checker says 0 faults in all ten lessons.
 - **Played:** the 33, laptop and phone, 66 of 66, on the sealed rig ("proved"), with track 13's player and walk as they are now. The others were not played again by me on this player.
-- **The ledger: 0 when 05 lands after the four. NOT 0 when all five land in one step** (74 recorded lines gone, 7 without a box). For one landing the records are written again first, in a file of their own.
+- **The ledger: 0 when 05 lands after the four. NOT 0 when all five land in one step** (74 recorded lines gone, 7 without a box). For one landing the records are written again first, in a file of their own. **That file is here: `06-ONE-LANDING-LEDGER.patch` `4d1e01ed88f1`, tree `e5cd2e05c288`: TAKE, for one landing only.** Seven boxes in, 74 lines out, nothing else; 0 in one step from the trial, from track 13's end and from `9c9f13f819e7`; ledger tests 14 of 14.
 
 **Not run by me:** the whole suite, Safari and Firefox, a Spanish-speaking teacher's read.
 
