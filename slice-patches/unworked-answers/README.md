@@ -3,26 +3,25 @@
 A fix for boxes that mark an answer right when the work asked for is not done, and what goes with it. **Not applied anywhere.** Counts only here: which
 questions, and how, is with the owner.
 
-**Base:** `main` `666581f983f9` with the two files of `slice-patches/fractions-as-typed/`, which go ahead: tree `de8da716f5e6`. `git apply --index`, in `LC_ALL=C ls`
-order. Over `main` `06614a7ee2e2` with the three files of that folder the same files apply unchanged; the end is `4a2421c95f57`. Over `main` `39c9edb0c258` the same: the end is `883ef6cebbdd`, closest tests 3,026, 0 fail; the whole suite was not run there.
+**Base:** `main` `39c9edb0c258` with the three files of `slice-patches/fractions-as-typed/`, which go ahead: tree `615c71011d1e`. `git apply --index`, in `LC_ALL=C ls` order.
 
 | File | sha256 | Tree after | What |
 | --- | --- | --- | --- |
-| `00-THE-GRADERS-READ-THE-QUESTION-AS-WRITTEN` | `16c39871bc7b65fc216e0fe1d42a00972bf1a7ab0f2f0c4d7da3d47c21ab702f` | `1a9f1616f25d` | the marking rules that read a question's words read them as authored |
-| `01-THE-QUESTION-TYPED-BACK` | `e975fa978d284a9e81fba285000fefa7807128c6ca6ff30c8f5d5ba8d5eb0419` | `ec8b0bd203be` | the question's own given is not its answer. **Lands with 01b, as one step** |
-| `01b-THE-ANSWER-CHECK-TEST-FOLLOWS-01` | `fd0d901efe65419873fa07a2ac3915be3e86925e219bbe05c3e30315d04b0c82` | `56672ab28725` | one test of `main` follows 01 (below) |
-| `02-AN-INEQUALITY-IS-SOLVED` | `872feb59544933f4236f55af2a91afc6d80c13cf28ac277ebb070e15d1506526` | `af248f9fa474` | where a solved inequality is asked for in words, the letter must stand alone |
-| `02b-WHAT-TO-DO-NEXT` | `2162a83e64f4dc54f13cb58401dedd48b2752fdc1153d0dd7bdc64f564fb7a6e` | `c01cd8e3bac7` | the box tells the student what to do instead; no try is used |
-| `03-THE-FRACTION-SETTING-WHERE-IT-WAS-MISSED` | `e3dc1f6934911b6cb073c9ace53d26b5fa2025ffc86b6054e3e48df50ddf8973` | `fb8b18d7241d` | content: a box that asks for a fraction gets the owner's fraction setting (Q52) |
-| `04-FOUR-LABELS-SAY-SOLVED` | `596482a1b7cecc89b8036533f49ea39a4dd31e4cd1f46d801c3933e7d0ba7b91` | `d5dcc0173e93` | content: four lesson labels say which letter to solve for |
-| `05-A-BOX-MAY-ASK-FOR-A-DECIMAL` | `7273e975b370854f6dbd6ebfd18840a171d694af60eb05c43c2da323987951b3` | `31e2be269437` | a setting, and the six boxes that ask for a decimal |
-| `06-A-BOX-MAY-ASK-FOR-SIMPLEST-FORM` | `ef7718aa9ab1f7fe1aa116c4e0fd51caa7755399cd45b760a67c5b33f3cf57e3` | `3f1519693378` | a setting, and the six boxes that ask for simplest form |
-| `07-A-SIGN-PASTED-FROM-A-TYPESET-PAGE` | `2f6316134656ffab78760f9f867b277df864d3aa8debeebbb71ff436365c4c04` | `5eac3938fa3d` | > and < pasted from a typeset page are read as the signs |
-| `08-THE-ELEVENTH-BOX` | `9e5743bd1b375ff5401482b195b0e9406fa210f5095340ccdde49b551670de02` | `af92767198d4` | content: 03's setting on one box more. **Last, so that a no takes it out alone** |
+| `00-THE-GRADERS-READ-THE-QUESTION-AS-WRITTEN` | `16c39871bc7b65fc216e0fe1d42a00972bf1a7ab0f2f0c4d7da3d47c21ab702f` | `c0f6fa67a1ae` | the marking rules that read a question's words read them as authored |
+| `01-THE-QUESTION-TYPED-BACK` | `e975fa978d284a9e81fba285000fefa7807128c6ca6ff30c8f5d5ba8d5eb0419` | `959d95e841a7` | the question's own given is not its answer. **Lands with 01b, as one step** |
+| `01b-THE-ANSWER-CHECK-TEST-FOLLOWS-01` | `fd0d901efe65419873fa07a2ac3915be3e86925e219bbe05c3e30315d04b0c82` | `83431184cdc0` | one test of `main` follows 01 (below) |
+| `02-AN-INEQUALITY-IS-SOLVED` | `872feb59544933f4236f55af2a91afc6d80c13cf28ac277ebb070e15d1506526` | `6a0e999f83be` | where a solved inequality is asked for in words, the letter must stand alone |
+| `02b-WHAT-TO-DO-NEXT` | `68b1040e7ab6e034f46ef0c9c09c3d2cc75a665bd235fbf3268fba94fe7f1fd6` | `aa31613c1ecf` | the box tells the student what to do instead; no try is used |
+| `03-THE-FRACTION-SETTING-WHERE-IT-WAS-MISSED` | `e3dc1f6934911b6cb073c9ace53d26b5fa2025ffc86b6054e3e48df50ddf8973` | `fb1fd2872dd8` | content: a box that asks for a fraction gets the owner's fraction setting (Q52) |
+| `04-FOUR-LABELS-SAY-SOLVED` | `596482a1b7cecc89b8036533f49ea39a4dd31e4cd1f46d801c3933e7d0ba7b91` | `551cf87798f6` | content: four lesson labels say which letter to solve for |
+| `05-A-BOX-MAY-ASK-FOR-A-DECIMAL` | `7273e975b370854f6dbd6ebfd18840a171d694af60eb05c43c2da323987951b3` | `77098e766e79` | a setting, and the six boxes that ask for a decimal |
+| `06-A-BOX-MAY-ASK-FOR-SIMPLEST-FORM` | `ef7718aa9ab1f7fe1aa116c4e0fd51caa7755399cd45b760a67c5b33f3cf57e3` | `0ec5cb987690` | a setting, and the six boxes that ask for simplest form |
+| `07-A-SIGN-PASTED-FROM-A-TYPESET-PAGE` | `2f6316134656ffab78760f9f867b277df864d3aa8debeebbb71ff436365c4c04` | `4528a0d8edaa` | > and < pasted from a typeset page are read as the signs |
+| `08-THE-ELEVENTH-BOX` | `9e5743bd1b375ff5401482b195b0e9406fa210f5095340ccdde49b551670de02` | `974c0b1a035e` | content: 03's setting on one box more. **Last, so that a no takes it out alone** |
 
 03, 05, 06 and 08 hold the question bank's release file, which is generated: over another base it is built again (`npm run release:path:build`).
 
-**Withdrawn:** every sum that is not in the table. `02c` is now 01 of `fractions-as-typed`. The last to go, on audit two's findings: `331ce6467416` (01), `1e74e18a5117` (02),
+**Withdrawn:** every sum that is not in the table. The latest is `2162a83e64f4` (02b), which left one browser check of `main` behind; see 02b. `02c` is now 01 of `fractions-as-typed`. The last to go, on audit two's findings: `331ce6467416` (01), `1e74e18a5117` (02),
 `1208a725ad79` (02b), and `9d85977ee170`, `1c3f9b75b4d1`, `2123f51c9fd3`, `be7438c680cf`, `a908957efa47` (03, 05 to 08).
 
 **The owner has said yes** to each rule: 00 (Q848), 01 (Q846), 02 (Q847), 03 (Q853, ten boxes), 04 (Q854), 05 (Q850), 06
@@ -49,6 +48,13 @@ right. English only, as the checker's other sentences are. A multiple choice nev
 | My Math Path | 212 | 482 |
 | Lessons | 444 | 957 |
 | Tests | 27 | 37 |
+
+**One browser check of `main` follows this rule,** and 02b carries it: `tests/browser/fractionTemplateGrading.mjs`. It types a question's own fraction back ("Simplify 2/6", answered 2/6). Old: it is sent and
+graded wrong. New: it is held, with the first sentence, Submit off, nothing graded and no try used. That is what the owner said yes to (Q846). Every other case is as it was. All of its 104 lines pass; with the
+hold taken out on purpose, exactly those four fail.
+
+**Seen in a real browser,** behind the shared rig's seal, on My Math Path, a lesson, Live Challenge and a Test, with the server's own copy of two questions: each sentence shows on each screen, nothing can be
+sent, and the right answers go through and are marked right. The same with the typeset signs pasted from the clipboard (07).
 
 ## 01b: the expectations of `main` that change, in plain words
 
@@ -95,8 +101,12 @@ Taken on the cuts before the last, on `main` `666581f983f9`. 02 has since been p
 
 ## Runs
 
-- **On the end, `af92767198d4`:** the closest tests, 633, 0 fail; ledger 0; the answer-acceptance check passes.
-- **Three tests of `main` pin the wording of a line this stack adds to.** Two are carried in 02b, as strict as before; for the third 02b now leaves the line as it was.
-- **Audits, on these cuts:** audit two, 00, 01, 01b, 02, 02b and 07: TAKE once the whole suite and the browser jobs are green on this end. Audit one, 03 to 06 and 08: TAKE.
-- **Not run yet on this end:** the whole unit suite, the tools tests, lint, the counts, the emulator suites, the browser jobs, a paste in a real browser. Earlier ends: 2 failures in
-  25,101 on `0db2d72b518f`, both cured; 0 in 26,206 on `fb449f09cc2e`.
+On `main` `39c9edb0c258`, 31 December, each alone:
+
+- **Whole unit suite,** after a fresh install, on `883ef6cebbdd`: 25,143 tests, 25,141 pass, 0 fail, 2 skipped; tools 2,165, 0 fail. The end is now `974c0b1a035e`: it differs from that tree by the one browser
+  check above and nothing else, so the unit suite was not run again.
+- **Emulator suites** on `883ef6cebbdd`: `test:challenge-finish` 870, `test:callable-boundaries:emulator` 168, 0 fail.
+- **Browser jobs** on `883ef6cebbdd`: nine of ten green. `student-runtime-4` failed in the one check above; it is run again on the new end, with every other job whose checks type a question back.
+- **Ledger** as ONE merge: passes. **Lint** 0.
+- **Audits, on the cuts before this one:** audit two, 00, 01, 01b, 02, 02b and 07: TAKE once the whole suite and the browser jobs are green. Audit one, 03 to 06 and 08: TAKE. **02b's new sum is still to be read.**
+- **Not run:** the other browser jobs CI plans, and the other emulator suites.

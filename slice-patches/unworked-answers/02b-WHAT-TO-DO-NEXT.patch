@@ -562,6 +562,51 @@ index 92607913db..9851513498 100644
      session.privateGradingMode = toolPayload ? 'tool' : (fieldGraded ? 'fields' : 'canonical');
      // Same rule as production: feedback, hints and the review are held beside
      // the grading definition and released by attempt, never issued with the
+diff --git a/tests/browser/fractionTemplateGrading.mjs b/tests/browser/fractionTemplateGrading.mjs
+index d1d26217e9..5ea4ddea11 100644
+--- a/tests/browser/fractionTemplateGrading.mjs
++++ b/tests/browser/fractionTemplateGrading.mjs
+@@ -115,11 +115,17 @@ const answerOnce = async (context, device, { kind, seat }, answer, { screenshot
+   const typed = await field.evaluate((element) => element.value);
+   // What the screen says about the answer before it is submitted (a shape
+   // or form reason, answerShapeGuard).
+-  const notice = await page.evaluate(() => [...document.querySelectorAll('[role="status"]')].map((node) => node.textContent.trim()).filter(Boolean).join(' | '));
++  const readNotice = () => page.evaluate(() => [...document.querySelectorAll('[role="status"]')].map((node) => node.textContent.trim()).filter(Boolean).join(' | '));
++  let notice = await readNotice();
+   if (screenshot && process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/${screenshot}`, fullPage: false });
+   const submit = page.getByRole('button', { name: /^Submit — / }).first();
+   // A response that is not ready keeps Submit disabled: pressing it spends nothing.
+   const submitDisabled = await submit.isDisabled();
++  // A held box says why once the typing has stopped for about a second.
++  for (let wait = 0; submitDisabled && !notice && wait < 20; wait += 1) {
++    await page.waitForTimeout(150);
++    notice = await readNotice();
++  }
+   if (!submitDisabled) {
+     if (device.touch) await submit.tap();
+     else await submit.click();
+@@ -131,6 +137,7 @@ const answerOnce = async (context, device, { kind, seat }, answer, { screenshot
+   return { prompt, typed, notice, graded, submitDisabled, errors, overflow };
+ };
+ 
++const TYPED_BACK = 'That is the question. Write the answer.';
+ for (const device of DEVICES) {
+   const context = await browser.newContext(device.options);
+   for (const kind of ['family', 'template']) {
+@@ -149,8 +156,12 @@ for (const device of DEVICES) {
+       if (version.answer !== lowest(version.answer)) cases.push([version.answer, true, 'its own key is right']);
+       for (const [answer, expected, meaning] of cases) {
+         const result = await answerOnce(context, device, { kind, seat }, answer);
++        // The question typed back is held at the box, with what to do instead, so no try is spent. A key written
++        // unreduced asks for no lowest terms: there the question's fraction can be sent, and is graded wrong.
++        const held = answer === shown && version.answer === lowest(version.answer);
+         check(result.prompt.endsWith(shownPrompt), `${label}: the student is shown this version, the fraction stacked and the full stop after it (B-58)`, result.prompt);
+-        check(result.graded?.isCorrect === expected, `${label}: ${answer} — ${meaning}`, `graded ${JSON.stringify(result.graded?.isCorrect)}, typed ${JSON.stringify(result.typed)}`);
++        if (held) check(result.submitDisabled && result.graded === null && result.notice.includes(TYPED_BACK), `${label}: ${answer} — ${meaning}: held, and no try is spent`, `disabled ${result.submitDisabled}, graded ${JSON.stringify(result.graded)}, notice ${JSON.stringify(result.notice)}`);
++        else check(result.graded?.isCorrect === expected, `${label}: ${answer} — ${meaning}`, `graded ${JSON.stringify(result.graded?.isCorrect)}, typed ${JSON.stringify(result.typed)}`);
+         check(!result.errors.length, `${label}: ${answer} — no page errors`, result.errors.slice(0, 2).join(' | '));
+         if (device.touch) check(result.overflow <= 1, `${label}: ${answer} — no sideways scroll`, `${result.overflow}px`);
+       }
 diff --git a/tests/platform/typedEntryScreens.test.mjs b/tests/platform/typedEntryScreens.test.mjs
 index ba151b7b7e..b2bb457afd 100644
 --- a/tests/platform/typedEntryScreens.test.mjs

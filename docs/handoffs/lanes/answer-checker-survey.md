@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 20:55 UTC. Track 16, on `main` `39c9edb0c258`: both whole suites green; one browser check of `main` has to follow 02b.** `883ef6cebbdd`: 25,143 tests, 0 fail. `170989946170`: 25,226, 0 fail. Emulator suites 870 and 168 on each, 0 fail.
+  - Nine of the ten browser jobs green. The tenth failed because an old check expects a question typed back to be sent and graded wrong; it is now held (Q846). 02b carries the check, new sum `68b1040e7ab6`; ends `974c0b1a035e` and, with the answer forms, `e8899d5488cc`.
+  - Both new sentences seen on My Math Path, a lesson, Live Challenge and a Test. The jobs that type a question back are running on both ends. Nothing past `fractions-as-typed` is ready.
 - **2026-12-31 16:45 UTC. Track 16: `main` `39c9edb0c258` is called good; the heavy runs have started on it, one at a time.** Order: whole suite on `883ef6cebbdd` (running since 16:44), whole suite on `170989946170`, then the emulator suites and the browser jobs. Fresh installs first.
   - Q928 (an unworked division as an answer): this lane's set does not do it. How the two stand to each other is with the lead. Nothing is built.
 - **2026-12-31 15:32 UTC. Track 16: `main` is now `39c9edb0c258`; every file of the lane applies there unchanged.** Light check only: the switch ledger passes for each set as ONE merge; closest tests, 0 fail in each.
