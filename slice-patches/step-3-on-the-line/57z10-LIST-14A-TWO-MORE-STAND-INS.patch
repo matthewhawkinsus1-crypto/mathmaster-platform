@@ -1,0 +1,38 @@
+diff --git a/tests/browser/keyboardSweep.mjs b/tests/browser/keyboardSweep.mjs
+index 3cc9d624e7..782d405215 100644
+--- a/tests/browser/keyboardSweep.mjs
++++ b/tests/browser/keyboardSweep.mjs
+@@ -468,7 +468,7 @@ const PAGE_HELPERS = () => {
+ /* Browser                                                                   */
+ /* ------------------------------------------------------------------------ */
+ 
+-const { chromium } = await import('./guardedBrowser.mjs');
++const { chromium, answerNothing } = await import('./guardedBrowser.mjs');
+ const launch = { args: ['--no-sandbox'] };
+ // The container's Chromium (a symlink to the binary) when it is there;
+ // otherwise whatever Playwright resolves on its own.
+@@ -486,6 +486,9 @@ try {
+   process.exit(GATE ? 1 : 0);
+ }
+ const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, isMobile: DEVICE.isMobile, hasTouch: DEVICE.hasTouch });
++// A question whose numbers are missing reads one setting (ToolDataNotReady.jsx), and no emulator runs beside this
++// script: with nobody answering, the SDK asks google.com whether the network is up.
++await answerNothing(context, { inPlaceOf: /\/emulator\/firebaseEmulator\.js$/ });
+ const diffPage = await context.newPage();
+ await diffPage.setContent('<!doctype html><title>diff</title>');
+ 
+diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
+index feb466b0c5..c0122e4541 100644
+--- a/tests/browser/workViewOpenerCover.mjs
++++ b/tests/browser/workViewOpenerCover.mjs
+@@ -273,6 +273,10 @@ const newPage = async (browser, size, { school = false } = {}) => {
+     if (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) || /^(data|blob):/.test(url)) return route.continue();
+     return route.abort();
+   });
++  // A question whose numbers are missing reads one setting (ToolDataNotReady.jsx), and no emulator runs beside this
++  // script: with nobody answering, the SDK asks google.com whether the network is up.
++  const { answerNothing } = await import('./guardedBrowser.mjs');
++  await answerNothing(context, { inPlaceOf: /\/emulator\/firebaseEmulator\.js$/ });
+   const page = await context.newPage();
+   const errors = [];
+   page.on('pageerror', (error) => errors.push(String(error?.message || error).split('\n')[0]));
