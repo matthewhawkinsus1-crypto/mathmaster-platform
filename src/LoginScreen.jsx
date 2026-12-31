@@ -445,7 +445,7 @@ export default function LoginScreen({ launchAssignment }) {
             spellCheck="false"
             enterKeyHint={linkAsksPin ? 'next' : 'go'}
           />
-          <p className="mm-login__help">It is on your slip, or your teacher shows it in class. If your teacher gave you none, leave this empty.</p>
+          <p className="mm-login__help">It is on your slip, or your teacher shows it in class. No code? Ask your teacher.</p>
         </label>
 
         {linkAsksPin && (
