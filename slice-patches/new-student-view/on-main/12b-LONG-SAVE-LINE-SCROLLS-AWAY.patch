@@ -1,0 +1,154 @@
+diff --git a/docs/plans/switch-ledger/notes/new-student-view-long-save-line.md b/docs/plans/switch-ledger/notes/new-student-view-long-save-line.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..04c638b29badf343887d25495a2a6c1d0be4f197
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-student-view-long-save-line.md
+@@ -0,0 +1,7 @@
++# The new student view: a long save problem scrolls away on a phone
++
++Box **b**: it is seen only in the new student view, whose switch is off here.
++
++On a phone the top bar is pinned, and a save problem is a line of its own in it, never cut. At 200% text on a 320 by 568 phone "Some work needs attention: … is not backed up …" made the bar 531 pixels tall, and with the bottom bar no button on Home could be pressed. Now a phone's top bar over half the window's height scrolls away with the page. At ordinary text it stays pinned, as before.
++
++Held by `newStudentViewFrame.mjs`, scene `problem`.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 0d9ae343a64d3b3bf4dcb2a919fb4c0189a6958a..f56d629be3ed6d8e2a95bcde5e99ecd8b58aa0ac 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -10,11 +10,13 @@
+ {"key":"3f5be7be17d14024","at":"+32,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"50187acf5943cf4e","at":"+233","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"590554253a1e87a2","at":"+87,7","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"5a133d14461af88a","at":"+216","box":"b","what":"Only in the new student view: a phone's top bar over half the window's height scrolls away with the page."},
+ {"key":"5a8e4e5b701b72ad","at":"+44,9","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"658a8261385adb1d","at":"+74","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"74825806508e006e","at":"+228,0","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"7d59f9670653a940","at":"+60,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"81a64feadada1c23","at":"+72","box":"b","what":"Only in the new student view: a phone's top bar over half the window's height scrolls away with the page."},
+ {"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"8935e27a7447790e","at":"+161,58","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"95259e5201111a7c","at":"+54,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+@@ -33,5 +35,6 @@
+ {"key":"e551e8468dcb7377","at":"+235","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"e67cd2e0422952a9","at":"+239","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ed7c36aa9659c5f4","at":"+220","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"f07296262dc19827","at":"+206","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"}
++{"key":"f07296262dc19827","at":"+206","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"fd07e36d28871fda","at":"+201,4","box":"b","what":"Only in the new student view: a phone's top bar over half the window's height scrolls away with the page."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+index 1f4321be86f8bc8af014960435a7362a25f352ba..3f48a5955f8a4ffe99ec6bc82e434d42166d6ba0 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -9,6 +9,7 @@
+ {"key":"5ef92bd08d78526c","at":"+113","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"63fdfcc70ae8bffa","at":"+3","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"657125f40231ce42","at":"+248,2","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"6d639551717b9fb1","at":"+125","box":"b","what":"Only in the new student view: a phone's top bar over half the window's height scrolls away with the page."},
+ {"key":"703b4e3d325b0da3","at":"+269","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"820c3acfd6482c49","at":"+31,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"8bedd274001ab684","at":"+256,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index 990c19f85ead7bfd52391e09700290fa9c7e1b79..8beca0a915a8e53d4cd33f0d9bd7b611d5fdc8d4 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -69,6 +69,7 @@ export const STUDENT_BAR_HEIGHT = '--sv-bar-height';
+ /** The top bar's real height, and that with the pack-up line under it: what today's sticky things sit below. */
+ export const STUDENT_TOP_HEIGHT = '--sv-top-height';
+ export const STUDENT_STACK_HEIGHT = '--sv-stack-height';
++const STUDENT_TOP_PIN = '--sv-top-pin';
+ 
+ /** What the frame draws for what the shell handed it, or null when it draws nothing. */
+ export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0, offline = false } = {}) => {
+@@ -197,7 +198,10 @@ export default function StudentFrameChrome({ frame = null }) {
+     const stop = observeThenPublish({
+       targets: [top, packUpNow],
+       publish: () => {
+-        const height = top.offsetHeight;
++        // A phone's save problem at large text can fill the window: a bar over half of it scrolls away with the page.
++        const scrolls = top.dataset.studentFrameTop === 'phone' && top.offsetHeight > window.innerHeight / 2;
++        write(STUDENT_TOP_PIN, scrolls ? 'static' : null);
++        const height = scrolls ? 0 : top.offsetHeight;
+         const line = packUpNow?.offsetHeight || 0;
+         write(STUDENT_TOP_HEIGHT, `${height}px`);
+         write(STUDENT_STACK_HEIGHT, `${height + line}px`);
+@@ -209,6 +213,7 @@ export default function StudentFrameChrome({ frame = null }) {
+       delete root.dataset.studentFrame;
+       write(STUDENT_TOP_HEIGHT, null);
+       write(STUDENT_STACK_HEIGHT, null);
++      write(STUDENT_TOP_PIN, null);
+     };
+   }, [drawsTop, packUpNow, observeThenPublish]);
+ 
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+index d51e788c2d23da805f2b32251601674c32473e78..926b775e4d6da4706be2b2e069be08b705e024fb 100644
+--- a/src/components/student/next/studentNext.css
++++ b/src/components/student/next/studentNext.css
+@@ -122,7 +122,7 @@ html[data-student-view='new'][data-student-notices='one'] [data-authenticated-st
+   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 16px;
+   background: var(--mm-surface); border-bottom: 1px solid var(--mm-border-soft); text-align: left;
+ }
+-html[data-student-layout='phone'] .sv-top { grid-column: 1; padding: 4px 8px; gap: 4px 8px; }
++html[data-student-layout='phone'] .sv-top { position: var(--sv-top-pin, sticky); grid-column: 1; padding: 4px 8px; gap: 4px 8px; }
+ .sv-top__grow { flex: 1 1 auto; }
+ .sv-saved { font-size: calc(13 * var(--mm-px)); font-weight: 800; color: var(--mm-success-text); }
+ .sv-saved[data-save-tone='saving'] { color: var(--mm-text-muted); }
+diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
+index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..23d8f242062f26424b3826aa84afc056bace00f7 100644
+--- a/tests/browser/newStudentViewFrame.mjs
++++ b/tests/browser/newStudentViewFrame.mjs
+@@ -15,6 +15,8 @@
+  *             student who declutters sees one
+  *   phone     More holds Rewards, Tests, the account and Log Out; Escape closes it and focus is back on More; no target
+  *             is under 44px; nothing scrolls sideways
++ *   problem   the longest save problem on a small phone at 200% text: the bar scrolls away, and every button on Home can
++ *             be reached;
+  *   text      at 200% browser text no part of the top bar is off the screen, laptop and phone, and what sticks still
+  *             clears it
+  *   larger    the larger-text accommodation makes the frame's words and Home's 1.2 times their size, once
+@@ -36,6 +38,8 @@ const { browser, openStudent } = await startNewStudentView();
+ // The harness's synthetic students: 910004 has no accommodation and no Warm-Up answers yet; 910002 has finished today's
+ // Warm-Up; 910005 has all six accommodations.
+ const PLAIN = '910004';
++// No Warm-Up is open for this one: nothing else is laid over the page.
++const NO_WARM_UP = '910002';
+ const WARMED_UP = '910002';
+ const SUPPORTED = '910005';
+ const LAPTOP = { viewport: { width: 1366, height: 768 }, deviceScaleFactor: SHOTS ? 2 : 1 };
+@@ -304,6 +308,35 @@ const scenes = {
+       await context.close();
+     }
+   },
++  // The longest save problem at the largest text: it stays in full, and what the page is for can still be reached under it.
++  problem: async () => {
++    for (const [name, width, height, scale] of [['small phone', 360, 640, 2], ['smallest phone', 320, 568, 2], ['phone', 390, 844, 1]]) {
++      const { context, page, errors, reload } = await openStudent({ studentId: NO_WARM_UP, ...PHONE, viewport: { width, height } });
++// An unfinished answer whose backup was refused, as draftSaveHealth.js keeps it for the next load.
++      await page.evaluate((key) => {
++        window.localStorage.setItem(key, JSON.stringify({ value: '7' }));
++        window.sessionStorage.setItem('mathmaster:draft-save-health:v1', JSON.stringify({ 'backup-refused': [key] }));
++      }, `mathmaster:draft:v2::${NO_WARM_UP}:a-today:1:0:student:multi-answer`);
++      await reload();
++      await setTextSize(context, page, scale);
++      const label = `problem ${name} at ${scale * 100}%`;
++      const said = await page.locator('.sv-top .sv-saved[data-save-tone="attention"]').innerText();
++      check(/not backed up/.test(said) && (await topBarHolds(page)).length === 0, `${label}: the line is there in full`, said);
++      const covered = await page.evaluate(() => [...document.querySelectorAll('[data-student-next="home"] button')].filter((button) => button.getClientRects().length).filter((button) => {
++        button.scrollIntoView({ block: 'center' });
++        const r = button.getBoundingClientRect();
++        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++        return !(hit && button.contains(hit));
++      }).map((button) => button.innerText));
++      check(covered.length === 0, `${label}: every button on Home can be brought into the clear`, covered);
++      await page.evaluate(() => window.scrollTo(0, 400));
++      const bar = await box(page, '.sv-top');
++      check(scale === 2 ? bar.bottom < height / 2 : Math.abs(bar.top) < 1, `${label}: the bar ${scale === 2 ? 'scrolls away' : 'stays pinned'}`, bar);
++      await shot(page, `problem-${width}`);
++      check(errors.length === 0, `${label}: no page error`, errors);
++      await context.close();
++    }
++  },
+   // A place with little on it ends at the bottom of the window: it once scrolled by the top bar's height, with nothing there.
+   short: async () => {
+     for (const [name, size] of [['laptop', LAPTOP], ['phone', { ...PHONE, viewport: { width: 390, height: 844 } }]]) {
