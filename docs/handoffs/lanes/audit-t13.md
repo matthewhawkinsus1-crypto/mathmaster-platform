@@ -1,5 +1,44 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 14 to 20, 31 December, 06:40 UTC: TAKE, but 19 has four changes to make
+
+**Read:** `34abe6bdf3`, then `9313ee711e`. They go on 13, `8693be0a34ee`. Trees rebuilt here. **01 to 13 have not moved: their TAKE stands, below.**
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 14, stacked lines read aloud | `0f0a771e67fc` | `e5d98803cb37` | **TAKE** |
+| 15, more answers are read | `326627c77fbb` | `e97a6ea3ac5c` | **TAKE** |
+| 16, labels stay readable | `0fcde8d56c75` | `edcf21df69fc` | **TAKE** |
+| 17, a stand-in for a card | `3d745c5aa12c` | `f4d827c0a726` | **TAKE** |
+| 18, Algebra 1, Module 3, Topic 2, Lesson 4 | `26a562eb4354` | `08bb49665511` | **TAKE** |
+| 19, the same topic, Lesson 5 | `709865e86eb1` | `ab1b5e84987e` | **TAKE WITH CHANGES** (four) |
+| 20, the middle line, and what writers met | `23a64fa3fa99` | `7cb499aa1f4b` | **TAKE** |
+
+**A lane that builds on these stands on 01 to 18, tree `08bb49665511`.** 20 comes again on the new 19, as the same file.
+
+**The mathematics.** I solved the 26 problems of lesson 5 by hand before I opened the steps, and again the four of lesson 4 and the one of lesson 5 that have new numbers. Every answer agrees, and every step is true.
+
+**19, four changes:**
+
+1. The truck examples use a line that one of the lesson's own questions asks the student to draw, written with other numbers. New numbers in the three.
+2. `hours-at-two-jobs` has the cases of the question beside it, in the same order.
+3. `a-strip-that-opens-and-closes` asks about the edge, as its question does.
+4. `which-side-of-two-crossed-lines`, step 1: one sentence says what the question asks for in words.
+
+**Better, and not a condition:** `four-parts-of-the-plane` in another order; "infinitely many points" for "no end of points".
+
+## What I ran
+
+- **Tests:** 2,892 of 2,892, none skipped, in 246 files, on `9999870e588a`. After 20, on `3489895e67c8`: 1,054 of 1,054 in the 74 files nearest to the changes. Sixteen breaks, each red. Lint: no error. Ledger 0, in one step from `9c9f13f819e7`.
+- **Switch off:** the built site is the base's, byte for byte, 746 files, on both ends.
+- **120 assignments, seven made-up students across them:** 7,920, 5,520 and 5,160 looks at the three lessons. By number, nobody was shown the answer of the question on screen. By line, only the truck was: change 1.
+- **My own reader of numbers was too narrow, and is mended.** It did not read cube, fourth and sixth roots, mixed numbers or thousands with a comma. Each form is now tested with a case of its own, and all three lessons were counted again: no answer in them is written in such a form, and the verdicts on 01 to 13 stand.
+- **Sealed rig,** real fonts, "outside of Vite" 0: lesson 4, 62 of 62 watches passed, the two examples not watched before among them. Lesson 5 at the first cut: 52 watched, one fault, a list too wide for a small phone. A second fault I saw in the pictures: dotted lines that lay on the axis. The lane had found both, and 19 as it stands here mends them; I have not watched that cut.
+
+**Not run:** the whole suite and `tests/tools` (to run once, on the end with the mended 19), the CI job, Safari, Firefox, a signed-in student. No Spanish-speaking teacher has read the Spanish.
+
+# 13 to 15 as they were at `9444913b08`
+
 ## 13 to 15, and a second lesson, 31 December: 13 TAKE; 14 and 15 with small changes
 
 **Read:** 31 December 2026, at `9444913b08`. They go on 12, `17d7849718ee`. Trees rebuilt here. **01 to 12 have not moved: their TAKE stands, below.**

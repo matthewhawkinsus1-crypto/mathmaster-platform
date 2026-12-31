@@ -4,7 +4,7 @@
 
 ## Verdict: TAKE
 
-No change is owed. **Owed before READY:** the whole suite and `tests/tools` on `9e91f66743f4`, and the first load, which the lane has queued. No switch: a student on a small tablet sees it at once, so it needs the owner's yes like any visible change.
+No change is owed. **READY, but for the owner's yes** (31 December), by the lane's own runs on `9e91f66743f4`: the whole suite with `tests/tools`, 28,358 tests, 28,356 pass, 0 fail, 2 skipped as before; first load 0 / 0 / 0. I checked its 3,012 files against the tree: they are all there, the same as on the base, and the patch only adds one test. No switch: a student on a small tablet sees it at once, so it needs the owner's yes like any visible change.
 
 ## The two questions the lane asked
 
@@ -21,4 +21,4 @@ Upright again, the keypad opens on all ten. Without the patch, in the same devel
 
 ## Not run
 
-The whole suite, `tests/tools`, the first load, a built site (the lane has), Safari, Firefox, a real tablet.
+By me: the whole suite, `tests/tools`, the first load, a built site (the lane has run all four). By nobody: Safari, Firefox, a real tablet.
