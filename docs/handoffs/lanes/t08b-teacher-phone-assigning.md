@@ -119,6 +119,22 @@ The trees between were not run whole.
 - **Read by lane C's auditor: TAKE** (`claude/lane-ll-audit-student-polish` at `39f492568b`), on a true join with lanes A and C and C8: 4 of 4, phone unit tests 12 of 12, 11 breaks 11 red.
 - **The lanes lead's ruling, 31 December, 02:17 UTC:** of two cuts of this cure this one lands, after 13, with the ten. Lane A's `3f27672cdb00` is withdrawn: three of the auditor's breaks slip past it. For some minutes before that this file was off the branch; it is the very same file.
 
+## One landing: the ledger in one step, and 16 (records only)
+
+`node scripts/switch-ledger.mjs --base <base>`, all files squashed into one commit on the base. `switchLedger` 14 of 14 on every passing row with 16, and on every A-and-B-together row without it.
+
+| Line | Lane A's five and these twelve in one landing, no 16 | Lane A's in before, these twelve after, no 16 | The same, with 16 |
+| --- | --- | --- | --- |
+| `eb49e40c0b33` | passes, `f96d0091d109` | FAILS | passes, `2d4f24179797` |
+| `ca7dc16a5` | passes, `b909f1103776` | FAILS | passes, `478767be10a8` |
+| `293a25167` | passes, `58e8d980585e` | FAILS | passes, `8bbc7101fb91` |
+| `50432559f` | passes, `abd84ae588f4` | FAILS | passes, `d321ebc4dd2e` |
+| the integrator's end `d2941fbe7e47` | passes, `533256e0b0bb` | FAILS | passes, `6b26b257827b` |
+
+What fails is one record, `phoneLayouts.js`: lane A makes that file and these files add lines to it, so what the change is depends on where it is counted from. "Ledger 0 after each", said above, was counted from the line each time, never from a base with lane A's in it.
+
+`16-RECORDS-ONLY-WHEN-LANE-A-LANDED-BEFORE.patch`, sha256 `ffb5d0651c3b`, goes last. **With A's and these together it must be left out: the ledger fails with it.** Lane C's files change the same record; a landing with them needs its own look. Its audit is owed.
+
 ## The mathematics fonts (the integrator's note, 31 December, 04:55 UTC)
 
 `node_modules` was never a link where a browser was used: a fresh `npm ci`, and hard-link copies of it. "outside of Vite" counts 0 in every log kept, and 0 in a new run. All 20 font faces load from this server. The seven checks were run again that way, 251 parts, no finding, and **not one of them asked for a mathematics font: none of their screens draws mathematics.** So no width here was measured in a stand-in font, and **the review and the editor on a phone, with a lesson whose questions show mathematics, have not been measured at all.** Seen since: file 15, below.
