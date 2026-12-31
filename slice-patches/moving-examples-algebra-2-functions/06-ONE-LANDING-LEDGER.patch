@@ -1,0 +1,130 @@
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json
+index 3fd2e0505..c62116587 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json
+@@ -1,23 +1,3 @@
+ [
+-{"key":"1556ba233869c10e","at":"+352,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: ['x + y + z = 28', '12x + 8y + 5z = 202', '-x + y = 4'], doing: `A \\\\colon \\\\; ${m([1, 1, 1], [12, 8, 5], [-1, 1, 0"},
+-{"key":"27f829407a366323","at":"+380,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'For $4x - y = 2z + 7$, $3x + 5z = y + 18$ and $x + y + 2z = 8$, someone wrote the rows 4, $-1$, 2 and 3, 1, 5 and 1, 1, 2. "},
+-{"key":"360c45bcf8ab3cdf","at":"+686,32","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    {"},
+-{"key":"4295183552e9bb93","at":"+236,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '3(x + 14) = 6', doing: 'x + 14 = 2', gives: 'x = -12' }, keeps: 'solutions', ...w('Now the point that was 6 from t"},
+-{"key":"5c40ab901fa818a0","at":"+374,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 2, y = -1, z = 14',"},
+-{"key":"69afcb76d661f41a","at":"+366,7","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: ['x + 2y + z = 14', '3x - 2y + 2z = 36'], doing: '(x + 3x) + (2y - 2y) + (z + 2z)', gives: '4x + 3z = 50' }, keeps:"},
+-{"key":"7040afb8df7b6e5d","at":"+663,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { doing: ['2x + y - z = 9', 'x - 3z - y = 4', 'y + 4z - x = 1'], gives: ['2x + y - z = 9', 'x - y - 3z = 4', '-x + y + 4z ="},
+-{"key":"8677e1dd19d9af71","at":"+231,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Describe how $y = |x|$ becomes $y = |3(x + 14)| + 5$. Follow the points with $x = 0$ and $x = 6$.',"},
+-{"key":"8f47e6de0432ff96","at":"+362,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Solve $x + 2y + z = 14$, $3x - 2y + 2z = 36$ and $2x + 2y - z = -12$ by elimination.',"},
+-{"key":"9292cdc17cde635c","at":"+1,672 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
+-{"key":"a276052e3a1002cf","at":"+346,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'A show sold 28 seats for 202 dollars: front seats at 12 dollars, middle at 8, back at 5. It sold 4 more middle than front. "},
+-{"key":"c66648e857a83099","at":"+111,15","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    {"},
+-{"key":"cd1263b7af96d03b","at":"+659,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Solve $2x + y = z + 9$, $x - 3z = y + 4$ and $y + 4z = x + 1$ with a matrix equation.',"},
+-{"key":"cf5c004a3af23caa","at":"+241","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: '3(x + 14) = 0 at -14; 3(x + 14) = 6 at -12, which is 2 from the corner in place of 6; then 5 is added',"},
+-{"key":"d0f0a0a7a0dcdb63","at":"+390,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 3, y = 1, z = 2',"},
+-{"key":"d24db2f462a9dabd","at":"+336","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { doing: '\\\\left(-\\\\infty, -16\\\\right], \\\\quad \\\\left[7, \\\\infty\\\\right)', gives: '\\\\left(-\\\\infty, -16\\\\right] \\\\cup \\\\lef"},
+-{"key":"db4b052176f67fec","at":"+668","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 11, y = -8, z = 5',"},
+-{"key":"e16dfd84aa3a7126","at":"+384,5","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '4x - y = 2z + 7', doing: '4x - y - 2z = 7', gives: '4x - y - 2z = 7' }, keeps: 'solutions', ...w('Put equation 1 i"},
+-{"key":"edc6febfe93405f8","at":"+356,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 5, y = 9, z = 14',"},
+-{"key":"f30ec910becc78a8","at":"+350","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '\\\\text{front } x, \\\\text{ middle } y, \\\\text{ back } z', doing: 'x + y + z = 28', gives: '12x + 8y + 5z = 202' }, "},
+-{"key":"f8c8af51c3756443","at":"+319","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { doing: '-13 < x, \\\\quad x < 1', gives: '(-13, 1)' }, keeps: 'words', because: 'both ends are left out, so both get parent"}
++{"key":"aa4e6a3f465bb977","at":"+1,719 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json
+index 521141373..36fbdbc53 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json
+@@ -1,14 +1,3 @@
+ [
+-{"key":"05b043c1ddcde0d6","at":"+46,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'The point $(4, 3)$ is on the graph of $f$. Follow it to $g(x) = 3f(x) - 7$, and describe the changes.',"},
+-{"key":"1f57e7dca3055927","at":"+1,310 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
+-{"key":"786f6953f6c6d7db","at":"+273","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { points: [[-3, 6], [0, 5], [3, 6]], on: ['y = \\\\left|\\\\frac{1}{3}x\\\\right| + 5', 'y = \\\\left|\\\\frac{1}{3}x\\\\right| + 5', "},
+-{"key":"78adf01cb91731fb","at":"+55,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: '3 times 3 is 9, and 9 - 7 = 2; the x stays 4',"},
+-{"key":"7dd078fac222cc9f","at":"+151,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '2(x + 5) = 6', doing: '\\\\frac{2(x + 5)}{2} = \\\\frac{6}{2}', gives: 'x + 5 = 3' }, keeps: 'solutions', ...w('Which "},
+-{"key":"80511c5dc45d132f","at":"+232,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Slide the graph of $y = \\\\left|x\\\\right|$ to make $y = \\\\left|x - 6\\\\right| + 5$. Where do $(-6, 6)$ and $(3, 3)$ go, and w"},
+-{"key":"8e8cf24a77f6f645","at":"+135","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { bounds: { xMin: -14, xMax: 14, yMin: -14, yMax: 14 }, points: [[-2, 6], [3, -7]], on: [at(-2, 6), at(3, -7)], arrows: [["},
+-{"key":"96f9d4c761ef34d6","at":"+242,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'the inside is 0 at x = 6 and the height there is 5; the other two go to (0, 11) and (9, 8)',"},
+-{"key":"d6d4cd3ac2838e82","at":"+147,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'The point $(6, 1)$ is on the graph of $f$. Follow it to $g(x) = -3f(2(x + 5)) - 7$, and describe every change.',"},
+-{"key":"d8ed54dc230d2a4d","at":"+237,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '\\\\left|x - 6\\\\right| + 5', doing: '\\\\left|6 - 6\\\\right| + 5', gives: '5' }, keeps: 'value', with: { x: 6 }, ...w('"},
+-{"key":"e53962bbbf1f63ed","at":"+157,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: '2(x + 5) = 6 gives x + 5 = 3, so x = -2; -3 times 1 minus 7 is -10',"},
+-{"key":"febe2eaedf27ff89","at":"+50,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '3f(4) - 7', doing: '3(3) - 7', gives: '9 - 7' }, keeps: 'words', because: 'f(4) is 3, so 3 f(4) is 9', ...w('Multi"}
++{"key":"6cd6255679c49989","at":"+1,310 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
+index c68e86ec7..54b9c478c 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"2c3b6c4d41d98ce5","at":"+1,61 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
+-{"key":"35793b9f68518083","at":"+19","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { points: [[3, -1]], on: ['y = -2x + 5'], arrows: [[[3, -1], [-2, 9]]] }, ...w('Join the two ends. Read the heights from l"},
+-{"key":"396665bb255c0965","at":"+51","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '(-7, 9), \\\\; (2, 9), \\\\; (8, -1)', doing: '-7 \\\\to 9, \\\\quad 2 \\\\to 9', gives: '8 \\\\to -1' }, keeps: 'words', beca"},
+-{"key":"66bcf6512a30630b","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '(8, -4), \\\\; (3, 6), \\\\; (8, 7)', doing: '8 \\\\to -4, \\\\quad 3 \\\\to 6, \\\\quad 8 \\\\to 7', gives: '\\\\{3, 8\\\\}' }, kee"}
++{"key":"a58a2bed5bbc50e7","at":"+1,61 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json
+index f4468ce32..465e6087c 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"78f019c9985e1029","at":"+1,126 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
+-{"key":"bb3781277fdc77a7","at":"+16","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '(9, 6), \\\\; (-4, 8), \\\\; (7, 6)', doing: '9 \\\\to 6, \\\\quad -4 \\\\to 8', gives: '7 \\\\to 6' }, keeps: 'words', becaus"}
++{"key":"6aa4eee4baa8f539","at":"+1,126 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json
+index fdeb51fce..39d09a845 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"0e5ace94f861bc67","at":"+101,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: 'x + 8 = 9', doing: 'x + 8 - 8 = 9 - 8', gives: 'x = 1' }, keeps: 'solutions', ...w('Find the new x. The inside mus"},
+-{"key":"1acf234abd957079","at":"+129,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'The point $(3, -4)$ is on the graph of $f$. Follow it to $g(x) = f(x + 9) + 6$, and describe the move.',"},
+-{"key":"67918a9631345f7f","at":"+1,225 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
+-{"key":"7483184a0c25222a","at":"+134,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '-4 + 6', doing: '6 - 4', gives: '2' }, keeps: 'value', ...w('Outside f, 6 is added to the height.', 'Outside, the "},
+-{"key":"75ad89bb98063d4a","at":"+138,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'x + 9 = 3 gives x = -6, which is 9 to the left; -4 + 6 = 2, which is 6 up',"},
+-{"key":"768a146cb35d09c2","at":"+151","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { bounds: { xMin: -14, xMax: 14, yMin: -14, yMax: 14 }, points: [[-4, 3], [3, -5], [-12, 3], [9, -5]], on: [at(-4, 3), at("},
+-{"key":"84fc1aaf0d845368","at":"+106,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'x + 8 = 9 gives x = 1; -2 times 3 plus 1 is -5',"},
+-{"key":"9383c5f3698dd617","at":"+97,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'The point $(9, 3)$ is on $y = \\\\sqrt{x}$. Where does it land on $y = -2\\\\sqrt{x + 8} + 1$?',"}
++{"key":"fac7c37c1c2bdd7d","at":"+1,225 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
+index 0cb59170f..872d3f000 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
+@@ -1,19 +1,3 @@
+ [
+-{"key":"1284035521cbc122","at":"+141,0","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    {"},
+-{"key":"418408082dd517a1","at":"+55,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'inside numbers 3 and 3 match, giving 5 by 7; in the other order they are 7 and 5',"},
+-{"key":"4c8506af13a02671","at":"+127","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      covers: ['h:l3m-pr-1', 'h:l3m-pr-12-ccmr'],"},
+-{"key":"504586aa1e0198d4","at":"+74","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answerSays: `$${m([4, 1, -3], [2, -5, 0], [-1, 1, 6])} \\\\cdot ${xyz} = ${m([7], [13], [9])}$`,"},
+-{"key":"56d99b875ea8470f","at":"+149","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '\\\\text{small } x, \\\\text{ medium } y, \\\\text{ large } z', doing: 'x + y + z = 60', gives: '3x + 5y + 9z = 280' }, "},
+-{"key":"60cb4c68c9edd081","at":"+50,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '(5 \\\\times 3) \\\\cdot (3 \\\\times 7)', doing: '(5 \\\\times \\\\boxed{3}) \\\\cdot (\\\\boxed{3} \\\\times 7)', gives: '3 = 3'"},
+-{"key":"61d3074125e234fa","at":"+151,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: ['x + y + z = 60', '3x + 5y + 9z = 280', 'x - 3z = 0'], doing: `A \\\\colon \\\\; ${m([1, 1, 1], [3, 5, 9], [1, 0, -3])"},
+-{"key":"6a876583b86323f5","at":"+155,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 30, y = 20, z = 10',"},
+-{"key":"6e77b51327d8501a","at":"+42,0","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    {"},
+-{"key":"742250f3b9bdd568","at":"+72","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'A holds 4, 1, -3; 2, -5, 0; -1, 1, 6, and B holds 7, 13, 9',"},
+-{"key":"7f2f55cc7abb6333","at":"+26,0","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    {"},
+-{"key":"8274ca4af66766d7","at":"+124,0","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    {"},
+-{"key":"87bb235b3ba5eb7a","at":"+46,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Is a $5 \\\\times 3$ matrix times a $3 \\\\times 7$ matrix defined? What about the other order?',"},
+-{"key":"c5d429ac3c8c819f","at":"+66,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { doing: ['4x + 1y - 3z = 7', '2x - 5y + 0z = 13', '-1x + 1y + 6z = 9'], gives: ['4x + 1y - 3z = 7', '2x - 5y + 0z = 13', '"},
+-{"key":"caec5dda2925ba25","at":"+1,308 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
+-{"key":"d314b9441e287cfd","at":"+62,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Write $4x + y - 3z = 7$, $2x - 5y = 13$ and $-x + y + 6z = 9$ as one matrix equation $A \\\\cdot X = B$.',"},
+-{"key":"df41bb534363bf06","at":"+145,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'A market sold 60 plants for 280 dollars: small for 3 dollars, medium for 5 and large for 9. It sold 3 small ones for each l"}
++{"key":"59f859a2465c3963","at":"+1,159 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json
+index 10ce17390..caf77cf44 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json
+@@ -1,12 +1,3 @@
+ [
+-{"key":"101f2383d8c351bc","at":"+21","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        byEye('(1, 2), \\\\; (3, 2), \\\\; (3, 5)', '1 \\\\to 2, \\\\quad 3 \\\\to 2, \\\\quad 3 \\\\to 5', '\\\\{1, 3\\\\}', 'the arrows start at 1, 3 and 3"},
+-{"key":"1c2502b7b1123dc5","at":"+457","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      id: 'last-number-tells', card: 'ex-u7-factor-theorem', covers: ['h:tgp-u7-7'],"},
+-{"key":"454d53945362d51b","at":"+841","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x^{2} + 21x + 58',"},
+-{"key":"54427b4baef9bf04","at":"+239","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        byEye(null, '\\\\left(-\\\\infty, -4\\\\right], \\\\quad \\\\left[-2, \\\\infty\\\\right)', '\\\\left(-\\\\infty, -4\\\\right] \\\\cup \\\\left[-2, \\\\infty"},
+-{"key":"6fedb846721af359","at":"+227","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        byEye(null, '-1 \\\\le x, \\\\quad x \\\\le 5', '[-1, 5]', 'both ends are included, so both get brackets', w('Graph it: closed circles at"},
+-{"key":"9ec8e59704b4a762","at":"+834,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'For $x \\\\ne 13$, simplify $\\\\frac{(x - 13)(x^{2} + 21x + 58)}{x - 13}$.',"},
+-{"key":"b61c1edf582b26bd","at":"+838,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        line(null, '\\\\frac{x - 13}{x - 13} \\\\cdot (x^{2} + 21x + 58)', '1 \\\\cdot (x^{2} + 21x + 58)', 'value', w('Look for a whole factor t"},
+-{"key":"c3bab63f6bef77bb","at":"+389","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      id: 'divide-with-nothing-left', card: 'ex-u7-long', covers: ['h:tgp-u7-1'],"},
+-{"key":"de61ea115cd562d0","at":"+1,870 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
+-{"key":"e4ff45f33a985787","at":"+37","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { points: [[2, 3]], on: ['y = x + 1'], arrows: [[[2, 3], [-3, -2]]] }, ...w('Draw it. The closed end has a dot. The open e"}
++{"key":"27ed9fa5d20174a5","at":"+1,870 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]

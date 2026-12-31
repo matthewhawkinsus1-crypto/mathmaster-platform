@@ -21,9 +21,12 @@
 | 02 | `59eae53c76a3` | `6597e21ae569` | 35 | 42 | **TAKE, switch off** (`d279eb72e`) |
 | 03 | `904c4d15d0d3` | `621b97292c6b` | 59 | 49 | **TAKE, switch off** (`d279eb72e`) |
 | 04 | `9461bc9c4c7a` | `b4795df276dd` | 71 | 68 | **TAKE, switch off** (`d279eb72e`) |
-| 05 | `4c07ef047022` | `c0077e796f91` | 193 in all | 190 in all | Sent |
+| 05 | `4c07ef047022` | `c0077e796f91` | 193 in all | 190 in all | Right, no change asked. TAKE waits for the suite's counts and for 06. |
+| 06 | `4d1e01ed88f1` | `e5cd2e05c288` | ledger records only | | Sent |
 
 Every cut before these is withdrawn. 01 to 04 start from the tree `6dfb800e415c`. **05 goes on top of the four and needs the first lane's 01 to 21** (`75dd434000`, tree `fcb982075cc0`). It makes the examples keep the checker's newer rules. **Do not place the four on the newer checker without it.**
+
+**06 is only for one landing.** When 01 to 05 go in by one merge, their records must be those of whole new files: 06 makes them so. With it the ledger is 0 from the first lane's end tree and from `9c9f13f819e7`. When 05 lands in a merge of its own, leave 06 out.
 
 **05, what ran:**
 
