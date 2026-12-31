@@ -133,7 +133,7 @@ The trees between were not run whole.
 | the line at `ca7dc16a5` | `0ff98d6cd5ae` | `a67743770d73` |
 | the line at `293a25167` | `99b7a8fc0946` | `461acc55256a` |
 
-An eighth browser check, `teacherPhoneMathsJourneys.mjs`: a lesson with built fractions, a root, a long equation and a system, at 390 and 360 wide, 100 to 200% text, in the mathematics fonts (7 faces, all served; it is red if one is refused). 74 parts. Before the cures, 7 of them red:
+An eighth browser check, `teacherPhoneMathsJourneys.mjs`: a lesson with built fractions, a root, a long equation and a system, at 390 and 360 wide, 100 to 200% text, in the mathematics fonts (7 faces, all served; it is red if one is refused). 74 parts. Before the cures, 9 of them red (A 1, B 6, C 2):
 
 - **A, a fault of 09:** at 360 the system's first equation lost its right side in "See it as a student". The sheet's padding reached the preview and the question in it. With the layout off it fits.
 - **B, there before:** a long sum typed without spaces made the whole editor slide.
