@@ -2,7 +2,7 @@
 
 Branch `claude/lane-audit-t02`. No product code here. A security finding is never described on this page: it says "detail with the owner".
 
-## State: 01, 02, 03 and 05 are TAKE; 03 waits for the integrator; 06 waits for its next cut (31 December 2026)
+## State: 01, 02, 03, 05 and 06 are TAKE; 03 waits for the integrator (31 December 2026)
 
 The lane is on `claude/lane-coordinator-reports-design`.
 
@@ -12,7 +12,7 @@ The lane is on `claude/lane-coordinator-reports-design`.
 | 02, a sign-in held to a short list, `44cd0db079d8` | to `65252f45a2c6` | **TAKE**, nothing owed |
 | 05, giving the role, `9e83616fd1ff` (replaces `79bdcc80551d`, withdrawn) | on 02, `65252f45a2c6` to `1166082309ce` | **TAKE**, nothing owed. Every change this audit wanted is in |
 | 03, the hook, `d51ac31927b0` (replaces `46f839286ec2`) | on 02, to `46323561170a`; 05 on it, `9113d4a022cd` | **TAKE**, nothing owed. Not to be applied before the integrator's word on `districtRequest.js` |
-| 06, the administrator's box, `c6109b2e2740` | on 05, `1166082309ce` to `c9f30b0bf6ef`; with 03, `052f7cb881a3` | **One change wanted** (below). Withdrawn by the lane; the next cut is awaited |
+| 06, the administrator's box, `69cbb606e8b1` (replaces `c6109b2e2740`, withdrawn) | on 05, `1166082309ce` to `b0313bd8b32b`; with 03, `4db7df4c4855` | **TAKE**, nothing owed. OWNER-GATED: its words and the switch are the owner's |
 
 **Run by this audit on the first base (`ad2e1ba374aa`):**
 
@@ -43,16 +43,18 @@ The lane is on `claude/lane-coordinator-reports-design`.
 - 03 alone on 02: ledger 0 in one step from `23f5bdcca`; every deployed function defined as before.
 - 03 has no switch. It looks at the labels of every sign-in, and acts only on a coordinator's, which nobody carries.
 
-**06, as first cut:**
+**06, the administrator's box:**
 
-- **The change wanted:** the list of coordinators must open when one coordinator's staff record names a district that is no longer open, or names none once two districts are known. As cut, one such record stops the whole list, and the box then offers nothing. The staff list beside it opens in both cases.
-- **Words, for the owner:** "They cannot change classes, grades or accounts" is not true of a coordinator who also teaches.
+- The first cut's list of coordinators failed whole on one record of a district no longer open. The second leaves such a record out. Tried again on the emulators and on the rig: it opens.
+- On 01, 02, 05 and 06: `tests/platform` 26,208 of 26,210, 2 skipped, 0 failed; `tests/tools` 2,175 of 2,175; lint 0; ledger 0 in one step from `23f5bdcca`.
+- With 03 as well: the callable emulator suite 227 of 227, three of them this audit's own; the callable isolation suite 5 of 5.
 - Walked on the sealed rig ("proved"), both switches on in a scratch copy, 1366 by 768 and 390 by 844: given to someone new; refused for a teacher with a class, what was typed kept; given to a teacher with no class, with the later start shown; given to one who also teaches; all three taken away. No page error, nothing off the side, and a teacher sees none of it.
 - Every other kind of sign-in is refused the list, and so is one with the administrator's labels on another address.
-- Broken by hand: the screen, 20 of 20 red.
-- Switched off: the built site is the base's byte for byte (746 files), first load change 0 / 0 / 0; ledger 0 in one step; lint 0.
+- Broken by hand: the screen, 20 of 20 red; the list, 10 of 10 red.
+- Switched off: the built site is the base's byte for byte (746 files), first load change 0 / 0 / 0.
+- Not run: the repository's browser jobs.
 
-**Before the role's switch goes on (nothing owed by 01, 02 or 05):** the database's rules must read `rulesUntil`, and 03, the sign-in and the refusal to "restore" a coordinator as a teacher must be in. The words a coordinator or an administrator would read are the owner's.
+**Before the role's switch goes on (nothing owed by any piece here):** the database's rules must read `rulesUntil`, and 03, the sign-in and the refusal to "restore" a coordinator as a teacher must be in. The words a coordinator or an administrator would read are the owner's.
 
 **Not run:** the rules suite, the other emulator suites, any browser job, the seed and release `--check` scripts of `full-platform-suite.yml`. No rule changes. Only 06 changes files under `src/`, and it was walked on the sealed rig.
 
