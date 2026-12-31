@@ -2,7 +2,7 @@
 
 **Session:** https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL. **Branch:** `claude/lane-t13b-moving-examples-algebra-1`. **Patches:** `slice-patches/t13b-moving-examples/`.
 
-**31 December 2026, 11:18 UTC.** 01 to 10 are cut and the whole unit suite is green on them; the auditor's word on each is owed. 11, the square roots stand-ins, is new: its whole suite is running and its audit is owed. Not READY.
+**31 December 2026, 11:38 UTC. READY: 01 to 10.** The auditor says TAKE on each with nothing owed, and the whole unit suite is green on them together. Patch 11, the square roots stand-ins, is NOT READY: its whole suite is running and its audit is owed.
 
 Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75dd434000`, on `225bf1b91d` with its trial 02 to 60 (tree `0dfd339e0660`).
 
@@ -41,6 +41,7 @@ Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75d
 - **400 made-up students a question** (`--times=400`, track 13's 22 in a scratch tree): 0 faults. No safe example for 4 of 400 in `dol5-staar-q10` and 1 of 400 in `dol5-staar-q09`, in both lessons; those students see what they see today. Every other question 0 of 400.
 - **The whole suite on all ten together**, tree `e51412e42f40`: `tests/platform` 26,207 pass, 2 skipped (by the tests themselves, neither in a file of this lane), 0 fail; `tests/tools` 2,174 pass, 0 fail; lint clean. The build differs from the base's only in its time and commit stamp.
 - **Browser:** sealed rig `946e22f43098`, its start ended "proved", track 13's own walk and player at 01 to 21, not changed. All 215 examples to the end on a laptop (1366 by 768) and a phone (360 by 740), 430 of 430, with the mathematics' own fonts loaded. `node_modules` a copy, not a link; "outside of Vite" 0. After it, one question id was added to the fifth review (the Honors copy of a question already watched).
+- **The auditor:** TAKE on all ten, 01 to 10, these sums and trees (`docs/handoffs/lanes/audit-t13b.md`, `ca5005231`). Two conditions before the SWITCH, not before the landing: `EXAMPLES_KEEP_CLEAR` goes on before it or with it, and track 13's file 25 is in.
 - **Not run:** Safari, Firefox. No Spanish-speaking teacher has read the Spanish.
 
 ## Patch 11: the stand-ins, on top of 03
