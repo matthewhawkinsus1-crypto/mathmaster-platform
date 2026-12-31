@@ -1,7 +1,12 @@
 [
+{"key":"096d27f7ad57053c","at":"+14","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"1a2821ecab3f3c2e","at":"+47,6","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"1b4e1c2b7c9e185a","at":"+156,6","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 {"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+{"key":"3e8f5568a6ab0a47","at":"+77,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+{"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
 {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}

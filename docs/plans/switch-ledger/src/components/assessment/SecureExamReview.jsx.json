@@ -1,3 +1,8 @@
 [
+{"key":"35a0278f72a17ad6","at":"+269","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"3c89e96139a0b93e","at":"+299,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"50826cbfb52c3573","at":"+172","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"64710b422e97d1b6","at":"+175,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"a5d1e4bd68938252","at":"+303","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"cb3c43baca26c87d","at":"+157,2","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
 ]

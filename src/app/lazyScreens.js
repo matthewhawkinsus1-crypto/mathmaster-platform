@@ -11,6 +11,7 @@ import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.
 import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
 import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
 import { StudentNextScreen, withNextScreen } from './student/next/studentNextScreen.js';
+import { inPlace } from './student/next/studentPlaceLoad.js';
 
 export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
 // The district gradebook connector's extension bridges: no screen, but connector code, so its own chunk.
@@ -43,8 +44,12 @@ export const TeacherHome = lazy(() => import('../TeacherHome.jsx'));
 export const TexasStandardsDashboard = lazy(() => import('../TexasStandardsDashboard.jsx'));
 export const MathToolsLab = lazy(() => import('../dev/MathToolsLab.jsx'));
 export const LessonPreflightModal = lazy(() => import('../components/teacher/LessonPreflightModal.jsx'));
-export const MyMathPathApp = lazy(() => import('../components/student/MyMathPathApp.jsx'));
-export const StudentSecureExamDashboard = lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx'));
+export const MyMathPathApp = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/student/MyMathPathApp.jsx'), 'path'))
+  : lazy(() => import('../components/student/MyMathPathApp.jsx'));
+export const StudentSecureExamDashboard = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/assessment/StudentSecureExamDashboard.jsx'), 'tests'))
+  : lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx'));
 export const TeacherSecureExamDashboard = lazy(() => import('../components/assessment/TeacherSecureExamDashboard.jsx'));
 export const TeacherAnalyticsDashboard = lazy(() => import('../components/analytics/TeacherAnalyticsDashboard.jsx'));
 // Student Case Review / Academic Evidence Deep Dive: its code loads only when a
@@ -63,11 +68,15 @@ export const LiveChallengeStudent = lazy(() => import('../components/liveChallen
 // Only a student opening a Test Cycle needs this, and it brings the secure
 // exam player, the calculator and all of MathLive with it — about 1 MB that a
 // static import put in front of every sign-in.
-export const TestCycleCard = lazy(() => import('../components/student/TestCycleCard.jsx'));
+export const TestCycleCard = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/student/TestCycleCard.jsx'), 'testCycle'))
+  : lazy(() => import('../components/student/TestCycleCard.jsx'));
 export const TestCyclePreview = lazy(() => import('../components/teacher/TestCyclePreview.jsx'));
 // The Recovery runner mounts QuestionEngine, and with it MathLive (~780 KB):
 // a student who opens a Recovery fetches it then, not every student at sign-in.
-export const SectionRecoveryRunner = lazy(() => import('../components/student/SectionRecoveryRunner.jsx'));
+export const SectionRecoveryRunner = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/student/SectionRecoveryRunner.jsx'), 'recovery'))
+  : lazy(() => import('../components/student/SectionRecoveryRunner.jsx'));
 
 /*
  * THE STUDENT'S GRADES, ASSIGNMENTS, REWARDS AND RESULT SCREENS (PF01).
@@ -151,7 +160,9 @@ const studentScreen = (load, opening) => {
 };
 export const StudentGradeCenter = studentScreen(() => import('../components/student/StudentGradeCenter.jsx'), 'Opening your grades…');
 export const StudentAssignmentsCenter = studentScreen(() => import('../components/student/StudentAssignmentsCenter.jsx'), 'Opening your assignments…');
-export const StudentRewardsCenter = studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…');
+export const StudentRewardsCenter = globalThis.__NEW_STUDENT_VIEW__
+  ? studentScreen(inPlace(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…')
+  : studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…');
 export const StudentAssignmentResult = studentScreen(() => import('../components/student/StudentAssignmentResult.jsx'), 'Opening your result…');
 // THE NEW STUDENT VIEW'S SCREENS (slice 3; app/student/next/studentNextScreen.js). With NEW_STUDENT_VIEW off the
 // whole statement is folded away, its import()s too, and each screen above is today's.

@@ -330,6 +330,10 @@ export const CI_AREAS = {
     'tests/browser/maintenanceNotice.mjs',
     'tests/browser/teacherWorkflow/maintenance.vite.config.mjs',
     'tests/browser/newStudentViewGrades.mjs',
+    // My Path, Recovery, the Test Cycle, Tests and Rewards in it (slice 6), and the page a Path session is drawn on.
+    'tests/browser/newStudentViewPlaces.mjs',
+    'tests/browser/newStudentViewPlaces.html',
+    'tests/browser/newStudentViewPlacesMain.jsx',
     'tests/browser/newStudentGradesQa.html',
     'tests/browser/newStudentGradesQaMain.jsx',
     'tests/browser/support/newStudentViewHarness.mjs',
