@@ -1,31 +1,31 @@
 diff --git a/docs/plans/switch-ledger/notes/graphing-calculator-on-a-short-chromebook.md b/docs/plans/switch-ledger/notes/graphing-calculator-on-a-short-chromebook.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..7e1b0e3740c3bff7872e30859e54ace945299f68
+index 0000000000000000000000000000000000000000..9dbe439a283d2848caaa2e3a067ef1cfb12856f5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/graphing-calculator-on-a-short-chromebook.md
 @@ -0,0 +1,7 @@
 +# The graphing calculator's keys on a short school Chromebook
 +
-+Box **a**: a student sees it, in the new student view only. **It waits for the owner's yes.**
++Box **a**: a student sees it, in the new student view only. The owner's own yes: **Q941**.
 +
 +In a window 650 tall or less, the graphing calculator beside a question had its last row of keys (pi, e, 0, the point, =, + and Enter) out of sight until its inside was scrolled. Its five rows now share the height it has, 44px each where they fit and never under 33, so every key is in sight at 768, 650, 633, 600 and 560. It still opens beside the work and covers nothing. Today's view is not changed.
 +
 +Held by `tests/browser/newStudentViewQuestion.mjs` ("the graphing calculator's keys").
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
-index 6504c525da8aa41827a0eff29e69a4c6e9727c1e..5f1ee0346a977d1a68aa72696de0616509c3c501 100644
+index 6504c525da8aa41827a0eff29e69a4c6e9727c1e..f6a7abf54edce89f804cea18d6288433e1c94912 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 @@ -1,6 +1,8 @@
  [
  {"key":"1851e68b257cec05","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-+{"key":"19825d6897f3c97c","at":"+259","box":"a","what":"Waits for the owner's yes. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
++{"key":"19825d6897f3c97c","at":"+259","box":"a","what":"The owner's own yes, Q941. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
  {"key":"33ce72907d81586d","at":"+326","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-+{"key":"397b5202e20bc293","at":"+243","box":"a","what":"Waits for the owner's yes. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
++{"key":"397b5202e20bc293","at":"+243","box":"a","what":"The owner's own yes, Q941. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
  {"key":"87e9dfd9a51c7e7e","at":"+266","box":"b","what":"05-M: a graphing calculator opened before the question frame's file came goes beside the work when the frame arrives, not over Submit and the tools; one the student has moved stays. NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, a calculator opened before the frame comes."},
  {"key":"94afdd0058af36aa","at":"+308,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"9654c27b83800a11","at":"+27","box":"b","what":"05-L and 05-M, one import line: where the calculator opens in the question frame, and the placing of one opened before the frame's file came. NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, a calculator opened before the frame comes."},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
-index 8bd49d7303efa8473f423533b0d3e6f6fea27505..fd0ccfb5df672e0669ff5ca80607b3cfc8f5fced 100644
+index 8bd49d7303efa8473f423533b0d3e6f6fea27505..cb47ace19826351c700f73dffd4502e80c2dcb87 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 @@ -1,10 +1,10 @@
@@ -36,7 +36,7 @@ index 8bd49d7303efa8473f423533b0d3e6f6fea27505..fd0ccfb5df672e0669ff5ca80607b3cf
  {"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
  {"key":"b6abc69cba87285a","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-+{"key":"b948c882a12e0914","at":"+132,12","box":"a","what":"The ordinary calculator's rows: the owner's own yes, Q744. The graphing calculator's: waits for the owner's yes. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
++{"key":"b948c882a12e0914","at":"+132,12","box":"a","what":"The ordinary calculator's rows: the owner's own yes, Q744. The graphing calculator's: the owner's own yes, Q941. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
  {"key":"bb0db827c9736c5d","at":"+192,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"d83fc710e79bc342","at":"+158","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"eab923852aece405","at":"+119,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
