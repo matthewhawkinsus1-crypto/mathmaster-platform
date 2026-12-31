@@ -58,7 +58,11 @@ Also: 733 platform tests of the districts, the demo and the operator's tools, no
 1. **`readDistrictSettings` is off, and `OWN_SETTINGS` is `saveBoth`.** With them so, the server's functions read district one's bell schedule and other shared settings for the demo. That is what fails test 3. Turning on the server's half alone cures it in this rehearsal. `docs/plans/2026-12-26-shared-settings-by-district.md` says both go on together (step 6), **before the demo's record** (step 10). This finding agrees with that order.
 2. **The demo's own screens are not on main** (`slice-patches/demo-district-on-r2/`, 01 to 06). The rehearsal does not need them. A visitor does: without them, screens name tools the demo does not have. They need cutting again: 01 already clashes on today's main in `vite.config.js` and two ledger pages. 02 to 06 were not tried.
 3. **Patch 07 in that folder is not needed any more.** The export's mend does its work.
-4. **The rehearsal is not in the CI lists on main.** This patch does not add it.
+4. **The rehearsal is not in the CI lists on main.** This patch does not add it: that needs the owner's own yes. It would take one step and one pinned line, and ran 2 minutes 48 seconds here.
+
+## On the second settings release, as shipped
+
+Main merged with `a1962d8f28ff` (pull request 1041, tree `64c2a6711931`), then the mend, then this patch (tree `0dfbd7659408`): **13 of 13 with the stand-in for the switches cut out.** That release closes point 1 above. The screens of point 2 are cut again in `slice-patches/demo-screens-on-second-settings/`.
 
 ## Not run
 

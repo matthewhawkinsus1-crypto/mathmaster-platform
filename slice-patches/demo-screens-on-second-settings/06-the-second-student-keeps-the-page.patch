@@ -1,0 +1,57 @@
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index c53774e7cb..5dac23193c 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -11,8 +11,8 @@
+ {"key":"ab83c491062126d4","at":"+136","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"ab83c491062126d4#2","at":"+148","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"ab83c491062126d4#3","at":"+165","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
++{"key":"ede5624ac21e9655","at":"+162,16","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"f62a607d1e0805e5","at":"+23","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"f664eb43088adfc1","at":"+126","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+-{"key":"f664eb43088adfc1#2","at":"+173","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+-{"key":"ee81d9f63987d8c5","at":"+162,14","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+-{"key":"f62a607d1e0805e5","at":"+23","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++{"key":"f664eb43088adfc1#2","at":"+173","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+index 6d3c1c13de..70365a2b5d 100644
+--- a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
++++ b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+@@ -1,8 +1,7 @@
+ [
+ {"key":"1238c963d800aeef","at":"+43","box":"a","what":"R3: BROWSER_CARRIES_DISTRICT on, the January order step 2 (the owner steps page, step 20: the owner says yes at its release; no G number; not yet given); cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held until then; docs/plans/switch-ledger/notes/r3-browser-carries-district.md"},
++{"key":"77be6fef52ee8413","at":"+69,19","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"782d3e0d68441377","at":"+51","box":"c","what":"R4: a comment only, the second header says the switch is on since R4"},
+ {"key":"7d5ca9870b2f63b3","at":"+8","box":"c","what":"R3: a comment only, the module header says the switch is on since R3"},
+-{"key":"d0cec430c4a192d9","at":"+67","box":"a","what":"R4: QUERIES_ASK_BY_DISTRICT on, the January order step 5 (on the owner's yes at release; no G number; not yet given); needs readiness line 3 READY for assignments, classes, grades and studentAssignmentOverrides and rows 7-8 indexes built; cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held; docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md"},
+-{"key":"30d974831c958821","at":"+69,17","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+-{"key":"77be6fef52ee8413","at":"+69,19","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++{"key":"d0cec430c4a192d9","at":"+67","box":"a","what":"R4: QUERIES_ASK_BY_DISTRICT on, the January order step 5 (on the owner's yes at release; no G number; not yet given); needs readiness line 3 READY for assignments, classes, grades and studentAssignmentOverrides and rows 7-8 indexes built; cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held; docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md"}
+ ]
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 6a894ff48d..966eb19bfe 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -172,6 +172,8 @@ export function AuthProvider({ children }) {
+         const { role, district } = toSession(firebaseUser, claims, resolution);
+         const ofAnother = role === 'student' && district && district !== globalThis.__SCREENS_DISTRICT__;
+         const screens = ofAnother ? await studentScreens(resolveSignedInRole) : resolution?.screens || null;
++        // Somebody else signed in, or this one signed out, during that wait: the page is no longer theirs.
++        if (resolvingRef.current !== firebaseUser.uid) return;
+         const before = globalThis.mathmasterDistrict;
+         if (before !== undefined && JSON.stringify(before) !== JSON.stringify(screens)) {
+           window.location.reload();
+diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
+index fce72b48f7..31ed439b64 100644
+--- a/tests/platform/screensFollowDistrict.test.mjs
++++ b/tests/platform/screensFollowDistrict.test.mjs
+@@ -132,6 +132,8 @@ test('the sign-in keeps the list before the screens are fetched, and loads the p
+   assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT \? SCREENS_DISTRICT : null\)/);
+   assert.match(block, /before !== undefined && JSON\.stringify\(before\) !== JSON\.stringify\(screens\)[\s\S]*window\.location\.reload\(\);\s*return;/);
+   assert.match(block, /globalThis\.mathmasterDistrict = screens;/);
++  // A second account on the same page during the wait keeps the page: checked after the wait, before anything of the first one's is kept.
++  assert.match(block, /await studentScreens\(resolveSignedInRole\)[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(resolvingRef\.current !== firebaseUser\.uid\) return;\n\s*const before = globalThis\.mathmasterDistrict;/);
+   assert.ok(provider.indexOf("status: 'ready'", at) > at, 'before the session is ready');
+ });
+ 

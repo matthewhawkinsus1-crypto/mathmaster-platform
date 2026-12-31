@@ -1,0 +1,155 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentPersistenceRecoveryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentPersistenceRecoveryPanel.jsx.json
+new file mode 100644
+index 0000000000..082b524f79
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentPersistenceRecoveryPanel.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"8d9c6b43118c7570","at":"+466","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"f32ff1f96738c1ab","at":"+10","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradebookTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradebookTab.jsx.json
+index bd55092ad7..7c547f1bf9 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradebookTab.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradebookTab.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"4c7ee41a27134fa6","at":"+86","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"56998ae6da80a5de","at":"+9","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"7a93a762c54ea863","at":"+62","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/sisGradebookImport.js.json b/docs/plans/switch-ledger/src/platform/caseReview/sisGradebookImport.js.json
+new file mode 100644
+index 0000000000..aec0e6f704
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/sisGradebookImport.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"265f2dfc5917a4ec","at":"+44","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"c3de435c88465fb7","at":"+363","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/src/components/teacher/StudentPersistenceRecoveryPanel.jsx b/src/components/teacher/StudentPersistenceRecoveryPanel.jsx
+index 2752399109..1e4e221c65 100644
+--- a/src/components/teacher/StudentPersistenceRecoveryPanel.jsx
++++ b/src/components/teacher/StudentPersistenceRecoveryPanel.jsx
+@@ -7,6 +7,7 @@ import {
+ } from '../../services/persistenceRecoveryService.js';
+ import Dialog from '../../ui/Dialog.jsx';
+ import { STUDENT_NAME_UNAVAILABLE, resolveRosterStudentName, studentIdLabel } from '../../platform/studentName.js';
++import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
+ 
+ /*
+  * "THE CLASS WAS WORKING AND THE GRADEBOOK IS EMPTY."
+@@ -462,9 +463,7 @@ export default function StudentPersistenceRecoveryPanel({ assignmentId, classId,
+               evidence that exists.
+             </p>
+             <p style={{ fontSize: 'calc(13 * var(--mm-px))' }}>
+-              This creates <strong>no grade, no attempt and no zero</strong>. Nothing in {nameOf(resolutionTarget) === STUDENT_NAME_UNAVAILABLE ? 'this student' : nameOf(resolutionTarget, { lastFirst: false })}&rsquo;s
+-              record changes. Only the safety hold on the final Google Classroom passback is released, and only for the
+-              discrepancy shown here.
++              This creates <strong>no grade, no attempt and no zero</strong>. Nothing in {nameOf(resolutionTarget) === STUDENT_NAME_UNAVAILABLE ? 'this student' : nameOf(resolutionTarget, { lastFirst: false })}{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? '’s record changes. Only the safety hold on the final grade is released, and only for the discrepancy shown here.' : '’s record changes. Only the safety hold on the final Google Classroom passback is released, and only for the discrepancy shown here.'}
+             </p>
+             <dl style={{ display: 'grid', gridTemplateColumns: '190px 1fr', gap: 6, fontSize: 'calc(13 * var(--mm-px))' }}>
+               <dt>Student</dt><dd style={{ margin: 0, fontWeight: 800 }}>{labelOf(resolutionTarget)}</dd>
+diff --git a/src/components/teacher/caseReview/CaseGradebookTab.jsx b/src/components/teacher/caseReview/CaseGradebookTab.jsx
+index 729508f4bd..01bb918966 100644
+--- a/src/components/teacher/caseReview/CaseGradebookTab.jsx
++++ b/src/components/teacher/caseReview/CaseGradebookTab.jsx
+@@ -83,7 +83,7 @@ function ImportPanel({ student, onUse, onSave, saving, saveError }) {
+       <h3>{draft.fileName}</h3>
+       {layout.layout === GRADEBOOK_LAYOUT.UNKNOWN
+         ? <div className="tw-notice" data-tone="warning">{layout.reason}</div>
+-        : <p className="cr-note" style={{ margin: 0 }}>Read as: {LAYOUT_LABEL[layout.layout]}{layout.headerIndex >= 0 ? ` · header on row ${layout.headerIndex + 1}` : ''} · {extracted.otherStudentRowsDiscarded} other student row{extracted.otherStudentRowsDiscarded === 1 ? '' : 's'} dropped.</p>}
++        : <p className="cr-note" style={{ margin: 0 }}>Read as: {globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() && layout.layout === 'mathmaster-teams' ? 'MathMaster grade file' : LAYOUT_LABEL[layout.layout]}{layout.headerIndex >= 0 ? ` · header on row ${layout.headerIndex + 1}` : ''} · {extracted.otherStudentRowsDiscarded} other student row{extracted.otherStudentRowsDiscarded === 1 ? '' : 's'} dropped.</p>}
+       {roleOptions.length > 0 && (
+         <details>
+           <summary>How each column was read (correct it if needed)</summary>
+diff --git a/src/platform/caseReview/sisGradebookImport.js b/src/platform/caseReview/sisGradebookImport.js
+index 6af9ecc118..2a8126d955 100644
+--- a/src/platform/caseReview/sisGradebookImport.js
++++ b/src/platform/caseReview/sisGradebookImport.js
+@@ -41,6 +41,7 @@ import {
+   studentAccountIdOf,
+ } from '../../../functions/shared/studentDistrictId.mjs';
+ import { resolveStudentIdentity, studentNameParts } from '../studentName.js';
++import { lacksGradebook } from '../rewards/practicePassWords.js';
+ 
+ export const GRADEBOOK_LAYOUT = Object.freeze({
+   WIDE: 'wide',
+@@ -359,7 +360,7 @@ export const extractStudentGradebook = ({ rows = [], layout, student, confirmedR
+ 
+   if (layout.layout === GRADEBOOK_LAYOUT.MATHMASTER_TEAMS) {
+     const match = data.findIndex((row) => ids.some((id) => sameId(row[0], id)));
+-    notes.push('This is a MathMaster grade export (a TEAMS upload file). It shows what MathMaster sent, not what the official gradebook holds.');
++    notes.push(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? 'This is a MathMaster grade export. It shows what MathMaster sent, not what the official gradebook holds.' : 'This is a MathMaster grade export (a TEAMS upload file). It shows what MathMaster sent, not what the official gradebook holds.');
+     if (match < 0 && supersededId && data.some((row) => sameId(row[0], supersededId))) notes.push(supersededNote());
+     if (match < 0) return { ...empty, otherStudentRowsDiscarded: data.length, notes };
+     return {
+diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
+index 20b9ff63b5..569695c285 100644
+--- a/tests/platform/screensFollowDistrict.test.mjs
++++ b/tests/platform/screensFollowDistrict.test.mjs
+@@ -168,6 +168,10 @@ test('a student: one of the current district is answered as before, one of anoth
+   });
+ });
+ 
++test('a student whose district has no record still signs in, with the usual words', async () => {
++  assert.deepEqual(await studentAsks('no-such-district'), { role: 'student', studentId: STUDENT, classPeriod: '3' });
++});
++
+ /** What a person reads of passes and grades. The modules start BEFORE the sign-in, as App.jsx does behind the sign-in screen. */
+ const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
+   globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
+@@ -277,6 +281,8 @@ test('the sentences a teacher reads on the screens ask the district first', () =
+     [`${T}TestCycleManagement.jsx`, 'Classroom', 'Google Classroom follows the recorded grade'],
+     [`${T}caseReview/CaseGradebookTab.jsx`, 'Gradebook', '(TEAMS, Skyward or similar)'],
+     [`${T}DistrictIdEditor.jsx`, 'Gradebook', 'DISTRICT_ID_COPY.districtIdHelp'],
++    [`${T}StudentPersistenceRecoveryPanel.jsx`, 'Classroom', 'the final Google Classroom passback is released'],
++    ['src/platform/caseReview/sisGradebookImport.js', 'Gradebook', 'grade export (a TEAMS upload file)'],
+     ['src/platform/supportEvidence/supportEvidenceReport.js', 'Gradebook', 'a separate gradebook entry in TEAMS'],
+     ['src/platform/teacher/testCycleTeacherRows.js', 'Classroom', '(and Google Classroom)'],
+     ['src/platform/recovery/teacherRecoveryAudit.js', 'Classroom', 'sent on to Classroom and Grade Transfer.'],
+@@ -292,6 +298,10 @@ test('the sentences a teacher reads on the screens ask the district first', () =
+   assert.match(read('src/platform/recovery/teacherRecoveryAudit.js'), /lacksClassroom\(\) \? recommendedActionFor\([^)]*\)\.replace\('Classroom and Grade Transfer wait', 'Grade Export waits'\) : recommendedActionFor\(/);
+ });
+ 
++test('a two-column grade file is named without TEAMS where the district has none', () => {
++  assert.match(read('src/components/teacher/caseReview/CaseGradebookTab.jsx'), /Read as: \{globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook\(\) && layout\.layout === 'mathmaster-teams' \? 'MathMaster grade file' : LAYOUT_LABEL\[layout\.layout\]\}/);
++});
++
+ test('without Google Classroom a teacher is offered no post, no topic and no sync', () => {
+   const hidden = '{!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && ';
+   const preflight = read('src/components/teacher/LessonPreflightModal.jsx');
+diff --git a/tests/platform/sectionRecoveryPlatformFailure.test.mjs b/tests/platform/sectionRecoveryPlatformFailure.test.mjs
+index 9a7f4d31f2..535448204b 100644
+--- a/tests/platform/sectionRecoveryPlatformFailure.test.mjs
++++ b/tests/platform/sectionRecoveryPlatformFailure.test.mjs
+@@ -937,6 +937,28 @@ test('23. the teacher sees what failed, why, whether the Recovery is held, and w
+   });
+ });
+ 
++test('23b. a teacher of a district without Google Classroom is told what to do next without it', () => {
++  const { assignment, student } = heldFixture();
++  const next = (nowValue) => teacherAuditModule.buildTeacherRecoveryAudit({ student, assignment, nowValue })[0].recommendedAction;
++  const times = [NOW, Date.parse('2026-10-12T15:00:00Z')];
++  const before = times.map(next);
++  before.forEach((sentence) => assert.match(sentence, /and Classroom and Grade Transfer wait\.$/));
++  try {
++    globalThis.__SCREENS_FOLLOW_DISTRICT__ = true;
++    assert.deepEqual(times.map(next), before, 'the current district, word for word');
++    globalThis.mathmasterDistrict = { features: { gradebookSync: false, lmsSync: false }, gradebook: { name: '' }, settings: {} };
++    assert.deepEqual(times.map(next), before.map((sentence) => sentence.replace('Classroom and Grade Transfer wait.', 'Grade Export waits.')));
++  } finally {
++    delete globalThis.__SCREENS_FOLLOW_DISTRICT__;
++    delete globalThis.mathmasterDistrict;
++  }
++  // The sentences while a replacement question is open come from the same function: each ends in the words the swap looks for.
++  const source = readFileSync(new URL('../../src/platform/recovery/teacherRecoveryAudit.js', import.meta.url), 'utf8');
++  const body = source.slice(source.indexOf('const recommendedActionFor ='), source.indexOf('export const LEGACY_CORRECTION_LABEL'));
++  assert.equal(body.match(/Classroom/g).length, 3);
++  assert.equal(body.match(/, and Classroom and Grade Transfer wait\.`/g).length, 3);
++});
++
+ test('TT13: past the student\'s final submission date a held Recovery offers no replacement, until their date is extended', () => {
+   const { assignment, student } = heldFixture();
+   const AFTER = Date.parse('2026-10-12T15:00:00Z'); // the fixture's final cutoff is 2026-10-10 23:00Z
