@@ -12,6 +12,10 @@ Written at 22:56 UTC on 2026-12-30 for the integrator's sweep, as its note asked
 
 **One label renamed:** H4 was used for two things. H4 stays the label of the older hint question; the 55 SAT hints are **H4-SAT** from now on (answered yes; the number is on your page, among Q862 to Q869).
 
+### A fault on the live app (CF)
+
+- **CF1.** (New, 01:06 UTC, 31 December.) "On the teacher's Conduct page, may the page change to the class a teacher chooses at the top, so that a violation goes on the class the top names? Today, in the new teacher view, it stays on the class the page was opened with, and a violation pressed next is recorded on a student of that first class." Recommended: yes. Numbers: six lines in one file; no switch, so every teacher has it at the release that carries it; first load 0 / 0 / 0 on main. Piece: not READY (cut on main; audit, whole suites and this yes owed). **He may also want to know:** teachers who changed class this way may already have a violation on the wrong student. No lane has read any real data; none will. Whether to look is his to say.
+
 ### Calendar (CAL)
 
 - **CAL1.** "May only a district's administrator (and you) change its closed days and course list, with teachers reading them?" Recommended: yes. Numbers: none stated. Piece: READY row 99 (switched off; the page's words wait for this answer).
@@ -409,6 +413,23 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 **The lines of groups 14 and 15 as put to him** (group 13's are in its row above). S1 a waiting button (My Math Path, Live Challenge, My Rewards) is dark grey on pale grey; S2 Live Challenge, a wrong answer says "Not correct", not "0% credit"; S3 Grades, a Test not taken yet: "Not counted yet — nothing has been recorded for this assignment."; S4 Live Challenge, a question the screen cannot show: "This question can't be answered here. Tell your teacher."; S5 after a wrong answer on a question with one box, leave out "Focus on: Expression for y."; S6 "practice" and "color", the American way; S7 on a phone a fraction in the task is shown whole; S8 My Math Path and Tests & Exams: headings and lines start at the left; S9 Practice History, nothing checked yet: "No answers yet. Each answer you check appears here." with a dash for Correct; a skill with none: "No answers for this skill in this list."; S10 Tab while a question loads leaves the student where they are; S11 the "?" in "x^5 · x^3 = x^?" is drawn raised; S12 Test answer review on a phone: "Go →" on one line; S13 Live Challenge, an answer that earned nothing: "No points this round." and no place; S14 a full stop or colon stays with the formula before it, on every screen; S15 the Scratchpad's card shows only the question and stays on the paper on a phone. Q1 the function builder opens on an empty graph; Q2 a card that says "x = 2" does not say it twice; Q3 STAAR practice: the task card right under the header; Q4 a mapping diagram's circles inside their oval; Q5 "Tap a point", not "Tap a gray point"; Q6 Work View shows one Submit; Q7 "Loading the tool…", not "Opening Work View…"; Q8 step solver: the keyboard's place stays in the work after a move; Q9 after a correct answer in a graph tool the page stops at the finished graph; Q10 the Powers panel writes z² and not z^2; Q11 with STAAR colors picked, right and wrong are told by words and marks ("✓ Correct", "× Check this"), cut down to what O31's fix leaves out; Q12 "Start over" in step-by-step algebra asks in the app's own dialog, same sentence, buttons "Start over" and "Keep my work".
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
+
+## 31 December 2026, 01:06 UTC: THE CONDUCT FAULT: confirmed in a browser, and a cure is cut on main. NOT APPLIED, NOT READY. Question CF1. Two more pages looked at
+
+`claude/lane-t08c-teacher-phone-live`, `slice-patches/t08c-teacher-phone-live/CONDUCT-CLASS-NOT-APPLIED.patch`, sha256 `ec6ba908c79c`. In `DisciplineTracker.jsx` alone, six lines, no switch: the page follows the class at the top, as the Class page already does.
+
+**What happens today (seen in the stored record, on a laptop and a phone, in the new teacher view):** change the class at the top while Conduct is open, and a violation pressed next is recorded on a student of the OLD class.
+
+**Trees (the same file on both):** main `666581f983f9`: `0d5191cb13bc` to `b2c5e075fef7`. Your posted end `d2941fbe7e47` to `1dc6f4fc1b02`. **Failing first:** unit 3 of 3 red and the browser check 6 findings without it; 3 of 3 and 10 of 10 with it, on both. 4 breaks, 4 red. Near tests 172 and 173, all pass. Ledger 0, lint 0. First load 0 / 0 / 0 on main; on the end the measure reads 0 / +1 / +1 though Conduct's file is in no first load (I have asked the lane to find that byte). **Owed:** the audit; the whole suites (running on main's tree); the lane's plain word and test on your condition that nothing typed is lost without a word; the owner's yes (CF1, at the top).
+
+**For the owner, said at the top too:** teachers who changed class this way may already have a violation on the wrong student. No lane has read real data and none will.
+
+**The other pages with a class bar, walked by the lane** (32 of the new view, 9 of the classic): Attendance is right. Classic Discipline Tracker has no class bar. Two more:
+
+- **"Restore a student's saved work" (To review):** the same fault in its Class box, milder (the box names its class, and nothing happens until an assignment is chosen too). I have ordered its cure as a separate small patch, NOT APPLIED.
+- **Live Challenge:** its own Class box never takes the class at the top, even on opening; it starts on the teacher's first class. **Is that by design? Your word, please;** the lane changes nothing there.
+
+Dialogs inside pages were not walked.
 
 ## 31 December 2026, 00:58 UTC: THE CHECKER'S 02b: the two edited tests are NOT loosened (audit two). But 02b turns a THIRD test of main red, so it is NOT YET
 
