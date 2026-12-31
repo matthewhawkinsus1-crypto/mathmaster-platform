@@ -11,6 +11,7 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 | `C6-TEAMS` | `6f6852baa280` | `5795185768ce` | the other five TEAMS tabs | PH1, LC4 |
 | `C7-SETUP-AND-FAMILIES` | `67877eb4b3cd` | `85bd9dc50510` | Schedule's courses, Class settings, Accounts; Families | PH1, LC4 |
 | `C7B-CHECKS-TESTS-ONLY` | `a013f6c908f3` | `e850f7bf7e9b` | the audit's patch: four browser checks that could not fail, now can. No page changes; C1 to C7 do not wait for it | nothing |
+| `C7C-CLOCK-TESTS-ONLY` | `4b80bf07282d` | `6e361f81fd5a` | three checks went red when the minute turned between the laptop's page and the phone's; tests only. Goes on before lane A's WORKFLOW file. C8 applies with or without it (with it: `d7e43c8137cf`) | nothing |
 | `C8-LIVE-ROOM-NOT-BEFORE-THE-INTEGRATOR` | `720f564d6b45` | `5bed55130ab3` | the Live room, the class first | PH1, LC1, **and the integrator's word** |
 
 **C8 waits for the integrator:** it changes `src/components/teacher/next/NewTeacherHome.jsx` and `src/TeacherHome.jsx`, both folded out while off. C1 to C7 stand without it; what is lost is the Live room's phone layout, nothing else. There is no C2: it was cut again as C8.
@@ -53,7 +54,7 @@ Not the base's to the pixel: 56 of 1,154,521 pixels differ, by at most 2 shades 
 
 ## On the fourth step's end
 
-On tree `d2941fbe7e47`, after lane A's five from `on-the-line-afc3f8d44/` (`f0a8766036c9`), all apply by `git am` as they are: C1 `e0943bf6487d`, C3 `9caf1a20fed8`, C4 `d7072966bc78`, C5 `186048a9a8ea`, C6 `31be31c4beaa`, C7 `2253a27e27c8`, C7B `82cb396b9312`, C8 `379890efc3ae`. Ledger 0 after each, counted from `d2941fbe7e47`; the phone unit tests, `switchLedger` and `teacherOfflineNotice` pass at the end, 27 of 27. No browser check and no whole suite was run there.
+On tree `d2941fbe7e47`, after lane A's five from `on-the-line-afc3f8d44/` (`f0a8766036c9`), all apply by `git am` as they are: C1 `e0943bf6487d`, C3 `9caf1a20fed8`, C4 `d7072966bc78`, C5 `186048a9a8ea`, C6 `31be31c4beaa`, C7 `2253a27e27c8`, C7B `82cb396b9312`, C8 `379890efc3ae`. With C7C between them: C7C `a35084783398`, C8 `84fb042f94fd`. Ledger 0 after each, counted from `d2941fbe7e47`; the phone unit tests, `switchLedger` and `teacherOfflineNotice` pass at the end, 27 of 27. No browser check and no whole suite was run there.
 
 **Joins:** each piece edits the list in `phoneLayouts.js` and its ledger record; lane B's do too.
 **Browser checks are in no CI job yet;** they wait for the one last WORKFLOW file for lanes A, B and C.
