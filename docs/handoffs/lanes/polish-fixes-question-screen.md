@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 12:55 UTC: track 13: 01 to 25 READY
+
+- **The whole suite** with `tests/tools` on `fe21c58b1ed9` (01 to 25 with the workflow file): 3,006 files, 28,380 tests, 28,378 pass, 0 fail, 2 skipped; lint 0.
+- **The auditor of track 6, 12:14 UTC, in short:** TAKE on 25 `7a7b07934fee`. The walk that stopped before now passes, 56 of 56.
+- **The auditor of track 13, 12:38 UTC, in short:** TAKE on 25, nothing owed. It walked every unit of mine, no unit, and a folder without the lesson: green.
+- **The lanes lead, 12:01 UTC, in short:** question ids in the walk are allowed. Send READY when the suite is green and both have answered.
+- The file of records for 01 landing first, `f7dc0372f4e7`, fits unchanged on 25.
+- **Next:** track 14 makes its join on 01 to 25; I run my near tests on it. The number line and the curve wait for the integrator's word.
+
 ## 31 December, 12:00 UTC: track 13: 25 cut once more, the walk only
 
 - **The auditor of track 13, 11:31 UTC, in short:** the same one change, and where the lesson of the two cases cannot be read they are left out with a printed line. The whole suite may go on: if only the walk's file moves, its counts are good, with the tests that read that file run again on the new end.

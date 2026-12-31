@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**NOT READY: one more file, 25, is owed before the switch.** 01 to 24 had their TAKE and a green whole suite on 31 December; the auditor took back READY until 25 is in. 25 waits for two auditors and the whole suite. The workflow file needs the owner's yes, which was given. **Lanes that build on these: stand on 01 to 21, tree `fcb982075cc0`.**
+**READY: 01 to 25 with the workflow file.** Both auditors said TAKE on 25 as it is here, and nothing is owed; the whole suite is green on that end. The workflow file needs the owner's yes, which was given. **Lanes that build on these: 01 to 21, tree `fcb982075cc0`, or 01 to 25, tree `0b36847ce1fd`.**
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -81,8 +81,8 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - **Switch off, on the posted end, with all 25:** the built site is the base's, byte for byte, 746 files. One line of the guide and the walk itself changed after it.
 - **Browser** (sealed rig, nothing outside reached, 1366 by 768, the real question screen on the check's own page): the walk's two new cases pass, one question with no example today and one with one. Also every question of one lesson of another lane, where today's app plays none: closed at all 30.
 - **`QuestionEngine.jsx` is not touched by 25.**
-- **Two auditors:** TAKE; and TAKE WITH ONE CHANGE, in the browser walk only: its two new cases now open in their own lesson, whatever unit is watched. Before, the walk of any other unit stopped there. They are left out, with a printed line, where that lesson's file is not in the folder named. That change waits for their look.
-- **Running:** the whole suite with `tests/tools` on `48a86eac203a`. This end differs from that one only in `tests/browser/movingExamplesWritten.mjs`, which no unit test runs; the tests that read it pass here, 180 of 180. Then the walk, three ways.
+- **Two auditors: TAKE** (31 December, 12:14 and 12:38 UTC). Their one change was in the browser walk only: its two new cases open in their own lesson, whatever unit is watched, and are left out with a printed line where that lesson is not in the folder named. One of them walked all three lessons in full (78, 62 and 52 watches), no unit, and a folder without that lesson: all green.
+- **The whole suite with `tests/tools`,** on `fe21c58b1ed9` itself, nothing uncommitted: 3,006 files, 28,380 tests, 28,378 pass, 0 fail, 2 skipped; lint 0.
 
 ## If 01 lands before the rest: one file of records, for that way only
 
