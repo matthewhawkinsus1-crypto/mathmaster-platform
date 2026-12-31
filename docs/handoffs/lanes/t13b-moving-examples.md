@@ -69,7 +69,8 @@ On **20 questions** a written example would open by itself, faded, where today's
 
 - Counted with the app's own rules, no browser, on track 13's 01 to 21, for a student given every question of the lesson. If a question is left out for a student, another can become the second on its skill.
 - Nothing that opens by itself today stops opening. A question with no example today opens none.
-- **With track 13's 26 (`bf560f9d01cc`, tree `773d6556d93e`): 0.** Counted again the same way with all eleven files here on it. Nothing that opens today stops opening. Its checker, stricter since 24, finds 0 faults in this lane's files. No patch of this lane changes.
+- **With track 13's 26 (`bf560f9d01cc`, tree `773d6556d93e`): 0.** Counted again the same way with all eleven files here on it. Nothing that opens today stops opening. Its checker, stricter since 24, finds 0 faults in this lane's files.
+- **On 26, 01 to 11 apply as they are** (`git apply --index`): tree `12935837d4b0`. The ledger is 0 in one step from 26, from the base under track 13's 01, and from `9c9f13f819e7`. Near tests 123 of 123. The whole suite and a browser were not run on that tree. No patch of this lane changes.
 
 ## Owner questions
 
