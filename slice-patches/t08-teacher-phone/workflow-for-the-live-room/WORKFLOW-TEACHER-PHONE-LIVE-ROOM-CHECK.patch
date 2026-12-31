@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 01:56:57 +0000
+Subject: [PATCH] Workflow and its test only: the Live room on a phone is
+ checked in CI, with the Class pages
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ .github/workflows/student-teacher-journeys.yml | 8 +++++++-
+ tests/platform/teacherPhoneChecksInCi.test.mjs | 5 +----
+ 2 files changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6405c6d12a2abb8327186e1d21c4e93187ab1a0f..03d4d3c8b16f4a951f0e308eed1c56237bdd2efc 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -2025,7 +2025,7 @@ jobs:
+           TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
+         run: node tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
+ 
+-  # The Class pages, Live Challenge and TEAMS.
++  # The Class pages, Live Challenge, TEAMS and the Live room.
+   teacher-phone-class:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher-phone-class,') }}
+     runs-on: ubuntu-24.04
+@@ -2068,6 +2068,12 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
+         run: node tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
++      - name: The Live room on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs
+ 
+   # Setup and Families, then every phone page once more: each stays put.
+   teacher-phone-setup:
+diff --git a/tests/platform/teacherPhoneChecksInCi.test.mjs b/tests/platform/teacherPhoneChecksInCi.test.mjs
+index d91590d791ffb5a800e10b6f8f39c7fae64fcc07..35e720b06d0c42c73ef0153fbf1a60a3d7eda647 100644
+--- a/tests/platform/teacherPhoneChecksInCi.test.mjs
++++ b/tests/platform/teacherPhoneChecksInCi.test.mjs
+@@ -8,8 +8,6 @@ import test from 'node:test';
+ 
+ import { jobsOf, readWorkflow, runsOnPullRequest, stepsOf } from './helpers/ciWorkflows.mjs';
+ 
+-// Checks still to come, and with what. The day one's file is here this test is red until it has a job, and its line goes.
+-const WAITING = { teacherPhoneLiveRoomJourneys: 'the Live room\'s own piece' };
+ const CHECKS = readdirSync(new URL('../browser/teacherWorkflow/', import.meta.url)).filter((name) => /^teacherPhone\w+Journeys\.mjs$/.test(name)).map((name) => name.slice(0, -4));
+ const WORKFLOW = 'student-teacher-journeys.yml';
+ const jobs = jobsOf(readWorkflow(WORKFLOW));
+@@ -19,8 +17,7 @@ const HARNESS = /^ {10}npx vite --config tests\/browser\/teacherWorkflow\/teache
+ const runs = Object.entries(jobs).flatMap(([job, body]) => stepsOf(body).filter((step) => COMMAND.test(step)).map((step, at) => ({ job, check: COMMAND.exec(step)[1], step, first: at === 0 })));
+ 
+ test('every check of a teacher\'s page on a phone runs in exactly one job, after a failure too, on the harness with the layout on', () => {
+-  assert.ok(CHECKS.length >= 18, `${CHECKS.length} checks found`);
+-  for (const [check, why] of Object.entries(WAITING)) assert.ok(!CHECKS.includes(check), `${check} is here (${why}): give it a job in ${WORKFLOW} and take its line out of WAITING`);
++  assert.ok(CHECKS.length >= 19, `${CHECKS.length} checks found`);
+   for (const check of CHECKS) {
+     const found = runs.filter((run) => run.check === check);
+     assert.equal(found.length, 1, `${check} runs in ${found.map(({ job }) => job).join(' and ') || 'no job'}`);
+-- 
+2.43.0
+

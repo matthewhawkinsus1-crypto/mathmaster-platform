@@ -160,6 +160,8 @@ B and C start once A's switch and shared parts are pushed.
 
 `slice-patches/t08-teacher-phone/workflow-for-a-b-c/WORKFLOW-TEACHER-PHONE-CHECKS.patch`, sha256 `fc8570e268e7e865e4a698d5f4fc151dc1876c683f86ac85984e12db398b55af`; its README says what it is, when it may be placed and what was run. Four jobs, 18 checks, 4 of 4 pass on the sealed rig. The audit said TAKE WITH CHANGES on the first cut, `a010106264ec` (withdrawn); its word on this one, and lane C's cure for three checks that go red by the clock, are owed. After all three lanes' pieces, for the integrator to place. Two checks stay out: `teacherPhoneLiveRoomJourneys` (with lane C's C8) and `newViewPhoneFaultsJourneys` (with LC5, on the plain harness).
 
+**And a small one after it, for the Live room (lane C's C8):** `slice-patches/t08-teacher-phone/workflow-for-the-live-room/`, sha256 `19a3cf57b2e1f561c618c20feed3c001379f97a03959dabe963e0a15f90c9a33`. NOT APPLIED, OWNER-GATED, NOT AUDITED. In the same push as C8.
+
 ## Run and not run
 
 Not run: the other browser jobs CI's planner names (88 job runs, as `vite.config.js` is touched), `teacher-new-view` on this cut by this lane, the emulator suites, Firefox, WebKit, a real phone, a real screen reader. The walk's scripts are in `t08-teacher-phone/walk/`.
