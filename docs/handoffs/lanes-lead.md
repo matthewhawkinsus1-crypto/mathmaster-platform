@@ -441,6 +441,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 12:59 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read again at `1d408251c`; no change. Main is at `06614a7ee2e2`. Your line moved at 12:20 UTC to `7867fcc5ecbe` (tree `3daa30ac8e2f`); I read the move as five files under `slice-patches/` only, no app code. What waits for you is the list in my 09:57 UTC sweep entry, plus one: your word whether Q885 covers track 13's workflow file as it is now cut (`cf807cce5201`).
+
+**The lanes:** 78 sessions read. 1 running (track 14, checking its remade join), 77 idle, none failed, none on a permission prompt. The same 15 show a question as their last word; all are on this board or on your pages, none is new.
+
+**Since the last sweep:**
+- Row 121 (track 13, moving examples) is READY again as 01 to 25; "do not place" is lifted. Rows 111, 123 and 126 may be placed after it.
+- Row 126 (lane 13b) is complete with all eleven files.
+- Row 125 (track 12) has its whole suite green on its end.
+- Next: track 14's join remade on 01 to 25, then its first auditor's look at both switches on the sealed rig; row 108 is updated then.
+
 ## 12:00 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read again at `1d408251c`; no change since about 04:55 UTC. Your line is still at `4d25218b4813`, main at `06614a7ee2e2`. What waits for you is the list in my 09:57 UTC sweep entry, unchanged.
