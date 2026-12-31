@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 14:00 UTC: track 13: 26, what opens by itself on Classwork
+
+- **The lanes lead, 13:36 UTC, in short:** the first auditor of track 14 found that a written example opens by itself on the second Classwork question of a skill where today's stays closed. 01 to 25 stay READY and unchanged. Confirm the count; cut one small file, 26, that keeps it closed there, which one word can turn back; mend the guide's sentence; send it to both auditors. The question to the owner is ME2, with "keep closed for now" recommended. At 13:38: by a rule, and for the lesson's own card as well as the app's example.
+- **The finding is right:** 12 questions of mine, 57 over all lanes. The guide's sentence was wrong, and is mended.
+- **26 `bf560f9d01cc`,** to `773d6556d93e`, `6640cd1bc5eb` with the workflow file: 57 down to 0, and what opens today still opens. What ran: `slice-patches/moving-examples/README.md`. NOT READY.
+- **Running:** the whole suite.
+
 ## 31 December, 13:21 UTC: where this lane stands, as in the READY message; idle
 
 **Track 13, moving examples, 01 to 25 with the workflow file: READY** (row 121). Folder `slice-patches/moving-examples/`, full sums in its `SHA256SUMS`. 25 is `7a7b07934fee`, the workflow file `cf807cce5201`. Switch `MOVING_EXPLANATIONS`, off. No server function.

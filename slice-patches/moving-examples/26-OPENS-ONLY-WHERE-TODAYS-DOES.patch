@@ -1,0 +1,198 @@
+From 9980715c96d52d1c394eb24f2e723a552c53744f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:51:48 +0000
+Subject: [PATCH] Moving examples: opens by itself only where today's example
+ does
+
+On the second Classwork question of a skill a written example stays closed
+where today's stays closed. Asked for, it is whole. One word turns it round.
+The guide says what is true with this and without it.
+
+Off as shipped (MOVING_EXPLANATIONS).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ ...2-11-what-changes-with-every-switch-off.md |  1 +
+ ...026-12-30-moving-examples-writers-guide.md |  2 +-
+ .../movingExamples/writtenExamples.js.json    |  2 +-
+ .../movingExamples/writtenExamples.js         | 10 +++-
+ tests/browser/movingExamplesWritten.mjs       | 21 +++++++-
+ .../movingExamplesInThePlayer.test.mjs        | 50 +++++++++++++++++--
+ 6 files changed, 79 insertions(+), 7 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 40dce9b930..d7d2a05b27 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -178,6 +178,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
++| `OPENS_WHERE_TODAYS_STAYS_CLOSED` | `src/platform/supports/workedExample/movingExamples/writtenExamples.js` (written moving examples; it does nothing while `MOVING_EXPLANATIONS` is off) | off | on the second Classwork question of a skill, let a written moving example open by itself, its first steps only, where today's example stays closed; for the owner (ME2) | `movingExamplesInThePlayer.test.mjs` ("on Classwork a written example opens by itself only where today's does", "one word says it") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+ | `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | off | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded or kept; opened from the Notes button on a question, it marks the next try as helped (`workedExampleUsed`), as an example the student asks for does | `notesWatchIt.test.mjs` ("off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it") |
+ | `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish and how often you use Show me."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+index 278a7cb02b..9aae94ce06 100644
+--- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -137,7 +137,7 @@ Many are Honors copies or repeats, so there are fewer plans to write than questi
+ Behind the switch, off. When a question that may show an example is met, the app loads the list of which lesson has which question (14 KB before compression), then that one lesson's file. Then:
+ 
+ - **It stands in for words, or for nothing.** An example that moves already stays, and so does one the lesson wrote, unless the plan is that very one (`card`).
+-- **It never opens by itself where nothing opened before.** That is still asked of today's example.
++- **It opens by itself only where today's example does.** Where today has none, it is for the asking. On the second Classwork question of a skill the app opens an example with its first steps only, if that example can hand over there. Many of today's cannot and stay closed. A written one always could, and since file 26 it stays closed there too. Without 26 it would open at 57 questions of all lanes where nothing opens today. One word turns that round: `OPENS_WHERE_TODAYS_STAYS_CLOSED` in `writtenExamples.js`.
+ - **A question whose words were changed gets none.** Its plan was checked for the words it was written for.
+ - **A file that comes late, or not at all,** leaves what the question shows today. Nothing changes while a student reads.
+ 
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+index 9f99146771..fcc9f4408e 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"e93cafdfffe6fcb7","at":"+1,51 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { lastBeatOf } from '../movingPlan.js';"}
++{"key":"9b2bbd6f23687ca2","at":"+1,59 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { lastBeatOf } from '../movingPlan.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/writtenExamples.js b/src/platform/supports/workedExample/movingExamples/writtenExamples.js
+index 9b785d56a2..d68c99378e 100644
+--- a/src/platform/supports/workedExample/movingExamples/writtenExamples.js
++++ b/src/platform/supports/workedExample/movingExamples/writtenExamples.js
+@@ -16,6 +16,14 @@ const known = new WeakMap();
+ 
+ export const moves = (example) => Boolean(example?.steps?.some((step) => lastBeatOf(step?.board?.stage) > 0));
+ 
++/**
++ * On the second Classwork question of a skill the app opens an example by itself, its first steps only, if the example can
++ * hand over there. Many of today's cannot, and stay closed; every written one could. While this is false a written one hands
++ * over only where today's does, so nothing opens by itself that did not before. Asked for, it is whole either way.
++ */
++export const OPENS_WHERE_TODAYS_STAYS_CLOSED = false;
++export const handsOverAs = (written, today, opens = OPENS_WHERE_TODAYS_STAYS_CLOSED) => (opens || Number(today.handOverAfter) >= 1 || !(Number(written.handOverAfter) >= 1) ? written : { ...written, handOverAfter: 0 });
++
+ /** The example to show: a written one where it may stand in for today's, or today's. */
+ export const writtenInPlaceOf = (today, plans, pick) => {
+   if (!plans?.length || moves(today)) return today;
+@@ -23,7 +31,7 @@ export const writtenInPlaceOf = (today, plans, pick) => {
+   const written = pick(plans.filter((plan) => (own ? plan.card === own : !plan.card)));
+   if (!written) return today;
+   // Where there was none, it is for the asking: it never opens by itself.
+-  return today ? written : { ...written, onlyAsked: true };
++  return today ? handsOverAs(written, today) : { ...written, onlyAsked: true };
+ };
+ 
+ /** What a question's screen has found: { plans, pick }, or { looking: true } while it waits; and the questions this student is given. */
+diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
+index 95c3395767..0c3bc15fee 100644
+--- a/tests/browser/movingExamplesWritten.mjs
++++ b/tests/browser/movingExamplesWritten.mjs
+@@ -6,7 +6,7 @@
+ // The switch is on in that server and nowhere else. Without --lessons it watches two examples of one lesson, named below.
+ // For every plan, on a laptop (1366 by 768) and a 360 px phone: the
+ // question it was written for shows it, each step moves and ends on its line, every bracket drawn has its other half, nothing goes sideways, and the problem and the answer are whole on their pages. Then the edges:
+-// a changed question, an exit ticket, a file that comes late, reduce motion, Spanish, and the box under the answer page.
++// a changed question, an exit ticket, a file that comes late, reduce motion, Spanish, the box under the answer page, and what opens by itself on Classwork.
+ //
+ // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/movingExamplesWritten (every step with --shots).
+ import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+@@ -278,6 +278,25 @@ for (const id of canRead ? BOXES : []) {
+   await context.close();
+ }
+ if (canRead) check(boxes.size === 2, 'both cases of the box were met', [...boxes].join(', '));
++// On Classwork: the first question of a skill opens its example, the second one only where today's does.
++for (const [id, opensToday] of canRead ? [['m3l1-cw-2', true], ['m3l1-cw-4', false]] : []) {
++  const at = { lesson: boxLesson, id, role: 'classwork' };
++  const opened = async (before) => {
++    const { page, context } = await open(LAPTOP, at, { before });
++    await page.waitForTimeout(2500);
++    return { page, context, is: (await player(page).count()) > 0 };
++  };
++  const today = await opened(noFiles);
++  await today.context.close();
++  check(today.is === opensToday, `${id}, on Classwork: today's example ${opensToday ? 'opens' : 'stays closed'}, the case this is for`, today.is ? 'open' : 'closed');
++  const now = await opened(null);
++  check(now.is === today.is, `${id}, on Classwork: the written one ${opensToday ? 'opens too' : 'stays closed too'}`, now.is ? 'open' : 'closed');
++  if (!now.is) await ask(now.page);
++  check((await state(now.page)).source === 'written', `${id}, on Classwork: it is the one written for it`);
++  for (let slide = 0; slide < 12 && (await state(now.page)).kind !== 'answer'; slide += 1) await next(now.page);
++  check((await state(now.page)).kind === 'answer', `${id}, on Classwork: it is whole, to its answer`);
++  await now.context.close();
++}
+ await browser.close();
+ console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
+ process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/movingExamplesInThePlayer.test.mjs b/tests/platform/movingExamplesInThePlayer.test.mjs
+index 1ecc2bb8e5..564fea64ca 100644
+--- a/tests/platform/movingExamplesInThePlayer.test.mjs
++++ b/tests/platform/movingExamplesInThePlayer.test.mjs
+@@ -18,13 +18,13 @@ import { createServer } from 'vite';
+ import { catalogueText } from '../../scripts/build-moving-catalogue.mjs';
+ import { MOVING_EXAMPLE_UNITS } from '../../scripts/lib/movingExampleUnits.mjs';
+ import { spotTheMistakeFor } from '../../src/platform/supports/workedExample/spotTheMistake.js';
+-import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, exampleSectionRule, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
++import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, exampleOpensByItself, exampleSectionRule, fadedExample, lessonExampleContext, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
+ import { buildMovingExample, movingExampleFor } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { theirQuestions } from '../../src/platform/supports/workedExample/movingExamples/useWrittenExamples.js';
+ import { questionMark } from '../../src/platform/supports/workedExample/movingExamples/questionMark.js';
+-import { knowWritten, withoutWritten, writtenInPlaceOf } from '../../src/platform/supports/workedExample/movingExamples/writtenExamples.js';
++import { OPENS_WHERE_TODAYS_STAYS_CLOSED, handsOverAs, knowWritten, withoutWritten, writtenInPlaceOf } from '../../src/platform/supports/workedExample/movingExamples/writtenExamples.js';
+ import { writtenWordsFor } from '../../src/platform/supports/workedExample/movingExamples/writtenWords.js';
+-import { lessonFiles, lessonQuestions, readLessonsFrom, readUnit, storedQuestions, unitFiles } from './helpers/movingExamplesCheck.mjs';
++import { coveredBy, lessonFiles, lessonQuestions, readLessonsFrom, readUnit, storedQuestions, unitFiles } from './helpers/movingExamplesCheck.mjs';
+ import { mathSpeechLabel } from '../../src/platform/language/mathSpeechLabel.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+@@ -184,6 +184,50 @@ test('the box under an answer page stays closed after a written example where to
+   assert.ok(kinds.size > 8, `every kind of question that has the box: ${[...kinds].join(', ')}`);
+ });
+ 
++test('on Classwork a written example opens by itself only where today\'s does, on the second question of a skill too', async () => {
++  // Every plan file's own Classwork, asked as the question's screen asks.
++  let opened = 0; let closed = 0; let would = 0;
++  for (const file of unitFiles()) {
++    const unit = await readUnit(file);
++    for (const [lesson, path] of Object.entries(unit.lessons)) {
++      const questions = lessonQuestions(path);
++      questions.forEach((question, index) => {
++        const plans = unit.plans.filter(({ covers }) => covers.includes(`${lesson}:${question.questionId}`));
++        const rule = exampleSectionRule({ sectionRole: question.activityRole, activityRole: question.activityRole });
++        if (!plans.length || !rule.opensByItself) return;
++        const context = lessonExampleContext({ questions, index, sectionRole: question.activityRole, roleOf: ({ activityRole }) => activityRole });
++        const onScreen = { ...question };
++        const ask = () => workedExampleFor(onScreen, { seed: 0, ...context, subSkills: rule.subSkills });
++        const opens = (example) => exampleOpensByItself({ rule, newSkill: context.newSkill, fadeTurn: context.fadeTurn, example });
++        const today = ask();
++        knowWritten(onScreen, { plans, pick: movingExampleFor });
++        const now = ask();
++        if (now?.source !== 'written' || now.onlyAsked) return;
++        assert.equal(opens(now), opens(today), `${path} ${question.questionId}`);
++        if (opens(today)) opened += 1; else closed += 1;
++        // The other way round, kept ready: what the one word would change.
++        if (opens({ ...now, handOverAfter: now.fadeLimit }) && !opens(today)) would += 1;
++      });
++    }
++  }
++  assert.ok(opened > 0 && would >= 12, `the cases this is for: ${opened} open, ${closed} closed, ${would} would open`);
++});
++
++test('one word says it, and asked for by the student the example is whole either way', () => {
++  assert.equal(OPENS_WHERE_TODAYS_STAYS_CLOSED, false, 'the owner has not said that it may open there');
++  const written = { source: 'written', steps: [{}, {}, {}], answer: '$x = 1$', handOverAfter: 1, fadeLimit: 1 };
++  const quiet = { source: 'family', handOverAfter: 0 }; const handing = { source: 'family', handOverAfter: 2 };
++  assert.equal(handsOverAs(written, quiet).handOverAfter, 0);
++  assert.equal(handsOverAs(written, {}).handOverAfter, 0, 'one that says nothing of it does not');
++  assert.equal(handsOverAs(written, handing), written);
++  assert.equal(handsOverAs(written, quiet, true), written, 'with the word turned round');
++  assert.equal(handsOverAs(written, quiet).steps.length, 3);
++  assert.equal(fadedExample(handsOverAs(written, quiet)).faded, undefined);
++  const plans = [{ id: 'one' }];
++  assert.equal(writtenInPlaceOf({ ...quiet, steps: [{ show: 'Words.' }] }, plans, () => written).handOverAfter, 0);
++  assert.equal(writtenInPlaceOf({ ...handing, steps: [{ show: 'Words.' }] }, plans, () => written).handOverAfter, 1);
++});
++
+ test('the questions a student is given, the same for every student, are handed to the choice of an example', () => {
+   const fixed = { questionId: 'a' }; const omitted = { questionId: 'b' }; const own = { questionId: 'c', varies: true }; const here = { questionId: 'd', varies: true };
+   const shown = { shown: 'd' };
+-- 
+2.43.0
+
