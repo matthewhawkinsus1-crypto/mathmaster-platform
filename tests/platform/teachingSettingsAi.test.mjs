@@ -62,12 +62,18 @@ test('it is offered the settings list itself, and never a setting about a studen
   assert.deepEqual(settingsForAi([entry, { ...entry, id: 'x', aboutPlans: true }]).map(({ id }) => id), [entry.id]);
 });
 
-test('a student\'s name is not sent; an ordinary word that is also a name is', () => {
-  const names = ['Jamal', 'O’Neil', 'José Álvarez', 'Will Grace', 'May', 'Li'];
+test('a word that may be a student\'s name is not sent, and in doubt it is one', () => {
+  const names = ['Jamal', 'O’Neil', 'José Álvarez', 'Will Grace', 'May', 'Li', 'My Day'];
   for (const [words, found] of [
-    ['give jamal two more days', 'jamal'], ["Jamal's work", "Jamal's"], ['take off less for O\'Neil', "O'Neil"], ['jose needs a week', 'jose'], ['ask about Will today', 'Will'], ['late days for Li', 'Li'],
-    ['late work will be taken for a week', ''], ['Will late work close?', ''], ['no grace days', ''], ['Give Period 1 a week. May is short.', ''], ['li', ''],
+    ['give jamal two more days', 'jamal'], ["Jamal's work", "Jamal's"], ['Jamals work for nine days', 'Jamals'], ['take off less for O\'Neil', "O'Neil"], ['jose needs a week', 'jose'],
+    // Ordinary words that are names: wherever they stand, with a capital or without.
+    ['Grace gets nine days of late work', 'Grace'], ['give grace nine days', 'grace'], ['ask about Will today', 'Will'], ['late work will be taken', 'will'], ['May is short.', 'May'],
+    ['late days for Li', 'Li'], ['give li a week', 'li'], ['LI needs a week', 'LI'],
+    // Words no request can do without: a name only with a capital.
+    ['Day gets a week', 'Day'], ['give My nine days', 'My'], ['give my classes nine days', ''], ['a day late', ''],
+    ['late work is taken for a week', ''], ['Give Period 1 a week.', ''],
   ]) assert.equal(studentNameIn(words, names), found, words);
+  assert.match(wordsProblem('My classes get a week', names), /“My” is also the name of a student.*nothing was sent.*small letter/);
   assert.match(wordsProblem('give jamal two more days', names), /“jamal” is the name of a student in your classes, so nothing was sent/);
   assert.match(wordsProblem('ask a.b@school.org'), /Nothing was sent/);
   assert.match(wordsProblem('   '), /Say what you want/);
@@ -251,6 +257,22 @@ test('nothing is sent when it must not be', async () => {
     assert.equal(asked.length, 0, why);
     assert.ok(!month(db)?.reservedMicros, `${why}: nothing is held`);
   }
+});
+
+test('the teacher\'s words, a name and the provider\'s words are never logged', async (t) => {
+  const logger = functionsRequire('firebase-functions/logger');
+  const said = [];
+  for (const level of ['debug', 'info', 'log', 'warn', 'error', 'write']) t.mock.method(logger, level, (...parts) => { said.push(parts.map((part) => (part instanceof Error ? part.stack : JSON.stringify(part))).join(' ')); });
+  for (const level of ['debug', 'info', 'log', 'warn', 'error']) t.mock.method(console, level, (...parts) => { said.push(parts.map(String).join(' ')); });
+  await run(world());
+  await run(world(), { words: 'give jamal nine days' });
+  await run(world(), { ask: () => ({ ...reply(), text: `no list: ${WORDS}` }) });
+  await run(world(), { ask: () => { throw Object.assign(new Error(`provider said ${WORDS}`), { code: 'unavailable', status: 500 }); } });
+  // And when the request cannot be counted.
+  const db = world();
+  await run({ ...db, runTransaction: async (work) => { if (/countRequest/.test(new Error().stack)) throw new Error('busy'); return db.runTransaction(work); } });
+  assert.ok(said.some((line) => /settings request to the AI failed/.test(line)) && said.some((line) => /could not be counted/.test(line)), 'the two failures are logged');
+  assert.doesNotMatch(said.join('\n'), /nine days|jamal|rowan|provider said|Period 1/i);
 });
 
 test('a failure says nothing was changed, in our words, and gives the money back', async () => {

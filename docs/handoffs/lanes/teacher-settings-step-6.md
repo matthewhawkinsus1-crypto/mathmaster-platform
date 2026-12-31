@@ -23,7 +23,7 @@ On "How new lessons start", a teacher types what they want: "Give my Algebra 1 c
 - **Never a grade already given.** Settings only say how new lessons start.
 - **Only the teacher asking.** The classes are the ones whose teacher they are, checked again when saving.
 - **If anything was changed in between, nothing is saved**, and the new Now is shown. Several classes are changed together or not at all.
-- **No student's name is sent.** The words are compared with the names on the teacher's rosters. An ordinary word that is also a name (Will, May) counts as one only with a capital inside a sentence; a nickname that is not on the roster cannot be seen.
+- **A student's name on the teacher's rosters is not sent.** The words are compared with those names, and in doubt nothing is sent: "Grace" and "grace", "Will" and "will", "Jamals" and "Jamal's". Only the words no request can do without (my, day, give, late and the like) count as a name just when they have a capital. **What can still be sent:** a misspelled name, a nickname, a name not on the roster, and such a word typed small for a student ("give day nine days").
 - **What is sent:** the settings, this teacher's choices, the names and courses of their classes, and the words. The words are not stored or logged.
 - **It is paid for like the rest:** inside the district's month, the kill switch and the district's AI switch. Sixty requests a day for one teacher.
 

@@ -38,25 +38,25 @@ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Arra
 
 // ---------------------------------------------------------------- a student's name
 
-// Names that are also ordinary words: taken as a name only when written as one, inside a sentence.
-const ORDINARY = new Set(('all an art autumn away bill bell chance change dawn day days do drew faith gene give go grace grant hope hours in jack joy june april august may '
-  + 'king late less long major mark max more my no pace page park penny period price quiz rich rose so summer test the time to usual will win wood work works young').split(' '));
+// The words nobody can ask for a setting without. As a name they count only with a capital; any other word counts always.
+const NEEDED = new Set(('a all am an and are as at be by can change class classes day days do for from give go had has have hour hours how i if in is it late long me more my no '
+  + 'not of off on one or our out per period point points so take test tests than that the them they this time to two up us use we week weeks when with work works you your').split(' '));
 const plain = (text) => String(text ?? '').normalize('NFD').replace(/\p{M}/gu, '').replace(/[’`]/g, "'");
 const wordsOf = (text) => plain(text).match(/[\p{L}]+(?:'[\p{L}]+)*/gu) || [];
 
-/** The first word of the text that is part of a name in `names`, as the teacher typed it; '' for none. */
+/**
+ * The first word of the text that is, or may be, part of a name in `names`, as
+ * the teacher typed it; '' for none. In doubt it is a name: a word sent cannot
+ * be called back, and a refused sentence can be said another way. "Jamals" is
+ * Jamal. A misspelled name, or one not on the roster, cannot be seen.
+ */
 export const studentNameIn = (text, names = []) => {
   const parts = new Set((Array.isArray(names) ? names : []).flatMap(wordsOf).map((part) => part.toLowerCase()).filter((part) => part.length > 1));
-  const source = plain(text);
-  for (const match of source.matchAll(/[\p{L}]+(?:'[\p{L}]+)*/gu)) {
-    const typed = match[0];
-    const word = typed.toLowerCase().replace(/'s$/, '');
-    if (!parts.has(word) && !parts.has(typed.toLowerCase())) continue;
-    // Two letters, or an ordinary word: only with a capital, and not because a sentence starts there.
-    const asAName = /^\p{Lu}/u.test(typed) && /[^.!?\s]\s*$/u.test(source.slice(0, match.index));
-    if ((word.length > 2 && !ORDINARY.has(word)) || asAName) return typed;
-  }
-  return '';
+  return wordsOf(text).find((typed) => {
+    const word = typed.toLowerCase();
+    if (![word, word.replace(/'s$/, ''), word.replace(/s$/, '')].some((form) => parts.has(form))) return false;
+    return !NEEDED.has(word) || /^\p{Lu}/u.test(typed);
+  }) || '';
 };
 
 /** What is wrong with the words before anything is sent, as a teacher reads it; null when nothing is. */
@@ -65,7 +65,8 @@ export const wordsProblem = (text, names = []) => {
   if (!words) return 'Say what you want to change.';
   if (words.length > PROPOSAL_LIMITS.wordsMax) return `Use ${PROPOSAL_LIMITS.wordsMax} characters or fewer.`;
   const name = studentNameIn(words, names);
-  if (name) return `“${name}” is the name of a student in your classes, so nothing was sent. A setting is for a whole class. Say it without the name.`;
+  if (name && NEEDED.has(name.toLowerCase())) return `“${name}” is also the name of a student in your classes, so nothing was sent. If you do not mean the student, write it with a small letter.`;
+  if (name) return `“${name}” is the name of a student in your classes, so nothing was sent. A setting is for a whole class. Say it without that word.`;
   if (Object.keys(redactLessonText(words).counts).length) return 'Leave out email addresses, links, phone numbers and ID numbers. Nothing was sent.';
   return null;
 };
