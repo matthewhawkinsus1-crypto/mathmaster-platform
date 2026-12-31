@@ -1,6 +1,6 @@
-From c109a0757573d7ba0ca3aff0e70aec3d0592f83e Mon Sep 17 00:00:00 2001
+From 70eebae69587d4cdb4d249d76c0ef54270b23b03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:08:01 +0000
+Date: Thu, 31 Dec 2026 01:03:36 +0000
 Subject: [PATCH] Moving examples: Algebra 2, the Remainder and Factor Theorems
 
 50 examples for 55 of the lesson's questions and its Honors copy's.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 new file mode 100644
-index 000000000..079ef5636
+index 000000000..0eb5cc88a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c07f40ace5d49b1f","at":"+1,797 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"918e6ebe4a2b7478","at":"+1,797 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 new file mode 100644
-index 000000000..3a6e5387d
+index 000000000..0cb24d1bb
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 @@ -0,0 +1,797 @@
@@ -318,21 +318,21 @@ index 000000000..3a6e5387d
 +    {
 +      id: 'a-factor-and-what-is-left',
 +      covers: ['a:rf-cw-9', 'a:rf-cw-10'],
-+      problem: r`Divide $x^4 - 31x^2 + 37x + 42$ by $x + 6$ with synthetic division. Is $x + 6$ a factor? If it is, what cubic is left?`,
-+      es: { problem: r`Divide $x^4 - 31x^2 + 37x + 42$ entre $x + 6$ con división sintética. ¿Es $x + 6$ un factor? Si lo es, ¿qué cúbica queda?`, answer: r`El residuo es cero, así que aquí $x + 6$ es un factor. Queda $x^3 - 6x^2 + 5x + 7$.` },
-+      start: 'x^4 - 31x^2 + 37x + 42',
++      problem: r`Divide $x^4 - 36x^2 + 7x + 42$ by $x + 6$ with synthetic division. Is $x + 6$ a factor? If it is, what cubic is left?`,
++      es: { problem: r`Divide $x^4 - 36x^2 + 7x + 42$ entre $x + 6$ con división sintética. ¿Es $x + 6$ un factor? Si lo es, ¿qué cúbica queda?`, answer: r`El residuo es cero, así que aquí $x + 6$ es un factor. Queda $x^3 - 6x^2 + 7$.` },
++      start: 'x^4 - 36x^2 + 7x + 42',
 +      steps: [
-+        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^4 - 31x^2 + 37x + 42', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \end{array}`, r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  &  &  &  &  \\ & 1 &  &  &  &  \end{array}`, r`Put $-6$ in front of the coefficients. Bring down the first one.`, r`There is no $x^3$ term, so a $0$ holds its place.`, r`Pon $-6$ delante de los coeficientes. Baja el primero.`, r`No hay término con $x^3$, así que un $0$ guarda su lugar.`),
-+        b('-6 times 1 is -6; 0 plus -6 is -6', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  &  &  &  &  \\ & 1 &  &  &  &  \end{array}`, [r`-6 \cdot 1 = -6`, r`0 + (-6) = -6`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 &  &  &  \\ & 1 & -6 &  &  &  \end{array}`, r`Multiply $1$ by $-6$. Add it to $0$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $-6$. Súmalo a $0$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
-+        b('-6 times -6 is 36; -31 plus 36 is 5', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 &  &  &  \\ & 1 & -6 &  &  &  \end{array}`, [r`-6 \cdot (-6) = 36`, r`-31 + 36 = 5`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 &  &  \\ & 1 & -6 & 5 &  &  \end{array}`, r`Multiply $-6$ by $-6$. Add it to $-31$.`, 'Do the same with the new number below.', r`Multiplica $-6$ por $-6$. Súmalo a $-31$.`, 'Haz lo mismo con el nuevo número de abajo.'),
-+        b('-6 times 5 is -30; 37 plus -30 is 7', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 &  &  \\ & 1 & -6 & 5 &  &  \end{array}`, [r`-6 \cdot 5 = -30`, r`37 + (-30) = 7`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 & -30 &  \\ & 1 & -6 & 5 & 7 &  \end{array}`, r`Multiply $5$ by $-6$. Add it to $37$.`, 'Keep going, one column at a time.', r`Multiplica $5$ por $-6$. Súmalo a $37$.`, 'Sigue, una columna a la vez.'),
-+        b('-6 times 7 is -42; 42 plus -42 is 0', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 & -30 &  \\ & 1 & -6 & 5 & 7 &  \end{array}`, [r`-6 \cdot 7 = -42`, r`42 + (-42) = 0`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -31 & 37 & 42 \\ &  & -6 & 36 & -30 & -42 \\ & 1 & -6 & 5 & 7 & 0 \end{array}`, r`Multiply $7$ by $-6$. Add it to $42$.`, 'The last number below is the remainder.', r`Multiplica $7$ por $-6$. Súmalo a $42$.`, 'El último número de abajo es el residuo.'),
-+        f('x^4 - 31x^2 + 37x + 42', r`(x + 6)(1x^3 - 6x^2 + 5x + 7) + 0`, '(x + 6)(x^3 - 6x^2 + 5x + 7)', 'Read the last row. A factor leaves a remainder of zero.', r`Here nothing is left over. The other numbers are what is left.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí no sobra nada. Los otros números son lo que queda.`),
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^4 - 36x^2 + 7x + 42', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \end{array}`, r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \\ &  &  &  &  &  \\ & 1 &  &  &  &  \end{array}`, r`Put $-6$ in front of the coefficients. Bring down the first one.`, r`There is no $x^3$ term, so a $0$ holds its place.`, r`Pon $-6$ delante de los coeficientes. Baja el primero.`, r`No hay término con $x^3$, así que un $0$ guarda su lugar.`),
++        b('-6 times 1 is -6; 0 plus -6 is -6', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \\ &  &  &  &  &  \\ & 1 &  &  &  &  \end{array}`, [r`-6 \cdot 1 = -6`, r`0 + (-6) = -6`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \\ &  & -6 &  &  &  \\ & 1 & -6 &  &  &  \end{array}`, r`Multiply $1$ by $-6$. Add it to $0$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $-6$. Súmalo a $0$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('-6 times -6 is 36; -36 plus 36 is 0', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \\ &  & -6 &  &  &  \\ & 1 & -6 &  &  &  \end{array}`, [r`-6 \cdot (-6) = 36`, r`-36 + 36 = 0`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \\ &  & -6 & 36 &  &  \\ & 1 & -6 & 0 &  &  \end{array}`, r`Multiply $-6$ by $-6$. Add it to $-36$.`, 'Do the same with the new number below.', r`Multiplica $-6$ por $-6$. Súmalo a $-36$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('-6 times 0 is 0; 7 plus 0 is 7', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \\ &  & -6 & 36 &  &  \\ & 1 & -6 & 0 &  &  \end{array}`, [r`-6 \cdot 0 = 0`, r`7 + 0 = 7`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \\ &  & -6 & 36 & 0 &  \\ & 1 & -6 & 0 & 7 &  \end{array}`, r`Multiply $0$ by $-6$. Add it to $7$.`, 'Keep going, one column at a time.', r`Multiplica $0$ por $-6$. Súmalo a $7$.`, 'Sigue, una columna a la vez.'),
++        b('-6 times 7 is -42; 42 plus -42 is 0', r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \\ &  & -6 & 36 & 0 &  \\ & 1 & -6 & 0 & 7 &  \end{array}`, [r`-6 \cdot 7 = -42`, r`42 + (-42) = 0`], r`\begin{array}{r|rrrrr} -6 & 1 & 0 & -36 & 7 & 42 \\ &  & -6 & 36 & 0 & -42 \\ & 1 & -6 & 0 & 7 & 0 \end{array}`, r`Multiply $7$ by $-6$. Add it to $42$.`, 'The last number below is the remainder.', r`Multiplica $7$ por $-6$. Súmalo a $42$.`, 'El último número de abajo es el residuo.'),
++        f('x^4 - 36x^2 + 7x + 42', r`(x + 6)(1x^3 - 6x^2 + 7) + 0`, '(x + 6)(x^3 - 6x^2 + 7)', 'Read the last row. A factor leaves a remainder of zero.', r`Nothing is left over. The $0$ among the others means no $x$-term.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`No sobra nada. El $0$ entre los otros significa que no hay término con $x$.`),
 +      ],
 +      proof: 'words',
-+      because: '(x + 6)(x^3 - 6x^2 + 5x + 7) = x^4 - 31x^2 + 37x + 42, so the remainder is 0',
-+      answer: 'x^3 - 6x^2 + 5x + 7',
-+      answerSays: r`The remainder is zero, so here $x + 6$ is a factor. What is left is $x^3 - 6x^2 + 5x + 7$.`,
++      because: '(x + 6)(x^3 - 6x^2 + 7) = x^4 - 36x^2 + 7x + 42, so the remainder is 0',
++      answer: 'x^3 - 6x^2 + 7',
++      answerSays: r`The remainder is zero, so here $x + 6$ is a factor. What is left is $x^3 - 6x^2 + 7$.`,
 +    },
 +    {
 +      id: 'show-it-is-a-factor',
@@ -352,20 +352,20 @@ index 000000000..3a6e5387d
 +    },
 +    {
 +      id: 'finish-factoring-and-list-zeros',
-+      notUsed: ['3', '34', '56'],
++      notUsed: ['3', '6', '69', '154'],
 +      covers: ['a:rf-cw-4', 'a:rf-cw-11'],
-+      problem: r`$x^3 - x^2 - 34x - 56$ is $(x - 7)(x^2 + 6x + 8)$. Finish the factoring. Then list the zeros.`,
-+      es: { problem: r`$x^3 - x^2 - 34x - 56$ es $(x - 7)(x^2 + 6x + 8)$. Termina la factorización. Luego escribe los ceros.`, answer: r`$(x - 7)(x + 4)(x + 2)$. Los ceros son $\{-4, -2, 7\}$.` },
-+      start: '(x - 7)(x^2 + 6x + 8)',
++      problem: r`$x^3 + 6x^2 - 69x - 154$ is $(x - 7)(x^2 + 13x + 22)$. Finish the factoring. Then list the zeros.`,
++      es: { problem: r`$x^3 + 6x^2 - 69x - 154$ es $(x - 7)(x^2 + 13x + 22)$. Termina la factorización. Luego escribe los ceros.`, answer: r`$(x - 7)(x + 11)(x + 2)$. Los ceros son $\{-11, -2, 7\}$.` },
++      start: '(x - 7)(x^2 + 13x + 22)',
 +      steps: [
-+        t('x^2 + 6x + 8', r`4 \cdot 2 = 8`, '4 + 2 = 6', r`Look at the quadratic. Find two numbers with product $8$ and sum $6$.`, 'They give its two factors.', r`Mira la cuadrática. Halla dos números con producto $8$ y suma $6$.`, 'Ellos dan sus dos factores.'),
-+        f('(x - 7)(x^2 + 6x + 8)', '(x - 7)(x^2 + 4x + 2x + 8)', '(x - 7)(x + 4)(x + 2)', 'Write all three factors together.', 'Each one is linear, so the factoring is complete.', 'Escribe juntos los tres factores.', 'Cada uno es lineal, así que la factorización está completa.'),
-+        sf(['x - 7 = 0', 'x + 4 = 0', 'x + 2 = 0'], ['x = 0 + 7', 'x = 0 - 4', 'x = 0 - 2'], ['x = 7', 'x = -4', 'x = -2'], r`Set each factor equal to $0$.`, 'A product is zero only when one of its factors is zero.', r`Iguala cada factor a $0$.`, 'Un producto es cero solo cuando uno de sus factores es cero.'),
++        t('x^2 + 13x + 22', r`11 \cdot 2 = 22`, '11 + 2 = 13', r`Look at the quadratic. Find two numbers with product $22$ and sum $13$.`, 'They give its two factors.', r`Mira la cuadrática. Halla dos números con producto $22$ y suma $13$.`, 'Ellos dan sus dos factores.'),
++        f('(x - 7)(x^2 + 13x + 22)', '(x - 7)(x^2 + 11x + 2x + 22)', '(x - 7)(x + 11)(x + 2)', 'Write all three factors together.', 'Each one is linear, so the factoring is complete.', 'Escribe juntos los tres factores.', 'Cada uno es lineal, así que la factorización está completa.'),
++        sf(['x - 7 = 0', 'x + 11 = 0', 'x + 2 = 0'], ['x = 0 + 7', 'x = 0 - 11', 'x = 0 - 2'], ['x = 7', 'x = -11', 'x = -2'], r`Set each factor equal to $0$.`, 'A product is zero only when one of its factors is zero.', r`Iguala cada factor a $0$.`, 'Un producto es cero solo cuando uno de sus factores es cero.'),
 +      ],
 +      proof: 'words',
-+      because: '(x + 4)(x + 2) = x^2 + 6x + 8, and the factors are 0 at 7, -4 and -2',
-+      answer: '(x - 7)(x + 4)(x + 2)',
-+      answerSays: r`$(x - 7)(x + 4)(x + 2)$. The zeros are $\{-4, -2, 7\}$.`,
++      because: '(x + 11)(x + 2) = x^2 + 13x + 22, and the factors are 0 at 7, -11 and -2',
++      answer: '(x - 7)(x + 11)(x + 2)',
++      answerSays: r`$(x - 7)(x + 11)(x + 2)$. The zeros are $\{-11, -2, 7\}$.`,
 +    },
 +    {
 +      id: 'factor-from-one-factor',
@@ -473,17 +473,17 @@ index 000000000..3a6e5387d
 +    {
 +      id: 'write-from-zeros',
 +      covers: ['a:rf-p-13'],
-+      problem: r`Write a polynomial with leading coefficient 1 and zeros $-12$, $5$ and $11$, in factored form. Then find its $y$-intercept.`,
-+      es: { problem: r`Escribe un polinomio con coeficiente principal 1 y ceros $-12$, $5$ y $11$, en forma factorizada. Luego halla su intersección con el eje $y$.`, answer: r`$f(x) = (x + 12)(x - 5)(x - 11)$ y $f(0) = 660$` },
-+      start: '(x + 12)(x - 5)(x - 11)',
++      problem: r`Write a polynomial with leading coefficient 1 and zeros $-8$, $5$ and $11$, in factored form. Then find its $y$-intercept.`,
++      es: { problem: r`Escribe un polinomio con coeficiente principal 1 y ceros $-8$, $5$ y $11$, en forma factorizada. Luego halla su intersección con el eje $y$.`, answer: r`$f(x) = (x + 8)(x - 5)(x - 11)$ y $f(0) = 440$` },
++      start: '(x + 8)(x - 5)(x - 11)',
 +      steps: [
-+        b('each factor is 0 at one of the zeros -12, 5 and 11', r`x = -12, \; x = 5, \; x = 11`, r`x + 12, \; x - 5, \; x - 11`, 'f(x) = (x + 12)(x - 5)(x - 11)', 'Turn each zero into a factor.', r`A zero at $-12$ gives $x + 12$: the sign changes.`, 'Convierte cada cero en un factor.', r`Un cero en $-12$ da $x + 12$: el signo cambia.`),
-+        at({ x: 0 }, '(x + 12)(x - 5)(x - 11)', r`12 \cdot (-5) \cdot (-11)`, '660', r`Put zero in for $x$.`, r`The graph crosses the $y$-axis where $x$ is zero.`, r`Pon cero en lugar de $x$.`, r`La gráfica cruza el eje $y$ donde $x$ es cero.`),
++        b('each factor is 0 at one of the zeros -8, 5 and 11', r`x = -8, \; x = 5, \; x = 11`, r`x + 8, \; x - 5, \; x - 11`, 'f(x) = (x + 8)(x - 5)(x - 11)', 'Turn each zero into a factor.', r`A zero at $-8$ gives $x + 8$: the sign changes.`, 'Convierte cada cero en un factor.', r`Un cero en $-8$ da $x + 8$: el signo cambia.`),
++        at({ x: 0 }, '(x + 8)(x - 5)(x - 11)', r`8 \cdot (-5) \cdot (-11)`, '440', r`Put zero in for $x$.`, r`The graph crosses the $y$-axis where $x$ is zero.`, r`Pon cero en lugar de $x$.`, r`La gráfica cruza el eje $y$ donde $x$ es cero.`),
 +      ],
 +      proof: 'words',
-+      because: 'the factors are 0 at -12, 5 and 11, and 12 times -5 times -11 is 660',
-+      answer: 'f(x) = (x + 12)(x - 5)(x - 11)',
-+      answerSays: r`$f(x) = (x + 12)(x - 5)(x - 11)$ and $f(0) = 660$`,
++      because: 'the factors are 0 at -8, 5 and 11, and 8 times -5 times -11 is 440',
++      answer: 'f(x) = (x + 8)(x - 5)(x - 11)',
++      answerSays: r`$f(x) = (x + 8)(x - 5)(x - 11)$ and $f(0) = 440$`,
 +    },
 +    {
 +      id: 'remainder-without-dividing',
@@ -519,18 +519,18 @@ index 000000000..3a6e5387d
 +    {
 +      id: 'read-zeros-from-values',
 +      covers: ['h:rfh-cw-3'],
-+      problem: r`$P(x)$ is a cubic with leading coefficient 1. $P(-13) = 0$, $P(2) = 0$, $P(9) = 0$ and $P(10) = 184$. Write $P(x)$ in factored form. What remainder does $x - 10$ leave?`,
-+      es: { problem: r`$P(x)$ es una cúbica con coeficiente principal 1. $P(-13) = 0$, $P(2) = 0$, $P(9) = 0$ y $P(10) = 184$. Escribe $P(x)$ en forma factorizada. ¿Qué residuo deja $x - 10$?`, answer: r`$P(x) = (x + 13)(x - 2)(x - 9)$, y $x - 10$ deja $184$.` },
-+      start: '(x + 13)(x - 2)(x - 9)',
++      problem: r`$P(x)$ is a cubic with leading coefficient 1. $P(-8) = 0$, $P(2) = 0$, $P(9) = 0$ and $P(10) = 144$. Write $P(x)$ in factored form. What remainder does $x - 10$ leave?`,
++      es: { problem: r`$P(x)$ es una cúbica con coeficiente principal 1. $P(-8) = 0$, $P(2) = 0$, $P(9) = 0$ y $P(10) = 144$. Escribe $P(x)$ en forma factorizada. ¿Qué residuo deja $x - 10$?`, answer: r`$P(x) = (x + 8)(x - 2)(x - 9)$, y $x - 10$ deja $144$.` },
++      start: '(x + 8)(x - 2)(x - 9)',
 +      steps: [
-+        b('a value of 0 at -13, 2 and 9 makes x + 13, x - 2 and x - 9 factors; the leading coefficient is 1 and the degree is 3', 'P(-13) = P(2) = P(9) = 0', r`x + 13, \; x - 2, \; x - 9`, 'P(x) = (x + 13)(x - 2)(x - 9)', r`Look for values of $0$. Each one gives a factor.`, 'A cubic has three at most, so these are all of them.', r`Busca los valores de $0$. Cada uno da un factor.`, 'Una cúbica tiene tres como máximo, así que estos son todos.'),
-+        at({ x: 10 }, '(x + 13)(x - 2)(x - 9)', '(10 + 13)(10 - 2)(10 - 9)', '184', r`Check the rule at $10$.`, r`It gives the value we were told, $184$.`, r`Comprueba la regla en $10$.`, r`Da el valor que nos dijeron, $184$.`),
-+        b('the Remainder Theorem: dividing by x - 10 leaves P(10)', r`P(x) \div (x - 10)`, 'P(10)', '184', r`For the remainder, read the value at $10$.`, r`Dividing by $x - 10$ leaves $P(10)$.`, r`Para el residuo, lee el valor en $10$.`, r`Dividir entre $x - 10$ deja $P(10)$.`),
++        b('a value of 0 at -8, 2 and 9 makes x + 8, x - 2 and x - 9 factors; the leading coefficient is 1 and the degree is 3', 'P(-8) = P(2) = P(9) = 0', r`x + 8, \; x - 2, \; x - 9`, 'P(x) = (x + 8)(x - 2)(x - 9)', r`Look for values of $0$. Each one gives a factor.`, 'A cubic has three at most, so these are all of them.', r`Busca los valores de $0$. Cada uno da un factor.`, 'Una cúbica tiene tres como máximo, así que estos son todos.'),
++        at({ x: 10 }, '(x + 8)(x - 2)(x - 9)', '(10 + 8)(10 - 2)(10 - 9)', '144', r`Check the rule at $10$.`, r`It gives the value we were told, $144$.`, r`Comprueba la regla en $10$.`, r`Da el valor que nos dijeron, $144$.`),
++        b('the Remainder Theorem: dividing by x - 10 leaves P(10)', r`P(x) \div (x - 10)`, 'P(10)', '144', r`For the remainder, read the value at $10$.`, r`Dividing by $x - 10$ leaves $P(10)$.`, r`Para el residuo, lee el valor en $10$.`, r`Dividir entre $x - 10$ deja $P(10)$.`),
 +      ],
 +      proof: 'words',
-+      because: '(x + 13)(x - 2)(x - 9) is 0 at -13, 2 and 9, and is 184 at 10',
-+      answer: 'P(x) = (x + 13)(x - 2)(x - 9)',
-+      answerSays: r`$P(x) = (x + 13)(x - 2)(x - 9)$, and $x - 10$ leaves $184$.`,
++      because: '(x + 8)(x - 2)(x - 9) is 0 at -8, 2 and 9, and is 144 at 10',
++      answer: 'P(x) = (x + 8)(x - 2)(x - 9)',
++      answerSays: r`$P(x) = (x + 8)(x - 2)(x - 9)$, and $x - 10$ leaves $144$.`,
 +    },
 +    {
 +      id: 'zero-that-is-not-in-the-table',

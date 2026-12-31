@@ -1,6 +1,6 @@
-From a14de362874acd016d94268cf4bd1825cf72a41f Mon Sep 17 00:00:00 2001
+From 0045574135dd53b97279b0d6959b3dc1cc85cb98 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:08:12 +0000
+Date: Thu, 31 Dec 2026 01:03:46 +0000
 Subject: [PATCH] Moving examples: Algebra 2, radical expressions
 
 38 examples for 51 of the lesson's questions and its Honors copy's.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js.json
 new file mode 100644
-index 000000000..c68d78923
+index 000000000..af90da1c8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"19466186ecbbd4b2","at":"+1,530 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"ffd0c8fdaad1cfb1","at":"+1,530 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js b/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js
 new file mode 100644
-index 000000000..1f7ada076
+index 000000000..8c7f3d4fd
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js
 @@ -0,0 +1,530 @@
@@ -480,18 +480,18 @@ index 000000000..1f7ada076
 +    {
 +      id: 'root-inside-a-root',
 +      covers: ['h:rxh-cw-7', 'h:rxh-p-10'],
-+      problem: r`Find positive integers $a$ and $b$ with $\sqrt{27 + 8\sqrt{11}} = a + \sqrt{b}$.`,
-+      es: { problem: r`Halla enteros positivos $a$ y $b$ con $\sqrt{27 + 8\sqrt{11}} = a + \sqrt{b}$.`, answer: r`$a = 4$ y $b = 11$, así que es $4 + \sqrt{11}$.` },
-+      start: r`\sqrt{27 + 8\sqrt{11}} = a + \sqrt{b}`,
++      problem: r`Find positive integers $a$ and $b$ with $\sqrt{113 + 20\sqrt{13}} = a + \sqrt{b}$.`,
++      es: { problem: r`Halla enteros positivos $a$ y $b$ con $\sqrt{113 + 20\sqrt{13}} = a + \sqrt{b}$.`, answer: r`$a = 10$ y $b = 13$, así que es $10 + \sqrt{13}$.` },
++      start: r`\sqrt{113 + 20\sqrt{13}} = a + \sqrt{b}`,
 +      steps: [
-+        b('squaring both sides: (a + sqrt(b))(a + sqrt(b)) = a a + b + a sqrt(b) + a sqrt(b)', r`\sqrt{27 + 8\sqrt{11}} = a + \sqrt{b}`, r`27 + 8\sqrt{11} = (a + \sqrt{b})(a + \sqrt{b})`, r`(a \cdot a + b) + (a\sqrt{b} + a\sqrt{b})`, 'Square both sides. Multiply out the right side.', 'It has a part with no root, and a part with a root.', 'Eleva al cuadrado los dos lados. Multiplica el lado derecho.', 'Tiene una parte sin raíz y una parte con raíz.'),
-+        b('a sqrt(b) is half of 8 sqrt(11), so it is 4 sqrt(11)', r`a\sqrt{b} + a\sqrt{b} = 8\sqrt{11}`, r`a\sqrt{b} = 4\sqrt{11}`, r`a = 4, \quad b = 11`, 'Match the parts with a root.', r`Each $a\sqrt{b}$ is half of $8\sqrt{11}$.`, 'Iguala las partes con raíz.', r`Cada $a\sqrt{b}$ es la mitad de $8\sqrt{11}$.`),
-+        t(r`a \cdot a + b = 27`, r`4 \cdot 4 + 11 = 27`, '16 + 11 = 27', 'Check the parts with no root.', r`They match too, so $4 + \sqrt{11}$ is right.`, 'Comprueba las partes sin raíz.', r`También coinciden, así que $4 + \sqrt{11}$ es correcto.`),
++        b('squaring both sides: (a + sqrt(b))(a + sqrt(b)) = a a + b + a sqrt(b) + a sqrt(b)', r`\sqrt{113 + 20\sqrt{13}} = a + \sqrt{b}`, r`113 + 20\sqrt{13} = (a + \sqrt{b})(a + \sqrt{b})`, r`(a \cdot a + b) + (a\sqrt{b} + a\sqrt{b})`, 'Square both sides. Multiply out the right side.', 'It has a part with no root, and a part with a root.', 'Eleva al cuadrado los dos lados. Multiplica el lado derecho.', 'Tiene una parte sin raíz y una parte con raíz.'),
++        b('a sqrt(b) is half of 20 sqrt(13), so it is 10 sqrt(13)', r`a\sqrt{b} + a\sqrt{b} = 20\sqrt{13}`, r`a\sqrt{b} = 10\sqrt{13}`, r`a = 10, \quad b = 13`, 'Match the parts with a root.', r`Each $a\sqrt{b}$ is half of $20\sqrt{13}$.`, 'Iguala las partes con raíz.', r`Cada $a\sqrt{b}$ es la mitad de $20\sqrt{13}$.`),
++        t(r`a \cdot a + b = 113`, r`10 \cdot 10 + 13 = 113`, '100 + 13 = 113', 'Check the parts with no root.', r`They match too, so $10 + \sqrt{13}$ is right.`, 'Comprueba las partes sin raíz.', r`También coinciden, así que $10 + \sqrt{13}$ es correcto.`),
 +      ],
 +      proof: 'words',
-+      because: '(4 + sqrt(11))^2 = 16 + 8 sqrt(11) + 11 = 27 + 8 sqrt(11), and 4 + sqrt(11) is positive',
-+      answer: 'a = 4, b = 11',
-+      answerSays: r`$a = 4$ and $b = 11$, so it is $4 + \sqrt{11}$.`,
++      because: '(10 + sqrt(13))^2 = 100 + 20 sqrt(13) + 13 = 113 + 20 sqrt(13), and 10 + sqrt(13) is positive',
++      answer: 'a = 10, b = 13',
++      answerSays: r`$a = 10$ and $b = 13$, so it is $10 + \sqrt{13}$.`,
 +    },
 +    {
 +      id: 'test-a-rule-with-numbers',

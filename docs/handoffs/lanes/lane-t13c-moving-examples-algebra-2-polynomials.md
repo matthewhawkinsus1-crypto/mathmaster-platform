@@ -1,10 +1,10 @@
 # Lane 13c: moving examples, Algebra 2 polynomials and radicals
 
-**31 December, 00:10 UTC. All eight lessons cut, with the auditor's first changes in; none audited; none READY.** The patches, sums, trees, what ran, what did not and what is left out: `slice-patches/moving-examples-13c/README.md`.
+**31 December, 01:12 UTC. All eight lessons cut. Audit of the examples: TAKE WITH CHANGES; every change is in, and waits for the second look. None READY.** The patches, sums, trees, what ran, what did not and what is left out: `slice-patches/moving-examples-13c/README.md`.
 
-- **Base:** `225bf1b91d` with its trial 02 to 60, then track 13's 01 to 10 as pushed at `dd9d9f109`: `bbfc6333b9b3`. End tree `df063f8acc49`.
+- **Base:** `225bf1b91d` with its trial 02 to 60, then track 13's 01 to 10 as pushed at `dd9d9f109`: `bbfc6333b9b3`. End tree `b45fa1bb5696`.
 - **Count:** 386 questions, as the brief says; 366 have an example, 20 are left out. 297 examples. The Honors copies are mostly harder questions, so an example is shared by skill, not question by question.
-- **Waiting for:** the audit of the first lane's 06 to 10, and the auditor's word on these sums; the whole suite, running; the walk, held until that 06 is audited.
+- **Waiting for:** the audit of the first lane's 06 to 10; then these are stated on it, and the whole suite and the walk run there. The auditor's second look at the changed examples.
 - **Owner questions:** none.
 - **The owner's answer ME1,** as the lanes lead passed it on: written examples wait for their audit, the owner's own yes and a Spanish-speaking teacher's read.
 

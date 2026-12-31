@@ -1,6 +1,6 @@
-From 2b967a10ba247f0611b61982c863bfda1b48ca78 Mon Sep 17 00:00:00 2001
+From e477fe18681c99b3fa1c4b447ac3a441ae1269af Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:08:33 +0000
+Date: Thu, 31 Dec 2026 01:04:08 +0000
 Subject: [PATCH] Moving examples: Algebra 2, radical equations
 
 40 examples for 73 of the lesson's questions, its Honors copy's and the step-by-step copy's.
@@ -8,26 +8,26 @@ Subject: [PATCH] Moving examples: Algebra 2, radical equations
 Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 ---
  .../algebra2/5-radical-equations.js.json      |   3 +
- .../algebra2/5-radical-equations.js           | 587 ++++++++++++++++++
- 2 files changed, 590 insertions(+)
+ .../algebra2/5-radical-equations.js           | 588 ++++++++++++++++++
+ 2 files changed, 591 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json
 new file mode 100644
-index 000000000..cf26a9c77
+index 000000000..69b56e1e7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1270fb673e7174cc","at":"+1,587 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"e86bfc9e671d5771","at":"+1,588 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js b/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js
 new file mode 100644
-index 000000000..e2a1bd4a1
+index 000000000..f0e3b3ba5
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js
-@@ -0,0 +1,587 @@
+@@ -0,0 +1,588 @@
 +// Algebra 2: solving radical equations. `a` is the lesson, `h` its Honors copy, `s` the Honors copy solved step by step.
 +// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `s` the same solutions; `sf` the same solutions, from another line; `b` a line a person checks; `c` a check.
 +const r = String.raw;
@@ -285,7 +285,7 @@ index 000000000..e2a1bd4a1
 +    },
 +    {
 +      id: 'check-both-candidates',
-+      covers: ['a:sr-cw-8', 'a:sr-p-6', 'a:sr-p-10'],
++      covers: ['a:sr-cw-8', 'a:sr-p-6'],
 +      problem: r`Solve $\sqrt{7x + 121} = x + 13$. Check both candidates.`,
 +      es: { problem: r`Resuelve $\sqrt{7x + 121} = x + 13$. Comprueba los dos candidatos.` },
 +      start: r`\sqrt{7x + 121} = x + 13`,
@@ -360,16 +360,16 @@ index 000000000..e2a1bd4a1
 +    {
 +      id: 'a-fraction-candidate',
 +      covers: ['h:srh-cw-2', 'h:srh-p-4', 's:srh-cw-2', 's:srh-p-4'],
-+      problem: r`Solve $\sqrt{5x + 10} = 2x - 1$. Check both candidates.`,
-+      es: { problem: r`Resuelve $\sqrt{5x + 10} = 2x - 1$. Comprueba los dos candidatos.` },
-+      start: r`\sqrt{5x + 10} = 2x - 1`,
++      problem: r`Solve $\sqrt{6x - 5} = 3x - 10$. Check both candidates.`,
++      es: { problem: r`Resuelve $\sqrt{6x - 5} = 3x - 10$. Comprueba los dos candidatos.` },
++      start: r`\sqrt{6x - 5} = 3x - 10`,
 +      steps: [
-+        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{5x + 10} = 2x - 1`, r`(\sqrt{5x + 10})^2 = (2x - 1)^2`, '5x + 10 = 4x^2 - 4x + 1', 'Square both sides. Square the whole right side.', r`$(2x)^2$ is $4x^2$, and the middle term is $-4x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(2x)^2$ es $4x^2$, y el término del medio es $-4x$.`),
-+        s('0 = 4x^2 - 9x - 9', '0 = (4x + 3)(x - 3)', 'Move everything to one side. Factor.', r`$-12$ and $3$ multiply to $4 \cdot (-9)$ and add to $-9$.`, 'Pasa todo a un lado. Factoriza.', r`$-12$ y $3$ tienen producto $4 \cdot (-9)$ y suma $-9$.`),
-+        t(r`\sqrt{5x + 10} = 2x - 1`, r`\sqrt{5(3) + 10} \overset{?}{=} 2(3) - 1`, '5 = 5', r`Check $x = 3$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 3$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
-+        t(r`\sqrt{5x + 10} = 2x - 1`, r`\sqrt{5(-\frac{3}{4}) + 10} \overset{?}{=} 2(-\frac{3}{4}) - 1`, r`\frac{5}{2} \ne -\frac{5}{2}`, r`Check $-\frac{3}{4}$ too.`, 'A fraction is checked the same way. The sides differ.', r`Comprueba también $-\frac{3}{4}$.`, 'Una fracción se comprueba igual. Los lados son distintos.'),
++        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{6x - 5} = 3x - 10`, r`(\sqrt{6x - 5})^2 = (3x - 10)^2`, '6x - 5 = 9x^2 - 60x + 100', 'Square both sides. Square the whole right side.', r`$(3x)^2$ is $9x^2$, and the middle term is $-60x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(3x)^2$ es $9x^2$, y el término del medio es $-60x$.`),
++        s('0 = 9x^2 - 66x + 105', '0 = 3(3x - 7)(x - 5)', r`Move everything to one side. Take out $3$. Factor.`, r`$-15$ and $-7$ multiply to $3 \cdot 35$ and add to $-22$.`, r`Pasa todo a un lado. Saca $3$. Factoriza.`, r`$-15$ y $-7$ tienen producto $3 \cdot 35$ y suma $-22$.`),
++        t(r`\sqrt{6x - 5} = 3x - 10`, r`\sqrt{6(5) - 5} \overset{?}{=} 3(5) - 10`, '5 = 5', r`Check $x = 5$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 5$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
++        t(r`\sqrt{6x - 5} = 3x - 10`, r`\sqrt{6(\frac{7}{3}) - 5} \overset{?}{=} 3(\frac{7}{3}) - 10`, r`3 \ne -3`, r`Check $\frac{7}{3}$ too.`, 'A fraction is checked the same way. The sides differ.', r`Comprueba también $\frac{7}{3}$.`, 'Una fracción se comprueba igual. Los lados son distintos.'),
 +      ],
-+      answer: 'x = 3',
++      answer: 'x = 5',
 +    },
 +    {
 +      id: 'formula-with-a-square-root',
@@ -529,9 +529,10 @@ index 000000000..e2a1bd4a1
 +      es: { problem: r`Resuelve $\sqrt{3x + 4} - \sqrt{x - 4} = 4$. Comprueba cada candidato.`, answer: r`$x = 4$ o $x = 20$` },
 +      start: r`\sqrt{3x + 4} - \sqrt{x - 4} = 4`,
 +      steps: [
-+        s(r`\sqrt{3x + 4} = 4 + \sqrt{x - 4}`, r`3x + 4 = 16 + 8\sqrt{x - 4} + x - 4`, 'Put one root on each side. Square both sides.', r`$4 \cdot \sqrt{x - 4}$ is there twice, so the middle term has an $8$.`, 'Pon una raíz en cada lado. Eleva al cuadrado los dos lados.', r`$4 \cdot \sqrt{x - 4}$ está dos veces, así que el término del medio tiene un $8$.`),
-+        s(r`2x - 8 = 8\sqrt{x - 4}`, r`x - 4 = 4\sqrt{x - 4}`, 'Get the root that is left alone. Make the numbers smaller.', 'Every term could be cut in half.', 'Deja sola la raíz que queda. Haz más pequeños los números.', 'Cada término se pudo dividir a la mitad.'),
-+        s('(x - 4)^2 = 16(x - 4)', '(x - 4)(x - 20) = 0', 'Square again. Move everything to one side and factor.', r`Both parts share $x - 4$, and $x - 4 - 16$ is $x - 20$.`, 'Eleva al cuadrado otra vez. Pasa todo a un lado y factoriza.', r`Las dos partes comparten $x - 4$, y $x - 4 - 16$ es $x - 20$.`),
++        s(r`\sqrt{3x + 4} = \sqrt{x - 4} + 4`, r`\sqrt{3x + 4} = 4 + \sqrt{x - 4}`, 'Put one root on each side.', r`Add $\sqrt{x - 4}$ to both sides.`, 'Pon una raíz en cada lado.', r`Suma $\sqrt{x - 4}$ a los dos lados.`),
++        s(r`3x + 4 = 16 + 8\sqrt{x - 4} + x - 4`, r`2x - 8 = 8\sqrt{x - 4}`, 'Square both sides. Get the root that is left alone.', r`$4 \cdot \sqrt{x - 4}$ is there twice, so the middle term has an $8$.`, 'Eleva al cuadrado los dos lados. Deja sola la raíz que queda.', r`$4 \cdot \sqrt{x - 4}$ está dos veces, así que el término del medio tiene un $8$.`),
++        s(r`x - 4 = 4\sqrt{x - 4}`, '(x - 4)^2 = 16(x - 4)', 'Divide by 2. Square both sides again.', r`$4$ squared is $16$, and the root squared is $x - 4$.`, 'Divide entre 2. Eleva al cuadrado otra vez los dos lados.', r`$4$ al cuadrado es $16$, y la raíz al cuadrado es $x - 4$.`),
++        s('(x - 4)(x - 4 - 16) = 0', '(x - 4)(x - 20) = 0', 'Move everything to one side and factor.', r`Both parts share $x - 4$, and $x - 4 - 16$ is $x - 20$.`, 'Pasa todo a un lado y factoriza.', r`Las dos partes comparten $x - 4$, y $x - 4 - 16$ es $x - 20$.`),
 +        t(r`\sqrt{3x + 4} - \sqrt{x - 4} = 4`, [r`\sqrt{16} - \sqrt{0} \overset{?}{=} 4`, r`\sqrt{64} - \sqrt{16} \overset{?}{=} 4`], ['4 = 4', '4 = 4'], r`Check $4$, then $20$, in the first equation.`, 'Here both work. Check every time, because squaring can add one.', r`Comprueba $4$ y luego $20$ en la primera ecuación.`, 'Aquí los dos funcionan. Comprueba siempre: elevar al cuadrado puede añadir uno.'),
 +      ],
 +      proof: 'words',
@@ -573,17 +574,17 @@ index 000000000..e2a1bd4a1
 +    {
 +      id: 'squares-inside-the-roots',
 +      covers: ['h:srh-p-10', 's:srh-p-10'],
-+      problem: r`Solve $\sqrt[3]{x^2 + 25} = 5$ and $\sqrt{x^2 + 15} = x + 5$.`,
-+      es: { problem: r`Resuelve $\sqrt[3]{x^2 + 25} = 5$ y $\sqrt{x^2 + 15} = x + 5$.`, answer: r`$x = 10$ o $x = -10$. Luego $x = -1$.` },
++      problem: r`Solve $\sqrt[3]{x^2 + 25} = 5$ and $\sqrt{x^2 + 80} = x + 10$.`,
++      es: { problem: r`Resuelve $\sqrt[3]{x^2 + 25} = 5$ y $\sqrt{x^2 + 80} = x + 10$.`, answer: r`$x = 10$ o $x = -10$. Luego $x = -1$.` },
 +      start: r`\sqrt[3]{x^2 + 25} = 5`,
 +      steps: [
 +        s('x^2 + 25 = 125', 'x^2 = 100', 'First one: cube both sides. Get the square alone.', r`$5$ cubed is $125$.`, 'La primera: eleva al cubo los dos lados. Deja solo el cuadrado.', r`$5$ al cubo es $125$.`),
 +        s(r`x = \sqrt{100} \text{ or } x = -\sqrt{100}`, r`x = 10 \text{ or } x = -10`, 'Take both square roots.', 'A square comes from a positive and a negative number.', 'Saca las dos raíces cuadradas.', 'Un cuadrado viene de un número positivo y de uno negativo.'),
-+        sf(r`\sqrt{x^2 + 15} = x + 5`, 'x^2 + 15 = x^2 + 10x + 25', '-10 = 10x', r`Second one: square both sides. The $x^2$ parts cancel.`, r`Take $25$ from both sides.`, r`La segunda: eleva al cuadrado los dos lados. Las partes $x^2$ se cancelan.`, r`Quita $25$ de los dos lados.`),
-+        s(r`\frac{-10}{10} = \frac{10x}{10}`, '-1 = x', r`Divide by $10$. Then check in the first equation.`, r`At $-1$ the left side is $\sqrt{16}$, and the right side is $4$.`, r`Divide entre $10$. Luego comprueba en la primera ecuación.`, r`En $-1$ el lado izquierdo es $\sqrt{16}$, y el derecho es $4$.`),
++        sf(r`\sqrt{x^2 + 80} = x + 10`, 'x^2 + 80 = x^2 + 20x + 100', '-20 = 20x', r`Second one: square both sides. The $x^2$ parts cancel.`, r`Take $100$ from both sides.`, r`La segunda: eleva al cuadrado los dos lados. Las partes $x^2$ se cancelan.`, r`Quita $100$ de los dos lados.`),
++        s(r`\frac{-20}{20} = \frac{20x}{20}`, '-1 = x', r`Divide by $20$. Then check in the first equation.`, r`At $-1$ the left side is $\sqrt{81}$, and the right side is $9$.`, r`Divide entre $20$. Luego comprueba en la primera ecuación.`, r`En $-1$ el lado izquierdo es $\sqrt{81}$, y el derecho es $9$.`),
 +      ],
 +      proof: 'words',
-+      because: '100 + 25 = 125, whose cube root is 5; at -1, sqrt(16) = 4 = -1 + 5',
++      because: '100 + 25 = 125, whose cube root is 5; at -1, sqrt(81) = 9 = -1 + 10',
 +      answer: '10 or -10, then -1',
 +      answerSays: r`$x = 10$ or $x = -10$. Then $x = -1$.`,
 +    },
