@@ -45,10 +45,9 @@ There is no patch that turns the pair on yet.
 | Bytes, screens and calendar on, against off | +308 / +1,048 / +1,246. Of that the calendar is 0 / 130 / 139 |
 | The pair's own tests: every reader for the current district, off and on, day by day; the server's short week and the browser's | 8 of 8 |
 | The switch ledger after 01 | clean, box a |
-| The browser walk with the calendar's checks, 1280 by 800 | 60 checks, 0 findings |
-| The walk at 1366 by 768 and at 390 by 844 | PENDING |
-| The rehearsal, with the 15 January example | PENDING |
-| The whole platform suite and the tools' tests, on the last tree | PENDING |
+| The browser walk with the calendar's checks, at 1280 by 800, 1366 by 768 and 390 by 844 | 60 checks at each, 0 findings, nothing cut off sideways |
+| The rehearsal, with the 15 January example | 14 of 14 |
+| The whole platform suite and the tools' tests, on the last tree | still running |
 
 ## What to know before it goes on
 
