@@ -27,7 +27,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | Functions | 287 before and after, every definition the same. Changed files: `functions/gradingFunctions.js`, `functions/lib/lateAnswerClasses.js`, `functions/shared/lessonRulesStore.mjs`, `functions/shared/teachingSettingsStore.mjs` |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `functions,path-admin,hosting`. `path-admin` carries its own copy of `functions/shared/`. No `indexes` and no `rules`: nothing in them changes. About two and a half hours |
-| The owner's yes | `Q898` for this release. **It is asked only once `main`'s checks are green; until the owner has said yes to it, this page does not start.** The owner's yes to the merge was `Q897` |
+| The owner's yes | `Q899` for this release. **It is asked only once `main`'s checks are green; until the owner has said yes to it, this page does not start.** The owner's yes to the merge was `Q897` |
 
 Measured on 28 December on the last-three-switches lane's commit `2e15628c9e26`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. Cut again on 30 December on R8 (`666581f983f9`): every change of the program and of the tests is the audited one, line for line; new is only one records commit under `docs/plans/switch-ledger/`. Audit four: take on that too, nothing owed. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed. The full run again on 31 December on the tree as it is merged (`20e7f785377b`): 25,068 tests, of which six failed because one package was missing on the test machine; with the packages installed new, those two files pass, 30 of 30. Rules 590 of 590, and every emulator and browser run passed.
 
@@ -162,7 +162,7 @@ Expect: only the changed files of the table; `Every function's definition is ide
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
-`yes, release the small set (Q898), with every line as R8 left it`
+`yes, release the small set (Q899), with every line as R8 left it`
 
 ## 4. The release (this changes the live site)
 
