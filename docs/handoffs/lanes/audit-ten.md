@@ -1558,6 +1558,21 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## Watched re-check, patch 5, the student's way out (31 December): TAKE WITH CHANGES
+
+`patch-5-the-students-way-out.patch` (`241ef6b45c10`) at `551e175bf1a3`, on the four taken below. End tree `3f4595905d74` matches. One small thing is owed; patches 1 to 4 can still be taken without it.
+
+**What holds.** "I don't know how to do this" is kept as its own value, with no words and no response beside it. It is never a match or a mismatch. It is refused before Start and for another re-check, and a later typed answer changes nothing. "I did not watch" keeps none of it. No grade is touched. My five faults all turn a test red. 15 emulator tests and 194 near tests pass; the browser journey, ledger and lint exit 0. Switches off, the build is the same but for its date and commit, and no first load grows. Test names removed 0, added 2.
+
+**Owed:**
+
+1. When the question could not be shown, the student gets the same button. Pressing it records that the student does not know how to do a question they never saw, and the teacher's card and the kept result say so. That screen needs a way out that says something true, or one that records nothing. A test should cover it: none reaches that screen now. (Found by reading; not seen in a browser.)
+2. The teacher's card still says "The question is on the student's screen now" above "The student pressed ...", when the question has gone from the screen.
+
+**Raised, not owed:** on a phone the button is far below the answer box, under a large empty space, so a stuck student may not find it. One press cannot be taken back; the teacher can record "I did not watch" and ask again.
+
+**Not run by me:** the full suite, and the rules and isolation suites again (this patch touches neither).
+
 ## Teacher-started watched re-check, new cut (31 December): TAKE, switches off
 
 `slice-patches/watched-recheck/` at `ebc8fb9b3225`, four patches (`0f97d2ee0169`, `9b01af1a1619`, `52b98ebd8e83`, `f20988c92569`) on main `666581f983f9`. Sums and end tree `8d8a05369393` match. Nothing is owed.
@@ -1582,7 +1597,7 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 
 **Not run by me:** the full suite (the lane's: 25,085 of 25,087 pass, 2 skipped, 0 fail).
 
-**For the owner before it is switched on:** a student who cannot answer has no way out of the question; only the teacher's result or the bell takes it away. Turning on the build switch adds 367 bytes to student Home and teacher Home by the lane's count.
+**For the owner before it is switched on:** a student who cannot answer has no way out of the question; only the teacher's result or the bell takes it away. (Patch 5, above, adds one.) Turning on the build switch adds 367 bytes to student Home and teacher Home by the lane's count.
 
 ## Teacher-started watched re-check, first cut (30 December): TAKE WITH CHANGES
 
