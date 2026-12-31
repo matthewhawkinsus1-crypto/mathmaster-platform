@@ -6,12 +6,12 @@
 
 | | Questions |
 | --- | --- |
-| Can have an example now | 200 |
+| Have an example, with 05 | 190 |
 | Wait for a drawing kind: a curve | 31 |
 | Wait for a drawing kind: a number line | 11 |
+| A matrix answer the program cannot read, so no example would show | 12 |
 | Refused by the checker | 4 |
 | Left out by choice | 1 |
-| Wait for the first lane: the checker and the player disagree about a card | 2 |
 
 ## Patches (`slice-patches/moving-examples-algebra-2-functions/`, each NOT APPLIED)
 
@@ -21,8 +21,17 @@
 | 02 | `59eae53c76a3` | `6597e21ae569` | 35 | 42 | **TAKE, switch off** (`d279eb72e`) |
 | 03 | `904c4d15d0d3` | `621b97292c6b` | 59 | 49 | **TAKE, switch off** (`d279eb72e`) |
 | 04 | `9461bc9c4c7a` | `b4795df276dd` | 71 | 68 | **TAKE, switch off** (`d279eb72e`) |
+| 05 | `4c07ef047022` | `c0077e796f91` | 193 in all | 190 in all | Sent |
 
-199 examples, 200 questions. The start is the tree `6dfb800e415c`. Every cut before these is withdrawn.
+Every cut before these is withdrawn. 01 to 04 start from the tree `6dfb800e415c`. **05 goes on top of the four and needs the first lane's 01 to 21** (`75dd434000`, tree `fcb982075cc0`). It makes the examples keep the checker's newer rules. **Do not place the four on the newer checker without it.**
+
+**05, what ran:**
+
+- The checker: 0 faults in all ten files, and with the first lane's 22 and `--times=400` too. Most askings with no safe example: 4 of 400 and 3 of 400, two questions of the DOL2 review; every other question 0. (The limit is 1 in 100.)
+- Ledger 0. With the switch off the built site is the base's, byte for byte (746 files). First load 0 / 0 / 0.
+- Being run: the whole suite and `tests/tools`, and the play of the two files changed last.
+
+**01 to 04, what ran, on their own tree:**
 
 - The checker: 0 faults in all ten files, on the first lane's 01 and on its 01 to 10 (tree `bbfc6333b9b3`). Ledger 0 after each cut.
 - With the switch off the built site is the base's, byte for byte (746 files). First load 0 / 0 / 0.
@@ -35,7 +44,7 @@
 ## For the first lane
 
 - The checker did not compare a problem's numbers with its working. It has my script for that, and one that varies the assignment.
-- A question can borrow the card of an earlier question on its skill. The player then shows only that card, and the checker refuses the plan that names it. Two questions wait for that.
+- A question can borrow the card of an earlier question on its skill. Mended by the first lane; the two questions are in 05.
 - A half-open interval such as `$(-2, 4]$` is drawn wrongly on the board, and no check sees it. Written `\left(-2, 4\right]` it is right.
 - Fractions in lines set one under the other touch each other. I give each its own step.
 - A matrix written after `=` is broken onto two lines by the phone rule in 02. I write `A \colon`.

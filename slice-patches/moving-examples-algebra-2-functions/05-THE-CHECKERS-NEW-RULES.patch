@@ -1,0 +1,903 @@
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json
+index c47fbd67c..3fd2e0505 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json
+@@ -1,3 +1,23 @@
+ [
+-{"key":"9292cdc17cde635c","at":"+1,672 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"1556ba233869c10e","at":"+352,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: ['x + y + z = 28', '12x + 8y + 5z = 202', '-x + y = 4'], doing: `A \\\\colon \\\\; ${m([1, 1, 1], [12, 8, 5], [-1, 1, 0"},
++{"key":"27f829407a366323","at":"+380,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'For $4x - y = 2z + 7$, $3x + 5z = y + 18$ and $x + y + 2z = 8$, someone wrote the rows 4, $-1$, 2 and 3, 1, 5 and 1, 1, 2. "},
++{"key":"360c45bcf8ab3cdf","at":"+686,32","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    {"},
++{"key":"4295183552e9bb93","at":"+236,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '3(x + 14) = 6', doing: 'x + 14 = 2', gives: 'x = -12' }, keeps: 'solutions', ...w('Now the point that was 6 from t"},
++{"key":"5c40ab901fa818a0","at":"+374,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 2, y = -1, z = 14',"},
++{"key":"69afcb76d661f41a","at":"+366,7","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: ['x + 2y + z = 14', '3x - 2y + 2z = 36'], doing: '(x + 3x) + (2y - 2y) + (z + 2z)', gives: '4x + 3z = 50' }, keeps:"},
++{"key":"7040afb8df7b6e5d","at":"+663,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { doing: ['2x + y - z = 9', 'x - 3z - y = 4', 'y + 4z - x = 1'], gives: ['2x + y - z = 9', 'x - y - 3z = 4', '-x + y + 4z ="},
++{"key":"8677e1dd19d9af71","at":"+231,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Describe how $y = |x|$ becomes $y = |3(x + 14)| + 5$. Follow the points with $x = 0$ and $x = 6$.',"},
++{"key":"8f47e6de0432ff96","at":"+362,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Solve $x + 2y + z = 14$, $3x - 2y + 2z = 36$ and $2x + 2y - z = -12$ by elimination.',"},
++{"key":"9292cdc17cde635c","at":"+1,672 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
++{"key":"a276052e3a1002cf","at":"+346,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'A show sold 28 seats for 202 dollars: front seats at 12 dollars, middle at 8, back at 5. It sold 4 more middle than front. "},
++{"key":"c66648e857a83099","at":"+111,15","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    {"},
++{"key":"cd1263b7af96d03b","at":"+659,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Solve $2x + y = z + 9$, $x - 3z = y + 4$ and $y + 4z = x + 1$ with a matrix equation.',"},
++{"key":"cf5c004a3af23caa","at":"+241","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: '3(x + 14) = 0 at -14; 3(x + 14) = 6 at -12, which is 2 from the corner in place of 6; then 5 is added',"},
++{"key":"d0f0a0a7a0dcdb63","at":"+390,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 3, y = 1, z = 2',"},
++{"key":"d24db2f462a9dabd","at":"+336","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { doing: '\\\\left(-\\\\infty, -16\\\\right], \\\\quad \\\\left[7, \\\\infty\\\\right)', gives: '\\\\left(-\\\\infty, -16\\\\right] \\\\cup \\\\lef"},
++{"key":"db4b052176f67fec","at":"+668","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 11, y = -8, z = 5',"},
++{"key":"e16dfd84aa3a7126","at":"+384,5","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '4x - y = 2z + 7', doing: '4x - y - 2z = 7', gives: '4x - y - 2z = 7' }, keeps: 'solutions', ...w('Put equation 1 i"},
++{"key":"edc6febfe93405f8","at":"+356,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 5, y = 9, z = 14',"},
++{"key":"f30ec910becc78a8","at":"+350","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '\\\\text{front } x, \\\\text{ middle } y, \\\\text{ back } z', doing: 'x + y + z = 28', gives: '12x + 8y + 5z = 202' }, "},
++{"key":"f8c8af51c3756443","at":"+319","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { doing: '-13 < x, \\\\quad x < 1', gives: '(-13, 1)' }, keeps: 'words', because: 'both ends are left out, so both get parent"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json
+index 3e44a4a34..521141373 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json
+@@ -1,3 +1,14 @@
+ [
+-{"key":"1f57e7dca3055927","at":"+1,310 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"05b043c1ddcde0d6","at":"+46,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'The point $(4, 3)$ is on the graph of $f$. Follow it to $g(x) = 3f(x) - 7$, and describe the changes.',"},
++{"key":"1f57e7dca3055927","at":"+1,310 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
++{"key":"786f6953f6c6d7db","at":"+273","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { points: [[-3, 6], [0, 5], [3, 6]], on: ['y = \\\\left|\\\\frac{1}{3}x\\\\right| + 5', 'y = \\\\left|\\\\frac{1}{3}x\\\\right| + 5', "},
++{"key":"78adf01cb91731fb","at":"+55,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: '3 times 3 is 9, and 9 - 7 = 2; the x stays 4',"},
++{"key":"7dd078fac222cc9f","at":"+151,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '2(x + 5) = 6', doing: '\\\\frac{2(x + 5)}{2} = \\\\frac{6}{2}', gives: 'x + 5 = 3' }, keeps: 'solutions', ...w('Which "},
++{"key":"80511c5dc45d132f","at":"+232,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Slide the graph of $y = \\\\left|x\\\\right|$ to make $y = \\\\left|x - 6\\\\right| + 5$. Where do $(-6, 6)$ and $(3, 3)$ go, and w"},
++{"key":"8e8cf24a77f6f645","at":"+135","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { bounds: { xMin: -14, xMax: 14, yMin: -14, yMax: 14 }, points: [[-2, 6], [3, -7]], on: [at(-2, 6), at(3, -7)], arrows: [["},
++{"key":"96f9d4c761ef34d6","at":"+242,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'the inside is 0 at x = 6 and the height there is 5; the other two go to (0, 11) and (9, 8)',"},
++{"key":"d6d4cd3ac2838e82","at":"+147,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'The point $(6, 1)$ is on the graph of $f$. Follow it to $g(x) = -3f(2(x + 5)) - 7$, and describe every change.',"},
++{"key":"d8ed54dc230d2a4d","at":"+237,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '\\\\left|x - 6\\\\right| + 5', doing: '\\\\left|6 - 6\\\\right| + 5', gives: '5' }, keeps: 'value', with: { x: 6 }, ...w('"},
++{"key":"e53962bbbf1f63ed","at":"+157,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: '2(x + 5) = 6 gives x + 5 = 3, so x = -2; -3 times 1 minus 7 is -10',"},
++{"key":"febe2eaedf27ff89","at":"+50,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '3f(4) - 7', doing: '3(3) - 7', gives: '9 - 7' }, keeps: 'words', because: 'f(4) is 3, so 3 f(4) is 9', ...w('Multi"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
+index d842be3db..c68e86ec7 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"2c3b6c4d41d98ce5","at":"+1,61 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"2c3b6c4d41d98ce5","at":"+1,61 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
++{"key":"35793b9f68518083","at":"+19","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { points: [[3, -1]], on: ['y = -2x + 5'], arrows: [[[3, -1], [-2, 9]]] }, ...w('Join the two ends. Read the heights from l"},
++{"key":"396665bb255c0965","at":"+51","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '(-7, 9), \\\\; (2, 9), \\\\; (8, -1)', doing: '-7 \\\\to 9, \\\\quad 2 \\\\to 9', gives: '8 \\\\to -1' }, keeps: 'words', beca"},
++{"key":"66bcf6512a30630b","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '(8, -4), \\\\; (3, 6), \\\\; (8, 7)', doing: '8 \\\\to -4, \\\\quad 3 \\\\to 6, \\\\quad 8 \\\\to 7', gives: '\\\\{3, 8\\\\}' }, kee"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json
+index 240158efa..f4468ce32 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"78f019c9985e1029","at":"+1,126 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"78f019c9985e1029","at":"+1,126 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
++{"key":"bb3781277fdc77a7","at":"+16","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '(9, 6), \\\\; (-4, 8), \\\\; (7, 6)', doing: '9 \\\\to 6, \\\\quad -4 \\\\to 8', gives: '7 \\\\to 6' }, keeps: 'words', becaus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json
+index 5fe79aeb0..fdeb51fce 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"67918a9631345f7f","at":"+1,225 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"0e5ace94f861bc67","at":"+101,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: 'x + 8 = 9', doing: 'x + 8 - 8 = 9 - 8', gives: 'x = 1' }, keeps: 'solutions', ...w('Find the new x. The inside mus"},
++{"key":"1acf234abd957079","at":"+129,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'The point $(3, -4)$ is on the graph of $f$. Follow it to $g(x) = f(x + 9) + 6$, and describe the move.',"},
++{"key":"67918a9631345f7f","at":"+1,225 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
++{"key":"7483184a0c25222a","at":"+134,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '-4 + 6', doing: '6 - 4', gives: '2' }, keeps: 'value', ...w('Outside f, 6 is added to the height.', 'Outside, the "},
++{"key":"75ad89bb98063d4a","at":"+138,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'x + 9 = 3 gives x = -6, which is 9 to the left; -4 + 6 = 2, which is 6 up',"},
++{"key":"768a146cb35d09c2","at":"+151","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { bounds: { xMin: -14, xMax: 14, yMin: -14, yMax: 14 }, points: [[-4, 3], [3, -5], [-12, 3], [9, -5]], on: [at(-4, 3), at("},
++{"key":"84fc1aaf0d845368","at":"+106,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'x + 8 = 9 gives x = 1; -2 times 3 plus 1 is -5',"},
++{"key":"9383c5f3698dd617","at":"+97,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'The point $(9, 3)$ is on $y = \\\\sqrt{x}$. Where does it land on $y = -2\\\\sqrt{x + 8} + 1$?',"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
+index 11a908576..0cb59170f 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
+@@ -1,3 +1,19 @@
+ [
+-{"key":"caec5dda2925ba25","at":"+1,308 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"1284035521cbc122","at":"+141,0","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    {"},
++{"key":"418408082dd517a1","at":"+55,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'inside numbers 3 and 3 match, giving 5 by 7; in the other order they are 7 and 5',"},
++{"key":"4c8506af13a02671","at":"+127","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      covers: ['h:l3m-pr-1', 'h:l3m-pr-12-ccmr'],"},
++{"key":"504586aa1e0198d4","at":"+74","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answerSays: `$${m([4, 1, -3], [2, -5, 0], [-1, 1, 6])} \\\\cdot ${xyz} = ${m([7], [13], [9])}$`,"},
++{"key":"56d99b875ea8470f","at":"+149","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '\\\\text{small } x, \\\\text{ medium } y, \\\\text{ large } z', doing: 'x + y + z = 60', gives: '3x + 5y + 9z = 280' }, "},
++{"key":"60cb4c68c9edd081","at":"+50,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '(5 \\\\times 3) \\\\cdot (3 \\\\times 7)', doing: '(5 \\\\times \\\\boxed{3}) \\\\cdot (\\\\boxed{3} \\\\times 7)', gives: '3 = 3'"},
++{"key":"61d3074125e234fa","at":"+151,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: ['x + y + z = 60', '3x + 5y + 9z = 280', 'x - 3z = 0'], doing: `A \\\\colon \\\\; ${m([1, 1, 1], [3, 5, 9], [1, 0, -3])"},
++{"key":"6a876583b86323f5","at":"+155,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x = 30, y = 20, z = 10',"},
++{"key":"6e77b51327d8501a","at":"+42,0","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    {"},
++{"key":"742250f3b9bdd568","at":"+72","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      because: 'A holds 4, 1, -3; 2, -5, 0; -1, 1, 6, and B holds 7, 13, 9',"},
++{"key":"7f2f55cc7abb6333","at":"+26,0","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    {"},
++{"key":"8274ca4af66766d7","at":"+124,0","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    {"},
++{"key":"87bb235b3ba5eb7a","at":"+46,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Is a $5 \\\\times 3$ matrix times a $3 \\\\times 7$ matrix defined? What about the other order?',"},
++{"key":"c5d429ac3c8c819f","at":"+66,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { doing: ['4x + 1y - 3z = 7', '2x - 5y + 0z = 13', '-1x + 1y + 6z = 9'], gives: ['4x + 1y - 3z = 7', '2x - 5y + 0z = 13', '"},
++{"key":"caec5dda2925ba25","at":"+1,308 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
++{"key":"d314b9441e287cfd","at":"+62,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'Write $4x + y - 3z = 7$, $2x - 5y = 13$ and $-x + y + 6z = 9$ as one matrix equation $A \\\\cdot X = B$.',"},
++{"key":"df41bb534363bf06","at":"+145,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'A market sold 60 plants for 280 dollars: small for 3 dollars, medium for 5 and large for 9. It sold 3 small ones for each l"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json
+index 044cc736b..10ce17390 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js.json
+@@ -1,3 +1,12 @@
+ [
+-{"key":"de61ea115cd562d0","at":"+1,870 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"101f2383d8c351bc","at":"+21","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        byEye('(1, 2), \\\\; (3, 2), \\\\; (3, 5)', '1 \\\\to 2, \\\\quad 3 \\\\to 2, \\\\quad 3 \\\\to 5', '\\\\{1, 3\\\\}', 'the arrows start at 1, 3 and 3"},
++{"key":"1c2502b7b1123dc5","at":"+457","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      id: 'last-number-tells', card: 'ex-u7-factor-theorem', covers: ['h:tgp-u7-7'],"},
++{"key":"454d53945362d51b","at":"+841","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      answer: 'x^{2} + 21x + 58',"},
++{"key":"54427b4baef9bf04","at":"+239","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        byEye(null, '\\\\left(-\\\\infty, -4\\\\right], \\\\quad \\\\left[-2, \\\\infty\\\\right)', '\\\\left(-\\\\infty, -4\\\\right] \\\\cup \\\\left[-2, \\\\infty"},
++{"key":"6fedb846721af359","at":"+227","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        byEye(null, '-1 \\\\le x, \\\\quad x \\\\le 5', '[-1, 5]', 'both ends are included, so both get brackets', w('Graph it: closed circles at"},
++{"key":"9ec8e59704b4a762","at":"+834,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      problem: 'For $x \\\\ne 13$, simplify $\\\\frac{(x - 13)(x^{2} + 21x + 58)}{x - 13}$.',"},
++{"key":"b61c1edf582b26bd","at":"+838,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        line(null, '\\\\frac{x - 13}{x - 13} \\\\cdot (x^{2} + 21x + 58)', '1 \\\\cdot (x^{2} + 21x + 58)', 'value', w('Look for a whole factor t"},
++{"key":"c3bab63f6bef77bb","at":"+389","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      id: 'divide-with-nothing-left', card: 'ex-u7-long', covers: ['h:tgp-u7-1'],"},
++{"key":"de61ea115cd562d0","at":"+1,870 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
++{"key":"e4ff45f33a985787","at":"+37","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { plane: { points: [[2, 3]], on: ['y = x + 1'], arrows: [[[2, 3], [-3, -2]]] }, ...w('Draw it. The closed end has a dot. The open e"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js
+index b4987d103..06f85e636 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js
+@@ -108,6 +108,21 @@ export default {
+       answer: 'x = 97 \\text{ or } x = 63',
+       answerSays: '$x = 97$ or $x = 63$',
+     },
++    {
++      id: 'get-the-bars-alone-once-more',
++      covers: ['h:dol2r-wu-3'],
++      problem: 'Solve $|x - 57| + 20 = 28$.',
++      es: { problem: 'Resuelve $|x - 57| + 20 = 28$.', answer: '$x = 65$ o $x = 49$' },
++      start: `${abs('x - 57')} + 20 = 28`,
++      steps: [
++        { line: { doing: `${abs('x - 57')} + 20 - 20 = 28 - 20`, gives: `${abs('x - 57')} = 8` }, keeps: 'solutions', ...w('Subtract 20 from both sides.', 'Get the bars alone before you split.', 'Resta 20 de los dos lados.', 'Deja solas las barras antes de separar.') },
++        { line: { doing: 'x - 57 = 8 \\text{ or } x - 57 = -8', gives: 'x - 57 = 8 \\text{ or } x - 57 = -8' }, keeps: 'solutions', ...w('Split into two equations.', 'Two numbers are 8 away from zero: 8 and $-8$.', 'Separa en dos ecuaciones.', 'Dos números están a 8 del cero: 8 y $-8$.') },
++        { line: { doing: 'x = 8 + 57 \\text{ or } x = -8 + 57', gives: 'x = 65 \\text{ or } x = 49' }, keeps: 'solutions', ...w('Add 57 in each one.', 'Each equation gives one answer.', 'Suma 57 en cada una.', 'Cada ecuación da una respuesta.') },
++        checkBoth('65', '49'),
++      ],
++      answer: 'x = 65 \\text{ or } x = 49',
++      answerSays: '$x = 65$ or $x = 49$',
++    },
+     {
+       id: 'get-the-bars-alone-below-zero',
+       covers: ['h:dol2r-wu-3'],
+@@ -213,17 +228,17 @@ export default {
+     {
+       id: 'a-factor-and-a-shift-inside',
+       covers: ['h:dol2r-cw-4'],
+-      problem: 'Describe how $y = |x|$ becomes $y = |3(x + 14)| + 5$. Follow the points with $x = 0$ and $x = 6$.',
+-      es: { problem: 'Describe cómo $y = |x|$ se convierte en $y = |3(x + 14)| + 5$. Sigue los puntos con $x = 0$ y $x = 6$.', answer: 'Un tercio de ancha, 14 a la izquierda y 5 hacia arriba. O bien: 3 veces la altura, 14 a la izquierda y 5 hacia arriba.' },
+-      start: '3(x + 14) = 6',
++      problem: 'Describe how $y = |x|$ becomes $y = |3(x + 14)| + 5$. Follow the points with $x = 0$ and $x = 9$.',
++      es: { problem: 'Describe cómo $y = |x|$ se convierte en $y = |3(x + 14)| + 5$. Sigue los puntos con $x = 0$ y $x = 9$.', answer: 'Un tercio de ancha, 14 a la izquierda y 5 hacia arriba. O bien: 3 veces la altura, 14 a la izquierda y 5 hacia arriba.' },
++      start: '3(x + 14) = 9',
+       steps: [
+         { line: { from: '3(x + 14) = 0', doing: 'x + 14 = 0', gives: 'x = -14' }, keeps: 'solutions', ...w('The corner first: which x makes the inside 0?', 'The corner moved 14 to the left.', 'Primero la esquina: ¿qué x hace 0 lo de adentro?', 'La esquina se movió 14 a la izquierda.') },
+-        { line: { from: '3(x + 14) = 6', doing: 'x + 14 = 2', gives: 'x = -12' }, keeps: 'solutions', ...w('Now the point that was 6 from the corner.', 'It is only 2 from the corner now: a third as wide.', 'Ahora el punto que estaba a 6 de la esquina.', 'Ahora está solo a 2 de la esquina: un tercio de ancha.') },
+-        { line: { from: '6 + 5', doing: '5 + 6', gives: '11' }, keeps: 'value', ...w('Last, the number outside is added to each height.', 'So the whole V moves 5 up.', 'Al final, el número de afuera se suma a cada altura.', 'Así que toda la V sube 5.') },
++        { line: { from: '3(x + 14) = 9', doing: 'x + 14 = 3', gives: 'x = -11' }, keeps: 'solutions', ...w('Now the point that was 9 from the corner.', 'It is only 3 from the corner now: a third as wide.', 'Ahora el punto que estaba a 9 de la esquina.', 'Ahora está solo a 3 de la esquina: un tercio de ancha.') },
++        { line: { from: '9 + 5', doing: '5 + 9', gives: '14' }, keeps: 'value', ...w('Last, the number outside is added to each height.', 'So the whole V moves 5 up.', 'Al final, el número de afuera se suma a cada altura.', 'Así que toda la V sube 5.') },
+         { line: { from: `${abs('3(x + 14)')} + 5`, doing: `${abs('3')} \\cdot ${abs('x + 14')} + 5`, gives: `3${abs('x + 14')} + 5` }, keeps: 'value', ...w('A second way to say it: take the 3 out of the bars.', 'A third as wide and 3 times as tall draw the same V.', 'Otra manera de decirlo: saca el 3 de las barras.', 'Un tercio de ancha y 3 veces la altura dibujan la misma V.') },
+       ],
+       proof: 'words',
+-      because: '3(x + 14) = 0 at -14; 3(x + 14) = 6 at -12, which is 2 from the corner in place of 6; then 5 is added',
++      because: '3(x + 14) = 0 at -14; 3(x + 14) = 9 at -11, which is 3 from the corner in place of 9; then 5 is added',
+       answer: 'a third as wide, left 14, up 5',
+       answerSays: 'A third as wide, 14 left, 5 up. Or: 3 times as tall, 14 left, 5 up.',
+     },
+@@ -301,7 +316,7 @@ export default {
+         { line: { doing: `\\frac{-5${abs('x + 6')}}{-5} < \\frac{-35}{-5}`, gives: `${abs('x + 6')} < 7` }, keeps: 'solutions', ...w('Divide both sides by $-5$. Turn the sign around.', 'Dividing by a negative number reverses the order.', 'Divide los dos lados entre $-5$. Da la vuelta al signo.', 'Dividir entre un número negativo invierte el orden.') },
+         { line: { doing: '-7 < x + 6 < 7', gives: '-7 < x + 6 < 7' }, keeps: 'solutions', ...w('Less than 7 away from zero: between $-7$ and 7.', 'The inside must be in one stretch around 0.', 'A menos de 7 del cero: entre $-7$ y 7.', 'Lo de adentro debe estar en un solo tramo alrededor de 0.') },
+         { line: { doing: '-7 - 6 < x < 7 - 6', gives: '-13 < x < 1' }, keeps: 'solutions', ...w('Subtract 6 from all three parts.', 'What you do to the middle, do to both ends.', 'Resta 6 de las tres partes.', 'Lo que haces en medio, hazlo en los dos extremos.') },
+-        { line: { doing: '-13 < x, \\quad x < 1', gives: '(-13, 1)' }, keeps: 'words', because: 'both ends are left out, so both get parentheses', ...w('Write the interval. On a graph, shade between the two ends.', '$<$ leaves an end out: open circle, parenthesis.', 'Escribe el intervalo. En una gráfica, sombrea entre los extremos.', '$<$ deja fuera el extremo: círculo abierto, paréntesis.') },
++        { line: { doing: '-13 < x, \\quad x < 1', gives: '(-13, 1)' }, keeps: 'words', because: 'both ends are left out, so both get parentheses', ...w('Write the interval, from the lower end to the upper end.', '$<$ leaves an end out: open circle, parenthesis.', 'Escribe el intervalo, del extremo menor al mayor.', '$<$ deja fuera el extremo: círculo abierto, paréntesis.') },
+       ],
+       proof: 'words',
+       because: 'the lines before are checked by the program; -13 < x < 1 is the interval from -13 to 1, both left out',
+@@ -318,7 +333,7 @@ export default {
+         { line: { doing: `${abs('2x + 9')} \\ge 21 + 2`, gives: `${abs('2x + 9')} \\ge 23` }, keeps: 'solutions', ...w('Add 2 to both sides.', 'Get the bars alone first.', 'Suma 2 a los dos lados.', 'Primero deja solas las barras.') },
+         { line: { doing: '2x + 9 \\le -23 \\text{ or } 2x + 9 \\ge 23', gives: '2x + 9 \\le -23 \\text{ or } 2x + 9 \\ge 23' }, keeps: 'solutions', ...w('23 or more away from zero: far down or far up.', 'No number is in both parts, so join them with “or”.', 'A 23 o más del cero: muy abajo o muy arriba.', 'Ningún número está en las dos partes, así que únelas con “o”.') },
+         { line: { doing: '2x \\le -32 \\text{ or } 2x \\ge 14', gives: 'x \\le -16 \\text{ or } x \\ge 7' }, keeps: 'solutions', ...w('Subtract 9 in each. Then divide by 2.', '2 is positive, so the signs stay as they are.', 'Resta 9 en cada una. Luego divide entre 2.', '2 es positivo, así que los signos se quedan igual.') },
+-        { line: { doing: '\\left(-\\infty, -16\\right], \\quad \\left[7, \\infty\\right)', gives: '\\left(-\\infty, -16\\right] \\cup \\left[7, \\infty\\right)' }, keeps: 'words', because: 'x at most -16 is one ray, x at least 7 is the other, and both ends are included', ...w('Write each part as an interval. Join them with $\\cup$.', '$\\ge$ keeps the end: closed circle, bracket. Shade outward.', 'Escribe cada parte como intervalo. Únelas con $\\cup$.', '$\\ge$ incluye el extremo: círculo cerrado, corchete. Sombrea hacia afuera.') },
++        { line: { doing: '\\left(-\\infty, -16\\right], \\quad \\left[7, \\infty\\right)', gives: '\\left(-\\infty, -16\\right] \\cup \\left[7, \\infty\\right)' }, keeps: 'words', because: 'x at most -16 is one ray, x at least 7 is the other, and both ends are included', ...w('Write each part as an interval. Join them with $\\cup$.', '$\\ge$ keeps the end: closed circle, bracket. The parts go outward.', 'Escribe cada parte como intervalo. Únelas con $\\cup$.', '$\\ge$ incluye el extremo: círculo cerrado, corchete. Las partes van hacia afuera.') },
+       ],
+       proof: 'words',
+       because: 'the lines before are checked by the program; the two rays are x at most -16 and x at least 7, ends included',
+@@ -328,52 +343,52 @@ export default {
+     {
+       id: 'seats-money-and-a-comparison',
+       covers: ['h:dol2r-cw-9', 'h:dol2r-pr-14'],
+-      problem: 'A show sold 28 seats for 202 dollars: front seats at 12 dollars, middle at 8, back at 5. It sold 4 more middle than front. How many of each?',
+-      es: { problem: 'Un espectáculo vendió 28 asientos por 202 dólares: delanteros a 12 dólares, medios a 8 y traseros a 5. Vendió 4 medios más que delanteros. ¿Cuántos de cada uno?', answer: '5 delanteros, 9 medios y 14 traseros' },
+-      start: ['x + y + z = 28', '12x + 8y + 5z = 202', 'y = x + 4'],
++      problem: 'A show sold 121 seats for 392 dollars: front seats at 7 dollars, middle at 4, back at 3. It sold 4 more middle than front. How many of each?',
++      es: { problem: 'Un espectáculo vendió 121 asientos por 392 dólares: delanteros a 7 dólares, medios a 4 y traseros a 3. Vendió 4 medios más que delanteros. ¿Cuántos de cada uno?', answer: '5 delanteros, 9 medios y 107 traseros' },
++      start: ['x + y + z = 121', '7x + 4y + 3z = 392', 'y = x + 4'],
+       steps: [
+-        { line: { from: '\\text{front } x, \\text{ middle } y, \\text{ back } z', doing: 'x + y + z = 28', gives: '12x + 8y + 5z = 202' }, keeps: 'words', because: 'the counts add to 28 seats, and price times count adds to 202 dollars', ...w('Name the letters. One equation for seats, one for money.', 'Seats add to 28. Price times seats adds to 202.', 'Nombra las letras. Una ecuación de asientos y una de dinero.', 'Los asientos suman 28. Precio por asientos suma 202.') },
++        { line: { from: '\\text{front } x, \\text{ middle } y, \\text{ back } z', doing: 'x + y + z = 121', gives: '7x + 4y + 3z = 392' }, keeps: 'words', because: 'the counts add to 121 seats, and price times count adds to 392 dollars', ...w('Name the letters. One equation for seats, one for money.', 'Seats add to 121. Price times seats adds to 392.', 'Nombra las letras. Una ecuación de asientos y una de dinero.', 'Los asientos suman 121. Precio por asientos suma 392.') },
+         { line: { from: 'y = x + 4', doing: '-x + y = x + 4 - x', gives: '-x + y = 4' }, keeps: 'solutions', ...w('Write the comparison. Then move x to the left.', 'More middle seats: add 4 to the front seats to match them.', 'Escribe la comparación. Luego pasa x a la izquierda.', 'Hay más medios: suma 4 a los delanteros para igualarlos.') },
+-        { line: { from: ['x + y + z = 28', '12x + 8y + 5z = 202', '-x + y = 4'], doing: `A \\colon \\; ${m([1, 1, 1], [12, 8, 5], [-1, 1, 0])}`, gives: `B \\colon \\; ${m([28], [202], [4])}` }, keeps: 'words', because: 'the coefficients are 1, 1, 1; 12, 8, 5; -1, 1, 0, and the right sides are 28, 202, 4', ...w('Fill A and B, one row for each fact.', 'The third fact has no z, so write 0.', 'Llena A y B, una fila por cada dato.', 'El tercer dato no tiene z, así que escribe 0.') },
+-        { line: { from: 'X = A^{-1} \\cdot B', doing: m([5], [9], [14]), gives: ['x = 5', 'y = 9', 'z = 14'] }, keeps: 'words', because: 'x = 5, y = 9, z = 14 makes all three equations true, as the check shows', ...w('Ask the calculator for $A^{-1} \\cdot B$.', 'Read it from the top: front, middle, back.', 'Pide $A^{-1} \\cdot B$ a la calculadora.', 'Léelo desde arriba: delanteros, medios, traseros.') },
+-        { check: { put: { x: '5', y: '9', z: '14' } }, ...w('Check all three facts.', 'Seats, money and the comparison must all fit.', 'Comprueba los tres datos.', 'Deben cuadrar los asientos, el dinero y la comparación.') },
++        { line: { from: ['x + y + z = 121', '7x + 4y + 3z = 392', '-x + y = 4'], doing: `A \\colon \\; ${m([1, 1, 1], [7, 4, 3], [-1, 1, 0])}`, gives: `B \\colon \\; ${m([121], [392], [4])}` }, keeps: 'words', because: 'the coefficients are 1, 1, 1; 7, 4, 3; -1, 1, 0, and the right sides are 121, 392, 4', ...w('Fill A and B, one row for each fact.', 'The third fact has no z, so write 0.', 'Llena A y B, una fila por cada dato.', 'El tercer dato no tiene z, así que escribe 0.') },
++        { line: { from: 'X = A^{-1} \\cdot B', doing: m([5], [9], [107]), gives: ['x = 5', 'y = 9', 'z = 107'] }, keeps: 'words', because: 'x = 5, y = 9, z = 107 makes all three equations true, as the check shows', ...w('Ask the calculator for $A^{-1} \\cdot B$.', 'Read it from the top: front, middle, back.', 'Pide $A^{-1} \\cdot B$ a la calculadora.', 'Léelo desde arriba: delanteros, medios, traseros.') },
++        { check: { put: { x: '5', y: '9', z: '107' } }, ...w('Check all three facts.', 'Seats, money and the comparison must all fit.', 'Comprueba los tres datos.', 'Deben cuadrar los asientos, el dinero y la comparación.') },
+       ],
+-      answer: 'x = 5, y = 9, z = 14',
+-      answerSays: '5 front, 9 middle and 14 back',
++      answer: 'x = 5, y = 9, z = 107',
++      answerSays: '5 front, 9 middle and 107 back',
+     },
+     {
+       id: 'eliminate-the-same-letter-twice',
+       covers: ['h:dol2r-cw-10', 'h:dol2r-pr-16'],
+-      problem: 'Solve $x + 2y + z = 14$, $3x - 2y + 2z = 36$ and $2x + 2y - z = -12$ by elimination.',
+-      es: { problem: 'Resuelve $x + 2y + z = 14$, $3x - 2y + 2z = 36$ y $2x + 2y - z = -12$ por eliminación.', answer: '$(2, -1, 14)$' },
+-      start: ['x + 2y + z = 14', '3x - 2y + 2z = 36', '2x + 2y - z = -12'],
++      problem: 'Solve $x + 2y + z = 26$, $5x - 2y + 6z = 79$ and $3x + 2y - 5z = -14$ by elimination.',
++      es: { problem: 'Resuelve $x + 2y + z = 26$, $5x - 2y + 6z = 79$ y $3x + 2y - 5z = -14$ por eliminación.', answer: '$(7, 5, 9)$' },
++      start: ['x + 2y + z = 26', '5x - 2y + 6z = 79', '3x + 2y - 5z = -14'],
+       steps: [
+-        { line: { from: ['x + 2y + z = 14', '3x - 2y + 2z = 36'], doing: '(x + 3x) + (2y - 2y) + (z + 2z)', gives: '4x + 3z = 50' }, keeps: 'words', because: 'adding equations 1 and 2: x + 3x = 4x, 2y - 2y = 0, z + 2z = 3z, and 14 + 36 = 50', ...w('Choose a letter: y. Add equations 1 and 2.', '2y and $-2y$ add to 0, so y is gone.', 'Elige una letra: $y$. Suma las ecuaciones 1 y 2.', '2y y $-2y$ suman 0, así que $y$ se va.') },
+-        { line: { from: ['3x - 2y + 2z = 36', '2x + 2y - z = -12'], doing: '(3x + 2x) + (-2y + 2y) + (2z - z)', gives: '5x + z = 24' }, keeps: 'words', because: 'adding equations 2 and 3: 3x + 2x = 5x, -2y + 2y = 0, 2z - z = z, and 36 - 12 = 24', ...w('Remove y again, from a different pair: 2 and 3.', 'It must be the same letter, or the two new equations will not match.', 'Quita $y$ otra vez, de otra pareja: 2 y 3.', 'Debe ser la misma letra, o las dos ecuaciones nuevas no encajan.') },
+-        { line: { from: '4x + 3z = 50', doing: '4x + 3(24 - 5x) = 50', gives: '-11x + 72 = 50' }, keeps: 'words', because: 'from 5x + z = 24, z = 24 - 5x; then 4x + 72 - 15x = -11x + 72', ...w('Two equations, two letters. Put $24 - 5x$ in for z.', 'The second one says z is $24 - 5x$.', 'Dos ecuaciones, dos letras. Pon $24 - 5x$ en lugar de z.', 'La segunda dice que z es $24 - 5x$.') },
+-        { line: { doing: '-11x = -22', gives: 'x = 2' }, keeps: 'solutions', ...w('Solve for x.', 'Subtract 72, then divide by $-11$.', 'Halla x.', 'Resta 72 y luego divide entre $-11$.') },
+-        { line: { from: 'z = 24 - 5(2)', doing: 'z = 24 - 10', gives: 'z = 14' }, keeps: 'solutions', ...w('Go back for z.', 'Use $z = 24 - 5x$ with the x you found.', 'Vuelve por z.', 'Usa $z = 24 - 5x$ con la x que hallaste.') },
+-        { line: { from: '2 + 2y + 14 = 14', doing: '2y = 14 - 16', gives: 'y = -1' }, keeps: 'solutions', ...w('Put both values in equation 1.', 'Only $y$ is left.', 'Pon los dos valores en la ecuación 1.', 'Solo queda $y$.') },
+-        { check: { put: { x: '2', y: '-1', z: '14' } }, ...w('Check in all three equations.', 'All three must be true.', 'Comprueba en las tres ecuaciones.', 'Las tres deben ser verdaderas.') },
++        { line: { from: ['x + 2y + z = 26', '5x - 2y + 6z = 79'], doing: '(x + 5x) + (2y - 2y) + (z + 6z)', gives: '6x + 7z = 105' }, keeps: 'words', because: 'adding equations 1 and 2: x + 5x = 6x, 2y - 2y = 0, z + 6z = 7z, and 26 + 79 = 105', ...w('Choose a letter: y. Add the first two equations.', 'The parts with $y$ are opposites. They cancel, so it is gone.', 'Elige una letra: $y$. Suma las dos primeras ecuaciones.', 'Las partes con $y$ son opuestas. Se cancelan, así que se va.') },
++        { line: { from: ['5x - 2y + 6z = 79', '3x + 2y - 5z = -14'], doing: '(5x + 3x) + (-2y + 2y) + (6z - 5z)', gives: '8x + z = 65' }, keeps: 'words', because: 'adding equations 2 and 3: 5x + 3x = 8x, -2y + 2y = 0, 6z - 5z = z, and 79 - 14 = 65', ...w('Remove y again, from the last two equations.', 'It must be the same letter, or the two new equations will not match.', 'Quita $y$ otra vez, de las dos últimas ecuaciones.', 'Debe ser la misma letra, o las dos ecuaciones nuevas no encajan.') },
++        { line: { from: '6x + 7z = 105', doing: '6x + 7(65 - 8x) = 105', gives: '-50x + 455 = 105' }, keeps: 'words', because: 'from 8x + z = 65, z = 65 - 8x; then 6x + 455 - 56x = -50x + 455', ...w('Two equations, two letters. Put $65 - 8x$ in for z.', 'The second one says z is $65 - 8x$.', 'Dos ecuaciones, dos letras. Pon $65 - 8x$ en lugar de z.', 'La segunda dice que z es $65 - 8x$.') },
++        { line: { doing: '-50x = -350', gives: 'x = 7' }, keeps: 'solutions', ...w('Solve for x.', 'Subtract 455, then divide by $-50$.', 'Halla x.', 'Resta 455 y luego divide entre $-50$.') },
++        { line: { from: 'z = 65 - 8(7)', doing: 'z = 65 - 56', gives: 'z = 9' }, keeps: 'solutions', ...w('Go back for z.', 'Use $z = 65 - 8x$ with the x you found.', 'Vuelve por z.', 'Usa $z = 65 - 8x$ con la x que hallaste.') },
++        { line: { from: '7 + 2y + 9 = 26', doing: '2y = 26 - 16', gives: 'y = 5' }, keeps: 'solutions', ...w('Put both values in the first equation.', 'Only $y$ is left.', 'Pon los dos valores en la primera ecuación.', 'Solo queda $y$.') },
++        { check: { put: { x: '7', y: '5', z: '9' } }, ...w('Check in all three equations.', 'All three must be true.', 'Comprueba en las tres ecuaciones.', 'Las tres deben ser verdaderas.') },
+       ],
+-      answer: 'x = 2, y = -1, z = 14',
+-      answerSays: '$(2, -1, 14)$',
++      answer: 'x = 7, y = 5, z = 9',
++      answerSays: '$(7, 5, 9)$',
+     },
+     {
+       id: 'find-the-row-that-is-wrong',
+       covers: ['h:dol2r-cw-11'],
+-      problem: 'For $4x - y = 2z + 7$, $3x + 5z = y + 18$ and $x + y + 2z = 8$, someone wrote the rows 4, $-1$, 2 and 3, 1, 5 and 1, 1, 2. Fix them. Then solve.',
+-      es: { problem: 'Para $4x - y = 2z + 7$, $3x + 5z = y + 18$ y $x + y + 2z = 8$, alguien escribió las filas 4, $-1$, 2 y 3, 1, 5 y 1, 1, 2. Corrígelas. Luego resuelve.', answer: 'Las filas son 4, $-1$, $-2$ y 3, $-1$, 5 y 1, 1, 2. La solución es $(3, 1, 2)$.' },
+-      start: ['4x - y = 2z + 7', '3x + 5z = y + 18', 'x + y + 2z = 8'],
++      problem: 'For $4x - 5y = 6z + 5$, $7x + 8z = 4y + 51$ and $x + y + 9z = 23$, someone wrote the rows 4, $-5$, 6 and 7, 4, 8 and 1, 1, 9. Fix them. Then solve.',
++      es: { problem: 'Para $4x - 5y = 6z + 5$, $7x + 8z = 4y + 51$ y $x + y + 9z = 23$, alguien escribió las filas 4, $-5$, 6 y 7, 4, 8 y 1, 1, 9. Corrígelas. Luego resuelve.', answer: 'Las filas son 4, $-5$, $-6$ y 7, $-4$, 8 y 1, 1, 9. La solución es $(9, 5, 1)$.' },
++      start: ['4x - 5y = 6z + 5', '7x + 8z = 4y + 51', 'x + y + 9z = 23'],
+       steps: [
+-        { line: { from: '4x - y = 2z + 7', doing: '4x - y - 2z = 7', gives: '4x - y - 2z = 7' }, keeps: 'solutions', ...w('Put equation 1 in order: move 2z to the left.', 'It changes sign when it crosses. The row should end in $-2$, not 2.', 'Ordena la ecuación 1: pasa 2z a la izquierda.', 'Cambia de signo al cruzar. La fila debe terminar en $-2$, no en 2.') },
+-        { line: { from: '3x + 5z = y + 18', doing: '3x + 5z - y = 18', gives: '3x - y + 5z = 18' }, keeps: 'solutions', ...w('Put equation 2 in order: move y, then line up x, y, z.', 'The y crossed too, so its number is $-1$, not 1.', 'Ordena la ecuación 2: pasa $y$ y alinea x, $y$, z.', 'La $y$ también cruzó, así que su número es $-1$, no 1.') },
+-        { line: { from: ['4x - y - 2z = 7', '3x - y + 5z = 18', 'x + y + 2z = 8'], doing: `A \\colon \\; ${m([4, -1, -2], [3, -1, 5], [1, 1, 2])}`, gives: `B \\colon \\; ${m([7], [18], [8])}` }, keeps: 'words', because: 'in order the coefficients are 4, -1, -2; 3, -1, 5; 1, 1, 2, and the right sides are 7, 18, 8', ...w('Write the mended A and B.', 'The third equation was already in order.', 'Escribe A y B corregidas.', 'La tercera ecuación ya estaba en orden.') },
+-        { line: { from: 'X = A^{-1} \\cdot B', doing: m([3], [1], [2]), gives: ['x = 3', 'y = 1', 'z = 2'] }, keeps: 'words', because: 'x = 3, y = 1, z = 2 makes all three equations true, as the check shows', ...w('Ask the calculator for $A^{-1} \\cdot B$.', 'Read $x, y, z$ from the top.', 'Pide $A^{-1} \\cdot B$ a la calculadora.', 'Lee $x, y, z$ desde arriba.') },
+-        { check: { put: { x: '3', y: '1', z: '2' } }, ...w('Check in the equations you were given, not in the rows.', 'A wrong row would pass its own check. The first equations would not.', 'Comprueba en las ecuaciones que te dieron, no en las filas.', 'Una fila equivocada pasaría su propia prueba. Las ecuaciones no.') },
++        { line: { from: '4x - 5y = 6z + 5', doing: '4x - 5y - 6z = 5', gives: '4x - 5y - 6z = 5' }, keeps: 'solutions', ...w('Put the first equation in order: move 6z to the left.', 'It changes sign when it crosses. The row should end in $-6$, not 6.', 'Ordena la primera ecuación: pasa 6z a la izquierda.', 'Cambia de signo al cruzar. La fila debe terminar en $-6$, no en 6.') },
++        { line: { from: '7x + 8z = 4y + 51', doing: '7x + 8z - 4y = 51', gives: '7x - 4y + 8z = 51' }, keeps: 'solutions', ...w('Put the second one in order: move 4y, then line up x, y, z.', 'The 4y crossed too, so its number is $-4$, not 4.', 'Ordena la segunda: pasa 4y y alinea x, $y$, z.', 'El 4y también cruzó, así que su número es $-4$, no 4.') },
++        { line: { from: ['4x - 5y - 6z = 5', '7x - 4y + 8z = 51', 'x + y + 9z = 23'], doing: `A \\colon \\; ${m([4, -5, -6], [7, -4, 8], [1, 1, 9])}`, gives: `B \\colon \\; ${m([5], [51], [23])}` }, keeps: 'words', because: 'in order the coefficients are 4, -5, -6; 7, -4, 8; 1, 1, 9, and the right sides are 5, 51, 23', ...w('Write the mended A and B.', 'The third equation was already in order.', 'Escribe A y B corregidas.', 'La tercera ecuación ya estaba en orden.') },
++        { line: { from: 'X = A^{-1} \\cdot B', doing: m([9], [5], [1]), gives: ['x = 9', 'y = 5', 'z = 1'] }, keeps: 'words', because: 'x = 9, y = 5, z = 1 makes all three equations true, as the check shows', ...w('Ask the calculator for X.', 'Read $x, y, z$ from the top.', 'Pide X a la calculadora.', 'Lee $x, y, z$ desde arriba.') },
++        { check: { put: { x: '9', y: '5', z: '1' } }, ...w('Check in the equations you were given, not in the rows.', 'A wrong row would pass its own check. The first equations would not.', 'Comprueba en las ecuaciones que te dieron, no en las filas.', 'Una fila equivocada pasaría su propia prueba. Las ecuaciones no.') },
+       ],
+-      answer: 'x = 3, y = 1, z = 2',
+-      answerSays: 'The rows are 4, $-1$, $-2$ and 3, $-1$, 5 and 1, 1, 2. The solution is $(3, 1, 2)$.',
++      answer: 'x = 9, y = 5, z = 1',
++      answerSays: 'The rows are 4, $-5$, $-6$ and 7, $-4$, 8 and 1, 1, 9. The solution is $(9, 5, 1)$.',
+     },
+     {
+       id: 'numbers-of-a-v-that-opens-down',
+@@ -641,16 +656,16 @@ export default {
+     {
+       id: 'put-in-order-then-solve',
+       covers: ['h:dol2r-pr-17'],
+-      problem: 'Solve $2x + y = z + 9$, $x - 3z = y + 4$ and $y + 4z = x + 1$ with a matrix equation.',
+-      es: { problem: 'Resuelve $2x + y = z + 9$, $x - 3z = y + 4$ y $y + 4z = x + 1$ con una ecuación matricial.' },
+-      start: ['2x + y = z + 9', 'x - 3z = y + 4', 'y + 4z = x + 1'],
++      problem: 'Solve $6x + y = 7z + 16$, $x - 8z = y - 29$ and $y + 9z = x + 35$ with a matrix equation.',
++      es: { problem: 'Resuelve $6x + y = 7z + 16$, $x - 8z = y - 29$ y $y + 9z = x + 35$ con una ecuación matricial.' },
++      start: ['6x + y = 7z + 16', 'x - 8z = y - 29', 'y + 9z = x + 35'],
+       steps: [
+-        { line: { doing: ['2x + y - z = 9', 'x - 3z - y = 4', 'y + 4z - x = 1'], gives: ['2x + y - z = 9', 'x - y - 3z = 4', '-x + y + 4z = 1'] }, keeps: 'solutions', ...w('Move every letter to the left. Then line up $x, y, z$.', 'A term changes sign when it crosses. The numbers stay on the right.', 'Pasa todas las letras a la izquierda. Luego alinea $x, y, z$.', 'Un término cambia de signo al cruzar. Los números se quedan a la derecha.') },
+-        { line: { doing: `A \\colon \\; ${m([2, 1, -1], [1, -1, -3], [-1, 1, 4])}`, gives: `B \\colon \\; ${m([9], [4], [1])}` }, keeps: 'words', because: 'the coefficients are 2, 1, -1; 1, -1, -3; -1, 1, 4, and the right sides are 9, 4, 1', ...w('Copy the coefficients into A and the numbers into B.', 'A letter with no number has the coefficient 1 or $-1$.', 'Copia los coeficientes en A y los números en B.', 'Una letra sin número tiene el coeficiente 1 o $-1$.') },
+-        { line: { from: 'X = A^{-1} \\cdot B', doing: m([11], [-8], [5]), gives: ['x = 11', 'y = -8', 'z = 5'] }, keeps: 'words', because: 'x = 11, y = -8, z = 5 makes all three equations true, as the check shows', ...w('Ask the calculator for $A^{-1} \\cdot B$.', 'Read the column from the top.', 'Pide $A^{-1} \\cdot B$ a la calculadora.', 'Lee la columna desde arriba.') },
+-        { check: { put: { x: '11', y: '-8', z: '5' } }, ...w('Check in the equations you were given.', 'If one fails, look first for a sign that did not change.', 'Comprueba en las ecuaciones que te dieron.', 'Si una falla, busca primero un signo que no cambió.') },
++        { line: { doing: ['6x + y - 7z = 16', 'x - 8z - y = -29', 'y + 9z - x = 35'], gives: ['6x + y - 7z = 16', 'x - y - 8z = -29', '-x + y + 9z = 35'] }, keeps: 'solutions', ...w('Move every letter to the left. Then line up $x, y, z$.', 'A term changes sign when it crosses. The numbers stay on the right.', 'Pasa todas las letras a la izquierda. Luego alinea $x, y, z$.', 'Un término cambia de signo al cruzar. Los números se quedan a la derecha.') },
++        { line: { doing: `A \\colon \\; ${m([6, 1, -7], [1, -1, -8], [-1, 1, 9])}`, gives: `B \\colon \\; ${m([16], [-29], [35])}` }, keeps: 'words', because: 'the coefficients are 6, 1, -7; 1, -1, -8; -1, 1, 9, and the right sides are 16, -29, 35', ...w('Copy the coefficients into A and the numbers into B.', 'A letter with no number still has a coefficient. Keep its sign.', 'Copia los coeficientes en A y los números en B.', 'Una letra sin número también tiene coeficiente. Conserva su signo.') },
++        { line: { from: 'X = A^{-1} \\cdot B', doing: m([11], [-8], [6]), gives: ['x = 11', 'y = -8', 'z = 6'] }, keeps: 'words', because: 'x = 11, y = -8, z = 6 makes all three equations true, as the check shows', ...w('Ask the calculator for X.', 'Read the column from the top.', 'Pide X a la calculadora.', 'Lee la columna desde arriba.') },
++        { check: { put: { x: '11', y: '-8', z: '6' } }, ...w('Check in the equations you were given.', 'If one fails, look first for a sign that did not change.', 'Comprueba en las ecuaciones que te dieron.', 'Si una falla, busca primero un signo que no cambió.') },
+       ],
+-      answer: 'x = 11, y = -8, z = 5',
++      answer: 'x = 11, y = -8, z = 6',
+     },
+     {
+       id: 'x-on-both-sides-of-the-bars',
+@@ -668,5 +683,37 @@ export default {
+       answer: '27 = x',
+       answerSays: 'Only $x = 27$. The candidate 15 fails.',
+     },
++    {
++      id: 'x-on-both-sides-far-out',
++      covers: ['h:dol2r-pr-18'],
++      problem: 'Solve $|x - 800| = 2x - 1660$. Test each candidate in this equation.',
++      es: { problem: 'Resuelve $|x - 800| = 2x - 1660$. Prueba cada candidato en esta ecuación.', answer: 'Solo $x = 860$. El candidato 820 falla.' },
++      start: `${abs('x - 800')} = 2x - 1660`,
++      steps: [
++        { line: { from: 'x - 800 = 2x - 1660', doing: '-800 + 1660 = 2x - x', gives: '860 = x' }, keeps: 'solutions', ...w('First case: the inside equals the other side.', 'Collect x on one side and numbers on the other.', 'Primer caso: lo de adentro es igual al otro lado.', 'Junta x en un lado y los números en el otro.') },
++        { line: { from: 'x - 800 = -(2x - 1660)', doing: 'x - 800 = -2x + 1660', gives: '3x = 2460' }, keeps: 'solutions', ...w('Second case: the inside is the opposite of the other side.', 'The minus sign changes both terms.', 'Segundo caso: lo de adentro es el opuesto del otro lado.', 'El signo menos cambia los dos términos.') },
++        { line: { doing: '\\frac{3x}{3} = \\frac{2460}{3}', gives: 'x = 820' }, keeps: 'solutions', ...w('Divide both sides by 3.', 'Now there are two candidates, not yet two answers.', 'Divide los dos lados entre 3.', 'Ahora hay dos candidatos, todavía no dos respuestas.') },
++        { check: { put: { x: '860' } }, ...w('Test 860.', 'Both sides are 60, so it works.', 'Prueba 860.', 'Los dos lados dan 60, así que funciona.') },
++        { line: { from: `${abs('x - 800')} = 2x - 1660`, doing: `${abs('820 - 800')} \\overset{?}{=} 2(820) - 1660`, gives: '20 \\ne -20' }, keeps: 'true', ...w('Test 820.', 'The right side came out below 0. A distance cannot, so 820 is not an answer.', 'Prueba 820.', 'El lado derecho dio menos que 0. Una distancia no puede, así que 820 no es respuesta.') },
++      ],
++      answer: '860 = x',
++      answerSays: 'Only $x = 860$. The candidate 820 fails.',
++    },
++    {
++      id: 'x-on-both-sides-farther-out',
++      covers: ['h:dol2r-pr-18'],
++      problem: 'Solve $|x - 48| = 2x - 105$. Test each candidate in this equation.',
++      es: { problem: 'Resuelve $|x - 48| = 2x - 105$. Prueba cada candidato en esta ecuación.', answer: 'Solo $x = 57$. El candidato 51 falla.' },
++      start: `${abs('x - 48')} = 2x - 105`,
++      steps: [
++        { line: { from: 'x - 48 = 2x - 105', doing: '-48 + 105 = 2x - x', gives: '57 = x' }, keeps: 'solutions', ...w('First case: the inside equals the other side.', 'Collect x on one side and numbers on the other.', 'Primer caso: lo de adentro es igual al otro lado.', 'Junta x en un lado y los números en el otro.') },
++        { line: { from: 'x - 48 = -(2x - 105)', doing: 'x - 48 = -2x + 105', gives: '3x = 153' }, keeps: 'solutions', ...w('Second case: the inside is the opposite of the other side.', 'The minus sign changes both terms.', 'Segundo caso: lo de adentro es el opuesto del otro lado.', 'El signo menos cambia los dos términos.') },
++        { line: { doing: '\\frac{3x}{3} = \\frac{153}{3}', gives: 'x = 51' }, keeps: 'solutions', ...w('Divide both sides by 3.', 'Now there are two candidates, not yet two answers.', 'Divide los dos lados entre 3.', 'Ahora hay dos candidatos, todavía no dos respuestas.') },
++        { check: { put: { x: '57' } }, ...w('Test 57.', 'Both sides are 9, so it works.', 'Prueba 57.', 'Los dos lados dan 9, así que funciona.') },
++        { line: { from: `${abs('x - 48')} = 2x - 105`, doing: `${abs('51 - 48')} \\overset{?}{=} 2(51) - 105`, gives: '3 \\ne -3' }, keeps: 'true', ...w('Test 51.', 'The right side came out below 0. A distance cannot, so 51 is not an answer.', 'Prueba 51.', 'El lado derecho dio menos que 0. Una distancia no puede, así que 51 no es respuesta.') },
++      ],
++      answer: '57 = x',
++      answerSays: 'Only $x = 57$. The candidate 51 fails.',
++    },
+   ],
+ };
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js
+index 86c90be7e..fb02e57db 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js
+@@ -43,18 +43,18 @@ export default {
+     {
+       id: 'outside-in-order',
+       covers: ['h:q_warmup-transform-language_1_3'],
+-      problem: 'The point $(4, 3)$ is on the graph of $f$. Follow it to $g(x) = 3f(x) - 7$, and describe the changes.',
+-      es: { problem: 'El punto $(4, 3)$ está en la gráfica de $f$. Síguelo hasta $g(x) = 3f(x) - 7$ y describe los cambios.', answer: '3 veces la altura y luego 7 hacia abajo, hasta $(4, 2)$.' },
+-      start: '3(3) - 7',
++      problem: 'The point $(4, 3)$ is on the graph of $f$. Follow it to $g(x) = 3f(x) - 4$, and describe the changes.',
++      es: { problem: 'El punto $(4, 3)$ está en la gráfica de $f$. Síguelo hasta $g(x) = 3f(x) - 4$ y describe los cambios.', answer: '3 veces la altura y luego 4 hacia abajo, hasta $(4, 5)$.' },
++      start: '3(3) - 4',
+       steps: [
+-        { line: { from: '3f(4) - 7', doing: '3(3) - 7', gives: '9 - 7' }, keeps: 'words', because: 'f(4) is 3, so 3 f(4) is 9', ...w('Multiply the height by the number in front of f.', 'Outside, 3 means 3 times as tall.', 'Multiplica la altura por el número delante de f.', 'Afuera, 3 significa 3 veces la altura.') },
+-        { line: { from: '9 - 7', doing: '-(7 - 9)', gives: '2' }, keeps: 'value', ...w('Then subtract 7.', 'The number at the end moves the graph up or down.', 'Luego resta 7.', 'El número del final mueve la gráfica hacia arriba o abajo.') },
+-        { plane: { points: [[4, 3], [4, 2]], on: [at(4, 3), at(4, 2)], arrows: [[[4, 3], [4, 9]], [[4, 9], [4, 2]]] }, ...w('Draw the two moves in order.', 'The x never moved: nothing changed inside f.', 'Dibuja los dos movimientos en orden.', 'La x nunca se movió: nada cambió adentro de f.') },
++        { line: { from: '3f(4) - 4', doing: '3(3) - 4', gives: '9 - 4' }, keeps: 'words', because: 'f(4) is 3, so 3 f(4) is 9', ...w('Multiply the height by the number in front of f.', 'Outside, 3 means 3 times as tall.', 'Multiplica la altura por el número delante de f.', 'Afuera, 3 significa 3 veces la altura.') },
++        { line: { from: '9 - 4', doing: '-(4 - 9)', gives: '5' }, keeps: 'value', ...w('Then subtract 4.', 'The number at the end moves the graph up or down.', 'Luego resta 4.', 'El número del final mueve la gráfica hacia arriba o abajo.') },
++        { plane: { points: [[4, 3], [4, 5]], on: [at(4, 3), at(4, 5)], arrows: [[[4, 3], [4, 9]], [[4, 9], [4, 5]]] }, ...w('Draw the two moves in order.', 'The x never moved: nothing changed inside f.', 'Dibuja los dos movimientos en orden.', 'La x nunca se movió: nada cambió adentro de f.') },
+       ],
+       proof: 'words',
+-      because: '3 times 3 is 9, and 9 - 7 = 2; the x stays 4',
+-      answer: '3 times as tall, down 7',
+-      answerSays: '3 times the height, then 7 down, to $(4, 2)$.',
++      because: '3 times 3 is 9, and 9 - 4 = 5; the x stays 4',
++      answer: '3 times as tall, down 4',
++      answerSays: '3 times the height, then 4 down, to $(4, 5)$.',
+     },
+     {
+       id: 'draw-f-of-minus-x',
+@@ -132,7 +132,7 @@ export default {
+       steps: [
+         { line: { from: '\\frac{1}{3}x = -2', doing: '3 \\cdot \\frac{1}{3}x = 3 \\cdot (-2)', gives: 'x = -6' }, keeps: 'solutions', ...w('Which x puts $-2$ inside g? Solve for it.', 'A third of the new x must be the old x.', '¿Qué x pone $-2$ dentro de g? Resuelve.', 'Un tercio de la x nueva debe ser la x de antes.') },
+         { line: { from: '\\frac{1}{3}x = 3', doing: '3 \\cdot \\frac{1}{3}x = 3 \\cdot 3', gives: 'x = 9' }, keeps: 'solutions', ...w('Do the same for the other point.', 'The heights 6 and $-7$ stay.', 'Haz lo mismo con el otro punto.', 'Las alturas 6 y $-7$ se quedan.') },
+-        { plane: { bounds: { xMin: -14, xMax: 14, yMin: -14, yMax: 14 }, points: [[-2, 6], [3, -7]], on: [at(-2, 6), at(3, -7)], arrows: [[[-2, 6], [3, -7]]] }, ...w('Draw the graph you were given.', 'It is one piece from point to point.', 'Dibuja la gráfica que te dieron.', 'Es un solo trozo de punto a punto.') },
++        { plane: { bounds: { xMin: -12, xMax: 15, yMin: -14, yMax: 13 }, points: [[-2, 6], [3, -7]], on: [at(-2, 6), at(3, -7)], arrows: [[[-2, 6], [3, -7]]] }, ...w('Draw the graph you were given.', 'It is one piece from point to point.', 'Dibuja la gráfica que te dieron.', 'Es un solo trozo de punto a punto.') },
+         { plane: { points: [[-6, 6], [9, -7]], on: [at(-6, 6), at(9, -7)], arrows: [[[-2, 6], [-6, 6]], [[3, -7], [9, -7]]] }, ...w('Move each point out from the $y$-axis.', 'The number inside and the change in width are reciprocals.', 'Mueve cada punto alejándolo del eje $y$.', 'El número de adentro y el cambio de ancho son recíprocos.') },
+         { plane: { arrows: [[[-6, 6], [9, -7]]] }, ...w('Join the new points.', 'The heights are the same. The graph is wider.', 'Une los puntos nuevos.', 'Las alturas son iguales. La gráfica es más ancha.') },
+       ],
+@@ -144,19 +144,19 @@ export default {
+     {
+       id: 'every-change-in-one-rule',
+       covers: ['h:q_classwork-general-transformations_2_6'],
+-      problem: 'The point $(6, 1)$ is on the graph of $f$. Follow it to $g(x) = -3f(2(x + 5)) - 7$, and describe every change.',
+-      es: { problem: 'El punto $(6, 1)$ está en la gráfica de $f$. Síguelo hasta $g(x) = -3f(2(x + 5)) - 7$ y describe cada cambio.', answer: 'Adentro: la mitad de ancho y 5 a la izquierda. Afuera: 3 veces la altura, volteada y 7 hacia abajo.' },
+-      start: '2(x + 5) = 6',
++      problem: 'The point $(5, 1)$ is on the graph of $f$. Follow it to $g(x) = -6f(5(x + 6)) - 5$, and describe every change.',
++      es: { problem: 'El punto $(5, 1)$ está en la gráfica de $f$. Síguelo hasta $g(x) = -6f(5(x + 6)) - 5$ y describe cada cambio.', answer: 'Adentro: un quinto de ancho y 6 a la izquierda. Afuera: 6 veces la altura, volteada y 5 hacia abajo.' },
++      start: '5(x + 6) = 5',
+       steps: [
+-        { line: { from: '2(x + 5) = 6', doing: '\\frac{2(x + 5)}{2} = \\frac{6}{2}', gives: 'x + 5 = 3' }, keeps: 'solutions', ...w('Which x puts 6 inside f? First divide by 2.', 'The old x is cut in half: the graph is half as wide.', '¿Qué x pone 6 dentro de f? Primero divide entre 2.', 'La x de antes se parte a la mitad: la gráfica es la mitad de ancha.') },
+-        { line: { from: 'x + 5 = 3', doing: 'x + 5 - 5 = 3 - 5', gives: 'x = -2' }, keeps: 'solutions', ...w('Then subtract 5.', 'That moves it 5 to the left.', 'Luego resta 5.', 'Eso lo mueve 5 a la izquierda.') },
+-        { line: { from: '-3(1) - 7', doing: '-3 - 7', gives: '-10' }, keeps: 'value', ...w('Now the outside: times $-3$, then subtract 7.', '3 times as tall, turned over by the minus sign, then 7 down.', 'Ahora afuera: por $-3$ y luego resta 7.', '3 veces la altura, volteada por el signo menos, y 7 hacia abajo.') },
+-        { plane: { bounds: { xMin: -12, xMax: 12, yMin: -12, yMax: 12 }, points: [[6, 1], [-2, -10]], on: [at(6, 1), at(-2, -10)], arrows: [[[6, 1], [3, 1]], [[3, 1], [-2, 1]], [[-2, 1], [-2, -10]]] }, ...w('Draw the moves: in, left, then down.', 'Keep two lists, inside and outside, so no change is lost.', 'Dibuja los movimientos: hacia adentro, a la izquierda y hacia abajo.', 'Haz dos listas, adentro y afuera, para no perder ningún cambio.') },
++        { line: { from: '5(x + 6) = 5', doing: '\\frac{5(x + 6)}{5} = \\frac{5}{5}', gives: 'x + 6 = 1' }, keeps: 'solutions', ...w('Which x puts 5 inside f? First divide by 5.', 'The old x is cut to a fifth: the graph is a fifth as wide.', '¿Qué x pone 5 dentro de f? Primero divide entre 5.', 'La x de antes queda en un quinto: la gráfica es un quinto de ancha.') },
++        { line: { from: 'x + 6 = 1', doing: 'x + 6 - 6 = 1 - 6', gives: 'x = -5' }, keeps: 'solutions', ...w('Then subtract 6.', 'That moves it 6 to the left.', 'Luego resta 6.', 'Eso lo mueve 6 a la izquierda.') },
++        { line: { from: '-6(1) - 5', doing: '-6 - 5', gives: '-11' }, keeps: 'value', ...w('Now the outside: times $-6$, then subtract 5.', '6 times as tall, turned over by the minus sign, then 5 down.', 'Ahora afuera: por $-6$ y luego resta 5.', '6 veces la altura, volteada por el signo menos, y 5 hacia abajo.') },
++        { plane: { bounds: { xMin: -13, xMax: 13, yMin: -13, yMax: 13 }, points: [[5, 1], [-5, -11]], on: [at(5, 1), at(-5, -11)], arrows: [[[5, 1], [1, 1]], [[1, 1], [-5, 1]], [[-5, 1], [-5, -11]]] }, ...w('Draw the moves: in, left, then down.', 'Keep two lists, inside and outside, so no change is lost.', 'Dibuja los movimientos: hacia adentro, a la izquierda y hacia abajo.', 'Haz dos listas, adentro y afuera, para no perder ningún cambio.') },
+       ],
+       proof: 'words',
+-      because: '2(x + 5) = 6 gives x + 5 = 3, so x = -2; -3 times 1 minus 7 is -10',
+-      answer: 'half as wide, left 5; 3 times as tall, turned over, down 7',
+-      answerSays: 'Inside: half as wide, 5 left. Outside: 3 times the height, turned over, 7 down.',
++      because: '5(x + 6) = 5 gives x + 6 = 1, so x = -5; -6 times 1 minus 5 is -11',
++      answer: 'a fifth as wide, left 6; 6 times as tall, turned over, down 5',
++      answerSays: 'Inside: a fifth as wide, 6 left. Outside: 6 times the height, turned over, 5 down.',
+     },
+     {
+       id: 'describe-a-v-from-its-rule',
+@@ -229,19 +229,19 @@ export default {
+     {
+       id: 'slide-a-v',
+       covers: ['h:q_practice-absolute-value-focus_3_4'],
+-      problem: 'Slide the graph of $y = \\left|x\\right|$ to make $y = \\left|x - 6\\right| + 5$. Where do $(-6, 6)$ and $(3, 3)$ go, and where is the new corner?',
+-      es: { problem: 'Desliza la gráfica de $y = \\left|x\\right|$ para formar $y = \\left|x - 6\\right| + 5$. ¿A dónde van $(-6, 6)$ y $(3, 3)$, y dónde está la nueva esquina?', answer: 'A $(0, 11)$ y $(9, 8)$, con la esquina en $(6, 5)$: 6 a la derecha y 5 hacia arriba.' },
+-      start: '\\left|x - 6\\right| + 5',
++      problem: 'Slide the graph of $y = \\left|x\\right|$ to make $y = \\left|x - 6\\right| + 9$. Where do $(-6, 6)$ and $(3, 3)$ go, and where is the new corner?',
++      es: { problem: 'Desliza la gráfica de $y = \\left|x\\right|$ para formar $y = \\left|x - 6\\right| + 9$. ¿A dónde van $(-6, 6)$ y $(3, 3)$, y dónde está la nueva esquina?', answer: 'A $(0, 15)$ y $(9, 12)$, con la esquina en $(6, 9)$: 6 a la derecha y 9 hacia arriba.' },
++      start: '\\left|x - 6\\right| + 9',
+       steps: [
+         { line: { from: 'x - 6 = 0', doing: 'x - 6 + 6 = 0 + 6', gives: 'x = 6' }, keeps: 'solutions', ...w('Start with the corner. Which x puts 0 between the bars?', 'So the corner moves 6 to the right.', 'Empieza con la esquina. ¿Qué x pone 0 entre las barras?', 'Así que la esquina se mueve 6 a la derecha.') },
+-        { line: { from: '\\left|x - 6\\right| + 5', doing: '\\left|6 - 6\\right| + 5', gives: '5' }, keeps: 'value', with: { x: 6 }, ...w('Find its new height.', 'The number after the bars takes it 5 up.', 'Halla su nueva altura.', 'El número después de las barras la sube 5.') },
+-        { plane: { bounds: { xMin: -14, xMax: 14, yMin: -14, yMax: 14 }, points: [[-6, 6], [3, 3]], on: ['y = \\left|x\\right|', 'y = \\left|x\\right|'] }, ...w('Plot the two points of $y = \\left|x\\right|$.', 'There is one on each side of the V.', 'Marca los dos puntos de $y = \\left|x\\right|$.', 'Hay uno a cada lado de la V.') },
+-        { plane: { points: [[0, 11], [6, 5], [9, 8]], on: ['y = \\left|x - 6\\right| + 5', 'y = \\left|x - 6\\right| + 5', 'y = \\left|x - 6\\right| + 5'], arrows: [[[-6, 6], [0, 11]], [[3, 3], [9, 8]]] }, ...w('Move both the same way: 6 right, 5 up. Add the corner.', 'A slide does not change how steep the V is.', 'Mueve los dos igual: 6 a la derecha y 5 hacia arriba. Añade la esquina.', 'Deslizar no cambia lo empinada que es la V.') },
++        { line: { from: '\\left|x - 6\\right| + 9', doing: '\\left|6 - 6\\right| + 9', gives: '9' }, keeps: 'value', with: { x: 6 }, ...w('Find its new height.', 'The number after the bars takes it 9 up.', 'Halla su nueva altura.', 'El número después de las barras la sube 9.') },
++        { plane: { bounds: { xMin: -14, xMax: 16, yMin: -12, yMax: 18 }, points: [[-6, 6], [3, 3]], on: ['y = \\left|x\\right|', 'y = \\left|x\\right|'] }, ...w('Plot the two points of $y = \\left|x\\right|$.', 'There is one on each side of the V.', 'Marca los dos puntos de $y = \\left|x\\right|$.', 'Hay uno a cada lado de la V.') },
++        { plane: { points: [[0, 15], [6, 9], [9, 12]], on: ['y = \\left|x - 6\\right| + 9', 'y = \\left|x - 6\\right| + 9', 'y = \\left|x - 6\\right| + 9'], arrows: [[[-6, 6], [0, 15]], [[3, 3], [9, 12]]] }, ...w('Move both the same way: 6 right, 9 up. Add the corner.', 'A slide does not change how steep the V is.', 'Mueve los dos igual: 6 a la derecha y 9 hacia arriba. Añade la esquina.', 'Deslizar no cambia lo empinada que es la V.') },
+       ],
+       proof: 'words',
+-      because: 'the inside is 0 at x = 6 and the height there is 5; the other two go to (0, 11) and (9, 8)',
+-      answer: '(0, 11), (6, 5), (9, 8)',
+-      answerSays: 'To $(0, 11)$ and $(9, 8)$, with the corner at $(6, 5)$: 6 right and 5 up.',
++      because: 'the inside is 0 at x = 6 and the height there is 9; the other two go to (0, 15) and (9, 12)',
++      answer: '(0, 15), (6, 9), (9, 12)',
++      answerSays: 'To $(0, 15)$ and $(9, 12)$, with the corner at $(6, 9)$: 6 right and 9 up.',
+     },
+     {
+       id: 'turn-a-v-over-and-move-it',
+@@ -270,7 +270,7 @@ export default {
+       steps: [
+         { line: { from: '\\frac{1}{3}x = 1', doing: '3 \\cdot \\frac{1}{3}x = 3 \\cdot 1', gives: 'x = 3' }, keeps: 'solutions', ...w('Where did the point with $x = 1$ go? Make the inside 1.', '1 became 3, so the V is 3 times as wide.', '¿A dónde fue el punto con $x = 1$? Haz que adentro haya 1.', '1 pasó a ser 3, así que la V es 3 veces más ancha.') },
+         { line: { from: '\\left|\\frac{1}{3}x\\right| + 5', doing: '\\left|\\frac{1}{3} \\cdot 0\\right| + 5', gives: '5' }, keeps: 'value', with: { x: 0 }, ...w('Find the vertex: the inside is 0 at $x = 0$.', 'The number after the bars is its height.', 'Halla el vértice: lo de adentro es 0 en $x = 0$.', 'El número después de las barras es su altura.') },
+-        { plane: { points: [[-3, 6], [0, 5], [3, 6]], on: ['y = \\left|\\frac{1}{3}x\\right| + 5', 'y = \\left|\\frac{1}{3}x\\right| + 5', 'y = \\left|\\frac{1}{3}x\\right| + 5'], arrows: [[[0, 0], [0, 5]]] }, ...w('Plot the vertex and a point on each side.', 'You go 3 across to rise 1. In $y = \\left|x\\right|$ you go 1 across.', 'Marca el vértice y un punto a cada lado.', 'Avanzas 3 para subir 1. En $y = \\left|x\\right|$ avanzas 1.') },
++        { plane: { bounds: { xMin: -13, xMax: 13, yMin: -13, yMax: 13 }, points: [[-9, 8], [0, 5], [9, 8]], on: ['y = \\left|\\frac{1}{3}x\\right| + 5', 'y = \\left|\\frac{1}{3}x\\right| + 5', 'y = \\left|\\frac{1}{3}x\\right| + 5'], arrows: [[[0, 0], [0, 5]]] }, ...w('Plot the vertex and a point on each side.', 'You go 3 across to rise 1. In $y = \\left|x\\right|$ you go 1 across.', 'Marca el vértice y un punto a cada lado.', 'Avanzas 3 para subir 1. En $y = \\left|x\\right|$ avanzas 1.') },
+       ],
+       proof: 'words',
+       because: 'x/3 = 1 gives x = 3, so each x is 3 times as far; at x = 0 the height is 5',
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js
+index c3a28a80a..6badd2a28 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js
+@@ -16,7 +16,7 @@ export default {
+         { line: { from: '-2 < x \\le 3', doing: '-2 < x, \\quad x \\le 3', gives: '\\left(-2, 3\\right]' }, keeps: 'words', because: '-2 is left out, so it gets a parenthesis; 3 is included, so it gets a bracket', ...w('Write the domain from the ends of x.', '$<$ leaves its end out: a parenthesis. $\\le$ keeps its end: a bracket.', 'Escribe el dominio con los extremos de x.', '$<$ deja fuera su extremo: paréntesis. $\\le$ lo incluye: corchete.') },
+         { line: { from: '-2x + 5', doing: '-2(-2) + 5', gives: '9' }, keeps: 'value', with: { x: -2 }, ...w('Find the height at the left end.', 'Put $-2$ in for x. This end is an open circle.', 'Halla la altura en el extremo izquierdo.', 'Pon $-2$ en lugar de x. Este extremo es un círculo abierto.') },
+         { line: { from: '-2x + 5', doing: '-2(3) + 5', gives: '-1' }, keeps: 'value', with: { x: 3 }, ...w('Find the height at the right end.', 'Put 3 in for x. This end is a closed circle.', 'Halla la altura en el extremo derecho.', 'Pon 3 en lugar de x. Este extremo es un círculo cerrado.') },
+-        { plane: { points: [[3, -1]], on: ['y = -2x + 5'], arrows: [[[3, -1], [-2, 9]]] }, ...w('Join the two ends. Read the heights from low to high.', 'The right end has a dot. The left end is open, so it has none.', 'Une los dos extremos. Lee las alturas de abajo hacia arriba.', 'El extremo derecho tiene un punto. El izquierdo está abierto, así que no tiene.') },
++        { plane: { points: [[3, -1]], on: ['y = -2x + 5'], arrows: [[[3, -1], [-2, 9]]] }, because: 'the graph stops at (-2, 9), and that end is open, so it has no dot', ...w('Join the two ends. Read the heights from low to high.', 'The right end has a dot. The left end is open, so it has none.', 'Une los dos extremos. Lee las alturas de abajo hacia arriba.', 'El extremo derecho tiene un punto. El izquierdo está abierto, así que no tiene.') },
+         { line: { from: '-1 \\le y < 9', doing: '-1 \\le y, \\quad y < 9', gives: '\\left[-1, 9\\right)' }, keeps: 'words', because: 'the lowest height -1 belongs to the closed end, and 9 belongs to the open end', ...w('Write the range.', 'Each height keeps the bracket of its own end.', 'Escribe el rango.', 'Cada altura conserva el corchete o paréntesis de su propio extremo.') },
+       ],
+       proof: 'words',
+@@ -31,7 +31,7 @@ export default {
+       es: { problem: 'Para la relación $\\{(8, -4), (3, 6), (8, 7)\\}$, halla el dominio y el rango. ¿Tiene cada entrada una sola salida?', answer: 'Dominio $\\{3, 8\\}$, rango $\\{-4, 6, 7\\}$. Aquí 8 tiene dos salidas.' },
+       start: 'y = x',
+       steps: [
+-        { line: { from: '(8, -4), \\; (3, 6), \\; (8, 7)', doing: '8 \\to -4, \\quad 3 \\to 6, \\quad 8 \\to 7', gives: '\\{3, 8\\}' }, keeps: 'words', because: 'the first numbers of the pairs are 8, 3 and 8; written once each, in order, 3 and 8', ...w('Draw one arrow for each pair. The arrows start at the domain.', 'Each input is listed once, even if two arrows leave it.', 'Dibuja una flecha por cada par. Las flechas salen del dominio.', 'Cada entrada se escribe una vez, aunque salgan dos flechas.') },
++        { line: { from: '(8, -4), \\; (3, 6), \\; (8, 7)', doing: '8 \\to -4, \\quad 3 \\to 6, \\quad 8 \\to 7', gives: '\\{3, 8\\}' }, keeps: 'words', because: 'the first numbers of the pairs are 8, 3 and 8; written once each, in order, 3 and 8', ...w('Write one arrow for each pair. The arrows start at the domain.', 'Each input is listed once, even if two arrows leave it.', 'Escribe una flecha por cada par. Las flechas salen del dominio.', 'Cada entrada se escribe una vez, aunque salgan dos flechas.') },
+         { line: { from: '8 \\to -4, \\quad 3 \\to 6, \\quad 8 \\to 7', doing: '-4, \\; 6, \\; 7', gives: '\\{-4, 6, 7\\}' }, keeps: 'words', because: 'the second numbers of the pairs are -4, 6 and 7', ...w('The arrows end at the range.', 'The range is the set of outputs.', 'Las flechas llegan al rango.', 'El rango es el conjunto de salidas.') },
+         { plane: { points: [[8, -4], [3, 6], [8, 7]], on: [['x = 8', 'y = -4'], ['x = 3', 'y = 6'], ['x = 8', 'y = 7']] }, ...w('Plot the pairs.', 'Across for the input, up or down for the output.', 'Marca los pares.', 'Hacia los lados la entrada, hacia arriba o abajo la salida.') },
+         { plane: { lines: [{ is: 'x = 8', dashed: true }] }, ...w('Draw a vertical line at $x = 8$.', 'It meets two points, so the input 8 has two outputs.', 'Dibuja una recta vertical en $x = 8$.', 'Toca dos puntos, así que la entrada 8 tiene dos salidas.') },
+@@ -48,7 +48,7 @@ export default {
+       es: { problem: 'Haz un diagrama de flechas para $\\{(-7, 9), (2, 9), (8, -1)\\}$. Escribe el dominio y el rango.', answer: 'Dominio $\\{-7, 2, 8\\}$, rango $\\{-1, 9\\}$.' },
+       start: 'y = x',
+       steps: [
+-        { line: { from: '(-7, 9), \\; (2, 9), \\; (8, -1)', doing: '-7 \\to 9, \\quad 2 \\to 9', gives: '8 \\to -1' }, keeps: 'words', because: 'each pair (x, y) is one arrow from x to y', ...w('Draw one arrow for each pair.', 'It starts at the first number and ends at the second.', 'Dibuja una flecha por cada par.', 'Empieza en el primer número y termina en el segundo.') },
++        { line: { from: '(-7, 9), \\; (2, 9), \\; (8, -1)', doing: '-7 \\to 9, \\quad 2 \\to 9', gives: '8 \\to -1' }, keeps: 'words', because: 'each pair (x, y) is one arrow from x to y', ...w('Write one arrow for each pair.', 'It starts at the first number and ends at the second.', 'Escribe una flecha por cada par.', 'Empieza en el primer número y termina en el segundo.') },
+         { line: { from: '-7 \\to 9, \\quad 2 \\to 9, \\quad 8 \\to -1', doing: '-7, \\; 2, \\; 8', gives: '\\{-7, 2, 8\\}' }, keeps: 'words', because: 'the arrows start at -7, 2 and 8', ...w('The domain is where the arrows start.', 'Write the inputs from least to greatest.', 'El dominio es donde empiezan las flechas.', 'Escribe las entradas de menor a mayor.') },
+         { line: { from: '-7 \\to 9, \\quad 2 \\to 9, \\quad 8 \\to -1', doing: '9, \\; 9, \\; -1', gives: '\\{-1, 9\\}' }, keeps: 'words', because: 'the arrows end at 9, 9 and -1; 9 is written once', ...w('The range is where the arrows end.', 'Two arrows end at 9. It is still listed once.', 'El rango es donde terminan las flechas.', 'Dos flechas terminan en 9. Aun así se escribe una vez.') },
+       ],
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js
+index 692f6a275..db10785c8 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js
+@@ -13,7 +13,7 @@ export default {
+       es: { problem: 'Haz un diagrama de flechas para $\\{(9, 6), (-4, 8), (7, 6)\\}$. Escribe el dominio y el rango.', answer: 'Dominio $\\{-4, 7, 9\\}$, rango $\\{6, 8\\}$.' },
+       start: 'y = x',
+       steps: [
+-        { line: { from: '(9, 6), \\; (-4, 8), \\; (7, 6)', doing: '9 \\to 6, \\quad -4 \\to 8', gives: '7 \\to 6' }, keeps: 'words', because: 'each pair (x, y) is one arrow from x to y', ...w('Draw one arrow for each pair.', 'It starts at the first number and ends at the second.', 'Dibuja una flecha por cada par.', 'Empieza en el primer número y termina en el segundo.') },
++        { line: { from: '(9, 6), \\; (-4, 8), \\; (7, 6)', doing: '9 \\to 6, \\quad -4 \\to 8', gives: '7 \\to 6' }, keeps: 'words', because: 'each pair (x, y) is one arrow from x to y', ...w('Write one arrow for each pair.', 'It starts at the first number and ends at the second.', 'Escribe una flecha por cada par.', 'Empieza en el primer número y termina en el segundo.') },
+         { line: { from: '9 \\to 6, \\quad -4 \\to 8, \\quad 7 \\to 6', doing: '9, \\; -4, \\; 7', gives: '\\{-4, 7, 9\\}' }, keeps: 'words', because: 'the arrows start at 9, -4 and 7; in order, -4, 7, 9', ...w('The domain is where the arrows start.', 'Write the inputs from least to greatest.', 'El dominio es donde empiezan las flechas.', 'Escribe las entradas de menor a mayor.') },
+         { line: { from: '9 \\to 6, \\quad -4 \\to 8, \\quad 7 \\to 6', doing: '6, \\; 8, \\; 6', gives: '\\{6, 8\\}' }, keeps: 'words', because: 'the arrows end at 6, 8 and 6; 6 is written once', ...w('The range is where the arrows end.', 'Write each output once.', 'El rango es donde terminan las flechas.', 'Escribe cada salida una vez.') },
+       ],
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js
+index 94806a80f..0ccaf40ad 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js
+@@ -94,18 +94,18 @@ export default {
+     {
+       id: 'move-one-point-of-a-root',
+       covers: ['h:q_practice-3_3_3'],
+-      problem: 'The point $(9, 3)$ is on $y = \\sqrt{x}$. Where does it land on $y = -2\\sqrt{x + 8} + 1$?',
+-      es: { problem: 'El punto $(9, 3)$ está en $y = \\sqrt{x}$. ¿Dónde cae en $y = -2\\sqrt{x + 8} + 1$?', answer: '$(1, -5)$' },
+-      start: 'x + 8 = 9',
++      problem: 'The point $(16, 4)$ is on $y = \\sqrt{x}$. Where does it land on $y = -2\\sqrt{x + 8} - 1$?',
++      es: { problem: 'El punto $(16, 4)$ está en $y = \\sqrt{x}$. ¿Dónde cae en $y = -2\\sqrt{x + 8} - 1$?', answer: '$(8, -9)$' },
++      start: 'x + 8 = 16',
+       steps: [
+-        { line: { from: 'x + 8 = 9', doing: 'x + 8 - 8 = 9 - 8', gives: 'x = 1' }, keeps: 'solutions', ...w('Find the new x. The inside must equal the old x, 9.', 'The root of 9 is already known, so make the inside 9 again.', 'Halla la nueva x. Lo de adentro debe ser igual a la x de antes, 9.', 'La raíz de 9 ya se conoce, así que haz que adentro haya 9 otra vez.') },
+-        { line: { from: '-2(3) + 1', doing: '-6 + 1', gives: '-5' }, keeps: 'value', ...w('Find the new height: times $-2$, then add 1.', 'Multiply first. The number at the end comes last.', 'Halla la nueva altura: por $-2$ y luego suma 1.', 'Primero multiplica. El número del final va al último.') },
+-        { plane: { points: [[9, 3], [1, -5]], on: ['y = \\sqrt{x}', 'y = -2\\sqrt{x + 8} + 1'], arrows: [[[9, 3], [1, 3]], [[1, 3], [1, -5]]] }, ...w('Move the point: across, then down.', 'It crosses the $x$-axis because the height is multiplied by a negative number.', 'Mueve el punto: de lado y luego hacia abajo.', 'Cruza el eje $x$ porque la altura se multiplica por un número negativo.') },
++        { line: { from: 'x + 8 = 16', doing: 'x + 8 - 8 = 16 - 8', gives: 'x = 8' }, keeps: 'solutions', ...w('Find the new x. The inside must equal the old x, 16.', 'The root of 16 is already known, so make the inside 16 again.', 'Halla la nueva x. Lo de adentro debe ser igual a la x de antes, 16.', 'La raíz de 16 ya se conoce, así que haz que adentro haya 16 otra vez.') },
++        { line: { from: '-2(4) - 1', doing: '-8 - 1', gives: '-9' }, keeps: 'value', ...w('Find the new height: times $-2$, then subtract 1.', 'Multiply first. The number at the end comes last.', 'Halla la nueva altura: por $-2$ y luego resta 1.', 'Primero multiplica. El número del final va al último.') },
++        { plane: { bounds: { xMin: -4, xMax: 22, yMin: -13, yMax: 13 }, points: [[16, 4], [8, -9]], on: ['y = \\sqrt{x}', 'y = -2\\sqrt{x + 8} - 1'], arrows: [[[16, 4], [8, 4]], [[8, 4], [8, -9]]] }, ...w('Move the point: across, then down.', 'It crosses the $x$-axis because the height is multiplied by a negative number.', 'Mueve el punto: de lado y luego hacia abajo.', 'Cruza el eje $x$ porque la altura se multiplica por un número negativo.') },
+       ],
+       proof: 'words',
+-      because: 'x + 8 = 9 gives x = 1; -2 times 3 plus 1 is -5',
+-      answer: '(1, -5)',
+-      answerSays: '$(1, -5)$',
++      because: 'x + 8 = 16 gives x = 8; -2 times 4 minus 1 is -9',
++      answer: '(8, -9)',
++      answerSays: '$(8, -9)$',
+     },
+     {
+       id: 'one-number-inside-one-outside',
+@@ -126,18 +126,18 @@ export default {
+     {
+       id: 'the-other-way-inside',
+       covers: ['h:q_practice-3_3_4'],
+-      problem: 'The point $(3, -4)$ is on the graph of $f$. Follow it to $g(x) = f(x + 9) + 6$, and describe the move.',
+-      es: { problem: 'El punto $(3, -4)$ está en la gráfica de $f$. Síguelo hasta $g(x) = f(x + 9) + 6$ y describe el movimiento.', answer: '9 a la izquierda y 6 hacia arriba, hasta $(-6, 2)$.' },
++      problem: 'The point $(3, -4)$ is on the graph of $f$. Follow it to $g(x) = f(x + 9) + 7$, and describe the move.',
++      es: { problem: 'El punto $(3, -4)$ está en la gráfica de $f$. Síguelo hasta $g(x) = f(x + 9) + 7$ y describe el movimiento.', answer: '9 a la izquierda y 7 hacia arriba, hasta $(-6, 3)$.' },
+       start: 'x + 9 = 3',
+       steps: [
+         { line: { from: 'x + 9 = 3', doing: 'x + 9 - 9 = 3 - 9', gives: 'x = -6' }, keeps: 'solutions', ...w('Which x puts 3 inside f? Solve for it.', 'From 3 to $-6$ is 9 to the left.', '¿Qué x pone 3 dentro de f? Resuelve.', 'De 3 a $-6$ son 9 a la izquierda.') },
+-        { line: { from: '-4 + 6', doing: '6 - 4', gives: '2' }, keeps: 'value', ...w('Outside f, 6 is added to the height.', 'Outside, the sign means what it says.', 'Afuera de f, se suma 6 a la altura.', 'Afuera, el signo significa lo que dice.') },
+-        { plane: { points: [[3, -4], [-6, 2]], on: [at(3, -4), at(-6, 2)], arrows: [[[3, -4], [-6, -4]], [[-6, -4], [-6, 2]]] }, ...w('Draw the move: 9 left, then 6 up.', 'Every other point of the graph moves the same way.', 'Dibuja el movimiento: 9 a la izquierda y luego 6 hacia arriba.', 'Todos los demás puntos de la gráfica se mueven igual.') },
++        { line: { from: '-4 + 7', doing: '7 - 4', gives: '3' }, keeps: 'value', ...w('Outside f, 7 is added to the height.', 'Outside, the sign means what it says.', 'Afuera de f, se suma 7 a la altura.', 'Afuera, el signo significa lo que dice.') },
++        { plane: { points: [[3, -4], [-6, 3]], on: [at(3, -4), at(-6, 3)], arrows: [[[3, -4], [-6, -4]], [[-6, -4], [-6, 3]]] }, ...w('Draw the move: 9 left, then 7 up.', 'Every other point of the graph moves the same way.', 'Dibuja el movimiento: 9 a la izquierda y luego 7 hacia arriba.', 'Todos los demás puntos de la gráfica se mueven igual.') },
+       ],
+       proof: 'words',
+-      because: 'x + 9 = 3 gives x = -6, which is 9 to the left; -4 + 6 = 2, which is 6 up',
+-      answer: 'left 9, up 6',
+-      answerSays: '9 left and 6 up, to $(-6, 2)$.',
++      because: 'x + 9 = 3 gives x = -6, which is 9 to the left; -4 + 7 = 3, which is 7 up',
++      answer: 'left 9, up 7',
++      answerSays: '9 left and 7 up, to $(-6, 3)$.',
+     },
+     {
+       id: 'a-number-that-multiplies-x',
+@@ -148,7 +148,7 @@ export default {
+       steps: [
+         { line: { from: '\\frac{1}{3}x = 3', doing: '3 \\cdot \\frac{1}{3}x = 3 \\cdot 3', gives: 'x = 9' }, keeps: 'solutions', ...w('Which x puts 3 inside f? Solve for it.', 'The height stays $-5$, because nothing changed outside f.', '¿Qué x pone 3 dentro de f? Resuelve.', 'La altura sigue en $-5$, porque nada cambió afuera de f.') },
+         { line: { from: '\\frac{1}{3}x = -4', doing: '3 \\cdot \\frac{1}{3}x = 3 \\cdot (-4)', gives: 'x = -12' }, keeps: 'solutions', ...w('Do the same for the other point.', 'To undo a number inside, do the opposite of what it says.', 'Haz lo mismo con el otro punto.', 'Para deshacer un número de adentro, haz lo contrario de lo que dice.') },
+-        { plane: { bounds: { xMin: -14, xMax: 14, yMin: -14, yMax: 14 }, points: [[-4, 3], [3, -5], [-12, 3], [9, -5]], on: [at(-4, 3), at(3, -5), at(-12, 3), at(9, -5)], arrows: [[[-4, 3], [-12, 3]], [[3, -5], [9, -5]]] }, ...w('Draw both moves.', 'Compare how far each point is from the $y$-axis, before and after.', 'Dibuja los dos movimientos.', 'Compara cuán lejos está cada punto del eje $y$, antes y después.') },
++        { plane: { bounds: { xMin: -14, xMax: 15, yMin: -14, yMax: 15 }, points: [[-4, 3], [3, -5], [-12, 3], [9, -5]], on: [at(-4, 3), at(3, -5), at(-12, 3), at(9, -5)], arrows: [[[-4, 3], [-12, 3]], [[3, -5], [9, -5]]] }, ...w('Draw both moves.', 'Compare how far each point is from the $y$-axis, before and after.', 'Dibuja los dos movimientos.', 'Compara cuán lejos está cada punto del eje $y$, antes y después.') },
+       ],
+       proof: 'words',
+       because: 'x/3 = 3 gives 9 and x/3 = -4 gives -12: each x is 3 times as far from 0, and the heights stay',
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js
+index 6d18faf8d..ed0d57cac 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js
+@@ -24,22 +24,6 @@ export default {
+       answer: '3150',
+       answerSays: '3150 dollars; 30 of the 30 dollar tickets were sold in the morning',
+     },
+-    {
+-      id: 'add-cell-by-cell',
+-      covers: ['h:l3m-wu-2'],
+-      problem: 'Two tables show books lent in two weeks. Add them to get one table for both weeks.',
+-      es: { problem: 'Dos tablas muestran los libros prestados en dos semanas. Súmalas para tener una sola tabla de las dos semanas.', answer: `$${m([40, 26], [19, 52])}$` },
+-      start: '14 + 26',
+-      steps: [
+-        { line: { from: '\\text{week 1, week 2}', doing: `${m([14, 9], [11, 32])} \\quad ${m([26, 17], [8, 20])}`, gives: `${m(['14 + 26', '9 + 17'], ['11 + 8', '32 + 20'])}` }, keeps: 'words', because: 'the two tables are the data; each new cell pairs the two cells in the same place', ...w('Pair the cells that are in the same place.', 'The same row and column count the same kind of book.', 'Empareja las celdas que están en el mismo lugar.', 'La misma fila y columna cuentan el mismo tipo de libro.') },
+-        { line: { from: `${m(['14 + 26', '9 + 17'], ['11 + 8', '32 + 20'])}`, doing: '14 + 26 = 40, \\quad 9 + 17 = 26', gives: `${m([40, 26], ['11 + 8', '32 + 20'])}` }, keeps: 'words', because: '14 + 26 = 40 and 9 + 17 = 26', ...w('Add across the top row.', 'Each sum stays in its own cell.', 'Suma en la fila de arriba.', 'Cada suma se queda en su propia celda.') },
+-        { line: { from: `${m([40, 26], ['11 + 8', '32 + 20'])}`, doing: '11 + 8 = 19, \\quad 32 + 20 = 52', gives: `${m([40, 26], [19, 52])}` }, keeps: 'words', because: '11 + 8 = 19 and 32 + 20 = 52', ...w('Add across the bottom row.', 'The new table has the same size as the two you added.', 'Suma en la fila de abajo.', 'La tabla nueva tiene el mismo tamaño que las dos que sumaste.') },
+-      ],
+-      proof: 'words',
+-      because: 'cell by cell: 14 + 26 = 40, 9 + 17 = 26, 11 + 8 = 19, 32 + 20 = 52',
+-      answer: '40, 26, 19, 52',
+-      answerSays: `$${m([40, 26], [19, 52])}$`,
+-    },
+     {
+       id: 'turn-the-fraction-over',
+       covers: ['h:l3m-wu-3'],
+@@ -56,122 +40,38 @@ export default {
+       answer: '8/3 and -9/4',
+       answerSays: '$\\frac{8}{3}$ and $-\\frac{9}{4}$',
+     },
+-    {
+-      id: 'row-first-then-column',
+-      covers: ['h:l3m-cw-1', 'h:l3m-cw-2'],
+-      problem: 'Matrix $M$ is shown in step 1. Give its dimensions. Find $m_{23}$. Then name the place of the 9.',
+-      es: { problem: 'La matriz $M$ se muestra en el paso 1. Da sus dimensiones. Halla $m_{23}$. Luego nombra el lugar del 9.', answer: '$M$ es $3 \\times 4$, $m_{23} = 6$, y el 9 es $m_{32}$.' },
+-      start: 'x = 6',
+-      steps: [
+-        { line: { from: 'M', doing: m([5, 8, 0, 2], [7, 1, 6, 3], [4, 9, 2, 5]), gives: '3 \\times 4' }, keeps: 'words', because: 'M is the matrix of this example; it has 3 rows and 4 columns', ...w('Count the rows, then the columns.', 'Rows run across. Columns run down. Rows are always said first.', 'Cuenta las filas y luego las columnas.', 'Las filas van de lado. Las columnas bajan. Las filas se dicen primero.') },
+-        { line: { from: 'm_{23}', doing: m([5, 8, 0, 2], [7, 1, '\\boxed{6}', 3], [4, 9, 2, 5]), gives: 'm_{23} = 6' }, keeps: 'words', because: 'row 2 is 7, 1, 6, 3 and its third number is 6', ...w('Go down to row 2. Then go across to column 3.', 'The first small number is the row. The second is the column.', 'Baja a la fila 2. Luego ve de lado a la columna 3.', 'El primer número pequeño es la fila. El segundo es la columna.') },
+-        { line: { from: '9', doing: m([5, 8, 0, 2], [7, 1, 6, 3], [4, '\\boxed{9}', 2, 5]), gives: 'm_{32} = 9' }, keeps: 'words', because: 'the 9 is in row 3, column 2', ...w('Now go the other way. The 9 is in row 3, column 2.', '$m_{32}$ and $m_{23}$ are two different places.', 'Ahora al revés. El 9 está en la fila 3, columna 2.', '$m_{32}$ y $m_{23}$ son dos lugares diferentes.') },
+-      ],
+-      proof: 'words',
+-      because: 'M has 3 rows and 4 columns; row 2, column 3 is 6; the 9 is in row 3, column 2',
+-      answer: '3 by 4; 6; m_32',
+-      answerSays: '$M$ is $3 \\times 4$, $m_{23} = 6$, and the 9 is $m_{32}$.',
+-    },
+-    {
+-      id: 'games-times-points',
+-      covers: ['h:l3m-cw-3'],
+-      problem: 'Two teams have wins, ties and losses in matrix $G$. A win is 6 points, a tie 3, a loss 1. Find $G \\cdot P$, the points for each team.',
+-      es: { problem: 'Dos equipos tienen victorias, empates y derrotas en la matriz $G$. Una victoria vale 6 puntos, un empate 3 y una derrota 1. Halla $G \\cdot P$, los puntos de cada equipo.', answer: `$${m([32], [23])}$` },
+-      start: '5 \\cdot 6 + 0 \\cdot 3 + 2 \\cdot 1',
+-      steps: [
+-        { line: { from: 'G \\cdot P', doing: `${m([5, 0, 2], [1, 4, 5])} \\cdot ${m([6], [3], [1])}`, gives: '(2 \\times 3) \\cdot (3 \\times 1)' }, keeps: 'words', because: 'G is 2 by 3 and P is 3 by 1; the inside numbers are both 3', ...w('Check the sizes first.', 'Each team has 3 counts, and there are 3 point values. They match.', 'Primero revisa los tamaños.', 'Cada equipo tiene 3 cuentas, y hay 3 valores de puntos. Coinciden.') },
+-        { line: { from: '5 \\cdot 6 + 0 \\cdot 3 + 2 \\cdot 1', doing: '30 + 0 + 2', gives: '32' }, keeps: 'value', ...w('Row 1 of G with the column of P. Multiply in pairs, then add.', 'Wins go with win points, ties with tie points, losses with loss points.', 'La fila 1 de G con la columna de P. Multiplica por parejas y luego suma.', 'Victorias con sus puntos, empates con los suyos, derrotas con los suyos.') },
+-        { line: { from: '1 \\cdot 6 + 4 \\cdot 3 + 5 \\cdot 1', doing: '6 + 12 + 5', gives: '23' }, keeps: 'value', ...w('Row 2 of G with the same column.', 'This is the total for the second team.', 'La fila 2 de G con la misma columna.', 'Este es el total del segundo equipo.') },
+-        { line: { from: '32, \\quad 23', doing: '(2 \\times 3) \\cdot (3 \\times 1) \\to 2 \\times 1', gives: m([32], [23]) }, keeps: 'words', because: 'the outside numbers of the sizes are 2 and 1, so the product is 2 by 1, with 32 over 23', ...w('Write one total for each row of G.', 'The outside numbers of the sizes give the size of the answer.', 'Escribe un total por cada fila de G.', 'Los números de afuera de los tamaños dan el tamaño de la respuesta.') },
+-      ],
+-      proof: 'words',
+-      because: '30 + 0 + 2 = 32 and 6 + 12 + 5 = 23',
+-      answer: '32 and 23',
+-      answerSays: `$${m([32], [23])}$`,
+-    },
+     {
+       id: 'do-the-inside-numbers-match',
+       covers: ['h:l3m-cw-4'],
+-      problem: 'Is a $5 \\times 3$ matrix times a $3 \\times 7$ matrix defined? What about the other order?',
+-      es: { problem: '¿Está definido el producto de una matriz $5 \\times 3$ por una $3 \\times 7$? ¿Y en el otro orden?', answer: 'El primero mide $5 \\times 7$. El otro orden no se puede hacer.' },
+-      start: 'x = 3',
++      problem: 'Is a $9 \\times 12$ matrix times a $12 \\times 15$ matrix defined? What about the other order?',
++      es: { problem: '¿Está definido el producto de una matriz $9 \\times 12$ por una $12 \\times 15$? ¿Y en el otro orden?', answer: 'El primero mide $9 \\times 15$. El otro orden no se puede hacer.' },
++      start: 'x = 12',
+       steps: [
+-        { line: { from: '(5 \\times 3) \\cdot (3 \\times 7)', doing: '(5 \\times \\boxed{3}) \\cdot (\\boxed{3} \\times 7)', gives: '3 = 3' }, keeps: 'words', because: 'the columns of the first are 3 and the rows of the second are 3', ...w('Look at the two inside numbers.', 'Each row of the first must pair up with a column of the second.', 'Mira los dos números de adentro.', 'Cada fila de la primera debe emparejarse con una columna de la segunda.') },
+-        { line: { from: '(5 \\times 3) \\cdot (3 \\times 7)', doing: '(\\boxed{5} \\times 3) \\cdot (3 \\times \\boxed{7})', gives: '5 \\times 7' }, keeps: 'words', because: 'the outside numbers are 5 and 7', ...w('They match, so read the outside numbers.', 'They are the size of the product.', 'Coinciden, así que lee los números de afuera.', 'Son el tamaño del producto.') },
+-        { line: { from: '(3 \\times 7) \\cdot (5 \\times 3)', doing: '(3 \\times \\boxed{7}) \\cdot (\\boxed{5} \\times 3)', gives: '7 \\ne 5' }, keeps: 'words', because: 'the inside numbers are 7 and 5, which differ', ...w('Now the other order. Look inside again.', '7 and 5 do not match, so this product cannot be done.', 'Ahora el otro orden. Mira adentro otra vez.', '7 y 5 no coinciden, así que este producto no se puede hacer.') },
++        { line: { from: '(9 \\times 12) \\cdot (12 \\times 15)', doing: '(9 \\times \\boxed{12}) \\cdot (\\boxed{12} \\times 15)', gives: '12 = 12' }, keeps: 'words', because: 'the columns of the first are 12 and the rows of the second are 12', ...w('Look at the two inside numbers.', 'Each row of the first must pair up with a column of the second.', 'Mira los dos números de adentro.', 'Cada fila de la primera debe emparejarse con una columna de la segunda.') },
++        { line: { from: '(9 \\times 12) \\cdot (12 \\times 15)', doing: '(\\boxed{9} \\times 12) \\cdot (12 \\times \\boxed{15})', gives: '9 \\times 15' }, keeps: 'words', because: 'the outside numbers are 9 and 15', ...w('They match, so read the outside numbers.', 'They are the size of the product.', 'Coinciden, así que lee los números de afuera.', 'Son el tamaño del producto.') },
++        { line: { from: '(12 \\times 15) \\cdot (9 \\times 12)', doing: '(12 \\times \\boxed{15}) \\cdot (\\boxed{9} \\times 12)', gives: '15 \\ne 9' }, keeps: 'words', because: 'the inside numbers are 15 and 9, which differ', ...w('Now the other order. Look inside again.', '15 and 9 do not match, so this product cannot be done.', 'Ahora el otro orden. Mira adentro otra vez.', '15 y 9 no coinciden, así que este producto no se puede hacer.') },
+       ],
+       proof: 'words',
+-      because: 'inside numbers 3 and 3 match, giving 5 by 7; in the other order they are 7 and 5',
+-      answer: '5 by 7; the other order is not defined',
+-      answerSays: 'The first is $5 \\times 7$. The other order cannot be done.',
+-    },
+-    {
+-      id: 'multiply-to-test-an-inverse',
+-      covers: ['h:l3m-cw-5'],
+-      problem: 'Multiply $P \\cdot Q$ to test whether $Q$ is the inverse of $P$.',
+-      es: { problem: 'Multiplica $P \\cdot Q$ para probar si $Q$ es la inversa de $P$.', answer: `$P \\cdot Q = ${m([1, 0], [0, 1])}$, así que aquí $Q$ es la inversa de $P$.` },
+-      start: '3 \\cdot 3 + 2 \\cdot (-4)',
+-      steps: [
+-        { line: { from: 'P \\cdot Q', doing: `${m([3, 2], [4, 3])} \\cdot ${m([3, -2], [-4, 3])}`, gives: `${m(['?', '?'], ['?', '?'])}` }, keeps: 'words', because: 'P and Q are the matrices of this example', ...w('Set up the product.', 'The product decides. Work it out before you say yes or no.', 'Prepara el producto.', 'El producto decide. Calcúlalo antes de decir sí o no.') },
+-        { line: { from: '3 \\cdot 3 + 2 \\cdot (-4)', doing: '9 - 8', gives: '1' }, keeps: 'value', ...w('Row 1 with column 1.', 'Multiply in pairs, then add.', 'La fila 1 con la columna 1.', 'Multiplica por parejas y luego suma.') },
+-        { line: { from: '3 \\cdot (-2) + 2 \\cdot 3', doing: '-6 + 6', gives: '0' }, keeps: 'value', ...w('Row 1 with column 2.', 'Off the diagonal you hope for 0.', 'La fila 1 con la columna 2.', 'Fuera de la diagonal esperas un 0.') },
+-        { line: { from: ['4 \\cdot 3 + 3 \\cdot (-4)', '4 \\cdot (-2) + 3 \\cdot 3'], doing: ['12 - 12', '-8 + 9'], gives: ['0', '1'] }, keeps: 'value', ...w('Row 2 with each column.', 'All four cells must be found before you decide.', 'La fila 2 con cada columna.', 'Hay que hallar las cuatro celdas antes de decidir.') },
+-        { line: { from: `${m([1, 0], [0, 1])}`, doing: `${m([1, 0], [0, 1])}`, gives: 'P \\cdot Q = I' }, keeps: 'words', because: 'the four cells are 1, 0, 0, 1, which is the identity matrix', ...w('Compare the product with the identity matrix.', 'Here every cell matches.', 'Compara el producto con la matriz identidad.', 'Aquí coinciden todas las celdas.') },
+-      ],
+-      proof: 'words',
+-      because: '9 - 8 = 1, -6 + 6 = 0, 12 - 12 = 0, -8 + 9 = 1: the identity',
+-      answer: 'P times Q is I',
+-      answerSays: `$P \\cdot Q = ${m([1, 0], [0, 1])}$, so here $Q$ is the inverse of $P$.`,
+-    },
+-    {
+-      id: 'read-a-product-from-the-calculator',
+-      covers: ['h:l3m-cw-6', 'h:l3m-pr-3'],
+-      problem: 'Use a matrix calculator to find $U \\cdot V$. Are $U$ and $V$ inverses?',
+-      es: { problem: 'Usa una calculadora de matrices para hallar $U \\cdot V$. ¿Son inversas $U$ y $V$?', answer: 'El producto es la matriz identidad, así que estas dos son inversas.' },
+-      start: '1 \\cdot (-2) + 0 \\cdot (-5) + 2 \\cdot 1',
+-      steps: [
+-        { line: { from: 'U \\cdot V', doing: `${m([1, 0, 2], [0, 1, 5], [0, 0, 1])} \\cdot ${m([1, 0, -2], [0, 1, -5], [0, 0, 1])}`, gives: '[U] \\cdot [V]' }, keeps: 'words', because: 'U and V are the matrices of this example', ...w('Enter both matrices. Then ask for the product.', 'Enter them row by row, and check every sign.', 'Escribe las dos matrices. Luego pide el producto.', 'Escríbelas fila por fila y revisa cada signo.') },
+-        { line: { from: '[U] \\cdot [V]', doing: '\\text{calculator}', gives: m([1, 0, 0], [0, 1, 0], [0, 0, 1]) }, keeps: 'words', because: 'row 1: 1, 0, -2 + 2; row 2: 0, 1, -5 + 5; row 3: 0, 0, 1', ...w('Copy the product. Look at all nine cells.', 'One wrong cell is enough to say no.', 'Copia el producto. Mira las nueve celdas.', 'Una sola celda diferente basta para decir que no.') },
+-        { line: { from: '1 \\cdot (-2) + 0 \\cdot (-5) + 2 \\cdot 1', doing: '-2 + 0 + 2', gives: '0' }, keeps: 'value', ...w('Test one cell by hand: row 1, column 3.', 'This catches a number typed wrong.', 'Prueba una celda a mano: fila 1, columna 3.', 'Así descubres un número mal escrito.') },
+-      ],
+-      proof: 'words',
+-      because: 'row by row the product is 1 0 0, 0 1 0, 0 0 1',
+-      answer: 'U times V is I',
+-      answerSays: 'The product is the identity matrix, so these two are inverses.',
+-    },
+-    {
+-      id: 'a-product-that-is-close',
+-      covers: ['h:l3m-pr-2'],
+-      problem: 'Use matrix multiplication to decide whether $C$ and $D$ are inverses.',
+-      es: { problem: 'Usa la multiplicación de matrices para decidir si $C$ y $D$ son inversas.', answer: `$C \\cdot D = ${m([-1, 0], [0, -1])}$, que no es la identidad, así que estas dos no son inversas.` },
+-      start: '5 \\cdot 1 + 3 \\cdot (-2)',
+-      steps: [
+-        { line: { from: 'C \\cdot D', doing: `${m([5, 3], [2, 1])} \\cdot ${m([1, -3], [-2, 5])}`, gives: `${m(['?', '?'], ['?', '?'])}` }, keeps: 'words', because: 'C and D are the matrices of this example', ...w('Set up the product.', 'Two matrices are inverses when their product is the identity.', 'Prepara el producto.', 'Dos matrices son inversas cuando su producto es la identidad.') },
+-        { line: { from: ['5 \\cdot 1 + 3 \\cdot (-2)', '5 \\cdot (-3) + 3 \\cdot 5'], doing: ['5 - 6', '-15 + 15'], gives: ['-1', '0'] }, keeps: 'value', ...w('Row 1 with each column.', 'Multiply in pairs, then add.', 'La fila 1 con cada columna.', 'Multiplica por parejas y luego suma.') },
+-        { line: { from: ['2 \\cdot 1 + 1 \\cdot (-2)', '2 \\cdot (-3) + 1 \\cdot 5'], doing: ['2 - 2', '-6 + 5'], gives: ['0', '-1'] }, keeps: 'value', ...w('Row 2 with each column.', 'Keep each result in its own cell.', 'La fila 2 con cada columna.', 'Guarda cada resultado en su propia celda.') },
+-        { line: { from: m([-1, 0], [0, -1]), doing: m([1, 0], [0, 1]), gives: '-1 \\ne 1' }, keeps: 'words', because: 'the diagonal of the product is -1, -1 and the diagonal of the identity is 1, 1', ...w('Compare with the identity matrix, cell by cell.', 'The zeros match. Here the diagonal does not.', 'Compara con la matriz identidad, celda por celda.', 'Los ceros coinciden. Aquí la diagonal no.') },
+-      ],
+-      proof: 'words',
+-      because: '5 - 6 = -1, -15 + 15 = 0, 2 - 2 = 0, -6 + 5 = -1: not the identity',
+-      answer: 'not inverses',
+-      answerSays: `$C \\cdot D = ${m([-1, 0], [0, -1])}$, which is not the identity, so these two are not inverses.`,
++      because: 'inside numbers 12 and 12 match, giving 9 by 15; in the other order they are 15 and 9',
++      answer: '9 by 15; the other order is not defined',
++      answerSays: 'The first is $9 \\times 15$. The other order cannot be done.',
+     },
+     {
+       id: 'system-to-matrix-equation',
+       covers: ['h:l3m-cw-7'],
+-      problem: 'Write $4x + y - 3z = 7$, $2x - 5y = 13$ and $-x + y + 6z = 9$ as one matrix equation $A \\cdot X = B$.',
+-      es: { problem: 'Escribe $4x + y - 3z = 7$, $2x - 5y = 13$ y $-x + y + 6z = 9$ como una sola ecuación matricial $A \\cdot X = B$.', answer: `$${m([4, 1, -3], [2, -5, 0], [-1, 1, 6])} \\cdot ${xyz} = ${m([7], [13], [9])}$` },
+-      start: ['4x + y - 3z = 7', '2x - 5y = 13', '-x + y + 6z = 9'],
++      problem: 'Write $4x + y - 5z = 7$, $6x - 5y = 13$ and $-4x + y + 9z = 8$ as one matrix equation $A \\cdot X = B$.',
++      es: { problem: 'Escribe $4x + y - 5z = 7$, $6x - 5y = 13$ y $-4x + y + 9z = 8$ como una sola ecuación matricial $A \\cdot X = B$.', answer: `$A \\colon \\; ${m([4, 1, -5], [6, -5, 0], [-4, 1, 9])}$, $X \\colon \\; ${xyz}$, $B \\colon \\; ${m([7], [13], [8])}$` },
++      start: ['4x + y - 5z = 7', '6x - 5y = 13', '-4x + y + 9z = 8'],
+       steps: [
+-        { line: { doing: ['4x + 1y - 3z = 7', '2x - 5y + 0z = 13', '-1x + 1y + 6z = 9'], gives: ['4x + 1y - 3z = 7', '2x - 5y + 0z = 13', '-1x + 1y + 6z = 9'] }, keeps: 'solutions', ...w('Write every coefficient, even 1, $-1$ and 0.', 'A letter that is missing has the coefficient 0.', 'Escribe todos los coeficientes, también 1, $-1$ y 0.', 'Una letra que falta tiene el coeficiente 0.') },
+-        { line: { doing: '\\text{coefficients}', gives: `A \\colon \\; ${m([4, 1, -3], [2, -5, 0], [-1, 1, 6])}` }, keeps: 'words', because: 'the coefficients row by row are 4, 1, -3; 2, -5, 0; -1, 1, 6', ...w('Copy the coefficients into A, one row for each equation.', 'The columns go x, y, z in every row.', 'Copia los coeficientes en A, una fila por ecuación.', 'Las columnas van x, y, z en cada fila.') },
+-        { line: { from: '\\text{letters, constants}', doing: `X \\colon \\; ${xyz}`, gives: `B \\colon \\; ${m([7], [13], [9])}` }, keeps: 'words', because: 'the letters are x, y, z and the right sides are 7, 13, 9', ...w('Put the letters in X, and the right sides in B.', 'B keeps the order of the equations.', 'Pon las letras en X y los lados derechos en B.', 'B conserva el orden de las ecuaciones.') },
+-        { line: { from: '\\text{row 2 of } A \\cdot X', doing: '2 \\cdot x + (-5) \\cdot y + 0 \\cdot z', gives: '2x - 5y = 13' }, keeps: 'words', because: 'row 2 of A times X is 2x - 5y + 0z, the left side of the second equation', ...w('Test one row: multiply row 2 of A by X.', 'You must get the second equation back.', 'Prueba una fila: multiplica la fila 2 de A por X.', 'Debes recuperar la segunda ecuación.') },
++        { line: { doing: ['4x + 1y - 5z = 7', '6x - 5y + 0z = 13', '-4x + 1y + 9z = 8'], gives: ['4x + 1y - 5z = 7', '6x - 5y + 0z = 13', '-4x + 1y + 9z = 8'] }, keeps: 'solutions', ...w('Write every coefficient, even 1 and 0.', 'A letter that is missing has the coefficient 0.', 'Escribe todos los coeficientes, también 1 y 0.', 'Una letra que falta tiene el coeficiente 0.') },
++        { line: { doing: '\\text{coefficients}', gives: `A \\colon \\; ${m([4, 1, -5], [6, -5, 0], [-4, 1, 9])}` }, keeps: 'words', because: 'the coefficients row by row are 4, 1, -5; 6, -5, 0; -4, 1, 9', ...w('Copy the coefficients into A, one row for each equation.', 'The columns go x, y, z in every row.', 'Copia los coeficientes en A, una fila por ecuación.', 'Las columnas van x, y, z en cada fila.') },
++        { line: { from: '\\text{letters, constants}', doing: `X \\colon \\; ${xyz}`, gives: `B \\colon \\; ${m([7], [13], [8])}` }, keeps: 'words', because: 'the letters are x, y, z and the right sides are 7, 13, 8', ...w('Put the letters in X, and the right sides in B.', 'B keeps the order of the equations.', 'Pon las letras en X y los lados derechos en B.', 'B conserva el orden de las ecuaciones.') },
++        { line: { from: '\\text{second row of } A \\cdot X', doing: '6 \\cdot x + (-5) \\cdot y + 0 \\cdot z', gives: '6x - 5y = 13' }, keeps: 'words', because: 'row 2 of A times X is 6x - 5y + 0z, the left side of the second equation', ...w('Test one row: multiply the second row of A by X.', 'You must get the second equation back.', 'Prueba una fila: multiplica la segunda fila de A por X.', 'Debes recuperar la segunda ecuación.') },
+       ],
+       proof: 'words',
+-      because: 'A holds 4, 1, -3; 2, -5, 0; -1, 1, 6, and B holds 7, 13, 9',
++      because: 'A holds 4, 1, -5; 6, -5, 0; -4, 1, 9, and B holds 7, 13, 8',
+       answer: 'A X = B',
+-      answerSays: `$${m([4, 1, -3], [2, -5, 0], [-1, 1, 6])} \\cdot ${xyz} = ${m([7], [13], [9])}$`,
++      answerSays: `$A \\colon \\; ${m([4, 1, -5], [6, -5, 0], [-4, 1, 9])}$, $X \\colon \\; ${xyz}$, $B \\colon \\; ${m([7], [13], [8])}$`,
+     },
+     {
+       id: 'move-the-letters-to-one-side',
+@@ -222,41 +122,9 @@ export default {
+       answer: 'x = \\frac{11}{2}, y = \\frac{23}{2}, z = \\frac{7}{2}',
+       answerSays: '$x = \\frac{11}{2}$, $y = \\frac{23}{2}$, $z = \\frac{7}{2}$',
+     },
+-    {
+-      id: 'an-error-message-that-means-none',
+-      covers: ['h:l3m-cw-10'],
+-      problem: 'A calculator says the matrix of this system has no inverse: $x - y + 2z = 4$, $3x + y - z = 5$, $2x - 2y + 4z = 11$. What does that mean here?',
+-      es: { problem: 'Una calculadora dice que la matriz de este sistema no tiene inversa: $x - y + 2z = 4$, $3x + y - z = 5$, $2x - 2y + 4z = 11$. ¿Qué significa aquí?', answer: 'Las ecuaciones 1 y 3 se contradicen, así que este sistema no tiene solución.' },
+-      start: ['x - y + 2z = 4', '3x + y - z = 5', '2x - 2y + 4z = 11'],
+-      steps: [
+-        { line: { doing: `A \\colon \\; ${m([1, -1, 2], [3, 1, -1], [2, -2, 4])}`, gives: `B \\colon \\; ${m([4], [5], [11])}` }, keeps: 'words', because: 'the coefficients are 1, -1, 2; 3, 1, -1; 2, -2, 4, and the right sides are 4, 5, 11', ...w('Write A and B. Compare the rows of A.', 'Row 3 is 2 times row 1. That is why A has no inverse.', 'Escribe A y B. Compara las filas de A.', 'La fila 3 es 2 veces la fila 1. Por eso A no tiene inversa.') },
+-        { line: { from: 'x - y + 2z = 4', doing: '2(x - y + 2z) = 2 \\cdot 4', gives: '2x - 2y + 4z = 8' }, keeps: 'solutions', ...w('Multiply equation 1 by 2, the right side too.', 'Now its left side looks like equation 3.', 'Multiplica la ecuación 1 por 2, también el lado derecho.', 'Ahora su lado izquierdo se parece a la ecuación 3.') },
+-        { line: { from: ['2x - 2y + 4z = 8', '2x - 2y + 4z = 11'], doing: '8 \\overset{?}{=} 11', gives: '8 \\ne 11' }, keeps: 'words', because: 'the same left side cannot be both 8 and 11', ...w('Compare it with equation 3.', 'The same left side cannot be 8 and 11 at once. No x, y, z can do it.', 'Compárala con la ecuación 3.', 'El mismo lado izquierdo no puede ser 8 y 11 a la vez. Ninguna x, y, z lo logra.') },
+-      ],
+-      proof: 'words',
+-      because: 'twice equation 1 is 2x - 2y + 4z = 8, and equation 3 says the same left side is 11',
+-      answer: 'no solution',
+-      answerSays: 'Equations 1 and 3 contradict each other, so this system has no solution.',
+-    },
+-    {
+-      id: 'an-error-message-that-means-many',
+-      covers: ['h:l3m-pr-8'],
+-      problem: 'A calculator cannot solve $x + 3y - z = 5$, $2x - y + z = 1$, $-2x - 6y + 2z = -10$. Decide why from the equations.',
+-      es: { problem: 'Una calculadora no puede resolver $x + 3y - z = 5$, $2x - y + z = 1$, $-2x - 6y + 2z = -10$. Decide por qué a partir de las ecuaciones.', answer: 'La ecuación 3 repite la ecuación 1, así que este sistema tiene infinitas soluciones.' },
+-      start: ['x + 3y - z = 5', '2x - y + z = 1', '-2x - 6y + 2z = -10'],
+-      steps: [
+-        { line: { doing: `A \\colon \\; ${m([1, 3, -1], [2, -1, 1], [-2, -6, 2])}`, gives: `B \\colon \\; ${m([5], [1], [-10])}` }, keeps: 'words', because: 'the coefficients are 1, 3, -1; 2, -1, 1; -2, -6, 2, and the right sides are 5, 1, -10', ...w('Write A and B. Look for a row that is a multiple of another.', 'Row 3 is $-2$ times row 1, so A has no inverse.', 'Escribe A y B. Busca una fila que sea múltiplo de otra.', 'La fila 3 es $-2$ veces la fila 1, así que A no tiene inversa.') },
+-        { line: { from: 'x + 3y - z = 5', doing: '-2(x + 3y - z) = -2 \\cdot 5', gives: '-2x - 6y + 2z = -10' }, keeps: 'solutions', ...w('Multiply equation 1 by $-2$, the right side too.', 'The multiple of the left side must be tested on the right side.', 'Multiplica la ecuación 1 por $-2$, también el lado derecho.', 'El múltiplo del lado izquierdo hay que probarlo en el derecho.') },
+-        { line: { from: ['-2x - 6y + 2z = -10', '-2x - 6y + 2z = -10'], doing: '-10 \\overset{?}{=} -10', gives: '-10 = -10' }, keeps: 'words', because: 'the multiple of equation 1 is exactly equation 3', ...w('Compare it with equation 3.', 'They are the same, so only two equations are left for three letters.', 'Compárala con la ecuación 3.', 'Son iguales, así que quedan solo dos ecuaciones para tres letras.') },
+-      ],
+-      proof: 'words',
+-      because: '-2 times equation 1 is exactly equation 3; equations 1 and 2 are two different planes that cross in a line',
+-      answer: 'infinitely many',
+-      answerSays: 'Equation 3 repeats equation 1, so this system has infinitely many solutions.',
+-    },
+     {
+       id: 'rows-times-two-columns',
+-      covers: ['h:l3m-pr-1', 'h:l3m-pr-12-ccmr'],
++      covers: ['h:l3m-pr-12-ccmr'],
+       problem: 'Matrix $E$ is $2 \\times 3$ and $F$ is $3 \\times 2$, as step 1 shows. Find $E \\cdot F$.',
+       es: { problem: 'La matriz $E$ es $2 \\times 3$ y $F$ es $3 \\times 2$, como muestra el paso 1. Halla $E \\cdot F$.', answer: `$${m([8, 2], [8, 12])}$` },
+       start: '3 \\cdot 4 + 0 \\cdot (-2) + (-1) \\cdot 4',
+@@ -271,38 +139,21 @@ export default {
+       answer: '8, 2, 8, 12',
+       answerSays: `$${m([8, 2], [8, 12])}$`,
+     },
+-    {
+-      id: 'write-a-third-equation',
+-      covers: ['h:l3m-pr-9'],
+-      problem: 'Two equations of a system are $2x + 5y - z = 3$ and $x - 4y + z = 5$. Write a third that leaves no solution, and one that leaves infinitely many.',
+-      es: { problem: 'Dos ecuaciones de un sistema son $2x + 5y - z = 3$ y $x - 4y + z = 5$. Escribe una tercera que no deje solución, y otra que deje infinitas.', answer: 'Por ejemplo, $6x + 15y - 3z = 10$ no deja ninguna, y $6x + 15y - 3z = 9$ deja infinitas.' },
+-      start: ['2x + 5y - z = 3', 'x - 4y + z = 5'],
+-      steps: [
+-        { line: { from: '2x + 5y - z = 3', doing: '3(2x + 5y - z) = 3 \\cdot 3', gives: '6x + 15y - 3z = 9' }, keeps: 'solutions', ...w('Multiply all of equation 1 by a number. Here it is 3.', 'A multiple of an equation says the same thing again.', 'Multiplica toda la ecuación 1 por un número. Aquí es 3.', 'Un múltiplo de una ecuación dice otra vez lo mismo.') },
+-        { line: { from: '6x + 15y - 3z = 9', doing: '2x + 5y - z = 3', gives: '6x + 15y - 3z = 9' }, keeps: 'solutions', ...w('Use it as the third equation. It adds nothing new.', 'Two different equations are left for three letters: infinitely many.', 'Úsala como tercera ecuación. No añade nada nuevo.', 'Quedan dos ecuaciones diferentes para tres letras: infinitas.') },
+-        { line: { from: '6x + 15y - 3z = 9', doing: '6x + 15y - 3z = 9 + 1', gives: '6x + 15y - 3z = 10' }, keeps: 'words', because: 'changing only the right side makes an equation that contradicts the multiple of equation 1', ...w('Now change only the right side.', 'The same left side cannot be 9 and 10 at once: no solution.', 'Ahora cambia solo el lado derecho.', 'El mismo lado izquierdo no puede ser 9 y 10 a la vez: ninguna solución.') },
+-        { line: { from: ['2x + 5y - z', '6x + 15y - 3z'], doing: `A \\colon \\; ${m([2, 5, -1], [1, -4, 1], [6, 15, -3])}`, gives: '\\text{no } A^{-1}' }, keeps: 'words', because: 'row 3 of A is 3 times row 1 in both systems', ...w('Test both on a calculator.', 'Both give an error, because row 3 is 3 times row 1. The right sides decide.', 'Prueba los dos en una calculadora.', 'Los dos dan error, porque la fila 3 es 3 veces la fila 1. Deciden los lados derechos.') },
+-      ],
+-      proof: 'words',
+-      because: '6x + 15y - 3z = 9 is 3 times equation 1; with 10 on the right it contradicts equation 1',
+-      answer: '10 and 9',
+-      answerSays: 'For example, $6x + 15y - 3z = 10$ leaves none, and $6x + 15y - 3z = 9$ leaves infinitely many.',
+-    },
+     {
+       id: 'three-facts-three-equations',
+       covers: ['h:l3m-pr-10', 'h:l3m-pr-11'],
+-      problem: 'A market sold 60 plants for 280 dollars: small for 3 dollars, medium for 5 and large for 9. It sold 3 small ones for each large one. How many of each?',
+-      es: { problem: 'Un mercado vendió 60 plantas por 280 dólares: pequeñas a 3 dólares, medianas a 5 y grandes a 9. Vendió 3 pequeñas por cada grande. ¿Cuántas de cada una?', answer: '30 pequeñas, 20 medianas y 10 grandes' },
+-      start: ['x + y + z = 60', '3x + 5y + 9z = 280', 'x = 3z'],
++      problem: 'A market sold 50 plants for 232 dollars: small for 3 dollars, medium for 5 and large for 9. It sold 3 small ones for each large one. How many of each?',
++      es: { problem: 'Un mercado vendió 50 plantas por 232 dólares: pequeñas a 3 dólares, medianas a 5 y grandes a 9. Vendió 3 pequeñas por cada grande. ¿Cuántas de cada una?', answer: '27 pequeñas, 14 medianas y 9 grandes' },
++      start: ['x + y + z = 50', '3x + 5y + 9z = 232', 'x = 3z'],
+       steps: [
+-        { line: { from: '\\text{small } x, \\text{ medium } y, \\text{ large } z', doing: 'x + y + z = 60', gives: '3x + 5y + 9z = 280' }, keeps: 'words', because: 'x, y, z count the plants; they add to 60, and each price times its count adds to 280', ...w('Name the letters. Write one equation for plants, one for money.', 'Counts add to 60. Price times count adds to 280.', 'Nombra las letras. Escribe una ecuación de plantas y una de dinero.', 'Las cantidades suman 60. Precio por cantidad suma 280.') },
++        { line: { from: '\\text{small } x, \\text{ medium } y, \\text{ large } z', doing: 'x + y + z = 50', gives: '3x + 5y + 9z = 232' }, keeps: 'words', because: 'x, y, z count the plants; they add to 50, and each price times its count adds to 232', ...w('Name the letters. Write one equation for plants, one for money.', 'Counts add to 50. Price times count adds to 232.', 'Nombra las letras. Escribe una ecuación de plantas y una de dinero.', 'Las cantidades suman 50. Precio por cantidad suma 232.') },
+         { line: { from: 'x = 3z', doing: 'x - 3z = 3z - 3z', gives: 'x - 3z = 0' }, keeps: 'solutions', ...w('Write the comparison. Then move every letter to the left.', 'For each large plant there are 3 small ones.', 'Escribe la comparación. Luego pasa todas las letras a la izquierda.', 'Por cada planta grande hay 3 pequeñas.') },
+-        { line: { from: ['x + y + z = 60', '3x + 5y + 9z = 280', 'x - 3z = 0'], doing: `A \\colon \\; ${m([1, 1, 1], [3, 5, 9], [1, 0, -3])}`, gives: `B \\colon \\; ${m([60], [280], [0])}` }, keeps: 'words', because: 'the coefficients are 1, 1, 1; 3, 5, 9; 1, 0, -3, and the right sides are 60, 280, 0', ...w('Fill A and B, one row for each fact.', 'The third fact has no y, so write 0.', 'Llena A y B, una fila por cada dato.', 'El tercer dato no tiene $y$, así que escribe 0.') },
+-        { line: { from: 'X = A^{-1} \\cdot B', doing: `${m([30], [20], [10])}`, gives: ['x = 30', 'y = 20', 'z = 10'] }, keeps: 'words', because: 'x = 30, y = 20, z = 10 makes all three equations true, as the check shows', ...w('Ask the calculator for $A^{-1} \\cdot B$.', 'Then say what each number counts.', 'Pide $A^{-1} \\cdot B$ a la calculadora.', 'Luego di qué cuenta cada número.') },
+-        checkAll({ x: '30', y: '20', z: '10' }, 'Plants, money and the comparison must all fit.', 'Deben cuadrar las plantas, el dinero y la comparación.'),
++        { line: { from: ['x + y + z = 50', '3x + 5y + 9z = 232', 'x - 3z = 0'], doing: `A \\colon \\; ${m([1, 1, 1], [3, 5, 9], [1, 0, -3])}`, gives: `B \\colon \\; ${m([50], [232], [0])}` }, keeps: 'words', because: 'the coefficients are 1, 1, 1; 3, 5, 9; 1, 0, -3, and the right sides are 50, 232, 0', ...w('Fill A and B, one row for each fact.', 'The third fact has no y, so write 0.', 'Llena A y B, una fila por cada dato.', 'El tercer dato no tiene $y$, así que escribe 0.') },
++        { line: { from: 'X = A^{-1} \\cdot B', doing: `${m([27], [14], [9])}`, gives: ['x = 27', 'y = 14', 'z = 9'] }, keeps: 'words', because: 'x = 27, y = 14, z = 9 makes all three equations true, as the check shows', ...w('Ask the calculator for $A^{-1} \\cdot B$.', 'Then say what each number counts.', 'Pide $A^{-1} \\cdot B$ a la calculadora.', 'Luego di qué cuenta cada número.') },
++        checkAll({ x: '27', y: '14', z: '9' }, 'Plants, money and the comparison must all fit.', 'Deben cuadrar las plantas, el dinero y la comparación.'),
+       ],
+-      answer: 'x = 30, y = 20, z = 10',
+-      answerSays: '30 small, 20 medium and 10 large',
++      answer: 'x = 27, y = 14, z = 9',
++      answerSays: '27 small, 14 medium and 9 large',
+     },
+   ],
+ };
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js
+index e68b6b109..18e24ddb5 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/thanksgiving.js
+@@ -18,7 +18,7 @@ export default {
+       problem: 'For the relation {(1, 2), (3, 2), (3, 5)}, state the domain and the range. Does each input have only one output?', es: { problem: 'Para la relación {(1, 2), (3, 2), (3, 5)}, escribe el dominio y el rango. ¿Tiene cada entrada una sola salida?', answer: 'Dominio $\\{1, 3\\}$, rango $\\{2, 5\\}$. La entrada 3 tiene dos salidas.' },
+       start: 'y = x',
+       steps: [
+-        byEye('(1, 2), \\; (3, 2), \\; (3, 5)', '1 \\to 2, \\quad 3 \\to 2, \\quad 3 \\to 5', '\\{1, 3\\}', 'the arrows start at 1, 3 and 3; 3 is written once', w('Draw one arrow for each pair. The domain is where they start.', 'List each input once.', 'Dibuja una flecha por cada par. El dominio es donde empiezan.', 'Escribe cada entrada una vez.')),
++        byEye('(1, 2), \\; (3, 2), \\; (3, 5)', '1 \\to 2, \\quad 3 \\to 2, \\quad 3 \\to 5', '\\{1, 3\\}', 'the arrows start at 1, 3 and 3; 3 is written once', w('Write one arrow for each pair. The domain is where they start.', 'List each input once.', 'Escribe una flecha por cada par. El dominio es donde empiezan.', 'Escribe cada entrada una vez.')),
+         byEye('1 \\to 2, \\quad 3 \\to 2, \\quad 3 \\to 5', '2, \\; 2, \\; 5', '\\{2, 5\\}', 'the arrows end at 2, 2 and 5; 2 is written once', w('The range is where the arrows end.', 'List each output once.', 'El rango es donde terminan las flechas.', 'Escribe cada salida una vez.')),
+         { plane: { bounds: { xMin: -2, xMax: 8, yMin: -2, yMax: 8 }, points: [[1, 2], [3, 2], [3, 5]], on: [at(1, 2), at(3, 2), at(3, 5)] }, ...w('Plot the pairs.', 'Across for the input, up or down for the output.', 'Marca los pares.', 'Hacia los lados la entrada, hacia arriba o abajo la salida.') },
+         { plane: { lines: [{ is: 'x = 3', dashed: true }] }, ...w('Draw a vertical line at $x = 3$.', 'It meets two points: here one input has two outputs.', 'Dibuja una recta vertical en $x = 3$.', 'Toca dos puntos: aquí una entrada tiene dos salidas.') },
+@@ -34,7 +34,7 @@ export default {
+         byEye('-3 < x \\le 2', '-3 < x, \\quad x \\le 2', '\\left(-3, 2\\right]', '-3 is left out and 2 is included', w('Read the domain from left to right.', '$<$ leaves its end out: a parenthesis. $\\le$ keeps its end: a bracket.', 'Lee el dominio de izquierda a derecha.', '$<$ deja fuera su extremo: paréntesis. $\\le$ lo incluye: corchete.')),
+         line('x + 1', '-3 + 1', '-2', 'value', w('Find the height at the left end.', 'This end is open, so $-2$ is not reached.', 'Halla la altura en el extremo izquierdo.', 'Este extremo está abierto, así que no se alcanza $-2$.'), { with: { x: -3 } }),
+         line('x + 1', '2 + 1', '3', 'value', w('Find the height at the right end.', 'This end is closed, so 3 is reached.', 'Halla la altura en el extremo derecho.', 'Este extremo está cerrado, así que sí se alcanza 3.'), { with: { x: 2 } }),
+-        { plane: { points: [[2, 3]], on: ['y = x + 1'], arrows: [[[2, 3], [-3, -2]]] }, ...w('Draw it. The closed end has a dot. The open end has none.', 'Read the range from the lowest height to the highest.', 'Dibújala. El extremo cerrado tiene un punto. El abierto no tiene.', 'Lee el rango desde la altura más baja hasta la más alta.') },
++        { plane: { points: [[2, 3]], on: ['y = x + 1'], arrows: [[[2, 3], [-3, -2]]] }, because: 'the graph stops at (-3, -2), and that end is open, so it has no dot', ...w('Draw it. The closed end has a dot. The open end has none.', 'Read the range from the lowest height to the highest.', 'Dibújala. El extremo cerrado tiene un punto. El abierto no tiene.', 'Lee el rango desde la altura más baja hasta la más alta.') },
+         byEye('-2 < y \\le 3', '-2 < y, \\quad y \\le 3', '\\left(-2, 3\\right]', 'the height -2 belongs to the open end and 3 to the closed end', w('Write the range.', 'Each height keeps the bracket of its own end.', 'Escribe el rango.', 'Cada altura conserva el paréntesis o corchete de su propio extremo.')),
+       ],
+       proof: 'words', because: 'x from -3 (left out) to 2 (included); heights from -2 (left out) to 3 (included)',
+@@ -224,7 +224,7 @@ export default {
+       steps: [
+         line(null, '-3 \\le x - 2 \\le 3', '-3 \\le x - 2 \\le 3', 'solutions', w('At most 3 away from zero: from $-3$ to 3.', 'The inside is in one stretch around 0.', 'A 3 o menos del cero: de $-3$ a 3.', 'Lo de adentro está en un solo tramo alrededor de 0.')),
+         line(null, '-3 + 2 \\le x \\le 3 + 2', '-1 \\le x \\le 5', 'solutions', w('Add 2 to all three parts.', 'What you do to the middle, do to both ends.', 'Suma 2 a las tres partes.', 'Lo que haces en medio, hazlo en los dos extremos.')),
+-        byEye(null, '-1 \\le x, \\quad x \\le 5', '[-1, 5]', 'both ends are included, so both get brackets', w('Graph it: closed circles at $-1$ and 5, shaded between.', '$\\le$ keeps the ends, so both get a bracket.', 'Haz la gráfica: círculos cerrados en $-1$ y 5, sombreado en medio.', '$\\le$ incluye los extremos, así que los dos llevan corchete.')),
++        byEye(null, '-1 \\le x, \\quad x \\le 5', '[-1, 5]', 'both ends are included, so both get brackets', w('Its graph has closed circles at $-1$ and 5, shaded between.', '$\\le$ keeps the ends, so both get a bracket.', 'Su gráfica tiene círculos cerrados en $-1$ y 5, y sombra en medio.', '$\\le$ incluye los extremos, así que los dos llevan corchete.')),
+       ],
+       proof: 'words', because: 'the lines before are checked by the program; -1 to 5 with both ends included',
+       answer: '-1 <= x <= 5', answerSays: '$-1 \\le x \\le 5$, which is $[-1, 5]$',
+@@ -236,7 +236,7 @@ export default {
+       steps: [
+         line(null, 'x + 3 \\le -1 \\text{ or } x + 3 \\ge 1', 'x + 3 \\le -1 \\text{ or } x + 3 \\ge 1', 'solutions', w('1 or more away from zero: at or below $-1$, or at or above 1.', 'No number is in both parts, so join them with “or”.', 'A 1 o más del cero: en $-1$ o menos, o en 1 o más.', 'Ningún número está en las dos partes, así que únelas con “o”.')),
+         line(null, 'x \\le -1 - 3 \\text{ or } x \\ge 1 - 3', 'x \\le -4 \\text{ or } x \\ge -2', 'solutions', w('Subtract 3 in each one.', 'Subtracting does not turn a sign around.', 'Resta 3 en cada una.', 'Restar no da la vuelta al signo.')),
+-        byEye(null, '\\left(-\\infty, -4\\right], \\quad \\left[-2, \\infty\\right)', '\\left(-\\infty, -4\\right] \\cup \\left[-2, \\infty\\right)', 'x at most -4 is one ray and x at least -2 the other, ends included', w('Graph it: closed circles at $-4$ and $-2$, shaded outward.', '$\\cup$ joins the two parts, left one first.', 'Haz la gráfica: círculos cerrados en $-4$ y $-2$, sombreado hacia afuera.', '$\\cup$ une las dos partes, primero la izquierda.')),
++        byEye(null, '\\left(-\\infty, -4\\right], \\quad \\left[-2, \\infty\\right)', '\\left(-\\infty, -4\\right] \\cup \\left[-2, \\infty\\right)', 'x at most -4 is one ray and x at least -2 the other, ends included', w('Its graph has closed circles at $-4$ and $-2$, shaded outward.', '$\\cup$ joins the two parts, left one first.', 'Su gráfica tiene círculos cerrados en $-4$ y $-2$, y sombra hacia afuera.', '$\\cup$ une las dos partes, primero la izquierda.')),
+       ],
+       proof: 'words', because: 'the lines before are checked by the program; the two rays end at -4 and -2, both included',
+       answer: 'x <= -4 or x >= -2', answerSays: '$x \\le -4$ or $x \\ge -2$, which is $\\left(-\\infty, -4\\right] \\cup \\left[-2, \\infty\\right)$',
+@@ -386,7 +386,7 @@ export default {
+       answer: 'x^{3} + x^{2} - x + 15',
+     },
+     {
+-      id: 'divide-with-nothing-left', card: 'ex-u7-long', covers: ['h:tgp-u7-1'],
++      id: 'divide-with-nothing-left', card: 'ex-u7-long', covers: ['h:tgp-u7-1', 'h:tgp-u7-3'],
+       problem: 'Divide (x² + 6x + 8) ÷ (x + 2) by long division.', es: { problem: 'Divide (x² + 6x + 8) ÷ (x + 2) con la división larga.', answer: '$x + 4$' },
+       start: '\\frac{x^{2} + 6x + 8}{x + 2}',
+       steps: [
+@@ -454,7 +454,7 @@ export default {
+       answer: 'P(2) = 5', answerSays: '$P(2) = 5$. There is 5 left over, so $x - 2$ does not divide evenly.',
+     },
+     {
+-      id: 'last-number-tells', card: 'ex-u7-factor-theorem', covers: ['h:tgp-u7-7'],
++      id: 'last-number-tells', card: 'ex-u7-factor-theorem', covers: ['h:tgp-u7-7', 'h:tgp-u7-8'],
+       problem: 'Use synthetic division to find P(1) for P(x) = x³ − 6x² + 11x − 6. Is x − 1 a factor?', es: { problem: 'Usa la división sintética para hallar P(1) para P(x) = x³ − 6x² + 11x − 6. ¿Es x − 1 un factor?', answer: '$P(1) = 0$, así que $x - 1$ es un factor.' },
+       start: 'x^{3} - 6x^{2} + 11x - 6',
+       steps: [
+@@ -831,14 +831,14 @@ export default {
+     },
+     {
+       id: 'cancel-a-whole-factor', covers: ['h:tgp-sat-5'],
+-      problem: 'For $x \\ne 13$, simplify $\\frac{(x - 13)(x^{2} + 21x + 58)}{x - 13}$.',
+-      es: { problem: 'Para $x \\ne 13$, simplifica $\\frac{(x - 13)(x^{2} + 21x + 58)}{x - 13}$.', answer: '$x^{2} + 21x + 58$' },
+-      start: '\\frac{(x - 13)(x^{2} + 21x + 58)}{x - 13}',
++      problem: 'For $x \\ne 9$, simplify $\\frac{(x - 9)(x^{2} + 13)}{x - 9}$.',
++      es: { problem: 'Para $x \\ne 9$, simplifica $\\frac{(x - 9)(x^{2} + 13)}{x - 9}$.', answer: '$x^{2} + 13$' },
++      start: '\\frac{(x - 9)(x^{2} + 13)}{x - 9}',
+       steps: [
+-        line(null, '\\frac{x - 13}{x - 13} \\cdot (x^{2} + 21x + 58)', '1 \\cdot (x^{2} + 21x + 58)', 'value', w('Look for a whole factor that is on top and below.', 'It multiplies everything on top, so it may cancel.', 'Busca un factor completo que esté arriba y abajo.', 'Multiplica todo lo de arriba, así que se puede cancelar.')),
+-        line(null, 'x^{2} + 21x + 58', 'x^{2} + 21x + 58', 'value', w('Times 1 changes nothing.', 'The other factor stays as it is. Do not multiply it out or change it.', 'Por 1 no cambia nada.', 'El otro factor se queda como está. No lo multipliques ni lo cambies.')),
++        line(null, '\\frac{x - 9}{x - 9} \\cdot (x^{2} + 13)', '1 \\cdot (x^{2} + 13)', 'value', w('Look for a whole factor that is on top and below.', 'It multiplies everything on top, so it may cancel.', 'Busca un factor completo que esté arriba y abajo.', 'Multiplica todo lo de arriba, así que se puede cancelar.')),
++        line(null, 'x^{2} + 13', 'x^{2} + 13', 'value', w('Times 1 changes nothing.', 'The other factor stays as it is. Do not multiply it out or change it.', 'Por 1 no cambia nada.', 'El otro factor se queda como está. No lo multipliques ni lo cambies.')),
+       ],
+-      answer: 'x^{2} + 21x + 58',
++      answer: 'x^{2} + 13',
+     },
+     {
+       id: 'cube-root-alone-first', covers: ['h:tgp-sat-6'],
