@@ -1,0 +1,219 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:07:06 +0000
+Subject: [PATCH 2/2] A student's first sign-in and who may set it up
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../functions/classroomFunctions.js.json      |  6 +-
+ .../notes/first-sign-in-set-up.md             |  8 ++
+ functions/classroomFunctions.js               | 76 ++++++++++---------
+ .../studentFirstSignIn.test.mjs               | 30 ++++++++
+ 4 files changed, 83 insertions(+), 37 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/first-sign-in-set-up.md
+
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index e5a8ca9b75..bb8726eba0 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -2,10 +2,9 @@
+ {"key":"0f28cc8da9656b32","at":"+414,4","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): linkGoogleAccount settles the first sign-in from the class's district; off, the record as read"},
+ {"key":"10779e951564662e","at":"+432","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): linkGoogleAccount's claims from the decided record; off, the record as read"},
+ {"key":"121bf98f1c50d5cd","at":"+463","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"1c1735335b5c546f","at":"+411,15","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"2eb059b23b7b9c5a","at":"+411,54","box":"b","what":"A student's first sign-in and who may set it up: set-up codes, behind platformFlags/studentSetupCodes, off as shipped; lines shared with a first sign-in's mend (notes/first-sign-in-set-up.md, notes/student-set-up-codes.md, notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"31bae81ddced4318","at":"+3051,8","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
+ {"key":"339e84671df17bb2","at":"+533","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"345408384bbe36ed","at":"+416","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"40e1a4e368d51a73","at":"+4386","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"430a17082b7c2a10","at":"+811,9","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"45b78525b4db3410","at":"+8","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+@@ -22,6 +21,7 @@
+ {"key":"a822dafffa0986a5","at":"+377,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"a968b3548b256423","at":"+345,5","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"aba03c292087989c","at":"+821,2","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"b4f54ab61d8b9c64","at":"+489","box":"b","what":"A student's first sign-in and who may set it up: set-up codes, behind platformFlags/studentSetupCodes, off as shipped; lines shared with a first sign-in's mend (notes/first-sign-in-set-up.md, notes/student-set-up-codes.md, notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"b6af82ec9375c5f7","at":"+292","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"b92a3755e2eae6e6","at":"+335,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"c1a9e70451754232","at":"+495","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+@@ -29,12 +29,12 @@
+ {"key":"c6d48e99ab3c4c4d","at":"+91,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"cc498b2a3116b076","at":"+4169","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"ce0d239a8f3db029","at":"+317,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"cee560d4d20ef1ee","at":"+478,0","box":"b","what":"A student's first sign-in and who may set it up: set-up codes, behind platformFlags/studentSetupCodes, off as shipped; lines shared with a first sign-in's mend (notes/first-sign-in-set-up.md, notes/student-set-up-codes.md, notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"d10f9fd522028876","at":"+645,0","box":"a","what":"the mapping's document id moved to lib/classroomGradeAudience.js, unchanged"},
+ {"key":"db009a14d533ec52","at":"+465","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"de3f21c90b87044a","at":"+370","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"de3f21c90b87044a#2","at":"+381","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"e3178af6307ce2fb","at":"+433","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"f272936094c37d6d","at":"+451,31","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"fcba4711ff1559ba","at":"+502","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"fcd50f2fa9e574df","at":"+3049","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/first-sign-in-set-up.md b/docs/plans/switch-ledger/notes/first-sign-in-set-up.md
+new file mode 100644
+index 0000000000..bb68730629
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/first-sign-in-set-up.md
+@@ -0,0 +1,8 @@
++# A student's first sign-in and who may set it up
++
++**What a student or teacher sees while set-up codes are off, as shipped:** nothing new; every step and every word is as it was.
++
++- **b:** acts only while set-up codes are on (`platformFlags/studentSetupCodes`).
++- **c:** the same steps, moved into one place.
++
++Held by `npm run test:student-first-sign-in:emulator`.
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index 2392caca94..ef75d51c57 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -415,16 +415,55 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+     if (rosterRowHasNoClass(rosterSnapshot.data())) throw await refuseAndCount("failed-precondition", authLib.NOT_IN_A_CLASS);
+   };
+   if (!setupCodesOn) await refuseIfInNoClass();
++  const knownGoogleEmail = authLib.rosterGoogleEmail(rosterSnapshot.data());
++  const credentialRef = db.collection(authLib.CREDENTIALS_COLLECTION).doc(key);
++  const pinKey = authLib.studentThrottleKey(key);
++  let credential;
++  const needsPin = (held) => knownGoogleEmail !== email && authLib.pinIsSet(held);
++  // A reset that no longer stands opens nothing, here as in studentSignIn.
++  // With set-up codes on it is the code that has a last day.
++  const resetTooOld = (held) => !setupCodesOn && knownGoogleEmail !== email && held?.resetRequired === true && !authLib.pinResetStands(held);
++  const askForPin = async () => {
++    credential = (await credentialRef.get()).data();
++    if (resetTooOld(credential)) throw await refuseAndCount("permission-denied", `${authLib.PIN_RESET_TOO_OLD}.`);
++    if (needsPin(credential)) {
++      const pinThrottle = await authLib.checkThrottle(db, pinKey);
++      if (pinThrottle.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(pinThrottle.retryAfterMs));
++      const typedPin = String(request.data?.passcode ?? "").trim();
++      if (!typedPin) {
++        // The page shows its PIN box on this reason; a page from before it had one says these words.
++        throw new HttpsError(
++          "failed-precondition",
++          "This student ID has a PIN. Type the PIN too. If there is no box for it, reload this page.",
++          { reason: "needs-pin" },
++        );
++      }
++      if (!authLib.verifyPasscode(typedPin, credential)) {
++        await authLib.recordFailedAttempt(db, throttleKey);
++        const result = await authLib.recordFailedAttempt(db, pinKey);
++        if (result.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(result.retryAfterMs));
++        throw new HttpsError(
++          "permission-denied",
++          `That student ID and PIN do not match. ${result.attemptsRemaining} attempt${result.attemptsRemaining === 1 ? "" : "s"} left before a short lockout. If you forgot your PIN, ask your teacher to reset it.`,
++          { reason: "needs-pin" },
++        );
++      }
++    }
++  };
+   // A student who is set up already, and one whose Google address is on the roster, need no code.
+   let codeUsed = null;
+-  if (setupCodesOn && authLib.rosterGoogleEmail(rosterSnapshot.data()) !== email) {
++  if (setupCodesOn && knownGoogleEmail !== email) {
+     const held = (await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).get()).data();
+     if (!authLib.pinIsSet(held)) {
+       if (!(await authLib.setupCodeOpens(held, await rosterTeacherOf(rosterSnapshot.data()), typedCode))) throw await refuseAndCount(notOnRosterCode, notOnRoster);
+       codeUsed = held.setupCode.hash;
+     }
+   }
+-  if (setupCodesOn) await refuseIfInNoClass();
++  // A student's first sign-in and who may set it up: with set-up codes on the PIN is asked for here.
++  if (setupCodesOn) {
++    await askForPin();
++    await refuseIfInNoClass();
++  }
+   if (!setupCodesOn && !joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
+     throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
+   }
+@@ -440,7 +479,6 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   // to one student is not moved to another by itself: the teacher unlinks it
+   // first. Either way a classmate holding the class code cannot take over a
+   // student's record (security review 2026-11-28, A1).
+-  const knownGoogleEmail = authLib.rosterGoogleEmail(record);
+   if (knownGoogleEmail && knownGoogleEmail !== email) {
+     throw await refuseAndCount("permission-denied", "That student ID belongs to a different Google account. Ask your teacher.");
+   }
+@@ -451,37 +489,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   // The district its class gives, not the row's own (one a browser can write): studentRecordFromClass, refused
+   // when the class has none or the row names another. Off: the record as read.
+   const decided = await studentRecordFromClass(record);
+-  const credentialRef = db.collection(authLib.CREDENTIALS_COLLECTION).doc(key);
+-  const pinKey = authLib.studentThrottleKey(key);
+-  const credential = (await credentialRef.get()).data();
+-  const needsPin = (held) => knownGoogleEmail !== email && authLib.pinIsSet(held);
+-  // A reset that no longer stands opens nothing, here as in studentSignIn.
+-  // With set-up codes on it is the code that has a last day.
+-  const resetTooOld = (held) => !setupCodesOn && knownGoogleEmail !== email && held?.resetRequired === true && !authLib.pinResetStands(held);
+-  if (resetTooOld(credential)) throw await refuseAndCount("permission-denied", `${authLib.PIN_RESET_TOO_OLD}.`);
+-  if (needsPin(credential)) {
+-    const pinThrottle = await authLib.checkThrottle(db, pinKey);
+-    if (pinThrottle.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(pinThrottle.retryAfterMs));
+-    const typedPin = String(request.data?.passcode ?? "").trim();
+-    if (!typedPin) {
+-      // The page shows its PIN box on this reason; a page from before it had one says these words.
+-      throw new HttpsError(
+-        "failed-precondition",
+-        "This student ID has a PIN. Type the PIN too. If there is no box for it, reload this page.",
+-        { reason: "needs-pin" },
+-      );
+-    }
+-    if (!authLib.verifyPasscode(typedPin, credential)) {
+-      await authLib.recordFailedAttempt(db, throttleKey);
+-      const result = await authLib.recordFailedAttempt(db, pinKey);
+-      if (result.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(result.retryAfterMs));
+-      throw new HttpsError(
+-        "permission-denied",
+-        `That student ID and PIN do not match. ${result.attemptsRemaining} attempt${result.attemptsRemaining === 1 ? "" : "s"} left before a short lockout. If you forgot your PIN, ask your teacher to reset it.`,
+-        { reason: "needs-pin" },
+-      );
+-    }
+-  }
++  if (!setupCodesOn) await askForPin();
+   await settleFirstSignInFromRecord(decided);
+   const stamp = await districtStampFor(request.auth);
+   const { rosterRowAcceptsEffects } = await studentDeletionMark();
+diff --git a/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs b/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
+index 63580bd0b9..c5e0b75767 100644
+--- a/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
++++ b/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
+@@ -499,6 +499,36 @@ test('a student with a PIN connects Google with it, and needs no code', async ()
+   assert.equal((await call('linkGoogleAccount', { studentId: NOVA, classCode: '', passcode: PIN }, nova.caller)).studentId, NOVA);
+ });
+ 
++test('a student\'s first sign-in and who may set it up, with set-up codes on', async () => {
++  await withPin(PERRIN, PIN, classCode);
++  await codesOn();
++  const nova = await google(NOVA_MAIL);
++  const typing = (passcode) => answer(call('linkGoogleAccount', { studentId: PERRIN, classCode: '', ...(passcode ? { passcode } : {}) }, nova.caller));
++  const asked = await typing();
++  assert.deepEqual([asked.code, asked.reason], ['failed-precondition', 'needs-pin']);
++  const row = db.doc(`grades/${PERRIN}`);
++  const before = (await row.get()).data();
++  const link = db.doc('studentDirectory/perrin@school.example');
++  for (const [name, put, words] of [
++    ['linked to another Google account', () => link.set({ email: 'perrin@school.example', studentId: PERRIN }), /already linked to a different Google account/],
++    ['deactivated', () => row.update({ status: 'disabled' }), /deactivated/],
++    ['another Google account on the roster', () => row.update({ googleEmail: 'perrin@school.example' }), /belongs to a different Google account/],
++    ['in no class', () => row.update({ classId: '', classPeriod: 'Unassigned' }), /class/],
++  ]) {
++    await put();
++    assert.deepEqual(await typing(), asked, name);
++    const wrong = await typing('9999');
++    assert.deepEqual([wrong.code, wrong.reason], ['permission-denied', 'needs-pin'], name);
++    const right = await typing(PIN);
++    assert.match(right.message, words, name);
++    assert.equal(right.reason, undefined, name);
++    await row.set(before);
++    await link.delete();
++    for (const { ref } of (await db.collection('authThrottle').get()).docs) await ref.delete();
++  }
++  assert.equal((await typing(PIN)).ok.studentId, PERRIN);
++});
++
+ test('a teacher makes codes only for a class they teach', async () => {
+   await codesOn();
+   const { classId: other } = await asRoot('saveClass', { name: 'Another Class', period: '4', course: 'algebra1', teacherOfRecord: ROOT_ADMIN_EMAIL });
+-- 
+2.43.0
+

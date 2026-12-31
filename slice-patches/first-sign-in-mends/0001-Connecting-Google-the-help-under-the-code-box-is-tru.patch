@@ -1,0 +1,99 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:04:10 +0000
+Subject: [PATCH 1/2] Connecting Google: the help under the code box is true
+ either way
+
+It told a student with no code to leave the box empty, and while set-up
+codes are off that is refused.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../notes/connect-google-code-help.md         |  7 ++++++
+ .../switch-ledger/src/LoginScreen.jsx.json    |  2 +-
+ src/LoginScreen.jsx                           |  2 +-
+ tests/platform/loginCodeHelp.test.mjs         | 25 +++++++++++++++++++
+ 4 files changed, 34 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/connect-google-code-help.md
+ create mode 100644 tests/platform/loginCodeHelp.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/connect-google-code-help.md b/docs/plans/switch-ledger/notes/connect-google-code-help.md
+new file mode 100644
+index 0000000000..c6d3788166
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/connect-google-code-help.md
+@@ -0,0 +1,7 @@
++# The help under the code box when connecting Google
++
++"Connect my Google account" on the sign-in screen has a box, "Code from your teacher". Its help ended "If your teacher gave you none, leave this empty." While set-up codes are off, as shipped, the class code is always needed, so a student who followed the help was told "That class code does not look right."
++
++**a:** the help now ends "No code? Ask your teacher." That is true with set-up codes on and off. A student with a PIN still needs no code while they are on: the box is not marked as required, because the screen does not know which it is. The words are for the integrator to put to the owner.
++
++Held by `tests/platform/loginCodeHelp.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index eacb5c13c0..deadf1a0b8 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -8,7 +8,6 @@
+ {"key":"3b34fa8fab9b692c","at":"+435","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"417166722a613685","at":"+446","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
+-{"key":"4a9a3cfa19c6cca2","at":"+448","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"68c20ae5f34d9b98","at":"+61,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"6d988036cacc574b","at":"+4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"78358f9a55acec0e","at":"+423","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+@@ -25,6 +24,7 @@
+ {"key":"c19ee68b70f293d0","at":"+70","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"},
++{"key":"c7a1052a292efee1","at":"+448","box":"a","what":"the help under the code box when connecting Google, true with set-up codes on and off (its words wait for the owner's yes) (notes/connect-google-code-help.md)"},
+ {"key":"c870d918da66a4e4","at":"+235","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"d54193c4db0e04e0","at":"+85,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"dba6f8400c02c87e","at":"+176,12","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 72e8343dcb..3598d75854 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -445,7 +445,7 @@ export default function LoginScreen({ launchAssignment }) {
+             spellCheck="false"
+             enterKeyHint={linkAsksPin ? 'next' : 'go'}
+           />
+-          <p className="mm-login__help">It is on your slip, or your teacher shows it in class. If your teacher gave you none, leave this empty.</p>
++          <p className="mm-login__help">It is on your slip, or your teacher shows it in class. No code? Ask your teacher.</p>
+         </label>
+ 
+         {linkAsksPin && (
+diff --git a/tests/platform/loginCodeHelp.test.mjs b/tests/platform/loginCodeHelp.test.mjs
+new file mode 100644
+index 0000000000..df7b59acdd
+--- /dev/null
++++ b/tests/platform/loginCodeHelp.test.mjs
+@@ -0,0 +1,25 @@
++// THE HELP UNDER "CODE FROM YOUR TEACHER" IS TRUE WHETHER SET-UP CODES ARE ON OR OFF.
++//
++// The sign-in screen does not know which it is. While they are off, a student who connects Google always needs the
++// class code, so the help may not tell anyone to leave the box empty: whoever did was told the code looks wrong.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++
++const { normalizeJoinCode } = createRequire(import.meta.url)('../../functions/lib/auth.js');
++const source = fs.readFileSync(new URL('../../src/LoginScreen.jsx', import.meta.url), 'utf8');
++
++test('the help of both code boxes says where the code is, and never to leave the box empty', () => {
++  const boxes = source.split('<span className="mm-login__label">Code from your teacher</span>').slice(1);
++  assert.equal(boxes.length, 2, 'the first sign-in form and the "connect my Google account" form');
++  const helps = boxes.map((box) => /<p className="mm-login__help">([^<]*)<\/p>/.exec(box)?.[1]);
++  helps.forEach((help) => {
++    assert.match(help, /^It is on your slip, or your teacher shows it in class\./);
++    assert.doesNotMatch(help, /empty|blank|skip|without/i);
++  });
++  assert.equal(helps[1], 'It is on your slip, or your teacher shows it in class. No code? Ask your teacher.');
++  // Why: with set-up codes off, an empty box is refused.
++  assert.throws(() => normalizeJoinCode(''), /That class code does not look right\./);
++});
+-- 
+2.43.0
+
