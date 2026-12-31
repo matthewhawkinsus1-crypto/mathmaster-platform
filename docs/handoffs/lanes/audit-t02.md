@@ -42,7 +42,6 @@ The lane is on `claude/lane-coordinator-reports-design`.
 - `tests/platform` 26,203 of 26,205, 2 skipped, 0 failed; `tests/tools` 2,175 of 2,175; the callable isolation suite 5 of 5; the callable emulator suite 231 of 231; lint 0.
 - 03 alone on 02: ledger 0 in one step from `23f5bdcca`; every deployed function defined as before.
 - 03 has no switch. It looks at the labels of every sign-in, and acts only on a coordinator's, which nobody carries.
-- **For whoever adds another short-list sign-in later:** a check that names a district must itself decide whether that district is one it may name. Track 3's visit does, by its lane's and its auditor's word.
 
 **06, as first cut:**
 
