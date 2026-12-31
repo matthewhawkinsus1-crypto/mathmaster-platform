@@ -2,7 +2,7 @@
 
 Branch `claude/lane-audit-t02`. No product code here. A security finding is never described on this page: it says "detail with the owner".
 
-## State: every piece sent is TAKE: 01, 02, 03, 05, 06 and 04 (31 December 2026)
+## State: 01, 02, 03, 05, 06 and 04 are TAKE; 07 needs one change (31 December 2026)
 
 The lane is on `claude/lane-coordinator-reports-design`.
 
@@ -14,6 +14,7 @@ The lane is on `claude/lane-coordinator-reports-design`.
 | 03, the hook, `d51ac31927b0` (replaces `46f839286ec2`) | on 02, to `46323561170a`; 05 on it, `9113d4a022cd` | **TAKE**, nothing owed. Not to be applied before the integrator's word on `districtRequest.js` |
 | 06, the administrator's box, `69cbb606e8b1` (replaces `c6109b2e2740`, withdrawn) | on 05, `1166082309ce` to `b0313bd8b32b`; with 03, `4db7df4c4855` | **TAKE**, nothing owed. OWNER-GATED: its words and the switch are the owner's |
 | 04, the sign-in, `1fad84428ec8` (replaces `97820c642fa2`, withdrawn) | on the line `7867fcc5ec` (tree `3daa30ac8e2f`) after 01, 02, 03, 05, 06: `0da5e2e2f194` to `186a17989f09`; with 03b, `db3ad01c10d6` | **TAKE**, nothing owed. Both changes this audit wanted are in. The integrator's yes to its ten lines of `accountsFunctions.js` is still to come |
+| 07, what a coordinator sees until their page is built, `2f7a3c8527d1` | on 04, `186a17989f09` to `adfe17016efa`; with 03b, `ceef5097b895` | **One change wanted** (below). No verdict on this cut |
 | 03b, records if the base landed first, `e15fa5e3a47b` | on 03 with 05 and 06, `4db7df4c4855` to `441ae736f927` | **TAKE, for one case only:** the line is on `main` before 03 is. Otherwise leave it out |
 
 **Run by this audit on the first base (`ad2e1ba374aa`):**
@@ -77,6 +78,15 @@ The lane is on `claude/lane-coordinator-reports-design`.
 - On the sealed rig ("proved"), both switches on in a scratch copy, 1366 by 768 and 390 by 844: "Grant teacher access" is refused for a coordinator, with the reason, and works once the role is taken away.
 - **What a coordinator sees today, with the role on:** "MathMaster could not load your account. Your signed-in account does not have a MathMaster student ID." They have no page yet. No student's data is shown.
 - Not run: the rules suite, the other emulator suites, the repository's browser jobs, the seed and release `--check` scripts.
+
+**07, as first cut:**
+
+- **The change wanted:** `npm run audit:theme-colors` exits 1 with it (a fixed `#fff` in the new page) and 0 on the line and on 04's tree. It is one of the plain checks of `full-platform-suite.yml`.
+- The five other plain checks run: 0. Lint 0. Ledger 0 from `666581f983f9`; 1 from the line, 0 there with 03b.
+- Broken by hand: 13 of 13 red.
+- Off, the built site is the line's byte for byte (744 files), first load change 0 / 0 / 0. On, 66 bytes more on each of the three.
+- On the sealed rig ("proved"), 1366 by 768 and 360 by 740: a coordinator reads that they are signed in as one and that their page is not ready; the browser asks only for the sign-in and who they are; a teachers' address shows the same page; once the role is taken away, a reload brings the sign-in screen.
+- The whole suite is not run on this cut; it is run on the next. No server file changes, so the callable suites were not repeated.
 
 **Before the role's switch goes on (nothing owed by any piece here):** the database's rules must read `rulesUntil`; a coordinator must have a page; and the words a coordinator or an administrator would read are the owner's.
 
