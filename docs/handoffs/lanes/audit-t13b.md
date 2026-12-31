@@ -13,7 +13,7 @@ Auditor: track 6's. **This page holds verdicts and counts only.** Which examples
 | 03, `module4-t1-l4` | `decde4bd8a1e` | `0aa623a24d69` | 14 | 28 | **TAKE** |
 
 - All 13 changes are made, in English and Spanish. I read every changed line. I solved each new problem by hand before opening its steps: all answers agree, every step is true.
-- **150 made-up students in each of the six lessons:** no problem this lane wrote says too much about a question of its lesson.
+- **Checked again on 31 December over 200 made-up assignments, not one:** TAKE stands. **One number in 03 is to be changed before the switch goes on**; the lane has it.
 - **Switch off:** the base's built site, byte for byte, 746 files, for each patch. **Ledger 0** in one step from 01 and from `9c9f13f819e7`. Lint: no error.
 - **Near tests:** all 1,103 of 92 files on 03's tree, and 77 of 77 on 01's and 02's. None failed, none skipped.
 - **On the sealed rig** ("proved"), under track 13's 02 and 03: all 50 examples, laptop and phone, **100 of 100 watches to the end.**
