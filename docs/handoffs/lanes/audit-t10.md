@@ -2,6 +2,12 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 00:35 UTC: track 8, lane B: the same files on the line's tip `ca7dc16a5`
+
+No file changed to apply there: lane A's five and lane B's ten, the same sha256. All trees rebuilt and as the lane says: `2347ddb891a4` after lane A's, `652103b56023` after 12c, `0c128b898c89` with 13. Between the old base and this tip no file that these patches touch has changed. Switch off: that tip's build byte for byte, 744 files. Ledger 0 from it. **The TAKE below holds there.** No page was driven again on it.
+
+**Owed:** the lane's whole suite on `309d3aa3ec3d` (running) and on `0c128b898c89` (after it).
+
 ## 2026-12-31, 00:34 UTC: track 8, lane B: 06 to 12 with `12b` and `12c`: TAKE. Owed only: the whole suite
 
 `aed38d6b2`. **This replaces both entries below on 12b.** The second 12b, `a66ebf37b43f`, is withdrawn by the lane; 12b is again the file first taken, `8548e401806f`. New: `12c-AFTER-AUDIT-2.patch`, sha256 `1c23fb7779f6`, after 12b and before 13: `57aec3faa31f` to `aa69b624c2fe`; 13 ends at `309d3aa3ec3d`. All ten sha256 and trees rebuilt and match; 06 to 12 and 13 are byte for byte the files read before.
