@@ -281,6 +281,15 @@ The new student view had the same fault, and the same code mends it. Full run: p
 
 **Raised by audit ten, not owed, for a later patch in these files:** the new view's first check could name the work's area before its heading; no scene has the step's heading out of sight as the example closes; no node test holds `taskAboveWork` (the browser check does).
 
+## For main, after Monday: `main-7`, the example's title and button at large text
+
+`main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch`, sha256 `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56`. On the set above, after `main-6` (`d8c454e61115`): tree `64e312839ba5`. A fix, no switch, no workflow. Found by audit seven. It needs the owner's own yes.
+
+- **Fault:** with the browser's text at 150% or 200% on a phone, "Skip to my question" lay over "A similar problem, worked out", and at 320 wide at 200% it left the screen. The title could shrink to nothing; the button could not.
+- **Mend:** `SupportSheet.css`. The title is never narrower than its longest word; where the button does not fit beside that, it takes a row of its own, and it stays inside the screen. The Notes pop-up has the same header.
+- **`exampleHeaderLargeText.mjs`**, built copies, today's view and the new student view (`--view=new`), ten sizes each: without it 4 of 10 fail in each (320 at 150% and 200%, 360 and 390 at 200%), with it 0. The pictures at the usual text size on three phones and a laptop, and at 200% on a phone on its side and a laptop, are byte for byte the same.
+- The browser check is not in CI. `supportSheetHeader.test.mjs` is, and is red without the rules.
+
 ## 14, for the list: browser scripts stay on this machine, and the turned tablet's keypad
 
 Two patches, at the END of step 3, in this order. The set's `4` (57h) and `7` (the tool-sample patch) do not go without them.
