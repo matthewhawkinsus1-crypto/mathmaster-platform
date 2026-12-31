@@ -33,7 +33,7 @@
 
 ## What was compared
 
-- Audit seven has taken the finished tree on main `4c57c407a3e5`. It has since taken the first eight on this main as well. It has taken the ninth too, the owner's Q892.
+- Audit seven has taken the finished tree on main `4c57c407a3e5`. It has since taken the first eight on this main as well. It has taken the ninth too, the owner's Q892, and the finished tree of both releases.
 - Each release was merged onto main as a trial, in a local copy: no conflict, the same trees as above, the switch ledger clean on each merge, the data map up to date.
 - **If main moves:** cut the stack again, and take what `node scripts/generate-district-data-map.mjs` writes.
 
@@ -41,7 +41,15 @@
 
 - First load, compressed, sign-in / student Home / teacher Home: release 1 adds 0 / 12 / 12 bytes, release 2 adds 0 / 1,160 / 1,223 more. The owner allowed 12 (Q833), 1,159 / 1,223 (Q887), and the one byte more on the student Home (Q894).
 - On the stack audit seven read: 1,223 near tests; the pilot report 53 of 53; export and purge 6 of 6; student deletion 83 of 83; account isolation 5 of 5; the live switches 22 of 22; Test Cycle, day record and answer history 162 of 162; database rules 592 of 592.
-- With the ninth patch: every Test Cycle emulator test 311 of 311. The pilot report 53 of 53, with it turned on. Release 1 alone: 2,659 near tests, none failed.
-- **The full platform suite: 25,164 tests, 1 failed, 2 skipped.** The one was a test of the student's Test Cycle card. It looked for a line of the program in its old words, and the start check patch had changed that line; a Test's own label is the same. The ninth patch now makes the test hold the whole new line. That test file passes, 11 of 11. Nothing else changed after the full run.
+- With the ninth patch: every Test Cycle emulator test 311 of 311. The pilot report 53 of 53, with it turned on. 
+- **The full suites, on each release's own tree, 31 December. None failed:**
+
+  | | Release 1 (`52f3cc6aabfe`) | Release 2 (`99a54e97913b`) |
+  |---|---|---|
+  | Platform tests | 25,073 passed, 2 skipped | 25,162 passed, 2 skipped |
+  | Tool tests | 2,165 passed | 2,165 passed |
+  | Database rules | 258 checks and 590 tests | 258 checks and 592 tests |
+
+- **Release 2 is never checked or placed without its ninth patch.** An earlier full run found one test of the student's Test Cycle card that the start check patch should have changed with it. That change is in the ninth, so the first eight alone fail on that one test.
 
 The owner's two release pages, not filled in yet: `slice-patches/PILOT-RELEASE-1-PROMPT.md` and `slice-patches/PILOT-RELEASE-2-PROMPT.md`.
