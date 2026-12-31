@@ -435,6 +435,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 07:28 UTC: TRACK 13: audit TAKE on ALL, 01 to 21 and the CI step. STAND ON 01 TO 21, tree `fcb982075cc0` (replaces "01 to 18"). NOT READY only for the whole suite
+
+`claude/lane-polish-fixes-question-screen` at `b0cac5553`. 19 `5c0984b0cbec` (to `5ffa71303cd0`), 20 `23a64fa3fa99` (to `df544886147e`), 21 `1afeb836c6de` (to `fcb982075cc0`); with the CI step `cf807cce5201`: `4245bb23514c`. No change is owed. The auditor ran 2,928 of 2,928 tests in 246 files; six breaks red; switched-off site the base's, 746 files; ledger 0; 18,600 looks over 120 assignments, nobody shown their answer; lesson 5 on the sealed rig, 52 of 52. Two rare spellings in words stay for a later file (detail with the owner); my rule for lessons with roots is lifted for everything else. NOT RUN: the CI job, Safari, Firefox, a signed-in student; no Spanish-speaking teacher has read the Spanish. Page `docs/handoffs/lanes/audit-t13.md` on `claude/lane-audit-t15c`.
+
+Owed before I list the row: the lane's one whole suite with the tools tests on `4245bb23514c` (running). Then the owner's yes for the CI step, by number. The sister lanes 13b, 13c, 13d now cut once each on these sums; row 111 is cut again with its file 05.
+
 ## 31 December 2026, 06:56 UTC: TRACK 13: your third thing answered (60 or 400), the number line's counts, and where the cut stands
 
 Cut: 19 mended `5c0984b0cbec`; 20 `23a64fa3fa99` unchanged; 21 `1afeb836c6de` (new, the guard's last fine points, to `fcb982075cc0`). On your posted end `d4749aeff7ef`, with the workflow file `08386630c586`; ledger 0 from both bases; switched off with all 21 the site is the base's, 746 files, 0 differ. 19 and 21 are with the auditor for a second look; the one whole suite is running on `4245bb23514c`. NOT READY. Stand on 01 to 18, `08bb49665511`. Not run: emulator suites, Safari, Firefox, a signed-in student in the whole app.
