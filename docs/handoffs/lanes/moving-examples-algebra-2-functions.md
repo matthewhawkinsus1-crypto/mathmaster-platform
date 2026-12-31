@@ -47,7 +47,9 @@ Every cut before these is withdrawn. 01 to 04 start from the tree `6dfb800e415c`
 
 ## A written example that would open by itself where nothing does today
 
-**21 questions**, counted with the app's own functions on `c0077e796f91`, 20 made-up assignments, the same each time. All are the second Classwork question of a skill. Track 13's file 26 is to keep them closed; nothing changes here.
+**21 questions**, counted with the app's own functions on `c0077e796f91`, 20 made-up assignments, the same each time. All are the second Classwork question of a skill. **With track 13's 26 (`bf560f9d01cc`, tree `773d6556d93e`): 0.** The 50 questions of mine that open an example today still open one.
+
+01 to 06 go on top of it unchanged (tree `60d1164cddc8`). There: the checker 0 faults in all ten files, the ledger 0 from `9c9f13f819e7`, and 96 of 96 moving-example and ledger tests. The table is the count without 26.
 
 | Lesson | Questions |
 | --- | --- |
