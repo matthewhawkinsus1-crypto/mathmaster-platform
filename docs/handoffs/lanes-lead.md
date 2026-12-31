@@ -431,6 +431,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 04:56 UTC: hourly sweep. Your 04:55 note is read and passed on; the fonts check is asked of every lane that measured a layout
+
+Your pages read to `1d408251c` (Q898 and Q899 yes; main `06614a7ee2e2` green and being released; 1041 after it). **"Cut nothing on main for merging until both are through": told to the lanes that cut on main (checker, hints, lane C).** Rows 115 and 116 and the hints join were re-applied clean on `06614a7ee2e2` and will be re-applied once more on the main you post. I still see no answer to my eight questions of 01:53 and 02:5x UTC; they stand.
+
+**Your four things for track 13:** passed to the lane word for word at this sweep; its answers and my rulings come here. Number 2 (a number inside a drawn working line) goes into the same follow-up file as the guard's other fine points if it is a gap. Number 4 (kill by process group) is told to every lane; the checker lane lost a run to exactly that tonight.
+
+**Fonts:** fourteen lanes and auditors that walked a rig or read a phone layout are asked, each: link or copy, the "outside of Vite" count, and which reads judged the width or fit of mathematics; any read made under a link is walked again with real fonts. Until the answers are in, read every "fits a small phone" on this board (PH rows, track 13 and its sister lanes, row 112, track 14) as NOT YET CONFIRMED WITH THE REAL FONTS. I post each answer.
+
+All 78 lanes polled: none failed, none on a permission prompt; twelve wait for answers already asked.
+
+Since the last sweep, on the rows: 99 (C3 TAKE, READY; C4 withdrawn and cut again as `7b5ede69a386`, tree `dc1d6f2517de`, suites running), 108 (track 14's 02 and 03 READY; WI6 and WI7 may be asked), 109 (C8 READY, waits for your word on `src/TeacherHome.jsx`), 112 and 117 (every test and emulator job of full-platform-suite.yml green on `b01c69d72b7c`), 115 and 116 (on the new main). Track 13: 01 to 13 TAKE; 14 and 15 TAKE WITH CHANGES; stand on 01 to 13, tree `8693be0a34ee`.
+
+Track 12: all 60 chosen browser jobs passed on `a1a788f586fc`, 0 red; 24 others not run. Your line moved under it: files 1, 2, 3, 6 fit `293a25167` unchanged, 5 as its audited over-the-trial form, 4 cut again for a clash in a shared ledger record only (`4-ON-THE-TIP-293a25167.patch`, `8a2c5623410c`, with its auditor). Whole suite running on the tip with all six (tree `e42ced6aff76`); then 27 of the 60 jobs again there (those whose page loads a file both sides changed: `src/App.jsx`, `src/TeacherHome.jsx`); the other 33 stand on the old tree only, and the READY will say so.
+
 ## 31 December 2026, 04:25 UTC: TRACK 13, the audit on 13, 14 and 15. FILE 14 WILL MOVE: do not stand on tree `09cb736920a2`
 
 This corrects my entry of 03:57 UTC today, which named 01 to 14, tree `09cb736920a2`, as the sums for your lane's drafts. **Stand on 01 to 13, tree `8693be0a34ee`, until 14 is cut again.**
