@@ -1,31 +1,18 @@
-diff --git a/package.json b/package.json
-index 011bfe3e09..30b80834fb 100644
---- a/package.json
-+++ b/package.json
-@@ -89,7 +89,7 @@
-     "test:district-switches-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/districtSwitchesJourney.mjs\"",
-     "test:real-rules-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentLessonJourney.mjs\"",
-     "test:new-class-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/newClassJourney.mjs\"",
--    "test:demo-district-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"REAL_RULES_BROWSER_SWITCHES=BROWSER_CARRIES_DISTRICT,QUERIES_ASK_BY_DISTRICT,SCREENS_FOLLOW_DISTRICT node tests/browser/realRules/demoDistrictJourney.mjs\"",
-+    "test:demo-district-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"REAL_RULES_BROWSER_SWITCHES=BROWSER_CARRIES_DISTRICT,QUERIES_ASK_BY_DISTRICT,SCREENS_FOLLOW_DISTRICT,CALENDAR_FOLLOWS_DISTRICT node tests/browser/realRules/demoDistrictJourney.mjs\"",
-     "test:stored-copy-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/storedCopyJourney.mjs\"",
-     "test:shared-device-supports-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSupportRecords.mjs\"",
-     "test:late-sign-in-answer-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/lateSignInAnswer.mjs\"",
 diff --git a/tests/browser/realRules/demoDistrictJourney.mjs b/tests/browser/realRules/demoDistrictJourney.mjs
-index ec0cbe56d8..e806bdc653 100644
+index 2af2550619..a6c40ce0d9 100644
 --- a/tests/browser/realRules/demoDistrictJourney.mjs
 +++ b/tests/browser/realRules/demoDistrictJourney.mjs
 @@ -4,7 +4,8 @@
  //
  // Beside the harness's made-up school (district one, every record stamped) stands the demo district, with one teacher,
  // one class, one student and one lesson. The rules are firestore.rules with the district flag on. The district
--// switches are as shipped, but for SCREENS_FOLLOW_DISTRICT, which the command reads as on.
+-// switches are as shipped, but for SCREENS_FOLLOW_DISTRICT, which this file reads as on.
 +// switches are as shipped, but for SCREENS_FOLLOW_DISTRICT and CALENDAR_FOLLOWS_DISTRICT (with the server's half of it),
-+// which the command reads as on.
++// which this file reads as on.
  //   - the demo's student types an ID and PIN, sees the demo lesson and opens it to a question;
  //   - the demo's teacher opens the teacher's screens: their class and lesson, and no name of district one on any of them;
  //   - district one's teacher opens the same screens: no name of the demo on any of them.
-@@ -19,7 +20,7 @@ import { newSchoolPage as openPage, openRealRulesSchool, probe, repo, signInStud
+@@ -19,13 +20,13 @@ import { newSchoolPage as openPage, openRealRulesSchool, probe, repo, signInStud
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
  const { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } = await import('../../../functions/shared/districtProfileData.mjs');
  const { buildDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
@@ -34,7 +21,14 @@ index ec0cbe56d8..e806bdc653 100644
  const { districtRecordWrites } = await import('../../../scripts/lib/districtRecordWriter.mjs');
  const { buildRewardGrant } = await import('../../../functions/shared/rewardGrants.mjs');
  const { demoSettingsDocuments } = await import('../../../scripts/lib/demoSettings.mjs');
-@@ -34,11 +35,18 @@ const DEMO_TEACHER = 'one@demo.example.org';
+ 
+ // The harness reads these switches as on (vite.config.mjs beside this file), when the command names no others.
+-process.env.REAL_RULES_BROWSER_SWITCHES ||= 'BROWSER_CARRIES_DISTRICT,QUERIES_ASK_BY_DISTRICT,SCREENS_FOLLOW_DISTRICT';
++process.env.REAL_RULES_BROWSER_SWITCHES ||= 'BROWSER_CARRIES_DISTRICT,QUERIES_ASK_BY_DISTRICT,SCREENS_FOLLOW_DISTRICT,CALENDAR_FOLLOWS_DISTRICT';
+ const SHOTS = process.env.DEMO_DISTRICT_SHOTS || '';
+ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+ const ONE = CURRENT_DISTRICT_ID;
+@@ -36,11 +37,18 @@ const DEMO_TEACHER = 'one@demo.example.org';
  /** The systems and tools the demo does not have, as the screens name them. */
  const NOT_IN_THE_DEMO = /\bTEAMS\b|Frontline|SchoolStatus|Google Classroom|Discipline Tracker/;
  const failures = [];
@@ -44,7 +38,7 @@ index ec0cbe56d8..e806bdc653 100644
    if (!ok) failures.push(label);
  };
  
-+// The pair (tests/platform/calendarFollowsDistrict.test.mjs): the browser's is named in the command; the server's callables run here.
++// The pair (tests/platform/calendarFollowsDistrict.test.mjs): the browser's is named above; the server's callables run here.
 +const CALENDAR = String(process.env.REAL_RULES_BROWSER_SWITCHES || '').split(',').includes('CALENDAR_FOLLOWS_DISTRICT');
 +if (CALENDAR) standInDistrictTenancyForTest({ calendarFollowsDistrict: true });
 +/** The current district's units, by the names its calendars give them. */
@@ -53,7 +47,7 @@ index ec0cbe56d8..e806bdc653 100644
  const school = await openRealRulesSchool({ pinStudents: [KID, '910002'] });
  const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
  const [WIDE, HIGH] = (process.env.DEMO_DISTRICT_VIEWPORT || '1280x800').split('x').map(Number);
-@@ -142,6 +150,8 @@ try {
+@@ -144,6 +152,8 @@ try {
        console.log(`     demo student, /${place}: ${words.length} characters${alerts.length ? `; ALERTS ${alerts.join(' | ')}` : ''}`);
        const lines = words.split('\n');
        const named = lines.find((line) => NOT_IN_THE_DEMO.test(line) || /not turned on for your district/i.test(line));
@@ -62,7 +56,7 @@ index ec0cbe56d8..e806bdc653 100644
        if (named) studentSays.push(`/${place}: ${named.slice(0, 160)}`);
        await shot(page, `demo-student-${place.replace('/', '-')}`);
      }
-@@ -265,6 +275,17 @@ try {
+@@ -267,6 +277,17 @@ try {
        const found = theirs.filter((word) => text.includes(word));
        if (found.length) crossed[name] = found;
        if (NOT_IN_THE_DEMO.test(text) || /not turned on for your district/i.test(text)) saysOff.push(name);
@@ -80,7 +74,7 @@ index ec0cbe56d8..e806bdc653 100644
        const connectors = ['TEAMS', 'Google Classroom', 'Discipline', 'AI'].filter((word) => new RegExp(`\\b${word}\\b`).test(text));
        console.log(`     ${who} teacher, ${name}: ${text.length} characters${connectors.length ? `; names ${connectors.join(', ')}` : ''}${/not turned on for your district/i.test(text) ? '; says "not turned on for your district"' : ''}${/something went wrong|couldn.t load|could not load/i.test(text) ? '; SAYS IT COULD NOT LOAD' : ''}`);
        await shot(page, `${who.replace(' ', '-')}-teacher-${String(index).padStart(2, '0')}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 30)}`);
-@@ -419,5 +440,6 @@ try {
+@@ -421,5 +442,6 @@ try {
    await school.close();
  }
  console.log(`\nAt ${WIDE} by ${HIGH}, out of a reader's reach sideways: ${wide.length ? `\n${wide.map((line) => `  ${line}`).join('\n')}` : 'nothing'}`);

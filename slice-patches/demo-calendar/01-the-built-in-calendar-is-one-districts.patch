@@ -20,12 +20,13 @@ index dc91741af8..303da34a43 100644
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
 diff --git a/docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json b/docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json
 new file mode 100644
-index 0000000000..7310d4cda7
+index 0000000000..ec0fc9f061
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +[
-+{"key":"1632fe66b4354cda","at":"+191,3","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
++{"key":"1632fe66b4354cda","at":"+191,3","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
++{"key":"cc2722a5a9d25df6","at":"+43,4","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json b/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json
 new file mode 100644
@@ -151,12 +152,12 @@ index 0000000000..ae8fff0120
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/district/calendarSwitch.js.json b/docs/plans/switch-ledger/src/platform/district/calendarSwitch.js.json
 new file mode 100644
-index 0000000000..d0cd7defeb
+index 0000000000..149279c5b2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/district/calendarSwitch.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1be36a6417c66c18","at":"+1,12 (added)","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
++{"key":"3d02a70d994e9993","at":"+1,12 (added)","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/districtUnits.js.json b/docs/plans/switch-ledger/src/platform/path/districtUnits.js.json
 new file mode 100644
@@ -205,10 +206,22 @@ index 0000000000..b710447256
 +{"key":"d7580feeec4e9abd","at":"+58,3","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
 +]
 diff --git a/functions/lib/weeklyPathServerPlan.js b/functions/lib/weeklyPathServerPlan.js
-index dab582fcff..bc715a69e5 100644
+index dab582fcff..31aefe4d63 100644
 --- a/functions/lib/weeklyPathServerPlan.js
 +++ b/functions/lib/weeklyPathServerPlan.js
-@@ -188,8 +188,9 @@ function planWeeklySessions(planner, {
+@@ -40,7 +40,10 @@
+  *     has shown it, and the floor is still the server's own plan.
+  *   - For a course on the provisional sequence with no saved pacing the open
+  *     assignments' dates anchor the current window. The server does not plan
+- *     that case at all, and the short week is refused as before.
++ *     that case, and the short week is refused as before. One exception: with
++ *     DISTRICT_TENANCY.calendarFollowsDistrict on (off as shipped), Algebra I
++ *     and II of another district, which has no calendar, are planned from the
++ *     same class assignments the browser reads.
+  *
+  * The planner lives in src/ (the browser bundle). Firebase uploads only
+  * functions/, so scripts/sync-functions-weekly-planner.mjs copies the
+@@ -188,8 +191,9 @@ function planWeeklySessions(planner, {
    const course = text(courseId);
    if (!planner || !course || !(Number(requestedSessions) > 0)) return null;
    // Provisional pacing with nothing saved is anchored to the class's open
@@ -411,7 +424,7 @@ index e1b5aad2f7..e1ecf4e5c4 100644
      ? firstFullSchoolDayAfter(confirmedAtMs, { nonInstructionalDateKeys: [...buildNonInstructionalSet(ranges)] })
 diff --git a/src/platform/district/calendarSwitch.js b/src/platform/district/calendarSwitch.js
 new file mode 100644
-index 0000000000..82d80c83f2
+index 0000000000..61a40b65fc
 --- /dev/null
 +++ b/src/platform/district/calendarSwitch.js
 @@ -0,0 +1,12 @@
@@ -421,8 +434,8 @@ index 0000000000..82d80c83f2
 + * (globalThis.mathmasterDistrict, which SCREENS_FOLLOW_DISTRICT keeps, so it does nothing without that one) has no
 + * course calendar, so their class's saved pacing counts, and weekends are their only closed days.
 + *
-+ * ONE OF A PAIR with DISTRICT_TENANCY.calendarFollowsDistrict (functions/shared/districtTenancy.mjs): both on or both
-+ * off, for the server plans a short week with the same planner and refuses one that is shorter than its own.
++ * ONE OF A PAIR with the server's DISTRICT_TENANCY.calendarFollowsDistrict (in functions/shared): both on or both off,
++ * for the server plans a short week with the same planner and refuses one that is shorter than its own.
 + *
 + * Built into globalThis.__CALENDAR_FOLLOWS_DISTRICT__ (vite.config.js). OFF as shipped: it folds away, not one byte.
 + */
@@ -565,10 +578,10 @@ index c0760ec6be..8723a9eed9 100644
  const millis = (value) => {
 diff --git a/tests/platform/calendarFollowsDistrict.test.mjs b/tests/platform/calendarFollowsDistrict.test.mjs
 new file mode 100644
-index 0000000000..f47a804464
+index 0000000000..465e86c61c
 --- /dev/null
 +++ b/tests/platform/calendarFollowsDistrict.test.mjs
-@@ -0,0 +1,231 @@
+@@ -0,0 +1,262 @@
 +// THE BUILT-IN CALENDAR IS THE CURRENT DISTRICT'S ALONE (a pair of switches, both off as shipped):
 +// CALENDAR_FOLLOWS_DISTRICT for the browser (src/platform/district/calendarSwitch.js) and
 +// DISTRICT_TENANCY.calendarFollowsDistrict for the server (functions/shared/districtTenancy.mjs).
@@ -705,6 +718,37 @@ index 0000000000..f47a804464
 +  assert.deepEqual(page.courses.geometry, asShipped().courses.geometry, 'a course with no calendar is as it was');
 +});
 +
++test('one server process keeps no units of one district for the other, whichever asked first', () => {
++  const asked = (first) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++    globalThis.__CALENDAR_FOLLOWS_DISTRICT__ = true;
++    let another = false;
++    globalThis.mathmasterServesAnotherDistrict = () => another;
++    const { districtUnitForSkill, getDistrictUnits } = await import('./src/platform/path/districtUnits.js');
++    const { getSkillGraph } = await import('./src/platform/path/skillGraph.js');
++    const skills = getSkillGraph('algebra1');
++    const units = (whose) => { another = whose; return [getDistrictUnits('algebra1').length, skills.filter((skill) => districtUnitForSkill(skill.skillId, 'algebra1')).length]; };
++    console.log(JSON.stringify([${first}, ${!first}, ${first}, ${!first}].map(units)));
++  `], { cwd: repo, encoding: 'utf8' }));
++  const [one, other, again] = asked(false);
++  assert.ok(one[0] > 3 && one[1] > 20, String(one));
++  assert.deepEqual([other, again], [[0, 0], one]);
++  assert.deepEqual(asked(true), [[0, 0], one, [0, 0], one], 'another district asked first');
++});
++
++test('another district\'s class with nothing saved stands where its open work stands; the current district\'s, where the calendar does', () => {
++  const windows = (list) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++    globalThis.__CALENDAR_FOLLOWS_DISTRICT__ = true;
++    globalThis.mathmasterDistrict = ${JSON.stringify(list)};
++    const { deriveAutomaticClassPacing } = await import('./src/platform/path/studentPathOptions.js');
++    const now = Date.parse('2027-01-13T15:00:00Z');
++    const work = (code) => [{ id: 'A1', opensAt: now - 1000, dueAt: now + 1000, closesAt: now + 1000, questions: [{ id: 'q1', alignments: [{ framework: 'teks', code, role: 'primary' }] }] }];
++    console.log(JSON.stringify([[], work('A.5A'), work('A.10E')].map((assignments) => deriveAutomaticClassPacing({ courseId: 'algebra1', assignments, nowValue: now }).currentWindow)));
++  `], { cwd: repo, encoding: 'utf8' }));
++  const [none, early, late] = windows(LIST);
++  assert.ok(none < early && early < late, String([none, early, late]));
++  assert.deepEqual(windows(null), [none, none, none]);
++});
++
 +test('every module that reads the built-in dates asks whose they are', () => {
 +  const files = ['src', 'functions/shared', 'functions/lib'].flatMap((folder) => readdirSync(`${repo}${folder}`, { recursive: true })
 +    .map((file) => `${folder}/${file}`)).filter((file) => /\.(?:mjs|jsx?)$/.test(file) && !file.startsWith('src/curriculum/calendars/'));
@@ -742,7 +786,7 @@ index 0000000000..f47a804464
 +});
 +
 +const DAY = 86400000;
-+const CLASS_WORK = (now) => [{ id: 'A1', assignedClassIds: ['class-1'], opensAt: now - DAY, dueAt: now + DAY, closesAt: now + DAY, questions: [{ id: 'q1', teks: 'A.5A', teksCode: 'A.5A' }] }];
++const CLASS_WORK = (now) => [{ id: 'A1', assignedClassIds: ['class-1'], opensAt: now - DAY, dueAt: now + DAY, closesAt: now + DAY, questions: [{ id: 'q1', alignments: [{ framework: 'teks', code: 'A.10E', role: 'primary' }] }] }];
 +const SAVED = [null, { pacingFramework: 'provisional', currentWindow: 1, windowCount: 8, accelerationRadius: 0 }, { pacingFramework: 'provisional', currentWindow: 5, windowCount: 8, accelerationRadius: 1 }, { pacingFramework: 'provisional', currentWindow: 2, windowCount: 30, accelerationRadius: 0 }];
 +/** The week the browser of a student of `list`'s district plans, for each case, on a page of its own (MyMathPathApp's own assembly). */
 +const browserWeeks = (list, cases) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `

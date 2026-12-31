@@ -1,0 +1,133 @@
+diff --git a/tests/browser/realRules/demoDistrictJourney.mjs b/tests/browser/realRules/demoDistrictJourney.mjs
+index a6c40ce0d9..2fb9927894 100644
+--- a/tests/browser/realRules/demoDistrictJourney.mjs
++++ b/tests/browser/realRules/demoDistrictJourney.mjs
+@@ -45,7 +45,9 @@ const check = (ok, label, detail = '') => {
+ 
+ // The pair (tests/platform/calendarFollowsDistrict.test.mjs): the browser's is named above; the server's callables run here.
+ const CALENDAR = String(process.env.REAL_RULES_BROWSER_SWITCHES || '').split(',').includes('CALENDAR_FOLLOWS_DISTRICT');
+-if (CALENDAR) standInDistrictTenancyForTest({ calendarFollowsDistrict: true });
++// DEMO_HOLDS_DATES=1 (docs/plans/2026-12-31-a-districts-own-calendar.md): the demo's record holds dates of its own, and its people are told them.
++const OWN_DATES = CALENDAR && process.env.DEMO_HOLDS_DATES ? JSON.parse(readFileSync(`${repo}/tests/integration/demoDistrictRehearsal/demo-district.calendar.json`, 'utf8')) : null;
++if (CALENDAR) standInDistrictTenancyForTest({ calendarFollowsDistrict: true, districtHoldsItsCalendar: true });
+ /** The current district's units, by the names its calendars give them. */
+ const UNIT_OF_ONE = /\bModule \d+: /;
+ 
+@@ -90,6 +92,7 @@ try {
+   // District one: every record of the school says it.
+   for (const docPath of Object.keys(fixture)) if (docPath.split('/').length === 2 && placeIsStamped(docPath)) await db.doc(docPath).set({ district: ONE }, { merge: true });
+   const demoProfile = JSON.parse(readFileSync(`${repo}/tests/integration/demoDistrictRehearsal/demo-district.profile.json`, 'utf8'));
++  if (OWN_DATES) demoProfile.settings = { ...demoProfile.settings, schoolCalendar: OWN_DATES };
+   for (const [id, data] of [[ONE, DISTRICT_PROFILE_DATA[ONE]], [DEMO, demoProfile]]) {
+     const { id: _id, demo, retention: _retention, ...profile } = data;
+     for (const write of districtRecordWrites(buildDistrictProfile(id, profile), demo ? { demo } : {})) await put(write.path, write.data);
+@@ -136,6 +139,7 @@ try {
+     const text = await page.locator('body').innerText();
+     check(!ofOne.some((word) => text.includes(word)), 'the demo student sees nothing of district one', ofOne.filter((word) => text.includes(word)).join(', '));
+     await shot(page, 'demo-student-home');
++    if (CALENDAR) check(JSON.stringify(await page.evaluate(() => globalThis.mathmasterDistrict?.schoolCalendar ?? null)) === JSON.stringify(OWN_DATES), `the demo student's browser holds ${OWN_DATES ? 'the demo\'s own dates' : 'no dates'}`);
+     for (const place of ['assignments/a-today', 'grades/910002', 'classes/c-alg2-p3']) check((await probe(page, 'readOne', place)).refused === 'permission-denied', `the demo student is refused ${place}`);
+     await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click({ timeout: 60_000 });
+     await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60_000 }).then(() => check(true, 'the demo lesson opens to a question'), () => check(false, 'the demo lesson opens to a question'));
+@@ -280,6 +284,7 @@ try {
+       if (/Pacing/.test(name)) {
+         pacingSeen += 1;
+         const own = who === 'demo' && CALENDAR;
++        check(JSON.stringify(await page.evaluate(() => globalThis.mathmasterDistrict?.schoolCalendar ?? null)) === JSON.stringify(own ? OWN_DATES : null), `the ${who} teacher's browser holds ${own && OWN_DATES ? 'the demo\'s own dates' : 'no other district\'s dates'}`);
+         const said = text.replace(/\s+/g, ' ');
+         const notice = /(No district calendar is in use for this course right now|2026-27 district calendar is active)/.exec(said)?.[1];
+         check(notice === (own ? 'No district calendar is in use for this course right now' : '2026-27 district calendar is active'), `the ${who} teacher's Pacing screen says whose calendar is in use`, notice || said.slice(0, 200));
+diff --git a/tests/integration/demoDistrictRehearsal/demo-district.calendar.json b/tests/integration/demoDistrictRehearsal/demo-district.calendar.json
+new file mode 100644
+index 0000000000..331b2f3d0f
+--- /dev/null
++++ b/tests/integration/demoDistrictRehearsal/demo-district.calendar.json
+@@ -0,0 +1,16 @@
++{
++  "years": [
++    {
++      "id": "2026-27",
++      "firstDay": "2026-08-24",
++      "lastDay": "2027-06-11",
++      "breaks": [
++        { "start": "2026-11-23", "end": "2026-11-27", "label": "Fall break" },
++        { "start": "2026-12-21", "end": "2027-01-01", "label": "Winter break" },
++        { "start": "2027-01-19", "end": "2027-01-19", "label": "Founders Day" }
++      ],
++      "staffDays": ["2027-01-18"],
++      "termStarts": ["2026-08-24", "2027-01-04"]
++    }
++  ]
++}
+diff --git a/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs b/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs
+index 7ee62cb331..b81a671b7a 100644
+--- a/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs
++++ b/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs
+@@ -48,6 +48,8 @@ const { withStudentSupportDates } = await import('../../../functions/shared/supp
+ const { buildSupportProjection } = await import('../../../functions/shared/supportProfileModel.mjs');
+ 
+ const PROJECT = process.env.GCLOUD_PROJECT;
++// DEMO_HOLDS_DATES=1: the demo's profile file holds a school calendar of its own (demo-district.calendar.json). Left out, as the demo is to be: none.
++const OWN_DATES = process.env.DEMO_HOLDS_DATES ? JSON.parse(fs.readFileSync(new URL('./demo-district.calendar.json', import.meta.url), 'utf8')) : null;
+ const FIRESTORE = process.env.FIRESTORE_EMULATOR_HOST;
+ const AUTH = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+ assert.match(PROJECT, /^demo-/, 'a demo- project only');
+@@ -321,7 +323,9 @@ test('1. district one\'s own record, the count, the readiness report and the rul
+ test('2. the demo district\'s profile file and its record: dry run, refused without a fresh count, then written', async () => {
+   S.oneBefore = notDemo(await everything());
+   S.accountsBefore = await accounts();
+-  const profile = privateFile('demo-district.json', fs.readFileSync(path.join(repo, HERE, 'demo-district.profile.json'), 'utf8'));
++  const file = JSON.parse(fs.readFileSync(path.join(repo, HERE, 'demo-district.profile.json'), 'utf8'));
++  if (OWN_DATES) file.settings = { ...file.settings, schoolCalendar: OWN_DATES };
++  const profile = privateFile('demo-district.json', JSON.stringify(file, null, 2));
+   ok(tool('district-readiness', ['--district', ONE, '--project', PROJECT, '--expect', 'enforced=true']));
+   // Before the record exists, readiness for the demo district itself says what is missing.
+   const none = tool('district-readiness', ['--profile', profile, '--project', PROJECT]);
+@@ -524,7 +528,7 @@ test('6. an assignment made in the browser, answered by its students, graded, an
+ 
+ // THE BUILT-IN CLOSED DAYS ARE DISTRICT ONE'S (calendarFollowsDistrict): Monday 18 January 2027 is a holiday there, and an
+ // ordinary Monday to a district with no calendar of its own. The same support plan, on the same stored shape of work.
+-test('6b. one more school day on work due Friday 15 January: a demo student\'s is the Monday, district one\'s the Tuesday', async () => {
++test(`6b. one more school day on work due Friday 15 January: a demo student's is the ${OWN_DATES ? 'Wednesday, by the demo\'s own dates' : 'Monday'}, district one's the Tuesday`, async () => {
+   const profile = buildSupportProjection({
+     revisions: [{ id: 'r1', revisionId: 'r1', revision: 1, status: 'active', effectiveStart: '2026-08-17', effectiveEnd: null, inclusionStatus: false, modifications: [],
+       accommodations: [{ id: 'extra-time', params: { dueDateExtension: { mode: 'school-days', value: 1 } }, appliesTo: [] }] }],
+@@ -545,7 +549,7 @@ test('6b. one more school day on work due Friday 15 January: a demo student\'s i
+   const byJob = Object.fromEntries([DEMO, ONE].map((district) => [district, runWithDistrictRequest({ district, name: 'rehearsalSupportDates' }, () => dueOf(district))]));
+   saw('6b a support plan\'s extra school day', { byCaller, byJob });
+   // Both ends are 23:59 by the school's clock, so the day after in UTC.
+-  assert.deepEqual(byCaller, { [DEMO]: '2027-01-19', [ONE]: '2027-01-20' });
++  assert.deepEqual(byCaller, { [DEMO]: OWN_DATES ? '2027-01-21' : '2027-01-19', [ONE]: '2027-01-20' });
+   assert.deepEqual(byJob, byCaller);
+ });
+ 
+diff --git a/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs b/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs
+index 3cdcafc866..1432636371 100644
+--- a/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs
++++ b/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs
+@@ -6,12 +6,14 @@
+  * The demo district is set up after releases R2 to R7. Where a checkout still ships one of their switches off, the operator's
+  * tools read it as off (write-demo-people.mjs refuses then), so the tools could not be rehearsed as an operator types them.
+  * This hook answers three modules with the switches those releases turn on, and changes no file. On main R2 to R7 are on as
+- * shipped, and only three below still differ: readDistrictSettings, calendarFollowsDistrict and OWN_SETTINGS.
++ * shipped, and only four below still differ: readDistrictSettings, calendarFollowsDistrict,
++ * districtHoldsItsCalendar and OWN_SETTINGS.
+  *
+  *   functions/shared/districtTenancy.mjs                R2 issueDistrictClaim, requestDistrictFromAccount; R5 claimRequired;
+  *                                                       R6 scopeJobWalks; R7 knownDistrictsFromRecords; and
+  *                                                       readDistrictSettings, which comes with the browser's half of the settings
+- *                                                       calendarFollowsDistrict: the built-in calendar is district one's alone
++ *                                                       calendarFollowsDistrict: the built-in calendar is district one's alone;
++ *                                                       districtHoldsItsCalendar: another district's dates are its own
+  *   src/platform/district/browserCarriesDistrict.js     R3 BROWSER_CARRIES_DISTRICT; R4 QUERIES_ASK_BY_DISTRICT
+  *                                                       (the demo's own screens add a third switch here, with their own line)
+  *   src/platform/district/ownSettingsSwitch.js          OWN_SETTINGS 'readOwn': the screens read and save their district's own
+@@ -27,7 +29,7 @@ if (!/^(?:localhost|127\.0\.0\.1|\[::1\]):\d+$/.test(emulator)) throw new Error(
+ if (!/^demo-/.test(String(process.env.GCLOUD_PROJECT || ''))) throw new Error('laterSwitchesOn.mjs needs a demo- project id.');
+ 
+ export const LATER_SWITCHES = Object.freeze({
+-  'functions/shared/districtTenancy.mjs': Object.freeze(['issueDistrictClaim', 'requestDistrictFromAccount', 'claimRequired', 'scopeJobWalks', 'knownDistrictsFromRecords', 'readDistrictSettings', 'calendarFollowsDistrict']),
++  'functions/shared/districtTenancy.mjs': Object.freeze(['issueDistrictClaim', 'requestDistrictFromAccount', 'claimRequired', 'scopeJobWalks', 'knownDistrictsFromRecords', 'readDistrictSettings', 'calendarFollowsDistrict', 'districtHoldsItsCalendar']),
+   'src/platform/district/browserCarriesDistrict.js': Object.freeze(['BROWSER_CARRIES_DISTRICT', 'QUERIES_ASK_BY_DISTRICT']),
+   'src/platform/district/ownSettingsSwitch.js': Object.freeze(['OWN_SETTINGS=readOwn']),
+ });

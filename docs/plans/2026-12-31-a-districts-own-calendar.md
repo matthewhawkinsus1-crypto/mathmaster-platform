@@ -1,6 +1,6 @@
-# A district's own calendar (parts 1 and 2 are built and off; the rest is planned)
+# A district's own calendar (the three parts are built and off; the tool that adds a year is planned)
 
-**In short.** MathMaster has one school calendar built in: the current district's. Step 1 (its own patch, off) stops it from being used for any other district. This page is step 2: a district's own dates, kept with its record. **The owner said yes to the direction on 31 December 2026 (Q908).** Parts 1 and 2 of the three below are cut: `slice-patches/district-own-calendar/`. Each part's merge, and its turning on, come back to him.
+**In short.** MathMaster has one school calendar built in: the current district's. Step 1 (its own patch, off) stops it from being used for any other district. This page is step 2: a district's own dates, kept with its record. **The owner said yes to the direction on 31 December 2026 (Q908).** The three parts below are cut: `slice-patches/district-own-calendar/`. Each part's merge, and its turning on, come back to him.
 
 One thing must come first: **the yearly cut of answer histories (below) must not use the built-in last day for another district. It deletes attempts.**
 
@@ -82,4 +82,4 @@ The tool that adds a year is a fourth part, needed before a real district's firs
 
 ## Not checked
 
-Part 3 was read from the code on 31 December 2026; no code was written or run for it. Not looked at: how long a list of closed days makes the sign-in's answer, and what the readiness report should say of a district with no calendar.
+Not looked at: how long a list of closed days makes the sign-in's answer, and what the readiness report should say of a district with no calendar.

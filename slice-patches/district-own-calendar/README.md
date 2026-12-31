@@ -1,17 +1,19 @@
 # A district's own calendar, in parts
 
-> **HELD, 31 December 2026. Do not take the two patches below.** The audit found faults in them. They are mended, and will be cut again once the whole suite is clean on the mended tree.
+> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** The whole platform suite is running on the last tree. This line goes when it is clean and the audit has seen the new sums.
 
-**31 December 2026. The owner said yes to the direction (Q908). Parts 1 and 2 of [the page](../../docs/plans/2026-12-31-a-districts-own-calendar.md) are here, behind one switch, off. NOT APPLIED anywhere.** The merge and the turning on come back to the owner.
+**31 December 2026. The owner said yes to the direction (Q908). Parts 1 to 3 of [the page](../../docs/plans/2026-12-31-a-districts-own-calendar.md) are here, behind one switch, off. NOT APPLIED anywhere.** The merge and the turning on come back to the owner.
 
 | Patch | Goes on | sha256 | Tree after |
 |---|---|---|---|
-| `01-no-year-of-ours-ends-another-districts.patch` | the tree after 01 of [demo-calendar](../demo-calendar/README.md) (`eaa4869b9ed1`) | `7739aa43152b56b5c34db3555e20cf3ff176206eb76b44d4df0bc68313f5cd89` | `dce162dd7eacdafeb3b07957dd4f29b699661a1c` |
-| `02-a-district-holds-its-own-dates.patch` | 01 | `e8b6beef17dc0c696b5cc883791278fcd3232c94744cd8e81d7b372efdcba0c1` | `7591465a5a7ab4ab3d339fe44b6b381b189c60a5` |
+| `01-no-year-of-ours-ends-another-districts.patch` | the tree after 01 of [demo-calendar](../demo-calendar/README.md) (`1eac49de5e4f`) | `93b548a498769cd8c5367d24db7f8a051e8fdf3e04676cde9f4595d8d70b5dbb` | `891c08bfd8d48b58b9cb4560477bbfe3c247e146` |
+| `02-a-district-holds-its-own-dates.patch` | 01 | `44daabe0f6948be539cb35f9b4e60f69b5f729701ba18aecf6105a69edaaf303` | `c780c6401d8dba1fe22d49b673520ad3396bce0e` |
+| `03-the-late-pass-asks-its-own-dates.patch` | 02 | `77ee0c68e48298830046cee96703acd7ba543ca3d28a43fa04e293014b61edd2` | `32c3bc1c7a7dd1fc486f51e518b2098b44ed2030` |
+| `04-the-checks.patch` (tests only) | the rehearsal, the screens' 07 and 10, both patches of demo-calendar, then 01 to 03 here (`7134755c70b1`) | `029e1436fb17031f5caa9bde27ecb527e3a4fdb4a335b8a9e8f19083b11078e3` | `ed026437eaf4050c476a41441a535a2d95c12cef` |
 
-Both also apply after the screens' switch, and after the calendar's checks.
+01 to 03 also apply after the screens' switch. If the rehearsal is on main, all four land together: its first check wants every later switch on.
 
-**01 was cut three times the same day.** The first cut (`25a43df977bb`) read the list of districts directly. The second (`dbd14f5fe0f4`) loaded the request wrapper in a file that is not on the list of those that may. Two of main's own tests forbid those, and each caught it. What 01 does did not change. 02 was cut again on top of it.
+**01 was cut four times the same day.** Two early cuts broke tests of main's. The audit then found that the nightly job could stop too early if its walk were ever set back to all districts at once: a first page holding only another district's records ended it, and ours were never reached. The job now reads page after page to the end. That also holds with the switch off, where the same records are cut as before. It still stops after 10 pages of 300 for each year and night.
 
 ## 01: the yearly cut of answer histories
 
@@ -31,22 +33,33 @@ With the switch on, another district's year ends on its own last day. With the c
 
 The tool that writes a district's record prints the dates in words, each with its weekday, for a person to compare. It says that they cannot be changed afterwards.
 
+**The current district's own profile must hold no calendar.** Nothing would read it, and the browser would refuse the whole profile. A test refuses one there.
+
+**What cannot be undone.** Once any district's record holds a calendar, Functions cannot go back to a version from before 02: the older rules would refuse that record, and its district would not be known. Undo with the switch, not with an older release.
+
+## 03: the late pass
+
+A Late Pass is refused on work from an earlier marking period. Work with no marking period on it is judged by its due date, against the day the period began. That day comes from TEAMS when the class has it, and otherwise from one built-in date of the current district. With the switches on, another district's own `termStarts` come before that built-in date. A district that holds no calendar is judged as today.
+
+## 04: the checks
+
+The rehearsal and the browser walk read the new switch as on. With `DEMO_HOLDS_DATES=1` the demo's record holds a made-up calendar in which Monday 18 and Tuesday 19 January have no school. CI runs both without it, as the demo is meant to be.
+
 ## What was run
 
 | What | Result |
 |---|---|
-| The rules, the server's days and the browser's, the yearly cut: their own tests | 8 of 8 and 4 of 4 |
-| The tests of the profile, the record and its tool, the calendar pair, the short week and the answer history | 154 of 154 before the last small change; the profile's, the switches' and the ledger's again after it, 62 of 62 |
-| Switch off: the built site against the tree before the calendar work | 830 files, every one the same, byte for byte |
-| Bytes, off (sign-in / student Home / teacher Home) | change 0 / 0 / 0 |
-| Bytes, everything on (screens, calendar, own dates) | +308 / +1,338 / +1,524. The own dates' share is 0 / 290 / 278 |
+| The tests of 02 and 03, and of the yearly cut | 11 of 11 and 5 of 5 |
+| The late pass's tests, the calendar pair's and 02's and 03's together | 239 of 239 |
+| Switches off: the built site against the tree before the calendar work | 830 files, every one the same, byte for byte |
+| Bytes, everything on (screens, calendar, own dates): sign-in / student Home / teacher Home | +308 / +1,394 / +1,581, of which the own dates are 0 / 346 / 335 |
 | The switch ledger after each | clean, box a |
-| The yearly job against the Firestore emulator | queued |
-| The whole platform suite and the tools' tests, on the tree after 02 | queued |
+| The yearly job and the capture against the Firestore emulator, on the tree after 02 | 8 of 8 |
+| The rehearsal, the demo without dates and with them | 14 of 14 each. One extra school day from Friday 15 January ends on Monday 18 without, Wednesday 20 with |
+| The browser walk with the demo's own dates | running |
+| The whole platform suite and the tools' tests, on the tree after 04 | running |
 
 ## Not done
 
-- The rehearsal and the browser walk with a demo that holds its own dates.
-- `termStarts` is checked and read by nothing yet. The late pass is part 3.
 - The tool that adds a year. A real district needs it before its first August.
-- Safari, Firefox and a real phone.
+- Safari, Firefox and a real phone. Anything on a real project.

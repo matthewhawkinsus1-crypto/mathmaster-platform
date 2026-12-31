@@ -12,13 +12,17 @@ index 303da34a43..e29ad581c6 100644
  | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
 diff --git a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
 new file mode 100644
-index 0000000000..e40d10e84c
+index 0000000000..c15d60059e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,9 @@
 +[
++{"key":"11b147e95bd02d82","at":"+303,6","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
 +{"key":"197fc72df4bba0ba","at":"+92","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
++{"key":"516b54d21b06d166","at":"+293","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
 +{"key":"5cbbc5ece1b4da6c","at":"+103","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
++{"key":"e3832912534d1f82","at":"+288,4","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
++{"key":"e95f0377fa3f9966","at":"+286","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
 +{"key":"f55b790fb1ba1709","at":"+94,2","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
@@ -66,10 +70,10 @@ index 0000000000..471159411e
 +]
 diff --git a/docs/plans/switch-ledger/notes/district-holds-its-calendar.md b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
 new file mode 100644
-index 0000000000..f1952482c5
+index 0000000000..cdf6080757
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# The current district's last day of school ends no other district's year
 +
 +Box **a**: the owner said yes to building a district's own calendar on 31 December 2026 (Q908). **Its merge and its turning on come back to him.** Behind `DISTRICT_TENANCY.districtHoldsItsCalendar`, off. The design: `docs/plans/2026-12-31-a-districts-own-calendar.md`; this is its first part.
@@ -80,13 +84,15 @@ index 0000000000..f1952482c5
 +
 +**For the current district nothing changes,** off or on.
 +
++**One thing changes with the switch off too.** The job now reads page after page to the end, by record name, where it used to ask for the first page again after each cut. The same records are cut. Without this, a walk not limited to one district (`scopeJobWalks` turned back off) could stop at a page of another district's records and never reach ours. It still stops after 10 pages of 300 for each year and night. So in that one case, 3,000 records of other districts sorted first would hold ours back.
++
 +**What it costs.** Another district's records are kept whole until that district holds its own dates. Then the job names each record's year from its first attempt, and cuts the years that have ended.
 +
 +Turn it on before 21 May 2027 if a second district is open by then. It stands alone: it needs no other switch.
 +
 +Held by `tests/platform/answerHistoryYearByDistrict.test.mjs`.
 diff --git a/functions/lib/studentAnswerHistoryStore.js b/functions/lib/studentAnswerHistoryStore.js
-index 265f14e737..efdd203a84 100644
+index 265f14e737..5250d6cff6 100644
 --- a/functions/lib/studentAnswerHistoryStore.js
 +++ b/functions/lib/studentAnswerHistoryStore.js
 @@ -90,8 +90,10 @@ async function recordAnswerAttempt(db, { capture, recordId, base, attempt, nowMs
@@ -110,6 +116,39 @@ index 265f14e737..efdd203a84 100644
        const next = history.appendHistoryAttempt(current, built, { now });
        if (!next) return "unchanged";
        transaction.set(ref, stamp(ref, next, { stored: snapshot }));
+@@ -286,9 +288,14 @@ async function reduceEndedAnswerHistory(db, { nowMs = Date.now(), walkDistrict =
+       .where("schoolYear", "==", schoolYear)
+       .where("reducedAt", "==", null);
+     if (walkDistrict) query = query.where("district", "==", walkDistrict);
++    let last = null;
+     for (let round = 0; round < maxRounds; round += 1) {
++      // Page by page to the end: a page may hold only records that are left whole (another district's, when the walk is
++      // not limited to one: districtHoldsItsCalendar).
++      let pageQuery = query.orderBy("__name__").limit(pageSize);
++      if (last) pageQuery = pageQuery.startAfter(last);
+       // eslint-disable-next-line no-await-in-loop
+-      const page = await query.limit(pageSize).get();
++      const page = await pageQuery.get();
+       if (page.empty) break;
+       const batch = db.batch();
+       let queued = 0;
+@@ -298,10 +305,12 @@ async function reduceEndedAnswerHistory(db, { nowMs = Date.now(), walkDistrict =
+         batch.set(entry.ref, stamp(entry.ref, next, { stored: entry }));
+         queued += 1;
+       });
+-      if (!queued) break;
+-      // eslint-disable-next-line no-await-in-loop
+-      await batch.commit();
+-      reduced += queued;
++      if (queued) {
++        // eslint-disable-next-line no-await-in-loop
++        await batch.commit();
++        reduced += queued;
++      }
++      last = page.docs[page.docs.length - 1];
+       if (page.size < pageSize) break;
+     }
+   }
 diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
 index 2fbb21b2e6..3b334272c7 100644
 --- a/functions/platformFunctions.js
@@ -213,10 +252,10 @@ index 6030c78ea3..73e9f77516 100644
      ...record,
 diff --git a/tests/platform/answerHistoryYearByDistrict.test.mjs b/tests/platform/answerHistoryYearByDistrict.test.mjs
 new file mode 100644
-index 0000000000..4066409344
+index 0000000000..f77f11c7a9
 --- /dev/null
 +++ b/tests/platform/answerHistoryYearByDistrict.test.mjs
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,148 @@
 +// THE CURRENT DISTRICT'S LAST DAY OF SCHOOL ENDS NO OTHER DISTRICT'S YEAR (districtHoldsItsCalendar, off as shipped).
 +//
 +// The yearly reduction of the answer history cuts a record to its first attempt once its school year has ended. The
@@ -254,13 +293,15 @@ index 0000000000..4066409344
 +  const docs = new Map(Object.entries(records).map(([id, data]) => [`${NAME}/${id}`, data]));
 +  const asked = [];
 +  const ref = (collection, id) => ({ id, path: `${collection}/${id}`, parent: { id: collection }, get: async () => ({ id, exists: docs.has(`${collection}/${id}`), data: () => docs.get(`${collection}/${id}`) }) });
-+  const query = (collection, wheres = []) => ({
-+    where: (field, _op, value) => query(collection, [...wheres, [field, value]]),
-+    limit: () => query(collection, wheres), orderBy: () => query(collection, wheres), startAfter: () => query(collection, wheres),
++  const query = (collection, wheres = [], page = {}) => ({
++    where: (field, _op, value) => query(collection, [...wheres, [field, value]], page),
++    // As the database does: by the record's own name, from after the last one seen, so many at a time.
++    limit: (limit) => query(collection, wheres, { ...page, limit }), orderBy: () => query(collection, wheres, page), startAfter: ({ id }) => query(collection, wheres, { ...page, after: id }),
 +    get: async () => {
 +      asked.push(wheres);
 +      const found = [...docs].filter(([path, data]) => path.startsWith(`${collection}/`) && wheres.every(([field, value]) => (data[field] ?? null) === value))
-+        .map(([path, data]) => ({ id: path.split('/')[1], ref: ref(collection, path.split('/')[1]), data: () => data }));
++        .map(([path, data]) => ({ id: path.split('/')[1], ref: ref(collection, path.split('/')[1]), data: () => data }))
++        .sort((left, right) => (left.id < right.id ? -1 : 1)).filter(({ id }) => !page.after || id > page.after).slice(0, page.limit);
 +      return { empty: !found.length, size: found.length, docs: found };
 +    },
 +  });
@@ -285,11 +326,11 @@ index 0000000000..4066409344
 +});
 +const lengths = (db) => Object.fromEntries(['one', 'oneUndated', 'other', 'otherUndated'].map((id) => [id, db.of(id).attempts.length]));
 +/** The scheduled job's own call (functions/platformFunctions.js), one pass for each district. */
-+const theJob = (db, nowMs, districts = [CURRENT_DISTRICT_ID, OTHER]) => {
++const theJob = (db, nowMs, districts = [CURRENT_DISTRICT_ID, OTHER], limits = {}) => {
 +  const results = {};
 +  return withEachDistrict('reduceStudentAnswerHistory', async () => districts, async () => {
 +    const walkDistrict = await jobWalkDistrict();
-+    results[walkDistrict] = await store.reduceEndedAnswerHistory(db, { nowMs, walkDistrict, district: walkDistrict });
++    results[walkDistrict] = await store.reduceEndedAnswerHistory(db, { nowMs, walkDistrict, district: walkDistrict, ...limits });
 +  })({}).then(() => results);
 +};
 +const withSwitch = async (on, run) => {
@@ -327,6 +368,21 @@ index 0000000000..4066409344
 +    assert.ok(db.asked.every((wheres) => !wheres.some(([field]) => field === 'district')), 'the walk names no district');
 +    assert.deepEqual(lengths(db), { one: 1, oneUndated: 1, other: 4, otherUndated: 4 });
 +  } finally { restore(); }
++});
++
++test('a walk limited to no district does not stop at a page that holds only another district\'s records', async () => {
++  const names = (start, district) => Array.from({ length: 5 }, (_, n) => [`${start}${n}`, record(`${start}${n}`, district)]);
++  const left = (db, start) => names(start).map(([id]) => db.of(id).attempts.length);
++  const restore = standInOver({ scopeJobWalks: false });
++  try {
++    const db = fakeDb(Object.fromEntries([...names('a', OTHER), ...names('b', CURRENT_DISTRICT_ID)]));
++    await withSwitch(true, () => theJob(db, DAY_AFTER, [CURRENT_DISTRICT_ID], { pageSize: 3 }));
++    assert.deepEqual([left(db, 'a'), left(db, 'b')], [[4, 4, 4, 4, 4], [1, 1, 1, 1, 1]]);
++  } finally { restore(); }
++  // And with the switch off a backlog of several pages is finished as before.
++  const backlog = fakeDb(Object.fromEntries(names('c', CURRENT_DISTRICT_ID)));
++  await theJob(backlog, DAY_AFTER, [CURRENT_DISTRICT_ID], { pageSize: 2 });
++  assert.deepEqual(left(backlog, 'c'), [1, 1, 1, 1, 1]);
 +});
 +
 +test('a new record\'s school year: another district\'s is not named with the switch on; the current district\'s is, off and on', async () => {

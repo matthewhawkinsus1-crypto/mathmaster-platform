@@ -1,6 +1,6 @@
 # The demo's own screens, cut again on the second settings release
 
-> **HELD, 31 December 2026. Do not take the browser walk (07) or the CI change (10), nor the rehearsal that lands with them, below.** The audit found faults in them. They are mended, and will be cut again once the whole suite is clean on the mended tree.
+> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** This is about 07 and 10, and the rehearsal that lands with them. 01 to 06 and 08 did not change. The whole platform suite is running on the last tree. This line goes when it is clean and the audit has seen the new sums.
 
 **31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. Then the switch (08), ready and held, and the two checks in CI (10), ready. NOT APPLIED anywhere.** Emulators and made-up people only.
 
@@ -19,7 +19,7 @@ With the switch off, the built site is the same as its base, file for file (830 
 | 5 | `05-a-limit-on-the-students-wait.patch` | `9ca3a263da23e295462df3930010fb0d358117e802e3a45bc28560cb333404bd` | `dd781dbce9ea` |
 | 6 | `06-the-second-student-keeps-the-page.patch` | `2196b4c5ee6815e6d2b09390a5e7a7b3ad1f4a214fbb40a2fe7e571f95d7aa77` | `db55d10eeaa33b080e758a59008a90ad4b281774` |
 | tests | `slice-patches/demo-rehearsal-on-main/01-the-rehearsal-on-main.patch` | `961284656d286d91c945446acf5c40a24239eb37d8b3d4587bf76825b874388c` | `0fc21e5a85cf` |
-| tests | `07-the-browser-walk.patch` | `08f2c1abd2a175efa73bcdc86212c994d38a249143416b780e86e1d7c3bbeb12` | `633df342c11da89451ea3a1d16b8ec3e8fb6aee5` |
+| tests | `07-the-browser-walk.patch` | `9977e8db898965d3819152b4897df8b46877d3c065bfe352efe7ed32870d48ba` | `f35635528da9dee46a207b0740f355e8b557856c` |
 
 Take 01 to 06 together: the switch ledger is clean after 06, not after each one. The old patch 07 (a mistyped ID) is dropped, because the export's mend does its work.
 
@@ -27,8 +27,8 @@ Take 01 to 06 together: the switch ledger is clean after 06, not after each one.
 
 | What | Patch | sha256 | Tree after |
 |---|---|---|---|
-| **the switch**, held | `08-turn-the-screens-on.patch` | `9e098ac10dbd52955baaf982a0bd916fc6e8b5fb974838dfc1fa93c6eb0ff486` | on the tree after 06: `4e349d3b3a50`; after 07 and 10: `bf5d380e291a` |
-| **the two checks in CI** | `10-the-two-checks-in-ci.patch`, after 07 | `2a2d420893ff6d9a6968061a21381193fd56d14b1ff028600b28e5a845b980b7` | `0ac3811740425b952974640f39b94068855813a5` |
+| **the switch**, held | `08-turn-the-screens-on.patch` | `9e098ac10dbd52955baaf982a0bd916fc6e8b5fb974838dfc1fa93c6eb0ff486` | on the tree after 06: `4e349d3b3a50`; after 07 and 10: `1f988a766365` |
+| **the two checks in CI** | `10-the-two-checks-in-ci.patch`, after 07 | `2a2d420893ff6d9a6968061a21381193fd56d14b1ff028600b28e5a845b980b7` | `a9c76876dc5573c15261b42e44445a64e9437825` |
 
 **The rehearsal, 07 and 10 land together or not at all.** Two of main's tests require that every rehearsal and every browser walk is run by CI. With the rehearsal or 07 and no 10, both tests fail, and they are right to. 10 changes the workflow. The owner said yes to the three together on 31 December 2026 (Q904). They wait for the audit and for his merge.
 
@@ -42,7 +42,11 @@ There is no 09 any more: the walk at other sizes is now inside 07.
 - **`07-the-browser-walk.patch` is new here.** The walk was never on main. It teaches main's harness the third switch and a sign-in by token, and adds the command `test:demo-district-browser:emulator`. The walk now runs with every other district switch as shipped.
 - **07 was cut a second time.** It now walks at any size (`DEMO_DISTRICT_VIEWPORT=390x844`), and it waits for a place to open before it reads that place's tabs. On a busy machine it had once read the tabs of the place before. One count in `tests/tools/runCiPlanLocally.test.mjs` goes from 6 walks to 7.
 
+- **07 was cut a third time.** The names of the switches stood in the command in `package.json`, where one of main's tests could no longer read which program the step runs. The walk's own file sets them now, when none are named.
+
 ## The switch
+
+**08 is a pull request of its own, after 01 to 06 are on main.** In one pull request with them the switch ledger is not clean. The Functions release that holds 01 goes out before the website's, or with it. Otherwise a demo teacher is told no list and sees every tool.
 
 `SCREENS_FOLLOW_DISTRICT` in `src/platform/district/browserCarriesDistrict.js`, off. It must be on before the demo's first visitor. **08 turns it on. HELD: the owner's yes is asked by number and not yet given.** One line of code changes; the rest is its test, the table of switches, four comments that said "off", and the ledger record (box a). The undo is a release with it off.
 

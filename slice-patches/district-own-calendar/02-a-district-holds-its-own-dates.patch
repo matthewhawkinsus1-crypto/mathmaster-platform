@@ -37,12 +37,12 @@ index 37d83e8ab9..c391bb8aa5 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json
 new file mode 100644
-index 0000000000..783f63e5d0
+index 0000000000..00d756c5ca
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e0f7a33146156b47","at":"+1,131 (added)","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
++{"key":"fbab68c99f712727","at":"+1,132 (added)","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
 new file mode 100644
@@ -130,10 +130,10 @@ index 100fc2061c..070296bd63 100644
  {"key":"f415d420c4a6d6db","at":"+97,3","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/notes/district-holds-its-calendar.md b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
-index f1952482c5..c64c291d84 100644
+index cdf6080757..5e88f5d610 100644
 --- a/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
 +++ b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
-@@ -13,3 +13,15 @@ Once a school year has ended, a nightly job cuts each answer history record of t
+@@ -15,3 +15,17 @@ Once a school year has ended, a nightly job cuts each answer history record of t
  Turn it on before 21 May 2027 if a second district is open by then. It stands alone: it needs no other switch.
  
  Held by `tests/platform/answerHistoryYearByDistrict.test.mjs`.
@@ -146,7 +146,9 @@ index f1952482c5..c64c291d84 100644
 +
 +The browser needs no switch of its own. The setting and its rules are the server's to check, and are left out of every browser build. While `CALENDAR_FOLLOWS_DISTRICT` is off the built site is the same byte for byte.
 +
-+The current district's dates are the built-in ones. A calendar written in its own profile is checked and read by nothing.
++The current district's dates are the built-in ones. Its own profile must hold no calendar: nothing would read it, and the browser would refuse the whole profile. A test refuses one there.
++
++**What cannot be undone.** Once any district's record holds a calendar, Functions cannot go back to a version from before this part. The older rules call it an unknown setting, so that record is not valid and its district is not known. Undo with the switch, not with an older release.
 +
 +Held by `tests/platform/districtOwnCalendar.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json b/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json
@@ -233,14 +235,15 @@ index fcc9415bc4..fb1ea2fef0 100644
  export const schoolDaysEndingOn = (dateKey, count) => {
 diff --git a/functions/shared/districtCalendar.mjs b/functions/shared/districtCalendar.mjs
 new file mode 100644
-index 0000000000..29e6e66d82
+index 0000000000..4bb8da3faf
 --- /dev/null
 +++ b/functions/shared/districtCalendar.mjs
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,132 @@
 +/*
 + * A DISTRICT'S OWN SCHOOL CALENDAR (docs/plans/2026-12-31-a-districts-own-calendar.md): settings.schoolCalendar of its
-+ * profile. null, the default: none. The current district's dates are the built-in ones (schoolYearCalendar.mjs); a
-+ * calendar given in its own profile is checked like any other and read by nothing.
++ * profile. null, the default: none. The current district's dates are the built-in ones (schoolYearCalendar.mjs). Its own
++ * profile must hold no calendar: nothing would read it, and the browser's build does not know the setting, so it would
++ * refuse the whole profile. districtOwnCalendar.test.mjs refuses one there.
 + *
 + *   { years: [{ id: '2027-28', firstDay, lastDay, breaks: [{ start, end, label }], staffDays: [], termStarts: [] }] }
 + *
@@ -584,7 +587,7 @@ index 7be4965285..8f83c77b99 100644
    const match = String(dateKey || '').match(DATE_KEY);
    if (!match) return null;
 diff --git a/scripts/write-district-record.mjs b/scripts/write-district-record.mjs
-index 202591af64..d535c561b9 100644
+index 202591af64..cbaadd6106 100644
 --- a/scripts/write-district-record.mjs
 +++ b/scripts/write-district-record.mjs
 @@ -39,6 +39,7 @@
@@ -601,8 +604,8 @@ index 202591af64..d535c561b9 100644
  if (execute) console.log(`\nReceipt: ${receiptFile}`);
 +// Written once, so a day typed wrong stays: the dates in words, to hold beside the district's own calendar.
 +const inWords = calendarInWords(profile.settings.schoolCalendar);
-+if (inWords.length) console.log(`\nTHE SCHOOL CALENDAR. Compare it with the district's own before it is written: it cannot be changed afterwards.\n${inWords.join('\n')}`);
-+else if (profileFile) console.log('\nSCHOOL CALENDAR: none in this file. It cannot be added to the record afterwards.');
++if (inWords.length) console.log(`\nTHE SCHOOL CALENDAR. ${execute ? 'It is written, and cannot be changed.' : "Compare it with the district's own before it is written: it cannot be changed afterwards."}\n${inWords.join('\n')}`);
++else if (profileFile) console.log(`\nSCHOOL CALENDAR: none in this file. ${execute ? 'The record is written without one, and it' : 'It'} cannot be added to the record afterwards.`);
  if (profileFile) console.log(`\n${DISTRICT_FROM_FILE_NOTE}`);
 diff --git a/src/curriculum/calendars/schoolYear2026-2027.js b/src/curriculum/calendars/schoolYear2026-2027.js
 index 22b9915964..0bbf8b8a5f 100644
@@ -683,10 +686,10 @@ index 809d0fad8f..db0ceadfa6 100644
      if (dateKey < year.firstDay || dateKey > year.lastDay) return { duringClass: false, reason: '' };
 diff --git a/tests/platform/districtOwnCalendar.test.mjs b/tests/platform/districtOwnCalendar.test.mjs
 new file mode 100644
-index 0000000000..e8e6067b42
+index 0000000000..5b5a914cac
 --- /dev/null
 +++ b/tests/platform/districtOwnCalendar.test.mjs
-@@ -0,0 +1,209 @@
+@@ -0,0 +1,230 @@
 +// A DISTRICT'S OWN SCHOOL CALENDAR (settings.schoolCalendar; DISTRICT_TENANCY.districtHoldsItsCalendar, off as shipped).
 +//
 +//   - the rules: a calendar with any day wrong is refused, every problem named, and the built-in year written in this
@@ -725,13 +728,15 @@ index 0000000000..e8e6067b42
 +  breaks: [{ start: '2026-12-24', end: '2027-01-01', label: 'Winter break' }, { start: '2027-01-11', end: '2027-01-11', label: 'Founders Day' }],
 +  staffDays: ['2027-01-19'], termStarts: ['2026-08-24', '2027-01-04'],
 +});
-+const CALENDAR = Object.freeze({ years: [YEAR] });
++// A second year, which the current district's own table does not know.
++const NEXT = Object.freeze({ id: '2027-28', firstDay: '2027-08-23', lastDay: '2028-06-09', breaks: [], staffDays: [] });
++const CALENDAR = Object.freeze({ years: [YEAR, NEXT] });
 +const [WITH, WITHOUT] = ['dated-district', 'dateless-district'];
 +const own = DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID];
 +test.after(standInOver({ knownDistrictsFromRecords: false }));
 +test.after(tenancy.standInDistrictProfilesForTest({
 +  ...DISTRICT_PROFILE_DATA,
-+  // A calendar given for the current district is read by nothing.
++  // The current district's data holds none (a test below). Were one there, the server would not read it.
 +  [CURRENT_DISTRICT_ID]: { ...own, settings: { ...own.settings, schoolCalendar: CALENDAR } },
 +  [WITH]: { name: 'Dated District', shortName: 'Dated', settings: { schoolCalendar: CALENDAR } },
 +  [WITHOUT]: { name: 'Dateless District', shortName: 'Dateless' },
@@ -752,6 +757,20 @@ index 0000000000..e8e6067b42
 +  assert.match(districtProfileProblems(mergeDistrictProfile({ settings: { schoolCalendar: { years: [] } } })).join(' '), /settings\.schoolCalendar: years must be a list/);
 +});
 +
++test('the current district\'s own data holds no calendar: the browser, which does not know the setting, would refuse its whole profile', () => {
++  assert.equal(Object.hasOwn(own.settings, 'schoolCalendar'), false);
++  const asTheBrowser = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++    globalThis.__DISTRICT_CALENDAR_RULES__ = false;
++    const { districtProfileProblems, mergeDistrictProfile } = await import('./functions/shared/districtProfile.mjs');
++    const { DISTRICT_PROFILE_DATA } = await import('./functions/shared/districtProfileData.mjs');
++    const data = DISTRICT_PROFILE_DATA[${JSON.stringify(CURRENT_DISTRICT_ID)}];
++    const problems = (settings) => districtProfileProblems(mergeDistrictProfile({ ...data, settings: { ...data.settings, ...settings } }));
++    console.log(JSON.stringify([problems({}), problems({ schoolCalendar: ${JSON.stringify(CALENDAR)} })]));
++  `], { cwd: repo, encoding: 'utf8' }));
++  assert.deepEqual(asTheBrowser[0], []);
++  assert.match(asTheBrowser[1].join(' '), /Unknown setting "schoolCalendar"/);
++});
++
 +test('the rules pass the built-in year written in this shape, day for day', () => {
 +  const builtIn = { years: [{
 +    id: SCHOOL_YEAR_2026_27.id, firstDay: SCHOOL_YEAR_2026_27.startDate, lastDay: SCHOOL_YEAR_2026_27.endDate,
@@ -762,9 +781,8 @@ index 0000000000..e8e6067b42
 +});
 +
 +test('the rules refuse each thing a person can type wrong, by name', () => {
-+  const next = { id: '2027-28', firstDay: '2027-08-23', lastDay: '2028-06-09', breaks: [], staffDays: [] };
 +  const oneBreak = (entry) => ({ breaks: [{ start: '2026-11-23', end: '2026-11-27', label: 'Fall break', ...entry }] });
-+  assert.deepEqual(districtCalendarProblems({ years: [YEAR, next] }), []);
++  assert.deepEqual(districtCalendarProblems({ years: [YEAR, NEXT] }), []);
 +  assert.deepEqual(districtCalendarProblems(null), []);
 +  for (const [change, words] of [
 +    [{ lastDays: '2027-06-11' }, /unknown field "lastDays"/],
@@ -792,7 +810,7 @@ index 0000000000..e8e6067b42
 +    [{ termStarts: ['2026-08-24', '2027-01-04', '2026-10-05'] }, /termStarts must be in order/],
 +    [{ termStarts: [] }, /termStarts must be a list/],
 +  ]) assert.match(districtCalendarProblems({ years: [{ ...YEAR, ...change }] }).join(' '), words, JSON.stringify(change));
-+  assert.match(districtCalendarProblems({ years: [next, YEAR] }).join(' '), /must come after 2027-28/);
++  assert.match(districtCalendarProblems({ years: [NEXT, YEAR] }).join(' '), /must come after 2027-28/);
 +  assert.match(districtCalendarProblems({ years: [YEAR, YEAR] }).join(' '), /must come after 2026-27/);
 +  assert.match(districtCalendarProblems({ years: [YEAR], note: 'x' }).join(' '), /unknown field "note"/);
 +  for (const bad of [undefined, [], 'none', {}]) assert.ok(districtCalendarProblems(bad).length, JSON.stringify(bad));
@@ -843,6 +861,12 @@ index 0000000000..e8e6067b42
 +    const yearOf = (district) => schoolYearOf(Date.parse('2027-06-01T15:00:00Z'), { district });
 +    assert.deepEqual([yearOf(WITH), yearOf(WITHOUT), yearOf(CURRENT_DISTRICT_ID)], ['2026-27', null, null]);
 +  });
++  // Its second year, which the current district's table does not have: named, and ended on its own last day.
++  withSwitches({ districtHoldsItsCalendar: true }, () => {
++    const inThatYear = schoolYearOf(Date.parse('2028-02-01T15:00:00Z'), { district: WITH });
++    assert.deepEqual([inThatYear, schoolYearOf(Date.parse('2028-02-01T15:00:00Z'), { district: CURRENT_DISTRICT_ID })], ['2027-28', null]);
++    assert.deepEqual([ended(WITH, '2028-06-09'), ended(WITH, '2028-06-10')].map((years) => years.includes('2027-28')), [false, true]);
++  });
 +  assert.deepEqual(ended(WITH, '2027-05-22'), ['2026-27'], 'off, as before');
 +});
 +
@@ -874,7 +898,7 @@ index 0000000000..e8e6067b42
 +    after8: addSchoolDays('2027-01-08', 1), after15: addSchoolDays('2027-01-15', 1), upTo20: schoolDaysEndingOn('2027-01-20', 4),
 +    closed: ['2027-01-11', '2027-01-18', '2027-01-19'].filter((day) => SCHOOL_NON_INSTRUCTIONAL_KEYS.has(day)),
 +    firstFull: firstFullDistrictSchoolDay(Date.parse('2027-01-08T18:00:00Z')),
-+    inClass: Object.fromEntries(['2027-01-11', '2027-01-18', '2027-01-19', '2026-08-20', '2028-01-11'].map((day) => [day, inClass(day)])),
++    inClass: Object.fromEntries(['2027-01-11', '2027-01-18', '2027-01-19', '2026-08-20', '2029-01-09'].map((day) => [day, inClass(day)])),
 +  }));
 +`], { cwd: repo, encoding: 'utf8', env: { ...process.env, TZ: 'America/Chicago' } }));
 +
@@ -893,8 +917,8 @@ index 0000000000..e8e6067b42
 +  const { inClass } = pages[WITH];
 +  assert.deepEqual([inClass['2027-01-11'], inClass['2027-01-18'], inClass['2027-01-19']], [no, yes, no]);
 +  // Before its first day no class meets; a year its calendar does not cover is not known.
-+  assert.deepEqual([inClass['2026-08-20'], inClass['2028-01-11'].reason], [no, 'no-calendar']);
-+  assert.deepEqual(pages[WITHOUT].inClass['2028-01-11'], yes, 'with no calendar any weekday may be school');
++  assert.deepEqual([inClass['2026-08-20'], inClass['2029-01-09'].reason], [no, 'no-calendar']);
++  assert.deepEqual(pages[WITHOUT].inClass['2029-01-09'], yes, 'with no calendar any weekday may be school');
 +});
 diff --git a/vite.config.js b/vite.config.js
 index abcda09326..3c9a8a19df 100644

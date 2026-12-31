@@ -1,0 +1,240 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 15afb6170d..90fbf63959 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -149,7 +149,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_TENANCY.readDistrictSettings` | same | on (the second settings release, with the screens' `OWN_SETTINGS` `readOwn`; cutting is not a yes to merge or release) | read a district's own copy of a settings document; only the district the shared ones belong to falls back to them | One read, as before, of the copy instead of the shared document; the two are compared equal before the release (docs/plans/2026-12-26-shared-settings-by-district.md). Off, the undo, stays proven: `sharedSettingsStep3.test.mjs` ("SWITCHES OFF", "BEFORE THE SECOND SETTINGS RELEASE"), `tests/integration/districtSettingsRead` |
+ | `DISTRICT_TENANCY.dualWriteDistrictSettings` | same | on (R1, with `stampNewWrites`) | write a settings document to the district's copy and the shared one | It keeps both copies equal: before the second settings release nobody read the second one; since it, nobody of the first district reads the shared one while the copy is there. Off, the undo, stays proven: `sharedSettingsStep3.test.mjs` ("SWITCHES OFF", run with it set off), `tests/integration/districtSettingsRead` |
+ | `DISTRICT_TENANCY.calendarFollowsDistrict` | same | off (a pair with `CALENDAR_FOLLOWS_DISTRICT`: both or neither) | read the built-in closed days and course calendars as the current district's alone: another district's request, or a job's pass for it, counts weekends as the only closed days and plans a week with no course calendar | `calendarFollowsDistrict.test.mjs`: off, every district's dates are the current district's, as today; on, the current district's are the same |
+-| `DISTRICT_TENANCY.districtHoldsItsCalendar` | same | off | read another district's own school calendar from its profile (`settings.schoolCalendar`): its answer histories are cut after its own last day of school, or never while it holds none, instead of after the current district's; and, with `calendarFollowsDistrict` on too, its closed days are its own on the server and in the browser | `answerHistoryYearByDistrict.test.mjs`, `districtOwnCalendar.test.mjs`: off, every district's records are cut as today and nobody is told a calendar; on, the current district's dates are the same |
++| `DISTRICT_TENANCY.districtHoldsItsCalendar` | same | off | read another district's own school calendar from its profile (`settings.schoolCalendar`): its answer histories are cut after its own last day of school, or never while it holds none, instead of after the current district's; and, with `calendarFollowsDistrict` on too, its closed days, and the start of its marking period for a Late Pass, are its own on the server and in the browser | `answerHistoryYearByDistrict.test.mjs`, `districtOwnCalendar.test.mjs`: off, every district's records are cut as today and nobody is told a calendar; on, the current district's dates are the same |
+ | `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
+ | `DISTRICT_TENANCY.scopeJobWalks` | same | on (R6: cut on the owner's "Start lanes on the rules promotion and last three switches", 2026-12-20; cutting is not a yes to merge or release) | limit each scheduled job's pass to its own district's records (read by `functions/lib/jobWalkScope.js`: off, `jobWalkDistrict()` is null and every walk is the unscoped one); its readiness rule (`jobWalksReadiness`) says stamping with two or more active districts needs it, and it needs zero records without a district in every walked collection | It changes which records a scheduled job finds, not a screen: with one district and every walked record stamped (readiness line 9 READY before the release), each job finds the same records it found before. A walked record with no district is found by no job (no finalize, archive or expiry for it), which is why line 9 must read READY first and line 11 must show no record overdue. Off, the undo (a release with it off), stays proven: `districtJobWalksSwitch.test.mjs` ("with the switch off"), `jobWalkScope.test.mjs` ("off") |
+ | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
+diff --git a/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json
+index 00d756c5ca..05dc4ef9ba 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"145ff2ba52a400b7","at":"+120,7","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"fbab68c99f712727","at":"+1,132 (added)","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+index 2d042f1641..c25d8070c7 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+@@ -1,7 +1,10 @@
+ [
+ {"key":"29a1c712406e7978","at":"+574","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"47da9ef7eb9463ad","at":"+729","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"9550b41823835ddd","at":"+385","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"b6f0ac138fb62997","at":"+38","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"bda489cba4228e53","at":"+1161","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"},
+ {"key":"e9256e9043be3995","at":"+37","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+-{"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
++{"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
++{"key":"feb7c1930457fbef","at":"+387","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json
+index c3e763e25b..af81cd2548 100644
+--- a/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"339837fd4045489d","at":"+150,15","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"48254b8ee928a386","at":"+51,2","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"72c35fdfde4714b2","at":"+163,3","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"deaeb90207a0e8e4","at":"+133,17","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
++{"key":"f5155926575193ca","at":"+51","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"fc9cd55f43056b10","at":"+139,2","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/district-holds-its-calendar.md b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
+index 5e88f5d610..7a0a4b6641 100644
+--- a/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
++++ b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
+@@ -29,3 +29,11 @@ The current district's dates are the built-in ones. Its own profile must hold no
+ **What cannot be undone.** Once any district's record holds a calendar, Functions cannot go back to a version from before this part. The older rules call it an unknown setting, so that record is not valid and its district is not known. Undo with the switch, not with an older release.
+ 
+ Held by `tests/platform/districtOwnCalendar.test.mjs`.
++
++## The third part: the late pass
++
++A Late Pass is refused on work from an earlier marking period. Work that carries no marking period is judged by its due date, against the day the current period began. That day comes from TEAMS when the class has it. When it does not, the code falls back to one built-in date, the current district's.
++
++With both switches on, another district's own `termStarts` stand in before that date. A year with no `termStarts` counts as one period, from its first day. A district that holds no calendar is judged by the built-in date, as today. The server's decision and the teacher's list ask the same function.
++
++**For the current district nothing changes,** off or on. Its built-in date must still be moved forward by hand when its next marking period begins.
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/latePassNotAllowed.js.json b/docs/plans/switch-ledger/src/platform/rewards/latePassNotAllowed.js.json
+new file mode 100644
+index 0000000000..7723155dda
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/latePassNotAllowed.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"69a51597ed2c48ca","at":"+186,5","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"a88f0aa484d268cb","at":"+62","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
++]
+diff --git a/functions/shared/districtCalendar.mjs b/functions/shared/districtCalendar.mjs
+index 4bb8da3faf..9d5801affd 100644
+--- a/functions/shared/districtCalendar.mjs
++++ b/functions/shared/districtCalendar.mjs
+@@ -117,6 +117,13 @@ export const calendarClosedKeys = (calendar) => new Set(calendarClosedRanges(cal
+ /** Each school year's last day, by its id. */
+ export const calendarYearEnds = (calendar) => Object.fromEntries((calendar?.years ?? []).map((year) => [year.id, year.lastDay]));
+ 
++/**
++ * The day the marking period in force on `today` began: the last of termStarts that has come. A year without termStarts
++ * is one period, from its first day. null before the first year begins, and with no calendar.
++ */
++export const calendarPeriodStart = (calendar, today) => (calendar?.years ?? [])
++  .flatMap((year) => year.termStarts ?? [year.firstDay]).filter((start) => start <= today).sort().at(-1) ?? null;
++
+ /** The calendar in words, for a person to hold beside the district's own: one line each. */
+ export const calendarInWords = (calendar) => (calendar?.years ?? []).flatMap((year) => {
+   const say = (key) => new Date(dayTime(key)).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
+index 264ae71375..5239b4ff93 100644
+--- a/functions/shared/latePassStore.mjs
++++ b/functions/shared/latePassStore.mjs
+@@ -35,6 +35,7 @@
+  * open window and is refused (tests/platform/latePassConcurrency.test.mjs).
+  */
+ import { LATE_PASS_SOLUTION_UNLOCKS_COLLECTION } from './solutionsOpened.mjs';
++import { anothersPeriodStart, calendarIsAnothers } from './schoolYearCalendar.mjs';
+ import { createHash } from 'node:crypto';
+ import { FieldPath, FieldValue } from 'firebase-admin/firestore';
+ import { authorizeClassPointsActor, classPointsAuthorizationContext } from './classPoints.mjs';
+@@ -382,7 +383,9 @@ export const decideLatePassUse = ({
+   const chosen = pickLatePassToSpend(usable, nowMs);
+   const passExpiresAtMs = chosen ? toMs(chosen.expiresAt) : null;
+   const useFacts = latePassUsesAsFacts(uses);
++  // With no TEAMS dates, another district's own calendar says (CALENDAR_FOLLOWS_DISTRICT, off as shipped).
+   const periodStartKey = teamsCurrentPeriodStart(syncState, zonedDateKey(nowMs, timeZone))
++    || (globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers() && anothersPeriodStart(zonedDateKey(nowMs, timeZone)))
+     || LATE_PASS_FALLBACK_PERIOD_START;
+ 
+   const decision = evaluateLatePassEligibility({
+diff --git a/functions/shared/schoolYearCalendar.mjs b/functions/shared/schoolYearCalendar.mjs
+index 680f8997bb..a471195606 100644
+--- a/functions/shared/schoolYearCalendar.mjs
++++ b/functions/shared/schoolYearCalendar.mjs
+@@ -48,7 +48,7 @@
+ // rule that held before the calendar was shared. Add the next year's dates as a
+ // second year object and extend schoolYearClosedDateKeys' default to read both.
+ 
+-import { calendarClosedKeys, calendarClosedRanges } from './districtCalendar.mjs';
++import { calendarClosedKeys, calendarClosedRanges, calendarPeriodStart } from './districtCalendar.mjs';
+ 
+ export const SCHOOL_YEAR_2026_27 = {
+   id: '2026-27',
+@@ -160,6 +160,9 @@ export const anothersClosedDays = () => {
+   return keysOfCalendar.get(calendar);
+ };
+ 
++/** The day the other district's marking period began, by its own calendar; null when it holds none that covers `today`. */
++export const anothersPeriodStart = (today) => calendarPeriodStart(anothersCalendar(), today);
++
+ /** `keys`, the built-in closed days, for whoever is asking: another district's are its own. Read by `.has` alone. */
+ export const closedDaysAsked = (keys) => ({ has: (key) => (calendarIsAnothers() ? anothersClosedDays() : keys).has(key) });
+ 
+diff --git a/src/platform/rewards/latePassNotAllowed.js b/src/platform/rewards/latePassNotAllowed.js
+index bb83acc581..afe65f9f43 100644
+--- a/src/platform/rewards/latePassNotAllowed.js
++++ b/src/platform/rewards/latePassNotAllowed.js
+@@ -59,6 +59,7 @@ import {
+ import { resolveStudentDeadlines, resolveStudentOverride } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+ import { manualSectionCloseAt } from '../../../functions/shared/sectionDeadline.mjs';
+ import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
++import { anothersPeriodStart, calendarIsAnothers } from '../../../functions/shared/schoolYearCalendar.mjs';
+ import { resolveAssignmentGradingPeriod } from '../student/gradingPeriods.js';
+ import { declaresTestCycle } from '../../../functions/shared/testCyclePolicy.mjs';
+ import { effectiveTeamsMakeupRules } from '../../../functions/shared/teamsMakeupRules.mjs';
+@@ -182,7 +183,11 @@ export const latePassAssignmentRefusal = ({
+     isAssessment: isLatePassAssessment(assignment, { secureMode }),
+     isMakeup,
+     inCurrentMarkingPeriod: inLatePassMarkingPeriod(assignment, periodSettings, {
+-      dueAtMs: deadlines.classDueAtMs, periodStartKey: periodStartKey || LATE_PASS_FALLBACK_PERIOD_START, timeZone,
++      dueAtMs: deadlines.classDueAtMs,
++      periodStartKey: periodStartKey
++        || (globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers() && anothersPeriodStart(zonedDateKey(nowMs, timeZone)))
++        || LATE_PASS_FALLBACK_PERIOD_START,
++      timeZone,
+     }),
+     classDueAtMs: deadlines.classDueAtMs,
+     finalCloseAtMs: deadlines.finalCloseAtMs,
+diff --git a/tests/platform/calendarFollowsDistrict.test.mjs b/tests/platform/calendarFollowsDistrict.test.mjs
+index 465e86c61c..2e0cda96b5 100644
+--- a/tests/platform/calendarFollowsDistrict.test.mjs
++++ b/tests/platform/calendarFollowsDistrict.test.mjs
+@@ -170,10 +170,10 @@ test('every module that reads the built-in dates asks whose they are', () => {
+     .map((file) => `${folder}/${file}`)).filter((file) => /\.(?:mjs|jsx?)$/.test(file) && !file.startsWith('src/curriculum/calendars/'));
+   const reads = files.filter((file) => /from '[^']*(?:schoolYearCalendar\.mjs|curriculum\/calendars\/[^']+)'/.test(readFileSync(`${repo}${file}`, 'utf8'))).sort();
+   assert.deepEqual(reads, [
+-    'functions/shared/disciplineTracker.mjs', 'functions/shared/supportDeadline.mjs',
++    'functions/shared/disciplineTracker.mjs', 'functions/shared/latePassStore.mjs', 'functions/shared/supportDeadline.mjs',
+     'src/app/shell/schoolCalendarKeys.js', 'src/components/teacher/LiveClassMonitor.jsx', 'src/platform/admin/studentControlsMigration.js',
+     'src/platform/path/districtUnits.js', 'src/platform/path/studentPathOptions.js',
+-    'src/platform/signals/classTimeFact.js', 'src/platform/supports/askTeacher.js',
++    'src/platform/rewards/latePassNotAllowed.js', 'src/platform/signals/classTimeFact.js', 'src/platform/supports/askTeacher.js',
+   ], 'a new reader is added here once it asks');
+   for (const file of reads) assert.match(read(file), /globalThis\.__CALENDAR_FOLLOWS_DISTRICT__\s*(?:&& calendarIsAnothers\(\)|\? closedDaysAsked\()/, file);
+   // The live class cannot be loaded here: its days are the ones the other screens read, asked the same way.
+diff --git a/tests/platform/districtOwnCalendar.test.mjs b/tests/platform/districtOwnCalendar.test.mjs
+index 5b5a914cac..3ffddc78a2 100644
+--- a/tests/platform/districtOwnCalendar.test.mjs
++++ b/tests/platform/districtOwnCalendar.test.mjs
+@@ -13,8 +13,9 @@ import { readFileSync } from 'node:fs';
+ import { createRequire } from 'node:module';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { calendarClosedKeys, calendarInWords, districtCalendarProblems } from '../../functions/shared/districtCalendar.mjs';
++import { calendarClosedKeys, calendarInWords, calendarPeriodStart, districtCalendarProblems } from '../../functions/shared/districtCalendar.mjs';
+ import { schoolDaysEndingOn } from '../../functions/shared/disciplineTracker.mjs';
++import { decideLatePassUse } from '../../functions/shared/latePassStore.mjs';
+ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+ import { PLATFORM_DEFAULT_PROFILE, buildDistrictProfile, districtProfileProblems, mergeDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
+@@ -228,3 +229,42 @@ test('in the browser: the same days as the server\'s, for a district that holds
+   assert.deepEqual([inClass['2026-08-20'], inClass['2029-01-09'].reason], [no, 'no-calendar']);
+   assert.deepEqual(pages[WITHOUT].inClass['2029-01-09'], yes, 'with no calendar any weekday may be school');
+ });
++
++test('the day a marking period began: the last start that has come, or the year\'s first day when none are written', () => {
++  const on = (today, calendar = CALENDAR) => calendarPeriodStart(calendar, today);
++  assert.deepEqual(['2026-08-23', '2026-08-24', '2027-01-03', '2027-01-04', '2027-07-01', '2027-09-01'].map((day) => on(day)), [null, '2026-08-24', '2026-08-24', '2027-01-04', '2027-01-04', '2027-08-23']);
++  assert.equal(on('2027-01-20', null), null);
++});
++
++/** Lessons of one class, all closed, with no marking period of their own; and one TEAMS start, for a class that has it. */
++const LATE = Date.parse('2027-01-20T18:00:00Z');
++const LESSONS = ['2026-10-20', '2026-12-10', '2027-01-07'].map((dueDate) => ({
++  id: `due-${dueDate}`, title: 'Lesson', schemaVersion: 5, dueDate, dueAt: `${dueDate}T23:59:00-06:00`, assignedClassIds: ['c1'],
++  sections: [{ role: 'classwork', questions: [{ activityRole: 'classwork' }] }],
++}));
++const FROM_TEAMS = { teamsColumns: { a: { markingPeriods: [{ start: '2026-10-05' }] } } };
++const SERVER_REFUSES = (syncState) => LESSONS.map((assignment) => {
++  const { decision } = decideLatePassUse({
++    assignment, gradeData: {}, studentId: 's1', nowMs: LATE, policy: null, syncState, periods: null, uses: [],
++    facts: { assignedToClass: true, isAssessment: false, indicesByRole: { classwork: [0] }, questions: assignment.sections[0].questions, manuallyClosedRoles: [] },
++    grants: [{ grantId: 'g1', rewardCode: 'latePass', status: 'available', expiresAt: null }],
++  });
++  return decision.code === 'earlier-marking-period';
++});
++const BROWSER_REFUSES = (list) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++  globalThis.__CALENDAR_FOLLOWS_DISTRICT__ = true;
++  globalThis.mathmasterDistrict = ${JSON.stringify(list)};
++  const { latePassAssignmentRefusal, teamsPeriodStartKey } = await import('./src/platform/rewards/latePassNotAllowed.js');
++  console.log(JSON.stringify([null, ${JSON.stringify(FROM_TEAMS)}].map((state) => ${JSON.stringify(LESSONS)}.map((assignment) => (
++    latePassAssignmentRefusal({ assignment, classId: 'c1', nowMs: ${LATE}, periodStartKey: teamsPeriodStartKey(state, '2027-01-20') }) === 'earlier-marking-period')))));
++`], { cwd: repo, encoding: 'utf8' }));
++
++test('a Late Pass on work with no marking period: the line is the district\'s own, on the server and in the teacher\'s list; TEAMS\'s date still comes first', async () => {
++  const [asToday, ownDates, teams] = [[true, false, false], [true, true, false], [false, false, false]];
++  for (const [district, expected] of [[CURRENT_DISTRICT_ID, asToday], [WITH, ownDates], [WITHOUT, asToday]]) {
++    assert.deepEqual(inRequestOf(district, () => SERVER_REFUSES(null)), asToday, `${district}, off`);
++    const on = withSwitches(BOTH, () => inRequestOf(district, () => [SERVER_REFUSES(null), SERVER_REFUSES(FROM_TEAMS)]));
++    assert.deepEqual(on, [expected, teams], district);
++    assert.deepEqual(BROWSER_REFUSES(await listOf(district, BOTH)), on, `${district}, in the browser`);
++  }
++});

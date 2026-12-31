@@ -1,12 +1,12 @@
 diff --git a/package.json b/package.json
-index 54f6fd0644..011bfe3e09 100644
+index 54f6fd0644..1c0c08391b 100644
 --- a/package.json
 +++ b/package.json
 @@ -89,6 +89,7 @@
      "test:district-switches-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/districtSwitchesJourney.mjs\"",
      "test:real-rules-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentLessonJourney.mjs\"",
      "test:new-class-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/newClassJourney.mjs\"",
-+    "test:demo-district-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"REAL_RULES_BROWSER_SWITCHES=BROWSER_CARRIES_DISTRICT,QUERIES_ASK_BY_DISTRICT,SCREENS_FOLLOW_DISTRICT node tests/browser/realRules/demoDistrictJourney.mjs\"",
++    "test:demo-district-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/demoDistrictJourney.mjs\"",
      "test:stored-copy-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/storedCopyJourney.mjs\"",
      "test:shared-device-supports-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSupportRecords.mjs\"",
      "test:late-sign-in-answer-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/lateSignInAnswer.mjs\"",
@@ -34,17 +34,17 @@ index 235848e5a6..ff3844d04c 100644
    listLessonsOfClass: (classId) => answer(
 diff --git a/tests/browser/realRules/demoDistrictJourney.mjs b/tests/browser/realRules/demoDistrictJourney.mjs
 new file mode 100644
-index 0000000000..ec0cbe56d8
+index 0000000000..2af2550619
 --- /dev/null
 +++ b/tests/browser/realRules/demoDistrictJourney.mjs
-@@ -0,0 +1,423 @@
+@@ -0,0 +1,425 @@
 +// THE DEMO DISTRICT IN A REAL BROWSER, UNDER THE TWO-DISTRICT RULES, WITH THE DEMO'S OWN SCREENS ON.
 +//
 +//   npm run test:demo-district-browser:emulator
 +//
 +// Beside the harness's made-up school (district one, every record stamped) stands the demo district, with one teacher,
 +// one class, one student and one lesson. The rules are firestore.rules with the district flag on. The district
-+// switches are as shipped, but for SCREENS_FOLLOW_DISTRICT, which the command reads as on.
++// switches are as shipped, but for SCREENS_FOLLOW_DISTRICT, which this file reads as on.
 +//   - the demo's student types an ID and PIN, sees the demo lesson and opens it to a question;
 +//   - the demo's teacher opens the teacher's screens: their class and lesson, and no name of district one on any of them;
 +//   - district one's teacher opens the same screens: no name of the demo on any of them.
@@ -64,6 +64,8 @@ index 0000000000..ec0cbe56d8
 +const { buildRewardGrant } = await import('../../../functions/shared/rewardGrants.mjs');
 +const { demoSettingsDocuments } = await import('../../../scripts/lib/demoSettings.mjs');
 +
++// The harness reads these switches as on (vite.config.mjs beside this file), when the command names no others.
++process.env.REAL_RULES_BROWSER_SWITCHES ||= 'BROWSER_CARRIES_DISTRICT,QUERIES_ASK_BY_DISTRICT,SCREENS_FOLLOW_DISTRICT';
 +const SHOTS = process.env.DEMO_DISTRICT_SHOTS || '';
 +if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 +const ONE = CURRENT_DISTRICT_ID;
