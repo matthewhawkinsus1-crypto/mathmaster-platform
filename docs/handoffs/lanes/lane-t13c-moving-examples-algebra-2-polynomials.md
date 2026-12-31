@@ -1,11 +1,11 @@
 # Lane 13c: moving examples, Algebra 2 polynomials and radicals
 
-**31 December, 08:35 UTC. All eight lessons cut on track 13's 01 to 21. None READY: this cut waits for its auditor's word.** The patches, sums, trees, what ran, what did not and what is left out: `slice-patches/moving-examples-13c/README.md`.
+**31 December, 10:15 UTC. READY, all eight lessons, on track 13's 01 to 21: the auditor says TAKE, nothing owed.** The switch stays off until the owner's own yes and a Spanish-speaking teacher's read. The patches, sums, trees, what ran, what did not and what is left out: `slice-patches/moving-examples-13c/README.md`.
 
 - **Base:** `225bf1b91d` with its trial 02 to 60, then track 13's 01 to 21 as pushed at `75dd434000`: `fcb982075cc0`. End tree `3c3f89c41702`.
 - **Count:** 386 questions, as the brief says; 366 have an example, 20 are left out. 303 examples. The Honors copies are mostly harder questions, so an example is shared by skill, not question by question.
 - **The check at 400 made-up students** (the lanes lead's new rule): 0 faults in all eight.
-- **Waiting for:** the auditor's look at the examples that differ since `c607feb09`.
+- **Waiting for:** the owner's yes, and a Spanish-speaking teacher.
 - **Owner questions:** none.
 - **The owner's answer ME1,** as the lanes lead passed it on: written examples wait for their audit, the owner's own yes and a Spanish-speaking teacher's read.
 

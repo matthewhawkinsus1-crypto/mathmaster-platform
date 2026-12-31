@@ -1,6 +1,6 @@
 # Moving examples, lane 13c: Algebra 2 polynomials and radicals
 
-**All eight lessons are cut, on track 13's 01 to 21. Not READY:** this last cut waits for its auditor's word. The auditor read the cut before it (`c607feb09`) and asked for no more changes; the examples that differ since are with it by message. The owner's answer ME1: written examples wait for their audit, his own yes and a Spanish-speaking teacher's read.
+**READY, all eight lessons, on track 13's 01 to 21.** The auditor: TAKE on all eight, nothing owed (`audit-t13c.md` on `claude/lane-audit-t01`, read at `a83d99803`; the patches have not moved since). **READY is for the files, not for students:** by the owner's answer ME1 the switch stays off until his own yes and a Spanish-speaking teacher's read.
 
 **Base:** `225bf1b91d` with its trial 02 to 60 (`0dfd339e0660`), then 01 to 21 of `slice-patches/moving-examples/` as pushed at `75dd434000`: tree `fcb982075cc0`. `git apply --index`, in this order:
 
@@ -39,6 +39,6 @@
 - **The whole suite:** `tests/platform` 26,207 tests, 26,205 pass, 0 fail, 2 skipped; `tests/tools` 2,174 of 2,174.
 - Lint: no error, and nothing said of these files.
 - **Switch off: the built site is the base's, byte for byte,** 746 files. The build's own time and commit stamps were held the same for both.
-- **Running now, not counted yet:** the first lane's walk of every example with movement, on the sealed rig.
+- **The walk with movement, laptop and phone:** the auditor played all 303 on the sealed rig, 606 of 606 watches passed. The first lane's walk, run here as a second look: the first four lessons passed; the other four are still running.
 - **Not run:** Safari, Firefox, the other browser jobs, the emulator suites, the launch line's posted end. No Spanish-speaking teacher has read the Spanish.
 - **Withdrawn:** the sums pushed at `b932816ef`, `026d7d8bd`, `695435d97`, `95961547a`, `b0348c118` and `c607feb09`.
