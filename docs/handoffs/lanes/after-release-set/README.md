@@ -295,19 +295,25 @@ The new student view had the same fault, and the same code mends it. Full run: p
 `main-8-LANGUAGE-TOOLS-KEEP-THEIR-PLACE.patch`, sha256 `96c1c337190af0a1bc414c77de0d20b7abdae471d09af94e0306a83bd3bfefe1`. A fix, no switch, no workflow. It applies as it is after `main-7` (tree `4b5f75cb343e`), after `main-6` (`ac7ae5b9bf62`) or on `39c9edb0` alone (`43882095bcf5`). It needs the owner's own yes. Found by the records lane.
 
 - **Fault, on live main too:** "Language tools: Vocabulary" is a file of its own and can come after the question. On a phone the work then moves down 44px; a finger already on an operation comes up on something else, and nothing happens. A second tap works; no work is lost.
-- **Who:** on a phone, a student whose own plan gives them a language tool, on the first question that has to fetch the row. Everyone else has the folded button, which is there from the start. On the laptop checked (1366 wide) nothing moved.
-- **Is it more likely with the set? No sign of it.** Three versions side by side, phone at a quarter speed, 30 runs each at an ordinary load and 30 each at a heavy one (four extra busy processes):
+- **Who, in a lesson:** a student whose own plan gives them a language tool, on the first question that has to fetch the row. Everyone else has the folded button on a phone, there from the start. **On a phone in either student view; on a laptop only in the new one** (44px, tap lost; 0 in today's view).
+- **Who, on My Math Path** (audit ten): every student in practice. The answers move 98px at 320 and 390 wide, 52 on a laptop.
+- **How often:** rare, and no commoner on Monday's candidate. Phone at a quarter speed, all on one machine, half of each count under a heavy load:
 
-| | Lost | Time from the question to the move, heavy load: middle, longest |
+| | Lost | From the question to the move: middle, longest |
 |---|---|---|
-| main `39c9edb0` | 0 of 60 | 267 ms, 920 ms |
-| the set, `d8c454e61115` | 0 of 60 | 274 ms, 1004 ms |
-| the set without `main-5` | 0 of 60 | 270 ms, 424 ms |
+| main `39c9edb0`, first count | 0 of 60 | 267 ms, 920 ms |
+| main, again beside the candidate | **1 of 60** | 279 ms, 887 ms |
+| the keypad set, `d8c454e61115` | 0 of 60 | 274 ms, 1004 ms |
+| the keypad set without `main-5` | 0 of 60 | 270 ms, 424 ms |
+| the candidate `ff3247690ee7`, today's view (as the records lane ran it) | 0 of 60 | 275 ms, 950 ms |
+| the candidate, new view and its switches on, as students get it | 0 of 60 | 280 ms, 1031 ms |
 
-  The records lane saw 3 of 25 on the candidate and 0 of 20 on main. Its and my runs together, 3 of 85 against 0 of 80, are within chance (about 1 in 7). Forced (the row let in while a finger is down), all three lose the tap every time.
+  (First and third to fourth rows: the times are from the 30 runs under load.) The records lane's 3 of 25 was on the plain harness, which shows today's view. Forced (the row let in while a finger is down), every version loses the tap every time.
+- **On the candidate `ff3247690ee7`** it applies as it is: tree `10b8748af9d3`, ledger clean. New view, forced: without it both phones and the laptop lose the tap, with it none.
 - **Mend:** `StudentSupportTools.jsx`. The question that has to wait holds an unseen row of the size of the one coming, until the question changes. If no tool then applies, that one question keeps an empty line.
 - **`languageToolsKeepTheirPlace.mjs`:** 390 and 320 wide, 320 with a row of two lines, and a laptop, dev server and built copy: moved 0, tap kept. Without it both phones move 44px and lose the tap. Not in CI; `languageToolsPlace.test.mjs` is.
-- **Not held:** Break it down and Say it, which only the row itself can decide, can still move the work when they come.
+- **Not held:** Break it down and Say it, which only the row itself can decide, can still move the work when they come (Break it down by 150 to 420px, audit ten). At 200% text the held line is up to 2px a line short.
+- **TAKE by audit ten.** The full suite has not been run on it.
 
 ## 14, for the list: browser scripts stay on this machine, and the turned tablet's keypad
 
