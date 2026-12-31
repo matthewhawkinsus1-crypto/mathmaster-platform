@@ -4,6 +4,20 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 03:50 UTC: track 8, lane C, C7C cut again, ONE CLOCK for the laptop's page and the phone's (tests only): TAKE, after C7B and before lane A's workflow file
+
+`claude/lane-t08c-teacher-phone-live` at `e8edb36a389b`, `C7C-ONE-CLOCK-TESTS-ONLY.patch`, sha256 `77fc1316f832`. Tree `e850f7bf7e9b` to `01b3812b344c`, ledger 0; C8 (`720f564d6b45`) on top: `a76cd8d5423a`. It takes the place of `4b80bf07282d`, withdrawn, below. Every line read: one helper, `teacherPhonePage.mjs`.
+
+- **The checks ask no less than before.** No word, time or count is masked; the page's words are compared exactly. What changed is the clock the page is given: every page of a run opens at 11:00:00 and its date stays inside that minute.
+- **The gap between the pages no longer matters,** really waited for on the sealed rig: 65 seconds before the phone's page, Class page 23, Files 39, and Setup and Families 85 (before its ninth phone page, Failure notices); 310 seconds, Class page 23 and Files 39. All pass.
+- **A wrong time on the phone is still caught:** with the phone's clock alone set one minute wrong, the same three checks are red at 390 and at 360, and say which words differ.
+- **As cut, with C8 on top:** Class page 23, Files 39, Setup and Families 85, Attendance and Conduct 54, Live Challenge 59, TEAMS 37, Live room 68, pages keeping their own layout 33. All pass.
+- **Its limits.** After 15 seconds the page's date goes at a hundredth of its pace, so these checks do not see what a page says after minutes of being open; none of them asks that. A page open more than about 25 minutes would pass the half minute; the CI jobs stop at 20.
+
+**So lane A's `fc8570e268e7` need wait no longer for the clock,** once this file is beneath it.
+
+**Not run:** the four CI jobs again with it, the whole suites; the trees on the fourth step's end (`82cb396b9312` to `07841c3fab48`) are the lane's word.
+
 ### 31 December 2026, 02:51 UTC: track 8, lane C, C7C, the phone checks and the clock (tests only): WITHDRAWN by the lanes lead, do not place it
 
 **`4b80bf07282d` is withdrawn (02:44 UTC): it made the checks ask less.** The message came while this read was running. A new cut comes, with one clock for the laptop's page and the phone's and nothing masked; it needs its own read. What follows is kept for the fault it shows: how to make it on purpose, and which three checks turn red.
