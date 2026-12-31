@@ -1,0 +1,49 @@
+From d6a71ac85aac637bf6f47ce467b77c1e85f0ca1e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:39:45 +0000
+Subject: [PATCH] The new teacher view walk looks for the one card that names
+ every class with no TEAMS section
+
+The walk's set 1 asked each class's own card for its way to the Sync tab. The
+launch list since draws one card for all of them, so the check waited for a
+card that is no longer drawn. It now asks the same of the one card, on each of
+the four tabs: said once, one button to Sync, no box asked for, and one press
+opens the tab that has the box. Tests only.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../newTeacherViewParityJourneys.mjs             | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index a6e4f550d9..014cff4b0e 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -126,17 +126,21 @@ const JOURNEYS = [
+     }
+     await done('left');
+   }],
+-  ['unlinked', 'a class with no TEAMS section: each TEAMS tab says so once, and one press opens the tab that has the box', async (page, done) => {
++  // One card speaks for every class with no section (TeamsSyncPanel.jsx), so the way to Sync is looked for in it, once.
++  ['unlinked', 'classes with no TEAMS section: each TEAMS tab says so once, and one press opens the tab that has the box', async (page, done) => {
++    const panel = page.locator('[data-teams-sync-panel]');
+     await place(page, 'teams');
+     for (const name of ['Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
+       await tab(page, name);
+-      const card = page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first();
+-      await card.waitFor({ timeout: WAIT });
+-      await card.getByRole('button', { name: /^Add the TEAMS section for .+, on the Sync tab$/ }).waitFor({ timeout: WAIT });
+-      if (/Enter this class/.test(await card.innerText())) throw new Error(`${name} asks for a section and has no box for it`);
++      await panel.locator('[data-teams-not-linked]').getByText('None of these classes is linked to TEAMS yet').waitFor({ timeout: WAIT });
++      const said = (await panel.innerText()).match(/not linked to TEAMS/gi) || [];
++      if (said.length !== 1) throw new Error(`${name} says it ${said.length} times`);
++      const ways = await panel.getByRole('button', { name: /on the Sync tab$/ }).count();
++      if (ways !== 1) throw new Error(`${name} has ${ways} buttons to the Sync tab`);
++      if (/Enter this class/.test(await panel.innerText())) throw new Error(`${name} asks for a section and has no box for it`);
+     }
+     await done('unlinked');
+-    await page.locator('[data-teams-open-sync]').first().click();
++    await panel.getByRole('button', { name: /on the Sync tab$/ }).click();
+     await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
+     await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
+   }],

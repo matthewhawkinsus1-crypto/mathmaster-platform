@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-31, 00:11 UTC: the last three pieces are in; THE END is now `aba2c5f81edc`
+
+**The lead, 23:51 UTC, what binds:** PF1 is on its board for the integrator to ask the owner by number; this lane's chat does not end on it. The keypad patch for the launch line's fault is cut by row 39's lane (`fa6c699f3fd8`, `d2941fbe7e47` to `d89425234025`); a one-record join for this end comes from it. Main is `666581f983f9`, the line `745b83aa9f33`.
+
+1. **The TEAMS check, mended, tests only:** `T-TEAMS-ONE-CARD-CHECK.patch`, on `48cb80b8d047`, **THE END `aba2c5f81edcc58ab8735f674b4ef0b52805ee3e`**, ledger 0. The whole `teacher-new-view` job passes there; three breakages turn the check red. Not read by an audit yet.
+2. **CI's 48 emulator suites on `88ea35479521`:** 40 plain, 2,310 tests, 0 fail, 0 skipped; the eight with a browser PASS.
+3. **The four-function calculator with 57z:** whole at 1366 by 768, 681, 633, 600 and 560 in both student views, 28 of 28, the pictures at 768 and 560 looked at. The calculator was set to four-function in a scratch copy, as no check opens it.
+
+**What is red on this line now:** only `resizeLoopJourneys.mjs`, the launch line's own, with its fix cut. The 15 of the grades query check are cured by the base. The whole suite was not run again on `aba2c5f81edc`; it differs from the end that was run by two test files.
+
+**Polish note, not changed:** in today's student view the open calculator lies over part of the Submit button at 1366 wide; it can be moved. In the new view it stands beside the work.
+
 ## 2026-12-30, 22:51 UTC: the second red is the launch line's own, shown by row 39's lane
 
 **From row 39's lane, run there, not here:** `resizeLoopJourneys.mjs` fails the same way on the base alone, `d2941fbe7e47`, as on `88ea35479521`, one run each. **It is a real fault on a phone, not a stale check:** the question's frame (`MobileViewportContainer.jsx`) takes the "use MathMaster's keypad" mark off boxes that brought it themselves, and since trial 57h made the tools' number boxes text boxes they are not found by type again, so the keypad does not open on them. With the mark kept, the file passes, 3 of 3 rounds in one run. That lane cuts the fix for the lead; track 3's files need nothing. **Its five jobs: 4 green, 1 red from the base.**

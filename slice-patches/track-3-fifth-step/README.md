@@ -53,9 +53,10 @@ The integrator, 20:55 UTC: the fourth step's end is now `d2941fbe7e4735fd6c5717e
 | `step-2/01`, `02`, `03` | `4951a838dc96`, `aa54a86f9d63`, `a1d275bf2218` | `edaa24a085b4`, `dcf62ad79469`, `72f56ed97749` |
 | `step-2/04`, step 2's end | `413b9d2aea60e6cadb919481f47180ffcc7e6ae6` | `4877de328a7a` |
 | `SERVER-01` to `23` | `e9685564a730069e90de5cf909c2f5af9aa1a5af` | `3e8476dd1c5a` |
-| `T-ROW-76-20c`, **THE END** | **`48cb80b8d047bef11d339da80d3640375e9b9f7a`** | `88ea35479521` |
-| owner-gated: `WORKFLOW-01` to `04` | `3b4ef9c874fb`, `9775ae5fbc4f`, `832d7c798231`, `59a6b1e15db2` | `68f2cdb92eb8`, `aa69deedaf03`, `743c064922ab`, `952a83485ff4` |
-| owner-gated: the review page (PF1), on THE END | `e865743b58cb21b0b988bd16172c88c66990be8e` | `5ee06f149e3e` |
+| `T-ROW-76-20c` | `48cb80b8d047bef11d339da80d3640375e9b9f7a` | `88ea35479521`, the end all runs below were on |
+| **`T-TEAMS-ONE-CARD-CHECK`, tests only, THE END NOW** | **`aba2c5f81edcc58ab8735f674b4ef0b52805ee3e`** | not made |
+| owner-gated: `WORKFLOW-01` to `04` | on THE END NOW: `085a5df88759`, `86c3391349cd`, `899af38291c0`, `5296d34ffc7e` | `68f2cdb92eb8`, `aa69deedaf03`, `743c064922ab`, `952a83485ff4` |
+| owner-gated: the review page (PF1), on THE END NOW | `d6b68cd688c02f08c5ade4ad909beb8b3582e6c3` | `5ee06f149e3e` |
 
 Ledger from main `23f5bdcca`: 0 on the base, step 2's end, after SERVER, at the end and with the workflow files. After every one of the 138 steps the two lines differ by that one test line only. **The built site is byte for byte the same, 748 files; no file in `functions/` differs.** So what ran on `88ea35479521` stands for this end. `gradesIndexExemptions.test.mjs` here: 27 of 27 (the new line adds two tests); no test imports it. The whole suite was not run again on this end.
 
@@ -72,9 +73,15 @@ Ledger from main `23f5bdcca`: 0 on the base, step 2's end, after SERVER, at the 
 
 **The 15 are the base's own:** all in `gradesIndexExemptions.test.mjs`, the same 15 by name on the bare base `ae1bfe9d3e2f`. The list's 53g adds a grades query the test's exact list does not name. **Cured by the base's own one-line mend, `53k`.** Nothing else is red.
 
-**Teacher-side browser jobs:** six of seven PASS (127 files). **`teacher-new-view` is RED on this end, by this line's own check** (0029 looks for a card the list's 57t no longer draws; the page is right). A tests-only patch is made and is added here once it has run.
+**Teacher-side browser jobs, sealed rig, alarm proved, nothing real reached:** six of seven PASS on `88ea35479521` (127 files). `teacher-new-view` was RED there by this line's own check: 0029 looked for a card the list's 57t no longer draws; the page was right. **Mended by `T-TEAMS-ONE-CARD-CHECK.patch`, tests only:** on `aba2c5f81edc` the whole job passes, 3 files. Three breakages turn the check red: the class cards drawn beside the one card ("says it 5 times"), no one card, a button that opens another tab.
 
-**STILL TO COME:** that patch's run; CI's 48 emulator suites. The student-side browser jobs are for rows 30 and 39's lanes.
+**CI's 48 emulator suites on `88ea35479521`:** 40 plain ones, 2,310 tests, 0 fail, 0 skipped; the eight with a browser PASS.
+
+**Student-side browser jobs on `88ea35479521`, run by the lanes of rows 30 and 39:** ten of eleven green. `pass3-student-journeys-2` is red in one file, `resizeLoopJourneys.mjs`, and red the same way on the base alone (`d2941fbe7e47`), one run each: since trial 57h the keypad does not open on the tools' number boxes on a phone. Row 39's lane has cut the fix.
+
+**The four-function calculator (0103) with trial 57z,** opened in the demo school's Classwork question 1, 1366 wide by 768, 681, 633, 600 and 560, in today's student view and the new one, and at 125% text at 633 and 600: every key whole, below the name bar, opened and dragged to the top, 28 of 28. No check opens this calculator, so the panel was set to it in a scratch copy only. Pictures at 768 and 560 in both views looked at by eye: "=" fills its row, nothing cut.
+
+**Not run on `aba2c5f81edc`:** the whole suite, the emulators and the other jobs again. It differs from `88ea35479521` by two test files only. Run on it: `teacher-new-view`, lint, and the three unit files that name the walk, 15 of 15. Ledger 0.
 
 ## Evidence from the provisional cut, `af1c704c6df7`
 
