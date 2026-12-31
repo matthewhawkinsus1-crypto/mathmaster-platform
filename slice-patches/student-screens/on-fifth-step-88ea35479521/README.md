@@ -38,10 +38,11 @@ With `T2-TEAMS-CLASS-JUST-UNLINKED-CHECK` too (base `fbd4a48088fa`), before thes
 
 | Landing | Take | Ledger |
 | --- | --- | --- |
-| track 3 and these in ONE landing | all ten, END `c255582ebd75` | 0 from `23f5bdcca` and from `d2941fbe7e47` |
+| the launch list, track 3 and these in ONE landing | all ten, END `c255582ebd75` | 0 from `23f5bdcca` |
+| the launch list on main first, then track 3 and these in one | all ten, END `c255582ebd75` | **red from `d2941fbe7e47`: 8 hunks with no box, 11 records gone. All are track 3's own,** the same ones without these ten; it needs a records file of track 3's |
 | these AFTER track 3 is on main | nine, 21 to 28, **leave 29 out**, END `114ac5bc9675f67595a9f04c43e78156fdafc1f9` | 0 from `aba2c5f81edc`; with 29 it is red (1 hunk with no box, 1 record gone) |
 
-29 joins a record of track 3's with one of 26's, and changes nothing but that record. With the CI files (WORKFLOW-01 to 04 and
+29 joins a record of track 3's with one of 26's, and changes nothing but that record. (For a short time on 31 December this table said 0 from `d2941fbe7e47`; that was wrong.) With the CI files (WORKFLOW-01 to 04 and
 the split's two), the closed screen's mend and its records file too, on top of the nine: `780dfb5019fa55a9b6ca004131e00eeccaa3b64c`, 0 from
 `aba2c5f81edc`; it differs from the tree that was run, `b01c69d72b7c`, in two ledger records only.
 
