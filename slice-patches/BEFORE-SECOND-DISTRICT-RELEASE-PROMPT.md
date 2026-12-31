@@ -1,6 +1,6 @@
 # The small set for a second district, nothing of one district shows in the other: the prompt for the owner's terminal
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**Filled in on 31 December**, after the merge. **It waits for the integrator's word:** the integrator reads `main`'s own checks on this commit, and gives the page to the owner only when they are green.
 
 **This page is not a yes.** It releases six small changes on a typed yes of its own. **No switch is turned.** It writes no record. Not run by anybody yet.
 
@@ -21,15 +21,15 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | | |
 |---|---|
 | Live before it | `666581f983f99f29c7fbdcb9f8bbc100b1544eec`: R8 |
-| The commit to release | `<SMALL_COMMIT>` |
+| The commit to release | `06614a7ee2e262f35416b854c05e9f2f1dfc14c1` |
 | Its tree | starts `20e7f785377b`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in order | `<SMALL_PULL_REQUESTS>` |
+| Pull request | `1040` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/gradingFunctions.js`, `functions/lib/lateAnswerClasses.js`, `functions/shared/lessonRulesStore.mjs`, `functions/shared/teachingSettingsStore.mjs` |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `functions,path-admin,hosting`. `path-admin` carries its own copy of `functions/shared/`. No `indexes` and no `rules`: nothing in them changes. About two and a half hours |
-| The owner's yes | `<NUMBER>` |
+| The owner's yes | `Q898` for this release. **It is asked only once `main`'s checks are green; until the owner has said yes to it, this page does not start.** The owner's yes to the merge was `Q897` |
 
-Measured on 28 December on the last-three-switches lane's commit `2e15628c9e26`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. Cut again on 30 December on R8 (`666581f983f9`): every change of the program and of the tests is the audited one, line for line; new is only one records commit under `docs/plans/switch-ledger/`. Audit four: take on that too, nothing owed. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
+Measured on 28 December on the last-three-switches lane's commit `2e15628c9e26`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. Cut again on 30 December on R8 (`666581f983f9`): every change of the program and of the tests is the audited one, line for line; new is only one records commit under `docs/plans/switch-ledger/`. Audit four: take on that too, nothing owed. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed. The full run again on 31 December on the tree as it is merged (`20e7f785377b`): 25,068 tests, of which six failed because one package was missing on the test machine; with the packages installed new, those two files pass, 30 of 30. Rules 590 of 590, and every emulator and browser run passed.
 
 Tried on the lane's commit of a few hours before, which differs in nine test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
@@ -55,12 +55,12 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ```
 cd ~/mathmaster-platform && git fetch origin && git rev-parse origin/main
-cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'<SMALL_COMMIT>'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
+cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'06614a7ee2e262f35416b854c05e9f2f1dfc14c1'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
 ```
 
 The checkout still stands on R8's commit, `666581f983f99f29c7fbdcb9f8bbc100b1544eec`. That is right: step 1 moves it. The integrator has read these checks already; this asks once more, on this computer.
 
-Expect: `<SMALL_COMMIT>`, then `MAIN GATE: passed`. Go on only then.
+Expect: `06614a7ee2e262f35416b854c05e9f2f1dfc14c1`, then `MAIN GATE: passed`. Go on only then.
 
 - `running` or `missing`: the checks of `main` are not finished. They take about 45 minutes. Do not start step 1; ask again later with the same command.
 - `failed`: STOP and tell the integrator, who puts it right. Never an override.
@@ -85,7 +85,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-small"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='666581f983f99f29c7fbdcb9f8bbc100b1544eec'
-export NEW='<SMALL_COMMIT>'
+export NEW='06614a7ee2e262f35416b854c05e9f2f1dfc14c1'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -109,7 +109,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-small/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `20e7f785377b`; the log shows exactly `<SMALL_PULL_REQUESTS>`. `Provenance OK`, exit 0. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `666581f983f99f29c7fbdcb9f8bbc100b1544eec`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `20e7f785377b`; the log shows exactly one line, `Merge pull request #1040`. `Provenance OK`, exit 0. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `666581f983f99f29c7fbdcb9f8bbc100b1544eec`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -162,7 +162,7 @@ Expect: only the changed files of the table; `Every function's definition is ide
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
-`yes, release the small set (<NUMBER>), with every line as R8 left it`
+`yes, release the small set (Q898), with every line as R8 left it`
 
 ## 4. The release (this changes the live site)
 
