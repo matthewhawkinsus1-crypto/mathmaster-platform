@@ -322,7 +322,7 @@ for (const reduced of [false, true]) {
   const { page, close } = await open('item=onePoint');
   const canvas = page.locator(`${ROOT} canvas`);
   assert.equal(await canvas.getAttribute('role'), 'img');
-  assert.match(await canvas.getAttribute('aria-label'), /^Three planes in a box\. Plane A: z = \u22123\. Plane B: z = 0\. Plane C: z = 3\. A and B are parallel and never meet\..*No point is on all three\.$/s);
+  assert.match(await canvas.getAttribute('aria-label'), /^Three planes in a box\. Plane A: z = \u22123\. It crosses the z-axis at \u22123\. It does not cross the x-axis or the y-axis\. Plane B: z = 0\. It passes through the centre of the box and holds the whole of the x-axis and y-axis\. Plane C: z = 3\. It crosses the z-axis at 3\. It does not cross the x-axis or the y-axis\. A and B are parallel and never meet\..*No point is on all three\.$/s);
   const region = page.locator('[data-plane-space-description]');
   assert.equal(await region.getAttribute('role'), 'status');
   assert.equal(await region.getAttribute('aria-live'), 'polite');

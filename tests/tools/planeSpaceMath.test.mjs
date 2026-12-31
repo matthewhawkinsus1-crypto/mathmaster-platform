@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import {
   BUILD_GOALS, BUILD_LIMITS, DEFAULT_BUILD_START, PLANE_SPACE_BOX, TURN_LIMITS,
   applyMove, axisNote, buildStartOf, commonPointExact, describeMeeting, equationText, exactRank, gcdOf,
-  isBuildablePlane, isPlane, isPlaneTriple, isSolvedForm, judgeBuild, meetingSentences, moveText,
+  isBuildablePlane, isPlane, isPlaneTriple, isSolvedForm, judgeBuild, meetingSentences, moveText, planeSitsWords,
   planeSpaceQuestionProblems, planeThroughPoint, planesIdentical, planesParallel, refusalWords, replayMoves,
   samePlaneNumbers, soloCount, soloVariable, systemText, tidyDivisor, turnSystemOf,
 } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
@@ -337,5 +337,57 @@ test('a question may name its planes A, B, C (the form Firestore can store) or l
     assert.equal(turnSystemOf({ system: bad }), null, JSON.stringify(bad));
     assert.equal(planeSpaceQuestionProblems({ mode: 'turn', system: bad }).length, 1);
     assert.equal(planeSpaceQuestionProblems({ mode: 'build', goal: 'onePoint', startPlanes: bad ?? 'x' }).length, 1);
+  }
+});
+
+/*
+ * Where one plane sits (the owner, Q226): the picture of a plane, in words, for a reader who cannot see
+ * it. Each sentence is about one plane only, so it may be said where verdicts are withheld.
+ */
+test('where a plane sits: the axes it crosses and where, and the axes it does not cross', () => {
+  assert.equal(planeSitsWords([1, 1, 1, 6]), 'It crosses the x-axis at 6, the y-axis at 6 and the z-axis at 6.');
+  assert.equal(planeSitsWords([1, 0, 1, -3]), 'It crosses the x-axis at \u22123 and the z-axis at \u22123. It does not cross the y-axis.');
+  assert.equal(planeSitsWords([0, 0, 1, 3]), 'It crosses the z-axis at 3. It does not cross the x-axis or the y-axis.');
+  assert.equal(planeSitsWords([2, -1, 1, 3]), 'It crosses the x-axis at 1.5, the y-axis at \u22123 and the z-axis at 3.');
+  assert.equal(planeSitsWords([3, 3, 3, 1]), 'It crosses the x-axis at about 0.33, the y-axis at about 0.33 and the z-axis at about 0.33.');
+  assert.equal(planeSitsWords([1, 0, 0, 15]), 'It crosses the x-axis at 15, outside the box. It does not cross the y-axis or the z-axis.');
+});
+
+test('where a plane sits: a plane through the centre names the axes it holds and a point or two more', () => {
+  assert.equal(planeSitsWords([1, 0, 0, 0]), 'It passes through the centre of the box and holds the whole of the y-axis and z-axis.');
+  assert.equal(planeSitsWords([1, -1, 0, 0]), 'It passes through the centre of the box and the point (1, 1, 0), and holds the whole of the z-axis.');
+  assert.equal(planeSitsWords([2, 3, -1, 0]), 'It passes through the centre of the box and the points (3, \u22122, 0) and (0, 1, 3).');
+  assert.equal(planeSitsWords([0, 0, 0, 1]), '', 'a row that is no plane has no picture');
+});
+
+test('where a plane sits: every place it names is on the plane, for every plane the build controls reach', () => {
+  const numbers = (words) => [...words.matchAll(/\((\u2212?\d+), (\u2212?\d+), (\u2212?\d+)\)/g)].map((found) => found.slice(1).map((n) => Number(n.replace('\u2212', '-'))));
+  let checked = 0;
+  for (let a = -3; a <= 3; a += 1) for (let b = -3; b <= 3; b += 1) for (let c = -3; c <= 3; c += 1) for (const d of [-15, -4, 0, 1, 6]) {
+    if (!a && !b && !c) continue;
+    const plane = [a, b, c, d];
+    const words = planeSitsWords(plane);
+    assert.ok(words, JSON.stringify(plane));
+    for (const point of numbers(words)) {
+      assert.equal(a * point[0] + b * point[1] + c * point[2], d, `${JSON.stringify(plane)}: ${words}`);
+      assert.ok(point.some((value) => value !== 0), 'a point named beside the centre is not the centre');
+      checked += 1;
+    }
+    for (const [, letter, about, place] of words.matchAll(/the ([xyz])-axis at (about )?(\u2212?\d+(?:\.\d+)?)/g)) {
+      const value = Number(place.replace('\u2212', '-'));
+      const exact = d / plane['xyz'.indexOf(letter)];
+      assert.ok(Math.abs(value - exact) <= (about ? 0.005 : 1e-9), `${JSON.stringify(plane)}: ${words}`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked > 3000, `places checked: ${checked}`);
+});
+
+test('where a plane sits: the words are about one plane, and tell nothing of how planes lie against each other', () => {
+  // The same list of telling words the screen check refuses where verdicts are withheld (tests/browser/planeSpaceScreen.mjs).
+  const TELLS = /meet|parallel|same plane|in a line|one point|no point|never/i;
+  for (let a = -3; a <= 3; a += 1) for (let b = -3; b <= 3; b += 1) for (let c = -3; c <= 3; c += 1) for (const d of [-15, 0, 4]) {
+    assert.doesNotMatch(planeSitsWords([a, b, c, d]), TELLS);
+    assert.doesNotMatch(planeSitsWords([a, b, c, d]), /Plane [ABC]|\b[ABC]\b/, 'no other plane is named');
   }
 });

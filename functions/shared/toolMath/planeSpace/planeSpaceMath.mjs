@@ -43,7 +43,9 @@ const QUESTION_ENTRY_LIMIT = 99;
 
 /**
  * Is the tool fit for a graded check with one try (an Exit Ticket, a Quiz, a Test, a Section Recovery)?
- * Not yet: as the student works it says how the planes meet (the owner, Q226). Pre-Flight reads this, and a
+ * Not yet (the owner, Q226): it stays out until its screen-reader words describe the picture without saying
+ * how the planes meet. Those words are planeSitsWords below, said where verdicts are withheld; this stays
+ * false until the screen audit has judged them, and changes in a patch of its own. Pre-Flight reads this, and a
  * test holds the tool's declared capability (toolCapabilities.js, supportsAssessmentMode) equal to it.
  */
 export const PLANE_SPACE_FIT_FOR_GRADED_CHECKS = false;
@@ -251,6 +253,53 @@ export const axisNote = (plane) => {
   }
   if (missing.length === 1) return `No ${PLANE_VARIABLES[missing[0]]}: this plane runs parallel to the ${PLANE_VARIABLES[missing[0]]}-axis.`;
   return '';
+};
+
+const listed = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+const axesText = (indexes) => `the ${listed(indexes.map((index) => `${PLANE_VARIABLES[index]}-axis`))}`;
+/** A place on an axis as it is said aloud: a whole number, a short decimal, or "about" one. */
+const placeText = (numerator, denominator) => {
+  const value = numerator / denominator;
+  const rounded = Math.round(Math.abs(value) * 100) / 100;
+  const exact = (Math.abs(numerator) * 100) % Math.abs(denominator) === 0;
+  return `${exact ? '' : 'about '}${value < 0 ? MINUS : ''}${rounded}`;
+};
+/** A whole-number point in lowest terms, its first number that is not 0 made positive. */
+const tidyPoint = (point) => {
+  const shared = gcdOf(point) || 1;
+  const sign = point.find((value) => value !== 0) < 0 ? -1 : 1;
+  return point.map((value) => (value / shared) * sign || 0);
+};
+
+/**
+ * Where one plane sits in the box, in words: the picture of that plane alone, for a reader who cannot
+ * see it. It says where the plane crosses each axis, which axes it does not cross, and, for a plane
+ * through the centre, a point or two more that it passes through. It is about one plane only, so it
+ * tells nothing of how two or three of them lie against each other (the owner, Q226): the same words
+ * are right where verdicts are withheld. '' for a row that is no plane.
+ */
+export const planeSitsWords = (plane) => {
+  const normal = normalOf(plane);
+  const constant = plane[3];
+  const present = [0, 1, 2].filter((index) => normal[index] !== 0);
+  const absent = [0, 1, 2].filter((index) => normal[index] === 0);
+  if (!present.length) return '';
+  if (constant !== 0) {
+    const crossings = present.map((index) => (
+      `the ${PLANE_VARIABLES[index]}-axis at ${placeText(constant, normal[index])}${Math.abs(constant / normal[index]) > PLANE_SPACE_BOX ? ', outside the box' : ''}`
+    ));
+    return `It crosses ${listed(crossings)}.${absent.length ? ` It does not cross ${axesText(absent).replace(' and ', ' or the ')}.` : ''}`;
+  }
+  const [a, b, c] = normal;
+  if (absent.length === 2) return `It passes through the centre of the box and holds the whole of ${axesText(absent)}.`;
+  if (absent.length === 1) {
+    const [first, second] = present;
+    const point = [0, 0, 0];
+    point[first] = normal[second];
+    point[second] = -normal[first];
+    return `It passes through the centre of the box and the point ${pointText(tidyPoint(point))}, and holds the whole of ${axesText(absent)}.`;
+  }
+  return `It passes through the centre of the box and the points ${pointText(tidyPoint([b, -a, 0]))} and ${pointText(tidyPoint([0, c, -b]))}.`;
 };
 
 /* --------------------------------------------------- planes on a question */

@@ -25,6 +25,10 @@
  *   - what is sent is the twelve numbers and nothing else (a list of moves and
  *     nothing else, for Turn the planes): not which plane was chosen, not the rows.
  *
+ * And the picture in words (the owner, Q226): where each plane sits in the box (the axes it crosses and where)
+ * is in the picture's label in every role; where verdicts are withheld a screen reader is told where the chosen
+ * plane sits, and after a move that turns a plane, where it now sits. None of it says how the planes meet.
+ *
  * And, from the audit of Turn the planes: a plane is never its own partner; choosing
  * another plane or partner puts the multiple back to 0; the forty-first move is
  * refused on screen and forty are sent.
@@ -227,6 +231,18 @@ for (const role of ['practice', 'dol']) {
       assert.match(text, /Plane B is chosen\./, `${role}, ${place}: the chosen plane is named`);
       assert.doesNotMatch(text, TELLS, `${role}, ${place}: nothing tells how the planes meet`);
     }
+    // The picture of each plane alone, in words (the owner, Q226): where it sits in the box. All three are in the
+    // picture's label in every role; where verdicts are withheld the chosen plane's is also what a screen reader is told.
+    const SITS = {
+      A: ['x + z = \u22123', 'It crosses the x-axis at \u22123 and the z-axis at \u22123. It does not cross the y-axis.'],
+      B: ['y + z = 0', 'It passes through the centre of the box and the point (0, 1, \u22121), and holds the whole of the x-axis.'],
+      C: ['z = 3', 'It crosses the z-axis at 3. It does not cross the x-axis or the y-axis.'],
+    };
+    for (const [letter, [equation, sits]] of Object.entries(SITS)) {
+      assert.ok(said.label.includes(`Plane ${letter}: ${equation}. ${sits}`), `${role}: the label says where plane ${letter} sits: ${said.label}`);
+      assert.doesNotMatch(sits, TELLS, 'where a plane sits tells nothing of how the planes lie against each other');
+    }
+    if (role !== 'practice') assert.ok(said.words.includes(`Plane B is chosen. ${SITS.B[1]}`), `${role}: a screen reader is told where the chosen plane sits: ${said.words}`);
     if (role !== 'practice') assert.doesNotMatch(await toolWords(page), TELLS, `${role}: nowhere in the tool before Submit`);
   }
   // Drawn in practice; never where verdicts are withheld.
@@ -291,10 +307,13 @@ for (const role of ['practice', 'dol', 'test']) {
   await settle(page);
   const after = await region.innerText();
   assert.match(after, /Move 1: .* is now /, `${role}: the move is said`);
+  // The move turned the plane, so where it now sits is said as well, in every role (the owner, Q226).
+  assert.match(after, /Move 1: .* is now [^.]+\. It (crosses|passes) /, `${role}: where the turned plane now sits is said: ${after}`);
   if (withheld) {
     assert.doesNotMatch(after, COUNT, `${role}, after a move: no count of letters alone`);
     assert.doesNotMatch(await toolWords(page), TELLS, `${role}, after a move`);
     assert.doesNotMatch(await page.locator(`${ROOT} canvas`).getAttribute('aria-label'), TELLS, `${role}: the label`);
+    assert.match(await page.locator(`${ROOT} canvas`).getAttribute('aria-label'), /Plane A: [^.]+\. It (crosses|passes) .*Plane B: [^.]+\. It (crosses|passes) .*Plane C: [^.]+\. It (crosses|passes) /, `${role}: the label says where each plane sits`);
     assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-dot'), 'false');
   } else assert.match(after, COUNT, 'practice says how many letters stand alone');
   await page.close();
