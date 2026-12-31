@@ -1563,6 +1563,16 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## For main: a turned tablet keeps the keypad on its fraction boxes (31 December): TAKE
+
+`main-3-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` (`1d00de1de928`) on `06614a7ee2e2`, tree `26487a0ed8a4`; or, after `main-2`, `main-3-after-2-…` (`e062d9521a0c`), tree `7816c03dd4c3`. Both match, and the code is the same in both. No switch.
+
+**What I checked.** After any turn, every box must be as it is on a page freshly opened that way round. On main, one turn on its side and back leaves the fraction boxes of the table workbench without their mark, and the keypad does not open. With the patch every box was as fresh after five turns, on the table workbench and the staged table (10 boxes, 9 of them fraction boxes), and the keypad opened. That includes a box redrawn while the tablet was on its side.
+
+**The moved test is stricter, not looser.** `longSessionResources` read one line of source; it now runs the code and sees a box that left dropped, and still reads that each arrival goes through it. Holding on to boxes that left turns it red.
+
+**Numbers.** 6 of 7 planted faults red; the seventh (giving back to a box no longer on the page) changes nothing a student meets. 307 near tests pass with both patches, and scenes `keypad-slow`, `keypad-short`, `keypad-done` and `phone`; ledger 0 both ways, lint 0; first-load raw bytes the same; test names removed 0, added 3. Not run by me: the full suite. No real tablet tried.
+
 ## For main: the box above the keypad on a slow phone (31 December): TAKE
 
 `main-2-SLOW-PHONE-BOX-ABOVE-THE-KEYPAD.patch` (`4acc6721b87d`) on `06614a7ee2e2`. Tree `11a19fb50413` matches. On pull request 1041's merged tree `64c2a6711931` it applies untouched, tree `8073cc222722`, and the ledger exits 0 there too. No switch: it is a repair every student gets.
