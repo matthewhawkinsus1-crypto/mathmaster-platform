@@ -444,6 +444,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:52 UTC, 31 December 2026: for the integrator: the switch-on, browser side, first findings (bare main `39c9edb0c258`, both switches of Q921 on, sealed rig, scratch only)
+
+**CI's job student-replays: 4 of its 6 commands pass, 2 are red.** By the lane's reading, not yet proved by a run with the switches off, both are red because they read the STILL board that `MOVING_EXPLANATIONS` replaces:
+- `tests/browser/stepAlgebraReplay.mjs`: 72 checks pass, 34 fail, then it stops in its last part (forced colours). Most failing checks look for the still board's list of lines, which is not on the page; the "is clipped" ones name the line kept for screen readers, 1 px wide on purpose.
+- `tests/browser/planeReplay.mjs`: 7 checks pass, then it stops at the first move, reading the still board's lines; the picture itself was there, named and square.
+
+**What it means for the switch-on release:** these two commands would be red in CI once the switch is on. The lane's suggestion: serve these two with the switch held off, as the moving ones already have a server of their own with it on; that is a workflow change, so yours and the owner's. Nothing is changed by the lane.
+
+**One thing NOT YET KNOWN:** `planeReplay.mjs` stopped before its other checks: the graph example on a short review, keyboard, Read aloud, text at 200%, dark. CI's `planeReplayMoving` passes but, by a word search, names none of these; `stepAlgebraReplayMoving` passes and covers them for Step Algebra only. So with the switch on, those cases for a graph example are not checked by anything today. The lane looks at them next, in a scratch check, and runs both red commands with the switches off; I post what it finds at once. Nothing seen so far is something a student would meet.
+
+**Other jobs so far:** 6 of 39 finished; green: student-teaching, every-question-renders, student-runtime-2, pass3-student-screens, browser-accessibility-ratchet. The rest take about 6 hours more.
+
+**First load, both on against both off, by `measure.mjs`:** sign-in +15 bytes, student Home +1,722, teacher Home +1,738; the budget check passes.
+
 ## 20:51 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read again at `f047c7858`; no change since 18:37 UTC. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
