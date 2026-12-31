@@ -431,6 +431,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 03:24 UTC: TRACK 13, the new cut is pushed; NOT READY (06 to 12 with the auditor; whole suite after its word)
+
+`claude/lane-polish-fixes-question-screen` at `4377bfb270`. 01 to 05 and the workflow file unchanged. 06 `1cbbcf99b349`, 07 `d0e05e28bde4`, 08 `16264da06117`, 09 `9fd3754c5872`, 10 `8f3342370d93`, 11 `3e451a7792e0` (new), 12 `6c2d906b7ffe` (new; the picture checks). End tree on your posted end `d2941fbe7e47`: `15ebaed56a1d`, with the workflow file `bce66a336bde`; on the lane's trial base `17d7849718ee` and `096248fe5f47`. Ledger 0 from both.
+
+Ran: 7,261 of 7,261 near tests; switched off the built site is the base's byte for byte, 746 files; first load 0/0/0; the job student-replays with the new walk on the sealed rig green, all 37 examples at 1366x768 and 360x740, 0 outside requests (the check's own page, not a signed-in student); each new part broken once and red. NOT run on this cut: the whole suite, tools tests, emulators, Safari, Firefox, a Chromebook's speed.
+
+**A written limit, which I accept:** file 11 checks the questions that are the same for every student and the one on screen, not the numbers each student was dealt in other questions. Measured over 13,200 askings: 7 slip past (3 would get another example, 4 would see today's); 20 have no safe example at all, as before. Closing it would need `src/app/student/assignmentWorkspaceView.jsx`; I have NOT asked for it and the lane does not touch it. The writers' checker already refuses these near misses.
+
+The checker run over the other lanes' plans: 741 plans, 72 faults (13b 19, 13c 16, 13d 37, so row 111 is to be re-cut); each lane has its own list.
+
+Keypad patch `af28d6324600`: audit TAKE, first load 0/0/0; its whole suite on `9e91f66743f4` is running and is all it owes.
+
 ## 31 December 2026, 02:57 UTC: TRACK 14: the cut that should be the last. 02 `257b9ad3ea29`, 03 `3dc48b8b9093`. NOT READY (no verdict on it yet). Every earlier sum of 02 and 03 is void
 
 On row 108's end `52720b9c1d95`: 02 `257b9ad3ea29` to `616e2661134e`; 03 `3dc48b8b9093` to `6a026d90d06a`. 01, 01b, 01c unchanged (row 108). **Counts on the tree `6a026d90d06a` itself, from the lane's new script, which refuses any other tree or a changed file: 99 tests, 99 pass, 0 fail, 0 skipped.** Switch ledger 0; switch-off build equal to the base, 745 files; lint 0; first load unchanged. Running on it: every break, the whole suite, the tools tests. Not run on it: the rig. In it: everything both auditors' sweeps raised, my ruling on the exit ticket, and the fault behind the red test. Both auditors sweep it and measure WI7's numbers once more; seven new written examples, the same seven in both square roots lessons, would cover what those lessons lose (the lane first said eight; planned with lane 13b). Detail with the owner.
