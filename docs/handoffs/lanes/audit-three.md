@@ -2,6 +2,29 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Track 11: the red `pass3-graph-feature-rush` job is not the track's (31 Dec, 02:00 UTC)
+
+**Covers:** the one red the lane reported on its three patches (`915e9238c724` in the lane's run; I drove the final tree `475219002c55`), against their base `d2941fbe7e47`. Lane branch `claude/track-lightweight` at `8f8ad91ab`. No new patch is judged here.
+
+**Finding: the fault is in the browser script, and it is on the base without track 11.** It says nothing against the three patches.
+
+- What was red: scene `two-player-grand-prix`, "graph 3 (yIntercept, quadratic) did not complete after its answer (on screen: graph 3, 1 of 1 found, "The answer is ... Next graph.")".
+- Why: in the keyboard step, when the graph on screen has no such feature, `tests/browser/graphFeatureRushGame.mjs` presses "Does Not Exist" and goes on without waiting for the next graph. The step after it still reads the old graph and presses again. The browser driver holds that second press until the button works again, which is on the next graph. There it is a wrong press, which shows the answer for that graph's careful time (often 5 seconds); the script waits 4.
+- How often: of 3,000 made-up seeds, five draws, the third graph had none of its feature in 354 to 375, and the next one had an answer and a hold over 4 seconds in 318 to 335. So about one run in nine is red by chance alone.
+- Proved by choosing such a seed for the game, everything else as shipped:
+
+| Tree | Script as it is | One wait added |
+|---|---|---|
+| base `d2941fbe7e47` | red, same words | green |
+| the three, `475219002c55` | red, same words | green |
+
+- The change I tried, in the `} else if (keyed) {` branch, after the press: `check(S, await waitForQuestionChange(a, keyed.questionIndex), 'A: "Does Not Exist" did not complete a graph that has none');`. It adds a check and loosens none. It belongs to whoever keeps that script on the trial list, not to track 11.
+- With seeds left to chance, the base passed its one full run. I stopped my only chance run of the three part way, so it counts for nothing.
+
+**For the verdict in the section below:** this red does not count against the three. The TAKE still waits for the rest of the lane's 76 browser jobs, and this job needs a green run, by running it again or with the wait added.
+
+**Not run:** the other six scenes of this script (the lane's passed), and the other jobs.
+
 ## 31 December 2026, 00:00 UTC: track 11, the set the owner said yes to: TAKE once the lane's browser jobs are green
 
 **Covers:** `slice-patches/track-11-first-load/`, `claude/track-lightweight` at `8f8ad91ab`, all as `SHA256SUMS` says, on the launch list's end `d2941fbe7e47`. Every tree rebuilt and the lane's; ledger 0 in one step from main `23f5bdcca`.
