@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 22:45 UTC: the two switches seen on in the app journeys' server; the mend for the cut-off equation waits for a word
+
+- **Lead, 21:47 UTC:** "add those lines in scratch only to the three test configs ... run every affected job that way ... mark each job as 'with the switches really on in its server' and say that this goes beyond the two lines and seven test changes. Before the long queue, prove in one job that the moving board and the notes are really on in that server (seen in the browser)". The exact lines went to the lead by message.
+- **Proved in the browser, in the `teacherWorkflow` server at 1366 by 768:** a student on Classwork 7 sees the moving board and Play; a student on Classwork 1, in a lesson with notes set, sees the note cards first; a teacher in the lesson review, step 1, sees the notes box. The `emulator` config carries both switches (read from the config, not seen in a browser). The `realRules` server has not been proved either way yet.
+- **`honors-ccmr` passes with the switches really on in its server.** The rest of the queue is running.
+- **Lead, 22:20 UTC,** on the point-slope equation cut off by the moving step: say whether 01–27 change it; cut a small mend on main `39c9edb0c258` as its own patch in a new folder; "If MovingBoard.jsx or anything it needs is on your ask-first list, stop and name the lines before cutting."
+- **Patches 01–27 do not change it.** The same two slides are cut by the same amounts with them in.
+- **The mend is not cut.** `MovingBoard.jsx` is on the ask-first list; the lines are named to the lead. A scratch draft was tried: the check is red on main with moving on (4 fail) and green with the draft (0 fail).
+
 ## 31 December, 22:20 UTC: a correction to the browser jobs, and the rest of the graph examples with moving on
 
 - **Correction. Some green jobs below prove nothing about the two switches.** The app journeys' test server, `tests/browser/teacherWorkflow/vite.config.mjs`, does not pass on `MOVING_EXPLANATIONS` or `CLASSWORK_NOTES`, so both stay off there even when their constants are on. `tests/browser/realRules/vite.config.mjs` and `tests/browser/emulator/vite.config.mjs` have the same gap. `honors-ccmr`, `teacher-case-review` and parts of `pass3-student-screens` and `browser-accessibility-ratchet` are affected. `student-replays`, `student-teaching`, `every-question-renders` and `student-runtime-2` use the app's own config, so they stand.
