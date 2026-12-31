@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `39c9edb0c258` with `slice-patches/fractions-as-typed/` 01 to 03** (tree `615c71011d1e`)**:** track 16, branch `claude/lane-answer-checker-survey` at `dd80e0c8788e`**:** unworked answers 02b, new sum `68b1040e7ab6…`, tree `aa31613c1ecf`; the other eight I confirmed keep their sums, end of 08 `974c0b1a035e`, of the answer forms `e8899d5488cc` | **CONFIRMED: TAKE,** as before. The one new hunk edits a browser check of main, and it is not loosened. Replaces `2162a83e64f4` |
 | **On main `06614a7ee2e2`, after files 01 to 15 of `slice-patches/hints-join/`:** track 15, branch `claude/lane-t15-hints-algebra-2` at `46c01c10f`, both off**:** `16-TOOL-HINT` `a381b5fb0552…` and `17-RESULT-IN-VIEW-AFTER-TOOL-HINT` `0dd83d715d5a…`, unchanged, end tree `ee900e707cdf` | **CONFIRMED: TAKE once the owner says yes.** My condition on the runs is met, by the lane's counts |
 | **On main `666581f983f9` with `slice-patches/fractions-as-typed/` 01 and 02** (tree `de8da716f5e6`)**:** track 16, branch `claude/lane-answer-checker-survey` at `dda9dcecd9a8`**:** unworked answers 00 `16c39871bc7b…`, tree `1a9f1616f25d`; 01 `e975fa978d28…`, `ec8b0bd203be`; 01b `fd0d901efe65…`, `56672ab28725`; 02 `872feb595449…`, `af248f9fa474`; 02b `2162a83e64f4…`, `c01cd8e3bac7`; 07 `2f6316134656…`, `5eac3938fa3d`; answer forms, off, 01 `3d14e9572cb6…`, `b0e4a896359b`; 02 `5e2d9710a9e3…`, `d79ddf1749c5`; 03 `6ffc0ad4b498…`, `5b3dfd71b773` | **CONFIRMED: TAKE, all nine,** once the lane's whole suite and browser jobs are green. My changes are in. 02b also waits for the owner's yes to its two sentences, and the answer forms for his yes to the forms. Replaces the two rows below |
 | **On main `666581f983f9`** (tree `0d5191cb13bc`)**:** track 16, survey lane, branch `claude/lane-answer-checker-survey` at `0b56c7f454`, `slice-patches/unworked-answers/`, no switch**:** 00 `16c39871bc7b…`, tree `7b5b25cff620`; 01 `331ce6467416…`, `56c8a06f2545`; 01b `fd0d901efe65…`, `a1b6b35b54cb`; 02 `1e74e18a5117…`, `0d88b85d3bad`; 02b `1208a725ad79…`, `482c7fed8712`; 07 `be7438c680cf…`, `4e15afac1dde` | **00, 01 with 01b, and 07: TAKE,** once the lane's whole suite and browser jobs are green. **02: TAKE WITH ONE CHANGE. 02b: TAKE WITH ONE CHANGE,** then once the owner says yes to its two sentences. Replaces every earlier word on 00 to 02 |
@@ -744,6 +745,24 @@ Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 **Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
 
 **Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
+
+## Track 16, 02b carries one browser check of main (31 December)
+
+**Covers:** branch `claude/lane-answer-checker-survey` at `dd80e0c8788e`, `slice-patches/unworked-answers/02b-WHAT-TO-DO-NEXT.patch`, `68b1040e7ab6e034f46ef0c9c09c3d2cc75a665bd235fbf3268fba94fe7f1fd6`. Base: main `39c9edb0c258` and then `slice-patches/fractions-as-typed/` 01 to 03: tree `615c71011d1e`. Applied from scratch: `aa31613c1ecf` after 02b, `974c0b1a035e` after 08, `e8899d5488cc` after answer forms 04, all the lane's. Ledger from main (`--base 23f5bdcca`): 0.
+
+**Verdict: CONFIRMED.** Against `2162a83e64f4`, one file is added, `tests/browser/fractionTemplateGrading.mjs`, and no other line differs.
+
+**The edited check, in words: not loosened.** It answers "Simplify 2/6" with 2/6. On main it asked that this be graded wrong. Now the box holds the entry, so nothing is graded. The check asks for more than before: Submit off, nothing graded, and the exact sentence. Where the key is itself not in lowest terms, the entry is still sent and must still be graded wrong. This is the test following the owner's yes to 01 and to 02b's sentences, so it lands with them.
+
+I ran it three times in the sealed browser, on the end of 08:
+
+- **As edited:** 104 lines, 0 fail.
+- **Main's own copy:** 4 fail, all at that one place, two on the Chromebook and two on the phone. The other 100 pass.
+- **As edited, with the sentence taken out of the code:** the same 4 places fail, and the other 100 pass.
+
+**Any other browser check that types the question back?** I found none. I held every quoted text in the 668 files under `tests/browser`, 57,028 of them, against every question in the same family of files, by the rule's own reading. The rest of what it found is the equation a step-by-step question starts from, the text of a question, or an answer that is only shown to a teacher. For an unsolved inequality I read every one that is typed: each is its box's own key, or is typed in the graphing calculator.
+
+**Unit tests of the rules on this end:** green. **Not run by me:** the whole unit suite and the other browser jobs, `responseInspectorJourneys` among them. `fractions-as-typed` is not in my word.
 
 ## Track 15, the two tool patches: the runs are in (31 December)
 
