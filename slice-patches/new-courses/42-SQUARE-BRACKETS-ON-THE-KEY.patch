@@ -1,0 +1,92 @@
+From 95f8b8371c1e665829837def9e1c82f4f8ca404a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 03:48:09 +0000
+Subject: [PATCH] Reading a piecewise graph: the printed key names the square
+ brackets that are right too
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/pieceGraph/pieceReading.mjs.json     | 1 +
+ .../switch-ledger/notes/precalculus-f5-piecewise.md      | 2 ++
+ functions/shared/toolMath/pieceGraph/pieceReading.mjs    | 6 +++++-
+ tests/platform/newCourseWorksheet.test.mjs               | 4 ++--
+ tests/platform/pieceReading.test.mjs                     | 9 ++++++---
+ 5 files changed, 16 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index fe1cc5010595c2e39c64aed95bbe8e0e73c7f30a..b855fbebb8aa8e170dcdae2b2e21c5e00fc04553 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -18,5 +18,6 @@
+ {"key":"ec4fcc46b682cff0","at":"+39","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
+ {"key":"ec5236b6d86b71ae","at":"+83,13","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
+ {"key":"ec5606e3d2e4c39a","at":"+104","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"ed683f36ccbf6246","at":"+225,5","box":"b","what":"The printed key of a piecewise graph to read, behind NEW_COURSES"},
+ {"key":"f2baace52c3e0b39","at":"+220,4","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md b/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md
+index c5377c1e9cb3765f2822db1e202771bf407fac2f..017080a590a5497b199b7069102f9de869a89bdd 100644
+--- a/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md
++++ b/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md
+@@ -9,3 +9,5 @@ Every hunk is box **(b)**, behind `NEW_COURSES`, off as shipped: the mode, its m
+ **Two repairs from audit eight,** box **(b)**, same switch: a square bracket on a stretch is right wherever the graph, with its point there, still only rises, falls or stays level; and a graph to read, stepped or a wave, prints a table to write the answers in.
+ 
+ **Relative maximum and relative minimum** (`relativeMaximum`, `relativeMinimum`, P.2I), box **(b)**, same switch: two more things to ask of a graph to read. A graph with a level piece is refused for these two. A number written with a comma, such as 2,000, is read in a list. And zeros are no longer asked when the x-axis is off the grid (audit ten).
++
++**The printed key names the square brackets that are right too,** box **(b)**, same switch: "(−5, 0), or [−5, 0]", for a teacher who marks paper.
+diff --git a/functions/shared/toolMath/pieceGraph/pieceReading.mjs b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+index 66ec715997cbb9bf28b9645a6725f4d7047c7276..330d7c4eb4b867e22466d29e8355a824ceede768 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceReading.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+@@ -222,7 +222,11 @@ export const pieceReadingAnswers = (read) => {
+         return counted === withEnds ? counted : `${counted}, or ${withEnds} when the ends of the graph count`;
+       },
+       number: () => answer.map(says).join() || 'none',
+-      stretches: () => answer.map((part) => intervalText({ ...part, loIn: false, hiIn: false })).join(' and ') || 'none',
++      // As classes write it, and with every square bracket that is right too, for a teacher who marks paper.
++      stretches: () => {
++        const [round, square] = [answer.map((part) => ({ ...part, loIn: false, hiIn: false })), answer].map((list) => list.map(intervalText).join(' and ') || 'none');
++        return round === square ? round : `${round}, or ${square}`;
++      },
+     }[kindOf(ask)]();
+     return `${LABELS[ask]}: ${text}`;
+   });
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 442c10c8f9d9e5cde7101a8fdb7b14120f0187eb..84e2d6dc87a2b1edf57163a82264e805a4bc21cb 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -291,8 +291,8 @@ test('a piecewise graph to read: every copy draws it, the student\'s has a row t
+     [['Decreasing', ' '], ['Zeros', ' '], ['Maximum', ' '], ['Minimum', ' '], ['Symmetry (circle one)', 'about the y-axis / about the origin / neither']],
+   ];
+   const says = [
+-    ['Domain: [−6, ∞).', 'Range: (−∞, 2) ∪ {4}.', 'Increasing: (−6, −1).', 'Decreasing: (2, ∞).', 'Constant: (−1, 2).'],
+-    ['Decreasing: (−5, 0).', 'Zeros: −3, 3.', 'Maximum: 2.', 'Minimum: −3.', 'Symmetry: about the y-axis.'],
++    ['Domain: [−6, ∞).', 'Range: (−∞, 2) ∪ {4}.', 'Increasing: (−6, −1), or [−6, −1].', 'Decreasing: (2, ∞), or [2, ∞).', 'Constant: (−1, 2), or [−1, 2].'],
++    ['Decreasing: (−5, 0), or [−5, 0].', 'Zeros: −3, 3.', 'Maximum: 2.', 'Minimum: −3.', 'Symmetry: about the y-axis.'],
+   ];
+   found.forEach(([paper, full], index) => {
+     assert.deepEqual([paper.givens, paper.visuals[1].table.rows], [['If there is none, write none.'], asked[index]]);
+diff --git a/tests/platform/pieceReading.test.mjs b/tests/platform/pieceReading.test.mjs
+index e89c3996043795ab40386bfb4e6e4fb00f8b8560..b624533b034bbe2afef1170f194474246e1aa6dc 100644
+--- a/tests/platform/pieceReading.test.mjs
++++ b/tests/platform/pieceReading.test.mjs
+@@ -308,10 +308,13 @@ const CHOSEN = { 'about the y-axis': 'y-axis', 'about the origin': 'origin', nei
+ test('the printed key says answers the grader takes', () => {
+   [...Object.values(ITEMS), ...compileTeacherImport(IMPORT).questions].forEach((question) => {
+     const read = readPieces(question);
+-    const answers = Object.fromEntries(pieceReadingAnswers(read).map((line, index) => { const said = line.replace(/^[^:]+: /, '').replace(/, or .* when the ends of the graph count$/, ''); return [read.asks[index], CHOSEN[said] || said]; }));
+-    assert.equal(mark(question, answers).isCorrect, true, JSON.stringify(answers));
++    // Each answer the key names, the first and the one after "or", is one the grader takes.
++    [0, 1].forEach((which) => {
++      const answers = Object.fromEntries(pieceReadingAnswers(read).map((line, index) => { const said = line.replace(/^[^:]+: /, '').replace(/ when the ends of the graph count$/, '').split(', or '); return [read.asks[index], CHOSEN[said[0]] || (said[which] ?? said[0])]; }));
++      assert.equal(mark(question, answers).isCorrect, true, JSON.stringify(answers));
++    });
+   });
+-  assert.deepEqual(pieceReadingAnswers(readPieces(ITEMS.usual)), ['Domain: [−6, ∞)', 'Range: (−∞, 2) ∪ {4}', 'Increasing: (−6, −1)', 'Decreasing: (2, ∞)', 'Constant: (−1, 2)']);
++  assert.deepEqual(pieceReadingAnswers(readPieces(ITEMS.usual)), ['Domain: [−6, ∞)', 'Range: (−∞, 2) ∪ {4}', 'Increasing: (−6, −1), or [−6, −1]', 'Decreasing: (2, ∞), or [2, ∞)', 'Constant: (−1, 2), or [−1, 2]']);
+   assert.deepEqual(pieceReadingAnswers(readPieces(ITEMS.turns)), ['Relative maximum: 4, 5', 'Relative minimum: −1, or −1, 1 when the ends of the graph count']);
+   assert.deepEqual(pieceReadingAnswers(readPieces(ITEMS.rays)), ['Domain: (−∞, 0) ∪ (0, ∞)', 'Increasing: (−∞, 0) and (0, ∞)', 'Zeros: none', 'Maximum: none', 'Symmetry: about the origin']);
+ });
+-- 
+2.43.0
+

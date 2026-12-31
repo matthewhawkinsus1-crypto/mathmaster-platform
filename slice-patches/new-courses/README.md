@@ -1,8 +1,9 @@
-# Geometry and Precalculus: 40 patches, in order
+# Geometry and Precalculus: 43 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 40. Applied in order, they give the last tree below.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 43. Applied in order, they give the last tree below.
+- **41 to 43 are new, for both audits** (items 16 to 18 below). 1 to 40 are the same files.
 - **37 to 40** (items 13 to 15 below). Audits eight and ten: TAKE, with the two in `with-arcsine-graphs/`.
 - **35 and 36** (reading a drawn step or piecewise graph, item 12). Audits eight and ten: TAKE, with the two in `with-read-a-piecewise-graph/`.
 - **31 and 32** (reading a drawn wave). Audits eight and ten: TAKE, with the four in `with-read-a-wave/`.
@@ -53,6 +54,9 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 38 | Arcsine and arccosine graphs, drawn from two points (P.2F, P.2G) | `d9672fe14c844b7548f273ec7375117707b9816e` | `995423c52ec8dc35c59a33576cc0749cf20a4cf1` | `83730aa022603a88a3430ff8f868cc6107e1aa72bc542020e6c2f678ccafcaff` |
 | 39 | Reading a graph: a calculus bracket at a jump is right, and paper has room to write | `d8b12e9eb41a3d067a527c5cb652368e28df5143` | `9a75922fa91e78dd726e8b4b4ebf05c64d137e3e` | `16c17b53aeda2b79c0266192655f4081ab6c417653a9612b87db0f1974e83e8e` |
 | 40 | New courses: the switch ledger with arcsine and arccosine graphs | `ef58e1d17197947a9d2a8d3c1200df315d920bfc` | `c37d579cec0b00ba3ec8b5f8153f8bc358f65102` | `f181da9ab472c0e800b110b9dd4e2a372f5eaea7995e1fbde6ebbb93b0c902c0` |
+| 41 | Reading a graph: relative maximum and minimum of a piecewise graph, and the zeros of a wave (P.2I) | `d4629aa051c072480cd7b4e7a9687bc59010ca29` | `2bf31d132f412bee3485c19b40ced0c5b7cf3d2d` | `196b697c0afb24f11a4b22bd24623debde7d7a721eaa5a9d4962806258e4ebd4` |
+| 42 | Reading a piecewise graph: the printed key names the square brackets that are right too | `95f8b8371c1e665829837def9e1c82f4f8ca404a` | `4f561fe691653212f73e3b73c6e10798eaa5d350` | `887358ecf7708d76ff36af1b17483a773dd1781fb49d1869058edb818408ae20` |
+| 43 | New courses: the switch ledger with relative maximums and zeros of a wave | `082426c7fd2858425770d0eb3911f56dcd815249` | `b8a1b121df203faa27e807aad5898901db926a2a` | `79c4e3ec582ed3d7b8c4b4c73d6d2e235971eb9538c363b4ad5be5996c207ac7` |
 
 ## What is not as the audits read it
 
@@ -75,6 +79,9 @@ Everything not named here is the audited code, moved.
 13. **A zero past the edge of the grid is not asked for** (37), audit ten's request.
 14. **Arcsine and arccosine graphs** (38): the wave graph tool's third kind of question, `drawInverse`. The student places the middle point and either end. Four parts are marked: the middle, how far across, how far up and down, and which way. The server hands a student the prompt and the grid, never the function. The lengths with π in them moved from `waveMath.mjs` to `waveLengths.mjs`, unchanged. **Its words wait for the owner** (the plan page).
 15. **Two points of audit eight's** (39). A square bracket on an increasing, decreasing or constant stretch is right exactly where the graph, with its point at that end, still only rises, falls or stays level, as calculus defines it. Audit ten agreed to the rule before the cut. It takes away no answer 35 accepts. Round brackets, the domain, the range and what is refused are as in 35. And a graph to read prints a table to write the answers in, with "If there is none, write none." where that can be the answer. The table's two headings wait for the owner too.
+16. **Relative maximum and relative minimum** (41): two more things to ask of a piecewise graph to read, `relativeMaximum` and `relativeMinimum`. The student types the y-values. Classes differ on whether an end of the graph counts, so the list with every such end and the list with none are both right, and one with some of them is not. Not asked of a graph with a level piece. **Its words wait for the owner** (the plan page).
+17. **The zeros of a wave** (41): `zeros` for `describeWave`. The screen names the two edges of the grid, and both count. Asked only when every zero is at a high, low or midline point, and there are six at most. A comma inside a number is read when it can only be that ("2,000"); "2,500" may be two numbers, so it is no answer yet. **Its words wait for the owner.** With it, audit ten's two requests on 37: zeros are not asked when the x-axis is off the grid, and a zero past the right edge has a test.
+18. **The printed key** (42), audit eight's idea: "Decreasing: (−5, 0), or [−5, 0]."
 
 ## Checks
 
@@ -86,6 +93,12 @@ Everything not named here is the audited code, moved.
 | Patches 37 to 40: planted faults | 38: 29 of 29 red. 39: 4 of 4 red, and a generated test compares the bracket rule with the definition on 600 graphs |
 | Patches 37 to 40: browser | `inverseGraph.mjs` and `pieceReading.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server; `waveGraph.mjs` and `waveReading.mjs` on 38. Printed worksheet: 51 questions, student 49 pages, answer key 48, teacher copy 48, nothing cut off (before the symmetry choices were set apart with a stroke) |
 | Patches 37 to 40: full platform suite, tool tests, `polish-screens` | run on the tree joined with the unfinished-answer set: [the joining folder](../new-courses-and-unfinished-answer/README.md) |
+| Patches 41 to 43: switch ledger, lint | exit 0 for each patch from the tree under it, and over the whole set with 43; lint 0 |
+| Patches 41 to 43: planted faults | 41: 37 of 37 red. 42: 3 of 3 red |
+| Patches 41 to 43: generated tests | relative maximums and minimums on up to 800 made graphs, with jumps, gaps and open ends, against the graph's own values close by; zeros on 756 waves against `Math.sin` and `Math.cos` |
+| Patch 41: browser | `pieceReading.mjs` and `waveReading.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 53 questions, student 51 pages, answer key 50, teacher copy 50, nothing cut off (before 42's words on the key) |
+| Patch 41: switches on, built | student Home 651.3 KB, teacher Home 774.6 KB |
+| Patches 41 to 43: switches off, full platform suite, tool tests, `polish-screens` | the last run is going |
 | Patch 35: switches off, built | the same as the base, file by file |
 | Patch 35: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as with 34 |
 | Patches 35 and 36: switch ledger | exit 0 for 35 against 34, and over the whole set with 36 |

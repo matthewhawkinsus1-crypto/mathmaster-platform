@@ -41,6 +41,14 @@ On that last tree: full platform suite 25,861 tests, 25,858 pass, 2 skipped, 1 f
 
 On that last tree: full suite 25,872 tests, 25,869 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, which fails on the base without these patches too); tools tests 2,165 of 2,165; `unfinishedAnswer --new-courses` 301 ok; the switches-off build is the same as the base's, file by file; CI job `polish-screens`, all 59 checks pass.
 
+**With 41 to 43 too** (relative maximums, zeros of a wave), `git am` 41 and 42 after those, not 43, and then the one patch in [`with-zeros-of-a-wave/`](with-zeros-of-a-wave/). It adds tests and the ledger: the rule itself needed no change.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | Tests that the new boxes are named when missing, and the switch ledger | `cb66a04558113b3971f0fbc7d3116a27c088784a` | `7ae99537a575bd1d106bae8ae6dc890a3a016a30` | `987d28956a44cc82cfd94d73b3c23b26bed026351ffcb58cb81131a4a0d3af76` |
+
+On that last tree: the last run is going
+
 Checks of the four in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 
 The Unit Circle has no rule: a turned side is there or it is not, and how many marks a question wants is part of its answer. A proof's "lines it uses" are never called missing, because a given uses none.

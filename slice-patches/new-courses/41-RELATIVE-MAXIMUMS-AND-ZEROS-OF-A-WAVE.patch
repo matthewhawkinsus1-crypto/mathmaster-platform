@@ -1,0 +1,1159 @@
+From d4629aa051c072480cd7b4e7a9687bc59010ca29 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 03:47:06 +0000
+Subject: [PATCH] Reading a graph: relative maximum and minimum of a piecewise
+ graph, and the zeros of a wave (P.2I)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../new-courses/teacher-import/README.md      |  4 +-
+ .../Reading_a_Piecewise_Graph.json            | 90 +++++++++++++++++++
+ .../teacher-import/Reading_a_Wave.json        | 48 ++++++++++
+ .../toolMath/pieceGraph/pieceReading.mjs.json | 21 ++++-
+ .../toolMath/waveGraph/waveMath.mjs.json      |  6 +-
+ .../toolMath/waveGraph/waveReading.mjs.json   |  7 ++
+ .../notes/precalculus-f4-waves.md             |  2 +
+ .../notes/precalculus-f5-piecewise.md         |  2 +
+ .../resources/newCourseWorksheet.js.json      |  6 +-
+ .../tools/pieceGraph/DescribePieces.jsx.json  |  8 +-
+ .../src/tools/waveGraph/DescribeWave.jsx.json |  9 +-
+ .../toolMath/pieceGraph/pieceReading.mjs      | 56 +++++++++---
+ .../shared/toolMath/waveGraph/waveMath.mjs    | 20 ++++-
+ .../shared/toolMath/waveGraph/waveReading.mjs | 26 +++++-
+ src/platform/resources/newCourseWorksheet.js  | 10 +--
+ src/tools/pieceGraph/DescribePieces.jsx       | 10 ++-
+ src/tools/waveGraph/DescribeWave.jsx          | 13 ++-
+ tests/browser/newCourseWorksheet.mjs          |  2 +
+ tests/browser/pieceGraphItems.mjs             |  2 +
+ tests/browser/pieceReading.mjs                | 18 ++++
+ tests/browser/waveGraphItems.mjs              |  2 +
+ tests/browser/waveReading.mjs                 | 22 +++++
+ .../fixtures/capturedPieceReading.json        |  9 ++
+ .../fixtures/capturedWaveReading.json         |  9 ++
+ tests/platform/newCourseWorksheet.test.mjs    |  9 ++
+ tests/platform/pieceReading.test.mjs          | 60 ++++++++++++-
+ tests/platform/waveReading.test.mjs           | 54 +++++++++--
+ 27 files changed, 479 insertions(+), 46 deletions(-)
+
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+index 03d9ff6dc57059c62fef8a6b382dde68128d274c..b51bd6630b381b8c6f799d0073890de4557ac860 100644
+--- a/docs/plans/new-courses/teacher-import/README.md
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -5,10 +5,10 @@
+ - `Exact_Answers.json`: ten Precalculus questions, typed in an ordinary answer box: exact trig values, simplified trig, logs written as one log or expanded, every solution of a trig equation, a sum written with ∑. Marked by `tests/platform/exactAnswerSurfaces.test.mjs`.
+ - `Unit_Circle.json`: ten Precalculus questions, four for Classwork and six for Practice: turn to an angle in degrees or radians, show the turn of a wheel or a clock hand, mark every angle with a trig value or a reference angle. Marked by `tests/platform/unitCircleAssign.test.mjs`.
+ - `Step_and_Piecewise_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: graph a step or piecewise function from its rule, from words, or from a parking price or a water tank. Marked by `tests/platform/pieceGraph.test.mjs`.
+-- `Reading_a_Piecewise_Graph.json`: six Precalculus questions, two for Classwork and four for Practice: read the domain, range, where the graph goes up, down or stays level, zeros, greatest and least values, and symmetry. Marked by `tests/platform/pieceReading.test.mjs`.
++- `Reading_a_Piecewise_Graph.json`: eight Precalculus questions, two for Classwork and six for Practice: read the domain, range, where the graph goes up, down or stays level, zeros, greatest and least values, relative maximums and minimums, and symmetry. Marked by `tests/platform/pieceReading.test.mjs`.
+ - `Sine_and_Cosine_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: graph a wave from its equation, from a description, or from a Ferris wheel. Marked by `tests/platform/waveGraph.test.mjs`.
+ - `Arcsine_and_Arccosine_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph an arcsine or an arccosine from its equation. Marked by `tests/platform/inverseGraph.test.mjs`.
+-- `Reading_a_Wave.json`: six Precalculus questions, two for Classwork and four for Practice: read the highest and lowest values, midline, amplitude, period, and where the wave goes up or down. Marked by `tests/platform/waveReading.test.mjs`.
++- `Reading_a_Wave.json`: eight Precalculus questions, two for Classwork and six for Practice: read the highest and lowest values, midline, amplitude, period, zeros, and where the wave goes up or down. Marked by `tests/platform/waveReading.test.mjs`.
+ 
+ They are examples and need a teacher's review before a class sees them. For the proofs, check the names of the reasons, and that every way you would accept is stored.
+ 
+diff --git a/docs/plans/new-courses/teacher-import/Reading_a_Piecewise_Graph.json b/docs/plans/new-courses/teacher-import/Reading_a_Piecewise_Graph.json
+index a166aafae5232137af5b33fdbcf64df47e2e4508..d59aaf79f7f1e00a3d8e31d6e9902544a4f04933 100644
+--- a/docs/plans/new-courses/teacher-import/Reading_a_Piecewise_Graph.json
++++ b/docs/plans/new-courses/teacher-import/Reading_a_Piecewise_Graph.json
+@@ -255,6 +255,96 @@
+             "symmetry"
+           ],
+           "questionWeight": 1
++        },
++        {
++          "questionId": "rp-07",
++          "studentActions": [
++            "describePieces"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of a piecewise function is shown. Describe it.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "pieces": [
++            {
++              "slope": 1,
++              "intercept": 6,
++              "from": -7,
++              "to": -3
++            },
++            {
++              "slope": -1,
++              "intercept": 0,
++              "from": -3,
++              "to": 1,
++              "open": "from"
++            },
++            {
++              "slope": 2,
++              "intercept": -3,
++              "from": 1,
++              "to": 4,
++              "open": "from"
++            },
++            {
++              "slope": -1,
++              "intercept": 9,
++              "from": 4,
++              "to": 8,
++              "open": "both"
++            }
++          ],
++          "asks": [
++            "increasing",
++            "decreasing",
++            "relativeMaximum",
++            "relativeMinimum"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "rp-08",
++          "studentActions": [
++            "describePieces"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of f goes on forever both ways. Describe it.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "pieces": [
++            {
++              "slope": -1,
++              "intercept": -5,
++              "to": -3
++            },
++            {
++              "slope": 2,
++              "intercept": 4,
++              "from": -3,
++              "to": 0,
++              "open": "from"
++            },
++            {
++              "slope": -1,
++              "intercept": 4,
++              "from": 0,
++              "to": 3,
++              "open": "from"
++            },
++            {
++              "slope": 2,
++              "intercept": -5,
++              "from": 3,
++              "open": "from"
++            }
++          ],
++          "asks": [
++            "domain",
++            "maximum",
++            "relativeMaximum",
++            "relativeMinimum"
++          ],
++          "questionWeight": 1
+         }
+       ]
+     }
+diff --git a/docs/plans/new-courses/teacher-import/Reading_a_Wave.json b/docs/plans/new-courses/teacher-import/Reading_a_Wave.json
+index 652e2db2b79138145eef578b01ed87ae1c02b666..d7c7473b4b6fe595a5e93fa3d71a2e5f3f425a86 100644
+--- a/docs/plans/new-courses/teacher-import/Reading_a_Wave.json
++++ b/docs/plans/new-courses/teacher-import/Reading_a_Wave.json
+@@ -164,6 +164,54 @@
+             "increasing"
+           ],
+           "questionWeight": 1
++        },
++        {
++          "questionId": "rw-07",
++          "studentActions": [
++            "describeWave"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of a sine function is shown. Read its amplitude, its period and its zeros.",
++          "dok": 1,
++          "difficultyBand": 2,
++          "wave": {
++            "fn": "sin",
++            "amplitude": 3,
++            "period": "π"
++          },
++          "grid": {
++            "xStep": "π/8",
++            "xFrom": "-π"
++          },
++          "asks": [
++            "amplitude",
++            "period",
++            "zeros"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "rw-08",
++          "studentActions": [
++            "describeWave"
++          ],
++          "standard": "P.2I",
++          "prompt": "This wave touches the x-axis and never crosses it. Describe it.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "wave": {
++            "fn": "cos",
++            "amplitude": 2,
++            "period": "2π",
++            "midline": 2
++          },
++          "asks": [
++            "maximum",
++            "minimum",
++            "midline",
++            "zeros"
++          ],
++          "questionWeight": 1
+         }
+       ]
+     }
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index 15bf1ec8ab68bdfb44057a0370f07f1d5c9eae9f..fe1cc5010595c2e39c64aed95bbe8e0e73c7f30a 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,3 +1,22 @@
+ [
+-{"key":"c94add7c9414e53f","at":"+1,201 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"1fef917ffeb45c95","at":"+25,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"2341b7a8fc3d1c8d","at":"+140,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"3237dadec10489f7","at":"+61","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"4737383dbd4ac7ac","at":"+34","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"4d990f0d1e0af593","at":"+121,3","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"62eb8541ee7b7afa","at":"+191","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"65367983cab84e76","at":"+14,4","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"772b16e7a1e9aedd","at":"+32","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"9f55fd3d604e713a","at":"+166","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"a47180f74fe9148b","at":"+137","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"ac823ec645ec089d","at":"+163","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"ace50e178955268e","at":"+117,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"b3bf360b360e7b18","at":"+125","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"bc9c6697e3ceb5b1","at":"+182","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"c94add7c9414e53f","at":"+1,201 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
++{"key":"cf0d06eefdafe04f","at":"+41","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"ec4fcc46b682cff0","at":"+39","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"ec5236b6d86b71ae","at":"+83,13","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"ec5606e3d2e4c39a","at":"+104","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"f2baace52c3e0b39","at":"+220,4","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+index 55c7d3000a96da6083b1aed34b0cf43b185ad8ae..7e928b10e09730032c44828460b61bb564507d7f 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"4cc13b59a62ed1ad","at":"+1,167 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"13e0cabee9e046e3","at":"+62,10","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"4cc13b59a62ed1ad","at":"+1,167 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
++{"key":"4dd6bcfa23a3047d","at":"+78,6","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"82507287acc0c05e","at":"+30","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"feb5b501b9bd3151","at":"+74,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+index 1b5c2e46273366ccc8d54d9cb0d3a253e6030ee0..2da6dbbff800adf2e2e49d632b0f4d2963f6e041 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+@@ -1,3 +1,10 @@
+ [
++{"key":"1f909a40899e3271","at":"+107","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"20f86d9d7ad1e17d","at":"+78","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"544cd0f639e2bad8","at":"+7,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"683beb65475ce80b","at":"+43,15","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"6de39475da0b4d4e","at":"+18","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"74b2ed2b3caa70db","at":"+93","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"8546e2468a86743e","at":"+60,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
+ {"key":"8e66d97337669f41","at":"+1,93 (added)","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/precalculus-f4-waves.md b/docs/plans/switch-ledger/notes/precalculus-f4-waves.md
+index 6fcad07b3a1bdd130661463752e76e5074d35d54..d1bd72965d06ac7e0ac2eaac152ec9c700ce60fc 100644
+--- a/docs/plans/switch-ledger/notes/precalculus-f4-waves.md
++++ b/docs/plans/switch-ledger/notes/precalculus-f4-waves.md
+@@ -5,3 +5,5 @@ Every hunk is box **(b)**: sine and cosine graphs, behind `NEW_COURSES`, off as
+ **Reading a drawn wave** (`describeWave`), also box **(b)**, behind the same switch: the wave is on the grid and the student types what they read. The check that a prompt's graph is really there knows this one draws its own.
+ 
+ **Arcsine and arccosine graphs** (`drawInverse`), also box **(b)**, behind the same switch: the student places the middle point and one end. The lengths with π in them moved from `waveMath.mjs` to `waveLengths.mjs`, unchanged, so both kinds of graph read them.
++
++**The zeros of a drawn wave** (`zeros`, P.2I), box **(b)**, same switch: every zero on the grid, edge to edge, typed as a list. Not asked when the x-axis is off the grid.
+diff --git a/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md b/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md
+index 43efa9dde3a234ef52405bb287ea40b3ab09bb29..c5377c1e9cb3765f2822db1e202771bf407fac2f 100644
+--- a/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md
++++ b/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md
+@@ -7,3 +7,5 @@ Every hunk is box **(b)**: step and piecewise graphs, behind `NEW_COURSES`, off
+ Every hunk is box **(b)**, behind `NEW_COURSES`, off as shipped: the mode, its marking, its screen, its printed page and its import. `PieceLines.jsx` is the grid and the pieces taken out of `PieceGraph.jsx`, so both screens draw them the same.
+ 
+ **Two repairs from audit eight,** box **(b)**, same switch: a square bracket on a stretch is right wherever the graph, with its point there, still only rises, falls or stays level; and a graph to read, stepped or a wave, prints a table to write the answers in.
++
++**Relative maximum and relative minimum** (`relativeMaximum`, `relativeMinimum`, P.2I), box **(b)**, same switch: two more things to ask of a graph to read. A graph with a level piece is refused for these two. A number written with a comma, such as 2,000, is read in a list. And zeros are no longer asked when the x-axis is off the grid (audit ten).
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index cc10eb36081efbe7d9959c4e255002ad01910967..8b6cf66252f584442eff7b3b18ccd15a7daa8fd7 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"5aef2672cf90d27e","at":"+1,203 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"128e596c11c53aac","at":"+193,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"5aef2672cf90d27e","at":"+1,203 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
++{"key":"9cd430e174f99660","at":"+21","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"c341c75a5c21ba98","at":"+166","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"fad97c1a6bda9e01","at":"+17","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
+index 0671feb958c58cf6b7331216f9632ed501b8db55..37315eb2b17a5a4147ba8e7f4f2c349584315200 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"6fde8a5f111ab372","at":"+1,163 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"6fde8a5f111ab372","at":"+1,163 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"9714d17b13fbf48e","at":"+156","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"9b51fb4f2a7e4107","at":"+1","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"ac9213c5f1af3330","at":"+43,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"e5c1c7546f8e0878","at":"+73","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"ea3b555475674bc3","at":"+145","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"fb1c888bb1e1405d","at":"+12","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeWave.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeWave.jsx.json
+index 724b2b472aed73ff4833bd351ff34c22addb0961..7ea4fedc5d5b5333019462a97ba065efdd0c34d7 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeWave.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeWave.jsx.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"57b426ac3df2713a","at":"+1,145 (added)","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"2fd8c54f363735fc","at":"+91,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"57b426ac3df2713a","at":"+1,145 (added)","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
++{"key":"60a2991b0a50d302","at":"+136,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"9937a0b60082657b","at":"+67","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"a89b334e37ee988a","at":"+131","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"b392406e892dcc44","at":"+134","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"ee1e239c2eaed52a","at":"+82","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
++{"key":"efa56f2b2cc33adb","at":"+41","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"}
+ ]
+diff --git a/functions/shared/toolMath/pieceGraph/pieceReading.mjs b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+index 773828044c03e0121bbc073ffad0e33eae359548..66ec715997cbb9bf28b9645a6725f4d7047c7276 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceReading.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+@@ -11,6 +11,10 @@
+  *                                     may join two, as everywhere else (pathToolContracts.mjs).
+  *   zeros                             every x where the graph meets the x-axis: −3, 1
+  *   maximum, minimum                  the greatest and the least y on the whole graph
++ *   relativeMaximum, relativeMinimum  the y of every point as high, or as low, as the graph
++ *                                     close by on both sides: 4, 2. Some classes count the ends
++ *                                     of the graph and some do not, so all of them or none of
++ *                                     them may be in the list.
+  *   symmetry                          chosen, not typed: 'y-axis', 'origin' or 'neither'
+  *
+  * All but the domain, the range and symmetry may be "none". The student's work is
+@@ -18,21 +22,23 @@
+  * so it is never marked wrong.
+  *
+  * What two classes would answer differently is never asked (as graphFeatureFamilies.mjs): a
+- * jump between two pieces that both rise or both fall, and a zero nobody can read off the grid.
++ * jump between two pieces that both rise or both fall, a zero nobody can read off the grid, and
++ * a relative maximum or minimum where a piece is level.
+  *
+  * Every number is a whole grid step or a fraction in lowest terms, so two that are equal are
+  * the same number in JavaScript. Pure: run by the tool, My Math Path's contract, the printed
+  * key and the server's grader.
+  */
+-import { readTyped } from '../waveGraph/waveReading.mjs';
++import { readTyped, splitNumbers } from '../waveGraph/waveReading.mjs';
+ 
+-const LABELS = { domain: 'Domain', range: 'Range', increasing: 'Increasing', decreasing: 'Decreasing', constant: 'Constant', zeros: 'Zeros', maximum: 'Maximum', minimum: 'Minimum', symmetry: 'Symmetry' };
++const LABELS = { domain: 'Domain', range: 'Range', increasing: 'Increasing', decreasing: 'Decreasing', constant: 'Constant', zeros: 'Zeros', maximum: 'Maximum', minimum: 'Minimum', relativeMaximum: 'Relative maximum', relativeMinimum: 'Relative minimum', symmetry: 'Symmetry' };
+ export const askLabel = (ask) => LABELS[ask];
+ export const PIECE_ASKS = /* @__PURE__ */ Object.keys(LABELS);
+ export const USUAL_PIECE_ASKS = /* @__PURE__ */ Object.freeze(['domain', 'range', 'increasing', 'decreasing', 'constant']);
+ export const SYMMETRIES = /* @__PURE__ */ Object.freeze({ 'y-axis': 'About the y-axis', origin: 'About the origin', neither: 'Neither' });
++export const isRelative = (ask) => ask === 'relativeMaximum' || ask === 'relativeMinimum';
+ /** What an answer to `ask` looks like: 'set', 'stretches', 'list', 'number' or 'choice'. */
+-export const kindOf = (ask) => (ask === 'symmetry' ? 'choice' : ask === 'zeros' ? 'list' : ask === 'maximum' || ask === 'minimum' ? 'number' : ask === 'domain' || ask === 'range' ? 'set' : 'stretches');
++export const kindOf = (ask) => (ask === 'symmetry' ? 'choice' : ask === 'zeros' || isRelative(ask) ? 'list' : ask === 'maximum' || ask === 'minimum' ? 'number' : ask === 'domain' || ask === 'range' ? 'set' : 'stretches');
+ 
+ /* ---------- sets of numbers: [{ lo, hi, loIn, hiIn }] ---------- */
+ /** The same set, however it was split: from left to right, with nothing touching. */
+@@ -52,7 +58,7 @@ const way = ({ slope }) => Math.sign(slope.top);
+ const ends = ({ lo, hi }) => [lo ?? -Infinity, hi ?? Infinity];
+ 
+ /** What each ask is, from the graph as graphOf gives it: spans in grid steps, from left to right. */
+-export const featuresOf = ({ grid: { xStep, yStep, left }, key }) => {
++export const featuresOf = ({ grid: { xStep, yStep, left, bottom }, key }) => {
+   const heights = key.map((span) => {
+     const low = span.lo === null ? -way(span) * Infinity : heightAt(span, span.lo) * yStep;
+     const high = span.hi === null ? way(span) * Infinity : heightAt(span, span.hi) * yStep;
+@@ -74,6 +80,19 @@ export const featuresOf = ({ grid: { xStep, yStep, left }, key }) => {
+   }, []).map(({ lo, hi, first, top }) => ({ lo: lo * xStep, hi: hi * xStep, loIn: holds(sign, lo, first, -1), hiIn: holds(sign, hi, top, 1) }));
+   const crossings = key.filter((span) => way(span) !== 0).map((span) => [span, worth({ top: -span.rise.top * span.slope.under * Math.sign(span.slope.top), under: span.rise.under * Math.abs(span.slope.top) })])
+     .filter(([{ lo, hi, loFilled, hiFilled }, x]) => (lo === null || x > lo || (x === lo && loFilled)) && (hi === null || x < hi || (x === hi && hiFilled))).map(([, x]) => x);
++  /* The heights of the relative maximums (`sign` 1) or minimums (−1), between two parts of the graph
++     and at its ends, where it has one side alone. The graph near `x` is told by where each side
++     comes to there, and whether it comes from above or below. No piece is level (asksOf). */
++  const turns = (sign) => {
++    const found = { inside: [], atEnds: [] };
++    [...new Set(key.flatMap(({ lo, hi }) => [lo, hi]))].filter((x) => x !== null && valueAt(x) !== null).forEach((x) => {
++      const sides = [[key.find(({ hi }) => hi === x), 1], [key.find(({ lo }) => lo === x), -1]].filter(([span]) => span);
++      const tops = sides.every(([span, by]) => { const over = (valueAt(x) - heightAt(span, x)) * sign; return over > 0 || (over === 0 && way(span) * by * sign > 0); });
++      if (tops) found[sides.length === 2 ? 'inside' : 'atEnds'].push(valueAt(x) * yStep + 0);
++    });
++    const list = (heights) => [...new Set(heights)].sort((a, b) => a - b);
++    return { counted: list(found.inside), withEnds: list([...found.inside, ...found.atEnds]) };
++  };
+   const isOn = (span) => [span.lo, span.hi, span.loFilled, span.hiFilled, worth(span.slope), worth(span.rise)].join();
+   const picture = (spans) => spans.map(isOn).sort().join(' ');
+   const flip = (value) => (value === null ? null : -value + 0);
+@@ -82,7 +101,7 @@ export const featuresOf = ({ grid: { xStep, yStep, left }, key }) => {
+     slope: { ...span.slope, top: slope * span.slope.top + 0 }, rise: { ...span.rise, top: rise * span.rise.top + 0 },
+   })));
+   const itself = picture(key);
+-  const [folds, turns] = [turned(1, -1) === itself, turned(-1, 1) === itself];
++  const [folds, spins] = [turned(1, -1) === itself, turned(-1, 1) === itself];
+   // Two neighbours that both go this way, with the graph on one of them where it jumps.
+   const jumps = (sign) => key.slice(1).some((span, index) => {
+     const before = key[index];
+@@ -95,12 +114,15 @@ export const featuresOf = ({ grid: { xStep, yStep, left }, key }) => {
+     zeros: [...new Set(crossings)].sort((a, b) => a - b).map((x) => x * xStep + 0),
+     maximum: range.at(-1).hiIn ? [range.at(-1).hi] : [],
+     minimum: range[0].loIn ? [range[0].lo] : [],
+-    symmetry: folds ? 'y-axis' : turns ? 'origin' : 'neither',
++    relativeMaximum: turns(1), relativeMinimum: turns(-1),
++    symmetry: folds ? 'y-axis' : spins ? 'origin' : 'neither',
+     // Read by asksOf alone: what stops a feature from being asked.
+     onAxis: key.some((span) => way(span) === 0 && span.rise.top === 0), between: crossings.some((x) => !Number.isInteger(x)),
+-    // An arrow may meet the axis past the edge of the grid (16 steps wide), where nobody sees it.
++    // Nobody sees a zero, or that there is none, when the axis is off the grid (12 steps tall), nor one
++    // where an arrow meets the axis past its edge (16 wide).
++    axisOff: bottom > 0 || bottom < -12,
+     unseen: crossings.some((x) => x < left || x > left + 16),
+-    jumps: { increasing: jumps(1), decreasing: jumps(-1) }, both: folds && turns,
++    jumps: { increasing: jumps(1), decreasing: jumps(-1) }, both: folds && spins, level: key.some((span) => way(span) === 0),
+   };
+ };
+ 
+@@ -112,8 +134,11 @@ export const asksOf = (asks, read) => {
+   const jump = ['increasing', 'decreasing'].find((ask) => list.includes(ask) && features.jumps[ask]);
+   if (jump) return `asks where the graph is ${jump}, and two pieces that are both ${jump} meet at a jump, which classes answer in two ways. Change one of them, or leave ${jump} out of \`asks\``;
+   if (list.includes('zeros') && features.onAxis) return 'asks for the zeros, and a piece lies along the x-axis. Move it, or leave zeros out of `asks`';
++  if (list.includes('zeros') && features.axisOff) return 'asks for the zeros, and the x-axis is not on the grid. Change yFrom, or leave zeros out of `asks`';
+   if (list.includes('zeros') && features.unseen) return 'asks for the zeros, and one is past the edge of the grid. Change xFrom, or leave zeros out of `asks`';
+   if (list.includes('zeros') && features.between) return 'asks for the zeros, and one falls between two lines of the grid. Move the graph, or leave zeros out of `asks`';
++  const relative = list.find(isRelative);
++  if (relative && features.level) return `asks for a ${LABELS[relative].toLowerCase()}, and a piece is level, which classes answer in two ways. Change the piece, or leave ${relative} out of \`asks\``;
+   if (list.includes('symmetry') && features.both) return 'asks for the symmetry of a graph that has both kinds. Move it off the x-axis';
+   return list;
+ };
+@@ -135,10 +160,10 @@ const intervalOf = (text) => {
+   if (lo === null || hi === null || (loIn && lo === -Infinity) || (hiIn && hi === Infinity) || lo === Infinity || hi === -Infinity) return null;
+   return lo < hi || (lo === hi && loIn && hiIn) ? { lo, hi, loIn, hiIn } : null;
+ };
+-const listOf = (text, split) => { const found = text.split(split).map((part) => numberOf(part.trim().replace(/^x\s*=\s*/i, ''))); return found.includes(null) ? null : [...new Set(found)].sort((a, b) => a - b); };
++const listOf = (parts, named) => { const found = parts?.map((part) => numberOf(part.trim().replace(named, ''))) ?? [null]; return found.includes(null) ? null : [...new Set(found)].sort((a, b) => a - b); };
+ const pointsOf = (text) => {
+   const [, inside] = /^\{([^{}]*)\}$/.exec(text.trim()) || [];
+-  return inside === undefined ? null : listOf(inside, ',')?.map((at) => ({ lo: at, hi: at, loIn: true, hiIn: true })) ?? null;
++  return inside === undefined ? null : listOf(inside.split(','), '')?.map((at) => ({ lo: at, hi: at, loIn: true, hiIn: true })) ?? null;
+ };
+ const partsOf = (text, split) => {
+   const found = text.split(split).map((part) => { const one = intervalOf(part); return one ? [one] : pointsOf(part); });
+@@ -154,7 +179,7 @@ export const readPieceAnswer = (ask, value) => {
+   if ((kind === 'set' || kind === 'stretches') && /^all real numbers$/i.test(said)) return [{ lo: -Infinity, hi: Infinity, loIn: false, hiIn: false }];
+   if (kind === 'set') { const parts = partsOf(said, '∪'); return parts && joined(parts); }
+   if (NONE.test(said)) return [];
+-  if (kind === 'list') return listOf(said, /,|;|\band\b/i);
++  if (kind === 'list') return listOf(splitNumbers(said), isRelative(ask) ? /^y\s*=\s*/i : /^x\s*=\s*/i);
+   if (kind === 'number') { const found = numberOf(said.replace(/^y\s*=\s*/i, '')); return found === null ? null : [found]; }
+   const parts = partsOf(said.replace(/([)\]])\s*(?:,\s*(?:and\s*)?|and\s*)(?=[([])/gi, '$1∪'), '∪');
+   return parts && [...parts].sort((a, b) => a.lo - b.lo || a.hi - b.hi);
+@@ -163,7 +188,7 @@ export const readPieceAnswer = (ask, value) => {
+ const isRight = (ask, found, wanted) => ({
+   choice: () => found === wanted,
+   set: () => sameSet(found, wanted),
+-  list: () => found.join() === wanted.join(),
++  list: () => (isRelative(ask) ? [wanted.counted, wanted.withEnds] : [wanted]).some((list) => found.join() === list.join()),
+   number: () => found.join() === wanted.join(),
+   stretches: () => found.length === wanted.length && found.every((part, index) => { const { lo, hi, loIn, hiIn } = wanted[index]; return part.lo === lo && part.hi === hi && (!part.loIn || loIn) && (!part.hiIn || hiIn); }),
+ }[kindOf(ask)]());
+@@ -192,7 +217,10 @@ export const pieceReadingAnswers = (read) => {
+     const text = {
+       choice: () => SYMMETRIES[answer].toLowerCase(),
+       set: () => setText(answer),
+-      list: () => answer.map(says).join(', ') || 'none',
++      list: () => {
++        const [counted, withEnds] = [answer.counted ?? answer, answer.withEnds ?? answer].map((list) => list.map(says).join(', ') || 'none');
++        return counted === withEnds ? counted : `${counted}, or ${withEnds} when the ends of the graph count`;
++      },
+       number: () => answer.map(says).join() || 'none',
+       stretches: () => answer.map((part) => intervalText({ ...part, loIn: false, hiIn: false })).join(' and ') || 'none',
+     }[kindOf(ask)]();
+diff --git a/functions/shared/toolMath/waveGraph/waveMath.mjs b/functions/shared/toolMath/waveGraph/waveMath.mjs
+index 4d1a5dfd3792a34f05f914266133ac42b9e18dca..bd49a6118abf77f1c28f89bccce9f96b4b4f2e69 100644
+--- a/functions/shared/toolMath/waveGraph/waveMath.mjs
++++ b/functions/shared/toolMath/waveGraph/waveMath.mjs
+@@ -27,6 +27,7 @@ export const WAVE_MODES = /* @__PURE__ */ Object.freeze(['drawWave', 'describeWa
+ /** What `describeWave` can ask, and the boxes each is typed in. */
+ export const ASKED_FIELDS = /* @__PURE__ */ Object.freeze({
+   maximum: ['maximum'], minimum: ['minimum'], midline: ['midline'], amplitude: ['amplitude'], period: ['period'],
++  zeros: ['zeros'],
+   increasing: ['increasingFrom', 'increasingTo'], decreasing: ['decreasingFrom', 'decreasingTo'],
+ });
+ const USUAL_ASKS = /* @__PURE__ */ Object.freeze(['maximum', 'minimum', 'midline', 'amplitude', 'period']);
+@@ -58,11 +59,28 @@ const readGrid = (grid, pi) => {
+   return { xStep: step, yStep, left: start, bottom: floor + 0, xLabel, yLabel };
+ };
+ 
++const MOST_ZEROS = 6;
++/** Every x-step on the grid, edge to edge, where the wave meets the x-axis; null when it does so between two of the student's places. */
++export const zerosOf = ({ left }, { midline, height, quarter, rising }) => {
++  if (Math.abs(midline) > height) return [];
++  // On its midline, or only touching at its high or its low points.
++  const [first, apart] = midline === 0 ? [rising, 2 * quarter] : [rising - Math.sign(midline) * quarter, 4 * quarter];
++  if (midline !== 0 && Math.abs(midline) !== height) return null;
++  return Array.from({ length: COLUMNS + 1 }, (_, index) => left + index).filter((x) => wrap(x - first, apart) === 0);
++};
++
+ const NAMED = /* @__PURE__ */ Object.keys(ASKED_FIELDS).join(', ');
+ /** What a `describeWave` question asks, or what is wrong with it. `key` is the wave, in grid steps. */
+-const readAsks = (asks, grid, { quarter, rising }) => {
++const readAsks = (asks, grid, curve) => {
++  const { quarter, rising } = curve;
+   if (asks === undefined) return USUAL_ASKS;
+   if (!Array.isArray(asks) || !asks.length || new Set(asks).size !== asks.length || !asks.every((ask) => typeof ask === 'string' && Object.hasOwn(ASKED_FIELDS, ask))) return `has \`asks\` that is not a list of different ones of ${NAMED}`;
++  if (asks.includes('zeros')) {
++    if (grid.bottom > 0 || grid.bottom < -ROWS) return 'asks for the zeros, and the x-axis is not on its grid. Change yFrom, or leave zeros out of `asks`';
++    const zeros = zerosOf(grid, curve);
++    if (!zeros) return 'asks for the zeros, and they are not at its high, low or midline points. Move the midline, or leave zeros out of `asks`';
++    if (zeros.length > MOST_ZEROS) return `asks for the zeros, and more than ${MOST_ZEROS} are on its grid. Choose a smaller xStep`;
++  }
+   // A stretch asked for must be on the grid from its first point to its last.
+   const hidden = ['increasing', 'decreasing'].find((ask) => asks.includes(ask) && wrap(rising + (ask === 'increasing' ? -quarter : quarter) - grid.left, 4 * quarter) + 2 * quarter > COLUMNS);
+   return hidden ? `asks where the wave is ${hidden}, and no whole stretch of that is on its grid. Change xFrom` : [...asks];
+diff --git a/functions/shared/toolMath/waveGraph/waveReading.mjs b/functions/shared/toolMath/waveGraph/waveReading.mjs
+index 8588403e8eba71017790f9841032848bdaf9f1d8..73492bf7e8046719578f9cc8eb6abffa98a3c1bc 100644
+--- a/functions/shared/toolMath/waveGraph/waveReading.mjs
++++ b/functions/shared/toolMath/waveGraph/waveReading.mjs
+@@ -4,6 +4,8 @@
+  *
+  *   maximum, minimum, midline   a number up the side; "y = 3" is 3
+  *   amplitude, period           a length; never negative
++ *   zeros                       every one from the left edge of the grid to the right edge, both
++ *                               counted, or "none"
+  *   increasing, decreasing      one whole stretch, from x = to x = . Every cycle has its own,
+  *                               and any of them is right.
+  *
+@@ -13,7 +15,7 @@
+  *
+  * Pure: run by the tool, My Math Path's contract, the printed key and the server's grader.
+  */
+-import { ASKED_FIELDS, inSteps, lengthText, lowest, xText } from './waveMath.mjs';
++import { ASKED_FIELDS, COLUMNS, inSteps, lengthText, lowest, xText, zerosOf } from './waveMath.mjs';
+ 
+ const TYPED_MOST = 24;
+ const DASHES = /[−–—]/g;
+@@ -38,9 +40,25 @@ export const readTyped = (value) => {
+   return Number(under ?? 1) ? lowest((minus ? -1 : 1) * Number(`${whole}${part}`), scale * Number(under ?? 1), pi === 'π') : null;
+ };
+ 
++/**
++ * The parts of a list of numbers, or null when a comma could be read two ways. "2,000" is one
++ * number; "2,500" may be one or two, so the student is asked to write it another way.
++ */
++export const splitNumbers = (text) => {
++  const whole = text.replace(/\b([1-9]\d{0,2}),(0\d\d)\b/g, '$1$2');
++  return /\d,\d{3}(?!\d)/.test(whole) ? null : whole.split(/,|;|\band\b/i);
++};
++const readZeros = (value) => {
++  if (typeof value !== 'string' || !value.trim() || value.length > 60) return null;
++  if (/^\s*(none|no|∅)\s*$/i.test(value)) return [];
++  const found = splitNumbers(value)?.map((part) => readTyped(part.replace(/^\s*x\s*=/i, ''))) ?? [null];
++  return found.includes(null) ? null : found;
++};
++
+ // What may stand before the number, by what is asked: "y = 1" is a midline, "x = 1" is not.
+ const NAMED_BY = { maximum: /^\s*y\s*=/i, minimum: /^\s*y\s*=/i, midline: /^\s*y\s*=/i, increasing: /^\s*x\s*=/i, decreasing: /^\s*x\s*=/i };
+-export const readTypedIn = (ask, value) => readTyped(typeof value === 'string' && NAMED_BY[ask] ? value.replace(NAMED_BY[ask], '') : value);
++/** One number, or for zeros a list of them; null when it is not an answer yet. */
++export const readTypedIn = (ask, value) => (ask === 'zeros' ? readZeros(value) : readTyped(typeof value === 'string' && NAMED_BY[ask] ? value.replace(NAMED_BY[ask], '') : value));
+ 
+ const same = (a, b) => a.top * b.under === b.top * a.under && (a.top === 0 || a.pi === b.pi);
+ const wrap = (value, size) => ((value % size) + size) % size;
+@@ -57,7 +75,7 @@ const valuesOf = ({ grid, key: { midline, height, quarter } }) => {
+ /** Where a stretch of this kind starts, in grid steps: the low point before a rise, the high point before a fall. */
+ const startOf = ({ rising, quarter }, ask) => rising + (ask === 'increasing' ? -quarter : quarter);
+ 
+-const LABELS = { maximum: 'Maximum', minimum: 'Minimum', midline: 'Midline', amplitude: 'Amplitude', period: 'Period', increasing: 'Increasing', decreasing: 'Decreasing' };
++const LABELS = { maximum: 'Maximum', minimum: 'Minimum', midline: 'Midline', amplitude: 'Amplitude', period: 'Period', zeros: 'Zeros', increasing: 'Increasing', decreasing: 'Decreasing' };
+ export const askLabel = (ask) => LABELS[ask];
+ 
+ /** The boxes of this question, in order: [{ ask, fields: ['increasingFrom', 'increasingTo'] }]. */
+@@ -72,6 +90,7 @@ export const readingParts = (read, work) => {
+     const found = typed.map((text) => readTypedIn(ask, text));
+     const isComplete = found.every(Boolean);
+     const right = () => {
++      if (ask === 'zeros') return [...new Set(found[0].map((length) => inSteps(length, grid.xStep)))].sort((a, b) => a - b).join() === zerosOf(read.grid, key).join();
+       if (fields.length === 1) return same(found[0], values[ask]);
+       const [from, to] = found.map((length) => inSteps(length, grid.xStep));
+       return from !== null && to !== null && to - from === 2 * key.quarter && wrap(from - startOf(key, ask), 4 * key.quarter) === 0;
+@@ -85,6 +104,7 @@ export const readingAnswers = (read) => {
+   const { grid, key } = read;
+   const values = valuesOf(read);
+   return askedBoxes(read).map(({ ask, fields }) => {
++    if (ask === 'zeros') return `${LABELS[ask]}: ${zerosOf(grid, key).map((column) => xText(read, column)).join(', ') || 'none'}`;
+     if (fields.length === 1) return `${LABELS[ask]}: ${ask === 'midline' ? 'y = ' : ''}${lengthText(values[ask])}`;
+     // The first whole stretch on the grid (readWave has made sure there is one).
+     const from = grid.left + wrap(startOf(key, ask) - grid.left, 4 * key.quarter);
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index ca45a1a488d40fc655935469b1dabb1c962a6ac0..74095c49da0b70d4c9f2c465d32400faf50a8452 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -14,11 +14,11 @@
+ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
+ import { angleText, circleLabels, readUnitCircle, turnText } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+ import { inverseText } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
+-import { readWave, waveText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
++import { COLUMNS, readWave, waveText, xText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
+ import { askedBoxes, askLabel, readingAnswers } from '../../../functions/shared/toolMath/waveGraph/waveReading.mjs';
+ import { numberText, pointText, readPlaneFigure, ruleOf } from '../../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs';
+ import { readPieces, ruleTexts } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
+-import { SYMMETRIES, askLabel as pieceAskLabel, kindOf, pieceReadingAnswers } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
++import { SYMMETRIES, askLabel as pieceAskLabel, isRelative, kindOf, pieceReadingAnswers } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
+ 
+ const NOTHING = { givens: [], visuals: [], answerLines: [] };
+ const inWords = (numbers) => (numbers.length > 1 ? `${numbers.slice(0, -1).join(', ')} and ${numbers[numbers.length - 1]}` : String(numbers[0]));
+@@ -163,7 +163,7 @@ export const pieceWorksheet = (question, { includeAnswers = false } = {}) => {
+   if (!read.ok) return NOTHING;
+   if (read.mode === 'describePieces') {
+     return {
+-      givens: read.asks.some((ask) => !['set', 'choice'].includes(kindOf(ask))) ? ['If there is none, write none.'] : [],
++      givens: read.asks.some((ask) => !['set', 'choice'].includes(kindOf(ask))) ? [`${read.asks.some(isRelative) ? 'For a relative maximum or minimum, give the y-value. ' : ''}If there is none, write none.`] : [],
+       visuals: [{ kind: 'pieceGrid', grid: read.grid, key: read.key }, ...(includeAnswers ? [] : [answerTable(read.asks.map((ask) => (ask === 'symmetry' ? [`${pieceAskLabel(ask)} (circle one)`, Object.values(SYMMETRIES).map((name) => name.toLowerCase()).join(' / ')] : [pieceAskLabel(ask), ' '])))])],
+       answerLines: pieceReadingAnswers(read).map((line) => `${line}.`),
+     };
+@@ -190,8 +190,8 @@ export const waveWorksheet = (question, { includeAnswers = false } = {}) => {
+   if (read.mode === 'describeWave') {
+     const LINE = '_____________';
+     return {
+-      givens: [],
+-      visuals: [{ kind: 'waveGrid', grid, key }, ...(includeAnswers ? [] : [answerTable(askedBoxes(read).map(({ ask, fields }) => (fields.length === 2 ? [`${askLabel(ask)} on one whole stretch`, `from x = ${LINE} to x = ${LINE}`] : [askLabel(ask), ask === 'midline' ? 'y = ' : ' '])))])],
++      givens: read.asks.includes('zeros') ? ['If there is none, write none.'] : [],
++      visuals: [{ kind: 'waveGrid', grid, key }, ...(includeAnswers ? [] : [answerTable(askedBoxes(read).map(({ ask, fields }) => (fields.length === 2 ? [`${askLabel(ask)} on one whole stretch`, `from x = ${LINE} to x = ${LINE}`] : [ask === 'zeros' ? `Zeros from x = ${xText(read, grid.left)} to x = ${xText(read, grid.left + COLUMNS)}` : askLabel(ask), ask === 'midline' ? 'y = ' : ' '])))])],
+       answerLines: readingAnswers(read).map((line) => `${line}.`),
+     };
+   }
+diff --git a/src/tools/pieceGraph/DescribePieces.jsx b/src/tools/pieceGraph/DescribePieces.jsx
+index d1b762c77a9de0136be876106e766d76df0dc482..230670e06cb02c8bafa7fd5e01a0a651ea6bd5c7 100644
+--- a/src/tools/pieceGraph/DescribePieces.jsx
++++ b/src/tools/pieceGraph/DescribePieces.jsx
+@@ -1,4 +1,4 @@
+-import React, { useRef, useState } from 'react';
++import React, { useId, useRef, useState } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
+@@ -9,7 +9,7 @@ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { pieceGraphGrader } from '../../../functions/shared/serverGrading/tools/pieceGraph.mjs';
+ import { xText, yText } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
+-import { PIECE_ASKS, SYMMETRIES, askLabel, kindOf, readPieceAnswer } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
++import { PIECE_ASKS, SYMMETRIES, askLabel, isRelative, kindOf, readPieceAnswer } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
+ import { HEIGHT, WIDTH, gridParts, pieceOf, pieceShape } from './pieceDrawing.js';
+ import PieceLines, { PieceDot, PieceInk } from './PieceLines.jsx';
+ import useGridText from './useGridText.js';
+@@ -40,6 +40,8 @@ const HINTS = {
+   zeros: 'A zero is an x-value where the graph meets the x-axis. An open dot is not on the graph.',
+   maximum: 'The maximum is the greatest y-value on the graph. An open dot is not on the graph.',
+   minimum: 'The minimum is the least y-value on the graph. An open dot is not on the graph.',
++  relativeMaximum: 'A relative maximum is the y-value of a point that is higher than the graph just to its left and just to its right.',
++  relativeMinimum: 'A relative minimum is the y-value of a point that is lower than the graph just to its left and just to its right.',
+   symmetry: 'Fold the graph along the y-axis: do the two sides match? Give it a half turn about the origin: is it the same graph?',
+ };
+ const BRACKETS = 'A filled dot takes a square bracket, and an open dot takes a round one. ∞ always takes a round one.';
+@@ -68,6 +70,7 @@ export default function DescribePieces({ questionData, read, onAction }) {
+   useFieldUndoHistory({ questionData, fields: { answers: [answers, setAnswers] }, onRestore: clearFeedback });
+   const gridRef = useRef(null);
+   const boxes = useRef({});
++  const relativeId = useId();
+   const parts = gridParts(read);
+   const numbers = useGridText(gridRef, parts);
+   const shapes = curve.map((span) => pieceShape(grid, pieceOf(span)));
+@@ -139,6 +142,7 @@ export default function DescribePieces({ questionData, read, onAction }) {
+                 {Object.entries(SYMBOLS).map(([symbol, name]) => <button key={symbol} type="button" aria-label={`Type ${name} in ${askLabel(target)}`} data-piece-symbol={symbol} onClick={() => put(symbol)} style={button}>{symbol}</button>)}
+               </div>
+             ) : null}
++            {asks.some(isRelative) ? <p id={relativeId} style={{ margin: 0 }}>For a relative maximum or minimum, give the y-value. Put a comma between two. If there is none, write none.</p> : null}
+             {asks.map((ask) => (kindOf(ask) === 'choice' ? (
+               <div key={ask} role="group" aria-label={askLabel(ask)} data-piece-ask={ask}>
+                 <p style={{ margin: '4px 0 6px', fontWeight: 700 }}>{askLabel(ask)}</p>
+@@ -149,7 +153,7 @@ export default function DescribePieces({ questionData, read, onAction }) {
+             ) : (
+               <label key={ask} data-piece-ask={ask} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                 <span style={{ flex: '0 0 auto', width: 100, fontWeight: 700 }}>{askLabel(ask)}</span>
+-                <input ref={(node) => { boxes.current[ask] = node; }} data-piece-box={ask} value={answers[ask] || ''} onFocus={() => setLastBox(ask)} onChange={(event) => write(ask, event.target.value)} inputMode="text" autoComplete="off" autoCapitalize="none" spellCheck={false} style={box} />
++                <input ref={(node) => { boxes.current[ask] = node; }} data-piece-box={ask} aria-describedby={isRelative(ask) ? relativeId : undefined} value={answers[ask] || ''} onFocus={() => setLastBox(ask)} onChange={(event) => write(ask, event.target.value)} inputMode="text" autoComplete="off" autoCapitalize="none" spellCheck={false} style={box} />
+               </label>
+             )))}
+           </div>
+diff --git a/src/tools/waveGraph/DescribeWave.jsx b/src/tools/waveGraph/DescribeWave.jsx
+index 6b68b79f8870efb6ebc849227a74f30e0f668903..01ce53bb5ff68c404c422c1fb833e890806b0ca6 100644
+--- a/src/tools/waveGraph/DescribeWave.jsx
++++ b/src/tools/waveGraph/DescribeWave.jsx
+@@ -38,6 +38,7 @@ const HINTS = {
+   midline: 'The midline is halfway between the highest and the lowest points of the wave.',
+   amplitude: 'The amplitude is how far a high point is above the midline.',
+   period: 'The period is how far along the x-axis it is from one high point to the next.',
++  zeros: 'A zero is an x-value where the wave meets the x-axis.',
+   increasing: 'The wave is increasing from a low point to the next high point. Give the x-values.',
+   decreasing: 'The wave is decreasing from a high point to the next low point. Give the x-values.',
+ };
+@@ -63,6 +64,7 @@ export default function DescribeWave({ questionData, read, onAction }) {
+   useFieldUndoHistory({ questionData, fields: { answers: [answers, setAnswers] }, onRestore: clearFeedback });
+   const gridRef = useRef(null);
+   const boxes = useRef({});
++  const zerosId = useId();
+   const clipId = `mm-wave-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+   const parts = waveGridParts(read);
+   const numbers = useGridText(gridRef, parts);
+@@ -77,6 +79,7 @@ export default function DescribeWave({ questionData, read, onAction }) {
+   };
+ 
+   const asked = askedBoxes(read);
++  const zeros = `Every zero from x = ${xText(read, grid.left)} to x = ${xText(read, grid.left + COLUMNS)}. Put a comma between two. If there is none, write none.`;
+   const check = () => {
+     const result = gradeToolCheck(waveGraphGrader(), questionData, work);
+     submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode: read.mode, parts: result.parts, isComplete: result.isComplete });
+@@ -85,7 +88,8 @@ export default function DescribeWave({ questionData, read, onAction }) {
+     if (!metadata?.isComplete) {
+       const unread = asked.filter(({ ask, fields }) => fields.some((field) => !readTypedIn(ask, answers[field] ?? '')));
+       const empty = unread.some(({ fields }) => fields.some((field) => !(answers[field] || '').trim()));
+-      return empty ? 'Fill in every box first.' : `Write one number in each box${grid.xStep.pi ? ', such as 3, −2 or 3π/4' : ', such as 3, −2 or 1/2'}. Check: ${joined(unread.map(({ ask }) => askLabel(ask)))}.`;
++      if (!empty && unread.every(({ ask }) => ask === 'zeros')) return `Check how you wrote Zeros. Use numbers such as ${grid.xStep.pi ? '0, π' : '−3, 1'}, or none.`;
++      return empty ? 'Fill in every box first.' : `Write one number in each box${grid.xStep.pi ? ', such as 3, −2 or 3π/4' : ', such as 3, −2 or 1/2'}. Check: ${joined(unread.filter(({ ask }) => ask !== 'zeros').map(({ ask }) => askLabel(ask)))}.`;
+     }
+     const list = metadata.parts || [];
+     const off = list.filter((part) => !part.isCorrect).map((part) => askLabel(part.id));
+@@ -124,12 +128,13 @@ export default function DescribeWave({ questionData, read, onAction }) {
+             {asked.map(({ ask, fields }) => (
+               <div key={ask} role={STRETCHES[ask] ? 'group' : undefined} aria-label={STRETCHES[ask]} data-wave-ask={ask}>
+                 {STRETCHES[ask] ? <p style={{ margin: '4px 0 0', fontWeight: 700 }}>{STRETCHES[ask]}</p> : null}
++                {ask === 'zeros' ? <><p style={{ margin: '4px 0 0', fontWeight: 700 }}>{askLabel(ask)}</p><p id={zerosId} style={{ margin: '4px 0 6px' }}>{zeros}</p></> : null}
+                 {fields.map((field) => (
+                   <div key={field} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: STRETCHES[ask] ? 6 : 0 }}>
+-                    <span aria-hidden="true" style={{ flex: '0 0 auto', width: STRETCHES[ask] ? 72 : 100, fontWeight: STRETCHES[ask] ? 400 : 700 }}>{STRETCHES[ask] ? LEADS[field] : askLabel(ask)}</span>
++                    {ask === 'zeros' ? null : <span aria-hidden="true" style={{ flex: '0 0 auto', width: STRETCHES[ask] ? 72 : 100, fontWeight: STRETCHES[ask] ? 400 : 700 }}>{STRETCHES[ask] ? LEADS[field] : askLabel(ask)}</span>}
+                     {ask === 'midline' ? <span aria-hidden="true">{LEADS.midline}</span> : null}
+-                    <input ref={(node) => { boxes.current[field] = node; }} data-wave-box={field} aria-label={`${askLabel(ask)}${LEADS[field] ? `, ${LEADS[field].replace('=', 'equals')}` : ''}`} value={answers[field] || ''} onChange={(event) => write(field, event.target.value)} inputMode="text" autoComplete="off" autoCapitalize="none" spellCheck={false} style={box} />
+-                    {grid.xStep.pi && (ask === 'period' || fields.length === 2) ? <button type="button" data-wave-pi={field} aria-label={`Type pi in ${askLabel(ask)}${LEADS[field] ? `, ${LEADS[field].replace(' x =', '')}` : ''}`} onClick={() => putPi(field)} style={button}>π</button> : null}
++                    <input ref={(node) => { boxes.current[field] = node; }} data-wave-box={field} aria-describedby={ask === 'zeros' ? zerosId : undefined} aria-label={`${askLabel(ask)}${LEADS[field] ? `, ${LEADS[field].replace('=', 'equals')}` : ''}`} value={answers[field] || ''} onChange={(event) => write(field, event.target.value)} inputMode="text" autoComplete="off" autoCapitalize="none" spellCheck={false} style={ask === 'zeros' ? { ...box, maxWidth: 300 } : box} />
++                    {grid.xStep.pi && (ask === 'period' || ask === 'zeros' || fields.length === 2) ? <button type="button" data-wave-pi={field} aria-label={`Type pi in ${askLabel(ask)}${LEADS[field] ? `, ${LEADS[field].replace(' x =', '')}` : ''}`} onClick={() => putPi(field)} style={button}>π</button> : null}
+                   </div>
+                 ))}
+               </div>
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index 715088192387e5bdd07318d328c39589e16a3570..45f0c9d2c4926443f210a3429ff366d861c180d1 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -50,6 +50,7 @@ const DESCRIBED = {
+   'Use the graph of f to answer each part.': { drawn: [[[-5, 2], [0, -3]], [[0, -3], [5, 2]]], dots: [[-5, 2, 'filled'], [0, -3, 'filled'], [0, -3, 'filled'], [5, 2, 'filled']], heads: [] },
+   'The graph of g is in two pieces.': { drawn: [[[-5, -6], [0, -1]], [[0, 1], [5, 6]]], dots: [[0, -1, 'open'], [0, 1, 'open']], heads: [[-5, -6, -1], [5, 6, 1]] },
+   'The graph shows what parking costs.': { drawn: [[[0, 4], [1, 4]], [[1, 6], [2, 6]], [[2, 8], [3, 8]]], dots: [[0, 4, 'open'], [1, 4, 'filled'], [1, 6, 'open'], [2, 6, 'filled'], [2, 8, 'open'], [3, 8, 'filled']], heads: [] },
++  'Read the relative maximums and minimums of f': { drawn: [[[-7, 1], [-4, 4]], [[-4, 4], [1, -1]], [[1, -1], [4, 2]], [[4, 5], [8, 1]]], dots: [[-7, 1, 'filled'], [-4, 4, 'filled'], [-4, 4, 'filled'], [1, -1, 'filled'], [1, -1, 'filled'], [4, 2, 'open'], [4, 5, 'filled'], [8, 1, 'filled']], heads: [] },
+ };
+ const WAVES = {
+   'Graph y = 2 sin x + 1.': (x) => 2 * Math.sin(x) + 1,
+@@ -64,6 +65,7 @@ const READ = {
+   'The graph of a sine function is shown.': (x) => 3 * Math.sin(2 * x) + 1,
+   'Use the graph to answer each question.': (x) => -2 * Math.cos(x / 2) - 1,
+   'the depth of the water at a pier': (x) => 1.5 * Math.sin((Math.PI * (x - 3)) / 6) + 2.5,
++  'Use the graph of y = f(x).': (x) => 2 * Math.sin(x - Math.PI / 4),
+ };
+ /** An arcsine's or arccosine's function and its two ends, left then right. */
+ const INVERSES = {
+diff --git a/tests/browser/pieceGraphItems.mjs b/tests/browser/pieceGraphItems.mjs
+index 8a8c64eeda8a8d1c48523839acbfad3732f4f721..845dd5fbef38c3831b16bbda2c217e94b3564ce3 100644
+--- a/tests/browser/pieceGraphItems.mjs
++++ b/tests/browser/pieceGraphItems.mjs
+@@ -29,4 +29,6 @@ export const PIECE_READING_ITEMS = {
+   rays: { ...reading, questionId: 'pr-rays', pieces: [{ slope: 1, intercept: -1, to: 0, open: 'to' }, { slope: 1, intercept: 1, from: 0, open: 'from' }], asks: ['domain', 'increasing', 'zeros', 'maximum', 'symmetry'], prompt: 'The graph of g is in two pieces. Describe it.' },
+   // A step function: its range is three numbers.
+   parking: { ...reading, questionId: 'pr-parking', pieces: PIECE_ITEMS.parking.pieces, grid: PIECE_ITEMS.parking.grid, asks: ['domain', 'range', 'constant', 'maximum'], prompt: 'The graph shows what parking costs. Describe it.' },
++  // Up to 4, down to −1, up again to an open dot at 2, then down from a filled one at 5: high points 4 and 5, one low point inside.
++  turns: { ...reading, questionId: 'pr-turns', pieces: [{ slope: 1, intercept: 8, from: -7, to: -4 }, { slope: -1, intercept: 0, from: -4, to: 1 }, { slope: 1, intercept: -2, from: 1, to: 4, open: 'to' }, { slope: -1, intercept: 9, from: 4, to: 8 }], asks: ['relativeMaximum', 'relativeMinimum'], prompt: 'Read the relative maximums and minimums of f off its graph.' },
+ };
+diff --git a/tests/browser/pieceReading.mjs b/tests/browser/pieceReading.mjs
+index 9fa8550777440338db6f0d2766a7034e7ca40ee1..9d635c4acd89dd4b0a90b8d83c2dbb8b79046041 100644
+--- a/tests/browser/pieceReading.mjs
++++ b/tests/browser/pieceReading.mjs
+@@ -176,6 +176,24 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await view.shot('parking-right');
+     await close(view);
+   }
++  // High points and low points inside the graph, one of them at a jump.
++  {
++    const view = await open('turns'); const { page } = view;
++    await matches(page, { dots: ['-7 1 filled', '-4 4 filled', '-4 4 filled', '1 -1 filled', '1 -1 filled', '4 2 open', '4 5 filled', '8 1 filled'], rules: [(x) => x + 8, (x) => -x, (x) => x - 2, (x) => 9 - x], heads: 0 }, where);
++    assert.equal(await page.locator('[data-piece-symbol]').count(), 0, `${where}: no box takes an interval, so no ∞ or ∪`);
++    await page.getByText('For a relative maximum or minimum, give the y-value. Put a comma between two. If there is none, write none.').first().waitFor();
++    await box(page, 'relativeMaximum').fill('(-4, 4)');
++    await box(page, 'relativeMinimum').fill('-1');
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Check how you wrote Relative maximum. Use numbers such as −3, 1, or none.');
++    await box(page, 'relativeMaximum').fill('-4, 4');
++    assert.equal((await check(page, 2)).isCorrect, false, where);
++    await says(page, 'Check: Relative maximum. The rest is right.');
++    await view.shot('turns-slip');
++    await box(page, 'relativeMaximum').fill('5, 4');
++    assert.equal((await check(page, 3)).isCorrect, true, where);
++    await close(view);
++  }
+   console.log(`${where}: piecewise graphs read by keyboard, finger and the ∞ and ∪ buttons: pass`);
+ }
+ await browser.close();
+diff --git a/tests/browser/waveGraphItems.mjs b/tests/browser/waveGraphItems.mjs
+index 6240e8b0536e7bbcdaa7c707afb5b6ee2cf93fd1..e3973a249aa1634c93fdcdbaf5fd9953dcd1f02b 100644
+--- a/tests/browser/waveGraphItems.mjs
++++ b/tests/browser/waveGraphItems.mjs
+@@ -26,6 +26,8 @@ export const WAVE_READING_ITEMS = {
+     ...read, questionId: 'wr-tide', wave: { fn: 'sin', amplitude: 1.5, period: 12, shift: 3, midline: 2.5 }, grid: { yStep: 0.5, yFrom: 0, xLabel: 'Hours after midnight', yLabel: 'Depth (feet)' },
+     asks: ['maximum', 'minimum', 'amplitude', 'period', 'decreasing'], prompt: 'The graph shows the depth of the water at a pier.',
+   },
++  // y = 2 sin(x − π/4): it crosses the axis at −3π/4 and every π after.
++  zeros: { ...read, questionId: 'wr-zeros', wave: { fn: 'sin', amplitude: 2, period: '2π', shift: 'π/4' }, asks: ['amplitude', 'zeros'], prompt: 'Use the graph of y = f(x).' },
+ };
+ 
+ /* Arcsine and arccosine graphs to draw: for inverseGraph.mjs and tests/platform/inverseGraph.test.mjs. */
+diff --git a/tests/browser/waveReading.mjs b/tests/browser/waveReading.mjs
+index 1f5b7aada5bae0744138d4d3bb3100b9a9bab453..f443fdb9db9771ea925a9398cc7896e1b2243ec2 100644
+--- a/tests/browser/waveReading.mjs
++++ b/tests/browser/waveReading.mjs
+@@ -168,6 +168,28 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await view.shot('tide-right');
+     await close(view);
+   }
++  // Where it meets the axis: a list, with the π button.
++  {
++    const view = await open('zeros'); const { page } = view;
++    await matches(page, (x) => 2 * Math.sin(x - Math.PI / 4), where);
++    await page.getByText('Every zero from x = −π to x = 3π. Put a comma between two. If there is none, write none.').first().waitFor();
++    await box(page, 'amplitude').fill('2');
++    await box(page, 'zeros').fill('-3π/4 π/4');
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    if (!issued) await page.getByText('Check how you wrote Zeros. Use numbers such as 0, π, or none.').first().waitFor();
++    await box(page, 'zeros').fill('-3π/4, π/4, 5π/4');
++    assert.equal((await check(page, 2)).isCorrect, false, where);
++    if (!issued) await page.getByText('Check: Zeros. The rest is right.').first().waitFor();
++    await view.shot('zeros-slip');
++    await box(page, 'zeros').fill('-3π/4, π/4, 5π/4, 9/4');
++    await box(page, 'zeros').evaluate((node) => node.setSelectionRange(19, 19));
++    await page.locator('[data-wave-pi="zeros"]')[device === 'laptop' ? 'click' : 'tap']();
++    await page.waitForFunction(() => document.activeElement?.selectionStart === 20);
++    assert.equal(await box(page, 'zeros').inputValue(), '-3π/4, π/4, 5π/4, 9π/4', where);
++    assert.ok(await box(page, 'zeros').evaluate((node) => node.scrollWidth <= node.clientWidth), `${where}: the whole list is seen in its box`);
++    assert.equal((await check(page, 3)).isCorrect, true, where);
++    await close(view);
++  }
+   console.log(`${where}: waves read by keyboard, finger and the π button: pass`);
+ }
+ await browser.close();
+diff --git a/tests/platform/fixtures/capturedPieceReading.json b/tests/platform/fixtures/capturedPieceReading.json
+index 25a8d4e06263fedf4f071d2616b66b6de9483fb7..852152ff497659c47c158df99e2434d795be1d41 100644
+--- a/tests/platform/fixtures/capturedPieceReading.json
++++ b/tests/platform/fixtures/capturedPieceReading.json
+@@ -45,5 +45,14 @@
+         "maximum": "8"
+       }
+     }
++  },
++  "turns": {
++    "pathToolId": "pieceGraph",
++    "rawWork": {
++      "answers": {
++        "relativeMaximum": "5, 4",
++        "relativeMinimum": "-1"
++      }
++    }
+   }
+ }
+diff --git a/tests/platform/fixtures/capturedWaveReading.json b/tests/platform/fixtures/capturedWaveReading.json
+index 1223484e9fcfccda205806e21ad38ad1ce00554b..c272ccd814fd6567b2d35f8e91ab610dba259400 100644
+--- a/tests/platform/fixtures/capturedWaveReading.json
++++ b/tests/platform/fixtures/capturedWaveReading.json
+@@ -35,5 +35,14 @@
+         "decreasingTo": "12"
+       }
+     }
++  },
++  "zeros": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "answers": {
++        "amplitude": "2",
++        "zeros": "-3π/4, π/4, 5π/4, 9π/4"
++      }
++    }
+   }
+ }
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index f4bf67f42212fa0f8e5c89add2ccaa1700b77252..442c10c8f9d9e5cde7101a8fdb7b14120f0187eb 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -303,3 +303,12 @@ test('a piecewise graph to read: every copy draws it, the student\'s has a row t
+     assert.deepEqual(full.answerLines, says[index]);
+   });
+ });
++
++test('zeros of a wave, and relative maximums and minimums: paper says how far to look and what to write', () => {
++  const [wave, waveKey, graph, graphKey] = run(ON, 'return [student(R.zeros), key(R.zeros), student(D.turns), key(D.turns)];');
++  assert.deepEqual([wave.givens, wave.visuals[1].table.rows], [['If there is none, write none.'], [['Amplitude', ' '], ['Zeros from x = −π to x = 3π', ' ']]]);
++  assert.deepEqual(waveKey.answerLines, ['Amplitude: 2.', 'Zeros: −3π/4, π/4, 5π/4, 9π/4.']);
++  assert.deepEqual([graph.givens, graph.visuals[1].table.rows], [['For a relative maximum or minimum, give the y-value. If there is none, write none.'], [['Relative maximum', ' '], ['Relative minimum', ' ']]]);
++  assert.deepEqual(graphKey.answerLines, ['Relative maximum: 4, 5.', 'Relative minimum: −1, or −1, 1 when the ends of the graph count.']);
++  assert.equal('answerLines' in wave || 'answerLines' in graph, false);
++});
+diff --git a/tests/platform/pieceReading.test.mjs b/tests/platform/pieceReading.test.mjs
+index 885c6a3811ca862e9572ab4ac7dc2ee6e8637672..e89c3996043795ab40386bfb4e6e4fb00f8b8560 100644
+--- a/tests/platform/pieceReading.test.mjs
++++ b/tests/platform/pieceReading.test.mjs
+@@ -36,13 +36,14 @@ const one = (question, ask, said) => { const [part] = pieceGraphGrader().grade({
+ const USUAL = { domain: '[-6, inf)', range: '(-∞, 2) ∪ {4}', increasing: '(-6, -1)', decreasing: '(2, ∞)', constant: '(-1, 2)' };
+ const VEE = { decreasing: '(-5, 0)', zeros: '-3, 3', maximum: '2', minimum: '-3', symmetry: 'y-axis' };
+ const RAYS = { domain: '(-∞, 0) U (0, ∞)', increasing: '(-∞, 0) and (0, ∞)', zeros: 'none', maximum: 'none', symmetry: 'origin' };
++const TURNS = { relativeMaximum: '4, 5', relativeMinimum: '-1' };
+ const PARKING = { domain: '(0, 3]', range: '{4, 6, 8}', constant: '(0, 1), (1, 2), and (2, 3)', maximum: '8' };
+ 
+ test('each answer is marked by itself, and all of them make a right answer', () => {
+-  for (const [name, answers] of [['usual', USUAL], ['vee', VEE], ['rays', RAYS], ['parking', PARKING]]) {
++  for (const [name, answers] of [['usual', USUAL], ['vee', VEE], ['rays', RAYS], ['parking', PARKING], ['turns', TURNS]]) {
+     const { isCorrect, isComplete, score } = mark(ITEMS[name], answers);
+     assert.deepEqual([isComplete, isCorrect, score], [true, true, 1], name);
+-    Object.keys(answers).forEach((ask) => assert.equal(right(ITEMS[name], { ...answers, [ask]: ask === 'symmetry' ? 'neither' : ['zeros', 'maximum', 'minimum'].includes(ask) ? '7' : '(7, 8)' }), Object.keys(answers).filter((other) => other !== ask).join(' '), `${name}: ${ask}`));
++    Object.keys(answers).forEach((ask) => assert.equal(right(ITEMS[name], { ...answers, [ask]: ask === 'symmetry' ? 'neither' : ['zeros', 'maximum', 'minimum', 'relativeMaximum', 'relativeMinimum'].includes(ask) ? '7' : '(7, 8)' }), Object.keys(answers).filter((other) => other !== ask).join(' '), `${name}: ${ask}`));
+   }
+ });
+ 
+@@ -137,6 +138,38 @@ test('GENERATED: a square bracket is right exactly where the graph, with its poi
+   assert.ok(seen.right > 500 && seen.wrong > 200, JSON.stringify(seen));
+ });
+ 
++test('GENERATED: relative maximums and minimums are every point as high, or as low, as the graph close by', () => {
++  let seed = 11;
++  const pick = (count) => { seed = (seed * 48271) % 2147483647; return seed % count; };
++  const seen = { asked: 0, endsMatter: 0, none: 0, jumps: 0 };
++  for (let round = 0; round < 800; round += 1) {
++    const cuts = [-6, -3, 0, 2, 5].slice(0, 3 + pick(3));
++    // One in four pieces is left out, so that the graph can have a gap; the ends are filled or open.
++    const pieces = cuts.slice(1).map((to, index) => ({ slope: [1, -1, 2, -2][pick(4)] / (pick(2) + 1), height: pick(3) - 1, from: cuts[index], to, left: pick(2) === 1, right: pick(2) === 1, kept: pick(4) > 0 })).filter(({ kept }) => kept);
++    pieces.slice(1).forEach((piece, index) => { if (pieces[index].right && pieces[index].to === piece.from) piece.left = false; });
++    const authored = pieces.map(({ slope, height, from, to, left, right: end }) => ({ slope, intercept: height - slope * from, from, to, ...(left && end ? {} : { open: left ? 'to' : end ? 'from' : 'both' }) }));
++    const question = { ...ITEMS.usual, questionId: 'made', pieces: authored, grid: {}, asks: ['relativeMaximum', 'relativeMinimum'] };
++    if (!pieces.length || pieceQuestionProblems(question).length) continue;
++    const f = (x) => { const on = pieces.find(({ from, to, left, right: end }) => (x > from || (x === from && left)) && (x < to || (x === to && end))); return on ? on.height + on.slope * (x - on.from) : null; };
++    [['relativeMaximum', 1], ['relativeMinimum', -1]].forEach(([ask, sign]) => {
++      const met = cuts.filter((x) => f(x) !== null).map((x) => ({ y: f(x), close: [f(x - 1e-6), f(x + 1e-6)].filter((y) => y !== null) })).filter(({ y, close }) => close.every((other) => (y - other) * sign > 0));
++      const list = (points) => [...new Set(points.map(({ y }) => y))];
++      const [inside, all] = [list(met.filter(({ close }) => close.length === 2)), list(met)];
++      const says = (ys) => one(question, ask, ys.join(', ') || 'none');
++      const where = `${ask} ${JSON.stringify(authored)}`;
++      assert.deepEqual([says(inside), says(all)], [true, true], where);
++      // Some ends and not others is no class's answer, and neither is a height that is not one.
++      const added = all.filter((y) => !inside.includes(y));
++      if (added.length > 1) assert.equal(says([...inside, added[0]]), false, where);
++      if (inside.length) assert.equal(says(inside.slice(1)), false, where);
++      assert.equal(says([...all, 9]), false, where);
++      seen.asked += 1; seen.endsMatter += Number(added.length > 0); seen.none += Number(!all.length);
++      seen.jumps += Number(met.some(({ y, close }) => close.some((other) => Math.abs(other - y) > 0.1)));
++    });
++  }
++  assert.ok(seen.asked > 600 && seen.endsMatter > 200 && seen.none > 50 && seen.jumps > 100, JSON.stringify(seen));
++});
++
+ test('a stretch may have square brackets where its end is on it, and stretches may be joined by "and" or a comma', () => {
+   const says = (ask, list, wanted, item) => list.forEach((said) => assert.equal(one(item, ask, said), wanted, `${ask}: ${said}`));
+   // Its left end is a filled dot, its right end an open one.
+@@ -176,6 +209,14 @@ test('zeros and the greatest and least values', () => {
+   says('maximum', ['4'], true, ITEMS.usual);
+   says('maximum', ['none'], true, { ...ITEMS.usual, pieces: [ITEMS.usual.pieces[0]] });
+   says('maximum', ['2'], false, { ...ITEMS.usual, pieces: [ITEMS.usual.pieces[0]] });
++  // Up to 4, down to −1, up to an open dot, down from a filled one at 5. Its ends are at 1 and 1.
++  says('relativeMaximum', ['4, 5', '5 and 4', 'y = 4, y = 5', '5; 4'], true, ITEMS.turns);
++  says('relativeMaximum', ['5', '4', '2, 4, 5', 'none', '-4, 4'], false, ITEMS.turns);
++  says('relativeMinimum', ['-1', '-1, 1'], true, ITEMS.turns);
++  says('relativeMinimum', ['1', '-1, 1, 2', 'none'], false, ITEMS.turns);
++  says('relativeMaximum', ['(-4, 4)', 'x = -4', '4 5', '4,', '2,500'], null, ITEMS.turns);
++  // Thousands up the side: a comma inside a number.
++  says('relativeMaximum', ['2,000', '2000', '2,000 and 2000'], true, { ...ITEMS.usual, pieces: [{ slope: 1000, intercept: 2000, to: 0 }, { slope: -1000, intercept: 2000, from: 0, open: 'from' }], grid: { yStep: 1000 } });
+   says('symmetry', ['y-axis'], true);
+   says('symmetry', ['origin', 'neither'], false);
+   says('symmetry', ['About the y-axis', 'constructor', ''], null);
+@@ -234,8 +275,16 @@ test('a question that cannot be asked is refused, with the reason', () => {
+   const past = { pieces: [{ slope: 16, intercept: 72, to: 0.5, open: 'to' }], grid: { xStep: 0.5, xFrom: -3.5, yStep: 10, yFrom: -10 } };
+   wrong({ ...past, asks: ['zeros'] }, /past the edge of the grid. Change xFrom/);
+   assert.deepEqual(pieceQuestionProblems({ ...ITEMS.usual, ...past, asks: ['domain'] }), []);
++  // The same off its right edge, one step past it.
++  wrong({ pieces: [{ slope: -1, intercept: 9, from: 4 }], grid: { yFrom: -4 }, asks: ['zeros'] }, /past the edge of the grid. Change xFrom/);
++  // The x-axis is off the grid, below it or above it; on its last line it is seen.
++  wrong({ pieces: [{ slope: -1, intercept: 8, from: 0 }], grid: { yFrom: 2 }, asks: ['zeros'] }, /the x-axis is not on the grid. Change yFrom/);
++  wrong({ pieces: [{ slope: 1, intercept: -8, from: 0 }], grid: { yFrom: -13 }, asks: ['zeros'] }, /the x-axis is not on the grid/);
++  [0, -12].forEach((yFrom) => assert.deepEqual(pieceQuestionProblems({ ...ITEMS.usual, pieces: [{ slope: yFrom ? 1 : -1, intercept: yFrom ? -8 : 8, from: 0 }], grid: { yFrom }, asks: ['zeros'] }), []));
+   // On the very edge it is seen.
+   [[{ slope: 1, intercept: 8, to: 0 }, []], [{ slope: 1, intercept: -8, from: 4 }, []]].forEach(([piece, none]) => assert.deepEqual(pieceQuestionProblems({ ...ITEMS.usual, pieces: [piece], grid: { yFrom: -4 }, asks: ['zeros'] }), none));
++  wrong({ asks: ['relativeMaximum'] }, /asks for a relative maximum, and a piece is level/);
++  wrong({ asks: ['domain', 'relativeMinimum'] }, /leave relativeMinimum out of `asks`/);
+   wrong({ pieces: [{ intercept: 0, from: -4, to: 4 }], asks: ['symmetry'] }, /both kinds/);
+   wrong({ mode: 'readPieces' }, /mode must be drawPieces or describePieces/);
+   wrong({ pieces: undefined }, /needs `pieces`/);
+@@ -259,10 +308,11 @@ const CHOSEN = { 'about the y-axis': 'y-axis', 'about the origin': 'origin', nei
+ test('the printed key says answers the grader takes', () => {
+   [...Object.values(ITEMS), ...compileTeacherImport(IMPORT).questions].forEach((question) => {
+     const read = readPieces(question);
+-    const answers = Object.fromEntries(pieceReadingAnswers(read).map((line, index) => { const said = line.replace(/^[^:]+: /, ''); return [read.asks[index], CHOSEN[said] || said]; }));
++    const answers = Object.fromEntries(pieceReadingAnswers(read).map((line, index) => { const said = line.replace(/^[^:]+: /, '').replace(/, or .* when the ends of the graph count$/, ''); return [read.asks[index], CHOSEN[said] || said]; }));
+     assert.equal(mark(question, answers).isCorrect, true, JSON.stringify(answers));
+   });
+   assert.deepEqual(pieceReadingAnswers(readPieces(ITEMS.usual)), ['Domain: [−6, ∞)', 'Range: (−∞, 2) ∪ {4}', 'Increasing: (−6, −1)', 'Decreasing: (2, ∞)', 'Constant: (−1, 2)']);
++  assert.deepEqual(pieceReadingAnswers(readPieces(ITEMS.turns)), ['Relative maximum: 4, 5', 'Relative minimum: −1, or −1, 1 when the ends of the graph count']);
+   assert.deepEqual(pieceReadingAnswers(readPieces(ITEMS.rays)), ['Domain: (−∞, 0) ∪ (0, ∞)', 'Increasing: (−∞, 0) and (0, ∞)', 'Zeros: none', 'Maximum: none', 'Symmetry: about the origin']);
+ });
+ 
+@@ -272,7 +322,7 @@ test('raw work captured from a real browser is marked as the student was told',
+   Object.entries(captured).forEach(([name, { rawWork }]) => assert.equal(mark(ITEMS[name], rawWork.answers).isCorrect, true, name));
+ });
+ 
+-test('assigned: six questions import with no error, and the server marks each; the answers are read by hand', () => {
++test('assigned: eight questions import with no error, and the server marks each; the answers are read by hand', () => {
+   const { model, questions, semantic } = compileTeacherImport(IMPORT);
+   assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
+   const RIGHT = {
+@@ -282,6 +332,8 @@ test('assigned: six questions import with no error, and the server marks each; t
+     'rp-04': { range: '[-3, 3]', increasing: '(-2, 2)', zeros: '0', maximum: '3', minimum: '-3', symmetry: 'origin' },
+     'rp-05': { domain: '[0, 14]', range: '[0, 4]', increasing: '(0, 8)', decreasing: '(10, 14)', constant: '(8, 10)', zeros: '0, 14', maximum: '4' },
+     'rp-06': { domain: '(-∞, ∞)', range: '(-∞, 4]', increasing: '(-∞, -2) and (0, 2)', decreasing: '(-2, 0) and (2, ∞)', zeros: '-6, 6', maximum: '4', minimum: 'none', symmetry: 'y-axis' },
++    'rp-07': { increasing: '(-7, -3) and (1, 4)', decreasing: '(-3, 1) and (4, 8)', relativeMaximum: '3, 5', relativeMinimum: '-1' },
++    'rp-08': { domain: '(-∞, ∞)', maximum: 'none', relativeMaximum: '4', relativeMinimum: '-2, 1' },
+   };
+   assert.deepEqual(questions.map((question) => question.questionId), Object.keys(RIGHT));
+   const authored = JSON.parse(IMPORT).sections.flatMap((section) => section.questions);
+diff --git a/tests/platform/waveReading.test.mjs b/tests/platform/waveReading.test.mjs
+index 72c3dc91bb827306c7e28d434a505b4aa85266ef..a5581ffe980ba430d5c41db52a63b79c1efa2830 100644
+--- a/tests/platform/waveReading.test.mjs
++++ b/tests/platform/waveReading.test.mjs
+@@ -39,10 +39,11 @@ const waveOf = ({ fn, amplitude, period, shift, midline = 0 }) => (x) => amplitu
+ 
+ const USUAL = { maximum: '4', minimum: '-2', midline: '1', amplitude: '3', period: 'π' };
+ const STRETCH = { period: '4π', increasingFrom: '0', increasingTo: '2π', decreasingFrom: '-2π', decreasingTo: '0' };
++const ZEROS = { amplitude: '2', zeros: '-3π/4, π/4, 5π/4, 9π/4' };
+ const TIDE = { maximum: '4', minimum: '1', amplitude: '1.5', period: '12', decreasingFrom: '6', decreasingTo: '12' };
+ 
+ test('each reading is marked by itself, and all of them make a right answer', () => {
+-  for (const [name, answers] of [['usual', USUAL], ['stretch', STRETCH], ['tide', TIDE]]) {
++  for (const [name, answers] of [['usual', USUAL], ['stretch', STRETCH], ['tide', TIDE], ['zeros', ZEROS]]) {
+     const { isCorrect, isComplete, score } = mark(ITEMS[name], answers);
+     assert.deepEqual([isComplete, isCorrect, score], [true, true, 1], name);
+   }
+@@ -83,6 +84,42 @@ test('a stretch is right exactly when the wave runs from a low point to the next
+   assert.ok(rights >= 10, `${rights} right stretches were met`);
+ });
+ 
++test('GENERATED: the zeros are every place on the grid where the wave is 0, edge to edge, and no other list is right', () => {
++  const seen = { some: 0, none: 0, refused: 0, many: 0 };
++  for (const fn of ['sin', 'cos']) for (const amplitude of [2, -3]) for (const cycle of [4, 8, 16]) for (const shift of [0, 1, 3]) for (const midline of [-3, -2, -1, 0, 1, 2, 3]) for (const xFrom of [-4, 0, 3]) {
++    const question = { ...ITEMS.usual, wave: { fn, amplitude, period: cycle, shift, midline }, grid: { xStep: 1, xFrom }, asks: ['zeros'] };
++    const f = waveOf({ fn, amplitude, period: String(cycle), shift: String(shift), midline });
++    const columns = Array.from({ length: 17 }, (_, index) => xFrom + index);
++    const wanted = columns.filter((x) => Math.abs(f(x)) < 1e-9);
++    // Does it change sign or touch the axis anywhere between those? Then nobody could read it off the grid.
++    const between = columns.slice(1).some((x) => { const at = Array.from({ length: 199 }, (_, index) => f(x - 1 + (index + 1) / 200)); return at.some((y, index) => index > 0 && Math.sign(y) !== Math.sign(at[index - 1])); });
++    const said = waveQuestionProblems(question).join();
++    if (between) { assert.match(said, /not at its high, low or midline points/); seen.refused += 1; continue; }
++    if (wanted.length > 6) { assert.match(said, /more than 6/); seen.many += 1; continue; }
++    // A wave whose zeros are all off its grid, and not on the student's places either, may be refused.
++    if (said) { assert.match(said, /not at its high, low or midline points/); assert.equal(wanted.length, 0); continue; }
++    const right1 = (list) => mark(question, { zeros: list.join(', ') || 'none' }).isCorrect;
++    assert.equal(right1(wanted), true, JSON.stringify([question.wave, xFrom]));
++    assert.equal(right1([...wanted].reverse()), true);
++    wanted.forEach((x) => assert.equal(right1(wanted.filter((other) => other !== x)), false));
++    assert.equal(right1([...wanted, wanted.includes(xFrom + 1) ? xFrom : xFrom + 1].filter((x, index, all) => all.indexOf(x) === index)), wanted.includes(xFrom + 1) && wanted.includes(xFrom));
++    seen[wanted.length ? 'some' : 'none'] += 1;
++  }
++  assert.ok(Object.values(seen).every((count) => count > 20), JSON.stringify(seen));
++});
++
++test('a list of zeros is read however a student writes it, and only when it is one list', () => {
++  const says = (list, wanted) => list.forEach((said) => { const [, part] = waveGraphGrader().grade(ITEMS.zeros, { answers: { amplitude: '2', zeros: said } }).parts; assert.equal(part.isComplete ? part.isCorrect : null, wanted, said); });
++  says(['-3π/4, π/4, 5π/4, 9π/4', '9pi/4, 5pi/4, pi/4, -3pi/4', 'x = -3π/4, x = π/4, x=5π/4 and x = 9π/4', '−3π/4; 0.25π; 1.25π; 9π/4', '-3π/4, π/4, π/4, 5π/4, 9π/4'], true);
++  // One left out, one past the edge of the grid, the amplitude's sign lost, π left out, none.
++  says(['-3π/4, π/4, 5π/4', '-3π/4, π/4, 5π/4, 9π/4, 13π/4', '3π/4, π/4, 5π/4, 9π/4', '-3/4, 1/4, 5/4, 9/4', 'none', '0'], false);
++  says(['', '  ', '±π/4', 'π/4 5π/4', 'π/4,', 'y = π/4', '(π/4, 0)', 'none, π/4', 'π/4 + kπ', '1'.repeat(61), ['-3π/4', 'π/4', '5π/4', '9π/4'].join(`,${' '.repeat(14)}`)], null);
++  const wide = { ...ITEMS.usual, wave: { fn: 'sin', amplitude: 2, period: 4000, shift: 2000 }, grid: { xStep: 1000, xFrom: 2000 }, asks: ['zeros'] };
++  const one = (said) => { const [part] = waveGraphGrader().grade({ ...wide, wave: { ...wide.wave, period: 8000 } }, { answers: { zeros: said } }).parts; return part.isComplete ? part.isCorrect : null; };
++  // A comma inside a number is read when it can only be that. "2,500" may be two numbers, so it is not an answer yet.
++  assert.deepEqual(['2,000, 6,000, 10,000, 14,000, 18,000', '2000,6000,10000,14000,18000', '2,500', '100,200'].map(one), [true, true, null, null]);
++});
++
+ test('a number is read however a student writes it, and only when it is one number', () => {
+   const same = (list, top, under, pi) => list.forEach((said) => assert.deepEqual(readTyped(said), { top, under, pi }, JSON.stringify(said)));
+   same(['3π/4', '3pi/4', '3 π / 4', '3Pi/4', '(3/4)π', '3/4π', '(3π)/4', '0.75π', '.75π', '3*π/4', '3·pi/4', '6π/8', '+3π/4', '3\\pi/4', '(3π/4)', '( 3π / 4 )'], 3, 4, true);
+@@ -127,11 +164,15 @@ test('work of the wrong shape is refused by the server, and never right', () =>
+ test('a question that cannot be asked is refused, with the reason', () => {
+   Object.values(ITEMS).forEach((item) => assert.deepEqual(waveQuestionProblems(item), []));
+   const wrong = (change, reason) => assert.match(waveQuestionProblems({ ...ITEMS.stretch, ...change }).join(' '), reason);
+-  [[], 'period', ['period', 'period'], ['zeros'], [3], ['constructor'], {}].forEach((asks) => wrong({ asks }, /`asks` that is not a list of different ones of maximum, minimum/));
++  [[], 'period', ['period', 'period'], ['slope'], [3], ['constructor'], {}].forEach((asks) => wrong({ asks }, /`asks` that is not a list of different ones of maximum, minimum/));
+   // One cycle fills the grid from its midline: no whole rise is on it.
+   const split = { wave: { fn: 'sin', amplitude: 2, period: '4π' }, grid: { xStep: 'π/4', xFrom: 0 } };
+   wrong({ ...split, asks: ['increasing'] }, /increasing, and no whole stretch of that is on its grid. Change xFrom/);
+   assert.deepEqual(waveQuestionProblems({ ...ITEMS.stretch, ...split, asks: ['decreasing'] }), []);
++  const high = (yFrom, midline) => ({ wave: { fn: 'sin', amplitude: 2, period: '4π', midline }, grid: { xStep: 'π/2', yFrom }, asks: ['zeros'] });
++  wrong(high(1, 5), /the x-axis is not on its grid. Change yFrom/);
++  wrong(high(-13, -5), /the x-axis is not on its grid/);
++  [[0, 5], [-12, -5]].forEach((at) => assert.deepEqual(waveQuestionProblems({ ...ITEMS.stretch, ...high(...at) }), []));
+   wrong({ wave: undefined }, /needs `wave`/);
+   assert.deepEqual(readWave(ITEMS.usual).asks, ['maximum', 'minimum', 'midline', 'amplitude', 'period']);
+ });
+@@ -145,7 +186,7 @@ test('issued: what is drawn and what is asked travel; the equation, its numbers
+     const own = readWave(item);
+     assert.deepEqual([seen.ok, seen.grid, seen.asks, seen.curve, seen.key], [true, own.grid, own.asks, own.key, undefined], name);
+     assert.equal(waveGraphGrader().grade({ type: 'waveGraph', ...tool }, { answers: USUAL }).reason, 'invalid-question', name);
+-    [{ curve: undefined }, { curve: { ...tool.curve, quarter: 0 } }, { curve: { ...tool.curve, height: '3' } }, { asks: ['zeros'] }, { grid: undefined }].forEach((change) => assert.equal(readWave({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
++    [{ curve: undefined }, { curve: { ...tool.curve, quarter: 0 } }, { curve: { ...tool.curve, height: '3' } }, { asks: ['slope'] }, { grid: undefined }].forEach((change) => assert.equal(readWave({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
+   });
+   // A wave to draw still travels without one.
+   assert.deepEqual(Object.keys(buildPublicToolPayload(WAVE_ITEMS.sine).tool).sort(), ['grid', 'mode', 'prompt']);
+@@ -164,6 +205,8 @@ test('the printed key says answers the grader takes', () => {
+     assert.equal(mark(question, answers).isCorrect, true, JSON.stringify(answers));
+   });
+   assert.deepEqual(readingAnswers(readWave(ITEMS.usual)), ['Maximum: 4', 'Minimum: −2', 'Midline: y = 1', 'Amplitude: 3', 'Period: π']);
++  assert.deepEqual(readingAnswers(readWave(ITEMS.zeros)), ['Amplitude: 2', 'Zeros: −3π/4, π/4, 5π/4, 9π/4']);
++  assert.deepEqual(readingAnswers(readWave({ ...ITEMS.usual, wave: { fn: 'sin', amplitude: 1, period: '2π', midline: 2 }, asks: ['zeros'] })), ['Zeros: none']);
+   assert.deepEqual(readingAnswers(readWave(ITEMS.tide)), ['Maximum: 4', 'Minimum: 1', 'Amplitude: 3/2', 'Period: 12', 'Decreasing: from x = 6 to x = 12, or any other whole stretch like it']);
+ });
+ 
+@@ -173,7 +216,7 @@ test('raw work captured from a real browser is marked as the student was told',
+   Object.entries(captured).forEach(([name, { rawWork }]) => assert.equal(mark(ITEMS[name], rawWork.answers).isCorrect, true, name));
+ });
+ 
+-test('assigned: six questions import with no error, and the server marks each; the answers are read by hand', () => {
++test('assigned: eight questions import with no error, and the server marks each; the answers are read by hand', () => {
+   const text = readFileSync(new URL('../../docs/plans/new-courses/teacher-import/Reading_a_Wave.json', import.meta.url), 'utf8');
+   const { model, questions, semantic } = compileTeacherImport(text);
+   assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
+@@ -182,6 +225,7 @@ test('assigned: six questions import with no error, and the server marks each; t
+     'rw-01': five('3', '-1', '1', '2', '2π'), 'rw-02': five('3', '-5', '-1', '4', 'π'),
+     'rw-03': { period: '2π', increasingFrom: '-π/2', increasingTo: 'π/2', decreasingFrom: 'π/2', decreasingTo: '3π/2' },
+     'rw-04': five('5', '1', '3', '2', '4π/3'), 'rw-05': TIDE, 'rw-06': { ...five('45', '5', '25', '20', '8'), increasingFrom: '0', increasingTo: '4' },
++    'rw-07': { amplitude: '3', period: 'π', zeros: '-π, -π/2, 0, π/2, π' }, 'rw-08': { maximum: '4', minimum: '0', midline: '2', zeros: '-π, π, 3π' },
+   };
+   assert.deepEqual(questions.map((question) => question.questionId), Object.keys(RIGHT));
+   const authored = JSON.parse(text).sections.flatMap((section) => section.questions);
+@@ -190,7 +234,7 @@ test('assigned: six questions import with no error, and the server marks each; t
+     assert.equal(mark(question, RIGHT[question.questionId]).isCorrect, true, question.questionId);
+   });
+   const edited = (edit) => { const set = JSON.parse(text); edit(set.sections[0].questions[0], set); return compileTeacherImport(JSON.stringify(set)).model.errors.join('\n'); };
+-  assert.match(edited((q) => { q.asks = ['zeros']; }), /`asks` that is not a list/);
++  assert.match(edited((q) => { q.asks = ['slope']; }), /`asks` that is not a list/);
+   assert.match(edited((q, set) => { set.sections[0].role = 'dol'; }), /is a Sine and Cosine Graphs question on a DOL/);
+ });
+ 
+-- 
+2.43.0
+

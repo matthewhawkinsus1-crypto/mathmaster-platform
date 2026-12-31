@@ -320,7 +320,7 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Two points that make no graph:* "The two points are one above the other, so they make no graph. Move one left or right." "The two points are at the same height, so they make no graph. Move one up or down."
   - *Printed:* "Draw the graph. Put a filled dot at each end."
 
-**Built, being checked, not turned on: two more things to read off a graph (P.2I).** You can ask for the relative maximum and minimum of a piecewise graph, and for the zeros of a sine or cosine graph.
+**Built, not turned on: two more things to read off a graph (P.2I).** You can ask for the relative maximum and minimum of a piecewise graph, and for the zeros of a sine or cosine graph.
 
 - **Relative maximum and minimum.** Students type the y-values, such as 4, 5. Some classes count the two ends of the graph and some do not, so both answers are right. The key shows both when they differ. Neither can be asked of a graph with a level piece, because classes answer that in two ways.
 - **Zeros of a wave.** The screen says how far to look, such as from x = −π to x = 3π, and both edges count. Every zero is needed. They can be asked only when they fall where the student can read them.
