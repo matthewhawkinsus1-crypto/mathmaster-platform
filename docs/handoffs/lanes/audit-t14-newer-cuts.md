@@ -6,10 +6,10 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
-| 02, on 01c | `bb83316bfe91` | `fda87647695e` | **TAKE, after the owner's yes** |
-| 03 | `c35029dee346` | `ec52e79eb753` | **TAKE, after the owner's yes** |
+| 02, on 01c | `bb83316bfe91` | `fda87647695e` | **TAKE WITH CHANGES** |
+| 03 | `c35029dee346` | `ec52e79eb753` | **TAKE WITH CHANGES** |
 
-**The verdict waits for one more reader:** track 6's auditor runs their own sweep on this cut. If it finds a case mine does not, this TAKE falls.
+**31 December: a TAKE stood here for a quarter of an hour and has fallen.** Track 6's auditor found one more kind of case. My sweeps below had also never looked at the practice problems of 03. A new sweep does, 20 made-up students in 53 of the 55 lesson files, and finds three kinds that are real. All by message. The lane is cutting again.
 
 | What ran | Result |
 | --- | --- |
