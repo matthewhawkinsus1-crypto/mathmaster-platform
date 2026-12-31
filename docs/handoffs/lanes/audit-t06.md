@@ -10,6 +10,21 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
+## Records only, for one landing of the line and these pieces, `7812508b9` (31 December 2026): TAKE on all three, one to be used
+
+Needed only if the launch line and track 6's pieces reach main `666581f983f9` in ONE landing. They change `docs/plans/switch-ledger/` and nothing else. No code file moves.
+
+| File | sha256 | Tree before | Tree after | Joined records | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| A-TO-C1 | `8e9a9d8902f3` | `dbeb3b582257` | `b83288f59be7` | 4 | TAKE |
+| A-TO-D2 | `a23793b02cda` | `12c8b464c7cc` | `f8df3b43c0a5` | 5 | TAKE |
+| A-TO-C4 | `f51ca48c24ed` | `23109ac8c4d3` | `b0240d8e89d8` | 8 | TAKE |
+
+- Rebuilt by me and equal. **Ledger from that main: fails without them, 0 with each.** From the line itself they fail, as the lane says they must: they are not for a landing in two steps.
+- I read every joined record. No word of a replaced record is lost, and no other record in those files is changed. The three that hold a change that ACTS keep its box: "a" for `ClassesAdmin.jsx`, "d" for the
+  two of `AppShell.jsx`. In the others every change is off as shipped, and the box is "b".
+- They hold for this line and this main only. If either moves in one of the seven files, they must be made again.
+
 ## C4, `b715f081f9b2` (31 December 2026): TAKE. Nothing is owed by the lane any more
 
 One file for all three bases, sha256 `7b5ede69a386`, on C3. Trees after it, rebuilt by me and equal: base `dc1d6f2517de`, trial `0919a5c973ce`, launch line `23109ac8c4d3`.
