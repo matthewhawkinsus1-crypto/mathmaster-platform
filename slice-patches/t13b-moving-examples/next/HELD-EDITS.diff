@@ -295,7 +295,7 @@ index 80cbfd7cd..812a852df 100644
    ],
  };
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
-index aa7d6d0fc..f78048e75 100644
+index aa7d6d0fc..3c4500900 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
 @@ -74,7 +74,7 @@ export default {
@@ -377,29 +377,141 @@ index aa7d6d0fc..f78048e75 100644
 -      covers: of('pr-10'),
 -      problem: 'The point $(3, 3)$ is on $f(x) = x$. Where does it land on $g(x) = 4f(x + 7) - 3$?',
 -      es: { problem: 'El punto $(3, 3)$ está en $f(x) = x$. ¿Dónde cae en $g(x) = 4f(x + 7) - 3$?', answer: '$(-4, 9)$' },
-+      problem: 'Here $f(x) = x$. One graph passes through $(0, -9)$ and $(9, 0)$. Another passes through $(0, 0)$ and $(10, 6)$. Write each with $f(x)$.',
-+      es: { problem: 'Aquí $f(x) = x$. Una gráfica pasa por $(0, -9)$ y $(9, 0)$. Otra pasa por $(0, 0)$ y $(10, 6)$. Escribe cada una con $f(x)$.', answer: '$f(x) - 9$ y $0.6f(x)$.' },
++      problem: 'Here $f(x) = x$. One graph passes through $(0, -9)$ and $(6, -3)$. Another passes through $(0, 0)$ and $(1, 6)$. Write each with $f(x)$.',
++      es: { problem: 'Aquí $f(x) = x$. Una gráfica pasa por $(0, -9)$ y $(6, -3)$. Otra pasa por $(0, 0)$ y $(1, 6)$. Escribe cada una con $f(x)$.', answer: '$f(x) - 9$ y $6f(x)$.' },
        steps: [
 -        line('x + 7 = 3', 'x = 3 - 7', 'x = -4', 'solutions', w('Inside first: which $x$ makes $x + 7$ equal 3?', 'The old input 3 is now reached from -4.', 'Primero adentro: ¿qué $x$ hace que $x + 7$ sea 3?', 'A la entrada 3 de antes se llega ahora desde -4.')),
 -        line('4 \\cdot 3 - 3', '12 - 3', '9', 'value', w('Now outside: multiply the output by 4, then take 3.', 'The old output was 3. Multiply before you subtract.', 'Ahora afuera: multiplica el resultado por 4 y luego quita 3.', 'El resultado de antes era 3. Multiplica antes de restar.')),
 -        { plane: { points: [[3, 3], [-4, 9]], on: ['y = x', 'y = 4(x + 7) - 3'], lines: ['y = x', 'y = 4(x + 7) - 3'], arrows: [[[3, 3], [-4, 3]], [[-4, 3], [-4, 9]]] }, ...w('Plot it: across by the input, then up by the output.', 'The new point is on the graph of $g$.', 'Márcalo: hacia un lado por la entrada y luego hacia arriba por el resultado.', 'El nuevo punto está en la gráfica de $g$.') },
-+        { plane: { bounds: { xMin: -12, xMax: 12, yMin: -12, yMax: 12 }, points: [[0, -9], [9, 0]], on: ['y = x - 9', 'y = x - 9'], lines: ['y = x', 'y = x - 9'], arrows: [[[0, 0], [0, -9]], [[9, 9], [9, 0]]] }, ...w('First graph: compare each point with $f$, straight up or down.', 'Both are 9 lower, whatever the input. So take 9 from $f(x)$.', 'Primera gráfica: compara cada punto con $f$, hacia arriba o hacia abajo.', 'Los dos están 9 más abajo, sea cual sea la entrada. Así que quita 9 a $f(x)$.') },
-+        { plane: { points: [[0, 0], [10, 6]], on: ['y = 0.6x', 'y = 0.6x'], lines: ['y = 0.6x'], arrows: [[[10, 10], [10, 6]]] }, ...w('Second graph: at 0 nothing moved, but at 10 it did.', 'The output 10 became 6, so it was multiplied by 0.6.', 'Segunda gráfica: en 0 no se movió nada, pero en 10 sí.', 'El resultado 10 pasó a ser 6, así que se multiplicó por 0.6.') },
++        { plane: { points: [[0, -9], [6, -3]], on: ['y = x - 9', 'y = x - 9'], lines: ['y = x', 'y = x - 9'], arrows: [[[0, 0], [0, -9]], [[6, 6], [6, -3]]] }, ...w('First graph: compare each point with $f$, straight up or down.', 'Both are 9 lower, whatever the input. So take 9 from $f(x)$.', 'Primera gráfica: compara cada punto con $f$, hacia arriba o hacia abajo.', 'Los dos están 9 más abajo, sea cual sea la entrada. Así que quita 9 a $f(x)$.') },
++        { plane: { points: [[0, 0], [1, 6]], on: ['y = 6x', 'y = 6x'], lines: ['y = 6x'], arrows: [[[1, 1], [1, 6]]] }, ...w('Second graph: at 0 nothing moved, but at 1 it did.', 'The output 1 became 6, so it was multiplied by 6.', 'Segunda gráfica: en 0 no se movió nada, pero en 1 sí.', 'El resultado 1 pasó a ser 6, así que se multiplicó por 6.') },
        ],
        proof: 'words',
 -      because: 'g(-4) = 4 f(3) - 3 = 12 - 3 = 9',
 -      answer: '(-4, 9)',
 -      answerSays: '$(-4, 9)$',
-+      because: '0 - 9 is -9 and 9 - 9 is 0; 0.6 times 0 is 0 and 0.6 times 10 is 6',
-+      answer: 'f(x) - 9 and 0.6f(x)',
-+      answerSays: '$f(x) - 9$ and $0.6f(x)$.',
++      because: '0 - 9 is -9 and 6 - 9 is -3; 6 times 0 is 0 and 6 times 1 is 6',
++      answer: 'f(x) - 9 and 6f(x)',
++      answerSays: '$f(x) - 9$ and $6f(x)$.',
      },
      {
        id: 'test-which-way-it-moves',
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js
+index fb120e14c..ad8639293 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js
+@@ -28,13 +28,13 @@ export default {
+     {
+       id: 'power-of-a-product',
+       card: 'ex-power',
+-      covers: both('cw-2', 'pr-2', 'pr-6'),
++      covers: both('cw-2', 'pr-2', 'pr-5', 'pr-6'),
+       problem: 'Simplify $(2k^5)^3$.',
+       es: { problem: 'Simplifica $(2k^5)^3$.' },
+       start: '(2k^5)^3',
+       steps: [
+         line('', '(2k^5)(2k^5)(2k^5)', '2^3 \\cdot k^5 \\cdot k^5 \\cdot k^5', 'value', w('Write the group 3 times. Then group what is alike.', 'The 3 applies to every factor inside.', 'Escribe el grupo 3 veces. Luego agrupa lo que es igual.', 'El 3 se aplica a cada factor de adentro.')),
+-        line('', '2^3 \\cdot k^{5 \\cdot 3}', '2^3 \\cdot k^{15}', 'value', w('Count the factors of $k$: 5, three times over.', 'Every group brings 5 more of them.', 'Cuenta los factores de $k$: 5, tres veces.', 'Cada grupo trae 5 más.')),
++        line('', '2^3 \\cdot k^{5 \\cdot 3}', '2^3 \\cdot k^{15}', 'value', w('Count the factors of $k$ in all three groups.', 'Every group brings 5 more of them.', 'Cuenta los factores de $k$ en los tres grupos.', 'Cada grupo trae 5 más.')),
+         line('', '2 \\cdot 2 \\cdot 2 \\cdot k^{15}', '8k^{15}', 'value', w('Work out the number.', 'The number is raised to the power too, not multiplied by it.', 'Calcula el número.', 'El número también se eleva a la potencia; no se multiplica por ella.')),
+       ],
+       answer: '8k^{15}',
+@@ -42,14 +42,14 @@ export default {
+     {
+       id: 'quotient-of-powers',
+       card: 'ex-quotient',
+-      covers: both('cw-3', 'pr-3'),
++      covers: [...both('cw-3', 'pr-3'), 'h:m4t1l1h-prh-1'],
+       problem: 'Simplify $\\dfrac{24m^9n^4}{6m^3n^4}$.',
+       es: { problem: 'Simplifica $\\dfrac{24m^9n^4}{6m^3n^4}$.' },
+       start: '\\frac{24m^9n^4}{6m^3n^4}',
+       steps: [
+         line('', '\\frac{24}{6} \\cdot \\frac{m^9}{m^3} \\cdot \\frac{n^4}{n^4}', '4 \\cdot \\frac{m^9}{m^3} \\cdot 1', 'value', w('Split it: numbers, then each letter.', 'Anything over itself is 1, so the $n$ part is gone.', 'Sepáralo: los números y luego cada letra.', 'Cualquier cosa entre sí misma es 1, así que la parte de $n$ desaparece.')),
+         line('\\frac{m^9}{m^3}', '\\frac{mmm \\cdot mmmmmm}{mmm}', 'm^6', 'value', w('Write out the factors. Take away the ones that match.', 'Three on the bottom cancel three on top.', 'Escribe los factores. Quita los que se repiten.', 'Tres de abajo se cancelan con tres de arriba.')),
+-        line('4 \\cdot \\frac{m^9}{m^3}', '4 \\cdot m^{9 - 3}', '4m^6', 'value', w('9 factors, with 3 taken away, leave 6.', 'The 4 from the first step stays in front.', '9 factores, si se quitan 3, dejan 6.', 'El 4 del primer paso se queda delante.')),
++        line('4 \\cdot \\frac{m^9}{m^3}', '4 \\cdot m^{9 - 3}', '4m^6', 'value', w('Take 3 factors away from the 9 on top.', 'Six are left. The number from the first step stays in front.', 'Quita 3 factores de los 9 de arriba.', 'Quedan seis. El número del primer paso se queda delante.')),
+       ],
+       answer: '4m^6',
+     },
+@@ -195,5 +195,23 @@ export default {
+       ],
+       answer: `r = ${m * n}`,
+     })),
++    ...[
++      { id: 'down-the-table-of-powers', b: 20 },
++      { id: 'down-the-table-of-powers-two', b: 30 },
++    ].map(({ id, b }) => ({
++      id,
++      covers: both('pr-7'),
++      problem: `Start a table of powers at $${b}^2$. Divide by ${b} for each row down, as far as $${b}^{-2}$. Write $${b}^{-2}$ as a fraction.`,
++      es: { problem: `Empieza una tabla de potencias en $${b}^2$. Divide entre ${b} en cada fila hacia abajo, hasta $${b}^{-2}$. Escribe $${b}^{-2}$ como fracción.` },
++      start: `${b}^{-2}`,
++      steps: [
++        line(`${b}^2`, `${b} \\cdot ${b}`, `${b * b}`, 'value', w('Work out the top row.', `Two factors of ${b}.`, 'Calcula la fila de arriba.', `Dos factores de ${b}.`)),
++        line(`${b}^1`, `\\frac{${b * b}}{${b}}`, `${b}`, 'value', w(`One row down: divide by ${b}.`, 'The exponent goes down by one.', `Una fila hacia abajo: divide entre ${b}.`, 'El exponente baja en uno.')),
++        line(`${b}^0`, `\\frac{${b}}{${b}}`, `${b} \\div ${b}`, 'value', w(`Down again: divide by ${b}.`, 'A number divided by itself is one whole.', `Otra vez hacia abajo: divide entre ${b}.`, 'Un número dividido entre sí mismo es un entero.')),
++        line(`${b}^{-1}`, `${b}^0 \\div ${b}`, `\\frac{1}{${b}}`, 'value', w('Down again. Now it is less than one.', `One whole shared into ${b} parts.`, 'Otra vez hacia abajo. Ahora es menos que uno.', `Un entero repartido en ${b} partes.`)),
++        line(`${b}^{-2}`, `\\frac{1}{${b}} \\div ${b}`, `\\frac{1}{${b * b}}`, 'value', w('And once more.', 'It is a small positive number, not a negative one.', 'Y una vez más.', 'Es un número positivo pequeño, no uno negativo.')),
++      ],
++      answer: `\\frac{1}{${b * b}}`,
++    })),
+   ],
+ };
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
-index 3ad56aa08..e89804cf2 100644
+index 3ad56aa08..3d78f1c7d 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
+@@ -29,7 +29,7 @@ export default {
+     {
+       id: 'the-rule-of-a-sequence',
+       card: 'ex-sequence',
+-      covers: both('cw-2', 'pr-1'),
++      covers: [...both('cw-2', 'pr-1', 'pr-2'), 'h:m4t1l3h-prh-1'],
+       problem: 'Write the explicit rule for $2, 10, 50, 250, \\ldots$ and find $a_6$.',
+       es: { problem: 'Escribe la regla explícita de $2, 10, 50, 250, \\ldots$ y halla $a_6$.', answer: '$a_n = 2 \\cdot 5^{\\,n-1}$ y $a_6 = 6250$.' },
+       steps: [
+@@ -46,7 +46,7 @@ export default {
+     {
+       id: 'from-n-minus-one-to-n',
+       card: 'ex-rewrite',
+-      covers: both('cw-3').concat('h:m4t1l3h-prh-3'),
++      covers: both('cw-3', 'pr-6').concat('h:m4t1l3h-prh-3'),
+       problem: 'Rewrite $g_n = 28 \\cdot 7^{\\,n-1}$ as $f(n) = a \\cdot b^n$.',
+       es: { problem: 'Reescribe $g_n = 28 \\cdot 7^{\\,n-1}$ como $f(n) = a \\cdot b^n$.' },
+       start: '28 \\cdot 7^{n-1}',
+@@ -60,7 +60,7 @@ export default {
+     {
+       id: 'a-function-from-a-table',
+       card: 'ex-table',
+-      covers: both('cw-4', 'pr-4'),
++      covers: both('cw-4', 'pr-3', 'pr-4'),
+       notUsed: ['2', '3', '4'],
+       problem: 'Write $f(x) = a \\cdot b^x$ for the table $x = 1, 2, 3, 4$ and $f(x) = 35, 175, 875, 4375$. Then find $f(5)$.',
+       es: { problem: 'Escribe $f(x) = a \\cdot b^x$ para la tabla $x = 1, 2, 3, 4$ y $f(x) = 35, 175, 875, 4375$. Luego halla $f(5)$.', answer: '$f(x) = 7 \\cdot 5^x$ y $f(5) = 21875$.' },
+@@ -78,7 +78,7 @@ export default {
+     {
+       id: 'a-pile-that-shrinks',
+       card: 'ex-decay',
+-      covers: both('cw-5'),
++      covers: both('cw-5', 'pr-5'),
+       problem: 'A pile of sand is $64$ pounds and loses three-fourths of its weight each hour: $W(t) = 64 \\left(\\tfrac{1}{4}\\right)^t$. Describe it and find $W(3)$.',
+       es: { problem: 'Un montón de arena pesa $64$ libras y pierde tres cuartos de su peso cada hora: $W(t) = 64 \\left(\\tfrac{1}{4}\\right)^t$. Descríbelo y halla $W(3)$.', answer: 'Se hace más pequeño cada hora, y $W(3) = 1$.' },
+       steps: [
+@@ -94,12 +94,12 @@ export default {
+     {
+       id: 'which-table-is-which',
+       card: 'ex-model',
+-      covers: both('cw-6'),
++      covers: both('cw-6').concat('h:m4t1l3h-prh-2'),
+       problem: 'Linear or exponential? For the inputs 0, 1, 2, 3, Table P gives $5, 8, 11, 14$ and Table Q gives $5, 10, 20, 40$.',
+       es: { problem: '¿Lineal o exponencial? Para las entradas 0, 1, 2, 3, la tabla P da $5, 8, 11, 14$ y la tabla Q da $5, 10, 20, 40$.', answer: 'P es lineal. Q es exponencial: $5 \\cdot 2^x$.' },
+       steps: [
+         line('8 - 5 = 3', '11 - 8 = 3', '14 - 11 = 3', 'true', w('Table P: subtract neighbors.', 'The difference is 3 all three times, so P is linear.', 'Tabla P: resta los vecinos.', 'La diferencia es 3 las tres veces, así que P es lineal.')),
+-        line('10 - 5 = 5', '20 - 10 = 10', '5 \\ne 10', 'true', w('Table Q: subtract neighbors.', 'The differences change, so Q is not linear.', 'Tabla Q: resta los vecinos.', 'Las diferencias cambian, así que Q no es lineal.')),
++        line('10 - 5 = 5', '20 - 10 > 5', '20 - 10 \\ne 10 - 5', 'true', w('Table Q: subtract neighbors.', 'The differences change, so Q is not linear.', 'Tabla Q: resta los vecinos.', 'Las diferencias cambian, así que Q no es lineal.')),
+         line('\\frac{10}{5} = 2', '\\frac{20}{10} = 2', '\\frac{40}{20} = 2', 'true', w('Table Q again: divide neighbors.', 'The ratio is 2 all three times, so Q is exponential.', 'Tabla Q otra vez: divide los vecinos.', 'La razón es 2 las tres veces, así que Q es exponencial.')),
+         line('5 \\cdot 2^x', '5 \\cdot 2 \\cdot 2 \\cdot 2', '40', 'value', w('The rule is 5 times a power of 2. Test it at 3.', 'It gives the last value in the table.', 'La regla es 5 por una potencia de 2. Pruébala en 3.', 'Da el último valor de la tabla.'), { with: { x: 3 } }),
+       ],
 @@ -114,16 +114,16 @@ export default {
      ].map(({ id, a, d, g, r }) => ({
        id,
@@ -425,10 +537,49 @@ index 3ad56aa08..e89804cf2 100644
      ...[
        { id: 'power-before-times', a: 11, b: 10, n: 3, p: 1000 },
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
-index 635439704..7c90ca794 100644
+index 635439704..da0388b1a 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
-@@ -95,7 +95,7 @@ export default {
+@@ -28,7 +28,7 @@ export default {
+     {
+       id: 'multiply-two-roots',
+       card: 'ex-product-root',
+-      covers: ['h:m4t1l4h-prh-3'],
++      covers: [...both('cw-2', 'pr-3'), 'h:m4t1l4h-prh-3'],
+       problem: 'Multiply $\\sqrt{6} \\cdot \\sqrt{10}$ and simplify.',
+       es: { problem: 'Multiplica $\\sqrt{6} \\cdot \\sqrt{10}$ y simplifica.' },
+       start: '\\sqrt{6} \\cdot \\sqrt{10}',
+@@ -42,7 +42,7 @@ export default {
+     {
+       id: 'take-out-the-perfect-square',
+       card: 'ex-extract',
+-      covers: both('cw-3', 'pr-1', 'pr-5'),
++      covers: both('cw-3', 'pr-1', 'pr-5', 'pr-6'),
+       problem: 'Simplify $\\sqrt{72}$.',
+       es: { problem: 'Simplifica $\\sqrt{72}$.' },
+       start: '\\sqrt{72}',
+@@ -52,6 +52,20 @@ export default {
+       ],
+       answer: '6\\sqrt{2}',
+     },
++    {
++      id: 'pair-the-prime-factors',
++      card: 'ex-primes',
++      covers: [...both('cw-5'), 'h:m4t1l4h-prh-1'],
++      problem: 'Simplify $\\sqrt{180}$ with prime factors.',
++      es: { problem: 'Simplifica $\\sqrt{180}$ con factores primos.' },
++      start: '\\sqrt{180}',
++      steps: [
++        line('', '\\sqrt{2 \\cdot 2 \\cdot 3 \\cdot 3 \\cdot 5}', '\\sqrt{2 \\cdot 2} \\cdot \\sqrt{3 \\cdot 3} \\cdot \\sqrt{5}', 'value', w('Break 180 into primes. Put equal ones together.', 'Go on until no factor can be broken again.', 'Descompón 180 en primos. Junta los que son iguales.', 'Sigue hasta que ningún factor se pueda descomponer más.')),
++        line('', '2 \\cdot \\sqrt{3 \\cdot 3} \\cdot \\sqrt{5}', '2 \\cdot 3 \\cdot \\sqrt{5}', 'value', w('Each pair leaves the root as one number.', 'The 5 has no partner, so it stays inside.', 'Cada pareja sale de la raíz como un solo número.', 'El 5 no tiene pareja, así que se queda adentro.')),
++        line('', '(2 \\cdot 3)\\sqrt{5}', '6\\sqrt{5}', 'value', w('Multiply what came out.', 'The numbers outside multiply. The root stays as it was.', 'Multiplica lo que salió.', 'Los números de afuera se multiplican. La raíz se queda como estaba.')),
++      ],
++      answer: '6\\sqrt{5}',
++    },
+     {
+       id: 'a-number-in-front',
+       card: 'ex-coefficient',
+@@ -95,7 +109,7 @@ export default {
        answerSays: '$\\sqrt{42}$ and $4\\sqrt{3}$ are. $\\sqrt{28}$ is not: 4 is a factor.',
      },
      ...[
@@ -437,7 +588,7 @@ index 635439704..7c90ca794 100644
      ].map(({ id, r, b }) => ({
        id,
        covers: both('wu-1'),
-@@ -127,7 +127,7 @@ export default {
+@@ -127,7 +141,7 @@ export default {
        answerSays: `$${s}$, and $${left}$ is left.`,
      })),
      ...[
@@ -447,7 +598,7 @@ index 635439704..7c90ca794 100644
        id,
        covers: both('wu-3'),
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
-index f89852f61..ffff0c798 100644
+index f89852f61..3be7ee04e 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
 @@ -17,7 +17,7 @@ export default {
@@ -482,7 +633,7 @@ index f89852f61..ffff0c798 100644
      {
        id: 'names-for-both-crossings',
        card: 'ex-intercepts-graph',
-@@ -49,12 +33,12 @@ export default {
+@@ -49,25 +33,25 @@ export default {
        problem: 'A line crosses the $x$-axis at $-3$ and the $y$-axis at $6$. Name its $x$-intercept, its zero and its $y$-intercept.',
        es: { problem: 'Una recta cruza el eje $x$ en $-3$ y el eje $y$ en $6$. Nombra su intersección con el eje $x$, su cero y su intersección con el eje $y$.', answer: '$(-3, 0)$, el cero $-3$, y $(0, 6)$.' },
        steps: [
@@ -498,7 +649,12 @@ index f89852f61..ffff0c798 100644
        answer: '(-3, 0), -3, (0, 6)',
        answerSays: '$(-3, 0)$, the zero $-3$, and $(0, 6)$.',
      },
-@@ -66,8 +50,8 @@ export default {
+     {
+       id: 'domain-and-range-of-a-segment',
+       card: 'ex-domain-range',
+-      covers: both('u1-q4'),
++      covers: both('u1-q4', 'u1-q5').concat('h:tg-u1-h1'),
+       problem: 'A line segment goes from a closed dot at $(-2, 1)$ to a closed dot at $(4, 7)$. Write its domain and its range as inequalities.',
        es: { problem: 'Un segmento va de un punto cerrado en $(-2, 1)$ a un punto cerrado en $(4, 7)$. Escribe su dominio y su rango como desigualdades.', answer: 'Dominio $-2 \\le x \\le 4$, rango $1 \\le y \\le 7$.' },
        steps: [
          { plane: { points: [[-2, 1], [4, 7]], on: ['y = x + 3', 'y = x + 3'], arrows: [[[-2, 1], [4, 7]]] }, ...w('Draw the segment from dot to dot.', 'Both dots are closed, so both ends belong to it.', 'Dibuja el segmento de punto a punto.', 'Los dos puntos son cerrados, así que los dos extremos le pertenecen.') },
@@ -509,6 +665,42 @@ index f89852f61..ffff0c798 100644
        ],
        proof: 'words',
        because: 'x runs from -2 to 4 and y from 1 to 7, ends included',
+@@ -77,7 +61,7 @@ export default {
+     {
+       id: 'rise-and-run-on-a-graph',
+       card: 'ex-slope-graph',
+-      covers: both('u2-q1'),
++      covers: both('u2-q1', 'u2-q8'),
+       problem: 'A line passes through the grid points $(0, 4)$ and $(3, 13)$. Find its slope and its $y$-intercept.',
+       es: { problem: 'Una recta pasa por los puntos $(0, 4)$ y $(3, 13)$ de la cuadrícula. Halla su pendiente y su intersección con el eje $y$.', answer: 'Pendiente $3$, intersección $(0, 4)$.' },
+       steps: [
+@@ -142,7 +126,7 @@ export default {
+     {
+       id: 'two-forms-from-two-points',
+       card: 'ex-line-two-points',
+-      covers: both('u2-q7'),
++      covers: both('u2-q7').concat('h:tg-u2-h1'),
+       problem: 'A line passes through $(2, 6)$ and $(4, 14)$. Find its slope. Then write its equation in point-slope form and in slope-intercept form.',
+       es: { problem: 'Una recta pasa por $(2, 6)$ y $(4, 14)$. Halla su pendiente. Luego escribe su ecuación en forma punto-pendiente y en forma pendiente-intersección.', answer: '$y - 6 = 4(x - 2)$, luego $y = 4x - 2$.' },
+       start: 'y - 6 = 4(x - 2)',
+@@ -158,7 +142,7 @@ export default {
+     {
+       id: 'add-the-same-each-time',
+       card: 'ex-sequence',
+-      covers: both('u3-q1'),
++      covers: both('u3-q1', 'u3-q2'),
+       problem: 'A sequence is given by $f(1) = 9$ and $f(n) = f(n - 1) + 10$. Find the first four terms and the common difference.',
+       es: { problem: 'Una sucesión está dada por $f(1) = 9$ y $f(n) = f(n - 1) + 10$. Halla los cuatro primeros términos y la diferencia común.', answer: '$9$, $19$, $29$, $39$. La diferencia común es $10$.' },
+       functions: { f: '10x - 1' },
+@@ -209,7 +193,7 @@ export default {
+     {
+       id: 'move-every-point-down',
+       card: 'ex-translate-vertical',
+-      covers: both('u4-q1'),
++      covers: both('u4-q1').concat('h:tg-u4-h1'),
+       problem: 'The parent function is $f(x) = x$. Find the images of $(-3, -3)$, $(1, 1)$ and $(5, 5)$ under $g(x) = f(x) - 8$.',
+       es: { problem: 'La función madre es $f(x) = x$. Halla las imágenes de $(-3, -3)$, $(1, 1)$ y $(5, 5)$ con $g(x) = f(x) - 8$.', answer: '$(-3, -11)$, $(1, -7)$ y $(5, -3)$.' },
+       steps: [
 @@ -246,7 +230,7 @@ export default {
        problem: 'The parent function is $f(x) = x$. Find the images of $(-1, -1)$, $(1, 1)$ and $(3, 3)$ under $g(x) = 3f(x)$.',
        es: { problem: 'La función madre es $f(x) = x$. Halla las imágenes de $(-1, -1)$, $(1, 1)$ y $(3, 3)$ con $g(x) = 3f(x)$.', answer: '$(-1, -3)$, $(1, 3)$ y $(3, 9)$.' },
@@ -518,7 +710,7 @@ index f89852f61..ffff0c798 100644
          { plane: { points: [[-1, -3], [1, 3], [3, 9]], on: ['y = 3x', 'y = 3x', 'y = 3x'], arrows: [[[-1, -1], [-1, -3]], [[1, 1], [1, 3]], [[3, 3], [3, 9]]] }, ...w('Keep each input. Make each output 3 times as big.', 'Points far from the $x$-axis move more than points near it.', 'Conserva cada entrada. Haz cada resultado 3 veces mayor.', 'Los puntos lejos del eje $x$ se mueven más que los cercanos.') },
          { plane: { lines: ['y = 3x'] }, ...w('Draw $g$ through the new points.', 'It is steeper than $f$.', 'Dibuja $g$ por los nuevos puntos.', 'Es más inclinada que $f$.') },
        ],
-@@ -255,22 +239,6 @@ export default {
+@@ -255,38 +239,6 @@ export default {
        answer: '(-1, -3), (1, 3), (3, 9)',
        answerSays: '$(-1, -3)$, $(1, 3)$ and $(3, 9)$.',
      },
@@ -538,31 +730,68 @@ index f89852f61..ffff0c798 100644
 -      answer: '(4, 7)',
 -      answerSays: '$(4, 7)$',
 -    },
-     {
-       id: 'draw-a-parallel-line',
-       card: 'ex-parallel-line',
-@@ -278,9 +246,9 @@ export default {
-       problem: 'Line $p$ is parallel to $y = 3x - 4$ and passes through $(4, 1)$. Graph line $p$.',
-       es: { problem: 'La recta $p$ es paralela a $y = 3x - 4$ y pasa por $(4, 1)$. Dibuja la recta $p$.', answer: 'La recta por $(4, 1)$ y $(5, 4)$.' },
-       steps: [
+-    {
+-      id: 'draw-a-parallel-line',
+-      card: 'ex-parallel-line',
+-      covers: both('u5-q3'),
+-      problem: 'Line $p$ is parallel to $y = 3x - 4$ and passes through $(4, 1)$. Graph line $p$.',
+-      es: { problem: 'La recta $p$ es paralela a $y = 3x - 4$ y pasa por $(4, 1)$. Dibuja la recta $p$.', answer: 'La recta por $(4, 1)$ y $(5, 4)$.' },
+-      steps: [
 -        { plane: { points: [[0, -4], [1, -1]], on: ['y = 3x - 4', 'y = 3x - 4'], lines: ['y = 3x - 4'], arrows: [[[0, -4], [1, -4]], [[1, -4], [1, -1]]] }, ...w('Draw the given line. Read its slope: right 1, up 3.', 'A parallel line leans in exactly the same way.', 'Dibuja la recta dada. Lee su pendiente: 1 a la derecha, 3 hacia arriba.', 'Una recta paralela tiene exactamente la misma inclinación.') },
-+        line('y = mx + b', 'y = 3x - 4', 'm = 3', 'words', w('Read the slope of the given line.', 'It is 3: right 1, up 3. A parallel line leans the same way.', 'Lee la pendiente de la recta dada.', 'Es 3: 1 a la derecha, 3 hacia arriba. Una recta paralela tiene la misma inclinación.'), { because: 'in y = mx + b the slope is m' }),
-         { plane: { points: [[4, 1], [5, 4]], on: ['y = 3x - 11', 'y = 3x - 11'], arrows: [[[4, 1], [5, 1]], [[5, 1], [5, 4]]] }, ...w('Start at $(4, 1)$. Make the same move.', 'Right 1 and up 3 again. That gives a second point.', 'Empieza en $(4, 1)$. Haz el mismo movimiento.', '1 a la derecha y 3 hacia arriba otra vez. Eso da un segundo punto.') },
+-        { plane: { points: [[4, 1], [5, 4]], on: ['y = 3x - 11', 'y = 3x - 11'], arrows: [[[4, 1], [5, 1]], [[5, 1], [5, 4]]] }, ...w('Start at $(4, 1)$. Make the same move.', 'Right 1 and up 3 again. That gives a second point.', 'Empieza en $(4, 1)$. Haz el mismo movimiento.', '1 a la derecha y 3 hacia arriba otra vez. Eso da un segundo punto.') },
 -        { plane: { lines: ['y = 3x - 11'] }, ...w('Draw line $p$ through both points.', 'The two lines never meet.', 'Dibuja la recta $p$ por los dos puntos.', 'Las dos rectas nunca se tocan.') },
-+        { plane: { lines: ['y = 3x - 11'] }, ...w('Draw line $p$ through both points.', 'It leans like the given line, and passes through $(4, 1)$.', 'Dibuja la recta $p$ por los dos puntos.', 'Se inclina como la recta dada, y pasa por $(4, 1)$.') },
-       ],
-       proof: 'words',
-       because: 'slope 3 from (4, 1) reaches (5, 4)',
-@@ -397,7 +365,7 @@ export default {
-       steps: [
-         line('4x - 2y = 6', 'y = 2x + 1', '4x - 2(2x + 1) = 6', 'words', w('Put $2x + 1$ in where $y$ was.', 'Keep the parentheses, so the -2 multiplies both parts.', 'Pon $2x + 1$ donde estaba $y$.', 'Conserva los paréntesis, para que el -2 multiplique las dos partes.'), { because: 'y equals 2x + 1, so it may stand in its place' }),
-         line('', '4x - 4x - 2 = 6', '-2 = 6', 'solutions', w('Multiply. The $x$-terms cancel.', 'No letter is left. Read what is left.', 'Multiplica. Los términos con $x$ se cancelan.', 'No queda ninguna letra. Lee lo que queda.')),
+-      ],
+-      proof: 'words',
+-      because: 'slope 3 from (4, 1) reaches (5, 4)',
+-      answer: 'through (4, 1) and (5, 4)',
+-      answerSays: 'The line through $(4, 1)$ and $(5, 4)$.',
+-    },
+     {
+       id: 'draw-a-perpendicular-line',
+       card: 'ex-perpendicular-line',
+@@ -323,7 +275,7 @@ export default {
+     {
+       id: 'where-two-graphs-cross',
+       card: 'ex-graph-system',
+-      covers: both('u8-q1'),
++      covers: both('u8-q1', 'u8-q2'),
+       problem: 'Solve the system $y = 3x$ and $y = x + 6$ by graphing.',
+       es: { problem: 'Resuelve el sistema $y = 3x$ y $y = x + 6$ con una gráfica.', answer: '$(3, 9)$' },
+       start: ['y = 3x', 'y = x + 6'],
+@@ -357,7 +309,7 @@ export default {
+     {
+       id: 'put-one-rule-into-the-other',
+       card: 'ex-substitution',
+-      covers: both('u9-q1'),
++      covers: both('u9-q1', 'u9-q2', 'u9-q3', 'u9-q5'),
+       problem: 'Solve the system $y = 6x$ and $x + y = 63$ by substitution.',
+       es: { problem: 'Resuelve el sistema $y = 6x$ y $x + y = 63$ por sustitución.', answer: '$(9, 54)$' },
+       start: ['y = 6x', 'x + y = 63'],
+@@ -387,23 +339,6 @@ export default {
+       answer: 'a + c = 30 and 8a + 4c = 200',
+       answerSays: '$a + c = 30$ and $8a + 4c = 200$.',
+     },
+-    {
+-      id: 'when-the-letters-cancel',
+-      card: 'ex-substitution-no-solution',
+-      covers: ['h:tg-u9-h1'],
+-      problem: 'Solve the system $y = 2x + 1$ and $4x - 2y = 6$ by substitution.',
+-      es: { problem: 'Resuelve el sistema $y = 2x + 1$ y $4x - 2y = 6$ por sustitución.', answer: 'Ningún par hace verdaderas las dos ecuaciones.' },
+-      start: ['y = 2x + 1', '4x - 2y = 6'],
+-      steps: [
+-        line('4x - 2y = 6', 'y = 2x + 1', '4x - 2(2x + 1) = 6', 'words', w('Put $2x + 1$ in where $y$ was.', 'Keep the parentheses, so the -2 multiplies both parts.', 'Pon $2x + 1$ donde estaba $y$.', 'Conserva los paréntesis, para que el -2 multiplique las dos partes.'), { because: 'y equals 2x + 1, so it may stand in its place' }),
+-        line('', '4x - 4x - 2 = 6', '-2 = 6', 'solutions', w('Multiply. The $x$-terms cancel.', 'No letter is left. Read what is left.', 'Multiplica. Los términos con $x$ se cancelan.', 'No queda ninguna letra. Lee lo que queda.')),
 -        { plane: { points: [[0, 1], [0, -3]], on: ['y = 2x + 1', '4x - 2y = 6'], lines: ['y = 2x + 1', '4x - 2y = 6'] }, ...w('That is false, whatever $x$ is. Draw both lines to see why.', 'They run side by side and never meet, so no pair works.', 'Eso es falso, sea cual sea $x$. Dibuja las dos rectas para ver por qué.', 'Van lado a lado y nunca se tocan, así que ningún par funciona.') },
-+        line('-2 = 6', '-2 < 6', '-2 \\ne 6', 'true', w('Is what is left true? No, whatever $x$ is.', 'No $x$ can mend it, so no pair works in both equations.', '¿Es verdad lo que queda? No, sea cual sea $x$.', 'Ninguna $x$ lo arregla, así que ningún par sirve en las dos ecuaciones.')),
-       ],
-       proof: 'words',
-       because: 'both lines have slope 2, with intercepts 1 and -3',
-@@ -414,11 +382,11 @@ export default {
+-      ],
+-      proof: 'words',
+-      because: 'both lines have slope 2, with intercepts 1 and -3',
+-      answer: 'no pair works',
+-      answerSays: 'No pair makes both equations true.',
+-    },
+     {
+       id: 'at-least-twelve-dollars',
+       card: 'ex-model-inequality',
+@@ -414,11 +349,11 @@ export default {
          line('x', 'x + 4y', 'x + 4y \\ge 12', 'words', w('Each price times its own fruit. Then the symbol.', 'At least 12 means 12 or more.', 'Cada precio por su propia fruta. Luego el símbolo.', 'Al menos 12 significa 12 o más.'), { because: 'x apples bring in x dollars and y melons 4y; the total is 12 or more' }),
          { plane: { bounds: { xMin: -2, xMax: 14, yMin: -4, yMax: 12 }, points: [[12, 0], [0, 3]], on: ['x + 4y = 12', 'x + 4y = 12'], lines: ['x + 4y = 12'] }, ...w('Draw the edge: apples only, then melons only.', 'Exactly 12 dollars counts, so the line is solid.', 'Dibuja el borde: solo manzanas y luego solo melones.', 'Justo 12 dólares también cuenta, así que la línea es continua.') },
          line('x + 4y \\ge 12', '0 + 4(0) \\overset{?}{\\ge} 12', '0 < 12', 'true', w('Test the origin: nothing sold.', 'It does not reach 12, so the origin is on the wrong side.', 'Prueba el origen: nada vendido.', 'No llega a 12, así que el origen está en el lado equivocado.')),

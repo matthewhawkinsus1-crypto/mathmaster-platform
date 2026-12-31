@@ -2,7 +2,7 @@
 
 **Session:** https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL. **Branch:** `claude/lane-t13b-moving-examples-algebra-1`. **Patches:** `slice-patches/t13b-moving-examples/`.
 
-**31 December 2026, 04:00 UTC.** All ten units are cut at `997a91aa4`. The auditor asked for changes; they are made and watched, with what track 13's newer checker (`4377bfb270`, not audited yet) asks, and wait in `slice-patches/t13b-moving-examples/next/HELD-EDITS.diff` (on the ten together; not a cut): 0 faults on both checkers. In it are 207 examples for 312 questions; twelve questions are left out because the program cannot tell their answer, so their example would never be shown. One recut follows when that checker is audited. Not READY.
+**31 December 2026, 05:45 UTC.** All ten units are cut at `997a91aa4`. The next edits are made and wait in `slice-patches/t13b-moving-examples/next/HELD-EDITS.diff` (on the ten together; not a cut): 208 examples for 350 of the 413 questions, 0 faults on track 13's 01 to 14 (tree `09cb736920a2`, not audited yet), and played to the end on laptop and phone by track 13's own newest walk, unchanged; its only reds are four problems whose prices it takes for formulas. These edits need track 13's 01 to 14 under them, no longer 01 alone. One recut follows when those are audited. Not READY.
 
 **Base commit:** `225bf1b91d` (the launch line's tip when track 13 cut) with its trial 02 to 60, tree `0dfd339e0660`, then 01, tree `6dfb800e415c`. Both rebuilt here.
 
