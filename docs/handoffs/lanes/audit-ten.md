@@ -1566,7 +1566,18 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## For main: the opener check reads the arrival (31 December): TAKE, both
+
+`main-2c-OPENER-CHECK-READS-THE-ARRIVAL.patch` (`88754edd6f4b`) and `main-2d-THE-SAME-ON-A-BUILT-COPY-IN-CI.patch` (`9d5663ac7fb2`), tests only. Trees match: both on main `edc90d337a67`, after `main-2` and `2b` `dfc55b94597d`, and with `main-3-after-2` `632d5dfdab09`. All eight for main in order (`1`, `1b`, `1c`, `2`, `2b`, `2c`, `2d`, `3-after-2`) give `85a03e72bd1b`; ledger and lint exit 0 there, no test name removed.
+
+- **`2c`, the check.** It reads the staged question as it opens, then after Done, then everything it read before. It passes at all nine sizes on built main, built `main-3`, and the dev server on main and with all eight. My fault, a keypad that opens with an ordinary question, turns it red. `main-3` needs it.
+- **`2d`, the CI step** (the lane says it needs the owner's own yes). It adds one step to one job of `work-view-browser-matrix.yml`: no job, step or trigger is lost. Not run by me in GitHub Actions.
+- **The lane's reading of the commits is right.** `aacc19399` and `b800534b1` keep the keypad down as a question opens on a phone; `30a3385fd` puts the cursor in the first box after "Your turn" and does not mention phones; `f2670f364` made the example a pop-up. Nothing says the keypad was meant to open there.
+- **Raised, not owed:** the known case at 320x568 is meant to fail once cured, but it does so only while the keypad still opens. If the cure is that no keypad opens, the entry stays unnoticed; it should then be taken out by hand.
+
 ## On main today: arriving at a staged question on a phone (31 December)
+
+**When it happens:** only when a worked example opened by itself first and the student closes it. Opened with no example, the same question shows no keypad and Submit is in reach, at all seven upright sizes. My runs below all had the example, and I first reported this without that condition.
 
 The tool-sample lane asked me to prove it wrong that main, as built, opens the keypad on arrival at a staged question. I could not. I built the in-memory app as production is built, at `06614a7ee2e2` and with `main-3`, and arrived at the room lesson's Classwork Q4 by the chooser and by tapping Next.
 
@@ -1618,6 +1629,8 @@ The question keeps main's own phone layout and scrolling, 64 pixels shorter, and
 | 740x360, on its side | 111 | 6, by 16 pixels | 6, wholly |
 
 The row was over no box. The last 6 are in three transformation tools, and better than today.
+
+The script and its 30 questions are in `docs/handoffs/lanes/audit-ten/box-count.mjs` and `box-count-questions.json`, with how to run them.
 
 **Run again on a production build, the same.** The dev server can take the keypad from a fraction box (below, "On main today"), so I built the harness as production is built and tapped every box again: the same counts. 16 of the boxes at each size open MathMaster's keypad; the others have no number keypad on the page to cover them.
 
