@@ -2,7 +2,7 @@
 
 **Branch:** `claude/lane-t01-second-district`. **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December 2026. **Reports to:** the lanes lead.
 
-## Now (31 December 2026, 02:07 UTC)
+## Now (31 December 2026, 08:35 UTC)
 
 | Piece | State |
 | --- | --- |
@@ -13,6 +13,8 @@
 | **05, then 05b (item 16), after 04b** (`1708f613660d` to `d2ab67577e74`) | Audit: **TAKE**, switched off. The integrator's go on `NewTeacherHome.jsx`: given 31 December, switched off. **READY.** Runs below |
 | 06, then 06b (item 20), after 05b (`d2ab67577e74` to `a990b1c1b33a`) | Audit: **TAKE**, switched off, the rig included. **Needs the integrator's word on `TeacherWorkspace.jsx:560`; not to be applied before it.** Nothing owed but that word |
 | GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK (item 18), on the bare base | **Cut again** after the audit (TAKE WITH CHANGES: the colours did not follow): sha256 `9cb2722ba1b4`, tree `9eaa8bb79d67`; withdrawn: `06d8686b6a75`. Red first, 12 breaks red, 11 near files pass, ledger 0; switch-off build the same, first load 0 / 0 / 0. Audit: TAKE, switched off, the rig included. **READY.** The whole unit suite on its end tree: `tests/platform` 25,570, 25,568 passed, 0 failed, 2 skipped, no file killed; `tests/tools` 2,165 of 2,165 |
+
+**Corrected, one landing:** 04, 04b, 05, 05b in one merge onto the line's end `d2941fbe7e47` FAILS the switch ledger; 04 and 05 without the two "b" files pass. The pass mark passes from `ad2e1ba374aa` and fails from `9c9f13f819e7`; a records-only file mends that. No code changed. Which files for which landing: the table in the patches' `README.md`.
 
 One matter with the lead, detail with the owner.
 
@@ -51,7 +53,7 @@ All on the end tree `a990b1c1b33a` unless said; 04 to 05b alone was not run by i
 - `full-platform-suite`: `real-rules-browser`.
 - `student-teacher-journeys`: `app-urls`, `district-id`, `polish-screens`, `polish-screens-2`, `teacher`, `teacher-case-review`, `teacher-drafts`, `teacher-new-view`.
 - **Switch off:** 746 built files, 0 differ. First load 133,820 / 629,041 / 758,593 before and after.
-- 153 near test files, 1,649 tests, 0 failed. Lint 0. Ledger 0 after each step.
+- 153 near test files, 1,649 tests, 0 failed. Lint 0. Ledger 0 after each step, counted from main `23f5bdcca`; from the line's end it is not (see "Corrected" above).
 - **The whole unit suite was run over the trial's 33b, not on this tree** (tree `1f9523bdba33`, the same three patches): `tests/platform` 25,707, 25,705 passed, 0 failed, 2 skipped; `tests/tools` 2,165 of 2,165.
 - **57 browser jobs the planner names, not run.** Why: it names nearly all of them for one file, `src/SignInAccess.jsx`, and with the switches as shipped the built site is the same byte for byte. **It is not because none opens a teacher's screen: some do** (among them `private-controls`, `question-editor`, `honors-ccmr`, the two `pass3-student-journeys`, `browser-readability`). The 57:
 - `accessibility-certification`: `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-ratchet`, `browser-focus-not-obscured`, `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`.

@@ -31,6 +31,22 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`). **01 is 
 | 06 | `609f3a672eb0` | `e292592b0cd8` |
 | 06b | `06b9a038a4dd` | `a990b1c1b33a` |
 
+## Which record files to use: it depends on what is on main
+
+The switch ledger counts from what main holds when the work lands. A joined record is right for one count and wrong for the other, so no one tree passes both. Measured, each in one step:
+
+| Landing | Files | Tree | Ledger |
+| --- | --- | --- | --- |
+| The line up to 61 is on main already; 04 and 05 land in one merge | 04, 05 and **no 04b, 05b** | `7f3db6d4ff66` | 0 from `d2941fbe7e47` |
+| The same, where 04b and 05b are in already (`d2ab67577e74`) | then `ROW-114-LEDGER-RECORDS-FOR-ONE-LANDING-FROM-THE-LINES-END-61` (`e12399c4935f`), records only | `7f3db6d4ff66` | 0 from `d2941fbe7e47` |
+| The line up to 61 and 04, 05 land together in one merge | 04, 04b, 05, 05b | `d2ab67577e74` | 0 from main `23f5bdcca`; **fails from `d2941fbe7e47`** |
+| 06 as well, after the line | 04, 05, 06 and no "b" file | `7f6707a6b453` | 0 from `d2941fbe7e47` |
+| The pass mark, `ad2e1ba374aa` on main already | the pass mark alone | `9eaa8bb79d67` | 0 from `ad2e1ba374aa`; **fails from `9c9f13f819e7`** |
+| The pass mark, landing with that chain | then `GRADEBOOK-b-LEDGER-JOINED-RECORD-FROM-THE-CHAINS-START` (`099c71c93eb9`), records only | `081105f051af` | 0 from `9c9f13f819e7` |
+| 02 and 03 | as they are | `2f9f1541bc78` | 0 from both |
+
+The command: `npm run -s ledger:switches -- --base <commit>`.
+
 **`GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK`, by itself on the bare base:** tree `e0e6a530627c` to `9eaa8bb79d67`. The count and its words, the green of a grade in the gradebook's table, and the low mark of the new view's class grid. Behind `SCREENS_FOLLOW_DISTRICT`, off. No grade changes. Switch off: 830 built files, the same; first load unchanged. It applies after 02 and 03; at the trial's 33b its code applies and one ledger record (`gradebookTabView.jsx.json`) needs joining. Audit: TAKE, switched off, the rig included. **READY.** The whole unit suite on its end tree: `tests/platform` 25,570, 25,568 passed, 0 failed, 2 skipped, no file killed; `tests/tools` 2,165 of 2,165.
 
 **Withdrawn:** the pass mark as `06d8686b6a75` (it moved the count and not the colours). 01 as `c1fd017dc014`. It said a district is live "once written"; the server keeps its list for a minute, so it can be a minute later. 02 and 03 are the same files as before; only their trees moved.

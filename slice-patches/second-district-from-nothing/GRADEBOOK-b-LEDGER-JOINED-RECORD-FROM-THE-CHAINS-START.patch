@@ -1,0 +1,22 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index 5667e8e56..81c9e0ab6 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -1,6 +1,5 @@
+ [
+ {"key":"0f9e7e5e6970fe59","at":"+262","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+-{"key":"1920007690a1d999","at":"+231","box":"b","what":"The gradebook counts and colours by the signed-in teacher's own district's pass mark, behind SCREENS_FOLLOW_DISTRICT, which is off: the built files are byte for byte the same (notes/gradebook-pass-mark.md)"},
+ {"key":"22f0758383f1e23a","at":"+229","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+ {"key":"2e31130883eaea2d","at":"+229","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"33037687fdf6f076","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES. F7: flushSync, so the target is drawn before it is focused"},
+@@ -17,8 +16,8 @@
+ {"key":"9fcd09dec89e715f","at":"+198","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+ {"key":"a487ef41931958cb","at":"+52,3","box":"a","what":"NEEDS THE OWNER'S YES. F7: the function that does it"},
+ {"key":"a90a57bdc5845ad0","at":"+34","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
+-{"key":"ba640ff30d5c9460","at":"+231","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"de0e3723ae43c18d","at":"+139","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"e32e3478b611db67","at":"+251","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+-{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
++{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"},
++{"key":"f45bea01a0f2da48","at":"+231","box":"b","what":"Two changes in one place, both behind SCREENS_FOLLOW_DISTRICT, which is off: The gradebook counts and colours by the signed-in teacher's own district's pass mark: the built files are byte for byte the same (notes/gradebook-pass-mark.md); and Another district's people see only their own district's tools, and no words about the others: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
