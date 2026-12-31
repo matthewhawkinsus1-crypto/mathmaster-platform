@@ -17,7 +17,7 @@ They edit the same lines and do not go together (tried). **This takes the place 
 | My three breaks that slip past lane A's: a "not" before the switch, "true or" before it, the sheet asked for outside the loader | red, red, red | green, green, green |
 
 - **Is it looser anywhere than the test it changes? No.** The line for every other screen is word for word the old one. For the Live room, each ask must stand inside the one loader, with its failure caught; the loader is named twice only and used only behind the switch. The early return, where the Live room asks for no sheet, hides nothing: a sheet that nobody asks for turns the last test red (tried).
-- 11 breaks by hand with C8 there, 11 red. A true join of lanes A, B and C with C8, on `afc3f8d44`, records and checks included: 4 of 4, and all the phone unit tests 12 of 12.
+- 11 breaks by hand with C8 there, 11 red. A true join of lanes A, B and C with C8, on `afc3f8d44`, with their checks and records (the joined list's own record was not remade, so no ledger count here): 4 of 4, and all the phone unit tests 12 of 12.
 - Trees rebuilt here, as the lane gives them: `309d3aa3ec3d` to `58685fcfabfa`, `0c128b898c89` to `0ff98d6cd5ae`, `bbc86ef2c350` to `99b7a8fc0946`.
 - The lane's page names its base `eb49e40c08`; no such commit is here. It is `eb49e40c0b33`, whose tree is the one it gives.
 - **Not run:** the whole suites (the lane's is running on `0ff98d6cd5ae`), any browser (no page changes).
