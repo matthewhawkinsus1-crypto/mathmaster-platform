@@ -2,7 +2,9 @@
 
 **Not a deliverable.** Each set goes to main as its own pull request, in this order. This page only says which tree was tried and what it showed.
 
-**This is the second pass** (31 December). On main `39c9edb0c258`. End tree: `67103424fd19`. No patch clashed, the switch ledger is clean, and no joined ledger record is needed.
+**This is the second pass** (31 December). On main `39c9edb0c258`. End tree: **`ff3247690ee7`**. No patch clashed, the switch ledger is clean, and no joined ledger record is needed.
+
+**Without 0009** (and so without 0011b), if audit seven does not take it: **`04376e83b934`**, also with no clash and a clean ledger. No run has been made on that tree.
 
 Apply each with `git apply -3 --index`, in this order. Apply `0012` only where the keypad set is, as here.
 
@@ -64,24 +66,24 @@ Apply each with `git apply -3 --index`, in this order. Apply `0012` only where t
 | `0009-Worked-examples-that-move-and-notes-for-Classwork-on.patch` | `167c5067c12f74320f6ba25aa298e44a0d30c65e3b81c2cf2cbf1d7557bef821` | `5fa8032fd020` |
 | `0010-After-Keep-or-Remove-by-keyboard-stay-in-the-list-of.patch` | `582d69adcf1b79d051eeef4089331d5c043f3967fb2154a30431d1a9c492a464` | `75233d90d5cc` |
 | `0011-Write-a-TEKS-as-A.2A-on-the-Test-item-analysis.patch` | `6e12047965137939f12767c0ac1bbb9bda1210f161981e572cbd3b6ab8e2afb8` | `646545058679` |
-| `0011b-The-still-example-s-checks-get-a-server-of-their-own.patch` | `6e623322675f245aead467b2960bd4a5b2b11753b7a15e36ddc12431ae336f48` | `b40183cebee6` |
+| `0011b-The-still-example-s-checks-get-a-server-of-their-own.patch` | `6571a098091352fdb8565c596468b1c6eccb838cb3ead7d1dab26eabae4b9c71` | `cf61a3ca9bb0` |
 
 ## `claude/lane-support-records`, `slice-patches/switch-on-set/after-the-keypad-set/`
 
 | Patch | sha256 | Tree after it |
 |---|---|---|
-| `0012-The-web-links-check-opens-the-browser-that-stays-on-.patch` | `d3759dae1f78809b6ffb286debb17c3ca4638f4827c3610afac5240e7c6bbe17` | `0af5877bff48` |
+| `0012-The-web-links-check-opens-the-browser-that-stays-on-.patch` | `d3759dae1f78809b6ffb286debb17c3ca4638f4827c3610afac5240e7c6bbe17` | `c52517081e5d` |
 
 ## `claude/lane-ci-repair`, `slice-patches/export-complete-beside-a-wrong-guess/`
 
 | Patch | sha256 | Tree after it |
 |---|---|---|
-| `export-complete-beside-a-wrong-guess-4.patch` | `3563b7eaab0c5015fd76864999abdcd87078fd337e852c0b81108977e05783f8` | `67103424fd19` |
+| `export-complete-beside-a-wrong-guess-4.patch` | `3563b7eaab0c5015fd76864999abdcd87078fd337e852c0b81108977e05783f8` | `ff3247690ee7` |
 
 ## Checks on the second pass
 
 - First load against main, sign-in / student Home / teacher Home: **+340 / +1,840 / -27,753** bytes, compressed.
-- Every platform, tool, rules, emulator and browser check that CI has: **running now.** The four browser jobs that were red on the first pass run first.
+- Every platform, tool, rules, emulator and browser check that CI has: **running now.** The four browser jobs that were red on the first pass run first. The browser jobs run on `67103424fd19`, which has the cut of 0011b before the last; it differs in two browser checks only (`stepAlgebraReplayMoving.mjs`, `planeReplayMoving.mjs`), so `student-replays` runs again on the end tree. The platform suite, tools and rules run on the end tree.
 
 ## What the first pass found
 
