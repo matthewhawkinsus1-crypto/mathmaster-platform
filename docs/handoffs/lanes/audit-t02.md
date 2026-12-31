@@ -2,7 +2,7 @@
 
 Branch `claude/lane-audit-t02`. No product code here. A security finding is never described on this page: it says "detail with the owner".
 
-## State: 01, 02 and 05 are TAKE; 03 is being finished (31 December 2026)
+## State: 01, 02 and 05 are TAKE; 03 is being finished; 06 needs one change (31 December 2026)
 
 The lane is on `claude/lane-coordinator-reports-design`.
 
@@ -12,6 +12,7 @@ The lane is on `claude/lane-coordinator-reports-design`.
 | 02, a sign-in held to a short list, `44cd0db079d8` | to `65252f45a2c6` | **TAKE**, nothing owed |
 | 05, giving the role, `9e83616fd1ff` (replaces `79bdcc80551d`, withdrawn) | on 02, `65252f45a2c6` to `1166082309ce` | **TAKE**, nothing owed. Every change this audit wanted is in |
 | 03, the hook, `d51ac31927b0` (replaces `46f839286ec2`) | on 02, to `46323561170a`; 05 on it, `9113d4a022cd` | Read whole; the ledger is mended. Whole suite running. Still waits for the integrator's word on `districtRequest.js` |
+| 06, the administrator's box, `c6109b2e2740` | on 05, `1166082309ce` to `c9f30b0bf6ef`; with 03, `052f7cb881a3` | **One change wanted** (below). No verdict on this cut |
 
 **Run by this audit on the first base (`ad2e1ba374aa`):**
 
@@ -36,9 +37,18 @@ The lane is on `claude/lane-coordinator-reports-design`.
 - 05 broken by hand: 26 of 26 red.
 - 05 adds one server function, `setCoordinator`. With the switch off it refuses everyone, and no page calls it.
 
+**06, as first cut:**
+
+- **The change wanted:** the list of coordinators must open when one coordinator's staff record names a district that is no longer open, or names none once two districts are known. As cut, one such record stops the whole list, and the box then offers nothing. The staff list beside it opens in both cases.
+- **Words, for the owner:** "They cannot change classes, grades or accounts" is not true of a coordinator who also teaches.
+- Walked on the sealed rig ("proved"), both switches on in a scratch copy, 1366 by 768 and 390 by 844: given to someone new; refused for a teacher with a class, what was typed kept; given to a teacher with no class, with the later start shown; given to one who also teaches; all three taken away. No page error, nothing off the side, and a teacher sees none of it.
+- Every other kind of sign-in is refused the list, and so is one with the administrator's labels on another address.
+- Broken by hand: the screen, 20 of 20 red.
+- Switched off: the built site is the base's byte for byte (746 files), first load change 0 / 0 / 0; ledger 0 in one step; lint 0.
+
 **Before the role's switch goes on (nothing owed by 01, 02 or 05):** the database's rules must read `rulesUntil`, and 03, the sign-in and the refusal to "restore" a coordinator as a teacher must be in. The words a coordinator or an administrator would read are the owner's.
 
-**Not run:** the rules suite, the other emulator suites, any browser job, the seed and release `--check` scripts of `full-platform-suite.yml`. No file under `src/` and no rule changes, so there is nothing a person would see to drive on the sealed rig.
+**Not run:** the rules suite, the other emulator suites, any browser job, the seed and release `--check` scripts of `full-platform-suite.yml`. No rule changes. Only 06 changes files under `src/`, and it was walked on the sealed rig.
 
 ## What each piece will be tried against
 
