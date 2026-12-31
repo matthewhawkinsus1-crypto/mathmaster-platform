@@ -4,7 +4,7 @@
  * Beside the work and never over it (the lead's ruling of 2026-12-22): on a
  * laptop it takes the left column, the task goes above the work while it is
  * open, and the tools stay where they are (studentQuestion.css). Both
- * calculators ask here, on globalThis (studentQuestionSlot.js), so neither
+ * calculators ask here, on globalThis (StudentQuestionFrame.jsx), so neither
  * imports a file of the frame. A student who has moved it finds it there on
  * the next question, until the page is loaded again. Everywhere but in the
  * frame's columns every answer is "none", and the calculator is today's.

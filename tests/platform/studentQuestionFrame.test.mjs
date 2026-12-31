@@ -79,7 +79,7 @@ test('no file of today\'s imports the frame but the workspace: a second importer
 });
 
 test('the slot and its store leave nothing behind with the switch off', () => {
-  const imports = { 'studentQuestionSlot.js': ['./questionCalculatorPlace.js', './questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'], 'questionCalculatorPlace.js': [] };
+  const imports = { 'studentQuestionSlot.js': ['./questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'], 'questionCalculatorPlace.js': [] };
   for (const [file, expected] of Object.entries(imports)) {
     const source = raw(NEXT + file);
     const ast = astOf(NEXT + file);

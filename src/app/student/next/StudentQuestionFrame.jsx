@@ -24,7 +24,7 @@ import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/studen
 import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { StudentLogOut } from './StudentFrameParts.jsx';
 import { useStudentFrameAccount } from './studentFrameAccount.js';
-import { setCalculatorRoom } from './questionCalculatorPlace.js';
+import { calculatorPlace, setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
 import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, SHORT_QUERY, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
 import '../../../components/student/next/studentQuestion.css';
@@ -197,6 +197,7 @@ const opensInView = () => {
 };
 
 export default function StudentQuestionFrame({ host, touched }) {
+  globalThis.mathmasterCalculatorPlace = calculatorPlace;
   const columns = useMedia(COLUMNS_QUERY);
   const phone = useMedia(PHONE_QUERY);
   const short = useMedia(SHORT_QUERY);

@@ -1,6 +1,8 @@
 [
+{"key":"0d06976ea28473a7","at":"+27","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."},
 {"key":"1851e68b257cec05","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"33ce72907d81586d","at":"+326","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"94afdd0058af36aa","at":"+308,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-{"key":"982dbbd7c2c4d9a1","at":"+1,331 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+{"key":"982dbbd7c2c4d9a1","at":"+1,331 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+{"key":"b0dadb50c7edbe3f","at":"+200","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."}
 ]
