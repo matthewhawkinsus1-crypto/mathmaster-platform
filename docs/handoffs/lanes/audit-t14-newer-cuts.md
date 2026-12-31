@@ -9,7 +9,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 | 02, on 01c | `257b9ad3ea29` | `616e2661134e` | **TAKE, after the owner's yes** |
 | 03 | `3dc48b8b9093` | `6a026d90d06a` | **TAKE, after the owner's yes** |
 
-**Not to be placed before all three:** track 6's auditor has swept this cut too, the owner has said yes, and the lane's whole suite and `tests/tools` are in. All that I asked for on the cut below is in it.
+**The second reader has said yes:** track 6's auditor ran both of their sweeps on this tree, 40 other students in all 55 lesson files, and read every match. Their count of examples not shown: 475 of 34,620 (1.4 in 100), 154 of 520 and 189 of 640 in the two lessons. **Not to be placed before both:** the owner has said yes, and the lane's whole suite and `tests/tools` are in. All that I asked for on the cut below is in it.
 
 | What ran, on this tree itself | Result |
 | --- | --- |
