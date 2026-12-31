@@ -25,7 +25,7 @@ It comes after R7, after the small set for a second district, and after the seco
 | **The two settings releases** | the first between R4 and the rules' switch (`SETTINGS-ONE-RELEASE-PROMPT.md`), the second after the small set (`SETTINGS-TWO-RELEASE-PROMPT.md`): `<SETTINGS2_COMMIT>`, live. **They come before the demo's record:** the copy tool refuses as soon as a second district has a record, even an ended one, and a record is never deleted. **From the demo's record on, even once it is ended, no release from before `<SETTINGS2_COMMIT>` goes back on:** the server would write the demo's settings over the real district's, and show it the real ones |
 | The demo's changes on `main` | the export that knows a demo district, `--add`, and the demo's own settings: **CHECK** that all three are in `<LIVE_COMMIT>` (they are in `6c9d74da79dd`, the last-three-switches lane's end commit) |
 | **The small set "before a second district"** | `<BEFORE_SECOND_COMMIT>`, live. The last-three-switches lane, seven patches on `e9cc70b5e780` up to `2e15628c9e26`, no switch, audit four: take. Its own release, after R7 and **before part one**, on its own page (`BEFORE-SECOND-DISTRICT-RELEASE-PROMPT.md`): with the demo's record there are two districts |
-| **The mend of the export** | `<EXPORT_MEND_COMMIT>`. **CHECK: found on no branch I looked at** (`6c9d74da79dd`, `4bcc1c7fb`). When somebody types a student ID that nobody has, the server counts the wrong guess in `authThrottle` without a district, on purpose. The export then calls itself `NOT COMPLETE` for the demo, and both deletions refuse. Found on 27 December with one such record; without it everything passes. **Parts one and two do not need the mend; no group is let in before it is live** (part four could not empty the demo) |
+| **The mend of the export** | `<EXPORT_MEND_COMMIT>`. **Not on `main` yet (31 December).** It is the fourth cut in `slice-patches/export-complete-beside-a-wrong-guess/` on `claude/lane-ci-repair` (`11faabae9`): scripts and tests only. Step 10's first look is written for it. When somebody types a student ID that nobody has, the server counts the wrong guess in `authThrottle` without a district, on purpose. The export then calls itself `NOT COMPLETE` for the demo, and both deletions refuse. Found on 27 December with one such record; without it everything passes. **Parts one and two do not need the mend; no group is let in before it is live** (part four could not empty the demo) |
 | The master account (your decision Q1, company-owned with a hardware key, before any second district) | **settled:** your yes of 28 December (Q646): it does not hold up the made-up demo school. **Any real second district still waits for it** |
 | The yes numbers | record `<NUMBER_1>`, people `<NUMBER_2>`; each emptying gets its own yes on its day |
 
@@ -256,7 +256,22 @@ The second must show exactly one name. STOP on none or two.
 
 ## 10. End it, copy it, and look (this marks the demo ended)
 
-I told the group that its time is over. Wait until I type exactly:
+I told the group that its time is over.
+
+**First a copy, while the demo is still active** (reads only). Once it is ended, its people may no longer be able to sign in, and then a sign-in counter cannot be cleared:
+
+```
+. ~/mathmaster-demo-district/names.sh && RUN="$(cat "$NOTES/run.txt")" && node scripts/export-district-data.mjs --district "$DEMO" --execute --project "$LIVE" --out "$RUN/look-before-end" --operator "MY FULL NAME" ; echo "exit $?"
+. ~/mathmaster-demo-district/names.sh && RUN="$(cat "$NOTES/run.txt")" && node scripts/verify-district-export.mjs "$RUN/look-before-end" ; echo "exit $?"
+```
+
+Expect `Complete`, then `Verified`, exit 0 twice.
+
+- `Not this district's, and not against completeness: authThrottle: …` → right, nothing to do. Those are wrong guesses at IDs nobody has. They stay where they are.
+- `THIS EXPORT IS NOT COMPLETE` with `authThrottle: … named for one of this district's own people` → do not end the demo yet. It gives a number and no names. A made-up student's counter goes when that student next signs in, or when a demo teacher resets that student's PIN (the student then chooses a new one). A Google account's counter goes when that account is linked to its student ID; a PIN reset does nothing for it. Then both commands once more, with `look-before-end-2` in the place of `look-before-end`: the folder must be new.
+- `NOT COMPLETE` with anything else → STOP and tell the integrator.
+
+**Go on only when it says `Complete`.** This copy is only a look: the deletion uses the one made after the end. Wait until I type exactly:
 
 `yes, end the demo for this group and prepare its deletion`
 
@@ -274,7 +289,7 @@ END_PLAN is the code after `PLAN FINGERPRINT`. The plan changes only `status` an
 . ~/mathmaster-demo-district/names.sh && RUN="$(cat "$NOTES/run.txt")" && node scripts/purge-district-accounts.mjs --district "$DEMO" --export "$RUN/export" --execute --project "$LIVE" --bucket "$(cat "$NOTES/bucket.txt")" --i-understand-this-deletes --delete-sign-in-accounts-and-files --operator "MY FULL NAME" --out "$RUN/accounts" | tee "$RUN/accounts-plan.txt"
 ```
 
-Expect: the export `Complete`, then `Verified`, exit 0 twice; the third says what would be deleted and gives no reason to refuse; the fourth, although it says `--execute`, **writes a list and stops**: how many sign-in accounts and files, and a code. **STOP if:** a plan names another district; more than 60 students or 6 teachers (and those added with `--add`) would lose their sign-in; `unlabelled` is not 0; anything says `REFUSED`, `WOULD REFUSE` or `NOT COMPLETE`. With `NOT COMPLETE: authThrottle` the mend is missing: the integrator. `NOT COMPLETE` with another collection: records there have no district, most likely the real district's. STOP; the integrator says whose they are, and they are labelled on a yes of their own, as on R4's page. Then a new export into another folder. The demo stays ended meanwhile, and nobody can use it.
+Expect: the export `Complete`, then `Verified`, exit 0 twice; the third says what would be deleted and gives no reason to refuse; the fourth, although it says `--execute`, **writes a list and stops**: how many sign-in accounts and files, and a code. **STOP if:** a plan names another district; more than 60 students or 6 teachers (and those added with `--add`) would lose their sign-in; `unlabelled` is not 0; anything says `REFUSED`, `WOULD REFUSE` or `NOT COMPLETE`. With `NOT COMPLETE` and `authThrottle`: a counter came in after the first look, or the mend is missing. The integrator says which; delete nothing. `NOT COMPLETE` with another collection: records there have no district, most likely the real district's. STOP; the integrator says whose they are, and they are labelled on a yes of their own, as on R4's page. Then a new export into another folder. The demo stays ended meanwhile, and nobody can use it.
 
 STOP here. Show me the numbers. Wait until I type exactly:
 
