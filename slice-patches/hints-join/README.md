@@ -60,7 +60,7 @@ The exams lane asks for four lesson files to be built again once the Algebra hin
 - **Browser, both switches on:** `browser-accessibility-keyboard-and-names`, `browser-focus-not-obscured`, `student-runtime`, `student-runtime-3`, `student-runtime-4`, `pass3-student-screens-2`, `polish-screens`, `polish-screens-2`, `app-urls`, `student`, `student-teaching`, `pass3-student-journeys-2`: 12 of 12 pass.
 - **Emulator suites, none fail:** path-release 4, my-path-journey 54 (and 54 with both switches on), path-choice-report 5, callable-boundaries 168, callable-isolation 5, live-challenge-launch 11, challenge-finish 870, line-graph-launch 4, test-cycle-certification 41, secure-exam-auto-finalize 11, secure-exam-navigation 26, demo-people-writer 27, canonical-persistence 35, grade-authority 14, Firestore rules 590.
 
-**On the two mains before it** the same checks were green too. 16 and 17 were walked by hand on `ee900e707cdf`, both on: the hint on three tools at two widths, the result on four questions at three widths.
+**On `06614a7ee2e2`** the same checks were green, except that 33 of the switches-off browser jobs ran on the `main` before that. 16 and 17 were walked by hand on `ee900e707cdf`, both on: the hint on three tools at two widths, the result on four questions at three widths.
 
 No browser job reached an address outside the machine.
 
