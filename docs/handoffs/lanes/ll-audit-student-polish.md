@@ -4,13 +4,13 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
-### 31 December 2026, 02:16 UTC: the same test, two cures: either is a TAKE, one only; lane B's 14 is the stronger
+### 31 December 2026, 02:16 UTC: the same test, two cures: TAKE lane B's 14; lane A's file is withdrawn
 
-**AS IT STANDS, 02:17 UTC: lane A's `3f27672cdb00`, in C8's push, by the lanes lead's word.** Lane B took its 14 off its branch before this comparison reached anyone. **My TAKE on `3f27672cdb00` stands:** what it misses, `teacherPhoneLiveRoom.test.mjs` catches. The recommendation below is for the lead to use or not; place 14 only if the lead says so.
+**THE LEAD'S LAST WORD, 02:17 UTC: lane B's 14, `bf6082d257c7`, is the cure, after its 13. Lane A's `3f27672cdb00` is withdrawn; do not place it.** The TAKE holds for that sum only: lane B had taken the file off its branch and is putting the same one back.
 
 They edit the same lines and do not go together (tried).
 
-**Recommended:** `claude/lane-t08b-teacher-phone-assigning` at `ca911434e`, `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`, after lane B's 13. Tests only.
+**TAKE:** `claude/lane-t08b-teacher-phone-assigning` at `ca911434e`, `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`, after lane B's 13. Tests only.
 
 | | Lane B's 14 `bf6082d257c7` | Lane A's `3f27672cdb00` |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ They edit the same lines and do not go together (tried).
 - The lane's page names its base `eb49e40c08`; no such commit is here. It is `eb49e40c0b33`, whose tree is the one it gives.
 - **Not run:** the whole suites (the lane's is running on `0ff98d6cd5ae`), any browser (no page changes).
 
-### 31 December 2026, 02:13 UTC: track 8, the phone sheets' test knows the Live room (tests only): TAKE, in the same push as C8
+### 31 December 2026, 02:13 UTC: track 8, the phone sheets' test knows the Live room (tests only): WITHDRAWN by the lead's word, see the entry above
 
 `claude/lane-t08-teacher-phone` at `fd6d4e6c58`, `slice-patches/t08-teacher-phone/workflow-for-the-live-room/TEST-ONLY-OVERLAY-SHEETS-KNOW-THE-LIVE-ROOM.patch`, sha256 `3f27672cdb00`. An independent read: another auditor and lane A wrote it.
 
