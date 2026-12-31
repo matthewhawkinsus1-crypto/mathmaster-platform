@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 31 December 2026, 06:35 UTC: track 11: TAKE (the browser jobs are settled); and the graph game's script repair: TAKE
+
+### The three together: TAKE
+
+**Covers:** `slice-patches/track-11-first-load/`, `claude/track-lightweight` at `0bb42a25e`, on the launch list's end `d2941fbe7e47`: T11-5 `6b370af32a1f`, T11-1 `5ce327a4f0e9`, OFFLINE `958cd8c47ee6`, the same files I read at `8f8ad91ab`. Tree `475219002c55`, rebuilt by me and the lane's. The owner's yes to each (Q875, Q876, Q874) is on the lanes lead's board.
+
+My condition was the lane's 76 browser jobs. By the lane's count 70 are green and 6 red. **None of the six comes from these patches:**
+
+| Red job | What I ran myself | Whose |
+|---|---|---|
+| `pass3-graph-feature-rush` | red on the base alone, for a chosen seed; green on the three with the script's repair | the script's |
+| `pass3-student-journeys-2` | red on the base alone; green on the three with the keypad patch `af28d6324600` | the list's |
+| the four `forced-colours` jobs, `forcedColorsSelfTest.mjs` only | base and the three give the same output, line for line: `math-fixed-colour light found nothing`, nothing else red | this container's newer browser; `docs/ci.md` says beforehand that a newer browser gives exactly this |
+
+- The lane reports both of the first two jobs green as whole jobs with those repairs added.
+- The lane's jobs ran on `915e9238c724`. That tree and the final one differ in one line of one browser check, `answerKeptBeforeTyping.mjs`, which I compared.
+- **For whoever runs CI on this:** without the keypad patch the second job is red every time, and without the script's repair the first is red about one run in nine. Neither would be track 11's.
+- WORKFLOW is not in this TAKE: it waits for the owner's answer, as before.
+
+**Not run by me:** the 70 green jobs, which are the lane's account, and `forcedColorsCertification.mjs`, which the lane reports green in all four. **Still the lane's:** its own whole suites, its byte figures on this base and the owner's three measurements. My own suite and byte figures are in the 00:00 UTC section below.
+
+### The graph game's script waits for its next graph: TAKE
+
+**Covers:** `RUSH-SCRIPT-NOT-APPLIED-waits-for-the-next-graph.patch`, same branch and commit, sha256 `cf8e69994ee8`, on `d2941fbe7e47`; tree `17554983faff`, rebuilt by me and the lane's.
+
+Two lines in `tests/browser/graphFeatureRushGame.mjs`: the check I tried in the 02:00 UTC section, and a comment. It adds a check and loosens none. With a seed chosen for the case, the scene is red without it (base and the three) and green with it (the three, this patch as written). Ledger 0, lint 0. No app file changes, so no switch, no bytes and nothing on screen. **Not run by me:** the script's other six scenes with it; the lane reports 7 of 7.
+
 ## 31 December 2026, 05:30 UTC: track 11, the red `pass3-student-journeys-2` job is not the track's either
 
 **Covers:** the second red the lane reported on its three patches (its run was on `915e9238c724`; I drove `475219002c55`, the three on the list's end), against their base `d2941fbe7e47`. Lane branch `claude/track-lightweight` at `8f8ad91ab`. No new patch is judged here.
