@@ -6,9 +6,9 @@
 
 | Patch | From | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-Minutes-on-My-Math-Path-are-recorded-for-the-pilots.patch` | `pilot-1-path-minutes` | `695d6f784e3f8055a6cdb304793763e0df475393` | `c8b4210cbdf3f4f97a8331c7f3cfc5c2e0b7f9e6549e867ffef3cce10aced9d5` |
-| `0002-Which-days-a-student-opened-MathMaster-behind-its-ow.patch` | `pilot-4-days-opened` | `2dd4eea8aafc8e6efd94eb7299993efdaf783b0d` | `1e04ee65726c035921a50a73fce11f3ee4cdf2554a7164f71cac4a142c84f285` |
-| `0003-A-terminal-tool-for-the-switches-that-keep-every-ans.patch` | `pilot-6-answer-switch-tool` | `52f3cc6aabfe8865831d1446fe6d6f0c31b43579` | `7991b8b898bcfe8406406b8baa07843f337241f46cba07aaee8d4863d2b79272` |
+| `0001-Minutes-on-My-Math-Path-are-recorded-for-the-pilots.patch` | `pilot-1-path-minutes` | `695d6f784e3f8055a6cdb304793763e0df475393` | `e8ddea74a24132a6567b15a742c4cbfd6917a2aaf5e19309243d9aa11d014aac` |
+| `0002-Which-days-a-student-opened-MathMaster-behind-its-ow.patch` | `pilot-4-days-opened` | `2dd4eea8aafc8e6efd94eb7299993efdaf783b0d` | `72160905d54f3cd8787a00ba2aaa7cfb6840f9b353a4a721d8d6575a99e23cff` |
+| `0003-A-terminal-tool-for-the-switches-that-keep-every-ans.patch` | `pilot-6-answer-switch-tool` | `52f3cc6aabfe8865831d1446fe6d6f0c31b43579` | `172605f2d0d91319a9980ae36111ed02399b39ed42021d25e717a641ba12ad28` |
 
 - **It goes out as** functions and website, in either order. No rule, index, new function or schedule.
 - **What changes for a student or teacher on the day:** nothing to see. Minutes on My Math Path are recorded from the release on.
@@ -19,23 +19,28 @@
 
 | Patch | From | Tree after it | sha256 |
 |---|---|---|---|
-| `0004-The-pilot-results-report-a-pilot-s-record-its-weeks-.patch` | `pilot-2-report-functions` | `bfb02d79fe5f8d2aae0324a85e3217f13bc91a0e` | `8cf1c83b29337728a66c649d8e3130c9cffe0993dde388749dbcd028305c732b` |
-| `0005-The-pilots-start-check-and-end-check.patch` | `pilot-3-start-end-checks` | `6a2ab159076edd6e2fd3b364bc7b8288876dff18` | `ba4e7a077bba25878fece282f0483da06b0a7f0660e2b3ee6449e19f5e03222a` |
-| `0006-The-pilot-report-s-growth-between-the-start-check-an.patch` | `pilot-5-growth` | `e3288170495e135b35703c0ea685e2071437353b` | `bcd5d694a469e48bdc19e2023e25bb7a877e0b1bbe1d5281fe220ebb92868bac` |
-| `0007-The-Monday-command-store-a-pilot-s-ended-weeks-from-.patch` | `pilot-7-monday-command` | `383bc7e9ed550963e8e9c6d7ac8de69ca09195e3` | `e9e3fb0c039cda73572e0be207c9516f6db32e3ada0279e2ac1c85509c32bb05` |
-| `0008-Start-a-pilot-from-the-terminal.patch` | `pilot-8-start-a-pilot` | `4e88c3d00ab8aef69819bda32066591a1345ca79` | `a871ed2d1acb0d6c381a139081382bd2779726bdabad1da4cd9202eefc0de0d0` |
+| `0004-The-pilot-results-report-a-pilot-s-record-its-weeks-.patch` | `pilot-2-report-functions` | `bfb02d79fe5f8d2aae0324a85e3217f13bc91a0e` | `20411a43ddcc4576312baef3e48180dbcd3ec1e4bce7a8915a8a14fb5d6b72a8` |
+| `0005-The-pilots-start-check-and-end-check.patch` | `pilot-3-start-end-checks` | `6a2ab159076edd6e2fd3b364bc7b8288876dff18` | `f5c208a823ce8c309d3957dc3a9e31f931f9488384a2e8e35e5e3ee8e438a498` |
+| `0006-The-pilot-report-s-growth-between-the-start-check-an.patch` | `pilot-5-growth` | `16a32328b11db22b039fdf7df2b80a18a80ac39a` | `51d8f8615e7b5526b9b4dd082642cd8b5f41698f918ebc35474d76e9096c2c1f` |
+| `0007-The-Monday-command-store-a-pilot-s-ended-weeks-from-.patch` | `pilot-7-monday-command` | `215bc35f61a85196f34a31f9f960e9c9766a8022` | `6dd0d467ff04dbf8eb477368ee5b0154f194e5b314e7be62319b00bf60c40a70` |
+| `0008-Start-a-pilot-from-the-terminal.patch` | `pilot-8-start-a-pilot` | `c12a184ed502316a4ba958ed058c97e620af2bb5` | `4cba1a949b02a1c60a81f23988b23e961b9cf833af83dab04eb5ee0ee11f22c2` |
 
 - **It goes out as** functions and website together. Three new functions: `createPilot`, `storePilotWeeks`, `getPilotReport`. No rule, index or schedule.
 - **What changes on the day:** nothing. Everything is behind `pilotReport`, off for every district.
-- **Not in any patch:** turning `pilotReport` on for the pilot district. That is one line in the code, with its own yes and a release of its own.
+- **Not in these eight:** turning `pilotReport` on. That is `slice-patches/pilot-9-turn-on`, with its own yes and a release of its own, after this one.
 - The last two patches are commands. They refuse while `pilotReport` is off.
 
 ## What was compared
 
-- The finished tree is the one audit seven read on main `4c57c407a3e5`, plus only what pull request 1039 added to main. The order changed; the result did not.
+- Audit seven has taken the finished tree on main `4c57c407a3e5`. Since then two things changed: main, by pull request 1039, and one lookup in the growth patch (its own page says which), which goes back to the audit.
 - Each release was merged onto main as a trial, in a local copy: no conflict, the same trees as above, the switch ledger clean on each merge, the data map up to date.
 - **If main moves:** cut the stack again, and take what `node scripts/generate-district-data-map.mjs` writes.
 
 ## Checks on the whole stack
 
-Running; added here when done.
+- First load, compressed, sign-in / student Home / teacher Home: release 1 adds 0 / 12 / 12 bytes, release 2 adds 1 / 1,159 / 1,220 more. The owner allowed each (Q833, Q887).
+- On the stack audit seven read: 1,223 near tests; the pilot report 53 of 53; export and purge 6 of 6; student deletion 83 of 83; account isolation 5 of 5; the live switches 22 of 22; Test Cycle, day record and answer history 162 of 162; database rules 592 of 592.
+- On this tree: every Test Cycle emulator test 309 of 309 and the pilot report 53 of 53, with the report stood in as on and as off. Release 1 alone: 2,659 near tests, none failed.
+- The full suite on this tree: running; added here when done.
+
+The owner's two release pages, not filled in yet: `slice-patches/PILOT-RELEASE-1-PROMPT.md` and `slice-patches/PILOT-RELEASE-2-PROMPT.md`.

@@ -1,0 +1,336 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 23:51:09 +0000
+Subject: [PATCH] The pilot report is on for today's district
+
+The owner's yes is asked and not yet given. The tests that held the switch
+off now turn it off themselves.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ ...2-11-what-changes-with-every-switch-off.md |  2 +-
+ .../shared/districtProfileData.mjs.json       |  3 +++
+ .../shared/districtServerFeatures.mjs.json    |  2 +-
+ .../switch-ledger/notes/pilot-report-on.md    | 13 ++++++++++++
+ functions/shared/districtProfileData.mjs      |  2 ++
+ functions/shared/districtServerFeatures.mjs   |  2 +-
+ .../pilotReport/pilotReportFunctions.test.mjs | 17 ++++++++-------
+ .../pilotReport/pilotReportOff.mjs            |  5 +++++
+ .../integration/pilotReport/pilotReportOn.mjs |  2 +-
+ .../pilotReport/pilotSnapshotStore.test.mjs   | 18 +++++++++-------
+ .../pilotReport/startPilotCommand.test.mjs    |  3 ++-
+ .../storePilotWeeksCommand.test.mjs           |  3 ++-
+ tests/integration/testCycleChecks.test.mjs    | 21 +++++++++++--------
+ tests/platform/districtFeatureGate.test.mjs   |  7 ++++---
+ tests/platform/districtRecord.test.mjs        |  9 +++++---
+ 15 files changed, 74 insertions(+), 35 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/pilot-report-on.md
+ create mode 100644 tests/integration/pilotReport/pilotReportOff.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 51b43d2372..716350156b 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -197,7 +197,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+ | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
+ | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
+-| `SERVER_ONLY_FEATURES.pilotReport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | The pilot results report: off, `createPilot`, `storePilotWeeks` and `getPilotReport` refuse before they read anything, and no screen asks for them. No assessment can be made a start check or an end check, and the teacher's Test screen does not offer it; one made while the switch was on stays a check (in no gradebook), and no new student can be given it (`tests/integration/testCycleChecks.test.mjs`). `districtFeatureGate.test.mjs` (tx-desoto is off), `tests/integration/pilotReport/pilotReportFunctions.test.mjs` |
++| `SERVER_ONLY_FEATURES.pilotReport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | on | on for today's district (its profile, `districtProfileData.mjs`); off for every other | The pilot results report: off, `createPilot`, `storePilotWeeks` and `getPilotReport` refuse before they read anything, and no screen asks for them. No assessment can be made a start check or an end check, and the teacher's Test screen does not offer it; one made while the switch was on stays a check (in no gradebook), and no new student can be given it (`tests/integration/testCycleChecks.test.mjs`). `districtFeatureGate.test.mjs` (tx-desoto is on; refuses for a district that is off), `tests/integration/pilotReport/pilotReportFunctions.test.mjs` |
+ | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
+ | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+ | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+new file mode 100644
+index 0000000000..3cdc5bce1b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"350f58ea2158d276","at":"+160,2","box":"a","what":"The pilot report is on for today's district (the owner's yes is asked and not yet given) (notes/pilot-report-on.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json
+index 950ebb1903..2475d03c7d 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"04f5125c572abd1f","at":"+19,5","box":"b","what":"the switch itself, off for every district; notes/pilot-report-slice-q.md"}
++{"key":"38783d020104db50","at":"+19,5","box":"c","what":"the words above the switch; the switch itself is turned on in districtProfileData.mjs; notes/pilot-report-on.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/pilot-report-on.md b/docs/plans/switch-ledger/notes/pilot-report-on.md
+new file mode 100644
+index 0000000000..bd4e5d6325
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pilot-report-on.md
+@@ -0,0 +1,13 @@
++# The pilot report is turned on for today's district
++
++Box **a**, a visible change. **The owner's yes is asked and not yet given.** It is released on its own, after the pilot report is live.
++
++**The change:** `pilotReport: true` in today's district's profile (`functions/shared/districtProfileData.mjs`).
++
++**What a teacher sees, every teacher of the district and not the pilot's alone:** the controls of a Test Cycle have a new box, "Pilot check". There a teacher may use the assessment as "A Test (counts in the gradebook)", which is how it starts, "A start check (not a grade)" or "An end check (not a grade)". It can be chosen only before the assessment is opened for students. A Test Cycle left as a Test works as before.
++
++**What a student sees:** nothing, until a teacher gives them a check. It is called "Start check" or "End check" and promises no score.
++
++**What it allows the main administrator:** starting a pilot and storing its weeks, from the terminal. Nothing is stored by itself.
++
++**Back out:** take the line out and release again. What a pilot stored stays. An assessment made a check stays one, in no gradebook, and no new student can be given it.
+diff --git a/functions/shared/districtProfileData.mjs b/functions/shared/districtProfileData.mjs
+index 7a99435999..474756d89a 100644
+--- a/functions/shared/districtProfileData.mjs
++++ b/functions/shared/districtProfileData.mjs
+@@ -157,6 +157,8 @@ export const DISTRICT_PROFILE_DATA = Object.freeze({
+       disciplineTracker: true,
+       lmsSync: true,
+       aiAssist: true,
++      // The pilot results report. Only the server reads this switch (districtServerFeatures.mjs).
++      pilotReport: true,
+     },
+   },
+ });
+diff --git a/functions/shared/districtServerFeatures.mjs b/functions/shared/districtServerFeatures.mjs
+index 889a5fde5f..21cab27546 100644
+--- a/functions/shared/districtServerFeatures.mjs
++++ b/functions/shared/districtServerFeatures.mjs
+@@ -19,7 +19,7 @@ export const SERVER_ONLY_FEATURES = Object.freeze({
+   // The pilot results report: a pilot's record, its stored weeks and the report
+   // (functions/pilotReportFunctions.js;
+   // docs/plans/2026-12-11-pilot-results-report-design.md). Off for every district
+-  // until the owner turns it on; it has no screen yet.
++  // whose profile does not turn it on; today's district does (districtProfileData.mjs). The report has no screen yet.
+   pilotReport: Object.freeze({ requires: null, label: 'Pilot results report' }),
+ });
+ export const SERVER_ONLY_FEATURE_IDS = Object.freeze(Object.keys(SERVER_ONLY_FEATURES));
+diff --git a/tests/integration/pilotReport/pilotReportFunctions.test.mjs b/tests/integration/pilotReport/pilotReportFunctions.test.mjs
+index d2ab290a25..d27ff74f78 100644
+--- a/tests/integration/pilotReport/pilotReportFunctions.test.mjs
++++ b/tests/integration/pilotReport/pilotReportFunctions.test.mjs
+@@ -1,7 +1,7 @@
+ // THE PILOT REPORT'S CALLABLES AGAINST THE REAL DATABASE SOFTWARE (functions/pilotReportFunctions.js;
+ // docs/plans/2026-12-11-pilot-results-report-design.md, sections 13 and 16).
+ //
+-//   - with the district's pilotReport switch off (as shipped), each one refuses and nothing is written;
++//   - with the district's pilotReport switch off, each one refuses and nothing is written;
+ //   - createPilot and storePilotWeeks are the root administrator's alone; storePilotWeeks writes only under
+ //     districts/{district}/pilots;
+ //   - the district is the token's: a pilot of another district cannot be named;
+@@ -92,16 +92,19 @@ async function seed() {
+   await batch.commit();
+ }
+ 
+-test('switch off (as shipped): each callable refuses as the district\'s switch, and nothing is written', async () => {
++test('switch off: each callable refuses as the district\'s switch, and nothing is written', async () => {
+   await clearDatabase();
+   await seed();
+   const before = await everything();
+-  for (const [name, data] of [['createPilot', { pilotId: PILOT, record: RECORD }], ['storePilotWeeks', { pilotId: PILOT }], ['getPilotReport', { pilotId: PILOT }]]) {
+-    for (const auth of [ROOT, TEACHER_A]) {
+-      // eslint-disable-next-line no-await-in-loop
+-      await assert.rejects(call(name, auth, data), (error) => error.code === 'failed-precondition' && error.details?.districtFeatureOff === 'pilotReport', `${name} as ${auth.token.email}`);
++  const restore = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: false });
++  try {
++    for (const [name, data] of [['createPilot', { pilotId: PILOT, record: RECORD }], ['storePilotWeeks', { pilotId: PILOT }], ['getPilotReport', { pilotId: PILOT }]]) {
++      for (const auth of [ROOT, TEACHER_A]) {
++        // eslint-disable-next-line no-await-in-loop
++        await assert.rejects(call(name, auth, data), (error) => error.code === 'failed-precondition' && error.details?.districtFeatureOff === 'pilotReport', `${name} as ${auth.token.email}`);
++      }
+     }
+-  }
++  } finally { restore(); }
+   assert.deepEqual(await everything(), before);
+ });
+ 
+diff --git a/tests/integration/pilotReport/pilotReportOff.mjs b/tests/integration/pilotReport/pilotReportOff.mjs
+new file mode 100644
+index 0000000000..b6d311a46e
+--- /dev/null
++++ b/tests/integration/pilotReport/pilotReportOff.mjs
+@@ -0,0 +1,5 @@
++// Loaded before a pilot command by its test alone: the pilot report off, as in every district but today's.
++import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
++import { currentDistrictFeatures } from '../../../functions/shared/districtFeatures.mjs';
++
++standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: false });
+diff --git a/tests/integration/pilotReport/pilotReportOn.mjs b/tests/integration/pilotReport/pilotReportOn.mjs
+index 5bc87e562c..2c891c4410 100644
+--- a/tests/integration/pilotReport/pilotReportOn.mjs
++++ b/tests/integration/pilotReport/pilotReportOn.mjs
+@@ -1,4 +1,4 @@
+-// Loaded before the Monday command by its test alone: the pilot report on, which no district has as shipped.
++// Loaded before the Monday command by its test alone: the pilot report on, whatever the district's profile says.
+ import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
+ import { currentDistrictFeatures } from '../../../functions/shared/districtFeatures.mjs';
+ 
+diff --git a/tests/integration/pilotReport/pilotSnapshotStore.test.mjs b/tests/integration/pilotReport/pilotSnapshotStore.test.mjs
+index 519efa74a7..978cdc02da 100644
+--- a/tests/integration/pilotReport/pilotSnapshotStore.test.mjs
++++ b/tests/integration/pilotReport/pilotSnapshotStore.test.mjs
+@@ -2,7 +2,7 @@
+ // (functions/lib/pilotSnapshotStore.js and pilotReportGatherer.js gatherPilotWeek, loaded by nothing; design
+ // sections 11 and 12, decisions D7 and D8).
+ //
+-//   - with the district's pilotReport switch off (as shipped) nothing is written, executed or not;
++//   - with the district's pilotReport switch off nothing is written, executed or not;
+ //   - on: a dry run writes nothing; a week is counted and written once, and in order;
+ //   - a stored week holds counts only: no student's id, list or number (D8); the one place an id lives is the
+ //     pilot's rolling record of who is in each class now;
+@@ -66,14 +66,18 @@ const countAndStore = async (week, execute = true) => {
+   return store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, week, input, execute });
+ };
+ 
+-test('switch off (as shipped): nothing is written, dry run or not', async () => {
++test('switch off: nothing is written, dry run or not', async () => {
+   await clearDatabase();
+   await seed();
+-  for (const execute of [false, true]) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await assert.rejects(countAndStore(WEEKS[0], execute), (error) => error.code === 'failed-precondition');
+-  }
+-  await assert.rejects(store.writePilotRecord({ db, district: DISTRICT, pilotId: 'another', record: { firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x'] }, execute: true }), (error) => error.code === 'failed-precondition');
++  const isOff = (error) => error.code === 'failed-precondition' && /not turned on for this district/.test(error.message);
++  const restore = standInDistrictFeaturesForTest({ pilotReport: false });
++  try {
++    for (const execute of [false, true]) {
++      // eslint-disable-next-line no-await-in-loop
++      await assert.rejects(countAndStore(WEEKS[0], execute), isOff);
++    }
++    await assert.rejects(store.writePilotRecord({ db, district: DISTRICT, pilotId: 'another', record: { firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x'] }, execute: true }), isOff);
++  } finally { restore(); }
+   assert.equal((await db.doc(store.weekPath(DISTRICT, PILOT, WEEKS[0])).get()).exists, false);
+   assert.equal((await db.doc(store.membersPath(DISTRICT, PILOT)).get()).exists, false);
+ });
+diff --git a/tests/integration/pilotReport/startPilotCommand.test.mjs b/tests/integration/pilotReport/startPilotCommand.test.mjs
+index fa89cbb48a..fbadde001f 100644
+--- a/tests/integration/pilotReport/startPilotCommand.test.mjs
++++ b/tests/integration/pilotReport/startPilotCommand.test.mjs
+@@ -30,6 +30,7 @@ const DISTRICT = resolveDistrictProfile().id;
+ const PILOT = 'spring-2027';
+ const PLACE = `districts/${DISTRICT}/pilots`;
+ const ON = pathToFileURL(path.join(root, 'tests/integration/pilotReport/pilotReportOn.mjs')).href;
++const OFF = pathToFileURL(path.join(root, 'tests/integration/pilotReport/pilotReportOff.mjs')).href;
+ const ROOT = { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } };
+ const CLASSES = ['--class', 'rivera-room-1', '--class', 'okafor-room-2'];
+ const DATES = ['--first-week', '2097-02-18', '--last-week', '2097-04-08'];
+@@ -48,7 +49,7 @@ beforeEach(async () => {
+   await batch.commit();
+ });
+ const run = (args, { on = true, pilot = PILOT } = {}) => {
+-  const env = { ...process.env, NODE_OPTIONS: [process.env.NODE_OPTIONS, on ? `--import=${ON}` : ''].filter(Boolean).join(' ') };
++  const env = { ...process.env, NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${on ? ON : OFF}`].filter(Boolean).join(' ') };
+   const done = spawnSync(process.execPath, ['scripts/start-pilot.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', DISTRICT, '--pilot', pilot, ...args], { cwd: root, encoding: 'utf8', env });
+   return { ...done, all: done.stdout + done.stderr };
+ };
+diff --git a/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs b/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs
+index 454a474267..3d668a1416 100644
+--- a/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs
++++ b/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs
+@@ -30,6 +30,7 @@ const DISTRICT = resolveDistrictProfile().id;
+ const PILOT = 'fall-pilot';
+ const WEEKS = pilotWeeks({ firstWeek: '2026-11-02', lastWeek: '2026-11-16' });
+ const ON = pathToFileURL(path.join(root, 'tests/integration/pilotReport/pilotReportOn.mjs')).href;
++const OFF = pathToFileURL(path.join(root, 'tests/integration/pilotReport/pilotReportOff.mjs')).href;
+ const ROOT = { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } };
+ const PLACE = `districts/${DISTRICT}/pilots/${PILOT}`;
+ 
+@@ -62,7 +63,7 @@ const everything = async () => {
+   return Object.fromEntries(Object.entries(found).sort(([left], [right]) => (left < right ? -1 : 1)));
+ };
+ const run = (args = [], { on = true, pilot = PILOT } = {}) => {
+-  const env = { ...process.env, NODE_OPTIONS: [process.env.NODE_OPTIONS, on ? `--import=${ON}` : ''].filter(Boolean).join(' ') };
++  const env = { ...process.env, NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${on ? ON : OFF}`].filter(Boolean).join(' ') };
+   const done = spawnSync(process.execPath, ['scripts/store-pilot-weeks.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', DISTRICT, '--pilot', pilot, ...args], { cwd: root, encoding: 'utf8', env });
+   return { ...done, all: done.stdout + done.stderr };
+ };
+diff --git a/tests/integration/testCycleChecks.test.mjs b/tests/integration/testCycleChecks.test.mjs
+index 8fe54270c7..88c74dd642 100644
+--- a/tests/integration/testCycleChecks.test.mjs
++++ b/tests/integration/testCycleChecks.test.mjs
+@@ -118,15 +118,18 @@ after(async () => {
+ });
+ 
+ test('with the switch off, nothing becomes a check, the teacher is offered none, and a check made earlier is not given', async () => {
+-  const refused = await refusal(setCheck(START, { kind: 'start' }));
+-  assert.equal(refused?.code, 'failed-precondition');
+-  assert.equal((await db.doc(`assignments/${START}`).get()).data().assessmentPolicy.check, undefined);
+-  assert.equal((await listing(START)).check, undefined);
+-  await db.doc(`assignments/${START}`).update({ 'assessmentPolicy.check': { kind: 'start' } });
+-  assert.equal((await refusal(give(START)))?.code, 'failed-precondition');
+-  assert.equal(await readRecord(START, STUDENTS[0]), undefined);
+-  const { FieldValue } = (await import('node:module')).createRequire(path.join(repo, 'functions/package.json'))('firebase-admin/firestore');
+-  await db.doc(`assignments/${START}`).update({ 'assessmentPolicy.check': FieldValue.delete() });
++  const undo = withPilots(false);
++  try {
++    const refused = await refusal(setCheck(START, { kind: 'start' }));
++    assert.equal(refused?.code, 'failed-precondition');
++    assert.equal((await db.doc(`assignments/${START}`).get()).data().assessmentPolicy.check, undefined);
++    assert.equal((await listing(START)).check, undefined);
++    await db.doc(`assignments/${START}`).update({ 'assessmentPolicy.check': { kind: 'start' } });
++    assert.equal((await refusal(give(START)))?.code, 'failed-precondition');
++    assert.equal(await readRecord(START, STUDENTS[0]), undefined);
++    const { FieldValue } = (await import('node:module')).createRequire(path.join(repo, 'functions/package.json'))('firebase-admin/firestore');
++    await db.doc(`assignments/${START}`).update({ 'assessmentPolicy.check': FieldValue.delete() });
++  } finally { undo(); }
+ });
+ 
+ test('a teacher makes the two checks: an end check names a start check of theirs, and only the server links them', async () => {
+diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
+index 53debfdec5..2430270c2c 100644
+--- a/tests/platform/districtFeatureGate.test.mjs
++++ b/tests/platform/districtFeatureGate.test.mjs
+@@ -355,13 +355,14 @@ test('a sign-in that names a district the platform does not have is refused, and
+   assert.throws(() => districtFeatureEnabled('gradbookSync', withClaim(teacherAuth, CURRENT)), /Unknown feature switch/);
+ });
+ 
+-test('a switch only the server reads is off for the current district; its callables refuse until the district\'s profile turns it on, and ask whose district it is first', async () => {
++test('a switch only the server reads is off unless the district\'s profile turns it on (the current district: the pilot report alone); its callables refuse while it is off, and ask whose district it is first', async () => {
+   assert.ok(serverOnlyCallables.length >= 1, 'startLessonImport is behind aiLessonImport');
+   assert.equal(resolveDistrictProfile().features.aiLessonImport, false, 'the current district (tx-desoto) has it off');
+   for (const { feature, name } of serverOnlyCallables) {
+-    assert.equal(districtFeatureEnabled(feature), false, `${feature} is off for the current district`);
++    assert.equal(districtFeatureEnabled(feature), feature === 'pilotReport', `${feature} for the current district`);
++    assert.equal(await withSwitches({}, () => districtFeatureEnabled(feature)), false, `${feature} is off for a district that does not say`);
+     // Off (the district's own switches): refused with the district's words, before the database is touched.
+-    const off = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
++    const off = await withSwitches({ [feature]: false }, () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
+     assert.equal(off.error?.code, 'failed-precondition', `${name}: ${off.error?.message}`);
+     assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+     assert.deepEqual(off.error.details, { districtFeatureOff: feature }, name);
+diff --git a/tests/platform/districtRecord.test.mjs b/tests/platform/districtRecord.test.mjs
+index 6427882d75..a9e77b8234 100644
+--- a/tests/platform/districtRecord.test.mjs
++++ b/tests/platform/districtRecord.test.mjs
+@@ -61,8 +61,9 @@ test('the record is the platform\'s part and the settings are the district\'s; o
+   assert.equal(record.connectors.gradebook.adapter, current.gradebook.adapter);
+   assert.deepEqual(record.connectors.gradebook.capabilities, current.gradebook.capabilities);
+   assert.deepEqual(record.connectors.gradebook.attendanceCodes, current.gradebook.attendanceCodes);
+-  // Every switch is written out, on or off.
+-  assert.deepEqual(Object.keys(record.features), DISTRICT_FEATURE_IDS);
++  // Every switch is written out, on or off; of the switches only the server reads, the one that is on.
++  assert.deepEqual(Object.keys(record.features), [...DISTRICT_FEATURE_IDS, 'pilotReport']);
++  assert.equal(record.features.pilotReport, true);
+   DISTRICT_FEATURE_IDS.forEach((id) => assert.equal(record.features[id], current.features[id]));
+   // Nothing a district admin may edit is in the platform's record, and nothing of the platform's is in the settings.
+   assert.equal('settings' in record, false);
+@@ -330,13 +331,15 @@ test('a record names the day its contract ended: null until there is one, requir
+ // carry it. A profile's features hold it (off by default), and the record must neither refuse it nor drop it.
+ test('a record carries a server-only switch: a profile that turns it on keeps it, one that leaves it off stores nothing new', () => {
+   assert.ok(SERVER_ONLY_FEATURE_IDS.length >= 1);
++  // The current district as it is with none of these switches on.
++  const noneOn = { ...current, features: { ...current.features, ...Object.fromEntries(SERVER_ONLY_FEATURE_IDS.map((id) => [id, false])) } };
+   for (const id of SERVER_ONLY_FEATURE_IDS) {
+     // The spread the messaging-switches rehearsal makes: a profile's whole features object, as a record's.
+     const spread = copy(districtRecordFromProfile(current));
+     spread.record.features = { ...spread.record.features, ...current.features };
+     assert.deepEqual(districtRecordProblems(spread), [], `${id}: a profile's features, spread into a record, are valid`);
+     // Off: the record is exactly what it was before the switch existed, and it reads off.
+-    const off = districtRecordFromProfile(current);
++    const off = districtRecordFromProfile(noneOn);
+     assert.deepEqual(Object.keys(off.record.features), DISTRICT_FEATURE_IDS, `${id}: off stores no new key`);
+     assert.equal(buildDistrictProfile(off.record.id, profileOverridesFromRecord(off)).features[id], false);
+     // On: written, valid, and read back on; not silently dropped.
+-- 
+2.43.0
+

@@ -4,7 +4,7 @@
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-Start-a-pilot-from-the-terminal.patch` | `7ee99bdaccfb3b79928bdf3d3dbaadc7487f455b` | `90bd3c8fd953f79f259a01df7224921276e4ff41` | `6bef048499b5e7f856639333d8fe127e83c0ee9cc188eb351dff388d5354f9e1` |
+| `0001-Start-a-pilot-from-the-terminal.patch` | `a5fca319ec2d2eafbc2d156ae047f59476162e24` | `9eb58c6e5d1b2b34a45143c4d97daa03e497db6b` | `c5f19a6106d8ee33c1faef783711c7ea45ff8002b832688fda899a8ae1c2e62f` |
 
 **What it does:** writes a pilot's record, once: its first and last weeks, the weeks with no school, its classes, and the share of students it aims to have active. No student is in it. The function `createPilot` writes the same record.
 

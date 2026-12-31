@@ -1,6 +1,6 @@
-From 5b98af06e7527a6127db90e4c2f774a3306ebb54 Mon Sep 17 00:00:00 2001
+From 68a75ca4732d69b6e6dde2cececaf72f536a0808 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:52:02 +0000
+Date: Wed, 30 Dec 2026 23:37:42 +0000
 Subject: [PATCH] Start a pilot from the terminal
 
 Says what the pilot's record would hold, in counts, and writes it only when
@@ -24,13 +24,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 tests/integration/pilotReport/startPilotCommand.test.mjs
 
 diff --git a/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json b/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
-index 83d380e74e..cce47e40c0 100644
+index 1dd8174369..26428b81ce 100644
 --- a/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"79813ae167f9c21f","at":"+1,515 (added)","box":"b","what":"what the pilot report reads: loaded only by its functions, which refuse first while pilotReport is off; notes/pilot-growth.md"}
-+{"key":"6bd03587dfb3213c","at":"+1,530 (added)","box":"b","what":"what the pilot report reads: loaded only by its functions, which refuse first while pilotReport is off; notes/pilot-growth.md"}
+-{"key":"93c349c02ecd738f","at":"+1,518 (added)","box":"b","what":"the pilot report's reading of growth: read only while pilotReport is on; notes/pilot-growth.md"}
++{"key":"b936cd79a6a1f984","at":"+1,533 (added)","box":"b","what":"what the pilot report and the start command read: only while pilotReport is on; notes/pilot-growth.md, notes/pilot-start-command.md"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/pilot-start-command.md b/docs/plans/switch-ledger/notes/pilot-start-command.md
 new file mode 100644
@@ -46,10 +46,10 @@ index 0000000000..f746242c96
 +
 +- **b:** the pilot report's reading file gains one read for this command: what is wrong with a class it is about to name, and how many students it has. No function calls it.
 diff --git a/functions/lib/pilotReportGatherer.js b/functions/lib/pilotReportGatherer.js
-index 1a8323ae7f..2549ece68f 100644
+index 2f1d4e6586..55ff4704bd 100644
 --- a/functions/lib/pilotReportGatherer.js
 +++ b/functions/lib/pilotReportGatherer.js
-@@ -512,4 +512,19 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs =
+@@ -515,4 +515,19 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs =
    return { report, reads };
  }
  

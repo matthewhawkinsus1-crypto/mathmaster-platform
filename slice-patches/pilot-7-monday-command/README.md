@@ -4,7 +4,7 @@
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-The-Monday-command-store-a-pilot-s-ended-weeks-from-.patch` | `f3aa234fd4fd5acacb6aa0d057479ba65983ca39` | `7ee99bdaccfb3b79928bdf3d3dbaadc7487f455b` | `6106009959b3b90531689c57e4ad307be032ae57d4ef1fe753b61febe1f09b9b` |
+| `0001-The-Monday-command-store-a-pilot-s-ended-weeks-from-.patch` | `6bbb26eeff1de42e0dd4c5096e8bf37c6067b2e7` | `a5fca319ec2d2eafbc2d156ae047f59476162e24` | `c83072874f860e685f353cb5e7105fad8b218f106cde06c70427c56c468d3a9e` |
 
 **What it does:** counts a pilot's ended weeks and stores them, and its growth once every week is stored. It is run each Monday, in two steps:
 

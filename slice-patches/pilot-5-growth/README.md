@@ -4,7 +4,7 @@
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-The-pilot-report-s-growth-between-the-start-check-an.patch` | `a161a901aaf1cdfd2cbc4f1574b456dcdb0afc80` | `f3aa234fd4fd5acacb6aa0d057479ba65983ca39` | `ec5bfa975ed9c74e2e38ff2e6db670b747caf3ffcfa078b9c91a47fcf8088676` |
+| `0001-The-pilot-report-s-growth-between-the-start-check-an.patch` | `a161a901aaf1cdfd2cbc4f1574b456dcdb0afc80` | `6bbb26eeff1de42e0dd4c5096e8bf37c6067b2e7` | `750a2115bb6ac2c687a653672d42ab578d0e5c42cae9b15aa06e2e7645ff44d3` |
 
 **What it says:** for the students who took both checks, the average at the start, the average at the end, the points between them, how many took both, and the share who gained.
 
@@ -26,6 +26,7 @@
 
 - The report's functions against the database emulator: 42 of 42, ten of them new. No earlier test was changed, and the report reads no more records than before for a pilot with no checks.
 - The calculation: 14 new tests. The pilot tests: 76 of 76.
+- **Mended after the audit's take:** one place looked students up by class in its own way, which the test that limits such places turned red in the full run. It now asks the shared way, class by class. What it reads is the same.
 - Lint: no errors. The data map is up to date. The switch ledger: every hunk has a box.
 - The full platform suite: to be run; added here when done.
 

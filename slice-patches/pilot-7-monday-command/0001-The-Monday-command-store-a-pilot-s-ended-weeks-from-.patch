@@ -1,4 +1,4 @@
-From 721d0a6ca6515aed215d2ed16f27fc907fafe489 Mon Sep 17 00:00:00 2001
+From ba4473de8794588ee7553a0816a81ab06820e003 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 23:13:54 +0000
 Subject: [PATCH] The Monday command: store a pilot's ended weeks from the
