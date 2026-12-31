@@ -4,7 +4,7 @@ Branch `claude/lane-t14-same-numbers`. Base `ad2e1ba374aa` with the integrator's
 
 ## Where it stands (31 December 2026)
 
-Three pieces, two follow-ups to the first and one to the others are cut, and all are READY. 01, 01b and 01c have TAKE. **02, 03 and 04 have TAKE, nothing owed, from their auditor, and a yes from the second one; they are OWNER-GATED (WI6) and NOT APPLIED.** 04 is owed before their switch goes on at all, and so is a small 05, which is being made; 02 to 04 may be placed switched off without it. In `slice-patches/lane-t14-same-numbers/`:
+Three pieces, two follow-ups to the first and one to the others are cut, and all are READY. 01, 01b and 01c have TAKE. **02, 03 and 04 have TAKE, nothing owed, from their auditor, and a yes from the second one; they are OWNER-GATED (WI6) and NOT APPLIED.** 04 is owed before their switch goes on at all, and so is a small 05: cut, with both auditors, **NOT READY**; 02 to 04 may be placed switched off without it. In `slice-patches/lane-t14-same-numbers/`:
 
 | Patch | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- |
@@ -14,6 +14,7 @@ Three pieces, two follow-ups to the first and one to the others are cut, and all
 | `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `257b9ad3ea29db3e3841e18cfffc2d6e1e52b8e11d0f8d18ce6b9ddb7313f233` | `52720b9c1d95` | `616e2661134e` |
 | `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `3dc48b8b9093d85c7a3e0075e4a40dfd6f8c7bb1918d6de874997bf25042cc32` | `616e2661134e` | `6a026d90d06a` |
 | `04-OWNER-GATED-ONE-SPELLING-AND-WRITTEN-EXAMPLES.patch` | `1394eabd466a5c528c6fc730f13a9b913f355f9a7f203d7541fef59e096a7506` | `6a026d90d06a` | `6e2c1057efa8` |
+| `05-OWNER-GATED-MULTIPLES.patch` | `d75418e05f6ad924490e362963d98aeaec77c3ad77457f3a4c2a69f9c4c94b5e` | `6e2c1057efa8` | `a32930334d1a` |
 
 1. One example for everyone, clear of every version; switch off. 67 questions in 12 lessons becomes 95 in 13 (96 in 14 before 01b), with the switch on and the integrator's line. Of today's 67, 7 would lose the button.
    **01b** mends a gap the auditor found: a line another question gives only in words was not seen, so the same line could be drawn. Two points, a slope or an intercept, a row of x and a row of y, and a story's amount and rate are read now. **A line given in any other way is still not seen**, and the files' headers no longer say otherwise. **01c** reads a prompt inside a question the same way.
@@ -26,6 +27,10 @@ Pieces 2 and 3 were cut again at the auditor's asking (02 as `ce95df562566`, `bb
 
 | What | Where | Result |
 | --- | --- | --- |
+| 05: every test file the patches touch, and the switch ledger's | tree `a32930334d1a` | 135 of 135 pass |
+| 05: breaks made on purpose, 04's among them, each only after the clean copy passes | tree `a32930334d1a` | 102 of 102 red |
+| 05: switch ledger in one step; built site, switches off; first load; lint | tree `a32930334d1a` | 0; the base's byte for byte, 745 files; unchanged; no error |
+| 05: whole unit suite, `tests/tools`, the rig | tree `a32930334d1a` | not finished |
 | 04: every test file the patches touch, and the switch ledger's | tree `6e2c1057efa8` | 131 of 131 pass |
 | 04: breaks made on purpose, each only after the clean copy passes | tree `6e2c1057efa8` | 74 of 74 red; the five gaps named below are among them |
 | 04: switch ledger in one step; built site, switches off; first load; lint | tree `6e2c1057efa8` | 0; the base's byte for byte, 745 files; unchanged; no error |
