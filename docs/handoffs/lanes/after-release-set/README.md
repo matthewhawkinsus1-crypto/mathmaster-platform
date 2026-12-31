@@ -315,7 +315,7 @@ The new student view had the same fault, and the same code mends it. Full run: p
 - **`languageToolsKeepTheirPlace.mjs`:** 390 and 320 wide, 320 with a row of two lines, and a laptop, dev server and built copy: moved 0, tap kept. Without it both phones move 44px and lose the tap. Not in CI; `languageToolsPlace.test.mjs` is.
 - **Not held:** Break it down and Say it, which only the row itself can decide, can still move the work when they come (Break it down by 150 to 420px, audit ten). At 200% text the held line is up to 2px a line short.
 - **TAKE by audit ten.**
-- **The full run on Monday's set, `main-8` last (tree `ac7ae5b9bf62`), 31 Dec:** platform 25,111 tests, 25,108 passed, 2 skipped, 1 failed; tools 2,165 of 2,165; 20 browser scripts on the dev server, 5 of them again on the built app. Two entries were red in that run, and both pass alone, with no file of the tree changed:
+- **The full run on Monday's set, `main-8` last (tree `ac7ae5b9bf62`), 31 Dec:** platform 25,111 tests, 25,108 passed, 2 skipped, 1 failed; tools 2,165 of 2,165; 20 browser scripts on the dev server, and 5 checks on the built app (`keypadShortPhone` only there). Two entries were red in that run, and both pass alone, with no file of the tree changed:
   - `deploymentVouches.test.mjs` found two ignored log files an 18:51 emulator run of mine had left in the worktree. With them moved out, 13 of 13. The whole platform suite was not run again.
   - `studentUxPlatform.mjs`, scene `open-laptop`, the first page opened, waited past its 120 seconds while the platform suite ran beside it. Alone it passes twice, in 66 and 65 seconds. Its other 16 scenes passed the first time.
   - Not run on this tree: the emulator tests, lint, and the budget gates.
