@@ -1,0 +1,92 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/latePoints.mjs.json b/docs/plans/switch-ledger/functions/shared/latePoints.mjs.json
+index fda36c9b5af94577e9a744ae82577b1253666d5d..f640a3bfb2e27544c853978eb0107b37771da1c2 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePoints.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePoints.mjs.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"3ad36ded0b9ddd38","at":"+37","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
+-{"key":"4eed3ba3850a9f3f","at":"+54","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
+-{"key":"6de8dace7c1a5ada","at":"+1,133 (added)","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
+-{"key":"750231fabc75c366","at":"+106","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
+-{"key":"80acccde0f786366","at":"+62","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
+-{"key":"c5fd160ba4275d72","at":"+134","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
+-{"key":"f69f1e521676dcc1","at":"+50,3","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
++{"key":"690a6d222065f7f7","at":"+1,137 (added)","box":"b","what":"Two changes on neighbouring lines, landed together. One: what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md. Two: OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+index 24da091aa315fbbb4d7b738f8bb1c094f576305e..26a2f469adfb38eab99d174fd8ededd55129d118 100644
+--- a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+@@ -1,9 +1,8 @@
+ [
+ {"key":"014e6e45d7356f2f","at":"+20","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"0c976f045e924be8","at":"+4,3","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
+-{"key":"22a4c5258329984e","at":"+26,15","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+-{"key":"2640933d64c2d8c9","at":"+41,21","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
+ {"key":"3c0262cd2d2ca51e","at":"+82","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
++{"key":"3cb05878a6e24f47","at":"+26,36","box":"b","what":"Two changes on neighbouring lines, landed together. One: One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md. Two: OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs."},
+ {"key":"49e4f0ebd1d81b1d","at":"+90,23","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"baed26859837ec90","at":"+23","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+ {"key":"cc7130c9d0b3f83c","at":"+43","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index e8bc1e139f94f190af27239fe1d5d9c7b45455fe..1adf5f54f0ec7f32e4142016a7074ad94ac67d17 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -27,7 +27,6 @@
+ {"key":"366680614c42f5bc","at":"+1134","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"39ade014fa5382c6","at":"+1006","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+-{"key":"3a3cf21919bf0d60","at":"+63","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"40834356a72ac9f7","at":"+1350","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"41556d8186ac4edf","at":"+31","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+@@ -104,7 +103,6 @@
+ {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
+ {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d500c09d1f9293be#2","at":"+1596","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+-{"key":"d52eed54d3128386","at":"+64","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
+ {"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"d7a1c2d907bb3f24","at":"+721,5","box":"a","what":"Owner's yes Q349, Q491: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind. A teacher with no class to choose is not asked to choose one"},
+ {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+@@ -125,6 +123,7 @@
+ {"key":"f5349a9a243bbbca","at":"+1074","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"f9d7e02defab7d4c","at":"+64,2","box":"b","what":"Two changes on neighbouring lines, landed together. One: Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md). Two: OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs."},
+ {"key":"fa1b735a371c1356","at":"+44","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"},
+ {"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+index fe1d28259842575ef1c4b09fd9a381ae9f917f85..15576cf2b586770371ee4c0488b3aecff8211389 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -3,7 +3,6 @@
+ {"key":"1147e7509b79363a","at":"+91","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
+ {"key":"1ea4df32a42e1838","at":"+36,5","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+-{"key":"2a3092a89846fb64","at":"+234","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
+ {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"2d50d6214d8deabf","at":"+45,4","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+@@ -11,7 +10,6 @@
+ {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
+ {"key":"4bdfb3eefbfe2639","at":"+79","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
+-{"key":"5848a42418078675","at":"+209","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
+ {"key":"63851df7ff9c264b","at":"+67","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
+ {"key":"66eb7cfbdce31c3b","at":"+154,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"67725dd78f8f9bdc","at":"+13","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
+@@ -23,12 +21,12 @@
+ {"key":"986e84788363d896","at":"+10","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
+ {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
++{"key":"a52e568ffe236d23","at":"+188,171","box":"a","what":"Two changes on neighbouring lines, landed together. One: Two changes on neighbouring lines. One: the four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md). Two: a district administrator's screens, off as shipped: folded to the code before (notes/new-district-setup.md). Two: OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs."},
+ {"key":"a57140446ded0c34","at":"+38,13","box":"a","what":"The administrator's answer is seen where they are, approved in batch eight; main does not load the notice here yet, so the join loads it (notes/admin-answer-in-sight.md)"},
+ {"key":"a58d89396b240f0e","at":"+114","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"b289c3a79570103a","at":"+561,2","box":"a","what":"Two changes on neighbouring lines. One: the four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md). Two: a district administrator's screens, off as shipped: folded to the code before (notes/new-district-setup.md)"},
+ {"key":"bee4c034d6c42ae8","at":"+147,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"cdb5f3f7550ca0be","at":"+168","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
+-{"key":"d94f08886e4c13e3","at":"+186,171","box":"a","what":"Two changes on neighbouring lines. One: the four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md). Two: a district administrator's screens, off as shipped: folded to the code before (notes/new-district-setup.md)"},
+ {"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"fcb5da6d4a99d109","at":"+178,7","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"}
+ ]

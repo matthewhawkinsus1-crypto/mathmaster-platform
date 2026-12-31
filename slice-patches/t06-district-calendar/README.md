@@ -26,6 +26,20 @@ The line has moved to `745b83aa9f33`, and A, D1 and C2 as cut for the base or th
 - **A to D2: the auditor says TAKE, nothing owed.** C2 waits for the owner's yes to its words, D2 for the integrator. **C3: TAKE too, on all three files;** it goes in after C2 and D2. The auditor's whole suite on this line with C3 is green (25,793 in tests/platform, 2,165 in tests/tools, none failed).
 - They do not apply on main alone, which lacks the line's changes to the same files.
 
+### When the line and these pieces reach main in ONE landing
+
+The switch ledger is 0 from the line, from the first base and from the trial, each in one step to its end tree. **From main (`666581f983f9`) it is not:** the bare line is 0, but some lines of
+these pieces stand beside lines of the line's own, and seen from main each pair is one change with no record. No code is wrong. In that case add ONE of these last, and only one:
+
+| File | sha256 | Applies after | Tree before | Tree after |
+| --- | --- | --- | --- | --- |
+| `RECORDS-ONLY-ONE-LANDING-A-TO-C1.patch` | `8e9a9d8902f33d1027a33c1a68fecf011b6b88be87a5f7f04e1b6b890b8a73d1` | C1 | `dbeb3b582257` | `b83288f59be7` |
+| `RECORDS-ONLY-ONE-LANDING-A-TO-D2.patch` | `a23793b02cda1f81bca063c772e0db32c0efe1a5ed56af7532feec825bc38332` | D2 | `12c8b464c7cc` | `f8df3b43c0a5` |
+| `RECORDS-ONLY-ONE-LANDING-A-TO-C4.patch` | `f51ca48c24ed883d063d02fb7bb803ed36ce61cca0a274960c091a7590265f37` | C4 | `23109ac8c4d3` | `b0240d8e89d8` |
+
+They change ledger records only. Each joined record keeps the words of every change in it, and the box of the one that acts, where one does. Checked as one commit on main: ledger exit 1 without, 0 with,
+for all three. **If the line is on main first and these come after it, do not use them:** measured from the line, they fail. With another main or another line they must be made again. Not read by the auditor yet.
+
 ## On the first base and on the trial
 
 | File | sha256 | Applies on | Tree before | Tree after |

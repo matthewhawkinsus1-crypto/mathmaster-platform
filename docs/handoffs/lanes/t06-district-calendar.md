@@ -53,6 +53,8 @@
 - Off, the built site is the base's and the line's, file for file; first load change 0 / 0 / 0.
 - **Not run:** its whole suites over the trial and on the line; the planner's other emulator suites; CI's browser jobs; Firefox and WebKit.
 
+**The switch ledger in one step, every piece A to C4 on:** 0 from the first base, from the trial and from the line. From main `666581f983f9`, for the line and these pieces in one landing, it fails on joined records only; three records-only files put that right (the patch folder's README), with the auditor now.
+
 **New words a teacher would read, all with the switch on only** (CAL9 and CAL10 answered yes, by the lanes lead's word; 3, 4 and 6 wait: CAL11, CAL12, CAL14):
 1. An absence is marked: "Attendance saved; extension update pending" (as today), then "Your district's closed days have not reached this device yet, so the new due date is not worked out. Check the connection, wait a minute, then try again."
 2. "Keep" or "Shorten it" pressed then: "Not changed yet", and the same sentence.
