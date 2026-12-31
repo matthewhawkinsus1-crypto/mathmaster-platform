@@ -6,6 +6,7 @@
 //   ?support=read                  a student whose plan has Read aloud
 //   ?setup=1                       the teacher's side instead
 //   ?watch=1                       with "Watch it" on the second card (notesWatchIt.mjs)
+//   ?examples=1                    with a finish-the-example card last (notesExamples.mjs)
 //
 // What the assignment hands the question is worked out here with the same
 // functions the workspace uses (classworkNotesFor). Any graded submission
@@ -20,6 +21,7 @@ import ClassworkNotesSetup from '../../src/components/teacher/ClassworkNotesSetu
 import { emptyQuestionRecord, recordQuestionAttempt } from '../../src/attemptPolicy.js';
 import { getEffectiveActivityPolicy } from '../../src/platform/policies/activityPolicies.js';
 import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
+import { makeExample } from '../../src/platform/notes/makeExample.js';
 import { classworkNotesFor, classworkNotesSetting, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../src/platform/notes/classworkNotes.js';
 
 MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
@@ -32,7 +34,7 @@ const assignment = { classworkNotes: classworkNotesSetting({ on: true, cards: [
   'An [[equation]] uses an equals sign to show that two [[expressions]] are equal.',
   'In $y = 2x + 3$, the number 2 is the [[slope]].',
   'A [[solution]] is a value that makes the equation true.',
-], watch: ['', 'q2', 'gone'] }) };
+], watch: ['', 'q2', 'gone'], ...(params.get('examples') === '1' ? { examples: [makeExample('5x + 3 = 2x - 9').example] } : {}) }) };
 // The lesson the "Watch it" cards name a question of: one whose example moves (a balance), and one with none.
 const lesson = { sections: [{ role: 'classwork', questions: [
   { questionId: 'q1', type: 'numeric', prompt: 'What is 2 + 2?', answer: '4', primaryStandard: 'A.5A' },
@@ -80,6 +82,8 @@ function Setup() {
   // The question is moved out of Classwork after a card has picked it.
   const [taught, setTaught] = useState(lesson);
   window.__mmMoveToDol = () => setTaught({ ...lesson, sections: lesson.sections.map((section) => ({ ...section, role: 'dol' })) });
+  // And an equation becomes a problem after an example was made of it.
+  window.__mmMakeProblem = (equation) => setTaught({ ...lesson, sections: [...lesson.sections, { role: 'dol', questions: [{ questionId: 'q3', type: 'algebra', prompt: `Solve $${equation}$ for $x$.`, equation }] }] });
   return (
     <div style={{ padding: 12, maxWidth: 900 }}>
       <ClassworkNotesSetup
@@ -87,6 +91,7 @@ function Setup() {
         onChange={setValue}
         questions={[{ guidedNotes: { steps: [{ title: 'Equation', instruction: 'An equation is a mathematical sentence that uses an equals sign to show that two expressions are equivalent.' }] } }]}
         lesson={taught}
+        assignment={taught}
         inputStyle={{ padding: 8 }}
         buttonStyle={{ minHeight: 44 }}
       />

@@ -1,10 +1,11 @@
 [
 {"key":"052d005065e6a425","at":"+20,0","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+{"key":"079b4e3d8ca228ce","at":"+24,8","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
 {"key":"0d6f88dafc237927","at":"+1,65 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { useId, useState } from 'react';"},
+{"key":"1285056825c3eda4","at":"+42","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
 {"key":"2948d9b5398cd6f0","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-{"key":"32fbde75b150bcf2","at":"+16","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-{"key":"35aa6641ae42b9be","at":"+67,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-{"key":"3b59cf8b4220854d","at":"+22,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-{"key":"9cba1d2f42e85a81","at":"+3,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-{"key":"ef21938c2f0bedd9","at":"+37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+{"key":"453630f7bd159d75","at":"+3,6","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+{"key":"4dea9179bb962c81","at":"+36","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+{"key":"807cb176882221e7","at":"+71,11","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+{"key":"fd2db72bd29d2832","at":"+18","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
 ]

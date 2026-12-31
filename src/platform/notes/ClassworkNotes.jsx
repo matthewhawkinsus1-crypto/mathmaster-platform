@@ -1,4 +1,4 @@
-import { Suspense, lazy, useRef, useState } from 'react';
+import { Suspense, lazy, useId, useLayoutEffect, useRef, useState } from 'react';
 import MathText from '../../components/common/MathText.jsx';
 import { writeQuestionDraft } from '../../questionDraftStorage.js';
 import useLocalDraftState from '../../useLocalDraftState.js';
@@ -57,6 +57,56 @@ function WatchCard({ question, watch, onWatched, readAloud, translation, childre
 }
 const Card = globalThis.__NOTES_WATCH_IT__ ? WatchCard : 'div';
 
+// A finish-the-example card (NOTES_EXAMPLES): the equation, each move and the equation after it, a line each.
+function ExampleRows({ rows, drawPart }) {
+  return (
+    <div data-notes-example="" style={{ display: 'grid', gap: 6, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 1.6, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
+      {rows.map((row, at) => <p key={at} style={{ margin: 0, ...(at % 2 ? { fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text)' } : {}) }}>{row.map(drawPart)}</p>)}
+    </div>
+  );
+}
+
+// Its blank is typed: a number, a term such as 2x, or a whole line. A line with no equals sign is not a miss: the student is told what the blank is.
+function TypedAnswer({ number, wantsLine, onTry, onSay, showMe }) {
+  const id = useId();
+  const [typed, setTyped] = useState('');
+  const box = useRef(null);
+  const shownFor = useRef(number);
+  // The next blank, or one the student pressed: an empty box, ready to type in, before the next key.
+  useLayoutEffect(() => {
+    if (shownFor.current === number) return;
+    shownFor.current = number;
+    setTyped('');
+    box.current?.focus();
+  }, [number]);
+  const check = (event) => {
+    event.preventDefault();
+    if (!typed.trim()) return onSay('Type your answer first.');
+    if (wantsLine && !typed.includes('=')) return onSay('This blank is a whole line, with an equals sign in it.');
+    return onTry(typed);
+  };
+  return (
+    <form onSubmit={check} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+      <label htmlFor={id} style={{ fontWeight: 700 }}>Blank {number}{wantsLine ? ' (a whole line)' : ''}</label>
+      <input
+        ref={box}
+        id={id}
+        data-notes-type=""
+        value={typed}
+        onChange={(event) => setTyped(event.target.value)}
+        autoComplete="off"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        maxLength={80}
+        style={{ flex: '1 1 140px', maxWidth: 280, minWidth: 0, minHeight: 44, boxSizing: 'border-box', padding: '8px 12px', borderRadius: 8, border: '2px solid var(--mm-primary)', background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', fontSize: 'calc(18 * var(--mm-px))' }}
+      />
+      <button type="submit" data-notes-check="" style={button}>Check</button>
+      {showMe ? <button type="button" data-notes-show="" onClick={showMe} style={{ ...button, background: 'var(--mm-surface)' }}>Show me</button> : null}
+    </form>
+  );
+}
+
 export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null, watch = null, onWatched = null }) {
   const cards = noteCards(lines);
   const [stored, setStored] = useLocalDraftState(draftKey, {}, { normalize: (value) => ({ value: notesRecord(value), issues: [] }) });
@@ -75,45 +125,53 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
     const next = placeWord(saved, card, blank, word, { shown });
     if (!next) {
       setMisses(misses + 1);
-      setSaid('Not yet. Look at the board, then try another word.');
+      setSaid(globalThis.__NOTES_EXAMPLES__ && card.rows ? 'Not yet. Look at the line above, then try again.' : 'Not yet. Look at the board, then try another word.');
       return;
     }
     setStored(next, { edit: true });
     setChosen(null);
     setMisses(0);
-    setSaid(`${shown ? 'The word is' : 'Yes,'} ${card.answers[blank]}. ${blanksLeft([card], next) ? 'Now the next blank.' : 'This card is done.'}`);
+    setSaid(`${shown ? (globalThis.__NOTES_EXAMPLES__ && card.rows ? 'It is' : 'The word is') : 'Yes,'} ${card.answers[blank]}. ${blanksLeft([card], next) ? 'Now the next blank.' : 'This card is done.'}`);
     // The word pressed may be gone now: the finished sentence is what comes next.
     if (!blanksLeft([card], next)) cardRef.current?.focus();
   };
   const go = (index) => { setAt(index); setChosen(null); setMisses(0); setSaid(''); cardRef.current?.focus(); };
   const last = at >= cards.length - 1;
   const left = blanksLeft(cards, saved);
-  const spoken = card.parts.map((part) => (typeof part === 'string' ? part : words[part.blank] || 'blank')).join('');
+  const spokenPart = (part) => (typeof part === 'string' ? part : (globalThis.__NOTES_EXAMPLES__ && part.math) || words[part.blank] || 'blank');
+  const spoken = globalThis.__NOTES_EXAMPLES__ && card.rows ? card.rows.map((row) => row.map(spokenPart).join('').replace(/\.?$/, '.')).join(' ') : card.parts.map(spokenPart).join('');
+  const drawPart = (part, index) => {
+    if (typeof part === 'string') return <MathText key={index}>{part}</MathText>;
+    if (globalThis.__NOTES_EXAMPLES__ && part.math) return <MathText key={index}>{'$' + part.math + '$'}</MathText>;
+    const word = words[part.blank];
+    if (word) return <strong key={index} data-notes-filled="" style={{ padding: '2px 8px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><MathText>{globalThis.__NOTES_EXAMPLES__ && card.rows ? '$' + word + '$' : word}</MathText></strong>;
+    const waiting = part.blank === blank;
+    return (
+      <button
+        key={index}
+        type="button"
+        data-notes-blank={part.blank}
+        aria-pressed={waiting}
+        aria-label={`Blank ${part.blank + 1} of ${card.answers.length}, empty`}
+        onClick={() => { setChosen(part.blank); setMisses(0); setSaid(''); }}
+        style={{ minWidth: 96, minHeight: 44, margin: '0 4px', verticalAlign: 'middle', borderRadius: 8, border: `2px ${waiting ? 'solid' : 'dashed'} var(--mm-primary)`, background: 'var(--mm-surface)', cursor: 'pointer' }}
+      />
+    );
+  };
   return (
     <section data-classwork-notes="" aria-label="Notes" style={{ display: 'grid', gap: 14, minWidth: 0, textAlign: 'left' }}>
       <p ref={cardRef} tabIndex={-1} data-notes-place="" style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Notes · {at + 1} of {cards.length}</p>
       {globalThis.__NOTES_PROGRESS__ ? <p data-notes-seen="" style={{ margin: 0, lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>Your teacher can see when you finish and how often you use Show me.</p> : null}
       <Card {...(globalThis.__NOTES_WATCH_IT__ ? { question: watchedQuestion(watch, lines, card), watch, onWatched, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
-          {card.parts.map((part, index) => {
-            if (typeof part === 'string') return <MathText key={index}>{part}</MathText>;
-            const word = words[part.blank];
-            if (word) return <strong key={index} data-notes-filled="" style={{ padding: '2px 8px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><MathText>{word}</MathText></strong>;
-            const waiting = part.blank === blank;
-            return (
-              <button
-                key={index}
-                type="button"
-                data-notes-blank={part.blank}
-                aria-pressed={waiting}
-                aria-label={`Blank ${part.blank + 1} of ${card.answers.length}, empty`}
-                onClick={() => { setChosen(part.blank); setMisses(0); setSaid(''); }}
-                style={{ minWidth: 96, minHeight: 44, margin: '0 4px', verticalAlign: 'middle', borderRadius: 8, border: `2px ${waiting ? 'solid' : 'dashed'} var(--mm-primary)`, background: 'var(--mm-surface)', cursor: 'pointer' }}
-              />
-            );
-          })}
-        </p>
-        {empty >= 0 ? (
+        {globalThis.__NOTES_EXAMPLES__ && card.rows ? <ExampleRows rows={card.rows} drawPart={drawPart} /> : (
+          <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
+            {card.parts.map(drawPart)}
+          </p>
+        )}
+        {globalThis.__NOTES_EXAMPLES__ && card.rows && empty >= 0 ? (
+          <TypedAnswer key={card.id} number={blank + 1} wantsLine={card.answers[blank].includes('=')} onTry={place} onSay={setSaid} showMe={misses >= 2 ? () => place(card.answers[blank], true) : null} />
+        ) : null}
+        {empty >= 0 && !(globalThis.__NOTES_EXAMPLES__ && card.rows) ? (
           <div role="group" aria-label={`Words for blank ${blank + 1}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             {card.bank.map((word) => (
               <button key={word} type="button" data-notes-word={word} onClick={() => place(word)} style={button}><MathText>{word}</MathText></button>

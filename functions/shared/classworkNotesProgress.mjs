@@ -8,7 +8,7 @@
  * card, and no line of the backup. Pure, and it touches no grade.
  */
 import {
-  classworkNotesSetting, differentCards, filledWords, isNotesDraftEntry, notesRecord,
+  differentCards, filledWords, isNotesDraftEntry, notesOf, notesRecord,
 } from './classworkNotes.mjs';
 import {
   MAX_WORKSPACE_DOCUMENT_BYTES, MAX_WORKSPACE_DRAFT_ENTRIES, MAX_WORKSPACE_DRAFT_VALUE_BYTES, readWorkspaceDraftEntries,
@@ -18,8 +18,8 @@ export const NOTES_STATE = Object.freeze({ NOT_STARTED: 'notStarted', STARTED: '
 
 /** The cards a student of this assignment meets today, or null when its notes are off. */
 export const progressCards = (assignment) => {
-  const { on, cards } = classworkNotesSetting(assignment?.classworkNotes);
-  return on ? differentCards(cards) : null;
+  const cards = notesOf(assignment);
+  return cards ? differentCards(cards) : null;
 };
 
 export const blanksOf = (cards) => cards.reduce((total, card) => total + card.answers.length, 0);

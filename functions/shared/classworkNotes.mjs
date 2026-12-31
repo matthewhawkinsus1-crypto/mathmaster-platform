@@ -7,8 +7,14 @@
  * blank two ways. The browser's own part, and what the notes are, is
  * src/platform/notes/classworkNotes.js, which hands all of this on.
  */
+import { CLASSWORK_NOTES, NOTES_EXAMPLES } from './learningDesignSwitches.mjs';
+import { exampleCard, exampleOnAssignment, storedExamples } from './notesExamples.mjs';
+
 export const MAX_NOTE_CARDS = 12;
 const MAX_CARD_LENGTH = 400;
+
+// The server's code is folded by no build, so it reads the constants.
+const examplesOn = () => (globalThis.__NOTES_EXAMPLES__ ?? (NOTES_EXAMPLES && CLASSWORK_NOTES)) === true;
 
 export const clean = (value) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '');
 export const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
@@ -17,8 +23,19 @@ export const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
  * What is stored: exactly { on, cards }, whatever it is given. With
  * NOTES_WATCH_IT on, and only where a card has one, also `watch`: for each card
  * in order, the id of the lesson question whose moving example it plays, or ''.
+ * With NOTES_EXAMPLES on, and only where there is one, also `examples`: the
+ * finish-the-example cards, which come after the others (notesExamples.mjs).
  */
 export const classworkNotesSetting = (value) => {
+  if (examplesOn()) {
+    const words = wordCardsSetting(value);
+    const examples = storedExamples(value?.examples).slice(0, MAX_NOTE_CARDS - words.cards.length);
+    return { ...words, on: value?.on === true && words.cards.length + examples.length > 0, ...(examples.length ? { examples } : {}) };
+  }
+  return wordCardsSetting(value);
+};
+
+const wordCardsSetting = (value) => {
   if (globalThis.__NOTES_WATCH_IT__) {
     const kept = (Array.isArray(value?.cards) ? value.cards : [])
       .map((card, index) => ({ card: cardText(card), watch: Array.isArray(value.watch) ? clean(value.watch[index]).slice(0, 200) : '' }))
@@ -44,8 +61,22 @@ const cardId = (text) => {
 
 export const insideMath = (before) => before.split('$').length % 2 === 0;
 
+/**
+ * Every card of an assignment's notes, in order, or null when they are off:
+ * the lines, then each finish-the-example card, unless its equation is by now
+ * a problem on the assignment. The student's page and the server both ask here.
+ */
+export const notesOf = (assignment) => {
+  const { on, cards, examples = [] } = classworkNotesSetting(assignment?.classworkNotes);
+  if (!on) return null;
+  if (!examples.length) return cards;
+  const all = [...cards, ...examples.filter((example) => !exampleOnAssignment(example.lines[0], assignment))];
+  return all.length ? all : null;
+};
+
 /** One line → { id, parts: [text | { blank }], answers, plain }: `plain` is the finished sentence. */
 export const noteCard = (line) => {
+  if (examplesOn() && line && typeof line === 'object') return exampleCard(line, cardId);
   const text = cardText(line);
   const answers = [];
   const parts = [];

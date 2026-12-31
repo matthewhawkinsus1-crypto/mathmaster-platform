@@ -1889,6 +1889,7 @@ export const LessonPreflightModal = ({
           onChange={(classworkNotes) => setDraft((current) => ({ ...current, classworkNotes }))}
           questions={(workingAssignmentV5?.sections || []).filter((section) => section.role === 'classwork').flatMap((section) => section.questions || [])}
           {...(globalThis.__NOTES_WATCH_IT__ ? { lesson: workingAssignmentV5 } : {})}
+          {...(globalThis.__NOTES_EXAMPLES__ ? { assignment: workingAssignmentV5 } : {})}
           legendStyle={legendStyle}
           fieldsetStyle={fieldsetStyle}
           inputStyle={inputStyle}

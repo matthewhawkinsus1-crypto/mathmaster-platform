@@ -15,8 +15,9 @@
  * me gives any of them.
  */
 import {
-  cardText, clean, classworkNotesSetting, differentCards, filledWords, insideMath, MAX_NOTE_CARDS, noteCard, same,
+  cardText, clean, differentCards, filledWords, insideMath, MAX_NOTE_CARDS, noteCard, notesOf, same,
 } from '../../../functions/shared/classworkNotes.mjs';
+import { sameMath } from '../../../functions/shared/notesExamples.mjs';
 
 export {
   classworkNotesSetting, filledWords, MAX_NOTE_CARDS, noteCard, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, notesRecord,
@@ -45,8 +46,10 @@ export const picksAfterEdit = (before, watch, after) => after.map((line, index) 
 /** The cards, each with its word bank: its own words and a few of the other cards', in alphabetical order. */
 export const noteCards = (lines) => {
   const cards = differentCards(lines);
-  const all = cards.flatMap((card) => card.answers);
+  // A finish-the-example card (NOTES_EXAMPLES) is typed into: it has no bank, and lends no word to another's.
+  const all = cards.flatMap((card) => (globalThis.__NOTES_EXAMPLES__ && card.rows ? [] : card.answers));
   return cards.map((card) => {
+    if (globalThis.__NOTES_EXAMPLES__ && card.rows) return { ...card, bank: [] };
     const own = different(card.answers);
     const others = different(all).filter((word) => !own.some((mine) => same(mine, word)));
     return { ...card, bank: [...own, ...others.slice(0, Math.max(0, BANK_WORDS - own.length))].sort((a, b) => a.localeCompare(b)) };
@@ -55,7 +58,8 @@ export const noteCards = (lines) => {
 
 /** The record with one more word in its place, or null when it is not the word for that blank. */
 export const placeWord = (saved, card, blank, word, { shown = false } = {}) => {
-  if (!card.answers[blank] || !same(clean(word), card.answers[blank])) return null;
+  const right = globalThis.__NOTES_EXAMPLES__ && card.rows ? sameMath : same;
+  if (!card.answers[blank] || !right(clean(word), card.answers[blank])) return null;
   const words = filledWords(card, saved);
   words[blank] = card.answers[blank];
   const marks = card.answers.map((_, index) => (index === blank ? shown : saved.helped[card.id]?.[index] === true));
@@ -68,14 +72,13 @@ export const blanksLeft = (cards, saved) => cards.reduce((left, card) => left + 
 
 const WORKING_ROLES = ['classwork', 'practice'];
 /**
- * The lines to show with a question, or null. Both the section's own role and
+ * The lines (and finish-the-example cards) to show with a question, or null. Both the section's own role and
  * the role it runs as must be Classwork or Practice, so a DOL, quiz or test
  * practised after it closes still has none.
  */
 export const classworkNotesFor = ({ assignment, sectionRole, activityRole }) => {
   if (!WORKING_ROLES.includes(sectionRole) || !WORKING_ROLES.includes(activityRole)) return null;
-  const { on, cards } = classworkNotesSetting(assignment?.classworkNotes);
-  return on ? cards : null;
+  return notesOf(assignment);
 };
 
 /* ---------------------------------------------------- the teacher's side */

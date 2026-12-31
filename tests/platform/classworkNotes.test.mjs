@@ -87,16 +87,16 @@ test('cards from the tips a lesson already has: the sentence that says the tip\'
 });
 
 test('no grade, attempt, progress or mastery can move: a note is no question and calls nothing that records work', () => {
-  const files = ['functions/shared/classworkNotes.mjs', 'src/platform/notes/classworkNotes.js', 'src/platform/notes/ClassworkNotes.jsx', 'src/platform/notes/ClassworkNotesOpening.jsx'];
+  const files = ['functions/shared/classworkNotes.mjs', 'functions/shared/notesExamples.mjs', 'src/platform/notes/classworkNotes.js', 'src/platform/notes/ClassworkNotes.jsx', 'src/platform/notes/ClassworkNotesOpening.jsx'];
   const imports = files.flatMap((file) => [...read(file).matchAll(/(?:from|import\()\s*'([^']+)'/g)].map((match) => match[1]));
   assert.deepEqual([...new Set(imports)].sort(), [
-    '../../../functions/shared/classworkNotes.mjs',
+    '../../../functions/shared/classworkNotes.mjs', '../../../functions/shared/notesExamples.mjs',
     '../../components/common/MathText.jsx', '../../questionDraftStorage.js', '../../studentSupport.js', '../../ui/srOnly.js', '../../useLocalDraftState.js',
-    '../language/speechText.js', '../persistence/checkedQuestionDraft.js', '../supports/SupportedText.jsx', './ClassworkNotes.jsx', './NotesWatch.jsx', './classworkNotes.js', 'react',
+    '../language/speechText.js', '../persistence/checkedQuestionDraft.js', '../supports/SupportedText.jsx', './ClassworkNotes.jsx', './NotesWatch.jsx', './classworkNotes.js', './learningDesignSwitches.mjs', './notesExamples.mjs', 'react',
   ], 'a new import has to be read here first');
   for (const file of files) assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onResponseCheckpoint|firebase|fetch\(/, file);
   // Start Classwork takes the cards off the page with the same press: a state change could not save it any more.
-  assert.match(read(files[2]), /start: \(\) => writeQuestionDraft\(draftKey, \{ \.\.\.saved, started: true \}, \{ edit: true \}\)/);
+  assert.match(read('src/platform/notes/ClassworkNotes.jsx'), /start: \(\) => writeQuestionDraft\(draftKey, \{ \.\.\.saved, started: true \}, \{ edit: true \}\)/);
   // The engine hands the notes the question to draw after them, and none of the question's callbacks but one: with "Watch it" on,
   // an example opened from the Notes button marks help, as asking for one does (the owner's Q726). Help never raises a grade.
   const engine = executableSource(read('src/QuestionEngine.jsx'));

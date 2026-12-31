@@ -75,6 +75,17 @@ export const NOTES_PROGRESS = false;
 export const notesProgressOn = () => (globalThis.__NOTES_PROGRESS__ ?? (NOTES_PROGRESS && CLASSWORK_NOTES)) === true;
 
 /*
+ * NOTES_EXAMPLES: a note card may be a worked equation with some of it left
+ * for the student to fill in ("finish the example", design section 3, Card 2).
+ * OFF as shipped, and it means nothing without CLASSWORK_NOTES: vite.config.js
+ * defines globalThis.__NOTES_EXAMPLES__ true only when both are on. The server
+ * counts these cards too (notesExamplesOn), so with NOTES_PROGRESS on, turning
+ * this on needs the server's release first, then the website's.
+ * tests/platform/notesExamples.test.mjs holds both states.
+ */
+export const NOTES_EXAMPLES = false;
+
+/*
  * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
  * question whose results the teacher still holds waits for the release, then
  * counts (functions/lib/heldResults.js; the owner's Q482, 2026-12-24). OFF as
