@@ -85,7 +85,7 @@ On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangen
 | 3 | 62, on this tree; the same code | `043bf846b48cfde92d82e491147b7e13ca70f40d` | `4e608c898a79f4f90c83d863059994f37fae2eb3` | `8caac09364f74c07551517128952e998de19055fb2c554a8895710aa6c0b02e8` |
 | 4 | A curve's missing point is named, and the switch ledger | `f007dd666bd22849623cd2e2901979eb7451c06c` | `09af78c7305b0103664909feaa0be351d1129253` | `5821c146c927ddeecbe5fa6a7303aaeb133dd95eec4003fa06ceb5797125cdaf` |
 
-On that last tree: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the last full run is going.
+On that last tree: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the full run's numbers are on the other README.
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 

@@ -3,7 +3,7 @@
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 63. Applied in order, they give the last tree below.
-- **60 to 63 are new, and not ready for audit yet** (items 28 to 30 below): the last full run is going.
+- **60 to 63 are new, and ready for audit** (items 28 to 30 below).
 - **58 and 59** (item 27 below): both audits TAKE, joined too. Audit eight's two small mends hold nothing back, and are patch 62.
 - **56 and 57 are new** (item 26 below). Audits eight and ten: TAKE, nothing owed.
 - **54 and 55** (item 25 below). Audits eight and ten: TAKE, nothing owed.
@@ -170,7 +170,7 @@ Everything not named here is the audited code, moved.
 | Patch 62 | its test goes red with the mend taken out; `secantGraph.mjs` passes at every size, and with the question issued by the server |
 | Patches 60 to 63: switch ledger, lint | ledger exit 0 for each from the tree under it, and over the whole set with 63; lint 0 |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
-| Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | the last run is going, on the joined tree |
+| Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |
 | Patch 58: planted faults | 59 planted: 58 red at once, and the last after a check was added |
 | Patch 58: tests | every pair of points on the grid for eight graphs, 312 functions made and compared with `Math.sin` and `Math.cos`, and six imported questions worked by hand |
 | Patch 58: browser | `secantGraph.mjs` (new), `tangentReading.mjs` and `arctanGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 78 questions, student 76 pages, answer key 75, teacher 75, nothing cut off |
