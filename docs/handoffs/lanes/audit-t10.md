@@ -2,6 +2,23 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 09:28 UTC: the WHOLE suite on all of track 8, on the line at `4d25218b4`: clean
+
+Tree `5c1049faeacd`, unchanged and clean after the run. Every part ended with exit 0.
+
+| | Tests | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| platform, 16 parts | 25,903 | 25,901 | 0 | 2 |
+| tools, 4 parts | 2,170 | 2,170 | 0 | 0 |
+
+The two skipped are the real-callable tests, skipped in my earlier runs too; they need the emulators, which I did not start.
+
+**In it:** lane A `01`-`05`; lane B `06`-`12`, `12b`, `12c`, `13`, `14`, `15`; lane C `C1`, `C3`-`C7`, `C7B`, `C7C` `77fc1316f832`, `C8` `720f564d6b45`; WORKFLOW-07 `aec46f990c19`; the Live room's step `19a3cf57b2e1`; the record for one landing `03318f24002a`.
+
+**Not in it:** lane B's `16`, `LC5`, Conduct's and Restore's cures, and the other WORKFLOW-07 `fc8570e268e7`.
+
+**What it does not say:** the switch is off in this suite except where a test turns it on. It opens no browser. Firefox and Safari: not reproduced. The line stood at `4d25218b4` when the run ended; these counts are for `4d25218b4`.
+
 ## 2026-12-31, 08:36 UTC: track 8, lane B's records-only `16` `ffb5d0651c3b`: TAKE, for one case only
 
 One ledger record, no app file, no test. Tried on `eb49e40c08` and on the line at `50432559f`, each landing squashed into one commit, the ledger in one step:
