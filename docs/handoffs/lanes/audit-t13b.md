@@ -2,6 +2,32 @@
 
 Auditor: track 6's. **This page holds verdicts and counts only.** Which examples and how: with the lane and the lanes lead, by message.
 
+## Third delivery, ten files, at `997a91aa4` (31 December 2026): TAKE WITH CHANGES. To be cut once more
+
+**Base:** `225bf1b91d` with its trial, then track 13's 01, tree `6dfb800e415c`. All ten sums and trees rebuilt by me and equal. 01 and 02 are cut again shorter; 03 is the same bytes as in the second cut.
+
+| Patch | sha256 | Tree after | Verdict | Changes |
+| --- | --- | --- | --- | --- |
+| 01, `module2-t2-l3` | `4d0bd0a25884` | `e3ceeb17654e` | **TAKE** | 0 |
+| 02, `module4-t1-l1-2` | `e06556705b59` | `906f5a9fca22` | **TAKE** | 0 |
+| 03, `module4-t1-l4` | `decde4bd8a1e` | `0aa623a24d69` | **TAKE**, one number owed before the switch | 1 |
+| 04, `module2-t2-l2` | `030cb5cd6778` | `41dcbb3d7a16` | **TAKE WITH CHANGES** | 3 |
+| 05, `dol3` | `79a0e2da8084` | `078cb4ec43b2` | **TAKE WITH CHANGES** | 1 |
+| 06, `module4-t1-l3` | `4e5c1446ece5` | `dd2087bb6502` | **TAKE** | 0 |
+| 07, `dol5-staar-format` | `5f0ee080566d` | `eb7ea798160f` | **TAKE WITH CHANGES** | 1 |
+| 08, `dol5-review` | `82ca13c34b98` | `2ab1aae32171` | **TAKE WITH CHANGES** | 2 |
+| 09, `thanksgiving` | `4118941b903e` | `932daedb1648` | **TAKE WITH CHANGES** | 6 |
+| 10, `dol1` | `e4eef959072b` | `d5bdf2d06145` | **TAKE WITH CHANGES** | 1 |
+
+- **The mathematics is right.** I solved all 154 new problems by hand before opening a step: every answer agrees and every step is true, in English and Spanish.
+- **What the changes are:** wording or numbers too near a question of the same lesson; a shading that was not drawn; labels that covered each other; a graph that was gone when the student was
+  told to read it; a point cut by the edge. The lane has made all of them and holds them for one cut; I have read them, and they are right. Which and how is with the lane.
+- **Switch off:** the base's built site, byte for byte, 746 files, with all ten on. **Ledger 0** from 01 and from `9c9f13f819e7`. Lint: no error.
+- **Near tests:** 1,112 of 1,112 in 92 files, none skipped. **My breaks:** 13 of 14 red. The other showed a gap in the shared checker (the end of an arrow), and a second gap was found by
+  eye (an empty shading); track 13's auditor has both. I read every arrow by eye.
+- **On the sealed rig** ("proved"), under track 13's 02 and 03: all ten units, laptop and phone, **416 watches to the end.** Nothing sideways, no problem line cut off at 360 px.
+- **Not run by me:** the whole unit suite (the lane's: 26,151 and 2,174, none failed, on these files), track 13's newer player, Safari, Firefox. No Spanish-speaking teacher has read the Spanish.
+
 ## Second cut: TAKE on all three
 
 **Read:** 30 December 2026, `claude/lane-t13b-moving-examples-algebra-1` at `c79f29d79`. Same base; each patch goes on track 13's 01 (tree `6dfb800e415c`) alone.
