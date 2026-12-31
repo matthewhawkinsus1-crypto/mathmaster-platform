@@ -2,7 +2,7 @@
 
 **Session:** https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL. **Branch:** `claude/lane-t13b-moving-examples-algebra-1`. **Patches:** `slice-patches/t13b-moving-examples/`.
 
-**31 December 2026, 10:10 UTC.** All ten units are cut again, once, on track 13's audited set. Not READY: the auditor's word on these sums is owed, and the whole unit suite is running.
+**31 December 2026, 09:54 UTC.** All ten units are cut, once, on track 13's audited set, and the whole unit suite is green on them. Not READY: the auditor's word on these sums is owed.
 
 Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75dd434000`, on `225bf1b91d` with its trial 02 to 60 (tree `0dfd339e0660`).
 
@@ -36,13 +36,14 @@ Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75d
 
 ## Ran, and not run
 
-- **On each patch's own tree:** the checker, 0 faults; the moving examples' tests, `switchLedger` and `ciPlan`, 106 of 106; the ledger 0 in one step from 01 to 21 and from `9c9f13f819e7`.
+- **On each patch's own tree:** the checker, 0 faults; the moving examples' tests, `switchLedger` and `ciPlan`, 106 of 106; the ledger 0 from 01 to 21 and from `9c9f13f819e7`.
+- **The ledger in ONE step, all ten in one merge:** `node scripts/switch-ledger.mjs --base <the end of 01 to 21>`: 10 files, 10 behind a switch that is off, 0 unexplained, exit 0. The same from `9c9f13f819e7`: 0 unexplained, exit 0. No records-only file is needed.
 - **400 made-up students a question** (`--times=400`, track 13's 22 in a scratch tree, not audited yet): 0 faults. No safe example for 4 of 400 in `dol5-staar-q10` and 1 of 400 in `dol5-staar-q09`, in both lessons; those students see what they see today. Every other question 0 of 400.
-- **The whole suite on all ten together:** running.
+- **The whole suite on all ten together**, tree `e51412e42f40`: `tests/platform` 26,207 pass, 2 skipped (by the tests themselves, neither in a file of this lane), 0 fail; `tests/tools` 2,174 pass, 0 fail; lint clean. The build differs from the base's only in its time and commit stamp.
 - **Browser:** sealed rig `946e22f43098`, its start ended "proved", track 13's own walk and player at 01 to 21, not changed. All 215 examples to the end on a laptop (1366 by 768) and a phone (360 by 740), 430 of 430, with the mathematics' own fonts loaded. `node_modules` a copy, not a link; "outside of Vite" 0. After it, one question id was added to the fifth review (the Honors copy of a question already watched).
 - **Not run:** Safari, Firefox. No Spanish-speaking teacher has read the Spanish.
 
-**Drafts, not cut:** `next/DRAFT-SQUARE-ROOTS-STAND-INS.diff`, 12 examples for the 29 questions of the two square roots lessons whose card can be withheld. They wait for track 14's 04.
+**Drafts, not cut:** `next/DRAFT-SQUARE-ROOTS-STAND-INS.diff`, 12 examples for the 29 questions of the two square roots lessons whose card can be withheld. At track 14's 04 (`1394eabd466a`) its matcher finds none of them to be a student's own question, and 400 made-up students a question give 0 faults. They wait for its 05 and for the auditor.
 
 ## Owner questions
 
