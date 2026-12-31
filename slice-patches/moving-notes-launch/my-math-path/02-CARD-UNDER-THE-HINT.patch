@@ -617,10 +617,10 @@ index 0000000000..372d6d0285
 +  assert.match(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx'), /globalThis\.__PATH_EXAMPLES__ && example\?\.onPath && slide\.last \? <button ref=\{nextRef\} [^>]*onClick=\{next\} style=\{primaryButton\}>Back to mine</);
 +});
 diff --git a/tests/platform/pathMovingExamples.test.mjs b/tests/platform/pathMovingExamples.test.mjs
-index d56bc64d53..e878946a0a 100644
+index 29100ad977..b7ff593f71 100644
 --- a/tests/platform/pathMovingExamples.test.mjs
 +++ b/tests/platform/pathMovingExamples.test.mjs
-@@ -81,8 +81,3 @@ test('a question that asks which case it is has no example here', () => {
+@@ -98,8 +98,3 @@ test('a question that asks which case it is has no example here', () => {
    for (const question of choosing) assert.equal(covers.some(({ family, says }) => family === question.familyId && question.prompt.includes(says)), false, question.prompt);
  });
  

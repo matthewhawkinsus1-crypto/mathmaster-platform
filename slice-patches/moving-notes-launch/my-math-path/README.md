@@ -4,8 +4,8 @@
 
 | Patch | sha256 | Tree after it | What it is |
 | --- | --- | --- | --- |
-| `01-MOVING-EXAMPLES.patch` | `a84f5c07af5a4e39f223e7b3d534c9a75e56f0a51e3a39dd2b1be55ced9fbc20` | `43246a8edf65` | 37 examples for ten standards: data, tests, a browser check. New files only |
-| `02-CARD-UNDER-THE-HINT.patch` | `d8044f631b70a586e1d167950c12b872558635c8e1486158cf02637b9ae27f69` | `db5a41cd12f4` | the card, behind `PATH_MOVING_EXAMPLES`, off |
+| `01-MOVING-EXAMPLES.patch` | `3cf46d77a8b7330cb37042575e06bae33a1c9c44d2248e1fb9d5b0587cfabd7b` | `3235250c4d6c` | 37 examples for ten standards: data, tests, a browser check. New files only |
+| `02-CARD-UNDER-THE-HINT.patch` | `e87605b239cbe85dcb4f6bc70e96d4e1b4193f69a8e91704362295929f9fa456` | `7e70751d2737` | the card, behind `PATH_MOVING_EXAMPLES`, off |
 
 The first cut, `b4115241947f` (ten examples), is withdrawn.
 
@@ -22,4 +22,10 @@ The first cut, `b4115241947f` (ten examples), is withdrawn.
 - First load: 0 bytes off; on, 109 on student Home and teacher Home.
 - 1,782 near tests pass. The switch ledger is clean.
 
-**Not done:** the whole run is going now. An audit has not read the 27 new examples or the card. A Spanish-speaking teacher has not read the Spanish, which is held back. The card was not tried in a whole signed-in session.
+**Audit, 31 December:** the card, take. The examples, take with changes: six steps drew the same line twice. They are mended in this cut (old sums `a84f5c07af5a` and `d8044f631b70`, withdrawn), and a new test refuses such a step. The audit also ran the real server functions on an emulator: a try after the hint is always counted as helped.
+
+**One announcement:** the card says nothing by itself to a screen reader. It is a plain section with two buttons.
+
+**Answer boxes only:** a question answered in a tool has no card yet. That needs H-TOOL in the line first.
+
+**Not done:** the whole run is going on the cut before this one; the two differ only in those six steps, one Spanish word and the test. The audit has not read the six mended steps. A Spanish-speaking teacher has not read the Spanish, which is held back. Not tried by hand: a question with several boxes in a signed-in session, and a student with Translate.
