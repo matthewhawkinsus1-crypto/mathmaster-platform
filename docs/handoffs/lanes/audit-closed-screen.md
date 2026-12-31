@@ -30,3 +30,22 @@ Moments at or before the reading are still left out of the waits. **That is righ
 ## Not run
 
 By me: the whole suite, `tests/tools` and the browser jobs, which the lane ran. By nobody: Safari, Firefox.
+
+## The records-only file, 31 December, 08:55 UTC: TAKE
+
+`MEND-RECORDS-ONLY-FOR-A-LANDING-OF-ITS-OWN.patch`, sha256 `ecae6dc9114c`, at `c191bbb70c`. The mend, `7eb60732cdd7`, has not moved, and its verdict above stands.
+
+**It changes one ledger record and nothing else.** The base's own entry is back, byte for byte, and each of the mend's six changes has its box. I compared each with the change it names.
+
+| Base | With the mend alone, in one step from that base | Mend and records |
+| --- | --- | --- |
+| `d2941fbe7e47` | red: 6 with no box, 1 gone | 0, tree `0d5f4f93cbf8` |
+| `aba2c5f81edc` | red, the same | 0, tree `0c5e56f37e1c` |
+| `c255582ebd75` | red, the same | 0, tree `2b1dbd216551` |
+
+**Which files to take:**
+
+- **The closing piece is on main already:** the mend, then this file.
+- **Both go in one landing:** the mend alone. From main `23f5bdcca` the mend alone is 0 on all three, and with this file it is red (1 with no box, 7 gone).
+
+**Tests:** 152 of 152 in the files of `tests/platform` that name the ledger, on `2b1dbd216551`. No source moved, so nothing else was run again.
