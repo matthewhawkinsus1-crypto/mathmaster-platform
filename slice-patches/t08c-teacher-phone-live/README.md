@@ -40,7 +40,7 @@ Not the base's to the pixel: 56 of 1,154,521 pixels differ, by at most 2 shades 
 
 ## On the fourth step's end
 
-On tree `d2941fbe7e47`, after lane A's five from `on-the-line-afc3f8d44/` (`f0a8766036c9`), all apply by `git am` as they are: C1 `e0943bf6487d`, C3 `9caf1a20fed8`, C4 `d7072966bc78`, C5 `186048a9a8ea`, C6 `31be31c4beaa`, C7 `2253a27e27c8`, C7B `82cb396b9312`, C8 `379890efc3ae`. Applied only; nothing was run there.
+On tree `d2941fbe7e47`, after lane A's five from `on-the-line-afc3f8d44/` (`f0a8766036c9`), all apply by `git am` as they are: C1 `e0943bf6487d`, C3 `9caf1a20fed8`, C4 `d7072966bc78`, C5 `186048a9a8ea`, C6 `31be31c4beaa`, C7 `2253a27e27c8`, C7B `82cb396b9312`, C8 `379890efc3ae`. Ledger 0 after each, counted from `d2941fbe7e47`; the phone unit tests, `switchLedger` and `teacherOfflineNotice` pass at the end, 27 of 27. No browser check and no whole suite was run there.
 
 **Joins:** each piece edits the list in `phoneLayouts.js` and its ledger record; lane B's do too.
 **Browser checks are in no CI job yet;** they wait for the one last WORKFLOW file for lanes A, B and C.
