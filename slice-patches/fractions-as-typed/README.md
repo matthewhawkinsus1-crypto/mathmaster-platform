@@ -4,6 +4,9 @@ The integrator brought 01 and 02 forward; 03 is what 02 needs to help every stud
 
 **Base:** `main` `666581f983f9`, tree `0d5191cb13bc`. `git apply --index`, in order.
 
+**On `main` `06614a7ee2e2`** (tree `20e7f785377b`) the same files apply unchanged. Trees after 01, 02 and 03: `4b742314c2e3`, `b7afd7b60a1e`, `126d43480b32`; ledger 0 on each. The merge
+between the two touches no file of these. Closest tests on the last: 1,037, 0 fail.
+
 | File | sha256 | Tree after | Waits for |
 | --- | --- | --- | --- |
 | `01-A-FRACTION-AS-THE-EDITOR-WRITES-IT` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `80a2922d6945` | the merge and the release, each the owner's yes by number. Audit one: TAKE |
@@ -67,8 +70,9 @@ did not reach roots and square brackets.)
 | Failing test first | not run apart | 2 of its first 4 tests red without the change |
 | Broken on purpose | seen, in the runs of the larger stack | 8 of 8 |
 | First load, sign-in / student Home / teacher Home, change in gzip bytes from `main` | +1 / +1 / 0 | 0 / +16 / +16 |
-| Whole unit suite | 25,067 tests, 25,065 pass, 0 fail, 2 skipped | running |
-| Tools tests | 2,165, 0 fail | running |
+| Whole unit suite, on `666581f983f9` | 25,067 tests, 25,065 pass, 0 fail, 2 skipped | 25,072 tests, 25,070 pass, 0 fail, 2 skipped |
+| Tools tests, on `666581f983f9` | 2,165, 0 fail | 2,165, 0 fail |
+| Whole unit suite, on `06614a7ee2e2` | not run again | running |
 | `test:challenge-finish`, `test:callable-boundaries:emulator` | 869 of 869, 166 of 166 | not run |
 | Browser jobs `student-runtime`, `student-runtime-4` | both green | not run |
 
