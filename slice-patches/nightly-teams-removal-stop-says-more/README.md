@@ -65,7 +65,7 @@ with two things raised. These are the cuts to take; 1 and 3 above are not.
 
 | patch | sha256 | tree after, alone, on main `39c9edb0c258` |
 |---|---|---|
-| `1b-the-script-prints-the-whole-error.patch` | `343209b0f895f293d0aa0d2ae2d9f5fca89d32f3c85e1fb33d21205b36a912cd` | `f838b76851388e12df65236023998ef296dcc261` |
+| `1b-the-script-prints-the-whole-error.patch` | `c697097f404a3601167c8efad243ea710851baeaf0e8e266f3c51a6d57255497` | `f838b76851388e12df65236023998ef296dcc261` |
 | `3b-the-callers-district-always-answers.patch` | `ce3e17def51476ee78abdc1065325514d040751e797533ad9158f0f990c56e6e` | `819b94bb8e62f13db786602f8deb369d418a13d0` |
 
 1b: the screen read at a stop has two seconds at most, then the report goes
