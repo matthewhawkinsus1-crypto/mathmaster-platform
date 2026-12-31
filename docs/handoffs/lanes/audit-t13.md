@@ -1,5 +1,16 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 31 December, 15:40 UTC: 01 to 27 are READY, but for the integrator's word on two files
+
+**End tree `de14080e211a`; with the CI step `1ceccc9b0b9d`. No change is owed.** The sums are in the entries below; 26 is `bf560f9d01cc`, 27 is `d020b0dc89d6`.
+
+- **The whole suite with `tests/tools`, by the lane, on `1ceccc9b0b9d` itself, nothing uncommitted:** 28,384 tests in 3,006 files, 28,382 pass, 0 fail, 2 skipped; lint 0. I checked the count: 28,380 on 25, two new tests of 26 and two of 27. The same files, none skipped, none removed.
+- **The integrator's word:** on `vite.config.js`, which 27 changes, and on the CI step `cf807cce5201`: the owner's yes is recorded (Q885); the integrator confirms it for this cut.
+- **It lands switched off.** The built site is then the base's, byte for byte, and it is so too with `MOVING_EXPLANATIONS` on alone.
+- **Where 01 landed first,** the records-only file `f7dc0372f4e7` goes on top. Where all land together, it is left out.
+
+**Before `WRITTEN_EXAMPLES` is turned on:** a Spanish-speaking teacher's reading, Safari and Firefox, and a signed-in student. None of these has been done.
+
 ## 31 December, 14:53 UTC: 27, a switch of its own: TAKE
 
 `27-A-SWITCH-OF-ITS-OWN.patch`, sha256 `d020b0dc89d6`, at `ea7d2dbc20`. On 26, `773d6556d93e`, to `de14080e211a`; with the CI step `1ceccc9b0b9d`. Trees rebuilt here. **No change is owed.** 01 to 26 have not moved.
