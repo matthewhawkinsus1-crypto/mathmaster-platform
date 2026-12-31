@@ -53,6 +53,15 @@
 - Off, the built site is the base's and the line's, file for file; first load change 0 / 0 / 0.
 - **Not run:** its whole suites over the trial and on the line; the planner's other emulator suites; CI's browser jobs; Firefox and WebKit.
 
+**Light check on main `39c9edb0c258` (tree `64c2a6711931`), 31 December. Nothing recut.**
+
+- With the launch line at `745b83aa9f33`, the line these files were cut on: all nine pieces apply unchanged, to `47da64f51847`. The records-only files apply too: A to C1 `63e180cd49f8`, A to D2 `66611006898c`, A to C4 `c4dba452ca09`. The merge took the line's side of the three ledger records that clash.
+- With the line's newer tip `7867fcc5ec`: A, B, WORKFLOW and D1 apply; **C1 does not**, so C2 to C4 were not tried. Five hunks in four files: one ledger record and three tests. No app code. Waiting for the lanes lead before any recut.
+- Without the line, on bare main: A does not apply, as it needs files that only the line has.
+- Switch ledger in one step from this main: one record gone, for the bare line as well. It is the record of the settings release (`functions/shared/districtTenancy.mjs.json`), which the line carries and main now has already; it is not these pieces'. With that record taken out, the bare line and all three records-only trees pass.
+- Near tests on `47da64f51847`: 40 files, 443 pass, 0 fail. No whole suite, emulator suite, browser walk or build was run.
+- First load: no browser file these pieces change was changed by main's move. Not measured again.
+
 **The switch ledger in one step, every piece A to C4 on:** 0 from the first base, from the trial and from the line. From main `666581f983f9`, for the line and these pieces in one landing, it fails on joined records only; three records-only files put that right (the patch folder's README), the auditor says TAKE. Measured again on the newer main `06614a7ee2e2`: they serve there unchanged.
 
 **New words a teacher would read, all with the switch on only** (CAL9 and CAL10 answered yes, by the lanes lead's word; 3, 4 and 6 wait: CAL11, CAL12, CAL14):
