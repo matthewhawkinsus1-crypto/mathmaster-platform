@@ -22,7 +22,7 @@ The line has moved to `745b83aa9f33`, and A, D1 and C2 as cut for the base or th
 - Switch ledger 0 at every step, measured from the line itself. Near tests 158 of 158 on the end tree. The built site with the switch off is the line's, file for file.
 - First load (sign-in / student Home / teacher Home): the line 133,820 / 628,908 / 758,421; with these, switch off, the same; switch on, C3 with them, 134,099 / 629,913 / 759,823.
 - Without C3, on `12c8b464c7cc`: the whole suites are green, tests/platform 25,757 (2 skipped) and tests/tools 2,165, none red; this track's emulator suite 20 of 20; lint 0. They apply on `a3d74e2c1dcc` too.
-- **A to D2: the auditor says TAKE, nothing owed.** C2 waits for the owner's yes to its words, D2 for the integrator. **C3 is with the auditor, not READY;** on this line it has its near tests, ledger 0 and the same built site, and its whole suites on the first base.
+- **A to D2: the auditor says TAKE, nothing owed.** C2 waits for the owner's yes to its words, D2 for the integrator. **C3: TAKE too, on all three files;** it goes in after C2 and D2. The auditor's whole suite on this line with C3 is green (25,793 in tests/platform, 2,165 in tests/tools, none failed).
 - They do not apply on main alone, which lacks the line's changes to the same files.
 
 ## On the first base and on the trial
@@ -61,7 +61,7 @@ One switch, `OWN_CALENDAR` (`functions/shared/closedDays.mjs`), **off**. Off, th
 - **C2. OWNER-GATED WORDS.** The page "Closed days & courses", a tab of Administration after Classes. Over the trial, patch 11's district
   administrator has the tab too. Pictures, on the made-up school: `pictures/`.
 - **D2.** `saveClass` refuses such a course for a new class or a changed one. It changes `functions/accountsFunctions.js`, which is with the integrator.
-- **C3. With the auditor, not READY.** As a person signs in, their browser asks the callable for their own district's calendar and holds it before any
+- **C3. The auditor says TAKE.** As a person signs in, their browser asks the callable for their own district's calendar and holds it before any
   screen is drawn. The server says whose it is. It is kept on the device by district for an hour, so only the first opening on a device waits, 5
   seconds at most. With no answer the sign-in goes on and the calendar is "not known yet": what is worked out from it is shown and not saved as
   final (an attendance extension, an exported grade, the principal's report, "everybody has finished", whether a student was late). When it comes,
