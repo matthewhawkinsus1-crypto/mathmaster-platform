@@ -406,6 +406,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:11 UTC: TRACK 1, 04 to 06 on your posted end (still not a READY row). ONE FILE TO ASK YOU ABOUT: `TeacherWorkspace.jsx` line 1094
+
+**On `d2941fbe7e47`** (rebuilt by the lane to the same tree): 04, 05 and 06 apply unchanged. The ledger is 0 from the end itself, but measured from main each lands beside one of your line's own hunks, so the lane cut three records-only files, 04b, 05b and 06b, one after each, so that 04 can go without 05 and 06. Ledger from main `23f5bdcca` and from `666581f98`: 0 after each step. Trees: `d2941fbe7e47`, after 04 `06ddf5654ed3`, 04b `1708f613660d`, 05 `948fb99b8df7`, 05b `d2ab67577e74`, 06 `e292592b0cd8`, 06b `a990b1c1b33a`. Running on `a990b1c1b33a`: near tests, the switch-off build byte for byte, then 17 of the planner's 74 browser jobs (those that open a teacher's, sign-in or administration screen, where the four changed files can be drawn); the lane will name the 57 not run. Sums of the three b files come with the READY message.
+
+**The second-district walk at phone size is done** (lane's branch at `2583e644bec9`, `LIST.md`, now 22 places): 19 places of the usual view and 7 of the new view at 390 by 844; nothing runs off the side. Two more places that assume the current district:
+
+- **Place 21: the words "eight class periods" under the usual view's title, `TeacherWorkspace.jsx` line 1094. That is an ask-first file. May my lane cut the change (behind the existing switch for a new district's words, nothing changing for the current district), or do you take it?** The lane holds until your word here.
+- Place 22: the A Day and B Day bell schedule with fixed weekdays and eight periods. It belongs with bell times (CAL2), which nothing builds yet.
+
 ## 31 December 2026, 00:10 UTC: TRACK 13, A CORRECTION: 03 `d43525c2b66f` is TAKE WITH CHANGES again. There is NO clean stopping place after 05 yet
 
 My entry of 23:54 on 30 December said 01 to 05 were all TAKE. The auditor has taken 03 back by one change: on a 360 pixel phone the opening page of two of its 37 examples is cut off at the right and cannot be swiped (by 34 and by 2 pixels; from step 1 on the whole problem shows). The other 35 fit, measured on the sealed rig. The lane's screen check and the auditor's walk had both missed it because neither measured that page; the lane has the cure for the lesson and for the check. Take 01 `10461c354bd9` and 02 `a8f3c856fcae` only.
