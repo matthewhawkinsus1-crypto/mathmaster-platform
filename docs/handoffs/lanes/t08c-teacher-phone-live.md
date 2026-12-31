@@ -47,9 +47,9 @@ Hashes, trees and what is withdrawn: the README of `slice-patches/t08c-teacher-p
 
 | Check, sealed rig, 390 light and 360 dark, text at 100, 150 and 200% | On the tree of C7 | On C8 |
 | --- | --- | --- |
-| Files 39, Class page 23, Attendance and Conduct 54, Live Challenge 59, TEAMS 35, Setup and Families 85 | all pass | not run again |
+| Files 39, Class page 23, Attendance and Conduct 54, Live Challenge 59, TEAMS 37 (35 before C7B), Setup and Families 85 | all pass | not run again |
 | Live room 68 | | all pass |
-| Each of 33 pages the same alone and after all the others, 35 | all pass | all pass |
+| Each of 32 pages the same alone and after all the others, 33 | all pass | all pass |
 
 - **Off:** each of the seven trees was built, and each is the launch line's build byte for byte. **First load** 133,820 / 628,908 / 758,421, change 0 / 0 / 0. **Ledger** 0 and **lint** 0 at each.
 - **On, at 601, 768 and 1366:** the same pictures off and on. Files, Attendance, Conduct and the Live room were compared again on the new cuts; the others on the cuts before, whose stylesheets have not changed since (C7's rules for Class settings excepted, compared again). Schedule at 601 and Sync at 1366: see the README; Sync comes out as either of two pictures one shade apart, off and on alike.
@@ -58,5 +58,18 @@ Hashes, trees and what is withdrawn: the README of `slice-patches/t08c-teacher-p
 - **One red not explained for certain:** Failure notices at 360 once did not say the same words as on a laptop, and did in every later run. It was probably still loading; the check now waits up to ten seconds.
 - **Left as they are:** the bell times' table (W7), Google Classroom, Math Tools, Path Simulator, Demo.
 - **Not seen:** a raised hand, a lesson taught live, a student with supports or a review signal, Outlook with its forecast, "Extensions to decide", a game against a real server, any engine but Chromium, a real phone.
-- **Whole suites on C7's tree, `85bd9dc50510`,** alone on the machine, ended 00:14 UTC, 31 December: `tests/platform` 25,715 tests, 25,713 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. Running next: C8's tree, then LC5's.
+- **Whole suites on C7's tree, `85bd9dc50510`,** alone on the machine, ended 00:14 UTC, 31 December: `tests/platform` 25,715 tests, 25,713 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. Running next: C8's tree, `5bed55130ab3`, then LC5's.
 - **Not run:** CI's other browser jobs, the emulator suites.
+
+## The audit's word, 00:25 UTC, 31 December, and what followed
+
+`docs/handoffs/lanes/ll-audit-student-polish/` on `claude/lane-ll-audit-student-polish` at `43a25c8008`.
+
+- **C1, C3, C4, C5, C6, C7: TAKE.** With the green suites above they are **READY, switched off**.
+- **LC5: TAKE once the owner says yes.** Not READY: its whole suites are owed.
+- **C8: TAKE WITH CHANGE.** Changed by the audit's one-line patch and cut again: `720f564d6b45`, tree `5bed55130ab3`. The unit test files that name `TeacherHome.jsx` pass, 436 tests; its browser check 68 of 68; off, the build is the line's. Owed: the audit's read of the new hash, the whole suites, the integrator's word.
+- **C7B:** four of the browser checks could not fail. The audit's patch, unchanged. Broken by hand here: 3 of the 4 seen red by name; the fourth (the height of the TEAMS headings) was not broken by itself.
+- **A count put right:** the check on pages keeping their own layout has 33 checks for 32 pages. "35" and "33 pages" above counted one check three times.
+- **A figure from the audit:** switched ON, the teacher's Home is 244 bytes more with all seven. Off: 0.
+
+**Seconds for each browser check, one at a time on this machine:** Files 41, Class page 33, Attendance and Conduct 80, Live Challenge 120, TEAMS 57, Setup and Families 134, pages keeping their own layout 245, Live room 86, the separate fix 61.

@@ -1,4 +1,4 @@
-From fb5e68e24ad356c198d853c7f5cabd04bc2fe76c Mon Sep 17 00:00:00 2001
+From e312e6d7c0a7da313c8e62f480788100937b16aa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:48:04 +0000
 Subject: [PATCH] Teacher pages on a phone, lane C piece 8: the Live room, the
@@ -10,13 +10,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
  .../switch-ledger/src/TeacherHome.jsx.json    |   3 +
  .../teacher/next/NewTeacherHome.jsx.json      |   1 +
  .../teacher/phone/liveRoomPhone.css.json      |   3 +
- src/TeacherHome.jsx                           |  21 ++-
+ src/TeacherHome.jsx                           |  23 +++-
  .../teacher/next/NewTeacherHome.jsx           |   8 +-
  .../teacher/phone/liveRoomPhone.css           |  35 +++++
  .../teacherPhoneLiveRoomJourneys.mjs          | 130 ++++++++++++++++++
  .../teacherPhoneStaysPutJourneys.mjs          |   2 +-
  tests/platform/teacherPhoneLiveRoom.test.mjs  |  45 ++++++
- 10 files changed, 248 insertions(+), 4 deletions(-)
+ 10 files changed, 250 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/liveRoomPhone.css.json
  create mode 100644 src/components/teacher/phone/liveRoomPhone.css
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs
@@ -35,22 +35,16 @@ index 1d2819c62f7ecf02251141955b1cea0cd775e62e..30144ac58d3cbc3525b9a9ca4c00e366
 +
 +The room is on Home's tab, which `phoneLayouts.js` may not name: `next/NewTeacherHome.jsx` asks for its stylesheet with the room, and waits for it a second and a half at most, so the room is drawn once. The class comes before its lesson's controls in the page itself (`src/TeacherHome.jsx`), so every browser's keyboard and screen reader meets them in the order the eye does; nothing leans on `reading-flow`. Off, all of it is folded out of the build. Held by `tests/platform/teacherPhoneLiveRoom.test.mjs` and `tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-index c2b00af0b58314edfdbe56c07cef68e703336ea1..df74552daaa128a1bd935c16d932e6e2ade4085f 100644
+index c2b00af0b58314edfdbe56c07cef68e703336ea1..2fe656518b1a3770c06352c149dfb36a6cb02b26 100644
 --- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-@@ -1,5 +1,6 @@
- [
- {"key":"03dff7ed595debbd","at":"+166,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
-+{"key":"0ebe3efaeb50041d","at":"+463,17","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
- {"key":"106085f8b6d38ecd","at":"+191,2","box":"a","what":"Home asks for a class only when there is one, for the owner's yes (notes/no-class-to-choose.md)"},
- {"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
- {"key":"1ba745bbbdf22b5d","at":"+205,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
-@@ -28,12 +29,14 @@
+@@ -28,12 +28,15 @@
  {"key":"91d055138f06b698","at":"+345","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
  {"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
  {"key":"9e08903e56e6734d","at":"+453","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
 +{"key":"9eb8727b796ba129","at":"+1","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
  {"key":"a587b20acc003a6a","at":"+151,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"a76cbe25b3946a86","at":"+463,19","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
  {"key":"a9914016573d7275","at":"+316","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
  {"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -82,7 +76,7 @@ index 0000000000000000000000000000000000000000..e417a44e0435ef9372c3eca087d820fc
 +{"key":"1cf204b2e7fbea3b","at":"+1,35 (added)","box":"b","what":"TEACHER-PHONE: The Live room's phone layout: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
 +]
 diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
-index fd85cc3d6bf172b294d60c72b06686197fe3466d..3d9745f7cf7e985e1e21448882259943cd2029b7 100644
+index fd85cc3d6bf172b294d60c72b06686197fe3466d..b5398e1869bfe295564823e51c75699035459f42 100644
 --- a/src/TeacherHome.jsx
 +++ b/src/TeacherHome.jsx
 @@ -1,4 +1,4 @@
@@ -100,11 +94,13 @@ index fd85cc3d6bf172b294d60c72b06686197fe3466d..3d9745f7cf7e985e1e21448882259943
      <div style={{ textAlign: 'left' }}>
        <TeacherOfflineNotice />
        <div className="tw-row" style={{ justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-@@ -460,6 +460,23 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+@@ -460,6 +460,25 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
        </details>}
      </div>
    );
-+  return globalThis.__TEACHER_PHONE_LAYOUT__ ? <ClassFirstOnPhone page={page} /> : page;
++  return (
++    globalThis.__TEACHER_PHONE_LAYOUT__ ? <ClassFirstOnPhone page={page} /> : page
++  );
 +}
 +
 +// A phone's own layout (TEACHER_PHONE_LAYOUT, off as shipped: in no build): in the new teacher view the class stands

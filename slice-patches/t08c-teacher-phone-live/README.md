@@ -1,6 +1,6 @@
 # Track 8, lane C: the live day, TEAMS, Families and Setup on a phone
 
-Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/` 01 to 05, end tree `da09958ff70c`. `git am` in number order. OFF: `TEACHER_PHONE_LAYOUT` is false. Full sha256 in `SHA256SUMS`. **None is READY: the audit of these cuts is owed.** Whole suites green on C7's tree; running on C8's, then on LC5's.
+Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/` 01 to 05, end tree `da09958ff70c`. `git am` in number order. OFF: `TEACHER_PHONE_LAYOUT` is false. Full sha256 in `SHA256SUMS`. **C1 and C3 to C7: READY, switched off** (audit TAKE, whole suites green on C7's tree). C8 and LC5 are not: their whole suites are running, and each waits for someone's word.
 
 | File | sha256 | Tree after | What | To turn on, the owner's |
 | --- | --- | --- | --- | --- |
@@ -10,21 +10,26 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 | `C5-LIVE-CHALLENGE` | `ce9693357b09` | `5290298a50a0` | Live Challenge, the teacher's form and console | PH1, LC4 |
 | `C6-TEAMS` | `6f6852baa280` | `5795185768ce` | the other five TEAMS tabs | PH1, LC4 |
 | `C7-SETUP-AND-FAMILIES` | `67877eb4b3cd` | `85bd9dc50510` | Schedule's courses, Class settings, Accounts; Families | PH1, LC4 |
-| `C8-LIVE-ROOM-NOT-BEFORE-THE-INTEGRATOR` | `a892d49750c0` | `de76a63980e9` | the Live room, the class first | PH1, LC1, **and the integrator's word** |
+| `C7B-CHECKS-TESTS-ONLY` | `a013f6c908f3` | `e850f7bf7e9b` | the audit's patch: four browser checks that could not fail, now can. No page changes; C1 to C7 do not wait for it | nothing |
+| `C8-LIVE-ROOM-NOT-BEFORE-THE-INTEGRATOR` | `720f564d6b45` | `5bed55130ab3` | the Live room, the class first | PH1, LC1, **and the integrator's word** |
 
 **C8 waits for the integrator:** it changes `src/components/teacher/next/NewTeacherHome.jsx` and `src/TeacherHome.jsx`, both folded out while off. C1 to C7 stand without it; what is lost is the Live room's phone layout, nothing else. There is no C2: it was cut again as C8.
 
 ## The separate fix, NOT APPLIED
 
-`LC5-TWO-FAULTS-NOT-APPLIED.patch`, sha256 `1f00bab474c1`. **No switch: it acts for every teacher in the new view, so it waits for the owner (LC5).** It is on its own: on `afc3f8d44` alone its tree is `d13fd5257e6d`. It applies before or after C1 to C8 (after C8: `7c72b20d575b`), and also on the launch line at `166a12379`, where nothing was run. **On the fourth step's end, tree `d2941fbe7e47`** (rebuilt here from the integrator's files 34 to 61, equal): it applies unchanged, tree after `547c9fe29bd0`.
+`LC5-TWO-FAULTS-NOT-APPLIED.patch`, sha256 `1f00bab474c1`. **No switch: it acts for every teacher in the new view, so it waits for the owner (LC5).** It is on its own: on `afc3f8d44` alone its tree is `d13fd5257e6d`. It applies before or after C1 to C8 (after C8: `7c72b20d575b`), and also on the launch line at `166a12379`, where nothing was run. **On the fourth step's end, tree `d2941fbe7e47`** (rebuilt here from the integrator's files 34 to 61, equal): it applies unchanged, tree after `547c9fe29bd0`; its browser check passes there, 22 of 22, and the first load is 133,820 / 629,041 / 758,593, change 0 / 0 / 0.
 
 ## Withdrawn
 
-`e8bf16a56eb2` (C1), `9a91297557f7` (C2), `97051f76b9dc` (C3), `08615625cbfa` (C4), `f3a26f44c2f7` (C5), `d5761437c6d9` (C6), `65c14638bec1` and `ae06942a2a35` (C7).
+`e8bf16a56eb2` (C1), `9a91297557f7` (C2), `97051f76b9dc` (C3), `08615625cbfa` (C4), `f3a26f44c2f7` (C5), `d5761437c6d9` (C6), `65c14638bec1` and `ae06942a2a35` (C7), `a892d49750c0` (C8: `teacherOfflineNotice.test.mjs` was red on it).
 
 ## Schedule at 601 wide
 
 Not the base's to the pixel: 56 of 1,154,521 pixels differ, by at most 2 shades in 255. Two pictures with the switch off differ from each other by as much. Every element's place, size and colour is the same.
+
+## On the fourth step's end
+
+On tree `d2941fbe7e47`, after lane A's five from `on-the-line-afc3f8d44/` (`f0a8766036c9`), all apply by `git am` as they are: C1 `e0943bf6487d`, C3 `9caf1a20fed8`, C4 `d7072966bc78`, C5 `186048a9a8ea`, C6 `31be31c4beaa`, C7 `2253a27e27c8`, C7B `82cb396b9312`, C8 `379890efc3ae`. Applied only; nothing was run there.
 
 **Joins:** each piece edits the list in `phoneLayouts.js` and its ledger record; lane B's do too.
 **Browser checks are in no CI job yet;** they wait for the one last WORKFLOW file for lanes A, B and C.
