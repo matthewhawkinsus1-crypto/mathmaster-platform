@@ -152,14 +152,13 @@ export default {
     intercepts('where-a-line-meets-each-axis-with-a-minus', ['a:m3t2l1-wu-1', 'a:m3t2l1-pr-5'], { a: 12, b: -10, x: 15, y: -18 }),
     said(features('what-a-line-does', ['a:m3t2l1-wu-3', 'h:m3t2l1h-wu-3'], { m: -7, b: 91 })),
     said(features('what-a-line-does-again', ['a:m3t2l1-wu-3', 'h:m3t2l1h-wu-3'], { m: 6, b: -78 })),
-    said(features('what-a-line-does-with-a-fraction', ['h:m3t2l1h-wu-3', 'a:m3t2l1-wu-3'], { m: [7, 6], b: -15 })),
     everyWay('one-line-in-every-form', ['h:m3t2l1h-wu-1', 'h:m3t2l1h-pr-5'], { a: 7, b: 9, x: 18, y: 14, box: bounds(-3, 21, -4, 20) }),
     everyWay('one-line-in-every-form-again', ['h:m3t2l1h-wu-1', 'h:m3t2l1h-pr-5'], { a: 8, b: -5, x: 10, y: -16, box: bounds(-5, 15, -20, 4) }),
     {
       id: 'an-equation-for-a-total',
       covers: ['a:m3t2l1-cw-1', 'h:m3t2l1h-cw-1'],
-      problem: 'A small bag holds 4 apples and a big one holds 9. There are 360 apples. With 45 small bags, how many big ones?',
-      es: { problem: 'Una bolsa chica lleva 4 manzanas y una grande lleva 9. Hay 360 manzanas. Con 45 bolsas chicas, ¿cuántas grandes?', answer: 'Se necesitan 20 bolsas grandes.' },
+      problem: 'A small bag holds 4 apples and a big one holds 9. There are 360 apples. With 45 small bags, $c$, how many big ones, $b$?',
+      es: { problem: 'Una bolsa chica lleva 4 manzanas y una grande lleva 9. Hay 360 manzanas. Con 45 bolsas chicas, $c$, ¿cuántas grandes, $b$?', answer: 'Se necesitan 20 bolsas grandes.' },
       start: '4c + 9b = 360',
       steps: [
         inWords('? + ? = 360', '4c + 9b', '4c + 9b = 360', '4 apples in each of c small bags and 9 in each of b big ones make 360', w('Write the total. Use $c$ for small bags and $b$ for big ones.', 'What each bag holds multiplies how many bags there are.', 'Escribe el total. Usa $c$ para las bolsas chicas y $b$ para las grandes.', 'Lo que lleva cada bolsa multiplica el número de bolsas.')),
@@ -272,8 +271,8 @@ export default {
     {
       id: 'two-savers-two-lines',
       covers: ['a:m3t2l1-cw-9', 'h:m3t2l1h-cw-9'],
-      problem: 'Ana has 60 dollars and saves 8 a week. Luis has 20 and saves 13. How much more does Ana have after 4 weeks?',
-      es: { problem: 'Ana tiene 60 dólares y ahorra 8 por semana. Luis tiene 20 y ahorra 13. ¿Cuánto más tiene Ana después de 4 semanas?', answer: 'Ana tiene 20 dólares más.' },
+      problem: 'Ana has 60 dollars and saves 8 a week. Luis has 20 and saves 13. How much more does Ana have after $x = 4$ weeks?',
+      es: { problem: 'Ana tiene 60 dólares y ahorra 8 por semana. Luis tiene 20 y ahorra 13. ¿Cuánto más tiene Ana después de $x = 4$ semanas?', answer: 'Ana tiene 20 dólares más.' },
       start: ['y = 8x + 60', 'y = 13x + 20'],
       steps: [
         inWords('y = mx + b', ['m = 8, b = 60', 'm = 13, b = 20'], ['y = 8x + 60', 'y = 13x + 20'], 'the weekly amount multiplies the weeks, and the first amount is added', w('Write an equation for each saver.', 'What is saved each week is the slope. What they start with is added.', 'Escribe una ecuación para cada uno.', 'Lo que ahorran cada semana es la pendiente. Lo que tienen al inicio se suma.')),
@@ -336,8 +335,7 @@ export default {
     },
     said(graphBoth('graph-two-lines', ['a:m3t2l1-pr-1', 'h:m3t2l1h-pr-1'], { m: 1, b: 14, k: -2, h: -7, x: -7, box: bounds(-13, 5, -10, 17) })),
     said(graphBoth('graph-two-lines-again', ['a:m3t2l1-pr-1', 'h:m3t2l1h-pr-1'], { m: 1, b: -9, k: -2, h: 9, x: 6, box: bounds(-3, 11, -13, 12) })),
-    said(graphBoth('graph-two-lines-in-two-forms', ['h:m3t2l1h-pr-1', 'h:m3t2l1h-pr-6', 'a:m3t2l1-pr-1'], { m: -1, b: -6, k: 1, h: 20, x: -13, box: bounds(-18, 4, -9, 23), given: '4x - 4y = -80', over: -4 })),
-    said(graphBoth('graph-two-lines-in-two-forms-again', ['h:m3t2l1h-pr-1', 'h:m3t2l1h-pr-6', 'a:m3t2l1-pr-1'], { m: -3, b: 9, k: -1, h: -5, x: 7, box: bounds(-3, 11, -15, 12), given: '4x + 4y = -20', over: 4 })),
+    said(graphBoth('graph-two-lines-in-two-forms', ['h:m3t2l1h-pr-6', 'h:m3t2l1h-pr-1', 'a:m3t2l1-pr-1'], { m: -1, b: -6, k: 1, h: 20, x: -13, box: bounds(-18, 4, -9, 23), given: '4x - 4y = -80', over: -4 })),
     said(compareLines('two-slopes-two-starts', ['a:m3t2l1-pr-4', 'h:m3t2l1h-pr-4'], { m: 7, b: 11, a: 40, d: -5, c: 85 })),
     said(compareLines('two-slopes-two-starts-again', ['a:m3t2l1-pr-4', 'h:m3t2l1h-pr-4'], { m: -9, b: 13, a: 45, d: 5, c: -95 })),
     {
@@ -359,8 +357,8 @@ export default {
     {
       id: 'two-tanks-that-empty',
       covers: ['a:m3t2l1-pr-10'],
-      problem: 'Tank A has 90 liters and loses 6 a minute. Tank B has 70 and loses 4. How much more is in A after 5 minutes?',
-      es: { problem: 'El tanque A tiene 90 litros y pierde 6 por minuto. El tanque B tiene 70 y pierde 4. ¿Cuánto más hay en A después de 5 minutos?', answer: 'Hay 10 litros más.' },
+      problem: 'Tank A has 90 liters and loses 6 a minute. Tank B has 70 and loses 4. How much more is in A after $x = 5$ minutes?',
+      es: { problem: 'El tanque A tiene 90 litros y pierde 6 por minuto. El tanque B tiene 70 y pierde 4. ¿Cuánto más hay en A después de $x = 5$ minutos?', answer: 'Hay 10 litros más.' },
       start: ['y = -6x + 90', 'y = -4x + 70'],
       steps: [
         inWords('y = mx + b', ['m = -6, b = 90', 'm = -4, b = 70'], ['y = -6x + 90', 'y = -4x + 70'], 'what is lost each minute is taken away, and the first amount is added', w('Write an equation for each tank.', 'Each one loses water, so its slope is negative.', 'Escribe una ecuación para cada tanque.', 'Cada uno pierde agua, así que su pendiente es negativa.')),

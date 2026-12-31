@@ -80,6 +80,24 @@ const exactPair = (id, covers, { p: before, q, r, s }) => {
     answer: `x = ${x}, y = ${y}`,
   };
 };
+/** n spiders and ants with so many legs: 8 for each spider and 6 for each ant. */
+const spidersAndAnts = (id, covers, { spiders, ants }) => {
+  const n = spiders + ants; const legs = 8 * spiders + 6 * ants;
+  return {
+    id, covers,
+    problem: `A zoo keeps ${n} spiders, $s$, and ants, $a$. A spider has 8 legs and an ant has 6. There are ${legs} legs. How many are there of each?`,
+    es: { problem: `Un zoológico tiene ${n} arañas, $s$, y hormigas, $a$. Una araña tiene 8 patas y una hormiga tiene 6. Hay ${legs} patas. ¿Cuántas hay de cada una?` },
+    start: [`s + a = ${n}`, `8s + 6a = ${legs}`],
+    steps: [
+      { line: { from: `s + a = ${n}`, doing: `s + a - s = ${n} - s`, gives: `a = ${n} - s` }, keeps: 'solutions', ...w('Count the animals. Isolate a.', 'The letters stand there with no number in front.', 'Cuenta los animales. Despeja a.', 'Ahí las letras no tienen número delante.') },
+      { line: { from: [`a = ${n} - s`, `8s + 6a = ${legs}`], doing: `8s + 6(${n} - s) = ${legs}`, gives: `2s + ${6 * n} = ${legs}` }, keeps: 'words', because: `a is ${n} - s, 6(${n} - s) is ${6 * n} - 6s, and 8s - 6s is 2s`, ...w(`Count the legs. Put $${n} - s$ in place of a.`, `8 legs for each spider and 6 for each ant add to ${legs}.`, `Cuenta las patas. Pon $${n} - s$ en lugar de a.`, `8 patas por araña y 6 por hormiga suman ${legs}.`) },
+      lineMove('subtract', String(6 * n), `2s + ${6 * n} = ${legs}`, `2s = ${2 * spiders}`, 's'), lineMove('divide', '2', `2s = ${2 * spiders}`, `s = ${spiders}`, 's'),
+      at({ a: ants }, `a = ${n} - s`, `a = ${n} - ${spiders}`, `a = ${ants}`, w(`Put ${spiders} in for s to find a.`, `The rest of the ${n} are ants.`, `Pon ${spiders} en lugar de s para hallar a.`, `El resto de los ${n} son hormigas.`)),
+      both({ s: String(spiders), a: String(ants) }),
+    ],
+    answer: `s = ${spiders}, a = ${ants}`,
+  };
+};
 /** y = ax - b and cx - y = e: the work ends with a number for x. */
 const endsWithANumber = (id, covers, { a, b, c, x }) => {
   const y = a * x - b; const e = c * x - y; const over = c - a;
@@ -300,8 +318,8 @@ export default {
     {
       id: 'worth-the-same',
       covers: ['a:m3t2l2-cw-1', 'h:m3t2l2h-cw-1'],
-      problem: 'In a game, 2 swords trade for 7 rings. A shield trades for 3 swords and 2 rings. How many rings is a shield worth?',
-      es: { problem: 'En un juego, 2 espadas se cambian por 7 anillos. Un escudo se cambia por 3 espadas y 2 anillos. ¿Cuántos anillos vale un escudo?', answer: 'Un escudo vale 12.5 anillos.' },
+      problem: 'In a game, 2 swords, $s$, trade for 7 rings, $r$. A shield, $d$, trades for 3 swords and 2 rings. How many rings is it worth?',
+      es: { problem: 'En un juego, 2 espadas, $s$, se cambian por 7 anillos, $r$. Un escudo, $d$, se cambia por 3 espadas y 2 anillos. ¿Cuántos anillos vale?', answer: 'Un escudo vale 12.5 anillos.' },
       start: ['2s = 7r', 'd = 3s + 2r'],
       steps: [
         { line: { from: '2s = 7r', doing: '\\frac{2s}{2} = \\frac{7r}{2}', gives: 's = 3.5r' }, keeps: 'solutions', ...w('Write 2 swords equal 7 rings. Divide by 2.', 'One sword, $s$, is worth 3.5 rings.', 'Escribe 2 espadas igual a 7 anillos. Divide entre 2.', 'Una espada, $s$, vale 3.5 anillos.') },
@@ -368,6 +386,7 @@ export default {
     substitute('y-is-ready-again', ['a:m3t2l2-cw-5', 'h:m3t2l2h-cw-4', 'a:m3t2l2-pr-1', 'h:m3t2l2h-pr-16', 'h:m3t2l2h-pr-1'], { v: 'y', a: -8, b: 40, c: 9, d: 2, u: 11 }),
     substitute('x-is-ready', ['a:m3t2l2-pr-2', 'h:m3t2l2h-pr-16', 'a:m3t2l2-pr-1', 'h:m3t2l2h-pr-1'], { v: 'x', a: -9, b: 80, c: 14, d: 11, u: 18 }),
     substitute('x-is-ready-again', ['a:m3t2l2-pr-2', 'h:m3t2l2h-pr-16', 'a:m3t2l2-pr-1', 'h:m3t2l2h-pr-1'], { v: 'x', a: 8, b: 60, c: 3, d: -4, u: -12 }),
+    substitute('x-is-ready-once-more', ['a:m3t2l2-pr-2'], { v: 'x', a: 9, b: 60, c: 14, d: 9, u: -13 }),
     {
       id: 'both-are-ready',
       covers: ['a:m3t2l2-cw-19', 'h:m3t2l2h-cw-18', 'a:m3t2l2-pr-16'],
@@ -398,6 +417,7 @@ export default {
     substitute('isolate-y-first', ['a:m3t2l2-cw-6', 'h:m3t2l2h-cw-5', 'a:m3t2l2-pr-3', 'h:m3t2l2h-pr-1', 'a:m3t2l2-pr-15'], { v: 'y', a: -9, b: 270, c: 6, d: 4, u: 24, first: true }),
     substitute('isolate-y-first-again', ['a:m3t2l2-cw-6', 'h:m3t2l2h-cw-5', 'a:m3t2l2-pr-3', 'h:m3t2l2h-pr-1', 'a:m3t2l2-pr-15'], { v: 'y', a: 13, b: -430, c: 11, d: -2, u: 29, first: true }),
     exactPair('isolate-and-keep-it-exact', ['h:m3t2l2h-pr-2'], { p: 7, q: 19, r: -4, s: 6 }),
+    exactPair('isolate-and-keep-it-exact-again', ['h:m3t2l2h-pr-2'], { p: 11, q: 21, r: -6, s: 8 }),
     {
       id: 'no-letter-stands-alone',
       covers: ['h:m3t2l2h-cw-6'],
@@ -441,6 +461,7 @@ export default {
     /* ---- how the work can end */
     endsWithANumber('ends-with-a-number', ['a:m3t2l2-pr-7', 'h:m3t2l2h-pr-3', 'h:m3t2l2h-pr-4', 'a:m3t2l2-pr-12'], { a: 13, b: 160, c: 10, x: 22 }),
     endsWithANumber('ends-with-a-number-again', ['a:m3t2l2-pr-7', 'h:m3t2l2h-pr-3', 'h:m3t2l2h-pr-4', 'a:m3t2l2-pr-12'], { a: 7, b: 40, c: 3, x: 12 }),
+    endsWithANumber('ends-with-a-number-once-more', ['a:m3t2l2-pr-7', 'h:m3t2l2h-pr-3'], { a: 8, b: 70, c: 6, x: 12 }),
     {
       id: 'ends-with-a-true-line',
       covers: ['a:m3t2l2-cw-8', 'h:m3t2l2h-cw-8', 'a:m3t2l2-pr-8'],
@@ -568,6 +589,7 @@ export default {
       ],
       answer: 'c = 38, m = 22',
     },
+    spidersAndAnts('how-many-of-each-again', ['a:m3t2l2-pr-4'], { spiders: 29, ants: 26 }),
     {
       id: 'what-the-pair-means',
       covers: ['h:m3t2l2h-pr-14'],
@@ -677,8 +699,8 @@ export default {
     {
       id: 'use-the-prices-you-found',
       covers: ['a:m3t2l2-cw-18', 'a:m3t2l2-pr-16'],
-      problem: 'A shirt costs 13 dollars and a hat 16. What do 4 shirts and 2 hats cost?',
-      es: { problem: 'Una camisa cuesta 13 dólares y una gorra 16. ¿Cuánto cuestan 4 camisas y 2 gorras?' },
+      problem: 'A shirt costs 13 dollars and a hat 16. What do $4$ shirts and $2$ hats cost?',
+      es: { problem: 'Una camisa cuesta 13 dólares y una gorra 16. ¿Cuánto cuestan $4$ camisas y $2$ gorras?' },
       start: '4(13) + 2(16)',
       steps: [
         { line: { doing: '4 \\cdot 13 + 2 \\cdot 16', gives: '52 + 32' }, keeps: 'value', ...w('Multiply each price by how many.', '4 shirts are 52 dollars, and 2 hats are 32.', 'Multiplica cada precio por la cantidad.', '4 camisas son 52 dólares, y 2 gorras son 32.') },
