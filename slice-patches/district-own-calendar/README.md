@@ -6,14 +6,14 @@
 
 | Patch | Goes on | sha256 | Tree after |
 |---|---|---|---|
-| `01-no-year-of-ours-ends-another-districts.patch` | the tree after 01 of [demo-calendar](../demo-calendar/README.md) (`1eac49de5e4f`) | `93b548a498769cd8c5367d24db7f8a051e8fdf3e04676cde9f4595d8d70b5dbb` | `891c08bfd8d48b58b9cb4560477bbfe3c247e146` |
-| `02-a-district-holds-its-own-dates.patch` | 01 | `44daabe0f6948be539cb35f9b4e60f69b5f729701ba18aecf6105a69edaaf303` | `c780c6401d8dba1fe22d49b673520ad3396bce0e` |
-| `03-the-late-pass-asks-its-own-dates.patch` | 02 | `77ee0c68e48298830046cee96703acd7ba543ca3d28a43fa04e293014b61edd2` | `32c3bc1c7a7dd1fc486f51e518b2098b44ed2030` |
-| `04-the-checks.patch` (tests only) | the rehearsal, the screens' 07 and 10, both patches of demo-calendar, then 01 to 03 here (`7134755c70b1`) | `029e1436fb17031f5caa9bde27ecb527e3a4fdb4a335b8a9e8f19083b11078e3` | `ed026437eaf4050c476a41441a535a2d95c12cef` |
+| `01-no-year-of-ours-ends-another-districts.patch` | the tree after 01 of [demo-calendar](../demo-calendar/README.md) (`1eac49de5e4f`) | `90fbf31fec946a6d3db70040d23c18153e352358193a285f7357e75721dec8cf` | `159e2066fd9681e16a65ac689596344fb9fcb199` |
+| `02-a-district-holds-its-own-dates.patch` | 01 | `44daabe0f6948be539cb35f9b4e60f69b5f729701ba18aecf6105a69edaaf303` | `55a19ab06d7056447779ebebb5ba818828579e8c` |
+| `03-the-late-pass-asks-its-own-dates.patch` | 02 | `77ee0c68e48298830046cee96703acd7ba543ca3d28a43fa04e293014b61edd2` | `9e7bff1f1fae9ff170a800395e4a7499f5070413` |
+| `04-the-checks.patch` (tests only) | the rehearsal, the screens' 07 and 10, both patches of demo-calendar, then 01 to 03 here (`9cc22a46f313`) | `029e1436fb17031f5caa9bde27ecb527e3a4fdb4a335b8a9e8f19083b11078e3` | `f579435fedf8a2092eb111b57aa1fcefe0bd7dcb` |
 
 01 to 03 also apply after the screens' switch. If the rehearsal is on main, all four land together: its first check wants every later switch on.
 
-**01 was cut four times the same day.** Two early cuts broke tests of main's. The audit then found that the nightly job could stop too early if its walk were ever set back to all districts at once: a first page holding only another district's records ended it, and ours were never reached. The job now reads page after page to the end. That also holds with the switch off, where the same records are cut as before. It still stops after 10 pages of 300 for each year and night.
+**01 was cut five times the same day.** Two early cuts broke tests of main's. The audit then found that the nightly job could stop too early if its walk were ever set back to all districts at once: a first page holding only another district's records ended it, and ours were never reached. The job now reads page after page to the end. That also holds with the switch off, where the same records are cut as before. It still stops after 10 pages of 300 for each year and night, but no longer in silence: it logs a warning and answers `more: true`. **The paging and the warning are live as soon as 01 is, with every switch off.**
 
 ## 01: the yearly cut of answer histories
 
@@ -49,12 +49,12 @@ The rehearsal and the browser walk read the new switch as on. With `DEMO_HOLDS_D
 
 | What | Result |
 |---|---|
-| The tests of 02 and 03, and of the yearly cut | 11 of 11 and 5 of 5 |
+| The tests of 02 and 03, and of the yearly cut | 11 of 11 and 6 of 6 |
 | The late pass's tests, the calendar pair's and 02's and 03's together | 239 of 239 |
 | Switches off: the built site against the tree before the calendar work | 830 files, every one the same, byte for byte |
 | Bytes, everything on (screens, calendar, own dates): sign-in / student Home / teacher Home | +308 / +1,394 / +1,581, of which the own dates are 0 / 346 / 335 |
 | The switch ledger after each | clean, box a |
-| The yearly job and the capture against the Firestore emulator, on the tree after 02 | 8 of 8 |
+| The yearly job and the capture against the Firestore emulator, on the cut before the warning was added | 8 of 8. Running again on this one |
 | The rehearsal, the demo without dates and with them | 14 of 14 each. One extra school day from Friday 15 January ends on Monday 18 without, Wednesday 20 with |
 | The browser walk with the demo's own dates | running |
 | The whole platform suite and the tools' tests, on the tree after 04 | running |
