@@ -4,7 +4,7 @@ Branch `claude/lane-t14-same-numbers`. Base `ad2e1ba374aa` with the integrator's
 
 ## Where it stands (31 December 2026)
 
-Three pieces and two follow-ups to the first are cut. 01, 01b and 01c have TAKE and are reported READY by themselves. **02 and 03 are cut again and have no verdict on this cut:** the TAKE on the one before was withdrawn, and both auditors read this one. 02 and 03 are not READY. In `slice-patches/lane-t14-same-numbers/`:
+Three pieces and two follow-ups to the first are cut, and all are READY. 01, 01b and 01c have TAKE. **02 and 03 have TAKE, nothing owed, from their auditor, and a yes from the second one; they are OWNER-GATED and NOT APPLIED: the owner's yes (WI6) is all they wait for.** In `slice-patches/lane-t14-same-numbers/`:
 
 | Patch | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- |
@@ -26,19 +26,19 @@ Pieces 2 and 3 were cut again at the auditor's asking (02 as `ce95df562566`, `bb
 | What | Where | Result |
 | --- | --- | --- |
 | Every test file the patches touch, and the switch ledger's | tree `6a026d90d06a`, by a script that refuses any other tree or a changed file | 99 tests, 99 pass. On the cut before, `e21ca72d8a7e`, one FAILED (98 of 99), and this page said "75 of 75": that count was a run on the cut before that one |
-| Breaks made on purpose in 01c, and in pieces 2 and 3 | 01c as it is; tree `6a026d90d06a` | 3 of 3; running, each only after the clean copy passes |
+| Breaks made on purpose in 01c, and in pieces 2 and 3 | 01c as it is; tree `6a026d90d06a`, each only after the clean copy passes | 3 of 3; 113, of which 111 red. The 2 others, and 3 more the auditor found, are gaps in the tests, not faults found in the code: they go with a later piece |
 | Breaks made on purpose in 01b | tree `135d7059f56c` | 17 of 17 red |
 | Switch ledger, one step from `9c9f13f819e7` | trees `135d7059f56c`, `52720b9c1d95`, `616e2661134e` and `6a026d90d06a` | 0 each |
 | Built site, switches off, one fixed build stamp | the base tree and each of the five trees, 745 files each | all six the same, byte for byte; first load unchanged |
 | Time, processor slowed six times, on the rig: how long the choice of an example takes more than today | the withdrawn cut `e21ca72d8a7e` but for two small mendings, not measured again since, switch on | the first in a lesson 105 to 320 ms, once for each load of the page, or in pieces of 35 ms at most where a question is on screen before it; every later one 11 to 90 ms, most under 30 |
 | Lint | tree `6a026d90d06a` | no error |
-| Whole unit suite, and `tests/tools` | tree `6a026d90d06a` | running. On an earlier cut, `36fd64a55300`, which has 01, 01b and 01c as they are: 25,907 tests, 25,905 pass, 0 fail, 2 skipped; and 2,169 of 2,169 |
+| Whole unit suite, and `tests/tools` | tree `6a026d90d06a` | 25,924 tests, 25,922 pass, 0 fail, 2 skipped (the base's own, for the emulator: `retroactiveAccommodationEmulator.test.mjs`); and 2,169 of 2,169 |
 | CI's two browser jobs: `afterLastMiss` is in one, `workedExamplePlayer` in the other | earlier cuts, switches off: the same built site as this one. The first on `98f173360e03`, the second on `605638ae9a13` | both pass, 29 of 29 commands. The second failed once before, on `98f173360e03`: in `readAloudTranslate.mjs` a page took over 8 seconds to open while other checks ran beside it |
-| Looked at on the shared sealed rig ("proved"), as a made-up student, 1366 x 768 and 360 wide | the withdrawn cut `e21ca72d8a7e`, not this one, with the switches on, the integrator's line and the note cards' switches in a scratch copy; "Watch it" on the earlier cut `605638ae9a13`, not again since; switches off on the withdrawn `98f173360e03`, the same built site | see below |
+| Looked at on the shared sealed rig ("proved"), as a made-up student, 1366 x 768 and 360 wide | tree `6a026d90d06a` with the switches on, the integrator's line and the note cards' switches in a scratch copy; switches off on the withdrawn `98f173360e03`, the same built site | see below |
 
-**What was seen, both widths.** Off: the example, and "Practice one like this", as today. On: a note card's "Watch it" plays a system drawn for everyone to its crossing point, which fits the grid, and Close brings the card back; the worked example plays to its answer and closes; one asked for on Practice opens; a practice problem stays the same after an answer is checked, and "Another one like this" gives a new one. Where a lesson's own example is the only one there is and may not play, no "Try a similar one" button shows; where it may, the button shows and plays it. No page error, nothing scrolls sideways.
+**What was seen, both widths.** Off: the example, and "Practice one like this", as today. On: a note card's "Watch it" plays a system drawn for everyone to its crossing point, which fits the grid, and Close brings the card back; the worked example plays to its answer and closes; one asked for on Practice opens; a practice problem stays the same after an answer is checked, and "Another one like this" gives a new one. Where a lesson's own example is the only one there is and may not play, no "Try a similar one" button shows; where it may, the button shows and plays it. No page error, nothing scrolls sideways. On this cut the worked example was opened, not stepped to its end; that was seen on the cut before.
 
-**Not finished:** the breaks, the unit suites and a look on the rig for this cut; the verdicts on 02 and 03. **Not run**, agreed with the lanes lead: CI's other 84 browser jobs and the emulator suites. With the switches off the built site is the same byte for byte, and no server function, rule or index is touched.
+**Not measured again on this cut:** the time on a slowed processor; the auditor measured it once more, and found no more than before. **Not run**, agreed with the lanes lead: CI's other 84 browser jobs and the emulator suites. With the switches off the built site is the same byte for byte, and no server function, rule or index is touched.
 
 ## Questions for the owner
 
