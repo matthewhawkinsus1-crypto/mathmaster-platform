@@ -348,7 +348,18 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *After Submit:* as for an arcsine. The parts are named "the middle point", "the period", "the vertical stretch" and "which way the graph goes".
   - *Printed:* "Draw the graph across the whole grid. Draw each asymptote as a dashed line."
 
-**Not built for P.2F to P.2I:** reading a tangent graph, secant, cosecant and arctangent graphs, and curved pieces in a piecewise graph.
+**Built, not turned on: reading a tangent or cotangent graph (P.2I).** The graph is drawn, with a dashed line at each asymptote. You choose what students read off it: the period, the asymptotes, the zeros, the range, where the graph is increasing or decreasing, and the symmetry.
+
+- **What counts.** Every asymptote and every zero on the grid is needed. For increasing or decreasing, any one whole stretch between two asymptotes is right, with round brackets, because the graph never reaches an asymptote. π may be typed as π or pi. A decimal for π, such as 3.14, is wrong.
+- **Never asked:** the domain, because classes write it in many ways. The asymptotes say the same thing. Zeros can be asked only when they fall where two grid lines meet.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes. The title, the boxes "Range", "Increasing", "Decreasing", "Zeros" and "Symmetry", and most messages are already on this page. New:
+  - *Beside the boxes:* "For asymptotes and zeros, give every one from x = −π to x = 3π. Put a comma between two." "For increasing and decreasing, give one whole stretch between two asymptotes. If there is none, write none." "Write an interval such as (−2, 3)." "Asymptotes", "Period".
+  - *Above the graph:* "Each asymptote is a dashed line." "The middle point of every branch is where two grid lines meet."
+  - *Hints:* "The period is how far along the x-axis it is from one asymptote to the next." "An asymptote is a line the graph gets close to and never meets. Give the x-value of each dashed line." "The range is every y-value the graph reaches. Each branch goes up and down without end." "The graph never reaches an asymptote or ∞, so each takes a round bracket."
+  - *After Submit:* "Not yet. Start with the asymptotes." "Check how you wrote Asymptotes. Use numbers such as 0, π." (Where no π is on the axis: "such as −3, 1".)
+  - *Printed:* "Asymptotes from x = −π to x = 3π", "Zeros from x = −π to x = 3π", "Increasing on one whole stretch". On the key: "Increasing: (−π/2, π/2), or any other whole stretch like it".
+
+**Not built for P.2F to P.2I:** secant, cosecant and arctangent graphs, and curved pieces in a piecewise graph.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 

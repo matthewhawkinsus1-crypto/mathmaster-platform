@@ -1,0 +1,263 @@
+From 66f58282dd50b6de51cb7a7426c017d6527c3ad0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:11:29 +0000
+Subject: [PATCH] New courses: the switch ledger with reading a tangent or a
+ cotangent
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/pathWaveGraphGrading.mjs.json |  4 +---
+ .../serverGrading/declarations/waveGraph.mjs.json  |  4 +---
+ .../shared/serverGrading/tools/waveGraph.mjs.json  |  4 +---
+ .../toolMath/pieceGraph/pieceReading.mjs.json      |  9 +--------
+ .../toolMath/waveGraph/inverseReading.mjs.json     |  5 +----
+ .../shared/toolMath/waveGraph/markWave.mjs.json    |  4 +---
+ .../shared/toolMath/waveGraph/tangentMath.mjs.json | 14 +-------------
+ .../shared/toolMath/waveGraph/waveMath.mjs.json    |  7 +------
+ .../shared/toolMath/waveGraph/waveReading.mjs.json |  3 +--
+ .../platform/contract/semanticValidation.js.json   |  3 +--
+ .../src/platform/contract/waveGraphIntent.js.json  |  6 +-----
+ .../resources/assignmentWorksheetVisuals.js.json   |  3 +--
+ .../platform/resources/newCourseWorksheet.js.json  |  5 +----
+ .../src/tools/pieceGraph/ReadGraph.jsx.json        | 10 +---------
+ .../src/tools/toolStatePersistence.js.json         |  5 ++---
+ .../src/tools/waveGraph/WaveGraph.jsx.json         |  5 +----
+ .../src/tools/waveGraph/WaveLines.jsx.json         |  4 +---
+ 17 files changed, 18 insertions(+), 77 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+index 4ef8c06d3ab230335f69216fd076cbce09e2cfa8..8864938e3af7f1b454eda75223f6f4f55c5c19f9 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"312e3bc84abc3743","at":"+10","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"3307eb46d09cde88","at":"+1,37 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"e754c859335c0a88","at":"+18,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"afd85b141c3ababc","at":"+1,39 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+index 563d23391f1825f942e618f637812693d1ebc691..04c0f278a985ddcfb23cc7393140d1312124b426 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"9943f6eb8b47a58c","at":"+1,29 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"9b4c4773c58c1726","at":"+23","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"cab83d45b903db01","at":"+26","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"1276f41e8f71ca7b","at":"+1,30 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+index 949c6e105d32f3993a694fccd9e12ea926f1766c..81a429d14c105589703dcb5593708a22d6eb6b99 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"20eca1d20632b553","at":"+1,33 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"bdf74b69fc7d0557","at":"+31","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"e59c050597a2152b","at":"+8","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"c6ae6c6fd7b3c42d","at":"+1,33 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index 8aadaa3e355cc1ff31081fcc2cc60c1ee94a031e..1f1b94a24e395205dc7fcecafea0209419fcff8e 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"1025d86a793230ec","at":"+195","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"18f76b38f6fd205b","at":"+40,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"6aa494b672158744","at":"+36,3","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"712dc477658eba9f","at":"+190","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"772881f442269ef4","at":"+46","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"849d48d261f4fcbc","at":"+209","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"dc6c3ee6299f46e4","at":"+203","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"e386e8b081a8a270","at":"+1,237 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
++{"key":"516ca43280a640cf","at":"+1,241 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
+index 9a45148c567686684caea6713c7988ec132c92e8..e9f49133a1e263343e5740f46cd9114416050233 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"44c816ece5e7e3a1","at":"+17","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"4feba65c9fb2d7f6","at":"+22","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"524204dfe1730e5c","at":"+1,44 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"f358c3745e71faef","at":"+15","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"b6242e72eae6aac9","at":"+1,39 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
+index d9254ba3d547551b2efd34f14305608fb52b2be9..e250ecf4561ad781839529d29bc84cb40ffd6ccb 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"90ac54607fcf1d74","at":"+10","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"e16531bbad06c450","at":"+6","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"f52d3cc6bab04a89","at":"+1,9 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
++{"key":"7a5b2250d1fc4261","at":"+1,10 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/tangentMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/tangentMath.mjs.json
+index fdd98e57326426bede7a60a60edcfc78e7b64389..b6a73b0f571344fd6bcfd2eb92ffad6eb99f8e3b 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/tangentMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/tangentMath.mjs.json
+@@ -1,15 +1,3 @@
+ [
+-{"key":"2accb7c22a113be9","at":"+94,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"4f3bc73c167ba15d","at":"+103","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"5076e7cf3a8ca1f8","at":"+41,20","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"534e818ce4f1fedf","at":"+100","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"55de7685cb121e2b","at":"+36,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"64fff9ea96d88061","at":"+66","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"7ba4b49dff4037f9","at":"+136","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"7fb48cdb2b07b288","at":"+70,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"913fd2ce5a8874c7","at":"+1,109 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: drawing a tangent or a cotangent graph"},
+-{"key":"aeab1718c9026b68","at":"+139","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"aecc61e814721517","at":"+26,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ed73b9d5bc534979","at":"+2,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"efdad2d496621f9a","at":"+18,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"67d3389650fea73f","at":"+1,143 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+index 6e9fd167136214a8c474f28c5b26060b586be01f..b2060da93f1cd9efa067d1edba33594d54733d5f 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"2ddccaeef7ee6d92","at":"+1,158 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"74cabed53274209a","at":"+32","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"a31818dfbca630a0","at":"+26","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"acf3382dd1df377e","at":"+16,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"c8f7480956e2aa11","at":"+145","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ea6b609c2ead2512","at":"+84","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"ff83f383800cc9e6","at":"+1,159 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+index 387b06379ef9e875e01ae266a1c5c056b7a56c13..84ceb4ced972454e24b7c7a991c3475438844af5 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"3ceec811d45c47ad","at":"+43,7","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"f6a14d9c260c9da1","at":"+1,117 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
++{"key":"db171259be392394","at":"+1,124 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+index 30a38e9f6a1556c058508ff50af6b3e844ed01f7..757ccdc5bebc09d7a0bd79bd094f1fce23209f24 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+@@ -1,5 +1,4 @@
+ [
+-{"key":"4b75caa5f3d9cdb5","at":"+231,6","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"4f15490c53d71453","at":"+235,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
++{"key":"9ccd3cef41d49f94","at":"+231,8","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"d20dfbca4d1abad1","at":"+15","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+index 3c45fc49f012c3dca530eb1677bb36404d41b78d..9a5af8da97b3b63847ef6fbfcfec3e495b47d5d4 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"07ec3236e388df48","at":"+1,30 (added)","box":"b","what":"the arcsine and arccosine lines name P.2H; read only with NEW_COURSES on"},
+-{"key":"26b21a3d4aface67","at":"+13","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"43babd265fa13efc","at":"+17","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"6d9539a07977183a","at":"+25","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"7bf3f4c2e70b9b1e","at":"+6","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"e4cd80c073ded42a","at":"+1,31 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 9d337c7ad15a8f59c3edb6d8daa158bc85d8e3fd..b3dfb5cfdd5860eea909d9019949805bafe6996f 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -16,10 +16,10 @@
+ {"key":"3ab637d134708bab","at":"+195","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"429cce2632c5db39","at":"+178,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
++{"key":"43c44a5b93004e01","at":"+688,86","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+-{"key":"5cfe2b6f60be40b9","at":"+688,82","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+ {"key":"5d4f305ed94cbefa","at":"+16,3","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -44,7 +44,6 @@
+ {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"aa3a1fcf976e9a62","at":"+764,5","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index f68de461e62893db0cde2314095910342d86de54..eda759fac476d268c3ef1018672dee28819fddd6 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"5e3eb1040d7019da","at":"+19","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"7916774fbfb856ec","at":"+1,221 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"a4b5ca15cd879740","at":"+202,8","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ecc5d45e1d95f100","at":"+57,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"b9f3ae57543670b4","at":"+1,230 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+index 55ac3adce61c78f8d60e8ccbb40594f9557da5e5..acb9f34fbb7ead54feec8982a02df3c130c9226b 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+@@ -1,11 +1,3 @@
+ [
+-{"key":"0b39183ac58f2f1a","at":"+151","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"2d5ca3db9f7f5830","at":"+102","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"39fd37786f07f5c7","at":"+31,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"40b4252df0720523","at":"+19","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"43167793d3d6c067","at":"+10","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"6e03f18e8ea57da1","at":"+39","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"92fa9dd27f7e9049","at":"+141","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"95f92a7d85cc7358","at":"+1,159 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"b86c936317662673","at":"+158","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"7ca72083a284b8c6","at":"+1,163 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index e16b31d723635e3205d54a078a75a0c8440d3eb3..2d7308f77985cad2f6b5d7311cdf3a2eef3bfde3 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,9 +1,8 @@
+ [
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
++{"key":"328a8f1c40dfd0e3","at":"+216,20","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"b3beff3366c80e53","at":"+216,20","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"e101e9f9d5dfcca3","at":"+233","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+index f1806f2e72f288c246f72059458171c933c9c545..34db13d0eed81dc02e059d909d4cedb579cd5818 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"2bf84c690f0c53f6","at":"+17","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"4ae925aa2e37ab12","at":"+1,201 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"9ef5935bfdc8c683","at":"+27,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ce447b53e1e8afbb","at":"+77","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"8ae3a641082a6736","at":"+1,204 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+index f5511c397b45ceecdbd486a952df59b539dc4665..dc560c1c0ef050752270abafb941fe56103004d2 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"366dcdc1a072ad5f","at":"+31","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ac469adae9183abe","at":"+1,50 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"c7425233ad31a74c","at":"+35","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"86b140354aae9a3d","at":"+1,50 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+-- 
+2.43.0
+

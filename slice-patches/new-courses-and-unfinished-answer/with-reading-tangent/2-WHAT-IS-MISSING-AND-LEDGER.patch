@@ -1,0 +1,389 @@
+From c4a831ffd007abbf1ac4a5dd468f1b39916ee599 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:13:15 +0000
+Subject: [PATCH] Both sets: the boxes of a tangent or a cotangent graph to
+ read are named when missing, and the switch ledger
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/pathWaveGraphGrading.mjs.json |  4 +---
+ .../serverGrading/declarations/waveGraph.mjs.json  |  4 +---
+ .../shared/serverGrading/tools/waveGraph.mjs.json  |  4 +---
+ .../serverGrading/unfinishedNewCourses.mjs.json    |  2 +-
+ .../toolMath/pieceGraph/pieceReading.mjs.json      |  9 +--------
+ .../toolMath/waveGraph/inverseReading.mjs.json     |  5 +----
+ .../shared/toolMath/waveGraph/markWave.mjs.json    |  4 +---
+ .../shared/toolMath/waveGraph/tangentMath.mjs.json | 14 +-------------
+ .../shared/toolMath/waveGraph/waveMath.mjs.json    |  7 +------
+ .../shared/toolMath/waveGraph/waveReading.mjs.json |  3 +--
+ .../platform/contract/semanticValidation.js.json   |  3 +--
+ .../src/platform/contract/waveGraphIntent.js.json  |  6 +-----
+ .../resources/assignmentWorksheetVisuals.js.json   |  3 +--
+ .../platform/resources/newCourseWorksheet.js.json  |  5 +----
+ .../src/tools/pieceGraph/ReadGraph.jsx.json        | 10 +---------
+ .../src/tools/toolStatePersistence.js.json         |  5 ++---
+ .../src/tools/waveGraph/WaveGraph.jsx.json         |  5 +----
+ .../src/tools/waveGraph/WaveLines.jsx.json         |  4 +---
+ .../shared/serverGrading/unfinishedNewCourses.mjs  |  8 +++++---
+ tests/browser/unfinishedAnswer.mjs                 |  4 ++--
+ tests/platform/unfinishedNewCourses.test.mjs       | 13 ++++++++-----
+ 21 files changed, 34 insertions(+), 88 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+index 4e4809ad5c36e77bfd485be237adfeec2b313261..8864938e3af7f1b454eda75223f6f4f55c5c19f9 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"312e3bc84abc3743","at":"+10","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"3307eb46d09cde88","at":"+1,37 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"e754c859335c0a88","at":"+18,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"afd85b141c3ababc","at":"+1,39 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+index 6d1281feebde3352bd1012be23540ea1bdf2da8c..04c0f278a985ddcfb23cc7393140d1312124b426 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"9943f6eb8b47a58c","at":"+1,29 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"9b4c4773c58c1726","at":"+23","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"cab83d45b903db01","at":"+26","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"1276f41e8f71ca7b","at":"+1,30 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+index 28b3a9593d2cdbffd275db190dac14008456b846..81a429d14c105589703dcb5593708a22d6eb6b99 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"20eca1d20632b553","at":"+1,33 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"bdf74b69fc7d0557","at":"+31","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"e59c050597a2152b","at":"+8","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"c6ae6c6fd7b3c42d","at":"+1,33 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+index 741af89a412ffa02dbcf39c98d325028ec6bb9ea..c3f95fb404eeb150a27f3fda8081a728582ab396 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c51d4b8385c77933","at":"+1,92 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"}
++{"key":"d36b81239846f5b7","at":"+1,94 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index 6e7511dff2335c67115fa8418154a99692352ee2..1f1b94a24e395205dc7fcecafea0209419fcff8e 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"1025d86a793230ec","at":"+195","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"18f76b38f6fd205b","at":"+40,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"6aa494b672158744","at":"+36,3","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"712dc477658eba9f","at":"+190","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"772881f442269ef4","at":"+46","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"849d48d261f4fcbc","at":"+209","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"dc6c3ee6299f46e4","at":"+203","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"e386e8b081a8a270","at":"+1,237 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"}
++{"key":"516ca43280a640cf","at":"+1,241 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
+index 9a45148c567686684caea6713c7988ec132c92e8..e9f49133a1e263343e5740f46cd9114416050233 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"44c816ece5e7e3a1","at":"+17","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"4feba65c9fb2d7f6","at":"+22","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"524204dfe1730e5c","at":"+1,44 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"f358c3745e71faef","at":"+15","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"b6242e72eae6aac9","at":"+1,39 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
+index d9254ba3d547551b2efd34f14305608fb52b2be9..e250ecf4561ad781839529d29bc84cb40ffd6ccb 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"90ac54607fcf1d74","at":"+10","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"e16531bbad06c450","at":"+6","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"f52d3cc6bab04a89","at":"+1,9 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
++{"key":"7a5b2250d1fc4261","at":"+1,10 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/tangentMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/tangentMath.mjs.json
+index fdd98e57326426bede7a60a60edcfc78e7b64389..b6a73b0f571344fd6bcfd2eb92ffad6eb99f8e3b 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/tangentMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/tangentMath.mjs.json
+@@ -1,15 +1,3 @@
+ [
+-{"key":"2accb7c22a113be9","at":"+94,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"4f3bc73c167ba15d","at":"+103","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"5076e7cf3a8ca1f8","at":"+41,20","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"534e818ce4f1fedf","at":"+100","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"55de7685cb121e2b","at":"+36,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"64fff9ea96d88061","at":"+66","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"7ba4b49dff4037f9","at":"+136","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"7fb48cdb2b07b288","at":"+70,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"913fd2ce5a8874c7","at":"+1,109 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: drawing a tangent or a cotangent graph"},
+-{"key":"aeab1718c9026b68","at":"+139","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"aecc61e814721517","at":"+26,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ed73b9d5bc534979","at":"+2,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"efdad2d496621f9a","at":"+18,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"67d3389650fea73f","at":"+1,143 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+index 9fe30e8fc74180fbd3b2600197bbb3e20549b991..b2060da93f1cd9efa067d1edba33594d54733d5f 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"2ddccaeef7ee6d92","at":"+1,158 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"74cabed53274209a","at":"+32","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"a31818dfbca630a0","at":"+26","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"acf3382dd1df377e","at":"+16,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"c8f7480956e2aa11","at":"+145","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ea6b609c2ead2512","at":"+84","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"ff83f383800cc9e6","at":"+1,159 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+index a7299236035ea60414f1f320d891d42014e11d1b..84ceb4ced972454e24b7c7a991c3475438844af5 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"3ceec811d45c47ad","at":"+43,7","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"f6a14d9c260c9da1","at":"+1,117 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"}
++{"key":"db171259be392394","at":"+1,124 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+index 37f68f1bb111e8593b0fa0b6fe8b0c68eb6d360a..757ccdc5bebc09d7a0bd79bd094f1fce23209f24 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+@@ -1,5 +1,4 @@
+ [
+-{"key":"4b75caa5f3d9cdb5","at":"+231,6","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"4f15490c53d71453","at":"+235,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
++{"key":"9ccd3cef41d49f94","at":"+231,8","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"d20dfbca4d1abad1","at":"+15","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+index 3c45fc49f012c3dca530eb1677bb36404d41b78d..9a5af8da97b3b63847ef6fbfcfec3e495b47d5d4 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"07ec3236e388df48","at":"+1,30 (added)","box":"b","what":"the arcsine and arccosine lines name P.2H; read only with NEW_COURSES on"},
+-{"key":"26b21a3d4aface67","at":"+13","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"43babd265fa13efc","at":"+17","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"6d9539a07977183a","at":"+25","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"7bf3f4c2e70b9b1e","at":"+6","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"e4cd80c073ded42a","at":"+1,31 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index ba58ba3534a9e7f0e6fd35ffd8415572a46f8238..8889bca1cf9da5897fe370e9eddc02a82e04ff59 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -16,10 +16,10 @@
+ {"key":"3ab637d134708bab","at":"+195","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"429cce2632c5db39","at":"+178,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
++{"key":"43c44a5b93004e01","at":"+688,86","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+-{"key":"5cfe2b6f60be40b9","at":"+688,82","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+ {"key":"5d4f305ed94cbefa","at":"+16,3","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -44,7 +44,6 @@
+ {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"aa3a1fcf976e9a62","at":"+764,5","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 23a29c28154b162cde8eb32cbfcaa668689cc53b..eda759fac476d268c3ef1018672dee28819fddd6 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"5e3eb1040d7019da","at":"+19","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"7916774fbfb856ec","at":"+1,221 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"a4b5ca15cd879740","at":"+202,8","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ecc5d45e1d95f100","at":"+57,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"b9f3ae57543670b4","at":"+1,230 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+index 55ac3adce61c78f8d60e8ccbb40594f9557da5e5..acb9f34fbb7ead54feec8982a02df3c130c9226b 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+@@ -1,11 +1,3 @@
+ [
+-{"key":"0b39183ac58f2f1a","at":"+151","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"2d5ca3db9f7f5830","at":"+102","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"39fd37786f07f5c7","at":"+31,4","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"40b4252df0720523","at":"+19","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"43167793d3d6c067","at":"+10","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"6e03f18e8ea57da1","at":"+39","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"92fa9dd27f7e9049","at":"+141","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"95f92a7d85cc7358","at":"+1,159 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"b86c936317662673","at":"+158","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"7ca72083a284b8c6","at":"+1,163 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index 7a6c6a439eef6bc24e94b3de3c3b3b2b8d018a41..2d7308f77985cad2f6b5d7311cdf3a2eef3bfde3 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,9 +1,8 @@
+ [
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
++{"key":"328a8f1c40dfd0e3","at":"+216,20","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"b3beff3366c80e53","at":"+216,20","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"e101e9f9d5dfcca3","at":"+233","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+index 43f0f8faee9145ffc0873291b0af1b9923c6f5a0..34db13d0eed81dc02e059d909d4cedb579cd5818 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"2bf84c690f0c53f6","at":"+17","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"4ae925aa2e37ab12","at":"+1,201 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"9ef5935bfdc8c683","at":"+27,2","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ce447b53e1e8afbb","at":"+77","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"8ae3a641082a6736","at":"+1,204 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+index 62b42d1c9a1fe6bd8a25377c2ff66411a172a7ae..dc560c1c0ef050752270abafb941fe56103004d2 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"366dcdc1a072ad5f","at":"+31","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"ac469adae9183abe","at":"+1,50 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"c7425233ad31a74c","at":"+35","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"86b140354aae9a3d","at":"+1,50 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/functions/shared/serverGrading/unfinishedNewCourses.mjs b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+index 9432513c5a0df73bb7960f63f36d064f3f94e8d0..17ac35cd32646d45e4eae2e1e59579bfccf6baf5 100644
+--- a/functions/shared/serverGrading/unfinishedNewCourses.mjs
++++ b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+@@ -11,6 +11,8 @@ import { MIRROR_LINES, MOVE_TYPES, TURNS, readPlaneFigure } from '../toolMath/pl
+ import { readWave } from '../toolMath/waveGraph/waveMath.mjs';
+ import { INVERSE_READING_MODE } from '../toolMath/waveGraph/inverseMath.mjs';
+ import { readInverseAnswer } from '../toolMath/waveGraph/inverseReading.mjs';
++import { TANGENT_READING_MODE } from '../toolMath/waveGraph/tangentMath.mjs';
++import { readTangentAnswer } from '../toolMath/waveGraph/tangentReading.mjs';
+ import { askedBoxes, askLabel, readTypedIn } from '../toolMath/waveGraph/waveReading.mjs';
+ import { readPieces } from '../toolMath/pieceGraph/pieceMath.mjs';
+ import { askLabel as pieceAskLabel, readPieceAnswer } from '../toolMath/pieceGraph/pieceReading.mjs';
+@@ -65,7 +67,7 @@ const proofBuilder = (question, mode, work) => {
+ };
+ 
+ /* ---------- Step and Piecewise Graphs ---------- */
+-// A graph to read, piecewise or an arcsine's: a box holds what its question can be answered with, or it is not finished.
++// A graph to read, piecewise, an arcsine's or a tangent's: a box holds what its question can be answered with, or it is not finished.
+ const described = (asks, answers, reads) => asks.map((ask) => {
+   const part = box(ask, pieceAskLabel(ask), answers[ask]);
+   return part.state === PART_STATES.DONE && reads(ask, answers[ask]) === null ? { ...part, state: PART_STATES.HALF } : part;
+@@ -86,7 +88,7 @@ const readings = (question, answers) => askedBoxes(readWave(question, { issued:
+ });
+ // Its two points, by the names on their buttons.
+ const WAVE_POINTS = /* @__PURE__ */ Object.freeze({ drawWave: ['Midline point', 'High or low point'], drawInverse: ['Middle point', 'End point'], drawTangent: ['Middle point', 'Second point'] });
+-const inverseReadings = (question, answers) => { const read = readWave(question, { issued: true }); return described(read.asks, answers, (ask, typed) => readInverseAnswer(read, ask, typed)); };
+-const waveGraph = (question, mode, work) => (mode === INVERSE_READING_MODE ? inverseReadings(question, record(work.answers)) : mode === 'describeWave' ? readings(question, record(work.answers)) : ['middle', 'turn'].map((which, index) => made(which, WAVE_POINTS[mode][index], Boolean(work[which]))));
++const graphReadings = (question, answers, readAnswer) => { const read = readWave(question, { issued: true }); return described(read.asks, answers, (ask, typed) => readAnswer(read, ask, typed)); };
++const waveGraph = (question, mode, work) => (mode === INVERSE_READING_MODE ? graphReadings(question, record(work.answers), readInverseAnswer) : mode === TANGENT_READING_MODE ? graphReadings(question, record(work.answers), readTangentAnswer) : mode === 'describeWave' ? readings(question, record(work.answers)) : ['middle', 'turn'].map((which, index) => made(which, WAVE_POINTS[mode][index], Boolean(work[which]))));
+ 
+ export const NEW_COURSE_UNFINISHED_RULES = /* @__PURE__ */ Object.freeze({ planeFigures, proofBuilder, pieceGraph, waveGraph });
+diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
+index 1fdce0590b2acd8d7f0c7660e14465ba06548e73..414cc4663cffe0e8950ac72919eb176a56de24c3 100644
+--- a/tests/browser/unfinishedAnswer.mjs
++++ b/tests/browser/unfinishedAnswer.mjs
+@@ -28,7 +28,7 @@ import { openToolDraftRenderer } from '../platform/helpers/toolDraftRender.mjs';
+ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from './proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+-import { INVERSE_ITEMS, INVERSE_READING_ITEMS, TANGENT_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
++import { INVERSE_ITEMS, INVERSE_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import { UNFINISHED_RULES } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -65,7 +65,7 @@ const SIZES = { computer: { viewport: { width: 1366, height: 768 } }, phone: { v
+ const renderer = await openToolDraftRenderer({ cacheName: 'unfinished-browser' });
+ const scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES].map((scene) => [scene.id, scene]));
+ await renderer.close();
+-const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic] } : {};
++const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic], tangentReading: [TANGENT_READING_ITEMS.usual] } : {};
+ if (!NEW) for (const entry of FINISHED_TOOL_WORK) {
+   const question = entry.question || scenes.get(entry.scene);
+   if (question && entry.mode !== 'placePoint') (TOOLS[question.type] ||= []).push({ prompt: 'Work the question.', ...question });
+diff --git a/tests/platform/unfinishedNewCourses.test.mjs b/tests/platform/unfinishedNewCourses.test.mjs
+index b95c933163d502ce3668b019ee5a37924788db80..4c723ed84213566d6619ba2a4001775d13b1ca9b 100644
+--- a/tests/platform/unfinishedNewCourses.test.mjs
++++ b/tests/platform/unfinishedNewCourses.test.mjs
+@@ -10,7 +10,7 @@ import { errorText, openToolDraftRenderer } from './helpers/toolDraftRender.mjs'
+ import { PLANE_FIGURE_ITEMS } from '../browser/planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from '../browser/pieceGraphItems.mjs';
+-import { INVERSE_ITEMS, INVERSE_READING_ITEMS, TANGENT_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../browser/waveGraphItems.mjs';
++import { INVERSE_ITEMS, INVERSE_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../browser/waveGraphItems.mjs';
+ 
+ const HELD = ['__NEW_COURSES__', '__UNFINISHED_ANSWER_USES_NO_TRY__'].map((name) => [name, globalThis[name]]);
+ let rules;
+@@ -31,13 +31,14 @@ before(async () => {
+   }
+   Object.entries(JSON.parse(await readFile(new URL('./fixtures/capturedPieceReading.json', import.meta.url), 'utf8'))).forEach(([name, item]) => { captured.pieceGraph[`read-${name}`] = item; });
+   Object.assign(captured.waveGraph, JSON.parse(await readFile(new URL('./fixtures/capturedWaveReading.json', import.meta.url), 'utf8')), JSON.parse(await readFile(new URL('./fixtures/capturedInverseGraph.json', import.meta.url), 'utf8')), JSON.parse(await readFile(new URL('./fixtures/capturedInverseReading.json', import.meta.url), 'utf8')));
++  Object.entries(JSON.parse(await readFile(new URL('./fixtures/capturedTangentReading.json', import.meta.url), 'utf8'))).forEach(([name, item]) => { captured.waveGraph[`branch-${name}`] = item; });
+ });
+ after(() => {
+   HELD.forEach(([name, value]) => { if (value === undefined) delete globalThis[name]; else globalThis[name] = value; });
+   return renderer?.close();
+ });
+ 
+-const ITEMS = { planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, item]) => [`tangent-${name}`, item])) } };
++const ITEMS = { planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, item]) => [`branch-${name}`, item])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, item]) => [`tangent-${name}`, item])) } };
+ const missing = (tool, question, work) => rules.unfinishedParts(tool, manifest.TOOL_GRADING_DECLARATIONS[tool], question, work).map(({ name, state }) => (state === 'half' ? `${name} (half)` : name));
+ const complete = (tool, question, work) => grading.gradeToolWork({ toolId: tool, question, work }).isComplete;
+ const each = (visit) => Object.keys(ITEMS).forEach((tool) => Object.entries(captured[tool]).forEach(([item, { rawWork }]) => visit(tool, ITEMS[tool][item], rawWork, `${tool} ${item}`)));
+@@ -100,6 +101,8 @@ const CASES = () => {
+     ['waveGraph', TANGENT_ITEMS.tangent, { middle: { x: 0, y: 0 }, turn: null }, ['Second point']],
+     ['waveGraph', INVERSE_READING_ITEMS.every, { answers: { domain: '[0, 2]', range: '-π, π', increasing: 'none', zeros: '(1, 0)', maximum: '180 degrees', minimum: '-pi' } }, ['Range (half)', 'Decreasing', 'Zeros (half)', 'Maximum (half)', 'Symmetry']],
+     ['waveGraph', INVERSE_READING_ITEMS.basic, { answers: { domain: '[3, 5]', range: '[-1.57, 1.57]', increasing: 'none', decreasing: '(-1, 1)' } }, []],
++    ['waveGraph', TANGENT_READING_ITEMS.every, { answers: { asymptotes: 'π/2 + πn', zeros: '0', increasing: 'none', decreasing: '0 to π', range: '(-inf, inf)' } }, ['Period', 'Asymptotes (half)', 'Decreasing (half)', 'Symmetry']],
++    ['waveGraph', TANGENT_READING_ITEMS.beam, { answers: { asymptotes: '0', period: '3', increasing: '[1, 2]' } }, []],
+     ['waveGraph', WAVE_READING_ITEMS.usual, { answers: { maximum: '4', midline: 'y =', amplitude: '3 ft', period: '3/' } }, ['Minimum', 'Midline (half)', 'Amplitude (half)', 'Period (half)']],
+     ['waveGraph', WAVE_READING_ITEMS.zeros, { answers: { zeros: 'π/4 5π/4' } }, ['Amplitude', 'Zeros (half)']],
+     ['waveGraph', WAVE_READING_ITEMS.zeros, { answers: { amplitude: '2', zeros: 'none' } }, []],
+@@ -196,11 +199,11 @@ test('a piecewise graph to read: what the rule calls finished is what the grader
+   assert.ok(checked > 300, String(checked));
+ });
+ 
+-test('an arcsine or an arccosine to read: what the rule calls finished is what the grader reads, whatever is typed, and the server\'s copy gets the same list', async () => {
++test('an arcsine, an arccosine, a tangent or a cotangent to read: what the rule calls finished is what the grader reads, whatever is typed, and the server\'s copy gets the same list', async () => {
+   const { issuedWave } = await import('../../functions/shared/toolMath/waveGraph/waveMath.mjs');
+   const typed = ['', ' ', '4', 'π', '-pi, pi', 'y = π', 'x = 1', '3 4', '(1, 2)', '[1, 2', '[-π/2, π/2]', '[-(1/2)π, 1.57]', '[-∞, 2)', '{0, π}', 'none', '∞', 'origin', 'neither', '1/0', '-'];
+   let checked = 0;
+-  Object.entries(INVERSE_READING_ITEMS).forEach(([name, question]) => {
++  [...Object.entries(INVERSE_READING_ITEMS), ...Object.entries(TANGENT_READING_ITEMS).map(([name, question]) => [`branch-${name}`, question])].forEach(([name, question]) => {
+     const { answers } = captured.waveGraph[name].rawWork;
+     Object.keys(answers).forEach((ask) => typed.forEach((text) => {
+       const work = { answers: { ...answers, [ask]: text } };
+@@ -210,5 +213,5 @@ test('an arcsine or an arccosine to read: what the rule calls finished is what t
+       checked += 1;
+     }));
+   });
+-  assert.ok(checked > 300, String(checked));
++  assert.ok(checked > 600, String(checked));
+ });
+-- 
+2.43.0
+
