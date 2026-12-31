@@ -366,10 +366,10 @@ index eba015cbda..e27a16314b 100644
  const arrivalProblems = (arrival, where) => {
    if (!arrival.keys) return arrival.submit.reached ? [] : [`${where}: no keypad, and Submit is ${arrival.submit.found ? 'not in reach' : 'not there'}`];
 diff --git a/tests/platform/boxInSightAboveKeypad.test.mjs b/tests/platform/boxInSightAboveKeypad.test.mjs
-index fe7efd6ec8..2df226d8cf 100644
+index fe7efd6ec8..61105e9f5d 100644
 --- a/tests/platform/boxInSightAboveKeypad.test.mjs
 +++ b/tests/platform/boxInSightAboveKeypad.test.mjs
-@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
+@@ -12,13 +12,13 @@ import { readFileSync } from 'node:fs';
  import { executableSource, region } from './helpers/sourceContract.mjs';
  import * as viewport from '../../src/platform/mobile/mobileFocusViewport.js';
  
@@ -378,10 +378,40 @@ index fe7efd6ec8..2df226d8cf 100644
  const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
  const clamp = (value, most) => Math.min(most, Math.max(0, value));
  
-@@ -150,3 +150,31 @@ test('in a fixed layer that scrolls (the watched re-check) the layer moves, and
+ // A page `screen` tall that scrolls `pageMost`, a question's scroller at `frameTop` on it, `frame` tall, whose work
+ // scrolls `workMost`, and a 44px box `boxAt` down the work. `stage`: a graph this tall pinned to the scroller's top.
+-const page = ({ screen = 640, pageMost = 295, frameTop = 385, frame = 506, workMost = 1700, boxAt, scrolled = 0, keysTop = 366, keysLeft = 8, stage = 0, fixed = false, layerMost = null }) => {
++const page = ({ screen = 640, pageMost = 295, frameTop = 385, frame = 506, workMost = 1700, boxAt, scrolled = 0, keysTop = 366, keysLeft = 8, stage = 0, fixed = false, layerMost = null, tall = 44 }) => {
+   const at = { page: 0, work: scrolled, layer: 0 };
+   const moves = [];
+   const top = () => frameTop - at.page - at.layer;
+@@ -38,7 +38,7 @@ const page = ({ screen = 640, pageMost = 295, frameTop = 385, frame = 506, workM
+       if (selector.includes('mm-ineq-layout')) return stage ? { querySelector: () => graph } : null;
+       return selector.includes('work-view-surface') && !selector.includes('math-tool-workspace') ? null : scroller;
+     },
+-    getBoundingClientRect: () => { const y = top() + boxAt - at.work; return { top: y, bottom: y + 44, left: 40, right: 175 }; },
++    getBoundingClientRect: () => { const y = top() + boxAt - at.work; return { top: y, bottom: y + tall, left: 40, right: 175 }; },
+   };
+   const keypad = { getBoundingClientRect: () => ({ top: keysTop, bottom: screen, left: keysLeft, right: 352, height: screen - keysTop }) };
+   const windowObject = {
+@@ -150,3 +150,45 @@ test('in a fixed layer that scrolls (the watched re-check) the layer moves, and
    assert.equal(low.inSight(), true);
    assert.equal(low.at.page, 0);
  });
++
++test('a control taller than all the room above the keys takes one move of the work, and none of the page', () => {
++  // No place for the frame shows it whole: the page used to go up first, and the work then moved again.
++  const view = page({ boxAt: 304, scrolled: 200, tall: 400 });
++  view.reveal();
++  assert.deepEqual(view.moves, [['work', 535]]);
++  assert.equal(view.box.getBoundingClientRect().bottom, 366 - 12, 'its end is above the keys');
++});
++
++test('Work View scrolls its own work once: it is not also the layer that brings itself up', () => {
++  const view = page({ boxAt: 304, scrolled: 200, fixed: true });
++  view.reveal();
++  assert.deepEqual(view.moves, [['work', 179]]);
++});
 +
 +test('no room for a box between the task and the keys is told from room enough (Q911)', () => {
 +  const at = (top, bottom, left = 40, right = 175) => ({ getBoundingClientRect: () => ({ top, bottom, left, right, height: bottom - top }) });
