@@ -33,7 +33,10 @@ Cut on **main `39c9edb0c258`**, tree `64c2a6711931`, 31 December 2026. Plain `gi
 - **A shared Chromebook that clears at sign-out.** The new view each time, with nothing to remember. The typed answer came back from the server copy, as it does in today's view. `?classic=1` is forgotten there.
 - **`?classic=1`** still works for one student on one device, and stays on later loads. The student is not offered the new view again; `?studentView=new` gives it back. There is no button for either.
 - **A teacher's preview of a student** is today's view. **Families** have no screen of their own that this touches.
-- **If the frame's file is slow,** the student sees "Opening…" for up to 4 seconds, then today's screen for that visit.
+- **If the frame's file is slow or does not come.** Sign-in waits for it up to 4 seconds and Home up to 4 more ("Opening…", measured 4.3 seconds), so at worst about 8 seconds. Then the student has today's screens and can work.
+  - If the file never comes, today's screens stay for that visit.
+  - If it comes late, the frame is drawn around the page the student is on. The screen inside is not redrawn. Tried while typing an answer: the field kept its focus and every digit, and moved by 26 to 39 pixels.
+  - An answer submitted on the fallback is taken and counted (2 of 3 tries left). The next load gives the new view, with the answer there. Tried in the test app, laptop and phone size, with the file late and with it refused.
 
 ## Checks
 
