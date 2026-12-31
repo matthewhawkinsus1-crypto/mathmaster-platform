@@ -444,6 +444,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:52 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read again at `f047c7858`; no change. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
+
+**Still asked of you:** the 09:57 UTC list; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; `functions/accountsFunctions.js`, ten lines, for row 106's 04; `src/app/shell/AppShell.jsx`, six lines, for row 106's 07; the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes; the red job `district-id` in the scheduled run of 15:20 UTC.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 (row 121, file 26); ME3 (row 121, file 28). Not yet: CO11 (row 106, file 07, being cut).
+
+**The lanes:** 78 sessions read. 4 at work (track 13's lane: the browser jobs on bare main with both switches of Q921 on, the first of them shows two checks red, not yet explained to me; track 2's lane on its 07; the checker mending one browser check; the hints' browser jobs on the new main), 74 idle, none failed, none on a permission prompt. The same 11 show a question as their last word.
+
+**Since the last sweep:** row 106's 04 READY but for your word on the server file; the switch-on list, run 2 (seven tests hold the two switches off, nothing else red).
+
 ## 19:14 UTC, 31 December 2026: for the integrator: the switch-on list, run 2: `MOVING_EXPLANATIONS` and `CLASSWORK_NOTES` both on, on bare main `39c9edb0c258`
 
 Scratch only. Lines changed: `functions/shared/learningDesignSwitches.mjs` 41 and 52, false to true. Whole suite with tools: 2,901 files, 27,246 tests, 27,237 pass, **7 fail**, 2 skipped by the tests themselves, lint 0. **All seven hold a switch off and must move with it; nothing else goes red.** They are the six of run 1 (entry below) and one more: `tests/platform/classworkNotes.test.mjs`, "the switch is off as shipped, and every place that offers, saves or draws notes asks it first" (its first line only; the rest passes); and in `switchLedger.test.mjs` the row of `CLASSWORK_NOTES` must say "on" too. The four files pass on the same main with both off.
