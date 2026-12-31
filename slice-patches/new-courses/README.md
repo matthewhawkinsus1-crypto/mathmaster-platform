@@ -3,7 +3,7 @@
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 57. Applied in order, they give the last tree below.
-- **56 and 57 are new, and not ready for audit yet** (item 26 below): the last full run is going.
+- **56 and 57 are new, and ready for audit** (item 26 below).
 - **54 and 55** (item 25 below). Audits eight and ten: TAKE, nothing owed.
 - **49 to 53** (items 22 to 24 below). Audits eight and ten: TAKE, nothing owed.
 - **47 and 48** (item 21 below): one sentence on the screen, and the ledger. Audits eight and ten: TAKE, nothing owed.
@@ -146,7 +146,7 @@ Everything not named here is the audited code, moved.
 | Patch 56: tests | every pair of points on the grid, and 480 functions against `Math.atan`; six imported questions worked by hand |
 | Patch 56: browser | `arctanGraph.mjs` (new) passes at 1366, 390 and 320 wide, and with the question issued by the server; `inverseGraph`, `inverseReading` and `tangentReading` pass. Printed worksheet: 70 questions, student 68 pages, answer key 67, teacher copy 67, nothing cut off. It is printed as two papers now: one of them all took longer than the check waits |
 | Patches 56 and 57: switch ledger, lint | ledger exit 0 for 56 from the tree under it and over the whole set with 57; lint 0 |
-| Patches 56 and 57: full platform suite, tool tests, `polish-screens`, switches-off build | the last run is going, on the joined tree |
+| Patches 56 and 57: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree cebe95e1c6de: 25,927 tests, 25,924 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59. Switches-off builds of the set and of the join: the base's, file by file |
 | Patch 54: planted faults | 47 planted: 45 red; one showed a branch of code with no effect, taken out; one changes only the list of a tool's files, nothing a student meets |
 | Patch 54: tests | every reading of every graph on 4 kinds of grid against `Math.tan`; six imported questions read by hand; 1,909 tests nearby pass |
 | Patch 54: browser | `tangentReading.mjs` (new) passes at 1366, 390 and 320 wide, and with the question issued by the server; the five other files that draw or read these graphs pass. Printed worksheet: 65 questions, student 63 pages, answer key 62, teacher copy 62, nothing cut off |

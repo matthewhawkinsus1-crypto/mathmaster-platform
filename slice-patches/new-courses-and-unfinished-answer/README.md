@@ -65,7 +65,7 @@ On that last tree: planted faults in the rule 3 of 3 red; `unfinishedAnswer --ne
 | 1 | 56, on this tree; its code is the same, with switch-ledger files joined | `0678243b65bbd38ad64f871d2616cf96ada79e8e` | `6562bbb771a78d3a27d4145c8de20e37b625616b` | `cdae8808b972dcbef5be5f3c0591fb793bd0995d496a12aae5611d780812ba7f` |
 | 2 | Its missing points and boxes are named, and the switch ledger | `cfcdef735ee2035321a14beb6421061a45d785d6` | `cebe95e1c6deaddac950030f7ef565476d101194` | `daec21c77f3ddebfefe6631887b59aba83d4b7c0ea017e1ae4cf73dc8f427bab` |
 
-On that last tree: the planted fault in the rule red, ledger 0, lint 0; the last full run is going.
+On that last tree: the planted fault in the rule red, ledger 0, lint 0. Full run on the joined tree cebe95e1c6de: 25,927 tests, 25,924 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 516 of 516.
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 
