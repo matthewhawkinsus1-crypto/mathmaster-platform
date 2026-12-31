@@ -26,7 +26,8 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 
 | On | Tree before | Tree after |
 | --- | --- | --- |
-| main `666581f983f9` | `0d5191cb13bc` | `7099c63d9fae` |
+| **main now, `06614a7ee2e2`** | `20e7f785377b` | `857300c13f35` |
+| main before `666581f983f9` | `0d5191cb13bc` | `7099c63d9fae` |
 | the fourth step's end | `d2941fbe7e47` | `2883ab2a7710` |
 | `afc3f8d442e6` | `55914f0884f7` | `a1b8184d1b52` |
 | C8 | `5bed55130ab3` | `af86928ea55a` |
@@ -37,12 +38,14 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 
 | On | Tree before | Tree after |
 | --- | --- | --- |
-| main `666581f983f9` | `0d5191cb13bc` | `e8cbc8e6764e` |
+| **main now, `06614a7ee2e2`** | `20e7f785377b` | `40cf0cd4a26c` |
+| main now, after Conduct's | `857300c13f35` | `ef1afa64ed9e` |
+| main before `666581f983f9` | `0d5191cb13bc` | `e8cbc8e6764e` |
 | the fourth step's end | `d2941fbe7e47` | `c48e6ec6dec7` |
 | main, after Conduct's | `7099c63d9fae` | `516f7f97651c` |
 | the fourth step's end, after Conduct's | `2883ab2a7710` | `33a572a25a31` |
 
-Its tests were run on main's tree only.
+Its browser check was run by this lane on the old main only; the auditor ran it on the end, over Conduct's.
 
 ## Withdrawn
 

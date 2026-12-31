@@ -144,3 +144,15 @@ The classic view has no class bar on Discipline Tracker, so it cannot happen the
 - Near unit tests 215 of 215, lint 0, ledger 0. No whole suite on this tree: it differs from C7B's by this one browser helper, which those suites do not run.
 
 **The audits on C7C `77fc1316f832`:** 03:51 UTC, student polish: TAKE; waits of 65 and 310 real seconds all green, all eight checks pass with C8. 03:37 UTC, lane B's auditor, second read: sound; with all of track 8 in one tree (`dda85bb4b57f`) the four CI jobs pass. **C7C is READY** (tests only; no whole suite on its own tree, as above). A later piece, agreed: the check on pages keeping their own layout may drop its own mask of times.
+
+## Main moved: `06614a7ee2e2`, tree `20e7f785377b` (pull request 1040), 03:55 UTC
+
+Both cures apply to it unchanged, and 1040 touched none of the files they touch.
+
+| | Tree on the new main | Near tests | Ledger | Lint |
+| --- | --- | --- | --- | --- |
+| Conduct `75bf83ade041` | `857300c13f35` | 99 of 99 | 0 | 0 |
+| Restore `841f023182ea` | `40cf0cd4a26c` | 112 of 112 | 0 | 0 |
+| Restore after Conduct | `ef1afa64ed9e` | not run | not run | not run |
+
+Near tests here are the unit test files that name the page or its new test. Not run again on the new main: the browser checks and the first load. Whole suites on the new main: queued, Conduct's then Restore's, as soon as C8's end; then LC5, then Conduct on the fourth step's end.
