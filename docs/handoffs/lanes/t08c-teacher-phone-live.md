@@ -121,3 +121,5 @@ The classic view has no class bar on Discipline Tracker, so it cannot happen the
 **The audit on Conduct, 01:11 UTC:** `75bf83ade041` TAKE once the owner says yes. Owed: the whole suites, the owner's yes. Known and left: the page's own class buttons do not move the class at the top.
 
 **The audit on Restore, 01:18 UTC:** `841f023182ea` TAKE once the owner says yes. The auditor ran its browser check on the fourth step's end over Conduct's cure (`33a572a25a31`): 6 of 6, and Conduct's 10 of 10. Owed: the whole suites, the owner's yes.
+
+**Conduct's whole suites on main's tree, `7099c63d9fae`,** alone on the machine, ended 02:08 UTC, 31 December: `tests/platform` 25,070 tests, 25,068 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. With the audit's TAKE, `75bf83ade041` is **READY on main, NOT APPLIED: it waits only for the owner's yes, CF1.** On the fourth step's end its whole suites are still to run.
