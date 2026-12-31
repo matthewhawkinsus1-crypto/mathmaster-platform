@@ -159,12 +159,12 @@ The four first named are the only ones that ask MathMaster's project or Google f
 
 `main-2b-STEADY-CHECK.patch`, sha256 `63ea9f39b731ca46b886f46e81b47c52415eb3272a72ed87f1d4c1e7e2891855`, straight after `main-2`; tree after it `568e69d9ca01`. One test file, asked for by audit ten: `keypad-slow` depends on timing and can pass without the mend. It now also puts the box under the keys at full speed, says the step's room again, and wants the box back up. On main's code that part failed at both sizes in 3 runs of 3, one of them a run the timed part missed; with the mend 3 of 3 pass.
 
-`main-1`, `main-1b`, `main-1c`, `main-2`, `main-2b` and `main-3-after-2` go on `06614a7ee2e2` in that order; tree after all six `4c896d4710bc` (`9548bf51f9f6` without `main-1c`).
+`main-1`, `main-1b`, `main-1c`, `main-2`, `main-2b` and `main-3-after-2` go on `06614a7ee2e2` in that order; tree after all six `3293e95fe6c3`.
 
 ## For main: a tablet turned on its side and back keeps the keypad on its fraction boxes
 
 `main-3-TURNED-TABLET-KEEPS-THE-KEYPAD.patch`, sha256 `1d00de1de928b49d4ed48f6867a897a08ef54eed1cbc9ecaf3b9ea2c24e6b127`. Cut on main `06614a7ee2e2`; tree after it `26487a0ed8a4`. A fix, no switch.
-If `main-2` goes in first, take `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` instead, sha256 `e062d9521a0c4dae92f399417a02ff664ff66a4a2cf48881a5d826f790374626`: the same code, with one ledger record joined. Tree after both `7816c03dd4c3`.
+If `main-2` goes in first, take `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` instead, sha256 `be088177faca76fbebcdf8fdfef96a539d5985456f7c8b8a20cfe89a45a36a96`: the same code, with one ledger record joined. Tree after both `4edae74131fe`.
 
 - **The fault, on main today:** upright, a tablet has the phone layout and MathMaster's keypad. Turned on its side the layout ends and the boxes are given back. A fraction box lost the mark that says it takes the keypad, so when the tablet was turned back it was not found: no MathMaster keypad on it for the rest of the question. Plain number boxes are found by their type and were not touched by this.
 - **Seen in a built app:** `linearTableWorkbench` at 768x1024, turned to 1024x768 and back, with and without the fix. Without it the keypad does not open after the turn; with it, it does. No real tablet tried.
@@ -172,3 +172,6 @@ If `main-2` goes in first, take `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.p
 - **The test:** `fractionBoxKeepsKeypadAfterTurn.test.mjs`, which fails without the mend. `longSessionResources.test.mjs` reads the source, and now reads it where the code went.
 - **Checks on `06614a7ee2e2`:** the 307 platform tests in files that name this code pass, alone and after `main-2`; ledger exits 0 both ways; `keypad-slow` and `keypad-short` pass with both patches. First load by measure.mjs: 0, +1 and +1 byte. No full run on this one.
 - **Audit ten: TAKE, both forms, nothing owed.** After five turns each box is as on a page freshly opened that way round, a box redrawn on its side included. 6 of 7 planted faults turn the tests red; the seventh changes nothing a student meets.
+- **A correction, 31 Dec:** the first `main-3-after-2` (sha256 `e062d952...`) had its joined ledger record out of key order, my mistake, and `switchLedger.test.mjs` is red on it. The full run below found it. Recut with the ledger's own writer: five lines of that one record moved, nothing else changed. `main-2` and `main-3` alone never had it.
+- **The full run,** on `main-2`, `main-2b` and the first `main-3-after-2`, after a clean `npm ci` in the root, `functions` and `functions-path-admin`: platform 25,071 tests, 25,068 passed, 2 skipped, 1 failed, the one above. Tools 2,165, all passed. The 6 package failures are gone. After the recut (tree `4fe2ef6721c4`) the 602 tests in files that read the ledger or this code pass.
+- **First load** with all three: 137,745 / 667,380 / 788,057, the same as main.
