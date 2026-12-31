@@ -101,6 +101,21 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 The trees between were not run whole.
 
+## 14, tests only, for lane C's Live room: CUT, NOT READY (to be read by lane C's auditor; the whole suite owed)
+
+`14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`. After 13. **C8 must not land after 06 to 13 without it.** The audit found that with these files beneath, C8 (`720f564d6b45`) turns `teacherPhoneOverlaySheets.test.mjs` red: the Live room asks for its sheet inside a loader, and the test knew only a line of its own. No page is wrong. The audit's cure is the ground of this one. This one is also green before C8 is there, so it can land first; and it holds the sheet inside the one loader.
+
+| On | Before | After |
+| --- | --- | --- |
+| this lane's end | `309d3aa3ec3d` | `58685fcfabfa` |
+| the line at `ca7dc16a5` | `0c128b898c89` | `0ff98d6cd5ae` |
+| the line at `293a25167` | `bbc86ef2c350` | `99b7a8fc0946` |
+
+- **Red first:** the old test, with C8's files there, 1 of 3 red. The new one green, with C8's files and without. C8's files were laid on this lane's end for this without their ledger records.
+- **Broken on purpose:** with C8 21, 21 red; without 13, 13 red. Among them all it caught before: no guard, another switch, a failure not caught, an import at the top, a sheet nobody asks for.
+- On `0ff98d6cd5ae`: phone and ledger tests 23 of 23, `tests/tools` 2,165 of 2,165, ledger 0. On lane C's files, its phone tests too: 17 of 17.
+- Not tried on the integrator's end `d2941fbe7e47`.
+
 ## Owner questions
 
 **Answered: the owner's yes to PH3 and PH7 to PH12** (his Q855 to Q861), read in `docs/handoffs/priority-list.md` on `claude/district-platform-phase2` at `6f7699136`. In the integrator's words, "a yes to the direction, for a phone's width only; each piece still needs its audit's TAKE and its runs." It does not turn the switch on. PH1, whether the phone layout is for the new teacher view only, is still open and is lane A's. A change to what a teacher sees after this is asked again.
