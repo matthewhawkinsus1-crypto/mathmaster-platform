@@ -181,7 +181,7 @@ B and C start once A's switch and shared parts are pushed.
 
 ## One landing of all three lanes: the ledger needs one record more
 
-In ONE step from the base, A, B and C together fail the switch ledger (1 without a box, 7 gone), on `afc3f8d44` and on the line's tip `50432559f`: where B and C clash the joined file needs its own record. It is in `slice-patches/t08-teacher-phone/records-for-one-landing/`, sha256 `03318f24002a`; with it, 0 on both. NOT AUDITED yet. My earlier "ledger 0" on the joined trees held because I had made that record by hand.
+In ONE step from the base, A, B and C together fail the switch ledger (1 without a box, 7 gone), on `afc3f8d44` and on the line's tip `50432559f`: where B and C clash the joined file needs its own record. It is in `slice-patches/t08-teacher-phone/records-for-one-landing/`, sha256 `03318f24002a`; with it, 0 on both. Audit TAKE, 08:34 UTC. My earlier "ledger 0" on the joined trees held because I had made that record by hand.
 
 ## Run and not run
 

@@ -1,6 +1,6 @@
 # One record for landing all of track 8 at once
 
-**READY once audited. No app code, no test: one switch-ledger record, as a whole file to COPY IN, not a patch.** Lanes B and C clash in that file, so a patch would depend on how the clash was settled.
+**READY: audit TAKE, 31 December, 08:34 UTC (0 on the line's tip `4d25218b4` too, end tree `5c1049faeacd`). No app code, no test: one switch-ledger record, as a whole file to COPY IN, not a patch.** Lanes B and C clash in that file, so a patch would depend on how the clash was settled.
 
 `docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json`, sha256 `03318f24002a0d0d45029e314adfae58b9abe7f69c17e85bbdab63d19e0d9ab5`.
 
