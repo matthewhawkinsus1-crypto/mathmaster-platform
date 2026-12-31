@@ -88,7 +88,9 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - **Trees:** `git apply --index` and `git am` give the same one. On the posted end: `920f75a86564` after 24, `d819833a9088` with the workflow file. Ledger 0 from both bases.
 - **Every lane's pushed plans on 24:** six new faults, five answer pages too wide and one example told in words; the two lanes know them.
 - **Switch off, on the posted end, with all 24:** the built site is the base's, byte for byte, 746 files. One line of the guide changed after it.
-- **Running:** lesson 1 watched in a browser; then the whole suite with `tests/tools` on `8c1a565ce579`.
+- **Lesson 1 in a browser,** on `fb7d4c1938a9`: all 39 examples at 1366 by 768 and at 360 by 740, 78 watches, no fault.
+- **Ledger as one commit,** on the posted end and on main (`23f5bdcca`): 0 both ways, after 21 and after 24, with and without the workflow file, and with the keypad patch.
+- **Running:** the whole suite with `tests/tools` on `8c1a565ce579`.
 
 ## Ran on 01 to 21, 31 December, 06:55 UTC
 

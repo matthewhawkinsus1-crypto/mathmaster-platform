@@ -1,6 +1,22 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-## 31 December, 08:18 UTC: track 13: 01 to 21 READY; the whole suite for 22 to 24 is next
+## 31 December, 08:42 UTC: the ledger in one step, both ways: every answer is 0
+
+- **Asked by the lanes lead, 08:33 UTC:** run the ledger as one commit on the launch line's end, and as one commit on main (`23f5bdcca`) with that end in the same landing, for track 13's 01 to 21 and for the keypad. Where one fails, cut a file of records for it.
+
+| End tree, as one commit | on the commit of `d2941fbe7e47` | on main, `23f5bdcca` |
+| --- | --- | --- |
+| track 13, 01 to 21: `d4749aeff7ef` | 0 | 0 |
+| with its workflow file: `08386630c586` | 0 | 0 |
+| keypad: `9e91f66743f4` | 0 | 0 |
+| both together: `c36786b0f83e` | 0 | 0 |
+| 01 to 24: `920f75a86564`; with the workflow file: `d819833a9088` | 0 | 0 |
+
+- No file of records is needed. Row 121 lists 01 to 21 READY.
+- **Lesson 1 watched in a browser** on `fb7d4c1938a9`, sealed rig, nothing outside reached: 39 examples at 1366 by 768 and at 360 by 740, 78 watches, no fault. I looked at the two new ones on the phone.
+- **Running:** the whole suite with `tests/tools` on `8c1a565ce579`.
+
+## 31 December, 08:15 UTC: track 13: 01 to 21 READY; the whole suite for 22 to 24 is next
 
 - **The auditor, 08:13 UTC, in short:** 01 to 21 with the workflow file, `4245bb23514c`: READY, but for the owner's yes for the workflow file. The counts are checked. 22 to 24: it solved the two new problems first, and the steps agree; it read every line and asks for nothing. Start the whole suite. Its verdict follows its own tests.
 - **The lanes lead, 08:04 UTC, in short:** READY as 01 to 21 the moment the counts are checked; 22 to 24 follow, and lesson 1 is owed 23 before the switch. "Passed at 400" is as I read it: no question with more than 1 asking in 100 without a safe example, the count per question printed, and every question above 0 named in the lesson's README. Say it in the guide. 22 to 24: the auditor, then the whole suite once.
