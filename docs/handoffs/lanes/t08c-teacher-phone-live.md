@@ -156,3 +156,5 @@ Both cures apply to it unchanged, and 1040 touched none of the files they touch.
 | Restore after Conduct | `ef1afa64ed9e` | not run | not run | not run |
 
 Near tests here are the unit test files that name the page or its new test. Not run again on the new main: the browser checks and the first load. Whole suites on the new main: queued, Conduct's then Restore's, as soon as C8's end; then LC5, then Conduct on the fourth step's end.
+
+**C8's whole suites, tree `5bed55130ab3`,** alone on the machine, ended 04:17 UTC, 31 December: `tests/platform` 25,717 tests, 25,715 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. With the audit's TAKE, C8 `720f564d6b45` is **READY, switched off, once the integrator says yes to its lines in `src/TeacherHome.jsx`.** Lane A cuts its CI step.

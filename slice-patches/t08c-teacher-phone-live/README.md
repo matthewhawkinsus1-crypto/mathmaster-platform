@@ -1,6 +1,6 @@
 # Track 8, lane C: the live day, TEAMS, Families and Setup on a phone
 
-Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/` 01 to 05, end tree `da09958ff70c`. `git am` in number order. OFF: `TEACHER_PHONE_LAYOUT` is false. Full sha256 in `SHA256SUMS`. **C1 and C3 to C7: READY, switched off** (audit TAKE, whole suites green on C7's tree). C8 and LC5 are not: their whole suites are running, and each waits for someone's word.
+Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/` 01 to 05, end tree `da09958ff70c`. `git am` in number order. OFF: `TEACHER_PHONE_LAYOUT` is false. Full sha256 in `SHA256SUMS`. **C1 and C3 to C7: READY, switched off** (audit TAKE, whole suites green on C7's tree). **C7C: READY**, tests only. **C8:** audit TAKE, whole suites green; it waits only for the integrator's word. LC5 is not ready: its whole suites are queued, and it waits for the owner's yes.
 
 | File | sha256 | Tree after | What | To turn on, the owner's |
 | --- | --- | --- | --- | --- |
