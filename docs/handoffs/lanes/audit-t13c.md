@@ -1,5 +1,13 @@
 # Audit of lane 13c: moving examples, Algebra 2 polynomials and radicals
 
+## The third cut: the examples are right, and nothing is asked for. TAKE waits for the final tree
+
+**Read:** 31 December 2026, at `c607feb09`, same base (`bbfc6333b9b3`). End tree `b45fa1bb5696`, rebuilt here from the eight files; every sha256 as the lane lists it. Lessons 4, 6, 7 and 8 hold the same examples as the second cut.
+
+- **Ten examples differ.** Their problems solved by hand first: right. Every changed line, reason and Spanish sentence read: right. The three wide lines are shortened; the lane measured them at a phone's width, and I look at them on the rig on the final tree.
+- **Give-aways** counted again over all eight, 400 students with an assignment each: no example is a student's own problem or ends on their own answer.
+- **I ask for no more changes.** What is left is the first lane's 06, the lane's whole suite on the last base, and my last runs there (near tests, the switched-off site, the changed examples on the sealed rig).
+
 ## The second cut: every change I asked for by message is made. No verdict on the sums yet
 
 **Read:** 31 December 2026, 01:07 UTC, at `b0348c118`, on the first lane's 01 to 10 as at `dd9d9f109` (tree `bbfc6333b9b3`, rebuilt here). End tree `df063f8acc49`, rebuilt here from the eight files.
