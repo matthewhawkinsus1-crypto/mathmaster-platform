@@ -1,0 +1,142 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+index 95a8309fc..f16501f1e 100644
+--- a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"8d2cadd89f43d825","at":"+428","box":"d","what":"A slow phone keeps the box being typed into above the number keypad: when the step's room changes while the keypad is up, what has focus is brought into view again"},
++{"key":"a382e7f4274defc6","at":"+420,6","box":"d","what":"A slow phone keeps the box being typed into above the number keypad: when the step's room changes while the keypad is up, what has focus is brought into view again"},
++{"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"ea3a94ddfcef248a","at":"+390,6","box":"d","what":"A slow phone keeps the box being typed into above the number keypad: when the step's room changes while the keypad is up, what has focus is brought into view again"},
++{"key":"fee785bdb0b072d0","at":"+409,8","box":"d","what":"A slow phone keeps the box being typed into above the number keypad: when the step's room changes while the keypad is up, what has focus is brought into view again"}
+ ]
+diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
+index 0c8d76926..b14aaa34c 100644
+--- a/src/components/student/MobileViewportContainer.jsx
++++ b/src/components/student/MobileViewportContainer.jsx
+@@ -387,18 +387,12 @@ export const MobileViewportContainer = ({
+     // and reserving height under it helps nobody — the Work View rail has to
+     // move to the other side, and CSS cannot branch on a variable's value.
+     root.dataset.mobileKeypadOpen = 'true';
+-    const apply = () => {
+-      const rect = keypadRef.current?.getBoundingClientRect?.();
+-      const height = rect?.height || 0;
+-      const width = rect?.width || 0;
+-      root.style.setProperty('--mm-mobile-keypad', `${Math.round(height)}px`);
+-      root.style.setProperty('--mm-mobile-keypad-width', `${Math.round(width)}px`);
+-
+-      // Focus was scrolled before the keypad existed. Once its measured space
+-      // changes the Work View geometry, move only the local vertical scroller
+-      // again so the active answer control is not left behind the keys.
+-      // Focus can have moved on while the keys stay up (a button keeps them):
+-      // what has focus is what is brought into view (keypadRevealTarget).
++    // Focus was scrolled before the keypad existed. Once its measured space
++    // changes the Work View geometry, move only the local vertical scroller
++    // again so the active answer control is not left behind the keys.
++    // Focus can have moved on while the keys stay up (a button keeps them):
++    // what has focus is what is brought into view (keypadRevealTarget).
++    const reveal = () => {
+       window.requestAnimationFrame(() => {
+         window.requestAnimationFrame(() => {
+           if (!numericTarget?.isConnected) return;
+@@ -412,11 +406,26 @@ export const MobileViewportContainer = ({
+         });
+       });
+     };
++    const apply = () => {
++      const rect = keypadRef.current?.getBoundingClientRect?.();
++      const height = rect?.height || 0;
++      const width = rect?.width || 0;
++      root.style.setProperty('--mm-mobile-keypad', `${Math.round(height)}px`);
++      root.style.setProperty('--mm-mobile-keypad-width', `${Math.round(width)}px`);
++      reveal();
++    };
+     apply();
+     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(apply) : null;
+     if (observer && keypadRef.current) observer.observe(keypadRef.current);
++    // The step's own room is settled after the chrome has folded, and laying the
++    // step out at its full height moves its boxes (useStepRoom.js). A slow phone
++    // does that after the reveal above, and the box stayed under the keys.
++    const step = numericTarget.closest?.('.workflow-focus');
++    const roomObserver = step && typeof MutationObserver === 'function' ? new MutationObserver(reveal) : null;
++    roomObserver?.observe(step, { attributes: true, attributeFilter: ['data-step-room'] });
+     return () => {
+       observer?.disconnect();
++      roomObserver?.disconnect();
+       root.style.removeProperty('--mm-mobile-keypad');
+       root.style.removeProperty('--mm-mobile-keypad-width');
+       delete root.dataset.mobileKeypadOpen;
+diff --git a/tests/browser/studentUxPlatform.mjs b/tests/browser/studentUxPlatform.mjs
+index 5a4ac757d..a3b38485c 100644
+--- a/tests/browser/studentUxPlatform.mjs
++++ b/tests/browser/studentUxPlatform.mjs
+@@ -61,6 +61,10 @@
+ //                 and the box being typed into is wholly on screen; Done
+ //                 unfolds it; at 390×844 the chrome does not fold; and on a
+ //                 768×1024 tablet the row of actions sits above the keys.
++//   keypad-slow   the same typing with the processor slowed 20×, at 390×664 and
++//                 375×667: the box ends above the keys, though the step's room
++//                 changes after the keypad opened; at 768×1024 and 844×390 the
++//                 box is moved once and no more.
+ //   rail          where Graphing 2's seven Work View actions sit (PH08, PH11):
+ //                 on a phone on its side, all on screen at 844×390, 740×360
+ //                 and 667×375, and with two more the rail scrolls and shows a
+@@ -1009,6 +1013,57 @@ const JOURNEYS = {
+     }
+   },
+ 
++  async 'keypad-slow'(browser) {
++    // The same typing on a slow phone. Folded, a step with too little room is
++    // laid out at its full height, which moves its boxes down. A slow phone does
++    // that after the opening keypad has brought the box into view, and at
++    // 390×664 the box ended at y 566-610 with the keys from 390 and stayed there.
++    // The tablet held upright and the phone on its side have room: the opening
++    // keypad brings the box up once there, and nothing moves it again.
++    for (const [width, height, small] of [[390, 664, true], [375, 667, true], [768, 1024, false], [844, 390, false]]) {
++      const where = `${width}×${height}, slow`;
++      const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
++      const page = await context.newPage();
++      await page.goto(`${ORIGIN}/tests/browser/studentUxPlatform.html?q=ux-staged-table&identity=1&staged=1&run=keypad-slow-${width}x${height}-${Date.now()}`, { timeout: 120000 });
++      await page.waitForFunction(() => window.__ux && document.querySelector('[data-question-id="ux-staged-table"] .workflow-focus'), null, { timeout: 120000 });
++      await settle(page, 2000);
++      await openWorkViewAsHeld(page, width, height);
++      const cells = page.locator('.mathmaster-work-view-host[data-open="true"] input[aria-label^="Row "]');
++      const last = cells.nth((await cells.count()) - 1);
++      await last.evaluate((element) => element.scrollIntoView({ block: 'end' }));
++      await settle(page, 150);
++      // Every place the box has from the tap on, frame by frame.
++      await page.evaluate(() => {
++        window.__boxPlaces = [];
++        const read = () => {
++          const keys = document.querySelector('.mathmaster-mobile-numeric-keypad')?.getBoundingClientRect();
++          const box = document.activeElement?.matches?.('input') ? document.activeElement.getBoundingClientRect() : null;
++          if (keys && box) {
++            const beside = keys.left >= box.right || keys.right <= box.left;
++            const place = { top: Math.round(box.top), bottom: Math.round(box.bottom), clear: box.top >= 0 && (beside ? box.bottom <= window.innerHeight : box.bottom <= keys.top + 1) };
++            const before = window.__boxPlaces.at(-1);
++            if (!before || before.top !== place.top || before.clear !== place.clear) window.__boxPlaces.push(place);
++          }
++          window.__boxFrame = requestAnimationFrame(read);
++        };
++        read();
++      });
++      const cdp = await context.newCDPSession(page);
++      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
++      await last.tap();
++      await page.waitForSelector('.mathmaster-mobile-numeric-keypad', { timeout: 30000 });
++      await settle(page, 4000);
++      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
++      const places = await page.evaluate(() => { cancelAnimationFrame(window.__boxFrame); return window.__boxPlaces; });
++      const end = places.at(-1);
++      const said = places.map((place) => `${place.top}-${place.bottom}${place.clear ? '' : ' (under)'}`).join(', then ');
++      check(end?.clear, `${where}: the box being typed into ended under the keypad (${said})`);
++      if (!small) check(places.length <= 2, `${where}: the box was moved more than once (${said})`);
++      note(`${where}: ${said}`);
++      await context.close();
++    }
++  },
++
+   async rail(browser) {
+     // PH08 (C1-115, B-74): Graphing 2's Work View rail on a phone on its side
+     // holds seven actions, and at 740×360 seven 44px targets are 308px of a

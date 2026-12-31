@@ -91,3 +91,52 @@ Row 556 (4) made the tools' number boxes text boxes, so `getByRole('spinbutton')
 | the boxes stay after Undo | 12 of 12, green | 1 red: line 203 |
 
 **Run with it:** `unansweredChoiceGates` 79 checks, `assessmentLeakGates` 273, `graphKeyboardRoute` 124, `figureDescriptions`, `readAloudTranslate` and `blankSubmit`: all pass. `captureToolResponses` ends red: it cannot drive `relationMapping`, `intervalNumberLine`, `intervalNumberLineRays` and `functionInvestigation`. It fails on the same four without any of this set, and CI runs it for two other tools only. The tools changed here are captured, and the stored captures do not change.
+
+## For main: browser scripts stay on this machine
+
+`main-1-BROWSER-SCRIPTS-STAY-HERE.patch`, sha256 `7b0a187777b2539029e8dbf67bd3bd0fc6e56702d51d796edc4ded3149f164b3`. Cut on main `06614a7ee2e2`; tree after it `9ae3e8efea6f`. Tests only: 382 files, all under `tests/`. No product code, no switch.
+
+**Why.** The plain dev server serves the app's real Firebase module. A test page on it that reads or calls anything asks the live project, signed out, and the run never said so.
+
+**What it does.**
+
+- `tests/browser/guardedBrowser.mjs` is the browser every script now opens. Everything but this machine goes to a proxy that is not there. A page that tries an outside address fails the run, and the address is named at the first try, so a run that is stopped early has said it too.
+- `tests/platform/browserScriptsStayOnThisMachine.test.mjs` fails if a script opens a browser any other way, or loads Playwright itself.
+- `answerNothing` gives a page a stand-in for the Firebase module: the same SDK, an invented project, switched off. A script asks for it by name.
+- `answerHere` lets a script answer another site's address itself. The test names the four scripts and two addresses that may.
+
+**The true list: what pages on main ask for today.** Every one of the 378 scripts that open a browser was run under the guard. Main moved from `666581f983f9` to `06614a7ee2e2` meanwhile; none of the 20 files that changed is a browser script or a page.
+
+| Script | Tried | Now |
+| --- | --- | --- |
+| `familyPinContainment` | the live database, 4 reads. **Runs in CI**, so CI has asked it too | stand-in; 77 checks pass |
+| `recoveryDiscovery` | the live database, 36 listeners | stand-in; passes |
+| `warmupChallengeRender` | the live database, 2 listeners, and the Live Challenge clock function, 2 calls. It stopped them itself already | stand-in; passes |
+| `liveChallengeAutoSubmit` | Google's sign-in script, 4 times, from a phone page | stand-in; passes |
+| `studentShellLargeText` | Google's "is the network up" picture, 27 times, only when it is run without the emulator | stand-in; passes |
+| `liveChallengeShellQa`, `liveChallengeTeachingQa` | the same picture, 21 and 5 times, when they cut the connection on purpose. They stopped it themselves already | answered in the script; pass |
+| `teamsEmailPage`, `teamsReportCardPage` | nothing: they serve made-up pages at the Teams address | say so by name; pass |
+
+The four first named are the only ones that ask MathMaster's project or Google for anything it uses. None is signed in.
+
+**From the polish lane's list of 20:** 18 are scripts and none tries anything on main. The other two, `accessibilitySecureExam` and `accessibilityFixesPath`, are pages other scripts open.
+
+**Limits.** `renderAudit` was stopped after 2,600 of its 3,354 questions, with nothing tried.
+
+**Scripts that end red, none with an outside attempt.**
+
+- The same on main without the guard, run beside it: `graphFeatureRushGame` (runs in CI; scene `inequality-phones`: no prompt of one line and one of two came), `forcedColorsSelfTest` (runs in CI), `recoveryReadiness`, `mobileLayoutAudit`, `toolOpenAudit`, `answerRoundTrip`, `editorKeyRoundTrip`, `calculatorTechniqueAnswerChoices`, `teacherGuides/walk`, `testCycleSecureWorkflowQa`, `rewardsQa`.
+- `captureToolResponses`: the four tools it could not drive before either.
+- Not run beside it: `thanksgivingPacketCheck`, `teacherWorkflow/studentRuntimePerformance` and `teacherWorkflow/sessionReadsProbe` (over their own budgets). None is in CI.
+
+**Checks.** The 343 platform test files that read browser scripts: 3,426 passed, 0 failed (on `666581f983f9`). The guard's own 7 pass on `06614a7ee2e2`; the ledger exits 0. No full run.
+
+## For main: on a slow phone the box being typed into stays above the keypad
+
+`main-2-SLOW-PHONE-BOX-ABOVE-THE-KEYPAD.patch`, sha256 `4acc6721b87d25dfba5ae9a0651ccbeca9a2046ade1e7134e89090acf8bdb115`. Cut on main `06614a7ee2e2`; tree after it `11a19fb50413`. It applies untouched to pull request 1041's merged tree `64c2a6711931`, giving `8073cc222722`. A fix, no switch. It does not need `main-1` and goes with it.
+
+- **The fault, on main today:** in a staged Work View on a small phone, the opening keypad brings the box into view; then the step finds it has too little room and is laid out at its full height, which moves the box down. On a slow phone that comes last and nothing scrolls again: at 390x664 the box ends at 566 to 610 with the keys from 390. Seen with the processor slowed 8 times (1 of 3) and 12 times (2 of 2), not at 1, 4 or 6. No real phone tried.
+- **The mend:** while the keypad is up, `MobileViewportContainer.jsx` watches the step's `data-step-room` and brings what has focus into view again when it changes. A box already in view is not moved.
+- **The test, a new scene `keypad-slow`** in `studentUxPlatform.mjs`, slowed 20 times. On main it fails at 390x664. With the mend the box ends above the keys at 390x664 and 375x667, and at 768x1024 and 844x390 it is moved once, to the same place as on main. `keypad-short` is unchanged.
+- **Checks:** `studentUxPlatform.mjs` whole, 16 scenes, all pass. Platform suite, 25,068 tests: 25,060 passed, 2 skipped, 6 failed; the 6 need the AI provider's package, which this machine lacks, and fail on main here too. Ledger exits 0; lint clean.
+- **First load,** by measure.mjs: sign-in 137,745 to 137,746, a student's Home 667,380 to 667,381, a teacher's Home 788,057 unchanged. The one file whose size changed is `ToolShell.js` (200 bytes before compression), which is not in the first load.
