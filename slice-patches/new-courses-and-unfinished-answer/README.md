@@ -60,15 +60,17 @@ On that last tree: planted faults in the rule 3 of 3 red; `unfinishedAnswer --ne
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 
-**With 49 too** (tangent and cotangent graphs), after those: `git am` 1 of [`with-tangent-graphs/`](with-tangent-graphs/) in place of 49, then 50 as it is, then 2 in place of 51.
+**With 49 too** (tangent and cotangent graphs), after those: `git am` 1 of [`with-tangent-graphs/`](with-tangent-graphs/) in place of 49, then 50 as it is, then 2 in place of 51, 3 in place of 52 and 4 in place of 53.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
 | 1 | 49, on this tree; its code is the same, with switch-ledger files joined | `71b6c327332c3f63bc0312e966c47d20e7c3debf` | `a35c8ae1b79fe84dd6a887944e34c194a70a1783` | `65e032261ff98b7e8c06cc07252a553269a04188637d86d56390bc5e0fdd8383` |
 | 50 | Tests only | `c17e9856984b8022efa5473a0e85acf2fab48b39` | `28f65ad7399187c3ffaee0c20d1473a74008b52d` | the same file |
 | 2 | The two points are named when missing, and the switch ledger | `dc4d1eb8b772956f09c093ff90f793e1492761b4` | `1c6159bde9649de8e376343097f0369cdefbafb3` | `548c7705e29cb1a1a7ed31ebcaca756e7997d10d2ccbfb1ba41ca758be9b8521` |
+| 3 | 52, on this tree; its code is the same, with switch-ledger files joined | `55faf562cd0ef30c9d59223d3b0e656a710b9e1a` | `81b45d9579441eaa441da96fa741f8b63998bf10` | `1a85552fea46b8c4d9e64cc23364f5cba574c54ccfa4721424d3d3fcf42bf65a` |
+| 4 | The switch ledger | `fd1d1eb27c578a15f75ff686d2289e0ba9eaf932` | `15b7e073c7f4bdf927ad864e44f30d50a3f6dfb7` | `d10ed17622b471d796cd79783a9bd09a2b0d71721d51de41cfdb7041f265fdf0` |
 
-On that last tree: planted faults in the rule 2 of 2 red, ledger 0, lint 0; the last full run is going.
+On that last tree: planted faults in the rule 2 of 2 red, ledger 0, lint 0; full suite on the tree after 2: 25,901 tests, 25,898 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 pass; `polish-screens` all 59; `unfinishedAnswer.mjs --new-courses` 387; built with the switches off, the same as the base. After 3 and 4: 177 tests nearby pass, ledger 0, the same build; the full suite was not run again.
 
 Checks of the four in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 

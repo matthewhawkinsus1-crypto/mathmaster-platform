@@ -1,9 +1,9 @@
-# Geometry and Precalculus: 51 patches, in order
+# Geometry and Precalculus: 53 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 51. Applied in order, they give the last tree below.
-- **49 to 51 are new, and not ready for audit yet** (items 22 and 23 below): the last full run is going.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 53. Applied in order, they give the last tree below.
+- **49 to 53 are new** (items 22 to 24 below), with audits eight and ten.
 - **47 and 48** (item 21 below): one sentence on the screen, and the ledger. Audits eight and ten: TAKE, nothing owed.
 - **44 to 46** (items 19 and 20 below). Audits eight and ten: TAKE, with the two in `with-reading-arcsine/`, nothing owed. 1 to 40 are the same files.
 - **41 to 43 are cut again** after both audits' first reading: one marking repair in 41, with its test, and one way of writing a set that 41 had stopped reading. 42 is unchanged; 43 is counted again. Audits eight and ten: TAKE, nothing owed (items 16 to 18 below).
@@ -68,6 +68,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 49 | Tangent and cotangent graphs, drawn from two points (P.2F) | `ef9da57fab468743bcce5dbf0555ef5efaca6985` | `ef4a0cb5c2bc22e65550e590f7d736234b0a3a0c` | `a31dd4a02bea9480ecc88e8be94a271b84df63b76fb0684c1ad7d0755a5a8954` |
 | 50 | Reading a piecewise graph: a browser check holds its own three hints | `c7a8fd4e25604798991d66846915e5a117422da1` | `b68189bca98ae134069fd7ad929ba3e789fc0fdd` | `c49c1171fb35b852202b0003a1ec9b4431ddf7be85a040e3a427c2b67b50dbaa` |
 | 51 | New courses: the switch ledger with tangent and cotangent graphs | `211018c2c43a9be0cb47ce7e21bb28157ba60ba7` | `a352ab6fd1e1c953bfe6c3d254049d679a84aa3a` | `41bdbd6e76832c7acd1e916b351b6e6ee695a42f85def9478871f5c6e6840fe7` |
+| 52 | Graphing arcsin x and arccos x is named P.2H | `977394b7bc054b1b57986eb5d0387cb766ff50dd` | `23f8b5d8db0d4201d122fcfcd842dd71fd0f07c6` | `67abc809c06a7e9281b1e88d766dcd04139c2a744316a57d8500ea4db5881da4` |
+| 53 | New courses: the switch ledger with P.2H | `e0b1d2b32fbd9964862b90e337c912d1bcb325ce` | `0dda95f04db07e27dd5240abb10fd8ccc1455ad3` | `ccb19086dceb229a55f47167ad83171c798df8b9a8f196445166c2edf7758f63` |
 
 ## What is not as the audits read it
 
@@ -103,6 +105,7 @@ Everything not named here is the audited code, moved.
     - The grid's reader is in `waveGrid.mjs`, from `waveMath.mjs`.
     - The equation's writer is `curveText` in `waveLengths.mjs`; `equationText` in `waveMath.mjs` calls it.
 23. **A piecewise graph's own hints** (50), audit eight's idea: `pieceReading.mjs` opens each of the three and reads it. Tests only.
+24. **P.2H named** (52, and 53 its ledger): two example questions, y = arcsin x and y = arccos x, said P.2F and now say P.2H, and the lines a teacher's AI reads name P.2H too. No screen or marking changes.
 
 ## Checks
 
@@ -131,7 +134,8 @@ Everything not named here is the audited code, moved.
 | Patch 49: browser | `tangentGraph.mjs` (new) passes at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 61 questions, student 59 pages, answer key 58, teacher copy 58, nothing cut off |
 | Patch 50: tests only | `pieceReading.mjs` passes at every size, and goes red when the hints are ignored |
 | Patches 49 to 51: switch ledger, lint, first load | ledger exit 0 for 49 from the tree under it and over the whole set with 51; lint 0; switches on, student Home 651.3 KB, teacher Home 774.7 KB, as before |
-| Patches 49 to 51: full platform suite, tool tests, `polish-screens`, switches-off build | the last run is going, on the joined tree |
+| Patches 49 to 51: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree `1c6159bde964`: 25,901 tests, 25,898 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 pass; `polish-screens` all 59; `unfinishedAnswer.mjs --new-courses` 387. Switches off, the set and the join are each built the same as the base, file by file |
+| Patches 52 and 53 | after that run: 177 tests nearby pass on the joined end tree; the new test goes red with the old standard; ledger exit 0 for 52 and over the whole set with 53; lint 0; switches off, both built the same as the base. The full suite was not run again |
 | Patch 46: tests only | the two browser files pass at every size; each goes red when its box's description is taken away; ledger 0, lint 0 |
 | Patch 35: switches off, built | the same as the base, file by file |
 | Patch 35: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as with 34 |
