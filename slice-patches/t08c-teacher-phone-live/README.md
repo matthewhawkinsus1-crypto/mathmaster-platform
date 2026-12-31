@@ -26,7 +26,8 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 
 | On | Tree before | Tree after |
 | --- | --- | --- |
-| **main now, `06614a7ee2e2`** | `20e7f785377b` | `857300c13f35` |
+| **main now, `39c9edb0c258`** | `64c2a6711931` | `21a19b12c34d` |
+| main at `06614a7ee2e2` | `20e7f785377b` | `857300c13f35` |
 | main before `666581f983f9` | `0d5191cb13bc` | `7099c63d9fae` |
 | the fourth step's end | `d2941fbe7e47` | `2883ab2a7710` |
 | `afc3f8d442e6` | `55914f0884f7` | `a1b8184d1b52` |
@@ -38,8 +39,9 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 
 | On | Tree before | Tree after |
 | --- | --- | --- |
-| **main now, `06614a7ee2e2`** | `20e7f785377b` | `40cf0cd4a26c` |
-| main now, after Conduct's | `857300c13f35` | `ef1afa64ed9e` |
+| **main now, `39c9edb0c258`** | `64c2a6711931` | `77df135e71c5` |
+| main at `06614a7ee2e2` | `20e7f785377b` | `40cf0cd4a26c` |
+| the same, after Conduct's | `857300c13f35` | `ef1afa64ed9e` |
 | main before `666581f983f9` | `0d5191cb13bc` | `e8cbc8e6764e` |
 | the fourth step's end | `d2941fbe7e47` | `c48e6ec6dec7` |
 | main, after Conduct's | `7099c63d9fae` | `516f7f97651c` |

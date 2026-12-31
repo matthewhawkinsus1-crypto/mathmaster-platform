@@ -194,3 +194,14 @@ Every piece has its audit's TAKE, and no whole suite is owed.
 | LC5, Conduct, Restore (no switch, NOT APPLIED) | the owner's LC5, CF1, CF2 |
 
 LC2 (Files with each class folded) is asked and not built. Live Challenge's Class box is with the integrator. When the integrator posts the new main, Conduct and Restore are to be checked on it again.
+
+## Main moved again: `39c9edb0c258`, tree `64c2a6711931` (pull request 1041), light check, 31 December
+
+| On the new main | Applies | End tree | Ledger in one step | Lint | Near tests |
+| --- | --- | --- | --- | --- | --- |
+| Conduct `75bf83ade041` | unchanged | `21a19b12c34d` | 0 | 0 | 113 of 113 |
+| Restore `841f023182ea` | unchanged | `77df135e71c5` | 0 | 0 | 126 of 126 |
+| LC5 `1f00bab474c1` | unchanged | `4927c0045701` | 0 | 0 | 183 of 183 |
+| all three | unchanged | `a510ef2d0a75` | 0 | 0 | not run |
+
+1041 touched none of the files they touch. Near tests are the unit test files that name the page or the stylesheet, and `switchLedger`. By the lead's order nothing was cut again and no whole suite was run; no browser check either. LC5 was cut on `afc3f8d44`, not on main; its whole suites ran there only.
