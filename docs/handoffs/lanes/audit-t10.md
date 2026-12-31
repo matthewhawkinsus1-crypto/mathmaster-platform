@@ -2,6 +2,23 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 01:54 UTC: track 8, WORKFLOW-07, the one CI file for lanes A, B and C: TAKE WITH CHANGES
+
+`WORKFLOW-TEACHER-PHONE-CHECKS.patch`, sha256 `a010106264ec`, on `claude/lane-t08-teacher-phone`. It touches `.github/`, so the integrator places it, on the owner's yes to WORKFLOW-07.
+
+**The join, made here by myself:** `afc3f8d442e6`, lane A's 01 to 05 (`da09958ff70c`), lane B's to 12c (`79ef70ecd5e2`), lane C's C1, C3 to C7, C7B (`e850f7bf7e9b` alone), joined `653a56b0ffdb`, with this file `881f8457c3f6`. Only `phoneLayouts.js` and its ledger record met; both sides kept, one `gradeTransfer` line; ledger 0. It also applies on `a3d74e2c1` and `293a25167`.
+
+**Right:** each of the 18 checks is in exactly one job; the four jobs have their neighbours' form, `only` condition and a limit. 605 CI, workflow and phone unit tests, 605 pass.
+
+**Two changes.**
+
+1. **A check goes red by the clock, so the new jobs would fail by chance.** On my first run 3 of 4 jobs passed; `teacher-phone-setup` was red in "Failure notices": the laptop's page said 9:01 AM and the phone's, opened later, 9:02. Run again: green. To see all of it I ran 17 of the 18 checks with each phone one minute later than the laptop: **three go red every time: Class page, Files, Setup and Families.** The fault is in lane C's shared `teacherPhonePage.mjs`, not in the workflow, but no job should be placed on it. Cure, tried: in `wordsOf`, a time of day and "N min" are read as one word each (no `\b`: the page's text runs together). All three are then green with the phones a minute late, and a planted word still turns each red. "Every phone page stays put" was not tried so; it compares places, not words.
+2. **`WAITING` can hide a check for good.** When the Live room's check lands and nobody wires it, every CI test stays green (tried). The list should be red once a file on it is there: tried, green now, red then.
+
+**Breaks by hand, 9:** 3 red in the new test; 3 more red in the CI tests already there; 3 green everywhere: change 2 above; a step with `continue-on-error: true` (worth one line in the same test, tried); and Playwright not named, which would fail loudly in CI and needs nothing.
+
+**The jobs,** as CI would run them, two at a time, sealed rig: 312, 380, 412 and 456 seconds; no call outside. Not run: the whole suites on the three lanes together, GitHub's own machines.
+
 ## 2026-12-31, 00:57 UTC: track 8, lane B, 13 `48f99868b8cd`: TAKE. All ten files are now TAKE
 
 The integrator's ruling is on his list (`6c182e583`, line 480): `LessonPreflightModal.jsx` is not ask-first. What was missing was seeing it, and I did, two trees side by side, switch on, never opening Assignments: Home, the magnifier, "Quadratics — Lesson 1", "More…", "Review / edit setup".
