@@ -2,6 +2,16 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 03:37 UTC: track 8: the clock cure cut again, second read: sound. And every phone check on the whole of track 8: green
+
+**`C7C-ONE-CLOCK-TESTS-ONLY.patch`, sha256 `77fc1316f832`,** `e850f7bf7e9b` to `01b3812b344c`, rebuilt. The verdict is lane C's auditor's; this is the second read, and I find nothing to change.
+
+- One helper, `teacherPhonePage.mjs`. Laptop's and phone's page both open at 11:00:00 and the date then slows, so that no minute turns in twenty. The words are compared exactly, as before. `schoolClock.mjs` is not touched, and none of the checks that use the helper loads a page twice, where the clock would start again.
+- **It asks no less:** the phone's clock one minute wrong is red in all three, Class page, Files, Setup and Families, at 390 and 360.
+- **It cures the fault:** the first phone page held back a real 61 seconds: Class page and Files green with it, red with the clock taken out. (Setup and Families not tried so by me; lane C did.)
+
+**All of track 8 in one tree, `dda85bb4b57f`,** on `afc3f8d442e6`: lane A 01 to 05; lane B 06 to 12, 12b, 12c, 13, 14; lane C C1, C3 to C7, C7B, this C7C, C8; WORKFLOW-07 `fc8570e268e7`; the Live room's step `19a3cf57b2e1`. Ledger 0. **The four CI jobs, as CI runs them, sealed rig, two at a time: 4 of 4 pass, 19 of 19 checks,** no call outside. Nobody had run the phone checks on the whole before. This tree has had no whole unit suite of its own; the two that were run (`0d5011483c4a`, mine; `81d758585e5c`, lane A's) differ from it in tests, the workflow and, for mine, C8.
+
 ## 2026-12-31, 03:01 UTC: track 8: the whole suites on lanes A, B and C together: green
 
 Tree `0d5011483c4a`, on `afc3f8d442e6`: lane A's 01 to 05; lane B's 06 to 12, 12b, 12c and 13; lane C's C1, C3 to C7 and C7B. Ledger 0. My own run, alone on the machine but for short unit tests at its start.
