@@ -1,6 +1,9 @@
-import { useId, useState } from 'react';
+import { Suspense, lazy, useId, useState } from 'react';
 import MathText from '../common/MathText.jsx';
-import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings } from '../../platform/notes/classworkNotes.js';
+import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings, picksAfterEdit } from '../../platform/notes/classworkNotes.js';
+
+// "Watch it" for the cards (NOTES_WATCH_IT). It plays the lesson's examples to see which move, so it loads once notes are ticked.
+const LazyWatchSetup = globalThis.__NOTES_WATCH_IT__ ? lazy(() => import('./NotesWatchSetup.jsx').catch(() => ({ default: () => null }))) : null;
 
 /*
  * PRE-FLIGHT: NOTES AT THE START OF CLASSWORK
@@ -10,13 +13,17 @@ import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings } 
  * word makes the blank: typed by hand, or filled in from the tips the lesson
  * already has. A warning never stops the assignment.
  */
-export default function ClassworkNotesSetup({ value, onChange, questions, disabled = false, legendStyle, fieldsetStyle, inputStyle, buttonStyle }) {
+export default function ClassworkNotesSetup({ value, onChange, questions, disabled = false, legendStyle, fieldsetStyle, inputStyle, buttonStyle, lesson = null }) {
   const id = useId();
   const on = value?.on === true;
   const cards = Array.isArray(value?.cards) ? value.cards : [];
   const [text, setText] = useState(cards.join('\n'));
-  const write = (next) => { setText(next); onChange({ on, cards: noteLines(next) }); };
   const lines = noteLines(text);
+  const watch = globalThis.__NOTES_WATCH_IT__ ? { watch: lines.map((_, index) => value?.watch?.[index] || '') } : {};
+  const write = (next) => {
+    setText(next);
+    onChange({ on, cards: noteLines(next), ...(globalThis.__NOTES_WATCH_IT__ ? { watch: picksAfterEdit(lines, watch.watch, noteLines(next)) } : {}) });
+  };
   const fromTips = noteLinesFromTips(questions).filter((line) => !lines.includes(line));
   const warnings = [
     ...noteWarnings(lines),
@@ -27,7 +34,7 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
     <fieldset data-classwork-notes-setup="" style={{ ...fieldsetStyle, textAlign: 'left' }}>
       <legend style={legendStyle}>Notes at the start of Classwork</legend>
       <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44, fontWeight: 800, color: 'var(--mm-text-strong)' }}>
-        <input type="checkbox" data-notes-on="" checked={on} disabled={disabled} onChange={(event) => onChange({ on: event.target.checked, cards: lines })} />
+        <input type="checkbox" data-notes-on="" checked={on} disabled={disabled} onChange={(event) => onChange({ on: event.target.checked, cards: lines, ...watch })} />
         Open Classwork with fill-in-the-word notes
       </label>
       <p style={small}>Not graded. Students work at their own pace and can go to Classwork at any time. The notes stay behind the Notes button in Classwork and Practice, never on a DOL, quiz or test.</p>
@@ -57,6 +64,11 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
               ))}
             </ol>
           ) : <p style={{ ...small, margin: 0 }}>With no cards, Classwork opens as usual.</p>}
+          {globalThis.__NOTES_WATCH_IT__ && lines.length ? (
+            <Suspense fallback={<p role="status" style={{ ...small, margin: 0 }}>Finding this lesson’s moving examples…</p>}>
+              <LazyWatchSetup lesson={lesson} lines={lines} watch={watch.watch} disabled={disabled} onChange={(next) => onChange({ on, cards: lines, watch: next })} inputStyle={inputStyle} small={small} buttonStyle={buttonStyle} />
+            </Suspense>
+          ) : null}
           {warnings.length ? <ul data-notes-warnings="" role="status" style={{ margin: 0, paddingLeft: 22, color: 'var(--mm-warning-text)', lineHeight: 1.6 }}>{warnings.map((line) => <li key={line}>{line}</li>)}</ul> : null}
         </div>
       ) : null}

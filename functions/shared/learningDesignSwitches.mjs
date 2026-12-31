@@ -52,6 +52,16 @@ export const MOVING_EXPLANATIONS = false;
 export const CLASSWORK_NOTES = false;
 
 /*
+ * NOTES_WATCH_IT: a note card may carry a "Watch it" button that plays a moving
+ * example under the card (docs/plans/2026-12-22-guided-notes-design.md, section
+ * 3, Card 2). OFF as shipped. It needs both switches above: vite.config.js
+ * defines globalThis.__NOTES_WATCH_IT__ true only when all three are on. The
+ * teacher picks which cards have it. Only the browser reads it; off, no line of
+ * it is in the build. tests/platform/notesWatchIt.test.mjs holds both states.
+ */
+export const NOTES_WATCH_IT = false;
+
+/*
  * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
  * question whose results the teacher still holds waits for the release, then
  * counts (functions/lib/heldResults.js; the owner's Q482, 2026-12-24). OFF as

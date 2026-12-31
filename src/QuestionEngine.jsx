@@ -3170,7 +3170,7 @@ function QuestionEngineBody({
   const classworkNotesCards = classworkNotesOffered ? (
     <QuestionSupplementBoundary stage="classwork-notes" context={failureContext} resetKey={supplementResetKey}>
       <Suspense fallback={null}>
-        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} />
+        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} {...(globalThis.__NOTES_WATCH_IT__ ? { watch: classworkNotes.watch } : {})} />
       </Suspense>
     </QuestionSupplementBoundary>
   ) : null;

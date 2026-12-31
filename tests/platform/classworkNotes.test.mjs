@@ -91,7 +91,7 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
   const imports = files.flatMap((file) => [...read(file).matchAll(/(?:from|import\()\s*'([^']+)'/g)].map((match) => match[1]));
   assert.deepEqual([...new Set(imports)].sort(), [
     '../../components/common/MathText.jsx', '../../questionDraftStorage.js', '../../studentSupport.js', '../../ui/srOnly.js', '../../useLocalDraftState.js',
-    '../language/speechText.js', '../persistence/checkedQuestionDraft.js', '../supports/SupportedText.jsx', './ClassworkNotes.jsx', './classworkNotes.js', 'react',
+    '../language/speechText.js', '../persistence/checkedQuestionDraft.js', '../supports/SupportedText.jsx', './ClassworkNotes.jsx', './NotesWatch.jsx', './classworkNotes.js', 'react',
   ], 'a new import has to be read here first');
   for (const file of files) assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onResponseCheckpoint|firebase|fetch\(/, file);
   // Start Classwork takes the cards off the page with the same press: a state change could not save it any more.
@@ -100,7 +100,7 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
   const engine = executableSource(read('src/QuestionEngine.jsx'));
   const gate = executableSource(read('src/QuestionEngineGate.jsx'));
   assert.match(gate, /<LazyClassworkNotesOpening notes=\{props\.classworkNotes\} studentProfile=\{props\.studentProfile\} skip=\{Boolean\(props\.assignmentLocked\) \|\| \(Number\(props\.questionRecord\?\.totalAttempts\) \|\| 0\) > 0\}>/);
-  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \/>/);
+  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \{\.\.\.\(globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch \} : \{\}\)\} \/>/);
   // A DOL is refused here as well as by classworkNotesFor, so one slip is not enough to show them.
   assert.match(engine, /const classworkNotesOffered = globalThis\.__CLASSWORK_NOTES__ && !dolMode && Boolean\(classworkNotes\);/);
   // Notes that cannot load never stand between a student and the question.

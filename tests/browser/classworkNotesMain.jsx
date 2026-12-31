@@ -5,6 +5,7 @@
 //   ?opening=1                     the first Classwork question
 //   ?support=read                  a student whose plan has Read aloud
 //   ?setup=1                       the teacher's side instead
+//   ?watch=1                       with "Watch it" on the second card (notesWatchIt.mjs)
 //
 // What the assignment hands the question is worked out here with the same
 // functions the workspace uses (classworkNotesFor). Any graded submission
@@ -31,9 +32,16 @@ const assignment = { classworkNotes: classworkNotesSetting({ on: true, cards: [
   'An [[equation]] uses an equals sign to show that two [[expressions]] are equal.',
   'In $y = 2x + 3$, the number 2 is the [[slope]].',
   'A [[solution]] is a value that makes the equation true.',
-] }) };
+], watch: ['', 'q2', 'gone'] }) };
+// The lesson the "Watch it" cards name a question of: one whose example moves (a balance), and one with none.
+const lesson = { sections: [{ role: 'classwork', questions: [
+  { questionId: 'q1', type: 'numeric', prompt: 'What is 2 + 2?', answer: '4', primaryStandard: 'A.5A' },
+  { questionId: 'q2', toolId: 'stepAlgebra', type: 'stepAlgebra', prompt: 'Solve $4x + 7 = 31$ for $x$.', equation: '4x + 7 = 31', solveFor: 'x', primaryStandard: 'A.5A' },
+] }] };
+const lessonQuestions = lesson.sections[0].questions.map((question) => ({ ...question, activityRole: 'classwork' }));
+const watch = params.get('watch') === '1' ? { watch: { ids: assignment.classworkNotes.watch, questions: lessonQuestions, lessonSupports: null } } : {};
 const lines = classworkNotesFor({ assignment, sectionRole: role, activityRole: role });
-const notes = lines && { lines, generation: 0, opening: params.get('opening') === '1', draftKey: `${key(NOTES_DRAFT_INDEX)}:${NOTES_DRAFT_SUFFIX}` };
+const notes = lines && { lines, ...watch, generation: 0, opening: params.get('opening') === '1', draftKey: `${key(NOTES_DRAFT_INDEX)}:${NOTES_DRAFT_SUFFIX}` };
 const question = { questionId: 'q1', activityRole: role, type: 'algebra', prompt: 'Solve $2x + 3 = 11$ for $x$.', equation: '2x + 3 = 11', answer: '4' };
 const profile = params.get('support') === 'read' ? { accommodations: ['text-to-speech'] } : null;
 
@@ -68,12 +76,16 @@ function Student() {
 function Setup() {
   const [value, setValue] = useState(undefined);
   window.__mmSetup = value;
+  // The question is moved out of Classwork after a card has picked it.
+  const [taught, setTaught] = useState(lesson);
+  window.__mmMoveToDol = () => setTaught({ ...lesson, sections: lesson.sections.map((section) => ({ ...section, role: 'dol' })) });
   return (
     <div style={{ padding: 12, maxWidth: 900 }}>
       <ClassworkNotesSetup
         value={value}
         onChange={setValue}
         questions={[{ guidedNotes: { steps: [{ title: 'Equation', instruction: 'An equation is a mathematical sentence that uses an equals sign to show that two expressions are equivalent.' }] } }]}
+        lesson={taught}
         inputStyle={{ padding: 8 }}
         buttonStyle={{ minHeight: 44 }}
       />

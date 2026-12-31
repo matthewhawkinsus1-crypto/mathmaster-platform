@@ -614,7 +614,7 @@ export default function WorkedExamplePlayer({
           <MovingPlay moving={moving} slides={slides} onNext={next} onRestart={() => { setDirection('next'); setPosition(0); }} buttonStyle={button} />
         ) : null}
         <button ref={nextRef} type="button" data-example-next="" data-example-your-turn={slide.last ? '' : undefined} onClick={next} style={primaryButton}>
-          {slide.last ? EXAMPLE_YOUR_TURN_LABEL : 'Next'}
+          {slide.last ? (globalThis.__NOTES_WATCH_IT__ && example?.onNote ? 'Back to the note' : EXAMPLE_YOUR_TURN_LABEL) : 'Next'}
         </button>
       </div>
     </div>

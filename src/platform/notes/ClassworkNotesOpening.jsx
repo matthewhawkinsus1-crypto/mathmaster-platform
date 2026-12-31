@@ -49,6 +49,7 @@ export default function ClassworkNotesOpening({ notes, studentProfile, skip, chi
             key: notes.generation,
             lines: notes.lines,
             draftKey: notes.draftKey,
+            ...(globalThis.__NOTES_WATCH_IT__ ? { watch: notes.watch } : {}),
             ...notesSupports(studentProfile),
             finish: ({ last, left, start }) => (
               <>

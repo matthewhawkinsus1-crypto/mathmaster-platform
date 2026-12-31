@@ -26,8 +26,23 @@ const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
 /** The teacher's lines, one card each; empty lines are not cards. */
 export const noteLines = (text) => String(text ?? '').split('\n').map(cardText).filter(Boolean).slice(0, MAX_NOTE_CARDS);
 
-/** What is stored: exactly { on, cards }, whatever it is given. */
+/**
+ * What is stored: exactly { on, cards }, whatever it is given. With
+ * NOTES_WATCH_IT on, and only where a card has one, also `watch`: for each card
+ * in order, the id of the lesson question whose moving example it plays, or ''.
+ */
 export const classworkNotesSetting = (value) => {
+  if (globalThis.__NOTES_WATCH_IT__) {
+    const kept = (Array.isArray(value?.cards) ? value.cards : [])
+      .map((card, index) => ({ card: cardText(card), watch: Array.isArray(value.watch) ? clean(value.watch[index]).slice(0, 200) : '' }))
+      .filter(({ card }) => card)
+      .slice(0, MAX_NOTE_CARDS);
+    return {
+      on: value?.on === true && kept.length > 0,
+      cards: kept.map(({ card }) => card),
+      ...(kept.some(({ watch }) => watch) ? { watch: kept.map(({ watch }) => watch) } : {}),
+    };
+  }
   const cards = (Array.isArray(value?.cards) ? value.cards : []).map(cardText).filter(Boolean).slice(0, MAX_NOTE_CARDS);
   return { on: value?.on === true && cards.length > 0, cards };
 };
@@ -64,6 +79,17 @@ export const noteCard = (line) => {
 
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 const different = (words) => words.filter((word, index) => words.findIndex((other) => same(other, word)) === index);
+
+/**
+ * The examples the cards play, kept with their own card while the teacher
+ * types: a line that is still there keeps its example wherever it moves to,
+ * and a line being reworded keeps its place's.
+ */
+export const picksAfterEdit = (before, watch, after) => after.map((line, index) => {
+  const was = before.indexOf(line);
+  if (was >= 0) return watch[was] || '';
+  return before.length === after.length ? watch[index] || '' : '';
+});
 
 /** The cards, each with its word bank: its own words and a few of the other cards', in alphabetical order. */
 export const noteCards = (lines) => {

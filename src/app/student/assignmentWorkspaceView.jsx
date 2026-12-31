@@ -11,7 +11,7 @@ import { extraTimeFrom } from '../../platform/assessment/extraTimeWords.js';
 import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
 import { resolveQuestionMaximumAttempts, resolveQuestionReplacementAllowed, resolveTeacherGrantedExtraAttempts } from '../../attemptPolicy';
 import { buildQuestionDraftKey, questionDraftRestoreGeneration } from '../../questionDraftStorage';
-import { classworkNotesFor, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../platform/notes/classworkNotes.js';
+import { classworkNotesFor, classworkNotesSetting, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../platform/notes/classworkNotes.js';
 import { formatRemainingTime, getWarmupState, getSectionVariantMode, studentDueDateLines } from '../../assignmentLifecycle';
 import { nextHelpRequest } from '../../platform/supports/helpRequest.js';
 import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
@@ -855,10 +855,15 @@ export function createAssignmentWorkspaceView(
     const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', [
       assignment, activeQuestionRole, runtimeActivityRole, preview, user?.id, activeAssignmentId, questionDraftRestoreGeneration(),
       currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
+      ...(globalThis.__NOTES_WATCH_IT__ ? [questions, runtimeQuestionActivityPolicy?.hintsAllowed] : []),
     ], () => {
       const lines = classworkNotesFor({ assignment, sectionRole: activeQuestionRole, activityRole: runtimeActivityRole });
       return lines && {
         lines,
+        // "Watch it" (NOTES_WATCH_IT) is help, so it is nowhere hints are withheld.
+        ...(globalThis.__NOTES_WATCH_IT__ && runtimeQuestionActivityPolicy?.hintsAllowed !== false
+          ? { watch: { ids: classworkNotesSetting(assignment.classworkNotes).watch, questions, lessonSupports: assignment.lessonSupports || null } }
+          : {}),
         generation: questionDraftRestoreGeneration(),
         opening: activeQuestionRole === 'classwork' && currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
         // One record for the lesson, whichever question it is opened from.

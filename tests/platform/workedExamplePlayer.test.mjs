@@ -682,7 +682,7 @@ test('the player draws one slide, with Back and Next, in a polite live region', 
   const player = executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx'));
   const next = region(player, 'const next = () => {', '};', 'Next');
   assert.match(next, /if \(slide\.last\) onYourTurn\?\.\(\);\s*else \{ setDirection\('next'\); setPosition\(at \+ 1\); \}/);
-  assert.match(player, /\{slide\.last \? EXAMPLE_YOUR_TURN_LABEL : 'Next'\}/);
+  assert.match(player, /\{slide\.last \? \(globalThis\.__NOTES_WATCH_IT__ && example\?\.onNote \? 'Back to the note' : EXAMPLE_YOUR_TURN_LABEL\) : 'Next'\}/);
   assert.match(region(player, 'const back = () => {', '\n  };', 'Back'), /if \(!first\) \{ setDirection\('back'\); setPosition\(at - 1\); \}/);
   // MOVEMENT IS DECORATION, AND REDUCED MOTION TURNS ALL OF IT OFF (owner decision 2026-12-02: the pop-up has
   // colour and movement). The player sets no animation itself: each one is a class styled in SupportSheet.css,
