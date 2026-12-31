@@ -1592,6 +1592,23 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Raised only: the fifth fault, dropping `margin-left: auto`, is seen by no test (the button would sit at the left of its own row); and no workflow runs `exampleHeaderLargeText.mjs`, so in CI only the stylesheet's text is held.
 - Not run by me: the full suite, and Safari or Firefox.
 
+## For main, tests only: two patches from the CI repair lane (31 December)
+
+Both on `39c9edb0c258`, in `slice-patches/nightly-teams-removal-stop-says-more/` at `10ae1ca28`. Trees rebuilt; the two apply together. No product file changes. For both: ledger 0, lint 0, near tests 356 and 365 pass, no test name removed.
+
+**1, `the-script-prints-the-whole-error` (`0dd3fa66a392`, tree `6dbed90b0ab6`): TAKE WITH CHANGES.**
+- **Owed: a time limit on the new look at the screen.** It has a catch but no limit. With the page frozen on purpose, today's script reports the stop and ends by itself; with the patch it hung until I ended it at 240 seconds. In the workflow that is the job's 20-minute limit, and the three journeys after it would not run. A race against two seconds is enough: in my copy the frozen page then reports and ends, and the covered button still prints everything.
+- **It does what it is for:** with a planted notice lying over the button at 390 wide, it names the notice that took the click, and lists each notice with its place and size. Today's script says only that the time ran out.
+- A normal run passes at 1440 and 390 and prints what it did before.
+
+**3, `the-callers-district-always-answers` (`7ba3f847583d`, tree `b8182f48d37f`): TAKE.**
+- Nine of nine, and the same 20 times over. Of nine faults planted, six go red; three of those six are caught by no test in the carrier's existing file.
+- The three that stay green: keeping the old list of waiters is harmless; dropping the old district late is caught by the existing file; and the third is raised below.
+- The tests that write down a wait would not stop a later time limit: a limit of ten seconds leaves them green.
+- Raised only: no test holds that a second user waits after the first user's token was already read (with `read = false` taken out, both files stay green); and the file's note says the last three tests are the waits, but they are tests 5 to 8.
+
+Not run by me: the full suite, and the workflow on GitHub.
+
 ## For main: the language tools keep their place, main-8 (31 December): TAKE
 
 `main-8-LANGUAGE-TOOLS-KEEP-THEIR-PLACE.patch`, `96c1c337190a`: trees `4b5f75cb343e` after main-7, `ac7ae5b9bf62` after main-6, `43882095bcf5` on `39c9edb0c258` alone. All three rebuilt. One component, `StudentSupportTools.jsx`; nothing about answers, grades or what is recorded. It has no switch, so it needs the owner's yes.
