@@ -1,0 +1,222 @@
+From 9acd4ea1fd10392ede2631a3dd844306ae5b59db Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 01:01:52 +0000
+Subject: [PATCH] Conduct follows the class chosen at the top, and records on
+ it
+
+NOT APPLIED: no switch, so it waits for the owner.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../teacher/DisciplineTracker.jsx.json        |  1 +
+ src/components/teacher/DisciplineTracker.jsx  |  6 ++
+ .../conductFollowsTheBarJourneys.mjs          | 63 ++++++++++++
+ .../platform/disciplineFollowsTheBar.test.mjs | 98 +++++++++++++++++++
+ 4 files changed, 168 insertions(+)
+ create mode 100644 tests/browser/teacherWorkflow/conductFollowsTheBarJourneys.mjs
+ create mode 100644 tests/platform/disciplineFollowsTheBar.test.mjs
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+index c82b94dc097e572a40252ce66dcf49ee786a2f64..85d86bb9c961d487312608b7bb828f62cdf9cfe6 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"19912889f5bff41d","at":"+394","box":"a","what":"The Discipline Tracker says the district's conduct form, for the owner's yes (notes/conduct-form-words.md)"},
++{"key":"20876a017c232a35","at":"+122,6","box":"d","what":"a fix, no switch, waits for the owner's yes: the page takes the class chosen in the bar above it when that changes, not only as it opens, so a violation goes on the class the bar names"},
+ {"key":"46fa03d149b8d475","at":"+393","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"6d9e761778afa053","at":"+82,6","box":"a","what":"A key held down on a violation button on the Discipline Tracker records once (accessibility review, F62). Waits for the owner's yes; notes/discipline-held-key-once.md"},
+ {"key":"91f923e3c65fd108","at":"+100,3","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
+index e06a3ae66de0ff93d90bc9e8737ccc67b1272d06..6c893197cc171a2bdb8f9f2c9759af4aeb1caf31 100644
+--- a/src/components/teacher/DisciplineTracker.jsx
++++ b/src/components/teacher/DisciplineTracker.jsx
+@@ -119,6 +119,12 @@ export default function DisciplineTracker({
+   const today = disciplineDateKey(Date.now());
+   const myClasses = useMemo(() => authorizedGradeTransferClasses({ classes, teacherEmail, isRootAdmin }), [classes, teacherEmail, isRootAdmin]);
+   const [classId, setClassId] = useState(() => (myClasses.some((entry) => entry.classId === initialClassId) ? initialClassId : myClasses[0]?.classId) || '');
++  // The bar above this page chooses a class too: followed, or the list and its buttons stay on the class it opened with.
++  const [followedClassId, setFollowedClassId] = useState(initialClassId);
++  if (followedClassId !== initialClassId) {
++    setFollowedClassId(initialClassId);
++    if (myClasses.some((entry) => entry.classId === initialClassId)) setClassId(initialClassId);
++  }
+   const [dateKey, setDateKey] = useState(today);
+   const [incidents, setIncidents] = useState([]);
+   const [formStatus, setFormStatus] = useState(null);
+diff --git a/tests/browser/teacherWorkflow/conductFollowsTheBarJourneys.mjs b/tests/browser/teacherWorkflow/conductFollowsTheBarJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d9b926155239e30223b1cc2498284e839b6ab07
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/conductFollowsTheBarJourneys.mjs
+@@ -0,0 +1,63 @@
++// CONDUCT SHOWS THE CLASS CHOSEN AT THE TOP, AND A VIOLATION GOES ON THAT CLASS (the new teacher view).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs --port 5188 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5188 node tests/browser/teacherWorkflow/conductFollowsTheBarJourneys.mjs
++//
++// The page read the class only as it opened. Another class chosen at the top, on the page, left the list and its buttons
++// on the first. Here, on a laptop and a phone: choosing another shows its students; a violation then pressed is stored on
++// that class; one stored before stays on its own; "All classes" leaves the page where it is; a class chosen on the page
++// itself still works. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++let findings = 0;
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) findings += 1; };
++const [P3, P5] = ['c-alg2-p3', 'c-alg1-p5'];
++
++for (const [label, width, height] of [['laptop', 1366, 768], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  page.on('pageerror', (error) => check(false, `${label}: no page error`, error.message));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).first().waitFor({ timeout: 60_000 });
++  const top = page.locator('.tn-class__select');
++  await top.selectOption(P3);
++  await page.locator('nav[aria-label="Teacher places"] button[data-place="class"]').first().evaluate((button) => button.click());
++  await page.locator('.tn-tabs').getByRole('button', { name: 'Conduct', exact: true }).evaluate((button) => button.click());
++  const chips = page.locator('[data-discipline-tracker] [role=group][aria-label="Classes"] button[aria-pressed=true]');
++  const rows = page.locator('[data-discipline-student]');
++  await rows.nth(5).waitFor();
++  const onPage = async () => ({ chosen: (await chips.allInnerTexts()).join(), students: await rows.evaluateAll((all) => all.map((row) => row.dataset.disciplineStudent)) });
++  /** The class of every student shown, and each violation in the store as "class student". */
++  const classesOf = (ids) => page.evaluate((all) => [...new Set(all.map((id) => window.__mmHarnessStore.get(`grades/${id}`)?.classId))].join(), ids);
++  const stored = () => page.evaluate(() => window.__mmHarnessStore.paths('disciplineIncidents/').map((path) => window.__mmHarnessStore.get(path)).map((entry) => `${entry.classId} ${entry.studentId}`).sort());
++  const press = async () => { const row = rows.first(); const id = await row.getAttribute('data-discipline-student'); await row.getByRole('button', { name: /^Tardy for/ }).click(); await row.getByRole('button', { name: 'Undo' }).last().waitFor(); await page.waitForTimeout(400); return id; };
++
++  const before = await onPage();
++  check(/Period 3/.test(before.chosen) && await classesOf(before.students) === P3, `${label}: opened on the class at the top`, JSON.stringify(before.chosen));
++  const first = await press();
++  await top.selectOption(P5);
++  await page.waitForTimeout(1000);
++  const after = await onPage();
++  check(/Period 5/.test(after.chosen) && await classesOf(after.students) === P5, `${label}: another class chosen at the top: the page shows its students`, `the page says ${after.chosen}, students of ${await classesOf(after.students)}`);
++  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/conduct-bar-${label}.png` });
++  const second = await press();
++  const all = await stored();
++  check(all.length === 2 && all.includes(`${P3} ${first}`) && all.includes(`${P5} ${second}`), `${label}: the violation pressed then is stored on the new class, the earlier one on its own`, all.join('; '));
++  await top.selectOption({ label: 'All classes' });
++  await page.waitForTimeout(700);
++  check(/Period 5/.test((await onPage()).chosen), `${label}: "All classes" leaves the page on the class it shows`, (await onPage()).chosen);
++  await top.selectOption(P5);
++  await page.waitForTimeout(700);
++  await page.locator('[data-discipline-tracker] [role=group][aria-label="Classes"]').getByRole('button', { name: /Period 3$/ }).first().click();
++  await page.waitForTimeout(700);
++  check(await classesOf((await onPage()).students) === P3, `${label}: a class chosen on the page itself still shows`);
++  await context.close();
++}
++await browser.close();
++if (findings) { console.log(`\n${findings} finding(s)`); process.exit(1); }
++console.log('\nConduct follows the class at the top.');
+diff --git a/tests/platform/disciplineFollowsTheBar.test.mjs b/tests/platform/disciplineFollowsTheBar.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9d862d90987d6c230cc962731091fbb27e3d9e9
+--- /dev/null
++++ b/tests/platform/disciplineFollowsTheBar.test.mjs
+@@ -0,0 +1,98 @@
++// THE DISCIPLINE TRACKER ("Conduct") SHOWS THE CLASS CHOSEN IN THE BAR ABOVE IT, AND RECORDS ON IT.
++//
++// It read the class only as it opened: another class chosen in the new teacher view's top bar left the list, and the
++// buttons that put a violation on a student's record, on the first class. In a browser:
++// tests/browser/teacherWorkflow/conductFollowsTheBarJourneys.mjs.
++import test, { after, afterEach, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { disciplineDateKey } from '../../functions/shared/disciplineTracker.mjs';
++
++const recorded = [];
++let answers = [];
++globalThis.__followsTheBarStore = {
++  listDisciplineIncidents: async () => ({ incidents: [], hasDistrictForm: true }),
++  getDisciplineSettings: async () => ({}),
++  recordDisciplineIncident: (sent) => { recorded.push(`${sent.classId} ${sent.studentId} ${sent.type}`); return new Promise((resolve) => { answers.push(() => resolve({ id: `${sent.classId}_${sent.tapId}`, classId: sent.classId, studentId: sent.studentId, type: sent.type, detail: '', occurredAtMs: Date.now(), dateKey: disciplineDateKey(Date.now()), form: { state: 'pending' } })); }); },
++};
++const teacher = 'pat@school.example';
++const props = {
++  classes: [
++    { classId: 'c1', name: 'Algebra I', period: 'Period 1', teacherOfRecord: teacher },
++    { classId: 'c2', name: 'Algebra II', period: 'Period 2', teacherOfRecord: teacher },
++    { classId: 'c9', name: 'Geometry', period: 'Period 3', teacherOfRecord: 'someone@school.example' },
++  ],
++  students: [
++    { id: 'u-ada', classId: 'c1', firstName: 'Ada', lastName: 'Rivera' },
++    { id: 'u-ben', classId: 'c2', firstName: 'Ben', lastName: 'Okafor' },
++  ],
++  teacherEmail: teacher,
++};
++let loader;
++let Tracker;
++let mount;
++let screen;
++before(async () => {
++  loader = await startRerenderingLoader({
++    // The browser's calls to the server, and nothing else, are stood in for.
++    plugins: [{
++      name: 'discipline-store', enforce: 'pre',
++      load: (id) => (id.endsWith('/platform/teacher/disciplineStore.js')
++        ? [...readFileSync(id, 'utf8').matchAll(/export const (\w+)/g)].map(([, name]) => `export const ${name} = (...args) => globalThis.__followsTheBarStore.${name}(...args);`).join('\n')
++        : null),
++    }],
++  });
++  Tracker = (await loader.ssrLoadModule('/src/components/teacher/DisciplineTracker.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); delete globalThis.__followsTheBarStore; });
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++const open = async (initialClassId) => { screen = mount(Tracker, { ...props, initialClassId }); await settle(); };
++beforeEach(() => { recorded.length = 0; answers = []; });
++afterEach(() => screen.unmount());
++
++const chips = () => [findElement(screen.output, (node) => node.props['aria-label'] === 'Classes').props.children].flat(2);
++const shown = () => chips().filter((chip) => chip.props['aria-pressed'] === true).map((chip) => chip.props.children).join();
++const button = (label) => findElement(screen.output, (node) => node.props['aria-label'] === label);
++const press = async (label) => { button(label).props.onClick({ currentTarget: { parentElement: null, closest: () => null } }); await settle(); };
++const choose = async (initialClassId) => { screen.update({ ...props, initialClassId }); await settle(); };
++
++test('another class chosen above changes the list, and a violation goes on the new class', async () => {
++  await open('c1');
++  assert.equal(shown(), 'Algebra I');
++  await choose('c2');
++  assert.equal(shown(), 'Algebra II');
++  assert.equal(button('Tardy for Rivera, Ada'), null, 'the first class\'s students are gone');
++  await press('Tardy for Okafor, Ben');
++  assert.deepEqual(recorded, ['c2 u-ben tardy']);
++});
++
++test('a violation still being saved when the class changes stays on the class it was recorded on', async () => {
++  await open('c1');
++  await press('Dress Code for Rivera, Ada');
++  await choose('c2');
++  answers.forEach((answer) => answer());
++  await settle();
++  assert.equal(findElement(screen.output, (node) => Boolean(node.props['data-count'])), null, 'nothing of it on the new class');
++  await choose('c1');
++  assert.equal(button('Dress Code for Rivera, Ada').props['data-count'], 1);
++  assert.equal(recorded.length, 1);
++});
++
++test('"All classes", or a class that is not this teacher\'s, leaves the page on the class it shows; a class chosen on the page stays until the bar changes', async () => {
++  await open('c2');
++  await choose(null);
++  assert.equal(shown(), 'Algebra II');
++  await choose('c9');
++  assert.equal(shown(), 'Algebra II');
++  await choose('c1');
++  chips().find((chip) => chip.props.children === 'Algebra II').props.onClick();
++  await settle();
++  assert.equal(shown(), 'Algebra II', 'the page\'s own choice works with another class above');
++  await choose('c1');
++  assert.equal(shown(), 'Algebra II', 'drawn again with the same class above, the page keeps it');
++  await choose('c2');
++  await choose('c1');
++  assert.equal(shown(), 'Algebra I', 'and follows the next change');
++});
+-- 
+2.43.0
+

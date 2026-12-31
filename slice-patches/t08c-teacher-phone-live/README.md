@@ -19,6 +19,17 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 
 `LC5-TWO-FAULTS-NOT-APPLIED.patch`, sha256 `1f00bab474c1`. **No switch: it acts for every teacher in the new view, so it waits for the owner (LC5).** It is on its own: on `afc3f8d44` alone its tree is `d13fd5257e6d`. It applies before or after C1 to C8 (after C8: `7c72b20d575b`), and also on the launch line at `166a12379`, where nothing was run. **On the fourth step's end, tree `d2941fbe7e47`** (rebuilt here from the integrator's files 34 to 61, equal): it applies unchanged, tree after `547c9fe29bd0`; its browser check passes there, 22 of 22, and the first load is 133,820 / 629,041 / 758,593, change 0 / 0 / 0.
 
+## Conduct and the class at the top, NOT APPLIED
+
+`CONDUCT-CLASS-NOT-APPLIED.patch`, sha256 `ec6ba908c79c`. A fault in the app as it runs today, found by the student-polish audit. **No switch: it waits for the owner's yes.** One file of the app, six lines. The same file applies on:
+
+| On | Tree before | Tree after |
+| --- | --- | --- |
+| main `666581f983f9` | `0d5191cb13bc` | `b2c5e075fef7` |
+| the fourth step's end | `d2941fbe7e47` | `1dc6f4fc1b02` |
+| `afc3f8d442e6` | `55914f0884f7` | `b8ade8471763` |
+| C8 | `5bed55130ab3` | `7a5eff41979b` |
+
 ## Withdrawn
 
 `e8bf16a56eb2` (C1), `9a91297557f7` (C2), `97051f76b9dc` (C3), `08615625cbfa` (C4), `f3a26f44c2f7` (C5), `d5761437c6d9` (C6), `65c14638bec1` and `ae06942a2a35` (C7), `a892d49750c0` (C8: `teacherOfflineNotice.test.mjs` was red on it).
