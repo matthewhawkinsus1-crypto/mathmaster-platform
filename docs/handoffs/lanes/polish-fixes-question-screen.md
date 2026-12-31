@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 06:27 UTC: track 13: TAKE on 14 to 18; 19 and 20 cut again for the audit
+
+- **The auditor, 06:06 UTC, in short:** TAKE on 14 to 18. It solved all 26 problems of lesson 5 first, and every answer agrees. Four changes owed in 19, one of them because the guard did not know a line written as a multiple of itself. Hold the whole suite until they are in.
+- **All made.** 19 `5c0984b0cbec`, 20 `b58ebf67b68d`, to `1c6874ddb2e5`, `49e1079abc89` with the workflow file. Every lane's pushed plans: no new fault from the stricter guard.
+- **Running:** the walk of lesson 5, 60 against 400. The whole suite waits for the audit's word.
+
 ## 31 December, 05:59 UTC: a design for a number line, no code; one sentence for the owner's list
 
 - **The lanes lead, 05:58 UTC, in full but for the greeting:** "Ruling: do (c) first, until 14 to 20 have their TAKE and the whole suite is in on 3489895e67c8. Meanwhile, and only as reading and writing, no code: send me the short design for (a), the number line [...] I post it for the integrator, since MovingBoard.jsx is ask-first; you cut nothing of (a) before its word. (b) waits: it changes what a student sees in an example and is the owner's to say; give me one plain sentence for it with your recommendation and I add it to the owner's list."
