@@ -1578,6 +1578,7 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - **Tests:** 48 of 48 nearby on both steps; no name removed, 12 added. The ledger exits 0 from `23f5bdcca` and lint is 0 on both. Nine faults of mine, all red.
 - **When main meets the list:** main with its own eight patches and step 4 with these two collide in 12 files, all tests or ledger records, no product code. Main alone already collides in 4 of them. Keep the list's side of `feedbackReasons2`, `toolFocusAndUndo`, `toolChoiceGroups` and `workViewCertification`: only it has the stand-ins.
 - **Not run:** the full suite, `workViewCertification`, and the other browser scripts.
+- **14a as placed on the line** (`57z8-AS-PLACED-ON-THE-LINE.patch`, `1b327ef30929`, the release line lane's): **TAKE.** Without its index and hunk lines it differs from `9ea9135f4c37` in one context line, the journeys list with main's `refused`. On `a1914d2d6b25`, which I rebuilt, it gives `32d92b706c39`, and 14b unchanged then gives `a4605273000f`. There: no script that starts a browser is left without the guard, 190 of 190 nearby tests pass, the ledger exits 0 from `23f5bdcca` and `06614a7ee2e2`, lint is 0, and `stepAlgebraFirstOperand` passes with `refused` and tries nothing outside.
 
 ## For main: the opener check reads the arrival (31 December): TAKE, both
 
