@@ -2,6 +2,14 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 05:46 UTC: track 8, WORKFLOW-07 for the order with lane B's 15, `aec46f990c19`: TAKE. Owed: its jobs, once 15 is final
+
+`WORKFLOW-TEACHER-PHONE-CHECKS-WITH-15.patch`. Against `fc8570e268e7`, which stays for the order without 15: one step more in `teacher-phone-making`, the mathematics check; the test is the same to the byte.
+
+- All of track 8 with 15's first cut, C7C, C8 and the Live room's step rebuilt: `a7a633558cc4`, as the lane says. Ledger 0. 608 of 608 CI, workflow and phone unit tests.
+- Red with the old workflow file and 15, green with this one; four breaks of the new step, four red (command out, failure let through, plain harness, stopping after an earlier failure).
+- **Owed:** the four jobs on the sealed rig with 15's final cut, by the lane; `teacher-phone-making` was about 6 minutes without this check and must stay under ten.
+
 ## 2026-12-31, 05:40 UTC: track 8, lane B, `15-MATHEMATICS-ON-A-PHONE` `141d179822af`: TAKE WITH ONE CHANGE, in the check only
 
 After 14: `58685fcfabfa` to `4f8f3667cb93`, rebuilt. **It mends a fault my TAKE on 09 missed:** at 360 wide the system's first equation lost its right side in "See it as a student". I had driven the review with no long mathematics in it. By the lanes lead's word 09 is never taken without 15.
