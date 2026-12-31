@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 22:20 UTC: a correction to the browser jobs, and the rest of the graph examples with moving on
+
+- **Correction. Some green jobs below prove nothing about the two switches.** The app journeys' test server, `tests/browser/teacherWorkflow/vite.config.mjs`, does not pass on `MOVING_EXPLANATIONS` or `CLASSWORK_NOTES`, so both stay off there even when their constants are on. `tests/browser/realRules/vite.config.mjs` and `tests/browser/emulator/vite.config.mjs` have the same gap. `honors-ccmr`, `teacher-case-review` and parts of `pass3-student-screens` and `browser-accessibility-ratchet` are affected. `student-replays`, `student-teaching`, `every-question-renders` and `student-runtime-2` use the app's own config, so they stand.
+- **For the integrator:** those three configs need to define the two switches from their constants, or CI will go on testing the app journeys with both features off after the switch-on. I wrote nothing for this outside scratch. The affected jobs are being run again with those lines added in scratch.
+- **The rest of `planeReplay` with moving on** (lead, 21:12 UTC: "SOONER, at the next gap between jobs"). Faded, Practice on request, the warm-up's line, standard form, y = b, point-slope, x ≥ a and three inequalities, on the test page, at 1366 by 768, 390 by 844, and 320 by 640 at 200% text. Each slide shows the same picture, why, notes and button as the still example.
+- **One fault that moving adds:** on the point-slope example at 200% text, two of the four steps cut off the right side: 50 px at 320 by 640, 10 px at 360 by 740. It does not happen at 390 wide, at 320 or 360 wide at 150%, or at 683 by 384. The cause is in `MovingBoard.jsx`; not touched. Not checked: whether patches 01–27 change it.
+- **The point labels in dark forced colours can be read in the app** (its made-up school, 1366 by 768, today's view and the new one), with the switches off and on. Only the test page shows them unreadable.
+
 ## 31 December, 21:15 UTC: browser jobs with both switches on, on bare main `39c9edb0c258` (running)
 
 The lanes lead asked (19:14 UTC) for every CI browser job that opens a worked example or the notes, on the sealed rig, with `MOVING_EXPLANATIONS` and `CLASSWORK_NOTES` both on (scratch only), and the first load, both on against both off. At 20:52 UTC: "Do the two checks NEXT, before the remaining jobs ... Write nothing for the workflow; the fix is the integrator's."
@@ -2041,7 +2049,8 @@ Newest first.
 ## Polish notes
 
 - (31 December, seen on `39c9edb0c258` with the switches on and off) The example's pop-up on a 390 by 844 phone at 200% text: "Skip to my question" covers part of the title "A similar problem, worked out". Raised only.
-- (31 December, the same) The example's graph in dark forced colours: the point labels, such as (0, 2), are unreadable. Seen on the test page, which does not set the dark theme as the app does; not yet seen in the app itself. Raised only.
+- (31 December, corrected 22:20 UTC) The unreadable point labels in dark forced colours are only on the test page `feedbackTeaches.html`, which does not set the dark theme. In the app they can be read. Nothing to fix for students.
+- (31 December, seen on `39c9edb0c258` with moving off and on) The point-slope example at large text on a phone: the problem slide and the answer slide cut off the end of the equation. The answer loses 89 px at 390 by 844 and 200%, and 20 px at 360 by 740 and 150%. Raised only.
 
 - **A false line in a moving example stands in the result box like a finding** ("8 >= 10"). The words under it say it is false. A question mark over the sign in the middle line would be kinder (from the audit of track 13; not a condition).
 - **A half-open interval written `$(-2, 4]$` is drawn wrong anywhere in the app:** as `(-2, 4])`, and `$[-2, 4)$` loses its first bracket. A formula with no command in it is read as plain-typed mathematics (`mathDisplayFormat.js`). `\left(-2, 4\right]` is right. No lesson in our folder writes one as a whole formula. Told to the lanes lead, 21:52 UTC.
