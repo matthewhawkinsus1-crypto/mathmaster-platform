@@ -2,7 +2,32 @@
 
 By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
 
-## 31 December, the newest cut read: 02 and 03
+## 31 December, the last cut of 02 and 03
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 02, on 01c | `257b9ad3ea29` | `616e2661134e` | **TAKE, after the owner's yes** |
+| 03 | `3dc48b8b9093` | `6a026d90d06a` | **TAKE, after the owner's yes** |
+
+**Not to be placed before all three:** track 6's auditor has swept this cut too, the owner has said yes, and the lane's whole suite and `tests/tools` are in. All that I asked for on the cut below is in it.
+
+| What ran, on this tree itself | Result |
+| --- | --- |
+| Hashes; both trees rebuilt from the files | equal to the lane's |
+| Every line changed since the cut below | read |
+| Near tests: the two new files whole, the player, the practice problems, 01's and 01b's, the ledger | 206 of 206, nothing skipped |
+| My sweep, examples and practice problems, the question on screen counted, any letter, and by value; 40 made-up students of new ids in all 55 lesson files; 32,394 and 78,280 | **no case.** I read every line it raised |
+| What it costs in that sweep | 503 examples show none (1.6 in 100): 162 of 520 and 181 of 640 in the two lessons that lose most. 52 practice problems |
+| Two different equations or products taken for one? 36,900 and 54,000 made-up pairs, judged by value by a reader of my own | never |
+| Breaks by my own hand, each after a clean pass; the 32 of the cut below among them | 51: 47 caught. The other four are with the lane; none is a fault |
+| Built site, switches off | 745 files, byte for byte the same as the base |
+| Lint; switch ledger from `9c9f13f819e7` in one step, on both trees | 0 errors; 0; 0 |
+| On the sealed rig, "proved" first, Chromium, switch off beside on, 1366 and 360 wide, four cases | what should be held is held, what should play plays, no page error, nothing scrolls sideways |
+| The same with the processor slowed six times | opening a question takes 0 to 0.4 s more with the switch on, on about 3 s |
+
+**Not run by me:** the whole suite and `tests/tools`, CI's browser jobs, a build of 02 without 03, a real Chromebook.
+
+## 31 December, the cut before: 02 and 03
 
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
