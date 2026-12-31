@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### "Write π, not a decimal" (new courses lane, 47 and 48, at `ec681bdebf`): TAKE
+
+One sentence above the boxes of an arcsine or arccosine graph to read. It now ends "Write π, not a decimal: press the π button or type pi." That is what the marking does, so it is fair to say it. 48 is the ledger. 1 to 46 are the files I took before.
+
+- Trees match: `4b11f3c8d02d`, `03eb9e4b113f`, and `1dcad77cdf2e` at the end of the join.
+- The build, switches off, is the same as 46's, which was the base's. The ledger exits 0 for 47 on 46, for the set and for the join; lint 0.
+- `inverseReading.mjs` passes at 1366, 390 and 320. The new sentence is read out with its box at all three, and nothing scrolls sideways.
+- 255 tests nearby pass. Not run: the wider related tests again, or the whole suite.
+
+The words wait for the owner.
+
 ### Reading an arcsine or arccosine graph (new courses lane, 44 to 46, at `36ba58b487`): TAKE
 
 Patches 1 to 43 are the files I took before. Every tree matches: `69c2eb380d33`, `a24540cf74bb` and `c5cf6a9ea9e4` for 44 to 46, and `34acfb33b46e` at the end of the join.
