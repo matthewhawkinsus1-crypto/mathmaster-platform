@@ -87,6 +87,7 @@ An arrow is gone in the next step. Repeat it where the student must still read i
 - Short, plain words, as a teacher says them at the board. Never "simply", "just" or "easy".
 - Every sentence has its Spanish beside it, in `es`; words in `answerSays` have theirs in `es.answer`. The student sees the Spanish only if every number and formula in it is the English's, in the same order, so the program refuses it otherwise. Write "the `$x$`-term", never "x-term", and put a group in dollar signs: `$(x - 2)$`.
 - Never say "your problem is…". You do not know it.
+- The app has a box of its own under the answer page, about the student's question. After a written example it is there only where today's app has an example too. You write nothing for it.
 
 ## 5. Numbers, and keeping the answer safe
 

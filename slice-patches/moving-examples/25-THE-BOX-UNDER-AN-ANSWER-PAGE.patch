@@ -1,0 +1,164 @@
+From 27a245e6001e29651bf9b3553b2cf0593df6eca5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 10:45:55 +0000
+Subject: [PATCH] Moving examples: the box under an answer page
+
+The box under an answer page stays closed after a written example where today's
+app plays none. Everywhere else it is as it was.
+
+Off as shipped (MOVING_EXPLANATIONS).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ ...026-12-30-moving-examples-writers-guide.md |  1 +
+ .../WorkedExamplePlayer.jsx.json              |  1 +
+ .../workedExample/WorkedExamplePlayer.jsx     |  3 +-
+ tests/browser/movingExamplesWritten.mjs       | 26 +++++++++++++-
+ .../movingExamplesInThePlayer.test.mjs        | 35 ++++++++++++++++++-
+ 5 files changed, 63 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+index b48d75842a..278a7cb02b 100644
+--- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -87,6 +87,7 @@ An arrow is gone in the next step. Repeat it where the student must still read i
+ - Short, plain words, as a teacher says them at the board. Never "simply", "just" or "easy".
+ - Every sentence has its Spanish beside it, in `es`; words in `answerSays` have theirs in `es.answer`. The student sees the Spanish only if every number and formula in it is the English's, in the same order, so the program refuses it otherwise. Write "the `$x$`-term", never "x-term", and put a group in dollar signs: `$(x - 2)$`.
+ - Never say "your problem is…". You do not know it.
++- The app has a box of its own under the answer page, about the student's question. After a written example it is there only where today's app has an example too. You write nothing for it.
+ 
+ ## 5. Numbers, and keeping the answer safe
+ 
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+index 847bfc90b9..673d12f201 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
+ {"key":"661c979240573a03","at":"+239,2","box":"b","what":"MOVING_EXPLANATIONS: -function PlaneFigure({ plane }) {"},
+ {"key":"8ce09b28efdba5b6","at":"+274","box":"b","what":"MOVING_EXPLANATIONS: +          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}"},
++{"key":"93b65c600d1b4de5","at":"+582,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      {spotShown ? ("},
+ {"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
+ {"key":"a26aad2f02c46e82","at":"+617","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"b1a172185a215b91","at":"+548","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index a81525d3fa..3bc68f59ea 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -579,7 +579,8 @@ export default function WorkedExamplePlayer({
+         // A written moving example brings its own Spanish (movingExamples/writtenWords.js).
+         {...(globalThis.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback ? example?.wordsFor?.(at, translation) : null)}
+       />
+-      {spotShown ? (
++      {/* A written moving example shown where there was none brings none of this, as there was none (movingExamples/writtenExamples.js). */}
++      {(globalThis.__MOVING_EXPLANATIONS__ ? spotShown && !example?.onlyAsked : spotShown) ? (
+         <SpotTheMistake
+           MathText={MathText}
+           SupportedTextActions={SupportedTextActions}
+diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
+index 583d3b8c74..fa7de3c874 100644
+--- a/tests/browser/movingExamplesWritten.mjs
++++ b/tests/browser/movingExamplesWritten.mjs
+@@ -6,7 +6,7 @@
+ // The switch is on in that server and nowhere else. Without --lessons it watches two examples of one lesson, named below.
+ // For every plan, on a laptop (1366 by 768) and a 360 px phone: the
+ // question it was written for shows it, each step moves and ends on its line, every bracket drawn has its other half, nothing goes sideways, and the problem and the answer are whole on their pages. Then the edges:
+-// a changed question, an exit ticket, a file that comes late, reduce motion, and Spanish.
++// a changed question, an exit ticket, a file that comes late, reduce motion, Spanish, and the box under the answer page.
+ //
+ // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/movingExamplesWritten (every step with --shots).
+ import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+@@ -23,6 +23,9 @@ const asked = process.argv.find((word) => word.startsWith('--unit='))?.slice('--
+ const ONE = 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json';
+ const folder = process.argv.find((word) => word.startsWith('--lessons='))?.slice('--lessons='.length);
+ const fileOf = (lesson) => (folder ? path.resolve(folder, lesson) : ONE.endsWith(`/${lesson}`) ? path.join(here, '../..', ONE) : null);
++// Two questions of that lesson that have the box today or would have it: the first has no example today, the second has one.
++const BOXES = ['m3l1-pr-8', 'm3l1-cw-11'];
++const boxes = new Set();
+ const everyShot = process.argv.includes('--shots');
+ const pages = Number(process.argv.find((word) => word.startsWith('--pages='))?.slice('--pages='.length)) || 3;
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -251,6 +254,27 @@ const offered = async (page) => {
+   await page.screenshot({ path: path.join(ARTIFACTS, 'spanish-laptop.png') });
+   await context.close();
+ }
++// The box under the answer page: with a written example it is there where today's app has an example too, and only there.
++for (const id of BOXES) {
++  const at = { ...query, id, role: 'practice' };
++  const { page: without, context: today } = await open(LAPTOP, at, { before: noFiles });
++  await without.waitForTimeout(1900);
++  const hasOne = await offered(without);
++  await today.close();
++  const { page, context } = await open(LAPTOP, at);
++  await page.waitForTimeout(400);
++  await ask(page);
++  check((await state(page)).source === 'written', `${id}: an example written for it`);
++  for (let slide = 0; slide < 12 && (await state(page)).kind !== 'answer'; slide += 1) await next(page);
++  await page.waitForTimeout(300);
++  check((await state(page)).kind === 'answer', `${id}: its answer page`);
++  const box = (await page.locator('[data-spot-the-mistake]').count()) > 0;
++  check(box === hasOne, `${id}: the box under the answer page is ${hasOne ? 'there, as today' : 'closed, as there is no example today'}`, box ? 'there' : 'closed');
++  await page.screenshot({ path: path.join(ARTIFACTS, `box-${id}.png`) });
++  boxes.add(hasOne);
++  await context.close();
++}
++check(boxes.size === 2, 'both cases of the box were met', [...boxes].join(', '));
+ await browser.close();
+ console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
+ process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/movingExamplesInThePlayer.test.mjs b/tests/platform/movingExamplesInThePlayer.test.mjs
+index 312f472f7a..1ecc2bb8e5 100644
+--- a/tests/platform/movingExamplesInThePlayer.test.mjs
++++ b/tests/platform/movingExamplesInThePlayer.test.mjs
+@@ -17,7 +17,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
+ import { createServer } from 'vite';
+ import { catalogueText } from '../../scripts/build-moving-catalogue.mjs';
+ import { MOVING_EXAMPLE_UNITS } from '../../scripts/lib/movingExampleUnits.mjs';
+-import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
++import { spotTheMistakeFor } from '../../src/platform/supports/workedExample/spotTheMistake.js';
++import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, exampleSectionRule, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
+ import { buildMovingExample, movingExampleFor } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { theirQuestions } from '../../src/platform/supports/workedExample/movingExamples/useWrittenExamples.js';
+ import { questionMark } from '../../src/platform/supports/workedExample/movingExamples/questionMark.js';
+@@ -151,6 +152,38 @@ test('the app names it only behind the switch, and one written where there was n
+   assert.match(executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx')), /globalThis\.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback \? example\?\.wordsFor\?\.\(at, translation\) : null/);
+ });
+ 
++test('the box under an answer page stays closed after a written example where today\'s app plays none, and is as it was elsewhere', () => {
++  // The player's own lines, run on real questions: every question of every lesson that shows examples.
++  const player = read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx');
++  const [, spotShown] = player.match(/const spotShown = ([^;]+);/) || [];
++  const [, shown] = player.match(/\{([^\n]*spotShown[^\n]*) \? \(\n\s*<SpotTheMistake/) || [];
++  assert.ok(spotShown && shown, 'the lines this rests on');
++  const opened = (on) => (example, spotTheMistake) => (Function('globalThis', 'example', 'spotTheMistake', 'slide', `const spotShown = ${spotShown}; return ${shown};`)({ __MOVING_EXPLANATIONS__: on }, example, spotTheMistake, { last: true }) ? 'open' : 'closed');
++  const plans = [{ id: 'one' }];
++  const one = { source: 'written', id: 'one', steps: [{ show: 'It moves.' }] };
++  const kinds = new Set();
++  let none = 0; let some = 0;
++  for (const file of lessonFiles()) {
++    const questions = lessonQuestions(file);
++    for (const question of questions.filter(({ activityRole }) => exampleSectionRule({ sectionRole: activityRole }).spotTheMistake)) {
++      const box = spotTheMistakeFor(question, { seed: 0, assignmentQuestions: questions });
++      if (!box) continue;
++      const today = workedExampleFor(question, { seed: 0, sectionRole: question.activityRole });
++      const written = writtenInPlaceOf(today && { ...today, source: 'family', steps: [{ show: 'Words.' }] }, plans, () => one);
++      assert.equal(written.id, 'one', 'a written example is shown');
++      if (today) some += 1; else { none += 1; kinds.add(question.type); }
++      assert.equal(opened(true)(written, box), today ? 'open' : 'closed', `${file} ${question.questionId}`);
++      if (!today) continue;
++      // With none written, and with the switch off, it is as it was.
++      assert.equal(opened(true)(today, box), 'open');
++      assert.equal(opened(false)(today, box), 'open');
++      assert.equal(opened(true)(written, null), 'closed', 'a question with nothing to say in it');
++    }
++  }
++  assert.ok(none > 200 && some > 100, `${none} closed, ${some} as today`);
++  assert.ok(kinds.size > 8, `every kind of question that has the box: ${[...kinds].join(', ')}`);
++});
++
+ test('the questions a student is given, the same for every student, are handed to the choice of an example', () => {
+   const fixed = { questionId: 'a' }; const omitted = { questionId: 'b' }; const own = { questionId: 'c', varies: true }; const here = { questionId: 'd', varies: true };
+   const shown = { shown: 'd' };
+-- 
+2.43.0
+

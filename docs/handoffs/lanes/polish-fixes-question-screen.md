@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 10:52 UTC: track 13: one more file, 25, is owed before the switch, and is cut
+
+- **The lanes lead, 10:29 UTC, in short:** the box under an answer page must stay closed after a written example where today's app plays none; nothing may change with the switch off. A failing test first, on real questions. Two auditors read it. The rest of the message stays off this page.
+- **The auditor, 10:35 UTC, in short:** takes back READY on 01 to 24 until this is in. As a new file on top, so that nothing else moves; the walk checks it too; a line in the guide; look for anything else that opens only because an example is there. I looked: nothing else does.
+- **25 `9b3a4849bbc9`,** to `ab90ca050b01`, `978c0ec923c3` with the workflow file. What ran: `slice-patches/moving-examples/README.md`. NOT READY.
+- **Track 14, 10:32 UTC, in short:** 25 meets none of its lines. Its join is made once, on 01 to 25.
+- **Queued:** the whole suite.
+
 ## 31 December, 09:55 UTC: the six emulator journeys pass; TAKE on the file of records
 
 - **`student-pass3-emulator-journeys` on `920f75a86564`** (01 to 24 on the posted end), one at a time, sealed rig, nothing outside reached: 6 of 6 pass. **The emulator certifications of `full-platform-suite` were not run.**
