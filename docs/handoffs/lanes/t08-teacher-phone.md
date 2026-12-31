@@ -162,6 +162,13 @@ B and C start once A's switch and shared parts are pushed.
 
 **And a small one after it, for the Live room (lane C's C8):** `slice-patches/t08-teacher-phone/workflow-for-the-live-room/`, sha256 `19a3cf57b2e1f561c618c20feed3c001379f97a03959dabe963e0a15f90c9a33`. NOT APPLIED, OWNER-GATED; audit TAKE, 02:10 UTC. In the same push as C8, once lane B's 14 (`bf6082d257c7`) is there; the cure of the same test cut here, `3f27672cdb00`, is withdrawn.
 
+## The whole unit suite on ALL of track 8 together, 31 December, ended 03:01 UTC: green
+
+- **What:** lane A 01 to 05; lane B 06 to 12, 12b, 12c, 13; lane C C1, C3 to C7, C7B and C8; both workflow files; on `afc3f8d44`. Tree `81d758585e5c`. The join was committed first, then the ledger: 0.
+- **`tests/platform` 25,722 tests, 25,720 pass, 0 fail, 2 skipped** (the two that need an emulator, skipped on the base too); **`tests/tools` 2,165 of 2,165.**
+- **With lane B's 14 in place of the withdrawn cure,** tree `0f76c339fb29`, one test file apart: 613 of 613 phone, ledger and workflow tests. Not the whole suite again, by the lead's word.
+- **Not in it:** lane C's clock cure (a browser helper, second cut to come). **Not run on this tree:** any browser check, the off build, the first load, the emulator suites.
+
 ## Run and not run
 
 Not run: the other browser jobs CI's planner names (88 job runs, as `vite.config.js` is touched), `teacher-new-view` on this cut by this lane, the emulator suites, Firefox, WebKit, a real phone, a real screen reader. The walk's scripts are in `t08-teacher-phone/walk/`.
