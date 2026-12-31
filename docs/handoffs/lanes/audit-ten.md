@@ -1563,6 +1563,20 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## Watched re-check, patch 5, third cut with the phone layout (31 December): TAKE WITH CHANGES
+
+`patch-5-the-students-way-out.patch` (`9e41e8e9087b`) at `f1147f06bc0c`. End tree `065774976b0b` matches. One thing is owed. The second cut (`53a3a747d1b1`, below) stays TAKE. No server file changed.
+
+The lane asked whether letting the phone frame grow can hurt a tall tool. I drew 30 questions, one or two for each of the 23 kinds of tool screen a re-check can pick, on a phone held upright and on its side, with the new rules and without.
+
+**What holds.** Every drawing keeps its size, nothing is cut off, and all 1,126 controls can be reached. The way out is always below Submit. The lane's journey passes, 154 of 154.
+
+**Owed: the number keypad now covers the box being typed in.** On an upright phone, tapping a number box low on the screen leaves it behind the keys in four graph tools (three transformation screens and the graphed system). 11 of 83 boxes, against 3 without the new rules. The student can scroll by hand, but types without seeing it. The cause: the platform brings a box above the keys by scrolling the phone frame, and that frame no longer scrolls. Putting the class `mathmaster-mobile-local-scroll` on the prompt's own scrolling layer cured all of them in my trial, the 3 old ones too. A journey step with such a tool and the keypad open is owed with it.
+
+**Raised, not owed.** The new layout brings the way out nearer for a short question only. On an upright phone it is nearer for 9 of the 30 and further down for 21, by up to two more screens; on its side it is further down for all 30. A row that stays at the bottom of the prompt would serve both.
+
+**Numbers.** 373 near tests pass; ledger and lint 0. Switches off, the build is the same but for its date and commit, and no first load grows. Test names removed 0. Not run by me: the full suite, and the emulator tests again.
+
 ## Watched re-check, patch 5, recut (31 December): TAKE, switches off
 
 `patch-5-the-students-way-out.patch` (`53a3a747d1b1`) at `d41d709b0bec`. End tree `983097ee0a5b` matches. Nothing is owed, and all five patches can be taken together.
