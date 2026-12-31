@@ -331,7 +331,7 @@ Asked for by the lanes lead. `slice-patches/moving-examples/` at `dd9d9f109`, my
 - An equation of an example planted in the lesson was found by the same test.
 - This is a test of what is given away, by one program. It is not a verdict on 05 to 10, which is with that lane's auditor.
 
-**The test was mended after this, and the lesson run again: the same result.** Lanes 13d and 13c found its gaps: it left out very short rules, did not read an exit ticket written in plain words, did not read a fraction in a power, and took inner ids for numbers. The version at `a69fe48d9` has all of these. **Mended once more on 31 December, 05:25 UTC:** it did not read typed roots with a small index (nor an odd root of a negative number), mixed numbers, or thousands with a comma. Seventeen made-up cases are read now. Lane 13d's ten lessons and this one were counted again with 360 made-up students over 120 assignments, 95,760 looks: no verdict changes. Use the newest version.
+**The test was mended after this, and the lesson run again: the same result.** Lanes 13d and 13c found its gaps: it left out very short rules, did not read an exit ticket written in plain words, did not read a fraction in a power, and took inner ids for numbers. The version at `a69fe48d9` has all of these. **Mended once more on 31 December, 05:20 UTC:** it did not read typed roots with a small index (nor an odd root of a negative number), mixed numbers, or thousands with a comma. Seventeen made-up cases are read now. Lane 13d's ten lessons and this one were counted again with 360 made-up students over 120 assignments, 95,760 looks: no verdict changes. Use the newest version.
 
 The test is `docs/handoffs/lanes/audit-t15b/by-value.mjs`; its first lines say how to run it and how to read it.
 
@@ -345,3 +345,18 @@ The test is `docs/handoffs/lanes/audit-t15b/by-value.mjs`; its first lines say h
 - **The fitted test file** passes on the tree after 05 and on the last tree: 8 of 8 on each.
 
 **Not run by me:** the whole suite on the last tree. The lane runs it and reports it. This is not a verdict on the content of 16 and 17.
+
+# Lesson hint wording: TAKE, after the joined hints have landed (31 December 2026)
+
+`slice-patches/lesson-hint-wording/` at `a47f774f9` on `claude/lane-t15-hints-algebra-2`.
+
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `1-LESSON-HINT-WORDING.patch` | `392868fbbb02` | `d5023d8b3902` |
+| `2-PATH-HINT-WORDING.patch` | `558151c18282` | `1d3efd566bae` |
+| `3-BUILT-FILES-AFTER-HINT-WORDING.patch` | `91b9b8c0cc34` | `a0f8c947de44` |
+
+- **Rebuilt by me** on main `06614a7ee2e2` with the 17 files of `hints-join`: base tree `ee900e707cdf`. All sums and trees are the lane's.
+- **The lines:** every wording is the one I agreed to, letter for letter; each Honors copy is the same; nothing but hints changed in the lesson files; the Path family is version 8, the same in all four copies.
+- **Tests I ran:** 57 near files, 532 of 532. The new test: 3 of 3, and red on two breaks of my own. The whole suite is the lane's word: 27,285 tests, 0 failed.
+- **The ledger is 0 on the joined hints. It is NOT 0 from `main` in one step** (3 without a box, 5 gone). So the joined hints land first and this after them, or its records are written again for one landing. The joined hints alone are at 0 on this main.
