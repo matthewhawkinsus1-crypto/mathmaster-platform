@@ -114,7 +114,7 @@ Tree of that main: `64c2a6711931`. Apply in this order; the third column is the 
 - **`main-5` changed:** `exampleClosesPhone.mjs` loads the guarded browser the way `main-1`'s test asks (that test was red without it), and `newStudentViewQuestion.mjs` (in CI) looks on a phone for what Q905 decides: two checks named the answer box and Tools, now the step's heading, with no keypad up, and the work's first heading. A laptop's two are as they were. No code of the app changed.
 - **`main-6` changed:** the same one line in `taskGivesRoomPhone.mjs`. It also holds two unit tests for `main-4`, raised by audit ten: a control taller than the room above the keys, and Work View's own scroller. Each is red without its condition.
 - The other eight are the audited files, byte for byte.
-- `main-4` and `main-1` on this main: TAKE by audit ten.
+- `main-1`, `main-4`, `main-5` and `main-6` on this main: TAKE by audit ten. `main-4` has the owner's yes (Q931); 5 and 6 wait for his.
 - After a clean `npm ci`, on the end tree: platform 25,106 tests, 25,104 passed, 2 skipped, 0 failed (before the two new tests, which pass); tools 2,165, all passed. Phone checks on built copies: 150 of 150, 54 of 54, 9 of 9, and the opener's room check. Phone scenes on the dev servers: 16 scripts, all pass, 0 tries to reach outside; one check in `newStudentViewQuestion.mjs` was red first, because it did not count a `role="heading"` as a heading, and its part passes 42 of 42 since.
 - **DO NOT MERGE `main-1`, `1b`, `1c` WITHOUT `main-1d`, WHICH IS TO COME.** With them the CI job `accommodation-review` goes red: `accommodationReviewQa.mjs` looks for an emulator that job does not run, and the guard stops it (found by the records lane). No app code. Mended here; every other script of that kind is being run first. The trees above change with it, the sums do not.
 
@@ -277,7 +277,7 @@ The new student view had the same fault, and the same code mends it. Full run: p
 - The language tools are reached after Done. Folded, the task is still read by a screen reader in the same order, and focus going into it opens it.
 - `KNOWN_ARRIVAL` in the opener check is empty now.
 
-**Still running:** the full suites for `main-5` and `main-6`, and the new student view's own scenes.
+**Raised by audit ten, not owed, for a later patch in these files:** the new view's first check could name the work's area before its heading; no scene has the step's heading out of sight as the example closes; no node test holds `taskAboveWork` (the browser check does).
 
 ## 14, for the list: browser scripts stay on this machine, and the turned tablet's keypad
 
