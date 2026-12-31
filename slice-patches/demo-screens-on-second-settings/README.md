@@ -1,6 +1,6 @@
 # The demo's own screens, cut again on the second settings release
 
-**31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. NOT APPLIED anywhere.** Emulators and made-up people only.
+**31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. Then the switch, ready and held (08). NOT APPLIED anywhere.** Emulators and made-up people only.
 
 With the switch off, the built site is the same as its base, file for file (830 files). With it on, a demo teacher and a demo student see no tool the demo does not have. The current district's people see what they saw.
 
@@ -21,6 +21,9 @@ With the switch off, the built site is the same as its base, file for file (830 
 
 Take 01 to 06 together: the switch ledger is clean after 06, not after each one. The old patch 07 (a mistyped ID) is dropped, because the export's mend does its work.
 
+| **the switch** | `08-turn-the-screens-on.patch` | `9e098ac10dbd52955baaf982a0bd916fc6e8b5fb974838dfc1fa93c6eb0ff486` | on the tree after 06: `4e349d3b3a50`; on the tree after 07: `a024177ce1e4` |
+| tests | `09-the-walk-at-other-sizes.patch`, after 07 and 08 | `789e5488abe65a711044870f09479ef6897c13cb20177f16675d24a02b103b2b` | `666cfceb7f6c659f442a5ecfbe89d892c85a0d42` |
+
 ## What changed in the cutting
 
 - **The code of the six did not change.** The clashes were in `vite.config.js` (two lists that both grew: both kept), in one table of switches, and in ledger records.
@@ -28,7 +31,22 @@ Take 01 to 06 together: the switch ledger is clean after 06, not after each one.
 
 ## The switch
 
-`SCREENS_FOLLOW_DISTRICT` in `src/platform/district/browserCarriesDistrict.js`, off. It must be on before the demo's first visitor. Turning it on is a change of its own, on the owner's yes. Nothing here does it.
+`SCREENS_FOLLOW_DISTRICT` in `src/platform/district/browserCarriesDistrict.js`, off. It must be on before the demo's first visitor. **08 turns it on. HELD: the owner's yes is asked by number and not yet given.** One line of code changes; the rest is its test, the table of switches, four comments that said "off", and the ledger record (box a). The undo is a release with it off.
+
+For the current district no screen, word or server answer changes. Its people download a little more on the first load: 308 bytes at sign-in, 918 on student Home, 1,107 on teacher Home.
+
+## The walk at other sizes, switch on
+
+| Size | Checks | Names a tool the demo lacks | Cut off sideways |
+|---|---|---|---|
+| 390 by 844, as a phone with touch | 54, 0 findings | nothing | nothing |
+| 1366 by 768 | 54, 0 findings | nothing | nothing |
+
+The first way of looking for cut-off content was blind: the app's page itself cuts what is too wide, so it never scrolls sideways. The way in patch 09 finds what lies past the edge and boxes that cut their own contents, and was tried on planted faults of both kinds. Wide tables on a phone scroll inside their own box and are not counted. Pictures of every demo screen on the phone were also looked at.
+
+## Found on the way, not mended
+
+**The Pacing screen tells a demo teacher "2026-27 district calendar is active".** The calendar is the current district's, built in for everybody (`functions/shared/schoolYearCalendar.mjs`). It names no district. But it times the demo's lessons, and the demo's own saved pacing reads "saved, but not in use". This is main's behaviour for any second district, not something these patches do.
 
 ## The runs
 
@@ -47,7 +65,7 @@ Main's new sentences since the old cut were also searched for the names of the t
 
 ## Not run
 
-- Safari, Firefox and a phone's size. The walk is Chromium at 1280 by 800.
+- Safari and Firefox, and a real phone. The walks are Chromium at 1280 by 800, 1366 by 768 and 390 by 844.
 - The sweep of the callables on this tree.
 - A real sign-in with Google. The walk hands the teacher a token.
 - Anything on a real project.

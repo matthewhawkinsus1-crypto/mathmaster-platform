@@ -1,0 +1,182 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index dc91741af8..956befe43a 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -162,7 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | on (R4: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R3) | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is on as shipped (R4)", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+-| `SCREENS_FOLLOW_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__SCREENS_FOLLOW_DISTRICT__` from it, `vite.config.js`) | off | start the teacher's screens of any other district on that district's own list of tools, told by the sign-in (`functions/lib/districtScreens.js`): menus, tabs, addresses and the reads behind them leave out the tools that are off; a teacher of the current district sees no change | `screensFollowDistrict.test.mjs`: off, a list left on the page changes nothing, and the sign-in's answer for the current district is deep-equal to today's; the built site compared with `main`'s, file for file |
++| `SCREENS_FOLLOW_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__SCREENS_FOLLOW_DISTRICT__` from it, `vite.config.js`) | on (the change of its own; the owner's yes is asked by number and not yet given; held until then) | start the teacher's screens of any other district on that district's own list of tools, told by the sign-in (`functions/lib/districtScreens.js`): menus, tabs, addresses and the reads behind them leave out the tools that are off; a teacher of the current district sees no change | `screensFollowDistrict.test.mjs`: off, a list left on the page changes nothing, and the sign-in's answer for the current district is deep-equal to today's; the built site compared with `main`'s, file for file |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+diff --git a/docs/plans/switch-ledger/notes/screens-follow-district.md b/docs/plans/switch-ledger/notes/screens-follow-district.md
+index 2acb193511..01c1260ce2 100644
+--- a/docs/plans/switch-ledger/notes/screens-follow-district.md
++++ b/docs/plans/switch-ledger/notes/screens-follow-district.md
+@@ -1,8 +1,10 @@
+ # Another district's people see only their own district's tools
+ 
+-Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the server's answer at sign-in). Gap 5 of `docs/plans/2026-12-26-demo-district-rehearsal.md`; the owner's yes to build it: Q593.
++**The switch is turned on by a change of its own (box a). The owner's yes is asked by number and not yet given; it is held until then.** It must be on before the first visitor of a second district. For the current district no screen, word or server answer changes; its people download a little more on the first load (gzip: sign-in 308 bytes, student Home 918, teacher Home 1,107). The undo is a release with it off.
+ 
+-**For the current district nothing changes:** the sign-in's answer is the same, nothing more is read, and the built site is the same file for file, byte for byte.
++As built, boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off then) and **c** (the server's answer at sign-in). Gap 5 of `docs/plans/2026-12-26-demo-district-rehearsal.md`; the owner's yes to build it: Q593.
++
++**For the current district nothing changes:** the sign-in's answer is the same, nothing more is read, and with the switch off the built site is the same file for file, byte for byte.
+ 
+ **With the switch on,** a teacher of another district is told their own list of tools when they sign in, and the teacher's screens start on it:
+ 
+diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+index 70365a2b5d..abc5404908 100644
+--- a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
++++ b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+@@ -3,5 +3,7 @@
+ {"key":"77be6fef52ee8413","at":"+69,19","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"782d3e0d68441377","at":"+51","box":"c","what":"R4: a comment only, the second header says the switch is on since R4"},
+ {"key":"7d5ca9870b2f63b3","at":"+8","box":"c","what":"R3: a comment only, the module header says the switch is on since R3"},
++{"key":"972c2cfc9a0dfa6f","at":"+84","box":"c","what":"A comment only: the switch SCREENS_FOLLOW_DISTRICT is on as shipped"},
++{"key":"b511fddeab6d787c","at":"+86","box":"a","what":"SCREENS_FOLLOW_DISTRICT on, before the first visitor of a second district (the owner's yes is asked by number and not yet given; held until then): another district's teacher and student see only their own district's tools; the current district's screens, words and answers are the same, with a little more on the first load (notes/screens-follow-district.md)"},
+ {"key":"d0cec430c4a192d9","at":"+67","box":"a","what":"R4: QUERIES_ASK_BY_DISTRICT on, the January order step 5 (on the owner's yes at release; no G number; not yet given); needs readiness line 3 READY for assignments, classes, grades and studentAssignmentOverrides and rows 7-8 indexes built; cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held; docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+index ffa7cc4ad4..f1003086d4 100644
+--- a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
++++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"56f708ade7723999","at":"+21","box":"c","what":"A comment only: the switch SCREENS_FOLLOW_DISTRICT is on as shipped"},
+ {"key":"76aecadb7fff6c7a","at":"+19,3","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"fbd5d3e26076b433","at":"+28","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json b/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json
+index 9c8499c3e2..5753799e87 100644
+--- a/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json
++++ b/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"14712ed37cef3e87","at":"+18,3","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+-{"key":"bba91a5f9f8affb3","at":"+22,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++{"key":"bba91a5f9f8affb3","at":"+22,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"f74d6d01fe384ecd","at":"+20","box":"c","what":"A comment only: the switch SCREENS_FOLLOW_DISTRICT is on as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json b/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
+index b52fdfbd2b..2937a0c4ba 100644
+--- a/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
++++ b/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"61e781d39e45b1c7","at":"+2","box":"c","what":"A comment only: the switch SCREENS_FOLLOW_DISTRICT is on as shipped"},
+ {"key":"e43f3f8841c96279","at":"+1,36 (added)","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json b/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
+index 1ebc048c5c..2abb23eaa6 100644
+--- a/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
++++ b/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"3ad45d54820e93a2","at":"+2","box":"c","what":"A comment only: the switch SCREENS_FOLLOW_DISTRICT is on as shipped"},
+ {"key":"85f51bff8c9a1711","at":"+1,27 (added)","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
+index def4cc579c..a787d696c6 100644
+--- a/src/platform/district/browserCarriesDistrict.js
++++ b/src/platform/district/browserCarriesDistrict.js
+@@ -81,9 +81,9 @@ export const QUERIES_ASK_BY_DISTRICT = true;
+  * account's list is another one.
+  *
+  * Built into globalThis.__SCREENS_FOLLOW_DISTRICT__ (vite.config.js) like the
+- * two above. OFF as shipped: it folds away, not one byte in any file.
++ * two above. ON as shipped. Off, the undo: it folds away, not one byte in any file.
+  */
+-export const SCREENS_FOLLOW_DISTRICT = false;
++export const SCREENS_FOLLOW_DISTRICT = true;
+ 
+ /** `data` with `district` added when `district` is a non-empty text; otherwise the very same object. */
+ export const withDistrict = (data, district) => (typeof district === 'string' && district !== '' ? { ...data, district } : data);
+diff --git a/src/platform/district/districtLaterScreens.js b/src/platform/district/districtLaterScreens.js
+index 06fcba4f0d..fbb3bf36b9 100644
+--- a/src/platform/district/districtLaterScreens.js
++++ b/src/platform/district/districtLaterScreens.js
+@@ -18,7 +18,7 @@
+ //     lists the files it may fetch later.
+ // A teacher of another district brings their own switches from the sign-in, and
+ // they are read instead of the copy (SCREENS_FOLLOW_DISTRICT,
+-// browserCarriesDistrict.js, off as shipped).
++// browserCarriesDistrict.js, on as shipped).
+ //
+ // Like districtProfile.js: a screen is listed with the switch it depends on
+ // and asks laterScreenOn('its.id') before it draws. It never asks which
+diff --git a/src/platform/district/districtProfile.js b/src/platform/district/districtProfile.js
+index 8f63f9bdf7..f6eac5f10e 100644
+--- a/src/platform/district/districtProfile.js
++++ b/src/platform/district/districtProfile.js
+@@ -17,7 +17,7 @@
+ // copy and the district profile (functions/shared/districtProfileData.mjs)
+ // differ. Change a switch there, then here. A teacher of another district
+ // brings their own list from the sign-in, and it is read instead of the copy
+-// (SCREENS_FOLLOW_DISTRICT, browserCarriesDistrict.js, off as shipped).
++// (SCREENS_FOLLOW_DISTRICT, browserCarriesDistrict.js, on as shipped).
+ 
+ /** The current district's feature switches: a copy the tests hold equal to its profile; or the signed-in teacher's own district's. */
+ export const CURRENT_DISTRICT_SWITCHES = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features) || Object.freeze({
+diff --git a/src/platform/district/studentScreens.js b/src/platform/district/studentScreens.js
+index 4b174c68f5..b680d4bf08 100644
+--- a/src/platform/district/studentScreens.js
++++ b/src/platform/district/studentScreens.js
+@@ -1,5 +1,5 @@
+ /*
+- * WHICH TOOLS A STUDENT OF ANOTHER DISTRICT IS SHOWN, asked as they sign in (SCREENS_FOLLOW_DISTRICT, off as shipped:
++ * WHICH TOOLS A STUDENT OF ANOTHER DISTRICT IS SHOWN, asked as they sign in (SCREENS_FOLLOW_DISTRICT; off,
+  * AuthProvider's use is folded away; gap 18 of docs/plans/2026-12-26-demo-district-rehearsal.md).
+  *
+  * The question never holds a student up: after SCREENS_WAIT_MS, or with no answer, they go in with every connected tool
+diff --git a/src/platform/rewards/practicePassWords.js b/src/platform/rewards/practicePassWords.js
+index 48c9a1831c..aa2703d988 100644
+--- a/src/platform/rewards/practicePassWords.js
++++ b/src/platform/rewards/practicePassWords.js
+@@ -1,5 +1,5 @@
+ /*
+- * WHAT A PASS DOES, WHERE THE DISTRICT HAS NO GRADEBOOK SYNC (SCREENS_FOLLOW_DISTRICT, off as shipped:
++ * WHAT A PASS DOES, WHERE THE DISTRICT HAS NO GRADEBOOK SYNC (SCREENS_FOLLOW_DISTRICT; off,
+  * every use is folded away; gap 16 of docs/plans/2026-12-26-demo-district-rehearsal.md).
+  *
+  * A pass itself is the same in every district. Its own words (functions/shared/rewardGrants.mjs)
+diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
+index 31ed439b64..7dde1854a9 100644
+--- a/tests/platform/screensFollowDistrict.test.mjs
++++ b/tests/platform/screensFollowDistrict.test.mjs
+@@ -5,7 +5,7 @@
+ //     district nothing new: their sign-in's answer is what it always was;
+ //   - the modules that hold the list of tools read the signed-in teacher's when they start, and every gate follows;
+ //   - what had no gate of its own asks nothing of the server for a tool the district does not have;
+-//   - off, as shipped, a list left on the page changes nothing.
++//   - off, the undo, a list left on the page changes nothing.
+ //
+ // The browser modules read the list once, as they start, so each case is a process of its own.
+ 
+@@ -42,8 +42,8 @@ const signIn = (auth, district) => runServerCallable('resolveSignedInRole', {
+ });
+ const PLAIN = { role: 'teacher', email: TEACHER, accessLevel: 'teacher', rootAdmin: false, assignmentRepairer: false };
+ 
+-test('the switch is off as shipped', () => {
+-  assert.equal(SCREENS_FOLLOW_DISTRICT, false);
++test('the switch is on as shipped', () => {
++  assert.equal(SCREENS_FOLLOW_DISTRICT, true);
+   assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_FOLLOW_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT\)/);
+ });
+ 
+diff --git a/vite.config.js b/vite.config.js
+index d6c14103ec..26e7be7eb0 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -70,7 +70,7 @@ export default defineConfig(() => {
+       // The screens read and save the district's own copy of the seven settings
+       // (src/platform/district/ownSettingsSwitch.js), OFF as shipped: folded out.
+       ...ownSettingsConstants(OWN_SETTINGS, CURRENT_DISTRICT_ID),
+-      // Another district's teacher sees their own district's screens (the same module): off, folded away too.
++      // Another district's teacher sees their own district's screens (the same module): on as shipped; off, folded away.
+       'globalThis.__SCREENS_FOLLOW_DISTRICT__': JSON.stringify(SCREENS_FOLLOW_DISTRICT),
+       // Whose tools the browser is built with: a student of any other asks for theirs (AuthProvider.jsx).
+       'globalThis.__SCREENS_DISTRICT__': JSON.stringify(SCREENS_FOLLOW_DISTRICT ? SCREENS_DISTRICT : null),
