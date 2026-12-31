@@ -48,6 +48,8 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 
 **The switch ledger in ONE landing,** each set as a single commit on the end (`node scripts/switch-ledger.mjs --base <the end's commit>`, 31 December): `eb744f5cef9d`, `1e40dec09b85`, `30cda97030c6` and `8cca95973208` all exit 0. With one record taken out it exits 1.
 
+**But if the end and these patches go to `main` in ONE landing together,** the ledger from `main` (`23f5bdcca`) exits 1: in two files, `ParentContactCenter.jsx` and `GrabTheGraph.jsx`, our lines and the end's become one hunk (2 without a record, 5 records gone). For that way only, put `on-end-d2941fbe7e47/RECORDS-ONLY-one-landing-from-main.patch` last, on any of the four sets. It changes two record files and nothing that runs. All four then exit 0 from `main`: nine `3465c798b37d`, ten `ac4ab797dfb0`, nine with the cure `8837fbf31d0a`, ten with the cure `2b66350d76c8`. Leave it out if the end lands first and these after. Asked of the auditor, not audited yet.
+
 **The long runs on all ten, `1e40dec09b85` (31 December, 07:01 UTC): CI's 88 browser jobs, 83 pass and 5 red, every red the base's own; `tests/platform` 26,190 pass, 0 fail, 2 skipped; `tests/tools` 2,175 of 2,175. Emulator suites NOT run, by the lead's ruling.** The status page names the five.
 
 **If `slice-patches/phone-keypad-mark/KEEP-THE-KEYPAD-MARK.patch` (`af28d6324600`) goes on the end first,** use `on-end-d2941fbe7e47/1-after-keypad-mark-SUBMIT-FIRST-IN-THE-PAGE.patch` in place of 1: the same source and tests, one switch record joined, to `de39f5620587`. One or the other, never both. All the other files are the same; the ten with it: `8cca95973208`; the nine without 4: `30cda97030c6`. Audit: TAKE.

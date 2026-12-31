@@ -1,0 +1,26 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index 795636c58c..95a47e51e3 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -4,9 +4,8 @@
+ {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"254810a022b79ed9","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"55a779c2f4baf03b","at":"+14","box":"d","what":"a fix, OWNER-GATED: the owner has not said yes. Where the export button drops onto a line of its own, on a phone or in a narrow window, there are 12 px between it and the buttons under it; beside the title nothing changes (notes/contact-views-stand-apart.md)"},
+-{"key":"5ef165c098eaef23","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+-{"key":"73344f32a0adfdd6","at":"+175","box":"d","what":"a fix, OWNER-GATED: the owner has not said yes. Where the export button drops onto a line of its own, on a phone or in a narrow window, there are 12 px between it and the buttons under it; beside the title nothing changes (notes/contact-views-stand-apart.md)"},
++{"key":"790c1a8504252de2","at":"+175","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center. On the same line: where the export button drops onto a line of its own, on a phone or in a narrow window, there are 12 px between it and the buttons under it; beside the title nothing changes; the owner said yes to that on 30 December (Q870; notes/contact-views-stand-apart.md)"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+index 33d0fe9603..5a93545f97 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"7883495b8061eb11","at":"+283","box":"d","what":"a fix: Safari's own name for user-select none beside the common one, so a drag there selects no words. Other browsers ignore it"},
+-{"key":"829b43cc9a1d5970","at":"+1,313 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation, the a, h and k boxes, the message after Submit and the hints. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, the base and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold. A typed fraction is kept and read as one (2/3 no longer becomes 23, 1/2 no longer 0)."},
+-{"key":"b0bf2e82d226915c","at":"+247,4","box":"b","what":"Behind GRAB_THE_GRAPH, off: the equation's place always has room for two lines, so a longer equation no longer moves the grid while a handle is held. In no built file."}
++{"key":"d82f9e9449d40ae7","at":"+1,316 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation, the a, h and k boxes, the message after Submit and the hints. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, the base and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold. A typed fraction is kept and read as one (2/3 no longer becomes 23, 1/2 no longer 0). In it too: Safari's own name for user-select none, so a drag there selects no words; and the equation's place always has room for two lines, so a longer equation no longer moves the grid while a handle is held."}
+ ]

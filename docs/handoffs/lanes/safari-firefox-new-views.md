@@ -4,6 +4,10 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **READY, 31 December, 07:03 UTC: the nine patches 1, 2, 3, 5, 6, 7, 8, 10 and 11, on the integrator's end `d2941fbe7e47`, to `eb744f5cef9d`. The auditor: "READY without 4. Nothing more is owed to me." Patch 4 joins, to `1e40dec09b85`, when the owner says yes to B2. Patch 9 is not in this batch. With the keypad cure first: nine `30cda97030c6`, ten `8cca95973208`. Nobody has seen these in a real Safari.**
 
+## 2026-12-31, 08:45 UTC: the switch ledger in one landing
+
+From the end, each of the four sets as one commit: exit 0. From `main` with the end in the same landing: exit 1, so there is a records-only file for that way (README; `RECORDS-ONLY-one-landing-from-main.patch`), with it exit 0 for all four. Not audited yet.
+
 ## 2026-12-31, 07:05 UTC: the long runs on all ten, `1e40dec09b85`, finished
 
 | What | Result |
