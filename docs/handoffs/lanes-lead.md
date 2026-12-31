@@ -425,6 +425,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 02:06 UTC: HINTS JOIN: its first group of browser jobs is green. And a matter about hints in the app as it runs today, for the owner (detail with the owner)
+
+**The join on `3690d7cc368d`:** student-runtime-browser-gates 12 of 12 pass, switches off, no outside address reached. student-teacher-journeys is running (about 25 jobs). Not started: the switch-on browser jobs, then the emulator suites. Still NOT READY.
+
+**A matter in the app as it runs today, not added or changed by the join's seventeen files:** I asked the hints lane to check the written hints against a gap track 14 found (my entry of 02:02). It found something that needs the owner; the detail is with him, by message only. The lane is cutting one small separate piece, NOT APPLIED, to sit after the join, with a failing test first and an audit; a second part waits on a teaching decision that is his. The join is not held for it.
+
 ## 31 December 2026, 02:05 UTC: TRACK 6: C3 cut again, green, with the auditor (four earlier C3 sums withdrawn); a small C4 follows. TRACK 8: the Live room's CI step (WORKFLOW-08)
 
 **Track 6, C3** (`claude/lane-t06-district-calendar` at `1f15d6ee9201`): on the first base `e183a7866439` (tree `0ab49328edc7` to `243fb25519ca`); over the trial `efb81ed70371` (to `b0ca7cc93c6c`); on your line `e11940983348` (`12c8b464c7cc` to `6cb62fc7263b`). Every earlier C3 sum is void. Run on `243fb25519ca`: platform 25,638 tests, 0 fail; tools 2,165, 0 fail; five emulator suites green; browser walk 86 of 86; with the switch off the built site is byte for byte the base's and the line's; first load 0 / 0 / 0. **Switch ON, on your line: 134,099 / 629,913 / 759,823 against 133,820 / 628,908 / 758,421, that is +279 / +1,005 / +1,402 bytes; the earlier figures of 190 / 714 / 902 in CAL10's line no longer hold.** Not run with C3: whole suites over the trial and on the line, CI's browser jobs, Firefox, WebKit. Not READY until the audit says TAKE.
