@@ -1563,6 +1563,20 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## For main: the box above the keypad on a slow phone (31 December): TAKE
+
+`main-2-SLOW-PHONE-BOX-ABOVE-THE-KEYPAD.patch` (`4acc6721b87d`) on `06614a7ee2e2`. Tree `11a19fb50413` matches. On pull request 1041's merged tree `64c2a6711931` it applies untouched, tree `8073cc222722`, and the ledger exits 0 there too. No switch: it is a repair every student gets.
+
+**The fault and the repair are real.** The same slowed tap at 390x664, 16 times each, at 8, 12, 20 and 30 times slower. Main left the box under the keys 4 times; the patch never did.
+
+**Nothing scrolls that should not.** Patch and main side by side, at 390x664, 375x667 and 390x844, at full speed and 8 times slower: a student who scrolls away is left there, also while typing on the keypad; turning the phone and back ends in the same place; moving to another box leaves one observer, and Done leaves none. All as on main.
+
+**One difference, harmless.** Where a tapped button does not take focus, as in Safari on an iPhone (imitated here, no real phone), opening Help with the keypad up now brings the answer box back into view behind it. The Help offer stays in the fixed header, and the hint it opens is in view on all four phone sizes I tried.
+
+**Asked for, not blocking: a steadier test.** The new scene `keypad-slow` depends on timing. With the repair taken out it still passed on my machine once in one run. A steady one: with the keypad up and settled, scroll the view to its top, set the step's `data-step-room` again, and look for the box above the keys. Main failed that 4 of 4, the patch passed 4 of 4, at full speed.
+
+**Numbers.** 446 near tests pass; scenes `keypad-slow`, `keypad-short` and `keypad-done` pass; ledger and lint 0; first-load raw bytes the same; test names removed 0. Not run by me: the full suite, and the other 14 scenes.
+
 ## Watched re-check, patch 5, third cut with the phone layout (31 December): TAKE WITH CHANGES
 
 `patch-5-the-students-way-out.patch` (`9e41e8e9087b`) at `f1147f06bc0c`. End tree `065774976b0b` matches. One thing is owed. The second cut (`53a3a747d1b1`, below) stays TAKE. No server file changed.
