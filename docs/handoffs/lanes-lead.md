@@ -431,6 +431,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 05:02 UTC: FONTS, five more answers: four clean, TWO WIDTH READS OF THE HINTS SET NOT PROVED. Track 13's phone widths measured again with real fonts: they stand
+
+Twelve of fourteen have answered. Still to come: track 13's first lane, lane B, track 14, track 10.
+
+- **Track 13's auditor:** copies everywhere it gave the rig. Its kept logs did not prove it for track 13 (a server had outlived its parent), so it MEASURED AGAIN on the sealed rig, one server, real fonts loaded on every page: opening pages at 360 px, first lesson 37 of 37 fit, second lesson 31 of 31 fit; the first lesson's figures are the same to the pixel as before. Not measured again: its earlier phone looks at tracks 15, 5, 14, 18 and the keypad patch, which rest on the copy alone.
+- **Lane C's auditor:** copy, 0. It met this fault once, on 23 December, found it that day, ran every read that rested on a formula's size again with real fonts, and closed it on its page.
+- **Row 30's lane (rows 112, 117):** copy in all three worktrees; 0 in all 82 logs; three servers asked directly each served a real mathematics font. Nothing to walk again.
+- **Track 6 (row 99):** copy; the rig said "math fonts served" each time; one early start with a link was refused by the rig itself. Nothing to walk again.
+- **Hints lane: TWO HITS.** The walks of H-TOOL (the hint opened under the three tools, at both widths) and of RESULT-IN-VIEW (the result, at three widths), both from before the join, were in checkouts with a linked folder and no saved log proves the fonts. **Count those two width reads as NOT PROVED.** Both are walked again on the new tree with a copy, after the switch-on jobs. The lane's browser job results do not rest on them (the rig mounts a real folder; logs say "math fonts served").
+
+Also in. **Hints join on the new main, end `ee900e707cdf`:** whole suite 27,282 tests, 27,280 pass, 0 fail, 2 skipped (need the emulator); Algebra I certification passes; the same two running for the rewording piece `a0f8c947de44`. NOT READY. **Track 6's C4, cut again:** `7b5ede69a386`, one file for all three bases (`243fb25519ca` to `dc1d6f2517de`; over the trial `0919a5c973ce`; on the line `23109ac8c4d3`), with the auditor; on `dc1d6f2517de` platform 25,641 and tools 2,165, 0 red; walk 88 of 88; ledger 0; off, the same bytes. First load with the calendar switch on, final: +215 / +1,011 / +1,228 over the line (CAL10 said 1,229; it is 1,228). NOT READY.
+
 ## 31 December 2026, 04:58 UTC: FONTS, the first seven answers: six clean, one run to be done again (not a width read)
 
 Asked of fourteen; seven have answered. Each says: `node_modules` a real copy where pages were drawn, and "outside of Vite" 0 in every log still kept (logs written over by later runs cannot be read back; the folders were the same).
