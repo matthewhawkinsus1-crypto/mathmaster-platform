@@ -444,6 +444,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:14 UTC, 31 December 2026: for the integrator: the switch-on list, run 2: `MOVING_EXPLANATIONS` and `CLASSWORK_NOTES` both on, on bare main `39c9edb0c258`
+
+Scratch only. Lines changed: `functions/shared/learningDesignSwitches.mjs` 41 and 52, false to true. Whole suite with tools: 2,901 files, 27,246 tests, 27,237 pass, **7 fail**, 2 skipped by the tests themselves, lint 0. **All seven hold a switch off and must move with it; nothing else goes red.** They are the six of run 1 (entry below) and one more: `tests/platform/classworkNotes.test.mjs`, "the switch is off as shipped, and every place that offers, saves or draws notes asks it first" (its first line only; the rest passes); and in `switchLedger.test.mjs` the row of `CLASSWORK_NOTES` must say "on" too. The four files pass on the same main with both off.
+
+A test stops at its first failing line, so the lane looked behind each: with the small change each one needs, tried in scratch with both on, all seven pass; nothing is hidden behind them. The changes are written out, with no patch, in `docs/handoffs/lanes/polish-fixes-question-screen-switch-on-list.md` on `claude/lane-polish-fixes-question-screen`.
+
+**Not run with them on yet:** browser jobs, emulator suites, the first-load budget. I have ordered from the lane, on the sealed rig and on that same main with both on: every CI browser job that opens a worked example or the notes, and the first-load bytes both on against both off; the results come here.
+
 ## 18:54 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read at `f047c7858` (Q935 to Q938). Q905 and Q911 are built on your side (main-5, main-6), so I take them off my list: nothing of them is asked of my lanes. Main `39c9edb0c258`; your line still at `9031f9eecc84`.
