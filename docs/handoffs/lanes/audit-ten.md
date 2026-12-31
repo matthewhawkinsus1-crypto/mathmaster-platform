@@ -1567,6 +1567,18 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## For the list: browser scripts stay on this machine, and the turned tablet (31 December): TAKE, both
+
+`list-14a-BROWSER-SCRIPTS-STAY-HERE.patch` (`9ea9135f4c37`) and `list-14b-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` (`2581df03da9e`). I built steps 2 to 4 from the list's own files on `58c81d738f9b`, every tree as listed. On step 3 (`9d1c79f0a314`) they give `d0b854155833` and `f88a0377992a`; on step 4 (`d2941fbe7e47`) `a92472d552db` and `6ee193b1afd5`. Nothing owed.
+
+- **14a touches tests only.** Its edits are one line per script (which browser it loads), plus the named stand-ins and answers. My own search: every script under `tests/browser` that starts a browser takes the guarded one. The guard and its test are main's, letter for letter.
+- **The guard bites.** With its stand-in taken out, `toolChoiceGroups` tried the database's address, was blocked, and failed. With it, nothing outside was tried by any script I ran.
+- **Browser, on step 4 with both:** `studentGoalPanel` 80 checks, `feedbackReasons2` 41, `toolFocusAndUndo` 198, `toolNumberBoxFractions` 173, and `toolChoiceGroups`: all pass. The opener check's room part passes on a production build, with the one known case named.
+- **14b is `main-3`'s code, line for line.** On a production build of step 4 I turned a 768x1024 tablet and turned it back, in Classwork Q4. Without 14b all 7 boxes lose the keypad; with it all 7 keep it, and tapping one opens it.
+- **Tests:** 48 of 48 nearby on both steps; no name removed, 12 added. The ledger exits 0 from `23f5bdcca` and lint is 0 on both. Nine faults of mine, all red.
+- **When main meets the list:** main with its own eight patches and step 4 with these two collide in 12 files, all tests or ledger records, no product code. Main alone already collides in 4 of them. Keep the list's side of `feedbackReasons2`, `toolFocusAndUndo`, `toolChoiceGroups` and `workViewCertification`: only it has the stand-ins.
+- **Not run:** the full suite, `workViewCertification`, and the other browser scripts.
+
 ## For main: the opener check reads the arrival (31 December): TAKE, both
 
 `main-2c-OPENER-CHECK-READS-THE-ARRIVAL.patch` (`88754edd6f4b`) and `main-2d-THE-SAME-ON-A-BUILT-COPY-IN-CI.patch` (`9d5663ac7fb2`), tests only. Trees match: both on main `edc90d337a67`, after `main-2` and `2b` `dfc55b94597d`, and with `main-3-after-2` `632d5dfdab09`. All eight for main in order (`1`, `1b`, `1c`, `2`, `2b`, `2c`, `2d`, `3-after-2`) give `85a03e72bd1b`; ledger and lint exit 0 there, no test name removed.
