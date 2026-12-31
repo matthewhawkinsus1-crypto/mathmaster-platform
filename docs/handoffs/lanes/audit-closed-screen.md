@@ -4,7 +4,7 @@
 
 ## Verdict: TAKE
 
-No change is owed. **Owed before READY:** the whole suite and `tests/tools` on the tree it lands on, and `maintenanceNotice` green in the browser job the lane is running now.
+No change is owed. **READY** (31 December, 03:20 UTC), by the lane's own runs on `b01c69d72b7c`: the whole suite with `tests/tools`, 28,695 tests, 28,693 pass, 0 fail, 2 skipped (26,484 in `tests/platform`, 2,211 in `tests/tools`); the divided `pass3-student-screens`, 10 of 10 steps, `maintenanceNotice` among them. I checked the count: 28,685 in the lane's run before these files, 2 more from the base's own one-line mend, and 8 from these files, which I counted. None skipped, none removed.
 
 **What it mends:** the page read the clock twice, once for what shows and once for its next timer. A closing between the two was missed, and the closed screen came a minute late. Now one reading serves both.
 
@@ -29,4 +29,4 @@ Moments at or before the reading are still left out of the waits. **That is righ
 
 ## Not run
 
-The whole suite, `tests/tools`, the browser jobs, Safari, Firefox.
+By me: the whole suite, `tests/tools` and the browser jobs, which the lane ran. By nobody: Safari, Firefox.
