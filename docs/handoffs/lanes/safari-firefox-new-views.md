@@ -6,7 +6,7 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 ## 2026-12-31, 08:45 UTC: the switch ledger in one landing
 
-From the end, each of the four sets as one commit: exit 0. From `main` with the end in the same landing: exit 1, so there is a records-only file for that way (README; `RECORDS-ONLY-one-landing-from-main.patch`), with it exit 0 for all four. Not audited yet.
+From the end, each of the four sets as one commit: exit 0. From `main` with the end in the same landing: exit 1, so there is a records-only file for that way (README; `RECORDS-ONLY-one-landing-from-main.patch`), with it exit 0 for all four. Audit: TAKE, for that way only.
 
 ## 2026-12-31, 07:05 UTC: the long runs on all ten, `1e40dec09b85`, finished
 
