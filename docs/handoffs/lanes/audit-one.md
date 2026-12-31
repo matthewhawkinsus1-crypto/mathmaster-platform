@@ -2,6 +2,24 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-31 01:17 UTC: two fraction fixes brought forward, TAKE; track 3's second TEAMS check, TAKE
+
+**Track 16, `slice-patches/fractions-as-typed/`** on `claude/lane-answer-checker-survey` at `0afbe76c1413`, base main `666581f983f9` (tree `0d5191cb13bc`), ledger from `23f5bdcca`: 0 on both.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 01, a fraction as the editor writes it | `0e2dc06006da` | `80a2922d6945` | **TAKE**, alone on main |
+| 02, a mixed number in brackets | `1784638c8336` | `de8da716f5e6` | **TAKE** for the code; two sentences for the owner to be put right first (by message) |
+
+- By my own answers, 230,832 over 3,372 boxes of My Math Path and the lessons, on main, 01 and 02. 01: 10 to right, none to wrong. 02: 1,064 to right, all of them the key's own value. No right answer becomes wrong; some entries that pass today only because they are misread stop passing, and the README's table does not count them.
+- Near tests: 01 64 of 64, 02 701 of 701; plain checks 17 of 17 on both. First load from main: +1 / +1 / 0 and 0 / +16 / +16, as the lane says.
+- Typed into the app's own answer box, sealed, on main and on 02.
+- Test of main edited: answerFormRules. It asks more than before.
+
+**Track 3, `T2-TEAMS-CLASS-JUST-UNLINKED-CHECK.patch`: TAKE.** sha256 `4a960d7435a3`, `claude/lane-polish-fixes-assignments-library` at `7ebdb36269`, on `aba2c5f81edc`, tree `fbd4a48088fa`, ledger 0. Tests only, one new check; no check on main or on the step is edited. Green 4 of 4 beside the first check's 4 of 4; four breaks of mine, all red. It closes both gaps I named.
+
+**Not run by me:** any whole suite, emulator suite or other browser job.
+
 ## 2026-12-31 01:06 UTC: track 16, six content and form patches and answer-forms 04, TAKE; track 3's TEAMS check, TAKE
 
 **Track 16.** `claude/lane-answer-checker-survey` at `02429c71a98c`, base main `666581f983f9` (tree `0d5191cb13bc`), each on the ones before it; ledger from `23f5bdcca`: 0 on every tree. Which questions and how: by message.
