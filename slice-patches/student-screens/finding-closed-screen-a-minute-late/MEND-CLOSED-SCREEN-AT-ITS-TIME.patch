@@ -1,0 +1,170 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 01:47:07 +0000
+Subject: [PATCH] Maintenance hold: the closed screen comes at its time, not
+ sometimes a minute late
+
+maintenanceWatch.js read the clock once for what shows and again, after the
+screen was told, for its next timer, and left out any wait not above zero. A
+closing that fell between the two was missed, and the next look was 60 seconds
+later; the return time the same. The server's time as the page works it out can
+end in half a millisecond, which a browser's timer drops, so this was common:
+about one closing in three when the server's answer took 1 or 3 ms.
+
+One reading now serves both, and the wait is rounded up. The switch stays off.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../switch-ledger/notes/maintenance-mode.md   |  4 ++
+ .../maintenance/maintenanceWatch.js.json      |  2 +-
+ src/platform/maintenance/maintenanceWatch.js  | 27 ++++++------
+ tests/platform/maintenanceWatch.test.mjs      | 43 +++++++++++++++++--
+ 4 files changed, 59 insertions(+), 17 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/maintenance-mode.md b/docs/plans/switch-ledger/notes/maintenance-mode.md
+index 0d536f91221458874065313f963b0f54d1d4087d..97c45eb4d99094b792566a4e1e9ecc781f0c9b18 100644
+--- a/docs/plans/switch-ledger/notes/maintenance-mode.md
++++ b/docs/plans/switch-ledger/notes/maintenance-mode.md
+@@ -46,3 +46,7 @@ One change in the server's check: a closing happens only if the tool looked agai
+ - The closed screen stands apart from the app (`src/App.jsx` loads it; `AppShell.jsx` is as on `main`). If its file does not load, or it breaks, the app is as usual.
+ - With no answer from the server, the closed screen goes once the closing's own last moment has passed. A page without an answer waits 30 to 60 seconds before it asks again; before, a page opened during a closing asked without end.
+ - In the last 15 minutes no paused Test goes on again, and no time is added that runs into the closing. Off, `refuseStartBeforeClosing` returns at once. Box (b).
++
++## The closed screen was sometimes a minute late (31 December)
++
++`maintenanceWatch.js` read the clock once for what shows and again for its next timer. When the closing, or the return time, fell between the two, it was missed, and the page looked again only 60 seconds later. One reading now serves both, and a timer is rounded up to a whole millisecond. Behind `SHOW_MAINTENANCE`, still off. Box (b).
+diff --git a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json
+index a9b33f86c02841802e3ccf71d9ac3802d6388d73..21f37f6ba0292029b2ab31f8793a539a086d5041 100644
+--- a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json
++++ b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d969744572a12b84","at":"+1,127 (added)","box":"b","what":"New file: when the notice and the closed screen show, loaded only with SHOW_MAINTENANCE on (off)"}
++{"key":"8ee01a2e2ef880e5","at":"+1,130 (added)","box":"b","what":"New file: when the notice and the closed screen show, loaded only with SHOW_MAINTENANCE on (off)"}
+ ]
+diff --git a/src/platform/maintenance/maintenanceWatch.js b/src/platform/maintenance/maintenanceWatch.js
+index 5d9a8aad5e9664fec4460a0a80266f2a5f9c16ca..fcf2b4f83b5ac486f2e6138c3e2f14cae6717a8f 100644
+--- a/src/platform/maintenance/maintenanceWatch.js
++++ b/src/platform/maintenance/maintenanceWatch.js
+@@ -46,13 +46,12 @@ export const createMaintenanceWatch = ({ ask, onView, clock = () => Date.now(),
+ 
+   const now = () => clock() + (ahead ?? 0);
+   const within = (ms) => Math.round(random() * ms);
+-  const askIn = (ms) => {
+-    const at = clock() + ms;
++  const askIn = (ms, from = clock()) => {
++    const at = from + ms;
+     if (askAt === null || at < askAt) askAt = at;
+   };
+ 
+-  const viewOf = (state) => {
+-    const nowMs = now();
++  const viewOf = (state, nowMs) => {
+     if (closed) return letIn ? { show: 'let-in', state: closed, nowMs } : { show: 'closed', state: { ...closed, overdue: nowMs >= closed.reopensAtMs }, nowMs };
+     if (state.phase === PHASE.ANNOUNCED || state.phase === PHASE.LAST_CALL) return { show: 'notice', state, nowMs };
+     // By the server's own time it is closed: the screen need not wait for the answer about this person.
+@@ -62,19 +61,23 @@ export const createMaintenanceWatch = ({ ask, onView, clock = () => Date.now(),
+ 
+   const look = () => {
+     if (ended) return;
+-    const state = maintenanceStateOf(known, now());
++    // One reading of the clock for what shows and for the next timer: a moment that passed between two readings was missed by both.
++    const here = clock();
++    const nowMs = here + (ahead ?? 0);
++    const state = maintenanceStateOf(known, nowMs);
+     if (unanswered && (closed || state.phase !== PHASE.OPEN)) { /* asked again at its own time */ }
+-    else if (state.phase === PHASE.CLOSED && !closed) askIn(ahead === null ? 0 : openAsOf === state.closesAtMs ? ASK_AGAIN_MS : within(ASK_WITHIN_MS.closing));
+-    else if (closed && state.phase !== PHASE.CLOSED) askIn(within(ASK_WITHIN_MS.opening));
+-    else if (state.phase !== PHASE.OPEN && ahead === null) askIn(within(ASK_WITHIN_MS.announced));
++    else if (state.phase === PHASE.CLOSED && !closed) askIn(ahead === null ? 0 : openAsOf === state.closesAtMs ? ASK_AGAIN_MS : within(ASK_WITHIN_MS.closing), here);
++    else if (closed && state.phase !== PHASE.CLOSED) askIn(within(ASK_WITHIN_MS.opening), here);
++    else if (state.phase !== PHASE.OPEN && ahead === null) askIn(within(ASK_WITHIN_MS.announced), here);
+     else if (state.phase === PHASE.OPEN && !closed) { askAt = null; unanswered = false; }
+-    onView(viewOf(state));
+-    if (askAt !== null && askAt <= clock() && !asking) { answer(); return; }
++    onView(viewOf(state, nowMs));
++    if (askAt !== null && askAt <= here && !asking) { answer(); return; }
+     clearTimer(timer);
+     timer = null;
+     if (state.phase === PHASE.OPEN && !closed) return;
+-    const next = [askAt === null ? null : askAt - clock(), state.closesAtMs - now(), state.closesAtMs - 15 * 60 * SECOND - now(), state.reopensAtMs - now(), LOOK_EVERY_MS].filter((ms) => ms !== null && ms > 0);
+-    timer = setTimer(look, Math.max(Math.min(...next), 50));
++    // What is not ahead of this reading was seen by it, above. Rounded up: a timer drops part of a millisecond, and would come before its time.
++    const next = [askAt === null ? null : askAt - here, state.closesAtMs - nowMs, state.closesAtMs - 15 * 60 * SECOND - nowMs, state.reopensAtMs - nowMs, LOOK_EVERY_MS].filter((ms) => ms !== null && ms > 0);
++    timer = setTimer(look, Math.max(Math.ceil(Math.min(...next)), 50));
+   };
+ 
+   const answer = async () => {
+diff --git a/tests/platform/maintenanceWatch.test.mjs b/tests/platform/maintenanceWatch.test.mjs
+index 2aef6f92317868ed4de85734ab1b90bd95f3a974..59e3a4b08441c7913bc5cef1145d01a45f7ff3d3 100644
+--- a/tests/platform/maintenanceWatch.test.mjs
++++ b/tests/platform/maintenanceWatch.test.mjs
+@@ -16,8 +16,12 @@ const REOPENS = CLOSES + 2 * HOUR;
+ const at = (ms) => ({ toMillis: () => ms });
+ const flagOf = (more = {}) => ({ closed: true, kind: 'release', setAt: at(CLOSES - 25 * HOUR), noticeFrom: at(CLOSES - 25 * HOUR), closesAt: at(CLOSES), reopensAt: at(REOPENS), confirmedAt: at(CLOSES - 5 * MIN), ...more });
+ 
+-/** A page: `startsAt` the server's time, `wrongBy` the device's error. `server.flag` is what the server believes. */
+-const page = ({ startsAt, wrongBy = 0, random = 0.5, letIn = false, sameServer = null, answerTakes = 0 }) => {
++/**
++ * A page: `startsAt` the server's time, `wrongBy` the device's error. `server.flag` is what the server believes.
++ * `viewTakes`: the clock moves while the page is told what to show. `asBrowser`: a timer drops the part of a
++ * millisecond it is given. `early`: a timer comes that much too soon.
++ */
++const page = ({ startsAt, wrongBy = 0, random = 0.5, letIn = false, sameServer = null, answerTakes = 0, viewTakes = 0, asBrowser = false, early = 0 }) => {
+   let real = startsAt;
+   const timers = new Map();
+   let ids = 0;
+@@ -36,10 +40,10 @@ const page = ({ startsAt, wrongBy = 0, random = 0.5, letIn = false, sameServer =
+       real += answerTakes;
+       return status;
+     },
+-    onView: (view) => { if (seen.views.at(-1)?.show !== view.show) seen.views.push({ ...view, at: real }); seen.last = view; seen.told += 1; },
++    onView: (view) => { if (seen.views.at(-1)?.show !== view.show) seen.views.push({ ...view, at: real }); seen.last = view; seen.told += 1; real += viewTakes; },
+     clock: () => real + wrongBy,
+     random: () => random,
+-    setTimer: (work, ms) => { ids += 1; timers.set(ids, { work, at: real + ms }); return ids; },
++    setTimer: (work, ms) => { ids += 1; timers.set(ids, { work, at: real + (asBrowser ? Math.trunc(ms) : ms) - early }); return ids; },
+     clearTimer: (id) => timers.delete(id),
+   });
+   const settle = async () => {
+@@ -104,6 +108,37 @@ test('the notice, the closed screen at the server\'s time, and gone once the ser
+   }
+ });
+ 
++// The page looks at its clock, tells the screen, and sets its next timer. The clock moves meanwhile, and the server's time
++// as the page works it out can end in half a millisecond, which a browser's timer drops: it came just before the
++// closing, the closing was behind by the time the next timer was set, and the closed screen was a minute late.
++test('the closing and the return time are never missed by a hair', async () => {
++  for (const kind of ['release', 'data']) {
++    for (const answerTakes of [0, 1, 2, 3]) {
++      for (const viewTakes of [0, 1, 3]) {
++        const words = `${kind}, the answer takes ${answerTakes} ms, the screen ${viewTakes} ms`;
++        const it = page({ startsAt: CLOSES - 12_000, answerTakes, viewTakes, asBrowser: true });
++        await it.record(flagOf({ kind }));
++        await it.until(CLOSES + 5 * MIN);
++        const shut = it.seen.views.find(({ show }) => show === 'closed');
++        assert.ok(shut && shut.at - CLOSES >= -2 && shut.at - CLOSES <= 10, `closed at its time: ${words} (${shut && shut.at - CLOSES} ms)`);
++        await it.until(REOPENS + ASK_WITHIN_MS.opening / 2 + 100);
++        if (kind === 'release') assert.equal(it.show(), 'nothing', `open again as soon as it has asked: ${words}`);
++        else assert.deepEqual([it.show(), it.seen.last.state.overdue], ['closed', true], `it says at once that it is late: ${words}`);
++      }
++    }
++  }
++  // Whatever makes a timer come too soon, it looks again at once, not a minute later.
++  for (const viewTakes of [0, 1, 3]) {
++    const it = page({ startsAt: CLOSES - 12_000, viewTakes, early: 1 });
++    await it.record(flagOf());
++    await it.until(CLOSES + 5 * MIN);
++    const shut = it.seen.views.find(({ show }) => show === 'closed');
++    assert.ok(shut && shut.at - CLOSES <= 60, `a timer 1 ms early, the screen ${viewTakes} ms (${shut && shut.at - CLOSES} ms)`);
++    await it.until(REOPENS + ASK_WITHIN_MS.opening / 2 + 200);
++    assert.equal(it.show(), 'nothing', `and open again as soon as it has asked: the screen ${viewTakes} ms`);
++  }
++});
++
+ test('a page opened while closed shows the closed screen at once; somebody let in sees a line instead', async () => {
+   const it = page({ startsAt: CLOSES + HOUR });
+   await it.record(flagOf());
+-- 
+2.43.0
+
