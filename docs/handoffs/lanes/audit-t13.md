@@ -1,5 +1,20 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 31 December, 14:40 UTC: 26, what opens by itself on Classwork: TAKE
+
+`26-OPENS-ONLY-WHERE-TODAYS-DOES.patch`, sha256 `bf560f9d01cc`, at `d3b2f21000`. On 25, `0b36847ce1fd`, to `773d6556d93e`; with the CI step `6640cd1bc5eb`. Trees rebuilt here. **No change is owed.** 01 to 25 have not moved and stay READY to land switched off. **The switch waits for 26 too.**
+
+**What it mends.** On the second Classwork question of a skill, a written example opened by itself, its first step only, where today's stays closed: 12 questions of the three lessons. I had not seen it. With 26 a written example opens by itself only where today's does. One word turns that round, for the owner to decide.
+
+- **By my own count,** over 10 assignments: 12 such questions with 25, none with 26. Asked for by the student, the example is whole.
+- **On the sealed rig:** all 76 Classwork questions of the three lessons that have a written example, each with it and without. 10 open, as today; 66 stay closed, as today.
+- **A lesson's own card made to move** follows the same rule. Nothing else in the app reads this number but the opening and the fading.
+- **Tests:** 2,982 of 2,982, none skipped, in 251 files. Four breaks, each red, and the walk is red with the word turned round. Lint: no error. The walk is green as CI runs it, for another unit, and without Lesson 1's file.
+- **Switch off:** the built site is the base's, byte for byte, 746 files.
+- **Ledger:** 0 in one step from the trial's base, the launch line's posted end and main. The records-only file still fits where 01 landed first.
+
+**Owed before 26 is READY:** the whole suite with `tests/tools` on `6640cd1bc5eb`, which the lane is running.
+
 ## 31 December, 13:00 UTC: 01 to 25 are READY
 
 **End tree `0b36847ce1fd`; with the CI step `fe21c58b1ed9`. No change is owed.** The sums are in the entries below; 25 is `7a7b07934fee`.
