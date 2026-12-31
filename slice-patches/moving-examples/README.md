@@ -73,6 +73,14 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 
 **Which forms the guard reads (21).** Fractions, mixed numbers and decimals; roots from the square root to the sixth, with a number or a letter in front; powers; products; thousands with a comma; each in LaTeX, typed as in an answer box, or in the words of a sentence. The list itself is `FORMS` in `tests/platform/movingExamplesPlans.test.mjs`. It is the list of track 14's rule for examples and a student's own questions, so the two read alike. A matrix's size, 3 × 4, is read as a size and not as 12. **Not read:** an answer that is a whole sentence, a unit, or the role of one part. The guide tells writers so.
 
+## If 01 lands before the rest: one file of records, for that way only
+
+01 to 24 in one step need nothing more: the ledger is 0 on the posted end, on main and on the trial base. **Where 01 is in the base already** and 02 to 24 come as one commit, it is not: 26 lines of `planForm.js` and `module3-t1-l1.js` have no box, and two records are gone. Found by lane 13d.
+
+- `records/ONLY-WHERE-01-LANDED-FIRST.patch`, sha256 `f7dc0372f4e7f8e92436c02f48ed3027e8d6e0207ac2f98c6d35bb174467c0c4`, **on top of 24,** with or without the workflow file. Records only: two files under `docs/plans/switch-ledger/`, every line in box b.
+- With it, on a base with 01: 0, on both bases, with and without the workflow file. Trees on the posted end: `668a7751cbd9`, `bd9247d9adcb` with the workflow file.
+- **Never with 01 to 24 together:** there it makes the ledger fail (1). It fits no other split, such as 01 to 03 first.
+
 ## The emulator jobs: which ones CI would choose, and that none has run
 
 `node scripts/ci-changed-areas.mjs --base <the posted end>` on the tree of 01 to 24, as one commit on it:

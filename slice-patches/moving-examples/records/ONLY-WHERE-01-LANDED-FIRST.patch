@@ -1,0 +1,59 @@
+From 3e7ae05c1697bb034459ec49962caa31470a314c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 09:26:55 +0000
+Subject: [PATCH] Ledger records for 02 to 24 where 01 landed first
+
+ONLY for one commit of 02 to 24 on a base that already has 01. Not for 01 to 24
+together: with it, that way fails. Records only, no code.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../algebra1/module3-t1-l1.js.json            |  7 ++++++-
+ .../movingExamples/planForm.js.json           | 21 ++++++++++++++++++-
+ 2 files changed, 26 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+index f104a338f0..150bb4814b 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"252c901eb70e5415","at":"+1,601 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"017c7e9736d40b1c","at":"+86,514","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    {"},
++{"key":"6c8e8530924aaea3","at":"+77,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { from: '3x - 2', doing: '3(4) - 2', gives: '10' }, keeps: 'value', with: { x: 4 }, say: 'Put 4 in for x on the left side.'"},
++{"key":"788727612264a441","at":"+20,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -        { line: { doing: '4 \\\\cdot x - 4 \\\\cdot 9 = -12', gives: '4x - 36 = -12' }, keeps: 'solutions', say: 'Multiply each term inside by "},
++{"key":"8859426b4a0cc6d4","at":"+74","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      es: { problem: '¿Es $x = 4$ una solución de $3x - 2 = x + 8$?' },"},
++{"key":"95a7536426d4c42e","at":"+2,5","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
++{"key":"ceaf332b2ac249da","at":"+27,43","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    {"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+index 58f4b61f12..69208a3062 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -1,3 +1,22 @@
+ [
+-{"key":"8c66173b0351ce55","at":"+1,465 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"0b05f415bd1a931d","at":"+200","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): - *   { source: 'written', format: 'replay', prompt, steps: [{ show, why, board }], answer, handOverAfter, fadeLimit }"},
++{"key":"20d5a1a5f8031b1f","at":"+452","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): + * A lesson's own card is shown or withheld as a card; made to move, its problem is not asked about again."},
++{"key":"2164d45a7d7f3745","at":"+69","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    const value = made(expression).evaluate(scope);"},
++{"key":"326e8477eaba8629","at":"+181","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    says,"},
++{"key":"3535427196714126","at":"+234","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    spanish.push([`${step.es?.say || ''}${result}`, step.es?.why].filter(Boolean).join(' '));"},
++{"key":"3d23ef3dd29b1bfd","at":"+28,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -const SIGNS = Object.freeze({ '\\\\le': '<=', '\\\\leq': '<=', '≤': '<=', '\\\\ge': '>=', '\\\\geq': '>=', '≥': '>=', '\\\\lt': '<', '\\\\gt': '>', '\\\\"},
++{"key":"3d91a6a0fbdc414b","at":"+137","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -  : /(^|\\()\\s*$/.test(whole.slice(0, at)) && !/^\\s*\\^/.test(whole.slice(at + 1)) ? values[name] : `(${values[name]})`));"},
++{"key":"40fdd78e3cc07dba","at":"+67","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const text = multiplied(expression, values, functions);"},
++{"key":"498590903f4e2a72","at":"+10","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): - * lines and shading from their equations. Nothing imports this yet."},
++{"key":"5e478b7f6e1cc760","at":"+19,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { questionAnswerValues } from '../../hints/questionHints.js';"},
++{"key":"5ecb8545562b1c3f","at":"+173,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const says = [...list(plane.points).map(([x, y]) => `(${x}, ${y})`), ...list(plane.lines).map((line) => line.is || line), ...list(plane.s"},
++{"key":"7b0a9c42a857577c","at":"+456,5","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -export const movingExampleFor = (question, plans, { isTaken = () => false } = {}) => {"},
++{"key":"7c9ba951ebbeeeeb","at":"+16","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { writtenWordsFor } from './writtenWords.js';"},
++{"key":"868d0e9eaffdf67b","at":"+240,10","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -  return { source: 'written', format: 'replay', id: plan.id, prompt: plan.problem, steps: staged.map((step, index) => (steps[index].board.p"},
++{"key":"8f1033c47e86c9af","at":"+89,47","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -const stacked = (lines) => (lines.length === 1 ? lines[0] : `\\\\begin{array}{l}${lines.join('\\\\\\\\')}\\\\end{array}`);"},
++{"key":"a3853c1e17ff0909","at":"+48,15","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const products = new Map();"},
++{"key":"a8e403771b8ce8dc","at":"+462","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    if (!isTaken(example.prompt) && !givesAway(question, example)) return example;"},
++{"key":"b7285a6fbc7ff8c5","at":"+209","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const spanish = [];"},
++{"key":"c657e2ba149a3738","at":"+254,194","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -export const givesAway = (question, example) => {"},
++{"key":"fc920989eaa6bf09","at":"+143","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    const after = applied.split(SIGN).map((piece, index) => (index % 2 ? piece : shown(valueOf(oneText(piece.trim()), numbers), /\\d\\.\\d/.te"}
+ ]
+-- 
+2.43.0
+

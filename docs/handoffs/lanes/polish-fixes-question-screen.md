@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 09:28 UTC: a file of records for one way of landing; the six emulator journeys run
+
+- **The lanes lead, 09:25 UTC, in short:** lane 13d finds lines with no box where only 01 is in the base. Check it as one commit of 02 to 24 on such a base; if it fails, cut a file of records named for that one way, and send it to the auditor.
+- **It fails (26 lines), and the file is cut:** `slice-patches/moving-examples/records/ONLY-WHERE-01-LANDED-FIRST.patch`, `f7dc0372f4e7`. With it that way is 0. With it, 01 to 24 together fail: it is for the one way only. NOT READY: the auditor has not seen it.
+- **The lanes lead, 09:22 UTC, in short:** yes, run the six jobs of `student-pass3-emulator-journeys` on the posted end with 01 to 24, one at a time, and say plainly that the emulator certifications of `full-platform-suite` were not run. Both designs are posted as one ask on one line; cut nothing of either before the integrator's word.
+- **Running:** those six, on `920f75a86564`. The first, `pass3-test-cycle-rich-tools`, passes.
+
 ## 31 December, 09:21 UTC: track 13: 01 to 24 READY as one row; a design for a curve; the emulator jobs named
 
 - **The auditor, 09:19 UTC, in short:** 01 to 24 with the workflow file, `8c1a565ce579`: READY, but for the owner's yes for the workflow file. The count is checked.
