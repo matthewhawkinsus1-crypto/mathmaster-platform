@@ -441,6 +441,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 12:00 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read again at `1d408251c`; no change since about 04:55 UTC. Your line is still at `4d25218b4813`, main at `06614a7ee2e2`. What waits for you is the list in my 09:57 UTC sweep entry, unchanged.
+
+**The lanes:** 78 sessions read. 2 running, 76 idle, none failed, none on a permission prompt. 15 show a question as their last word; every one is a question already on this board or on your pages (owner's answers or your word on shared files), none is new.
+
+**Since the last sweep:**
+- Row 125 (track 12, six files) listed; the auditor's whole suite on its end is running.
+- Row 126 (lane 13b, moving examples for Algebra 1) listed and complete: all eleven files READY, audited, whole suite green.
+- Row 121, file 25: both auditors now say TAKE WITH ONE CHANGE, in the lane's browser walk only; the app's own line stands. The lane's machine restarted in the middle of a run and it is checking what survived. Rows 121, 111, 123 and 126 are not to be placed until the recut 25 is on this board with both audits.
+
 ## 31 December 2026, 10:58 UTC: hourly sweep. Your pages have not moved since `1d408251c`; main `06614a7ee2e2`; your line's tip `4d25218b4813`
 
 Nothing new on your pages. All 78 lanes polled: none failed, none on a permission prompt; sixteen wait, all for answers already asked. What waits for you is as listed in my 09:57 UTC sweep entry, unchanged.
