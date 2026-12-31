@@ -91,6 +91,13 @@ On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangen
 
 On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the full run's numbers are on the other README.
 
+**With 68 too** (one function from two), after those: the two in [`with-one-function-from-two/`](with-one-function-from-two/), not 68 or 69.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | 68, on this tree; its code is the same, with switch-ledger files joined | `555357eaf3c0cd8ecee893a6035829bcdc87aef2` | `17f7b30e46c0b0f7bc67cb51fdd1c89efb6c76ef` | `a51670a26ac87f225f2b4561b2cb77907b15ba759a55d23bd20dbe87dc39c57a` |
+| 2 | The switch ledger | `76eb4d98453684314b9f8335f818b24a975594ca` | `51f70d9108f93730a0580498ae3dc3952a3c90b2` | `e48ee5a70ee1110ba7ab4f8bcdb238b12eed5f329b0e0df8352f609a5763b3cd` |
+
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 
 **With 49 too** (tangent and cotangent graphs), after those: `git am` 1 of [`with-tangent-graphs/`](with-tangent-graphs/) in place of 49, then 50 as it is, then 2 in place of 51, 3 in place of 52 and 4 in place of 53.

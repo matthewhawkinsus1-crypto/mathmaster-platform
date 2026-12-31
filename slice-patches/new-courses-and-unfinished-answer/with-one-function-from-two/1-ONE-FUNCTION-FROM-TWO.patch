@@ -1,0 +1,1258 @@
+From 555357eaf3c0cd8ecee893a6035829bcdc87aef2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 22:41:34 +0000
+Subject: [PATCH] Exact answers: roots of sums, cos(x^2) and e^(x^2), and one
+ function written as two (P.2C)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     |   4 +
+ .../teacher-import/One_Function_from_Two.json | 182 ++++++++++++++++++
+ .../new-courses/teacher-import/README.md      |   1 +
+ .../shared/exactMath/compositeAnswer.mjs.json |   3 +
+ .../shared/exactMath/exactAlgebra.mjs.json    |   6 +-
+ .../shared/exactMath/exactAnswer.mjs.json     |   9 +-
+ .../shared/exactMath/exactValue.mjs.json      |  16 +-
+ .../shared/exactMath/nearValue.mjs.json       |   3 +
+ .../contract/newCourseIntents.js.json         |   3 +-
+ .../interaction/answerShapeGuard.js.json      |   2 +-
+ .../interaction/exactAnswerKeys.js.json       |   2 +-
+ .../shared/exactMath/compositeAnswer.mjs      |  74 +++++++
+ functions/shared/exactMath/exactAlgebra.mjs   |  54 +++++-
+ functions/shared/exactMath/exactAnswer.mjs    |  15 +-
+ functions/shared/exactMath/exactValue.mjs     |  96 +++++++--
+ functions/shared/exactMath/nearValue.mjs      |  74 +++++++
+ scripts/lib/ciAreas.mjs                       |   1 +
+ src/platform/contract/newCourseIntents.js     |   3 +-
+ src/platform/interaction/answerShapeGuard.js  |   4 +-
+ src/platform/interaction/exactAnswerKeys.js   |   1 +
+ tests/browser/compositeAnswer.mjs             |  96 +++++++++
+ tests/browser/planeFiguresMain.jsx            |   3 +-
+ tests/platform/compositeAnswer.test.mjs       | 134 +++++++++++++
+ tests/platform/exactAnswer.test.mjs           |  15 +-
+ tests/platform/exactAnswerJudge.test.mjs      |  34 ++++
+ 25 files changed, 799 insertions(+), 36 deletions(-)
+ create mode 100644 docs/plans/new-courses/teacher-import/One_Function_from_Two.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
+ create mode 100644 functions/shared/exactMath/compositeAnswer.mjs
+ create mode 100644 functions/shared/exactMath/nearValue.mjs
+ create mode 100644 tests/browser/compositeAnswer.mjs
+ create mode 100644 tests/platform/compositeAnswer.test.mjs
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index 1d053bff408574f7019522efef74a40a67ec22e2..b73cc2c1d1c5ee048dfd50ccca3e2dde9918b5c1 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -12,6 +12,7 @@ name: New Courses Browser Checks
+ #                       in a window that has room for it
+ #   exactAnswers        sin x, ln 40 and the rest typed on a laptop and made on
+ #                       the phone's pad, in a lesson, My Math Path, Corrections
++#   compositeAnswer     one function written as two or three, typed and tapped
+ #   newCourseWorksheet  the printed PDF, all three copies: no word cut off
+ #   diagramLooks        every geometry diagram in every theme and on paper
+ #   the budget          a build with the courses on still fits the first load's
+@@ -51,6 +52,9 @@ jobs:
+       - name: Exact answers
+         if: ${{ !cancelled() }}
+         run: node tests/browser/exactAnswers.mjs
++      - name: One function from two
++        if: ${{ !cancelled() }}
++        run: node tests/browser/compositeAnswer.mjs
+       - name: Unit Circle
+         if: ${{ !cancelled() }}
+         run: node tests/browser/unitCircle.mjs
+diff --git a/docs/plans/new-courses/teacher-import/One_Function_from_Two.json b/docs/plans/new-courses/teacher-import/One_Function_from_Two.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0784c07b9361c942e04c64064ae55fe6b39675c8
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/One_Function_from_Two.json
+@@ -0,0 +1,182 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Precalculus — One function from two",
++    "courseId": "precalculus",
++    "folder": "Precalculus/One function from two",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "co-01",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.2C",
++          "prompt": "Let $h(x)=\\sqrt{x^2+1}$. Write rules for $f$ and $g$ so that $h(x)=f(g(x))$.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Functions",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "f(x) = sqrt(x), g(x) = x^2 + 1",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "composite"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "co-02",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.2C",
++          "prompt": "Let $h(x)=(2x-5)^3$. Write rules for $f$ and $g$ so that $h(x)=f(g(x))$.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Functions",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "f(x) = x^3, g(x) = 2x - 5",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "composite"
++              }
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "co-03",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.2C",
++          "prompt": "Let $h(x)=\\frac{4}{x+3}$. Write rules for $f$ and $g$ so that $h(x)=f(g(x))$.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Functions",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "f(x) = 4/x, g(x) = x + 3",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "composite"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "co-04",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.2C",
++          "prompt": "Let $h(x)=\\sin(x^2)$. Write rules for $f$ and $g$ so that $h(x)=f(g(x))$.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Functions",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "f(x) = sin(x), g(x) = x^2",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "composite"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "co-05",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.2C",
++          "prompt": "Let $k(x)=\\ln(3x+1)$. Write rules for $f$ and $g$ so that $k(x)=f(g(x))$.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Functions",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "f(x) = ln(x), g(x) = 3x + 1",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "composite"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "co-06",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.2C",
++          "prompt": "Let $k(x)=\\sqrt{(x-2)^2+9}$. Write rules for $f$, $g$ and $h$ so that $k(x)=f(g(h(x)))$.",
++          "dok": 3,
++          "difficultyBand": 3,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Functions",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "f(x) = sqrt(x), g(x) = x^2 + 9, h(x) = x - 2",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "composite"
++              }
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+index cce3892f7883f29dee7120b3595f423765327e8a..c26d51fda4d6fbb19609bd243fcb80a5f0eecf0c 100644
+--- a/docs/plans/new-courses/teacher-import/README.md
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -3,6 +3,7 @@
+ - `Shapes_on_the_Plane.json`: ten Geometry questions, four for Classwork and six for Practice: place an image, name the moves, write the rule. Marked by `tests/platform/planeFiguresAssign.test.mjs`.
+ - `Proof_Builder.json`: six Geometry proofs, three for Classwork and three for Practice: put the lines in order, say which lines a step uses, write the proof. Marked by `tests/platform/proofBuilderAssign.test.mjs`.
+ - `Exact_Answers.json`: ten Precalculus questions, typed in an ordinary answer box: exact trig values, simplified trig, logs written as one log or expanded, every solution of a trig equation, a sum written with ∑. Marked by `tests/platform/exactAnswerSurfaces.test.mjs`.
++- `One_Function_from_Two.json`: six Precalculus questions, two for Classwork and four for Practice: write two or three functions that make a given one, as f(g(x)). Any that do are right. Marked by `tests/platform/compositeAnswer.test.mjs`.
+ - `Unit_Circle.json`: ten Precalculus questions, four for Classwork and six for Practice: turn to an angle in degrees or radians, show the turn of a wheel or a clock hand, mark every angle with a trig value or a reference angle. Marked by `tests/platform/unitCircleAssign.test.mjs`.
+ - `Step_and_Piecewise_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: graph a step or piecewise function from its rule, from words, or from a parking price or a water tank. Marked by `tests/platform/pieceGraph.test.mjs`.
+ - `Reading_a_Piecewise_Graph.json`: eight Precalculus questions, two for Classwork and six for Practice: read the domain, range, where the graph goes up, down or stays level, zeros, greatest and least values, relative maximums and minimums, and symmetry. Marked by `tests/platform/pieceReading.test.mjs`.
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f35ed2f7bd2ee4a5776005e9b1a1f2444206d29a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f9ceabf986b7a792","at":"+1,74 (added)","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+index 9738965f87e393ecf1d44ccd96acf7c714d73a2f..781a08b8f2f0bdad4b2ba4ef85fe909b5acc82c9 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"6e195e021d804c2d","at":"+1,207 (added)","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
++{"key":"4876a893a1f68cf4","at":"+75","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"48e1236a3a289b42","at":"+199,3","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"831e1e99020ba608","at":"+166,8","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"eb6947e4262a2cf1","at":"+85,28","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"f3aba90a636d87b8","at":"+120,10","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index d6bdb625d9f6337043baa333a1d4c60c5cfbd8ed..6f91c836cc4d77b4f57c2bb0551a439313e24967 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"b9be6c9ddcb72683","at":"+1,200 (added)","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
++{"key":"24913894faa7679d","at":"+205","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"25ee967306fb946e","at":"+162,6","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"563f8d7e094ad3d7","at":"+192","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"6176b72f86e1af94","at":"+35","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"a2b73170e4b06bc2","at":"+33","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"bfd7d4b8a877e5c9","at":"+135","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"cd32fe8b54a573a7","at":"+141","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"ebc5b134aa30b5b1","at":"+14,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+index eae57ac3b2966daedc97683deaf1b749c5e3c6a0..0bb16c687ea0e4b309b268f154c45723837c1f83 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+@@ -1,3 +1,17 @@
+ [
+-{"key":"78d317fa618f6f55","at":"+1,416 (added)","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
++{"key":"0d16c5c16226ba72","at":"+265,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"12b503465588ecbc","at":"+229,33","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"2f0eb92be87477fe","at":"+349","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"37ef9aa516989816","at":"+286,6","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"4a3eb7095e39351d","at":"+296","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"57843252a6c2464c","at":"+6,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"892df59089b6a387","at":"+61,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"8d9c6d0d893cc2a5","at":"+328","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"afe3cd660bf05c29","at":"+14","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"c5c8840661ddd958","at":"+441,3","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"d674b378b49b8951","at":"+273","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"de0b532256adb6f4","at":"+150,7","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"e841f06ede53c54b","at":"+65,14","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"eaea9d3444f8a475","at":"+16","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"eea3eb632772a81c","at":"+283","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..aef6f1e5862410550a1f84bee1d6e5e57358b949
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bcccbd02047e804f","at":"+1,74 (added)","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index 0bb2ca80e24376bf8c9ad06201a60b7187e947f1..bf0972ff54d8d9518d3338d80563143d169a9f94 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"27706727054266f7","at":"+1,54 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"350272fffd6f7cc3","at":"+35","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
++{"key":"ae103b93894aa1c1","at":"+33","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+index 2e4581dcd682754b668511596e6dee0cbd34e4af..94858f6b3f2e33a0920527457cc41ee2266290ba 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"2b60094b073867ad","at":"+49,2","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
++{"key":"16348295e2b22e8a","at":"+49,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+ {"key":"9c08afc71f280cd5","at":"+4","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+index 182e4c4fbe123284d5d518eaebc888063a351989..c8b30c01141dce0a4828b79e53d1f5bc99aacc9c 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"36977730b9f2ba89","at":"+1,113 (added)","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
++{"key":"a4c96e8a60125bc1","at":"+98","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
+ ]
+diff --git a/functions/shared/exactMath/compositeAnswer.mjs b/functions/shared/exactMath/compositeAnswer.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2618d4d7afeb91c969d4e6c7e438dbb3945f68db
+--- /dev/null
++++ b/functions/shared/exactMath/compositeAnswer.mjs
+@@ -0,0 +1,74 @@
++/*
++ * TWO OR MORE FUNCTIONS THAT MAKE A GIVEN ONE (P.2C), such as
++ *
++ *   f(x) = √x, g(x) = x² + 1      for h(x) = √(x² + 1) = f(g(x))
++ *
++ * There are many right answers, so the key is one of them, outermost function
++ * first, and what is compared is what the functions come to when they are put
++ * together (exactValue.mjs sameTree). x alone is not one of the functions: with
++ * it, f(x) = h(x) and g(x) = x would always do.
++ *
++ * sameTree calls two answers equal where both have a value. f(x) = x⁴ and
++ * g(x) = √(x − 1) come to (x − 1)² only from 1 on, so where each side has a
++ * value is looked at as well: never how large it is, only whether it is there.
++ */
++import { notRead } from './exactAlgebra.mjs';
++import { nearValue } from './nearValue.mjs';
++import { nodesOf, readExpression } from './readExact.mjs';
++import { sameTree } from './exactValue.mjs';
++
++const MOST = 4;
++const MOST_LETTERS = 1500;
++const ALL_NAMED = 'needs each function named, such as f(x) = 2x, g(x) = x + 5';
++const PIECE = /^\s*([A-Za-z])\s*(?:\\left)?\s*\(\s*([A-Za-z]|θ|\\theta)\s*(?:\\right)?\s*\)\s*=([^=]*)$/;
++const BETWEEN = /[,;]|\\(?:text|mathrm)\s*\{\s*and\s*\}|(?<![A-Za-z\\])and(?![A-Za-z])/;
++
++/** [{ name, letter, body }], as written. */
++export const readFunctions = (text) => {
++  const pieces = String(text ?? '').split(BETWEEN).map((piece) => piece.replace(/^(?:\\[ ,;:!]|\s)+|(?:\\[ ,;:!]|\s)+$/g, ''));
++  if (pieces.length > MOST) notRead('names too many functions');
++  const read = pieces.map((piece) => {
++    const [, name, letter, body] = PIECE.exec(piece) || notRead(piece ? ALL_NAMED : 'is not finished');
++    if (!body.trim()) notRead('is not finished');
++    const tree = readExpression(body);
++    const own = letter.replace(/^\\theta$|^θ$/, 'theta');
++    if (nodesOf(tree).some((node) => node.t === 'sum')) notRead('has a ∑ this box does not read');
++    if (nodesOf(tree).some((node) => node.t === 'letter' && node.name !== own)) notRead(`has a letter in ${name}(${letter}) that is not ${letter}`);
++    return { name, letter: own, body: tree };
++  });
++  if (read.length < 2) notRead('needs at least two functions, such as f(x) = 2x, g(x) = x + 5');
++  if (new Set(read.map(({ name }) => name)).size !== read.length) notRead('names a function twice');
++  // Put together, each letter stands for everything inside it.
++  if (read.reduce((all, { body }) => all * Math.max(1, nodesOf(body).filter((node) => node.t === 'letter').length), 1) > MOST_LETTERS) notRead('is too long');
++  return read;
++};
++
++const isAlone = ({ letter, body }, options) => { try { return sameTree(body, { t: 'letter', name: letter }, options) === true; } catch { return false; } };
++/** Is one of them x alone? */
++export const hasAlone = (functions, options) => functions.some((one) => isAlone(one, options));
++
++const put = (tree, letter, inside) => {
++  if (!tree || typeof tree !== 'object' || !tree.t) return tree;
++  if (tree.t === 'letter') return tree.name === letter ? inside : tree;
++  return Object.fromEntries(Object.entries(tree).map(([field, node]) => [field, put(node, letter, inside)]));
++};
++const X = /* @__PURE__ */ Object.freeze({ t: 'letter', name: 'x' });
++const together = (functions) => functions.reduceRight((inside, { letter, body }) => put(body, letter, inside), X);
++
++// Near zero, where a sum under a root changes sign, and far from it; whole numbers too, where a bottom is most often zero.
++const PLACES = /* @__PURE__ */ Object.freeze([
++  ...Array.from({ length: 241 }, (_, index) => (index - 120) / 8), ...Array.from({ length: 60 }, (_, index) => (index - 30) * 7 + 0.37),
++]);
++/** Does one side have a value at some x where the other has none? */
++const oneSided = (trees, angles) => PLACES.some((x) => {
++  const [a, b] = trees.map((tree) => nearValue(tree, { x }, angles));
++  return a !== null && b !== null && Number.isNaN(a) !== Number.isNaN(b);
++});
++
++/** Do both lists come to the same function: true, false, or null when it cannot be settled. */
++export const sameComposite = (typed, key, options) => {
++  if (typed.length !== key.length || key.some(({ name }) => !typed.some((one) => one.name === name))) notRead(`needs the functions ${key.map(({ name }) => name).join(' and ')}`);
++  const trees = [together(key.map(({ name }) => typed.find((one) => one.name === name))), together(key)];
++  const same = sameTree(...trees, options);
++  return same === false ? false : oneSided(trees, options.angles) ? false : same;
++};
+diff --git a/functions/shared/exactMath/exactAlgebra.mjs b/functions/shared/exactMath/exactAlgebra.mjs
+index 75715ef69dd01007702298094dbf12e782f2fbf1..d705ea4638b8daba35e1ddd5e6ae0f1a4fe2fd02 100644
+--- a/functions/shared/exactMath/exactAlgebra.mjs
++++ b/functions/shared/exactMath/exactAlgebra.mjs
+@@ -72,7 +72,7 @@ export const primesOf = (value) => {
+ 
+ /* ---------------------------------- sums --------------------------------- */
+ 
+-const keyOf = (mono) => Object.keys(mono).sort().map((atom) => `${atom}^${rText(mono[atom])}`).join('*');
++export const keyOf = (mono) => Object.keys(mono).sort().map((atom) => `${atom}^${rText(mono[atom])}`).join('*');
+ const put = (sum, coef, mono) => {
+   if (coef.n === 0n) return;
+   const key = keyOf(mono);
+@@ -82,6 +82,34 @@ const put = (sum, coef, mono) => {
+   if (sum.size > MAX_TERMS) notRead('is too long');
+ };
+ 
++/*
++ * A sum under a root, such as √(x² + 1), is an atom `q:` whose name says the sum
++ * (exactValue.mjs rootOfSum): what it stands for is positive, and a whole power of it
++ * is written out, so that √(x² + 1)·√(x² + 1) is x² + 1.
++ */
++export const rootName = (terms) => `q:${terms.map(({ coef, mono }) => `${rText(coef)}|${keyOf(mono)}`).sort().join('+')}`;
++const rational = (text) => { const [n, d = '1'] = text.split('/'); return rat(BigInt(n), BigInt(d)); };
++const termsOf = (atom) => atom.slice(2).split('+').map((term) => {
++  const [coef, letters] = term.split('|');
++  return { coef: rational(coef), mono: Object.fromEntries((letters ? letters.split('*') : []).map((part) => { const at = part.lastIndexOf('^'); return [part.slice(0, at), rational(part.slice(at + 1))]; })) };
++});
++
++const MAX_WRITTEN = 12;
++const known = new Map();
++/** A `q:` sum to a whole power, written out. Kept, because every term it multiplies asks for it again. */
++const written = (atom, whole) => {
++  if (whole > MAX_WRITTEN) notRead('has a power that is too large');
++  const name = `${whole} ${atom}`;
++  if (!known.has(name)) {
++    const base = termsOf(atom);
++    let all = new Map([['', { coef: ONE, mono: {} }]]);
++    for (let i = 0; i < whole; i += 1) { const next = new Map(); for (const a of all.values()) for (const b of base) { const mono = { ...a.mono }; for (const [letter, by] of Object.entries(b.mono)) mono[letter] = mono[letter] ? rAdd(mono[letter], by) : by; settle(next, rMul(a.coef, b.coef), mono); } all = next; }
++    if (known.size > 100) known.clear();
++    known.set(name, [...all.values()]);
++  }
++  return known.get(name);
++};
++
+ /** Add coef·mono to `sum`, after whole primes leave the roots and cos² leaves altogether. */
+ const settle = (sum, coef, mono) => {
+   let c = coef;
+@@ -89,6 +117,16 @@ const settle = (sum, coef, mono) => {
+   let square = null;
+   for (const [atom, power] of Object.entries(mono)) {
+     if (power.n === 0n) continue;
++    if (atom.startsWith('q:') && power.n >= power.d) {
++      const whole = Number(rFloor(power));
++      const less = { ...mono, [atom]: rSub(power, rat(whole)) };
++      for (const term of written(atom, whole)) {
++        const more = { ...less };
++        for (const [letter, by] of Object.entries(term.mono)) more[letter] = more[letter] ? rAdd(more[letter], by) : by;
++        settle(sum, rMul(coef, term.coef), more);
++      }
++      return;
++    }
+     if (atom.startsWith('r:')) {
+       const whole = rFloor(power);
+       if (whole !== 0n) c = rMul(c, rPow(rat(BigInt(atom.slice(2))), Number(whole)));
+@@ -125,6 +163,14 @@ const plus = (a, b, sign = 1) => {
+   for (const { coef, mono } of b.values()) put(out, sign === 1 ? coef : rNeg(coef), mono);
+   return out;
+ };
++/** The whole powers of `q:` atoms that would leave none below zero, as a sum of one term, or null: 1/√(x² + 1) hides what (x² + 1)/√(x² + 1) is. */
++const clearing = (sum) => {
++  const up = {};
++  for (const { mono } of sum.values()) for (const [atom, power] of Object.entries(mono)) if (atom.startsWith('q:') && power.n < 0n) { const by = rNeg(rat(rFloor(power))); if (!up[atom] || rSub(by, up[atom]).n > 0n) up[atom] = by; }
++  // Not settled: a whole power of it is meant to stay until it meets the powers below zero.
++  return Object.keys(up).length ? new Map([['', { coef: ONE, mono: up }]]) : null;
++};
++const cleared = (sum) => { const by = clearing(sum); return by ? times(sum, by) : sum; };
+ const one = () => new Map([['', { coef: ONE, mono: {} }]]);
+ const single = (sum) => (sum.size === 1 ? [...sum.values()][0] : null);
+ 
+@@ -150,9 +196,9 @@ export const add = (a, b) => (a.den.size === 1 && b.den.size === 1 && a.den.has(
+ export const negative = (a) => ({ num: plus(new Map(), a.num, -1), den: a.den });
+ export const subtract = (a, b) => add(a, negative(b));
+ export const multiply = (a, b) => make(times(a.num, b.num), times(a.den, b.den));
+-export const divide = (a, b) => { if (!b.num.size) notRead('divides by zero'); return make(times(a.num, b.den), times(a.den, b.num)); };
+-export const isZero = (a) => a.num.size === 0;
+-export const equal = (a, b) => plus(times(a.num, b.den), times(b.num, a.den), -1).size === 0;
++export const divide = (a, b) => { if (!cleared(b.num).size) notRead('divides by zero'); return make(times(a.num, b.den), times(a.den, b.num)); };
++export const isZero = (a) => cleared(a.num).size === 0;
++export const equal = (a, b) => cleared(plus(times(a.num, b.den), times(b.num, a.den), -1)).size === 0;
+ export const wholePower = (a, k) => {
+   if (Math.abs(k) > MAX_POWER) notRead('has a power that is too large');
+   if (k < 0) return divide(constant(ONE), wholePower(a, -k));
+diff --git a/functions/shared/exactMath/exactAnswer.mjs b/functions/shared/exactMath/exactAnswer.mjs
+index 79bbf2c686bcdafccccc8ee3dd5e8101b7172441..537cd6b842f388de7afb1f76ee4e70abaf07d907 100644
+--- a/functions/shared/exactMath/exactAnswer.mjs
++++ b/functions/shared/exactMath/exactAnswer.mjs
+@@ -11,6 +11,8 @@
+  *           'expandedLogs'  no log of a product, quotient, power or root
+  *           'sum'           written with a ∑
+  *           'solutions'     a list, such as x = π/6 + 2πn, x = 5π/6 + 2πn
++ *           'composite'     functions that make a given one, such as f(x) = √x,
++ *                           g(x) = x + 1 for f(g(x)) (compositeAnswer.mjs)
+  *   functions  optional: the only function names it may use, such as ['sin']
+  *   inside     optional: the only thing a function may act on, such as 'x', so
+  *              that sin(2x) typed back is not 2 sin(x) cos(x)
+@@ -28,8 +30,9 @@
+ import { asSum, rAdd, rDiv, rEq, rMod, rMul, rNeg, rText, rat, ZERO, NotRead, notRead } from './exactAlgebra.mjs';
+ import { nodesOf, readExpression } from './readExact.mjs';
+ import { sameTree, settingFor, valueOf } from './exactValue.mjs';
++import { hasAlone, readFunctions, sameComposite } from './compositeAnswer.mjs';
+ 
+-export const EXACT_ASKS = /* @__PURE__ */ Object.freeze(['anyForm', 'value', 'simplified', 'oneLog', 'expandedLogs', 'sum', 'solutions']);
++export const EXACT_ASKS = /* @__PURE__ */ Object.freeze(['anyForm', 'value', 'simplified', 'oneLog', 'expandedLogs', 'sum', 'solutions', 'composite']);
+ const FUNCTIONS = /* @__PURE__ */ Object.freeze(['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'ln', 'log']);
+ const functionsIn = (tree) => nodesOf(tree).filter((node) => node.t === 'function');
+ 
+@@ -129,11 +132,13 @@ export const exactAnswerProblems = (spec, keys = []) => {
+     try { readExpression(spec.inside); } catch (error) { if (!(error instanceof NotRead)) throw error; problems.push(`has "inside" written in a way it does not read: it ${error.message}`); }
+   }
+   if (spec.positive !== undefined && typeof spec.positive !== 'boolean') problems.push('has "positive" that is not true or false');
++  if (spec.ask === 'composite' && (spec.functions !== undefined || spec.inside !== undefined)) problems.push('has "functions" or "inside", which "composite" does not use');
+   if (problems.length) return problems;
+   if (!keys.length) return ['has no answer to check against'];
+   keys.forEach((key) => {
+     try {
+       if (spec.ask === 'solutions') { const read = readSolutions(key, spec); sameSolutions(read, read); return; }
++      if (spec.ask === 'composite') { const read = readFunctions(key); if (hasAlone(read, spec) || sameComposite(read, read, spec) !== true) problems.push(`has the key "${key}", where one of the functions is x alone`); return; }
+       const tree = readExpression(key);
+       sameTree(tree, tree, spec);
+       if (!inForm(tree, tree, spec)) problems.push(`has the key "${key}", which is not in the form it asks for`);
+@@ -154,6 +159,12 @@ export const judgeExactAnswer = (typed, keys, spec) => {
+       const read = readSolutions(typed, spec);
+       return { status: against.some((key) => sameSolutions(read, readSolutions(key, spec))) ? 'right' : 'wrong' };
+     }
++    if (spec.ask === 'composite') {
++      const read = readFunctions(typed);
++      const same = against.map((key) => sameComposite(read, readFunctions(key), spec));
++      if (same.includes(true)) return { status: hasAlone(read, spec) ? 'form' : 'right' };
++      return same.includes(null) ? { status: 'unread', why: 'has something MathMaster cannot settle exactly' } : { status: 'wrong' };
++    }
+     const tree = readExpression(typed);
+     let status = 'wrong';
+     for (const key of against.map(readExpression)) {
+@@ -178,6 +189,7 @@ const ASKS = /* @__PURE__ */ Object.freeze({
+ /** What an entry still has to be to be in the form asked for, when the entry alone shows it: a sentence for the student, or ''. */
+ export const exactFormRequest = (typed, spec) => {
+   if (spec?.ask === 'solutions') return '';
++  if (spec?.ask === 'composite') return hasAlone(readFunctions(typed), spec) ? 'None of the functions may be x alone.' : '';
+   const tree = readExpression(typed);
+   // Whether it is simplified depends on the key, so nothing is said here.
+   if (inForm(tree, null, { ...spec, ask: spec?.ask === 'simplified' ? 'anyForm' : spec?.ask })) return '';
+@@ -190,6 +202,7 @@ export const exactFormRequest = (typed, spec) => {
+ export const unreadExactAnswer = (typed, spec) => {
+   try {
+     if (spec?.ask === 'solutions') readSolutions(typed, spec);
++    else if (spec?.ask === 'composite') { const read = readFunctions(typed); sameComposite(read, read, spec); }
+     else { const tree = readExpression(typed); sameTree(tree, tree, spec); }
+     return '';
+   } catch (error) {
+diff --git a/functions/shared/exactMath/exactValue.mjs b/functions/shared/exactMath/exactValue.mjs
+index 9affec8fef8b825156e55c1c9f547831bd2b0bff..c838a7daa22589854c60c371b3cfb3763d6bdd11 100644
+--- a/functions/shared/exactMath/exactValue.mjs
++++ b/functions/shared/exactMath/exactValue.mjs
+@@ -3,14 +3,17 @@
+  *
+  *   angles  every trig argument becomes a special angle plus whole multiples of
+  *           one base angle for each letter, and the sum formulas do the rest
++ *           and for each product of letters: sin(x²) and sin(πx) are read like sin(y)
++ *   roots   the root of a sum of letters, such as √(x² + 1), is one new number
+  *   logs    ln of a product is split into primes, letters and sums that share no
+  *           factor, so the logs that are left are independent of each other
+  *
+  * Both sides of a comparison are read in one setting, because sin(2x) and
+  * sin(x/2) need the base angle x/2 and ln(x²−1) and ln(x+1) need x−1 and x+1.
+  */
++import { farApart } from './nearValue.mjs';
+ import {
+-  ONE, ZERO, add, asLinear, asRational, asSum, atomValue, constant, divide, equal, hasAtom, isZero, multiply, negative, noValue, notRead, NoValue, primesOf, rAdd, rDiv, rEq, rMod, rMul, rNeg, rSub, rText, rat, rootOf, subtract, wholeOf, wholePower,
++  ONE, ZERO, add, asLinear, asRational, asSum, atomValue, constant, divide, equal, hasAtom, isZero, keyOf, multiply, negative, noValue, notRead, NoValue, primesOf, rAdd, rDiv, rEq, rMod, rMul, rNeg, rSub, rText, rat, rootName, rootOf, subtract, wholeOf, wholePower,
+ } from './exactAlgebra.mjs';
+ import { nodesOf } from './readExact.mjs';
+ 
+@@ -55,16 +58,24 @@ const special = (turn, setting) => {
+ const turned = ([c1, s1], [c2, s2]) => [subtract(multiply(c1, c2), multiply(s1, s2)), add(multiply(s1, c2), multiply(c1, s2))];
+ 
+ const angleParts = (node, setting) => {
+-  const line = asLinear(valueOf(node, setting));
+-  if (!line) notRead('has an angle this box does not read');
++  const terms = asSum(valueOf(node, setting));
++  if (!terms) notRead('has an angle this box does not read');
+   const parts = { turn: ZERO, letters: [] };
+   const degrees = setting.angles === 'degrees';
+-  if (degrees) parts.turn = rDiv(line.constant, rat(180));
+-  else if (line.constant.n !== 0n) notRead('has an angle in degrees, or one with no π. This question is in radians');
+-  for (const [atom, times] of Object.entries(line.of)) {
+-    if (atom === 'pi' && !degrees) parts.turn = times;
+-    else if (atom.startsWith('v:')) parts.letters.push([atom.slice(2), times]);
+-    else notRead(atom === 'pi' ? 'has an angle in radians. This question is in degrees' : 'has an angle this box does not read');
++  for (const { coef, mono } of terms) {
++    const name = keyOf(mono);
++    const atoms = Object.keys(mono);
++    if (!atoms.length) {
++      if (!degrees) notRead('has an angle in degrees, or one with no π. This question is in radians');
++      parts.turn = rDiv(coef, rat(180));
++    } else if (degrees && mono.pi) notRead('has an angle in radians. This question is in degrees');
++    else if (name === 'pi^1') parts.turn = coef;
++    else if (atoms.length === 1 && name === `${atoms[0]}^1` && atoms[0].startsWith('v:')) parts.letters.push([atoms[0].slice(2), coef]);
++    else if (atoms.some((atom) => atom.startsWith('v:'))) {
++      // x², πx and √x are each a letter of their own: no whole numbers of them add up to none.
++      if (atoms.some((atom) => atom !== 'pi' && !atom.startsWith('v:'))) notRead('has an angle this box does not read');
++      parts.letters.push([name, coef]);
++    } else notRead('has an angle this box does not read');
+   }
+   return parts;
+ };
+@@ -136,8 +147,13 @@ const logOfAtom = (atom) => {
+   if (atom === 'pi') return atomValue('l:pi');
+   if (atom.startsWith('v:')) return atomValue(`l:${atom}`);
+   if (atom.startsWith('r:')) return logOfRational(rat(BigInt(atom.slice(2))));
+-  if (atom.startsWith('x:')) { const [, base, letter] = atom.split(':'); return multiply(atomValue(`v:${letter}`), base === 'e' ? number(1) : atomValue(`l:${base}`)); }
+-  return notRead(atom.startsWith('l:') ? 'takes the log of a log. Check what each ln acts on' : 'takes the log of a trig expression, which this box does not read');
++  if (atom.startsWith('x:')) {
++    const [, base, power] = /^x:([^:]+):(.+)$/.exec(atom);
++    // {v:x^2} is x² as it stands in e^(x²).
++    const own = power.startsWith('{') ? power.slice(1, -1).split('*').reduce((all, part) => { const [name, by] = part.split('^'); const [n, d = '1'] = by.split('/'); return multiply(all, atomValue(name, rat(BigInt(n), BigInt(d)))); }, number(1)) : atomValue(`v:${power}`);
++    return multiply(own, base === 'e' ? number(1) : atomValue(`l:${base}`));
++  }
++  return notRead(atom.startsWith('l:') ? 'takes the log of a log. Check what each ln acts on' : /^[sc]:/.test(atom) ? 'takes the log of a trig expression, which this box does not read' : 'takes a log this box does not read');
+ };
+ 
+ const logOfSum = (terms, setting) => {
+@@ -210,17 +226,51 @@ const nestedRoot = (value) => {
+   return surd.coef.n > 0n ? add(big, small) : subtract(big, small);
+ };
+ 
+-const fractionPower = (value, power) => {
++/** A list of coefficients (one letter) whose own factors are all different. */
++const isSquarefree = (row) => shared(row, trimmed(row.map((c, at) => rMul(c, rat(at))).slice(1))).length === 1;
++const MAX_ROOT_POWER = 12;
++/**
++ * The root of a sum of letters, as `q:` and what stands in front of it. Every letter
++ * is positive here (sameTree reads the negative ones by themselves), so a letter that
++ * every term has comes out: √(x³ + x) is √x·√(x² + 1). Two different sums with no
++ * factor twice and none in common are independent, so a "no" is proven; else it is not.
++ */
++const rootOfSum = (terms, power, setting) => {
++  if (!setting.roots || terms.some(({ mono }) => Object.entries(mono).some(([atom, held]) => !atom.startsWith('v:') || wholeOf(held, MAX_ROOT_POWER) === null))) notRead('has a root of a sum, which this box does not read');
++  const even = power.d % 2n === 0n;
++  if (even && terms.every(({ coef }) => coef.n < 0n)) noValue('has an even root of a negative number');
++  const letters = [...new Set(terms.flatMap(({ mono }) => Object.keys(mono)))];
++  const least = Object.fromEntries(letters.map((atom) => [atom, terms.map(({ mono }) => mono[atom] || ZERO).reduce((low, held) => (rSub(held, low).n < 0n ? held : low))]));
++  const inside = terms.map(({ coef, mono }) => ({ coef, mono: Object.fromEntries(letters.map((atom) => [atom, rSub(mono[atom] || ZERO, least[atom])]).filter(([, held]) => held.n !== 0n)) }));
++  // The number in front of the first term comes out too. Its sign stays under an even root.
++  const [first] = [...inside].sort((a, b) => (keyOf(a.mono) < keyOf(b.mono) ? 1 : -1));
++  const lead = even && first.coef.n < 0n ? rNeg(first.coef) : first.coef;
++  const list = inside.map(({ coef, mono }) => ({ coef: rDiv(coef, lead), mono }));
++  const name = rootName(list);
++  if (!setting.roots.has(name)) {
++    const left = [...new Set(list.flatMap(({ mono }) => Object.keys(mono)))];
++    const row = left.length === 1 ? list.reduce((all, { coef, mono }) => { all[mono[left[0]] ? wholeOf(mono[left[0]]) : 0] = coef; return all; }, Array.from({ length: Math.max(...list.map(({ mono }) => (mono[left[0]] ? wholeOf(mono[left[0]]) : 0))) + 1 }, () => ZERO)) : null;
++    // The factors of a sum of several letters are not looked for.
++    if (!row || !isSquarefree(row) || [...setting.roots.values()].some((other) => !other || (other.letter === left[0] && shared(other.row, row).length > 1))) setting.loose = true;
++    setting.roots.set(name, row && { letter: left[0], row });
++  }
++  const outside = Object.entries(least).reduce((product, [atom, held]) => (held.n === 0n ? product : multiply(product, atomValue(atom, rMul(held, power)))), rootOf(lead, power));
++  return multiply(outside, atomValue(name, power));
++};
++
++const fractionPower = (value, power, setting) => {
+   const terms = asSum(value);
+   if (terms?.length === 1) {
+     const [{ coef, mono }] = terms;
++    // √(∛(x − 1)²) is the size of ∛(x − 1), whose sign is not known here.
++    if (power.d % 2n === 0n && Object.entries(mono).some(([atom, held]) => atom.startsWith('q:') && held.d % 2n !== 0n)) notRead('has a root of a root, which this box does not read');
+     if (Object.keys(mono).some((atom) => /^[scl]:/.test(atom))) notRead('has a root of a trig or log expression, which this box does not read');
+     return Object.entries(mono).reduce((product, [atom, held]) => multiply(product, atomValue(atom, rMul(held, power))), rootOf(coef, power));
+   }
+   if (terms?.length === 0) return power.n > 0n ? number(0) : notRead('divides by zero');
+   const whole = rMul(power, rat(2));
+   const nested = whole.d === 1n ? nestedRoot(value) : null;
+-  return nested ? wholePower(nested, wholeOf(whole) ?? notRead('has a power that is too large')) : notRead('has a root of a sum, which this box does not read');
++  return nested ? wholePower(nested, wholeOf(whole) ?? notRead('has a power that is too large')) : terms?.length > 1 ? rootOfSum(terms, power, setting) : notRead('has a root of a sum, which this box does not read');
+ };
+ 
+ const powerValue = (node, setting) => {
+@@ -230,16 +280,20 @@ const powerValue = (node, setting) => {
+   const plain = asRational(by);
+   const base = valueOf(node.of, setting);
+   if (plain) {
+-    if (plain.d !== 1n) return fractionPower(base, plain);
++    if (plain.d !== 1n) return fractionPower(base, plain, setting);
+     return wholePower(base, wholeOf(plain) ?? notRead('has a power that is too large'));
+   }
+-  const line = asLinear(by);
+-  if (!line || !Object.keys(line.of).every((atom) => atom.startsWith('v:'))) notRead('has a power this box does not read');
++  const terms = asSum(by);
++  if (!terms || terms.some(({ mono }) => !Object.keys(mono).every((atom) => atom.startsWith('v:')))) notRead('has a power this box does not read');
++  // e^(x²) is read like e^y: x² in braces is a letter of its own.
++  const plainLetter = (mono) => (Object.keys(mono).length === 1 && rEq(Object.values(mono)[0], ONE) ? Object.keys(mono)[0].slice(2) : `{${keyOf(mono)}}`);
++  const line = { constant: ZERO, of: [] };
++  for (const { coef, mono } of terms) if (Object.keys(mono).length) line.of.push([plainLetter(mono), coef]); else line.constant = coef;
+   const size = asRational(base);
+   if (node.of.t !== 'e' && (!size || size.n <= 0n)) notRead('has a power this box does not read');
+   const start = node.of.t === 'e' ? atomValue('e', line.constant) : rootOf(size, line.constant);
+   const bases = node.of.t === 'e' ? [['e', 1]] : [...primesOf(size.n), ...primesOf(size.d).map(([prime, times]) => [prime, -times])];
+-  return Object.entries(line.of).reduce((all, [atom, times]) => bases.reduce((product, [prime, count]) => multiply(product, atomValue(`x:${prime}:${atom.slice(2)}`, rMul(times, rat(count)))), all), start);
++  return line.of.reduce((all, [letter, times]) => bases.reduce((product, [prime, count]) => multiply(product, atomValue(`x:${prime}:${letter}`, rMul(times, rat(count)))), all), start);
+ };
+ 
+ /* ----------------------------------- sums ---------------------------------- */
+@@ -271,7 +325,7 @@ export function valueOf(node, setting) {
+     case 'root': {
+       const inside = valueOf(node.of, setting);
+       if (node.bars && (asSum(inside)?.length ?? 2) > 1) notRead('uses | | around a sum, which this box does not read');
+-      return fractionPower(inside, rDiv(ONE, node.index));
++      return fractionPower(inside, rDiv(ONE, node.index), setting);
+     }
+     case 'power': return powerValue(node, setting);
+     case 'degrees':
+@@ -292,7 +346,7 @@ export function valueOf(node, setting) {
+ 
+ /** The setting both trees are read in. `letters` gives some letters a value. */
+ export const settingFor = (trees, { angles = 'radians', letters = {}, below = [] } = {}) => {
+-  const setting = { angles, letters, below, angleParts: new Map(), factors: null, sums: [], loose: false };
++  const setting = { angles, letters, below, angleParts: new Map(), factors: null, sums: [], roots: new Map(), loose: false };
+   // The base angle of each letter: x/2 when x/2 and x both appear.
+   for (const node of trees.flatMap(nodesOf)) {
+     if (node.t !== 'function' || node.name === 'ln' || node.name === 'log') continue;
+@@ -384,7 +438,9 @@ const sameWhere = (trees, options) => {
+     const names = Object.keys(gap.of);
+     if (gap.constant.n === 0n && names.length === 1 && names[0] === 'l:-1' && gap.of['l:-1'].d === 1n && gap.of['l:-1'].n % 2n === 0n) return true;
+   }
+-  return setting.loose ? null : false;
++  if (!setting.loose) return false;
++  // With a sum under a root, a "no" that algebra does not prove is proven by two values far apart.
++  return setting.roots.size && farApart(trees, setting.below, setting.angles) ? false : null;
+ };
+ 
+ const MAX_SIGNED = 4;
+diff --git a/functions/shared/exactMath/nearValue.mjs b/functions/shared/exactMath/nearValue.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3244370fb66329e7aab9d1a964e6cdbb0c373b87
+--- /dev/null
++++ b/functions/shared/exactMath/nearValue.mjs
+@@ -0,0 +1,74 @@
++/*
++ * WHAT A TYPED ANSWER COMES TO IN DECIMALS, for the two questions decimals can
++ * settle: has it a value here at all (compositeAnswer.mjs), and are two answers a
++ * long way apart (exactValue.mjs). Nothing is ever called equal by decimals.
++ */
++import { rat } from './exactAlgebra.mjs';
++import { nodesOf } from './readExact.mjs';
++
++/* A tree's number with these letters, NaN where it has none, or null when that is too close to say. */
++const near = (value) => Math.abs(value) < 1e-7;
++const isEven = (whole) => whole % 2n === 0n;
++/** A number too large or too small to hold says nothing; NaN from `Infinity - Infinity` would say "no value". */
++const held = (value, zero) => (value === null || Number.isNaN(value) ? value : !Number.isFinite(value) || (value === 0 && !zero) ? null : value);
++export const nearValue = (node, letters, angles) => {
++  const of = (part) => nearValue(part, letters, angles);
++  const from = (parts, work) => { const values = parts.map(of); return values.some((value) => value === null) ? null : values.some(Number.isNaN) ? NaN : work(...values); };
++  switch (node.t) {
++    case 'number': return Number(node.value.n) / Number(node.value.d);
++    case 'pi': return Math.PI;
++    case 'e': return Math.E;
++    case 'letter': return letters[node.name] ?? null;
++    case 'degrees': return of(node.of);
++    case 'negative': return from([node.of], (a) => -a);
++    case 'plus': return from([node.a, node.b], (a, b) => held(a + b !== 0 && Math.abs(a + b) < 1e-9 * Math.abs(a) ? null : a + b, true));
++    case 'times': return from([node.a, node.b], (a, b) => held(a * b, a === 0 || b === 0));
++    case 'over': return from([node.top, node.bottom], (a, b) => (b === 0 ? NaN : near(b) ? null : held(a / b, a === 0)));
++    case 'root': return from([node.of], (a) => (a === 0 ? 0 : near(a) ? null : a < 0 ? (isEven(node.index.n) ? NaN : -((-a) ** (1 / Number(node.index.n)))) : a ** (1 / Number(node.index.n))));
++    case 'power': {
++      // x^(1/3) has a value below zero; x^(1/2) and 2^x of a base below zero do not.
++      const parts = nodesOf(node.by);
++      const by = parts.some((part) => part.t === 'letter') ? null : fractionOf(node.by);
++      return from([node.of, node.by], (a, b) => {
++        if (a === 0) return b > 0 ? 0 : NaN;
++        if (near(a)) return null;
++        if (a > 0) return held(a ** b, false);
++        return by ? (isEven(by.d) ? NaN : (by.n % 2n === 0n ? 1 : -1) * (-a) ** b) : null;
++      });
++    }
++    case 'function': return from([node.of, ...(node.base ? [node.base] : [])], (a, base) => {
++      if (node.name === 'ln' || node.name === 'log') { if (a === 0 || near(a)) return a === 0 ? NaN : null; return a < 0 ? NaN : Math.log(a) / (node.name === 'ln' ? 1 : Math.log(base ?? 10)); }
++      const turn = angles === 'degrees' ? (a * Math.PI) / 180 : a;
++      const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
++      const over = (top, bottom) => (near(bottom) ? null : top / bottom);
++      return { sin, cos, tan: over(sin, cos), sec: over(1, cos), cot: over(cos, sin), csc: over(1, sin) }[node.name];
++    });
++    default: return null;
++  }
++};
++/** A power written as a number, or null: 1/2, −3, 0.5. */
++function fractionOf(node) {
++  switch (node.t) {
++    case 'number': return node.value;
++    case 'negative': { const of = fractionOf(node.of); return of && { n: -of.n, d: of.d }; }
++    case 'over': { const [top, bottom] = [fractionOf(node.top), fractionOf(node.bottom)]; return top && bottom && bottom.n !== 0n ? rat(top.n * bottom.d, top.d * bottom.n) : null; }
++    default: return null;
++  }
++}
++
++const PLACES = /* @__PURE__ */ Object.freeze([0.37, 0.83, 1.31, 1.9, 2.6, 3.7, 5.3, 8.1]);
++/**
++ * Are the two trees a long way apart, not only a rounding, at three places or
++ * more? Then they are not equal. Nor are two that never have a value at the same
++ * place, as √(9 − x²) and √(x² − 9). That they are close never says that they are.
++ */
++export const farApart = (trees, below, angles) => {
++  const names = [...new Set(trees.flatMap((tree) => nodesOf(tree).filter((node) => node.t === 'letter').map((node) => node.name)))];
++  const pairs = PLACES.map((_, place) => {
++    const letters = Object.fromEntries(names.map((name, index) => [name, PLACES[(place + 3 * index) % PLACES.length] * (below.includes(name) ? -1 : 1)]));
++    return trees.map((tree) => nearValue(tree, letters, angles));
++  }).filter((pair) => !pair.includes(null));
++  const both = pairs.filter((pair) => !pair.some(Number.isNaN));
++  if (!both.length) return pairs.filter((pair) => !pair.every(Number.isNaN)).length >= 3;
++  return both.filter(([a, b]) => Math.max(Math.abs(a), Math.abs(b)) < 1e6 && Math.abs(a - b) > 1e-3 * Math.max(1, Math.abs(a), Math.abs(b))).length >= 3;
++};
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index a302796de21ae291af6e15ff421ae77cc15184cf..8954fb51ac3ea8fb08a156658e2bd05b517f1c83 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -242,6 +242,7 @@ export const CI_AREAS = {
+     'tests/browser/waveReading*',
+     'tests/browser/support/touchEmulation*',
+     'tests/browser/exactAnswers*',
++    'tests/browser/compositeAnswer*',
+     'tests/browser/newCourseWorksheet*',
+     'tests/browser/diagramLooks*',
+     'tests/platform/fixtures/diagrams.mjs',
+diff --git a/src/platform/contract/newCourseIntents.js b/src/platform/contract/newCourseIntents.js
+index 82abcfa501aec7cbd71451d95aa6df4fcccc96ec..6566da23db1ee768c67e9514afdb6402a4256109 100644
+--- a/src/platform/contract/newCourseIntents.js
++++ b/src/platform/contract/newCourseIntents.js
+@@ -30,8 +30,9 @@ const exactAnswerContractLines = () => [
+   '## Exact answers (Precalculus and Calculus — trig, logarithms, exact values, all solutions, sums)',
+   '- A typed box whose answer has sin, ln, log, π or ∑ in it, or a root that must stay exact, is an ordinary answerFields box (inputProfile "expression") with `"answerForm": "exactAnswer"` and `"exactAnswer": { "angles": "radians", "ask": "value" }`. Every equal answer is accepted, however it is written; a decimal is not an exact value.',
+   '- `angles` is always written: "radians" or "degrees", and the prompt says which.',
+-  '- `ask` is one of "anyForm" (any equal expression), "value" (a number with no function left: √3/2), "simplified" (no more functions than your key: sin(x)), "oneLog", "expandedLogs", "sum" (written with ∑), "solutions" (a list). Optional `"functions": ["sin"]` names the only functions the answer may use, and `"inside": "x"` the only thing they may act on. √(x²) is |x|, never x: where the prompt says its letters are positive, add `"positive": true`. "anyForm" also takes the question\'s own expression typed back, so say one of these whenever the task is to rewrite something.',
++  '- `ask` is one of "anyForm" (any equal expression), "value" (a number with no function left: √3/2), "simplified" (no more functions than your key: sin(x)), "oneLog", "expandedLogs", "sum" (written with ∑), "solutions" (a list), "composite" (two or more functions that make the given one, P.2C; any that do are right, and none may be x alone). Optional `"functions": ["sin"]` names the only functions the answer may use, and `"inside": "x"` the only thing they may act on. √(x²) is |x|, never x: where the prompt says its letters are positive, add `"positive": true`. "anyForm" also takes the question\'s own expression typed back, so say one of these whenever the task is to rewrite something.',
+   '- Write the key as a student would: "sqrt(3)/2", "sin(2x)", "log_2(5)", "2ln(x) + ln(y)", "∑_{k=1}^{n} k^2". All solutions: "π/6 + 2πn, 5π/6 + 2πn". Always put brackets around what a function acts on. The key must be in the form it asks for.',
++  '- For "composite" the prompt gives the function and the names, such as: Write h(x) = √(x² + 1) as f(g(x)). The key is one right answer, outermost function first: "f(x) = sqrt(x), g(x) = x^2 + 1".',
+   '- Not for inverse trig answers, i, infinity or a system. Not on a secure Test yet.',
+   '',
+ ];
+diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
+index 93fdd4bdb6920fef4f7b92ae683887b7c461cb46..a680f89c350ea6cdaf38b0429d5749e8dcb1444a 100644
+--- a/src/platform/interaction/answerShapeGuard.js
++++ b/src/platform/interaction/answerShapeGuard.js
+@@ -46,8 +46,8 @@ const authoredAnswers = (field = {}) => [
+  */
+ const hasBareEqualsSign = (value) => /(^|[^<>!])=/.test(String(value ?? ''));
+ export const equalsSignProblemForResponse = (field = {}, value = '', { keys = [], noKeys = false } = {}) => {
+-  // A list of solutions may name its letter: x = π/6 + 2πn (functions/shared/exactMath/).
+-  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && field?.answerForm === 'exactAnswer' && field.exactAnswer?.ask === 'solutions') return '';
++  // A list of solutions may name its letter: x = π/6 + 2πn; a list of functions names each (functions/shared/exactMath/).
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && field?.answerForm === 'exactAnswer' && ['solutions', 'composite'].includes(field.exactAnswer?.ask)) return '';
+   const format = answerFormatOf(field);
+   const equals = noKeys ? hasBareEqualsSign : hasEqualsSign;
+   if (format === 'expression' && equals(value) && !keys.some(hasEqualsSign)) {
+diff --git a/src/platform/interaction/exactAnswerKeys.js b/src/platform/interaction/exactAnswerKeys.js
+index 5fec1323a462001e9d384bde4c79e2e1ca525770..01a748389c1991627185ae46bc505ada8f42e368 100644
+--- a/src/platform/interaction/exactAnswerKeys.js
++++ b/src/platform/interaction/exactAnswerKeys.js
+@@ -95,6 +95,7 @@ export const exactAnswerHint = (field) => {
+     oneLog: 'Write it as one logarithm.',
+     expandedLogs: 'Expand it into logarithms of single numbers and letters.',
+     sum: 'Write it with ∑.',
++    composite: 'Write each function, with a comma between them, such as f(x) = 2x, g(x) = x + 5. None may be x alone.',
+     solutions: `Give every solution, with commas between them. Write + ${angles === 'degrees' ? '360n' : '2πn'} for one that repeats every turn.`,
+   }[ask] || '';
+   const only = functions?.length ? `Use no function but ${functions.join(', ')}.` : '';
+diff --git a/tests/browser/compositeAnswer.mjs b/tests/browser/compositeAnswer.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0da92ac1f604d5a5edb37a7fc914ab45090aa353
+--- /dev/null
++++ b/tests/browser/compositeAnswer.mjs
+@@ -0,0 +1,96 @@
++/*
++ * ONE FUNCTION WRITTEN AS TWO, IN A REAL BROWSER, WITH THE SWITCH ON:
++ * One_Function_from_Two.json, typed on a laptop and tapped on a phone's pad.
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/compositeAnswer.mjs            (SHOTS=<folder> to write the pictures)
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
++if (shots) mkdirSync(shots, { recursive: true });
++
++/* [question, what is typed, right?]. → leaves a power, a root or a fraction, as the arrow key does. */
++const TYPED = [
++  ['co-01', 'f(x)=sqrtx→,g(x)=x^2→+1', true], ['co-01', 'f(x)=sqrtx+1→,g(x)=x^2', true], ['co-01', 'f(x)=x^2→+1,g(x)=sqrtx', false],
++  ['co-02', 'f(x)=x^3→,g(x)=2x-5', true], ['co-03', 'f(x)=4/x→,g(x)=x+3', true], ['co-04', 'f(x)=sinx,g(x)=x^2', true], ['co-04', 'f(x)=x^2→,g(x)=sinx', false],
++  ['co-05', 'f(x)=lnx,g(x)=3x+1', true], ['co-06', 'f(x)=sqrtx→,g(x)=x^2→+9,h(x)=x-2', true],
++];
++const OUT = 'move out →';
++/* [question, the keys tapped on the phone] */
++const TAPPED = [
++  ['co-01', ['f', '(', 'x', ')', '=', '√', 'x', OUT, ',', 'g', '(', 'x', ')', '=', 'x', 'x²', '+', '1']],
++  ['co-02', ['f', '(', 'x', ')', '=', 'x', 'xⁿ', '3', OUT, ',', 'g', '(', 'x', ')', '=', '2', 'x', '−', '5']],
++];
++/* [question, what is typed, the sentence at the box] */
++const HELD = [
++  ['co-01', 'f(x)=sqrtx', /needs at least two functions/], ['co-01', 'sqrtx→,x^2→+1', /needs each function named/], ['co-01', 'f(x)=x,g(x)=x^2', /None of the functions may be x alone\./],
++];
++
++const errors = [];
++const open = async (item, { width, height, touch = false, query = '' }) => {
++  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, deviceScaleFactor: shots ? 2 : 1 });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => errors.push(`${item}: ${error?.message || error}`));
++  page.on('console', (message) => { if (message.type() === 'error' && !/favicon\.ico$|\/@fs\/.*\.woff2$/.test(message.location().url || '')) errors.push(`${item}: ${message.text()}`); });
++  await page.goto(`${origin}/tests/browser/planeFigures.html?item=${item}${query}`, { waitUntil: 'networkidle' });
++  const field = page.locator('math-field').first();
++  await field.waitFor();
++  await field.click();
++  return { page, value: () => field.evaluate((element) => element.value), shot: async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `composite-${name}.png`), fullPage: true }); }, close: () => context.close() };
++};
++const type = async (page, text) => { for (const part of text.split(/(→)/)) if (part === '→') await page.keyboard.press('ArrowRight'); else await page.keyboard.type(part, { delay: 20 }); };
++const SUBMIT = (page) => page.getByRole('button', { name: /^Submit/ });
++const submit = async (page, at) => {
++  await assert.doesNotReject(SUBMIT(page).click({ timeout: 5000 }), `${at}: Submit can be pressed`);
++  await page.waitForFunction(() => window.__mmGraded.length === 1, null, { timeout: 10000 });
++  return page.evaluate(() => window.__mmGraded[0].isCorrect);
++};
++const fits = async (page, at) => {
++  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++  assert.ok(wide <= 0, `${at}: the page scrolls sideways by ${wide}px`);
++};
++
++try {
++  const laptop = { width: 1366, height: 768 };
++  const phone = { width: 390, height: 844, touch: true };
++  for (const [item, text, right] of TYPED) {
++    const view = await open(item, laptop);
++    await view.page.getByText(/^Write each function, with a comma between them/).first().waitFor({ timeout: 5000 });
++    await type(view.page, text);
++    const at = `${item} "${text}" → ${await view.value()}`;
++    if (right) await view.shot(`${item}-laptop`);
++    assert.equal(await submit(view.page, at), right, at);
++    await view.close();
++  }
++  for (const [item, keys] of TAPPED) {
++    const view = await open(item, phone);
++    const pad = view.page.locator('[role="toolbar"]').first();
++    await pad.waitFor();
++    for (const label of keys) await pad.locator('button', { hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().click({ timeout: 5000 }).catch(() => assert.fail(`${item}: no key ${label} on the phone's pad`));
++    const at = `${item} on the phone's pad: ${await view.value()}`;
++    await fits(view.page, at);
++    await view.shot(`${item}-phone`);
++    assert.equal(await submit(view.page, at), true, at);
++    await view.close();
++  }
++  for (const [item, text, words] of HELD) for (const query of ['', '&path=1']) {
++    const view = await open(item, { ...laptop, query });
++    await type(view.page, text);
++    await view.page.getByText(words).first().waitFor({ timeout: 5000 }).catch(() => assert.fail(`${item}${query} "${text}": no sentence ${words}`));
++    if (!query) {
++      assert.ok(await SUBMIT(view.page).isDisabled(), `${item} "${text}": Submit waits`);
++      await view.page.keyboard.press('Enter');
++      assert.equal(await view.page.evaluate(() => window.__mmGraded.length), 0, `${item} "${text}": nothing is sent, no try is used`);
++      await view.shot('held');
++    }
++    await view.close();
++  }
++  assert.deepEqual(errors, []);
++  console.log(`One function from two: ${TYPED.length} typed, ${TAPPED.length} on the phone's pad, ${HELD.length} held in a lesson and on My Math Path. All as they should be.`);
++} finally { await browser.close(); }
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+index 743427da4c21fc864cb042d862969bb50b908c5d..ae9c3aa4deac11fb42e3031b09655d9224fd7572 100644
+--- a/tests/browser/planeFiguresMain.jsx
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -22,6 +22,7 @@ import { PROOF_ITEMS, freeOf } from './proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
++import COMPOSITE_SET from '../../docs/plans/new-courses/teacher-import/One_Function_from_Two.json';
+ import EXACT_SET from '../../docs/plans/new-courses/teacher-import/Exact_Answers.json';
+ import PathResponseFields from '../../src/components/student/PathResponseFields.jsx';
+ import { withQuestionWords } from '../../src/platform/interaction/exactAnswerKeys.js';
+@@ -30,7 +31,7 @@ import ProofLinesSetting, { ProofCheckNote } from '../../src/components/teacher/
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
+-const EXACT_ITEMS = Object.fromEntries(EXACT_SET.sections.flatMap((section) => section.questions).map((question) => [question.questionId, { type: 'multiAnswer', ...question }]));
++const EXACT_ITEMS = Object.fromEntries([...EXACT_SET.sections, ...COMPOSITE_SET.sections].flatMap((section) => section.questions).map((question) => [question.questionId, { type: 'multiAnswer', ...question }]));
+ // The same question in θ, its box still called "Answer": the pad has to read the question.
+ EXACT_ITEMS['ex-theta'] = { ...EXACT_ITEMS['ex-05'], questionId: 'ex-theta', prompt: 'Simplify $\\tan\\theta\\,\\cos\\theta$.' };
+ /** One exact box as My Math Path draws it: the field without its key. */
+diff --git a/tests/platform/compositeAnswer.test.mjs b/tests/platform/compositeAnswer.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ca3cfeb5e71de63c8e54ab4a8c04d6235e6798a1
+--- /dev/null
++++ b/tests/platform/compositeAnswer.test.mjs
+@@ -0,0 +1,134 @@
++/*
++ * ONE FUNCTION WRITTEN AS TWO OR THREE (P.2C): the "composite" kind of exact
++ * answer (functions/shared/exactMath/compositeAnswer.mjs), and
++ * docs/plans/new-courses/teacher-import/One_Function_from_Two.json through the
++ * import, the lesson grader, the lesson screen, My Math Path and the box itself.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++
++globalThis.__NEW_COURSES__ = true;
++const { exactAnswerProblems, exactFormRequest, judgeExactAnswer } = await import('../../functions/shared/exactMath/exactAnswer.mjs');
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++const { loadPreflightAnswerForms, validateQuestionGradingContracts } = await import('../../src/platform/grading/gradingContract.js');
++await loadPreflightAnswerForms();
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { typedResponseUnits, refusingRules } = await import('../../functions/shared/responseInspectorReasons.mjs');
++const { gradeMultiAnswerResponse } = await import('../../functions/shared/ordinaryResponseGrading.mjs');
++const { loadAnswerForms, withAnswerFormsApplied } = await import('../../src/platform/interaction/useAnswerFormRules.js');
++const { formatProblemForResponse } = await import('../../src/platform/interaction/answerShapeGuard.js');
++const { answerFormProblem } = await import('../../functions/shared/answerFormRules.mjs');
++const { pathEntryProblem } = await import('../../src/platform/path/pathResponseEntry.js');
++const { equalInAnotherForm, exactAnswerHint, exactAnswerKeys } = await import('../../src/platform/interaction/exactAnswerKeys.js');
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++await loadAnswerForms();
++
++const SPEC = { angles: 'radians', ask: 'composite' };
++const ROOT = 'f(x) = √x, g(x) = x^2 + 1';
++const LINE = 'f(x) = x^2, g(x) = x - 1';
++/* [typed, key, verdict] */
++const ANSWERS = [
++  ['f(x)=sqrt(x), g(x)=x^2+1', ROOT, 'right'], ['g(x)=x^2+1; f(x)=sqrt(x)', ROOT, 'right'], ['f(u)=√(u+1) and g(x)=x^2', ROOT, 'right'],
++  ['f\\left(x\\right)=\\sqrt{x+1},\\ g\\left(x\\right)=x^2', ROOT, 'right'], ['f(x)=√(x/4), g(x)=4x^2+4', ROOT, 'right'],
++  ['f(x)=x^2+1, g(x)=√x', ROOT, 'wrong'], ['f(x)=√x, g(x)=x^2-1', ROOT, 'wrong'], ['f(x)=x+1, g(x)=x^2', ROOT, 'wrong'], ['f(x)=3, g(x)=x', ROOT, 'wrong'],
++  ['f(x)=√(x^2+1), g(x)=x', ROOT, 'form'], ['f(x)=x, g(x)=√(x^2+1)', ROOT, 'form'], ['f(x)=√(x^2+1), g(x)=2x/2', ROOT, 'form'],
++  // Equal wherever both have a value, but not the same function: one has no value below 1.
++  ['f(x)=x^4, g(x)=√(x-1)', LINE, 'wrong'], ['f(x)=x^2, g(x)=1-x', LINE, 'right'], ['f(x)=x^3/x, g(x)=x-1', LINE, 'wrong'],
++  ['f(x)=x^(1/2)*x^(3/2), g(x)=x-1', LINE, 'wrong'], ['f(x)=ln(x), g(x)=e^(-x^2)', 'f(x)=-x, g(x)=x^2', 'right'], ['f(x)=x+1, g(x)=x^2', 'f(x)=√x, g(x)=x^4+2x^2+1', 'unread'],
++  ['f(x)=2ln(x), g(x)=x+3', 'f(x)=ln(x), g(x)=(x+3)^2', 'wrong'], ['f(x)=ln(x^2), g(x)=x+3', 'f(x)=ln(x), g(x)=(x+3)^2', 'right'],
++  // Numbers too large or too small to hold are no reason to refuse.
++  ['f(x)=1/x, g(x)=e^(x^2)', 'f(x)=e^x, g(x)=-x^2', 'right'], ['f(x)=x/x^2, g(x)=e^(-x^2)', 'f(x)=e^x, g(x)=x^2', 'right'], ['f(x)=x^(-2), g(x)=e^x', 'f(x)=e^x, g(x)=-2x', 'right'],
++  ['f(x)=sin(x)^2, g(x)=3x', 'f(x)=x^2, g(x)=sin(3x)', 'right'], ['f(x)=1/x, g(x)=x+3', 'f(x)=3/x, g(x)=3x+9', 'right'], ['f(x)=x^(1/3), g(x)=x-2', 'f(x)=\\sqrt[3]{x}, g(x)=x-2', 'right'],
++  ['f(x)=√x, g(x)=x+1, h(x)=x^2', 'f(x)=√x, h(x)=x+1, g(x)=x^2', 'wrong'], ['f(x)=√x, g(x)=x+1, h(x)=x^2', 'f(x)=√(x+1), g(x)=x, h(x)=x^2', 'unread'],
++];
++test('any functions that make the given one are right; the order of a key is outermost first', () => {
++  ANSWERS.forEach(([typed, key, want]) => assert.equal(judgeExactAnswer(typed, [key], SPEC).status, want, `${typed}   |   ${key}`));
++  assert.equal(judgeExactAnswer('f(x)=x^3, g(x)=x+1', [ROOT, 'f(x)=x^3, g(x)=x+1'], SPEC).status, 'right', 'any key makes an answer right');
++  assert.equal(exactFormRequest('f(x)=√(x^2+1), g(x)=x', SPEC), 'None of the functions may be x alone.');
++});
++
++test('the student is told why an answer is not read', () => {
++  for (const [typed, why] of [['√x, x^2+1', /needs each function named/], ['f(x)=√x', /at least two functions/], ['f(x)=√x, h(x)=x^2', /needs the functions f and g/], ['f(x)=√x, g(x)=x^2+1, h(x)=x', /needs the functions f and g/], ['f(x)=√x, g(x)=y^2', /has a letter in g\(x\) that is not x/],
++    ['f(x)=√x, g(x)=', /is not finished/], ['f(x)=√x,', /is not finished/], ['f(x)=√x, f(x)=x^2', /names a function twice/], ['f(x)=x,g(x)=x,h(x)=x,k(x)=x,m(x)=x', /too many functions/], ['f(x)=sin x^2, g(x)=x', /needs brackets/]]) {
++    const { status, why: said } = judgeExactAnswer(typed, [ROOT], SPEC);
++    assert.equal(status, 'unread', typed);
++    assert.match(said, why, typed);
++  }
++});
++
++test('no answer, however long, holds up the server', () => {
++  const long = ['f', 'g', 'h', 'k'].map((name) => `${name}(x)=${Array(15).fill('x').join('+')}`).join(',');
++  const start = performance.now();
++  assert.deepEqual(judgeExactAnswer(long, ['f(x)=50625x,g(x)=x/2,h(x)=2x,k(x)=x+1'], SPEC), { status: 'unread', why: 'is too long' });
++  assert.ok(performance.now() - start < 1000);
++});
++
++test('a question that is not set up right is refused in the author\'s terms', () => {
++  const says = (key, more) => exactAnswerProblems({ ...SPEC, ...more }, [key]).join('\n');
++  assert.equal(says(ROOT), '');
++  assert.match(says('f(x) = √(x^2+1), g(x) = x'), /where one of the functions is x alone/);
++  assert.match(says('√x, x^2+1'), /needs each function named/);
++  assert.match(says(ROOT, { inside: 'x' }), /which "composite" does not use/);
++  assert.match(says(ROOT, { functions: ['sin'] }), /which "composite" does not use/);
++});
++
++const { model, questions, semantic } = compileTeacherImport(readFileSync(new URL('../../docs/plans/new-courses/teacher-import/One_Function_from_Two.json', import.meta.url), 'utf8'));
++/* Each question: answers as the answer box writes them that are right, and that are not. */
++const TRIES = {
++  'co-01': { right: ['f\\left(x\\right)=\\sqrt{x},g\\left(x\\right)=x^2+1', 'f\\left(x\\right)=\\sqrt{x+1},g\\left(x\\right)=x^2'], wrong: ['f\\left(x\\right)=x^2+1,g\\left(x\\right)=\\sqrt{x}', 'f\\left(x\\right)=x,g\\left(x\\right)=\\sqrt{x^2+1}'] },
++  'co-02': { right: ['f(x)=x^3,g(x)=2x-5', 'f(x)=\\left(x-5\\right)^3,g(x)=2x'], wrong: ['f(x)=2x-5,g(x)=x^3', 'f(x)=\\left(2x-5\\right)^3,g(x)=x'] },
++  'co-03': { right: ['f(x)=\\frac{4}{x},g(x)=x+3', 'f(x)=4x,g(x)=\\frac{1}{x+3}'], wrong: ['f(x)=x+3,g(x)=\\frac{4}{x}', 'f(x)=\\frac{1}{x},g(x)=x+3'] },
++  'co-04': { right: ['f(x)=\\sin x,g(x)=x^2', 'f(x)=\\sin\\left(4x\\right),g(x)=\\frac{x^2}{4}'], wrong: ['f(x)=x^2,g(x)=\\sin x', 'f(x)=\\sin\\left(x^2\\right),g(x)=x'] },
++  'co-05': { right: ['f(x)=\\ln x,g(x)=3x+1', 'f(x)=\\ln\\left(x+1\\right),g(x)=3x'], wrong: ['f(x)=3x+1,g(x)=\\ln x', 'f(x)=\\ln\\left(3x\\right),g(x)=x+1'] },
++  'co-06': { right: ['f(x)=\\sqrt{x},g(x)=x^2+9,h(x)=x-2', 'h(x)=\\left(x-2\\right)^2,g(x)=x+9,f(x)=\\sqrt{x}'], wrong: ['f(x)=\\sqrt{x},g(x)=x+9,h(x)=x-2', 'f(x)=\\sqrt{x},g(x)=x^2+9,h(x)=x+2'] },
++};
++const ALONE = 'None of the functions may be x alone.';
++const lesson = (question, value) => gradeServerResponse({ question, response: { kind: 'fields', fields: [{ id: 'answer', value }] } });
++const pathItem = (question) => ({ id: question.questionId, prompt: question.prompt, questionType: 'response', responseFields: question.answerFields.map(({ answer, ...field }) => ({ ...field, expected: answer })) });
++
++test('six questions import clean, and the lesson, its screen and My Math Path agree on every try', async () => {
++  assert.deepEqual([model.errors, model.warnings, semantic.errors, model.isValid, questions.length], [[], [], [], true, 6]);
++  assert.deepEqual(questions.flatMap((question) => validateQuestionGradingContracts(question).errors), []);
++  for (const question of questions) {
++    const plan = await mathPath.buildIssuePlan(pathItem(question));
++    for (const [list, want] of [[TRIES[question.questionId].right, true], [TRIES[question.questionId].wrong, false]]) for (const typed of list) {
++      const at = `${question.questionId} ${typed}`;
++      assert.equal(formatProblemForResponse(question.answerFields[0], typed), /g\(x\)=x$|=x,/.test(typed.replace(/\\left|\\right/g, '')) ? ALONE : '', `${at}: at the box`);
++      const server = lesson(question, typed);
++      assert.deepEqual([server.graded, server.isCorrect, server.score], [true, want, want ? 1 : 0], at);
++      assert.equal(withAnswerFormsApplied(question, gradeMultiAnswerResponse(question, { answer: typed })).isCorrect, want, `${at} on the screen`);
++      const path = await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { answer: typed } });
++      assert.deepEqual([path.isCorrect, path.rejected], [want, false], `${at} on the Path`);
++    }
++  }
++});
++
++test('an answer that cannot be read is held at the box and uses no try; one with x alone is told so', async () => {
++  const [question] = questions;
++  const [field] = question.answerFields;
++  assert.match(formatProblemForResponse(field, 'f(x)=\\sqrt{x}'), /^Your answer needs at least two functions/);
++  assert.match(formatProblemForResponse(field, '\\sqrt{x},x^2+1'), /^Your answer needs each function named/);
++  assert.deepEqual([lesson(question, 'f(x)=\\sqrt{x}').graded, lesson(question, 'f(x)=\\sqrt{x}').reason], [false, 'exact-answer-unread']);
++  const plan = await mathPath.buildIssuePlan(pathItem(question));
++  assert.equal((await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { answer: 'f(x)=\\sqrt{x}' } })).rejected, true);
++  // The box asks for more than x alone whether or not the answer is right, and never says that one is wrong.
++  for (const typed of ['f(x)=x,g(x)=x^2', 'f(x)=\\sqrt{x^2+1},g(x)=x']) assert.equal(formatProblemForResponse(field, typed), ALONE, typed);
++  assert.equal(formatProblemForResponse(field, 'f(x)=2x,g(x)=x^2'), '');
++  assert.match(formatProblemForResponse(field, 'f(x)=\\left|x\\right|,g(x)=x-3'), /around a sum/, 'each rule is read, and what they come to together');
++  // My Math Path has no key: a list of functions keeps its equals signs there too.
++  const { answer: _key, ...shown } = field;
++  assert.equal(pathEntryProblem(shown, 'f(x)=2x,g(x)=x^2'), '');
++  const alone = 'f(x)=\\sqrt{x^2+1},g(x)=x';
++  assert.equal(equalInAnotherForm(field, alone, [field.answer], answerFormProblem), '', 'the box has said it already');
++  const unit = typedResponseUnits({ question, response: { kind: 'fields', fields: [{ id: 'answer', value: alone }] } })[0];
++  assert.equal(refusingRules(unit), null, 'no rule a teacher could switch off');
++});
++
++test('the pad has the names of the question\'s functions, and the line above the box says how to write them', () => {
++  const [field] = questions[5].answerFields;
++  const labels = exactAnswerKeys(field, questions[5].prompt).map(({ label }) => label);
++  for (const letter of ['x', 'f', 'g', 'h', '(', ')', 'sin', 'ln']) assert.ok(labels.includes(letter), `${letter} in ${labels.join(' ')}`);
++  assert.equal(exactAnswerHint(field), 'Write each function, with a comma between them, such as f(x) = 2x, g(x) = x + 5. None may be x alone.');
++});
+diff --git a/tests/platform/exactAnswer.test.mjs b/tests/platform/exactAnswer.test.mjs
+index aef9930aa00ca6d06e9a05a4199278f156c9780d..87c21cbe4b8e7a4d0fac936f6220a3cffdddeed3 100644
+--- a/tests/platform/exactAnswer.test.mjs
++++ b/tests/platform/exactAnswer.test.mjs
+@@ -129,6 +129,19 @@ const PAIRS = [
+   ['ln(√(x^2))','ln(x)',true],
+   ['√(abcdf)','√(abcdf)','NR'],
+   ['1-2\\sin^{2}\\theta','\\cos2\\theta',true],
++  // The root of a sum is one new number, and a power of it is written out.
++  ['x/√(x^2+1)','x(x^2+1)^{-1/2}',true], ['√(4x^2+4)','2√(x^2+1)',true], ['1/√(1/4-x^2)','2/√(1-4x^2)',true], ['√(x^3+x)','√x*√(x^2+1)',true], ['√(x^2+1)','x+1',false], ['√(x^2+1)','√(x^2+2)',false],
++  ['1/(x^2+1)^{3/2}+x^2/(x^2+1)^{3/2}','1/√(x^2+1)',true], ['(x^2+1)^{-1/2}-x^2(x^2+1)^{-3/2}','(x^2+1)^{-3/2}',true], ['(x^2+1)^{-3/2}+x^2(x^2+1)^{-3/2}','(x^2+1)^{-1/2}',true], ['x/(√(x+1)-1)','√(x+1)+1',true], ['1/(√(x+1)-√x)','√(x+1)+√x',true], ['(1-x)^{1/3}','-(x-1)^{1/3}',true], ['√(9-x^2)','√(x^2-9)',false],
++  ['√(1+1/x^2)','√(x^2+1)/|x|',true], ['√(1+1/x^2)','√(x^2+1)/x',false], ['√(1+1/x^2)','√(x^2+1)/x',true,{positive:true}], ['ln(√(x^2+1))','ln(x^2+1)/2',true], ['√(x^2+y^2)','x+y',false],
++  // No value: a bottom that is nothing once the roots are cleared, and the root of a sum below zero.
++  ['1/(1/√(x+1)-√(x+1)/(x+1))','3','NR'], ['√(-x^2-1)','5','NR'], ['√(\\sqrt[3]{x-1}^2)','\\sqrt[3]{x-1}','NR'], ['√(1-sin(x)^2)','cos(x)','NR'],
++  // Equal where both have a value, and not proven: left open, never "no".
++  ['√(x^2+2x+1)','√(x+1)√(x+1)',null], ['√(x-1)√(x+1)','√(x^2-1)',null], ['√(x^2+2xy+y^2)','√(x+y)√(x+y)',null],
++  // Two values far apart settle a "no", for the letter below zero too.
++  ['√(x^2+2x+1)','x+7',false], ['√(x^6+2x^4+x^2)','x√(x^2+1)√(x^2+1)',false],
++  // x², πx and √x inside a function or a power of e are each read like a letter.
++  ['cos(x^2+π)','-cos(x^2)',true], ['sin(2x^2)','2sin(x^2)cos(x^2)',true], ['sin(x^2)','sin(x)^2',false], ['cos(πx-π/2)','sin(πx)',true], ['sin(πx)','sin(x)',false], ['sin(√x)','sin(x^{1/2})',true], ['sin(x^2)','sin(x)',false],
++  ['e^{x^2+1}','e*e^{x^2}',true], ['e^{x^2}','(e^x)^2',false], ['e^{x^2}','e^x',false], ['ln(e^{x^2})','x^2',true], ['ln(2e^{x^2})','ln(2)+x^2',true], ['ln(2e^{x^2})','ln(2)+x',false], ['ln(e^{x^2}+e^{x^2})','ln(2)+x^2',true], ['ln(3^{√x}+3^{√x})','ln(2)+√x*ln(3)',true], ['ln(3*2^{√x/y})','ln(3)+ln(2)√x/y',true], ['2^{x^2}','4^{x^2/2}',true], ['sin(x+x^2)','sin(x)cos(x^2)+cos(x)sin(x^2)',true],
+ ];
+ test('two answers are equal, not equal, left open or not read', () => {
+   assert.ok(PAIRS.length > 75);
+@@ -246,7 +259,7 @@ test('a question that is not set up right is refused in the author\'s terms', ()
+ });
+ 
+ test('no answer, however long or steep, holds up the server', () => {
+-  const heavy = ['(x+y+z+w+a+b)^24', 'sin(24x)cos(24y)sin(24x)cos(24y)', '((((x+1)^24+y)^24+z)^24)', 'ln(12345678901234567891)', '99999999999^24', '\\sum_{k=1}^{199}(k^2+1)^{9}/(k+7)^{5}', `${'('.repeat(140)}1${')'.repeat(140)}`, 'x'.repeat(400), '2^(2^(2^9))', '1/(1-1)', '(√x+√y+√z+√w)^24', '√(x^2)√(y^2)√(z^2)√(w^2)+√(x^4+1)'];
++  const heavy = ['(x^2+1)^{25/2}', '(x^2+1)^{41/2}', '(x^{12}+x+y+z+1)^{-23/2}+1', '√(x+1)^{12}√(x+2)^{12}√(x+3)^{12}√(x+4)^{12}', '(x+y+z+w+a+b)^24', 'sin(24x)cos(24y)sin(24x)cos(24y)', '((((x+1)^24+y)^24+z)^24)', 'ln(12345678901234567891)', '99999999999^24', '\\sum_{k=1}^{199}(k^2+1)^{9}/(k+7)^{5}', `${'('.repeat(140)}1${')'.repeat(140)}`, 'x'.repeat(400), '2^(2^(2^9))', '1/(1-1)', '(√x+√y+√z+√w)^24', '√(x^2)√(y^2)√(z^2)√(w^2)+√(x^4+1)'];
+   heavy.forEach((typed) => {
+     const start = performance.now();
+     judgeExactAnswer(typed, '1', { angles: 'radians', ask: 'anyForm' });
+diff --git a/tests/platform/exactAnswerJudge.test.mjs b/tests/platform/exactAnswerJudge.test.mjs
+index f503d882d37bc3ca12a59dbbc12666d6ba05026d..9a3254b6645455da9f2868af9cd0938b6d782cf3 100644
+--- a/tests/platform/exactAnswerJudge.test.mjs
++++ b/tests/platform/exactAnswerJudge.test.mjs
+@@ -116,3 +116,37 @@ test('roots of letters, above and below zero: the exact verdict is the decimal o
+   }
+   assert.ok(count.equal > 150 && count.different > 2000 && count.onlyAbove > 50, JSON.stringify(count));
+ });
++
++test('roots of a sum, and functions of x², √x and πx: the exact verdict is the decimal one', () => {
++  const roll = dice(90187);
++  const pick = (list) => list[Math.floor(roll() * list.length)];
++  const x = letter('x');
++  const inside = () => pick([() => add(square(x), num(pick([1, 2, 4])), '+'), () => add(num(pick([9, 16])), square(x), '-'), () => add(x, num(pick([1, 3])), '+'), () => add(mul(num(4), square(x)), num(4), '+'), () => add(mul(square(x), x), x, '+'), () => add(square(x), mul(num(2), x), '+')])();
++  const rootOf = (a) => ({ box: `\\sqrt{${a.box}}`, key: `(${a.key})^(1/2)`, at: (p) => (a.at(p) < 0 ? NaN : Math.sqrt(a.at(p))) });
++  const pi = { box: '\\pi', key: 'π', at: () => Math.PI };
++  const bent = () => pick([() => square(x), () => mul(num(2), square(x)), () => mul(pi, x), () => frac(num(1), x), () => rootOf(x)])();
++  const raised = (a) => ({ box: `e^{${a.box}}`, key: `e^(${a.key})`, at: (p) => Math.exp(a.at(p)) });
++  const leaf = () => pick([() => rootOf(inside()), () => rootOf(inside()), () => fn(pick(['sin', 'cos']), bent()), () => raised(square(x)), () => raised(mul(num(2), square(x))), () => x, () => num(1 + Math.floor(roll() * 3))])();
++  const part = () => pick([leaf, () => mul(leaf(), leaf()), () => frac(leaf(), leaf()), () => add(leaf(), leaf(), pick(['+', '-']))])();
++  const same = [
++    (a) => add(add(a, num(3), '+'), num(3), '-'), (a) => { const r = rootOf(inside()); return frac(mul(a, r), r); }, (a) => { const i = inside(); return frac(mul(a, i), square(rootOf(i))); },
++    (a) => { const [r, i] = ((one) => [rootOf(one), one])(inside()); return add(add(a, mul(r, r), '+'), i, '-'); }, (a) => { const b = bent(); return mul(a, add(square(fn('sin', b)), square(fn('cos', b)), '+')); },
++    (a) => mul(a, frac(raised(mul(num(2), square(x))), square(raised(square(x))))),
++  ];
++  const points = [0.4321, 1.2345, 2.1717, -0.3127, -1.4142].map((at) => ({ x: at }));
++  const count = { equal: 0, different: 0, open: 0, unread: 0 };
++  for (let i = 0; i < 3000; i += 1) {
++    const a = part();
++    const b = i % 2 ? pick(same)(a) : part();
++    const gaps = points.map((p) => [a.at(p), b.at(p)]).filter((pair) => pair.every(Number.isFinite)).map(([l, r]) => Math.abs(l - r) / Math.max(1, Math.abs(l)));
++    const gap = Math.max(...gaps);
++    if (!gaps.length || (gap > 1e-10 && gap < 1e-6)) continue;
++    const texts = `${a.box}   |   ${b.key}`;
++    let said;
++    try { said = sameTree(readExpression(a.box), readExpression(b.key)); } catch (error) { if (!(error instanceof NotRead)) throw new Error(`${texts}: ${error.stack}`); count.unread += 1; continue; }
++    if (said === null) { count.open += 1; continue; }
++    assert.equal(said, gap <= 1e-10, `${texts}: said ${said}, and the decimals differ by ${gap}`);
++    count[said ? 'equal' : 'different'] += 1;
++  }
++  assert.ok(count.equal > 1000 && count.different > 1000 && count.open + count.unread < 60, JSON.stringify(count));
++});
+-- 
+2.43.0
+

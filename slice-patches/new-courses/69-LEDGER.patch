@@ -1,0 +1,101 @@
+From b2266230b9d46f9583fc7a4e294688c7103fabf7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 22:41:48 +0000
+Subject: [PATCH] Switch ledger: the new courses set with one function from
+ two, counted from its base
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/exactAlgebra.mjs.json       |  6 +-----
+ .../shared/exactMath/exactAnswer.mjs.json        |  9 +--------
+ .../shared/exactMath/exactValue.mjs.json         | 16 +---------------
+ .../platform/contract/newCourseIntents.js.json   |  3 +--
+ .../interaction/answerShapeGuard.js.json         |  4 ++--
+ .../platform/interaction/exactAnswerKeys.js.json |  2 +-
+ 6 files changed, 7 insertions(+), 33 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+index 781a08b8f2f0bdad4b2ba4ef85fe909b5acc82c9..bce64d97fddc355b900c9cba2b9fdcac259ac446 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"4876a893a1f68cf4","at":"+75","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"48e1236a3a289b42","at":"+199,3","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"831e1e99020ba608","at":"+166,8","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"eb6947e4262a2cf1","at":"+85,28","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"f3aba90a636d87b8","at":"+120,10","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
++{"key":"b642035701213803","at":"+1,253 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index 6f91c836cc4d77b4f57c2bb0551a439313e24967..7bae7029c27c59c29148b68b594e914f78f16223 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"24913894faa7679d","at":"+205","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"25ee967306fb946e","at":"+162,6","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"563f8d7e094ad3d7","at":"+192","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"6176b72f86e1af94","at":"+35","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"a2b73170e4b06bc2","at":"+33","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"bfd7d4b8a877e5c9","at":"+135","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"cd32fe8b54a573a7","at":"+141","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"ebc5b134aa30b5b1","at":"+14,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
++{"key":"c1ecd0744eabb939","at":"+1,213 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+index 0bb16c687ea0e4b309b268f154c45723837c1f83..af567e63d125dfc4ed7fc3c947c711dd7a7722c9 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+@@ -1,17 +1,3 @@
+ [
+-{"key":"0d16c5c16226ba72","at":"+265,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"12b503465588ecbc","at":"+229,33","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"2f0eb92be87477fe","at":"+349","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"37ef9aa516989816","at":"+286,6","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"4a3eb7095e39351d","at":"+296","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"57843252a6c2464c","at":"+6,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"892df59089b6a387","at":"+61,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"8d9c6d0d893cc2a5","at":"+328","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"afe3cd660bf05c29","at":"+14","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"c5c8840661ddd958","at":"+441,3","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"d674b378b49b8951","at":"+273","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"de0b532256adb6f4","at":"+150,7","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"e841f06ede53c54b","at":"+65,14","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"eaea9d3444f8a475","at":"+16","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"eea3eb632772a81c","at":"+283","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
++{"key":"5336f727f27d3a79","at":"+1,472 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index bf0972ff54d8d9518d3338d80563143d169a9f94..c360f99c63470b74d41afdcf7ec958efa5a8e163 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"350272fffd6f7cc3","at":"+35","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"ae103b93894aa1c1","at":"+33","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
++{"key":"161fd8a8736a2acf","at":"+1,55 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+index 94858f6b3f2e33a0920527457cc41ee2266290ba..db8695247aa3b5d218f87bf75956dfc334063a06 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"16348295e2b22e8a","at":"+49,2","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"9c08afc71f280cd5","at":"+4","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
++{"key":"9c08afc71f280cd5","at":"+4","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
++{"key":"9c15f0b63e3962db","at":"+49,2","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+index c8b30c01141dce0a4828b79e53d1f5bc99aacc9c..d25275d02859a00687a5332d8987c133f020bcbe 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"a4c96e8a60125bc1","at":"+98","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
++{"key":"61bd7740954e6493","at":"+1,114 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+-- 
+2.43.0
+

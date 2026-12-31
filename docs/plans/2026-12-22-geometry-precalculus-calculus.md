@@ -114,7 +114,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 |---|---|---|---|---|
 | P.2A | model, solve | Suits | Function Operations (composition), typed answers |  |
 | P.2B | demonstrate | Suits | Function Operations: work out both orders and compare |  |
-| P.2C | represent as a composite | **In part** | Choices only. A typed answer has many right forms, and the checker knows one | E |
+| P.2C | represent as a composite | **In part** | Choices only today. Typed answers are built, not turned on: any functions that make the given one are right | E |
 | P.2D | describe | Suits | Choices |  |
 | P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table | questions |
 | P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, tangent, cotangent, secant, cosecant, arcsine, arccosine, arctangent, step and piecewise graphs, with π on the axis or x² in a piece. | F |
@@ -273,10 +273,22 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 > *"Simplify tan(x) · cos(x)." The student types sin x, sin(x) or 1 · sin(x). All three mean the same.*
 
-- **Written (2026-12-22):** with ten example questions to try. Not yet: a secure Test, and the questions with many right answers (P.2C, P.3B).
+- **Written (2026-12-22):** with ten example questions to try. Not yet: a secure Test, and parametric answers (P.3B).
 - **How it is marked.** By rewriting both answers into one standard form in whole numbers and fractions, never by decimals. The design is on its own page: [reading trig, logs and sums](2026-12-22-reading-trig-logs-and-sums.md). For "simplify", the author also sets the most trig functions allowed, so typing the question back does not count.
 - **"All solutions"** (P.5N): the server lists the solutions from both answers across several turns and compares the two lists, so any letter and any starting solution count.
 - **Many right answers** (P.2C, P.3B): the server puts the student's two functions together and compares the result. For P.2C, f(x) = x on its own is refused.
+
+**Built, not turned on: one function written as two or three (P.2C).** "Let h(x) = √(x² + 1). Write rules for f and g so that h(x) = f(g(x))." The student types f(x) = √x, g(x) = x² + 1. There are six example questions.
+
+- **What counts.** Any functions that make the given one are right: f(x) = √(x + 1), g(x) = x² is right too. They can be typed in any order, each with its name.
+- **It must be the same function everywhere.** For (x − 1)², f(x) = x⁴ with g(x) = √(x − 1) is not right, because it has no value below 1.
+- **Not counted as a try:** a function left out, one with no name, or one that is x alone. The box says what to change.
+- **If MathMaster cannot be sure**, no try is used, and in a lesson the answer goes to you.
+- **This also helps calculus.** The answer box now reads √(x² + 1), cos(x²) and e^(x²), which chain rule answers need. It does not read arctan x yet.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
+  - *Above the box:* "Write each function, with a comma between them, such as f(x) = 2x, g(x) = x + 5. None may be x alone."
+  - *When it needs changing:* "None of the functions may be x alone." And, each after "Your answer": "needs each function named, such as f(x) = 2x, g(x) = x + 5", "needs at least two functions, such as f(x) = 2x, g(x) = x + 5", "needs the functions f and g", "names a function twice", "names too many functions", "has a letter in g(x) that is not x", "has a root of a root, which this box does not read", "takes a log this box does not read".
+
 - **Risk.** This touches the answer checker every course uses. It would be a new way of checking that a question asks for by name, so no existing question changes.
 
 #### As a Live Challenge round
@@ -646,7 +658,7 @@ Written 31 December 2026. All 81 AB topics, judged by the same rule as the Geome
 | | What | Topics it finishes | Where it comes from |
 |---|---|---|---|
 | 1 | **Reasons:** the student picks the reasons for a claim and puts them in order, such as "f is continuous on [1, 4]", then "f(1) < 0 < f(4)" | 11: 1.11, 1.16, 5.1 to 5.7, 5.12, 7.2. With the graph to read, 1.10 and 2.4 | The Proof Builder has the screen and the marking. New: its reasons for calculus, each checked by a person |
-| 2 | **Calculus answers:** the exact-answer box also reads cos(x²), √(x² + 1) and arctan x, and an ask of its own for "+ C" | 9: 3.1, 3.4, 3.5, 6.8 to 6.10, 6.14, 7.6, 7.7 | An addition to piece E, answer checking only, no new screen |
+| 2 | **Calculus answers:** the exact-answer box also reads arctan x (cos(x²) and √(x² + 1) are built), and an ask of its own for "+ C" | 9: 3.1, 3.4, 3.5, 6.8 to 6.10, 6.14, 7.6, 7.7 | An addition to piece E, answer checking only, no new screen |
 | 3 | **A graph to read:** a curve with holes, jumps and asymptotes, for a limit, a slope or an area | 6: 1.3, 1.9, 2.3, 6.1, 6.5, 6.6. With the reasons, 1.10 and 2.4 | The piecewise graph already draws lines and parabolas with open and filled dots, and reads answers about them. New: asking for a limit, a slope or an area |
 | 4 | **Limit and integral boxes:** separate boxes for what x goes to, the bounds and what is inside | 5: 1.2, 2.1, 2.2, 6.3, 6.4 | Small, once 2 is in |
 | 5 | **Matching f, f′ and f″** | 2: 5.8, 5.9 | New screen, on the same grid |
