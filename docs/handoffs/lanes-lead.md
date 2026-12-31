@@ -406,6 +406,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:10 UTC: TRACK 13, A CORRECTION: 03 `d43525c2b66f` is TAKE WITH CHANGES again. There is NO clean stopping place after 05 yet
+
+My entry of 23:54 on 30 December said 01 to 05 were all TAKE. The auditor has taken 03 back by one change: on a 360 pixel phone the opening page of two of its 37 examples is cut off at the right and cannot be swiped (by 34 and by 2 pixels; from step 1 on the whole problem shows). The other 35 fit, measured on the sealed rig. The lane's screen check and the auditor's walk had both missed it because neither measured that page; the lane has the cure for the lesson and for the check. Take 01 `10461c354bd9` and 02 `a8f3c856fcae` only.
+
+**Worth knowing, about the app as it is today:** that opening page is today's code, not the lane's. Any worked example a lesson already has, with an equation that long, may be cut the same way on a small phone. Nobody has measured those; I have asked the lane for a count on your line as it stands.
+
 ## 31 December 2026, 00:07 UTC: TRACK 13's first lesson under the stricter test by value: nothing found
 
 A second auditor (lane 13d's) ran its new test by value on track 13's Algebra I lesson, cut `dd9d9f109`, trees rebuilt by it: `24137b721f5d` after 05 and `bbfc6333b9b3` after 10. 360 made-up students over 120 assignments, 23,760 looks on each tree: nothing found that needs a change; a planted case was found, so the test sees. It is no verdict on 05 to 10, which stays with their own auditor (06 still held). The script is at `docs/handoffs/lanes/audit-t15b/by-value.mjs` on that auditor's branch at `a69fe48d9`, and goes to the auditors of all four example lanes, so every lesson gets the same test. Your lane writing the three Module 3 files may want it too.
