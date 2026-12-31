@@ -160,7 +160,7 @@ B and C start once A's switch and shared parts are pushed.
 
 `slice-patches/t08-teacher-phone/workflow-for-a-b-c/WORKFLOW-TEACHER-PHONE-CHECKS.patch`, sha256 `fc8570e268e7e865e4a698d5f4fc151dc1876c683f86ac85984e12db398b55af`; its README says what it is, when it may be placed and what was run. Four jobs, 18 checks, 4 of 4 pass on the sealed rig. The audit said TAKE WITH CHANGES on the first cut, `a010106264ec` (withdrawn); on this one, 01:59 UTC, TAKE, to be placed only after lane C's cure for three checks that go red by the clock: C7C, `77fc1316f832`, audit TAKE (`4b80bf07282d` is withdrawn). After all three lanes' pieces, for the integrator to place. Two checks stay out: `teacherPhoneLiveRoomJourneys` (with lane C's C8) and `newViewPhoneFaultsJourneys` (with LC5, on the plain harness).
 
-**With lane B's 15 beneath, another cut takes its place:** `WORKFLOW-TEACHER-PHONE-CHECKS-WITH-15.patch` in the same folder, `aec46f990c19`, one step more. NOT READY: waits for 15's final sum, the four jobs with it, and its audit.
+**With lane B's 15 beneath, another cut takes its place:** `WORKFLOW-TEACHER-PHONE-CHECKS-WITH-15.patch` in the same folder, `aec46f990c19`, one step more. Audit TAKE, 05:46 UTC. NOT READY: waits for 15's final sum and the four jobs with it.
 
 **And a small one after it, for the Live room (lane C's C8):** `slice-patches/t08-teacher-phone/workflow-for-the-live-room/`, sha256 `19a3cf57b2e1f561c618c20feed3c001379f97a03959dabe963e0a15f90c9a33`. NOT APPLIED, OWNER-GATED; audit TAKE, 02:10 UTC. In the same push as C8, once lane B's 14 (`bf6082d257c7`) is there; the cure of the same test cut here, `3f27672cdb00`, is withdrawn.
 

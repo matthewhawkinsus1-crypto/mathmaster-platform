@@ -11,9 +11,9 @@
 | Lane B's 15 (mathematics on a phone) | Place | sha256 |
 | --- | --- | --- |
 | is NOT beneath | `WORKFLOW-TEACHER-PHONE-CHECKS.patch` | `fc8570e268e7` READY |
-| IS beneath | `WORKFLOW-TEACHER-PHONE-CHECKS-WITH-15.patch` | `aec46f990c19d8983d84d9bc5582afe818445c21444cc8542174944b2f1bc227` NOT READY: its audit, and the four jobs with 15's final cut, are owed |
+| IS beneath | `WORKFLOW-TEACHER-PHONE-CHECKS-WITH-15.patch` | `aec46f990c19d8983d84d9bc5582afe818445c21444cc8542174944b2f1bc227` audit TAKE, 05:46 UTC. NOT READY: the four jobs with 15's final cut are owed |
 
-The second is the first with one step more in `teacher-phone-making`, "Mathematics in a lesson on a phone", 19 checks in all. The test in it is the same. Each is red in the other's place, as it should be. The Live room's file (`19a3cf57b2e1`) goes on after either, unchanged. With 15's first cut (`141d179822af`), all of track 8 together, tree `a7a633558cc4`: ledger 0; 613 of 613 phone, ledger and workflow tests; 6 breaks of the new step, 6 red. All below is about the first.
+The second is the first with one step more in `teacher-phone-making`, "Mathematics in a lesson on a phone", 19 checks in all. The test in it is the same. Each is red in the other's place, as it should be. The Live room's file (`19a3cf57b2e1`) goes on after either, unchanged. With 15's first cut (`141d179822af`), all of track 8 together, tree `a7a633558cc4`: ledger 0; 613 of 613 phone, ledger and workflow tests; 6 breaks of the new step, 6 red. `teacher-phone-making` passes with it, sealed rig, 7.3 minutes, 1.5 of them the new check. All below is about the first.
 
 `WORKFLOW-TEACHER-PHONE-CHECKS.patch`, sha256 `fc8570e268e7e865e4a698d5f4fc151dc1876c683f86ac85984e12db398b55af`. (`a010106264ec` is WITHDRAWN: its test could let a waiting check stay out for ever, and a check whose failure is let through. The workflow part is the same.) For the integrator to place. It changes `.github/workflows/student-teacher-journeys.yml` and adds one test, `tests/platform/teacherPhoneChecksInCi.test.mjs`. No app code.
 
