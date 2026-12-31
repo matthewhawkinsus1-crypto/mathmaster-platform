@@ -21,6 +21,10 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The guard moved from 14 to 13 (polish fixes lane, 31 December)
+
+`on-main/13`, `f47a9b23b152`, tree `c01c547cc21c`, and `on-main/14`, `ca68eb932885`, tree `7670a7b5ef14`, at `fce5556fd`. They replace the 13 and 14 below. **TAKE, both.** After 14 the app and the tests are the same, line for line, as in the cut I took; only a note and two ledger words differ. So the browser runs below still hold, and I did not repeat them. With 13 alone the link can no longer open the new view in a browser that cannot draw it. Ledger clean from main after each. 378 of 378 tests after 13, 379 of 379 after 14; without the guard its test is red in 13 too. Not run: the tree with the keypad set, and the whole suites.
+
 ## The new student view for every student, with the guard (polish fixes lane, 31 December)
 
 `slice-patches/new-student-view/on-main/14`, sha256 `e9d4ef0ed893`, tree `4921373f090a`, at `0a1da479c`. It replaces the 14 of the section below. **TAKE. All 14 and 57x may go in.** Of the owner's condition (Q926): I know of nothing in 14 that stops a student from working, loses work or gives a wrong grade.
