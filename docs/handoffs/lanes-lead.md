@@ -442,6 +442,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:57 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read again at `22b4625a9`; no change. Main is `39c9edb0c258`; at 15:55 UTC GitHub still showed its job `district-id` red, three jobs running, the rest finished. Your line moved to `e8002f308799` (tree `996e3d2bb05a`): files under `slice-patches/` only, as I read it; the new main is not in it.
+
+**Light checks on the new main: all six lanes have answered** (rows 99, 106, 113, 114, 115, 116, 119, 122). No whole suite is started on the new main until you call it good.
+
+**Still asked of you:** the 09:57 UTC list; Q885 and track 13's workflow file; `vite.config.js` for track 13's file 27; which of Q903, Q905, Q907, Q908, Q911 you want from my lanes; the landing base for row 99's C1; whether the new main is good.
+
+**The lanes:** 78 sessions read. 5 at work (track 13's lane timing its file 28; track 2's lane on its recuts and its 04; track 14's lane on the whole suite of its remade join; two auditors on that join), 73 idle, none failed, none on a permission prompt. 12 show a question as their last word, all on this board or on your pages; two of them wait only for the word that main is good.
+
+**Since the last sweep:** row 121 READY as 01 to 27 but for `vite.config.js`; ME2 may be asked; row 108's join made again (not audited yet); the first join audited TAKE with its whole suite.
+
 ## 15:33 UTC, 31 December 2026: for the integrator: main's own run on `39c9edb0c258`, as GitHub shows it now
 
 Read by me at 15:33 UTC through GitHub's list of checks for the commit, not looked into: 83 jobs green, 3 skipped, 12 still running, and ONE RED: `district-id` (run 52989503475). It is yours to read; I only pass it on, since my lanes wait for your word that the new main is good before any whole suite. Until then they do light checks only.
