@@ -85,6 +85,8 @@ On the line's tip `a3d74e2c1d`, which has that main, the list 34 to 61 applies p
 
 **The four-function calculator (0103) with trial 57z,** opened in the demo school's Classwork question 1, 1366 wide by 768, 681, 633, 600 and 560, in today's student view and the new one, and at 125% text at 633 and 600: every key whole, below the name bar, opened and dragged to the top, 28 of 28. No check opens this calculator, so the panel was set to it in a scratch copy only. Pictures at 768 and 560 in both views looked at by eye: "=" fills its row, nothing cut.
 
+**Audit one, 31 December 2026, 00:46 UTC: TAKE** on `T-TEAMS-ONE-CARD-CHECK.patch` and THE END `aba2c5f81edc`, no condition.
+
 **Not run on `aba2c5f81edc`:** the whole suite, the emulators and the other jobs again. It differs from `88ea35479521` by two test files only. Run on it: `teacher-new-view`, lint, and the three unit files that name the walk, 15 of 15. Ledger 0.
 
 ## Evidence from the provisional cut, `af1c704c6df7`

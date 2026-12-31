@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-31, 00:46 UTC: audit one says TAKE; track 3 can be listed on `aba2c5f81edc`
+
+**Audit one, 00:46 UTC, in full:** "AUDIT ONE: T-TEAMS-ONE-CARD-CHECK.patch, sha256 11ee8c791d71: TAKE. Branch at da66cc7d59, base d2941fbe7e47, the step's end 48cb80b8d047, THE END aba2c5f81edc: all built by me from the files; ledger 0 from 23f5bdcca. Tests only, one file. Existing test edited: newTeacherViewParityJourneys.mjs, one check. Does it ask less? MORE than before: the sentence must be said exactly once, the button must be there exactly once, on each of the four tabs. The old check took the first card and asked neither. LESS in one place, as you say: the button's class name. That button (0029's, in TeamsSyncClassCard.jsx) now shows only on a class just unlinked, and I found no test or walk that names it. Not a condition; a small check that unlinks one class and presses it would close the gap. Not covered before or now: some classes linked and others not (the card then lists their names). Run by me, sealed: the old check on 48cb80b8d047 is red 4 of 4, so the need is real; the new one is green 4 of 4 (laptop and phone, light and dark). Four breaks of mine, all red: the class cards drawn too, no button, a button that does nothing, the card missing on one tab. I ran this journey only, not the rest of the job."
+
+Passed to the lead in full. **Open, not in the cut:** the small check it suggests, proposed as a tests-only patch after track 3; and the integrator's word on the base.
+
+**Row 30's lane, 00:36 UTC, on its own end `93ba2fa1faeb`:** 13 jobs, 140 steps, 139 pass; one red, Grab the Graph's page-load timeouts, being run again there. The same job passed on track 3's own end.
+
 ## 2026-12-31, 00:35 UTC: one audit read from READY; rehearsed on the line with the new main
 
 **The lead, 00:12 UTC, what binds:** "on the board as 'one audit read from READY'"; send the check and the end to the auditor who confirmed the step; count the ledger from the new main too; tell the lead the auditor's word. **Audit one asked at 00:14 UTC; no answer yet.**
