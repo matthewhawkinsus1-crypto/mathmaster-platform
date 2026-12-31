@@ -1203,6 +1203,15 @@ Each tree as ONE commit on its base. (a) `--base` the commit of the end under it
 
 So every piece passes each way with the right files. File 29 is for (b) only; `MEND-RECORDS-ONLY-FOR-A-LANDING-OF-ITS-OWN` is for (a) only.
 
+**If the launch list lands first (08:45 UTC),** track 3's end carries its own records file (`08f79dc49efa`, tree `33cb8bf4282a`), and these go on it unchanged:
+
+| Landing, with the launch list on main | Tree | One step |
+| --- | --- | --- |
+| track 3 with its records file, and all ten, together | `c9cfd21a4017` | 0 from `d2941fbe7e47` |
+| the same, and the mend with its records file | `1f29575cc7a2` | 0 from `d2941fbe7e47` |
+| the nine (no 29) after track 3 | `96bd015c5d1a` | 0 from `33cb8bf4282a` |
+| the same, with the CI files and the mend with its records file | `86c120cca575` | 0 from `33cb8bf4282a` |
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |

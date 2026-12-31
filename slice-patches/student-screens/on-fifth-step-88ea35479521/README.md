@@ -39,7 +39,7 @@ With `T2-TEAMS-CLASS-JUST-UNLINKED-CHECK` too (base `fbd4a48088fa`), before thes
 | Landing | Take | Ledger |
 | --- | --- | --- |
 | the launch list, track 3 and these in ONE landing | all ten, END `c255582ebd75` | 0 from `23f5bdcca` |
-| the launch list on main first, then track 3 and these in one | all ten, END `c255582ebd75` | **red from `d2941fbe7e47`: 8 hunks with no box, 11 records gone. All are track 3's own,** the same ones without these ten; it needs a records file of track 3's |
+| the launch list on main first, then track 3 and these in one | all ten, END `c255582ebd75` | **red from `d2941fbe7e47`: 8 hunks with no box, 11 records gone. All are track 3's own,** the same ones without these ten; track 3's lane has cut its records file, `08f79dc49efa` (tree `33cb8bf4282a`); with it, then all ten: `c9cfd21a4017cbf68e4dffa52cb4739a95657594`, 0 |
 | these AFTER track 3 is on main | nine, 21 to 28, **leave 29 out**, END `114ac5bc9675f67595a9f04c43e78156fdafc1f9` | 0 from `aba2c5f81edc`; with 29 it is red (1 hunk with no box, 1 record gone) |
 
 29 joins a record of track 3's with one of 26's, and changes nothing but that record. (For a short time on 31 December this table said 0 from `d2941fbe7e47`; that was wrong.) With the CI files (WORKFLOW-01 to 04 and
