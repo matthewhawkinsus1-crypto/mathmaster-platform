@@ -10,7 +10,7 @@ First cut on tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-
 
 **On the candidate's second pass, tree `67103424fd19` (31 December): the same five patches, the same sums, no clash.** No file of theirs is one the second pass changed, and the switch ledger is clean after each. Trees after 1 to 5: `64ce6e1fd9d6`, `34d10c29d3b1`, `1e2d621f261e`, `a2c1d60644ef`, `7ba389e80c41`. 5 can also go straight after 2 (`23948ff89857`), with 3 and 4 after it to the same last tree.
 
-**The candidate's end tree is now `ff3247690ee7`** (two browser checks of its own differ, no file of these five). If its 0009 is left out it is `04376e83b934`. The same five apply on both with no clash, and the ledger is clean after each:
+**After it, end tree `ff3247690ee7`** (two browser checks of its own differ, no file of these five). If its 0009 is left out it is `04376e83b934`. The same five apply on both with no clash, and the ledger is clean after each:
 
 | Trees after | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
