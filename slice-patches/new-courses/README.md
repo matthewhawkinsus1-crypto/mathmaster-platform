@@ -3,7 +3,7 @@
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 40. Applied in order, they give the last tree below.
-- **37 to 40 are new, for both audits** (items 13 to 15 below). 1 to 36 are the same files.
+- **37 to 40** (items 13 to 15 below). Audits eight and ten: TAKE, with the two in `with-arcsine-graphs/`.
 - **35 and 36** (reading a drawn step or piecewise graph, item 12). Audits eight and ten: TAKE, with the two in `with-read-a-piecewise-graph/`.
 - **31 and 32** (reading a drawn wave). Audits eight and ten: TAKE, with the four in `with-read-a-wave/`.
 - **33 and 34:** audit eight's two small points. Audit ten: TAKE, nothing owed. A number with brackets round it is read, such as -(3π/4), (-3π)/4 and (-4π), and a test goes red if the screen stops reporting what is typed. Tests only near it were run (246 pass); two planted faults red; switched off, built, the same as the base; ledger 0 over the whole set. 1 to 30 are the files both audits took, unchanged, and can be placed without them. The owner has approved its words (Q842).
