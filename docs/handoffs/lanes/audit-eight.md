@@ -295,6 +295,40 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Tangent and cotangent graphs (new courses lane, 49 to 53, at `cd941afac8`): TAKE
+
+Patches 1 to 48 are the files I took before. Every tree matches, `0dda95f04db0` at the end of the set and `15b7e073c7f4` at the end of the join.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**The new screen (49).** The student places the middle point of one branch, then the point a quarter of a period to its left or right. The whole graph is drawn, with a dashed line at each asymptote. Any branch and either side is right, and an asymptote is not taken for a middle. The function never goes to the student's browser.
+
+**The older screens are as they were.** 49 moves code that waves use, so I compared the whole page before and after on 14 wave and arcsine questions, at 1366 and 390: 69 states, all the same, character for character. One question, a plain sine wave, did not load in time at 1366 before the change; it is compared at 390 only.
+
+**My point on the piecewise hints is mended (50).** I took the hints away again, and `pieceReading.mjs` goes red.
+
+**P.2H (52)** is the right name for y = arcsin x and y = arccos x, and P.2F for a tangent. It changes two example questions and the lines a teacher's AI reads; no screen, no marking.
+
+**Seen, not asked for:** when an asymptote is on the y-axis, as for y = cot x, its dashed line lies on the axis and hardly shows, on the screen and on the printed key. The key says "x = 0" in words.
+
+| Check | Result |
+|---|---|
+| Switch ledger: 49 on 48, 52 on 51, the set to 51 and to 53, the join's first patch, the whole join | 0, all six |
+| Lint, on 53 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 53 | 494 files, 5,646 tests: 5,644 pass, 2 fail |
+| The same on the join | 498 files, 5,691 tests: 5,689 pass, the same 2 fail |
+| `tangentGraph.mjs`, 1366, 390 and 320 wide, and as the server sends it | pass, on the browser here and on Chrome 140 |
+| `waveGraph`, `waveReading`, `inverseGraph`, `inverseReading`, `pieceReading`, `pieceGraph` | pass |
+| `unfinishedAnswer.mjs --new-courses` on the join | 387 of 387 |
+| Printed worksheet | 61 questions on 59, 58 and 58 pages, nothing cut off; I looked at three of the four new questions and their key |
+| Dark, by keyboard, 1366, 390 and 320 wide | both points placed, graph and dashed lines clear, nothing sideways |
+| Faults I planted | 14 of 14 red: 10 in the tests, 4 more in the browser checks |
+| The workflow | the same two jobs, one more step |
+
+The two red tests are red on the base too.
+
+**Not run:** the whole suite, the tool tests and `polish-screens`; the lane ran them on the join before 52 and 53. The new words wait for the owner.
+
 ### "Write π, not a decimal" (new courses lane, 47 and 48, at `ec681bdebf`): TAKE
 
 One sentence above the boxes of an arcsine or arccosine graph to read. It now ends "Write π, not a decimal: press the π button or type pi." That is what the marking does, so it is fair to say it. 48 is the ledger. 1 to 46 are the files I took before.
