@@ -101,13 +101,22 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 The trees between were not run whole.
 
-## C8, the Live room, after these files: with lane A's test-only file
+## 14, tests only, for lane C's Live room: TAKE; NOT READY until the whole suite is in
 
-C8 (`720f564d6b45`) turns `teacherPhoneOverlaySheets.test.mjs` red: the Live room asks for its sheet inside a loader, and the test knew only a line of its own. No page is wrong. **The cure is lane A's `TEST-ONLY-OVERLAY-SHEETS-KNOW-THE-LIVE-ROOM.patch`, `3f27672cdb00`, on `claude/lane-t08-teacher-phone`.** It lands in the same push as C8: without C8 it is red.
+`14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`. After 13. **C8 must not land after 06 to 13 without it.** The audit found that with these files beneath, C8 (`720f564d6b45`) turns `teacherPhoneOverlaySheets.test.mjs` red: the Live room asks for its sheet inside a loader, and the test knew only a line of its own. No page is wrong. The audit's cure is the ground of this one. This one is also green before C8 is there, so it can land first; and it holds the sheet inside the one loader.
 
-Read here at the lanes lead's asking: it asks no less of this test. With C8's files laid on this lane's end it is green, and 21 breaks are 21 red, among them all the test caught before.
+| On | Before | After |
+| --- | --- | --- |
+| this lane's end | `309d3aa3ec3d` | `58685fcfabfa` |
+| the line at `ca7dc16a5` | `0c128b898c89` | `0ff98d6cd5ae` |
+| the line at `293a25167` | `bbc86ef2c350` | `99b7a8fc0946` |
 
-Withdrawn: this lane's own cut of the same cure, `bf6082d257c7`. One file is enough.
+- **Red first:** the old test, with C8's files there, 1 of 3 red. The new one green, with C8's files and without. C8's files were laid on this lane's end for this without their ledger records.
+- **Broken on purpose:** with C8 21, 21 red; without 13, 13 red. Among them all it caught before: no guard, another switch, a failure not caught, an import at the top, a sheet nobody asks for.
+- On `0ff98d6cd5ae`: phone and ledger tests 23 of 23, `tests/tools` 2,165 of 2,165, ledger 0. On lane C's files, its phone tests too: 17 of 17.
+- Not tried on the integrator's end `d2941fbe7e47`.
+- **Read by lane C's auditor: TAKE** (`claude/lane-ll-audit-student-polish` at `39f492568b`), on a true join with lanes A and C and C8: 4 of 4, phone unit tests 12 of 12, 11 breaks 11 red.
+- **The lanes lead's ruling, 31 December, 02:17 UTC:** of two cuts of this cure this one lands, after 13, with the ten. Lane A's `3f27672cdb00` is withdrawn: three of the auditor's breaks slip past it. For some minutes before that this file was off the branch; it is the very same file.
 
 ## Owner questions
 
