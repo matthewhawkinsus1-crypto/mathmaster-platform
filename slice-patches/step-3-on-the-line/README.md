@@ -6,9 +6,9 @@
 - The edit is the same one line. Nothing else differs from the list's `57z8`.
 - Tree before it `a1914d2d6b25`, after it `32d92b706c39`.
 
-## 57z10, for audit ten: two more scripts get the stand-in
+## Two more scripts get the stand-in: on the list as `57z9b`
 
-`57z10-LIST-14A-TWO-MORE-STAND-INS.patch`, tests only, after `57z9`. Not on the list before its audit takes it.
+Sent to audit ten as `57z10`, sha256 `cd6a83230b94`: TAKE, 31 December. Tests only, after `57z9`. The name changed so that the files sort in the order they apply.
 
 - **Why:** a question whose numbers are missing (`57k`) reads one setting. On CI's stubbed server the database's stand-in points at an emulator that is not running there, so the Firebase SDK asks google.com whether the network is up, and `57z8`'s guard fails the run.
 - **What:** `workViewOpenerCover.mjs` and `keyboardSweep.mjs` get `answerNothing`, as `studentShellLargeText.mjs` has it.
