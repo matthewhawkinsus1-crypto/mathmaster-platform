@@ -1594,6 +1594,30 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 
 **Numbers.** 446 near tests pass; scenes `keypad-slow`, `keypad-short` and `keypad-done` pass; ledger and lint 0; first-load raw bytes the same; test names removed 0. Not run by me: the full suite, and the other 14 scenes.
 
+## Watched re-check, patch 5, fourth cut (31 December): TAKE, switches off
+
+`patch-5-the-students-way-out.patch` (`ab8cdf5453eb`) at `d158b04e71c2`. End tree `1ece7400b3d8` matches; patches 1 to 4 are unchanged. It replaces the third cut below. Nothing is owed. No server file changed.
+
+The question keeps main's own phone layout and scrolling, 64 pixels shorter, and "I don't know how to do this" is a row that stays at the bottom of the prompt. It is hidden while the student types.
+
+**What was owed is cured.** I tapped every number and math box of the 30 questions, new layout against main's:
+
+| Phone | Boxes | Behind the keys, new | Behind the keys, main's layout |
+|---|---|---|---|
+| 390x844 | 98 | 0 | 2 |
+| 360x740 | 98 | 0 | 1 |
+| 740x360, on its side | 111 | 6, by 16 pixels | 6, wholly |
+
+The row was over no box. The last 6 are in three transformation tools, and better than today.
+
+**The way out is easy to find.** It is on the first screen for all 30 questions at all three sizes; with main's layout, for none. After typing it came back every time: 280 of 280 times after a tap outside the box, 27 of 27 after Done. So hiding it does not leave a stuck student without it.
+
+**The shorter frame hurts nothing.** 1,697 controls at the three sizes: each can be reached. No drawing changed size and nothing is cut off.
+
+**Raised, not owed.** On its side, a strip of about 16 pixels of the question shows under the row, because the prompt's own padding lies below it. It looks untidy and blocks nothing.
+
+**Numbers.** 554 near tests pass; the journey passes at its four sizes; ledger and lint 0. Three planted faults each turn a test red. Switches off, the build is the same as the third cut's but for date and commit, and the first-load raw bytes equal main's. One test name went and one came: the layout test, rewritten for the new design and as strict. Not run by me: the full suite, the emulator tests again, a real phone.
+
 ## Watched re-check, patch 5, third cut with the phone layout (31 December): TAKE WITH CHANGES
 
 `patch-5-the-students-way-out.patch` (`9e41e8e9087b`) at `f1147f06bc0c`. End tree `065774976b0b` matches. One thing is owed. The second cut (`53a3a747d1b1`, below) stays TAKE. No server file changed.
