@@ -445,6 +445,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:15 UTC, 31 December 2026: a correction of a number on this board: the checker's answer forms, file 01
+
+Older entries of this board (30 December) say that with its switch on the lane's answer forms file 01 changes **6,981** answers from wrong to right. **That figure was too high; use 1,512.** The lane's comparison script had marked Test items without the Test's own rule and so counted 5,469 Test answers that the cut in fact leaves wrong, as AC13's rule wants (a Test keeps the form it asks for). The script is mended and pushed. On main `39c9edb0c258` (end `e8899d5488cc`): switch OFF, 856,987 answers in the four sets, not one marked otherwise than without the files; switch ON, 01 changes 1,512 answers, all from wrong to right, all judged right by a second reader (My Math Path 1,004, lessons 508, Tests 0 of 97,498); 02 changes 4,301 and 03 changes 3,941, all right; 04 changes 18,980, of which 25 go from right to wrong, the same 25 reported before and part of AC14, answered under Q849. The set is NOT READY: its last browser jobs are running.
+
 ## 22:50 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read at `f35339f5c` (Q939 to Q945). Q944 settles the nightly red I had passed on, so it leaves my list. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
