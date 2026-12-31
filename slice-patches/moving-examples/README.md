@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**NOT READY.** 06 to 17 have no verdict yet, and the whole suite waits for it. **Lanes that build on these: the sums to stand on are 01 to 14 below, tree `09cb736920a2` after 14.** A word of the audit can still move them.
+**NOT READY:** 14 to 19 wait for the audit, and the whole suite is running on the end with the workflow file. **Lanes that build on these: stand on 01 to 17, tree `f4d827c0a726` after 17.** The audit said TAKE on 01 to 13 as they are here.
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -19,7 +19,7 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `02-THE-PLAYER-SHOWS-ONE.patch` | `a8f3c856fcae40730504e3db102f4aecf9e0c0c2eda227ad71d33fc4485f36d4` | `d6b829a83459` | a question shows the example written for it |
 | `03-ALGEBRA-1-M3-T1-L1.patch` | `d43525c2b66ff466c108a6a2c6564626889d3eb8bfeb756a70bfa88ffb5c7d05` | `f68825d3461e` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
 
-**The audit: TAKE on 01, 02, 04, 05 and the workflow file, on the sums here.** 03: TAKE WITH CHANGES, only for an opening page cut at 360 px, which 07 now cures, so 03's file is the same. 06 to 17 wait for its word.
+**The audit: TAKE on 01 to 13 and on the workflow file, on the sums here** (31 December, 03:55 and 04:25 UTC). 14 and the lesson of 18 were TAKE WITH CHANGES; the changes are made. 15 to 17 and 19 are new to it.
 
 | File | sha256 | Tree after | What it is |
 | --- | --- | --- | --- |
@@ -33,11 +33,13 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `11-NOT-NEAR-ANOTHER-QUESTION-OF-THEIRS.patch` | `3e451a7792e09c8810d5b18ea784382c1fed4be90002bce48d740fa192a675fe` | `0d738981c595` | **new.** The player passes over an example that has a side of an equation, worked out or not, and the answer of another question the student is given, exit ticket too. It asks about the questions that are the same for every student and the one on screen |
 | `12-WHAT-A-PLANE-SHOWS.patch` | `6c2d906b7ffe3951561a72d93bdf89ea3a3113718edb62cc3bcafc2c6cf71574` | `17d7849718ee` | **new.** Checker and guide: arrows, shading and words that draw are held to the drawing. `>=` is read as one sign |
 | `13-WHAT-IS-NO-ANSWER-TOLD.patch` | `37ab023d547cb4fd2c52cb5047b3eef326e3a69d65d57163d7431ede16daec71` | `8693be0a34ee` | **new, asked for by the writers.** A root's index, an exponent of -1 and a side that is only 0 are not taken for the answer. Nor is a figure's or a card's number. Two answers a review gives in brackets are now read |
-| `14-STACKED-LINES-READ-ALOUD.patch` | `8a43d113e50754c4c084139e868badaa102d59cf2f08e1d99a15402bdf9084ad` | `09cb736920a2` | **new.** Equations one under the other are read aloud one after another, not as "a 2 by 1 matrix", in English and Spanish. `speechText.js`, only with the switch on |
-| `15-ALGEBRA-1-M3-T2-L4.patch` | `9b0d32bad8628bfcb4e52e5f6da3f80709d359c4421f132afd52ee16c26ac563` | `25b10a8ba49f` | **a new lesson:** 31 examples for 46 of the 48 questions of Module 3, Topic 2, Lesson 4 and its Honors copy. Two Warm-Ups need a number line, which the board cannot draw. **Not watched in a browser yet** |
-| `16-TWO-MORE-KINDS-OF-ANSWER.patch` | `9b7717a12bfd0a9f2c76a1f919ea143c03993fb7bcb7e185348533acebc52ae8` | `b00e2edc7792` | **new.** The guard reads a system of inequalities kept in standard form, and two inequalities on one card. A value put in with a decimal comes out as a decimal |
-| `17-ALGEBRA-1-M3-T2-L5.patch` | `e462ef3b205d5a1e0cf7c0d6868a7fc6a5b7d18a1f3804f5b308d14f9ce759d6` | `7291519bfc54` | **a new lesson:** 26 examples for all 43 questions of Module 3, Topic 2, Lesson 5 and its Honors copy. **Not watched in a browser yet** |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | to be stated on 17 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `14-STACKED-LINES-READ-ALOUD.patch` | `0f0a771e67fc5fb6609926e56722dd4cf184477fa4128e533c4fa49210073f2d` | `e5d98803cb37` | Equations one under the other are read aloud one after another, not as "a 2 by 1 matrix", in English and Spanish. `speechText.js`, only with the switch on. Cut again: with the switch off nothing of it is left in the site |
+| `15-MORE-ANSWERS-ARE-READ.patch` | `326627c77fbb2695b60181c3b433b4572ea3337cdb8369df2eef00e6a9ea4f93` | `e97a6ea3ac5c` | the guard: more ways of writing a number are seen, asked for by the audit; a system of inequalities in standard form and two inequalities on one card are read. A value put in with a decimal comes out as a decimal |
+| `16-LABELS-STAY-READABLE.patch` | `0fcde8d56c7590e1bceec251f038ee64aeb7ff74b208e3e2826e7654dfa800a4` | `edcf21df69fc` | the checker refuses labels of a plane that cover each other or a dot, or do not fit, and a plane of more than 40 squares. The walk asks up to six students before it says that an example was not watched |
+| `17-A-STAND-IN-FOR-A-CARD.patch` | `3d745c5aa12cb64758d138a223dd3bcb688793705b4fb72bb4ff5b06cbafd4c2` | `f4d827c0a726` | a plan marked `standIn` may be shown where the lesson's own card is withheld (track 14's switch decides that), and nowhere else |
+| `18-ALGEBRA-1-M3-T2-L4.patch` | `26a562eb4354b3746f0883bd45b52797b8328bf65915857c8e80fa3fd562a02b` | `08bb49665511` | **a lesson:** 31 examples for 46 of the 48 questions of Module 3, Topic 2, Lesson 4 and its Honors copy. Two Warm-Ups need a number line, which the board cannot draw |
+| `19-ALGEBRA-1-M3-T2-L5.patch` | `079e1357dfb6a7090dca2b8b4310d320288719766471f8cf602ebe025b75285a` | `3a9e70feaf28` | **a lesson:** 26 examples for all 43 questions of Module 3, Topic 2, Lesson 5 and its Honors copy |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `9999870e588a` on 19 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
 
 **The limit of 11, accepted by the lanes lead on 31 December.** It checks the questions that are the same for every student, and the one on screen. It does not check the numbers a student was dealt in another question: those are known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), which is not to be touched for this. The writers' checker refuses such near misses over 30 made-up students. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
 
@@ -64,12 +66,12 @@ Audit of track 13, 30 December, 19:17 UTC: TAKE WITH CHANGES on the cuts before 
 
 Its "not conditions" are made too, but for the CI line, which is with the lanes lead.
 
-## Ran on 13 to 15, 31 December, 03:55 UTC
+## Ran on 13 to 19, 31 December, 05:07 UTC
 
-- The 50 tests of the plans and the player, and the speech tests. Each new part was broken once and its test was red. One test of 14 was green before the change too: in the player the picture is hidden from a screen reader, and the step's sentence already said each equation by itself. It now holds that.
-- **Trees:** `git apply --index` and `git am` give the same one. On the launch line's posted end (`d2941fbe7e47`): `15ebaed56a1d` after 12, `414c0bbb96bf` after 13, `ec13535e3a45` after 14, `b0dd64d7a45d` after 15, `71a818febb00` with the workflow file. Ledger 0 from both bases.
-- **Every lane's plans on 13:** 70 faults, all for the lanes, each told its own.
-- **Not run yet:** the wider list of near tests, the switch-off build and the walk on 13 to 15; the whole suite.
+- The 58 tests of the plans and the player. Each new part was broken once and its test was red. The checker finds no fault in the three lessons.
+- **Trees:** `git apply --index` and `git am` give the same one. On the launch line's posted end (`d2941fbe7e47`): `15ebaed56a1d` after 12, `414c0bbb96bf` after 13, `73b99a8416a5` after 17, `00f3a500ed9f` after 19, `00021bb0b5b3` with the workflow file. Ledger 0 from both bases.
+- **Running, one after the other:** the switch-off build against the base's; the walk of all 94 examples on the sealed rig; the whole suite with `tests/tools` on `9999870e588a`.
+- **An earlier walk of the two new lessons was cut off** by the rig's limit of 20 minutes. Nothing had failed before that. Its pictures showed two labels on each other and a grid too fine to read; 16 now refuses both.
 
 ## Ran on 01 to 12, 31 December, 03:00 UTC
 
@@ -109,4 +111,4 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - **Rehearsed on the launch line's posted end** (`ae1bfe9d3e2f`, `eb49e40c0`): all three apply as they are, end tree `5af9fc001816`, ledger 0 from `23f5bdcca`, 58 of 58 near tests. No browser and no whole suite there.
 - **Not run:** emulator suites, Safari, Firefox, the other browser jobs, a signed-in student in the whole app. No Spanish-speaking teacher has read the Spanish.
 
-**Withdrawn:** 01 `5e6276632736`, `628851e9a842`, `b5df0491a1d7`; 02 `a2c52ad39e01`, `e5430a2d6e25`; 03 `62306a5b5cd4`, `09e49fd22aad`, `023cc5802dbf`; workflow `a75c4c924bd2`; 03 `7dc9e1be421b`. 06 `0a6734fbafc4`; 07 `c62e72c5aef7`; 08 `a04a4a662099`; 10 `c2d3c1fcef3c`.
+**Withdrawn:** 14 `8a43d113e507`; `15-ALGEBRA-1-M3-T2-L4` `9b0d32bad862`; `16-TWO-MORE-KINDS-OF-ANSWER` `9b7717a12bfd`; `17-ALGEBRA-1-M3-T2-L5` `e462ef3b205d`; 01 `5e6276632736`, `628851e9a842`, `b5df0491a1d7`; 02 `a2c52ad39e01`, `e5430a2d6e25`; 03 `62306a5b5cd4`, `09e49fd22aad`, `023cc5802dbf`; workflow `a75c4c924bd2`; 03 `7dc9e1be421b`. 06 `0a6734fbafc4`; 07 `c62e72c5aef7`; 08 `a04a4a662099`; 10 `c2d3c1fcef3c`.

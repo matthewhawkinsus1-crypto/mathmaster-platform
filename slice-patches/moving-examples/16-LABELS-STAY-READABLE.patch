@@ -1,0 +1,171 @@
+From 5c193b9c42232ca3b25476743ab5d78d3c754f49 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 04:55:35 +0000
+Subject: [PATCH] Moving examples: the labels of a plane stay readable, and the
+ walk asks others
+
+On a phone a dot stood on the label of another point. The checker now works
+out where each label is written, and refuses two that cover each other, a dot
+on a label, and a label that does not fit. The picture has the same layout at
+every size, so no browser is needed to see it. It also refuses a plane of more
+than 40 squares, whose grid is a gray mesh.
+
+The browser walk skipped an example that its one student is rightly not shown.
+It now asks up to six students, and says so where none of them gets it.
+
+Checks and the writer's guide only.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ ...026-12-30-moving-examples-writers-guide.md |  2 ++
+ tests/browser/movingExamplesWritten.mjs       | 14 ++++++++------
+ tests/browser/movingExamplesWrittenMain.jsx   |  3 ++-
+ .../platform/helpers/movingExamplesCheck.mjs  | 19 +++++++++++++++++++
+ tests/platform/movingExamplesPlans.test.mjs   | 17 +++++++++++++++++
+ 5 files changed, 48 insertions(+), 7 deletions(-)
+
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+index 0bc1f0d555..20cef4f1e6 100644
+--- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -71,6 +71,8 @@ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions:
+ 
+ - an arrow that ends outside the plane, or where nothing is drawn. End it on a point, a line, an axis or another arrow, or say why (`because`);
+ - shading that leaves nothing of the plane;
++- two labels that cover each other, a dot on a label, or a label that does not fit. A label stands to the right of its point and a little above;
++- a plane of more than 40 squares. Use smaller numbers: 36 points, not 240;
+ - a step that says plot, draw, graph or shade and draws nothing new. A `line` step draws nothing;
+ - a `line` step that speaks of "the shaded part" or "the dashed line". The plane is on screen only in a `plane` step.
+ 
+diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
+index 76711574b4..edfa33e9de 100644
+--- a/tests/browser/movingExamplesWritten.mjs
++++ b/tests/browser/movingExamplesWritten.mjs
+@@ -113,10 +113,13 @@ const digits = (text) => text.replace(/\\frac/g, '').replace(/\D/g, '');
+ 
+ let watched = 0;
+ const notSafe = [];
+-const watch = async ({ unit, plan, device }) => {
++// Where one student's own numbers clash with this one, the player rightly shows another: then the next student is asked.
++const STUDENTS = ['student-a', 'student-b', 'student-c', 'student-d', 'student-e', 'student-f'];
++const watch = async ({ unit, plan, device }, [student, ...others] = STUDENTS) => {
+   const where = `${device.name}, ${plan.id}`;
++  let another = false;
+   // On Practice nothing opens by itself, so what is seen is what the student asked for.
+-  const { page, context } = await open(device, { ...questionOf(unit, coverIn(unit, plan)), role: 'practice' }, { before: putFirst(plan) });
++  const { page, context } = await open(device, { ...questionOf(unit, coverIn(unit, plan)), role: 'practice', student }, { before: putFirst(plan) });
+   try {
+     await page.waitForTimeout(400);
+     await ask(page);
+@@ -127,8 +130,7 @@ const watch = async ({ unit, plan, device }) => {
+     const drawn = first.formulas > 0 || !plan.problem.includes('$');
+     check(drawn && !first.halves.length, `${where}: every bracket of the problem has its other half`, drawn && !first.halves.length ? '' : `${first.formulas} formulas; ${first.halves.join(' | ')}`);
+     check(first.source === 'written', `${where}: the question shows an example written for it`, first.source === 'written' ? '' : `${first.source}: ${first.problem}`);
+-    // This made-up student's own numbers can clash with this one: the player then shows another, as it should.
+-    if (!digits(first.problem).includes(digits(plan.problem))) { notSafe.push(where); return; }
++    if (!digits(first.problem).includes(digits(plan.problem))) { another = others.length > 0; if (!another) notSafe.push(where); return; }
+     for (let step = 1; step <= plan.steps.length; step += 1) {
+       await next(page);
+       const start = await state(page);
+@@ -150,13 +152,13 @@ const watch = async ({ unit, plan, device }) => {
+     check(last.kind === 'answer' && last.past <= 0 && !last.raw, `${where}: the whole answer is on its page`, last.kind === 'answer' && last.past <= 0 && !last.raw ? '' : JSON.stringify(last));
+     if (everyShot) await page.screenshot({ path: path.join(ARTIFACTS, `${plan.id}-${device.name}-answer.png`) });
+     watched += 1;
+-  } catch (error) { check(false, `${where}: it could not be watched`, error.message.split('\n')[0]); } finally { await context.close(); }
++  } catch (error) { check(false, `${where}: it could not be watched`, error.message.split('\n')[0]); } finally { await context.close(); if (another) await watch({ unit, plan, device }, others); }
+ };
+ // CI watches two, and the edges below. A lane or an auditor names the lessons' folder and watches them all, a few at a time.
+ const all = units.flatMap((unit) => unit.plans.filter((plan) => coverIn(unit, plan)).map((plan) => ({ unit, plan })));
+ const waiting = (folder ? all : all.slice(0, 2)).flatMap((each) => [LAPTOP, PHONE].map((device) => ({ ...each, device })));
+ await Promise.all(Array.from({ length: pages }, async () => { while (waiting.length) await watch(waiting.shift()); }));
+-if (notSafe.length) console.log(`Not watched, as this student is rightly shown another: ${notSafe.join('; ')}`);
++if (notSafe.length) console.log(`Not watched, as each of ${STUDENTS.length} students is rightly shown another: ${notSafe.join('; ')}`);
+ console.log(`${watched} watched to the end.`);
+ 
+ /* ------------------------------------------------------------- the edges */
+diff --git a/tests/browser/movingExamplesWrittenMain.jsx b/tests/browser/movingExamplesWrittenMain.jsx
+index 2124e66b1e..8f2820c10d 100644
+--- a/tests/browser/movingExamplesWrittenMain.jsx
++++ b/tests/browser/movingExamplesWrittenMain.jsx
+@@ -6,6 +6,7 @@
+ //   ?id=<questionId>
+ //   ?role=practice|classwork|dol   the role it runs under (its section's own, if not given)
+ //   ?changed=1                     the question's words changed since its example was written
++//   ?student=<name>                another student, with other numbers
+ //   ?es=1                          Read aloud and Translate, in Spanish
+ import React, { useState } from 'react';
+ import { createRoot } from 'react-dom/client';
+@@ -49,7 +50,7 @@ function Harness() {
+             maximumAttempts={maximumAttempts}
+             activityRole={role}
+             dolMode={role === 'dol'}
+-            generationKey="written|student-a|0|variant:0"
++            generationKey={`written|${params.get('student') || 'student-a'}|0|variant:0`}
+             draftKey={`written-${params.get('id')}-${params.get('run') || 'x'}`}
+             assignmentId="written"
+             executionScope="student"
+diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
+index b25a501556..0510bc9fe8 100644
+--- a/tests/platform/helpers/movingExamplesCheck.mjs
++++ b/tests/platform/helpers/movingExamplesCheck.mjs
+@@ -108,6 +108,23 @@ const DRAWS = /(?:^|[.,:;]\s+)(?:(?:then|now|next|and)\s+)?(?:plot|shade|draw|gr
+ const SHADES = /(?:^|[.,:;]\s+)(?:(?:then|now|next|and)\s+)?shade\b/i;
+ const SHOWN = /\b(?:the|this) (?:shaded|dashed|solid|picture|drawing)\b/i;
+ const drawnOn = ({ points = [], lines = [] }, [x, y]) => close(x, 0) || close(y, 0) || points.some((point) => close(point.x, x) && close(point.y, y)) || lines.some((line) => (line.m === undefined ? close(line.x, x) : close(line.m * x + line.b, y)));
++// Where the player writes a point's label (PlaneFigure, WorkedExamplePlayer.jsx), in the picture's own 240 by 240: the same at every size.
++const LETTER = { '(': 4, ')': 4, ',': 3.4, '.': 3.4, ' ': 3 };
++const labelFaults = ({ points = [], bounds: { xMin, xMax, yMin, yMax } }) => {
++  const placed = [...new Map(points.map((point) => [`${point.x},${point.y}`, point])).values()].map(({ x, y, label }) => {
++    const [cx, cy] = [((x - xMin) / (xMax - xMin)) * 240, 240 - ((y - yMin) / (yMax - yMin)) * 240];
++    const wide = [...String(label)].reduce((sum, letter) => sum + (LETTER[letter] ?? 6.9), 0);
++    const left = x > xMax - 4 ? cx - 8 - wide : cx + 8;
++    const low = cy + (y > yMax - 2 ? 14 : -7);
++    return { name: `(${x}, ${y})`, cx, cy, left, right: left + wide, high: low - 9, low: low + 2 };
++  });
++  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.low, b.low) - Math.max(a.high, b.high) > 2;
++  return placed.flatMap((one, index) => [
++    ...(one.left < 0 || one.right > 240 ? [`the label of ${one.name} does not fit in the picture: choose other bounds`] : []),
++    ...placed.slice(index + 1).filter((other) => over(one, other)).map((other) => `the labels of ${one.name} and ${other.name} cover each other: set them farther apart`),
++    ...placed.filter((other) => other !== one && other.cx + 3 > one.left && other.cx - 3 < one.right && other.cy + 3 > one.high && other.cy - 3 < one.low).map((other) => `the dot of ${other.name} covers the label of ${one.name}: set them farther apart`),
++  ]);
++};
+ const pictureFaults = (step, now, before) => {
+   const words = [step.say, step.why].filter(Boolean).join(' ');
+   if (!step.plane) {
+@@ -128,6 +145,8 @@ const pictureFaults = (step, now, before) => {
+     ...(SHADES.test(words) && !step.plane.shade ? ['its words shade, and it has no `shade`'] : []),
+     ...(outside ? [`an arrow ends outside the plane, at (${outside.end.join(', ')})`] : []),
+     ...(loose ? [`an arrow ends at (${loose.end.join(', ')}), where nothing is drawn: end it on a point or a line, or say why (\`because\`)`] : []),
++    ...labelFaults(now),
++    ...(Math.max(xMax - xMin, yMax - yMin) > 40 ? [`${Math.max(xMax - xMin, yMax - yMin)} squares across is too many to read: use smaller numbers, 40 at most`] : []),
+     ...(DRAWS.test(words) && !arrows.length && picture(now) === picture(before) ? ['its words draw, and nothing is drawn that was not there'] : []),
+   ];
+ };
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+index 165cc042ef..d7f06c8852 100644
+--- a/tests/platform/movingExamplesPlans.test.mjs
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -654,3 +654,20 @@ test('a value put in with a decimal comes out as a decimal', () => {
+   assert.equal(checked({ x: '10', y: '6.5' }), '16.5 < 40');
+   assert.equal(checked({ x: '10', y: '\\frac{13}{2}' }), '\\frac{33}{2} < 40', 'and with a fraction, as a fraction');
+ });
++
++test('the labels of a plane do not cover each other or a dot, and stay in the picture', () => {
++  const faults = (points, more = {}) => planFaults({ ...good(), proof: 'words', because: 'b', steps: [{ plane: { points, on: points.map(([x]) => `x = ${x}`), ...more }, say: 's' }, ...good().steps] }).faults.join('\n');
++  assert.equal(faults([[1, 3], [8, -4]]), '');
++  // On a phone the dot of (7, 9) stood on the label of (8, 8).
++  assert.match(faults([[8, 8], [7, 9]]), /step 1: the dot of \(7, 9\) covers the label of \(8, 8\): set them farther apart/);
++  assert.match(faults([[5, 0], [6, 0]]), /step 1: the labels of \(5, 0\) and \(6, 0\) cover each other/);
++  assert.match(faults([[90, 2]], { bounds: { xMin: -10, xMax: 100, yMin: -10, yMax: 100 } }), /step 1: the label of \(90, 2\) does not fit in the picture/);
++  assert.equal(faults([[1, 3], [1, 3]]), '', 'the same point again');
++  // Every whole number has its grid line: past 40 of them the grid is a gray mesh.
++  assert.match(faults([[1, 3]], { bounds: { xMin: -1, xMax: 40, yMin: -1, yMax: 40 } }), /step 1: 41 squares across is too many to read: use smaller numbers, 40 at most/);
++  assert.equal(faults([[1, 3]], { bounds: { xMin: 0, xMax: 40, yMin: 0, yMax: 40 } }), '');
++  // Points of a step before are still there.
++  const two = planFaults({ ...good(), proof: 'words', because: 'b', steps: [[8, 8], [7, 9]].map((point) => ({ plane: { points: [point], on: [`x = ${point[0]}`] }, say: 's' })) }).faults.join('\n');
++  assert.match(two, /step 2: the dot of \(7, 9\) covers/);
++  assert.doesNotMatch(two, /step 1/);
++});
+-- 
+2.43.0
+

@@ -71,6 +71,8 @@ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions:
 
 - an arrow that ends outside the plane, or where nothing is drawn. End it on a point, a line, an axis or another arrow, or say why (`because`);
 - shading that leaves nothing of the plane;
+- two labels that cover each other, a dot on a label, or a label that does not fit. A label stands to the right of its point and a little above;
+- a plane of more than 40 squares. Use smaller numbers: 36 points, not 240;
 - a step that says plot, draw, graph or shade and draws nothing new. A `line` step draws nothing;
 - a `line` step that speaks of "the shaded part" or "the dashed line". The plane is on screen only in a `plane` step.
 
@@ -98,7 +100,7 @@ An arrow is gone in the next step. Repeat it where the student must still read i
 3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
    - **For a yes or no, or an either-or question, mix the cases.** If every example shows the other case, a student learns that the answer is the example's opposite.
    - **Some answers nothing can tell** (some matrix answers, a transformation to build). The player shows no written example there, and the program names the questions: `NEVER SHOWN`. Leave them out.
-4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move. Its steps are your words, so they must say no answer that the card in words does not. A Classwork question that names no card can borrow one from an earlier question on its skill: the program says which. Add that question to the `covers` of the card's plan: nothing moves there by itself. It is asked what the card in words is asked, and no more. A student whose own numbers keep the card from them sees today's example.
+4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move. Its steps are your words, so they must say no answer that the card in words does not. A Classwork question that names no card can borrow one from an earlier question on its skill: the program says which. Add that question to the `covers` of the card's plan: nothing moves there by itself. It is asked what the card in words is asked, and no more. A student whose own numbers keep the card from them sees today's example. **A card can also be withheld** because it is one of the student's own questions. To give them an example then, write another problem and add `standIn: true`: it is shown only where the card is not. Its numbers stay outside every range the lesson deals, or it is withheld too.
 5. **Exit tickets and tests show no example,** so nothing is written for them.
 
 Track 14 keeps every `questionId` and changes no question's numbers (its answer, 30 December, 16:00 UTC), so a plan still fits after its work.

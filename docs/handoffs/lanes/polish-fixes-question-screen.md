@@ -1,5 +1,15 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 05:07 UTC: the keypad is ready; track 13 has its TAKE on 01 to 13; 14 to 19 cut for the audit's changes, with two new lessons
+
+- **The keypad mark, `af28d6324600` to `9e91f66743f4`: READY.** TAKE, and the whole suite with `tests/tools` is green: 28,358 tests, 0 fail, 2 skipped.
+- **Track 13, new sums:** 14 `0f0a771e67fc`, 15 `326627c77fbb`, 16 `0fcde8d56c75`, 17 `3d745c5aa12c`, 18 `26a562eb4354`, 19 `079e1357dfb6`, to `3a9e70feaf28`, `9999870e588a` with the workflow file. What each is: `slice-patches/moving-examples/README.md`. NOT READY.
+- **The auditor of track 13, 03:55 UTC, in short:** TAKE on 01 to 12 and the workflow file; three more spellings to add to the guard in a file of their own; then the whole suite once.
+- **The auditor, 04:03 and 04:25 UTC, in short:** 13 TAKE. 14 TAKE WITH CHANGES: the switched-off site was 12 bytes from the base's. Lesson 4 TAKE WITH CHANGES: an example showed the student's own case turned round; one problem could be read two ways; two labels lay on each other on a phone. It solved all 31 problems first, and all 31 answers agree. All changes made.
+- **The lanes lead, 03:56 UTC, in short:** 11 stays as cut for the launch. Until the three spellings have their TAKE, a lesson with roots or fractions joins only if its own audit says that it uses none of them.
+- **Track 14, 03:57 UTC, in short:** agrees on where a stand-in for a withheld card is asked for. Nothing new is needed in its patch. That is 17.
+- **Running:** switch-off build, the walk of all 94 examples, the whole suite with `tests/tools`.
+
 ## 31 December, 04:19 UTC: lesson 5 of Module 3, Topic 2 is written too
 
 - **16 `9b7717a12bfd`** (two more kinds of answer the guard can read) and **17 `e462ef3b205d`** (26 examples for all 43 questions of lesson 5), to `7291519bfc54`. The checker finds no fault in any of my three lessons, and the 54 tests of the plans and the player pass. NOT READY.
@@ -1817,6 +1827,7 @@ Newest first.
 
 ## Polish notes
 
+- **A false line in a moving example stands in the result box like a finding** ("8 >= 10"). The words under it say it is false. A question mark over the sign in the middle line would be kinder (from the audit of track 13; not a condition).
 - **A half-open interval written `$(-2, 4]$` is drawn wrong anywhere in the app:** as `(-2, 4])`, and `$[-2, 4)$` loses its first bracket. A formula with no command in it is read as plain-typed mathematics (`mathDisplayFormat.js`). `\left(-2, 4\right]` is right. No lesson in our folder writes one as a whole formula. Told to the lanes lead, 21:52 UTC.
 - **No browser check in CI opens the four-function calculator** at school heights: `newViewsSchoolHeights.mjs` signs in a student whose accommodation makes it the scientific one. By hand it is whole at every height (31 December).
 - **The square-root calculator loses half of its "=" key** in today's view, 1366 by 600 with the browser's text at 125%, while the Warm-Up banner takes two lines. Its two-line title takes the room. At every other height it is whole.

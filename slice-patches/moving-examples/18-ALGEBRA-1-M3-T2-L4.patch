@@ -1,6 +1,6 @@
-From b64899d1a76f407508a9b547ebfeb2168263cfcb Mon Sep 17 00:00:00 2001
+From bf2da9e92ea18bdbad919dc219179b021de3f6c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 03:54:07 +0000
+Date: Thu, 31 Dec 2026 04:58:46 +0000
 Subject: [PATCH] Moving examples: Algebra 1, Module 3, Topic 2, Lesson 4
 
 31 examples for 46 of the 48 questions of the lesson and its Honors copy:
@@ -22,16 +22,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l4.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l4.js.json
 new file mode 100644
-index 0000000000..24732dd180
+index 0000000000..3c9f7562a8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l4.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d10ab131867822e6","at":"+1,524 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"3c4bc7b54554f067","at":"+1,524 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l4.js b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l4.js
 new file mode 100644
-index 0000000000..a3acf8613d
+index 0000000000..efdf4d9600
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l4.js
 @@ -0,0 +1,524 @@
@@ -50,18 +50,18 @@ index 0000000000..a3acf8613d
 +    {
 +      id: 'two-points-and-a-rule',
 +      covers: ['a:m3t2l4-wu-3'],
-+      problem: 'Which point is a solution of $y \\ge 3x - 14$: $(8, 8)$ or $(7, 9)$?',
-+      es: { problem: '¿Qué punto es solución de $y \\ge 3x - 14$: $(8, 8)$ o $(7, 9)$?', answer: '$(7, 9)$ es una solución. $(8, 8)$ no lo es.' },
++      problem: 'Which point is a solution of $y \\ge 3x - 14$: $(8, 4)$ or $(4, 9)$?',
++      es: { problem: '¿Qué punto es solución de $y \\ge 3x - 14$: $(8, 4)$ o $(4, 9)$?', answer: '$(4, 9)$ es una solución. $(8, 4)$ no lo es.' },
 +      start: 'y \\ge 3x - 14',
 +      steps: [
-+        { check: { put: { x: '8', y: '8' }, fails: true }, ...w('Test (8, 8). Put 8 in for x and 8 in for y.', 'This comes out false, so (8, 8) is not a solution.', 'Prueba (8, 8). Pon 8 en lugar de x y 8 en lugar de y.', 'Esto sale falso, así que (8, 8) no es solución.') },
-+        { check: { put: { x: '7', y: '9' } }, ...w('Test (7, 9). Put 7 in for x and 9 in for y.', 'This comes out true, so (7, 9) is a solution.', 'Prueba (7, 9). Pon 7 en lugar de x y 9 en lugar de y.', 'Esto sale verdadero, así que (7, 9) es una solución.') },
-+        { plane: { points: [[8, 8], [7, 9]], on: ['y = 8', 'y = 9'], lines: ['y = 3x - 14'], shade: ['y \\ge 3x - 14'] }, ...w('See both points on the graph.', 'The shaded side holds every solution. Only one of the two points is in it.', 'Mira los dos puntos en la gráfica.', 'El lado sombreado tiene todas las soluciones. Solo uno de los dos puntos está en él.') },
++        { check: { put: { x: '8', y: '4' }, fails: true }, ...w('Test (8, 4). Put 8 in for x and 4 in for y.', 'This comes out false, so (8, 4) is not a solution.', 'Prueba (8, 4). Pon 8 en lugar de x y 4 en lugar de y.', 'Esto sale falso, así que (8, 4) no es solución.') },
++        { check: { put: { x: '4', y: '9' } }, ...w('Test (4, 9). Put 4 in for x and 9 in for y.', 'This comes out true, so (4, 9) is a solution.', 'Prueba (4, 9). Pon 4 en lugar de x y 9 en lugar de y.', 'Esto sale verdadero, así que (4, 9) es una solución.') },
++        { plane: { points: [[8, 4], [4, 9]], on: ['y = 4', 'y = 9'], lines: ['y = 3x - 14'], shade: ['y \\ge 3x - 14'] }, ...w('See both points on the graph.', 'The shaded side holds every solution. Only one of the two points is in it.', 'Mira los dos puntos en la gráfica.', 'El lado sombreado tiene todas las soluciones. Solo uno de los dos puntos está en él.') },
 +      ],
-+      answer: '(7, 9)',
-+      answerSays: '$(7, 9)$ is a solution. $(8, 8)$ is not.',
++      answer: '(4, 9)',
++      answerSays: '$(4, 9)$ is a solution. $(8, 4)$ is not.',
 +      proof: 'words',
-+      because: '3(8) - 14 = 10 and 8 is not at least 10; 3(7) - 14 = 7 and 9 is at least 7',
++      because: '3(8) - 14 = 10 and 4 is not at least 10; 3(4) - 14 = -2 and 9 is at least -2',
 +    },
 +    {
 +      id: 'two-points-and-a-steep-rule',
@@ -161,7 +161,7 @@ index 0000000000..a3acf8613d
 +      id: 'tickets-and-a-goal',
 +      covers: both('p-4'),
 +      problem: 'Child tickets are 7 dollars and adult tickets are 9 dollars. A play must raise at least 600 dollars. Write the inequality for $x$ child and $y$ adult tickets. Then check 45 child and 35 adult tickets.',
-+      es: { problem: 'Un boleto de niño cuesta 7 dólares y uno de adulto 9 dólares. Una obra debe reunir al menos 600 dólares. Escribe la desigualdad para $x$ boletos de niño y $y$ de adulto. Luego comprueba 45 boletos de niño y 35 de adulto.', answer: '$7x + 9y \\ge 600$. El plan reúne 30 dólares más que la meta.' },
++      es: { problem: 'Un boleto de niño cuesta 7 dólares y uno de adulto 9 dólares. Una obra debe reunir al menos 600 dólares. Escribe la desigualdad para $x$ boletos de niño e $y$ de adulto. Luego comprueba 45 boletos de niño y 35 de adulto.', answer: '$7x + 9y \\ge 600$. El plan reúne 30 dólares más que la meta.' },
 +      start: '7x + 9y \\ge 600',
 +      steps: [
 +        { line: { from: '7x', doing: '7x + 9y', gives: '7x + 9y' }, keeps: 'words', because: 'x child tickets at 7 dollars and y adult tickets at 9 dollars', ...w('Write the money: 7 for each child ticket, 9 for each adult ticket.', '$x$ counts child tickets and $y$ counts adult tickets.', 'Escribe el dinero: 7 por cada boleto de niño, 9 por cada boleto de adulto.', '$x$ cuenta los boletos de niño, $y$ los de adulto.') },
@@ -178,7 +178,7 @@ index 0000000000..a3acf8613d
 +      id: 'shirts-caps-and-a-goal',
 +      covers: both('p-4'),
 +      problem: 'Caps are 12 dollars and shirts are 17 dollars. A team must raise at least 950 dollars. Write the inequality for $x$ caps and $y$ shirts. Then check 37 caps and 31 shirts.',
-+      es: { problem: 'Una gorra cuesta 12 dólares y una camiseta 17 dólares. Un equipo debe reunir al menos 950 dólares. Escribe la desigualdad para $x$ gorras y $y$ camisetas. Luego comprueba 37 gorras y 31 camisetas.', answer: '$12x + 17y \\ge 950$. El plan reúne 21 dólares más que la meta.' },
++      es: { problem: 'Una gorra cuesta 12 dólares y una camiseta 17 dólares. Un equipo debe reunir al menos 950 dólares. Escribe la desigualdad para $x$ gorras e $y$ camisetas. Luego comprueba 37 gorras y 31 camisetas.', answer: '$12x + 17y \\ge 950$. El plan reúne 21 dólares más que la meta.' },
 +      start: '12x + 17y \\ge 950',
 +      steps: [
 +        { line: { from: '12x', doing: '12x + 17y', gives: '12x + 17y' }, keeps: 'words', because: 'x caps at 12 dollars and y shirts at 17 dollars', ...w('Write the money: 12 for each cap, 17 for each shirt.', '$x$ counts caps and $y$ counts shirts.', 'Escribe el dinero: 12 por cada gorra, 17 por cada camiseta.', '$x$ cuenta las gorras, $y$ las camisetas.') },
@@ -195,7 +195,7 @@ index 0000000000..a3acf8613d
 +      id: 'cans-and-bottles',
 +      covers: both('cw-1'),
 +      problem: 'A can pays 5 cents and a bottle pays 8 cents. Do 12 cans and 5 bottles pay at least 90 cents? Write an equation for $x$ cans and $y$ bottles that pay exactly 90 cents.',
-+      es: { problem: 'Una lata paga 5 centavos y una botella paga 8 centavos. ¿Pagan 12 latas y 5 botellas al menos 90 centavos? Escribe una ecuación para $x$ latas y $y$ botellas que pagan exactamente 90 centavos.', answer: 'Sí, pagan 100 centavos. Para exactamente 90: $5x + 8y = 90$.' },
++      es: { problem: 'Una lata paga 5 centavos y una botella paga 8 centavos. ¿Pagan 12 latas y 5 botellas al menos 90 centavos? Escribe una ecuación para $x$ latas e $y$ botellas que pagan exactamente 90 centavos.', answer: 'Sí, pagan 100 centavos. Para exactamente 90: $5x + 8y = 90$.' },
 +      start: '5x + 8y = 90',
 +      steps: [
 +        { line: { from: '5x + 8y', doing: '5(12) + 8(5)', gives: '100' }, keeps: 'value', with: { x: 12, y: 5 }, ...w('Put in 12 cans and 5 bottles.', '$x$ counts cans at 5 cents, and $y$ counts bottles at 8 cents.', 'Pon 12 latas y 5 botellas.', '$x$ cuenta latas de 5 centavos, $y$ botellas de 8 centavos.') },
@@ -212,7 +212,7 @@ index 0000000000..a3acf8613d
 +      id: 'boxes-on-a-cart',
 +      covers: both('cw-3'),
 +      problem: 'Small boxes weigh 5 kilos and large ones weigh 4 kilos. A cart holds at most 40 kilos. Let $x$ be small boxes and $y$ large ones. Find the weight for $(2, 5)$, $(4, 5)$ and $(7, 6)$. Where are the pairs it can hold?',
-+      es: { problem: 'Las cajas chicas pesan 5 kilos y las grandes pesan 4 kilos. Un carro aguanta a lo más 40 kilos. Sea $x$ las cajas chicas y $y$ las grandes. Halla el peso para $(2, 5)$, $(4, 5)$ y $(7, 6)$. ¿Dónde están las parejas que aguanta?', answer: 'En la recta $5x + 4y = 40$ o debajo de ella.' },
++      es: { problem: 'Las cajas chicas pesan 5 kilos y las grandes pesan 4 kilos. Un carro aguanta a lo más 40 kilos. Sea $x$ las cajas chicas e $y$ las grandes. Halla el peso para $(2, 5)$, $(4, 5)$ y $(7, 6)$. ¿Dónde están las parejas que aguanta?', answer: 'En la recta $5x + 4y = 40$ o debajo de ella.' },
 +      start: '5x + 4y \\le 40',
 +      steps: [
 +        { line: { from: ['5(2) + 4(5)', '5(4) + 4(5)', '5(7) + 4(6)'], doing: ['10 + 20', '20 + 20', '35 + 24'], gives: ['30', '40', '59'] }, keeps: 'value', ...w('Put each pair in $5x + 4y$ to find its weight.', '$x$ counts boxes of 5 kilos and $y$ counts boxes of 4 kilos.', 'Pon cada pareja en $5x + 4y$ para hallar su peso.', '$x$ cuenta cajas de 5 kilos, $y$ cajas de 4 kilos.') },
@@ -228,7 +228,7 @@ index 0000000000..a3acf8613d
 +      id: 'half-a-kilo-of-fruit',
 +      covers: both('cw-4'),
 +      problem: 'Apples cost 4 dollars a kilo and nuts cost 7 dollars a kilo. Ana buys $x$ kilos of apples and $y$ of nuts for at most 56 dollars: $4x + 7y \\le 56$. Does $(3.5, 5)$ make sense for her?',
-+      es: { problem: 'Las manzanas cuestan 4 dólares el kilo y las nueces cuestan 7 dólares el kilo. Ana compra $x$ kilos de manzanas y $y$ de nueces por a lo más 56 dólares: $4x + 7y \\le 56$. ¿Tiene sentido $(3.5, 5)$ para ella?', answer: 'Sí. $(3.5, 5)$ cuesta 49 dólares, y se puede comprar medio kilo.' },
++      es: { problem: 'Las manzanas cuestan 4 dólares el kilo y las nueces cuestan 7 dólares el kilo. Ana compra $x$ kilos de manzanas e $y$ de nueces por a lo más 56 dólares: $4x + 7y \\le 56$. ¿Tiene sentido $(3.5, 5)$ para ella?', answer: 'Sí. $(3.5, 5)$ cuesta 49 dólares, y se puede comprar medio kilo.' },
 +      start: '4x + 7y \\le 56',
 +      steps: [
 +        { line: { from: '4x + 7y', doing: '4(3.5) + 7(5)', gives: '49' }, keeps: 'value', with: { x: 3.5, y: 5 }, ...w('Put in 3.5 kilos of apples and 5 kilos of nuts.', '49 is not more than 56, so Ana has the money.', 'Pon 3.5 kilos de manzanas y 5 kilos de nueces.', '49 no es más que 56, así que a Ana le alcanza.') },
@@ -245,7 +245,7 @@ index 0000000000..a3acf8613d
 +      id: 'wheels-in-a-lot',
 +      covers: both('cw-5'),
 +      problem: 'A lot has $x$ bikes and $y$ cars. Write each as an inequality. (a) There are fewer than 60 wheels. (b) There are at least 18 bikes and cars. (c) There are at most 5 more cars than bikes.',
-+      es: { problem: 'En un lote hay $x$ bicicletas y $y$ carros. Escribe cada una como desigualdad. (a) Hay menos de 60 ruedas. (b) Hay al menos 18 bicicletas y carros. (c) Hay a lo más 5 carros más que bicicletas.', answer: '(a) $2x + 4y < 60$. (b) $x + y \\ge 18$. (c) $y - x \\le 5$.' },
++      es: { problem: 'En un lote hay $x$ bicicletas e $y$ carros. Escribe cada una como desigualdad. (a) Hay menos de 60 ruedas. (b) Hay al menos 18 bicicletas y carros. (c) Hay a lo más 5 carros más que bicicletas.', answer: '(a) $2x + 4y < 60$. (b) $x + y \\ge 18$. (c) $y - x \\le 5$.' },
 +      start: ['2x + 4y < 60', 'x + y \\ge 18', 'y - x \\le 5'],
 +      steps: [
 +        { line: { from: '2x + 4y', doing: '2x + 4y < 60', gives: '2x + 4y < 60' }, keeps: 'words', because: 'a bike has 2 wheels and a car has 4; fewer than leaves 60 out', ...w('(a) Count wheels: 2 for each bike, 4 for each car.', 'Fewer than 60 leaves 60 out.', '(a) Cuenta ruedas: 2 por cada bicicleta, 4 por cada carro.', 'Menos de 60 deja fuera el 60.') },
@@ -262,7 +262,7 @@ index 0000000000..a3acf8613d
 +      id: 'two-numbers-in-words',
 +      covers: both('p-8'),
 +      problem: 'Let $x$ and $y$ be two numbers. Write each as an inequality. (a) Their sum is less than 30. (b) Three times the first, minus the second, is at least 7.',
-+      es: { problem: 'Sean $x$ y $y$ dos números. Escribe cada una como desigualdad. (a) Su suma es menor que 30. (b) Tres veces el primero, menos el segundo, es al menos 7.', answer: '(a) $x + y < 30$. (b) $3x - y \\ge 7$.' },
++      es: { problem: 'Sean $x$ e $y$ dos números. Escribe cada una como desigualdad. (a) Su suma es menor que 30. (b) Tres veces el primero, menos el segundo, es al menos 7.', answer: '(a) $x + y < 30$. (b) $3x - y \\ge 7$.' },
 +      start: ['x + y < 30', '3x - y \\ge 7'],
 +      steps: [
 +        { line: { from: 'x + y', doing: 'x + y < 30', gives: 'x + y < 30' }, keeps: 'words', because: 'a sum adds; less than leaves 30 out', ...w('(a) A sum adds the two numbers.', 'Less than 30 leaves 30 out.', '(a) Una suma junta los dos números.', 'Menor que 30 deja fuera el 30.') },
@@ -281,7 +281,7 @@ index 0000000000..a3acf8613d
 +      id: 'a-garden-with-a-limit',
 +      covers: [...both('cw-2'), ...both('p-9')],
 +      problem: 'A bush needs 5 square meters and a tree needs 12. A garden has at most 60 square meters. Write the inequality for $x$ bushes and $y$ trees, and graph it. Test $(4, 3)$.',
-+      es: { problem: 'Un arbusto necesita 5 metros cuadrados y un árbol necesita 12. Un jardín tiene a lo más 60 metros cuadrados. Escribe la desigualdad para $x$ arbustos y $y$ árboles, y haz su gráfica. Prueba $(4, 3)$.', answer: '$5x + 12y \\le 60$, con una recta continua y el lado de $(0, 0)$ sombreado.' },
++      es: { problem: 'Un arbusto necesita 5 metros cuadrados y un árbol necesita 12. Un jardín tiene a lo más 60 metros cuadrados. Escribe la desigualdad para $x$ arbustos e $y$ árboles, y haz su gráfica. Prueba $(4, 3)$.', answer: '$5x + 12y \\le 60$, con una recta continua y el lado de $(0, 0)$ sombreado.' },
 +      start: '5x + 12y \\le 60',
 +      steps: [
 +        { line: { from: '5x + 12y', doing: '5x + 12y \\le 60', gives: '5x + 12y \\le 60' }, keeps: 'words', because: 'x bushes at 5 and y trees at 12; at most 60 is 60 or less', ...w('Write the space used: 5 for each bush, 12 for each tree.', 'At most 60 means 60 or less.', 'Escribe el espacio usado: 5 por cada arbusto, 12 por cada árbol.', 'A lo más 60 significa 60 o menos.') },
@@ -299,7 +299,7 @@ index 0000000000..a3acf8613d
 +      id: 'more-than-a-price',
 +      covers: both('cw-15'),
 +      problem: 'A sticker sells for 0.3 dollars and a card for 0.6 dollars. Leo wants more than 3.6 dollars. Write the inequality for $x$ stickers and $y$ cards, and graph it. Test $(8, 5)$.',
-+      es: { problem: 'Una calcomanía se vende a 0.3 dólares y una tarjeta a 0.6 dólares. Leo quiere más de 3.6 dólares. Escribe la desigualdad para $x$ calcomanías y $y$ tarjetas, y haz su gráfica. Prueba $(8, 5)$.', answer: '$0.3x + 0.6y > 3.6$, con una recta punteada y sombreado el lado que no tiene $(0, 0)$.' },
++      es: { problem: 'Una calcomanía se vende a 0.3 dólares y una tarjeta a 0.6 dólares. Leo quiere más de 3.6 dólares. Escribe la desigualdad para $x$ calcomanías e $y$ tarjetas, y haz su gráfica. Prueba $(8, 5)$.', answer: '$0.3x + 0.6y > 3.6$, con una recta punteada y sombreado el lado que no tiene $(0, 0)$.' },
 +      start: '0.3x + 0.6y > 3.6',
 +      steps: [
 +        { line: { from: '0.3x + 0.6y', doing: '0.3x + 0.6y > 3.6', gives: '0.3x + 0.6y > 3.6' }, keeps: 'words', because: 'x stickers at 0.3 and y cards at 0.6; more than leaves 3.6 out', ...w('Write the money: 0.3 for each sticker, 0.6 for each card.', 'More than 3.6 leaves 3.6 out.', 'Escribe el dinero: 0.3 por cada calcomanía, 0.6 por cada tarjeta.', 'Más de 3.6 deja fuera 3.6.') },
@@ -316,8 +316,8 @@ index 0000000000..a3acf8613d
 +    {
 +      id: 'which-side-of-the-line',
 +      covers: both('cw-17'),
-+      problem: 'How do you graph $x - y < 5$? Then write the inequality for the line $x - 2y = 0$ and the half-plane below it.',
-+      es: { problem: '¿Cómo se hace la gráfica de $x - y < 5$? Luego escribe la desigualdad de la recta $x - 2y = 0$ y el semiplano debajo de ella.', answer: 'Una recta punteada, con el lado de $(0, 0)$ sombreado. Luego $x - 2y \\ge 0$.' },
++      problem: 'How do you graph $x - y < 5$? Then write the inequality for the points on the line $x - 2y = 0$ and those below it, together.',
++      es: { problem: '¿Cómo se hace la gráfica de $x - y < 5$? Luego escribe la desigualdad para los puntos de la recta $x - 2y = 0$ y los que están debajo, juntos.', answer: 'Una recta punteada, con el lado de $(0, 0)$ sombreado. Luego $x - 2y \\ge 0$.' },
 +      start: 'x - y < 5',
 +      steps: [
 +        { plane: { points: [[5, 0], [0, -5]], on: ['x - y = 5', 'x - y = 5'], lines: [{ is: 'x - y = 5', dashed: true }] }, ...w('Plot where the line meets each axis. Draw it dashed.', 'The sign $<$ leaves the line out.', 'Marca dónde la recta cruza cada eje. Dibújala punteada.', 'El signo $<$ deja fuera la recta.') },
@@ -366,7 +366,7 @@ index 0000000000..a3acf8613d
 +      id: 'one-line-two-graphs',
 +      covers: both('cw-7'),
 +      problem: 'Two graphs share the line $y = 4x - 9$. In one it is dashed, with the part below shaded. In the other it is solid, with the part above shaded. Write both inequalities.',
-+      es: { problem: 'Dos gráficas comparten la recta $y = 4x - 9$. En una es punteada, con la parte de abajo sombreada. En la otra es continua, con la parte de arriba sombreada. Escribe las dos desigualdades.', answer: '$y < 4x - 9$ y $y \\ge 4x - 9$.' },
++      es: { problem: 'Dos gráficas comparten la recta $y = 4x - 9$. En una es punteada, con la parte de abajo sombreada. En la otra es continua, con la parte de arriba sombreada. Escribe las dos desigualdades.', answer: '$y < 4x - 9$ e $y \\ge 4x - 9$.' },
 +      start: 'y = 4x - 9',
 +      steps: [
 +        { plane: { lines: [{ is: 'y = 4x - 9', dashed: true }], shade: ['y < 4x - 9'] }, ...w('First graph: dashed, and shaded below.', 'Look at two things: the kind of line, and the side.', 'Primera gráfica: punteada y sombreada abajo.', 'Mira dos cosas: el tipo de recta y el lado.') },
@@ -383,7 +383,7 @@ index 0000000000..a3acf8613d
 +      id: 'lines-along-the-grid',
 +      covers: both('p-6'),
 +      problem: 'One graph has a solid vertical line through $(-7, 0)$, shaded on the right. Another has a dashed horizontal line through $(0, 6)$, shaded below. Write both inequalities.',
-+      es: { problem: 'Una gráfica tiene una recta vertical continua por $(-7, 0)$, sombreada a la derecha. Otra tiene una recta horizontal punteada por $(0, 6)$, sombreada abajo. Escribe las dos desigualdades.', answer: '$x \\ge -7$ y $y < 6$.' },
++      es: { problem: 'Una gráfica tiene una recta vertical continua por $(-7, 0)$, sombreada a la derecha. Otra tiene una recta horizontal punteada por $(0, 6)$, sombreada abajo. Escribe las dos desigualdades.', answer: '$x \\ge -7$ e $y < 6$.' },
 +      start: ['x \\ge -7', 'y < 6'],
 +      steps: [
 +        { plane: { points: [[-7, 0], [-7, 4]], on: ['x = -7', 'x = -7'], lines: ['x = -7'], shade: ['x \\ge -7'] }, ...w('First graph. Read two points on the line.', 'On it $x$ is always -7, so the line is $x = -7$.', 'Primera gráfica. Lee dos puntos de la recta.', 'En ella $x$ siempre es -7, así que la recta es $x = -7$.') },
@@ -397,56 +397,56 @@ index 0000000000..a3acf8613d
 +      because: 'right of the solid line x = -7; below the dashed line y = 6',
 +    },
 +    {
-+      id: 'the-wrong-kind-of-line',
++      id: 'the-wrong-side-shaded',
 +      covers: both('p-10'),
-+      problem: 'Ana graphed $y \\ge 3x - 8$. Her line is dashed, and she shaded above it. What does her graph show, and what is her error?',
-+      es: { problem: 'Ana hizo la gráfica de $y \\ge 3x - 8$. Su recta es punteada, y sombreó arriba. ¿Qué muestra su gráfica y cuál es su error?', answer: 'Su gráfica muestra $y > 3x - 8$. La recta debe ser continua.' },
++      problem: 'Ana graphed $y \\ge 3x - 8$. Her line is solid, and she shaded below it. What does her graph show, and what is her error?',
++      es: { problem: 'Ana hizo la gráfica de $y \\ge 3x - 8$. Su recta es continua, y sombreó debajo. ¿Qué muestra su gráfica y cuál es su error?', answer: 'Su gráfica muestra $y \\le 3x - 8$. Sombreó el lado equivocado.' },
 +      start: 'y \\ge 3x - 8',
 +      steps: [
-+        { plane: { lines: [{ is: 'y = 3x - 8', dashed: true }], shade: ['y > 3x - 8'] }, ...w('Look at what Ana drew: dashed, and shaded above.', 'Read the picture first, not the question.', 'Mira lo que Ana dibujó: punteada y sombreada arriba.', 'Lee primero el dibujo, no la pregunta.') },
-+        { line: { from: 'y \\ge 3x - 8', doing: 'y > 3x - 8', gives: 'y > 3x - 8' }, keeps: 'words', because: 'above and dashed is greater than, without equal', ...w('Write what it shows: $y$ is greater, and the line is left out.', 'She was asked for greater or equal. Her picture lost the equal part.', 'Escribe lo que muestra: $y$ es mayor, y la recta queda fuera.', 'Le pidieron mayor o igual. Su dibujo perdió la parte de igual.') },
-+        { check: { put: { x: '0', y: '0' } }, ...w('Check her shading. Test (0, 0) in what she was asked.', 'True, and (0, 0) is in her shading. That part is right.', 'Comprueba su sombreado. Prueba (0, 0) en lo que le pidieron.', 'Verdadero, y (0, 0) está en su sombreado. Esa parte está bien.') },
-+        { plane: { lines: ['y = 3x - 8'], shade: ['y \\ge 3x - 8'] }, ...w('Draw the line again, solid.', 'Now the points on the line count, as $\\ge$ says.', 'Dibuja la recta otra vez, continua.', 'Ahora los puntos de la recta cuentan, como dice $\\ge$.') },
++        { plane: { lines: ['y = 3x - 8'], shade: ['y \\le 3x - 8'] }, ...w('Look at what Ana drew: a solid line, and shading below it.', 'Read the picture first, not the question.', 'Mira lo que Ana dibujó: una recta continua y sombreado debajo.', 'Lee primero el dibujo, no la pregunta.') },
++        { line: { from: 'y \\ge 3x - 8', doing: 'y \\le 3x - 8', gives: 'y \\le 3x - 8' }, keeps: 'words', because: 'below and solid is less than or equal', ...w('Write what it shows: $y$ is less, and the line counts.', 'Compare that sign with the one she was given.', 'Escribe lo que muestra: $y$ es menor, y la recta cuenta.', 'Compara ese signo con el que le dieron.') },
++        { check: { put: { x: '0', y: '0' } }, ...w('Test (0, 0) in what she was given.', 'True, so (0, 0) belongs in the shading. In her graph it is not.', 'Prueba (0, 0) en lo que le dieron.', 'Verdadero, así que (0, 0) va en el sombreado. En su gráfica no está.') },
++        { plane: { shade: ['y \\ge 3x - 8'] }, ...w('Shade the side that has (0, 0).', 'The line itself was right.', 'Sombrea el lado que tiene (0, 0).', 'La recta estaba bien.') },
 +      ],
-+      answer: 'y > 3x - 8',
-+      answerSays: 'Her graph shows $y > 3x - 8$. The line should be solid.',
++      answer: 'y \\le 3x - 8',
++      answerSays: 'Her graph shows $y \\le 3x - 8$. She shaded the wrong side.',
 +      proof: 'words',
-+      because: 'dashed and shaded above is greater than; at least needs the line',
++      because: 'solid and shaded below is less than or equal; (0, 0) makes the given one true and is not in her shading',
 +    },
 +
 +    /* --------------------------------------------------- what a graph means */
 +    {
 +      id: 'points-for-a-team',
 +      covers: both('cw-14'),
-+      problem: 'A team answers $x$ short questions for 3 points each and $y$ long ones for 4. The pairs $(0, 60)$, $(20, 45)$ and $(40, 30)$ give exactly 240 points. It needs at least 240. Write an inequality with $y$ alone.',
-+      es: { problem: 'Un equipo contesta $x$ preguntas cortas de 3 puntos cada una y $y$ largas de 4. Las parejas $(0, 60)$, $(20, 45)$ y $(40, 30)$ dan exactamente 240 puntos. Necesita al menos 240. Escribe una desigualdad con $y$ sola.' },
-+      start: '3x + 4y \\ge 240',
++      problem: 'A team answers $x$ short questions for 3 points each and $y$ long ones for 4. The pairs $(0, 9)$, $(4, 6)$ and $(8, 3)$ give exactly 36 points. It needs at least 36. Write an inequality with $y$ alone.',
++      es: { problem: 'Un equipo contesta $x$ preguntas cortas de 3 puntos cada una e $y$ largas de 4. Las parejas $(0, 9)$, $(4, 6)$ y $(8, 3)$ dan exactamente 36 puntos. Necesita al menos 36. Escribe una desigualdad con $y$ sola.' },
++      start: '3x + 4y \\ge 36',
 +      steps: [
-+        { check: { in: '3x + 4y = 240', put: { x: '20', y: '45' } }, ...w('Look at one pair: 20 short and 45 long.', '60 points and 180 points make 240.', 'Mira una pareja: 20 cortas y 45 largas.', '60 puntos y 180 puntos dan 240.') },
-+        { line: { from: '\\frac{45 - 60}{20 - 0}', doing: '\\frac{-15}{20}', gives: '-\\frac{3}{4}' }, keeps: 'value', ...w('Find the rate from two pairs: (0, 60) and (20, 45).', '20 more short ones take the place of 15 long ones.', 'Halla la razón con dos parejas: (0, 60) y (20, 45).', '20 cortas más ocupan el lugar de 15 largas.') },
-+        { check: { in: 'y = -\\frac{3}{4}x + 60', put: { x: '40', y: '30' } }, ...w('Write the line. It starts at 60. Test the last pair, (40, 30).', 'With no short questions a team needs 60 long ones.', 'Escribe la recta. Empieza en 60. Prueba la última pareja, (40, 30).', 'Sin preguntas cortas, un equipo necesita 60 largas.') },
-+        { plane: { bounds: { xMin: -10, xMax: 90, yMin: -20, yMax: 80 }, points: [[0, 60], [20, 45], [40, 30]], on: ['3x + 4y = 240', '3x + 4y = 240', '3x + 4y = 240'], lines: ['3x + 4y = 240'], shade: ['3x + 4y \\ge 240'] }, ...w('Draw the line. Shade the side with more points.', 'More long questions, with the same short ones, give more points: that is up.', 'Dibuja la recta. Sombrea el lado con más puntos.', 'Más largas, con las mismas cortas, dan más puntos: eso es hacia arriba.') },
-+        { line: { from: 'y = -\\frac{3}{4}x + 60', doing: 'y \\ge -\\frac{3}{4}x + 60', gives: 'y \\ge -\\frac{3}{4}x + 60' }, keeps: 'words', because: 'at least 240 points is on the line or above it', ...w('Change the equal sign to match the shading.', 'At least 240 keeps the line and everything above it.', 'Cambia el signo igual para que vaya con el sombreado.', 'Al menos 240 incluye la recta y todo lo de arriba.') },
++        { check: { in: '3x + 4y = 36', put: { x: '4', y: '6' } }, ...w('Look at one pair: 4 short and 6 long.', '12 points and 24 points make 36.', 'Mira una pareja: 4 cortas y 6 largas.', '12 puntos y 24 puntos dan 36.') },
++        { line: { from: '\\frac{6 - 9}{4 - 0}', doing: '\\frac{-3}{4}', gives: '-\\frac{3}{4}' }, keeps: 'value', ...w('Find the rate from two pairs: (0, 9) and (4, 6).', '4 more short ones take the place of 3 long ones.', 'Halla la razón con dos parejas: (0, 9) y (4, 6).', '4 cortas más ocupan el lugar de 3 largas.') },
++        { check: { in: 'y = -\\frac{3}{4}x + 9', put: { x: '8', y: '3' } }, ...w('Write the line. It starts at 9. Test the last pair, (8, 3).', 'With no short questions a team needs 9 long ones.', 'Escribe la recta. Empieza en 9. Prueba la última pareja, (8, 3).', 'Sin preguntas cortas, un equipo necesita 9 largas.') },
++        { plane: { bounds: { xMin: -2, xMax: 14, yMin: -2, yMax: 14 }, points: [[0, 9], [4, 6], [8, 3]], on: ['3x + 4y = 36', '3x + 4y = 36', '3x + 4y = 36'], lines: ['3x + 4y = 36'], shade: ['3x + 4y \\ge 36'] }, ...w('Draw the line. Shade the side with more points.', 'More long questions, with the same short ones, give more points: that is up.', 'Dibuja la recta. Sombrea el lado con más puntos.', 'Más largas, con las mismas cortas, dan más puntos: eso es hacia arriba.') },
++        { line: { from: 'y = -\\frac{3}{4}x + 9', doing: 'y \\ge -\\frac{3}{4}x + 9', gives: 'y \\ge -\\frac{3}{4}x + 9' }, keeps: 'words', because: 'at least 36 points is on the line or above it', ...w('Change the equal sign to match the shading.', 'At least 36 keeps the line and everything above it.', 'Cambia el signo igual para que vaya con el sombreado.', 'Al menos 36 incluye la recta y todo lo de arriba.') },
 +      ],
-+      answer: 'y \\ge -\\frac{3}{4}x + 60',
++      answer: 'y \\ge -\\frac{3}{4}x + 9',
 +    },
 +    {
 +      id: 'posters-and-mugs',
 +      covers: both('cw-16'),
-+      problem: 'A club sells $x$ posters for 5 dollars each and $y$ mugs for 8. It needs at least 200 dollars: $5x + 8y \\ge 200$. With 24 posters, how many mugs make exactly 200? What does a point below the line mean?',
-+      es: { problem: 'Un club vende $x$ carteles a 5 dólares cada uno y $y$ tazas a 8. Necesita al menos 200 dólares: $5x + 8y \\ge 200$. Con 24 carteles, ¿cuántas tazas dan exactamente 200? ¿Qué significa un punto debajo de la recta?', answer: 'Hacen falta 10 tazas. Un punto debajo de la recta reúne menos de 200 dólares.' },
-+      start: '5x + 8y \\ge 200',
++      problem: 'A club sells $x$ posters for 5 dollars each and $y$ mugs for 8. It needs at least 80 dollars: $5x + 8y \\ge 80$. With 8 posters, how many mugs make exactly 80? What does a point below the line mean?',
++      es: { problem: 'Un club vende $x$ carteles a 5 dólares cada uno e $y$ tazas a 8. Necesita al menos 80 dólares: $5x + 8y \\ge 80$. Con 8 carteles, ¿cuántas tazas dan exactamente 80? ¿Qué significa un punto debajo de la recta?', answer: 'Hacen falta 5 tazas. Un punto debajo de la recta reúne menos de 80 dólares.' },
++      start: '5x + 8y \\ge 80',
 +      steps: [
-+        { line: { from: '5(24) + 8y = 200', doing: '120 + 8y = 200', gives: '8y = 80' }, keeps: 'solutions', ...w('Put in 24 posters. They make 120, so mugs must make the other 80.', 'Exactly 200 is an equal sign.', 'Pon 24 carteles. Dan 120, así que las tazas deben dar los otros 80.', 'Exactamente 200 es un signo igual.') },
-+        { line: { doing: '\\frac{8y}{8} = \\frac{80}{8}', gives: 'y = 10' }, keeps: 'solutions', ...w('Divide both sides by 8.', 'Each mug makes 8 dollars.', 'Divide los dos lados entre 8.', 'Cada taza da 8 dólares.') },
-+        { plane: { bounds: { xMin: -5, xMax: 45, yMin: -10, yMax: 40 }, points: [[24, 10]], on: ['5x + 8y = 200'], lines: ['5x + 8y = 200'] }, ...w('Draw the line and plot (24, 10).', 'It is on the line, because it makes exactly 200.', 'Dibuja la recta y marca (24, 10).', 'Está en la recta, porque da exactamente 200.') },
-+        { plane: { points: [[24, 5]], on: ['x = 24'], arrows: [[[24, 10], [24, 5]]] }, ...w('Move down to 5 mugs. Plot (24, 5).', '120 and 40 make 160. That is less than 200.', 'Baja a 5 tazas. Marca (24, 5).', '120 y 40 dan 160. Eso es menos que 200.') },
-+        { plane: { shade: ['5x + 8y \\ge 200'] }, ...w('Shade the other side, where the club makes 200 or more.', 'So each side has a meaning: not enough money, or enough.', 'Sombrea el otro lado, donde el club reúne 200 o más.', 'Así cada lado tiene un significado: no alcanza el dinero, o alcanza.') },
++        { line: { from: '5(8) + 8y = 80', doing: '40 + 8y = 80', gives: '8y = 40' }, keeps: 'solutions', ...w('Put in 8 posters. They make 40, so mugs must make the other 40.', 'Exactly 80 is an equal sign.', 'Pon 8 carteles. Dan 40, así que las tazas deben dar los otros 40.', 'Exactamente 80 es un signo igual.') },
++        { line: { doing: '\\frac{8y}{8} = \\frac{40}{8}', gives: 'y = 5' }, keeps: 'solutions', ...w('Divide both sides by 8.', 'Each mug makes 8 dollars.', 'Divide los dos lados entre 8.', 'Cada taza da 8 dólares.') },
++        { plane: { bounds: { xMin: -2, xMax: 18, yMin: -4, yMax: 16 }, points: [[8, 5]], on: ['5x + 8y = 80'], lines: ['5x + 8y = 80'] }, ...w('Draw the line and plot (8, 5).', 'It is on the line, because it makes exactly 80.', 'Dibuja la recta y marca (8, 5).', 'Está en la recta, porque da exactamente 80.') },
++        { plane: { points: [[8, 2]], on: ['x = 8'], arrows: [[[8, 5], [8, 2]]] }, ...w('Move down to 2 mugs. Plot (8, 2).', '40 and 16 make 56. That is less than 80.', 'Baja a 2 tazas. Marca (8, 2).', '40 y 16 dan 56. Eso es menos que 80.') },
++        { plane: { shade: ['5x + 8y \\ge 80'] }, ...w('Shade the other side, where the club makes 80 or more.', 'So each side has a meaning: not enough money, or enough.', 'Sombrea el otro lado, donde el club reúne 80 o más.', 'Así cada lado tiene un significado: no alcanza el dinero, o alcanza.') },
 +      ],
-+      answer: 'y = 10',
-+      answerSays: 'It takes 10 mugs. A point below the line makes less than 200 dollars.',
++      answer: 'y = 5',
++      answerSays: 'It takes 5 mugs. A point below the line makes less than 80 dollars.',
 +      proof: 'words',
-+      because: '5(24) + 8(10) = 200, and (24, 5) is below the line and makes 160',
++      because: '5(8) + 8(5) = 80, and (8, 2) is below the line and makes 56',
 +    },
 +
 +    /* --------------------------------------------------------------- Honors */

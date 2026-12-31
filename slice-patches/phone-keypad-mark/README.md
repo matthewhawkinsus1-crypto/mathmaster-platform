@@ -29,6 +29,8 @@ A phone stays phone-sized when it is turned, so it is not touched. The check is 
 
 **First load:** 0 / 0 / 0, names held still.
 
-**Audit:** TAKE. Owed: the whole suite with `tests/tools` on `9e91f66743f4`.
+**Audit:** TAKE, with nothing owed now.
 
-**Not run:** the whole suite, other browser jobs, a real tablet.
+**The whole suite with `tests/tools`,** on `9e91f66743f4`, 31 December, 03:23 to 04:31 UTC: 28,358 tests in 3,012 files (164 of them `tests/tools`), 28,356 pass, 0 fail, 2 skipped as before; lint 0.
+
+**Not run:** other browser jobs, a real tablet.
