@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 18:44:06 +0000
+Date: Thu, 31 Dec 2026 19:15:01 +0000
 Subject: [PATCH] The still example's checks get a server of their own; a
  crossed-out term is easier to read
 
@@ -11,23 +11,23 @@ gets if it is turned back off.
 What they hold is now asked of the moving example too: the lesson's own moves
 in order, the check in the first equation, the shortened example, each graph's
 points, line and shading, what a screen reader hears, an edge in forced
-colours, contrast in both themes, 200% text at 320 px, and the keyboard.
+colours, contrast in both themes, 200% text at 320 px, the keyboard and Read aloud.
 
 In the light theme a crossed-out term faded to 3.4:1 contrast. It now stays at
 4.5:1 or more.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
- .../workflows/student-teacher-journeys.yml    |  16 ++-
+ .../workflows/student-teacher-journeys.yml    |  16 +-
  .../workedExample/MovingBoard.jsx.json        |   1 +
  .../supports/workedExample/MovingBoard.jsx    |   2 +-
  tests/browser/planeReplay.mjs                 |   4 +-
- tests/browser/planeReplayMoving.mjs           |  88 +++++++++++-
+ tests/browser/planeReplayMoving.mjs           | 120 ++++++++++++-
  tests/browser/stepAlgebraReplay.mjs           |   4 +-
- tests/browser/stepAlgebraReplayMoving.mjs     | 136 +++++++++++++++++-
- .../stepAlgebraReplayStill.vite.config.mjs    |  26 ++++
+ tests/browser/stepAlgebraReplayMoving.mjs     | 160 +++++++++++++++++-
+ .../stepAlgebraReplayStill.vite.config.mjs    |  26 +++
  .../platform/pass3BrowserDriversInCi.test.mjs |  20 ++-
- 9 files changed, 282 insertions(+), 15 deletions(-)
+ 9 files changed, 336 insertions(+), 17 deletions(-)
  create mode 100644 tests/browser/stepAlgebraReplayStill.vite.config.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
@@ -110,7 +110,7 @@ index 193f374b3c..37a4fcb00d 100644
  // Solving Systems by Graphing), in the real QuestionEngine (the
  // feedbackTeaches harness), through rendered controls only, at 1366×768 and
 diff --git a/tests/browser/planeReplayMoving.mjs b/tests/browser/planeReplayMoving.mjs
-index 32b1266207..a477527a00 100644
+index 32b1266207..33487186eb 100644
 --- a/tests/browser/planeReplayMoving.mjs
 +++ b/tests/browser/planeReplayMoving.mjs
 @@ -4,11 +4,13 @@
@@ -134,13 +134,13 @@ index 32b1266207..a477527a00 100644
  const LAPTOP = { name: 'laptop', viewport: { width: 1366, height: 768 } };
  const PHONE = { name: 'phone', viewport: { width: 360, height: 740 } };
 -const open = async (device, q, contextOptions = {}) => {
-+const open = async (device, q, contextOptions = {}, role = 'classwork') => {
++const open = async (device, q, contextOptions = {}, role = 'classwork', support = '') => {
    const context = await browser.newContext({ viewport: device.viewport, ...contextOptions });
    const page = await context.newPage();
    page.setDefaultTimeout(20000);
    page.on('pageerror', (error) => check(false, `${device.name} ${q}: page error`, String(error)));
 -  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=classwork`, { waitUntil: 'networkidle' });
-+  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=${role}`, { waitUntil: 'networkidle' });
++  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=${role}${support ? `&support=${support}` : ''}`, { waitUntil: 'networkidle' });
    const player = page.locator('[data-example-dialog] [data-worked-example-player]');
 +  // By itself on Classwork, or when the student asks ("Try a similar one").
 +  if (role !== 'classwork') {
@@ -150,7 +150,7 @@ index 32b1266207..a477527a00 100644
    await player.waitFor();
    return { page, context, player };
  };
-@@ -90,6 +97,79 @@ for (const [device, q] of [[LAPTOP, 'plane'], [PHONE, 'plane'], [LAPTOP, 'planes
+@@ -90,6 +97,111 @@ for (const [device, q] of [[LAPTOP, 'plane'], [PHONE, 'plane'], [LAPTOP, 'planes
    check(state.hidden === 0 && state.beat === state.last, 'reduce motion: every part is there at once', JSON.stringify(state));
    await context.close();
  }
@@ -205,6 +205,38 @@ index 32b1266207..a477527a00 100644
 +  check(state.faded && state.drawn === '1 - 0' && /^Step 1 of \d$/.test(state.label) && /The rest is yours/.test(state.text) && state.next === 'Your turn', 'the next inequality: only the y-intercept is plotted, the rest is left to the student', JSON.stringify([state.drawn, state.label]));
 +  await context.close();
 +}
++// The keyboard only: Tab reaches Next, Enter plays a step, focus stays on Next.
++{
++  const { page, context, player } = await open(LAPTOP, 'plane', { reducedMotion: 'reduce' });
++  await page.evaluate(() => { document.activeElement?.blur?.(); });
++  const onNext = () => page.evaluate(() => Boolean(document.activeElement?.hasAttribute('data-example-next')));
++  let reached = false;
++  for (let presses = 0; presses < 60 && !reached; presses += 1) { await page.keyboard.press('Tab'); reached = await onNext(); }
++  check(reached, 'keyboard: Tab reaches Next');
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(150);
++  if (await player.locator('[data-why-skip]').count()) { await page.keyboard.press('Enter'); await page.waitForTimeout(150); }
++  const state = await told(player);
++  check(state.label === 'Step 1 of 6' && state.heard && await onNext(), 'keyboard: Enter plays the first step, focus stays on Next, and the live region holds the step', JSON.stringify([state.label, state.says]));
++  await context.close();
++}
++// Read aloud: named for its step, and it says the step's sentence and its why.
++{
++  const { page, context, player } = await open(LAPTOP, 'plane', { reducedMotion: 'reduce' }, 'classwork', 'read');
++  await page.evaluate(() => {
++    window.__mmSpoken = [];
++    if (window.speechSynthesis) window.speechSynthesis.speak = (utterance) => { window.__mmSpoken.push(utterance.text); };
++  });
++  await next(player);
++  await page.waitForTimeout(200);
++  const read = player.locator('button', { hasText: 'Read' });
++  check(await read.count() === 1 && await read.first().getAttribute('aria-label') === 'Read the worked example, step 1 of 6 aloud', 'Read aloud is on the step, and its name says which');
++  await read.first().click();
++  await page.waitForTimeout(300);
++  const spoken = (await page.evaluate(() => window.__mmSpoken)).join(' ').replace(/\s+/g, ' ');
++  check(/Step 1 of 6/.test(spoken) && /the y-intercept is/.test(spoken) && /Why:/.test(spoken), 'Read aloud says the step as a sentence, then its why', spoken.slice(0, 160));
++  await context.close();
++}
 +// The other forms, each step finished: a figure, its words, nothing sideways.
 +for (const [q, role] of [['planestd', 'classwork'], ['planerw', 'practice'], ['planeps', 'practice'], ['planethree', 'practice']]) {
 +  for (const device of [LAPTOP, PHONE]) {
@@ -247,7 +279,7 @@ index 43a1bed689..de3aabffbb 100644
  // QuestionEngine (the feedbackTeaches harness), through rendered controls
  // only, at 1366×768 and on a 390×844 touch phone:
 diff --git a/tests/browser/stepAlgebraReplayMoving.mjs b/tests/browser/stepAlgebraReplayMoving.mjs
-index 82900fc29f..d1e872450a 100644
+index 82900fc29f..d370173245 100644
 --- a/tests/browser/stepAlgebraReplayMoving.mjs
 +++ b/tests/browser/stepAlgebraReplayMoving.mjs
 @@ -4,7 +4,7 @@
@@ -259,7 +291,7 @@ index 82900fc29f..d1e872450a 100644
  // the real QuestionEngine (the feedbackTeaches harness), on a laptop and a
  // 360 px phone:
  //
-@@ -15,7 +15,15 @@
+@@ -15,7 +15,16 @@
  //   "reduce motion" and "No movement": the finished step at once;
  //   on the DOL there is none of it;
  //   nothing scrolls sideways or is cut off on the phone, at 200% text, in the
@@ -267,6 +299,7 @@ index 82900fc29f..d1e872450a 100644
 +//     dark theme and in forced colours;
 +//   the words, the terms (a crossed-out one too), the tile and the lines have
 +//     4.5:1 contrast in the light and the dark theme;
++//   Read aloud is named for its step and says it, with its why;
 +//   Enter on Next plays a step, focus stays on Next, and the polite live region
 +//     holds every step whole: the move, on both sides, and the line it ends on;
 +//   the lesson's own moves come in order, each from the line the last one ended
@@ -276,7 +309,25 @@ index 82900fc29f..d1e872450a 100644
  //
  // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/stepAlgebraReplayMoving.
  import { mkdirSync } from 'node:fs';
-@@ -184,6 +192,130 @@ for (const [name, options] of [
+@@ -38,7 +47,7 @@ const check = (ok, label, detail = '') => {
+ const LAPTOP = { name: 'laptop', viewport: { width: 1366, height: 768 } };
+ const PHONE = { name: 'phone', viewport: { width: 360, height: 740 } };
+ 
+-const open = async (device, { role = 'classwork', q = 'replay', contextOptions = {}, textScale = 1, theme = null } = {}) => {
++const open = async (device, { role = 'classwork', q = 'replay', contextOptions = {}, textScale = 1, theme = null, support = '' } = {}) => {
+   const context = await browser.newContext({ viewport: device.viewport, ...contextOptions });
+   const page = await context.newPage();
+   page.setDefaultTimeout(20000);
+@@ -47,7 +56,7 @@ const open = async (device, { role = 'classwork', q = 'replay', contextOptions =
+     const cdp = await context.newCDPSession(page);
+     await cdp.send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * textScale), fixed: Math.round(13 * textScale) } });
+   }
+-  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=${role}`, { waitUntil: 'networkidle' });
++  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=${role}${support ? `&support=${support}` : ''}`, { waitUntil: 'networkidle' });
+   if (theme) await page.evaluate((scheme) => { document.documentElement.dataset.theme = scheme; document.documentElement.style.colorScheme = scheme; }, theme);
+   await page.locator('[data-feedback-fixture]').waitFor();
+   await page.waitForTimeout(600);
+@@ -184,6 +193,149 @@ for (const [name, options] of [
    await context.close();
  }
  
@@ -401,6 +452,25 @@ index 82900fc29f..d1e872450a 100644
 +  });
 +  check(state.slide === 2 && state.onNext, 'keyboard: Enter plays the first step, and focus stays on Next', JSON.stringify(state));
 +  check(state.live === 'polite' && state.atomic === 'true' && !state.hidden && /on both sides:.*=/.test(state.said), 'the live region holds the move and its result, whole', state.said);
++  await context.close();
++}
++
++// Read aloud: named for its step, and it says the step's sentence and its why.
++{
++  const { page, context, player } = await open(LAPTOP, { support: 'read', contextOptions: { reducedMotion: 'reduce' } });
++  await player.waitFor();
++  await page.evaluate(() => {
++    window.__mmSpoken = [];
++    if (window.speechSynthesis) window.speechSynthesis.speak = (utterance) => { window.__mmSpoken.push(utterance.text); };
++  });
++  await next(player);
++  await page.waitForTimeout(200);
++  const read = player.locator('button', { hasText: 'Read' });
++  check(await read.count() === 1 && await read.first().getAttribute('aria-label') === 'Read the worked example, step 1 of 4 aloud', 'Read aloud is on the step, and its name says which');
++  await read.first().click();
++  await page.waitForTimeout(300);
++  const spoken = (await page.evaluate(() => window.__mmSpoken)).join(' ').replace(/\s+/g, ' ');
++  check(/Step 1 of 4/.test(spoken) && /on both sides/.test(spoken) && /Why:/.test(spoken), 'Read aloud says the step as a sentence, then its why', spoken.slice(0, 160));
 +  await context.close();
 +}
 +
