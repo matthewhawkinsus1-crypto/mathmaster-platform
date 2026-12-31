@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 22:32:03 +0000
-Subject: [PATCH 3/3] Read a letter typed in another font as the letter
+Subject: [PATCH 4/4] Read a letter typed in another font as the letter
  (FOLD_LOOK_ALIKE_CHARACTERS)
 
 A pasted equation or some keyboards give an x or a 2 that looks the same but is
@@ -70,7 +70,7 @@ index e16881845b..e496e2f327 100644
  // \mathit{…}, \mathsf{…}, \mathcal{…}: the command and its own braces go and
  // what they hold stays, braces inside it included (\mathit{x^{2}} → x^{2}).
 diff --git a/tests/platform/helpers/lookAlikeFoldVerdicts.mjs b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
-index c741147779..59025c6be5 100644
+index 55d979351e..a2c44d5aad 100644
 --- a/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
 +++ b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
 @@ -2,30 +2,30 @@
@@ -114,7 +114,7 @@ index c741147779..59025c6be5 100644
    }
    if (!${foldFirst} || !url.endsWith('/functions/shared/answerEquivalence.mjs')) return result;
    if (source.split(${JSON.stringify(ORDER_CALL)}).length !== 2) throw new Error('the fold call moved: lookAlikeFoldVerdicts.mjs cannot swap its order');
-@@ -96,7 +96,8 @@ const readStdin = async () => {
+@@ -102,7 +102,8 @@ const readStdin = async () => {
  };
  
  if (import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -125,7 +125,7 @@ index c741147779..59025c6be5 100644
    const rows = JSON.parse(last === '-' ? await readStdin() : last);
    const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : process.argv.includes('--single') ? singleVerdictsFor : verdictsFor;
 diff --git a/tests/platform/lookAlikeFold.test.mjs b/tests/platform/lookAlikeFold.test.mjs
-index 6712ea202a..cd60f95df9 100644
+index e9aa1fcf2c..8613467b95 100644
 --- a/tests/platform/lookAlikeFold.test.mjs
 +++ b/tests/platform/lookAlikeFold.test.mjs
 @@ -3,12 +3,12 @@
@@ -202,7 +202,7 @@ index 6712ea202a..cd60f95df9 100644
    TABLE.forEach(([student, key, , folded], index) => assert.deepEqual(verdicts[index], folded, `with the fold: ${student} for ${key}`));
  });
  
-@@ -319,8 +322,9 @@ test('the sweep: no authored key or choice changes verdict with the fold on', as
+@@ -345,8 +348,9 @@ test('the sweep: no authored key or choice changes verdict with the fold on', as
    assert.ok(files > 400 && keys > 40000, `the sweep reads the banks (${files} files, ${keys} keys)`);
    assert.ok(cases.length > 0, 'there are keys and options the fold changes: each is graded');
    const rows = cases.map(({ response, field }) => ({ response, field }));

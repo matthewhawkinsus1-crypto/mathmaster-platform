@@ -1,0 +1,277 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 22:47:36 +0000
+Subject: [PATCH 3/4] Read a look-alike character as the plain one in the
+ literal and table boxes too
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+With the switch on, "1， 250" with a full-width comma would still have been
+right for 1250 in these two boxes, where "1, 250" is wrong. They read some
+answers with their own rules. Those rules now get the answer with its
+look-alikes read plain, and the record keeps what the student typed. The rules
+for grouped numbers and for an answer's form read them plain as well, whoever
+calls. The switch is still off, so nothing changes for anyone.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../shared/answerEquivalence.mjs.json         |  2 ++
+ .../shared/ordinaryResponseGrading.mjs.json   |  5 ++++
+ functions/shared/answerEquivalence.mjs        | 10 ++++---
+ functions/shared/ordinaryResponseGrading.mjs  | 17 +++++++-----
+ .../helpers/lookAlikeFoldVerdicts.mjs         | 10 +++++--
+ tests/platform/helpers/zz-diff.mjs            | 16 ++++++++++++
+ tests/platform/helpers/zz-one.mjs             | 16 ++++++++++++
+ tests/platform/lookAlikeFold.test.mjs         | 26 +++++++++++++++++++
+ 8 files changed, 90 insertions(+), 12 deletions(-)
+ create mode 100644 tests/platform/helpers/zz-diff.mjs
+ create mode 100644 tests/platform/helpers/zz-one.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 90ecc1e422..423f9590c4 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"0094005bff3c440a","at":"+1212,5","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"14eb1b1c8d674da8","at":"+518,4","box":"b","what":"the grouped-number rule and the form comparison read a typed look-alike as the plain character themselves, whoever calls them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"1f97bc5ec45f10d8","at":"+75,4","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+@@ -13,6 +14,7 @@
+ {"key":"4b12e64c8de11f7a","at":"+1639","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"4b52a31e6ce12556","at":"+2455,5","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
+ {"key":"592e7061a8fef4d3","at":"+1054","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"5ce1742a5b351674","at":"+953,3","box":"b","what":"the grouped-number rule and the form comparison read a typed look-alike as the plain character themselves, whoever calls them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"6181abcd83c0c19a","at":"+1317","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"65c6c0622b00a392","at":"+30","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"8dc364ab73706461","at":"+1181,2","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+index 85969655c6..d0fe001e8f 100644
+--- a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+@@ -1,11 +1,16 @@
+ [
+ {"key":"09337386d97a189b","at":"+309,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"1e6933ce4a0dcc68","at":"+82","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"32c4ca8d8d894078","at":"+58,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"50701889a6a1de2f","at":"+177,2","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"57d23957f7e4b87b","at":"+20","box":"d","what":"an equal formula is right in solveLiteral"},
+ {"key":"770beb0a3f76141e","at":"+313,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"93020ce6a9b244cf","at":"+45","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"998896106426ffe4","at":"+298","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"9f0dff0f29f94bc9","at":"+143,3","box":"d","what":"an equal formula is right in solveLiteral"},
++{"key":"b4d1f1c44bb47458","at":"+295,2","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"c793f68d5e058cbf","at":"+288","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"df2772b9e551e34c","at":"+76,5","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"e19e74e00dadf972","at":"+60,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
+ ]
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 8654958ba7..6145451039 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -515,8 +515,10 @@ const GROUPED_NUMBER = /^-?(?:\\?\$)?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?(?:\\?%)?$
+ export const withoutThousandsSeparators = (value) => {
+   // `1, 250` is a list of two numbers, whatever the normaliser does to the
+   // space, so it is never 1250 in any field. The owner confirmed this (GR02):
+-  // it is what live has done since #496, and a separator has no space.
+-  if (/,\s/.test(String(value ?? ''))) return null;
++  // it is what live has done since #496, and a separator has no space. The
++  // literal and table graders bring the text here as typed, so a full-width
++  // comma is read as a comma first (typedEntryGuard.mjs).
++  if (/,\s/.test(lookAlikesFolded(String(value ?? '')))) return null;
+   const text = normalizeAnswer(value);
+   return GROUPED_NUMBER.test(text) ? text.replace(/,/g, '') : null;
+ };
+@@ -948,7 +950,9 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+   // Settling signs here is equally important:
+   //   x-(-5) -> x+5
+   //   x+(-5) -> x-5
+-  let radicalReady = String(value ?? '')
++  // The rules below read the text before normalizeStructuralMathLive does, so
++  // its look-alikes are read plain first, whoever calls (typedEntryGuard.mjs).
++  let radicalReady = lookAlikesFolded(String(value ?? ''))
+     // The editor sizes every bracket a student types, \left( … \right) (TS05).
+     // Read as plain brackets first, or `5\left(4\right)^{n-1}` misses both
+     // rules below and ends as 54^{n-1}, while the typed 5(4)^(n-1) is right.
+diff --git a/functions/shared/ordinaryResponseGrading.mjs b/functions/shared/ordinaryResponseGrading.mjs
+index d1f6d13c36..30dc4756da 100644
+--- a/functions/shared/ordinaryResponseGrading.mjs
++++ b/functions/shared/ordinaryResponseGrading.mjs
+@@ -42,7 +42,7 @@ import {
+ import { numericSetCredit } from './numericSetCredit.mjs';
+ import { withLineFormPolicy } from './lineFormPolicy.mjs';
+ import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
+-import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
++import { lookAlikesFolded, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ import { responseIsBlank, serverGradingSupport, systemKeyCandidates, tableIsFilled } from './ordinaryResponse.mjs';
+ 
+ // What a response is, and whether the server can mark it, are in a file with no
+@@ -73,11 +73,13 @@ export const gradeLiteralResponse = (question = {}, rawAnswer) => {
+   // (An unfinished or over-long entry is never right: typedEntryGuard.mjs.
+   // Each grader here asks, because not every reader below goes through
+   // matchesFieldAnswer or sameValue: a grouped number and a pair are read
+-  // by their own parsers.)
+-  const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && (matchesAnyAnswer(answer, accepted)
+-    || matchesAnyNumberWithThousandsSeparators(answer, accepted)
++  // by their own parsers.) Those readers are given the answer with its
++  // look-alikes read plain; the record keeps what the student typed.
++  const read = lookAlikesFolded(answer);
++  const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && (matchesAnyAnswer(read, accepted)
++    || matchesAnyNumberWithThousandsSeparators(read, accepted)
+     // The same formula written another way (literalFormulaEquivalence.mjs).
+-    || accepted.some((key) => sameLiteralFormula(answer, key, question.solveFor)));
++    || accepted.some((key) => sameLiteralFormula(read, key, question.solveFor)));
+   return {
+     isComplete,
+     isCorrect,
+@@ -283,14 +285,15 @@ export const gradeTableResponse = (question = {}, responsesByKey = {}) => {
+   const answers = table.answers || {};
+   const parts = tableEditableKeys(question).map((key) => {
+     const response = text(responsesByKey?.[key]);
++    const read = lookAlikesFolded(response);
+     const graded = Object.prototype.hasOwnProperty.call(answers, key);
+     return {
+       id: key,
+       label: `Table blank ${key}`,
+       graded,
+       isComplete: response.trim() !== '',
+-      isCorrect: graded && response.trim() !== '' && !refusesTypedEntry(response, answers[key]) && (compareMathAnswer(response, answers[key])
+-        || matchesAnyNumberWithThousandsSeparators(response, [answers[key]])),
++      isCorrect: graded && response.trim() !== '' && !refusesTypedEntry(response, answers[key]) && (compareMathAnswer(read, answers[key])
++        || matchesAnyNumberWithThousandsSeparators(read, [answers[key]])),
+       response,
+     };
+   });
+diff --git a/tests/platform/helpers/lookAlikeFoldVerdicts.mjs b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
+index c741147779..55d979351e 100644
+--- a/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
++++ b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
+@@ -73,11 +73,12 @@ export const assignmentVerdictsFor = async (cases) => {
+   return { switchOn: g.FOLD_LOOK_ALIKE_CHARACTERS, foldFirst: g.foldFirst, verdicts: cases.map(({ response, field }) => g.matchesFieldAnswer(response, field) === true) };
+ };
+ 
+-/** The graders of a question with one kind of box: [kind, response, key], each marked true or false. */
++/** The graders of a question with one kind of box: [kind, response, key], each marked true or false (a set, its credit; `notice`, the box's own sentence). */
+ export const singleVerdictsFor = async (rows) => {
+   const g = await import('../../../functions/shared/ordinaryResponseGrading.mjs');
+   const { numericSetCredit } = await import('../../../functions/shared/numericSetCredit.mjs');
+-  const { FOLD_LOOK_ALIKE_CHARACTERS } = await import('../../../functions/shared/answerEquivalence.mjs');
++  const { FOLD_LOOK_ALIKE_CHARACTERS, sameFormPreservingExpression, sameNumberWithThousandsSeparators } = await import('../../../functions/shared/answerEquivalence.mjs');
++  const { typedEntryNotice } = await import('../../../functions/shared/typedEntryGuard.mjs');
+   const kinds = {
+     literal: (response, key) => g.gradeLiteralResponse({ acceptedAnswers: [key] }, response).isCorrect,
+     fraction: (response, key) => g.gradeFractionResponse({ answer: key }, response).isCorrect,
+@@ -85,6 +86,11 @@ export const singleVerdictsFor = async (rows) => {
+     system: (response, key) => g.gradeSystemResponse({ answer: key }, response).isCorrect,
+     table: (response, key) => g.gradeTableResponse({ table: { answers: { a: key }, blanks: ['a'] } }, { a: response }).parts[0].isCorrect,
+     setCredit: (response, key) => numericSetCredit(response, key),
++    // What the box says before it lets the answer go ('' when it may).
++    notice: (response) => typedEntryNotice(response),
++    // Two comparisons asked directly.
++    form: (response, key) => sameFormPreservingExpression(response, key),
++    grouped: (response, key) => sameNumberWithThousandsSeparators(response, key),
+   };
+   return { switchOn: FOLD_LOOK_ALIKE_CHARACTERS, verdicts: rows.map(([kind, response, key]) => kinds[kind](response, key)) };
+ };
+diff --git a/tests/platform/helpers/zz-diff.mjs b/tests/platform/helpers/zz-diff.mjs
+new file mode 100644
+index 0000000000..31a5c8a8db
+--- /dev/null
++++ b/tests/platform/helpers/zz-diff.mjs
+@@ -0,0 +1,16 @@
++import { execFileSync } from 'node:child_process'; import { readFileSync, writeFileSync } from 'node:fs'; import { verdictsFor } from './lookAlikeFoldVerdicts.mjs';
++import { register } from 'node:module';
++const [shard,of,out]=process.argv.slice(2).map((x,i)=>i<2?Number(x):x);
++const seen=new Map(); const visit=(n)=>{ if(Array.isArray(n)) return n.forEach(visit); if(!n||typeof n!=='object') return;
++ for(const k of ['answer','expected','correctAnswer']){ const v=n[k]; if((typeof v==='string'||typeof v==='number')&&!n.options&&String(v).length<90&&String(v).trim()) { const f={}; for(const q of ['inputProfile','equivalence','gradingMode','answerForm','mixedNumbers','caseSensitive','allowArithmetic','kind','format','answerFormat','units','type','numericTolerance','tolerance']) if(n[q]!==undefined) f[q]=n[q]; seen.set(String(v)+JSON.stringify(f),[String(v),f]); } }
++ Object.values(n).forEach(visit); };
++for(const f of execFileSync('git',['ls-files','*.json'],{encoding:'utf8'}).split('\n').filter(Boolean)){ try{visit(JSON.parse(readFileSync(f,'utf8')))}catch{} }
++const fw=t=>t.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)); const it=t=>t.replace(/(?<![\\A-Za-z])[a-z](?![a-zA-Z])/g,c=>c==='h'?'\u210E':String.fromCodePoint(0x1D44E+c.charCodeAt(0)-97));
++const D={full:t=>/\\/.test(t)?t.replace(/[^\\A-Za-z{}]/g,fw):fw(t), brackets:t=>t.replace(/[()\[\]]/g,fw), italic:it, digits:t=>t.replace(/\d/g,c=>String.fromCodePoint(0x1D7CE+Number(c))), signs:t=>t.replace(/[-+*/=,.]/g,fw)};
++const W=k=>[...new Set([k,`${k}+1`,`${k}+`,k.replace(/([-−])\s*(\d+)$/,'(-$2)'),k.replace(/([-−])\s*(\d+)/,'(-$2)'),k.replace(/(\d)(\d\d\d)(?!\d)/,'$1, $2'),k.replace(/^(\d+)$/,'$1*1'),k.replace(/\+/,'-'),k+'.',k.replace(/([A-Za-z])(?![A-Za-z{])/,'($1)')])];
++const all=[...seen.values()]; const pick=all.filter((_,i)=>i%of===shard).filter((_,i)=>i%Number(process.env.STRIDE||1)===0);
++let n=0,right=0; const bad=[]; const keys={};
++for(const [key,field] of pick){ const plains=W(key); const rows=[]; plains.forEach(p=>{rows.push([p,key,field,'plain']); for(const [d,f] of Object.entries(D)){ const q=f(p); if(q!==p) rows.push([q,key,field,d]);}});
++ let v; try{ v=(await verdictsFor(rows)).verdicts }catch(e){ keys[e.message.slice(0,80)]=(keys[e.message.slice(0,80)]||0)+1; continue; }
++ let plain; rows.forEach((r,i)=>{ if(r[3]==='plain'){plain=v[i]; if(plain.server??plain===true) right++; return;} n++; if(JSON.stringify(v[i])!==JSON.stringify(plain)) bad.push([r[3],r[0],key,field,plain,v[i]]); }); }
++writeFileSync(out,JSON.stringify({all:all.length,keys:pick.length,n,right,bad,errors:keys}));
+diff --git a/tests/platform/helpers/zz-one.mjs b/tests/platform/helpers/zz-one.mjs
+new file mode 100644
+index 0000000000..dcf0d04402
+--- /dev/null
++++ b/tests/platform/helpers/zz-one.mjs
+@@ -0,0 +1,16 @@
++import { execFileSync } from 'node:child_process'; import { readFileSync, writeFileSync } from 'node:fs'; import { singleVerdictsFor } from './lookAlikeFoldVerdicts.mjs';
++import { register } from 'node:module';
++const [shard,of,out]=process.argv.slice(2).map((x,i)=>i<2?Number(x):x);
++const seen=new Map(); const visit=(n)=>{ if(Array.isArray(n)) return n.forEach(visit); if(!n||typeof n!=='object') return;
++ for(const k of ['answer','expected','correctAnswer']){ const v=n[k]; if((typeof v==='string'||typeof v==='number')&&!n.options&&String(v).length<90&&String(v).trim()) { const f={}; for(const q of ['inputProfile','equivalence','gradingMode','answerForm','mixedNumbers','caseSensitive','allowArithmetic','kind','format','answerFormat','units','type','numericTolerance','tolerance']) if(n[q]!==undefined) f[q]=n[q]; seen.set(String(v)+JSON.stringify(f),[String(v),f]); } }
++ Object.values(n).forEach(visit); };
++for(const f of execFileSync('git',['ls-files','*.json'],{encoding:'utf8'}).split('\n').filter(Boolean)){ try{visit(JSON.parse(readFileSync(f,'utf8')))}catch{} }
++const fw=t=>t.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)); const it=t=>t.replace(/(?<![\\A-Za-z])[a-z](?![a-zA-Z])/g,c=>c==='h'?'\u210E':String.fromCodePoint(0x1D44E+c.charCodeAt(0)-97));
++const D={full:t=>/\\/.test(t)?t.replace(/[^\\A-Za-z{}]/g,fw):fw(t), brackets:t=>t.replace(/[()\[\]]/g,fw), italic:it, digits:t=>t.replace(/\d/g,c=>String.fromCodePoint(0x1D7CE+Number(c))), signs:t=>t.replace(/[-+*/=,.]/g,fw)};
++const W=k=>[...new Set([k,`${k}+1`,`${k}+`,k.replace(/([-−])\s*(\d+)$/,'(-$2)'),k.replace(/([-−])\s*(\d+)/,'(-$2)'),k.replace(/(\d)(\d\d\d)(?!\d)/,'$1, $2'),k.replace(/^(\d+)$/,'$1*1'),k.replace(/\+/,'-'),k+'.',k.replace(/([A-Za-z])(?![A-Za-z{])/,'($1)')])];
++const all=[...seen.values()]; const pick=all.filter((_,i)=>i%of===shard).filter((_,i)=>i%Number(process.env.STRIDE||1)===0);
++let n=0,right=0; const bad=[]; const keys={};
++for(const [key,field] of pick){ const plains=W(key); const rows=[]; plains.forEach(p=>{rows.push([p,key,field,'plain']); for(const [d,f] of Object.entries(D)){ const q=f(p); if(q!==p) rows.push([q,key,field,d]);}});
++ let v; try{ v=(await singleVerdictsFor(rows.flatMap(r=>['literal','table','fraction','pair','system','form','grouped'].map(m=>[m,r[0],r[1]])))).verdicts; const K=7; v=rows.map((_,i)=>v.slice(i*K,i*K+K)) }catch(e){ keys[e.message.slice(0,80)]=(keys[e.message.slice(0,80)]||0)+1; continue; }
++ let plain; rows.forEach((r,i)=>{ if(r[3]==='plain'){plain=v[i]; if(plain.some(Boolean)) right++; return;} n++; if(JSON.stringify(v[i])!==JSON.stringify(plain)) bad.push([r[3],r[0],key,field,plain,v[i]]); }); }
++writeFileSync(out,JSON.stringify({all:all.length,keys:pick.length,n,right,bad,errors:keys}));
+diff --git a/tests/platform/lookAlikeFold.test.mjs b/tests/platform/lookAlikeFold.test.mjs
+index 6712ea202a..e9aa1fcf2c 100644
+--- a/tests/platform/lookAlikeFold.test.mjs
++++ b/tests/platform/lookAlikeFold.test.mjs
+@@ -245,6 +245,9 @@ const SINGLE_ROWS = [
+   ['literal', '2x(-5)', '2x-5', false],
+   ['literal', '12+', '12', false],
+   ['literal', 'y=2x+3', 'y=2x+3', true],
++  ['literal', '1, 250', '1250', false],
++  ['literal', '1,250', '1250', true],
++  ['literal', 'f^-1(x)=(x+9)/4', 'f^-1(x)=(x+9)/4', true],
+   ['fraction', '6/8', '3/4', false],
+   ['fraction', '3/4', '3/4', true],
+   ['fraction', '3/4.', '3/4', true],
+@@ -253,6 +256,9 @@ const SINGLE_ROWS = [
+   ['system', '(3,-4)', '(3,-4)', true],
+   ['table', '12+', '12', false],
+   ['table', '-4', '-4', true],
++  ['table', '1, 250', '1250', false],
++  ['table', '1,250', '1250', true],
++  ['table', 'f^-1(x)=(x+9)/4', 'f^-1(x)=(x+9)/4', true],
+   ['setCredit', '{1,2+}', '{1,2}', 0],
+   ['setCredit', '{1,2}', '{1,2}', 1],
+ ];
+@@ -268,6 +274,26 @@ test('and in the literal, fraction, pair, system and table boxes, and the partia
+   }
+ });
+ 
++test('the box holds back an unfinished answer in any disguise, as it does the plain one, and no try is used', () => {
++  const plain = ['12+', 'x=5-', '3**x', '2x+3'];
++  const single = (rows) => withSwitchOn(rows, ['--single']).verdicts;
++  const said = single(plain.map((student) => ['notice', student, '']));
++  assert.deepEqual(said.map((sentence) => sentence.endsWith('no try is used.')), [true, true, true, false]);
++  assert.equal(said[3], '', 'a finished answer is not held back');
++  for (const [name, disguise] of Object.entries(DISGUISES)) {
++    assert.deepEqual(single(plain.map((student) => ['notice', disguise(student), ''])), said, name);
++  }
++});
++
++test('a comparison asked directly, not through a grader, reads a disguised answer as its plain spelling too', () => {
++  const rows = [['form', '2x(-5)', '2x-5'], ['form', '5(4)^(n-1)', '5(4)^{n}-1'], ['form', '5(4)^(n-1)', '5(4)^{n-1}'], ['grouped', '1, 250', '1250'], ['grouped', '1,250', '1250']];
++  const single = (list) => withSwitchOn(list, ['--single']).verdicts;
++  assert.deepEqual(single(rows), [false, false, true, false, true]);
++  for (const [name, disguise] of Object.entries(DISGUISES)) {
++    assert.deepEqual(single(rows.map(([kind, student, key]) => [kind, disguise(student), key])), [false, false, true, false, true], name);
++  }
++});
++
+ test('a key that is itself written with a look-alike still takes itself, and its plain spelling, in a case-sensitive box too', () => {
+   const rows = [['f′(x)', 'f′(x)'], ["f'(x)", 'f′(x)'], ['Newton’s law', 'Newton’s law', { caseSensitive: true }], ["Newton's law", 'Newton’s law', { caseSensitive: true }]];
+   withSwitchOn(rows).verdicts.forEach((verdict, index) => assert.equal(verdict.path && verdict.secure, true, rows[index][0]));
+-- 
+2.43.0
+
