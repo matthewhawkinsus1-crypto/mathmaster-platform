@@ -1,5 +1,16 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 31 December, 11:35 UTC: 25, the change that was owed: TAKE
+
+`25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch`, sha256 `9b3a4849bbc9`, at `560a4605cc`. On 24, `f253880512ab`, to `ab90ca050b01`; with the CI step `978c0ec923c3`. Trees rebuilt here. 01 to 24 have not moved. **No change is owed.**
+
+- **It does what was asked.** On the sealed rig I opened all 85 questions of the three lessons that it could touch, each with the written examples and without. In 31 the change works. The other 54 are as they are today.
+- **Switch off:** the built site is the base's, byte for byte, 746 files.
+- **Tests:** 2,934 of 2,934, none skipped, in 246 files. Three breaks, each red. Lint: no error. The lane's walk of the edges passed.
+- **Ledger:** 0 in one step from `9c9f13f819e7`, from the trial's base, from the launch line's posted end and from main `23f5bdcca`. The records-only file, `f7dc0372f4e7`, still fits on top where 01 landed first: 0 on both bases (`530a1a2f5dcf`, `7b5cf2ccb5b6`), red without it.
+
+**Owed before 01 to 25 are READY:** the whole suite with `tests/tools` on `978c0ec923c3`, which the lane is running, and the owner's yes for the CI step. **The switch stays off until 25 is in, for every lesson.**
+
 ## 31 December, 10:50 UTC: READY is taken back. One change is owed in 02, or in a new file on top
 
 **With the switch on, the player is not safe yet.** Another auditor found it, and I had missed it. I looked at the three lessons here, and it is true of them too. The detail is with the lanes lead and the lane.
