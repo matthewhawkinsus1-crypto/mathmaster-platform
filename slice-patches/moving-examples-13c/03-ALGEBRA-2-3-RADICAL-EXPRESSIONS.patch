@@ -1,6 +1,6 @@
-From 5fa738455449c4bb491a195849a5cf57c791c011 Mon Sep 17 00:00:00 2001
+From a14de362874acd016d94268cf4bd1825cf72a41f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:35:05 +0000
+Date: Thu, 31 Dec 2026 00:08:12 +0000
 Subject: [PATCH] Moving examples: Algebra 2, radical expressions
 
 38 examples for 51 of the lesson's questions and its Honors copy's.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js.json
 new file mode 100644
-index 000000000..7661bb435
+index 000000000..c68d78923
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4ad050a06f2f34bd","at":"+1,530 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"19466186ecbbd4b2","at":"+1,530 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js b/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js
 new file mode 100644
-index 000000000..8949c2f17
+index 000000000..1f7ada076
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js
 @@ -0,0 +1,530 @@
@@ -47,14 +47,14 @@ index 000000000..8949c2f17
 +    {
 +      id: 'square-root-of-a-square',
 +      covers: ['a:rx-wu-1'],
-+      problem: r`Simplify $\sqrt{196n^{12}}$.`,
-+      es: { problem: r`Simplifica $\sqrt{196n^{12}}$.` },
-+      start: r`\sqrt{196n^{12}}`,
++      problem: r`Simplify $\sqrt{196n^{16}}$.`,
++      es: { problem: r`Simplifica $\sqrt{196n^{16}}$.` },
++      start: r`\sqrt{196n^{16}}`,
 +      steps: [
-+        v(r`\sqrt{14^2(n^6)^2}`, r`\sqrt{(14n^6)^2}`, 'Write what is inside as one thing squared.', r`$14$ squared is $196$. Half of $12$ is $6$.`, 'Escribe lo de adentro como una sola cosa al cuadrado.', r`$14$ al cuadrado es $196$. La mitad de $12$ es $6$.`),
-+        v(r`14 \cdot n^6`, '14n^6', 'The square root undoes the square.', r`$n^6$ is never negative, so nothing else is needed.`, 'La raíz cuadrada deshace el cuadrado.', r`$n^6$ nunca es negativo, así que no hace falta nada más.`),
++        v(r`\sqrt{14^2(n^8)^2}`, r`\sqrt{(14n^8)^2}`, 'Write what is inside as one thing squared.', r`$14$ squared is $196$. Half of $16$ is $8$.`, 'Escribe lo de adentro como una sola cosa al cuadrado.', r`$14$ al cuadrado es $196$. La mitad de $16$ es $8$.`),
++        v(r`14 \cdot n^8`, '14n^8', 'The square root undoes the square.', r`$n^8$ is never negative, so nothing else is needed.`, 'La raíz cuadrada deshace el cuadrado.', r`$n^8$ nunca es negativo, así que no hace falta nada más.`),
 +      ],
-+      answer: '14n^6',
++      answer: '14n^8',
 +    },
 +    {
 +      id: 'cube-root-of-a-negative',
@@ -98,14 +98,14 @@ index 000000000..8949c2f17
 +    {
 +      id: 'square-root-with-a-number-left',
 +      covers: ['a:rx-p-1', 'a:rx-p-2'],
-+      problem: r`Simplify $\sqrt{180m^8n^5}$.`,
-+      es: { problem: r`Simplifica $\sqrt{180m^8n^5}$.` },
-+      start: r`\sqrt{180m^8n^5}`,
++      problem: r`Simplify $\sqrt{180m^{12}n^{11}}$.`,
++      es: { problem: r`Simplifica $\sqrt{180m^{12}n^{11}}$.` },
++      start: r`\sqrt{180m^{12}n^{11}}`,
 +      steps: [
-+        v(r`\sqrt{36m^8n^4 \cdot 5n}`, r`\sqrt{36m^8n^4} \cdot \sqrt{5n}`, 'Split off the largest perfect-square factor.', r`$36$ is the largest perfect square that goes into $180$.`, 'Separa el mayor factor que es un cuadrado perfecto.', r`$36$ es el mayor cuadrado perfecto que cabe en $180$.`),
-+        v(r`6 \cdot m^4 \cdot n^2 \cdot \sqrt{5n}`, r`6m^4n^2\sqrt{5n}`, 'Take the square root of the perfect square.', r`$5n$ has no square left in it, so it stays inside.`, 'Saca la raíz cuadrada del cuadrado perfecto.', r`$5n$ ya no tiene ningún cuadrado, así que se queda adentro.`),
++        v(r`\sqrt{36m^{12}n^{10} \cdot 5n}`, r`\sqrt{36m^{12}n^{10}} \cdot \sqrt{5n}`, 'Split off the largest perfect-square factor.', r`$36$ is the largest perfect square that goes into $180$.`, 'Separa el mayor factor que es un cuadrado perfecto.', r`$36$ es el mayor cuadrado perfecto que cabe en $180$.`),
++        v(r`6 \cdot m^6 \cdot n^5 \cdot \sqrt{5n}`, r`6m^6n^5\sqrt{5n}`, 'Take the square root of the perfect square.', r`$5n$ has no square left in it, so it stays inside.`, 'Saca la raíz cuadrada del cuadrado perfecto.', r`$5n$ ya no tiene ningún cuadrado, así que se queda adentro.`),
 +      ],
-+      answer: r`6m^4n^2\sqrt{5n}`,
++      answer: r`6m^6n^5\sqrt{5n}`,
 +    },
 +    {
 +      id: 'largest-cube-inside',
@@ -146,14 +146,14 @@ index 000000000..8949c2f17
 +    {
 +      id: 'bars-on-a-square-root',
 +      covers: ['a:rx-p-3', 'h:rxh-p-1'],
-+      problem: r`Simplify $\sqrt{72m^6n^7}$. The variable $m$ can be any real number.`,
-+      es: { problem: r`Simplifica $\sqrt{72m^6n^7}$. La variable $m$ puede ser cualquier número real.` },
-+      start: r`\sqrt{72m^6n^7}`,
++      problem: r`Simplify $\sqrt{72m^{14}n^{11}}$. The variable $m$ can be any real number.`,
++      es: { problem: r`Simplifica $\sqrt{72m^{14}n^{11}}$. La variable $m$ puede ser cualquier número real.` },
++      start: r`\sqrt{72m^{14}n^{11}}`,
 +      steps: [
-+        v(r`\sqrt{36m^6n^6 \cdot 2n}`, r`\sqrt{36m^6n^6} \cdot \sqrt{2n}`, 'Split off the largest perfect-square factor.', r`$36$ goes into $72$. The largest even power of $n$ is $n^6$.`, 'Separa el mayor factor que es un cuadrado perfecto.', r`$36$ cabe en $72$. La mayor potencia par de $n$ es $n^6$.`),
-+        v(r`6 \cdot \left|m^3\right| \cdot n^3 \cdot \sqrt{2n}`, r`6\left|m^3\right|n^3\sqrt{2n}`, r`Take the square root. $m^3$ needs bars.`, r`$m$ may be negative. $n$ may not: $\sqrt{2n}$ would not be real.`, r`Saca la raíz cuadrada. $m^3$ necesita barras.`, r`$m$ puede ser negativa. $n$ no: $\sqrt{2n}$ no sería real.`),
++        v(r`\sqrt{36m^{14}n^{10} \cdot 2n}`, r`\sqrt{36m^{14}n^{10}} \cdot \sqrt{2n}`, 'Split off the largest perfect-square factor.', r`$36$ goes into $72$. The largest even power of $n$ is $n^{10}$.`, 'Separa el mayor factor que es un cuadrado perfecto.', r`$36$ cabe en $72$. La mayor potencia par de $n$ es $n^{10}$.`),
++        v(r`6 \cdot \left|m^7\right| \cdot n^5 \cdot \sqrt{2n}`, r`6\left|m^7\right|n^5\sqrt{2n}`, r`Take the square root. $m^7$ needs bars.`, r`Test $m = -1$ and $n = 1$, with the bars and without them.`, r`Saca la raíz cuadrada. $m^7$ necesita barras.`, r`Prueba $m = -1$ y $n = 1$, con las barras y sin ellas.`),
 +      ],
-+      answer: r`6\left|m^3\right|n^3\sqrt{2n}`,
++      answer: r`6\left|m^7\right|n^5\sqrt{2n}`,
 +    },
 +    {
 +      id: 'fifth-root-of-a-negative',
@@ -178,8 +178,8 @@ index 000000000..8949c2f17
 +      start: r`\sqrt[6]{729m^8n}`,
 +      steps: [
 +        v(r`\sqrt[6]{729m^6 \cdot m^2n}`, r`\sqrt[6]{729m^6} \cdot \sqrt[6]{m^2n}`, 'Split off the largest perfect sixth power.', r`$3$ to the sixth power is $729$.`, 'Separa la mayor sexta potencia perfecta.', r`$3$ a la sexta potencia es $729$.`),
-+        v(r`3 \cdot \left|m\right| \cdot \sqrt[6]{m^2n}`, r`3\left|m\right|\sqrt[6]{m^2n}`, r`Take the sixth root. $m$ needs bars.`, r`An even root is never negative, and $m$ may be.`, r`Saca la raíz sexta. $m$ necesita barras.`, r`Una raíz par nunca es negativa, y $m$ puede serlo.`),
-+        b('-8n^6 times 5n^2 is -40n^8, and (-2n^2)^3 = -8n^6', r`\sqrt[3]{-40n^8}`, r`\sqrt[3]{-8n^6} \cdot \sqrt[3]{5n^2}`, r`-2n^2\sqrt[3]{5n^2}`, 'For the second one, split off the largest perfect cube.', r`$-2$ cubed is $-8$. A cube root keeps the sign.`, 'En la segunda, separa el mayor cubo perfecto.', r`$-2$ al cubo es $-8$. Una raíz cúbica conserva el signo.`),
++        v(r`3 \cdot \left|m\right| \cdot \sqrt[6]{m^2n}`, r`3\left|m\right|\sqrt[6]{m^2n}`, r`Take the sixth root. $m$ needs bars.`, r`Test $m = -1$ and $n = 1$, with the bars and without them.`, r`Saca la raíz sexta. $m$ necesita barras.`, r`Prueba $m = -1$ y $n = 1$, con las barras y sin ellas.`),
++        b('-8n^6 times 5n^2 is -40n^8, and (-2n^2)^3 = -8n^6', r`\sqrt[3]{-40n^8}`, r`\sqrt[3]{-8n^6} \cdot \sqrt[3]{5n^2}`, r`-2n^2\sqrt[3]{5n^2}`, 'For the second one, split off the largest perfect cube.', r`$-2$ cubed is $-8$. $8 \cdot 5$ is $40$.`, 'En la segunda, separa el mayor cubo perfecto.', r`$-2$ al cubo es $-8$. $8 \cdot 5$ es $40$.`),
 +      ],
 +      proof: 'words',
 +      because: '3^6 = 729 and m^6 times m^2n is m^8n; (-2n^2)^3 times 5n^2 is -40n^8',
@@ -226,14 +226,14 @@ index 000000000..8949c2f17
 +    {
 +      id: 'multiply-cube-roots',
 +      covers: ['a:rx-cw-6', 'a:rx-p-5'],
-+      problem: r`Multiply and simplify: $2\sqrt[3]{9n} \cdot 5\sqrt[3]{81n^2}$`,
-+      es: { problem: r`Multiplica y simplifica: $2\sqrt[3]{9n} \cdot 5\sqrt[3]{81n^2}$` },
-+      start: r`2\sqrt[3]{9n} \cdot 5\sqrt[3]{81n^2}`,
++      problem: r`Multiply and simplify: $2\sqrt[3]{9n} \cdot 10\sqrt[3]{81n^2}$`,
++      es: { problem: r`Multiplica y simplifica: $2\sqrt[3]{9n} \cdot 10\sqrt[3]{81n^2}$` },
++      start: r`2\sqrt[3]{9n} \cdot 10\sqrt[3]{81n^2}`,
 +      steps: [
-+        v(r`2 \cdot 5 \cdot \sqrt[3]{9n \cdot 81n^2}`, r`10\sqrt[3]{729n^3}`, 'Multiply the outside numbers. Multiply what is inside.', 'Both are cube roots, so they can go under one root.', 'Multiplica los números de afuera. Multiplica lo de adentro.', 'Las dos son raíces cúbicas, así que caben en una sola raíz.'),
-+        v(r`10 \cdot 9n`, '90n', 'Take the cube root. Then multiply.', r`$9$ cubed is $729$.`, 'Saca la raíz cúbica. Luego multiplica.', r`$9$ al cubo es $729$.`),
++        v(r`2 \cdot 10 \cdot \sqrt[3]{9n \cdot 81n^2}`, r`20\sqrt[3]{729n^3}`, 'Multiply the outside numbers. Multiply what is inside.', 'Both are cube roots, so they can go under one root.', 'Multiplica los números de afuera. Multiplica lo de adentro.', 'Las dos son raíces cúbicas, así que caben en una sola raíz.'),
++        v(r`20 \cdot 9n`, '180n', 'Take the cube root. Then multiply.', r`$9$ cubed is $729$.`, 'Saca la raíz cúbica. Luego multiplica.', r`$9$ al cubo es $729$.`),
 +      ],
-+      answer: '90n',
++      answer: '180n',
 +    },
 +    {
 +      id: 'combine-like-radicals',
@@ -545,16 +545,16 @@ index 000000000..8949c2f17
 +    {
 +      id: 'area-from-three-sides',
 +      covers: ['h:rxh-p-13'],
-+      problem: r`A triangle has sides of 8 m, 10 m and 12 m. Use Heron's formula to find its exact area.`,
-+      es: { problem: r`Un triángulo tiene lados de 8 m, 10 m y 12 m. Usa la fórmula de Herón para hallar su área exacta.`, answer: r`$15\sqrt{7}$ metros cuadrados` },
-+      start: r`\sqrt{15(15 - 8)(15 - 10)(15 - 12)}`,
++      problem: r`A triangle has sides of 10 m, 14 m and 16 m. Use Heron's formula to find its exact area.`,
++      es: { problem: r`Un triángulo tiene lados de 10 m, 14 m y 16 m. Usa la fórmula de Herón para hallar su área exacta.`, answer: r`$40\sqrt{3}$ metros cuadrados` },
++      start: r`\sqrt{20(20 - 10)(20 - 14)(20 - 16)}`,
 +      steps: [
-+        t(r`\frac{8 + 10 + 12}{2}`, r`\frac{8 + 10 + 12}{2} = \frac{30}{2}`, r`\frac{30}{2} = 15`, r`Find $s$, half of the perimeter.`, 'Add the three sides. Divide by two.', r`Halla $s$, la mitad del perímetro.`, 'Suma los tres lados. Divide entre dos.'),
-+        f(r`\sqrt{15(15 - 8)(15 - 10)(15 - 12)}`, r`\sqrt{15 \cdot 7 \cdot 5 \cdot 3}`, r`\sqrt{1575}`, r`Subtract each side from $s$. Multiply all four numbers.`, r`The formula multiplies $s$ by the three differences.`, r`Resta cada lado de $s$. Multiplica los cuatro números.`, r`La fórmula multiplica $s$ por las tres diferencias.`),
-+        v(r`\sqrt{225 \cdot 7}`, r`15\sqrt{7}`, 'Take out the largest perfect square.', r`$15 \cdot 5 \cdot 3$ is $225$, and that is $15$ squared.`, 'Saca el mayor cuadrado perfecto.', r`$15 \cdot 5 \cdot 3$ es $225$, y eso es $15$ al cuadrado.`),
++        t(r`\frac{10 + 14 + 16}{2}`, r`\frac{10 + 14 + 16}{2} = \frac{40}{2}`, r`\frac{40}{2} = 20`, r`Find $s$, half of the perimeter.`, 'Add the three sides. Divide by two.', r`Halla $s$, la mitad del perímetro.`, 'Suma los tres lados. Divide entre dos.'),
++        f(r`\sqrt{20(20 - 10)(20 - 14)(20 - 16)}`, r`\sqrt{20 \cdot 10 \cdot 6 \cdot 4}`, r`\sqrt{4800}`, r`Subtract each side from $s$. Multiply all four numbers.`, r`The formula multiplies $s$ by the three differences.`, r`Resta cada lado de $s$. Multiplica los cuatro números.`, r`La fórmula multiplica $s$ por las tres diferencias.`),
++        v(r`\sqrt{1600 \cdot 3}`, r`40\sqrt{3}`, 'Take out the largest perfect square.', r`$40$ squared is $1600$, and $1600 \cdot 3$ is $4800$.`, 'Saca el mayor cuadrado perfecto.', r`$40$ al cuadrado es $1600$, y $1600 \cdot 3$ es $4800$.`),
 +      ],
-+      answer: r`15\sqrt{7}`,
-+      answerSays: r`$15\sqrt{7}$ square meters`,
++      answer: r`40\sqrt{3}`,
++      answerSays: r`$40\sqrt{3}$ square meters`,
 +    },
 +  ],
 +};

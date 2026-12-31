@@ -1,33 +1,33 @@
-From 1df8f92f335acc297af4e4d4a247eb236fbba1f9 Mon Sep 17 00:00:00 2001
+From c109a0757573d7ba0ca3aff0e70aec3d0592f83e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:34:55 +0000
+Date: Thu, 31 Dec 2026 00:08:01 +0000
 Subject: [PATCH] Moving examples: Algebra 2, the Remainder and Factor Theorems
 
-49 examples for 55 of the lesson's questions and its Honors copy's.
+50 examples for 55 of the lesson's questions and its Honors copy's.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 ---
  .../algebra2/2-remainder-and-factor.js.json   |   3 +
- .../algebra2/2-remainder-and-factor.js        | 780 ++++++++++++++++++
- 2 files changed, 783 insertions(+)
+ .../algebra2/2-remainder-and-factor.js        | 797 ++++++++++++++++++
+ 2 files changed, 800 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 new file mode 100644
-index 000000000..b86d2a166
+index 000000000..079ef5636
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"fa96fb9cbaf89820","at":"+1,780 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"c07f40ace5d49b1f","at":"+1,797 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 new file mode 100644
-index 000000000..65948014d
+index 000000000..3a6e5387d
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
-@@ -0,0 +1,780 @@
+@@ -0,0 +1,797 @@
 +// Algebra 2: the Remainder and Factor Theorems. `a` is the lesson, `h` its Honors copy.
 +// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `s` the same solutions; `sf` the same solutions, from another line; `b` a line a person checks; `at` the value at these numbers.
 +const r = String.raw;
@@ -422,7 +422,7 @@ index 000000000..65948014d
 +      start: 'x^3 - 4x + 18',
 +      steps: [
 +        b('the factors of 18 are 1, 2, 3, 6, 9 and 18', 'x^3 - 4x + 18', r`18 = 1 \cdot 18 = 2 \cdot 9 = 3 \cdot 6`, r`p: \; \pm 1, \pm 2, \pm 3, \pm 6, \pm 9, \pm 18`, r`List the factors $p$ of the last number, $18$.`, 'Work in pairs, so none is missed. Each can have either sign.', r`Escribe los factores $p$ del último número, $18$.`, 'Trabaja en pares para no olvidar ninguno. Cada uno puede tener los dos signos.'),
-+        b('the number in front of x^3 is 1, and p over 1 is p', r`p: \; \pm 1, \pm 2, \pm 3, \pm 6, \pm 9, \pm 18`, r`q: \; \pm 1, \quad \frac{p}{1} = p`, r`\pm 1, \pm 2, \pm 3, \pm 6, \pm 9, \pm 18`, r`List the factors $q$ of the first number. Write each $p$ over each $q$.`, 'If the first number were larger, there would be more to divide by.', r`Escribe los factores $q$ del primer número. Pon cada $p$ sobre cada $q$.`, 'Si el primer número fuera mayor, habría más números entre los que dividir.'),
++        b('the number in front of x^3 is 1, and p over 1 is p', r`p: \; \pm 1, \pm 2, \pm 3, \pm 6, \pm 9, \pm 18`, r`q: \; \pm 1, \quad \frac{p}{1} = p`, r`\pm 1, \pm 2, \pm 3, \pm 6, \pm 9, \pm 18`, r`List the factors $q$ of the first number. Write each $p$ over each $q$.`, r`Here $q$ is $1$ or $-1$.`, r`Escribe los factores $q$ del primer número. Pon cada $p$ sobre cada $q$.`, r`Aquí $q$ es $1$ o $-1$.`),
 +      ],
 +      proof: 'words',
 +      because: 'p is a factor of 18 and q is 1, so the list is every factor of 18 with both signs',
@@ -549,19 +549,19 @@ index 000000000..65948014d
 +    {
 +      id: 'rational-zeros-with-a-leading-number',
 +      covers: ['h:rfh-cw-4'],
-+      problem: r`Factor $P(x) = 3x^3 - 7x^2 - 22x + 8$ completely. Then find its zeros.`,
-+      es: { problem: r`Factoriza $P(x) = 3x^3 - 7x^2 - 22x + 8$ por completo. Luego halla sus ceros.`, answer: r`$(x - 4)(3x - 1)(x + 2)$. Los ceros son $4$, $\frac{1}{3}$ y $-2$.` },
-+      start: '3x^3 - 7x^2 - 22x + 8',
++      problem: r`Factor $P(x) = 5x^3 - 11x^2 - 38x + 8$ completely. Then find its zeros.`,
++      es: { problem: r`Factoriza $P(x) = 5x^3 - 11x^2 - 38x + 8$ por completo. Luego halla sus ceros.`, answer: r`$(x - 4)(5x - 1)(x + 2)$. Los ceros son $4$, $\frac{1}{5}$ y $-2$.` },
++      start: '5x^3 - 11x^2 - 38x + 8',
 +      steps: [
-+        b('p divides 8 and q divides 3', '3x^3 - 7x^2 - 22x + 8', [r`p: \pm 1, \pm 2, \pm 4, \pm 8`, r`q: \pm 1, \pm 3`], [r`\pm 1, \pm 2, \pm 4, \pm 8`, r`\pm\frac{1}{3}, \pm\frac{2}{3}, \pm\frac{4}{3}, \pm\frac{8}{3}`], 'List the possible rational zeros.', r`Factors of $8$ go over factors of $3$.`, 'Escribe los posibles ceros racionales.', r`Los factores de $8$ van sobre los factores de $3$.`),
-+        b('192 - 112 - 88 + 8 is zero, so x - 4 is a factor', '3x^3 - 7x^2 - 22x + 8', '3(4)^3 - 7(4)^2 - 22(4) + 8', r`x - 4 \text{ is a factor}`, r`Test them. $4$ makes it zero.`, r`$192 - 112 - 88 + 8$ comes to zero.`, r`Pruébalos. $4$ da cero.`, r`$192 - 112 - 88 + 8$ da cero.`),
-+        f('3x^3 - 7x^2 - 22x + 8', '(x - 4)(3x^2 + 5x - 2)', '(x - 4)(3x - 1)(x + 2)', r`Divide by $x - 4$. Then factor the quadratic.`, r`Synthetic division gives $3, 5, -2$.`, r`Divide entre $x - 4$. Luego factoriza la cuadrática.`, r`La división sintética da $3, 5, -2$.`),
-+        sf(['x - 4 = 0', '3x - 1 = 0', 'x + 2 = 0'], ['x = 0 + 4', '3x = 1', 'x = 0 - 2'], ['x = 4', r`x = \frac{1}{3}`, 'x = -2'], 'Set each factor equal to zero.', 'Each factor gives one zero.', 'Iguala cada factor a cero.', 'Cada factor da un cero.'),
++        b('p divides 8 and q divides 5', '5x^3 - 11x^2 - 38x + 8', [r`p: \pm 1, \pm 2, \pm 4, \pm 8`, r`q: \pm 1, \pm 5`], [r`\pm 1, \pm 2, \pm 4, \pm 8`, r`\pm\frac{1}{5}, \pm\frac{2}{5}, \pm\frac{4}{5}, \pm\frac{8}{5}`], 'List the possible rational zeros.', r`Factors of $8$ go over factors of $5$.`, 'Escribe los posibles ceros racionales.', r`Los factores de $8$ van sobre los factores de $5$.`),
++        b('320 - 176 - 152 + 8 is zero, so x - 4 is a factor', '5x^3 - 11x^2 - 38x + 8', '5(4)^3 - 11(4)^2 - 38(4) + 8', r`x - 4 \text{ is a factor}`, r`Test them. $4$ makes it zero.`, r`$320 - 176 - 152 + 8$ comes to zero.`, r`Pruébalos. $4$ da cero.`, r`$320 - 176 - 152 + 8$ da cero.`),
++        f('5x^3 - 11x^2 - 38x + 8', '(x - 4)(5x^2 + 9x - 2)', '(x - 4)(5x - 1)(x + 2)', r`Divide by $x - 4$. Then factor the quadratic.`, r`Synthetic division gives $5, 9, -2$.`, r`Divide entre $x - 4$. Luego factoriza la cuadrática.`, r`La división sintética da $5, 9, -2$.`),
++        sf(['x - 4 = 0', '5x - 1 = 0', 'x + 2 = 0'], ['x = 0 + 4', '5x = 1', 'x = 0 - 2'], ['x = 4', r`x = \frac{1}{5}`, 'x = -2'], 'Set each factor equal to zero.', 'Each factor gives one zero.', 'Iguala cada factor a cero.', 'Cada factor da un cero.'),
 +      ],
 +      proof: 'words',
-+      because: '(x - 4)(3x - 1)(x + 2) = 3x^3 - 7x^2 - 22x + 8, and the factors are 0 at 4, 1/3 and -2',
-+      answer: '(x - 4)(3x - 1)(x + 2)',
-+      answerSays: r`$(x - 4)(3x - 1)(x + 2)$. The zeros are $4$, $\frac{1}{3}$ and $-2$.`,
++      because: '(x - 4)(5x - 1)(x + 2) = 5x^3 - 11x^2 - 38x + 8, and the factors are 0 at 4, 1/5 and -2',
++      answer: '(x - 4)(5x - 1)(x + 2)',
++      answerSays: r`$(x - 4)(5x - 1)(x + 2)$. The zeros are $4$, $\frac{1}{5}$ and $-2$.`,
 +    },
 +    {
 +      id: 'factor-a-quartic-with-a-leading-number',
@@ -615,6 +615,23 @@ index 000000000..65948014d
 +      answerSays: r`The quotient is $6x^2 - 7x + 9$ and the remainder is $13$.`,
 +    },
 +    {
++      id: 'long-division-linear-again',
++      covers: ['h:rfh-p-10'],
++      problem: r`Divide $70x^3 + 23x^2 - 26x + 133$ by $7x + 10$ with long division.`,
++      es: { problem: r`Divide $70x^3 + 23x^2 - 26x + 133$ entre $7x + 10$ con división larga.`, answer: r`El cociente es $10x^2 - 11x + 12$ y el residuo es $13$.` },
++      start: '70x^3 + 23x^2 - 26x + 133',
++      steps: [
++        f('70x^3 + 23x^2', '(70x^3 + 100x^2) - 77x^2', '10x^2(7x + 10) - 77x^2', r`$70x^3$ divided by $7x$ is $10x^2$. Multiply it by the divisor.`, r`Take that away, and $-77x^2$ is left.`, r`$70x^3$ entre $7x$ es $10x^2$. Multiplícalo por el divisor.`, r`Réstalo, y queda $-77x^2$.`),
++        f('-77x^2 - 26x', '(-77x^2 - 110x) + 84x', '-11x(7x + 10) + 84x', r`Bring down $-26x$. $-77x^2$ divided by $7x$ is $-11x$.`, r`Take the product away, and $84x$ is left.`, r`Baja $-26x$. $-77x^2$ entre $7x$ es $-11x$.`, r`Resta el producto, y queda $84x$.`),
++        f('84x + 133', '(84x + 120) + 13', '12(7x + 10) + 13', r`Bring down $133$. $84x$ divided by $7x$ is $12$.`, r`$13$ has no $x$, so the division stops here.`, r`Baja $133$. $84x$ entre $7x$ es $12$.`, r`$13$ no tiene $x$, así que la división termina aquí.`),
++        f('(7x + 10)(10x^2 - 11x + 12) + 13', '70x^3 + 23x^2 - 26x + 120 + 13', '70x^3 + 23x^2 - 26x + 133', 'Put the quotient together. Multiply back to check.', 'The first polynomial returns.', 'Junta el cociente. Multiplica de regreso para comprobar.', 'Vuelve el primer polinomio.'),
++      ],
++      proof: 'words',
++      because: '(7x + 10)(10x^2 - 11x + 12) + 13 = 70x^3 + 23x^2 - 26x + 133',
++      answer: '10x^2 - 11x + 12, remainder 13',
++      answerSays: r`The quotient is $10x^2 - 11x + 12$ and the remainder is $13$.`,
++    },
++    {
 +      id: 'long-division-missing-term',
 +      covers: ['h:rfh-p-4'],
 +      problem: r`Divide $5x^4 - 22x^3 + 25x + 54$ by $x^2 - 6x + 8$. There is no $x^2$ term, so start with $0x^2$.`,
@@ -638,7 +655,7 @@ index 000000000..65948014d
 +      start: '6x^3 - 5x^2 - 17x + 6',
 +      steps: [
 +        v(r`(x - \frac{1}{3})(6x^2 + (-3)x - 18)`, r`(x - \frac{1}{3})(6x^2 - 3x - 18)`, 'Write the polynomial as divisor times quotient.', r`The row $6, -3, -18$ is the quotient.`, 'Escribe el polinomio como divisor por cociente.', r`La fila $6, -3, -18$ es el cociente.`),
-+        v(r`(x - \frac{1}{3}) \cdot 3 \cdot (2x^2 - x - 6)`, '(3x - 1)(2x^2 - x - 6)', r`Take $3$ out of the quotient. Give it to the first factor.`, r`$3$ times $x - \frac{1}{3}$ is $3x - 1$, so the fraction is gone.`, r`Saca $3$ del cociente. Dáselo al primer factor.`, r`$3$ por $x - \frac{1}{3}$ es $3x - 1$, así que ya no hay fracción.`),
++        v(r`(x - \frac{1}{3}) \cdot 3 \cdot (2x^2 - x - 6)`, '(3x - 1)(2x^2 - x - 6)', r`Take $3$ out of the quotient. Give it to the first factor.`, r`Now every number is a whole number.`, r`Saca $3$ del cociente. Dáselo al primer factor.`, r`Ahora todos los números son enteros.`),
 +        v('(3x - 1)(2x^2 - 4x + 3x - 6)', '(3x - 1)(2x + 3)(x - 2)', 'Factor the quadratic.', r`$-4$ and $3$ multiply to $-12$ and add to $-1$.`, 'Factoriza la cuadrática.', r`$-4$ y $3$ tienen producto $-12$ y suma $-1$.`),
 +        sf(['3x - 1 = 0', '2x + 3 = 0', 'x - 2 = 0'], ['3x = 1', '2x = -3', 'x = 0 + 2'], [r`x = \frac{1}{3}`, r`x = -\frac{3}{2}`, 'x = 2'], 'Set each factor equal to zero.', 'Each factor gives one zero.', 'Iguala cada factor a cero.', 'Cada factor da un cero.'),
 +      ],
@@ -732,17 +749,17 @@ index 000000000..65948014d
 +    {
 +      id: 'missing-k-from-a-quotient-again',
 +      covers: ['h:rfh-p-12'],
-+      problem: r`For $x \ne -5$, $\frac{x^3 + 7x^2 + 21x + k}{x + 5} = x^2 + 2x + 11$. What is the value of $k$?`,
-+      es: { problem: r`Para $x \ne -5$, $\frac{x^3 + 7x^2 + 21x + k}{x + 5} = x^2 + 2x + 11$. ¿Cuál es el valor de $k$?` },
-+      start: '(x + 5)(x^2 + 2x + 11)',
++      problem: r`For $x \ne -10$, $\frac{x^3 + 12x^2 + 31x + k}{x + 10} = x^2 + 2x + 11$. What is the value of $k$?`,
++      es: { problem: r`Para $x \ne -10$, $\frac{x^3 + 12x^2 + 31x + k}{x + 10} = x^2 + 2x + 11$. ¿Cuál es el valor de $k$?` },
++      start: '(x + 10)(x^2 + 2x + 11)',
 +      steps: [
-+        b('multiplying both sides by x + 5', r`\frac{x^3 + 7x^2 + 21x + k}{x + 5} = x^2 + 2x + 11`, r`(x + 5) \cdot \frac{x^3 + 7x^2 + 21x + k}{x + 5}`, '(x + 5)(x^2 + 2x + 11)', r`Multiply both sides by $x + 5$.`, 'Divisor times quotient gives back what was divided.', r`Multiplica los dos lados por $x + 5$.`, 'Divisor por cociente devuelve lo que se dividió.'),
-+        f('(x + 5)(x^2 + 2x + 11)', 'x^3 + 2x^2 + 11x + 5x^2 + 10x + 55', 'x^3 + 7x^2 + 21x + 55', 'Multiply out and collect like terms.', r`The plain number is $5$ times $11$.`, 'Multiplica y junta los términos semejantes.', r`El número solo es $5$ por $11$.`),
-+        b('the two cubics are equal for every x, so their constant terms are equal', ['x^3 + 7x^2 + 21x + k', 'x^3 + 7x^2 + 21x + 55'], r`k = 5 \cdot 11`, 'k = 55', 'Match the plain numbers.', 'Every other term already matches.', 'Iguala los números solos.', 'Todos los otros términos ya coinciden.'),
++        b('multiplying both sides by x + 10', r`\frac{x^3 + 12x^2 + 31x + k}{x + 10} = x^2 + 2x + 11`, r`(x + 10) \cdot \frac{x^3 + 12x^2 + 31x + k}{x + 10}`, '(x + 10)(x^2 + 2x + 11)', r`Multiply both sides by $x + 10$.`, 'Divisor times quotient gives back what was divided.', r`Multiplica los dos lados por $x + 10$.`, 'Divisor por cociente devuelve lo que se dividió.'),
++        f('(x + 10)(x^2 + 2x + 11)', 'x^3 + 2x^2 + 11x + 10x^2 + 20x + 110', 'x^3 + 12x^2 + 31x + 110', 'Multiply out and collect like terms.', r`The plain number is $10$ times $11$.`, 'Multiplica y junta los términos semejantes.', r`El número solo es $10$ por $11$.`),
++        b('the two cubics are equal for every x, so their constant terms are equal', ['x^3 + 12x^2 + 31x + k', 'x^3 + 12x^2 + 31x + 110'], r`k = 10 \cdot 11`, 'k = 110', 'Match the plain numbers.', 'Every other term already matches.', 'Iguala los números solos.', 'Todos los otros términos ya coinciden.'),
 +      ],
 +      proof: 'words',
-+      because: '(x + 5)(x^2 + 2x + 11) = x^3 + 7x^2 + 21x + 55, so k = 55',
-+      answer: 'k = 55',
++      because: '(x + 10)(x^2 + 2x + 11) = x^3 + 12x^2 + 31x + 110, so k = 110',
++      answer: 'k = 110',
 +    },
 +    {
 +      id: 'two-conditions-two-unknowns',

@@ -1,6 +1,6 @@
-From 10a5f34c27677f758656cdfd0372f0bfea967f16 Mon Sep 17 00:00:00 2001
+From 64c8f33c0de7d641c4a46cf37e48ed1f5e0f620f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:35:35 +0000
+Date: Thu, 31 Dec 2026 00:08:43 +0000
 Subject: [PATCH] Moving examples: Algebra 2 Honors, nth roots
 
 30 examples for 31 of the lesson's questions.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json
 new file mode 100644
-index 000000000..15ceaa510
+index 000000000..486769b9c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"fe1a7efe623c0add","at":"+1,456 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"392baf4511e33239","at":"+1,456 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js
 new file mode 100644
-index 000000000..805f7c146
+index 000000000..f5b42c4af
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js
 @@ -0,0 +1,456 @@
@@ -430,7 +430,7 @@ index 000000000..805f7c146
 +      steps: [
 +        at({ n: 9 }, r`5\sqrt{\frac{n}{9}}`, r`5\sqrt{1}`, '5', r`Put $9$ in for $n$.`, 'Divide first, inside the root.', r`Pon $9$ en lugar de $n$.`, 'Divide primero, dentro de la raíz.'),
 +        at({ n: 81 }, r`5\sqrt{\frac{n}{9}}`, r`5\sqrt{9}`, '15', r`Put $81$ in for $n$. It is $9$ times as large as before.`, r`$y$ went from $5$ to $15$.`, r`Pon $81$ en lugar de $n$. Es $9$ veces mayor que antes.`, r`$y$ pasó de $5$ a $15$.`),
-+        f(r`5\sqrt{\frac{9n}{9}}`, r`5\sqrt{9} \cdot \sqrt{\frac{n}{9}}`, r`3 \cdot 5\sqrt{\frac{n}{9}}`, r`See why: put $9n$ in for $n$. The $9$ comes out as its root.`, r`So $y$ is multiplied by $3$, whatever $n$ is.`, r`Mira por qué: pon $9n$ en lugar de $n$. El $9$ sale como su raíz.`, r`Así que $y$ se multiplica por $3$, sea cual sea $n$.`),
++        f(r`5\sqrt{\frac{9n}{9}}`, r`5\sqrt{9} \cdot \sqrt{\frac{n}{9}}`, r`3 \cdot 5\sqrt{\frac{n}{9}}`, r`Now put $9n$ in for $n$, and simplify.`, r`So $y$ is multiplied by $3$, whatever $n$ is.`, r`Ahora pon $9n$ en lugar de $n$, y simplifica.`, r`Así que $y$ se multiplica por $3$, sea cual sea $n$.`),
 +      ],
 +      proof: 'words',
 +      because: '5 sqrt(1) = 5, 5 sqrt(9) = 15, and sqrt(9n/9) = 3 sqrt(n/9)',

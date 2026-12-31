@@ -1,6 +1,6 @@
-From c6878150cd97fc145550eb5d146209d546911965 Mon Sep 17 00:00:00 2001
+From 737d5c9c4cd2e4094f2b4bf6b2deebd5f285420d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:34:45 +0000
+Date: Thu, 31 Dec 2026 00:07:50 +0000
 Subject: [PATCH] Moving examples: Algebra 2, factoring polynomials
 
 43 examples for 54 of the lesson's questions and its Honors copy's.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js.json
 new file mode 100644
-index 000000000..8258900a7
+index 000000000..1ed681713
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"2b1e92516e8296f9","at":"+1,641 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"8a29974c07b40d8a","at":"+1,641 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js b/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js
 new file mode 100644
-index 000000000..5d6c1e012
+index 000000000..087dfd78a
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/1-factoring.js
 @@ -0,0 +1,641 @@
@@ -87,16 +87,16 @@ index 000000000..5d6c1e012
 +    {
 +      id: 'trinomial-opposite-signs',
 +      covers: ['a:fp-wu-3', 'a:fp-cw-4', 'a:fp-p-5', 'a:fp-p-6'],
-+      problem: r`Factor $x^2 + 5x - 66$.`,
-+      es: { problem: r`Factoriza $x^2 + 5x - 66$.` },
-+      start: 'x^2 + 5x - 66',
++      problem: r`Factor $x^2 + 13x - 30$.`,
++      es: { problem: r`Factoriza $x^2 + 13x - 30$.` },
++      start: 'x^2 + 13x - 30',
 +      steps: [
-+        t('x^2 + 5x - 66', r`11 \cdot (-6) = -66`, '11 + (-6) = 5', r`Find two numbers with product $-66$ and sum $5$.`, r`List the pairs of $-66$. Only this pair adds to $5$.`, r`Halla dos números con producto $-66$ y suma $5$.`, r`Haz una lista de los pares de $-66$. Solo este par suma $5$.`),
-+        f('x^2 + 5x - 66', 'x^2 + 11x - 6x - 66', 'x(x + 11) - 6(x + 11)', 'Split the middle term with those numbers. Then group.', 'Each half holds the same group.', 'Separa el término del medio con esos números. Luego agrupa.', 'Cada mitad tiene el mismo grupo.'),
-+        v(r`(x + 11) \cdot x - (x + 11) \cdot 6`, '(x + 11)(x - 6)', 'Take out the shared group.', 'Each number went into one factor, with its sign.', 'Saca el grupo que comparten.', 'Cada número quedó en un factor, con su signo.'),
-+        v('x^2 - 6x + 11x - 66', 'x^2 + 5x - 66', 'Check. Multiply back.', 'The first expression returns.', 'Comprueba. Multiplica de regreso.', 'Vuelve la primera expresión.'),
++        t('x^2 + 13x - 30', r`15 \cdot (-2) = -30`, '15 + (-2) = 13', r`Find two numbers with product $-30$ and sum $13$.`, r`List the pairs of $-30$. Only this pair adds to $13$.`, r`Halla dos números con producto $-30$ y suma $13$.`, r`Haz una lista de los pares de $-30$. Solo este par suma $13$.`),
++        f('x^2 + 13x - 30', 'x^2 + 15x - 2x - 30', 'x(x + 15) - 2(x + 15)', 'Split the middle term with those numbers. Then group.', 'Each half holds the same group.', 'Separa el término del medio con esos números. Luego agrupa.', 'Cada mitad tiene el mismo grupo.'),
++        v(r`(x + 15) \cdot x - (x + 15) \cdot 2`, '(x + 15)(x - 2)', 'Take out the shared group.', 'Each number went into one factor, with its sign.', 'Saca el grupo que comparten.', 'Cada número quedó en un factor, con su signo.'),
++        v('x^2 - 2x + 15x - 30', 'x^2 + 13x - 30', 'Check. Multiply back.', 'The first expression returns.', 'Comprueba. Multiplica de regreso.', 'Vuelve la primera expresión.'),
 +      ],
-+      answer: '(x + 11)(x - 6)',
++      answer: '(x + 15)(x - 2)',
 +    },
 +    {
 +      id: 'trinomial-same-signs',
@@ -324,18 +324,18 @@ index 000000000..5d6c1e012
 +    {
 +      id: 'six-terms-with-cubes',
 +      covers: ['a:fp-p-15'],
-+      problem: r`Factor completely: $x^2m^3 - 7xm^3 + 10m^3$ $+ 8x^2n^3 - 56xn^3 + 80n^3$`,
-+      es: { problem: r`Factoriza por completo: $x^2m^3 - 7xm^3 + 10m^3$ $+ 8x^2n^3 - 56xn^3 + 80n^3$`, answer: r`$(x - 5)(x - 2)$ $(m + 2n)(m^2 - 2mn + 4n^2)$` },
-+      start: ['x^2m^3 - 7xm^3 + 10m^3', '8x^2n^3 - 56xn^3 + 80n^3'],
++      problem: r`Factor completely: $x^2m^3 - 17xm^3 + 30m^3$ $+ 8x^2n^3 - 136xn^3 + 240n^3$`,
++      es: { problem: r`Factoriza por completo: $x^2m^3 - 17xm^3 + 30m^3$ $+ 8x^2n^3 - 136xn^3 + 240n^3$`, answer: r`$(x - 15)(x - 2)$ $(m + 2n)(m^2 - 2mn + 4n^2)$` },
++      start: ['x^2m^3 - 17xm^3 + 30m^3', '8x^2n^3 - 136xn^3 + 240n^3'],
 +      steps: [
-+        v(['m^3(x^2) - m^3(7x) + m^3(10)', '8n^3(x^2) - 8n^3(7x) + 8n^3(10)'], ['m^3(x^2 - 7x + 10)', '8n^3(x^2 - 7x + 10)'], 'Group three terms and three terms. Take the shared part out of each.', 'The two rows are added. The same trinomial is left in both.', 'Agrupa tres términos y tres términos. Saca lo que comparte cada grupo.', 'Las dos filas se suman. En las dos queda el mismo trinomio.'),
-+        b('the two rows are added, and each is the same trinomial times a cube; (x - 5)(x - 2) = x^2 - 7x + 10', ['m^3(x^2 - 7x + 10)', '8n^3(x^2 - 7x + 10)'], '(x^2 - 7x + 10)(m^3 + 8n^3)', '(x - 5)(x - 2)(m^3 + 8n^3)', 'Take out the shared trinomial. Then factor it.', r`$-5$ and $-2$ multiply to $10$ and add to $-7$.`, 'Saca el trinomio que comparten. Luego factorízalo.', r`$-5$ y $-2$ tienen producto $10$ y suma $-7$.`),
++        v(['m^3(x^2) - m^3(17x) + m^3(30)', '8n^3(x^2) - 8n^3(17x) + 8n^3(30)'], ['m^3(x^2 - 17x + 30)', '8n^3(x^2 - 17x + 30)'], 'Group three terms and three terms. Take the shared part out of each.', 'The two rows are added. The same trinomial is left in both.', 'Agrupa tres términos y tres términos. Saca lo que comparte cada grupo.', 'Las dos filas se suman. En las dos queda el mismo trinomio.'),
++        b('the two rows are added, and each is the same trinomial times a cube; (x - 15)(x - 2) = x^2 - 17x + 30', ['m^3(x^2 - 17x + 30)', '8n^3(x^2 - 17x + 30)'], '(x^2 - 17x + 30)(m^3 + 8n^3)', '(x - 15)(x - 2)(m^3 + 8n^3)', 'Take out the shared trinomial. Then factor it.', r`$-15$ and $-2$ multiply to $30$ and add to $-17$.`, 'Saca el trinomio que comparten. Luego factorízalo.', r`$-15$ y $-2$ tienen producto $30$ y suma $-17$.`),
 +        f('m^3 + 8n^3', 'm^3 + (2n)^3', '(m + 2n)(m^2 - 2mn + 4n^2)', 'Factor the sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Factoriza la suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
 +      ],
 +      proof: 'words',
-+      because: 'the six terms are (x^2 - 7x + 10)(m^3 + 8n^3), and each part is factored completely',
-+      answer: '(x - 5)(x - 2)(m + 2n)(m^2 - 2mn + 4n^2)',
-+      answerSays: r`$(x - 5)(x - 2)$ $(m + 2n)(m^2 - 2mn + 4n^2)$`,
++      because: 'the six terms are (x^2 - 17x + 30)(m^3 + 8n^3), and each part is factored completely',
++      answer: '(x - 15)(x - 2)(m + 2n)(m^2 - 2mn + 4n^2)',
++      answerSays: r`$(x - 15)(x - 2)$ $(m + 2n)(m^2 - 2mn + 4n^2)$`,
 +    },
 +    {
 +      id: 'rearrange-then-group',
@@ -457,14 +457,14 @@ index 000000000..5d6c1e012
 +    {
 +      id: 'group-squared-minus-a-number',
 +      covers: ['h:fph-p-14'],
-+      problem: r`Factor completely: $(x - 7)^2 - 81$`,
-+      es: { problem: r`Factoriza por completo: $(x - 7)^2 - 81$` },
-+      start: '(x - 7)^2 - 81',
++      problem: r`Factor completely: $(x - 7)^2 - 100$`,
++      es: { problem: r`Factoriza por completo: $(x - 7)^2 - 100$` },
++      start: '(x - 7)^2 - 100',
 +      steps: [
-+        v('(x - 7)^2 - 9^2', '(x - 7 + 9)(x - 7 - 9)', 'Read it as a square minus a square.', r`The whole group $(x - 7)$ is one of the roots.`, 'Léelo como un cuadrado menos un cuadrado.', r`Todo el grupo $(x - 7)$ es una de las raíces.`),
-+        v('(x + (-7 + 9))(x + (-7 - 9))', '(x + 2)(x - 16)', 'Add the numbers inside each factor.', r`$-7 + 9$ is $2$, and $-7 - 9$ is $-16$.`, 'Suma los números dentro de cada factor.', r`$-7 + 9$ es $2$, y $-7 - 9$ es $-16$.`),
++        v('(x - 7)^2 - 10^2', '(x - 7 + 10)(x - 7 - 10)', 'Read it as a square minus a square.', r`The whole group $(x - 7)$ is one of the roots.`, 'Léelo como un cuadrado menos un cuadrado.', r`Todo el grupo $(x - 7)$ es una de las raíces.`),
++        v('(x + (-7 + 10))(x + (-7 - 10))', '(x + 3)(x - 17)', 'Add the numbers inside each factor.', r`$-7 + 10$ is $3$, and $-7 - 10$ is $-17$.`, 'Suma los números dentro de cada factor.', r`$-7 + 10$ es $3$, y $-7 - 10$ es $-17$.`),
 +      ],
-+      answer: '(x + 2)(x - 16)',
++      answer: '(x + 3)(x - 17)',
 +    },
 +    {
 +      id: 'three-and-one',

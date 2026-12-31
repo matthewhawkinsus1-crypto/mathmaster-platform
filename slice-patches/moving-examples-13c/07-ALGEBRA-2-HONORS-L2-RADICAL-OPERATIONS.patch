@@ -1,6 +1,6 @@
-From 9f1541b40d41cdc75d54713673262443530779a4 Mon Sep 17 00:00:00 2001
+From 7ef8e8a3d64862ab1c43192a98c8ee1cdc4ac073 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:35:45 +0000
+Date: Thu, 31 Dec 2026 00:08:54 +0000
 Subject: [PATCH] Moving examples: Algebra 2 Honors, operations with radicals
 
 30 examples for 29 of the lesson's questions.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js.json
 new file mode 100644
-index 000000000..f56dee059
+index 000000000..341f021e6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"bf18218961e28621","at":"+1,418 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"621f105e78e0bddb","at":"+1,418 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js
 new file mode 100644
-index 000000000..7fbb4161b
+index 000000000..6b46a0a70
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js
 @@ -0,0 +1,418 @@
@@ -185,14 +185,14 @@ index 000000000..7fbb4161b
 +    {
 +      id: 'multiply-cube-roots',
 +      covers: ['h:a2r2-cw-8', 'h:a2r2-p-4'],
-+      problem: r`Multiply and simplify: $2\sqrt[3]{9n} \cdot 5\sqrt[3]{81n^2}$`,
-+      es: { problem: r`Multiplica y simplifica: $2\sqrt[3]{9n} \cdot 5\sqrt[3]{81n^2}$` },
-+      start: r`2\sqrt[3]{9n} \cdot 5\sqrt[3]{81n^2}`,
++      problem: r`Multiply and simplify: $2\sqrt[3]{9n} \cdot 10\sqrt[3]{81n^2}$`,
++      es: { problem: r`Multiplica y simplifica: $2\sqrt[3]{9n} \cdot 10\sqrt[3]{81n^2}$` },
++      start: r`2\sqrt[3]{9n} \cdot 10\sqrt[3]{81n^2}`,
 +      steps: [
-+        v(r`2 \cdot 5 \cdot \sqrt[3]{9n \cdot 81n^2}`, r`10\sqrt[3]{729n^3}`, 'Multiply the outside numbers. Multiply what is inside.', 'Both are cube roots, so they can go under one root.', 'Multiplica los números de afuera. Multiplica lo de adentro.', 'Las dos son raíces cúbicas, así que caben en una sola raíz.'),
-+        v(r`10 \cdot 9n`, '90n', 'Take the cube root. Then multiply.', r`$9$ cubed is $729$.`, 'Saca la raíz cúbica. Luego multiplica.', r`$9$ al cubo es $729$.`),
++        v(r`2 \cdot 10 \cdot \sqrt[3]{9n \cdot 81n^2}`, r`20\sqrt[3]{729n^3}`, 'Multiply the outside numbers. Multiply what is inside.', 'Both are cube roots, so they can go under one root.', 'Multiplica los números de afuera. Multiplica lo de adentro.', 'Las dos son raíces cúbicas, así que caben en una sola raíz.'),
++        v(r`20 \cdot 9n`, '180n', 'Take the cube root. Then multiply.', r`$9$ cubed is $729$.`, 'Saca la raíz cúbica. Luego multiplica.', r`$9$ al cubo es $729$.`),
 +      ],
-+      answer: '90n',
++      answer: '180n',
 +    },
 +    {
 +      id: 'fourth-root-with-bars',
@@ -307,14 +307,14 @@ index 000000000..7fbb4161b
 +    {
 +      id: 'square-root-with-a-number-left',
 +      covers: ['h:a2r2-p-1'],
-+      problem: r`Simplify $\sqrt{180m^8n^5}$.`,
-+      es: { problem: r`Simplifica $\sqrt{180m^8n^5}$.` },
-+      start: r`\sqrt{180m^8n^5}`,
++      problem: r`Simplify $\sqrt{180m^{12}n^{11}}$.`,
++      es: { problem: r`Simplifica $\sqrt{180m^{12}n^{11}}$.` },
++      start: r`\sqrt{180m^{12}n^{11}}`,
 +      steps: [
-+        v(r`\sqrt{36m^8n^4 \cdot 5n}`, r`\sqrt{36m^8n^4} \cdot \sqrt{5n}`, 'Split off the largest perfect-square factor.', r`$36$ is the largest perfect square that goes into $180$.`, 'Separa el mayor factor que es un cuadrado perfecto.', r`$36$ es el mayor cuadrado perfecto que cabe en $180$.`),
-+        v(r`6 \cdot m^4 \cdot n^2 \cdot \sqrt{5n}`, r`6m^4n^2\sqrt{5n}`, 'Take the square root of the perfect square.', r`$5n$ has no square left in it, so it stays inside.`, 'Saca la raíz cuadrada del cuadrado perfecto.', r`$5n$ ya no tiene ningún cuadrado, así que se queda adentro.`),
++        v(r`\sqrt{36m^{12}n^{10} \cdot 5n}`, r`\sqrt{36m^{12}n^{10}} \cdot \sqrt{5n}`, 'Split off the largest perfect-square factor.', r`$36$ is the largest perfect square that goes into $180$.`, 'Separa el mayor factor que es un cuadrado perfecto.', r`$36$ es el mayor cuadrado perfecto que cabe en $180$.`),
++        v(r`6 \cdot m^6 \cdot n^5 \cdot \sqrt{5n}`, r`6m^6n^5\sqrt{5n}`, 'Take the square root of the perfect square.', r`$5n$ has no square left in it, so it stays inside.`, 'Saca la raíz cuadrada del cuadrado perfecto.', r`$5n$ ya no tiene ningún cuadrado, así que se queda adentro.`),
 +      ],
-+      answer: r`6m^4n^2\sqrt{5n}`,
++      answer: r`6m^6n^5\sqrt{5n}`,
 +    },
 +    {
 +      id: 'conjugate-with-a-number-on-top',
