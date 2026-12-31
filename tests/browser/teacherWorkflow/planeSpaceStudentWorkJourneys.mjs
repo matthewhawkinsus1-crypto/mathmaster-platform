@@ -248,7 +248,40 @@ try {
   assert.equal(await teacher.getByRole('dialog').count(), 0, 'Escape closed the dialog');
   ok('by keyboard: Enter opens, Escape closes');
 
-  // 5.
+  // 5. The server cannot be asked (owed to the grading audit of patch 9): the teacher is told, above the scratchpad's
+  // own "No saved scratchpad", and is not left to read that line as the whole truth. The harness's server is made to
+  // miss the assignment once, on its next read of it, which is the inspector's.
+  await teacher.evaluate((title) => {
+    const store = window.__mmHarnessStore;
+    const assignmentPath = store.paths('assignments/').find((docPath) => new RegExp(title).test(store.get(docPath).title || ''));
+    const get = store.get;
+    store.get = (docPath) => {
+      if (docPath !== assignmentPath) return get(docPath);
+      store.get = get;
+      return null;
+    };
+  }, LESSON_TITLE.source);
+  await viewWork(3, 'planeSpace').click();
+  const notOpened = dialog.locator('[data-plane-space-student-work-not-opened]');
+  await notOpened.waitFor({ timeout: 15000 });
+  assert.match(await notOpened.innerText(), /^If this is a Plane Space question, what the student built could not be opened/);
+  assert.equal(await notOpened.getAttribute('role'), 'status');
+  assert.equal(await section.count(), 0, 'no list of planes when the server could not be asked');
+  const placed = await teacher.evaluate(() => {
+    const note = document.querySelector('[data-plane-space-student-work-not-opened]').getBoundingClientRect();
+    const box = document.querySelector('[data-plane-space-student-work-holder]').parentElement.getBoundingClientRect();
+    return { note: { left: note.left, right: note.right, bottom: note.bottom }, box: { left: box.left, right: box.right }, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  assert.ok(placed.note.left >= placed.box.left && placed.note.right <= placed.box.right && placed.sideways <= 0, `the note is inside the dialog: ${JSON.stringify(placed)}`);
+  await close();
+  // Opened again, the server answers and the planes are there.
+  await viewWork(3, 'planeSpace').click();
+  await section.waitFor({ timeout: 15000 });
+  assert.equal(await notOpened.count(), 0);
+  await close();
+  ok('the server cannot be asked: the dialog says the planes could not be opened; opened again, they are shown');
+
+  // 6.
   assert.deepEqual(pageErrors, [], 'no page error');
   assert.deepEqual(consoleErrors, [], 'no console error but the harness\'s own');
   ok('no page error, and no console error but the harness\'s own');

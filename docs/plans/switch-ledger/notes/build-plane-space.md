@@ -65,3 +65,7 @@ The Gradebook's View Student Work dialog (`src/app/teacher/controls/teacherDialo
 ## PLANE-SPACE-10-WORDS (the owner, Q226)
 
 Seven hunks in two files the tool already owned, all box b: `planeSitsWords` in `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (where one plane sits in the box, in words), and its three uses in `src/tools/planeSpace/PlaneSpace.jsx`. Both files reach a browser only through the tool's switched loader, so every file of an off build is still the base's. `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` stays `false`: only the note above it is reworded. Lifting it is a later patch, after the screen audit has judged these words.
+
+## PLANE-SPACE-11-STUDENT-WORK-OWED (owed to the grading audit of patch 9)
+
+`src/tools/planeSpace/PlaneSpaceStudentWork.jsx`, a file patch 9 added, box b: when the `inspectStudentResponse` call fails the section now says the planes could not be opened, where it drew nothing. The file is reached only through the `import()` inside the dialog's switched helper, so an off build has no line of it; the off build is again the base's, byte for byte. No existing file of the app is touched. The rest of the patch is tests: `tests/platform/planeSpaceStudentWorkDrawn.test.mjs` draws the real dialog in node with the switch on and off, so the platform suite goes red if the holder leaves the drawn dialog.

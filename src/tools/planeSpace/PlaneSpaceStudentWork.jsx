@@ -13,9 +13,13 @@
  * through the inspectStudentResponse callable, which decides who may see it).
  * It asks nothing of the student's device and holds no answer.
  *
- * For a question that is not Plane Space, for work not yet submitted, and when
- * the request fails, it draws nothing: the scratchpad below is then the whole
- * dialog, as before.
+ * For a question that is not Plane Space, and for work not yet submitted, it
+ * draws nothing: the scratchpad below is then the whole dialog, as before.
+ *
+ * When the server cannot be asked it says so. The scratchpad below would
+ * otherwise read "No saved scratchpad" over an answer that may well be there
+ * (the grading audit of patch 9). This file cannot know then whether the
+ * question is Plane Space, so the words say "if".
  *
  * Loaded only in a build with the Plane Space switch on
  * (src/app/teacher/controls/teacherDialogViews.jsx); an off build has no
@@ -25,17 +29,27 @@ import { useEffect, useState } from 'react';
 import { inspectStudentResponse } from '../../services/responseInspectorService.js';
 import { planeSpaceStudentWorkFacts } from './planeSpaceStudentWorkFacts.js';
 
+export const PLANE_SPACE_STUDENT_WORK_NOT_OPENED = 'If this is a Plane Space question, what the student built could not be opened, so it is not known whether the student built anything. Close this and try again.';
+
 export default function PlaneSpaceStudentWork({ studentId, assignmentId, questionIndex }) {
+  // null: nothing to show (yet, or at all). 'failed': the server could not be asked. Otherwise the facts.
   const [facts, setFacts] = useState(null);
   useEffect(() => {
     let current = true;
     setFacts(null);
     inspectStudentResponse({ studentId, assignmentId, questionIndex })
       .then((model) => { if (current) setFacts(planeSpaceStudentWorkFacts(model)); })
-      .catch(() => { if (current) setFacts(null); });
+      .catch(() => { if (current) setFacts('failed'); });
     return () => { current = false; };
   }, [studentId, assignmentId, questionIndex]);
   if (!facts) return null;
+  if (facts === 'failed') {
+    return (
+      <p data-plane-space-student-work-not-opened="" role="status" style={{ margin: 0, padding: '18px 24px 0', textAlign: 'left', color: 'var(--mm-text-strong)', lineHeight: 1.55 }}>
+        {PLANE_SPACE_STUDENT_WORK_NOT_OPENED}
+      </p>
+    );
+  }
   return (
     <section data-plane-space-student-work="" aria-labelledby="plane-space-student-work-title" style={{ padding: '18px 24px 0', textAlign: 'left', color: 'var(--mm-text-strong)' }}>
       {/* A turn is moves made on a given system, not planes built. */}
