@@ -1,0 +1,177 @@
+From 1755186cf7a06ca38e82b3e9e29cc6c27df15c2b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 01:09:36 +0000
+Subject: [PATCH] Restore a student's saved work names the class chosen at the
+ top
+
+NOT APPLIED: no switch, so it waits for the owner.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../components/teacher/next/ToReview.jsx.json |  1 +
+ src/components/teacher/next/ToReview.jsx      |  7 +++
+ .../restoreFollowsTheBarJourneys.mjs          | 52 ++++++++++++++++
+ tests/platform/restoreFollowsTheBar.test.mjs  | 62 +++++++++++++++++++
+ 4 files changed, 122 insertions(+)
+ create mode 100644 tests/browser/teacherWorkflow/restoreFollowsTheBarJourneys.mjs
+ create mode 100644 tests/platform/restoreFollowsTheBar.test.mjs
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+index b0e512660c0a53124be9158589e8e997a5babb92..6dba5ba326d4892f2a1fc46ca9040bb15bd4479a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"2d83ea72ff503ced","at":"+17,4","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"2f417d01fdade07b","at":"+123","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
+ {"key":"39c7d6bffb7c1ff9","at":"+58","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
++{"key":"45a3714d3c21e465","at":"+68,7","box":"d","what":"a fix, no switch, waits for the owner's yes: the class box of Restore a student's saved work takes the class chosen at the top when that changes, until an assignment is chosen"},
+ {"key":"4846ac249ec787ae","at":"+70,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"49c3602bbb9c9df7","at":"+219","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
+ {"key":"4d187fff26220ad8","at":"+12,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+diff --git a/src/components/teacher/next/ToReview.jsx b/src/components/teacher/next/ToReview.jsx
+index 6f96498513afdd80964d570f0e5f0b1effb09739..c72dab584f3a5de7440c22fd456fbbf43415b624 100644
+--- a/src/components/teacher/next/ToReview.jsx
++++ b/src/components/teacher/next/ToReview.jsx
+@@ -65,6 +65,13 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
+   const [allUnfinished, setAllUnfinished] = useState(false);
+   const [recoveryClassId, setRecoveryClassId] = useState(activeClassId || '');
+   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
++  // The class at the top can change while this page is open. Its box follows, but not once an assignment is chosen: the
++  // recovery is then under way below, with what was typed in it.
++  const [followedClassId, setFollowedClassId] = useState(activeClassId);
++  if (followedClassId !== activeClassId) {
++    setFollowedClassId(activeClassId);
++    if (!recoveryAssignmentId) setRecoveryClassId(activeClassId || '');
++  }
+ 
+   const classRecord = classes.find((entry) => entry.classId === activeClassId) || null;
+   // Every event that opens or closes a review, of any age, asked of the server with its own query and a limit
+diff --git a/tests/browser/teacherWorkflow/restoreFollowsTheBarJourneys.mjs b/tests/browser/teacherWorkflow/restoreFollowsTheBarJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2fe0ed7a9959f694049103d74c401ed8400c8575
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/restoreFollowsTheBarJourneys.mjs
+@@ -0,0 +1,52 @@
++// TO REVIEW, "RESTORE A STUDENT'S SAVED WORK", FOLLOWS THE CLASS CHOSEN AT THE TOP (the new teacher view).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs --port 5188 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5188 node tests/browser/teacherWorkflow/restoreFollowsTheBarJourneys.mjs
++//
++// Its Class box took the class only as the page opened. Here, on a laptop and a phone: another class chosen at the top is
++// the one the box names, and the assignments offered are that class's; once an assignment is chosen, the recovery under
++// way stays where it is. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++let findings = 0;
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) findings += 1; };
++const [P3, P5] = ['c-alg2-p3', 'c-alg1-p5'];
++
++for (const [label, width, height] of [['laptop', 1366, 768], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  page.on('pageerror', (error) => check(false, `${label}: no page error`, error.message));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).first().waitFor({ timeout: 60_000 });
++  const top = page.locator('.tn-class__select');
++  await top.selectOption(P3);
++  await page.locator('nav[aria-label="Teacher places"] button[data-place="grading"]').first().evaluate((button) => button.click());
++  await page.locator('.tn-tabs').getByRole('button', { name: 'To review', exact: true }).evaluate((button) => button.click());
++  const tool = page.locator('details', { has: page.locator('summary', { hasText: "Restore a student's saved work" }) });
++  await tool.locator('summary').first().click();
++  const [classBox, workBox] = [tool.locator('select').nth(0), tool.locator('select').nth(1)];
++  const offered = async () => (await workBox.locator('option').evaluateAll((all) => all.map((option) => option.value).filter(Boolean))).sort().join();
++  await classBox.waitFor();
++  check(await classBox.inputValue() === P3, `${label}: opened on the class at the top`, await classBox.inputValue());
++  const first = await offered();
++  await top.selectOption(P5);
++  await page.waitForTimeout(800);
++  const second = await offered();
++  check(await classBox.inputValue() === P5 && second && second !== first, `${label}: another class chosen at the top: the box names it and offers its assignments`, await classBox.inputValue());
++  const work = second.split(',')[0] || first.split(',')[0];
++  await workBox.selectOption(work);
++  await page.waitForTimeout(800);
++  const held = await classBox.inputValue();
++  await top.selectOption(held === P5 ? P3 : P5);
++  await page.waitForTimeout(800);
++  check(await classBox.inputValue() === held && await workBox.inputValue() === work, `${label}: with an assignment chosen, the recovery under way stays`, `${await classBox.inputValue()} ${await workBox.inputValue()}`);
++  await context.close();
++}
++await browser.close();
++if (findings) { console.log(`\n${findings} finding(s)`); process.exit(1); }
++console.log('\nThe tool follows the class at the top.');
+diff --git a/tests/platform/restoreFollowsTheBar.test.mjs b/tests/platform/restoreFollowsTheBar.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cc5908f22a541de5df279da6c533953f06d824e
+--- /dev/null
++++ b/tests/platform/restoreFollowsTheBar.test.mjs
+@@ -0,0 +1,62 @@
++// TO REVIEW, "RESTORE A STUDENT'S SAVED WORK": ITS CLASS BOX FOLLOWS THE CLASS CHOSEN AT THE TOP, UNTIL WORK IS UNDER WAY.
++//
++// It took the class only as the page opened, so it went on naming the first class. Once an assignment is chosen, the
++// recovery itself is open under it, with what a teacher typed there: then it stays. In a browser:
++// tests/browser/teacherWorkflow/restoreFollowsTheBarJourneys.mjs.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let ToReview;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ToReview = (await loader.ssrLoadModule('/src/components/teacher/next/ToReview.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const homeProps = (activeClassId) => ({
++  teacherEmail: '', isRootAdmin: true, activeClassId, nowValue: Date.parse('2026-12-02T17:00:00Z'),
++  classes: [{ classId: 'c1', name: 'Algebra I', period: 'Period 1', status: 'active' }, { classId: 'c2', name: 'Algebra II', period: 'Period 2', status: 'active' }],
++  assignments: [{ id: 'a1', title: 'Lines', assignedClassIds: ['c1'] }, { id: 'a2', title: 'Parabolas', assignedClassIds: ['c2'] }],
++});
++/** The two boxes of the tool, in order: the class, the assignment. */
++const boxes = (view) => {
++  const fold = findElement(view.output, (node) => node.type === 'details' && [node.props.children].flat()[0]?.props?.children?.[0] === "Restore a student's saved work ");
++  const found = [];
++  findElement(fold, (node) => { if (node.type === 'select') found.push(node.props); return false; });
++  return found;
++};
++const chosen = (view) => boxes(view).map((box) => box.value);
++const pick = (view, at, value) => boxes(view)[at].onChange({ target: { value } });
++const open = (activeClassId) => mount(ToReview, { homeProps: homeProps(activeClassId) });
++
++test('another class chosen at the top is the one the box names; "All classes" empties it, as on opening', () => {
++  const view = open('c1');
++  assert.deepEqual(chosen(view), ['c1', '']);
++  view.update({ homeProps: homeProps('c2') });
++  assert.deepEqual(chosen(view), ['c2', '']);
++  view.update({ homeProps: homeProps(null) });
++  assert.deepEqual(chosen(view), ['', '']);
++});
++
++test('with an assignment chosen the tool stays where it is, now and when drawn again', () => {
++  const view = open('c1');
++  pick(view, 1, 'a1');
++  view.update({ homeProps: homeProps('c2') });
++  assert.deepEqual(chosen(view), ['c1', 'a1']);
++  pick(view, 1, '');
++  view.update({ homeProps: homeProps('c2') });
++  assert.deepEqual(chosen(view), ['c1', ''], 'letting the assignment go does not move the class by itself');
++});
++
++test('a class chosen in the box stays until the top changes', () => {
++  const view = open('c1');
++  pick(view, 0, 'c2');
++  view.update({ homeProps: homeProps('c1') });
++  assert.deepEqual(chosen(view), ['c2', '']);
++  view.update({ homeProps: homeProps(null) });
++  assert.deepEqual(chosen(view), ['', '']);
++});
+-- 
+2.43.0
+

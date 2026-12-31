@@ -84,7 +84,7 @@ Found by the student-polish audit; ordered first by the lanes lead, 00:25 UTC, 3
 - **Failing first:** unit test 3 of 3 red, browser check 6 findings (laptop and phone), on main and on the fourth step's end. With the cure: 4 of 4 and 10 of 10 on both.
 - **Nothing half typed is lost:** the student search, the principal's details and an administrator's test student IDs, the only things typed on the page, all stay when the class changes (a fourth unit test, green from the start; it is red when any of the three is cleared).
 - **Breaks by hand:** 7. One stayed green at first (a cure that made the page's own class buttons useless); the test now has that case, and all 7 are red.
-- **Run:** near tests 172 of 172 on main and 173 of 173 on the end; ledger 0 and lint 0 on both. **First load:** main 137,745 / 667,380 / 788,057, change 0 / 0 / 0. On the end 133,820 / 629,042 / 758,594, change 0 / +1 / +1: the only built file whose code differs is Conduct's own, which no first load holds, so the byte is in the names of files.
+- **Run:** near tests 172 of 172 on main and 173 of 173 on the end; ledger 0 and lint 0 on both. **First load:** main 137,745 / 667,380 / 788,057, change 0 / 0 / 0. On the end 133,820 / 629,042 / 758,594, change 0 / +1 / +1: the only built file whose code differs is Conduct's own, which no first load holds, so the byte is in the names of files (found: below).
 - **Owed:** the audit, the whole suites (running on main's tree first), the owner's yes.
 
 **The same fault elsewhere:** every page of the new view (32) and every one of the classic view that has the class bar (9) was opened on one class, the class changed at the top, and compared with the page opened on the new class.
@@ -92,10 +92,28 @@ Found by the student-polish audit; ordered first by the lanes lead, 00:25 UTC, 3
 | Page | Finding |
 | --- | --- |
 | Conduct | the fault above |
-| To review, "Restore a student's saved work" | its Class box stays on the first class. The box names its class and nothing is done until an assignment is chosen too. Not cured |
-| Live Challenge | does not take the class at the top at all, not even when it opens: its own Class box starts on the teacher's first class. Not cured |
+| To review, "Restore a student's saved work" | its Class box stays on the first class. The box names its class and nothing is done until an assignment is chosen too. Cured below, NOT APPLIED |
+| Live Challenge | does not take the class at the top at all, not even when it opens: its own Class box starts on the teacher's first class. Not cured: the question is with the integrator |
 | Attendance and all the others | follow, or do not depend on the class |
 
 The classic view has no class bar on Discipline Tracker, so it cannot happen there. Dialogs and boxes opened inside a page were not walked.
 
 **The audit, 00:49 UTC:** C8 `720f564d6b45` TAKE (switched off, with the integrator's word); C7B TAKE. Owed for C8: the whole suites on `5bed55130ab3`, and the integrator's word on `src/TeacherHome.jsx`.
+
+## The lanes lead's four orders, 01:06 UTC, 31 December
+
+**What happens on Conduct to a half-typed note or an open dialog when the class changes at the top.** Conduct has no note box and no dialog of its own. What can be typed there (the student search, the principal's details, an administrator's test student IDs) stays, letter for letter; tested. The student search therefore also filters the new class's list. The two fold-outs, family messages and the principal's report, stay open and show the new class. The one dialog is the browser's own "are you sure" when an administrator turns family messages live: it holds the whole page, so the class cannot be changed while it is open (from how the browser works; not tested).
+
+**The one byte on the fourth step's end: found.** Two built files are both called QuestionEngine and differ only in the code at the end of their names. Those codes change whenever any file they lead to changes. `measure.mjs` tells the two apart by size, then by name, so the changed names swap the stand-in it writes inside the teacher Home's file, and that compresses one byte longer. No code moved: Conduct's own file is the only one whose code differs. The byte comes from the measuring, not from the app.
+
+**"Restore a student's saved work", cured, NOT APPLIED, NOT READY.** The box follows the class at the top until an assignment is chosen; from then on it stays, because the recovery under it can hold a typed reason. "All classes" empties the box.
+
+- **CF2, for the owner:** May "Restore a student's saved work" name the class a teacher chooses at the top, until an assignment is chosen? Recommended: yes.
+- **Failing first, on main:** unit test 2 of 3 red, browser check 2 findings (laptop and phone). With the cure: 3 of 3 and 6 of 6.
+- **Breaks by hand:** 4, all red. Near tests 126 of 126; ledger 0; lint 0. **First load** on main 137,745 / 667,381 / 788,058, change 0 / +1 / +1: the same byte of names; To review's own file is the only one whose code differs.
+- **Not run on the fourth step's end:** it applies there; nothing more was done.
+- **Owed:** the audit, the whole suites, the owner's yes.
+
+**Live Challenge's Class box:** not changed, as ordered.
+
+**Whole suites, one after another, alone on the machine:** Conduct on main (running), C8, LC5, Conduct on the fourth step's end, Restore on main.

@@ -30,6 +30,19 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 | `afc3f8d442e6` | `55914f0884f7` | `a1b8184d1b52` |
 | C8 | `5bed55130ab3` | `af86928ea55a` |
 
+## "Restore a student's saved work" and the class at the top, NOT APPLIED
+
+`RESTORE-CLASS-NOT-APPLIED.patch`, sha256 `841f023182ea`. The same fault in To review's box, the same cure. **No switch: it waits for the owner's yes (CF2).** One file of the app. It stands without Conduct's, or after it:
+
+| On | Tree before | Tree after |
+| --- | --- | --- |
+| main `666581f983f9` | `0d5191cb13bc` | `e8cbc8e6764e` |
+| the fourth step's end | `d2941fbe7e47` | `c48e6ec6dec7` |
+| main, after Conduct's | `7099c63d9fae` | `516f7f97651c` |
+| the fourth step's end, after Conduct's | `2883ab2a7710` | `33a572a25a31` |
+
+Its tests were run on main's tree only.
+
 ## Withdrawn
 
 `e8bf16a56eb2` (C1), `9a91297557f7` (C2), `97051f76b9dc` (C3), `08615625cbfa` (C4), `f3a26f44c2f7` (C5), `d5761437c6d9` (C6), `65c14638bec1` and `ae06942a2a35` (C7), `a892d49750c0` (C8: `teacherOfflineNotice.test.mjs` was red on it), `ec6ba908c79c` (Conduct: the same six lines, one test fewer).
