@@ -24,7 +24,7 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 | `11-WEEKLY-PATH` | `8ab2392ce800` | Weekly Path, one block a student | the same (PH1, PH11) |
 | `12-PACING` | `121f107639d8` | Pacing, a skill's actions as an even block | the same (PH1, PH12) |
 | `12b-AFTER-AUDIT` | `57aec3faa31f` | the audit's findings on 06 and 07, cured, and the same cure in 09 and 10. **06, 07, 09 and 10 must not land without it. It goes after 12 and before 13** | the audit's TAKE is in |
-| `12c-AFTER-AUDIT-2` | `aa69b624c2fe` | the audit's three small points after 12b, and the keyboard under a notice | the whole suite, the audit |
+| `12c-AFTER-AUDIT-2` | `aa69b624c2fe` | the audit's three small points after 12b, and the keyboard under a notice | the whole suite; the audit's TAKE is in |
 | `13-REVIEW-OVER-ANY-TAB` | `309d3aa3ec3d` | **NOT BEFORE THE INTEGRATOR'S WORD.** One line in `LessonPreflightModal.jsx`, a file the priority list names | that word; then as 09 |
 
 **Without 13:** the review has its phone layout from the Assignments tab, where "Assign to class" lands. Opened from a lesson's details over another tab (Home, say), it is as it is today.

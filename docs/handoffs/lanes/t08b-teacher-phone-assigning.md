@@ -67,9 +67,9 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 **Not seen:** the editor on a lesson students have worked on, or with a replaced question; Weekly Path with a short week, a swap or a mastery band that is a button. No made-up lesson or student here has them.
 
-## The audit, and its findings cured: 12b has the TAKE; 12c is CUT, NOT READY (whole suite running, audit owed)
+## The audit: TAKE on 06 to 12 with 12b and 12c, nothing owed by it; NOT READY until the whole suite is in
 
-`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `3b6ca9c48`: **TAKE: 08, 11, 12, and 06, 07, 09 and 10 with 12b.** 13's guard holds; it waits for the integrator. **06, 07, 09 and 10 never without 12b and 12c.**
+`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `3b6ca9c48`: TAKE on 06 to 12 with 12b. At `6e98f9bf6`: **TAKE on 06 to 12 with 12b and 12c, nothing asked;** it saw the foot's buttons free with a notice up at six sizes. 13's guard holds; it waits for the integrator. **06, 07, 09 and 10 never without 12b and 12c.**
 
 | File | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- |
