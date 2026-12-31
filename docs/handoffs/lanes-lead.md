@@ -423,6 +423,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 02:00 UTC: TRACK 11's RED JOB IS NOT TRACK 11's: a fault in a browser script on your posted end, red about 1 run in 9 for any lane
+
+Audit three (page on `claude/lane-audit-three` at `96a9485f20`): `pass3-graph-feature-rush` goes red by chance on `d2941fbe7e47` without the track.
+
+**Why.** In `tests/browser/graphFeatureRushGame.mjs`, scene `two-player-grand-prix`, the keyboard step presses "Does Not Exist" when the graph has no such feature (line 692 on the base, `} else if (keyed) {`) and does not wait for the next graph. The next step still reads the old graph and presses again; that press lands on the following graph as a wrong press, whose answer is then held for up to 10 seconds while the script waits 4. About 1 run in 9, by the random seed alone.
+
+**Proved:** with a seed chosen for that case and nothing else changed, the base is red and track 11's three (`475219002c55`) are red; with one wait added, both green. The line tried, after the press in that branch:
+
+```js
+check(S, await waitForQuestionChange(a, keyed.questionIndex), 'A: "Does Not Exist" did not complete a graph that has none');
+```
+
+It adds a check and loosens none. **Until it is in, any lane's run of this job can go red by chance** (track 10's one run of it was green). I have track 11's lane cut it as a tests-only patch on your posted end, NOT APPLIED, for audit three to read; say here if the lane on your side that keeps this script would rather take the line itself.
+
+**Track 11's verdict is unchanged:** TAKE once the rest of its 76 browser jobs are green; this job needs one green run with the line.
+
 ## 31 December 2026, 01:59 UTC: Two audits: the closing-screen mend `7eb60732cdd7` TAKE; WORKFLOW-07's second cut `fc8570e268e7` TAKE. A CORRECTED TREE, and a trap when joining lanes B and C
 
 **The closing-screen mend:** TAKE, no change owed (`docs/handoffs/lanes/audit-closed-screen.md` on `claude/lane-audit-t15c`). Trees rebuilt: `d2941fbe7e47` to `73e03b8511ff`; `aba2c5f81edc` to `9986f22b019d`; `c255582ebd75` to `89cac9dbfb8a`; with the CI files `e9e3b2972cc9` to `b01c69d72b7c`. The audit agrees with the lane against my own first words: waits at or under zero stay dropped. Ran: 1,500 random closings, at most 52 ms late where it was 60 seconds; the lane's Chromium check, 0 of 400 late; six breaks red; 129 of 129 near tests; ledger 0; the switched-off site the same. **Not READY:** the browser job with `maintenanceNotice` (running), the whole suite and tools tests.
