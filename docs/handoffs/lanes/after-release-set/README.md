@@ -101,14 +101,15 @@ Tree of that main: `64c2a6711931`. Apply in this order; the third column is the 
 | `main-1-BROWSER-SCRIPTS-STAY-HERE.patch` | `6139750402c0ccacb2ae06828ee8dc30c6d064eda694b80fff3086d113e671d1` | `d7678534a22e` |
 | `main-1b-CLOSE-THE-WAYS-ROUND.patch` | `b968bc9b7396323770b60e2447dded2f9c9cc8d66fdf214b66268f031e80f3d6` | `31dab1b9012a` |
 | `main-1c-ONE-DASH.patch` | `3cf734d3f86b8bf6fe762b5d96943ddba7592050b7ea1be65493c4db78d2b0da` | `c93907300ef5` |
-| `main-2-SLOW-PHONE-BOX-ABOVE-THE-KEYPAD.patch` | `4acc6721b87d25dfba5ae9a0651ccbeca9a2046ade1e7134e89090acf8bdb115` | `b83ff6c2d450` |
-| `main-2b-STEADY-CHECK.patch` | `63ea9f39b731ca46b886f46e81b47c52415eb3272a72ed87f1d4c1e7e2891855` | `3d113b40b715` |
-| `main-2c-OPENER-CHECK-READS-THE-ARRIVAL.patch` | `88754edd6f4b59afcc839d0e43050117a40bdc0ec4f65f9a49f42e584a9eeb2f` | `189a9776a864` |
-| `main-2d-THE-SAME-ON-A-BUILT-COPY-IN-CI.patch` | `9d5663ac7fb2ca78d76125874f3613e09040b51d6bf331ad469262a30e2d0375` | `a3abeef85d07` |
-| `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` | `be088177faca76fbebcdf8fdfef96a539d5985456f7c8b8a20cfe89a45a36a96` | `4a7e83f48e45` |
-| `main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` | `4df034c1e195fb16e58319ba27ba418d5294e7959a6966d0bc2cd095fddde21a` | `9bcf456a8698` |
-| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` | `58c6b0df342ad599af8beadcba554b379db557ea10c1415afc482d0bbffbbb77` | `6aea94e12d16` |
-| `main-6-TASK-GIVES-ITS-SPACE.patch` | `9a1aebf5e880f2840677e6a62a48cfa8ecc21e938c1473a88f3bed9d142ba84b` | `144e43b89bcf` |
+| `main-1d-ONE-CI-JOB-LOOKS-FOR-NO-EMULATOR.patch` | `59412dcd64a3cc606f15b78a0e2e01b3548872cdd861a66865affb96672074b2` | `6eb0595d49b2` |
+| `main-2-SLOW-PHONE-BOX-ABOVE-THE-KEYPAD.patch` | `4acc6721b87d25dfba5ae9a0651ccbeca9a2046ade1e7134e89090acf8bdb115` | `681b3e269a17` |
+| `main-2b-STEADY-CHECK.patch` | `63ea9f39b731ca46b886f46e81b47c52415eb3272a72ed87f1d4c1e7e2891855` | `c4bdffe20757` |
+| `main-2c-OPENER-CHECK-READS-THE-ARRIVAL.patch` | `88754edd6f4b59afcc839d0e43050117a40bdc0ec4f65f9a49f42e584a9eeb2f` | `c9105d9f300d` |
+| `main-2d-THE-SAME-ON-A-BUILT-COPY-IN-CI.patch` | `9d5663ac7fb2ca78d76125874f3613e09040b51d6bf331ad469262a30e2d0375` | `46f49ac3c2a8` |
+| `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` | `be088177faca76fbebcdf8fdfef96a539d5985456f7c8b8a20cfe89a45a36a96` | `421ca26d28b1` |
+| `main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` | `4df034c1e195fb16e58319ba27ba418d5294e7959a6966d0bc2cd095fddde21a` | `3d40053c008c` |
+| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` | `58c6b0df342ad599af8beadcba554b379db557ea10c1415afc482d0bbffbbb77` | `480135f5744c` |
+| `main-6-TASK-GIVES-ITS-SPACE.patch` | `9a1aebf5e880f2840677e6a62a48cfa8ecc21e938c1473a88f3bed9d142ba84b` | `d8c454e61115` |
 
 - **`main-1` changed:** three context lines in `districtSwitchesJourney.mjs`, which that main rewrote just below the line the patch changes. The lines it adds and takes away are the same.
 - **`main-5` changed:** `exampleClosesPhone.mjs` loads the guarded browser the way `main-1`'s test asks (that test was red without it), and `newStudentViewQuestion.mjs` (in CI) looks on a phone for what Q905 decides: two checks named the answer box and Tools, now the step's heading, with no keypad up, and the work's first heading. A laptop's two are as they were. No code of the app changed.
@@ -116,7 +117,8 @@ Tree of that main: `64c2a6711931`. Apply in this order; the third column is the 
 - The other eight are the audited files, byte for byte.
 - `main-1`, `main-4`, `main-5` and `main-6` on this main: TAKE by audit ten. `main-4` has the owner's yes (Q931); 5 and 6 wait for his.
 - After a clean `npm ci`, on the end tree: platform 25,106 tests, 25,104 passed, 2 skipped, 0 failed (before the two new tests, which pass); tools 2,165, all passed. Phone checks on built copies: 150 of 150, 54 of 54, 9 of 9, and the opener's room check. Phone scenes on the dev servers: 16 scripts, all pass, 0 tries to reach outside; one check in `newStudentViewQuestion.mjs` was red first, because it did not count a `role="heading"` as a heading, and its part passes 42 of 42 since.
-- **DO NOT MERGE `main-1`, `1b`, `1c` WITHOUT `main-1d`, WHICH IS TO COME.** With them the CI job `accommodation-review` goes red: `accommodationReviewQa.mjs` looks for an emulator that job does not run, and the guard stops it (found by the records lane). No app code. Mended here; every other script of that kind is being run first. The trees above change with it, the sums do not.
+- **`main-1d` is new, and `main-1`, `1b`, `1c` do not merge without it.** With them the CI job `accommodation-review` went red (found by the records lane): `accommodationReviewQa.mjs` watches for late answers at an emulator that job does not run, the Firestore SDK then asks Google whether the network is up, and the guard stops the run. The page now gets the stand-in, by name. One test script, no app code, no workflow. The job's own command: red 3 of 3 before, clean 4 of 4 with it.
+- **Every other script on the emulator and forced-colours stubs** was run on main and this set with nothing at port 8182, where an emulator left running hides this fault: 0 tries. `forcedColorsSelfTest.mjs` is red on this machine on plain main too (a planted colour not found, 3 of 3).
 
 ## For main: browser scripts stay on this machine
 
