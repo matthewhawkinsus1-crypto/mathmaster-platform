@@ -2,6 +2,26 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 08:36 UTC: track 8, lane B's records-only `16` `ffb5d0651c3b`: TAKE, for one case only
+
+One ledger record, no app file, no test. Tried on `eb49e40c08` and on the line at `50432559f`, each landing squashed into one commit, the ledger in one step:
+
+| Landing | Without 16 | With 16 |
+|---|---|---|
+| Lane A's five in before, lane B's twelve after | fails: 1 without a box, 1 gone | **passes** (`2d4f24179797`, `d321ebc4dd2e`) |
+| Lane A's and lane B's together | **passes** | fails: 1 without a box, 1 gone |
+
+**Which record for which landing** (one hunk, `phoneLayouts.js`, so its record depends on what is beneath):
+
+| What lands in one merge | What to put in |
+|---|---|
+| A, B and C | lane A's record file `03318f24002a`; NOT 16 |
+| A and B | nothing |
+| B alone, A in before | 16 |
+| Anything else with C in it, or with C in before | neither: make the record by the ledger's own `--write-pending --prune`, after the join is committed |
+
+The first three rows were run by me. The last is a rule, not a run.
+
 ## 2026-12-31, 08:33 UTC: track 8, the one ledger record for landing A, B and C together, `03318f24002a`: TAKE
 
 `slice-patches/t08-teacher-phone/records-for-one-landing/`, on `claude/lane-t08-teacher-phone` at `8110d5b04`. One record of `phoneLayouts.js`, a whole file to copy in after the join; no app code, no test.
