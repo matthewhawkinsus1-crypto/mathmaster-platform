@@ -4,7 +4,7 @@
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-The-pilot-report-is-on-for-today-s-district.patch` | `a54df087b340857e46582474c13bfe30b90628ce` (`slice-patches/pilots-in-order`) | `b39e96ff1023a933fb415b0b9bf82268e0528546` | `7d6916823959309800f3f6992e51e118f17f8a63bdd52b1b383ec55a6e757b2e` |
+| `0001-The-pilot-report-is-on-for-today-s-district.patch` | `99a54e97913bf0813efb1094b482894c6ecdd25a` (`slice-patches/pilots-in-order`) | `754d05d269abfe84b8f6958e08021d9e3a16c092` | `7d6916823959309800f3f6992e51e118f17f8a63bdd52b1b383ec55a6e757b2e` |
 
 **What changes in the program:** one line, `pilotReport: true`, in today's district's profile. Three comments that said "off for every district" are put right.
 

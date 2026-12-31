@@ -24,7 +24,7 @@
 | `0006-The-pilot-report-s-growth-between-the-start-check-an.patch` | `pilot-5-growth` | `16a32328b11db22b039fdf7df2b80a18a80ac39a` | `51d8f8615e7b5526b9b4dd082642cd8b5f41698f918ebc35474d76e9096c2c1f` |
 | `0007-The-Monday-command-store-a-pilot-s-ended-weeks-from-.patch` | `pilot-7-monday-command` | `215bc35f61a85196f34a31f9f960e9c9766a8022` | `6dd0d467ff04dbf8eb477368ee5b0154f194e5b314e7be62319b00bf60c40a70` |
 | `0008-Start-a-pilot-from-the-terminal.patch` | `pilot-8-start-a-pilot` | `c12a184ed502316a4ba958ed058c97e620af2bb5` | `4cba1a949b02a1c60a81f23988b23e961b9cf833af83dab04eb5ee0ee11f22c2` |
-| `0009-Only-a-class-in-a-started-pilot-can-have-a-start-che.patch` | `pilot-10-pilot-classes-only` | `a54df087b340857e46582474c13bfe30b90628ce` | `b8108a7691463c5114595aadf12feb00476f88c19b4c255fde91e3ecffb332db` |
+| `0009-Only-a-class-in-a-started-pilot-can-have-a-start-che.patch` | `pilot-10-pilot-classes-only` | `99a54e97913bf0813efb1094b482894c6ecdd25a` | `5fcd1470bb83ab9b6762c9db793102bbb306d539e9aa2b6bd1af4329406c774e` |
 
 - **It goes out as** `functions,path-admin,hosting`, in that order. Three new functions: `createPilot`, `storePilotWeeks`, `getPilotReport`. No rule, index or schedule.
 - **What changes on the day:** nothing. Everything is behind `pilotReport`, off for every district.
@@ -33,7 +33,7 @@
 
 ## What was compared
 
-- Audit seven has taken the finished tree on main `4c57c407a3e5`. It has since taken the first eight on this main as well. **The ninth, the owner's Q892, goes to it now.**
+- Audit seven has taken the finished tree on main `4c57c407a3e5`. It has since taken the first eight on this main as well. It has taken the ninth too, the owner's Q892.
 - Each release was merged onto main as a trial, in a local copy: no conflict, the same trees as above, the switch ledger clean on each merge, the data map up to date.
 - **If main moves:** cut the stack again, and take what `node scripts/generate-district-data-map.mjs` writes.
 
@@ -42,6 +42,6 @@
 - First load, compressed, sign-in / student Home / teacher Home: release 1 adds 0 / 12 / 12 bytes, release 2 adds 0 / 1,160 / 1,223 more. The owner allowed 12 (Q833), 1,159 / 1,223 (Q887), and the one byte more on the student Home (Q894).
 - On the stack audit seven read: 1,223 near tests; the pilot report 53 of 53; export and purge 6 of 6; student deletion 83 of 83; account isolation 5 of 5; the live switches 22 of 22; Test Cycle, day record and answer history 162 of 162; database rules 592 of 592.
 - With the ninth patch: every Test Cycle emulator test 311 of 311. The pilot report 53 of 53, with it turned on. Release 1 alone: 2,659 near tests, none failed.
-- The full suite on this tree: running; added here when done.
+- **The full platform suite: 25,164 tests, 1 failed, 2 skipped.** The one was a test of the student's Test Cycle card. It looked for a line of the program in its old words, and the start check patch had changed that line; a Test's own label is the same. The ninth patch now makes the test hold the whole new line. That test file passes, 11 of 11. Nothing else changed after the full run.
 
 The owner's two release pages, not filled in yet: `slice-patches/PILOT-RELEASE-1-PROMPT.md` and `slice-patches/PILOT-RELEASE-2-PROMPT.md`.
