@@ -283,7 +283,7 @@ The new student view had the same fault, and the same code mends it. Full run: p
 
 ## For main, after Monday: `main-7`, the example's title and button at large text
 
-`main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch`, sha256 `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56`. On the set above, after `main-6` (`d8c454e61115`): tree `64e312839ba5`. A fix, no switch, no workflow. Found by audit seven. It needs the owner's own yes.
+`main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch`, sha256 `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56`. On the set above, after `main-6` (`d8c454e61115`): tree `64e312839ba5`. A fix, no switch, no workflow. Found by audit seven. TAKE by audit ten (five title and button pairs, 15 widths, 100% to 300% text: 20 of 525 bad without, 0 with). It needs the owner's own yes. The full suite has not been run on it.
 
 - **Fault:** with the browser's text at 150% or 200% on a phone, "Skip to my question" lay over "A similar problem, worked out", and at 320 wide at 200% it left the screen. The title could shrink to nothing; the button could not.
 - **Mend:** `SupportSheet.css`. The title is never narrower than its longest word; where the button does not fit beside that, it takes a row of its own, and it stays inside the screen. The Notes pop-up has the same header.
