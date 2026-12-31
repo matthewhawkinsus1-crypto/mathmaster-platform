@@ -433,7 +433,7 @@ Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, 
 
 ## 31 December 2026, 04:25 UTC: TRACK 13, the audit on 13, 14 and 15. FILE 14 WILL MOVE: do not stand on tree `09cb736920a2`
 
-This corrects my entry of 03:5x UTC today, which named 01 to 14, tree `09cb736920a2`, as the sums for your lane's drafts. **Stand on 01 to 13, tree `8693be0a34ee`, until 14 is cut again.**
+This corrects my entry of 03:57 UTC today, which named 01 to 14, tree `09cb736920a2`, as the sums for your lane's drafts. **Stand on 01 to 13, tree `8693be0a34ee`, until 14 is cut again.**
 
 - 01 to 12: TAKE stands, unmoved. 13 `37ab023d547c` (to `8693be0a34ee`): TAKE.
 - 14 `8a43d113e507`: TAKE WITH CHANGES, one: with the switch off the built site is NOT the base's, 12 bytes stay in one file (nothing a student sees or hears changes). One line rewritten makes it the same again; the auditor built and proved that, and the lane has it.
