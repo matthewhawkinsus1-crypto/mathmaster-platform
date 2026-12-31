@@ -1,4 +1,4 @@
-From 9acd4ea1fd10392ede2631a3dd844306ae5b59db Mon Sep 17 00:00:00 2001
+From 7c503db96a775de5ceec70f3661ae50d848f896b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 01:01:52 +0000
 Subject: [PATCH] Conduct follows the class chosen at the top, and records on
@@ -8,11 +8,11 @@ NOT APPLIED: no switch, so it waits for the owner.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
 ---
- .../teacher/DisciplineTracker.jsx.json        |  1 +
- src/components/teacher/DisciplineTracker.jsx  |  6 ++
- .../conductFollowsTheBarJourneys.mjs          | 63 ++++++++++++
- .../platform/disciplineFollowsTheBar.test.mjs | 98 +++++++++++++++++++
- 4 files changed, 168 insertions(+)
+ .../teacher/DisciplineTracker.jsx.json        |   1 +
+ src/components/teacher/DisciplineTracker.jsx  |   6 +
+ .../conductFollowsTheBarJourneys.mjs          |  63 ++++++++++
+ .../platform/disciplineFollowsTheBar.test.mjs | 117 ++++++++++++++++++
+ 4 files changed, 187 insertions(+)
  create mode 100644 tests/browser/teacherWorkflow/conductFollowsTheBarJourneys.mjs
  create mode 100644 tests/platform/disciplineFollowsTheBar.test.mjs
 
@@ -115,10 +115,10 @@ index 0000000000000000000000000000000000000000..1d9b926155239e30223b1cc2498284e8
 +console.log('\nConduct follows the class at the top.');
 diff --git a/tests/platform/disciplineFollowsTheBar.test.mjs b/tests/platform/disciplineFollowsTheBar.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c9d862d90987d6c230cc962731091fbb27e3d9e9
+index 0000000000000000000000000000000000000000..907f29f000ba4ded04be7ca52c2ebba014bae9fe
 --- /dev/null
 +++ b/tests/platform/disciplineFollowsTheBar.test.mjs
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,117 @@
 +// THE DISCIPLINE TRACKER ("Conduct") SHOWS THE CLASS CHOSEN IN THE BAR ABOVE IT, AND RECORDS ON IT.
 +//
 +// It read the class only as it opened: another class chosen in the new teacher view's top bar left the list, and the
@@ -216,6 +216,25 @@ index 0000000000000000000000000000000000000000..c9d862d90987d6c230cc962731091fbb
 +  await choose('c2');
 +  await choose('c1');
 +  assert.equal(shown(), 'Algebra I', 'and follows the next change');
++});
++
++test('what a teacher has half typed stays when the class above changes', async () => {
++  screen = mount(Tracker, { ...props, isRootAdmin: true, initialClassId: 'c1' });
++  await settle();
++  const type = (box, value) => box().props.onChange({ target: { value } });
++  const labelled = (words) => () => findElement(findElement(screen.output, (node) => node.type === 'label' && [node.props.children].flat()[0] === words), (node) => node.type === 'input');
++  const search = () => findElement(screen.output, (node) => node.props['aria-label'] === 'Find a student');
++  const edit = (area, words) => findElement(findElement(screen.output, (node) => node.props[area] !== undefined), (node) => node.type === 'button' && node.props.children === words).props.onClick();
++  edit('data-discipline-principal', 'Edit');
++  edit('data-family-switch', 'Change');
++  const [email, testIds] = [labelled("Principal's email"), labelled("Test students' district IDs")];
++  type(search, 'oka');
++  type(email, 'half-typed@');
++  type(testIds, '9101');
++  screen.update({ ...props, isRootAdmin: true, initialClassId: 'c2' });
++  await settle();
++  assert.equal(shown(), 'Algebra II');
++  assert.deepEqual([search().props.value, email().props.value, testIds().props.value], ['oka', 'half-typed@', '9101']);
 +});
 -- 
 2.43.0

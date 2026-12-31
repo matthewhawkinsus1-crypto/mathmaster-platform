@@ -21,18 +21,18 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 
 ## Conduct and the class at the top, NOT APPLIED
 
-`CONDUCT-CLASS-NOT-APPLIED.patch`, sha256 `ec6ba908c79c`. A fault in the app as it runs today, found by the student-polish audit. **No switch: it waits for the owner's yes.** One file of the app, six lines. The same file applies on:
+`CONDUCT-CLASS-NOT-APPLIED.patch`, sha256 `75bf83ade041`. A fault in the app as it runs today, found by the student-polish audit. **No switch: it waits for the owner's yes.** One file of the app, six lines. The same file applies on:
 
 | On | Tree before | Tree after |
 | --- | --- | --- |
-| main `666581f983f9` | `0d5191cb13bc` | `b2c5e075fef7` |
-| the fourth step's end | `d2941fbe7e47` | `1dc6f4fc1b02` |
-| `afc3f8d442e6` | `55914f0884f7` | `b8ade8471763` |
-| C8 | `5bed55130ab3` | `7a5eff41979b` |
+| main `666581f983f9` | `0d5191cb13bc` | `7099c63d9fae` |
+| the fourth step's end | `d2941fbe7e47` | `2883ab2a7710` |
+| `afc3f8d442e6` | `55914f0884f7` | `a1b8184d1b52` |
+| C8 | `5bed55130ab3` | `af86928ea55a` |
 
 ## Withdrawn
 
-`e8bf16a56eb2` (C1), `9a91297557f7` (C2), `97051f76b9dc` (C3), `08615625cbfa` (C4), `f3a26f44c2f7` (C5), `d5761437c6d9` (C6), `65c14638bec1` and `ae06942a2a35` (C7), `a892d49750c0` (C8: `teacherOfflineNotice.test.mjs` was red on it).
+`e8bf16a56eb2` (C1), `9a91297557f7` (C2), `97051f76b9dc` (C3), `08615625cbfa` (C4), `f3a26f44c2f7` (C5), `d5761437c6d9` (C6), `65c14638bec1` and `ae06942a2a35` (C7), `a892d49750c0` (C8: `teacherOfflineNotice.test.mjs` was red on it), `ec6ba908c79c` (Conduct: the same six lines, one test fewer).
 
 ## Schedule at 601 wide
 

@@ -81,8 +81,9 @@ Found by the student-polish audit; ordered first by the lanes lead, 00:25 UTC, 3
 - **What happens today:** Conduct is open, the teacher chooses another class at the top. The top says the new class; the list and its buttons stay on the first. A violation pressed then is recorded on a student of the first class. Picture: `slice-patches/t08c-teacher-phone-live/pictures/conduct-class-before-after.jpg`.
 - **The cure:** the page follows the top when it changes, as the Class page already does. "All classes" leaves it on the class it shows. Its own class buttons work as before. A violation still being saved stays on its own class.
 - **CF1, for the owner:** May Conduct change to the class a teacher chooses at the top, so a violation goes on the class the top names? Recommended: yes.
-- **Failing first:** unit test 3 of 3 red, browser check 6 findings (laptop and phone), on main and on the fourth step's end. With the cure: 3 of 3 and 10 of 10 on both.
-- **Breaks by hand:** 4. One stayed green at first (a cure that made the page's own class buttons useless); the test now has that case, and all 4 are red.
+- **Failing first:** unit test 3 of 3 red, browser check 6 findings (laptop and phone), on main and on the fourth step's end. With the cure: 4 of 4 and 10 of 10 on both.
+- **Nothing half typed is lost:** the student search, the principal's details and an administrator's test student IDs, the only things typed on the page, all stay when the class changes (a fourth unit test, green from the start; it is red when any of the three is cleared).
+- **Breaks by hand:** 7. One stayed green at first (a cure that made the page's own class buttons useless); the test now has that case, and all 7 are red.
 - **Run:** near tests 172 of 172 on main and 173 of 173 on the end; ledger 0 and lint 0 on both. **First load:** main 137,745 / 667,380 / 788,057, change 0 / 0 / 0. On the end 133,820 / 629,042 / 758,594, change 0 / +1 / +1: the only built file whose code differs is Conduct's own, which no first load holds, so the byte is in the names of files.
 - **Owed:** the audit, the whole suites (running on main's tree first), the owner's yes.
 
@@ -96,3 +97,5 @@ Found by the student-polish audit; ordered first by the lanes lead, 00:25 UTC, 3
 | Attendance and all the others | follow, or do not depend on the class |
 
 The classic view has no class bar on Discipline Tracker, so it cannot happen there. Dialogs and boxes opened inside a page were not walked.
+
+**The audit, 00:49 UTC:** C8 `720f564d6b45` TAKE (switched off, with the integrator's word); C7B TAKE. Owed for C8: the whole suites on `5bed55130ab3`, and the integrator's word on `src/TeacherHome.jsx`.
