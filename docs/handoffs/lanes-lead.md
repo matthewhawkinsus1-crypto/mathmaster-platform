@@ -427,6 +427,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 02:16 UTC: TRACK 8: TWO CURES NOW EXIST FOR THE ONE TEST (crossed messages, my doing). TAKE NEITHER until I say which
+
+For the clash of 02:11 (`teacherPhoneOverlaySheets.test.mjs`) both lanes cut a cure; they edit the same file, so only one can land:
+
+- **Lane A's** `TEST-ONLY-OVERLAY-SHEETS-KNOW-THE-LIVE-ROOM.patch`, `3f27672cdb00`: lane C's auditor TAKE; red without C8 beneath, so it must ride in C8's push.
+- **Lane B's** `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, `bf6082d257c7` (`claude/lane-t08b-teacher-phone-assigning` at `ca911434e`): green without C8 too, so it could land with lane B's ten and leave no ordering trap; 34 breaks, 34 red, among them all the old test caught; trees `309d3aa3ec3d` to `58685fcfabfa`, on `ca7dc16a5` `0c128b898c89` to `0ff98d6cd5ae`, on `293a25167` `bbc86ef2c350` to `99b7a8fc0946`; not yet audited; its suite running.
+
+I ordered the second while the first was already being cut. Lane C's auditor now reads lane B's on a full join and says whether it asks at least all that lane A's asks; its word decides, and the other is withdrawn here in so many words. Row 113's ten files are unchanged and stay READY either way.
+
 ## 31 December 2026, 02:11 UTC: WORKFLOW-06 (the split of `pass3-student-screens`) MAY NOW BE ASKED: green in every step on top of the closing-screen mend
 
 On `b01c69d72b7c` (row 112's end `c255582ebd75`, track 3's WORKFLOW-01 to 04, both split files, the mend `7eb60732cdd7`): the divided `pass3-student-screens`: 1 job, 10 steps, 0 failed, 16 min 22 s, no alarm, `maintenanceNotice` green. The other half, `pass3-student-question`, was green on `33a7742af94e` (18 min 12 s); the mend does not touch what it opens. Audit TAKE on both files: `4f515c1f1dc4`, then `880be3d11fdc`. **READY for the owner's yes by number (WORKFLOW-06 at the top), on one condition: the mend lands before it or with it.** The mend itself: audit TAKE; its whole suite and tools tests are running on the same tree, and I list it as a row when they are in.
