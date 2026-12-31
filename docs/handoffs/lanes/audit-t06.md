@@ -10,6 +10,30 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
+## THE JOINS ON THE LAUNCH LINE, `745b83aa9f33` (31 December 2026): TAKE on all seven, without C3
+
+Read from `claude/lane-t06-district-calendar` at `20dcc0af39af`. The line's tree is `948363335eb8`. In this order, each rebuilt by me from its file and equal:
+
+| Piece | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| A-ON-THE-LINE | `0337f91583ad` | `72b8120b8efd` | TAKE |
+| B | `d18b4fbad0fa` | `50926ffbcb01` | TAKE, in one step with the workflow file |
+| Workflow | `6f1a8a1fdb0d` | `2cbd7e4d51f7` | TAKE; the integrator places it |
+| D1-ON-THE-LINE | `4839430afae4` | `717e0e157866` | TAKE |
+| C1 | `906de80a4bd1` | `dbeb3b582257` | TAKE |
+| C2-ON-THE-LINE | `4e9bc396e23a` | `c8b0b700908f` | TAKE; its words need the owner's yes |
+| D2-AFTER-C | `e1e50f3d7fb9` | `12c8b464c7cc` | TAKE; NOT READY until the integrator says yes to `functions/accountsFunctions.js` |
+
+- A, D1 and C2 change exactly the lines already passed in the sixth cut; the other four files are the same bytes. The same places read the shipped closed days.
+- **Built site at the end: 0 of 744 files different** from the line's own. Ledger 0 at each step.
+- **Emulators, on the end tree: nine suites, 743 tests, 743 passed**, the 616 of the rules among them.
+- **Unit tests, on the end tree: the 203 files that touch what is changed, 2,339 tests, 2,339 passed.** None skipped.
+- **The whole suite on this tree is the lane's run, not mine:** 25,757 and 2,165, 0 failed, 2 skipped (a file that is the base's own). Mine was on the tree with C3 on top; I stopped it when C3
+  was withdrawn, with two of eight parts ended (6,242 passed) and nothing red.
+- The line's newer tip `a3d74e2c1dcc` differs from `745b83aa9f33` in one README that no piece touches.
+
+**C3 is withdrawn by the lane** (`b6fae62d3717`, and `37156326faae` over the trial) for my changes 22 and 23. It is audited when the new cut comes.
+
 ## Piece C3, `7ebcb2602f1c` (30 December 2026): TAKE WITH CHANGES, 17 to 20
 
 `e0cf08e14cc2` on D2-AFTER-C, tree `5e37b169633c`; over the trial `945887513a24`, tree `8b3c3f62d213`; both rebuilt and equal. The seven files passed before are the same bytes, and
