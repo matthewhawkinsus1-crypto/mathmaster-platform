@@ -2,6 +2,23 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-31 01:36 UTC: track 16's five patches cut again over the two fraction fixes, TAKE carried over
+
+`claude/lane-answer-checker-survey` at `dda9dcecd9a8`, base main `666581f983f9` with `fractions-as-typed` 01 and 02 (unchanged, `de8da716f5e6`), then `unworked-answers`. Every tree built by me; ledger from `23f5bdcca`: 0 on each.
+
+| Patch | sha256 | Tree after | Against the cut I took |
+| --- | --- | --- | --- |
+| 03 | `e3dc1f693491` | `fb8b18d7241d` | the same lines outside the ledger: **TAKE** |
+| 04 | `596482a1b7ce` | `d5dcc0173e93` | the same file: **TAKE** |
+| 05 | `7273e975b370` | `31e2be269437` | the same lines: **TAKE** |
+| 06 | `ef7718aa9ab1` | `3f1519693378` | one redundant step gone, five more cases in its test: **TAKE** |
+| 08 | `9e5743bd1b37` | `af92767198d4` | the same lines: **TAKE**, if the owner says yes to it |
+| answer forms 04 | `3e361b9c0c8a` | `cffb525cc490` | the same file: **TAKE** |
+
+- 06's changed line: 56,700 fractions and mixed numbers, bare and in brackets, each judged as arithmetic says; 0 wrong.
+- Near tests on the end `af92767198d4`: 2,833 of 2,833; plain checks 17 of 17. The test that 02b had turned red is green again, unedited.
+- 00 to 02b and 07 are not in this word. The whole suites are the lane's, still owed.
+
 ## 2026-12-31 01:17 UTC: two fraction fixes brought forward, TAKE; track 3's second TEAMS check, TAKE
 
 **Track 16, `slice-patches/fractions-as-typed/`** on `claude/lane-answer-checker-survey` at `0afbe76c1413`, base main `666581f983f9` (tree `0d5191cb13bc`), ledger from `23f5bdcca`: 0 on both.
