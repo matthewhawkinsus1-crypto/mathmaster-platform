@@ -4,9 +4,12 @@ The owner's yes to Q903, by the integrator's direction. **Server code: a new
 scheduled job, behind a switch that ships OFF.** It comes back to the owner
 for its merge and for its switch.
 
-**Patch:** `old-counters-that-are-nobodys.patch`, sha256
-`f5377dd80a379bd826ac0017f71de0d72a6c59f7cf1a222fc9b52529ee50f588`,
-63,319 bytes.
+**Patch (the second cut, the one to take):**
+`old-counters-that-are-nobodys-2.patch`, sha256
+`930a72101661bf4e16c0e4129b74093a687987238d8a745b53c53bb989230d04`,
+69,279 bytes. The first cut (`f5377dd80a37…`) is kept beside it and is
+**not** to be taken: audit four found a run could stop short without a word
+(below).
 
 **It stands on the export's mend**, fourth cut
 (`../export-complete-beside-a-wrong-guess/export-complete-beside-a-wrong-guess-4.patch`,
@@ -14,7 +17,7 @@ for its merge and for its switch.
 
 | base | tree after |
 |---|---|
-| main `06614a7ee2e262f35416b854c05e9f2f1dfc14c1` + the export's mend (tree `bec6fcffafd0f531f5205eb3d72fa2e84dd5cc14`) | `52aca541f81750efd2ff1130caf9d22d5465b97f` |
+| main `06614a7ee2e262f35416b854c05e9f2f1dfc14c1` + the export's mend (tree `bec6fcffafd0f531f5205eb3d72fa2e84dd5cc14`) | `7331a5590cd910023ce515b51d0ecb45ff06779f` |
 
 ## A new function: the count moves, and a release sends it
 
@@ -58,15 +61,31 @@ than absent, null or empty; one named for a person; one with no number in
 its date field; any other collection.
 
 A record written again between the read and the delete is left (the delete
-carries the time read). If the people cannot be read, nothing is deleted and
-the run fails. A run deletes at most 2,000 and reads at most 10,000 old
-records; a backlog finishes on later nights. Kept records do not block the
-ones behind them.
+carries the time read); a delete that fails for any other reason fails the
+run. If the people cannot be read, nothing is deleted and the run fails.
+
+**The cheap question first** (audit four, second cut). An old record that
+carries a district is passed over at once: nothing more is read for it. Only
+a record that carries none and is old by the database's own time is asked
+what it holds, and only the first such record that holds nothing makes the
+run read the people (still before the first delete).
+
+**Bounds, and never a silent stop** (audit four, second cut). A run deletes
+at most 2,000, judges at most 10,000 records that carry no district, and
+reads at most 100,000 old records in all. A record that carries a district
+does not count toward the 10,000, so a pile of them in front (the common
+kind) never keeps a run from the ones behind. A run that stops at any of
+the three with more left says so in its counts (`stoppedAtALimit`) and the
+job logs a warning; a backlog finishes on later nights. **One limit that
+remains:** 10,000 old counters that carry no district and are kept (named
+for a person, or holding records) in front of the others would hold a run
+there every night. It would warn every night; it would not move on by
+itself.
 
 **The run record**, as the other jobs leave it (when `recordScheduledRuns`
 is on): counts only, never a record's name: `deleted`,
 `keptNamingADistrict`, `keptNamedForAPerson`, `keptHoldingRecords`,
-`keptWrittenSince`, `kindsWithNoDate`. `scripts/lib/scheduledRunReport.mjs`
+`keptWrittenSince`, `kindsWithNoDate`, `stoppedAtALimit`. `scripts/lib/scheduledRunReport.mjs`
 lists the job and counts it as a platform job.
 
 ## One list, one way of naming a person
@@ -87,9 +106,12 @@ job spells no people's collection itself.
 that district.** On the emulator, the server's own sign-in for an ID nobody
 has wrote `authThrottle/student_…` with the current district on it. A
 counter with no district is written only once a second district is active.
-So today, with one district, this job would find nothing of that kind to
-delete, and the counters written today are the one district's (taken by its
-export, deleted with it). The emulator test seeds a second district.
+So with one district, the counters written now are that district's (taken by
+its export, deleted with it) and are not this job's. That is about counters
+written now: one written before the server began stamping them may carry no
+district, unless the backfill or a later guess stamped it. No real data was
+looked at for this. The emulator test seeds a second district. Audit four
+confirmed the finding with that limit.
 
 Also: the sign-in counts a guess at an unknown ID only when a class code is
 typed with it and that code is not valid. An unknown ID with no class code
@@ -132,7 +154,7 @@ when that person signs in, or a teacher resets the PIN.
   records under `docs/plans/switch-ledger/` and the note
   `notes/old-counters-that-are-nobodys.md`: the switch's row and the boxes
   (the job and the sweep (b), behind the switch; the moved list (c)).
-- `tests/platform/nobodysCounterSweep.test.mjs` (new, 8 tests), on a
+- `tests/platform/nobodysCounterSweep.test.mjs` (new, 11 tests), on a
   stand-in database with made-up dates.
 - `tests/integration/districtJobs/nobodysCounterSweep.test.mjs` (new, 5
   tests), the deployed job on the Firestore emulator.
@@ -140,10 +162,14 @@ when that person signs in, or a teacher resets the PIN.
 ## Tests first
 
 Both new files fail on the base for want of the code (the module and the job
-do not exist there). Seven breaks planted in the sweep, one at a time, each
-turn the platform file red: the person check out; the database's time out;
-the district check out; the switch shipped on; the delete without the time
-read; 29 days; a failed read of the people swallowed.
+do not exist there). Twelve breaks planted, one at a time, each turn the
+platform file red: the person check out; the database's time out; the
+district check out; the switch shipped on; the delete without the time read;
+29 days; a failed read of the people swallowed; and on the second cut, a
+failed delete swallowed; a name cut at its last underscore; the "stopped at
+a limit" count out; a record that carries a district counted as judged; the
+people not read. Audit four planted 26 on the first cut: 22 red there, two
+more red in the emulator file, and the last two are the tests added here.
 
 **Dates on the emulator.** The database dates a write itself and no test can
 set that, so a record written in a test is minutes old. "More than 30 days
@@ -158,19 +184,18 @@ naming a district, one holding records, one with no date, one with a date
 as text), and nothing else in the database changes; a counter written again
 after the job read it is left.
 
-## Run
+## Run (on the second cut's tree)
 
-- `tests/platform/nobodysCounterSweep.test.mjs`: 8 of 8.
-- The whole platform suite, four shards: 25,084 tests, 2 skipped, 1 failed:
-  the pinned count of scheduled jobs, 17, where the code now has 18. Set to
-  18; that file and 705 other district, job and ledger tests then pass
-  (706 of 706). The whole suite was not run again after that one-line
-  change to a test.
+- `tests/platform/nobodysCounterSweep.test.mjs`: 11 of 11.
+- The whole platform suite, four shards: 25,087 tests, none failing, 2
+  skipped.
 - Emulator suites: the jobs 33 of 33 (28 before, 5 new), export and purge 7
   of 7, the two-district rehearsal 28 of 28, the demo people writer 27 of
   27, readiness 14 of 14, the backfill 11 of 11.
 - `npm run lint`: exit 0. `node scripts/switch-ledger.mjs`: every hunk has a
   box. `node scripts/generate-district-data-map.mjs --check`: up to date.
+- On the first cut the whole suite had one red, the pinned count of
+  scheduled jobs (17, now 18); it is set to 18 in both cuts' patches.
 
 ## Not run
 
@@ -178,7 +203,12 @@ after the job read it is left.
   `demo-` emulator. No release, no deploy.
 - No browser suite (no screen changes).
 - The demo lane's rehearsal (not on main).
-- No measure of the job's cost on a large database: on, with something old
-  to judge, a run reads the names of every `grades`, `studentAliases`,
-  `studentCredentials`, `teacherDirectory` and `studentDirectory` record
-  once. With nothing old, it reads one empty query.
+- No measure of the job's cost on the real database. On, a run reads each
+  old counter once; for each that carries no district and is old, one more
+  read of what it holds; and, only if one of those is left to judge, the
+  names of every `grades`, `studentAliases`, `studentCredentials`,
+  `teacherDirectory` and `studentDirectory` record once (audit four:
+  acceptable; point lookups would miss a roster ID saved in another
+  spelling). With nothing old, it reads one empty query.
+- The warning the job logs when a run stops at a limit is not held by a
+  test: the count behind it is.
