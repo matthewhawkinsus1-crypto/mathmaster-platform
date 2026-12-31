@@ -121,7 +121,30 @@ The trees between were not run whole.
 
 ## The mathematics fonts (the integrator's note, 31 December, 04:55 UTC)
 
-`node_modules` was never a link where a browser was used: a fresh `npm ci`, and hard-link copies of it. "outside of Vite" counts 0 in every log kept, and 0 in a new run. All 20 font faces load from this server. The seven checks were run again that way, 251 parts, no finding, and **not one of them asked for a mathematics font: none of their screens draws mathematics.** So no width here was measured in a stand-in font, and **the review and the editor on a phone, with a lesson whose questions show mathematics, have not been measured at all.** To be seen before the switch is turned on.
+`node_modules` was never a link where a browser was used: a fresh `npm ci`, and hard-link copies of it. "outside of Vite" counts 0 in every log kept, and 0 in a new run. All 20 font faces load from this server. The seven checks were run again that way, 251 parts, no finding, and **not one of them asked for a mathematics font: none of their screens draws mathematics.** So no width here was measured in a stand-in font, and **the review and the editor on a phone, with a lesson whose questions show mathematics, have not been measured at all.** Seen since: file 15, below.
+
+## 15, mathematics on a phone: CUT, NOT READY (its audit and the whole suite owed)
+
+`15-MATHEMATICS-ON-A-PHONE.patch`, sha256 `141d179822af`. After 14. By the lanes lead: 09 is never taken without 15 once 15 has its TAKE.
+
+| On | Before | After |
+| --- | --- | --- |
+| this lane's end | `58685fcfabfa` | `4f8f3667cb93` |
+| the line at `ca7dc16a5` | `0ff98d6cd5ae` | `a67743770d73` |
+| the line at `293a25167` | `99b7a8fc0946` | `461acc55256a` |
+
+An eighth browser check, `teacherPhoneMathsJourneys.mjs`: a lesson with built fractions, a root, a long equation and a system, at 390 and 360 wide, 100 to 200% text, in the mathematics fonts (7 faces, all served; it is red if one is refused). 74 parts. Before the cures, 7 of them red:
+
+- **A, a fault of 09:** at 360 the system's first equation lost its right side in "See it as a student". The sheet's padding reached the preview and the question in it. With the layout off it fits.
+- **B, there before:** a long sum typed without spaces made the whole editor slide.
+- **C, there before:** one unbroken word in "Preview controls" at 200% text made the review slide.
+
+Pictures, before the cure and after: `pictures/maths-before-after.jpg`. **Broken on purpose:** 5, 5 red (each cure, a font refused, a long line that cannot be slid). The review's and the editor's own checks 47 and 25, no finding. Off: the base's byte for byte, 744 files. Ledger 0, lint 0, phone and ledger tests 23 of 23.
+
+**Not cured here, `src/MathDisplay.jsx`, with the lanes lead for the owner (EX1):**
+
+- D: a long equation on a line of its own is cut at its box's edge and slides inside it, with nothing to show that. The check holds that it can be slid to its end, and prints how much is out of sight.
+- E: a long equation inside a sentence is cut and cannot be slid, on a student's own page too. The check prints it as NOT CURED. Letting it slide the simple way was tried in a break: it then clips fractions in a sentence.
 
 ## Owner questions
 

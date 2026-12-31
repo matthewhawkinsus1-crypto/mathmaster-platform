@@ -1,0 +1,290 @@
+From 96cb430dad7b312ca4f583d455a4cf651753bc72 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 05:27:37 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 15: mathematics in the lesson
+ review and the question editor
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../notes/teacher-phone-assigning.md          |   4 +
+ .../phone/questionEditorPhone.css.json        |   2 +-
+ .../teacher/phone/reviewPhone.css.json        |   2 +-
+ .../teacher/phone/questionEditorPhone.css     |   2 +
+ src/components/teacher/phone/reviewPhone.css  |   4 +-
+ .../teacherPhoneMathsJourneys.mjs             | 206 ++++++++++++++++++
+ 6 files changed, 217 insertions(+), 3 deletions(-)
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneMathsJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+index 137dce8962a38a5ea30433ffcece6d9a0eac67bc..74630c53eecbb51b7caac6280545b96e29edd544 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+@@ -39,3 +39,7 @@ A skill's four actions are two even lines of 44px buttons under its name; the ot
+ ## Piece 4b: the lesson review over any tab
+ 
+ A lesson's details can open the review over another tab, where piece 4's sheet has not come. One line of `LessonPreflightModal.jsx`, in no build while the switch is off, fetches it with the review. Apart from piece 4 because other patches are on that file. Held by `tests/platform/teacherPhoneOverlaySheets.test.mjs`.
++
++## Mathematics
++
++The student preview in the lesson review has all the room there is, so a system's equations are whole at 360; one unbroken word in "Preview controls" and a long sum typed without spaces in the editor wrap instead of sliding the page. Held by `tests/browser/teacherWorkflow/teacherPhoneMathsJourneys.mjs`, in the mathematics fonts. A long equation inside a sentence is cut in a student's question and cannot be slid; that is `src/MathDisplay.jsx`, not this layout, and the check prints it.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
+index 380f835ee278d01c4b4952d13c9208a6ec730522..51bcfb4f6f14bc4345bdbafb0229c2cb877684ad 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d3f39aaf8967e63c","at":"+1,32 (added)","box":"b","what":"TEACHER-PHONE: The question editor's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++{"key":"8cb3a8cb8b5c0ca3","at":"+1,34 (added)","box":"b","what":"TEACHER-PHONE: The question editor's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json
+index d7d807a7a771718c89cacb6665437a6d7986631f..76a19fb4fdd1752d468983fbd7d6cfbc965126c3 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"30cb272e1a515dfa","at":"+1,24 (added)","box":"b","what":"TEACHER-PHONE: The lesson review's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++{"key":"de7a9a0a0fb16ef8","at":"+1,26 (added)","box":"b","what":"TEACHER-PHONE: The lesson review's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
+ ]
+diff --git a/src/components/teacher/phone/questionEditorPhone.css b/src/components/teacher/phone/questionEditorPhone.css
+index 89f90f9afe8c2437460d7def49cefe9928c5479b..845f98ef61daddf0195fd9e40a323d75ee582ad1 100644
+--- a/src/components/teacher/phone/questionEditorPhone.css
++++ b/src/components/teacher/phone/questionEditorPhone.css
+@@ -19,6 +19,8 @@
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header + div > div { justify-content: flex-start !important; }
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header + div > div > div { justify-content: flex-start !important; }
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] { padding: 10px !important; }
++  /* A question is shown as it was typed: a long sum has no space to break at. */
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] p { overflow-wrap: anywhere; }
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] > div:first-child > div { flex: 1 1 100% !important; min-width: 0; }
+   /* The question's own buttons: two to a line, one to a line with large text. */
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] > div:first-child > div:last-child { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(135 * var(--mm-px))), 1fr)); }
+diff --git a/src/components/teacher/phone/reviewPhone.css b/src/components/teacher/phone/reviewPhone.css
+index 9bea12f5f142e5a9816cb616f6e36839c989590a..7f4546ddaf620ccdd79241d7557c1ac3376c80f4 100644
+--- a/src/components/teacher/phone/reviewPhone.css
++++ b/src/components/teacher/phone/reviewPhone.css
+@@ -13,7 +13,9 @@
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] :is(p, li) { overflow-wrap: anywhere; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] :is(label, select, input) { min-width: 0; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] :is(select, input):not([type='checkbox']):not([type='radio']) { max-width: 100%; }
+-  html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] fieldset { padding: 10px !important; }
++  /* Not the student preview: its question needs all the room there is, or an equation is cut. */
++  html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] fieldset:not(#preflight-student-preview):not(#preflight-student-preview *) { padding: 10px !important; }
++  html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] #preflight-student-preview code { overflow-wrap: anywhere; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] :is(button, select, summary) { min-height: 44px !important; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] button { min-width: 44px; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] summary { display: list-item; box-sizing: border-box; padding-block: 10px; }
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneMathsJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneMathsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..654c876276d7de9b82bbd395b0e1270766c39ab8
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneMathsJourneys.mjs
+@@ -0,0 +1,206 @@
++// MATHEMATICS IN THE LESSON REVIEW AND THE QUESTION EDITOR ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON
++// (docs/handoffs/lanes/t08b-teacher-phone-assigning.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneMathsJourneys.mjs
++//
++// A lesson with a built fraction, a root, a long equation and a system, at 390 and 360 wide, 100 to 200% text. In every
++// step of the review, and in each question of "See it as a student": nothing makes the page slide; the fractions, the
++// root, the system and the parabola are whole at 100% text; a line too long for a phone slides inside its own box, by
++// hand, to its end, and how much of it is out of sight is printed. NOT CURED, and printed, not held: a long line inside a
++// sentence is cut in a student's question and cannot be slid, there as on a student's own page (src/MathDisplay.jsx). In the
++// editor, which shows a question as it was typed: every character is on the screen. The mathematics is measured in its own fonts: node_modules must be a real folder, or a server refuses them and
++// every width is a stand-in's. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&questions=real&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++/** Not a finding: a line that slides in its own box, and how much of it is out of sight until it is slid. */
++const note = (width, where, out) => console.log(`     ${width}: ${where}: out of sight until slid: ${out.join('; ')}`);
++
++const tex = String.raw;
++/** What each question of the made-up lesson says instead, by the end of its id. */
++const MATHS = {
++  w1: { prompt: tex`Solve $\frac{2x+6}{4}=\frac{x-1}{3}$ for $x$.`, answer: '-11', acceptedAnswers: ['-11'] },
++  c1: { prompt: tex`Write $\sqrt{72x^{4}}+\sqrt[3]{\frac{x}{27}}$ in simplest form.` },
++  c2: { prompt: tex`Solve the equation. $$3\left(2x-5\right)-4\left(x+7\right)=\frac{5x-12}{2}+\frac{7x+9}{3}-\left(8x-15\right)+26$$` },
++  p1: { prompt: tex`Solve the system $\begin{cases}\frac{2}{3}x+\frac{1}{2}y=3\\ x-y=1\end{cases}$`, equationsLatex: [tex`\frac{2}{3}x+\frac{1}{2}y=3`, 'x-y=1'] },
++  p2: { prompt: tex`Where do $y=\frac{-3+\sqrt{41}}{4}x+1$ and $y=3x^{2}-12x+\frac{7}{2}$ meet?` },
++  d1: { prompt: tex`Solve $12x+15x+18x+21x+24x+27x+30x+33x+36x=1080$ for $x$.`, answer: '5', acceptedAnswers: ['5'] },
++};
++
++const start = async (width, height, colorScheme) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: true, colorScheme });
++  await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20_000);
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  const fonts = [];
++  page.on('response', (answer) => { if (/\/KaTeX_[^/]*\.woff2/.test(answer.url())) fonts.push([answer.url().match(/KaTeX_[\w-]+/)[0], answer.status()]); });
++  page.on('requestfailed', (request) => { if (/\/KaTeX_[^/]*\.woff2/.test(request.url())) fonts.push([request.url().match(/KaTeX_[\w-]+/)[0], 0]); });
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  await page.evaluate((maths) => {
++    const lesson = window.__mmHarnessStore.exportDoc('assignments/a-library');
++    window.__mmHarnessStore.importDoc('assignments/a-library', {
++      ...lesson, courseId: 'algebra2', standards: ['A2.6E'],
++      sections: lesson.sections.map((section) => ({ ...section, questions: section.questions.map((question) => ({ ...question, ...maths[question.questionId.split('-').at(-1)] })) })),
++    });
++  }, MATHS);
++  const show = async (tab) => {
++    await page.locator('nav[aria-label="Teacher places"] button[data-place="plan"]').first().evaluate((button) => button.click());
++    await page.locator('.tn-tabs').getByRole('button', { name: tab, exact: true }).click();
++  };
++  const size = async (percent) => { await page.evaluate((to) => { document.documentElement.style.fontSize = to === 100 ? '' : `${to}%`; }, percent); await page.waitForTimeout(300); };
++  return { context, page, show, size, fonts };
++};
++
++/** The mathematics in here, each drawn: how far each is out of sight. And how far the page or the step slides. */
++const drawn = async (area) => {
++  const page = area.page(); const maths = area.locator('math-span, math-div');
++  const out = []; const stuck = []; let count = 0;
++  for (const node of await maths.all()) {
++    if (!await node.evaluate((one) => one.checkVisibility())) continue;
++    count += 1;
++    // It is drawn when it is first on the screen.
++    await node.evaluate((one) => one.scrollIntoView({ block: 'center' }));
++    const ink = () => node.evaluate((one) => (one.shadowRoot || one).querySelector('.ML__base')?.getBoundingClientRect().width || 0);
++    for (let wait = 0; wait < 40 && !await ink(); wait += 1) await page.waitForTimeout(50);
++    const name = (await node.textContent()).slice(0, 24);
++    if (!await ink()) { stuck.push(`${name} is not drawn`); continue; }
++    const over = await outOfSight(node);
++    if (over.right <= 2 && over.left <= 2 && over.down <= 2) continue;
++    out.push(`${name} by ${Math.max(over.right, over.left)}px`);
++    // By hand, to its end: nothing is over there that cannot be read.
++    await page.mouse.move(over.at.x, over.at.y);
++    await page.mouse.wheel(5000, 0);
++    await page.waitForTimeout(250);
++    const after = await outOfSight(node);
++    if (after.right > 2 || over.left > 2 || over.down > 2) stuck.push(`${name}: ${JSON.stringify({ right: after.right, left: over.left, down: over.down })}`);
++    await page.mouse.wheel(-5000, 0);
++    await page.waitForTimeout(150);
++  }
++  const slides = await area.evaluate((root) => Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, root.scrollWidth - root.clientWidth));
++  return { count, out, stuck, slides };
++};
++/** How far one formula goes past the edge of the screen, or of any box that hides or slides it. */
++const outOfSight = (node) => node.evaluate((one) => {
++  const parent = (box) => box.assignedSlot || box.parentElement || box.getRootNode().host || null;
++  const ink = (one.shadowRoot || one).querySelector('.ML__base').getBoundingClientRect();
++  let right = ink.right - document.documentElement.clientWidth; let left = -ink.left;
++  for (let box = one; box && box !== document.body; box = parent(box)) {
++    if (getComputedStyle(box).overflowX === 'visible') continue;
++    const edge = box.getBoundingClientRect();
++    if (edge.width) { right = Math.max(right, ink.right - edge.right); left = Math.max(left, edge.left - ink.left); }
++  }
++  const own = one.getBoundingClientRect();
++  return { right: Math.round(right), left: Math.round(left), down: getComputedStyle(one).overflowY === 'visible' ? 0 : one.scrollHeight - one.clientHeight, at: { x: Math.max(own.left, 0) + 20, y: own.top + own.height / 2 } };
++});
++/** Characters of the text in here that are off the screen or past the edge of a box that hides them. */
++const lost = (area) => area.evaluate((root) => {
++  const gone = []; const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  while (walk.nextNode()) {
++    const { data, parentElement } = walk.currentNode;
++    if (!data.trim() || !parentElement.checkVisibility() || parentElement.closest('option, math-span, math-div, math-field, svg, .mm-math-spoken, .mm-visually-hidden, .mm-sr-only, [tabindex="0"], [style*="ellipsis"]')) continue;
++    const range = document.createRange(); range.selectNodeContents(parentElement.childNodes.length === 1 ? parentElement : walk.currentNode);
++    if ([...range.getClientRects()].some((box) => box.width > 1 && (box.left < -1 || box.right > document.documentElement.clientWidth + 1))) gone.push(data.trim().slice(0, 40));
++  }
++  return gone;
++});
++
++const phone = async ([width, height, colorScheme]) => {
++  const { context, page, show, size, fonts } = await start(width, height, colorScheme);
++  const shot = (name) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/maths-${width}-${name}.png` }) : null);
++
++  await show('Assignments');
++  await page.getByLabel('Search assignments').first().fill('Quadratics — Lesson 1');
++  await page.getByRole('button', { name: 'More actions for Quadratics — Lesson 1' }).click();
++  await page.getByRole('menuitem', { name: 'Edit Questions' }).click();
++  const editor = page.getByRole('dialog', { name: 'Edit assignment questions' });
++  await editor.getByText('Pre-Flight for the whole assignment').first().waitFor({ timeout: 60_000 });
++  const typed = await editor.locator('[data-question-card] p').allTextContents();
++  check(Object.values(MATHS).every(({ prompt }) => typed.includes(prompt)), `${width}: the editor shows all six questions as they were typed`);
++  for (const percent of [100, 150, 200]) {
++    await size(percent);
++    const gone = await lost(editor);
++    const slides = await editor.locator('header + div').evaluate((node) => Math.max(node.scrollWidth - node.clientWidth, document.documentElement.scrollWidth - innerWidth));
++    await editor.locator('[data-question-card="6"]').evaluate((node) => node.scrollIntoView());
++    await shot(`editor-${percent}`);
++    check(!gone.length && slides <= 0, `${width}: the editor at ${percent}% text: every character of a question is on the screen`, JSON.stringify({ gone, slides }));
++  }
++  await size(100);
++  await editor.getByRole('button', { name: 'Close' }).first().tap();
++  await editor.waitFor({ state: 'detached' });
++
++  await show('Library');
++  await page.getByRole('button', { name: 'Assign to class' }).first().click();
++  const form = page.getByRole('group', { name: /^Dates and classes: / });
++  await form.getByRole('checkbox').nth(1).check();
++  await form.getByRole('button', { name: 'Save Dates' }).click();
++  const review = page.getByRole('dialog', { name: 'Lesson pre-flight review' });
++  await review.waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(1200);
++  await page.locator('.mm-toast').getByRole('button').first().tap();
++  const area = review.locator('[data-preflight-scroll]');
++  const steps = review.getByRole('navigation', { name: 'Review steps' });
++  let inSteps = 0;
++  for (const step of ['Details', 'Classes', 'Delivery', 'Check']) {
++    await steps.getByRole('button', { name: step }).click();
++    for (const percent of [100, 150, 200]) {
++      await size(percent);
++      await page.waitForTimeout(400);
++      const read = await drawn(area); const gone = await lost(review);
++      inSteps += read.count;
++      check(!read.stuck.length && read.slides <= 0 && !gone.length, `${width}: ${step} at ${percent}% text: the page does not slide, and its mathematics can be read to its end`, JSON.stringify({ ...read, gone }));
++      if (read.out.length) note(width, `${step} at ${percent}%`, read.out);
++    }
++    await size(100);
++  }
++  check(inSteps > 0, `${width}: a step of the review draws mathematics of its own`);
++
++  await area.getByRole('button', { name: /Open the student preview/ }).tap();
++  await area.getByRole('button', { name: /Preview controls/ }).tap();
++  const preview = area.locator('#preflight-student-preview');
++  const section = preview.locator('#preview-section');
++  const seen = [];
++  for (let at = 0; at < await section.locator('option').count(); at += 1) {
++    await section.selectOption(String(at));
++    for (;;) {
++      await preview.locator('math-span, math-div').first().waitFor({ state: 'attached' });
++      await page.waitForTimeout(700);
++      const what = ['the fractions', 'the root', 'the long equation', 'the system', 'the parabola', 'the long sum'][seen.length];
++      for (const percent of [100, 150, 200]) {
++        await size(percent);
++        const read = await drawn(area); const gone = await lost(preview);
++        await preview.locator('h3').first().evaluate((node) => node.scrollIntoView());
++        await shot(`${what.replaceAll(' ', '-')}-${percent}`);
++        const whole = percent > 100 || what.startsWith('the long') || !read.out.length;
++        // The one line that is not cured: when it can be slid, take this away and it is held like the others.
++        const known = what === 'the long sum' ? read.stuck.filter((line) => line.startsWith('12x+15x')) : [];
++        read.stuck = read.stuck.filter((line) => !known.includes(line));
++        if (known.length) console.log(`     ${width}: ${what} at ${percent}%: NOT CURED, a student's page too: cannot be slid to its end: ${known.join('; ')}`);
++        check(read.count > 0 && whole && !read.stuck.length && read.slides <= 0 && !gone.length, `${width}: "See it as a student" at ${percent}% text: ${what}: the page does not slide, and it ${percent > 100 || what.startsWith('the long') ? (known.length ? 'is as on a student\'s page' : 'can be read to its end') : 'is whole'}`, JSON.stringify({ ...read, gone }));
++        if (read.out.length) note(width, `${what} at ${percent}%`, read.out);
++      }
++      await size(100);
++      seen.push(what);
++      const next = preview.getByRole('button', { name: 'Next', exact: true });
++      if (await next.isDisabled()) break;
++      await next.tap();
++    }
++  }
++  check(seen.length === 6, `${width}: all six questions were seen as a student`, seen.join());
++  const loaded = await page.evaluate(() => [...document.fonts].filter((face) => /KaTeX/.test(face.family) && face.status === 'loaded').length);
++  console.log(`     ${width}: mathematics fonts: ${fonts.map(([name, status]) => `${name} ${status}`).join(', ')}; ${loaded} loaded`);
++  check(fonts.length >= 3 && fonts.every(([, status]) => status === 200 || status === 304) && loaded >= 3, `${width}: the mathematics is drawn in its own fonts, none refused`);
++  await context.close();
++};
++await phone([390, 844, 'light']);
++await phone([360, 740, 'dark']);
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nMathematics can be read on a phone in the review and the editor, but for any line above that says NOT CURED.');
+-- 
+2.43.0
+
