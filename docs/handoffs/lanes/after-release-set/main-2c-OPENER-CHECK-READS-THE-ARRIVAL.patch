@@ -1,0 +1,184 @@
+diff --git a/.github/workflows/work-view-browser-matrix.yml b/.github/workflows/work-view-browser-matrix.yml
+index d44287163..1d0f28c44 100644
+--- a/.github/workflows/work-view-browser-matrix.yml
++++ b/.github/workflows/work-view-browser-matrix.yml
+@@ -166,6 +166,19 @@ jobs:
+           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
+         run: node tests/browser/workViewOpenerCover.mjs
+ 
++      # The room check once more on a built copy, what a student is given: the dev server runs every effect twice
++      # (StrictMode), which had taken the keypad off a box a student finds it on. About two minutes with the build.
++      - name: A phone question's room, and what is in reach as it opens, on a built copy
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5189"
++          OPENER_COVER_ARTIFACTS: tests/browser/artifacts/workViewOpenerCover/built
++        run: |
++          OUT_DIR=/tmp/opener-cover-built SOURCEMAP=off npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs >/tmp/opener-cover-build.log 2>&1 || { cat /tmp/opener-cover-build.log; exit 1; }
++          node scripts/serve-static-spa.mjs /tmp/opener-cover-built 5189 >/tmp/opener-cover-static.log 2>&1 &
++          for i in {1..30}; do curl -fsS http://127.0.0.1:5189/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
++          node tests/browser/workViewOpenerCover.mjs --check=room
++
+       - name: Keep the opener sweep's report
+         if: always()
+         uses: actions/upload-artifact@v4
+diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
+index 8b453aeaa..c3d0fb61e 100644
+--- a/tests/browser/workViewOpenerCover.mjs
++++ b/tests/browser/workViewOpenerCover.mjs
+@@ -3,6 +3,7 @@
+  *
+  *   npx vite --config tests/browser/forcedColors.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &   # stubbed harnesses
+  *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &                                          # the real app, in memory
++ *   # and, for --check=room, a built copy as well: TEACHER_HARNESS_ORIGIN at vite.production.config.mjs's page (its header)
+  *   node tests/browser/workViewOpenerCover.mjs [--check=cover,badges,room,scroll,staged,settle,hint] [--only=<surface>,...] [--sizes=<size>,...]
+  *
+  *   AUDIT_ORIGIN (default http://127.0.0.1:5198: any server of the repository with its services stubbed, as the
+@@ -505,7 +506,7 @@ export const ROOM_SCENES = Object.freeze([
+   { kind: 'typed', question: 'Classwork Q1', shows: 'math-field' },
+   { kind: 'choice', question: 'Classwork Q2', shows: '[role="radio"]' },
+   { kind: 'graph', question: 'Classwork Q3', shows: 'svg.mathmaster-responsive-canvas, svg[data-mm-plane]', workView: true },
+-  { kind: 'staged', question: 'Classwork Q4', shows: '.workflow-focus', workView: true },
++  { kind: 'staged', question: 'Classwork Q4', shows: '.workflow-focus', workView: true, arrival: true },
+ ].map(Object.freeze));
+ // The least of the screen a question keeps for its work at a large text size: a fifth (114px at 320x568, 169px at
+ // 390x844). After the fix the least is 140px, a choice at 320x568 with 200% text.
+@@ -698,10 +699,62 @@ export const barProblems = (bars, where) => bars.flatMap((bar) => [
+   ]),
+ ]);
+ 
++/*
++ * THE QUESTION AS IT OPENS, before anything is scrolled or pressed.
++ *
++ * A phone puts no cursor in an answer box as a question opens (shouldFocusAnswerOnOpen): the keypad would cover work the
++ * student has not read. One way in does: closing the example that opened by itself puts the cursor in the first box, and
++ * on a phone the keypad comes up over the action bar, Submit with it. That is what a student meets today, so it is
++ * read and said on every run ("arrival" in the report). With the keys up, Done and the box being typed into must be
++ * whole and in reach; with no keys, the action bar and its Submit must be.
++ *
++ * Read a BUILT copy too (the workflow does): the dev server runs every effect twice, which has hidden a keypad a
++ * student gets.
++ */
++const READ_ARRIVAL = () => {
++  const reach = (element) => {
++    if (!element) return { found: false };
++    const box = element.getBoundingClientRect();
++    if (!box.width || !box.height || getComputedStyle(element).visibility === 'hidden') return { found: false };
++    const whole = box.top >= -1 && box.bottom <= window.innerHeight + 1 && box.left >= -1 && box.right <= document.documentElement.clientWidth + 1;
++    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
++    return { found: true, top: Math.round(box.top), bottom: Math.round(box.bottom), reached: whole && Boolean(hit && (element === hit || element.contains(hit))) };
++  };
++  const keypad = document.querySelector('.mathmaster-mobile-numeric-keypad');
++  const active = document.activeElement?.matches?.('input, textarea, math-field, [contenteditable="true"]') ? document.activeElement : null;
++  const submit = [...document.querySelectorAll('.mathmaster-question-stage button')].find((button) => (button.getAttribute('aria-label') || button.textContent).trim().startsWith('Submit') && button.getBoundingClientRect().width > 0);
++  return {
++    keys: Boolean(keypad),
++    keysTop: keypad ? Math.round(keypad.getBoundingClientRect().top) : null,
++    box: active ? { name: active.getAttribute('aria-label') || active.tagName.toLowerCase(), ...reach(active) } : null,
++    done: reach(document.querySelector('.mathmaster-mobile-numeric-keypad .mathmaster-keypad-done')),
++    submit: reach(submit),
++  };
++};
++/*
++ * LEFT FOR THE OWNER, AND SAID SO ON EVERY RUN. On a 320x568 phone at 100% text the task above and the keys below leave
++ * 12px between them, and the page has nothing to scroll: with the keypad up the box being typed into cannot be seen.
++ * An entry is reported instead of failed, and fails the run once the box is in sight with the keys up.
++ */
++export const KNOWN_ARRIVAL = Object.freeze({ staged: ['320x568'] });
++const BOX_UNSEEN = 'is not in sight above it';
++const arrivalProblems = (arrival, where) => {
++  if (!arrival.keys) return arrival.submit.reached ? [] : [`${where}: no keypad, and Submit is ${arrival.submit.found ? 'not in reach' : 'not there'}`];
++  return [
++    ...(arrival.done.reached ? [] : [`${where}: the keypad is up and its Done is not in reach`]),
++    ...(!arrival.box ? [`${where}: the keypad is up with no box to type in`]
++      : arrival.box.reached && arrival.box.bottom <= arrival.keysTop ? [] : [`${where}: the keypad is up and the box being typed into (${arrival.box.name}) ${BOX_UNSEEN}`]),
++  ];
++};
++const arrivalWords = (arrival) => (arrival.keys
++  ? `keypad up, ${arrival.box ? `cursor in "${arrival.box.name}"` : 'no cursor'}, Submit ${arrival.submit.reached ? 'in reach' : 'away until Done'}`
++  : `no keypad, Submit ${arrival.submit.reached ? 'in reach' : 'NOT in reach'}`);
++
+ const runRoom = async (browser, origins, size) => {
+   const { context, page, errors } = await newPage(browser, size, { school: true });
+   const problems = [];
+   const scenes = {};
++  const arrivals = {};
+   const large = size.textScale > 1;
+   const least = Math.round(size.height * WORK_ROOM_SHARE);
+   try {
+@@ -720,6 +773,35 @@ const runRoom = async (browser, origins, size) => {
+       await page.waitForFunction((shows) => Boolean(document.querySelector('.mathmaster-question-stage .math-tool-workspace')?.querySelector(shows)), scene.shows, { timeout: 60_000 })
+         .catch(() => problems.push(`${scene.kind}: ${scene.question} does not show its ${scene.kind} work (${scene.shows})`));
+       await settled(page, 900);
++      if (scene.arrival && !size.side) {
++        const arrival = {};
++        // First, as the example that opened by itself is skipped (the harness presses "Skip to my question").
++        arrival.skipped = await page.evaluate(READ_ARRIVAL);
++        for (const finding of arrivalProblems(arrival.skipped, `${scene.kind}, the example skipped`)) {
++          if (finding.endsWith(BOX_UNSEEN) && KNOWN_ARRIVAL[scene.kind]?.includes(size.id)) arrival.known = finding;
++          else problems.push(finding);
++        }
++        if (KNOWN_ARRIVAL[scene.kind]?.includes(size.id) && arrival.skipped.keys && !arrival.known) problems.push(`${scene.kind}: the box is in sight with the keypad up now; take ${size.id} out of KNOWN_ARRIVAL`);
++        const keypad = page.locator('.mathmaster-mobile-numeric-keypad');
++        if (arrival.skipped.keys) {
++          await keypad.locator('.mathmaster-keypad-done').evaluate((button) => button.click());
++          await keypad.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
++          await settled(page, 500);
++          arrival.done = await page.evaluate(READ_ARRIVAL);
++          if (arrival.done.keys) problems.push(`${scene.kind}, after Done: the keypad is still up`);
++          problems.push(...arrivalProblems(arrival.done, `${scene.kind}, after Done`));
++        }
++        // Then as the same question opens with no example before it: by the navigator, from another question.
++        await choose.evaluate((select, label) => { select.value = [...select.options].find((option) => option.textContent.trim().startsWith(label)).value; select.dispatchEvent(new Event('change', { bubbles: true })); }, ROOM_SCENES.find((entry) => entry.kind === 'choice').question);
++        await settled(page, 900);
++        await choose.evaluate((select, next) => { select.value = next; select.dispatchEvent(new Event('change', { bubbles: true })); }, value);
++        await page.waitForFunction((shows) => Boolean(document.querySelector('.mathmaster-question-stage .math-tool-workspace')?.querySelector(shows)), scene.shows, { timeout: 60_000 });
++        await settled(page, 900);
++        arrival.plain = await page.evaluate(READ_ARRIVAL);
++        if (arrival.plain.keys) problems.push(`${scene.kind}, opened with no example: the keypad is up before the student asked to type`);
++        problems.push(...arrivalProblems(arrival.plain, `${scene.kind}, opened with no example`));
++        arrivals[scene.kind] = arrival;
++      }
+       const reading = {};
+       for (const state of ['focus view', 'progress shown']) {
+         const folded = state === 'focus view';
+@@ -799,7 +881,7 @@ const runRoom = async (browser, origins, size) => {
+   } finally {
+     await context.close();
+   }
+-  return { check: 'room', surface: 'assignment-screen', size: size.id, scenes, problems: [...problems, ...errors.map((message) => `page error: ${message}`)] };
++  return { check: 'room', surface: 'assignment-screen', size: size.id, scenes, arrivals, problems: [...problems, ...errors.map((message) => `page error: ${message}`)] };
+ };
+ 
+ // ------------------------------------------------------------------------------------------------ scroll (R10)
+@@ -1395,6 +1477,7 @@ const say = (result) => {
+       ? `${Object.keys(result.steps).length} steps, ${Object.values(result.steps).filter((step) => step.flow).length} in a view that scrolls as one, ${Object.values(result.steps).filter((step) => step.plane).length} with a plane, the counter under its heading (no room beside it) on ${Object.values(result.steps).filter((step) => step.headingRow?.page?.counterBelow).length} on the page and ${Object.values(result.steps).filter((step) => step.headingRow?.view?.counterBelow).length} in Work View${result.scrolling.length ? `; taller than the room it has, so it scrolls (left as it is): ${result.scrolling.join(', ')}` : ''}`
+     : result.check === 'room'
+       ? `the question's work: ${Object.entries(result.scenes).map(([kind, scene]) => `${kind} ${scene['focus view']?.room?.seen ?? '?'}px in Focus view (its bar ${scene['focus view']?.bars?.map((bar) => `${bar.rows} row${bar.rows === 1 ? '' : 's'}, ${Math.round(bar.height)}px`).join(' + ') || 'none'}), ${scene['progress shown']?.room?.seen ?? '?'}px with progress shown${scene['work view'] ? `, Work View ${scene['work view'].view}px` : ''}`).join('; ')}`
++        + Object.entries(result.arrivals || {}).map(([kind, ways]) => `\n       ${kind}, as it opens: the example skipped: ${arrivalWords(ways.skipped)}; with no example: ${arrivalWords(ways.plain)}${ways.known ? `\n       LEFT FOR THE OWNER: ${ways.known}` : ''}`).join('')
+     : result.check === 'scroll'
+       ? `${Object.keys(result.scenes).length} Work Views${Object.values(result.scenes).some((scene) => scene.sideways?.length) ? `; sideways: ${[...new Set(Object.values(result.scenes).flatMap((scene) => scene.sideways || []))].join(', ')}` : ''}${result.known?.length ? `; left for the owner: ${result.known.join('; ')}` : ''}`
+       : `${Object.keys(result.readings).length} states${result.workRoom?.['progress shown'] != null ? `; the question's work: ${result.workRoom['progress shown']}px with progress shown, ${result.workRoom['focus view']}px in Focus view` : ''}`;
+diff --git a/tests/platform/workViewOpenerCover.test.mjs b/tests/platform/workViewOpenerCover.test.mjs
+index c9fadbdcc..dc3975b9b 100644
+--- a/tests/platform/workViewOpenerCover.test.mjs
++++ b/tests/platform/workViewOpenerCover.test.mjs
+@@ -595,6 +595,18 @@ test('the sweep fails a phone question left without room for its work at a large
+   assert.match(reach, /reached: onScreen && !cut && onTop/);
+   // The real App's lesson of one question of each kind.
+   assert.match(room, /await page\.goto\(`\$\{origins\.app\}\$\{ROOM_APP\}`/);
++  // The question as it opens is read before any key is pressed for the check's own sake, both ways in, and again after Done.
++  const { KNOWN_ARRIVAL } = await import('../browser/workViewOpenerCover.mjs');
++  assert.deepEqual(ROOM_SCENES.filter((scene) => scene.arrival).map((scene) => scene.kind), ['staged']);
++  assert.deepEqual(KNOWN_ARRIVAL, { staged: ['320x568'] }, 'the one phone where the box cannot be seen with the keys up');
++  assert.ok(room.indexOf('arrival.skipped = await') > 0 && room.indexOf('arrival.skipped = await') < room.indexOf("'.mathmaster-keypad-done'"), 'the arrival is read before Done is pressed');
++  assert.match(room, /if \(arrival\.plain\.keys\) problems\.push\(/, 'a keypad nobody asked for on an ordinary opening fails');
++  assert.match(room, /problems\.push\(\.\.\.arrivalProblems\(arrival\.done,/);
++  assert.match(room, /take \$\{size\.id\} out of KNOWN_ARRIVAL/, 'an entry that no longer happens fails');
++  // CI reads it on a built copy too: the dev server's doubled effects hid a keypad a student gets.
++  const matrix = read('.github/workflows/work-view-browser-matrix.yml');
++  assert.match(matrix, /vite build --config tests\/browser\/teacherWorkflow\/vite\.production\.config\.mjs/);
++  assert.match(matrix, /TEACHER_HARNESS_ORIGIN: "http:\/\/127\.0\.0\.1:5189"\s+OPENER_COVER_ARTIFACTS: [^\n]+[\s\S]{0,900}?node tests\/browser\/workViewOpenerCover\.mjs --check=room\n/);
+   assert.match(sweep, /const ROOM_APP = '\/tests\/browser\/teacherWorkflow\/index\.html\?reset=1&as=student&studentId=910002&questions=room';/);
+   const lesson = read('tests/browser/teacherWorkflow/textRoomLesson.js');
+   assert.match(lesson, /studentActions: \['multipleResponses'\],\n\s+responses: \[\{ id: 'm', label: 'Slope'/, 'a typed answer');

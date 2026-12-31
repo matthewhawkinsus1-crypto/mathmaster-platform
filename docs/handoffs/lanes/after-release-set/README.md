@@ -176,15 +176,29 @@ If `main-2` goes in first, take `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.p
 - **The full run,** on `main-2`, `main-2b` and the first `main-3-after-2`, after a clean `npm ci` in the root, `functions` and `functions-path-admin`: platform 25,071 tests, 25,068 passed, 2 skipped, 1 failed, the one above. Tools 2,165, all passed. The 6 package failures are gone. After the recut (tree `4fe2ef6721c4`) the 602 tests in files that read the ledger or this code pass.
 - **First load** with all three: 137,745 / 667,380 / 788,057, the same as main.
 
-## For main: the opener check puts the keypad away first (before or with `main-3`)
+## For main: the opener check reads the question as it opens (before or with `main-3`)
 
-`main-2c-OPENER-CHECK-PUTS-THE-KEYS-AWAY.patch`, sha256 `ed808d32f6222c34bed1f00e38f3355dcc696fb6d6ef559e3e309aef058540df`. One browser check, nothing a student meets. Tree after it: on main `06614a7ee2e2` alone `6fef060c5a8d`; after `main-1`, `1b`, `1c` `b49ed139c888`; after `main-2`, `2b` `152d21720e05`; after `main-2`, `2b`, `main-3-after-2` `050baa0f8cd7`.
+`main-2c-OPENER-CHECK-READS-THE-ARRIVAL.patch`, sha256 `b95ec80ad0e81eb2f8fd2820cae7b5b71adce50e25eb16aca951e66c04cf32be`. A browser check, its platform test and one CI step; nothing a student meets. Tree after it: on main `06614a7ee2e2` alone `edc90d337a67`; after `main-1`, `1b`, `1c` `f476034ee20c`; after `main-2`, `2b` `dfc55b94597d`; after `main-2`, `2b`, `main-3-after-2` `632d5dfdab09`. It replaces the first cut (`ed808d32f622...`), which only pressed Done.
 
-- **Without it `main-3` turns `workViewOpenerCover` red** (scene `room`, seven phone sizes, "no action bar to read"). That check runs in CI. The full platform run does not see it; I found it on the list's browser scripts, 31 December.
-- **It is the check, not the product.** A staged question opens with its first box focused. On a phone that opens MathMaster's keypad, which hides the action bar until Done. A built copy of main does this today, with or without `main-3`, and the old check is red on both built copies.
-- **Why CI was green:** the dev server runs each effect twice, and that set off the very fault `main-3` mends: the box lost its keypad as the page came up. So the check read a bar that no student has on arrival.
-- **The mend:** if the keypad is up, press its Done, wait for it to go, then read the same things at the same sizes. If Done does not put it away, that is a failure.
-- **Checks:** 9 of 9 sizes pass on four: main with `main-2` and `2b`, and the same with `main-3`, each on the dev server and built. The 34 platform tests that read this check pass.
+- **Without it `main-3` turns `workViewOpenerCover` red** (scene `room`, seven phone sizes, "no action bar to read"). That check runs in CI. The full platform run does not see it.
+- **Why CI was green:** the dev server runs each effect twice, and that set off the very fault `main-3` mends: the box had lost its keypad. CI read a bar that a student who has just skipped the example does not have. A built copy of main shows it today, with or without `main-3`.
+- **What it now asserts,** at the seven upright phone sizes, before anything is pressed: after the example is skipped, if the keypad is up, Done and the box being typed into are whole and in reach; after Done the keypad is gone and Submit is back; opened with no example, no keypad and Submit in reach. All the old readings follow, unchanged.
+- **One entry is named on every run, not passed over:** 320x568 at normal text (below). The run fails once it no longer happens, so the entry cannot go stale.
+- **A built copy as well, and why not StrictMode off:** a build is what a student is given. Turning the double run off in the harness would change every other journey that uses it. CI builds the harness with its own production config and runs `--check=room` on it, about two minutes.
+- **Checks:** 9 of 9 sizes pass on four: main and main with `main-2`, `2b`, `main-3`, each on the dev server and built. The platform tests that read this check or the workflows pass, 299 of 299.
+
+### What a student sees on arrival, on live's code today
+
+Read on a built copy of main `06614a7ee2e2`, not on the live site. Pictures in `arrival-320x568/`.
+
+- **The question opens with no example before it:** no keypad, no cursor in a box, Submit in reach. Good at all seven sizes.
+- **An example opened by itself first** (Classwork, the first question on a new skill, sometimes the second) **and the student closes it:** the cursor is in the first box and the keypad is up. The step's heading has scrolled away. Submit, Hint and the tools are gone until Done. Done is in view. The student has not asked to type.
+  - 320x568, large text: one empty box between the task and the keys.
+  - 320x568, normal text: 12px between the task and the keys. **The box cannot be seen at all,** and the page has nothing to scroll.
+  - The other sizes: the box is in sight.
+- **Is it meant? The two rules disagree.** `aacc19399` (29 September) and `b800534b1` (5 September) say a phone or tablet puts no cursor in a box as a question opens, because the keypad covers work not yet read (`shouldFocusAnswerOnOpen`). `30a3385fd` (21 November) puts the cursor in the first answer box after "Your turn", so focus never lands on the page body. It does not mention phones. `f2670f364` (2 December) made that example a pop-up over the question, closed by "Skip to my question", which takes the same way. So it is meant for a keyboard; nothing says it was meant for a phone.
+- **A way that keeps both rules,** not built: on a phone or tablet put focus on the step's heading, which that code already does when there is no box.
+- **Also seen, not looked into:** at 320x568 with 200% text the example's title and its "Skip to my question" button are drawn over each other, and the keypad's "Clear" and "Done" run past their keys.
 
 ## Which of my own runs reached the live database
 
