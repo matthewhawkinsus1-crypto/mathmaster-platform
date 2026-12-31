@@ -4,9 +4,11 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 ## 31 December 2026, 16:10 UTC: 04 is cut on the integrator's line; CR-1 and CR-1-VITE are cut again on main
 
+**04's first cut, `97820c642fa2`, is withdrawn (16:35 UTC): two changes wanted in 04, detail with the owner. They are made and being checked; what follows on 04 is of the first cut.**
+
 ### The coordinator's role, 01, 02, 03, 05, 06 and 04, on the line `7867fcc5ec` (tree `3daa30ac8e2f`)
 
-01, 02, 03, 05 and 06 go on it with every byte they had, so 03's TAKE stands. 04, sha256 `97820c642fa2`, tree `0da5e2e2f194` to `8265f5eb0953`, is with the auditor. The base is the line, not main. What 04 is, the trees and the ledger both ways: `slice-patches/coordinator-role/README.md`. One thing was added to 04 since it was described on 30 December: an account that the giving of the role did not reach waits the same time as any other.
+01, 02, 03, 05 and 06 go on it with every byte they had, so 03's TAKE stands. 04, sha256 `97820c642fa2`, tree `0da5e2e2f194` to `8265f5eb0953`, is with the auditor. The base is the line, not main. What 04 is, the trees and the ledger both ways: `slice-patches/coordinator-role/README.md`.
 
 **Ran on the whole set, after fresh installs:** `tests/platform` 25,928 of 25,930 (2 skipped, 0 failed), with this piece's 9; `tests/tools` 2,170 of 2,170; the callable emulator suite 187 of 187; the callable isolation suite 5 of 5; 35 of 35 breaks of 04 red; lint 0; the built site, switches off, is the line's byte for byte (744 files); first load 133,811 / 628,899 / 758,412, change 0 / 0 / 0. The totals are lower than on the posted end because the line does not hold all of its files.
 

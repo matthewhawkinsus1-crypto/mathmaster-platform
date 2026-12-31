@@ -11,7 +11,7 @@
 | 03 | `d51ac31927b0` | `1cbd0e89f028` |
 | 05 | `9e83616fd1ff` | `04e03d2fe0d4` |
 | 06 | `69cbb606e8b1` | `0da5e2e2f194` |
-| `04-THE-SIGN-IN` | `97820c642fa2` | `8265f5eb0953` |
+| `04-THE-SIGN-IN` | first cut `97820c642fa2` **withdrawn: two changes wanted in 04, detail with the owner.** A new cut follows | |
 
 **04:** new file `functions/lib/coordinatorSignIn.js`, and seven lines in four places of `functions/accountsFunctions.js`. A coordinator who does not teach signs in as one, or is told why not; "Restore" and "Grant teacher access" do not make them a teacher; a teacher whose access is turned off loses the role with it. No new server function. `resolveSignedInRole` and `setTeacherAccess` change; with the switch off neither reads or writes anything more. Joins: `districtSignInClaims.test.mjs`, 12 to 14 and 3 to 4; one entry in `districtStamping.test.mjs`; three names in `helpers/serverCallableHarness.mjs`.
 
