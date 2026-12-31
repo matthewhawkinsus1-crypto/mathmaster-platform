@@ -73,3 +73,9 @@ Seven hunks in two files the tool already owned, all box b: `planeSitsWords` in 
 ## PLANE-SPACE-12-PICTURE-IN-PIECES (the integrator, after the screen audit of patch 10)
 
 Hunks in two files the tool already owned (`src/tools/planeSpace/PlaneSpace.jsx`, `PlaneSpacePicture.jsx`), all box b: the picture's label becomes one sentence, and the words on each plane move to a list beside the picture that is not drawn. Both files are in the tool's own chunks, which an off build does not have; the off build is again the base's, byte for byte. `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` is not changed.
+
+## PLANE-SPACE-13-STATUS-BOX-HEARD (from listening with a screen reader, and the screen audit of patch 12)
+
+Hunks in three files the tool already owned (`PlaneSpace.jsx`, `planeSpace.css`, and a comment), all box b: the status box becomes one paragraph whose heading ends in a full stop, and where verdicts are withheld the chosen plane comes first. The tool's own chunks only; the off build is again the base's, byte for byte.
+
+The records are keyed to the set measured from the base (patches 9 to 13 in one step), as every earlier patch of this lane was. Measured from one patch to the next the ledger reports a record of the earlier patch as gone, because a later patch moves the same hunk (the screen audit of patch 12 saw this for 11 and 12). The patches are meant to land together.

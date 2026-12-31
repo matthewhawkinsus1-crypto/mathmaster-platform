@@ -257,7 +257,22 @@ for (const role of ['practice', 'dol']) {
       assert.ok(said.label.includes(`Plane ${letter}: ${equation}. ${sits}`), `${role}: the label says where plane ${letter} sits: ${said.label}`);
       assert.doesNotMatch(sits, TELLS, 'where a plane sits tells nothing of how the planes lie against each other');
     }
-    if (role !== 'practice') assert.ok(said.words.includes(`Plane B is chosen. ${SITS.B[1]}`), `${role}: a screen reader is told where the chosen plane sits: ${said.words}`);
+    // The chosen plane comes first where verdicts are withheld: after a change it is the news, and a screen reader says the box from its start.
+    if (role !== 'practice') assert.match(said.words.replace(/\s+/g, ' '), new RegExp(`^What you have built\\. Plane B is chosen\\. Plane B: ${SITS.B[0].replace(/[+]/g, '\\+')}\\. ${SITS.B[1].replace(/[().+]/g, '\\$&')} Plane A: [^.]+\\. Plane C: [^.]+\\.$`), `${role}: the chosen plane first, then the other two: ${said.words}`);
+    // HEARD, NOT ONLY DRAWN (a screen reader was listened to, Orca, 30 December; and the screen audit of patch 12 hid
+    // the list with \`hidden\` and this check stayed green). Read from the browser's accessibility tree:
+    //   - the status box is one paragraph, heading and sentences together, and the heading ends in a full stop, so
+    //     the two are not run together and the sentences are not skipped when read down the page;
+    //   - the picture's list is there, named, with one item for each plane.
+    const box = await region.evaluate((node) => ({ children: [...node.children].map((child) => child.tagName), heading: node.querySelector('p > strong')?.textContent }));
+    assert.deepEqual(box.children, ['P'], `${role}: the status box holds one paragraph`);
+    assert.match(box.heading, /\. $/, `${role}: the heading ends in a full stop and a space: "${box.heading}"`);
+    const boxTree = await region.ariaSnapshot();
+    assert.match(boxTree, role === 'practice' ? /- status:\s+- paragraph:\s+- strong: How the planes meet\.\s+- text: A and B / : /- status:\s+- paragraph:\s+- strong: What you have built\.\s+- text: "?Plane B is chosen\./, `${role}: the status box in the accessibility tree: ${boxTree}`);
+    const pictureTree = await page.locator(`${ROOT} .ps-picture`).ariaSnapshot();
+    assert.match(pictureTree, /- img "Three planes in a box; plane B is chosen\."/, `${role}: the picture in the accessibility tree: ${pictureTree}`);
+    assert.match(pictureTree, /- list "The picture in words, one plane at a time":/, `${role}: the list reaches a screen reader: ${pictureTree}`);
+    assert.equal((pictureTree.match(/- listitem: /g) || []).length, role === 'practice' ? 4 : 3, `${role}: its items reach a screen reader: ${pictureTree}`);
     if (role !== 'practice') assert.doesNotMatch(await toolWords(page), TELLS, `${role}: nowhere in the tool before Submit`);
   }
   // Drawn in practice; never where verdicts are withheld.

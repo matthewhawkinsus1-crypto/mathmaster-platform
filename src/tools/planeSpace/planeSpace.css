@@ -144,7 +144,8 @@
   font-size: calc(14 * var(--mm-px));
   line-height: 1.4;
 }
-.mm-plane-space .ps-meeting strong { color: var(--mm-text-strong); margin-right: 6px; }
+.mm-plane-space .ps-meeting p { margin: 0; }
+.mm-plane-space .ps-meeting strong { color: var(--mm-text-strong); margin-right: 2px; }
 /* (margins set below) */
 .mm-plane-space .ps-note { font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); min-height: 1.4em; }
 .mm-plane-space .ps-submit {

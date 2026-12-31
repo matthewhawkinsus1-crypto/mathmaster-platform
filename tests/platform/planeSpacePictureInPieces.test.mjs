@@ -33,3 +33,12 @@ test('the pieces are a list beside the picture, not drawn, that the picture poin
   assert.doesNotMatch(picture, /aria-describedby/);
   assert.match(read('src/index.css'), /\.mm-visually-hidden \{/);
 });
+
+// From listening with a screen reader (Orca; the accessibility lane, 30 December).
+test('the status box is one paragraph, its heading ends in a full stop, and the chosen plane comes first where verdicts are withheld', () => {
+  const tool = read('src/tools/planeSpace/PlaneSpace.jsx');
+  assert.match(tool, /<div className="ps-meeting" role="status" aria-live="polite" data-plane-space-description="">\n\s+<p>\n/);
+  assert.match(tool, /<strong>Where you are\. <\/strong>/);
+  assert.match(tool, /<strong>\{tellsHowTheyMeet \? 'How the planes meet\. ' : 'What you have built\. '\}<\/strong>/);
+  assert.match(tool, /<span data-plane-space-sits="">Plane \{PLANE_NAMES\[selected\]\} is chosen\. \{builtWords\[selected\]\} \{sitsWords\[selected\]\} <\/span>\n\s+\{builtWords\.map\(\(words, index\) => \(index === selected \? null : /);
+});
