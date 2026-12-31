@@ -7,7 +7,8 @@ The line with main `666581f98` joined: commit `f3d3a3201`, tree `0c52cf6225a2`. 
 1. **Two smaller releases go first, each by itself** (the integrator's word, 30 December): A, the small set (`2e15628c9`), then B, the second settings release (`9c9f13f81`).
    B makes everybody read the district's own copy of seven settings; it has its own page, its compare steps and its own yes. Main is joined into the line after each, so the
    commit, the tree, the bytes and the new functions below are counted again before this question goes out.
-2. **My Math Path's course-level rule starts with the week of Sunday 10 January 2027**, and must be live before that day. If the release is later, that date in the code moves first.
+2. **My Math Path's course-level rule starts with the week of Sunday 10 January 2027.** Step 1 cannot be put up on that day or later with this date: the release tool refuses.
+   Late, it harms nobody: the rule is not live yet, and the date in the code moves to the next Sunday (cut and held, `step-1-held/`).
 3. **Website and functions both change.** Five functions are new: `getGoalEvidenceReport`, `maintenanceStatus`, `makeStudentSetupCodes`,
    `returnLatePointsForPlan`, `setStudentSetupCodesSwitch`. `firestore.rules`, `storage.rules` and the indexes do not change.
 
