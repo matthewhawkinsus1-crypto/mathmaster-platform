@@ -34,13 +34,13 @@ index 9a5375a631..714753de00 100644
  ## Outside functions/ and src/
  
 diff --git a/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json b/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json
-index c4c55445df..2b3138ec39 100644
+index c4c55445df..023f65f170 100644
 --- a/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"a9696d42a098f7e3","at":"+1,150 (added)","box":"b","what":"Behind COORDINATOR_SWITCHES.giveRole, off: refused before a record is read; no page calls it."}
-+{"key":"b6d2abeae50c7a8e","at":"+1,172 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
++{"key":"6775f296329dfb09","at":"+1,189 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
 index 64c8583b98..f45a7d45b5 100644
@@ -61,7 +61,7 @@ index 64c8583b98..f45a7d45b5 100644
  {"key":"e726f59ae010e7f2","at":"+69,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/notes/coordinator-box.md b/docs/plans/switch-ledger/notes/coordinator-box.md
 new file mode 100644
-index 0000000000..309ce2a3f1
+index 0000000000..bed06904ba
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/coordinator-box.md
 @@ -0,0 +1,9 @@
@@ -70,7 +70,7 @@ index 0000000000..309ce2a3f1
 +**Box b.** In Administration's Sign-in Access, for today's administrator only: who is a coordinator, giving the role and taking it away. Behind `COORDINATOR_SCREENS` (off; `src/platform/admin/coordinatorSwitch.js`).
 +
 +- As shipped: `vite.config.js` makes the switch a constant, so there is no box, nothing more is asked of the server, and no built file holds code for it. The built site is the base's byte for byte.
-+- `listCoordinators`, new, in `functions/coordinatorFunctions.js`: today's administrator only, their own district only; it writes nothing. Refused while `COORDINATOR_SWITCHES.giveRole` is off, before a record is read. It exists so that the page's own list (`listSignInAccess`) is not changed.
++- `listCoordinators`, new, in `functions/coordinatorFunctions.js`: today's administrator only, their own district only; one record of no open district is left out and never fails the list; it writes nothing. Refused while `COORDINATOR_SWITCHES.giveRole` is off, before a record is read. It exists so that the page's own list (`listSignInAccess`) is not changed.
 +- The box is the last row of the staff list, under the teachers. On: a coordinator who does not teach is shown in the box, and not among the teachers as "Revoked" with a "Restore" button. If the server cannot say who holds the role, the rest of the page works and the box says so.
 +- Order: the server's switch first, and this one only once a coordinator has a page to see. The box's words say what a coordinator sees, which is not true before that.
 +- Held by `tests/platform/coordinatorsBox.test.mjs` and `tests/integration/callableBoundaries/setCoordinator.test.mjs`.
@@ -100,12 +100,12 @@ index e2ebd13f5d..01116c944e 100644
  {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/admin/Coordinators.jsx.json b/docs/plans/switch-ledger/src/components/admin/Coordinators.jsx.json
 new file mode 100644
-index 0000000000..166bcb2495
+index 0000000000..fa6989fb0e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/admin/Coordinators.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d26c937c2eb8dd88","at":"+1,89 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
++{"key":"d3f87fd9ea156d9a","at":"+1,89 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/coordinatorStore.js.json b/docs/plans/switch-ledger/src/platform/admin/coordinatorStore.js.json
 new file mode 100644
@@ -126,7 +126,7 @@ index 0000000000..a342b63fc9
 +{"key":"62125eea84ecd9c4","at":"+1,11 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
 +]
 diff --git a/functions/coordinatorFunctions.js b/functions/coordinatorFunctions.js
-index 6c3f9385f8..f04249c153 100644
+index 6c3f9385f8..5ae6a9de5a 100644
 --- a/functions/coordinatorFunctions.js
 +++ b/functions/coordinatorFunctions.js
 @@ -1,11 +1,12 @@
@@ -144,7 +144,7 @@ index 6c3f9385f8..f04249c153 100644
   *
   * `teaches` is said each time a role is given: true for a teacher who stays one (their sign-in is not touched), false
   * for a person who does not teach, whose staff record is then not a teacher's. Some schools only is not offered yet.
-@@ -72,10 +73,31 @@ async function endSignIn({ uid }) {
+@@ -72,10 +73,48 @@ async function endSignIn({ uid }) {
    await getAuth().revokeRefreshTokens(uid);
  }
  
@@ -157,15 +157,32 @@ index 6c3f9385f8..f04249c153 100644
 +  return role;
 +}
 +
++/**
++ * Whether a staff record is of this district, for a list: one that is another's, or nobody's, is left out and never
++ * fails the list. A record that names no district is the current district's while one is known; after that it is
++ * nobody's, as setCoordinator has it, and its role gives nothing (coordinatorOf).
++ */
++async function isOfDistrict(district) {
++  const { accountDistrictId, DistrictTenancyError } = await import("./shared/districtTenancy.mjs");
++  return (record) => {
++    try {
++      return accountDistrictId(record) === district;
++    } catch (error) {
++      if (error instanceof DistrictTenancyError && error.code === "permission-denied") return false;
++      throw error;
++    }
++  };
++}
++
 +/** Each holds the role in the administrator's own district; startsAtMs is null for a record half written. */
 +exports.listCoordinators = onCall(withCallerDistrict("listCoordinators", async (request) => {
 +  await requireRootAdmin(request);
 +  const role = await roleOnceOn();
-+  const { accountDistrictId, requestDistrict } = await import("./shared/districtTenancy.mjs");
-+  const district = requestDistrict(request.auth);
++  const { requestDistrict } = await import("./shared/districtTenancy.mjs");
++  const isOurs = await isOfDistrict(requestDistrict(request.auth));
 +  const held = await getFirestore().collection(authLib.TEACHER_COLLECTION).where(`${role.COORDINATOR_FIELD}.on`, "==", true).get();
 +  return {
-+    coordinators: held.docs.filter((entry) => accountDistrictId(entry.data()) === district).map((entry) => {
++    coordinators: held.docs.filter((entry) => isOurs(entry.data())).map((entry) => {
 +      const record = entry.data();
 +      return { email: entry.id, teaches: record.active !== false, startsAtMs: role.coordinatorOf(record)?.startsAtMs };
 +    }).sort((a, b) => a.email.localeCompare(b.email)),
@@ -228,7 +245,7 @@ index 49f4b6bf1c..f9f7406646 100644
              return (
 diff --git a/src/components/admin/Coordinators.jsx b/src/components/admin/Coordinators.jsx
 new file mode 100644
-index 0000000000..993a28b807
+index 0000000000..1d45c40faa
 --- /dev/null
 +++ b/src/components/admin/Coordinators.jsx
 @@ -0,0 +1,89 @@
@@ -281,8 +298,8 @@ index 0000000000..993a28b807
 +    <section style={{ marginTop: 14, paddingTop: 18, borderTop: '1px solid var(--mm-border)' }} aria-labelledby="coordinators-heading">
 +      <h4 id="coordinators-heading" style={{ margin: '0 0 6px', fontSize: 'calc(16 * var(--mm-px))' }}>Coordinators</h4>
 +      <p style={{ ...muted, margin: '0 0 14px' }}>
-+        A coordinator sees how each class in the district is doing, without any student’s name. They cannot change
-+        classes, grades or accounts.
++        A coordinator sees how each class in the district is doing, without any student’s name. The role
++        does not let them change classes, grades or accounts.
 +      </p>
 +      {!known ? (
 +        <p role="alert" style={{ ...muted, margin: 0 }}>The list of coordinators could not be loaded. Refresh the page to try again.</p>
@@ -372,7 +389,7 @@ index 0000000000..7138fea000
 + */
 +export const COORDINATOR_SCREENS = false;
 diff --git a/tests/integration/callableBoundaries/setCoordinator.test.mjs b/tests/integration/callableBoundaries/setCoordinator.test.mjs
-index 42987d9c80..c3025468ce 100644
+index 42987d9c80..c1bae69601 100644
 --- a/tests/integration/callableBoundaries/setCoordinator.test.mjs
 +++ b/tests/integration/callableBoundaries/setCoordinator.test.mjs
 @@ -11,7 +11,8 @@
@@ -385,7 +402,7 @@ index 42987d9c80..c3025468ce 100644
   * Made-up people only.
   */
  import test, { after, before, beforeEach } from 'node:test';
-@@ -265,3 +266,25 @@ test('refused, and nothing is written', async () => {
+@@ -265,3 +266,41 @@ test('refused, and nothing is written', async () => {
    const student = await signedIn({ label: 'student', email: NEW, claims: { role: 'student', studentId: 's-2', district: HERE } });
    try { await refused({ email: NEW, ...not }, { code: 'failed-precondition', says: /is a student's/ }); } finally { await adminAuth.deleteUser(student.uid); }
  });
@@ -410,6 +427,22 @@ index 42987d9c80..c3025468ce 100644
 +  assert.deepEqual(changesBetween(before_, await projectSnapshot()), NOTHING_CHANGED);
 +  await ask({ email: TEACHER, on: false });
 +  assert.deepEqual((await list()).coordinators.map(({ email }) => email), [BUSY, NEW]);
++});
++
++test('one record that is of no open district does not fail the list: it is left out', async () => {
++  const list = async () => {
++    const undo = standInCoordinatorSwitchesForTest({ giveRole: true });
++    try { return (await administrator.call('listCoordinators', {})).coordinators.map(({ email }) => email); } finally { undo(); }
++  };
++  await ask({ email: TEACHER, on: true, teaches: true });
++  const role = { on: true, sees: 'district', schools: [], startsAtMs: 1 };
++  // A district that has ended: its people's records stay, and no open district has its name.
++  await staff.doc(ELSEWHERE).set({ email: ELSEWHERE, active: true, district: 'a-district-that-ended', [COORDINATOR_FIELD]: role });
++  assert.deepEqual(await list(), [TEACHER]);
++  // A record that names no district: this one's while it is the only one known, and nobody's once a second is.
++  await staff.doc(BUSY).set({ email: BUSY, active: true, [COORDINATOR_FIELD]: role });
++  assert.deepEqual(await list(), [BUSY, TEACHER]);
++  assert.deepEqual(await withSecondDistrict(list), [TEACHER]);
 +});
 diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
 index 2b99faf262..6ecde68d12 100644

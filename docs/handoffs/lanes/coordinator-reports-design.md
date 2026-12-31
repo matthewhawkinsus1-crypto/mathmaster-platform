@@ -2,6 +2,22 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026, 02:20 UTC: 06, the administrator's box "Coordinators", off, is with the auditor again; 03 has its TAKE and is held
+
+06, sha256 `69cbb606e8b1`, tree `1166082309ce` to `b0313bd8b32b`, on 01, 02 and 05. What it is, its switch, its new server function (`listCoordinators`, reads only) and the counts it moves: `slice-patches/coordinator-role/README.md`. The first cut, `c6109b2e2740`, is withdrawn: the auditor wanted a single record not to fail the coordinators' list, and other words in the box. Both are done.
+
+**Ran on 01 + 02 + 05 + 06:** `tests/platform` 26,208 of 26,210 (2 skipped, 0 failed), with this piece's 9; `tests/tools` 2,175 of 2,175; the callable emulator suite 220 of 220; the callable isolation suite 5 of 5; the list function's 9 of 9 breaks red; lint 0; ledger 0 in one step from `23f5bdcca`; the built site, switches off, is the base's byte for byte (746 files), so the first load is the base's. The screen's 26 breaks were red on the first cut and not repeated: only its words have changed.
+
+**Seen again** on the sealed rig (`8590bdb9345e`, "proved"), the built app with both switches turned on in a scratch copy, signed in as the made-up administrator, Administration then Accounts & sign-in, at 1366 by 768 and 390 by 844: the role given to someone new; refused for a teacher with a class, what was typed kept; given to that teacher as one who also teaches; both taken away. Nothing runs off the side.
+
+**Not run:** the repository's browser jobs; the other emulator suites; the whole unit suite with 03.
+
+**The auditor on 03, 01:06 UTC:**
+
+> TAKE on 03 (d51ac31927b0, tree 46323561170a; 05 on it 9113d4a022cd), nothing owed; it waits for the integrator's word. My whole suite with it: platform 26,203 of 26,205, 2 skipped, 0 failed; tools 2,175 of 2,175; isolation 5 of 5; callable emulator suite 231 of 231. For 06: both your answers are right by me, leaving out a record with no label once two are known included. On c6109b2e2740 my 20 breaks of the screen were all red and the switched-off site was the base's byte for byte; I run it all again on the next cut. Send its sum and trees.
+
+**What the rest of this track waits for:** 03 and 04, the integrator's two releases (below); a database-rules test, track 3's `rulesUntil`; a coordinator's own page and its counts, the owner's CO1 to CO3 and CO6.
+
 ## 31 December 2026, 00:52 UTC: 03 and 04 are held; 05 is listed READY (row 106)
 
 **The lanes lead, 00:52 UTC, with the integrator's ruling of 00:40:**
@@ -9,20 +25,6 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 > functions/lib/districtRequest.js and functions/accountsFunctions.js (your 03 and 04) are HELD until two releases of the integrator's (the small set for a second district, and the second settings release) are on main; both change those files' neighbourhood. Cut 03 and 04 against that main then; I tell you when. 05 is listed READY on row 106. Go on with 06 and your auditor's one change.
 
 03 (`d51ac31927b0`) stays in the folder for reading only. 04 is in scratch.
-
-## 31 December 2026: piece 6, the administrator's box "Coordinators", off, is with the auditor
-
-**Withdrawn at 00:45 UTC: the auditor wants one change (a single record must not fail the coordinators' list) and other words in the box. A new cut follows.**
-
-06, sha256 `c6109b2e2740`, tree `1166082309ce` to `c9f30b0bf6ef`, on 01, 02 and 05. What it is, its switch, its new server function (`listCoordinators`, reads only) and the counts it moves: `slice-patches/coordinator-role/README.md`.
-
-**Ran on 01 + 02 + 05 + 06:** `tests/platform` 26,208 of 26,210 (2 skipped, 0 failed), with this piece's 9; `tests/tools` 2,175 of 2,175; the callable emulator suite 219 of 219; the callable isolation suite 5 of 5; 32 of 32 breaks red (26 of the screen, 6 of the function); lint 0; ledger 0 in one step from `23f5bdcca`; the built site, switches off, is the base's byte for byte (746 files); first load 133,820 / 629,041 / 758,593, change 0 / 0 / 0.
-
-**Seen** on the sealed rig (`8590bdb9345e`, "proved"), the built app with both switches turned on in a scratch copy, signed in as the made-up administrator, Administration then Accounts & sign-in, at 1366 by 768 and 390 by 844: the role given to someone new; refused for a teacher with a class, what was typed kept; given to that teacher as one who also teaches; both taken away. Nothing runs off the side. The later start ("can sign in from") was seen in tests only.
-
-**Not run:** the repository's browser jobs; the other emulator suites; the whole unit suite with 03.
-
-**Nothing more of this track can be built before an answer,** but for 04 on this base and a database-rules test once track 3's `rulesUntil` is there: a coordinator's own page and its counts rest on CO1 to CO3 and CO6.
 
 ## 31 December 2026, 00:16 UTC: 05 is READY
 
