@@ -350,7 +350,20 @@ test('where a plane sits: the axes it crosses and where, and the axes it does no
   assert.equal(planeSitsWords([0, 0, 1, 3]), 'It crosses the z-axis at 3. It does not cross the x-axis or the y-axis.');
   assert.equal(planeSitsWords([2, -1, 1, 3]), 'It crosses the x-axis at 1.5, the y-axis at \u22123 and the z-axis at 3.');
   assert.equal(planeSitsWords([3, 3, 3, 1]), 'It crosses the x-axis at about 0.33, the y-axis at about 0.33 and the z-axis at about 0.33.');
-  assert.equal(planeSitsWords([1, 0, 0, 15]), 'It crosses the x-axis at 15, outside the box. It does not cross the y-axis or the z-axis.');
+});
+
+test('where a plane sits: crossings past the edge of the box are named in a sentence of their own, one, two or three (the owner, Q767)', () => {
+  assert.equal(planeSitsWords([1, 0, 0, 15]), 'It crosses the x-axis at 15. The x-axis crossing is outside the box. It does not cross the y-axis or the z-axis.');
+  assert.equal(planeSitsWords([1, -1, 2, 7]), 'It crosses the x-axis at 7, the y-axis at \u22127 and the z-axis at 3.5. The x-axis and y-axis crossings are outside the box.');
+  assert.equal(planeSitsWords([1, 1, 1, 40]), 'It crosses the x-axis at 40, the y-axis at 40 and the z-axis at 40. The x-axis, y-axis and z-axis crossings are outside the box.');
+  assert.equal(planeSitsWords([0, 3, 1, -9]), 'It crosses the y-axis at \u22123 and the z-axis at \u22129. The z-axis crossing is outside the box. It does not cross the x-axis.');
+  // At the edge is inside; and no sentence carries the words in its middle any more.
+  assert.equal(planeSitsWords([1, 1, 1, 6]), 'It crosses the x-axis at 6, the y-axis at 6 and the z-axis at 6.');
+  for (const plane of [[1, 0, 0, 15], [1, -1, 2, 7], [1, 1, 1, 40], [2, 5, -3, 31], [1, 2, 0, 12]]) {
+    const words = planeSitsWords(plane);
+    assert.doesNotMatch(words, /, outside the box/, words);
+    assert.equal((words.match(/outside the box/g) || []).length, 1, words);
+  }
 });
 
 test('where a plane sits: a plane through the centre names the axes it holds and a point or two more', () => {

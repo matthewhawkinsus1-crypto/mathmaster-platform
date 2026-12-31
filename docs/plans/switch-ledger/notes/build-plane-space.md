@@ -83,3 +83,7 @@ The records are keyed to the set measured from the base (patches 9 to 13 in one 
 ## PLANE-SPACE-14-HEADING-SPACE (from the second listening)
 
 Two lines of `src/tools/planeSpace/PlaneSpace.jsx`, box b: the space after the status box's heading moves outside the `<strong>`. The tool's own chunk only; the off build is again the base's, byte for byte.
+
+## PLANE-SPACE-15-OUTSIDE-THE-BOX (the owner, Q767)
+
+One hunk of `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs`, box b: in `planeSitsWords`, "outside the box" leaves the middle of the crossings sentence and becomes a sentence of its own that names the axes. The words are said only by the tool, which is behind `PLANE_SPACE`; the off build is again the base's, byte for byte.

@@ -285,10 +285,11 @@ export const planeSitsWords = (plane) => {
   const absent = [0, 1, 2].filter((index) => normal[index] === 0);
   if (!present.length) return '';
   if (constant !== 0) {
-    const crossings = present.map((index) => (
-      `the ${PLANE_VARIABLES[index]}-axis at ${placeText(constant, normal[index])}${Math.abs(constant / normal[index]) > PLANE_SPACE_BOX ? ', outside the box' : ''}`
-    ));
-    return `It crosses ${listed(crossings)}.${absent.length ? ` It does not cross ${axesText(absent).replace(' and ', ' or the ')}.` : ''}`;
+    const crossings = present.map((index) => `the ${PLANE_VARIABLES[index]}-axis at ${placeText(constant, normal[index])}`);
+    // Which crossings lie past the edge of the box is a sentence of its own, so it is heard as one (the owner, Q767).
+    const outside = present.filter((index) => Math.abs(constant / normal[index]) > PLANE_SPACE_BOX);
+    const outsideWords = outside.length ? ` The ${listed(outside.map((index) => `${PLANE_VARIABLES[index]}-axis`))} ${outside.length === 1 ? 'crossing is' : 'crossings are'} outside the box.` : '';
+    return `It crosses ${listed(crossings)}.${outsideWords}${absent.length ? ` It does not cross ${axesText(absent).replace(' and ', ' or the ')}.` : ''}`;
   }
   const [a, b, c] = normal;
   if (absent.length === 2) return `It passes through the centre of the box and holds the whole of ${axesText(absent)}.`;

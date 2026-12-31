@@ -117,7 +117,7 @@ const keyPress = async (page, selector, times = 1, key = 'Enter') => {
 
   await addMove('B', 'A', -2);
   assert.equal(await equation(page, 'B'), '\u22123y \u2212 z = \u22129');
-  assert.match(await said(page), /Move 1: B \u2192 B \u2212 2\u00b7A\. Plane B is now \u22123y \u2212 z = \u22129\. It crosses the y-axis at 3 and the z-axis at 9, outside the box\. It does not cross the x-axis\. 0 of 3 equations name one letter alone\./);
+  assert.match(await said(page), /Move 1: B \u2192 B \u2212 2\u00b7A\. Plane B is now \u22123y \u2212 z = \u22129\. It crosses the y-axis at 3 and the z-axis at 9\. The z-axis crossing is outside the box\. It does not cross the x-axis\. 0 of 3 equations name one letter alone\./);
   await addMove('C', 'A', -1);
   assert.equal(await equation(page, 'C'), 'y \u2212 2z = \u22124');
   await addMove('B', 'C', 3);
