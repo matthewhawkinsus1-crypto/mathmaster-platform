@@ -295,6 +295,40 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Reading an arcsine or arccosine graph (new courses lane, 44 to 46, at `36ba58b487`): TAKE
+
+Patches 1 to 43 are the files I took before. Every tree matches: `69c2eb380d33`, `a24540cf74bb` and `c5cf6a9ea9e4` for 44 to 46, and `34acfb33b46e` at the end of the join.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**The new screen.** An arcsine or arccosine graph is drawn, and the student types its domain, range, zeros and the rest. The marking holds up: a zero is asked for only where it can be read off the grid, a decimal such as 1.57 is not taken for π/2, and square or round brackets are both right for increasing and decreasing. The function never goes to the student's browser.
+
+**What the lane asked me to look hardest at:**
+- **The piecewise screen, now sharing its panel:** exactly as before. I compared the whole page before and after, for five graphs at 1366 and 390, in six states each (opened, buttons pressed, unreadable answers, wrong answers, after the hint button, and its text). All 60 are the same, character for character. The words of its hints I checked by reading.
+- **The rule above the boxes:** read out with the box at 1366, 390 and 320.
+- **The π button:** writes at the cursor in range, maximum and minimum, and its name says which. Pressed from another box, it goes to the last of those three used, or else the first empty one.
+- **The printed rows:** 57 questions on 55, 54 and 54 pages, nothing cut off. The new pages and their key are right.
+
+**My two screen-reader points on 41 are mended (46).** I took each link away again, and both checks now go red.
+
+**To add later, small:** nothing tests the hints of the piecewise screen. I took "An open dot is not on the graph" out of them, and every check I ran still passed.
+
+| Check | Result |
+|---|---|
+| Switch ledger: 44 on 43, the set to 45 and to 46, the join's first patch, the whole join | 0, all five |
+| Lint, on 46 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 46 | 493 files, 5,636 tests: 5,634 pass, 2 fail |
+| The same on the join | 497 files, 5,681 tests: 5,679 pass, the same 2 fail |
+| `inverseReading.mjs`, 1366, 390 and 320 wide, and as the server sends it | pass, on the browser here and on Chrome 140 |
+| `pieceReading`, `waveReading`, `inverseGraph` | pass |
+| `unfinishedAnswer.mjs --new-courses` on the join | 344 of 344 |
+| Faults I planted in 44 | 12 of 13 red: 9 in the tests, 3 more in the browser check; the 1 missed is the hint above |
+| The workflow | the same two jobs, one more step |
+
+The two red tests are red on the base too.
+
+**Not run:** the whole suite, the tool tests and `polish-screens`; the lane ran them on the join before 46, which changes tests only. The new words wait for the owner.
+
 ### Relative maximums, zeros of a wave, the second cut (new courses lane, 41 to 43, at `31e5b65b07`): TAKE, with one small thing to add later
 
 Trees match: `dfa9130ec12f`, `3f22b3b4144e` and `6b707a0f4dd9` for 41 to 43, and the join's `5b123e3b7bcd`. Outside the ledger, the new cut changes two lines of the marking and adds their tests; nothing else.
