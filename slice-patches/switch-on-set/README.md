@@ -20,21 +20,23 @@ The owner's yes: Q912 to Q915 and Q917 to Q921, each only if its run with the sw
 | 0010 | none: a mend of 0004 | A teacher who answers a web link by keyboard stays in the list, and a line says when all are answered. | website |
 | 0011 | none: a mend of 0007 | The Test item analysis writes "A.2A", not "texas:A.2A". | website |
 
+The bytes are the owner's Q932.
+
 To turn any of them back: the one word to `false`, and the same release again.
 
 ## The order of the release
 
-1. **Indexes**, for 0003 (below). It needs the owner's own yes.
+1. **Indexes**, for 0003 (below). The owner's yes: Q933, as a named step of Monday's release, with his typed yes there.
 2. **Functions.** Before the website, for 0006: until they are out, "How new lessons start" says the choices could not load, and new lessons start as usual.
 3. **Website.**
 
-`node scripts/release-firebase.mjs --execute` keeps this order.
+The release tool keeps this order. **Name the indexes yourself:** `node scripts/release-firebase.mjs --only indexes,functions,path-admin,hosting` shows the plan, and the same with `--execute` does it. By itself, the tool adds the indexes only if `firestore.indexes.json` changed since the live commit. It last changed on 26 December, so a later release can hide it.
 
 ## 0003: how its records are deleted after 14 days
 
 - **The rule** is already in `firestore.indexes.json` on main (since 26 December), not in this patch. Whether a release has already put it out, this lane cannot see.
 - **To see whether it is on:** `gcloud firestore fields ttls list --project mathmaster-aleks`. It is on when `scheduledJobRuns` / `expireAt` reads `ACTIVE`.
-- **To put it out:** `firebase deploy --only firestore:indexes --project mathmaster-aleks`, run by whoever runs the release in Cloud Shell. It puts out everything in that file, so also the rule for `studentGoalWords`, which has nothing to delete while student goals are off, and any index not yet out.
+- **To put it out:** the release tool with `indexes` named, as above. The step it runs is `firebase deploy --only firestore:indexes --project mathmaster-aleks --non-interactive`. Whoever runs the release runs it, in the owner's terminal. Without `--force` it deletes no index. It puts out everything in that file, so also the rule for `studentGoalWords`, which has nothing to delete while student goals are off, and any index not yet out.
 - **How long until it acts:** ten minutes or more to turn on. After that a record goes within about a day of its 14 days (Google's words: "typically deleted within 24 hours").
 - **Records written before it** are covered: each carries its own date, and the rule reads the date.
 - **A week with the switch on and no rule:** nothing breaks and nobody sees anything. About 6,250 records a day for one district, so 43,750 in the week, each about a third of a kilobyte by estimate: some 15 MB, and more with its index entries. They stay until the rule is on, and then go in their turn.
