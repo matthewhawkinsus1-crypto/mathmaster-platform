@@ -32,19 +32,6 @@ index 0000000000000000000000000000000000000000..b5278123df4e6084e46066c8ac63c6a9
 +Tests that hold the old default, and now the new one: `newStudentViewOptIn`, `newStudentViewGrades`, `studentFrameSlot`, `studentHomeOnDemand`, `studentNextScreens`, `studentNextTimeToHome`.
 +
 +Two browser checks opened today's view with a plain address, which is the new view now: `newStudentViewPlaces` and `newStudentViewScreens` ask for it with `?classic=1`.
-diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
-index aeca6ca8be1d3336b64df70dc1c0a34be2f72456..209bfe5717bc47eeba2fea1677b819baecb0c6b1 100644
---- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
-+++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
-@@ -3,6 +3,8 @@
- {"key":"4bbc2458da577de8","at":"+103,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
- {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
- {"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-+{"key":"b5092ec4de051b52","at":"+55,5","box":"a","what":"A browser that cannot draw the new view's laptop layout keeps today's view (audit six). The owner's yes: Q926, if no blocker is found."},
-+{"key":"c013a06036045d0e","at":"+68","box":"a","what":"A browser that cannot draw the new view's laptop layout keeps today's view (audit six). The owner's yes: Q926, if no blocker is found."},
- {"key":"dacf8be8f21c8b90","at":"+42","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
- {"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"}
- ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
 index 23daaa44e60ab7583e7b0795fa36649ec2908af6..80e6e5901b40c4c680c1422c40b9327e3ebaf58e 100644
 --- a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
@@ -75,31 +62,6 @@ index 06471ca6c165e06d4fce39395b85b31ff456c446..8c5e901a2b0f217ec5b576d5bc62154c
 +{"key":"83b9e1767bb11c0b","at":"+13,2","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
 +{"key":"f5b87342b1c7bf7e","at":"+42","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."}
  ]
-diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
-index b1e239df712b0159749146f2df811faf5061d813..ba7bc8914fd5a178872547b8e2a8a22c9fc03d77 100644
---- a/src/app/student/next/studentFrameSlot.js
-+++ b/src/app/student/next/studentFrameSlot.js
-@@ -52,6 +52,11 @@ const StudentFrameChrome = globalThis.__NEW_STUDENT_VIEW__ ? lazy(loadStudentFra
- 
- let decided = null;
- 
-+/** The frame's laptop layout needs CSS :has(): without it (Chrome before 105) the places cover the answer box. Such a browser keeps today's view. */
-+function canDrawFrame() {
-+  return !globalThis.CSS?.supports || globalThis.CSS.supports('selector(:has(a))');
-+}
-+
- /**
-  * Whether this page load draws the new view for this student: the link
-  * (?studentView=new, ?classic=1) or the saved opt-in, decided on the first
-@@ -60,7 +65,7 @@ let decided = null;
- export function studentViewOptedIn(studentId, options) {
-   const id = String(studentId ?? '').trim();
-   if (!id) return false;
--  if (decided?.studentId !== id) decided = { studentId: id, on: startingNewStudentView(id, options) };
-+  if (decided?.studentId !== id) decided = { studentId: id, on: canDrawFrame() && startingNewStudentView(id, options) };
-   return decided.on;
- }
- 
 diff --git a/src/platform/student/newStudentViewSwitch.js b/src/platform/student/newStudentViewSwitch.js
 index d07c3b8982371fceaa11b2c13874f0a20e0463a6..91fe8aebdaa754967040294a20802d078c99d862 100644
 --- a/src/platform/student/newStudentViewSwitch.js
@@ -254,19 +216,6 @@ index cf5b2e4eb78998af0936075169ef513b104159c4..34f8bccc3be7ed11c7e5d2ecaf13ae20
   *
   *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort
   */
-diff --git a/tests/platform/helpers/minimalDom.mjs b/tests/platform/helpers/minimalDom.mjs
-index 93c82f59c925acfde0792112df77aa2afaf5eb05..54ecd3b61f766b9bd22ba8401acb2d0720d6b536 100644
---- a/tests/platform/helpers/minimalDom.mjs
-+++ b/tests/platform/helpers/minimalDom.mjs
-@@ -256,7 +256,7 @@ export function installMinimalDom({ localStorage, sessionStorage }) {
-     SVGElement: class SVGElement {},
-     Event,
-     CustomEvent: Event,
--    CSS: { escape: (value) => String(value).replace(/["\\]/g, '\\$&'), supports: () => false },
-+    CSS: { escape: (value) => String(value).replace(/["\\]/g, '\\$&'), supports: (query) => query === 'selector(:has(a))' },
-     customElements: { get: () => undefined, define() {}, whenDefined: () => new Promise(() => {}) },
-     performance: globalThis.performance,
-   };
 diff --git a/tests/platform/newStudentViewGrades.test.mjs b/tests/platform/newStudentViewGrades.test.mjs
 index 1d401de299c633cf01a85e5954e565af46396997..efb301ed79310c80b921e3c1610a94a3ad0ce3c4 100644
 --- a/tests/platform/newStudentViewGrades.test.mjs
@@ -281,7 +230,7 @@ index 1d401de299c633cf01a85e5954e565af46396997..efb301ed79310c80b921e3c1610a94a3
      await settle();
      assert.equal(words(container), 'today');
 diff --git a/tests/platform/newStudentViewOptIn.test.mjs b/tests/platform/newStudentViewOptIn.test.mjs
-index 26b0f4e1b05715e53a5ca81833ee67ee136aaacf..df7e3845045e4e3ff04d453ca6b01283259bda02 100644
+index 0ae4159f29d25cc46398873617a1cd8399ec45d1..df7e3845045e4e3ff04d453ca6b01283259bda02 100644
 --- a/tests/platform/newStudentViewOptIn.test.mjs
 +++ b/tests/platform/newStudentViewOptIn.test.mjs
 @@ -37,30 +37,30 @@ let loads = 0;
@@ -376,32 +325,17 @@ index 26b0f4e1b05715e53a5ca81833ee67ee136aaacf..df7e3845045e4e3ff04d453ca6b01283
  
    const classic = await freshPage();
    assert.equal(classic.studentViewOptedIn('910004', { search: '?classic=1', storage, replace: keep }), false);
-@@ -132,3 +143,25 @@ test('a page decides once per student: the tree never changes mid-screen', async
-   assert.equal(page.studentViewOptedIn('', { search: '', storage }), false, 'no student: never');
-   assert.equal(page.studentViewOptedIn(undefined, { search: '', storage }), false);
- });
-+
-+test('a browser without CSS :has() keeps today\'s view, even when the link asks, and nothing is saved for it', async () => {
-+  const had = Object.getOwnPropertyDescriptor(globalThis, 'CSS');
-+  const decide = async (CSS, search) => {
-+    Object.defineProperty(globalThis, 'CSS', { value: CSS, configurable: true, writable: true });
-+    const { studentViewOptedIn } = await import(`../../src/app/student/next/studentFrameSlot.js?has=${Math.random()}`);
-+    const saved = new Map();
-+    const storage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => { saved.set(key, value); } };
-+    return [studentViewOptedIn('910004', { search, storage, replace: () => {} }), saved.size];
-+  };
-+  try {
-+    const asked = [];
-+    const without = { supports: (query) => { asked.push(query); return false; } };
-+    assert.deepEqual(await decide(without, ''), [false, 0]);
-+    assert.deepEqual(await decide(without, '?studentView=new'), [false, 0]);
-+    assert.deepEqual([...new Set(asked)], ['selector(:has(a))']);
+@@ -148,8 +159,8 @@ test('a browser without CSS :has() keeps today\'s view, even when the link asks,
+     assert.deepEqual(await decide(without, ''), [false, 0]);
+     assert.deepEqual(await decide(without, '?studentView=new'), [false, 0]);
+     assert.deepEqual([...new Set(asked)], ['selector(:has(a))']);
+-    assert.deepEqual(await decide({ supports: () => true }, '?studentView=new'), [true, 1]);
+-    assert.deepEqual(await decide(undefined, '?studentView=new'), [true, 1], 'no way to ask: as before');
 +    assert.deepEqual(await decide({ supports: () => true }, ''), [true, 1]);
 +    assert.deepEqual(await decide(undefined, ''), [true, 1], 'no way to ask: as before');
-+  } finally {
-+    if (had) Object.defineProperty(globalThis, 'CSS', had); else delete globalThis.CSS;
-+  }
-+});
+   } finally {
+     if (had) Object.defineProperty(globalThis, 'CSS', had); else delete globalThis.CSS;
+   }
 diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs
 index 30c61291f9de8c82c14847e17b188b4427424528..a868052d8e3e298ceaa84577243a56134ec65421 100644
 --- a/tests/platform/studentFrameSlot.test.mjs

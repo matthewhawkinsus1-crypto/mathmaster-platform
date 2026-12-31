@@ -13,10 +13,10 @@ index 80fdf5257e747bca6cadeea0a7d512e60afec933..0c823c3711550f5aecc3383aa769969f
  | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
 diff --git a/docs/plans/switch-ledger/notes/new-student-view-on.md b/docs/plans/switch-ledger/notes/new-student-view-on.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..ff513700db79d5f4953bdef41b91b18c7e16c743
+index 0000000000000000000000000000000000000000..d1d19440d27300753d5f442119cb686286a0dbb9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/new-student-view-on.md
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,9 @@
 +# The new student view, switched on
 +
 +Box **a**: the owner's yes is Q925 (31 December 2026), for the release of Monday 4 January 2027, once the whole suite, the audit and GitHub's checks are green.
@@ -24,6 +24,21 @@ index 0000000000000000000000000000000000000000..ff513700db79d5f4953bdef41b91b18c
 +`NEW_STUDENT_VIEW` goes from off to on. A student sees the new view only on a device where it was asked for (`?studentView=new`; `?classic=1` goes back). Every other student keeps today's screens. Their Home is then fetched as a file of its own instead of with the first load.
 +
 +Five tests hold the switch off, and this changes each to hold it on: `newStudentViewFold`, `studentHomeOnDemand`, two in `lazyStudentScreens` (they compare today's screens to the letter, so they now ask for today's side by name), and the row in the list of switches that `switchLedger` reads.
++
++A browser without the CSS rule `:has()` (Chrome before 105, Safari before 15.4, Firefox before 121) keeps today's view, even when the link asks for the new one, and is told nothing: on a laptop size the list of places would cover the answer box there. Found by audit six.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index aeca6ca8be1d3336b64df70dc1c0a34be2f72456..736ac6bee58ee2b2eb09be8680415b5c297f8fb2 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -3,6 +3,8 @@
+ {"key":"4bbc2458da577de8","at":"+103,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"b5092ec4de051b52","at":"+55,5","box":"a","what":"A browser that cannot draw the new view's laptop layout keeps today's view (audit six). The owner's yes: Q925 and Q926."},
++{"key":"c013a06036045d0e","at":"+68","box":"a","what":"A browser that cannot draw the new view's laptop layout keeps today's view (audit six). The owner's yes: Q925 and Q926."},
+ {"key":"dacf8be8f21c8b90","at":"+42","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..23daaa44e60ab7583e7b0795fa36649ec2908af6
@@ -35,6 +50,31 @@ index 0000000000000000000000000000000000000000..23daaa44e60ab7583e7b0795fa36649e
 +{"key":"5f228d788c4b79ba","at":"+18","box":"a","what":"The new student view is switched on. The owner's yes: Q925, for the release of Monday 4 January 2027."},
 +{"key":"8670bb0c2ae1b3ab","at":"+4","box":"a","what":"The new student view is switched on. The owner's yes: Q925, for the release of Monday 4 January 2027."}
 +]
+diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
+index b1e239df712b0159749146f2df811faf5061d813..ba7bc8914fd5a178872547b8e2a8a22c9fc03d77 100644
+--- a/src/app/student/next/studentFrameSlot.js
++++ b/src/app/student/next/studentFrameSlot.js
+@@ -52,6 +52,11 @@ const StudentFrameChrome = globalThis.__NEW_STUDENT_VIEW__ ? lazy(loadStudentFra
+ 
+ let decided = null;
+ 
++/** The frame's laptop layout needs CSS :has(): without it (Chrome before 105) the places cover the answer box. Such a browser keeps today's view. */
++function canDrawFrame() {
++  return !globalThis.CSS?.supports || globalThis.CSS.supports('selector(:has(a))');
++}
++
+ /**
+  * Whether this page load draws the new view for this student: the link
+  * (?studentView=new, ?classic=1) or the saved opt-in, decided on the first
+@@ -60,7 +65,7 @@ let decided = null;
+ export function studentViewOptedIn(studentId, options) {
+   const id = String(studentId ?? '').trim();
+   if (!id) return false;
+-  if (decided?.studentId !== id) decided = { studentId: id, on: startingNewStudentView(id, options) };
++  if (decided?.studentId !== id) decided = { studentId: id, on: canDrawFrame() && startingNewStudentView(id, options) };
+   return decided.on;
+ }
+ 
 diff --git a/src/platform/student/newStudentViewSwitch.js b/src/platform/student/newStudentViewSwitch.js
 index 3415798371e386432b2146e80ba62c341d5196ed..d07c3b8982371fceaa11b2c13874f0a20e0463a6 100644
 --- a/src/platform/student/newStudentViewSwitch.js
@@ -57,6 +97,19 @@ index 3415798371e386432b2146e80ba62c341d5196ed..d07c3b8982371fceaa11b2c13874f0a2
   */
 -export const NEW_STUDENT_VIEW = false;
 +export const NEW_STUDENT_VIEW = true;
+diff --git a/tests/platform/helpers/minimalDom.mjs b/tests/platform/helpers/minimalDom.mjs
+index 93c82f59c925acfde0792112df77aa2afaf5eb05..54ecd3b61f766b9bd22ba8401acb2d0720d6b536 100644
+--- a/tests/platform/helpers/minimalDom.mjs
++++ b/tests/platform/helpers/minimalDom.mjs
+@@ -256,7 +256,7 @@ export function installMinimalDom({ localStorage, sessionStorage }) {
+     SVGElement: class SVGElement {},
+     Event,
+     CustomEvent: Event,
+-    CSS: { escape: (value) => String(value).replace(/["\\]/g, '\\$&'), supports: () => false },
++    CSS: { escape: (value) => String(value).replace(/["\\]/g, '\\$&'), supports: (query) => query === 'selector(:has(a))' },
+     customElements: { get: () => undefined, define() {}, whenDefined: () => new Promise(() => {}) },
+     performance: globalThis.performance,
+   };
 diff --git a/tests/platform/lazyStudentScreens.test.mjs b/tests/platform/lazyStudentScreens.test.mjs
 index facc69e5ffb552b3c8037fe9ac0bd484091d163c..72b79cd5f0477939a7b1a2aa14eb27f1356c1172 100644
 --- a/tests/platform/lazyStudentScreens.test.mjs
@@ -86,6 +139,36 @@ index 0f728a0ac12a243924c48a85abe9109589710c97..0c229343cd6284a1727a6658f3001ffb
    const config = raw('vite.config.js');
    assert.match(config, /^import \{ NEW_STUDENT_VIEW \} from '\.\/src\/platform\/student\/newStudentViewSwitch\.js'$/m);
    assert.match(config, /^\s*'globalThis\.__NEW_STUDENT_VIEW__': JSON\.stringify\(NEW_STUDENT_VIEW\),$/m);
+diff --git a/tests/platform/newStudentViewOptIn.test.mjs b/tests/platform/newStudentViewOptIn.test.mjs
+index 26b0f4e1b05715e53a5ca81833ee67ee136aaacf..0ae4159f29d25cc46398873617a1cd8399ec45d1 100644
+--- a/tests/platform/newStudentViewOptIn.test.mjs
++++ b/tests/platform/newStudentViewOptIn.test.mjs
+@@ -132,3 +132,25 @@ test('a page decides once per student: the tree never changes mid-screen', async
+   assert.equal(page.studentViewOptedIn('', { search: '', storage }), false, 'no student: never');
+   assert.equal(page.studentViewOptedIn(undefined, { search: '', storage }), false);
+ });
++
++test('a browser without CSS :has() keeps today\'s view, even when the link asks, and nothing is saved for it', async () => {
++  const had = Object.getOwnPropertyDescriptor(globalThis, 'CSS');
++  const decide = async (CSS, search) => {
++    Object.defineProperty(globalThis, 'CSS', { value: CSS, configurable: true, writable: true });
++    const { studentViewOptedIn } = await import(`../../src/app/student/next/studentFrameSlot.js?has=${Math.random()}`);
++    const saved = new Map();
++    const storage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => { saved.set(key, value); } };
++    return [studentViewOptedIn('910004', { search, storage, replace: () => {} }), saved.size];
++  };
++  try {
++    const asked = [];
++    const without = { supports: (query) => { asked.push(query); return false; } };
++    assert.deepEqual(await decide(without, ''), [false, 0]);
++    assert.deepEqual(await decide(without, '?studentView=new'), [false, 0]);
++    assert.deepEqual([...new Set(asked)], ['selector(:has(a))']);
++    assert.deepEqual(await decide({ supports: () => true }, '?studentView=new'), [true, 1]);
++    assert.deepEqual(await decide(undefined, '?studentView=new'), [true, 1], 'no way to ask: as before');
++  } finally {
++    if (had) Object.defineProperty(globalThis, 'CSS', had); else delete globalThis.CSS;
++  }
++});
 diff --git a/tests/platform/studentHomeOnDemand.test.mjs b/tests/platform/studentHomeOnDemand.test.mjs
 index 25296e9ce5df77b8bd4449638c59a9e6e633301d..ff300eadbd980ab3c3ce4e262119e519cd95a640 100644
 --- a/tests/platform/studentHomeOnDemand.test.mjs
