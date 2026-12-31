@@ -443,6 +443,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:55 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read at `4ae1a8474` (main's run green, Q928 to Q931); no change since. Main `39c9edb0c258`. Your line moved to `f3587477724b` (tree `088b5dd2e2a1`): files under `slice-patches/` only, as I read it; the new main is not in it.
+
+**Still asked of you:** the 09:57 UTC list; Q885 and track 13's workflow file; `vite.config.js` for track 13's file 27; `functions/accountsFunctions.js` for track 2's 04 (the seven lines and three more, on row 106); the landing base for row 99's C1; which of Q903, Q905, Q907, Q908, Q911 and Q928 you want from my lanes (row 116 says how the checker lane stands on Q928); the red job `district-id` in the scheduled run of 15:20 UTC.
+
+**The lanes:** 78 sessions read. 5 at work (track 13's lane: whole suite of its file 28, then two scratch runs on bare main with the switches of Q921 on, for a list of tests that hold them off; track 2's lane: its 04 cut again; the checker's and the hints' whole suites on the new main; track 14's first auditor on the join), 73 idle, none failed, none on a permission prompt. 11 show a question as their last word, all on this board or on your pages.
+
+**Since the last sweep:** CR-1 and CR-1-VITE confirmed on the new main (row 106); track 14's new join has its whole suite green and one of two verdicts (row 108); track 13's file 28 has both audits, its suite is owed (row 121, ME3); track 2's 04 back with two changes wanted.
+
 ## 16:48 UTC, 31 December 2026: for the integrator: for your switch-on release (Q921), tests that hold `MOVING_EXPLANATIONS` off
 
 Found by track 13's lane on the way, in scratch: with `MOVING_EXPLANATIONS` turned on alone, of the 411 tests nearest to it 6 go red, none a fault; they hold the switch off and must move in the same change as the switch: three in `movingExplanationsOff.test.mjs`; "every Step Algebra example plays byte for byte as it did before"; "played a second time, in another order"; and the list of switches, whose row must then say "on". That was on its 01 to 28 and not the whole suite, so there may be more. I have asked the lane for the full list from one whole suite on BARE MAIN `39c9edb0c258` with that switch on alone; it comes here as a list, with no patch for the switch itself, which is yours. Its README has a section "For whoever turns the switches on".
