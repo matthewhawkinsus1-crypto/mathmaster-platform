@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 15:32 UTC. Track 16: `main` is now `39c9edb0c258`; every file of the lane applies there unchanged.** Light check only: the switch ledger passes for each set as ONE merge; closest tests, 0 fail in each.
+  - `fractions-as-typed`: end `615c71011d1e`, 2,892 tests. With `unworked-answers`: end `883ef6cebbdd`, 3,026. With `answer-forms`: end `170989946170`, 3,109.
+  - Not run there: the whole suites and the browser jobs. They wait for the word that the new `main` is good.
 - **2026-12-31 08:52 UTC. Track 16: the first half of the list is corrected after a check on the real lesson page.** Step-by-step equations, systems and sorts come out; 2 long divisions and 7 questions with no box for the work stay. AC10 is proposed for withdrawal and AC9 for the 2 only; the lead has the words.
   - The switch ledger passes when 01, 02 and 03 land as ONE merge on `06614a7ee2e2`, and so do the two later sets with them.
 - **2026-12-31 08:25 UTC. Track 16: `fractions-as-typed` 02 and 03 have every run asked of them, on `main` `06614a7ee2e2`; each waits for the owner's yes (AC24, AC25).**

@@ -4,6 +4,9 @@ The integrator brought 01 and 02 forward; 03 is what 02 needs to help every stud
 
 **Base:** `main` `666581f983f9`, tree `0d5191cb13bc`. `git apply --index`, in order.
 
+**On `main` `39c9edb0c258`** (tree `64c2a6711931`, 31 December) the same files apply unchanged. Trees after 01, 02 and 03: `a37caccaa745`, `b3b124affdb1`, `615c71011d1e`; the ledger passes for the
+three as ONE merge. Closest tests: 2,892, 0 fail. The whole suite and the browser jobs were not run again there.
+
 **On `main` `06614a7ee2e2`** (tree `20e7f785377b`) the same files apply unchanged. Trees after 01, 02 and 03: `4b742314c2e3`, `b7afd7b60a1e`, `126d43480b32`; ledger 0 on each. The merge
 between the two touches no file of these. Closest tests on the last: 1,037, 0 fail.
 

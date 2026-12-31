@@ -1,5 +1,7 @@
 # Answer forms (track 16): one checker per patch, each behind a switch that is off
 
+**On `main` `39c9edb0c258`** (31 December), over `fractions-as-typed` and `unworked-answers`, the four `on-main-4c57c407` files apply unchanged; the end is `170989946170`. Ledger as ONE merge: passes. Closest tests: 3,109, 0 fail. The whole suite was not run there.
+
 Base: `225bf1b91d64` (`claude/lane-after-release-set`, tree `73912a073639`; an earlier version of this line named a wrong tree). Apply with `git apply --index`. **Not applied anywhere.**
 The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. Which forms count is the owner's (AC1 to AC3).
 
