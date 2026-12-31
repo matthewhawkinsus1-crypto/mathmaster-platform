@@ -117,3 +117,5 @@ The classic view has no class bar on Discipline Tracker, so it cannot happen the
 **Live Challenge's Class box:** not changed, as ordered.
 
 **Whole suites, one after another, alone on the machine:** Conduct on main (running), C8, LC5, Conduct on the fourth step's end, Restore on main.
+
+**The audit on Conduct, 01:11 UTC:** `75bf83ade041` TAKE once the owner says yes. Owed: the whole suites, the owner's yes. Known and left: the page's own class buttons do not move the class at the top. Restore's patch is not read yet.
