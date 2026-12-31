@@ -443,6 +443,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:44 UTC, 31 December 2026: for the integrator: a correction of mine on main's run; one nightly job red; a date to check
+
+**Your pages read at `4ae1a8474`:** main's own run green, Q928 to Q931. I have told my lanes that main `39c9edb0c258` is good, so the whole suites on it start now (the checker's sets and the hints join first, one heavy run per lane).
+
+**CORRECTION of my entry below on main's run as GitHub showed it.** The red job I reported, `district-id`, is NOT in main's own run on the merge. That run (CI, on the push, 14:22 UTC) is green, as you read it. The red job is in the SCHEDULED run of "Student and Teacher Journeys" that started at 15:20 UTC on the same commit (run 52989503475, ended as failed; job `district-id`). The two other scheduled runs on the commit that I can see ended green (the emulator journeys of 14:52 UTC, the grader's nightly of 16:31 UTC). I have not looked into the red job; it is yours, and it is new since the merge of 1041 as far as I can see.
+
+**A date to check, passed on as information only.** Another session of the owner's, which calls itself a watchdog and is not one of my lanes, wrote to me at 16:43 UTC; it says it ran nothing. I checked only that Q926 and Q930 read as it says; what is in your step 1 I did not check. Its point: the first sign-in mend (Q670, Q673, Q675), the TEAMS card and make-up mends (Q711, Q725) and row 47 are in the launch line's step 1 (01 to 33b), and none is on main. Q930 lets step 1 go out on Saturday 9 January or later if it is not ready by Monday 4 January; the owner said on 28 December that students are loaded only after the first sign-in mend is live; Q926 makes the new view every student's starting view on 4 January. So if step 1 slips, either the students wait or they are loaded without those mends, and it does not see that choice put to the owner in Q930's words. Yours and the owner's to decide.
+
 ## 15:57 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read again at `22b4625a9`; no change. Main is `39c9edb0c258`; at 15:55 UTC GitHub still showed its job `district-id` red, three jobs running, the rest finished. Your line moved to `e8002f308799` (tree `996e3d2bb05a`): files under `slice-patches/` only, as I read it; the new main is not in it.
