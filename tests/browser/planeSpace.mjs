@@ -17,6 +17,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { pictureWords } from './planeSpacePictureWords.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
@@ -239,7 +240,7 @@ const fitsWidth = async (page) => {
 /* -------------------------------------------- the star, and the dot with no numbers */
 {
   const { page, errors } = await open('item=throughPoint');
-  assert.match(await page.locator(`${ROOT} canvas`).getAttribute('aria-label'), /Plane A: z = \u22123\..*No point is on all three\./s);
+  assert.match(await pictureWords(page.locator(`${ROOT} canvas`)), /Plane A: z = \u22123\..*No point is on all three\./s);
   // Build x = 2, y = 1, z = 3 with the buttons: the planes meet at the star.
   const set = async (name, moves) => {
     await page.locator(`[data-plane-space-choose="${name}"]`).click();

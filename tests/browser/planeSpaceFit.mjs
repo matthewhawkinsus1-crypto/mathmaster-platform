@@ -29,6 +29,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { pictureWords } from './planeSpacePictureWords.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
@@ -322,14 +323,14 @@ for (const reduced of [false, true]) {
   const { page, close } = await open('item=onePoint');
   const canvas = page.locator(`${ROOT} canvas`);
   assert.equal(await canvas.getAttribute('role'), 'img');
-  assert.match(await canvas.getAttribute('aria-label'), /^Three planes in a box\. Plane A: z = \u22123\. It crosses the z-axis at \u22123\. It does not cross the x-axis or the y-axis\. Plane B: z = 0\. It passes through the centre of the box and holds the whole of the x-axis and y-axis\. Plane C: z = 3\. It crosses the z-axis at 3\. It does not cross the x-axis or the y-axis\. A and B are parallel and never meet\..*No point is on all three\.$/s);
+  assert.match(await pictureWords(canvas), /^Three planes in a box; plane A is chosen\. Plane A: z = \u22123\. It crosses the z-axis at \u22123\. It does not cross the x-axis or the y-axis\. Plane B: z = 0\. It passes through the centre of the box and holds the whole of the x-axis and y-axis\. Plane C: z = 3\. It crosses the z-axis at 3\. It does not cross the x-axis or the y-axis\. How the planes meet: A and B are parallel and never meet\..*No point is on all three\.$/s);
   const region = page.locator('[data-plane-space-description]');
   assert.equal(await region.getAttribute('role'), 'status');
   assert.equal(await region.getAttribute('aria-live'), 'polite');
   await page.locator('[data-plane-space-choose="B"]').click();
   await page.locator('[data-plane-space-stepper="x"] [data-step="up"]').click();
   assert.match(await region.innerText(), /A and B meet in a line\./);
-  assert.match(await canvas.getAttribute('aria-label'), /Plane B: x \+ z = 0\./);
+  assert.match(await pictureWords(canvas), /Plane B: x \+ z = 0\./);
   // Every button has a name a screen reader can say: its words, or a label where it shows only a sign.
   const unnamed = await page.evaluate((root) => [...document.querySelector(root).querySelectorAll('button')].filter((button) => !(button.getAttribute('aria-label') || '').trim() && !/[a-z]{3}/i.test(button.textContent)).map((button) => button.outerHTML.slice(0, 80)), ROOT);
   assert.deepEqual(unnamed, []);

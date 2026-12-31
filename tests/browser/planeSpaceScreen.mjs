@@ -34,6 +34,7 @@
  * refused on screen and forty are sent.
  */
 import assert from 'node:assert/strict';
+import { pictureWords } from './planeSpacePictureWords.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
@@ -183,7 +184,7 @@ const planes = async (page) => JSON.parse(await page.locator(ROOT).getAttribute(
   }
   await settle(page);
   // Still held: the picture shows the plane where the drag has it, and the words say the same.
-  const during = { planes: await planes(page), words: await words(), label: await canvas.getAttribute('aria-label') };
+  const during = { planes: await planes(page), words: await words(), label: await pictureWords(canvas) };
   assert.equal(during.planes[1][3], before.planes[0][3], 'the picture follows the drag: B is on A');
   assert.notEqual(during.words, before.words, 'the words follow the drag');
   assert.match(during.words, /A and B are the same plane/, during.words);
@@ -224,11 +225,25 @@ for (const role of ['practice', 'dol']) {
   {
     const region = page.locator('[data-plane-space-description]');
     assert.equal(await region.getAttribute('aria-live'), 'polite');
-    const said = { words: await region.innerText(), label: await page.locator(`${ROOT} canvas`).getAttribute('aria-label') };
+    const said = { words: await region.innerText(), label: await pictureWords(page.locator(`${ROOT} canvas`)) };
+    // The picture's own name is one short sentence; the rest is a list beside it, not drawn, one piece for each plane,
+    // so a screen reader is stepped through it and does not say nine sentences in one go (after the screen audit of patch 10).
+    const heard = await page.locator(`${ROOT} canvas`).evaluate((node) => {
+      const list = document.getElementById(node.getAttribute('aria-details') || '');
+      const box = list?.getBoundingClientRect();
+      return { name: node.getAttribute('aria-label'), list: list?.tagName, listName: list?.getAttribute('aria-label'), pieces: list ? [...list.querySelectorAll(':scope > li')].map((item) => item.textContent) : [], drawn: box ? box.width * box.height : -1, after: list ? Boolean(node.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING) : false };
+    });
+    assert.equal(heard.name, 'Three planes in a box; plane B is chosen.', `${role}: the picture's name is one sentence`);
+    assert.equal(heard.list, 'UL', `${role}: the picture's aria-details is a list`);
+    assert.equal(heard.listName, 'The picture in words, one plane at a time');
+    assert.ok(heard.after && heard.drawn <= 1, `${role}: the list comes after the picture and is not drawn: ${JSON.stringify(heard)}`);
+    assert.equal(heard.pieces.length, role === 'practice' ? 4 : 3, `${role}: one piece for each plane${role === 'practice' ? ', and one on how they meet' : ', and none on how they meet'}: ${JSON.stringify(heard.pieces)}`);
+    heard.pieces.slice(0, 3).forEach((piece, index) => assert.match(piece, new RegExp(`^Plane ${'ABC'[index]}: [^.]+\\. It (crosses|passes) `), `${role}: piece ${index + 1}: ${piece}`));
+    if (role === 'practice') assert.match(heard.pieces[3], /^How the planes meet: /);
     for (const [place, text] of Object.entries(said)) {
       if (role === 'practice') { assert.match(text, /All three meet in one point\./, `${role}, ${place}: practice keeps the words`); continue; }
       assert.ok(text.includes('Plane A: x + z = \u22123.') && text.includes('Plane B: y + z = 0.') && text.includes('Plane C: z = 3.'), `${role}, ${place}: the three equations are named: ${text}`);
-      assert.match(text, /Plane B is chosen\./, `${role}, ${place}: the chosen plane is named`);
+      assert.match(text, /[Pp]lane B is chosen\./, `${role}, ${place}: the chosen plane is named`);
       assert.doesNotMatch(text, TELLS, `${role}, ${place}: nothing tells how the planes meet`);
     }
     // The picture of each plane alone, in words (the owner, Q226): where it sits in the box. All three are in the
@@ -312,8 +327,8 @@ for (const role of ['practice', 'dol', 'test']) {
   if (withheld) {
     assert.doesNotMatch(after, COUNT, `${role}, after a move: no count of letters alone`);
     assert.doesNotMatch(await toolWords(page), TELLS, `${role}, after a move`);
-    assert.doesNotMatch(await page.locator(`${ROOT} canvas`).getAttribute('aria-label'), TELLS, `${role}: the label`);
-    assert.match(await page.locator(`${ROOT} canvas`).getAttribute('aria-label'), /Plane A: [^.]+\. It (crosses|passes) .*Plane B: [^.]+\. It (crosses|passes) .*Plane C: [^.]+\. It (crosses|passes) /, `${role}: the label says where each plane sits`);
+    assert.doesNotMatch(await pictureWords(page.locator(`${ROOT} canvas`)), TELLS, `${role}: the label`);
+    assert.match(await pictureWords(page.locator(`${ROOT} canvas`)), /Plane A: [^.]+\. It (crosses|passes) .*Plane B: [^.]+\. It (crosses|passes) .*Plane C: [^.]+\. It (crosses|passes) /, `${role}: the label says where each plane sits`);
     assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-dot'), 'false');
   } else assert.match(after, COUNT, 'practice says how many letters stand alone');
   await page.close();

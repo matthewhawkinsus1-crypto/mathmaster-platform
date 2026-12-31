@@ -69,3 +69,7 @@ Seven hunks in two files the tool already owned, all box b: `planeSitsWords` in 
 ## PLANE-SPACE-11-STUDENT-WORK-OWED (owed to the grading audit of patch 9)
 
 `src/tools/planeSpace/PlaneSpaceStudentWork.jsx`, a file patch 9 added, box b: when the `inspectStudentResponse` call fails the section now says the planes could not be opened, where it drew nothing. The file is reached only through the `import()` inside the dialog's switched helper, so an off build has no line of it; the off build is again the base's, byte for byte. No existing file of the app is touched. The rest of the patch is tests: `tests/platform/planeSpaceStudentWorkDrawn.test.mjs` draws the real dialog in node with the switch on and off, so the platform suite goes red if the holder leaves the drawn dialog.
+
+## PLANE-SPACE-12-PICTURE-IN-PIECES (the integrator, after the screen audit of patch 10)
+
+Hunks in two files the tool already owned (`src/tools/planeSpace/PlaneSpace.jsx`, `PlaneSpacePicture.jsx`), all box b: the picture's label becomes one sentence, and the words on each plane move to a list beside the picture that is not drawn. Both files are in the tool's own chunks, which an off build does not have; the off build is again the base's, byte for byte. `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` is not changed.

@@ -212,7 +212,14 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
   };
 
   const shownParts = (feedback?.metadata?.parts || []).filter((part) => part.graded !== false);
-  const picture = `Three planes in a box. ${builtWords.map((words, index) => `${words} ${sitsWords[index]}`.trim()).join(' ')} ${tellsHowTheyMeet ? sentences.join(' ') : `Plane ${PLANE_NAMES[selected]} is chosen.`}`;
+  // The picture in words, in pieces a screen reader can be stepped through (the integrator, after the screen audit of
+  // patch 10 heard nine sentences in one go): a one-sentence name on the picture, then one piece for each plane, and
+  // where verdicts are told a last piece on how the planes meet. Where they are withheld no piece says how they meet.
+  const picture = `Three planes in a box; plane ${PLANE_NAMES[selected]} is chosen.`;
+  const picturePieces = [
+    ...builtWords.map((words, index) => `${words} ${sitsWords[index]}`.trim()),
+    ...(tellsHowTheyMeet ? [`How the planes meet: ${sentences.join(' ')}`] : []),
+  ];
   const alone = turning ? soloCount(rows) : 0;
 
   return (
@@ -243,6 +250,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
           showMeetingPoint={showMeetingPoint}
           renamed={renamed}
           label={picture}
+          pieces={picturePieces}
         />
         <div className="ps-controls">
           <PlaneChooser planes={turning ? rows : shown} selected={selected} onSelect={choose} label={turning ? 'Choose the plane to change' : 'Choose a plane'} />

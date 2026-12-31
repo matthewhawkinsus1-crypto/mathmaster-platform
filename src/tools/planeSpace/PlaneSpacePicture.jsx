@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { BUILD_LIMITS, copyPlanes, samePlaneNumbers } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
 import { createPlaneSpaceScene, snapDirection } from './planeSpaceScene.js';
 
@@ -20,7 +20,9 @@ import { createPlaneSpaceScene, snapDirection } from './planeSpaceScene.js';
  *   showMeetingPoint  draw the dot where all three meet (never with numbers)
  *   renamed           { index, count }: plane `index` was renamed (multiplied or
  *                     divided); it flashes, and does not move
- *   label             the picture in words, for a screen reader
+ *   label             the picture's name for a screen reader: one sentence
+ *   pieces            the picture in words, one piece for each plane (and how they meet, where that is told): a list
+ *                     beside the picture, not drawn, that a screen reader steps through one piece at a time
  *
  * Dragging the empty box turns the view; so do the buttons under the picture.
  */
@@ -48,7 +50,8 @@ const prefersReducedMotion = () => (
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 );
 
-export default function PlaneSpacePicture({ planes, selected, onSelect, editable = false, onDrag = null, onDragEnd = null, star = null, hinge = null, showMeetingPoint = false, renamed = null, label }) {
+export default function PlaneSpacePicture({ planes, selected, onSelect, editable = false, onDrag = null, onDragEnd = null, star = null, hinge = null, showMeetingPoint = false, renamed = null, label, pieces = [] }) {
+  const piecesId = useId();
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
@@ -159,8 +162,13 @@ export default function PlaneSpacePicture({ planes, selected, onSelect, editable
   return (
     <div className="ps-picture">
       <div className="ps-stage" ref={stageRef}>
-        <canvas ref={canvasRef} role="img" aria-label={label} data-plane-space-canvas="" />
+        <canvas ref={canvasRef} role="img" aria-label={label} aria-details={pieces.length ? piecesId : undefined} data-plane-space-canvas="" />
       </div>
+      {pieces.length ? (
+        <ul id={piecesId} className="mm-visually-hidden" aria-label="The picture in words, one plane at a time" data-plane-space-picture-words="">
+          {pieces.map((piece, index) => <li key={index}>{piece}</li>)}
+        </ul>
+      ) : null}
       <div className="ps-row ps-view" role="group" aria-label="Turn the view">
         <span className="ps-label" aria-hidden="true">View</span>
         <button type="button" data-plane-space-view="left" aria-label="Turn the view left" onClick={() => turn(-1, 0)}>←</button>
