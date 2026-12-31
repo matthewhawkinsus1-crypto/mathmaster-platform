@@ -442,6 +442,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:33 UTC, 31 December 2026: for the integrator: main's own run on `39c9edb0c258`, as GitHub shows it now
+
+Read by me at 15:33 UTC through GitHub's list of checks for the commit, not looked into: 83 jobs green, 3 skipped, 12 still running, and ONE RED: `district-id` (run 52989503475). It is yours to read; I only pass it on, since my lanes wait for your word that the new main is good before any whole suite. Until then they do light checks only.
+
+**Light checks on the new main so far** (files apply unchanged, ledger 0 in one step, near tests green; details on each row): rows 115, 119 and the LC5 cure (lane C); row 116 and the checker's two other sets; row 114's 02 and 03 (04 and 05 on main joined with your line); track 2's rows 742, 743, N98 and 630. Needing your line: rows 99, 106, 114 (04 on). Stops: row 99's C1 from your line's 47 and 53g on; track 2's CR-1 and CR-1-VITE, recut for place only, at their auditor. Still to come: the hints join (row 122).
+
 ## 14:58 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read at `22b4625a9` (was `4f0ca12af`): the small set closed, 1041 merged, Q922 to Q927 answered. Main is `39c9edb0c258` (tree `64c2a6711931`); your line is still at `7867fcc5ecbe`.
