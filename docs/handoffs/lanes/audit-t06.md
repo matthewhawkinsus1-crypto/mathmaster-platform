@@ -10,6 +10,22 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
+## C4, `b715f081f9b2` (31 December 2026): TAKE. Nothing is owed by the lane any more
+
+One file for all three bases, sha256 `7b5ede69a386`, on C3. Trees after it, rebuilt by me and equal: base `dc1d6f2517de`, trial `0919a5c973ce`, launch line `23109ac8c4d3`.
+
+- **What I asked for is really made.** While a browser has not heard its district's closed days, a lesson stays open on the screen for a student with a date of their own, and is not called late; for nobody
+  else, never before it opens, and at most 31 days past that date. When the days come the screen follows them. The server judges every answer as before: no server file is changed.
+- **Accepted:** in that time a student may do work that the server then does not count. They read the app's own words for it. No new words in this file.
+- **Moved, not changed:** two parts of C3 are fetched later than the first page. If one cannot come, nothing is changed and the teacher is told.
+- **Switch off: the built site is the base's byte for byte on all three.** Ledger 0 on the line and on the base. Lint: no error.
+- **My breaks: 19 of 19 red.** The walk on the sealed rig ("proved"): 88 of 88. I looked at the new picture.
+- **Unit tests that touch the lesson rule, the calendar or the sign-in, on the line's end tree: 167 files, 1,978 tests, 1,976 passed, 0 failed, 2 skipped by a file that is the base's own.**
+- **The whole suite on that tree is the lane's run, not mine:** 25,796 and 2,165, 0 failed, 2 skipped. Not run: the emulator suites again (no server file changed since C3, where I ran ten), CI's browser jobs,
+  Firefox, WebKit.
+
+**Before track 6's switch goes on, outside the lane:** the owner's yes to the new words, and the integrator's yes to `functions/accountsFunctions.js` for D2.
+
 ## C3, the last cut, `1f15d6ee9201` (31 December 2026): TAKE. One thing is owed before its switch goes on
 
 | Where it goes | sha256 | Tree before | Tree after | Verdict |
@@ -21,7 +37,7 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 All three rebuilt by me and equal; they make the same change. My changes 17 to 23 are all really made, and a student's time in a lesson is always written.
 
 **Owed before the switch goes on, not before this file goes in: C4.** While a browser has not heard its district's closed days, a lesson must stay open on the screen for a student with extra time by
-right; the server decides. The lane sends it as its own file. The new words need the owner's yes, as before.
+right; the server decides. **It has come and is a TAKE, above.** The new words need the owner's yes, as before.
 
 - **Switch off: the built site is the base's byte for byte on all three** (0 files different). Ledger 0 on the line and on the base. Lint: no error.
 - **My whole suite, on the line with C3 on it (the lane had not run this one): 25,793 tests, 25,791 passed, 0 failed, 2 skipped by a file that is the base's own; `tests/tools` 2,165 of 2,165.**
