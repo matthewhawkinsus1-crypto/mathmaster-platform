@@ -295,6 +295,30 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Relative maximums, zeros of a wave, the second cut (new courses lane, 41 to 43, at `31e5b65b07`): TAKE, with one small thing to add later
+
+Trees match: `dfa9130ec12f`, `3f22b3b4144e` and `6b707a0f4dd9` for 41 to 43, and the join's `5b123e3b7bcd`. Outside the ledger, the new cut changes two lines of the marking and adds their tests; nothing else.
+
+**Both points from the first cut are mended.** On a wave with no zeros, all my wrong numbers are now wrong and "none" is right. `{x = 4, x = 6}` is read again.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**To add later, small:** nothing tests that a screen reader is given the rule with its box. I took that link away from the zeros box and then from the relative maximum and minimum boxes, and every check still passed. The link is there and right today.
+
+| Check | Result |
+|---|---|
+| Switch ledger: 41 on 40, 42 on 41, the whole set, the whole join | 0, all four |
+| Lint, on 43 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 43 | 487 files, 5,546 tests: 5,544 pass, 2 fail |
+| The same on the join | 491 files, 5,590 tests: 5,588 pass, the same 2 fail |
+| `waveReading`, `pieceReading`, `waveGraph`, `pieceGraph`, `inverseGraph` | pass |
+| `unfinishedAnswer.mjs --new-courses` on the join | 301 of 301 |
+| Faults I planted | 12 of 14 red: 11 in the tests, 1 more in the browser check; the 2 missed are the links above |
+
+The two red tests are red on the base too. The printed pages, dark, and the small phone were looked at on the first cut, below; the screens and the paper have not changed since.
+
+**Not run:** the whole suite and `polish-screens`, which the lane had running when it wrote. The new words wait for the owner. 44 and 45 are in the folder and not ready; I have not read them.
+
 ### Relative maximums, zeros of a wave, square brackets on the key (new courses lane, 41 to 43, at `3b20527a27`): TAKE WITH CHANGES
 
 **One fault, in 41: a wrong answer is marked right.** On a wave that never meets the x-axis, the zeros are "none". Any number that is not on the grid's steps is marked right there. On y = sin x + 3, "3", "1/7", "0.3" and "1, 2" are all marked right; "0" and "π" are wrong, as they should be. On y = 2 cos + 4 with a period of 12, "π" is marked right. In `waveReading.mjs`, `readingParts`, such a number becomes `null`, and a list of `null` joins to the same empty text as no list at all. The lane's tests add only whole steps to the list, so they pass. Waves that do have zeros were marked right in all my trials.
