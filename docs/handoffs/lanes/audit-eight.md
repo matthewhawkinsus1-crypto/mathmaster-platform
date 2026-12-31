@@ -295,6 +295,42 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Reading a tangent or cotangent graph (new courses lane, 54 and 55, at `9d57f0dbf6`): TAKE
+
+Patches 1 to 53 are the files I took before. Every tree matches, `ed074186afac` at the end of the set and `5ff63dfe7c95` at the end of the join.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**The new screen (54).** The graph is drawn with its asymptotes, and the student types what they read: period, asymptotes, zeros, range, where it goes up or down, symmetry. Any whole stretch between two asymptotes is right. A square bracket at an asymptote is wrong, and so is a decimal for π. A box that cannot be read is "not an answer yet", not wrong. The function never goes to the student's browser.
+
+**What I saw on y = cot x is mended.** The dashed line on the y-axis now shows as dashed, on the screen, in dark, and on paper.
+
+**The older screens are as they were.** I compared the whole page before and after:
+
+- 14 wave and arcsine questions at two sizes, 72 states: the same, but for one style (`white-space: pre-line`) in 8 arcsine reading states.
+- The piecewise reading screen, 60 states: the same, but for that style in 8.
+- One tangent question to draw, 6 states: the 4 with a graph on the grid changed, by the line under each asymptote, as the lane says.
+
+| Check | Result |
+|---|---|
+| Switch ledger: 54 on 53, the set to 55, the join's first patch, the whole join | 0, all four |
+| Lint, on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 55 | 495 files, 5,660 tests: 5,658 pass, 2 fail |
+| The same on the join | 499 files, 5,705 tests: 5,703 pass, the same 2 fail |
+| `tangentReading.mjs`, 1366, 390 and 320 wide, and as the server sends it | pass, on the browser here and on Chrome 140 |
+| `tangentGraph`, `waveGraph`, `waveReading`, `inverseGraph`, `inverseReading`, `pieceReading`, `pieceGraph` | pass; these run after the lane's last edit |
+| `unfinishedAnswer.mjs --new-courses` on the join | 430 of 430 |
+| Printed worksheet | 65 questions on 63, 62 and 62 pages, nothing cut off; I looked at the four new questions and their key |
+| Dark, 1366 and 390 wide | clear, nothing sideways |
+| Faults I planted | 15 of 16 red: 10 in the tests, 5 more in `tangentReading.mjs` |
+| The workflow | the same two jobs, one more step |
+
+The printed run took two goes: my own limit of 700 seconds stopped it in the third copy, so I ran that copy by itself. The two red tests are red on the base too.
+
+**The fault nothing caught:** this screen's own hint about brackets. Without it the student gets the piecewise graphs' hint. Small, and not a reason to wait.
+
+**Not run:** the whole suite, the tool tests and `polish-screens`; the lane ran them on this join. The new words wait for the owner.
+
 ### Tangent and cotangent graphs (new courses lane, 49 to 53, at `cd941afac8`): TAKE
 
 Patches 1 to 48 are the files I took before. Every tree matches, `0dda95f04db0` at the end of the set and `15b7e073c7f4` at the end of the join.
