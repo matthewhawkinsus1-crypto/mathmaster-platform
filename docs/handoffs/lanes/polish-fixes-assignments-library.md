@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-31, 00:35 UTC: one audit read from READY; rehearsed on the line with the new main
+
+**The lead, 00:12 UTC, what binds:** "on the board as 'one audit read from READY'"; send the check and the end to the auditor who confirmed the step; count the ledger from the new main too; tell the lead the auditor's word. **Audit one asked at 00:14 UTC; no answer yet.**
+
+**The new main `666581f983f9`:** the ledger on `aba2c5f81edc` counts 0 from it, but that main is not in the posted base, so that says little. Rehearsed on the line's tip, which has it: one new hand join (0074's browser test, both checks kept), end `59d3ef35798a`, ledger 0, the step solver's browser checks PASS, 885 of 885 near unit tests. The joined file is in the cut's folder, apart. **Asked of the integrator, through the lead:** does track 3 go on `d2941fbe7e47` as posted, or on the line with that main? Until a new base is posted THE END is `aba2c5f81edc`.
+
+**The keypad fix from row 39's lane** goes on this end plain: `KEEP-THE-KEYPAD-MARK.patch`, sha256 `b3fa0cc64b9b`, `aba2c5f81edc` to `a597381fe14b`, checked here. That lane says: no audit yet, no browser run on that very tree; its rows 71, N1 and 70 after it give `75da17f73af9`.
+
+**Polish note from that lane, not changed:** the square-root calculator at 600 tall with text at 125% has its "=" cut in half while the Warm-Up banner takes two lines.
+
 ## 2026-12-31, 00:11 UTC: the last three pieces are in; THE END is now `aba2c5f81edc`
 
 **The lead, 23:51 UTC, what binds:** PF1 is on its board for the integrator to ask the owner by number; this lane's chat does not end on it. The keypad patch for the launch line's fault is cut by row 39's lane (`fa6c699f3fd8`, `d2941fbe7e47` to `d89425234025`); a one-record join for this end comes from it. Main is `666581f983f9`, the line `745b83aa9f33`.

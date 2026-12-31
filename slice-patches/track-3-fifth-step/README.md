@@ -60,6 +60,10 @@ The integrator, 20:55 UTC: the fourth step's end is now `d2941fbe7e4735fd6c5717e
 
 Ledger from main `23f5bdcca`: 0 on the base, step 2's end, after SERVER, at the end and with the workflow files. After every one of the 138 steps the two lines differ by that one test line only. **The built site is byte for byte the same, 748 files; no file in `functions/` differs.** So what ran on `88ea35479521` stands for this end. `gradesIndexExemptions.test.mjs` here: 27 of 27 (the new line adds two tests); no test imports it. The whole suite was not run again on this end.
 
+## If the base gets main `666581f983f9` in it: a rehearsal, NOT the cut
+
+On the line's tip `a3d74e2c1d`, which has that main, the list 34 to 61 applies plain (`f9a45395a971`). These files then go on with ONE new hand join: `0074` in `tests/browser/stepAlgebraFirstOperand.mjs`, where main's grader mend adds its check `refused` where 0074 adds `toCancel`; both are kept. Use `if-main-666581f98-is-in-the-base/0074-JOINED-WITH-THE-GRADER-MEND.patch` in place of `0074`; `0075`'s ledger record joins three-way (`git am -3`). Website end `12539e3fbd6d`, step 2's end `4e6e89f45855`, after SERVER `c28ea80fe29e`, the end with both `T-` files `59d3ef35798a`; ledger from `666581f983f9` 0 at every point. Ran there: `stepAlgebraFirstOperand.mjs` with both checks, `stepNotQueued.mjs` and the job `step-algebra-operand`, all PASS on the sealed rig; the unit files near the step solver, the Work View matrix and the walk, 885 of 885. The whole suite was not run there.
+
 ## Ran on the end, `88ea35479521`
 
 | What | Result |
