@@ -2,6 +2,12 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 56: main `06614a7ee` (#1040: before a second district)
+
+Contains #1040: with one district known nothing is meant to change; lesson rules, class settings and late answers of students in no class are compared by district, and two operator tools stamp the records they make. Previous round: `666581f98`.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** Main's CI on this commit is green. The walk has no late answer and no second district, so those paths were not exercised here.
+
 ## Round 55: main `666581f98` (#1039: a grader gives up)
 
 Contains #1039: the shared algebra simplifier stops on an expression that never settles and refuses the move; the step board takes a refused move's placements back off. Previous round: `4c57c407a` (its CI has since passed).
