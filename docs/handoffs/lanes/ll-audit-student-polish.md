@@ -4,6 +4,21 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 01:10 UTC: Conduct follows the class at the top (NO SWITCH): TAKE once the owner says yes
+
+`claude/lane-t08c-teacher-phone-live` at `e5ce884bb3`, `CONDUCT-CLASS-NOT-APPLIED.patch`, sha256 `ec6ba908c79c`. It cures the fault found in the entry on lane C below. Every teacher gets it on release.
+
+- **Trees, the same file on both:** main `666581f983f9` gives `b2c5e075fef7`; the fourth step's end `d2941fbe7e47` gives `1dc6f4fc1b02`. Ledger 0 on both. Every line read: six lines of the page, and tests.
+- **The fault, seen in the store:** without it, Period 5 chosen at the top and "Tardy" pressed, the violation is stored on **Period 3's** student. With it, on Period 5's.
+- **Its browser check, sealed rig, laptop and phone:** 10 of 10; without the six lines 6 of the 10 are red. Its unit test and all that read the page: 320 of 320 on the fourth step's end, 297 of 297 on main. 4 breaks by hand, 4 red.
+- **The list cannot move by itself:** the class at the top changes only by the teacher's own act while this page is open. A violation still saving stays on its own class (unit test).
+- **The lane's open points, looked at:** a name typed in "Find a student" stays, and the page then says "No student in Algebra I — Period 6 matches “Kai”"; the page's own class buttons do the same today. The day chosen stays. The two drafts on the page (names for the report, the sending switch) belong to the teacher, not to a class, so nothing typed goes to the wrong class.
+- **First load:** 0 / +1 / +1 byte.
+
+**Left as it is, for the owner to know:** the other way round is not cured. A class chosen with the page's **own** buttons does not move the bar at the top, so the two can still differ, by the teacher's own press: the bar says Period 6 and the page Period 3. The page's chosen button and its list are right, and that is where a violation goes. Choosing Period 6 again at the top then does nothing, as it is chosen there already.
+
+**Not run:** the whole suites (the lane's are running), CI's other browser jobs, emulators, any browser but Chromium.
+
 ### 31 December 2026, 00:49 UTC: track 8, lane C: C8 the Live room TAKE; C7B the four checks TAKE. All of lane C is read
 
 `claude/lane-t08c-teacher-phone-live` at `8884608ba22f`. C1, C3 to C7 and LC5 are the same bytes as in the entry below; their verdicts stand.
