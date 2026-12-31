@@ -1,5 +1,29 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 01 to 21, 31 December, 07:35 UTC: TAKE on all
+
+**Read:** `b0cac5553`. **No change is owed.** Trees rebuilt here. 01 to 18 have not moved, and 20 is the file I had read; what stands below holds for them.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 19, Algebra 1, Module 3, Topic 2, Lesson 5 | `5c0984b0cbec` | `5ffa71303cd0` | **TAKE** |
+| 20, the middle line, and what writers met | `23a64fa3fa99` | `df544886147e` | **TAKE** |
+| 21, their line, and one spelling | `1afeb836c6de` | `fcb982075cc0` | **TAKE** |
+| the CI step (owner's yes needed) | `cf807cce5201` | `4245bb23514c` | **TAKE** |
+
+- **19:** the four changes are made, and the two better things too. I worked the new numbers by hand, and they are right.
+- **Tests:** 2,928 of 2,928, none skipped, in 246 files, on `4245bb23514c`. Six breaks of 21, each red. Lint: no error. Ledger 0, in one step from `9c9f13f819e7`.
+- **Switch off:** the built site is the base's, byte for byte, 746 files.
+- **120 assignments, seven made-up students across them, 18,600 looks at the three lessons:** nobody was shown the answer of the question on screen, by number or by line.
+- **Speed:** to choose an example takes 3.5 ms in the middle and 10 at worst on this machine; before 21 it was 2.8 and 10.
+- **Sealed rig:** Lesson 5, laptop and phone, 52 of 52 watches passed, in the mathematics' own fonts.
+
+**Owed before READY:** the whole suite with `tests/tools` on `4245bb23514c`, which the lane is running, and the owner's yes for the CI step.
+
+**Not run:** the CI job, Safari, Firefox, a signed-in student. No Spanish-speaking teacher has read the Spanish.
+
+# 14 to 20 as they were at `9313ee711e`
+
 ## 14 to 20, 31 December, 06:40 UTC: TAKE, but 19 has four changes to make
 
 **Read:** `34abe6bdf3`, then `9313ee711e`. They go on 13, `8693be0a34ee`. Trees rebuilt here. **01 to 13 have not moved: their TAKE stands, below.**
