@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 13:20 UTC: track 13: the auditor's last word; the join on 01 to 25
+
+- **The auditor, 12:56 UTC, in short:** 01 to 25 READY, end `fe21c58b1ed9`. The count and the tree are checked.
+- **Track 14's 05 joined with 01 to 25** (their `a53c9c56c`): every tree is theirs, `4e83178773ac` at the end. My near tests: 223 of 223; my three lessons 0 faults. No browser and no whole suite by me.
+- **Their question, whether a lesson can be stored so that its questions are not recognized:** not by any way a teacher has. The README says how it was checked.
+- **Waiting:** the integrator's word on the one line for the number line and the curve. Nothing runs.
+
 ## 31 December, 12:55 UTC: track 13: 01 to 25 READY
 
 - **The whole suite** with `tests/tools` on `fe21c58b1ed9` (01 to 25 with the workflow file): 3,006 files, 28,380 tests, 28,378 pass, 0 fail, 2 skipped; lint 0.

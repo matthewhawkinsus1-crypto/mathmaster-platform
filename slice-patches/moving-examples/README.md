@@ -84,6 +84,10 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - **Two auditors: TAKE** (31 December, 12:14 and 12:38 UTC). Their one change was in the browser walk only: its two new cases open in their own lesson, whatever unit is watched, and are left out with a printed line where that lesson is not in the folder named. One of them walked all three lessons in full (78, 62 and 52 watches), no unit, and a folder without that lesson: all green.
 - **The whole suite with `tests/tools`,** on `fe21c58b1ed9` itself, nothing uncommitted: 3,006 files, 28,380 tests, 28,378 pass, 0 fail, 2 skipped; lint 0.
 
+## How a stored question is recognized, checked on every lesson
+
+An example is found by the stored question's own words. Track 14 asked what happens where a lesson is stored another way. Checked on all 1,664 questions of the 55 lessons: imported as a teacher does, and exported with the app's button and imported again, **every one is recognized.** Only a lesson's text without the export's marker, imported again, differs: 33 equation questions, of which 7 have an example in any lane. No button of the app gives that text. Such a question shows today's example, never a wrong one. Nothing was changed for it.
+
 ## If 01 lands before the rest: one file of records, for that way only
 
 01 to 24 in one step need nothing more: the ledger is 0 on the posted end, on main and on the trial base. **Where 01 is in the base already** and 02 to 24 come as one commit, it is not: 26 lines of `planForm.js` and `module3-t1-l1.js` have no box, and two records are gone. Found by lane 13d.
