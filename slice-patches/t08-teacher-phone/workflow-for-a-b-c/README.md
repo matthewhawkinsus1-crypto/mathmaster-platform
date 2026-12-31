@@ -4,7 +4,7 @@
 
 1. `src/platform/teacher/phone/phoneLayouts.js`: lanes B and C both add lines after `exams`. Keep both sides.
 2. **One `gradeTransfer` line only.** Lane C's C1 adds it and its C6 changes it to bring a second sheet. Keep C6's, the one that names `filesPhone.css` and `teamsPhone.css`. **No unit test catches a mistake here** (tried; the TEAMS browser check should, not tried): with both left in, lint only warns ("Duplicate key"), and if C1's comes last the TEAMS tabs lose their layout on a phone.
-3. `docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json`: one record per state of the file, so the joined file needs a record of its own. **COMMIT the join first:** the ledger counts what is committed, and run before that `--prune` takes other lanes' records out. Then run `npm run ledger:switches -- --write-pending --prune`, give the new record box `b` with the text of the old ones, and run it again.
+3. `docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json`: one record per state of the file, so the joined file needs a record of its own. **All three lanes in one landing: copy in the finished one from `../records-for-one-landing/` and skip the rest of this step.** Otherwise: **COMMIT the join first:** the ledger counts what is committed, and run before that `--prune` takes other lanes' records out. Then run `npm run ledger:switches -- --write-pending --prune`, give the new record box `b` with the text of the old ones, and run it again.
 
 **TWO FILES HERE, PLACE ONE, NEVER BOTH:**
 

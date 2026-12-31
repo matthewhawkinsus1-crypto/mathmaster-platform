@@ -179,6 +179,10 @@ B and C start once A's switch and shared parts are pushed.
 - **The clock, for lanes A and B:** their eleven checks do not use lane C's helper. With every page made to open 61 seconds later than the one before (a scratch change, not kept), `-grading` and `-making` pass, 11 of 11. They need no cure.
 - **Not run:** GitHub's own runners, Firefox, WebKit, a real phone, the emulator suites, the other browser jobs on this tree.
 
+## One landing of all three lanes: the ledger needs one record more
+
+In ONE step from the base, A, B and C together fail the switch ledger (1 without a box, 7 gone), on `afc3f8d44` and on the line's tip `50432559f`: where B and C clash the joined file needs its own record. It is in `slice-patches/t08-teacher-phone/records-for-one-landing/`, sha256 `03318f24002a`; with it, 0 on both. NOT AUDITED yet. My earlier "ledger 0" on the joined trees held because I had made that record by hand.
+
 ## Run and not run
 
 Not run: the other browser jobs CI's planner names (88 job runs, as `vite.config.js` is touched), `teacher-new-view` on this cut by this lane, the emulator suites, Firefox, WebKit, a real phone, a real screen reader. The walk's scripts are in `t08-teacher-phone/walk/`.
