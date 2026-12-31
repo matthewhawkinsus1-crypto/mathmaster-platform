@@ -4,6 +4,17 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 02:13 UTC: track 8, the phone sheets' test knows the Live room (tests only): TAKE, in the same push as C8
+
+`claude/lane-t08-teacher-phone` at `fd6d4e6c58`, `slice-patches/t08-teacher-phone/workflow-for-the-live-room/TEST-ONLY-OVERLAY-SHEETS-KNOW-THE-LIVE-ROOM.patch`, sha256 `3f27672cdb00`. An independent read: another auditor and lane A wrote it.
+
+- **An existing check is edited, and rightly.** With lane B's pieces and C8 together `teacherPhoneOverlaySheets.test.mjs` is red (2 of 3) though the app is right: the Live room asks for its sheet inside a loader. The rule for every other screen is word for word as it was.
+- **Joined here** from lane A's 01 to 05, lane B's 06 to 13 (`8416df098b1b`), lane C's C1 to C8, on `afc3f8d44`: red before, 3 of 3 after, red again without C8. All the phone unit tests on it 11 of 11. The two workflow files were not beneath; this test reads only `src/`.
+- **8 breaks by hand.** Five are red in this test. Three are green in it: a "not" before the switch, "true or" before the switch, and the sheet asked for outside the named loader. **All three are red in `teacherPhoneLiveRoom.test.mjs`,** which builds Home with the switch off and reads what is in it. So the two together ask no less than before, and that file must stay.
+- **Offered, not asked:** `/drawnPanel\(globalThis\.__TEACHER_PHONE_LAYOUT__ \? roomInItsLayout : classicHome\b/` in the last line would catch the first two here as well.
+
+**Not run:** the whole suites, any browser (no page changes).
+
 ### 31 December 2026, 02:03 UTC: ROW 30 (and row 50), THE TEN STUDENT SCREEN FILES, on track 3's end: TAKE, all ten together (board row 112)
 
 `claude/lane-polish-student-screens` at `f385b9626986`, `slice-patches/student-screens/on-fifth-step-88ea35479521/`. **Base: track 3's end `aba2c5f81edcc58ab8735f674b4ef0b52805ee3e`. END: `c255582ebd75b23c408d7a765e70307709bc8354`.** Plain `git am`, in name order. The owner's yes to the work is Q710, by the lane's page; each merge and each release is its own yes. No switch: students see each once it is released.
