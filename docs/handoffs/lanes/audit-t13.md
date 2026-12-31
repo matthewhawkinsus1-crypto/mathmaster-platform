@@ -1,6 +1,6 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
-## 31 December, 14:40 UTC: 26, what opens by itself on Classwork: TAKE
+## 31 December, 14:25 UTC: 26, what opens by itself on Classwork: TAKE
 
 `26-OPENS-ONLY-WHERE-TODAYS-DOES.patch`, sha256 `bf560f9d01cc`, at `d3b2f21000`. On 25, `0b36847ce1fd`, to `773d6556d93e`; with the CI step `6640cd1bc5eb`. Trees rebuilt here. **No change is owed.** 01 to 25 have not moved and stay READY to land switched off. **The switch waits for 26 too.**
 
