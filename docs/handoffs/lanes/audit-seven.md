@@ -468,6 +468,9 @@ Raised only; none of these holds a patch.
 | Records lane, pilot patch 7, second cut: the Monday command | `7834ee362` | `7ee99bdaccfb` on `f3aa234fd4fd` | TAKE. Growth is never counted in the run that stores the last week, so the dry run always says it first. |
 | Records lane, pilot patch 8: the command that starts a pilot | `7834ee362` | `90bd3c8fd953` on `7ee99bdaccfb` | TAKE. It writes only what its dry run said, once. |
 | Records lane, the eight pilot patches in their order | `7834ee362` | `1f1dd4aa2def` on `4c57c407a3e5` | MATCHES. Each is the same change as in its own folder; only the data map differs, in the seventh. |
+| Records lane, pilot patch 5, fourth cut, with 7 and 8 on it | `73fd0293e` | `6bbb26eeff1d`, `a5fca319ec2d`, `9eb58c6e5d1b` | TAKE. One lookup of a class's students now asks the shared way; it reads the same students. 7 and 8 are unchanged. |
+| Records lane, the eight pilot patches as two releases | `73fd0293e` | `c12a184ed502` on `666581f983f9` | MATCHES. Each is the same change as in its own folder; only the data map differs, in the fourth. |
+| Records lane, pilot patch 9: the pilot report on for today's district | `73fd0293e` | `fc2a79fac0e6` on `c12a184ed502` | TAKE as code. It waits for the owner's yes. No test that held the switch off lost what it held. |
 
 An answer that a grader never finishes: mend audited, TAKE, sum c5ec1b42c8bf3ff7a3fc7ec37fcfc1b7210c9d2e9525fde29b1e83e7b8b67c7b.
 
