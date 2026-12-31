@@ -3,18 +3,24 @@
 **Scripts and tests only. No `functions/`, no `src/`, no workflow.** Asked by
 the integrator; it stands before the demo district's record.
 
-**Patch (the third cut, the one to take):**
-`export-complete-beside-a-wrong-guess-3.patch`, sha256
-`ec55f89f6ec29b9c80945afa3ee7f5daa0fd683d65e000453bb679c2f0cbc298`,
-48,623 bytes.
+**Patch (the fourth cut, the one to take):**
+`export-complete-beside-a-wrong-guess-4.patch`, sha256
+`3563b7eaab0c5015fd76864999abdcd87078fd337e852c0b81108977e05783f8`,
+53,017 bytes.
 
 | base | tree after |
 |---|---|
-| main `06614a7ee2e262f35416b854c05e9f2f1dfc14c1` | `9d810f4a5fd276e378379532c241065bd07b9f47` |
+| main `06614a7ee2e262f35416b854c05e9f2f1dfc14c1` | `bec6fcffafd0f531f5205eb3d72fa2e84dd5cc14` |
 
-The first and second cuts (`93151b515a5b…`, `20a5093e42e0…`) are kept beside
-it for the record and are **not** to be taken: audit four found what each
-missed (below).
+The fourth cut is the third (`ec55f89f6ec2…`, tree `9d810f4a5fd2…`, which
+audit four read and said TAKE) with **words changed and nothing that runs**:
+see "The fourth cut" below. The first and second cuts (`93151b515a5b…`,
+`20a5093e42e0…`) are kept for the record and are **not** to be taken: audit
+four found what each missed (below).
+
+One file outside scripts and tests changes, because a test holds it to the
+notes: `docs/commercial/data-map.md`, the page generated from
+`scripts/lib/districtDataMapNotes.mjs` (one row).
 
 ## The fault, reproduced on main
 
@@ -80,8 +86,13 @@ district:
 - **To do before a district's end mark.** With `refuseInactiveDistrict` on
   (it is off as shipped) an ended district's people cannot sign in to clear
   a counter named for them. Clear such counters before the end mark: export
-  by stamp while the district is active, and reset the PIN of each student
-  the message names.
+  by stamp while the district is active. The message gives a count and no
+  names; the records are the `authThrottle` records with no district whose
+  name after `student_` is an ID on the district's roster, or after
+  `googleLink_` the account id of one of its people. Reset the PIN of each
+  such student. A PIN reset does nothing for a `googleLink_` counter: that
+  one goes when the account is linked to its student ID, or gets the
+  district when a wrong attempt is counted on it.
 - **Every other collection is as strict as it was.**
 - **One list.** The export imports `EXPECTED_WITHOUT_DISTRICT`; a test holds
   that the export's code never spells a collection's name itself.
@@ -110,6 +121,27 @@ that mode takes every record of a district's collection whatever it says, so
 there is no "no district on record" there, and the guess goes with the rest
 as it does today. A test holds it. If "never taken for any district" is
 meant to reach that mode too, it is a second, separate change: say so.
+
+## The fourth cut: words only
+
+Two notes from audit seven, passed on by the integrator.
+
+- `scripts/lib/districtDataMapNotes.mjs` said an `authThrottle` record is
+  named `student_` + student ID only. True that it was short: on main the
+  server writes two kinds, `student_<ID>` (`functions/accountsFunctions.js`,
+  the student sign-in) and `googleLink_<account id>`
+  (`functions/classroomFunctions.js`, a signed-in Google account linking
+  itself to a student ID). The note now says both, and
+  `docs/commercial/data-map.md` is generated again from it. There is no
+  setup or PIN counter kind on main; none is described.
+- "Wrong sign-in guesses" in the export's reason text: those words are not
+  in `scripts/lib/districtExport.mjs` on main or in this patch, so nothing
+  was changed for them. The message for a counter named for one of the
+  district's own people is made exact instead (audit four's point): "It goes
+  when that person next signs in (one named googleLink_: when that account
+  is linked to its student ID), or, for a student, when a teacher resets the
+  PIN (the student then chooses a new one)". Two tests quote the sentence
+  and follow it.
 
 ## Files
 
@@ -158,13 +190,32 @@ meant to reach that mode too, it is a second, separate change: say so.
   cut: an ID tried before it is rostered leaves a counter with no district,
   which stays after rostering; a wrong guess then writes the district on it
   and a good sign-in deletes it.
-- **Still running as this page is written, figures to follow in this file:**
-  the full platform suite; the emulator suites for export and purge, the
-  two-district rehearsal, the demo people writer, readiness and the
-  backfill; and the demo lane's rehearsal, which is not on main, on its own
-  commit `4bcc1c7fbeab` with and without this patch.
+- The whole platform suite, four shards, on the third cut: 25,076 tests.
+  Shards 1 and 3: 6,300 and 6,307, none failing. Shards 2 and 4 first had
+  6 failing tests in two files (`anthropicProvider`, `lessonDraftFunction`),
+  each "Cannot find module '@anthropic-ai/sdk'": my copy of the server's
+  packages was older than main's `functions/package.json`. With main's
+  packages installed, shard 2 again: 6,157 of 6,157. Shard 4 again: still
+  running as this is written.
+- Emulator suites on the third cut: export and purge 7 of 7, the
+  two-district rehearsal 28 of 28, the demo people writer 27 of 27,
+  readiness 14 of 14, the backfill 11 of 11.
+- On the fourth cut: the district platform files, the demo people tests,
+  the data map tests and the one opener: 712 of 712.
+  `node scripts/generate-district-data-map.mjs --check`: up to date.
+  Export and purge on the emulator: 7 of 7. Lint exit 0, ledger exit 0.
 
 ## Not run
 
-Nothing against a real project: every database here is a fake or a `demo-`
-emulator. No browser suite (no screen changes).
+- Nothing against a real project: every database here is a fake or a `demo-`
+  emulator. No browser suite (no screen changes).
+- **The demo lane's rehearsal with this patch.** It is not on main. On its
+  own commit `4bcc1c7fbeab` it passes 13 of 13, but this patch does not
+  apply there: that commit stands on an older main (`494cb5580f8b`) with no
+  `EXPECTED_WITHOUT_DISTRICT` and no `namesNoDistrict`, which the mend
+  imports. The newest commit of `claude/lane-demo-district-rehearsal`
+  refuses it too, and a join of that lane with main has conflicts that are
+  not this lane's to settle. It can be run once the demo lane stands on
+  today's main.
+- The whole platform suite and the other four emulator suites were not run
+  again on the fourth cut: it differs from the third in the words above.
