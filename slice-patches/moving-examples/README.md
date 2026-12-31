@@ -80,14 +80,16 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - `records/ONLY-WHERE-01-LANDED-FIRST.patch`, sha256 `f7dc0372f4e7f8e92436c02f48ed3027e8d6e0207ac2f98c6d35bb174467c0c4`, **on top of 24,** with or without the workflow file. Records only: two files under `docs/plans/switch-ledger/`, every line in box b.
 - With it, on a base with 01: 0, on both bases, with and without the workflow file. Trees on the posted end: `668a7751cbd9`, `bd9247d9adcb` with the workflow file.
 - **Never with 01 to 24 together:** there it makes the ledger fail (1). It fits no other split, such as 01 to 03 first.
+- **The auditor: TAKE** (31 December, 09:30 UTC).
 
-## The emulator jobs: which ones CI would choose, and that none has run
+## The emulator jobs: which ones CI would choose, and which have run
 
 `node scripts/ci-changed-areas.mjs --base <the posted end>` on the tree of 01 to 24, as one commit on it:
 
 - `git diff --name-only <the posted end> HEAD -- functions firestore.rules firestore.indexes.json storage.rules firebase.json` prints **0 files,** of 41 changed (44 with the workflow file).
 - **The planner chooses its emulator jobs all the same.** `full-platform-suite` runs on every pull request, with its Firestore, Auth and Storage certifications. `student-pass3-emulator-journeys`, six jobs, is chosen because `src/QuestionEngine.jsx` changed. With the workflow file every workflow runs, as any change under `.github/` does.
-- **None of them has run on these patches.** The server and the rules are the base's, file for file, and with the switch off so is the built site.
+- **The six of `student-pass3-emulator-journeys` ran** on `920f75a86564` (01 to 24 on the posted end), 31 December, 09:22 to 09:54 UTC, one at a time, sealed rig, nothing outside reached. **6 of 6 pass:** `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line`. The switch is off in them, so they say that nothing else broke, not that a moving example plays there.
+- **The emulator certifications of `full-platform-suite` were NOT run.** The server and the rules are the base's, file for file.
 
 ## Ran on 22 to 24, 31 December, 08:05 UTC
 

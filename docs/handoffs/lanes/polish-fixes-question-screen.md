@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 09:55 UTC: the six emulator journeys pass; TAKE on the file of records
+
+- **`student-pass3-emulator-journeys` on `920f75a86564`** (01 to 24 on the posted end), one at a time, sealed rig, nothing outside reached: 6 of 6 pass. **The emulator certifications of `full-platform-suite` were not run.**
+- **The auditor, 09:30 UTC, in short:** TAKE on `records/ONLY-WHERE-01-LANDED-FIRST.patch`, `f7dc0372f4e7`. It built all eight ends and they are mine. 01 to 24 stay READY.
+- **Waiting:** track 14's 05; the integrator's word on the one line for the two designs. Nothing runs.
+
 ## 31 December, 09:28 UTC: a file of records for one way of landing; the six emulator journeys run
 
 - **The lanes lead, 09:25 UTC, in short:** lane 13d finds lines with no box where only 01 is in the base. Check it as one commit of 02 to 24 on such a base; if it fails, cut a file of records named for that one way, and send it to the auditor.
