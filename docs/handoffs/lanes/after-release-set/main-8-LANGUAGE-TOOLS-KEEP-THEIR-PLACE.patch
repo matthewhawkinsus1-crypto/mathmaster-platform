@@ -1,0 +1,239 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentSupportTools.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentSupportTools.jsx.json
+new file mode 100644
+index 0000000000..e1de7f6c95
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentSupportTools.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"51a489211f805030","at":"+82,13","box":"d","what":"The first question a student's language tools have to be fetched for holds a row the size of the one coming, so the work under it does not move down 44px from under a finger; on every screen that shows the row"},
++{"key":"59ad8eb31b951206","at":"+77,2","box":"d","what":"The first question a student's language tools have to be fetched for holds a row the size of the one coming, so the work under it does not move down 44px from under a finger; on every screen that shows the row"},
++{"key":"a016526cd88e36dd","at":"+3","box":"d","what":"The first question a student's language tools have to be fetched for holds a row the size of the one coming, so the work under it does not move down 44px from under a finger; on every screen that shows the row"},
++{"key":"ca1845e6226b208c","at":"+1","box":"d","what":"The first question a student's language tools have to be fetched for holds a row the size of the one coming, so the work under it does not move down 44px from under a finger; on every screen that shows the row"},
++{"key":"ebdd5d93c9b76566","at":"+8,35","box":"d","what":"The first question a student's language tools have to be fetched for holds a row the size of the one coming, so the work under it does not move down 44px from under a finger; on every screen that shows the row"},
++{"key":"feec8ca5265189d2","at":"+80","box":"d","what":"The first question a student's language tools have to be fetched for holds a row the size of the one coming, so the work under it does not move down 44px from under a finger; on every screen that shows the row"}
++]
+diff --git a/src/components/student/StudentSupportTools.jsx b/src/components/student/StudentSupportTools.jsx
+index 88fadc376e..b8ca8cbcc9 100644
+--- a/src/components/student/StudentSupportTools.jsx
++++ b/src/components/student/StudentSupportTools.jsx
+@@ -1,10 +1,45 @@
+-import { Suspense, lazy, useState } from 'react';
++import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+ import { studentSupportTools } from '../../studentSupport.js';
+-import { SUPPORT_TOOLS } from '../../platform/student/studentWords.js';
++import { LANGUAGE_TOOLS, SUPPORT_TOOLS } from '../../platform/student/studentWords.js';
+ 
+ // The per-question tray (language tools) is its own chunk: a student with no
+ // language support never downloads it, its vocabulary or its language packs.
+ const SupportToolsTray = lazy(() => import('./supportTools/SupportToolsTray.jsx'));
++// Set once a tray has been drawn: from then on it is on the page with its question.
++let trayHasCome = false;
++function TrayArrived({ children }) {
++  // An effect: a render that is still waiting for the file never gets this far.
++  useEffect(() => { trayHasCome = true; }, []);
++  return children;
++}
++
++/*
++ * THE TRAY'S PLACE IS KEPT WHILE ITS FILE IS ON THE WAY (2026-12-31).
++ *
++ * On a slow phone the row came after the question and moved the work under it
++ * down 44px: a finger already on an operation came up on something else, and
++ * the tap was lost. So the question that has to wait for the file holds a row
++ * the size of the one that is coming, with the same names in it so that it
++ * wraps where that one will. It is kept until the question changes, even if no
++ * tool turns out to apply: giving the room back would move the work again.
++ * Say it and Break it down are not counted: only the tray knows whether a
++ * question has them.
++ *
++ * Unseen, unread and not buttons: hidden buttons in the page once trapped a
++ * maths field's Shift+Tab (MobileViewportContainer.jsx).
++ */
++const PLACE = { gridArea: '1 / 1', visibility: 'hidden', pointerEvents: 'none', display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', alignSelf: 'start' };
++const PLACE_NAME = { fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.04em' };
++const PLACE_TOOL = { display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box', minHeight: 44, padding: '7px 13px', fontFamily: 'Arial, sans-serif', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, lineHeight: 'normal', letterSpacing: 'normal' };
++const canSpeak = () => typeof window !== 'undefined' && Boolean(window.speechSynthesis);
++
++/** The names of the tools the coming row will most likely show, in its order. */
++export const trayPlaceNames = ({ tools = [] } = {}, { includeReadAloud = true, readingParts = null, speech = canSpeak() } = {}) => [
++  ...(tools.includes('translate') ? ['文A Translate'] : []),
++  ...(tools.includes('vocabulary') ? ['📖 Vocabulary'] : []),
++  ...(tools.includes('read-aloud') && speech && includeReadAloud ? ['🔊 Read aloud'] : []),
++  ...(tools.includes('read-aloud') && speech && !includeReadAloud && readingParts?.length > 1 ? ['🔊 Read a part'] : []),
++];
+ 
+ /*
+  * SUPPORT TOOLS — what this student can use, in plain words.
+@@ -39,11 +74,24 @@ const WHERE = {
+  * the resource behind it (see the tray).
+  */
+ export function StudentSupportTray({ entitlement = null, ...props }) {
++  // Whether this question had to wait for the tray: decided as it opens.
++  const waited = useMemo(() => !trayHasCome, [props.itemKey]); // eslint-disable-line react-hooks/exhaustive-deps
+   if (!entitlement?.tools?.length) return null;
++  const names = waited ? trayPlaceNames(entitlement, props) : [];
+   return (
+-    <Suspense fallback={null}>
+-      <SupportToolsTray entitlement={entitlement} {...props} />
+-    </Suspense>
++    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
++      {names.length > 0 && (
++        <div aria-hidden="true" data-support-tray-place="" style={PLACE}>
++          <span className="mathmaster-support-tray-name" style={PLACE_NAME}>{LANGUAGE_TOOLS}</span>
++          {names.map((name) => <span key={name} style={PLACE_TOOL}>{name}</span>)}
++        </div>
++      )}
++      <div style={{ gridArea: '1 / 1', minWidth: 0 }}>
++        <Suspense fallback={null}>
++          <TrayArrived><SupportToolsTray entitlement={entitlement} {...props} /></TrayArrived>
++        </Suspense>
++      </div>
++    </div>
+   );
+ }
+ 
+diff --git a/tests/browser/languageToolsKeepTheirPlace.mjs b/tests/browser/languageToolsKeepTheirPlace.mjs
+new file mode 100644
+index 0000000000..08b18a76c2
+--- /dev/null
++++ b/tests/browser/languageToolsKeepTheirPlace.mjs
+@@ -0,0 +1,92 @@
++/*
++ * A TAP ON THE WORK IS NOT LOST BECAUSE THE LANGUAGE TOOLS ARRIVED (a slow phone, a student whose own plan gives them one).
++ *
++ * Their row ("Language tools: Vocabulary") is a file of its own, and it came after the question: the work under it
++ * moved down 44 pixels, and a finger that was on an operation came up on something else. Nothing happened.
++ *
++ * Here the row's file is held back until a finger is down on Divide, then let through before the finger comes up:
++ * the operation is chosen, and neither it nor the button moves. On two phones, one of them again with a second tool that takes
++ * the row to two lines, and on a laptop.
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++ *   node tests/browser/languageToolsKeepTheirPlace.mjs [--shots=<dir>]
++ *
++ * For a built copy, TEACHER_HARNESS_ORIGIN is its address, with the harness page copied to its index.html (the
++ * question is opened by its own address).
++ */
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const { chromium } = await import('./guardedBrowser.mjs');
++
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const shots = process.argv.find((arg) => arg.startsWith('--shots='))?.slice(8);
++const QUERY = 'as=student&studentId=910002&questions=runtime';
++const DEVICES = {
++  'phone 390': { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
++  'phone 320': { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true },
++  // A device with a voice has Read aloud too: the row is two lines here.
++  'phone 320, with a voice': { voice: true, viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true },
++  'laptop': { viewport: { width: 1366, height: 768 }, hasTouch: true },
++};
++const TRAY = '[data-student-support-tray]';
++
++const browser = await chromium.launch();
++let failed = 0;
++const check = (ok, label, detail = '') => {
++  if (!ok) failed += 1;
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` (${detail})` : ''}`);
++};
++
++for (const [name, { voice = false, ...device }] of Object.entries(DEVICES)) {
++  const context = await newSchoolContext(browser, device);
++  await context.addInitScript((speaks) => {
++    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: speaks ? { getVoices: () => [], speak() {}, cancel() {}, addEventListener() {}, removeEventListener() {} } : undefined });
++    if (speaks) window.SpeechSynthesisUtterance ||= function SpeechSynthesisUtterance() {};
++  }, voice);
++  const page = await context.newPage();
++  let letThrough;
++  const held = new Promise((resolve) => { letThrough = resolve; });
++  let asked = 0;
++  await page.route(/\/SupportToolsTray(-[\w-]+)?\.jsx?(\?.*)?$/, async (route) => { asked += 1; await held; await route.continue(); });
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${QUERY}&reset=1`, { timeout: 180_000 });
++  await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 120_000 });
++  // Their plan gives them Vocabulary in place of Read aloud: then Read aloud is in the row, not in the question's bar.
++  if (voice) {
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/fixture.js`);
++    await page.evaluate(() => {
++      const store = 'mm-teacher-workflow-harness-db-v1';
++      const records = JSON.parse(localStorage.getItem(store));
++      const { profile } = records.find(([key]) => key === 'grades/910002')[1];
++      Object.assign(profile, JSON.parse(JSON.stringify(profile).replaceAll('"text-to-speech"', '"glossary-lookup"')));
++      localStorage.setItem(store, JSON.stringify(records));
++    });
++  }
++  await page.goto(`${ORIGIN}/assignments/a-today/classwork/3?${QUERY}`, { timeout: 180_000 });
++  const divide = page.locator('button[aria-label="Choose Divide by operation"]:visible').first();
++  await divide.waitFor({ timeout: 120_000 });
++  await page.waitForFunction(() => !document.querySelector('[data-example-dialog]'), null, { timeout: 60_000 });
++  await page.waitForTimeout(1500);
++  check(asked > 0 && await page.locator(TRAY).count() === 0, `${name}: the Language tools are still on their way`);
++  await divide.scrollIntoViewIfNeeded();
++  const before = await divide.boundingBox();
++  if (shots) await page.screenshot({ path: `${shots}/${name}-before.png` });
++  const cdp = await context.newCDPSession(page);
++  const point = { x: Math.round(before.x + before.width / 2), y: Math.round(before.y + before.height / 2) };
++  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
++  letThrough();
++  await page.locator(TRAY).first().waitFor({ timeout: 30_000 });
++  await page.waitForTimeout(300);
++  const after = await divide.boundingBox();
++  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
++  const moved = Math.round((after?.y ?? NaN) - before.y);
++  const row = await page.locator(TRAY).first().evaluate((tray) => ({ tools: tray.querySelectorAll('button').length, tall: Math.round(tray.getBoundingClientRect().height) }));
++  check(row.tools === (voice ? 2 : 1), `${name}: the row has ${voice ? 'two tools' : 'one tool'}`, `${row.tools} tools, ${row.tall}px`);
++  check(moved === 0, `${name}: the operation stays under the finger as they arrive`, `moved ${moved}px`);
++  if (shots) await page.screenshot({ path: `${shots}/${name}-after.png` });
++  const chosen = await page.locator('.algebra-operation-composer').first().waitFor({ timeout: 5000 }).then(() => true, () => false);
++  check(chosen, `${name}: the tap chooses Divide`);
++  await context.close();
++}
++await browser.close();
++console.log(failed ? `${failed} failed` : 'all ok');
++process.exit(failed ? 1 : 0);
+diff --git a/tests/platform/languageToolsPlace.test.mjs b/tests/platform/languageToolsPlace.test.mjs
+new file mode 100644
+index 0000000000..5237f8a8e1
+--- /dev/null
++++ b/tests/platform/languageToolsPlace.test.mjs
+@@ -0,0 +1,41 @@
++/*
++ * THE LANGUAGE TOOLS' ROW HAS ITS PLACE BEFORE IT ARRIVES (2026-12-31), so the work under it does not move from under a
++ * finger. The tap itself is tests/browser/languageToolsKeepTheirPlace.mjs.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite;
++let StudentSupportTray;
++let trayPlaceNames;
++before(async () => {
++  vite = await createServer({ configFile: false, root: process.cwd(), server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
++  ({ StudentSupportTray, trayPlaceNames } = await vite.ssrLoadModule('/src/components/student/StudentSupportTools.jsx'));
++});
++after(() => vite?.close());
++
++const markup = (entitlement, props = {}) => renderToStaticMarkup(React.createElement(StudentSupportTray, { entitlement, itemKey: 'q1|0', prompt: 'Solve 3x - 5 = 10.', ...props }));
++
++test('a question whose tools are still on the way holds a row for them: unseen, unread, and no button', () => {
++  const place = markup({ tools: ['vocabulary'], language: null, universal: [] });
++  assert.match(place, /aria-hidden="true" data-support-tray-place=""[^>]*visibility:hidden/);
++  assert.match(place, /Vocabulary/);
++  assert.doesNotMatch(place, /<button|tabindex|data-student-support-tray/i);
++});
++
++test('a student with no language tool gets no row and no room', () => {
++  assert.equal(markup(null), '');
++  assert.equal(markup({ tools: [], language: null, universal: [] }), '');
++});
++
++test('the room is for the tools the row will show, in its order, and for none that only the question can decide', () => {
++  const all = { tools: ['translate', 'vocabulary', 'read-aloud', 'break-it-down', 'say-it'] };
++  assert.deepEqual(trayPlaceNames(all, { speech: true }), ['文A Translate', '📖 Vocabulary', '🔊 Read aloud']);
++  assert.deepEqual(trayPlaceNames(all, { speech: false }), ['文A Translate', '📖 Vocabulary'], 'no voice, no Read aloud');
++  assert.deepEqual(trayPlaceNames(all, { speech: true, includeReadAloud: false, readingParts: [{}, {}] }), ['文A Translate', '📖 Vocabulary', '🔊 Read a part'], 'the work bar has Read aloud');
++  assert.deepEqual(trayPlaceNames(all, { speech: true, includeReadAloud: false, readingParts: [{}] }), ['文A Translate', '📖 Vocabulary']);
++  assert.deepEqual(trayPlaceNames({ tools: ['say-it'] }, { speech: true }), []);
++});

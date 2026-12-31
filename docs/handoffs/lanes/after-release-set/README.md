@@ -290,6 +290,25 @@ The new student view had the same fault, and the same code mends it. Full run: p
 - **`exampleHeaderLargeText.mjs`**, built copies, today's view and the new student view (`--view=new`), ten sizes each: without it 4 of 10 fail in each (320 at 150% and 200%, 360 and 390 at 200%), with it 0. The pictures at the usual text size on three phones and a laptop, and at 200% on a phone on its side and a laptop, are byte for byte the same.
 - The browser check is not in CI. `supportSheetHeader.test.mjs` is, and is red without the rules.
 
+## For main: `main-8`, a tap lost as the language tools arrive
+
+`main-8-LANGUAGE-TOOLS-KEEP-THEIR-PLACE.patch`, sha256 `96c1c337190af0a1bc414c77de0d20b7abdae471d09af94e0306a83bd3bfefe1`. A fix, no switch, no workflow. It applies as it is after `main-7` (tree `4b5f75cb343e`), after `main-6` (`ac7ae5b9bf62`) or on `39c9edb0` alone (`43882095bcf5`). It needs the owner's own yes. Found by the records lane.
+
+- **Fault, on live main too:** "Language tools: Vocabulary" is a file of its own and can come after the question. On a phone the work then moves down 44px; a finger already on an operation comes up on something else, and nothing happens. A second tap works; no work is lost.
+- **Who:** on a phone, a student whose own plan gives them a language tool, on the first question that has to fetch the row. Everyone else has the folded button, which is there from the start. On the laptop checked (1366 wide) nothing moved.
+- **Is it more likely with the set? No sign of it.** Three versions side by side, phone at a quarter speed, 30 runs each at an ordinary load and 30 each at a heavy one (four extra busy processes):
+
+| | Lost | Time from the question to the move, heavy load: middle, longest |
+|---|---|---|
+| main `39c9edb0` | 0 of 60 | 267 ms, 920 ms |
+| the set, `d8c454e61115` | 0 of 60 | 274 ms, 1004 ms |
+| the set without `main-5` | 0 of 60 | 270 ms, 424 ms |
+
+  The records lane saw 3 of 25 on the candidate and 0 of 20 on main. Its and my runs together, 3 of 85 against 0 of 80, are within chance (about 1 in 7). Forced (the row let in while a finger is down), all three lose the tap every time.
+- **Mend:** `StudentSupportTools.jsx`. The question that has to wait holds an unseen row of the size of the one coming, until the question changes. If no tool then applies, that one question keeps an empty line.
+- **`languageToolsKeepTheirPlace.mjs`:** 390 and 320 wide, 320 with a row of two lines, and a laptop, dev server and built copy: moved 0, tap kept. Without it both phones move 44px and lose the tap. Not in CI; `languageToolsPlace.test.mjs` is.
+- **Not held:** Break it down and Say it, which only the row itself can decide, can still move the work when they come.
+
 ## 14, for the list: browser scripts stay on this machine, and the turned tablet's keypad
 
 Two patches, at the END of step 3, in this order. The set's `4` (57h) and `7` (the tool-sample patch) do not go without them.
