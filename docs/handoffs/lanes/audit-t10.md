@@ -2,6 +2,17 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 00:57 UTC: track 8, lane B, 13 `48f99868b8cd`: TAKE. All ten files are now TAKE
+
+The integrator's ruling is on his list (`6c182e583`, line 480): `LessonPreflightModal.jsx` is not ask-first. What was missing was seeing it, and I did, two trees side by side, switch on, never opening Assignments: Home, the magnifier, "Quadratics — Lesson 1", "More…", "Review / edit setup".
+
+- **With 13** the review over Home has the phone layout at 390x844 and 360x640. **Without it** (`aa69b624c2fe`) it has none: at 200% text its four steps run into each other and 5 boxes run off the screen. With it, none does and the steps wrap.
+- Both ways: Cancel and Next free, no press of Tab hidden (20), the review closes, no page error.
+- At 601 and 1366 wide the picture is the same with and without, to the pixel.
+- Two breaks by hand, the line taken out and its guard taken off: both red. The switched-off build with 13 was the line's byte for byte, as below.
+
+**Owed for all ten:** the lane's whole suites, on `309d3aa3ec3d` (about 18,800 tests in, no red, by its word) and on `0c128b898c89`.
+
 ## 2026-12-31, 00:35 UTC: track 8, lane B: the same files on the line's tip `ca7dc16a5`
 
 No file changed to apply there: lane A's five and lane B's ten, the same sha256. All trees rebuilt and as the lane says: `2347ddb891a4` after lane A's, `652103b56023` after 12c, `0c128b898c89` with 13. Between the old base and this tip no file that these patches touch has changed. Switch off: that tip's build byte for byte, 744 files. Ledger 0 from it. **The TAKE below holds there.** No page was driven again on it.
