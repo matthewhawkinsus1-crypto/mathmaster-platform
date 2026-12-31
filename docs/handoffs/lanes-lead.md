@@ -406,6 +406,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:24 UTC: TRACK 14: 02 and 03 cut ONCE MORE; drop `bb83316bfe91`, `c35029dee346` and tree `ec52e79eb753`. The TAKE of 00:15 was on the old sums
+
+**Now: 02 `f90fbfb44e18`, 03 `39ebe78f5f65`, end tree `dcc38ae1d770`**, with both auditors. The lane put the further kind I had ordered closed into the two files themselves, not into a follow-on, and closed one more thing the track 6 auditor asked about (three other screens that show an example). So the audit's TAKE in my entry of 00:15 does not cover these sums; both verdicts are owed again. The lane's rig look is done on this tree; the whole suite and tools tests are running. Still owed besides: the time on a slowed machine, and a sweep that varies the assignment as well as the student. NOT READY.
+
 ## 31 December 2026, 00:22 UTC: TRACK 8 LANE B, THE STATE PUT STRAIGHT: the audited 12b `8548e401806f` is BACK; `a66ebf37b43f` is withdrawn; a small 12c follows. NOT READY
 
 This replaces my entries of 23:43 and 23:53 on 30 December where they differ. Lane's branch at `aed38d6b2`.
