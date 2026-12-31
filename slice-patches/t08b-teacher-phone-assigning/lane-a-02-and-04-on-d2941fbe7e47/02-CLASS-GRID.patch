@@ -1,0 +1,360 @@
+From 0cc19c8160d263d43e0a723a7f3be33c68877349 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 16:02:39 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 2: the Class grid, one lesson
+ at a time
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ .../switch-ledger/notes/teacher-phone.md      |   4 +
+ .../teacher/next/GradebookGrid.jsx.json       |   3 +
+ .../teacher/phone/ClassGridLessons.jsx.json   |   3 +
+ .../teacher/phone/classGridPhone.css.json     |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   2 +-
+ src/components/teacher/next/GradebookGrid.jsx |  11 +-
+ .../teacher/phone/ClassGridLessons.jsx        |  54 +++++++++
+ .../teacher/phone/classGridPhone.css          |  19 +++
+ src/platform/teacher/phone/phoneLayouts.js    |   3 +-
+ .../teacherPhoneClassGridJourneys.mjs         | 109 ++++++++++++++++++
+ tests/platform/teacherPhoneLayout.test.mjs    |  16 +++
+ 11 files changed, 223 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/ClassGridLessons.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/classGridPhone.css.json
+ create mode 100644 src/components/teacher/phone/ClassGridLessons.jsx
+ create mode 100644 src/components/teacher/phone/classGridPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone.md b/docs/plans/switch-ledger/notes/teacher-phone.md
+index aff26c0a5..70b4df38a 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone.md
+@@ -8,3 +8,7 @@ Lane `claude/lane-t08-teacher-phone`. Every hunk is box **b**: behind `TEACHER_P
+ - **Piece 1, the Gradebook:** the same table as one block a student. No score, word or button is added or taken away; pressing the block presses "Details".
+ 
+ Held by `tests/platform/teacherPhoneLayout.test.mjs` and, in a browser, `tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs`.
++
++## Piece 2: the Class grid, one lesson at a time
++
++On a phone the class is listed for one lesson, with arrows and a list to change it. It reads the grid already built and calls the same three handlers. The list (`ClassGridLessons.jsx`) is asked for only behind the switch: imported at the top of `GradebookGrid.jsx` it moved the built files with the switch off. Held by the same unit test and by `tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+index 6454e9a61..3ef603e9a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+@@ -1,7 +1,10 @@
+ [
++{"key":"027e89a8a7547729","at":"+23,4","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded to the line it was; notes/teacher-phone.md"},
+ {"key":"0b4249247467942d","at":"+80","box":"c","what":"Today's district reads the same words; one without the sync reads its own tab's name"},
+ {"key":"3da7bf12bd95e508","at":"+89","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
++{"key":"55a2b0e88ebc7b86","at":"+98,4","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded to the line it was; notes/teacher-phone.md"},
+ {"key":"610b07cd6ebbe54e","at":"+18,2","box":"a","what":"The new view only: Class grid offers the classes on the page"},
++{"key":"77d77ca4d496d27a","at":"+12","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded to the line it was; notes/teacher-phone.md"},
+ {"key":"9dfe08d160d4bedc","at":"+63","box":"a","what":"The new view only: Class grid offers the classes on the page"},
+ {"key":"a61be2d7580543a1","at":"+66","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: says what the grid shows once a class is chosen"},
+ {"key":"b0c883a944b68b0b","at":"+25","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/ClassGridLessons.jsx.json b/docs/plans/switch-ledger/src/components/teacher/phone/ClassGridLessons.jsx.json
+new file mode 100644
+index 000000000..26c6ddc66
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/ClassGridLessons.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4f0d980755b560a1","at":"+1,54 (added)","box":"b","what":"TEACHER-PHONE: The class for one lesson, on a phone: asked for only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/classGridPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/classGridPhone.css.json
+new file mode 100644
+index 000000000..47e4b9f30
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/classGridPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"227131ab60852ef2","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: The Class grid's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index c7d37da1f..9110ea64c 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"de801a2ca99ed0f5","at":"+1,11 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"549735105e8d40ed","at":"+1,12 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/src/components/teacher/next/GradebookGrid.jsx b/src/components/teacher/next/GradebookGrid.jsx
+index 01e802091..8e9ed6345 100644
+--- a/src/components/teacher/next/GradebookGrid.jsx
++++ b/src/components/teacher/next/GradebookGrid.jsx
+@@ -9,7 +9,7 @@
+  * gradebookGridModel.js); nothing is computed here and no average is drawn.
+  * One cell is in the Tab order and the arrow keys move between cells.
+  */
+-import { useMemo, useRef, useState } from 'react';
++import { Suspense, lazy, useMemo, useRef, useState } from 'react';
+ import { buildGradebookGrid, gridCellLabel, gridKeyTarget, markOpenWork } from '../../../platform/teacher/nextView/gradebookGridModel.js';
+ import { canonicalPresentedAssignmentGrade } from '../../../platform/grading/canonicalGradeProjection.js';
+ import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
+@@ -20,6 +20,10 @@ import ChooseClass from './ChooseClass.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
++// On a phone, one lesson at a time in place of the grid (TEACHER_PHONE_LAYOUT, off as shipped). Asked for here and not
++// imported above: an import moves the files of the build with the switch off, though nothing of it is used.
++const ClassGridLessons = globalThis.__TEACHER_PHONE_LAYOUT__ ? lazy(() => import('../phone/ClassGridLessons.jsx')) : null;
++
+ export default function GradebookGrid({
+   classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true,
+   hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null, nowMs = Date.now(), classes = [], onSelectClass = null,
+@@ -91,7 +95,10 @@ export default function GradebookGrid({
+       <p className="tw-small">A question left blank counts as 0 in these grades. TEKS &amp; Mastery looks only at the questions a student answered.</p>
+       {!grid.known && <p role="status" className="tn-empty">Getting this class&apos;s grades…</p>}
+       {grid.known && size.cols === 0 && <p className="tn-empty">No assignments in this marking period for this class.</p>}
+-      {grid.known && size.cols > 0 && size.rows === 0 && <p className="tn-empty">No students in this class.</p>}
++      {/* While it is fetched the grid is put away on a phone (classGridPhone.css), so the wide one does not flash. */}
++      {globalThis.__TEACHER_PHONE_LAYOUT__ && grid.known && size.cols > 0 && size.rows > 0
++        ? <Suspense fallback={<div className="tp-lessons" hidden />}><ClassGridLessons grid={grid} onOpenWork={onOpenWork} onOpenAssignment={onOpenAssignment} onOpenStudent={onOpenStudent} /></Suspense>
++        : grid.known && size.cols > 0 && size.rows === 0 && <p className="tn-empty">No students in this class.</p>}
+       {grid.known && size.cols > 0 && size.rows > 0 && (
+         <div className="tn-grid__scroll" role="region" aria-label={`${className || 'Class'} grades by student and assignment`} tabIndex={-1}>
+           <table ref={tableRef} className="tn-grid__table" onKeyDown={onKeyDown}>
+diff --git a/src/components/teacher/phone/ClassGridLessons.jsx b/src/components/teacher/phone/ClassGridLessons.jsx
+new file mode 100644
+index 000000000..0090e4707
+--- /dev/null
++++ b/src/components/teacher/phone/ClassGridLessons.jsx
+@@ -0,0 +1,54 @@
++/*
++ * THE CLASS GRID ON A PHONE: ONE LESSON AT A TIME. In place of a grid of
++ * thirty-odd columns that showed two, the class for one lesson, with arrows to
++ * the lesson before and after and a list to jump. Behind TEACHER_PHONE_LAYOUT
++ * (platform/teacher/phone/teacherPhoneSwitch.js), off as shipped.
++ *
++ * It reads the grid GradebookGrid.jsx built and calls the same three handlers,
++ * so a score, a name and a lesson open what they open on a laptop. Wider than
++ * a phone it draws nothing, and classGridPhone.css leaves the grid alone.
++ */
++import { useState } from 'react';
++import usePhoneWidth from '../../../platform/layout/usePhoneWidth.js';
++import { gridCellLabel } from '../../../platform/teacher/nextView/gradebookGridModel.js';
++
++export default function ClassGridLessons({ grid, onOpenWork, onOpenAssignment, onOpenStudent }) {
++  const phone = usePhoneWidth();
++  // The lesson, not its place in the list: a lesson added while the page is open does not move the teacher to another.
++  const [lessonId, setLessonId] = useState(null);
++  if (!phone) return null;
++  const { columns, rows } = grid;
++  const at = Math.max(0, columns.findIndex((column) => column.assignmentId === lessonId));
++  const lesson = columns[at];
++  const go = (step) => setLessonId(columns[at + step].assignmentId);
++  return (
++    <div className="tp-lessons">
++      <div className="tp-lessons__pick">
++        <button type="button" className="tw-btn" aria-label="Newer lesson" disabled={at === 0} onClick={() => go(-1)}><span aria-hidden="true">‹</span></button>
++        <select className="tw-select" aria-label="Lesson" value={lesson.assignmentId} onChange={(event) => setLessonId(event.target.value)}>
++          {columns.map((column) => <option key={column.assignmentId} value={column.assignmentId}>{column.title}</option>)}
++        </select>
++        <button type="button" className="tw-btn" aria-label="Older lesson" disabled={at === columns.length - 1} onClick={() => go(1)}><span aria-hidden="true">›</span></button>
++      </div>
++      <div className="tp-lessons__about">
++        <span role="status">Lesson {at + 1} of {columns.length}</span>
++        <button type="button" className="tw-link" onClick={() => onOpenAssignment(lesson.assignmentId)}>Open this lesson</button>
++      </div>
++      <ul className="tp-lessons__list" aria-label={`Grades for ${lesson.title}`}>
++        {rows.map((row) => {
++          const cell = row.cells[at];
++          return (
++            <li key={row.studentId}>
++              <button type="button" className="tw-link tp-lessons__name" onClick={() => onOpenStudent(row.studentId)}>{row.name}</button>
++              <span className="tn-grid__cell tp-lessons__cell" data-tone={cell.tone}>
++                <button type="button" className="tn-grid__score tp-lessons__score" aria-label={gridCellLabel({ name: row.name, title: lesson.title, cell })} onClick={() => onOpenWork(cell.assignmentId, row.student)}>
++                  {cell.score === null ? '—' : cell.score}
++                </button>
++              </span>
++            </li>
++          );
++        })}
++      </ul>
++    </div>
++  );
++}
+diff --git a/src/components/teacher/phone/classGridPhone.css b/src/components/teacher/phone/classGridPhone.css
+new file mode 100644
+index 000000000..c5bceddf4
+--- /dev/null
++++ b/src/components/teacher/phone/classGridPhone.css
+@@ -0,0 +1,19 @@
++/*
++ * THE CLASS GRID ON A PHONE: one lesson at a time (ClassGridLessons.jsx).
++ * Loaded only behind TEACHER_PHONE_LAYOUT (phoneLayouts.js). The wide grid is
++ * put away only where the list stands in its place.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons ~ .tn-grid__scroll { display: none; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons { min-width: 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__pick { display: flex; gap: 8px; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__pick > button { flex: 0 0 44px; min-height: 44px !important; padding: 0; font-size: calc(22 * var(--mm-px)); line-height: 1; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__pick > select { flex: 1 1 0; min-width: 0; min-height: 44px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__about > button { min-height: 44px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--mm-border-soft); }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__list > li { display: flex; align-items: stretch; border-bottom: 1px solid var(--mm-border-soft); }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__name { flex: 1 1 0; min-width: 0; min-height: 44px !important; padding: 6px 4px; text-align: left; font-size: calc(15 * var(--mm-px)); overflow-wrap: break-word; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__cell { flex: 0 0 auto; display: flex; padding: 0; border: 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__score { min-width: calc(96 * var(--mm-px)); width: auto; min-height: 44px !important; padding: 6px 12px; text-align: right; font-size: calc(18 * var(--mm-px)); }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index a7a6f2ea4..033588494 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -4,7 +4,8 @@
+  * never with Home. A page not named here is drawn as it was.
+  */
+ export const PHONE_LAYOUTS = {
+-  grades: () => import('../../../components/teacher/phone/gradebookPhone.css'),
++  // The gradebook, and the class grid, which is a view of the same tab.
++  grades: () => Promise.all([import('../../../components/teacher/phone/gradebookPhone.css'), import('../../../components/teacher/phone/classGridPhone.css')]),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs
+new file mode 100644
+index 000000000..d5bcbc95e
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs
+@@ -0,0 +1,109 @@
++// THE CLASS GRID ON A PHONE, ONE LESSON AT A TIME, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08-teacher-phone.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs
++//
++// At 390 and 360 wide, for the newest, the next and the oldest lesson: every student once, with the grade, the colour and
++// the spoken words the laptop's grid has; whole words at 100 to 200% text; a grade, a name and "Open this lesson" open
++// what they open on a laptop. At 601 wide and on a laptop: the grid, and no list. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++const openGrid = async (width, height, colorScheme = 'light') => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  await page.locator('.tn-class__select').selectOption('c-alg2-p3');
++  await page.locator('nav[aria-label="Teacher places"] button[data-place="grading"]').first().click();
++  const show = () => page.locator('.tn-tabs').getByRole('button', { name: 'Class grid', exact: true }).click();
++  await show();
++  await page.locator('.tn-grid__table tbody tr').nth(20).waitFor({ state: 'attached', timeout: 60_000 });
++  await page.waitForTimeout(1200);
++  return { context, page, show, list: page.locator('.tp-lessons__list'), grid: page.locator('.tn-grid__scroll') };
++};
++const readGrid = (page) => page.locator('.tn-grid__table').evaluate((table) => ({
++  lessons: [...table.querySelectorAll('thead button')].map((button) => button.textContent),
++  rows: [...table.querySelectorAll('tbody tr')].map((row) => ({ name: row.cells[0].textContent, cells: [...row.querySelectorAll('[data-cell]')].map((cell) => ({ score: cell.textContent, says: cell.getAttribute('aria-label'), tone: cell.parentElement.dataset.tone, colour: getComputedStyle(cell).color })) })),
++}));
++
++const laptop = await openGrid(1366, 768);
++const known = await readGrid(laptop.page);
++check(known.lessons.length > 20 && await laptop.grid.isVisible() && await laptop.list.count() === 0, 'laptop: the grid, and no list', `${known.lessons.length} lessons`);
++await laptop.context.close();
++
++for (const [width, height, scheme] of [[390, 844, 'light'], [360, 740, 'dark']]) {
++  const { context, page, show, list, grid } = await openGrid(width, height, scheme);
++  await list.waitFor({ timeout: 20_000 });
++  check(!await grid.isVisible(), `${width}: the wide grid is put away`);
++  const here = scheme === 'light' ? known : await readGrid(page);
++  const pick = page.getByRole('combobox', { name: 'Lesson' });
++  const same = async (at) => {
++    const said = await list.locator('li').evaluateAll((items) => items.map((item) => { const cell = item.querySelector('.tp-lessons__score'); return { name: item.firstElementChild.textContent, score: cell.textContent, says: cell.getAttribute('aria-label'), tone: cell.parentElement.dataset.tone, colour: getComputedStyle(cell).color }; }));
++    const wants = here.rows.map((row) => ({ name: row.name, ...row.cells[at] }));
++    const wrong = said.findIndex((entry, i) => JSON.stringify(entry) !== JSON.stringify(wants[i]));
++    check(said.length === wants.length && wrong < 0 && await pick.evaluate((node) => node.selectedOptions[0].textContent) === here.lessons[at] && await page.getByText(`Lesson ${at + 1} of ${here.lessons.length}`, { exact: true }).count() === 1, `${width}: lesson ${at + 1}: every student's grade, colour and words are the grid's`, wrong < 0 ? `${said.length} of ${wants.length}` : `${JSON.stringify(said[wrong])} for ${JSON.stringify(wants[wrong])}`);
++  };
++  await same(0);
++  check(await page.getByRole('button', { name: 'Newer lesson' }).isDisabled(), `${width}: on the newest lesson there is no newer one`);
++  await page.getByRole('button', { name: 'Older lesson' }).tap();
++  await same(1);
++  await pick.selectOption({ index: here.lessons.length - 1 });
++  await same(here.lessons.length - 1);
++  check(await page.getByRole('button', { name: 'Older lesson' }).isDisabled(), `${width}: on the oldest lesson there is no older one`);
++  await pick.selectOption({ index: 1 });
++
++  for (const percent of [100, 150, 200]) {
++    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++    await page.waitForTimeout(200);
++    const read = await page.locator('.tp-lessons').evaluate((root) => {
++      const wide = document.documentElement.clientWidth;
++      const controls = [...root.querySelectorAll('button, select')].map((node) => node.getBoundingClientRect());
++      const broken = [];
++      const text = document.createTreeWalker(root.querySelector('ul'), NodeFilter.SHOW_TEXT);
++      while (text.nextNode()) for (const word of text.currentNode.data.matchAll(/\S+/g)) {
++        const range = document.createRange(); range.setStart(text.currentNode, word.index); range.setEnd(text.currentNode, word.index + word[0].length);
++        if (new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1) broken.push(word[0]);
++      }
++      return { small: controls.filter((box) => Math.min(box.width, box.height) < 43.5).length, off: controls.filter((box) => box.left < 0 || box.right > wide).length, side: document.documentElement.scrollWidth - wide, broken };
++    });
++    check(!read.small && !read.off && read.side <= 0 && !read.broken.length, `${width}: at ${percent}% text every control is 44px or more and on the screen, and no word is cut`, JSON.stringify(read));
++  }
++  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
++  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/class-grid-${width}.png` });
++
++  await list.locator('li').first().locator('.tp-lessons__score').tap();
++  const work = page.getByRole('heading', { name: new RegExp(`^${here.rows[0].name} · `) });
++  await work.waitFor({ timeout: 15_000 }).catch(() => {});
++  check(await work.count() === 1 && (await work.innerText()).endsWith(here.lessons[1]), `${width}: a grade opens that student's work on that lesson`, (await work.allInnerTexts()).join());
++  await show();
++  await list.locator('li').nth(1).locator('.tp-lessons__name').tap();
++  const close = page.getByRole('button', { name: 'Close student profile' });
++  await close.waitFor({ timeout: 15_000 }).catch(() => {});
++  check(await close.count() === 1, `${width}: a name opens the student`);
++  await close.click();
++  await page.getByRole('button', { name: 'Open this lesson' }).tap();
++  const title = await pick.count() ? await pick.evaluate((node) => node.selectedOptions[0].textContent) : here.lessons[0];
++  await page.waitForTimeout(1200);
++  const opened = await page.locator('[role="dialog"], .mm-dashboard-content').allInnerTexts();
++  check(await list.count() === 0 && opened.join(' ').includes(title), `${width}: "Open this lesson" opens it`, opened.join(' ').slice(0, 120));
++  await context.close();
++}
++
++const tablet = await openGrid(601, 844);
++check(await tablet.grid.isVisible() && await tablet.list.count() === 0, '601: the grid, and no list');
++await tablet.page.setViewportSize({ width: 390, height: 844 });
++await tablet.list.waitFor({ timeout: 10_000 }).catch(() => {});
++check(await tablet.list.isVisible() && !await tablet.grid.isVisible(), 'a window made narrow, or a phone turned upright, gets the list');
++await tablet.context.close();
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe class grid fits a phone.');
+diff --git a/tests/platform/teacherPhoneLayout.test.mjs b/tests/platform/teacherPhoneLayout.test.mjs
+index 9320840b3..55179f3ed 100644
+--- a/tests/platform/teacherPhoneLayout.test.mjs
++++ b/tests/platform/teacherPhoneLayout.test.mjs
+@@ -40,6 +40,22 @@ test('off, no file of the build holds any of it; on, the gradebook\'s sheet is a
+   assert.ok(!on.some(({ name, text }) => /\.css$/.test(name) && !/gradebookPhone/.test(name) && text.includes('#gradebook-scores tbody tr:has')), 'and is in no other stylesheet');
+ });
+ 
++test('off, the class grid asks for no phone list; on, the list is a file of its own, fetched only there', async () => {
++  const grid = async (on) => {
++    const app = await appConfig();
++    const { output } = await build({
++      configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve,
++      define: { ...app.define, [NAME]: String(on) },
++      build: { write: false, minify: false, rolldownOptions: { treeshake: app.build.rolldownOptions.treeshake, input: fileURLToPath(new URL('src/components/teacher/next/GradebookGrid.jsx', root)), preserveEntrySignatures: 'strict', external: [/^react/] } },
++    });
++    return output.filter(({ code }) => /ClassGridLessons|tp-lessons/.test(code || '')).map((file) => ({ entry: file.isEntry, draws: file.code.includes('Older lesson') }));
++  };
++  const [off, on] = await Promise.all([grid(false), grid(true)]);
++  assert.deepEqual(off, []);
++  assert.equal(on.filter(({ draws }) => draws).length, 1);
++  assert.ok(on.every(({ entry, draws }) => !(entry && draws)), 'the list is not in the grid\'s own file');
++});
++
+ test('a page\'s layout is fetched when that page opens, by a tab the app has; a failed fetch changes nothing', async () => {
+   for (const tab of Object.keys(PHONE_LAYOUTS)) assert.ok(TEACHER_TABS.includes(tab), `${tab} is not a teacher's tab`);
+   assert.ok(!('home' in PHONE_LAYOUTS), 'Home is the first load: nothing is added to it');
+-- 
+2.43.0
+

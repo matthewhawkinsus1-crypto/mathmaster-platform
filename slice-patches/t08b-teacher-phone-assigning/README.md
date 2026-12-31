@@ -10,7 +10,7 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 
 **The owner has said yes to PH3 and PH7 to PH12,** as a direction, for a phone's width only. PH1 is open; the switch stays off.
 
-**On the integrator's end `d2941fbe7e47`,** rebuilt from the trial list, 34 to 61: tried with an earlier 12b that is withdrawn. 06 to 12 apply there as they are after lane A's five; 02 and 04 of lane A need `git am -3` for one ledger record. 12b and 12c have not been put on it.
+**On the integrator's end `d2941fbe7e47`** all fifteen, lane A's five and these, apply by plain `git am`, with 02 and 04 taken from `lane-a-02-and-04-on-d2941fbe7e47/`: `77363118f503` after 12c, `9175674fb4de` after 13. Ledger 0. No whole suite was run there.
 
 **On the line's tip `ca7dc16a5`** all of them apply as they are after lane A's five: `652103b56023` after 12c, `0c128b898c89` after 13; ledger 0 in one step from it. The whole suite is running there.
 
