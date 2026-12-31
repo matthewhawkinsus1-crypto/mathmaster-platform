@@ -4,7 +4,7 @@
 
 **This is the second pass** (31 December). On main `39c9edb0c258`. End tree: **`ff3247690ee7`**. No patch clashed, the switch ledger is clean, and no joined ledger record is needed.
 
-**Without 0009** (and so without 0011b), if audit seven does not take it: **`04376e83b934`**, also with no clash and a clean ledger. No run has been made on that tree.
+**Without 0009** (and so without 0011b), if audit seven does not take it: **`04376e83b934`**, also with no clash and a clean ledger. First load +340 / +1,664 / -27,967 bytes (measured by the release page's author, who built both end trees to the same sums). Its platform suite and browser checks run after those of the tree above.
 
 Apply each with `git apply -3 --index`, in this order. Apply `0012` only where the keypad set is, as here.
 
