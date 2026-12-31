@@ -75,9 +75,9 @@ On the tree with all eleven, `caa8338bd4b3`, after a clean install, 31 December:
 | Emulator tests in one run (`tests/integration/*.test.mjs`) | 870 passed |
 | Account separation (callable isolation, callable boundaries) | 5 and 168 passed |
 | Lint, switch ledger, data map | clean |
-| The other emulator suites, as CI runs them | **still running** |
+| Every rules and emulator suite in CI's four groups, as CI runs them | 36 of 36 steps, 1,240 tests passed, 0 failed |
 
-**Not ready for audit until the last row is in.**
+**Ready for audit seven.** Not run on this tree by itself: the whole of CI's browser journeys (they run on the Monday candidate, which has this set in it).
 
 First load, compressed, sign-in / student Home / teacher Home, each patch on top of the ones before it:
 
