@@ -8,4 +8,6 @@
 - **The test** reads the folder: every `teacherPhone*Journeys.mjs` runs in exactly one job, after a failure too, on the harness with the layout on. A new check that nobody wired is red.
 - **When lane C's C8 (the Live room) lands,** its check goes into `teacher-phone-class` and its line under `WAITING` in the test comes out.
 - **`newViewPhoneFaultsJourneys` (LC5)** is not here: it needs the plain harness, so its place is `teacher-new-view`.
-- **Run so far:** 439 of 439 CI and workflow tests on lanes A, B and C together (`afc3f8d44` beneath); 6 breaks of the workflow, 6 red. It applies on the line's tip `a3d74e2c1`. **The four jobs themselves are running on the sealed rig; not to be placed before their result is written here.**
+- **Run so far:** 439 of 439 CI and workflow tests on lanes A, B and C together (`afc3f8d44` beneath); 6 breaks of the workflow, 6 red. It applies on the line's tip `a3d74e2c1`. - **The four jobs, as CI would run them, sealed rig, one at a time, 31 December, 00:51 to 01:14 UTC: 4 of 4 pass, 18 of 18 checks,** no call to an outside address. `-grading` 4.4 minutes, `-making` 5.4, `-class` 5.9, `-setup` 6.4.
+- **What they ran on:** lanes A, B and C put together here for the first time, on `afc3f8d44`. Lanes B and C both add lines in one place of `phoneLayouts.js` and of its ledger record: keep both, and only the later of lane C's two `gradeTransfer` lines (its C6 replaces its C1's).
+- **Not audited. Not run:** the whole suites on the three lanes together, GitHub's own runners.

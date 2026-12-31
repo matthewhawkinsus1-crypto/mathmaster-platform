@@ -156,15 +156,9 @@ B and C start once A's switch and shared parts are pushed.
 - **Browser job `teacher-new-view`,** sealed rig: passes on the withdrawn 01 (same code), and with the workflow patch, whose new step runs piece 1's check. Not run on 02 to 04.
 - **The launch line at `745464a64`:** 01 stops at one import line of `vite.config.js`; all else applies.
 
-## The one WORKFLOW file, to be cut when lanes B and C are done
+## The one WORKFLOW file for lanes A, B and C: cut, NOT AUDITED
 
-All in `tests/browser/teacherWorkflow/`, all on the server of `teacherPhoneLayout.vite.config.mjs`. It replaces `WORKFLOW-TEACHER-PHONE-CHECK.patch`.
-
-- **Lane A (final):** `teacherPhoneLayoutJourneys`, `teacherPhoneClassGridJourneys`, `teacherPhoneStudentsJourneys`, `teacherPhoneMasteryTestsJourneys`.
-- **Lane B (told 22:07 UTC, audit owed, names may change; with its 06 to 12):** `teacherPhoneAssignJourneys`, `teacherPhoneAssignmentsJourneys`, `teacherPhoneLibraryJourneys`, `teacherPhoneReviewJourneys`, `teacherPhoneQuestionEditorJourneys`, `teacherPhoneWeeklyPathJourneys`, `teacherPhonePacingJourneys`. 30 to 90 seconds each on its machine.
-- **Lane C (told 23:09 UTC, audit owed; its word is to come before the file is cut):** `teacherPhoneFilesJourneys`, `teacherPhoneClassPageJourneys`, `teacherPhoneAttendanceConductJourneys`, `teacherPhoneChallengeJourneys`, `teacherPhoneTeamsJourneys`, `teacherPhoneSetupFamiliesJourneys`, `teacherPhoneStaysPutJourneys` (opens every lane's pages; `THIRD=0`, `1` or `2` runs a third of it). `teacherPhonePage.mjs` is their shared part, not a check.
-- **NOT in the file until their patches land:** `teacherPhoneLiveRoomJourneys` (with C8, the integrator's word) and `newViewPhoneFaultsJourneys` (with LC5, the owner's yes; it needs the plain `vite.config.mjs` on 5188).
-- **To weigh:** eighteen checks are likely well over ten minutes, and `docs/ci.md` splits a job there. So jobs of their own beside `teacher-new-view`, likely two or more side by side, not more steps in it, and its place in the gate's lists.
+`slice-patches/t08-teacher-phone/workflow-for-a-b-c/WORKFLOW-TEACHER-PHONE-CHECKS.patch`, sha256 `a010106264ecb7c5a602a3f1b8e563110378040fb68bc57e4511b9a61c6c9a61`; its README says what it is, when it may be placed and what was run. Four jobs, 18 checks, 4 of 4 pass on the sealed rig. After all three lanes' pieces, for the integrator to place. Two checks stay out: `teacherPhoneLiveRoomJourneys` (with lane C's C8) and `newViewPhoneFaultsJourneys` (with LC5, on the plain harness).
 
 ## Run and not run
 
