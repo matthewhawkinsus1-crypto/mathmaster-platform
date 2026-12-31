@@ -207,6 +207,22 @@ Read on a built copy of main `06614a7ee2e2`, not on the live site. Pictures in `
 - **A way that keeps both rules,** not built: on a phone or tablet put focus on the step's heading, which that code already does when there is no box.
 - **Also seen, not looked into:** at 320x568 with 200% text the example's title and its "Skip to my question" button are drawn over each other, and the keypad's "Clear" and "Done" run past their keys.
 
+## 14, for the list: browser scripts stay on this machine, and the turned tablet's keypad
+
+Two patches, at the END of step 3, in this order. The set's `4` (57h) and `7` (the tool-sample patch) do not go without them.
+
+| Patch | sha256 | Tree on step 3's end `9d1c79f0a314` | On step 4's end `d2941fbe7e47` |
+| --- | --- | --- | --- |
+| `list-14a-BROWSER-SCRIPTS-STAY-HERE.patch` | `9ea9135f4c37532131649c1add744315cfd752f13913e70613e17a3e70205c6a` | `d0b854155833` | `a92472d552db` |
+| `list-14b-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` | `2581df03da9e3f2be115197e74ff8e7b84bcc6fc0af90ffd6050489b82be2161` | `f88a0377992a` | `6ee193b1afd5` |
+
+- **14a touches only `tests/`** (411 files): the guard of `main-1`, `1b` and `1c` over the list's own browser scripts, and the opener check of `main-2c`. 14b is `main-3`'s code, its tests and its ledger records.
+- **A stand-in for the setting** is on every list page found to read `settings/serverGrading`: `toolFocusAndUndo`, `toolNumberBoxFractions`, `feedbackReasons2`, `toolChoiceGroups`, `workViewCertification`, `studentGoalPanel`. Without 14a, three CI jobs would open such pages on a plain server: `student-runtime-browser-gates`, `work-view-stage-4` and `theme-certification`.
+- **Every browser script on the list was run under the guard:** 0 reached outside. Those that fail (`answerRoundTrip`, `editorKeyRoundTrip`, `captureToolResponses`, `mobileLayoutAudit`, `recoveryReadiness`, `toolOpenAudit`, `thanksgivingPacketCheck`) fail on main too. `mobileLayoutAudit` has one finding more on the list, `dataModelingLab` 771 against 620px: only inside the audit's own sequence; opened alone the plot sits where it did.
+- **The number boxes, on a built copy, both student views,** at 390x844, 360x640 and 768x1024 turned and back: the keypad opened on every box of 25 questions, and 2/3 typed on it was kept. Some boxes end under the keys there. So they do on main, and that is the next fix, not part of this.
+- **Tests:** the 404 platform test files that read browser scripts, 4,008 of 4,008, before the opener check's last cut; that check's own tests, the guard, the keypad and the ledger again after it, on both steps, 48 of 48. The ledger exits 0 from `23f5bdcca` on step 4. No full run on the list.
+- **Files in 14a that main's copy does not carry** (31): `accessibilityLessonNotesPdf.mjs`, `accessibilityReportGaps.mjs`, `districtAdminScreens.mjs`, `goalEvidenceNewTeacherView.mjs`, `goalEvidencePage.mjs`, `goalJourney.mjs`, `goalScreensSupport.mjs`, `grabTheGraph.mjs`, `maintenanceNotice.mjs`, `movingNotesInNewView.mjs`, `notesExamples.mjs`, `notesProgress.mjs`, `notesWatchIt.mjs`, `ownNumbersKeepAnswer.mjs`, `realRules/sharedDeviceSignOut.mjs`, `realRules/studentFirstSignIn.mjs`, `studentGoalNewView.mjs`, `studentGoalPanel.mjs`, `teacherFirstDay/journeys.mjs`, `teacherWorkflow/classRulesJourneys.mjs`, `teacherWorkflow/districtSetupJourneys.mjs`, `teacherWorkflow/latePassChoicesJourneys.mjs`, `teacherWorkflow/latePointsJourneys.mjs`, `teacherWorkflow/manyClassJourneys.mjs`, `teacherWorkflow/ownClassChoicesJourneys.mjs`, `teacherWorkflow/planeSpaceStudentWorkJourneys.mjs`, `teacherWorkflow/teachingSettingsAiJourneys.mjs`, `toolNumberBoxFractions.mjs`, `platform/fractionBoxKeepsKeypadAfterTurn.test.mjs`, `platform/longSessionResources.test.mjs`, `platform/workViewOpenerCover.test.mjs`. Main's copy of `toolFocusAndUndo`, `feedbackReasons2`, `toolChoiceGroups` and `workViewCertification` lacks the list's stand-in, so those four need 14a as well.
+
 ## Which of my own runs reached the live database
 
 Before the guard, some of my browser runs asked the live database for one setting. All of it was signed out, all of it was that one read, and nothing was written. The path is `settings/serverGrading` only. The rules refuse it to someone who is not signed in.
