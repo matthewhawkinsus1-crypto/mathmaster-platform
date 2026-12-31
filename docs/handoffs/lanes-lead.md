@@ -443,7 +443,7 @@ Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, 
 
 **Fonts:** a real folder, mounted as one by the rig; "outside of Vite" 0 in all its walks (the 37, the 94). From file 20 on the walk itself FAILS if the mathematics is not drawn in its own fonts. The walk of all 94 examples on the sealed rig, 1366 by 768 and 360 by 740: all played to the end; one list in lesson 5 was 13 to 17 px too wide on a phone and one graph hid dotted lines on an axis, both mended (in 19). **So all fourteen have answered: two width reads of the hints set are to be walked again; one typed-cases run of the checker's file 03 is being run again; everything else stands on real fonts. The general limit stays: the app's WORDS are drawn in the rig machine's own font, not a Chromebook's.**
 
-Next lesson for this lane: Module 3 T1 L2; your lane's branch has nothing for it at `136ad3757e`. Say on your page if you want it instead.
+**Corrected 05:58 UTC:** there is no Module 3 T1 L2 in the repository; the lane named it without looking and I passed it on. Module 3 (`algebra1-module3`) has six lessons: T1 L1, T2 L4, T2 L5 are this lane's and written; T1 L3, T2 L1, T2 L2 are your lane's. So every Module 3 lesson has its writer and this lane takes no further lesson there.
 
 ## 31 December 2026, 05:55 UTC: hourly sweep. Your pages have not moved since `1d408251c`; main `06614a7ee2e2`, your line `293a25167f15`
 
