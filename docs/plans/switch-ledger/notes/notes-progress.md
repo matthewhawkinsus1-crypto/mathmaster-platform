@@ -1,6 +1,6 @@
 # The teacher sees who finished the notes (lane: moving explanations and guided notes)
 
-Design: `docs/plans/2026-12-22-guided-notes-design.md`, section 6 ("Not graded: you see who finished"). The switch: `NOTES_PROGRESS` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. The server asks `notesProgressOn`; `vite.config.js` defines `globalThis.__NOTES_PROGRESS__`. Both are true only when `CLASSWORK_NOTES` is on too. **Owner-gated:** Q729 (build it) and Q730 (Show me is shown to the teacher; the words on the cards).
+Design: `docs/plans/2026-12-22-guided-notes-design.md`, section 6 ("Not graded: you see who finished"). The switch: `NOTES_PROGRESS` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. The server asks `notesProgressOn`; `vite.config.js` defines `globalThis.__NOTES_PROGRESS__`. Both are true only when `CLASSWORK_NOTES` is on too. The owner said yes on 30 December to building it (Q729) and to showing the teacher Show me and saying so on the cards (Q730). Turning it on is a separate yes.
 
 Every hunk is box **b**.
 

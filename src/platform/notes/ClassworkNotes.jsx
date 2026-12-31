@@ -35,7 +35,7 @@ const watchedQuestion = (watch, lines, card) => {
 
 // A card with something to watch: the card and its button, or, once pressed, the example in the card's place, so it is
 // seen whole on a phone. Close and "Back to the note" bring the card back as it was, and focus with it.
-function WatchCard({ question, watch, readAloud, translation, children, ...card }) {
+function WatchCard({ question, watch, onWatched, readAloud, translation, children, ...card }) {
   // Which card's example is open: another card is another example, and starts closed.
   const [openCard, setOpenCard] = useState(null);
   const id = card['data-notes-card'];
@@ -44,7 +44,7 @@ function WatchCard({ question, watch, readAloud, translation, children, ...card 
   if (question && openCard === id) {
     return (
       <Suspense fallback={<p role="status" style={{ margin: 0 }}>Loading the example…</p>}>
-        <LazyNotesWatch question={question} watch={watch} readAloud={readAloud} translation={translation} onClose={close} buttonStyle={button} />
+        <LazyNotesWatch question={question} watch={watch} readAloud={readAloud} translation={translation} onWatched={onWatched} onClose={close} buttonStyle={button} />
       </Suspense>
     );
   }
@@ -57,7 +57,7 @@ function WatchCard({ question, watch, readAloud, translation, children, ...card 
 }
 const Card = globalThis.__NOTES_WATCH_IT__ ? WatchCard : 'div';
 
-export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null, watch = null }) {
+export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null, watch = null, onWatched = null }) {
   const cards = noteCards(lines);
   const [stored, setStored] = useLocalDraftState(draftKey, {}, { normalize: (value) => ({ value: notesRecord(value), issues: [] }) });
   const saved = notesRecord(stored);
@@ -93,7 +93,7 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
     <section data-classwork-notes="" aria-label="Notes" style={{ display: 'grid', gap: 14, minWidth: 0, textAlign: 'left' }}>
       <p ref={cardRef} tabIndex={-1} data-notes-place="" style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Notes · {at + 1} of {cards.length}</p>
       {globalThis.__NOTES_PROGRESS__ ? <p data-notes-seen="" style={{ margin: 0, lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>Your teacher can see when you finish and how often you use Show me.</p> : null}
-      <Card {...(globalThis.__NOTES_WATCH_IT__ ? { question: watchedQuestion(watch, lines, card), watch, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
+      <Card {...(globalThis.__NOTES_WATCH_IT__ ? { question: watchedQuestion(watch, lines, card), watch, onWatched, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
           {card.parts.map((part, index) => {
             if (typeof part === 'string') return <MathText key={index}>{part}</MathText>;

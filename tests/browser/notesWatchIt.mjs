@@ -136,6 +136,29 @@ for (const [name, options] of [['phone', { width: 360, height: 740 }], ['200% te
   await shot(name.replace(/\W+/g, '-'));
   await close();
 }
+// DOES WATCHING COUNT AS HELP? (Q726) What a submitted try records, three ways.
+for (const [label, atTheStart, onTheQuestion, helped] of [
+  ['nothing watched', false, false, false],
+  ['watched at the start of Classwork: not marked as help', true, false, false],
+  ['watched from Notes on the question: marked as help', false, true, true],
+]) {
+  const { page, close } = await open({ query: 'opening=1&watch=1&ask=plain' });
+  await secondCard(page);
+  if (atTheStart) { await press(page); await page.locator('[data-notes-watch-close]').click(); }
+  await page.locator('[data-notes-start]').click();
+  await page.locator('[data-notes-control]').click();
+  await page.locator('[data-notes-sheet] [data-notes-next]').click();
+  if (onTheQuestion) { await press(page); await page.locator('[data-notes-watch-close]').click(); }
+  await page.keyboard.press('Escape');
+  await page.locator('[data-notes-sheet]').waitFor({ state: 'detached' });
+  await page.locator('main input:not([type="checkbox"]), main math-field').first().click();
+  await page.keyboard.type('4');
+  await page.locator('.mathmaster-bar-submit').click();
+  await page.waitForFunction(() => window.__mmGrades.length === 1);
+  const [{ isCorrect, supportUsage }] = await page.evaluate(() => window.__mmGrades);
+  check(isCorrect === true && (supportUsage?.workedExampleUsed === true) === helped, label, `right ${isCorrect}, example used ${supportUsage?.workedExampleUsed === true}`);
+  await close();
+}
 {
   const { page, close } = await open({ query: 'role=dol&opening=1&watch=1' });
   check(!(await page.locator('[data-notes-watch-it]').count()), 'never on a DOL');

@@ -3167,10 +3167,12 @@ function QuestionEngineBody({
   // built-in card is only known once the Notes have been opened (ReferenceCards
   // onNone): the button then goes, unless there are Guided Notes to show.
   const classworkNotesOffered = globalThis.__CLASSWORK_NOTES__ && !dolMode && Boolean(classworkNotes);
+  // "Watch it" from here is an example the student asked for on this question, so it marks the next try as every such
+  // example does (openSimilarExample). At the start of Classwork no question is open, and nothing is marked (Q726).
   const classworkNotesCards = classworkNotesOffered ? (
     <QuestionSupplementBoundary stage="classwork-notes" context={failureContext} resetKey={supplementResetKey}>
       <Suspense fallback={null}>
-        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} {...(globalThis.__NOTES_WATCH_IT__ ? { watch: classworkNotes.watch } : {})} />
+        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} {...(globalThis.__NOTES_WATCH_IT__ ? { watch: classworkNotes.watch, onWatched: () => { if (!locked) setWorkedExampleUsed(true); } } : {})} />
       </Suspense>
     </QuestionSupplementBoundary>
   ) : null;

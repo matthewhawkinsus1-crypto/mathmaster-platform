@@ -9,7 +9,8 @@ import { exampleMoves, noteExampleFor } from './noteExamples.js';
  * place of the card: it starts to play, and its own buttons pause it, play
  * it again, slow it down or stop it moving. A device that asks for less motion
  * gets the finished steps, one press at a time. Loaded when the button is
- * pressed. Nothing here is graded, recorded or kept.
+ * pressed. Nothing here is graded or kept. `onWatched` is told once when an
+ * example is shown: a question whose Notes button opened this marks it as help.
  */
 class WatchBoundary extends Component {
   constructor(props) { super(props); this.state = { failed: false }; }
@@ -21,9 +22,11 @@ class WatchBoundary extends Component {
 
 export const NothingToWatch = () => <p role="status" data-notes-watch-none="" style={{ margin: 0, lineHeight: 1.5 }}>This example cannot be shown right now. Your notes still work.</p>;
 
-export default function NotesWatch({ question, watch, readAloud = null, translation = null, onClose, buttonStyle }) {
+export default function NotesWatch({ question, watch, readAloud = null, translation = null, onWatched = null, onClose, buttonStyle }) {
   // The lesson may have changed since the teacher picked: an example that no longer moves is not played here.
   const example = useMemo(() => { const found = noteExampleFor(question, watch); return exampleMoves(found) ? found : null; }, [question, watch]);
+  const shown = Boolean(example);
+  useEffect(() => { if (shown) onWatched?.(); /* Once for this example: onWatched is new on every render. */ }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const headingRef = useRef(null);
   const playerRef = useRef(null);
   const sectionRef = useRef(null);

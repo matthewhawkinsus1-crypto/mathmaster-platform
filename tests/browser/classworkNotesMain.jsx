@@ -42,7 +42,8 @@ const lessonQuestions = lesson.sections[0].questions.map((question) => ({ ...que
 const watch = params.get('watch') === '1' ? { watch: { ids: assignment.classworkNotes.watch, questions: lessonQuestions, lessonSupports: null } } : {};
 const lines = classworkNotesFor({ assignment, sectionRole: role, activityRole: role });
 const notes = lines && { lines, ...watch, generation: 0, opening: params.get('opening') === '1', draftKey: `${key(NOTES_DRAFT_INDEX)}:${NOTES_DRAFT_SUFFIX}` };
-const question = { questionId: 'q1', activityRole: role, type: 'algebra', prompt: 'Solve $2x + 3 = 11$ for $x$.', equation: '2x + 3 = 11', answer: '4' };
+// ?ask=plain: a question answered with one number, for a check that submits a try.
+const question = params.get('ask') === 'plain' ? { questionId: 'q1', activityRole: role, type: 'multiAnswer', prompt: 'What is 2 + 2?', answerFields: [{ id: 'sum', label: 'Sum', type: 'number', answer: '4' }] } : { questionId: 'q1', activityRole: role, type: 'algebra', prompt: 'Solve $2x + 3 = 11$ for $x$.', equation: '2x + 3 = 11', answer: '4' };
 const profile = params.get('support') === 'read' ? { accommodations: ['text-to-speech'] } : null;
 
 function Student() {
@@ -62,7 +63,7 @@ function Student() {
           studentProfile={profile}
           classworkNotes={notes}
           onGrade={async (isCorrect, details, parts, supportUsage, responseKey) => {
-            window.__mmGrades.push({ isCorrect });
+            window.__mmGrades.push({ isCorrect, supportUsage });
             const outcome = recordQuestionAttempt({ record, isCorrect, questionDetails: details, parts, supportUsage, responseKey, maximumAttempts: 3 });
             setRecord(outcome.record);
             return outcome.result;

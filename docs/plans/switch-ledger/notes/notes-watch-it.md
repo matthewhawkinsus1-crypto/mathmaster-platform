@@ -11,4 +11,6 @@ Every hunk is box **b**. Off, the built files are the same, file for file and by
 - `classworkNotes.js`: `classworkNotes` on the assignment gains `watch`, one question id or '' for each card, only where one was picked. It is the teacher's setting, not student data.
 - `WorkedExamplePlayer.jsx`: on a note card its last button says "Back to the note".
 
-Watching is not graded, not recorded and not kept. No collection, rule or server change.
+Watching is not graded and not kept. No collection, rule or server change.
+
+**Does it count as help?** (The owner's yes to Q726, 30 December.) At the start of Classwork no question is open, and nothing is marked. Opened from the Notes button on a question, `QuestionEngine.jsx` sets the same `workedExampleUsed` that asking for an example sets, so the next try is a supported one.

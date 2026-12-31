@@ -52,7 +52,7 @@ export default function NotesWatchSetup({ lesson, lines, watch, onChange, disabl
   return (
     <fieldset data-notes-watch-setup="" style={{ margin: 0, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--mm-border)', display: 'grid', gap: 10, minWidth: 0 }}>
       <legend style={{ fontWeight: 800, color: 'var(--mm-text-strong)' }}>Watch it</legend>
-      <p style={{ ...small, margin: 0 }}>A card can have a Watch it button. It plays a moving example like one of this lesson’s questions, with different numbers. Not graded and not recorded.</p>
+      <p style={{ ...small, margin: 0 }}>A card can have a Watch it button. It plays a moving example like one of this lesson’s questions, with different numbers. Not graded. At the start of Classwork it is not marked at all. Opened from Notes on a question, it counts as help on that question, like any example.</p>
       {lostNote}
       {waiting ? (
         <div><button type="button" data-notes-watch-match="" disabled={disabled} onClick={() => onChange(lines.map((line, index) => watch[index] || matches[line] || ''))} style={buttonStyle}>Match {waiting} {waiting === 1 ? 'card' : 'cards'} for me</button></div>

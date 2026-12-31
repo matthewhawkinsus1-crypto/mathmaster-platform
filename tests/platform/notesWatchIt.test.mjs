@@ -16,6 +16,7 @@ const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), '
 const lessonOf = (file) => compileAuthoringIntentV5(JSON.parse(read(`teacher-import-jsons/${file}`))).package;
 const equations = lessonOf('algebra1-module3/T1_L1_Solving_Linear_Equations.json');
 const LINE = 'To undo adding, [[subtract]] the same number.';
+const watchedId = () => noteExampleChoices(equations)[0].id;
 // Each switch's constant is read when a function runs, so a test sets it and puts it back.
 const switchedOn = (run) => {
   const names = ['__NOTES_WATCH_IT__', '__MOVING_EXPLANATIONS__'];
@@ -36,7 +37,7 @@ test('off as shipped: the build is told no, nothing is stored, and no card or te
   for (const [file, places] of [
     ['src/platform/notes/ClassworkNotes.jsx', ["lazy(() => import('./NotesWatch.jsx'", 'watchedQuestion(watch, lines, card)', "WatchCard : 'div'"]],
     ['src/platform/notes/ClassworkNotesOpening.jsx', ['{ watch: notes.watch }']],
-    ['src/QuestionEngine.jsx', ['{ watch: classworkNotes.watch }']],
+    ['src/QuestionEngine.jsx', ['{ watch: classworkNotes.watch, onWatched: ']],
     ['src/app/student/assignmentWorkspaceView.jsx', ['{ watch: { ids:']],
     ['src/components/teacher/LessonPreflightModal.jsx', ['{ lesson: workingAssignmentV5 }']],
     ['src/components/teacher/ClassworkNotesSetup.jsx', ["lazy(() => import('./NotesWatchSetup.jsx'", '<LazyWatchSetup ']],
@@ -160,11 +161,33 @@ test('"Match for me": a tip\'s own question first, then its standard, else nothi
   assert.equal(noteExampleForTip(null, choices), '');
 });
 
-test('watching is not graded, recorded or kept, and is withheld wherever hints are', () => {
+test('watching is not graded or kept, and is withheld wherever hints are', () => {
   for (const file of ['src/platform/notes/NotesWatch.jsx', 'src/platform/notes/noteExamples.js']) {
     assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onSpotTheMistake|writeQuestionDraft|localStorage|sessionStorage|firebase|fetch\(/, file);
   }
   assert.match(executableSource(read('src/app/student/assignmentWorkspaceView.jsx')), /globalThis\.__NOTES_WATCH_IT__ && runtimeQuestionActivityPolicy\?\.hintsAllowed !== false\s*\? \{ watch: \{/);
+});
+
+test('opened from Notes on a question it counts as help there; at the start of Classwork it marks nothing', () => {
+  // What a submitted try then records is held in a browser: tests/browser/notesWatchIt.mjs.
+  const engine = executableSource(read('src/QuestionEngine.jsx'));
+  assert.match(engine, /globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch, onWatched: \(\) => \{ if \(!locked\) setWorkedExampleUsed\(true\); \} \}/);
+  assert.doesNotMatch(executableSource(read('src/platform/notes/ClassworkNotesOpening.jsx')), /onWatched/);
+  // Told only once there is an example to show.
+  assert.match(executableSource(read('src/platform/notes/NotesWatch.jsx')), /if \(shown\) onWatched\?\.\(\);/);
+});
+
+test('an example that does not move is never played on a card', async () => {
+  const question = { ...equations.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === switchedOn(() => watchedId())), activityRole: 'classwork' };
+  const drawnWith = async (moving) => {
+    const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__NOTES_WATCH_IT__': 'true', 'globalThis.__MOVING_EXPLANATIONS__': String(moving) } });
+    try {
+      const { default: NotesWatch } = await server.ssrLoadModule('/src/platform/notes/NotesWatch.jsx');
+      return renderToStaticMarkup(React.createElement(NotesWatch, { question, watch: { questions: [question] }, onClose: () => {} }));
+    } finally { await server.close(); }
+  };
+  assert.match(await drawnWith(true), /data-worked-example-player/, 'control: moving, it plays');
+  assert.match(await drawnWith(false), /data-notes-watch-none/);
 });
 
 test('the button is on a card whose question is still in the lesson, and on no other', async () => {

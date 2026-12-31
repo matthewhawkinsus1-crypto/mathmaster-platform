@@ -97,11 +97,12 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
   for (const file of files) assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onResponseCheckpoint|firebase|fetch\(/, file);
   // Start Classwork takes the cards off the page with the same press: a state change could not save it any more.
   assert.match(read(files[2]), /start: \(\) => writeQuestionDraft\(draftKey, \{ \.\.\.saved, started: true \}, \{ edit: true \}\)/);
-  // The engine hands the notes the question to draw after them, and none of the question's callbacks.
+  // The engine hands the notes the question to draw after them, and none of the question's callbacks but one: with "Watch it" on,
+  // an example opened from the Notes button marks help, as asking for one does (the owner's Q726). Help never raises a grade.
   const engine = executableSource(read('src/QuestionEngine.jsx'));
   const gate = executableSource(read('src/QuestionEngineGate.jsx'));
   assert.match(gate, /<LazyClassworkNotesOpening notes=\{props\.classworkNotes\} studentProfile=\{props\.studentProfile\} skip=\{Boolean\(props\.assignmentLocked\) \|\| \(Number\(props\.questionRecord\?\.totalAttempts\) \|\| 0\) > 0\}>/);
-  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \{\.\.\.\(globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch \} : \{\}\)\} \/>/);
+  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \{\.\.\.\(globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch, onWatched: \(\) => \{ if \(!locked\) setWorkedExampleUsed\(true\); \} \} : \{\}\)\} \/>/);
   // A DOL is refused here as well as by classworkNotesFor, so one slip is not enough to show them.
   assert.match(engine, /const classworkNotesOffered = globalThis\.__CLASSWORK_NOTES__ && !dolMode && Boolean\(classworkNotes\);/);
   // Notes that cannot load never stand between a student and the question.
