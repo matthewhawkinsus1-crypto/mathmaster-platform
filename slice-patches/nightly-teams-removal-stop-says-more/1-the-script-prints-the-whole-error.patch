@@ -1,0 +1,25 @@
+diff --git a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+index ebfc02d40..de6e23d3e 100644
+--- a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+@@ -373,7 +373,19 @@ for (const viewport of VIEWPORTS) {
+     expect(label, !unimplemented().length, `reached a callable the harness does not implement: ${unimplemented().join(', ')}`);
+   } catch (error) {
+     const where = await card(page).innerText({ timeout: 2000 }).catch(() => '(no class card)');
+-    findings.push({ journey: label, detail: `stopped: ${error.message.split('\n')[0]} — ${squash(where).slice(0, 600)}` });
++    // What else is on the screen at the stop: a question, or a notice that stays, can lie over the button at phone width.
++    const over = await page.locator('[role="alertdialog"], [role="alert"], [role="status"]').evaluateAll((nodes) => nodes
++      .filter((node) => (node.innerText || '').trim())
++      .map((node) => {
++        const box = node.getBoundingClientRect();
++        return `${node.getAttribute('role')} at ${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)}: ${(node.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 200)}`;
++      })).catch(() => []);
++    // The whole error, not its first line: Playwright's call log names the button and what took the click instead.
++    const whole = error.message.split('\n').slice(1).map((line) => `      ${line}`).join('\n');
++    findings.push({
++      journey: label,
++      detail: `stopped: ${error.message.split('\n')[0]} — ${squash(where).slice(0, 600)}${whole.trim() ? `\n    the error in full:\n${whole}` : ''}${over.length ? `\n    also on the screen:\n${over.map((line) => `      ${line}`).join('\n')}` : ''}`,
++    });
+     await shot(page, 'stopped');
+   }
+   errors.forEach((message) => findings.push({ journey: label, detail: `page error: ${message}` }));

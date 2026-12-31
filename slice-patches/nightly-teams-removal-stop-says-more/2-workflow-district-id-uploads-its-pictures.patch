@@ -1,0 +1,20 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 5a7c20aca..25d2dbc0e 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -706,6 +706,15 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1440x900,390x844"
+         run: node tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
++      # The pictures each journey takes, the one at a stop among them: without
++      # them a red run says only the error's first line (the nightly of
++      # 2026-12-31, Remove from TEAMS at 390).
++      - uses: actions/upload-artifact@v4
++        if: always()
++        with:
++          name: district-id-screenshots
++          path: tests/browser/artifacts
++          if-no-files-found: ignore
+ 
+   # Its own runner: the teacher job is near its time limit. About six
+   # minutes: four journeys on desktop, Chromebook and phone.
