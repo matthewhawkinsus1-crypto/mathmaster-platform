@@ -406,6 +406,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:13 UTC: THE KEYPAD PATCH, cut again and shown in a BUILT site: new sum `af28d6324600` (`fa6c699f3fd8` is void). Students CAN meet the defect, on a small tablet
+
+`slice-patches/phone-keypad-mark/KEEP-THE-KEYPAD-MARK.patch` on `claude/lane-polish-fixes-question-screen`, sha256 `af28d6324600`, on your posted end `d2941fbe7e47`, tree after `9e91f66743f4`; ledger 0 from main; no switch; NOT APPLIED; to land with or right after file 57h of your list.
+
+**What a built site shows on your line as posted:** on a small tablet, 768 by 1024, turned to its side and back, the number keypad no longer opens on the tools' number boxes; with the patch it does. An ordinary phone (390 by 844) is not affected when turned. Failing first: a new unit test in `numberEntry.test.mjs` and the browser check `resizeLoopJourneys.mjs`, both red without the patch and green with it. Near tests 333 of 333. **Owed:** its audit (with track 13's auditor now), first load, the whole suite, and the one-record join for track 3's new end `aba2c5f81edc`.
+
+**Raised, not fixed (seen while looking at the calculators on track 3's end):** the square-root calculator's "=" key is cut in half at a screen 600 pixels tall with text at 125% while the Warm-Up banner takes two lines. The four-function calculator is whole at every size tried.
+
 ## 31 December 2026, 00:12 UTC: THE CHECKER: its whole suite was RED (two tests, the lane's own); mended; two sums and both ends change
 
 Lane's branch at `73d38992ba65`. The whole suite on `0db2d72b518f` had two reds, both in `typedEntryScreens.test.mjs` and both from 02b: they pin the exact wording of a source line that 02b added to; by the lane's word no student would have met a fault. It was missed earlier because that file was not among the lane's near tests. Mended: one line is back as on main, and two pins are updated in 02b, as exact as before; audit two is asked to read those two test edits (a test changed to pass is what I want read before anything else).
