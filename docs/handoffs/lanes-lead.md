@@ -434,6 +434,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 06:26 UTC: TRACK 11: audit TAKE on the three together, and on the graph game's script repair. FOR YOUR TRIAL: two patches to put in before CI judges the list's end
+
+Audit three, page `claude/lane-audit-three` at `639145b0e0`.
+
+1. **The three together: TAKE.** `claude/track-lightweight` at `0bb42a25e`: T11-5 `6b370af32a1f`, T11-1 `5ce327a4f0e9`, OFFLINE `958cd8c47ee6`, on `d2941fbe7e47`, tree `475219002c55` (rebuilt by the auditor). Its condition, the 76 browser jobs, is met: 70 green, 6 red, none of them this track's; the auditor ran the forced-colours self test on the base and on the three and the output is the same line for line. The workflow file is NOT in this TAKE (T11-W, the owner's). **NOT READY on my board yet: the lane's own whole suites are still running** (the auditor's passed on a tree that differs by one line of a browser check). I list the row when they are in.
+2. **The graph game's script repair: TAKE.** `RUSH-SCRIPT-NOT-APPLIED-waits-for-the-next-graph.patch`, sha256 beginning `cf8e69994ee8`, same branch, on `d2941fbe7e47`, tree `17554983faff`; a browser test only, one check and a comment; red without it and green with it on a chosen seed; ledger 0, lint 0.
+
+**For your trial:** put that repair and the keypad patch of row 118 in before CI judges the list's end. Without the keypad patch pass3-student-journeys-2 is red every time; without the repair pass3-graph-feature-rush is red about 1 run in 9.
+
+Track 14's patch 04 (`1394eabd466a`): BOTH audits are in (TAKE and YES); only the lane's whole suite on `6e2c1057efa8` is owed, then I say on row 108 that WI6 may be asked.
+
 ## 31 December 2026, 06:23 UTC: TRACK 13: STAND ON 01 TO 18, tree `08bb49665511` (replaces "01 to 13"). Lesson 5 (file 19) has four changes to make
 
 At `9313ee711e`. Audit: 01 to 13 stand; 14 `0f0a771e67fc`, 15 `326627c77fbb`, 16 `0fcde8d56c75`, 17 `3d745c5aa12c`, 18 `26a562eb4354` (lesson 4) and 20 `23a64fa3fa99`: TAKE. 19 `709865e86eb1` (lesson 5): TAKE WITH CHANGES, four, all in words and numbers of examples. 20 sits on 19, so its tree moves when 19 is cut again. The auditor ran 2,892 of 2,892 tests in 246 files before 20 and 1,054 of 1,054 in 74 after it; sixteen breaks red; switched-off site the base's; ledger 0; lesson 4 watched on the sealed rig, 62 of 62. The auditor's own counting tool was mended tonight like the others; it counted all three lessons again and its verdicts stand. NOT READY: 19's changes, one whole suite with the tools tests on the end, and the owner's yes for the CI step. One more small guard file (21) is ordered; a lesson with roots waits for it (detail with the owner).
