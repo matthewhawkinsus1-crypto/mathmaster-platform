@@ -1,6 +1,6 @@
 # The built-in calendar stops at the current district
 
-> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** The whole platform suite is running on the last tree. This line goes when it is clean and the audit has seen the new sums.
+> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** The whole platform suite is now clean on the last tree. This line goes when the audit has passed the new sums.
 
 **31 December 2026. One change behind a pair of switches, both off, and its checks. NOT APPLIED anywhere.** The owner said yes to the direction (Q907). Its merge and its turning on come back to him. Emulators and made-up people only.
 
@@ -49,9 +49,9 @@ There is no patch that turns the pair on yet.
 | Bytes, screens and calendar on, against off | +308 / +1,048 / +1,246. Of that the calendar is 0 / 130 / 139 |
 | The pair's own tests: every reader for the current district, off and on, day by day; the server's short week and the browser's | 10 of 10 |
 | The switch ledger after 01 | clean, box a |
-| The browser walk with the calendar's checks, at 1366 by 768, on the new cut | 60 checks, 0 findings. The other two sizes passed on the first cut and are running again |
+| The browser walk with the calendar's checks, switches on, on the new cut | 1366 by 768: 60 checks. 1280 by 800: 63. 390 by 844, there with the demo's own dates: 63. 0 findings in each |
 | The rehearsal, with the 15 January example | 14 of 14 |
-| The whole platform suite and the tools' tests, on the last tree | still running |
+| The whole platform suite and the tools' tests, on the last tree (`f579435fedf8`) | 25,134 tests: 25,132 pass, 0 fail, 2 skipped (emulator tests that run elsewhere). Tools: 2,165 of 2,165. The switches were as the patches leave them, off |
 
 ## What to know before it goes on
 

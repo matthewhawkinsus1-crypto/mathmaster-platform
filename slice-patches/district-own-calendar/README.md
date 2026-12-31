@@ -1,6 +1,6 @@
 # A district's own calendar, in parts
 
-> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** The whole platform suite is running on the last tree. This line goes when it is clean and the audit has seen the new sums.
+> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** The whole platform suite is now clean on the last tree. This line goes when the audit has passed the new sums.
 
 **31 December 2026. The owner said yes to the direction (Q908). Parts 1 to 3 of [the page](../../docs/plans/2026-12-31-a-districts-own-calendar.md) are here, behind one switch, off. NOT APPLIED anywhere.** The merge and the turning on come back to the owner.
 
@@ -54,12 +54,13 @@ The rehearsal and the browser walk read the new switch as on. With `DEMO_HOLDS_D
 | Switches off: the built site against the tree before the calendar work | 830 files, every one the same, byte for byte |
 | Bytes, everything on (screens, calendar, own dates): sign-in / student Home / teacher Home | +308 / +1,394 / +1,581, of which the own dates are 0 / 346 / 335 |
 | The switch ledger after each | clean, box a |
-| The yearly job and the capture against the Firestore emulator, on the cut before the warning was added | 8 of 8. Running again on this one |
+| The yearly job and the capture against the Firestore emulator, on the last tree | 8 of 8 |
 | The rehearsal, the demo without dates and with them | 14 of 14 each. One extra school day from Friday 15 January ends on Monday 18 without, Wednesday 20 with |
-| The browser walk with the demo's own dates | running |
-| The whole platform suite and the tools' tests, on the tree after 04 | running |
+| The browser walk with the demo's own dates, 390 by 844, switches on | 63 checks, 0 findings, nothing cut off sideways |
+| The whole platform suite and the tools' tests, on the tree after 04 | 25,134 tests: 25,132 pass, 0 fail, 2 skipped (emulator tests that run elsewhere). Tools: 2,165 of 2,165. The switches were as the patches leave them, off |
 
 ## Not done
 
+- The whole platform suite with every switch on. The rehearsal, the walks and the near tests ran with them on.
 - The tool that adds a year. A real district needs it before its first August.
 - Safari, Firefox and a real phone. Anything on a real project.

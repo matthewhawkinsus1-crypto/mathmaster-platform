@@ -1,6 +1,6 @@
 # The demo's own screens, cut again on the second settings release
 
-> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** This is about 07 and 10, and the rehearsal that lands with them. 01 to 06 and 08 did not change. The whole platform suite is running on the last tree. This line goes when it is clean and the audit has seen the new sums.
+> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** This is about 07 and 10, and the rehearsal that lands with them. 01 to 06 and 08 did not change. The whole platform suite is now clean on the last tree. This line goes when the audit has passed the new sums.
 
 **31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. Then the switch (08), ready and held, and the two checks in CI (10), ready. NOT APPLIED anywhere.** Emulators and made-up people only.
 
@@ -71,6 +71,7 @@ The first way of looking for cut-off content was blind: the app's page itself cu
 |---|---|
 | The whole platform suite, on the tree after 06 | 25,107 tests: 25,105 pass, 0 fail, 2 skipped |
 | The tools' tests, same tree | 2,165 of 2,165 |
+| The same two, with the rehearsal, 07, 10 and both calendar sets on (`f579435fedf8`) | 25,134 tests: 25,132 pass, 0 fail, 2 skipped (emulator tests that run elsewhere). Tools: 2,165 of 2,165. The switches were as the patches leave them, off |
 | **The demo's browser walk**, switch on, two-district rules | 54 checks, 0 findings: the student's screens, every place of the teacher's classic and new views, a Practice Pass, a bell changed and saved |
 | The rehearsal, on the tree after 07 | 13 of 13 |
 | The two districts' walk that main already has | Passes with the changed harness |
