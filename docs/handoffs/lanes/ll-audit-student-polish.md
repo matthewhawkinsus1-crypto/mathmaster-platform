@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 00:49 UTC: track 8, lane C: C8 the Live room TAKE; C7B the four checks TAKE. All of lane C is read
+
+`claude/lane-t08c-teacher-phone-live` at `8884608ba22f`. C1, C3 to C7 and LC5 are the same bytes as in the entry below; their verdicts stand.
+
+- **C7B** `a013f6c908f3` (tests only, after C7), tree `e850f7bf7e9b`: **TAKE.** The four checks proposed below; each was seen red here on its own break.
+- **C8** `720f564d6b45` (after C7B), tree `5bed55130ab3`: **TAKE,** switched off, once the integrator says its files are free. By program it is the cured tree tested below, but for one ledger record. `teacherOfflineNotice`, the phone tests and `switchLedger` 27 of 27; ledger 0; off, the build is the launch line's byte for byte.
+- **Not run again:** the browser checks (68 of 68 here on the same code, before the record). **Not run:** the whole suites on this tree; the lane's are running. LC5's browser check on `547c9fe29bd0` is the lane's word, 22 of 22.
+
 ### 31 December 2026, 00:24 UTC: track 8, lane C, everything cut again: C1 and C3 to C7 TAKE; C8 TAKE WITH ONE CHANGE; LC5 TAKE once the owner says yes
 
 `claude/lane-t08c-teacher-phone-live` at `f94a50b40b73`, base tree `da09958ff70c`. Turning the layout on is the owner's (PH1, LC1, LC3, LC4). Takes the place of the entry on the first C1 and C2 below.
