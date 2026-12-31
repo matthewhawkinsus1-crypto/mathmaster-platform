@@ -1,0 +1,144 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
+new file mode 100644
+index 0000000000..efe8aa3ab6
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"19d4e037d0a90445","at":"+53,4","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
++{"key":"316bc538f7787683","at":"+58,2","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
++{"key":"32f8d0cc14d9697c","at":"+110","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
++{"key":"3444305426846e87","at":"+113","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
++{"key":"3f48d02a94905f30","at":"+116","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
++{"key":"a69bf981f7338329","at":"+131,2","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
++{"key":"e84ccf2ce8092248","at":"+119,11","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/a-fraction-in-its-own-brackets.md b/docs/plans/switch-ledger/notes/a-fraction-in-its-own-brackets.md
+new file mode 100644
+index 0000000000..4440f86505
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/a-fraction-in-its-own-brackets.md
+@@ -0,0 +1,9 @@
++# A fraction as the math editor writes it
++
++**What changes.** Where a box asks for a fraction, two of the math editor's own spellings were held back with "Write it as a fraction", in the boxes that have the
++setting today too. The editor leaves the braces off a part of one digit (`\frac12`, `2\frac12`, `\frac{12}5`), and puts a fraction in `\left( \right)`. Both are
++now read, in a complex number's coefficients as well. No try was ever lost by it. A decimal in brackets is still held back.
++
++**What stays held back:** a mixed number in brackets. The graders do not read one, in any box, so sent it would be marked wrong and cost a try.
++
++Proof: `tests/platform/answerFormRules.test.mjs`.
+diff --git a/functions/shared/answerFormRules.mjs b/functions/shared/answerFormRules.mjs
+index 044dd5404e..f411af29bb 100644
+--- a/functions/shared/answerFormRules.mjs
++++ b/functions/shared/answerFormRules.mjs
+@@ -50,9 +50,13 @@ export const ANSWER_FORM_MESSAGES = Object.freeze({
+ /** The form rule a field asks for, or null. */
+ export const answerFormRuleOf = (field = {}) => (ANSWER_FORM_RULES.includes(field?.answerForm) ? field.answerForm : null);
+ 
++// The editor leaves the braces off a part of one digit: `\frac12`, `\frac{12}5`.
++const bracedFractions = (value) => String(value ?? '').replace(/\\[dt]?frac\s*(\d|\{[^{}]*\})\s*(\d|\{[^{}]*\})/g,
++  (_, ...parts) => `\\frac${parts.slice(0, 2).map((part) => `{${part.replace(/[{}\s]/g, '')}}`).join('')}`);
++
+ // The editor's spellings of the same characters (MathLive 0.110): products,
+-// brackets, minus signs and spacing commands.
+-const plain = (value) => String(value ?? '')
++// brackets, minus signs, spacing commands and fractions.
++const plain = (value) => bracedFractions(value)
+   .replace(/\\left|\\right/g, '')
+   .replace(/\\cdot|\\times|[·×⋅∙*]/g, '*')
+   .replace(/[−–—]/g, '-')
+@@ -103,25 +107,29 @@ const INTEGER = String.raw`[+-]?\d+`;
+ const FRACTION_SHAPES = [
+   new RegExp(String.raw`^[+-]?\d+$`),
+   new RegExp(String.raw`^[+-]?\(?${INTEGER}\)?/\(?${INTEGER}\)?$`),
+-  new RegExp(String.raw`^[+-]?\\[dt]?frac\{${INTEGER}\}\{${INTEGER}\}$`),
+-  new RegExp(String.raw`^[+-]?\\[dt]?frac\d\d$`),
++  new RegExp(String.raw`^[+-]?\\frac\{${INTEGER}\}\{${INTEGER}\}$`),
+ ];
+ // A mixed number as the graders read one (answerEquivalence mixedNumberShape):
+-// `2 1/9`, or the editor's `2\frac{1}{9}`.
++// `2 1/9`, or the editor's `2\frac19`.
+ const MIXED_SHAPES = [
+   /^[+-]?\d+\s+\d+\s*\/\s*\d+$/,
+-  /^[+-]?\d+\s*\\[dt]?frac\{\d+\}\{\d+\}$/,
++  /^[+-]?\d+\s*\\frac\{\d+\}\{\d+\}$/,
+ ];
+ 
+-/** Is the entry written as a fraction, a mixed number or a whole number? */
++// The entry as the shapes above read it. Spaces go, except between two digits:
++// `2 1/9` is a mixed number, never the fraction 21/9.
++const fractionText = (value) => bracedFractions(value).replace(/[−–—]/g, '-').replace(/\\left|\\right/g, '')
++  .replace(/\\,/g, ' ').trim().replace(/(?<!\d)\s+|\s+(?!\d)/g, '');
++
++/**
++ * Is the entry written as a fraction, a mixed number or a whole number? One
++ * pair of brackets around a fraction changes nothing, as for a complex number:
++ * the editor's own `\left(\frac38\right)`. Around a mixed number it is held
++ * back, because no grader reads one there: sent, a right answer would cost a try.
++ */
+ export const isFractionForm = (value) => {
+-  const text = String(value ?? '').replace(/[−–—]/g, '-').replace(/\\left|\\right/g, '').trim();
+-  if (!text) return false;
+-  if (MIXED_SHAPES.some((shape) => shape.test(text))) return true;
+-  // Spaces go, except between two digits: `2 1/9` is a mixed number (above),
+-  // never the fraction 21/9.
+-  const compact = text.replace(/(?<!\d)\s+|\s+(?!\d)/g, '');
+-  return FRACTION_SHAPES.some((shape) => shape.test(compact));
++  const text = fractionText(value);
++  return MIXED_SHAPES.some((shape) => shape.test(text)) || FRACTION_SHAPES.some((shape) => shape.test(withoutOuterBrackets(text)));
+ };
+ 
+ const sameAsWritten = (value, key) => plain(value) === plain(key);
+diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
+index a2c8c0967a..32ea18b8f9 100644
+--- a/tests/platform/answerFormRules.test.mjs
++++ b/tests/platform/answerFormRules.test.mjs
+@@ -45,7 +45,7 @@ const COMPLEX_HELD = ['5+1+(-9)i', '(3+(-9)i)+(3+(0)i)', '6-9i+0', '-9i+6+0', '-
+ 
+ test('the rule module: the two forms, and nothing but a box\'s own setting turns them on', () => {
+   assert.deepEqual([...rules.ANSWER_FORM_RULES], ['complexStandardForm', 'fraction']);
+-  for (const value of [...COMPLEX_RIGHT, '0+(4)*i', '61+0*i', '61', '2i', '-2i', 'i', '-i', '0+4i', '2i+0', '0i+5', '-9*i+0', '0*i+58', '(2i)', '(6-9i)', '\\left(6-9i\\right)']) {
++  for (const value of [...COMPLEX_RIGHT, '0+(4)*i', '61+0*i', '61', '2i', '-2i', 'i', '-i', '0+4i', '2i+0', '0i+5', '-9*i+0', '0*i+58', '(2i)', '(6-9i)', '\\left(6-9i\\right)', '\\frac12+3i', '\\frac12i', '5-\\frac{12}5i']) {
+     assert.equal(rules.isComplexStandardForm(value.replace(/\.$/, '')), true, value);
+   }
+   for (const value of [...COMPLEX_HELD, 'i+i', '(-3+(-4)i)(3+(-6)i)', '\\sqrt{4}i', '2*3i', '(2)+(3i)', '(6-9i)+(1)', '((2i)']) {
+@@ -69,10 +69,12 @@ test('the rule module: the two forms, and nothing but a box\'s own setting turns
+     assert.equal(rules.complexStandardFormIssue(value), 'simplify', value);
+     assert.equal(rules.answerFormMessage(complexBox, value), 'Simplify it to one number, a + bi.', value);
+   }
+-  for (const value of ['12/100', '3/25', '1', '-5/7', '\\frac{1}{25}', '-\\frac{5}{7}', '2 1/9', '2\\frac{1}{9}', '(3/25)']) {
++  for (const value of ['12/100', '3/25', '1', '-5/7', '\\frac{1}{25}', '-\\frac{5}{7}', '2 1/9', '2\\frac{1}{9}', '(3/25)', '\\left(\\frac{3}{25}\\right)', '(\\frac{3}{25})', '\\left(-\\frac{5}{7}\\right)',
++    // As the editor writes single digits: no braces.
++    '\\frac12', '\\frac{12}5', '\\frac1{12}', '2\\frac12', '-2\\frac12', '2\\,\\frac12', '\\left(\\frac24\\right)', '2\\dfrac12']) {
+     assert.equal(rules.isFractionForm(value), true, value);
+   }
+-  for (const value of ['0.25', '1.0', '.04', '5^{-2}', '1/5^2', '1/25+0', '(1/5)+(1/5)']) assert.equal(rules.isFractionForm(value), false, value);
++  for (const value of ['0.25', '1.0', '.04', '5^{-2}', '1/5^2', '1/25+0', '(1/5)+(1/5)', '(0.25)', '(1/25+0)']) assert.equal(rules.isFractionForm(value), false, value);
+   // No setting, no rule: an `i` or the word "fraction" turns nothing on.
+   assert.equal(rules.answerFormProblem({ label: 'Simplified complex number' }, 'i+i'), null);
+   assert.equal(rules.answerFormProblem({ label: 'As a fraction' }, '0.25'), null);
+@@ -179,6 +181,23 @@ const lessonVerdicts = (field, value) => {
+   };
+ };
+ 
++test('a fraction as the math editor writes it: the box lets through what both graders take, and holds back what neither does', async () => {
++  const box = (key) => ({ id: 'f', label: 'Servings', inputProfile: 'number', answerForm: 'fraction', answer: key });
++  const seen = async (key, entry) => {
++    const plan = await mathPath.buildIssuePlan({ prompt: 'How many servings?', responseFields: [{ ...box(key), answer: undefined, expected: key }] });
++    const { answerForm: _form, ...free } = box(key);
++    return {
++      sent: pathEntryProblem(box(key), entry) === '' && formatProblemForResponse(box(key), entry) === '',
++      right: (await mathPath.gradeResponse(plan.privateGrading, { responses: { f: entry } })).isCorrect,
++      lesson: matchesFieldAnswer(entry, free),
++    };
++  };
++  const all = { sent: true, right: true, lesson: true };
++  for (const entry of ['2\\frac12', '2\\,\\frac12', '2 1/2', '\\frac52', '\\left(\\frac52\\right)', '\\frac{10}4']) assert.deepEqual(await seen('5/2', entry), all, entry);
++  // A mixed number in brackets: no grader reads one, so it is not sent and no try is lost.
++  for (const entry of ['\\left(2\\frac12\\right)', '(2 1/2)', '2\\ \\frac12']) assert.deepEqual(await seen('5/2', entry), { sent: false, right: false, lesson: false }, entry);
++});
++
+ test('a lesson box: the shape guard holds back exactly what the screen and the server refuse for its form, and they agree', () => {
+   const complex = { label: '√(−4) =', answer: '2i', type: 'math', answerForm: 'complexStandardForm' };
+   for (const [value, right] of [['2i', true], ['0+2i', true], ['2i.', true], ['2i+0', true], ['i+i', false], ['3i-i', false]]) {

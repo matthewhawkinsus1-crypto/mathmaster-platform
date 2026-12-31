@@ -20,7 +20,6 @@ cut and most of the proof below was run.
 | `06-A-BOX-MAY-ASK-FOR-SIMPLEST-FORM` | `2123f51c9fd3c2b5dc384bcbbf45074123e8ec6ad6ba1507052795e432accae6` | `d32f931e18a6` | `ababe6295a60` | a setting, and the six boxes that ask for simplest form |
 | `07-A-SIGN-PASTED-FROM-A-TYPESET-PAGE` | `be7438c680cf0ab1dac398f14eb2d679c5034064452bfce2e05d90ce7bf63976` | `4e15afac1dde` | `b9d4e01c2dc6` | > and < pasted from a typeset page are read as the signs |
 | `08-THE-ELEVENTH-BOX` | `a908957efa475c8ead0c680cd35ad0c9e396a216789b45deae31168c34c00070` | `db35410ca8f9` | `f44bf12bba2a` | content: 03's setting on one box more. **Last, so that a no takes it out alone** |
-| `09-A-MIXED-NUMBER-IN-BRACKETS` | `bc6b3180740946f8d7cf00012b94a29ae0269512b6bd383e60e4dd6506ad2a73` | `6f71951b2b69` | not checked | a fault of `main`, apart from the rest: a right mixed number in brackets is read. **Waits for the owner's yes** |
 
 **On the queued launch list** (`launch-trial-other-side/` 34 to 61, tree `d2941fbe7e47`) the code of 00 to 02c, 04 and 07 applies as it is. The ledger's
 records are written again there, and 03, 05, 06 and 08 need the question bank's release built again (`npm run release:path:build`), because it is one generated file.
@@ -79,26 +78,24 @@ Taken on these cuts, on `main` `666581f983f9`.
 | Questions the rule reads something in | 654 of 1,836 | | |
 
 - **Broken on purpose,** on these cuts: 01, 39 of 40 seen, and 02, 26 of 27. The one in 02 changes no verdict we could find; the one in 01 is a clause that needs a test, owed at the next cut.
-  05 and 06, 28 of 29; the one not seen takes away a step that does nothing and will go at the next cut. 02b, 02c and 07, on the cut before: 23 of 23. 09, 7 of 7.
+  05 and 06, 28 of 29; the one not seen takes away a step that does nothing and will go at the next cut. 02b, 02c and 07, on the cut before: 23 of 23.
 - **Ledger** from main (`--base 23f5bdcca`): 0 on every tree. **Lint** 0 on a tree that holds all eleven. **The answer-acceptance check** (`npm run audit:answer-acceptance`): passes on the tree after 06.
 - **First load** (sign-in / student Home / teacher Home, gzip bytes, change from `main`): 00, -1 / 0 / +1; after 01b and after 02, 0 / 0 / 0; after 02b,
   -1 / -10 / -9.
 - **00 and a translated scenario:** the screen keeps no authored copy of a scenario. So one that has a translation is read on neither side. No question in the
   repository has one.
 
-## 02c alone
+## 02c goes ahead, and a mixed number in brackets with it
 
-It applies to `main` `666581f983f9` by itself: tree `80a2922d6945`, four files, ledger 0, lint 0, closest tests 409, 0 fail. No question changes. The whole suite has not run on that tree.
+Both are in `slice-patches/fractions-as-typed/`, cut to stand alone on `main`. This stack will be cut again over them.
 
-## 03 to 09
+## 03 to 08
 
 - **03:** ten My Math Path boxes ask for a fraction in words and lack the setting that sends a decimal back with a sentence, without using a try. They get it,
   and each family's version moves. A new test finds any such box, in every version of a question. It leaves six boxes, each with its reason; five are the owner's to decide, one of them in 08.
 - **04:** the labels of four boxes in three lessons.
 - **05:** "Write it as a decimal, not a fraction, a percent or a calculation." Four My Math Path boxes and two lesson boxes.
 - **06:** "This fraction can still be simplified. Write it in simplest form." Six boxes in two lessons.
-- **09:** `(2 1/2)` is marked as `2 1/2` is. 956 of 1,990 made-up entries go from wrong to right and none the other way; each of 960 is marked as the same number without its brackets. It
-  reaches 58 My Math Path questions (65 boxes), 67 lesson questions (99) and 1 test question (3).
 - **07:** every entry with a pasted sign is marked as the same entry with the sign typed, wrong ones included, in the lesson, on the server and on My Math Path.
 
 ## Runs
@@ -106,6 +103,6 @@ It applies to `main` `666581f983f9` by itself: tree `80a2922d6945`, four files, 
 - **An earlier end** (`0db2d72b518f`): the whole unit suite, 25,101 tests, 2 fail, both pins of a line's wording that 02b adds to; 02b now carries them. Tools tests 2,165, 0 fail.
 - **Audit one's first findings** are in: the math editor leaves the braces off a part of one digit, so a mixed number was held back where a fraction is asked for, and some fractions
   that can still be simplified got past 06; a decimal in brackets was refused by 05; and a test now proves that the acceptance sweep reports a wrong mark.
-- **On `db35410ca8f9`:** the closest tests, 533, 0 fail; ledger 0; the answer-acceptance check passes. **Running:** the whole unit suite and the tools tests.
+- **On `db35410ca8f9`:** the closest tests, 533, 0 fail; ledger 0; the answer-acceptance check passes. The whole unit suite there was stopped, unfinished, so that the two fixes that go ahead could be run.
 - **The cut before, 00 to 02** (tree `fb449f09cc2e`): 26,206 tests, 26,204 pass, 0 fail, 2 skipped; tools 2,175, 0 fail.
 - **Not run yet on these cuts:** the emulator suites, the browser jobs, a paste in a real browser, the first load of 07 after its last cut, an audit.

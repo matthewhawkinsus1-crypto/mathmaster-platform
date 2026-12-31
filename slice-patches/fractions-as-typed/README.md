@@ -1,0 +1,49 @@
+# Fractions as students type them (track 16): two fixes that go ahead of the rest
+
+The integrator brought these forward. **Not applied anywhere. NOT READY:** see "Runs". No switch, no question changes, nothing to publish.
+
+**Base:** `main` `666581f983f9`, tree `0d5191cb13bc`. `git apply --index`, in order.
+
+| File | sha256 | Tree after | Waits for |
+| --- | --- | --- | --- |
+| `01-A-FRACTION-AS-THE-EDITOR-WRITES-IT` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `80a2922d6945` | an audit, the runs |
+| `02-A-MIXED-NUMBER-IN-BRACKETS` | `1784638c8336f522a6f2e39e15f598f980428a9d7e65adc1800bcbedf02b6b50` | `de8da716f5e6` | the owner's yes, an audit, the runs |
+
+01 is the same file as `02c` in `slice-patches/unworked-answers/`. 02 replaces that folder's `09` (`bc6b31807409`, withdrawn): the same readings, cut to stand on 01 alone,
+with less code.
+
+## 01
+
+Where a box asks for a fraction, the entry is held back with a sentence, without using a try, if it is not one. The math editor's own spelling of a fraction of single
+digits (`2\frac12`), and a fraction in its brackets, were held back too, though right. Both are now read. It reaches only boxes that carry the fraction or the
+complex-number setting. A mixed number in brackets stays held back, because no grader reads one: 02 changes that.
+
+## 02
+
+`(2 1/2)` was marked wrong in lessons, on My Math Path and on Tests, though `2 1/2` and `(5/2)` are right. The two readers of a mixed number now read past one pair of
+brackets, a sign before them or in them. Where an improper fraction is asked for, it is refused as without the brackets. No mark already given is read again.
+
+| Made-up entries, every bank and lesson, against `main` | |
+| --- | ---: |
+| entries | 1,990 |
+| from wrong to right | 956 |
+| from right to wrong | 0 |
+| My Math Path questions, boxes reached | 58, 65 |
+| lesson questions, boxes reached | 67, 99 |
+| Test questions, boxes reached | 1, 3 |
+
+On an earlier cut of the same readings, 960 bracketed entries were each marked exactly as the same number without its brackets.
+
+## Runs
+
+| | 01 | 02 |
+| --- | --- | --- |
+| Closest tests | 409, 0 fail | 508, 0 fail, before the code was slimmed; its own two test files again after |
+| Ledger from main (`--base 23f5bdcca`) | 0 | 0 |
+| Lint | 0 | 0 |
+| Failing test first | not run apart | 2 of its first 4 tests red without the change |
+| Broken on purpose | seen, in the runs of the larger stack | 8 of 8 |
+| First load, sign-in / student Home / teacher Home, change in gzip bytes from `main` | +1 / +1 / 0 | 0 / +16 / +16 |
+| Whole unit suite and tools tests | running | after 01's |
+
+**Not run:** the browser jobs, the emulator suites, an audit of these cuts, the entries typed in a real browser by this lane (audit one typed them for 01).
