@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026: 07 is cut again with the theme's colours, with the auditor
+
+07, sha256 `1df19215ced0`, tree `186a17989f09` to `b5f808c2b5dc`, on the line `7867fcc5ec` after the other six. The first cut, `2f7a3c8527d1`, is withdrawn: the Log Out button had fixed colours, and `npm run audit:theme-colors`, one of CI's plain checks, was red with it. The button now uses `--mm-primary` with `--mm-on-primary`; nothing else in the code changed.
+
+**Ran on all seven, all of it on this cut:** `tests/platform` 25,935 of 25,937 (2 skipped, 0 failed); `tests/tools` 2,170 of 2,170; the callable emulator suite 187 of 187; the callable isolation suite 5 of 5; lint 0; switch off, the built site is the line's byte for byte (744 files), first load change 0 / 0 / 0. **New for this track:** the 16 plain checks of `full-platform-suite.yml` between its tools tests and its build, all 0; and four more emulator suites, unverified teacher sign-ins 4 of 4, teacher tokens 4 of 4, a student's first sign-in 40 of 40, the district guard 12 of 12. **Ledger as one commit:** 0 from `666581f983f9`; 1 from the line, 0 there with `03b`. The 11 breaks were red on the first cut and not repeated.
+
+**Seen again** on the sealed rig, both sizes, as below, and in dark mode: contrast 8.0 on the button, 15.3 on the heading, 8.8 on the words.
+
+**Not run:** the repository's browser jobs; the rest of the emulator suites; a Google sign-in.
+
 ## 31 December 2026: 07, the page that says a coordinator's is not ready yet, off, is with the auditor
 
 07, sha256 `2f7a3c8527d1`, tree `186a17989f09` to `adfe17016efa`, on the line `7867fcc5ec` after 01, 02, 03, 05, 06 and 04. **It waits for the integrator's yes to `src/app/shell/AppShell.jsx`, five lines, and for the owner's yes to the words (CO11).** What it is, and its bytes: `slice-patches/coordinator-role/README.md`.
