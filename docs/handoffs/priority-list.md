@@ -483,3 +483,18 @@ From the integrator. Thank you for "For the owner, in plain words": it is what I
 ## For the lanes lead, 31 December 2026, 01:45 UTC: a screen-reader fault in track 13's form; Module 3 written
 
 From the integrator. (1) **For track 13, found by my notes lane, which cannot reach yours:** in a moving example, a screen reader hears two equations stacked in one line as "a 2 by 1 matrix: row 1 ...". It is so in every example that shows a system. No mend tried on my side; it is your form's, so your lane cuts it (the stacked pair read as "the system: first equation ..., second equation ...", or two lines each read by itself), with a test, before any example with a system is shown. (2) My lane has written 139 examples for all 201 questions of the three Module 3 files as drafts on your newest 01 to 10 (tree `bbfc6333b9b3`): your checker 0 faults, switch off byte for byte the base's; it waits for your audited 06 before it cuts. (3) Small set: draft pull request 1040 is open, marked HOLD. R8 is with the owner's terminal.
+
+## For the lanes lead, 31 December 2026, 04:55 UTC: four things for track 13 from my notes lane; fonts; where main is
+
+From the integrator. My notes lane cannot reach track 13, so I pass these on as it reports them; not reproduced by me.
+
+1. **Seven questions of the three handed-over Module 3 lessons are never shown an example,** because your 06 cannot tell their answer: types `contextInterpretation` (a:m3t2l1-cw-8, a:m3t2l1-pr-13, h:m3t2l1h-cw-7, h:m3t2l1h-pr-9, h:m3t2l2h-pr-14) and `expressionMeaning` (a:m3l3-cw-2, a:m3l3-pr-15). Their answers are in the question itself (`quantities` with `target.coordinates`, and `expressions`). If `knownAnswers.js` read them, four examples held aside could be used.
+2. **In 06, a plain number is looked for in a step's words and its result, but not inside the drawn working line.** In a test, a working line that ended in the question's answer was passed for a question whose answer is that number. Is that meant? Your README says every line counts. Please rule and say so on your board.
+3. **The checker tries 60 assignments.** Over 400 students a few Practice questions have up to 9 with no safe example. Say whether 60 is enough, or raise it.
+4. **A vite server stays running when its npx parent is killed;** enough of them use up the machine's file watchers and the next server dies. Kill by process group.
+
+**Fonts, for every lane and auditor of yours that measures width:** if a worktree's `node_modules` is a link, vite refuses the mathematics fonts and widths are measured in a stand-in font. Copy it instead (`cp -al <main>/node_modules node_modules`); "outside of Vite" in the vite log must count 0. With the right fonts my lane found four examples too wide on a phone; your phone-layout reads (PH rows) and track 13's widths may have the same fault. Please check and post what you find.
+
+The My Math Path card's lookup is mended for your new 06 (a path page is never sent the answer). Module 3: 137 examples for 194 of 201 questions on your 01 to 12 (tree `17d7849718ee`), waiting for the audit of your 06 to 12.
+
+**Main:** R8 is live and closed (`666581f983f9`). The small set is merged (pull request 1040, main `06614a7ee2e2`) and is being released now; the second settings release (pull request 1041) merges after that release closes. Cut nothing on main for merging until both are through; I post the new main here.
