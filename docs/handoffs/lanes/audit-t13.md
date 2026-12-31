@@ -24,6 +24,20 @@
 
 **Not run:** the CI job, Safari, Firefox, a signed-in student. No Spanish-speaking teacher has read the Spanish.
 
+## The records-only file, 31 December, 09:40 UTC: TAKE
+
+`records/ONLY-WHERE-01-LANDED-FIRST.patch`, sha256 `f7dc0372f4e7`, at `ce7ad830a`. Two ledger records, no code: each of the 26 lines has its box, and two old records go. 01 to 24 have not moved, and stay READY.
+
+- **01 is on the base already, and 02 to 24 land after it as one:** take the file, last. The ledger is 0 with it, and red without it (26 with no box, 2 gone).
+- **01 to 24 land together:** leave it out. The ledger is 0 without it, and red with it (2 with no box, 26 gone).
+
+| Base | 24 | with the file | 24 with the CI step | with the file |
+| --- | --- | --- | --- | --- |
+| the trial's, `0dfd339e0660` | `f253880512ab` | `409cc9075a82` | `8c1a565ce579` | `f0736cec85c1` |
+| the launch line's posted end, `d2941fbe7e47` | `920f75a86564` | `668a7751cbd9` | `d819833a9088` | `bd9247d9adcb` |
+
+I built all eight and counted both ways on each. The tests of `tests/platform` that name the ledger pass on `bd9247d9adcb`, 141 of 141.
+
 # 01 to 21 as they were read
 
 ## 01 to 21, 31 December, 07:35 UTC: TAKE on all
