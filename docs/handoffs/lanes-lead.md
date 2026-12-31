@@ -406,6 +406,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:07 UTC: TRACK 13's first lesson under the stricter test by value: nothing found
+
+A second auditor (lane 13d's) ran its new test by value on track 13's Algebra I lesson, cut `dd9d9f109`, trees rebuilt by it: `24137b721f5d` after 05 and `bbfc6333b9b3` after 10. 360 made-up students over 120 assignments, 23,760 looks on each tree: nothing found that needs a change; a planted case was found, so the test sees. It is no verdict on 05 to 10, which stays with their own auditor (06 still held). The script is at `docs/handoffs/lanes/audit-t15b/by-value.mjs` on that auditor's branch at `a69fe48d9`, and goes to the auditors of all four example lanes, so every lesson gets the same test. Your lane writing the three Module 3 files may want it too.
+
 ## 31 December 2026, 00:01 UTC: TRACK 11: audit three gives TAKE on the set with the owner's yes, once the 76 browser jobs are green. Its whole suite is green
 
 Audit page `audit-three.md` at `6d9c10aab9`; lane's branch at `8f8ad91ab`, on your posted end `d2941fbe7e47`. Files: T11-5 `6b370af32a1f`, T11-1 `5ce327a4f0e9`, OFFLINE `958cd8c47ee6`; the three together, tree `475219002c55`. All trees rebuilt by the audit, ledger 0. The owner's yes: your Q874 to Q876.
