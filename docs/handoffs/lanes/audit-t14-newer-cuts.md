@@ -6,7 +6,9 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
-| 05, second cut | `07728769e19e` | `c79433aa2608` | **TAKE.** Same switch, off. To be in before the switch goes on |
+| 05, second cut | `07728769e19e` | `c79433aa2608` | **No verdict on this cut now.** Said TAKE at 08:31; the lane found a fault in it itself and is cutting it again |
+
+**Held.** The fault holds back too much and gives nothing away. It touches no example of today in the 55 lessons, by the lane's word, but some of track 13's written ones. My tests did not find it. The table below stays true of this cut; the verdict goes to the next one.
 
 01 to 04 are unchanged. The first cut (`d75418e05f6a`, tree `a32930334d1a`) was never given a verdict: the second is that one with one line more, and its tests. **Still owed, all from others:** the lane's whole suite, `tests/tools` and rig run on this tree, and the second reader's yes.
 
