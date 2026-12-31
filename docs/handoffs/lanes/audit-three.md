@@ -2,7 +2,7 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
-## Track 11: the red `pass3-graph-feature-rush` job is not the track's (31 Dec, 02:00 UTC)
+## 31 December 2026, 02:00 UTC: track 11, the red `pass3-graph-feature-rush` job is not the track's
 
 **Covers:** the one red the lane reported on its three patches (`915e9238c724` in the lane's run; I drove the final tree `475219002c55`), against their base `d2941fbe7e47`. Lane branch `claude/track-lightweight` at `8f8ad91ab`. No new patch is judged here.
 
@@ -10,7 +10,7 @@ Verdicts in full, newest first. The integrator reads this page.
 
 - What was red: scene `two-player-grand-prix`, "graph 3 (yIntercept, quadratic) did not complete after its answer (on screen: graph 3, 1 of 1 found, "The answer is ... Next graph.")".
 - Why: in the keyboard step, when the graph on screen has no such feature, `tests/browser/graphFeatureRushGame.mjs` presses "Does Not Exist" and goes on without waiting for the next graph. The step after it still reads the old graph and presses again. The browser driver holds that second press until the button works again, which is on the next graph. There it is a wrong press, which shows the answer for that graph's careful time (often 5 seconds); the script waits 4.
-- How often: of 3,000 made-up seeds, five draws, the third graph had none of its feature in 354 to 375, and the next one had an answer and a hold over 4 seconds in 318 to 335. So about one run in nine is red by chance alone.
+- How often: in draws of 3,000 made-up seeds, the third graph had none of its feature in 317 to 375 (seven draws), and the next one also had an answer and a hold over 4 seconds in 318 to 335 (four draws). So about one run in nine is red by chance alone.
 - Proved by choosing such a seed for the game, everything else as shipped:
 
 | Tree | Script as it is | One wait added |
