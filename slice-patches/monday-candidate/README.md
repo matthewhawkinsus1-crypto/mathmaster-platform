@@ -6,7 +6,9 @@
 
 **Audit seven has taken 0009 with 0011b**, so Monday's tree is the one with them. The tree without both was `04376e83b934` (+340 / +1,664 / -27,967 bytes); it is a fallback only and was not run.
 
-**This list is out of date** (31 December, 20:02 UTC). The student view has a new 12b and new patches 15 to 19, which wait for audit six, and two of them for the owner. The trees above are what the runs below are made on; new end trees come once those patches are taken.
+**This list is out of date** (31 December, 22:20 UTC). The next one is in `PROVISIONAL-LIST.tsv`: the student view's new 12b, 15 and 16 to 19, and the keypad set's `main-8`. It joins with no clash and a clean ledger, to tree **`46d0281f25ef`**. Nothing has been run on it. It becomes the real one when the list closes, Friday 1 January, 18:00 UTC, if audit six takes the student view's patches as they are.
+
+The trees below are the ones the runs below are made on.
 
 Apply each with `git apply -3 --index`, in this order. Apply `0012` only where the keypad set is, as here.
 
