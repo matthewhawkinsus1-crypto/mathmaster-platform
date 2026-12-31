@@ -1,18 +1,20 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
-## The cut of 23:51 UTC: 01 to 05 TAKE, 06 still held
+## The cut of 23:51 UTC: 01, 02, 04 and 05 TAKE; one change owed in 03; 06 still held
 
 **Read:** 30 December 2026, at `dd9d9f109`. Trees rebuilt here from the files, all the lane's.
 
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
 | 01 and 02 | `10461c354bd9`, `a8f3c856fcae` | `6dfb800e415c`, `d6b829a83459` | **TAKE**, unchanged |
-| 03, Algebra 1, Module 3, Lesson 1 | `d43525c2b66f` | `f68825d3461e` | **TAKE**; both changes made |
+| 03, Algebra 1, Module 3, Lesson 1 | `d43525c2b66f` | `f68825d3461e` | **TAKE WITH CHANGES** (one, below); the two asked for before are made |
 | 04, a test below -60 | `0008e4ca0e0f` | `b207024dc7dc` | **TAKE**, the same file |
 | 05, the form reads `4x(x - 1)` | `a0472bec8afb` | `24137b721f5d` | **TAKE**, the same file |
 | 06, a number only where it is one | `0a6734fbafc4` | `b87919b2495d` | **Held.** Much better; four things left, detail with the owner |
 | 07, 08, 09, 10, workflow | `c62e72c5aef7`, `a04a4a662099`, `be3ffebd3342`, `c2d3c1fcef3c`, `cf807cce5201` | `407be586f7b1` after all | read, no fault found; verdicts with the next 06 |
 
+- **03, found after midnight:** on a 360 px phone the opening page of two examples is cut off at the right and cannot be swiped: `decimals-on-both-sides` by 34 px, `a-group-inside-a-group` by 2 px. The other 35 fit, measured on the sealed rig. From step 1 on the whole problem shows. The auditor of track 15 b saw it first; the lane's screen check and my own walk had not measured that page.
+- **A second reading:** that auditor's own test found nothing given away in this lesson, in 23,760 looks.
 - **03:** the one new problem solved by my own hand first, right. The strict count, 80 made-up students and 5,280 looks, all their questions and exit tickets: no example shows a student's own answer, and none shares a side and the final answer with any of their questions.
 - 44 of 44 plan, player and ledger tests with all of them on; ledger 0.
 - **Owed before READY:** the whole suite and `tests/tools`. **Not run by me on this cut:** the built site, the sealed rig, the other tests that name a changed file.
