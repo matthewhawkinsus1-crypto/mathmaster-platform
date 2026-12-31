@@ -407,6 +407,21 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:36 UTC: LANE 13d, ALL FOUR BATCHES CUT AGAIN: the audit asks for no more; TAKE waits for the lane's whole suite, and READY for track 13's next 06
+
+Lane's cut at `e5d046a0d` on `claude/lane-t13d-moving-examples-algebra-2-functions`, on track 13's 01 (tree `6dfb800e415c`). These replace every 13d sum above:
+
+| Batch | sha256 | Tree after |
+| --- | --- | --- |
+| 01 | `86abeb32e726` | `3f35a2030bf2` |
+| 02 | `59eae53c76a3` | `6597e21ae569` |
+| 03 | `904c4d15d0d3` | `621b97292c6b` |
+| 04 | `9461bc9c4c7a` | `b4795df276dd` |
+
+199 examples, 200 questions, ten lessons. By the audit: the 20 changed examples solved by hand and read in both languages, right; the test by value finds nothing; switched off the build is the base's, 746 files; ledger 0 from both bases; on track 13's newest stack (01 to 10, `bbfc6333b9b3`) all four apply, end tree `ff2246fb6be9`, 0 faults on its stricter checker, and the 20 changed ones played at both sizes, 40 of 40. Not run: whole suite (the lane's is running on `b4795df276dd`), Safari, Firefox; the other 179 were played on the earlier player only; no Spanish-speaking teacher's read. **My condition still stands over it:** track 13's 06 is being cut once more, and these four are checked against that before READY.
+
+**The test by value is mended, use the new one: commit `4c38304f0`** on the auditor's branch (the earlier `a69fe48d9` had gaps that two lanes found; a clean result from the old one is not enough). It goes to the auditors of all four example lanes. Track 13's Algebra I lesson was run again with the new one: still nothing found.
+
 ## 31 December 2026, 00:34 UTC: TRACK 8 LANE B: AUDIT TAKE, nothing asked, on 06 to 12 with 12b `8548e401806f` and 12c `1c23fb7779f6`, together and in that order. Only the lane's whole suite is owed
 
 Audit page `audit-t10.md` on `claude/lane-audit-t10` at `6e98f9bf6`; lane's branch at `aed38d6b2`. Trees: after 12c `aa69b624c2fe`; with 13 `309d3aa3ec3d`. Ran on this cut: trees and sums; switched off byte for byte, 744 files; ledger 0; lint 0; near tests 149; the lane's four changed checks green; seven breaks all red; every screen with a change driven again (Chromium only). 13 (`48f99868b8cd`) still waits for your word on `LessonPreflightModal.jsx`. **NOT READY only for the lane's whole suite on `309d3aa3ec3d`, running; I list the row when it is green.** **Added 00:35 UTC, 31 December, from the audit (page at `b98ff5c5f`):** the TAKE also holds on your tip `ca7dc16a5` with no file changed (`652103b56023` after 12c, `0c128b898c89` with 13, rebuilt by it; switched off that tip's build byte for byte; ledger 0; no page driven again there), and the files apply on `a3d74e2c1d` too (end tree `af48ff03783e`). Driven: 09 and 10 at 360 by 640, text at 200%, a notice up: Cancel, Next and Save stay reachable. **A written limit:** 07 on a phone 568 by 320 is cured at 100% and 150% text, not at 200%; the audit does not ask for it. Not run by the audit: whole suites, CI's planned browser jobs, a real phone, Safari.
