@@ -1,5 +1,31 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 31 December, 08:45 UTC: 01 to 21 READY but for the owner's yes; 22 to 24 TAKE
+
+**01 to 21 with the CI step, tree `4245bb23514c`: READY, but for the owner's yes for the CI step.** The lane's own run of the whole suite with `tests/tools`: 28,374 tests in 3,006 files, 28,372 pass, 0 fail, 2 skipped; lint 0. I checked the count: 28,326 in its earlier whole run, and 48 more in the test files changed since. None skipped, none removed.
+
+**22 to 24, read at `f4c195eb12`. No change is owed.** Trees rebuilt here.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 22, the checker asks 400 times | `d69f2c4319bd` | `3b147cf4e5cf` | **TAKE** |
+| 23, two more examples for Lesson 1 | `b10027a8d398` | `c259265803b4` | **TAKE** |
+| 24, four more forms, and wide answers | `191d093cf5e0` | `f253880512ab` | **TAKE** |
+| the CI step (owner's yes needed) | `cf807cce5201` | `8c1a565ce579` | **TAKE** |
+
+- **The mathematics:** I solved the two new problems by hand first. Both answers agree, and every step is true.
+- **Tests:** 2,933 of 2,933, none skipped, in 246 files. Seven breaks, each red. Lint: no error. Ledger 0. These ran on `4ea1dc3ff18c`; 24 was cut again after that, and I compared the two ends: one line of the writers' guide, no code and no test.
+- **Switch off:** the built site is the base's, byte for byte, 746 files.
+- **400 askings, by the lane's new program, run here:** Lesson 1 has one question with one asking in 400 that finds no safe example; Lesson 4 has two, with one each; Lesson 5 has none. That student is shown what they see today, or no example.
+- **7,920 looks at Lesson 1:** every one found an example, and nobody was shown the answer of the question on screen.
+- **Sealed rig:** Lesson 1, laptop and phone, 78 of 78 watches passed, in the mathematics' own fonts.
+
+**Owed before 22 to 24 are READY:** the whole suite with `tests/tools` on `8c1a565ce579`, which the lane runs next.
+
+**Not run:** the CI job, Safari, Firefox, a signed-in student. No Spanish-speaking teacher has read the Spanish.
+
+# 01 to 21 as they were read
+
 ## 01 to 21, 31 December, 07:35 UTC: TAKE on all
 
 **Read:** `b0cac5553`. **No change is owed.** Trees rebuilt here. 01 to 18 have not moved, and 20 is the file I had read; what stands below holds for them.
