@@ -1,0 +1,82 @@
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs
+index ea897aee58..ec8fe24ba2 100644
+--- a/tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs
+@@ -12,15 +12,15 @@ const PAGES = {
+   attendance: { tab: 'Attendance', usual: 'Attendance History', sheet: 'attendancePhone', region: '.tn-att', row: '.tn-att__row' },
+   conduct: { tab: 'Conduct', usual: 'Discipline Tracker', sheet: 'conductPhone', region: ':is(section, div):has(> [role=list] > .tw-discipline-row)', row: '.tw-discipline-row' },
+ };
+-const openPage = async (what, width, height, options = {}) => {
++const openPage = async (what, width, height, { classId, ...options } = {}) => {
+   const opened = await openHome(width, height, options);
+   const { page, sheets } = opened;
+   const onHome = sheets.length;
+-  await chooseClass(page);
++  await chooseClass(page, classId);
+   await goTo(page, 'class', what.tab);
+   const region = page.locator(what.region).last();
+   const rows = region.locator(what.row);
+-  await rows.nth(25).waitFor({ timeout: 60_000 });
++  await rows.nth(classId ? 5 : 25).waitFor({ timeout: 60_000 });
+   await page.waitForTimeout(800);
+   return { ...opened, onHome, region, rows };
+ };
+@@ -77,15 +77,17 @@ for (const [name, what] of Object.entries(PAGES)) {
+       await page.waitForTimeout(400);
+       await checkAtTextSizes(page, region, `${at}, both lists at the foot open`);
+     }
++    await context.close();
+     if (name === 'conduct') {
+-      await chooseClass(page, 'c-alg1-p6');
+-      await page.waitForTimeout(1500);
+-      check(await chosenInSight(region.getByRole('group', { name: 'Classes' })), `${at}: a class chosen at the top is in sight in the row`);
++      // The page takes its class from the top when it opens: opened on the last one of the row.
++      const last = await openPage(what, width, tall, { classId: 'c-alg1-p6' });
++      const row = last.region.getByRole('group', { name: 'Classes' });
++      check(/Period 6/.test(await row.locator('[aria-pressed="true"]').innerText()) && await chosenInSight(row), `${at}: opened on the last class of the row, it is in sight`);
++      await last.context.close();
+     }
+-    await context.close();
+   }
+   const tablet = await openPage(what, 601, 844);
+-  check(await shape(tablet.rows) === 'grid', `${name}, 601: as it was`);
++  check(await shape(tablet.rows) === 'grid' && (name === 'attendance' || await tablet.rows.first().locator('.tw-discipline-row__buttons').evaluate((node) => getComputedStyle(node).display) === 'flex'), `${name}, 601: as it was`);
+   await tablet.context.close();
+   const usual = await openHome(390, 844, { view: 'usual' });
+   await usual.page.locator(`nav[aria-label="Teacher dashboard navigation"] button[title="${what.usual}"]`).click();
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
+index f61b14a860..863d0418b4 100644
+--- a/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
+@@ -93,7 +93,7 @@ for (const [width, height, colorScheme] of PHONES) {
+   await page.waitForTimeout(1500);
+   check(await chosenInSight(classes), `${width}: another class chosen at the top is in sight in the row`);
+   await classes.evaluate((node) => { node.scrollLeft = 0; });
+-  await region.getByRole('group', { name: 'Show', exact: true }).getByRole('button', { name: /^All/ }).tap();
++  await region.getByRole('group', { name: 'Show', exact: true }).getByRole('button', { name: /^To export/ }).tap();
+   await page.waitForTimeout(600);
+   check(await classes.evaluate((node) => node.scrollLeft) === 0, `${width}: a row slid by hand stays where it was put`);
+   await context.close();
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
+index 31f30a78e7..131530d7db 100644
+--- a/tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
+@@ -38,7 +38,7 @@ const reads = (region) => table(region).evaluate(async (box) => {
+   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+   const stays = Math.abs(box.querySelector('tbody th').getBoundingClientRect().left - at) < 2;
+   box.scrollLeft = 0;
+-  return { columns, stays };
++  return { columns, stays, head: Math.round(box.querySelector('thead tr').getBoundingClientRect().height) };
+ });
+ 
+ for (const [width, height, colorScheme] of PHONES) {
+@@ -50,7 +50,8 @@ for (const [width, height, colorScheme] of PHONES) {
+     await page.waitForTimeout(2500);
+     await shot(page, `teams-${tab.replace(/\W+/g, '-')}-${width}`);
+     if (tab === 'TEAMS gradebook') {
+-      const { columns, stays } = await reads(region);
++      const { columns, stays, head } = await reads(region);
++      check(head <= 120, `${width}, ${tab}: the lessons' names take at most 120px of the table`, `${head}`);
+       const least = width === 390 ? 3 : 2;
+       check(columns >= least && stays, `${width}, ${tab}: the average and ${least - 1} whole lesson${least === 2 ? '' : 's'} stand beside the names, which stay while it slides`, `${columns}, ${stays}`);
+     }

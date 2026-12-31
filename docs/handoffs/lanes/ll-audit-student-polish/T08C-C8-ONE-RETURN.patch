@@ -1,0 +1,15 @@
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 3d9745f7cf..b5398e1869 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -460,7 +460,9 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+       </details>}
+     </div>
+   );
+-  return globalThis.__TEACHER_PHONE_LAYOUT__ ? <ClassFirstOnPhone page={page} /> : page;
++  return (
++    globalThis.__TEACHER_PHONE_LAYOUT__ ? <ClassFirstOnPhone page={page} /> : page
++  );
+ }
+ 
+ // A phone's own layout (TEACHER_PHONE_LAYOUT, off as shipped: in no build): in the new teacher view the class stands

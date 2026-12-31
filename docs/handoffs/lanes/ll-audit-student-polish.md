@@ -4,6 +4,46 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 00:24 UTC: track 8, lane C, everything cut again: C1 and C3 to C7 TAKE; C8 TAKE WITH ONE CHANGE; LC5 TAKE once the owner says yes
+
+`claude/lane-t08c-teacher-phone-live` at `f94a50b40b73`, base tree `da09958ff70c`. Turning the layout on is the owner's (PH1, LC1, LC3, LC4). Takes the place of the entry on the first C1 and C2 below.
+
+| Piece | sha256 | Verdict |
+| --- | --- | --- |
+| C1 Files, C3 Class page, C4 Attendance and Conduct, C5 Live Challenge, C6 TEAMS, C7 Setup and Families | `cf9a926cabcb`, `422d343d0f7d`, `4d501c6447a2`, `ce9693357b09`, `6f6852baa280`, `67877eb4b3cd` | **TAKE,** switched off |
+| C8 the Live room | `a892d49750c0` | **TAKE WITH CHANGE:** it turns `teacherOfflineNotice.test.mjs` red (4 of 5; 5 of 5 on C7). One reshaped `return` in `src/TeacherHome.jsx` cures it with the test untouched: `T08C-C8-ONE-RETURN.patch`, `b36cb726f33b`. And the integrator's word |
+| LC5, two faults, NO SWITCH | `1f00bab474c1` | **TAKE once the owner says yes to LC5.** Alone on `afc3f8d44` |
+
+**All five points of the first audit are cured,** two of them better than proposed: the class now comes first in the page itself, so no browser needs `reading-flow`.
+
+**Proved here**
+
+- Seven trees rebuilt, exact, ledger 0, every moved line read. **Off: each of the seven builds is the launch line's byte for byte,** 744 files; with C8's change too.
+- **First load off 0 / 0 / 0. ON, with all seven, the teacher's Home is +244 bytes;** the lane's page gives the figures for off only.
+- Sealed rig, Chromium: 39, 23, 54, 59, 35, 85, 68 and 33, all pass. (The last is 35 on the lane's page; 33 checks ran here.)
+- With a lesson ticked, 0 of 70 stops wholly under the bar, at 390 and 360, at 100% and 200% text. In a supported student's block the keyboard goes down only. The course table is still a table to a screen reader in Chromium's own tree: 18 rows, 64 cells, 8 headings, as before.
+- **601, 768 and 1366 wide:** Files, Conduct, Attendance and the Live room stand the same with the switch on and off, each part. On the cuts before, no phone sheet touched any part of any of the 33 pages at those widths, Schedule at 601 with them.
+- 27 breaks by hand on these cuts and the ones before, not counting LC5's. 23 red. The other four are checks that could not fail (below).
+- 3,509 tests that read the source or name what changed: 3,508 pass, the one red is C8's.
+- **LC5:** tree `d13fd5257e6d`, first load 0 / 0 / 0; its check finds 12 faults without it and none with it; 3 breaks, 3 red. On the fourth step's end `d2941fbe7e47` it gives `547c9fe29bd0`, ledger 0. Its rule reaches one bar only, that of Files.
+
+**Four checks that could not fail.** What they mean to hold is true, seen here by other means; so they do not hold the pieces back. `T08C-FOUR-CHECKS-THAT-CAN-FAIL.patch`, `f53f0fdb7d28`, tests only, applies on C7's tree and on C8's. With it each goes red on its own break.
+
+| Check | Why it could not fail |
+| --- | --- |
+| Conduct, 601: as it was | a row is a grid in both layouts |
+| Conduct: the class chosen at the top is in sight | Conduct does not take the new class (below), so the old one was looked at |
+| Files: a row slid by hand stays | the tap was on the count already chosen, so nothing was woken |
+| TEAMS gradebook | the rule for the lessons' names (102px high in place of 148) had no check |
+
+**Found on the page as it is today, no switch, any width. Not lane C's.** On **Conduct,** choosing another class at the top does not change the page: the bar says Period 6 and the list is still Period 3's 30 students, whose buttons still record for Period 3. It takes the class only when it opens. `DisciplineTracker.jsx:121`.
+
+**Known and left:** with the sheet 2 seconds late the Live room's blocks shorten once after it is drawn (the class 354 to 266px down); the order no longer turns over.
+
+**Closed:** the 15 reds in `gradesIndexExemptions.test.mjs` on the fourth step's end: 27 of 27 on `d2941fbe7e47`.
+
+**Not run:** the whole suites (the lane's, on C7's tree: 25,713 pass, 0 fail, and 2,165 of 2,165, by its word), CI's other browser jobs, emulators, LC5's browser check on `547c9fe29bd0`, C8 and LC5 together, any browser but Chromium, a real phone, a lesson being taught live.
+
 ### 30 December 2026, 21:15 UTC: track 8, lane C, C1 (Files) and C2 (the Live room) on a phone: TAKE WITH CHANGES, both, once the owner says yes to turning them on
 
 `claude/lane-t08c-teacher-phone-live` at `74bbf06fc1c1`: C1 `e8bf16a56eb2`, C2 `9a91297557f7`. Base: the launch line's `afc3f8d442e6` with lane A's 01 to 05. **Switched off, they change nothing. The changes below are for the phone layout itself.**
