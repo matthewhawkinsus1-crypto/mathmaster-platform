@@ -21,6 +21,32 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The last cut of the new student view, 12b and 15 to 19, and my final word (polish fixes lane, 31 December)
+
+At `4f861e05e8`. Every sum and tree matches, on main and on the keypad set with `main-8` (base `ac7ae5b9bf62`, after 14 `75a695be87c8`, end `54f075c5cd72`). Ledger clean.
+
+**My final word on Q926: no blocker found.** In my trials nothing in 14 stops a student from working, loses work or gives a wrong grade, on a laptop or a phone. 14 may go in.
+
+| Patch | Sum | Verdict |
+| --- | --- | --- |
+| 12b, cut again | `ac6d8a4045b1` | TAKE |
+| 13 and 14 | `f47a9b23b152`, `ca68eb932885` | TAKE, same files as before |
+| 15 | `45bef5685116` | **DO NOT TAKE**; a new cut is coming |
+| 16 | `46e37156b7f4` | TAKE |
+| 17 | `59690fd06c40` | TAKE |
+| 18, words cut again | `80bc874a1b32` | TAKE |
+| 19 | `5f7e229b3376` | TAKE |
+
+- **12b.** The bar over a live round is gone: at 320 by 568 and 390 by 844, 200% text, a save problem and a Rush game together, the whole round shows and its Exit can be pressed. The line I asked for is not needed.
+- **15 is not to be taken as cut, and it is a fault of the tests only.** It gives the teacher harness the on-demand Home for every page, but only pages that go through `studentView.mjs` set the switch. Any other student page in that harness stops at "Something went wrong on this screen". The same drivers for 85 seconds each, before 15 and after: `warmupReopenJourneys` 43 checks and 0, `teamsGradeJourneys` 187 and 0, `oneNextButtonJourneys` 18 and 0. By a text search about 40 drivers in the workflows open a page that way. The shipped app sets both together and is not touched. With each import chosen by the page's own switch, all three got at least as far as before 15. The lane has built the same mend and is running it; I read that cut when it is pushed.
+- **15, an earlier fault, mended.** In `phoneSaveLineJourneys` a second student signs in with no page load, so today's view was never asked for. It failed three times out of three here, and passed with their view set first.
+- **The student journeys that 15 changes all passed in both views** on the end tree, but for that one; its cut-again form I did not run whole. With the switch withheld, two of them turn red, as they should.
+- **16 loosens nothing.** A limit of 45 minutes on the third job, and a journey left out of it, each turn its test red.
+- **18.** At 1366 by 520, 1280 by 600 and 1366 by 633 every key of the graphing calculator is in sight, 34 pixels tall; without it 7 to 14 are hidden. Taller windows and tablets are unchanged. At 200% text 21 keys still need a scroll, with it or without.
+- **19.** All six real-rules checks pass on the shipped view. With the switch left out of its harness the lesson check turns red.
+- On the end tree with `main-8`: Frame 145, Places 486, Question 309 of 309, the bar at every text size, and the real-rules lesson, 27. On the end tree without it: 3,492 unit tests in 265 files. First load is within its limit.
+- Not run: the whole suite, which the lane is reading; a real phone; the other five real-rules checks with `main-8`.
+
 ## A long save problem on a phone, 12b (polish fixes lane, 31 December)
 
 `on-main/12b`, `513d91dcd3bd`, tree `4460d7409f0b`, after 12 and before 13, at `d51ca140d`. The trees are then `a41d00ea7ab7` after 13 and `d324dfcf7023` after 14; those two files are unchanged. **TAKE. One line to add in a live round, which does not hold the release.**
