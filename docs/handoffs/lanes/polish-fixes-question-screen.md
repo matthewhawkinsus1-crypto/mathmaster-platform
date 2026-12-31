@@ -1,5 +1,21 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 13:21 UTC: where this lane stands, as in the READY message; idle
+
+**Track 13, moving examples, 01 to 25 with the workflow file: READY** (row 121). Folder `slice-patches/moving-examples/`, full sums in its `SHA256SUMS`. 25 is `7a7b07934fee`, the workflow file `cf807cce5201`. Switch `MOVING_EXPLANATIONS`, off. No server function.
+
+| End | 01 to 25 | with the workflow file |
+| --- | --- | --- |
+| trial base | `0b36847ce1fd` | `fe21c58b1ed9` |
+| posted end, `d2941fbe7e47` | `0835abdae09e` | `942fa440c1b4` |
+
+- **Ran:** the whole suite with `tests/tools` on `fe21c58b1ed9`, nothing uncommitted: 3,006 files, 28,380 tests, 28,378 pass, 0 fail, 2 skipped; lint 0. The walk, by the two auditors: green. Ledger 0 as one commit on the trial base, the posted end and main. Switched off, the posted end's site is the base's, 746 files.
+- **The file of records** `f7dc0372f4e7` is only for 01 landing first, never with 01 to 25 together.
+- **Not run with 25:** the suite and a browser on the posted end; the six emulator journeys (they passed on 01 to 24); the emulator certifications of `full-platform-suite`; Safari; Firefox; a signed-in student in the whole app; a real Chromebook.
+- **Before the switch:** ME1, a Spanish-speaking teacher's read, and the owner's yes.
+- **The keypad mark:** READY, row 118, waits for the owner's yes.
+- **The lanes lead, 13:20 UTC, in short:** nothing new; stay idle, start nothing. Woken by the integrator's answer on the one line, a new main or a landing shape, or a finding on the tree joined with track 14.
+
 ## 31 December, 13:20 UTC: track 13: the auditor's last word; the join on 01 to 25
 
 - **The auditor, 12:56 UTC, in short:** 01 to 25 READY, end `fe21c58b1ed9`. The count and the tree are checked.
