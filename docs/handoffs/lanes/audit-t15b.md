@@ -297,6 +297,17 @@ The lane is cutting both again. Its own scan, by value and not by text, found tw
 
 The new test compares values, not text, reads the middle line and the drawn lines, and looks at every choice of the exit ticket: 360 made-up students over 120 assignments on all ten lessons, 72,000 looks. It finds the leaks that were already known, and **two in batch 1 that my first tests missed: two examples share a rule with that lesson's exit ticket, for every student.** The lane found one of the two itself. **So "all 34 examples are now right" for batch 1 holds for the mathematics only, and that cut must not be taken.** The packet of batch 4 and the other lessons have nothing of the kind.
 
+## Track 13's own Algebra I lesson, by value: NOTHING GIVEN AWAY (31 December 2026)
+
+Asked for by the lanes lead. `slice-patches/moving-examples/` at `dd9d9f109`, my own rebuild: tree `24137b721f5d` after 05 and `bbfc6333b9b3` after 10, both as the lane says. 360 made-up students over 120 assignments, 23,760 looks on each tree.
+
+- No typed answer of a question is in the example beside it, and no whole equation of an example is in the exit ticket or in another question of the lesson.
+- What is left is one side of an equation that has the same value as one side of the student's own, at most 12 times in 360. That is chance and tells a student nothing.
+- An equation of an example planted in the lesson was found by the same test.
+- This is a test of what is given away, by one program. It is not a verdict on 05 to 10, which is with that lane's auditor.
+
+The test is `docs/handoffs/lanes/audit-t15b/by-value.mjs`; its first lines say how to run it and how to read it.
+
 # The hints on main's tree: 05 is the file I audited (30 December 2026, 23:05 UTC)
 
 **CONFIRMED.** Folder `slice-patches/hints-join/` at `ba1167241` on `claude/lane-t15-hints-algebra-2`.
