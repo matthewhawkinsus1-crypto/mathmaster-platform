@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**01 to 21 with the workflow file: the audit said TAKE on all of them, and the whole suite is green on that end. READY when the auditor has checked the counts.** 22 to 24 are new, NOT READY, and wait for the audit. The workflow file needs the owner's yes, which was given. **Lanes that build on these: stand on 01 to 21, tree `fcb982075cc0`.**
+**01 to 21 with the workflow file: READY** (the auditor, 31 December, 08:13 UTC: TAKE on all, and the counts of the whole suite checked). 22 to 24 are NOT READY: the audit has read them and asks for nothing, and its tests and the whole suite are still owed. Lesson 1 is owed 23 before the switch is turned on (the lanes lead). The workflow file needs the owner's yes, which was given. **Lanes that build on these: stand on 01 to 21, tree `fcb982075cc0`.**
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -43,8 +43,8 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `21-THEIR-LINE-AND-ONE-SPELLING.patch` | `1afeb836c6ded14857569cf10fc8a587895ad3b30390d4afb73f1996dae1df8f` | `fcb982075cc0` | **new.** The guard knows the student's own line of the plane when it is written another way, and a number in every way an answer box, a step or a sentence writes it. Two lines of the guide say what no program sees |
 | `22-ASK-400-TIMES.patch` | `d69f2c4319bdd622b1c0ecb5f5257a35109e541d1836a9f45d1ddb93daeb7cd1` | `3b147cf4e5cf` | **new, asked for by the lanes lead.** `check-moving-examples --times=400`: once before a lesson is called ready. It prints for each question how often no example was safe; more than 1 in 100 is a fault. Tests, checker and guide only |
 | `23-TWO-MORE-FOR-LESSON-ONE.patch` | `b10027a8d398436a733ccbda2b21f372e0d0f8e9e9b9f969fa99e5b6f029a626` | `c259265803b4` | **new.** Two more examples for the first lesson. With 22's run three of its questions were over the limit; now none is |
-| `24-FOUR-MORE-FORMS-AND-WIDE-ANSWERS.patch` | `f40bd558c96565f5e5c8dc9286729cf68be7a76d88f0946f492c6816e170a62a` | `fb7d4c1938a9` | **new, asked for by the audit and by a writer.** The guard reads four more ways of telling an answer. The checker holds the answer page to a phone's width too |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `4245bb23514c` on 21, `4ea1dc3ff18c` on 24 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `24-FOUR-MORE-FORMS-AND-WIDE-ANSWERS.patch` | `191d093cf5e0dd6d419b8188623b5af8fd4c6e35fef1a842afecba484d816032` | `f253880512ab` | **new, asked for by the audit and by a writer.** The guard reads four more ways of telling an answer. The checker holds the answer page to a phone's width too. The guide says what to write down after the run of 400 |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `4245bb23514c` on 21, `8c1a565ce579` on 24 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
 
 **The limit of 11, accepted by the lanes lead on 31 December.** It checks the questions that are the same for every student, and the one on screen. It does not check the numbers a student was dealt in another question: those are known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), which is not to be touched for this. The writers' checker refuses such near misses over 30 made-up students. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
 
@@ -76,10 +76,19 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 ## Ran on 22 to 24, 31 December, 08:05 UTC
 
 - **The 89 tests** of the plans and the player: all pass. Each part of 22 (12) and of 24 (7) was broken once and its test was red.
-- **Asked 400 times:** lesson 1, one question in one asking; lesson 4, two questions in one asking each; lesson 5, none. No question over the limit.
-- **Trees:** `git apply --index` and `git am` give the same one. On the posted end: `533def19fd58` after 24, `02327a3439e5` with the workflow file. Ledger 0 from both bases.
+- **Asked 400 times, every question above 0** (more than 4 would be a fault):
+
+| Question | No safe example, of 400 |
+| --- | --- |
+| Module 3, Topic 1, Lesson 1, Honors: `m3l1h-wu-3` | 1 |
+| Module 3, Topic 2, Lesson 4: `m3t2l4-wu-3` | 1 |
+| Module 3, Topic 2, Lesson 4: `m3t2l4-p-5` | 1 |
+| Module 3, Topic 2, Lesson 5 | none |
+
+- **Trees:** `git apply --index` and `git am` give the same one. On the posted end: `920f75a86564` after 24, `d819833a9088` with the workflow file. Ledger 0 from both bases.
 - **Every lane's pushed plans on 24:** six new faults, five answer pages too wide and one example told in words; the two lanes know them.
-- **Running:** the switch-off build on the posted end, and lesson 1 watched in a browser. **Not run on 22 to 24:** the whole suite.
+- **Switch off, on the posted end, with all 24:** the built site is the base's, byte for byte, 746 files. One line of the guide changed after it.
+- **Running:** lesson 1 watched in a browser; then the whole suite with `tests/tools` on `8c1a565ce579`.
 
 ## Ran on 01 to 21, 31 December, 06:55 UTC
 

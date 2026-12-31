@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 08:18 UTC: track 13: 01 to 21 READY; the whole suite for 22 to 24 is next
+
+- **The auditor, 08:13 UTC, in short:** 01 to 21 with the workflow file, `4245bb23514c`: READY, but for the owner's yes for the workflow file. The counts are checked. 22 to 24: it solved the two new problems first, and the steps agree; it read every line and asks for nothing. Start the whole suite. Its verdict follows its own tests.
+- **The lanes lead, 08:04 UTC, in short:** READY as 01 to 21 the moment the counts are checked; 22 to 24 follow, and lesson 1 is owed 23 before the switch. "Passed at 400" is as I read it: no question with more than 1 asking in 100 without a safe example, the count per question printed, and every question above 0 named in the lesson's README. Say it in the guide. 22 to 24: the auditor, then the whole suite once.
+- **24 is now `191d093cf5e0`,** to `f253880512ab`, `8c1a565ce579` with the workflow file: one line of the guide more. This takes back `f40bd558c965`.
+- **Switch-off build with all 24 on the posted end:** 746 files, 0 differ.
+
 ## 31 December, 08:05 UTC: track 13: TAKE on 01 to 21 and the whole suite green; 22 to 24 new
 
 - **The whole suite** with `tests/tools` on `4245bb23514c` (01 to 21 with the workflow file): 3,006 files, 28,374 tests, 28,372 pass, 0 fail, 2 skipped; lint 0.

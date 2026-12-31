@@ -110,7 +110,7 @@ Track 14 keeps every `questionId` and changes no question's numbers (its answer,
 ## 6. Check it, then hand it over
 
 - `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1` lists every fault, and what is not covered yet. It writes nothing.
-- **Once, before a lesson is called ready:** `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --times=400`. It asks the player 400 times, each time as another student of another assignment, and prints for each question how often no example was safe. More than 1 in 100 is a fault: write one more example with other numbers. About a minute a lesson. Put the counts in your note.
+- **Once, before a lesson is called ready:** `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --times=400`. It asks the player 400 times, each time as another student of another assignment, and prints for each question how often no example was safe. More than 1 in 100 is a fault: write one more example with other numbers. About a minute a lesson. **Name every question that is above 0, with its count, in your lesson's README,** so that the next writer sees it. At 1 in 100 or fewer it may stay so: that student sees today's example.
 - `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --problems` prints **only the problems** and the questions each covers. **The auditor starts here, and solves each by hand.**
 - `… --working` then prints each step, and marks every line that only a person can check. The auditor compares.
 - **See it on a screen,** on the sealed rig: `tests/browser/movingExamplesWritten.mjs --lessons=<folder> --unit=<unit> --shots`, with the switch on in its own server. It plays every step of every plan on a laptop and a phone.
