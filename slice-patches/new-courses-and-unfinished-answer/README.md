@@ -32,6 +32,15 @@ With 33 and 34 of the course set too, `git am` those two after the four: they ap
 
 On that last tree: full platform suite 25,861 tests, 25,858 pass, 2 skipped, 1 fails, the base's own `recordsWithoutDistrict.test.mjs`; tool tests 2,165 pass, none fail; browser `unfinishedAnswer.mjs --new-courses`, all 258 checks pass; CI job `polish-screens`, all 59 checks pass; switches off, built, the same as the base; switch ledger exit 0 over everything; the new rule's planted fault red.
 
+**With 37 to 40 too** (arcsine and arccosine graphs), `git am` 37, 38 and 39 after those, not 40, and then the two patches in [`with-arcsine-graphs/`](with-arcsine-graphs/). The first names the graph's two points, "Middle point" and "End point", where one is not placed.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | Unfinished answers: an arcsine or arccosine graph, by the names of its points | `2ed93aa9a328343b79a2dd59ddaf65e9ca136dad` | `c8a4477cb41664d45348f4ab9445996bf350e1d7` | `604b4fba4f6e5892f831124038e54a78a73e47f771b8aa87ca4b0df1512c8374` |
+| 2 | Both sets: the switch ledger with arcsine and arccosine graphs | `782e51e0910438d8715e11c864666d6303d436cc` | `332afe2b4916cc5914647a81f622a55ccc4e01c6` | `bf548eb945e24a12637c762b37c6bbe7d4f816702c9c759e779568ae2f2ceb4a` |
+
+On that last tree: full suite 25,872 tests, 25,869 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, which fails on the base without these patches too); tools tests 2,165 of 2,165; `unfinishedAnswer --new-courses` 301 ok; the switches-off build is the same as the base's, file by file; CI job `polish-screens`, all 59 checks pass.
+
 Checks of the four in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 
 The Unit Circle has no rule: a turned side is there or it is not, and how many marks a question wants is part of its answer. A proof's "lines it uses" are never called missing, because a given uses none.
