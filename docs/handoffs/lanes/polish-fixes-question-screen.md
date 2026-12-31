@@ -1,6 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-## 31 December, 08:42 UTC: the ledger in one step, both ways: every answer is 0
+## 31 December, 09:19 UTC: track 13: TAKE on 22 to 24, and the whole suite green
+
+- **The whole suite** with `tests/tools` on `8c1a565ce579` (01 to 24 with the workflow file): 3,006 files, 28,379 tests, 28,377 pass, 0 fail, 2 skipped; lint 0. The five more than before are the tests of 22 and 24.
+- **The auditor, 08:41 UTC, in short:** TAKE on 22 `d69f2c4319bd`, 23 `b10027a8d398`, 24 `191d093cf5e0` and the workflow file. No change is owed. It checks the counts, then they are READY.
+- **13c, 08:34 UTC, in short:** cut on 01 to 21; no question over the limit at 400. The width check of 24 is a little strict where an answer has many brackets. Left so: the README says it.
+- **Waiting:** the number line design, for the integrator's word. No code before it.
+
+## 31 December, 08:37 UTC: the ledger in one step, both ways: every answer is 0
 
 - **Asked by the lanes lead, 08:33 UTC:** run the ledger as one commit on the launch line's end, and as one commit on main (`23f5bdcca`) with that end in the same landing, for track 13's 01 to 21 and for the keypad. Where one fails, cut a file of records for it.
 

@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**01 to 21 with the workflow file: READY** (the auditor, 31 December, 08:13 UTC: TAKE on all, and the counts of the whole suite checked). 22 to 24 are NOT READY: the audit has read them and asks for nothing, and its tests and the whole suite are still owed. Lesson 1 is owed 23 before the switch is turned on (the lanes lead). The workflow file needs the owner's yes, which was given. **Lanes that build on these: stand on 01 to 21, tree `fcb982075cc0`.**
+**01 to 21 with the workflow file: READY** (the auditor, 31 December, 08:13 UTC: TAKE on all, and the counts of the whole suite checked). **22 to 24: TAKE** (the auditor, 08:41 UTC, on the sums here), and the whole suite is green. READY when the auditor has checked the counts. Lesson 1 is owed 23 before the switch is turned on (the lanes lead). The workflow file needs the owner's yes, which was given. **Lanes that build on these: stand on 01 to 21, tree `fcb982075cc0`.**
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -19,7 +19,7 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `02-THE-PLAYER-SHOWS-ONE.patch` | `a8f3c856fcae40730504e3db102f4aecf9e0c0c2eda227ad71d33fc4485f36d4` | `d6b829a83459` | a question shows the example written for it |
 | `03-ALGEBRA-1-M3-T1-L1.patch` | `d43525c2b66ff466c108a6a2c6564626889d3eb8bfeb756a70bfa88ffb5c7d05` | `f68825d3461e` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
 
-**The audit: TAKE on 01 to 18 and on the workflow file, on the sums here** (31 December, 03:55 and 04:25 UTC). 14 and the lesson of 18 were TAKE WITH CHANGES; the changes are made. 19 was TAKE WITH CHANGES; the changes are made. **TAKE on 19, 20 and 21, on the sums here** (31 December, 07:28 UTC). 22 to 24 are new to it.
+**The audit: TAKE on 01 to 18 and on the workflow file, on the sums here** (31 December, 03:55 and 04:25 UTC). 14 and the lesson of 18 were TAKE WITH CHANGES; the changes are made. 19 was TAKE WITH CHANGES; the changes are made. **TAKE on 19, 20 and 21, on the sums here** (31 December, 07:28 UTC). TAKE on 22 to 24.
 
 | File | sha256 | Tree after | What it is |
 | --- | --- | --- | --- |
@@ -90,7 +90,8 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - **Switch off, on the posted end, with all 24:** the built site is the base's, byte for byte, 746 files. One line of the guide changed after it.
 - **Lesson 1 in a browser,** on `fb7d4c1938a9`: all 39 examples at 1366 by 768 and at 360 by 740, 78 watches, no fault.
 - **Ledger as one commit,** on the posted end and on main (`23f5bdcca`): 0 both ways, after 21 and after 24, with and without the workflow file, and with the keypad patch.
-- **Running:** the whole suite with `tests/tools` on `8c1a565ce579`.
+- **The whole suite with `tests/tools`,** on `8c1a565ce579`: 3,006 files, 28,379 tests, 28,377 pass, 0 fail, 2 skipped; lint 0.
+- **A limit of 24:** its count of width is a little strict where an answer has many brackets. Two answers of 25 were whole on a phone, and it refuses them. Split such an answer in two.
 
 ## Ran on 01 to 21, 31 December, 06:55 UTC
 
