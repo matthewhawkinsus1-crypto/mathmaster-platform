@@ -141,7 +141,7 @@ The four first named are the only ones that ask MathMaster's project or Google f
 - **Left, and said in the file:** a SharedWorker's requests and WebTransport are blocked but not named. Nothing uses either.
 - **Checks:** the guard's 9 tests; each way tried in the real browser; `familyPinContainment`, `recoveryDiscovery`, `warmupChallengeRender` and `teamsEmailPage` pass on it.
 
-**Audit seven on `main-1b`: TAKE.** One spelling was left: Chromium also reads `-proxy-server=` with one dash. `main-1c-ONE-DASH.patch`, sha256 `3cf734d3f86b8bf6fe762b5d96943ddba7592050b7ea1be65493c4db78d2b0da`, straight after `main-1b`, tree `27247dff8d4e`: the change as audit seven worded it, and its case in the test, which fails without it. No script writes it.
+**Audit seven on `main-1b` and `main-1c`: TAKE.** One spelling was left: Chromium also reads `-proxy-server=` with one dash. `main-1c-ONE-DASH.patch`, sha256 `3cf734d3f86b8bf6fe762b5d96943ddba7592050b7ea1be65493c4db78d2b0da`, straight after `main-1b`, tree `27247dff8d4e`: the change as audit seven worded it, and its case in the test, which fails without it. No script writes it.
 
 **For placing:** a browser script added the old way turns the static test red when it joins; it needs the one import line. Audit seven found open pull requests 989, 973, 947 (two scripts), 934 and 872, and this set's `4` (`toolNumberBoxFractions`), which version 14 for the list covers.
 
@@ -171,3 +171,4 @@ If `main-2` goes in first, take `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.p
 - **The mend:** `keypadBoxes` in `numberEntry.js` remembers each box as it came and gives it back so, its own mark included. `MobileViewportContainer.jsx` uses it.
 - **The test:** `fractionBoxKeepsKeypadAfterTurn.test.mjs`, which fails without the mend. `longSessionResources.test.mjs` reads the source, and now reads it where the code went.
 - **Checks on `06614a7ee2e2`:** the 307 platform tests in files that name this code pass, alone and after `main-2`; ledger exits 0 both ways; `keypad-slow` and `keypad-short` pass with both patches. First load by measure.mjs: 0, +1 and +1 byte. No full run on this one.
+- **Audit ten: TAKE, both forms, nothing owed.** After five turns each box is as on a page freshly opened that way round, a box redrawn on its side included. 6 of 7 planted faults turn the tests red; the seventh changes nothing a student meets.
