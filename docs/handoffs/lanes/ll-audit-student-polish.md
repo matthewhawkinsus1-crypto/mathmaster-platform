@@ -10,6 +10,8 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 - **By program, one unit test is all that moved** (19 lines): the student search, the principal's details and the test students' IDs, half typed, stay when the class changes. Clearing any of the three turns it red, one by one.
 - Main `666581f983f9` gives `7099c63d9fae`, the fourth step's end `d2941fbe7e47` gives `2883ab2a7710`; ledger 0 and 18 of 18 on both.
+- **Typed by hand on the page** (sealed rig, laptop and phone width, as an administrator): "Ka" in the search, "half-typed@" as the principal's email, "9101, 91" as the test students' IDs, then three changes of class at the top. All three stood each time, and the page followed.
+- **The +1 byte on student and teacher Home is the measuring tool's, not code.** With chunk names held still, one of the 645 script and style files differs, the Conduct page's own (81 characters longer), which Home does not load. The byte is how the changed chunk name compresses.
 - **Not run again:** the browser check, as the page is the same. **Not run:** the whole suites; the lane's are running.
 
 ### 31 December 2026, 01:10 UTC: Conduct follows the class at the top (NO SWITCH): TAKE once the owner says yes
