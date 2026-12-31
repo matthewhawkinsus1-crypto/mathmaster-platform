@@ -7,6 +7,7 @@
 - **The check at 400 made-up students** (the lanes lead's new rule): 0 faults in all eight.
 - **Waiting for:** the owner's yes, and a Spanish-speaking teacher.
 - **Opens by itself where nothing does today (asked by the lanes lead, 13:36 UTC; the switch on):** 4 questions, one in each of 4 lesson files: `2-remainder-and-factor` (the lesson, and its Honors copy), `4-rational-exponents` (the lesson), `honors-l3-rational-exponents`. None in the other ten lesson files. Counted with the app's own rules for 30 made-up students, the same for all 30; not opened in a browser. Track 13's file 26 mends it for every lesson; nothing changes here.
+- **On track 13's file 26 (`d3b2f21000`, tree `773d6556d93e`; asked by the lanes lead, 14:01 UTC):** the eight patches apply unchanged, end tree `69e741e34b6f`. The count goes from 4 to 0, for 30 made-up students. With questions left out: 0 too, each Classwork question asked as the first, the second and a later one on its skill. Nothing that opens today stops opening. The check at 400: 0 faults in all eight. Ledger in one step: 0. The moving example and ledger tests: 105 of 105. Not run on this tree: the whole suite, the build, a browser.
 - **Owner questions:** none.
 - **The owner's answer ME1,** as the lanes lead passed it on: written examples wait for their audit, the owner's own yes and a Spanish-speaking teacher's read.
 
