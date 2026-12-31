@@ -24,8 +24,6 @@
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const { db, fns, studentRequest } = await import('./canonicalPersistenceHarness.mjs');
 const { buildSubmissionEnvelope, normalizeStepWork } = await import('../../functions/shared/submissionEnvelope.mjs');
@@ -39,7 +37,7 @@ const {
 const PREFIX = 'stepevidence';
 const CLASS_ID = `${PREFIX}-class`;
 const ASSIGNMENT_ID = `${PREFIX}-assignment`;
-const TEACHER_EMAIL = 'step.evidence.teacher@example.com';
+const TEACHER_EMAIL = 'step.evidence.teacher@desotoisd.org';
 const SKILL = 'A.5A';
 const STEP_QUESTION = {
   questionId: `${PREFIX}-q0`, id: `${PREFIX}-q0`, type: 'stepAlgebra', activityRole: 'classwork',
@@ -63,8 +61,6 @@ const STUDENTS = ['first-try', 'after-attempt', 'literal', 'replacement'].map((n
 
 before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Step evidence — Period 1', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });

@@ -35,25 +35,21 @@ const BUTTON = {
 /**
  * Presentation styles a support turns on.
  *
- * Returned rather than applied globally so the Path card can carry them.
+ * Returned rather than applied globally so the Path card can carry them: a
+ * student with large text needs the MATHEMATICS to grow, not just the page
+ * chrome around it.
  */
 export const supportPresentationStyle = (active = []) => {
   const on = new Set(active);
   const style = {};
   if (on.has(SUPPORT.LARGE_TEXT)) {
-    // The words themselves grow from the page's root (useLargerText, called
-    // by the session): this is only their room.
+    style.fontSize = '1.18em';
     style.lineHeight = 1.7;
   }
   if (on.has(SUPPORT.HIGH_CONTRAST)) {
-    // The theme's strongest words and edges, as the assignment's high contrast
-    // has. The card used to be black with white words while the boxes inside
-    // it stayed the theme's own, so the letters on the choices were white on
-    // white (WCAG 1.4.3). Set on the names those boxes read, each one follows.
-    style.background = 'var(--mm-surface)';
-    style.color = 'var(--mm-text-strong)';
-    style.borderColor = 'var(--mm-text-strong)';
-    for (const name of ['--mm-text', '--mm-text-muted', '--mm-border', '--mm-tint-border', '--mm-primary-border', '--mm-control-border']) style[name] = 'var(--mm-text-strong)';
+    style.background = '#000';
+    style.color = '#fff';
+    style.borderColor = '#fff';
   }
   return style;
 };

@@ -29,19 +29,7 @@ import { createRequire } from 'node:module';
 
 import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
 import { db, fns, readCorrectionPlan, readRecord, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
-import { givenBeforeTheHold } from './support/testGivenBeforeTheHold.mjs';
 import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const require = createRequire(import.meta.url);
 const secureItems = require('../../functions/lib/secureItems.js');
@@ -86,8 +74,6 @@ const wrongResponses = (questionInstance, answers) => Object.fromEntries(questio
 
 before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'CT02 Corrections', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 4', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
@@ -112,17 +98,14 @@ after(async () => {
 });
 
 test('a DOL #2 correction: no step while it is open, the steps of the student\'s own item once it closes, and nothing stored', async () => {
-  const beforeTheHold = (act) => givenBeforeTheHold(db, dol2.testBlueprint.targets.flatMap((target) => target.familyIds), act);
-  await beforeTheHold(() => (
-    fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }))
-  ));
+  await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }));
   // The review the policy requires, done.
   await db.collection('grades').doc(STUDENT).set({
     gradesByAssignment: { [ASSIGNMENT_ID]: { 0: { status: 'correct' }, 1: { status: 'correct' } } },
   }, { merge: true });
   const examSessionId = (await readRecord(ASSIGNMENT_ID, STUDENT)).test.examSessionId;
   sessions.push(examSessionId);
-  await beforeTheHold(() => fns.startSecureExamSession.run(studentRequest(STUDENT, { examSessionId })));
+  await fns.startSecureExamSession.run(studentRequest(STUDENT, { examSessionId }));
   for (let position = 0; position < dol2.testBlueprint.targets.length; position += 1) {
     // eslint-disable-next-line no-await-in-loop
     await fns.issueSecureExamQuestion.run(studentRequest(STUDENT, { examSessionId, position }));

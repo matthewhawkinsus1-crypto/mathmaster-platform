@@ -16,10 +16,8 @@
  * carries a district no other file uses, and each reduction it runs walks that
  * district only (`walkDistrict`, the scoped job walk's own filter), so every
  * count stays exact and no other file's record is touched. The scheduled job
- * (the first test) runs as shipped on the real clock: since release R6
- * (scopeJobWalks on) its pass is scoped to the current district, so it reduces
- * every ended year's records of that district; before R6 it was unscoped.
- * It runs under a year table
+ * (the first test) runs as shipped, unscoped, on the real clock: it reduces
+ * every ended year's records in the collection. It runs under a year table
  * of this process only (each file is its own process under node --test)
  * whose one year, 2001-02, no other file writes and which ended long ago: so
  * on any day it reduces this file's record of that year and nothing of
@@ -30,31 +28,11 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { standInClaimNotRequired, standInOver } from '../platform/helpers/claimNotRequired.mjs';
-import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
-// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
-// file's database, and as shipped a job told no list fails before any pass when the current district has no
-// active, valid record. These cases measure their own subject, not which districts are known, so they stand
-// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
-// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
-standInDistrictsFromTheList();
 
 const { db, fns, repo } = await import('./canonicalPersistenceHarness.mjs');
 const require = createRequire(import.meta.url);
 const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.js'));
 const history = await import('../../functions/shared/studentAnswerHistory.mjs');
-const { CURRENT_DISTRICT_ID } = await import('../../functions/shared/districtProfileData.mjs');
-// Stamping (stampNewWrites) has shipped on since R1; this file's records carry a district of their own, which
-// stamping would refuse to write over, so stamping is named off for the whole file (its own process).
-let restoreTenancy;
 
 const HISTORY = db.collection('studentAnswerHistory');
 // A district no other file writes: this file's records, and its reductions' walk.
@@ -74,36 +52,21 @@ const record = (studentId, { schoolYear, attempts, reducedAt = null }) => {
 const snapshot = async () => Object.fromEntries(await Promise.all(IDS.map(async (id) => [id, (await HISTORY.doc(id).get()).data()])));
 
 before(async () => {
-  // Over the file's own stand-in (claimRequired off, above), which standInDistrictTenancyForTest alone would replace.
-  restoreTenancy = standInOver({ stampNewWrites: false });
   await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));
   await HISTORY.doc('ahreduce-later').set(record('ahreduce-later', { schoolYear: '2027-28', attempts: 3 }));
   await HISTORY.doc('ahreduce-done').set(record('ahreduce-done', { schoolYear: '2026-27', attempts: 1, reducedAt: new Date('2027-05-23T00:00:00Z') }));
 });
 after(async () => {
-  restoreTenancy?.();
   await Promise.all(IDS.map((id) => HISTORY.doc(id).delete()));
 });
 
 test('the scheduled job, run on the real clock, reduces only a year that has ended by today: its own 2001-02, nothing of another file\'s', async () => {
   const restore = history.standInSchoolYearEndsForTest(JOB_YEAR_ENDS);
   const jobRecord = HISTORY.doc('ahreduce-job-year');
-  const otherDistrictRecord = HISTORY.doc('ahreduce-job-year-other');
   try {
-    // R6 (scopeJobWalks on as shipped): the job's pass asks only for the current district's records, so the one
-    // record the job is to reduce carries the current district, not this file's own. Its year, 2001-02, is still
-    // written by no other file, so the count stays exact; this file's other records keep this file's district and
-    // the job, scoped, does not reach them.
-    await jobRecord.set({ ...record('ahreduce-job-year', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }), district: CURRENT_DISTRICT_ID });
-    // THE JOB IS HELD SCOPED (audit four, on R6): a record of the SAME ended year in another district (this file's
-    // own) is left whole by the job's pass. Without the district in the job's first query it would be cut to its
-    // first attempt, and nothing else in this file or in the district-jobs suite would say so.
-    await otherDistrictRecord.set(record('ahreduce-job-year-other', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }));
-    const otherBefore = (await otherDistrictRecord.get()).data();
-    assert.notEqual(otherBefore.district, CURRENT_DISTRICT_ID);
+    await jobRecord.set(record('ahreduce-job-year', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }));
     const before = await snapshot();
     await fns.reduceStudentAnswerHistory.run({});
-    assert.deepEqual((await otherDistrictRecord.get()).data(), otherBefore, 'another district\'s record of the same ended year: the scoped job does not reach it');
     const after = await snapshot();
     assert.deepEqual(after['ahreduce-later'], before['ahreduce-later']);
     assert.deepEqual(after['ahreduce-done'], before['ahreduce-done']);
@@ -114,7 +77,6 @@ test('the scheduled job, run on the real clock, reduces only a year that has end
   } finally {
     restore();
     await jobRecord.delete();
-    await otherDistrictRecord.delete();
   }
   // Put the record back for the clock test.
   await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));

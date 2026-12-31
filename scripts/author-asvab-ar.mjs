@@ -581,9 +581,8 @@ ar('6.5A', 'scale-drawing-length', {
 });
 
 ar('6.5A', 'model-to-real-reverse', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'reverseReasoning', representation: 'context',
-  prompt: 'A model is built at {{scale}} to 1. The real {{part}} is {{real}} centimeters. How many centimeters is it on the model?',
+  prompt: 'A model is built at {{scale}} to 1. The real {{part}} is {{real}} centimetres. How many centimetres is it on the model?',
   generator: {
     parameters: {
       part: contextParam(['axle', 'boom', 'mast', 'strut', 'beam']),
@@ -606,13 +605,12 @@ ar('6.5A', 'model-to-real-reverse', {
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
   ],
   reasoning: ['The real {{part}} is {{scale}} times the model.', '{{real}} divided by {{scale}} is {{answer}}.'],
-  answerSummary: { headline: 'Going from real to model divides by the scale.', text: 'It is ${{answer}}$ centimeters on the model.' },
+  answerSummary: { headline: 'Going from real to model divides by the scale.', text: 'It is ${{answer}}$ centimetres on the model.' },
   hint: 'The model is the smaller of the two. Which operation makes a number smaller?',
   feedback: 'Scaling up and scaling down are opposite operations.',
 });
 
 ar('6.5A', 'proportion-missing-entry', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'table',
   prompt: 'The table keeps a constant rate. What belongs in the empty cell?',
   stimulus: {
@@ -643,9 +641,9 @@ ar('6.5A', 'proportion-missing-entry', {
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
     { label: plain('{{d_arithmeticSlip}}'), error: 'arithmeticSlip' },
   ],
-  reasoning: ['The first row pairs {{a1}} with {{b1}}, and {{b1}} divided by {{a1}} is {{k}}.', '{{a2}} times {{k}} is {{answer}}.'],
+  reasoning: ['The first row pairs {{a1}} with {{b1}}, so each {{unitA}} is worth {{k}}.', '{{a2}} times {{k}} is {{answer}}.'],
   answerSummary: { headline: 'A constant rate multiplies, row by row.', text: 'The cell holds ${{answer}}$.' },
-  hint: 'Divide to find what 1 in the left column matches.',
+  hint: 'Work out what one unit in the left column is worth.',
   feedback: 'The rows are linked by multiplying, not by adding the same amount.',
 });
 
@@ -717,9 +715,8 @@ ar('6.5A', 'unit-rate-then-budget', {
 // Ratios and percents as fractions, decimals and concrete models.
 
 ar('6.4E', 'percent-to-decimal', {
-  familyVersion: 3,
   difficultyBand: 1, dok: 1, taskType: 'procedural', representation: 'symbolic',
-  prompt: 'A {{shop}} enters a fee of {{p}}% into a register that takes decimals. Which decimal does it enter?',
+  prompt: 'A {{shop}} enters a {{p}}% fee into a register that takes decimals. Which decimal does it enter?',
   generator: {
     parameters: { shop: SHOPS, p: { type: 'int', min: 4, max: 96 } },
     derived: {
@@ -834,7 +831,6 @@ ar('6.4E', 'percent-of-amount', {
 });
 
 ar('6.4E', 'largest-of-mixed-forms', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'conceptual', representation: 'symbolic',
   rankAnalysisNotApplicable: true,
   prompt: 'Four discounts at a {{shop}} are written in different forms. Which is the largest?',
@@ -859,7 +855,7 @@ ar('6.4E', 'largest-of-mixed-forms', {
     { label: plain('\\frac{{{low}}}{100}'), error: 'wrongPercentBase' },
     { label: plain('{{tenth}}'), error: 'unitConversion' },
   ],
-  reasoning: ['Put every option in the same form first.', '{{bigDec}} is {{big}}%, {{mid}}% is {{midDec}}, and the other two are {{lowDec}} and {{tenth}}.'],
+  reasoning: ['Put every option in the same form first.', '{{bigDec}} is {{big}}%, {{mid}}% is {{midDec}}, and the last two are {{lowDec}} and {{tenth}}.'],
   answerSummary: { headline: 'Percents, fractions and decimals only compare in one shared form.', text: '${{bigDec}}$ is the largest.' },
   hint: 'Rewrite each option the same way before comparing.',
   feedback: 'A larger-looking number is not larger once the forms match.',
@@ -877,12 +873,11 @@ ar('6.4E', 'largest-of-mixed-forms', {
 const BENCHMARK_PERCENTS = { type: 'choice', values: [10, 20, 25, 40, 60, 75, 80, 90] };
 
 ar('6.4F', 'benchmark-percent-of-money', {
-  familyVersion: 3,
   difficultyBand: 1, dok: 1, taskType: 'procedural', representation: 'context',
   prompt: 'A {{tool}} listed at $\\${{total}}$ is marked down {{p}}%. How much is taken off?',
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       p: BENCHMARK_PERCENTS,
       hundreds: { type: 'int', min: 1, max: 15 },
     },
@@ -893,7 +888,7 @@ ar('6.4F', 'benchmark-percent-of-money', {
       d_unitConversion: 'total*p/10',
       d_convertedWrongWay: 'total*p/1000',
     },
-    constraints: ['d_convertedWrongWay==round(d_convertedWrongWay)'],
+    constraints: [],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -1044,28 +1039,27 @@ ar('6.4F', 'benchmark-strip-reading', {
 // Equivalent forms of fractions, decimals and percents, including money.
 
 ar('6.4G', 'tip-as-fraction-of-bill', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A bill of $\\${{bill}}$ is paid with a tip of $\\${{tip}}$. What percent of the bill is the tip?',
   generator: {
     parameters: {
-      p: { type: 'choice', values: [10, 12, 15, 18, 20, 22, 25, 30] },
-      hundreds: { type: 'int', min: 2, max: 40 },
+      p: { type: 'choice', values: [10, 20, 25, 30, 60, 70, 75, 80] },
+      hundreds: { type: 'int', min: 1, max: 12 },
     },
     derived: {
       bill: 'hundreds*100',
       tip: 'bill*p/100',
       answer: 'p',
       d_wrongPercentBase: '100-p',
-      d_forgotFinalStep: 'hundreds',
-      d_convertedWrongWay: 'round(1000*p/(100+p))/10',
+      d_unitConversion: 'p*10',
+      d_convertedWrongWay: 'round(p/10)',
     },
-    constraints: ['p!=50', 'hundreds!=p', 'hundreds!=100-p'],
+    constraints: ['p!=50'],
   },
   choices: [
     { label: plain('{{answer}}\\%'), correct: true },
     { label: plain('{{d_wrongPercentBase}}\\%'), error: 'wrongPercentBase' },
-    { label: plain('{{d_forgotFinalStep}}\\%'), error: 'forgotFinalStep' },
+    { label: plain('{{d_unitConversion}}\\%'), error: 'unitConversion' },
     { label: plain('{{d_convertedWrongWay}}\\%'), error: 'convertedWrongWay' },
   ],
   reasoning: ['One percent of {{bill}} is {{hundreds}}.', '{{tip}} divided by {{hundreds}} is {{answer}}.'],
@@ -1075,7 +1069,6 @@ ar('6.4G', 'tip-as-fraction-of-bill', {
 });
 
 ar('6.4G', 'decimal-price-to-total', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A {{shop}} charges {{cents}} cents for each of its {{item}}. What do {{count}} of them cost in dollars?',
   generator: {
@@ -1092,7 +1085,7 @@ ar('6.4G', 'decimal-price-to-total', {
       d_convertedWrongWay: 'round(hundreds/10)',
       d_operationInverted: 'cents',
     },
-    constraints: ['count==round(count)'],
+    constraints: [],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -1107,12 +1100,11 @@ ar('6.4G', 'decimal-price-to-total', {
 });
 
 ar('6.4G', 'discount-two-forms', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'verbal',
   prompt: 'A {{tool}} costs $\\${{price}}$. One {{shop}} takes {{p}}% off and another takes $\\${{flat}}$ off. How much cheaper is the better offer?',
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       shop: SHOPS,
       p: { type: 'choice', values: [10, 20, 25, 40, 50] },
       hundreds: { type: 'int', min: 2, max: 12 },
@@ -1171,12 +1163,11 @@ ar('6.4G', 'fraction-of-dollar', {
 });
 
 ar('6.4G', 'full-price-from-deposit', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'reverseReasoning', representation: 'verbal',
-  prompt: 'The deposit on a {{tool}} is {{p}}% of its price, or $\\${{deposit}}$. What is the full price?',
+  prompt: 'A {{p}}% deposit on a {{tool}} comes to $\\${{deposit}}$. What is the full price?',
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       p: { type: 'choice', values: [10, 20, 25, 40, 60, 75, 80, 90] },
       hundreds: { type: 'int', min: 2, max: 20 },
     },
@@ -1454,7 +1445,6 @@ ar('6.5B', 'percent-given-part-and-whole', {
 });
 
 ar('6.5B', 'raise-then-reduction', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'procedural', representation: 'verbal',
   prompt: 'A {{shop}} raised a $\\${{price}}$ charge by {{p}}%, then took $\\${{cut}}$ off for a trade account. What is the charge now?',
   generator: {
@@ -1473,7 +1463,7 @@ ar('6.5B', 'raise-then-reduction', {
       d_operationInverted: 'price-cutTens*10',
       d_partialTotal: 'price*p/100+cutTens*10',
     },
-    constraints: ['answer>0', 'd_operationInverted>0'],
+    constraints: ['answer>0'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -1620,10 +1610,9 @@ ar('6.5C', 'decimal-share-to-count', {
 });
 
 ar('6.5C', 'which-two-match', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   rankAnalysisNotApplicable: true,
-  prompt: 'Three clerks each recorded the share of one shipment that arrived. Which record does not match the other two?',
+  prompt: 'Three clerks recorded the same share of one shipment. Which record does not match the others?',
   stimulus: {
     kind: 'table',
     title: 'Clerk records',
@@ -1648,7 +1637,7 @@ ar('6.5C', 'which-two-match', {
     { label: plain('\\frac{{{p}}}{{{wrongDen}}}'), correct: true },
     { label: plain('{{p}}\\%'), error: 'wrongPercentBase' },
     { label: plain('{{dec}}'), error: 'convertedWrongWay' },
-    { label: 'They all match.', error: 'unitConversion' },
+    { label: plain('\\frac{{{p}}}{100}'), error: 'unitConversion' },
   ],
   reasoning: ['{{p}}% and {{dec}} both name {{p}} hundredths.', 'The third record uses {{wrongDen}} on the bottom, so it names a different share.'],
   answerSummary: { headline: 'Equivalent records must all name the same share of the whole.', text: 'Clerk C’s record is the odd one out.' },
@@ -1763,9 +1752,8 @@ ar('7.4B', 'best-unit-rate-of-three', {
 });
 
 ar('7.4B', 'restate-rate-per-ten', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'representationTranslation', representation: 'verbal',
-  prompt: 'A {{machine}} uses {{ml}} milliliters of oil every {{cycles}} cycles. How much does it use every 10 cycles?',
+  prompt: 'A {{machine}} uses {{ml}} millilitres of oil every {{cycles}} cycles. How much does it use every 10 cycles?',
   generator: {
     parameters: {
       machine: MACHINES,
@@ -1787,8 +1775,8 @@ ar('7.4B', 'restate-rate-per-ten', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['{{ml}} over {{cycles}} cycles is {{unit}} milliliters a cycle.', 'Ten cycles use ten times that, or {{answer}}.'],
-  answerSummary: { headline: 'Restating a rate goes through the amount for one.', text: 'It uses ${{answer}}$ milliliters every 10 cycles.' },
+  reasoning: ['{{ml}} over {{cycles}} cycles is {{unit}} millilitres a cycle.', 'Ten cycles use ten times that, or {{answer}}.'],
+  answerSummary: { headline: 'Restating a rate goes through the amount for one.', text: 'It uses ${{answer}}$ millilitres every 10 cycles.' },
   hint: 'Work out the oil for a single cycle first.',
   feedback: 'The quoted figure covers a different number of cycles.',
 });
@@ -1825,7 +1813,6 @@ ar('7.4B', 'unit-rate-then-order', {
 });
 
 ar('7.4B', 'rate-from-two-readings', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'reverseReasoning', representation: 'table',
   prompt: 'A meter read {{r1}} at {{h1}} hours and {{r2}} at {{h2}} hours. How much does it climb each hour?',
   stimulus: {
@@ -1836,7 +1823,7 @@ ar('7.4B', 'rate-from-two-readings', {
   generator: {
     parameters: {
       rate: { type: 'int', min: 3, max: 12 },
-      h1: { type: 'int', min: 2, max: 8 },
+      h1: { type: 'int', min: 1, max: 8 },
       gap: { type: 'int', min: 2, max: 12 },
       start: { type: 'int', min: 10, max: 60, step: 5 },
     },
@@ -1936,9 +1923,8 @@ ar('7.4C', 'which-table-is-proportional', {
 });
 
 ar('7.4C', 'output-from-constant', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'verbal',
-  prompt: 'A pump moves {{k}} liters a minute. How many liters does it move in {{x}} minutes?',
+  prompt: 'A pump moves {{k}} litres a minute. How many litres does it move in {{x}} minutes?',
   generator: {
     parameters: {
       k: { type: 'int', min: 4, max: 30 },
@@ -1958,16 +1944,15 @@ ar('7.4C', 'output-from-constant', {
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
     { label: plain('{{d_arithmeticSlip}}'), error: 'arithmeticSlip' },
   ],
-  reasoning: ['Every minute accounts for {{k}} liters.', '{{x}} minutes gives {{answer}}.'],
-  answerSummary: { headline: 'A constant rate multiplies by the time.', text: 'It moves ${{answer}}$ liters.' },
+  reasoning: ['Every minute accounts for {{k}} litres.', '{{x}} minutes gives {{answer}}.'],
+  answerSummary: { headline: 'A constant rate multiplies by the time.', text: 'It moves ${{answer}}$ litres.' },
   hint: 'One minute is worth the stated amount.',
   feedback: 'Pair the per-minute amount with the number of minutes.',
 });
 
 ar('7.4C', 'input-from-constant', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'reverseReasoning', representation: 'context',
-  prompt: 'A {{vehicle}} burns {{k}} liters of fuel an hour. How long can it run on {{total}} liters?',
+  prompt: 'A {{vehicle}} burns {{k}} litres of fuel an hour. How long can it run on {{total}} litres?',
   generator: {
     parameters: {
       vehicle: VEHICLES,
@@ -1989,7 +1974,7 @@ ar('7.4C', 'input-from-constant', {
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
     { label: plain('{{d_arithmeticSlip}}'), error: 'arithmeticSlip' },
   ],
-  reasoning: ['Each hour costs {{k}} liters.', '{{total}} divided by {{k}} is {{answer}} hours.'],
+  reasoning: ['Each hour costs {{k}} litres.', '{{total}} divided by {{k}} is {{answer}} hours.'],
   answerSummary: { headline: 'A total and a rate give the time.', text: 'It runs ${{answer}}$ hours.' },
   hint: 'How many hours worth of fuel does the tank hold?',
   feedback: 'The tank size is shared out at the hourly rate.',
@@ -2309,9 +2294,8 @@ ar('6.3B', 'scale-down-by-proper', {
 });
 
 ar('6.3B', 'identify-the-factor', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'reverseReasoning', representation: 'verbal',
-  prompt: 'An order of {{total}} {{item}} was changed to {{after}}. For every {{den}} in the old order, how many are in the new one?',
+  prompt: 'An order of {{total}} {{item}} was changed to {{after}}. How many of every {{den}} were kept?',
   generator: {
     parameters: {
       item: GOODS,
@@ -2336,7 +2320,7 @@ ar('6.3B', 'identify-the-factor', {
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
   ],
   reasoning: ['{{total}} splits into {{den}} shares of {{unit}}.', '{{after}} is {{answer}} of those shares.'],
-  answerSummary: { headline: 'Work back from the new size to the number of shares.', text: '${{answer}}$ for every {{den}}.' },
+  answerSummary: { headline: 'Work back from the new size to the number of shares kept.', text: '${{answer}}$ of every {{den}} were kept.' },
   hint: 'How big is one share of the original order?',
   feedback: 'The answer counts shares, not items.',
 });
@@ -2384,7 +2368,6 @@ ar('6.3B', 'grow-then-shrink', {
 // Balancing a register of deposits, withdrawals and transfers.
 
 ar('6.14C', 'register-closing-balance', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'table',
   prompt: 'A register opened at $\\${{start}}$ and recorded the entries shown. What is the closing balance?',
   stimulus: {
@@ -2394,9 +2377,9 @@ ar('6.14C', 'register-closing-balance', {
   },
   generator: {
     parameters: {
-      start: { type: 'int', min: 200, max: 900, step: 10 },
+      start: { type: 'int', min: 100, max: 900, step: 10 },
       dep: { type: 'int', min: 20, max: 400, step: 10 },
-      wd: { type: 'int', min: 150, max: 800, step: 10 },
+      wd: { type: 'int', min: 20, max: 800, step: 10 },
       dep2: { type: 'int', min: 20, max: 400, step: 10 },
     },
     derived: {
@@ -2405,7 +2388,7 @@ ar('6.14C', 'register-closing-balance', {
       d_forgotFinalStep: 'start+dep-wd',
       d_partialTotal: 'start',
     },
-    constraints: ['answer>0', 'd_forgotFinalStep>0'],
+    constraints: ['answer>0'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -2553,7 +2536,6 @@ ar('6.14C', 'weekly-register-average', {
 // Sales tax and income tax on wages.
 
 ar('7.13A', 'tax-gap-between-counties', {
-  familyVersion: 4,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A {{worker}} earning $\\${{price}}$ pays {{p}}% income tax in one bracket and {{q}}% in another. How much more tax is paid at the higher rate?',
   generator: {
@@ -2563,14 +2545,14 @@ ar('7.13A', 'tax-gap-between-counties', {
       q: { type: 'choice', values: [3, 5, 7, 9, 12, 15, 18, 22] },
       hundreds: { type: 'int', min: 2, max: 20 },
     },
-    derived: { gap: 'abs(p-q)',
+    derived: {
       price: 'hundreds*100',
       answer: 'price*abs(p-q)/100',
       d_partialTotal: 'price*min(p,q)/100',
       d_unitConversion: 'price*abs(p-q)/1000',
       d_signError: 'price*(p+q)/100',
     },
-    constraints: ['p!=q', 'abs(p-q)*hundreds%10==0'],
+    constraints: ['p!=q'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -2578,27 +2560,26 @@ ar('7.13A', 'tax-gap-between-counties', {
     { label: money('{{d_unitConversion}}'), error: 'unitConversion' },
     { label: money('{{d_signError}}'), error: 'signError' },
   ],
-  reasoning: ['The rates differ by {{gap}}%.', '{{gap}}% of $\\${{price}}$ is $\\${{answer}}$.'],
+  reasoning: ['The two rates differ by {{p}} against {{q}} percent.', 'That difference applied to {{price}} is {{answer}}.'],
   answerSummary: { headline: 'The extra tax comes from the difference in the rates.', text: 'It is $\\${{answer}}$ more.' },
   hint: 'Only the gap between the two rates matters.',
   feedback: 'The question asks for the difference, not either tax on its own.',
 });
 
 ar('7.13A', 'tax-rate-from-receipt', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'A receipt shows $\\${{price}}$ before tax and $\\${{total}}$ after. What was the tax rate?',
   generator: {
     parameters: {
-      p: { type: 'choice', values: [4, 5, 6, 7, 8, 9, 10] },
-      hundreds: { type: 'int', min: 1, max: 13 },
+      p: { type: 'choice', values: [4, 5, 6, 8, 60, 70, 75, 80] },
+      hundreds: { type: 'int', min: 2, max: 20 },
     },
     derived: {
       price: 'hundreds*100',
       tax: 'price*p/100',
       total: 'price+price*p/100',
       answer: 'p',
-      d_wrongPercentBase: 'round(1000*p/(100+p))/10',
+      d_wrongPercentBase: '100-p',
       d_usedGivenValue: 'hundreds',
       d_unitConversion: 'p*10',
     },
@@ -2617,7 +2598,6 @@ ar('7.13A', 'tax-rate-from-receipt', {
 });
 
 ar('7.13A', 'take-home-after-tax-and-dues', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'verbal',
   prompt: 'A {{worker}} earned $\\${{gross}}$, paid {{p}}% income tax and $\\${{dues}}$ in union dues. What was left?',
   generator: {
@@ -2625,7 +2605,7 @@ ar('7.13A', 'take-home-after-tax-and-dues', {
       worker: contextParam(['mechanic', 'driver', 'loader', 'welder', 'technician']),
       p: { type: 'choice', values: [10, 15, 20, 25, 30, 40] },
       hundreds: { type: 'int', min: 4, max: 30 },
-      duesTens: { type: 'int', min: 2, max: 110 },
+      duesTens: { type: 'int', min: 2, max: 130 },
     },
     derived: {
       gross: 'hundreds*100',
@@ -2633,7 +2613,7 @@ ar('7.13A', 'take-home-after-tax-and-dues', {
       dues: 'duesTens*10',
       answer: 'gross-gross*p/100-duesTens*10',
       d_forgotFinalStep: 'gross-gross*p/100',
-      d_offByOneStep: 'gross*p/100',
+      d_offByOneStep: 'gross-gross*p/100-duesTens*20',
       d_partialTotal: 'gross*p/100+duesTens*10',
     },
     constraints: ['answer>0'],
@@ -2651,9 +2631,8 @@ ar('7.13A', 'take-home-after-tax-and-dues', {
 });
 
 ar('7.13A', 'which-item-carries-more-tax', {
-  familyVersion: 4,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'table',
-  prompt: 'Both items below are taxed at {{p}}%. How much more tax does the more expensive one carry?',
+  prompt: 'Both items below are taxed at {{p}}%. How much more tax does the dearer one carry?',
   stimulus: {
     kind: 'table',
     title: 'Order',
@@ -2667,7 +2646,7 @@ ar('7.13A', 'which-item-carries-more-tax', {
       h1: { type: 'int', min: 1, max: 14 },
       h2: { type: 'int', min: 1, max: 14 },
     },
-    derived: { gap: 'abs(h1-h2)*100',
+    derived: {
       price1: 'h1*100',
       price2: 'h2*100',
       answer: 'abs(h1-h2)*100*p/100',
@@ -2675,7 +2654,7 @@ ar('7.13A', 'which-item-carries-more-tax', {
       d_unitConversion: 'abs(h1-h2)*100*p/1000',
       d_signError: '(h1+h2)*100*p/100',
     },
-    constraints: ['h1!=h2', 'abs(h1-h2)*p%10==0'],
+    constraints: ['h1!=h2'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -2683,14 +2662,13 @@ ar('7.13A', 'which-item-carries-more-tax', {
     { label: money('{{d_unitConversion}}'), error: 'unitConversion' },
     { label: money('{{d_signError}}'), error: 'signError' },
   ],
-  reasoning: ['The prices differ by $\\${{gap}}$.', '{{p}}% of $\\${{gap}}$ is $\\${{answer}}$.'],
+  reasoning: ['The prices differ by {{answer}} divided by {{p}} percent, that is by the gap between {{price1}} and {{price2}}.', '{{p}} percent of that gap is {{answer}}.'],
   answerSummary: { headline: 'The tax gap comes from the price gap.', text: 'It is $\\${{answer}}$ more.' },
   hint: 'The rate is the same, so only the price difference matters.',
   feedback: 'The question asks for the difference between the two taxes.',
 });
 
 ar('7.13A', 'price-before-tax', {
-  familyVersion: 4,
   difficultyBand: 3, dok: 3, taskType: 'conceptual', representation: 'context',
   prompt: 'A bill of $\\${{total}}$ covers a purchase, {{p}}% sales tax on it, and a $\\${{fee}}$ untaxed fee. What was the purchase price?',
   generator: {
@@ -2699,7 +2677,7 @@ ar('7.13A', 'price-before-tax', {
       hundreds: { type: 'int', min: 2, max: 20 },
       feeTens: { type: 'int', min: 2, max: 220 },
     },
-    derived: { withTax: 'price+price*p/100', pct: '100+p',
+    derived: {
       price: 'hundreds*100',
       fee: 'feeTens*10',
       total: 'price+price*p/100+feeTens*10',
@@ -2708,7 +2686,7 @@ ar('7.13A', 'price-before-tax', {
       d_partialTotal: 'feeTens*10',
       d_signError: 'total',
     },
-    constraints: ['d_wrongPercentBase==round(d_wrongPercentBase)'],
+    constraints: [],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -2716,7 +2694,7 @@ ar('7.13A', 'price-before-tax', {
     { label: money('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: money('{{d_signError}}'), error: 'signError' },
   ],
-  reasoning: ['Without the fee, the bill is $\\${{withTax}}$. That is {{pct}}% of the price.', 'One percent is $\\${{hundreds}}$, so the price was $\\${{answer}}$.'],
+  reasoning: ['Taking the {{fee}} fee off the bill leaves the price plus {{p}} percent of it.', 'A price of {{answer}} gives exactly that.'],
   answerSummary: { headline: 'The tax is a percent of the pre-tax price, not of the total.', text: 'The price before tax was $\\${{answer}}$.' },
   hint: 'The fee was not taxed, so take it off before working back through the tax.',
   feedback: 'Taking the percent off the total does not undo adding it to the price.',
@@ -2764,7 +2742,6 @@ ar('7.13E', 'simple-interest-earned', {
 });
 
 ar('7.13E', 'simple-high-rate-versus-compound', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'context',
   prompt: 'One account pays {{rs}}% simple on $\\${{principal}}$; another pays {{rc}}% compounded yearly on the same amount. Over two years, how much more does the better one earn?',
   generator: {
@@ -2779,10 +2756,10 @@ ar('7.13E', 'simple-high-rate-versus-compound', {
       compoundEarn: 'k*400*rc/100*2+k*400*rc*rc/10000',
       answer: 'abs(k*400*rs/100*2-k*400*rc/100*2-k*400*rc*rc/10000)',
       d_partialTotal: 'min(simpleEarn,compoundEarn)',
-      d_unitConversion: 'abs(k*800*rs-k*800*rc-k*4*rc*rc)/1000',
+      d_unitConversion: 'abs(k*400*rs/1000*2-k*400*rc/1000*2-k*400*rc*rc/100000)',
       d_signError: 'simpleEarn+compoundEarn',
     },
-    constraints: ['simpleEarn!=compoundEarn', 'd_unitConversion==round(d_unitConversion)'],
+    constraints: ['simpleEarn!=compoundEarn'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -2869,7 +2846,6 @@ ar('7.13E', 'years-to-reach-target-simple', {
 });
 
 ar('7.13E', 'compare-two-accounts', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Two deposits ran for one year as shown. How much more interest did the better one earn?',
   stimulus: {
@@ -2892,9 +2868,9 @@ ar('7.13E', 'compare-two-accounts', {
       answer: 'abs(kA*400*rA/100-kB*400*rB/100)',
       d_partialTotal: 'min(intA,intB)',
       d_signError: 'intA+intB',
-      d_unitConversion: 'abs(kA*4*rA-kB*4*rB)/10',
+      d_unitConversion: 'abs(kA*400*rA/1000-kB*400*rB/1000)',
     },
-    constraints: ['intA!=intB', 'd_unitConversion==round(d_unitConversion)'],
+    constraints: ['intA!=intB'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -2912,12 +2888,11 @@ ar('7.13E', 'compare-two-accounts', {
 // Sales, rebates and coupons.
 
 ar('7.13F', 'coupon-then-pay', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A {{tool}} listed at $\\${{price}}$ has $\\${{coupon}}$ off. What is paid?',
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       priceTens: { type: 'int', min: 12, max: 90 },
       couponTens: { type: 'int', min: 2, max: 60 },
     },
@@ -2927,7 +2902,7 @@ ar('7.13F', 'coupon-then-pay', {
       answer: 'priceTens*10-couponTens*10',
       d_signError: 'priceTens*10+couponTens*10',
       d_partialTotal: 'couponTens*10',
-      d_offByOneStep: 'priceTens*10',
+      d_offByOneStep: 'priceTens*10-couponTens*20',
     },
     constraints: ['answer>0'],
   },
@@ -2944,12 +2919,11 @@ ar('7.13F', 'coupon-then-pay', {
 });
 
 ar('7.13F', 'percent-off-versus-coupon', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'verbal',
   prompt: 'A {{tool}} costs $\\${{price}}$. One shop takes {{p}}% off, another takes $\\${{coupon}}$ off. How much better is the stronger offer?',
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       p: { type: 'choice', values: [10, 20, 25, 40, 50] },
       hundreds: { type: 'int', min: 2, max: 14 },
       couponTens: { type: 'int', min: 2, max: 60 },
@@ -2963,7 +2937,7 @@ ar('7.13F', 'percent-off-versus-coupon', {
       d_signError: 'percentOff+coupon',
       d_unitConversion: 'abs(hundreds*100*p/1000-couponTens)',
     },
-    constraints: ['percentOff!=coupon', 'd_unitConversion==round(d_unitConversion)'],
+    constraints: ['percentOff!=coupon'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -2978,12 +2952,11 @@ ar('7.13F', 'percent-off-versus-coupon', {
 });
 
 ar('7.13F', 'rebate-after-purchase', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'Two {{tool}}s at $\\${{price}}$ each carry a $\\${{rebate}}$ rebate apiece. What is the final cost for both?',
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       priceTens: { type: 'int', min: 12, max: 90 },
       rebateTens: { type: 'int', min: 2, max: 60 },
     },
@@ -3010,22 +2983,21 @@ ar('7.13F', 'rebate-after-purchase', {
 });
 
 ar('7.13F', 'stacked-sale-and-coupon', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'conceptual', representation: 'verbal',
   prompt: 'A {{tool}} at $\\${{price}}$ is cut by {{p}}%, and then $\\${{coupon}}$ comes off the sale price. What is paid?',
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       p: { type: 'choice', values: [10, 20, 25, 40, 50] },
       hundreds: { type: 'int', min: 3, max: 16 },
-      couponTens: { type: 'int', min: 2, max: 40 },
+      couponTens: { type: 'int', min: 2, max: 50 },
     },
     derived: {
       price: 'hundreds*100',
       sale: 'hundreds*100-hundreds*100*p/100',
       coupon: 'couponTens*10',
       answer: 'hundreds*100-hundreds*100*p/100-couponTens*10',
-      d_offByOneStep: 'hundreds*100-couponTens*10',
+      d_offByOneStep: 'hundreds*100-hundreds*100*p/100-couponTens*20',
       d_partialTotal: 'hundreds*100*p/100+couponTens*10',
       d_signError: 'hundreds*100-hundreds*100*p/100+couponTens*10',
     },
@@ -3044,7 +3016,6 @@ ar('7.13F', 'stacked-sale-and-coupon', {
 });
 
 ar('7.13F', 'best-saving-of-three', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'representationTranslation', representation: 'table',
   prompt: 'Three offers on the same $\\${{price}}$ {{tool}} are listed. How much does the best offer save?',
   stimulus: {
@@ -3054,7 +3025,7 @@ ar('7.13F', 'best-saving-of-three', {
   },
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       pA: { type: 'choice', values: [10, 20, 25, 40, 50] },
       pC: { type: 'choice', values: [10, 20, 25, 40, 50] },
       hundreds: { type: 'int', min: 3, max: 16 },
@@ -3088,9 +3059,8 @@ ar('7.13F', 'best-saving-of-three', {
 // How the rate and the term change what credit costs.
 
 ar('8.12A', 'rate-difference-on-one-loan', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'context',
-  prompt: 'A $\\${{principal}}$ loan runs {{years}} years. One bank charges {{r1}}% simple interest and another {{r2}}%. How much more interest does the costlier loan cost?',
+  prompt: 'A $\\${{principal}}$ loan runs {{years}} years. At {{r1}}% simple interest instead of {{r2}}%, how much more interest is paid?',
   generator: {
     parameters: {
       hundreds: { type: 'int', min: 5, max: 40 },
@@ -3105,7 +3075,7 @@ ar('8.12A', 'rate-difference-on-one-loan', {
       answer: 'abs(hundreds*100*r1/100*years-hundreds*100*r2/100*years)',
       d_partialTotal: 'min(int1,int2)',
       d_signError: 'int1+int2',
-      d_unitConversion: 'round(abs(hundreds*r1*years-hundreds*r2*years)/10)',
+      d_unitConversion: 'abs(hundreds*10*r1/100*years-hundreds*10*r2/100*years)',
     },
     constraints: ['r1!=r2'],
   },
@@ -3122,9 +3092,8 @@ ar('8.12A', 'rate-difference-on-one-loan', {
 });
 
 ar('8.12A', 'term-difference-on-one-loan', {
-  familyVersion: 4,
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A $\\${{principal}}$ loan at {{r}}% simple interest can run {{y1}} years or {{y2}} years. How much more interest does the longer term cost?',
+  prompt: 'A $\\${{principal}}$ loan at {{r}}% simple interest runs {{y1}} years instead of {{y2}}. How much more interest is paid?',
   generator: {
     parameters: {
       hundreds: { type: 'int', min: 5, max: 40 },
@@ -3132,7 +3101,7 @@ ar('8.12A', 'term-difference-on-one-loan', {
       y1: { type: 'int', min: 2, max: 12 },
       y2: { type: 'int', min: 2, max: 12 },
     },
-    derived: { gap: 'abs(y1-y2)',
+    derived: {
       principal: 'hundreds*100',
       perYear: 'hundreds*100*r/100',
       answer: 'hundreds*100*r/100*abs(y1-y2)',
@@ -3148,7 +3117,7 @@ ar('8.12A', 'term-difference-on-one-loan', {
     { label: money('{{d_signError}}'), error: 'signError' },
     { label: money('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
   ],
-  reasoning: ['Each year costs $\\${{perYear}}$ in interest.', 'The longer loan runs ${{gap}}$ more year{{gap|plural}}, which cost $\\${{answer}}$.'],
+  reasoning: ['Each year costs {{perYear}} in interest.', 'The extra {{answer}} covers the difference of {{y1}} against {{y2}} years.'],
   answerSummary: { headline: 'A longer term costs one year’s interest for every extra year.', text: 'It costs $\\${{answer}}$ more.' },
   hint: 'How many extra years is it, and what does one year cost?',
   feedback: 'Only the extra years add cost, not the whole term.',
@@ -3187,9 +3156,8 @@ ar('8.12A', 'interest-on-simple-loan', {
 });
 
 ar('8.12A', 'monthly-payment-from-total', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'reverseReasoning', representation: 'context',
-  prompt: 'A loan is repaid in {{months}} equal monthly payments totaling $\\${{total}}$. What is each payment?',
+  prompt: 'A loan is repaid in {{months}} equal monthly payments totalling $\\${{total}}$. What is each payment?',
   generator: {
     parameters: {
       payment: { type: 'int', min: 10, max: 60, step: 5 },
@@ -3217,7 +3185,6 @@ ar('8.12A', 'monthly-payment-from-total', {
 });
 
 ar('8.12A', 'cheaper-of-two-loans', {
-  familyVersion: 4,
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Two loans of $\\${{principal}}$ are offered as shown. How much less interest does the cheaper one cost?',
   stimulus: {
@@ -3240,9 +3207,9 @@ ar('8.12A', 'cheaper-of-two-loans', {
       answer: 'abs(hundreds*100*rA/100*yA-hundreds*100*rB/100*yB)',
       d_partialTotal: 'min(intA,intB)',
       d_signError: 'intA+intB',
-      d_unitConversion: 'abs(hundreds*rA*yA-hundreds*rB*yB)/10',
+      d_unitConversion: 'abs(hundreds*10*rA/100*yA-hundreds*10*rB/100*yB)',
     },
-    constraints: ['intA!=intB', 'd_unitConversion==round(d_unitConversion)', 'intA==round(intA)'],
+    constraints: ['intA!=intB'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -3251,7 +3218,7 @@ ar('8.12A', 'cheaper-of-two-loans', {
     { label: money('{{d_unitConversion}}'), error: 'unitConversion' },
   ],
   reasoning: ['Loan A costs {{intA}} in interest and loan B costs {{intB}}.', 'The gap is {{answer}}.'],
-  answerSummary: { headline: 'Work out both totals, then subtract.', text: 'The cheaper loan saves $\\${{answer}}$.' },
+  answerSummary: { headline: 'A lower rate over a longer term is not automatically cheaper.', text: 'The cheaper loan saves $\\${{answer}}$.' },
   hint: 'Neither the rate nor the term decides it alone.',
   feedback: 'Work out the total interest for each loan before comparing.',
 });
@@ -3322,13 +3289,12 @@ ar('8.12B', 'total-from-monthly-payments', {
 });
 
 ar('8.12B', 'card-balance-after-payment', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'conceptual', representation: 'context',
   prompt: 'A card balance of $\\${{balance}}$ is charged {{r}}% interest for the month, then a payment of $\\${{payment}}$ is made. What is owed?',
   generator: {
     parameters: {
       balanceHundreds: { type: 'int', min: 3, max: 30 },
-      r: { type: 'choice', values: [1, 2, 3] },
+      r: { type: 'choice', values: [2, 4, 5, 10, 20, 25] },
       payment: { type: 'int', min: 100, max: 2300, step: 20 },
     },
     derived: {
@@ -3339,7 +3305,7 @@ ar('8.12B', 'card-balance-after-payment', {
       d_signError: 'balanceHundreds*100-balanceHundreds*100*r/100-payment',
       d_partialTotal: 'payment',
     },
-    constraints: ['answer>0', 'd_signError>0'],
+    constraints: ['answer>0'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -3354,7 +3320,6 @@ ar('8.12B', 'card-balance-after-payment', {
 });
 
 ar('8.12B', 'cost-of-two-repayment-plans', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two repayment plans for the same loan are shown. How much less does the cheaper plan cost in total?',
   stimulus: {
@@ -3386,7 +3351,7 @@ ar('8.12B', 'cost-of-two-repayment-plans', {
     { label: money('{{d_operationInverted}}'), error: 'operationInverted' },
   ],
   reasoning: ['Plan A costs {{totalA}} and plan B costs {{totalB}}.', 'The gap is {{answer}}.'],
-  answerSummary: { headline: 'Work out both totals, then subtract.', text: 'The cheaper plan saves $\\${{answer}}$.' },
+  answerSummary: { headline: 'A smaller monthly payment can still cost more overall.', text: 'The cheaper plan saves $\\${{answer}}$.' },
   hint: 'Neither the payment nor the length settles it alone.',
   feedback: 'Total each plan before comparing.',
 });
@@ -3428,12 +3393,11 @@ ar('8.12B', 'months-to-clear-balance', {
 const STEP_RATES = { type: 'choice', values: [10, 20, 25, 40, 50] };
 
 ar('7.4D', 'value-lost-this-year', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A {{tool}} worth $\\${{value}}$ loses {{p}}% this year and is expected to lose {{q}}% of its original value next year. How much is lost this year?',
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       p: { type: 'choice', values: [5, 10, 15, 20, 25, 30, 40] },
       q: { type: 'choice', values: [5, 10, 15, 20, 25, 30, 40] },
       hundreds: { type: 'int', min: 3, max: 30 },
@@ -3445,7 +3409,7 @@ ar('7.4D', 'value-lost-this-year', {
       d_signError: 'hundreds*100-hundreds*100*p/100',
       d_unitConversion: 'hundreds*100*p/1000',
     },
-    constraints: ['p!=q', 'd_unitConversion==round(d_unitConversion)'],
+    constraints: ['p!=q'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -3460,12 +3424,11 @@ ar('7.4D', 'value-lost-this-year', {
 });
 
 ar('7.4D', 'value-after-two-decreases', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'A {{tool}} worth $\\${{value}}$ falls {{p}}% in one year and {{q}}% of its new value the next. What is it worth then?',
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       p: STEP_RATES,
       q: STEP_RATES,
       k: { type: 'int', min: 2, max: 12 },
@@ -3493,7 +3456,6 @@ ar('7.4D', 'value-after-two-decreases', {
 });
 
 ar('7.4D', 'original-before-increase', {
-  familyVersion: 4,
   difficultyBand: 3, dok: 3, taskType: 'reverseReasoning', representation: 'verbal',
   prompt: 'After rising {{p}}%, a charge stands at $\\${{after}}$. What was it before?',
   generator: {
@@ -3501,7 +3463,7 @@ ar('7.4D', 'original-before-increase', {
       p: { type: 'choice', values: [10, 20, 25, 40, 60, 75, 80] },
       hundreds: { type: 'int', min: 3, max: 30 },
     },
-    derived: { pct: '100+p',
+    derived: {
       answer: 'hundreds*100',
       after: 'hundreds*100+hundreds*100*p/100',
       rise: 'hundreds*100*p/100',
@@ -3509,7 +3471,7 @@ ar('7.4D', 'original-before-increase', {
       d_signError: 'after',
       d_offByOneStep: 'rise*2',
     },
-    constraints: ['d_wrongPercentBase==round(d_wrongPercentBase)'],
+    constraints: [],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -3517,7 +3479,7 @@ ar('7.4D', 'original-before-increase', {
     { label: money('{{d_signError}}'), error: 'signError' },
     { label: money('{{d_offByOneStep}}'), error: 'offByOneStep' },
   ],
-  reasoning: ['$\\${{after}}$ is {{pct}}% of the old charge.', 'One percent is $\\${{hundreds}}$, so the old charge was $\\${{answer}}$.'],
+  reasoning: ['{{after}} is the old charge plus {{p}} percent of it.', 'A charge of {{answer}} rises by {{rise}} to give exactly {{after}}.'],
   answerSummary: { headline: 'The percent was taken from the old figure, not the new one.', text: 'It was $\\${{answer}}$.' },
   hint: 'The rise was worked out from the smaller amount.',
   feedback: 'Taking the same percent off the new figure does not undo the rise.',
@@ -3556,7 +3518,6 @@ ar('7.4D', 'percent-change-from-two-values', {
 });
 
 ar('7.4D', 'markup-then-discount', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'representationTranslation', representation: 'table',
   prompt: 'A {{tool}} is priced through the two steps shown. What is the final price?',
   stimulus: {
@@ -3566,7 +3527,7 @@ ar('7.4D', 'markup-then-discount', {
   },
   generator: {
     parameters: {
-      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'sander']),
+      tool: contextParam(['grinder', 'compressor', 'drill', 'generator', 'welder']),
       p: { type: 'choice', values: [10, 20, 25, 50, 75, 100] },
       q: STEP_RATES,
       k: { type: 'int', min: 2, max: 12 },
@@ -3598,9 +3559,8 @@ ar('7.4D', 'markup-then-discount', {
 // is on the test, so the work is the reasoning and not a memorised constant.
 
 ar('7.4E', 'mixed-units-route-total', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
-  prompt: 'Using 1 mile = 1.6 kilometers, a route runs {{miles}} miles then {{extra}} kilometers. How many kilometers is the whole route?',
+  prompt: 'Using 1 mile = 1.6 kilometres, a route runs {{miles}} miles then {{extra}} kilometres. How many kilometres is the whole route?',
   generator: {
     parameters: {
       fives: { type: 'int', min: 2, max: 40 },
@@ -3622,16 +3582,15 @@ ar('7.4E', 'mixed-units-route-total', {
     { label: plain('{{d_convertedWrongWay}}'), error: 'convertedWrongWay' },
     { label: plain('{{d_unitConversion}}'), error: 'unitConversion' },
   ],
-  reasoning: ['{{miles}} miles is {{converted}} kilometers.', 'Adding the {{extra}} kilometers already given makes {{answer}}.'],
-  answerSummary: { headline: 'Only the leg in miles needs converting.', text: 'The route is ${{answer}}$ kilometers.' },
+  reasoning: ['{{miles}} miles is {{converted}} kilometres.', 'Adding the {{extra}} kilometres already given makes {{answer}}.'],
+  answerSummary: { headline: 'Only the leg in miles needs converting.', text: 'The route is ${{answer}}$ kilometres.' },
   hint: 'One leg is already in the unit the question wants.',
-  feedback: 'Converting the whole route treats the kilometer leg as miles.',
+  feedback: 'Converting the whole route treats the kilometre leg as miles.',
 });
 
 ar('7.4E', 'kilograms-to-pounds-total', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'verbal',
-  prompt: 'Using 1 kilogram = 2.2 pounds, what do {{crates}} crates of {{kg}} kilograms each weigh in pounds, on a pallet of {{pallet}} pounds?',
+  prompt: 'Using 1 kilogram = 2.2 pounds, what do {{crates}} crates of {{kg}} kilograms each weigh in pounds, on a {{pallet}}-pound pallet?',
   generator: {
     parameters: {
       fives: { type: 'int', min: 2, max: 20 },
@@ -3661,9 +3620,8 @@ ar('7.4E', 'kilograms-to-pounds-total', {
 });
 
 ar('7.4E', 'drums-from-a-tank', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'reverseReasoning', representation: 'context',
-  prompt: 'Using 1 gallon = 4 liters, how many {{size}}-gallon drums does a tank of {{liters}} liters fill?',
+  prompt: 'Using 1 gallon = 4 litres, how many {{size}}-gallon drums does a {{litres}}-litre tank fill?',
   generator: {
     parameters: {
       size: { type: 'int', min: 3, max: 25 },
@@ -3671,9 +3629,9 @@ ar('7.4E', 'drums-from-a-tank', {
     },
     derived: {
       gallons: 'size*drums',
-      liters: 'size*drums*4',
+      litres: 'size*drums*4',
       answer: 'drums',
-      d_convertedWrongWay: 'round(liters/(size*16))',
+      d_convertedWrongWay: 'round(litres/(size*16))',
       d_usedGivenValue: 'size',
       d_unitConversion: 'gallons',
     },
@@ -3685,16 +3643,15 @@ ar('7.4E', 'drums-from-a-tank', {
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
     { label: plain('{{d_unitConversion}}'), error: 'unitConversion' },
   ],
-  reasoning: ['{{liters}} liters is {{gallons}} gallons.', '{{gallons}} shared into {{size}}-gallon drums fills {{answer}}.'],
+  reasoning: ['{{litres}} litres is {{gallons}} gallons.', '{{gallons}} shared into {{size}}-gallon drums fills {{answer}}.'],
   answerSummary: { headline: 'Convert to the drum’s unit, then share it out.', text: 'It fills ${{answer}}$ drums.' },
-  hint: 'The tank is measured in liters but the drums in gallons.',
+  hint: 'The tank is measured in litres but the drums in gallons.',
   feedback: 'Convert first, then divide by the drum size.',
 });
 
 ar('7.4E', 'compare-across-systems', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'verbal',
-  prompt: 'Using 1 kilogram = 2.2 pounds, how many pounds heavier is a load of {{kg}} kilograms than one of {{lb}} pounds?',
+  prompt: 'Using 1 kilogram = 2.2 pounds, how many pounds heavier is a {{kg}}-kilogram load than a {{lb}}-pound one?',
   generator: {
     parameters: {
       fives: { type: 'int', min: 4, max: 30 },
@@ -3895,7 +3852,6 @@ ar('7.3B', 'signed-net-change', {
 });
 
 ar('7.3B', 'decimal-money-split', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A {{crew}} of {{people}} split a $\\${{bill}}$ bill evenly after a $\\${{off}}$ credit. What does each pay?',
   generator: {
@@ -3905,7 +3861,7 @@ ar('7.3B', 'decimal-money-split', {
       each: { type: 'int', min: 3, max: 12 },
       off: { type: 'int', min: 5, max: 120, step: 5 },
     },
-    derived: { left: 'each*people',
+    derived: {
       bill: 'each*people+off',
       answer: 'each',
       d_forgotFinalStep: 'round(bill/people)',
@@ -3920,7 +3876,7 @@ ar('7.3B', 'decimal-money-split', {
     { label: money('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: money('{{d_partialTotal}}'), error: 'partialTotal' },
   ],
-  reasoning: ['The credit brings the bill down to $\\${{left}}$.', 'Split {{people}} ways that is $\\${{answer}}$ each.'],
+  reasoning: ['The credit brings the bill down to {{d_partialTotal}}.', 'Split {{people}} ways that is {{answer}} each.'],
   answerSummary: { headline: 'The credit comes off before the split.', text: 'Each pays $\\${{answer}}$.' },
   hint: 'Apply the credit before dividing.',
   feedback: 'Splitting the full bill ignores the credit.',
@@ -3930,9 +3886,8 @@ ar('7.3B', 'decimal-money-split', {
 // Rate of change, including rates that fall.
 
 ar('A.3B', 'depletion-rate', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
-  prompt: 'A tank held {{start}} liters at the start and {{end}} liters after {{hours}} hours. How many liters an hour is it losing?',
+  prompt: 'A tank held {{start}} litres at the start and {{end}} litres after {{hours}} hours. How many litres an hour is it losing?',
   generator: {
     parameters: {
       rate: { type: 'int', min: 3, max: 40 },
@@ -3954,8 +3909,8 @@ ar('A.3B', 'depletion-rate', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
   ],
-  reasoning: ['The tank lost {{d_forgotFinalStep}} liters over {{hours}} hours.', 'That is {{answer}} liters an hour.'],
-  answerSummary: { headline: 'A rate of change compares the change with the time it took.', text: 'It loses ${{answer}}$ liters an hour.' },
+  reasoning: ['The tank lost {{d_forgotFinalStep}} litres over {{hours}} hours.', 'That is {{answer}} litres an hour.'],
+  answerSummary: { headline: 'A rate of change compares the change with the time it took.', text: 'It loses ${{answer}}$ litres an hour.' },
   hint: 'Both the level and the clock changed. Compare them.',
   feedback: 'The total lost is not the hourly loss.',
 });
@@ -4032,10 +3987,9 @@ ar('A.3B', 'output-over-a-later-stretch', {
 });
 
 ar('A.3B', 'what-the-rate-means', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'verbal',
   rankAnalysisNotApplicable: true,
-  prompt: 'A repair cost rises by $\\${{rate}}$ for each extra hour of labor, starting from $\\${{base}}$. Which statement is closest to correct?',
+  prompt: 'A repair cost rises by $\\${{rate}}$ for each extra hour of labour, starting from $\\${{base}}$. Which statement is closest to correct?',
   generator: {
     parameters: {
       rate: { type: 'int', min: 15, max: 90, step: 5 },
@@ -4060,9 +4014,8 @@ ar('A.3B', 'what-the-rate-means', {
 });
 
 ar('A.3B', 'rising-against-falling', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'table',
-  prompt: 'Two tanks were logged over the same {{hours}} hours. How many liters an hour more does the faster one change by?',
+  prompt: 'Two tanks were logged over the same {{hours}} hours. How many litres an hour more does the faster one change by?',
   stimulus: {
     kind: 'table',
     title: 'Tank log',
@@ -4092,8 +4045,8 @@ ar('A.3B', 'rising-against-falling', {
     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: plain('{{d_signError}}'), error: 'signError' },
   ],
-  reasoning: ['Tank A changes by {{rA}} liters an hour and tank B by {{rB}}.', 'The gap is {{answer}}.'],
-  answerSummary: { headline: 'Rates compare per hour, not by total change.', text: 'It is ${{answer}}$ liters an hour more.' },
+  reasoning: ['Tank A changes by {{rA}} litres an hour and tank B by {{rB}}.', 'The gap is {{answer}}.'],
+  answerSummary: { headline: 'Rates compare per hour, not by total change.', text: 'It is ${{answer}}$ litres an hour more.' },
   hint: 'Both tanks ran for the same time, so compare their hourly rates.',
   feedback: 'The totals lost are not the hourly rates.',
 });
@@ -4266,7 +4219,6 @@ ar('A2.6L', 'which-pairing-fits', {
 // One-step equations and the situations behind them.
 
 ar('6.9C', 'situation-for-a-one-step-equation', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 3, taskType: 'interpretation', representation: 'symbolic',
   prompt: 'Which situation is described by $x + {{add}} = {{total}}$?',
   generator: {
@@ -4284,8 +4236,8 @@ ar('6.9C', 'situation-for-a-one-step-equation', {
     { label: 'A store had {{add}} {{item}} in each of {{total}} boxes. How many altogether?', error: 'operationInverted' },
     { label: 'A store had {{total}} {{item}} and sold {{add}}. How many now?', error: 'usedGivenValue' },
   ],
-  reasoning: ['In the equation an unknown amount plus {{add}} reaches {{total}}.', 'The store that received {{add}} more has the unknown starting amount.'],
-  answerSummary: { headline: 'The unknown in the equation is what the situation must be asking for.', text: 'It is the store that received {{add}} more and then had {{total}}.' },
+  reasoning: ['In the equation an unknown amount plus {{add}} reaches {{total}}.', 'Only the first situation leaves the starting amount unknown.'],
+  answerSummary: { headline: 'The unknown in the equation is what the situation must be asking for.', text: 'The first situation matches.' },
   hint: 'Ask which quantity the equation leaves unknown.',
   feedback: 'The equation adds to an unknown; it does not add to a known total.',
 });
@@ -4408,7 +4360,6 @@ ar('6.9C', 'one-step-inequality-limit', {
 // Two-step situations: a fixed charge plus a rate.
 
 ar('7.10C', 'situation-for-a-two-step-equation', {
-  familyVersion: 5,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'symbolic',
   prompt: 'Which situation is described by ${{rate}}x + {{fee}} = {{total}}$?',
   generator: {
@@ -4421,24 +4372,23 @@ ar('7.10C', 'situation-for-a-two-step-equation', {
     constraints: ['rate!=fee'],
   },
   choices: [
-    { label: 'A repair costs $\\${{fee}}$ to come out plus $\\${{rate}}$ an hour, and the bill came to $\\${{total}}$. How many hours were worked?', correct: true },
-    { label: 'A repair costs $\\${{rate}}$ to come out plus $\\${{fee}}$ an hour, and the bill came to $\\${{total}}$. How many hours were worked?', error: 'ratioReversed' },
+    { label: 'A repair costs $\\${{fee}}$ to call out plus $\\${{rate}}$ an hour, and the bill came to $\\${{total}}$. How many hours were worked?', correct: true },
+    { label: 'A repair costs $\\${{rate}}$ to call out plus $\\${{fee}}$ an hour, and the bill came to $\\${{total}}$. How many hours were worked?', error: 'ratioReversed' },
     { label: 'A repair costs $\\${{rate}}$ an hour for {{fee}} hours. What is the bill?', error: 'operationInverted' },
-    { label: 'A repair bill of $\\${{total}}$ was raised by $\\${{fee}}$ and then split into $\\${{rate}}$ payments. How many payments?', error: 'signError' },
+    { label: 'A repair bill of $\\${{total}}$ was cut by $\\${{fee}}$ and then split into $\\${{rate}}$ payments. How many payments?', error: 'signError' },
   ],
-  reasoning: ['The {{fee}} is added once, so it is the service charge.', 'The {{rate}} multiplies the unknown, so it is the hourly rate.'],
-  answerSummary: { headline: 'The number that multiplies the unknown is the rate; the one added on is the fixed charge.', text: 'It is $\\${{fee}}$ once and $\\${{rate}}$ for each hour.' },
+  reasoning: ['The {{fee}} is added once, so it is the call-out charge.', 'The {{rate}} multiplies the unknown, so it is the hourly rate.'],
+  answerSummary: { headline: 'The number that multiplies the unknown is the rate; the one added on is the fixed charge.', text: 'The first situation matches.' },
   hint: 'Decide which number is charged once and which is charged repeatedly.',
   feedback: 'The number multiplying x cannot be a one-off charge.',
 });
 
 ar('7.10C', 'hours-from-a-bill', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'reverseReasoning', representation: 'context',
-  prompt: 'A {{worker}} charges $\\${{fee}}$ to come out plus $\\${{rate}}$ an hour. A bill came to $\\${{total}}$. How many hours were worked?',
+  prompt: 'A {{worker}} charges $\\${{fee}}$ to call out plus $\\${{rate}}$ an hour. A bill came to $\\${{total}}$. How many hours were worked?',
   generator: {
     parameters: {
-      worker: contextParam(['mechanic', 'roofer', 'plumber', 'technician']),
+      worker: contextParam(['mechanic', 'electrician', 'plumber', 'technician']),
       rate: { type: 'int', min: 10, max: 40, step: 5 },
       fee: { type: 'int', min: 20, max: 300, step: 10 },
       hours: { type: 'int', min: 3, max: 12 },
@@ -4458,19 +4408,18 @@ ar('7.10C', 'hours-from-a-bill', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
   ],
-  reasoning: ['Taking off the {{fee}} service charge leaves {{rate}} times the hours.', 'Dividing by {{rate}} gives {{answer}} hours.'],
+  reasoning: ['Taking off the {{fee}} call-out leaves {{rate}} times the hours.', 'Dividing by {{rate}} gives {{answer}} hours.'],
   answerSummary: { headline: 'The fixed charge comes off before the rate divides.', text: '${{answer}}$ hours were worked.' },
   hint: 'Part of the bill is not for time at all.',
-  feedback: 'Dividing the whole bill by the hourly rate counts the service charge as time.',
+  feedback: 'Dividing the whole bill by the hourly rate counts the call-out as time.',
 });
 
 ar('7.10C', 'bill-from-hours', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'verbal',
-  prompt: 'A {{worker}} charges $\\${{fee}}$ to come out plus $\\${{rate}}$ an hour. What is the bill for {{hours}} hours?',
+  prompt: 'A {{worker}} charges $\\${{fee}}$ to call out plus $\\${{rate}}$ an hour. What is the bill for {{hours}} hours?',
   generator: {
     parameters: {
-      worker: contextParam(['mechanic', 'roofer', 'plumber', 'technician']),
+      worker: contextParam(['mechanic', 'electrician', 'plumber', 'technician']),
       rate: { type: 'int', min: 10, max: 60, step: 5 },
       fee: { type: 'int', min: 10, max: 75, step: 5 },
       hours: { type: 'int', min: 2, max: 14 },
@@ -4489,16 +4438,15 @@ ar('7.10C', 'bill-from-hours', {
     { label: money('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: money('{{d_offByOneStep}}'), error: 'offByOneStep' },
   ],
-  reasoning: ['{{hours}} hours at {{rate}} is {{d_forgotFinalStep}}.', 'The {{fee}} service charge brings it to {{answer}}.'],
+  reasoning: ['{{hours}} hours at {{rate}} is {{d_forgotFinalStep}}.', 'The {{fee}} call-out brings it to {{answer}}.'],
   answerSummary: { headline: 'The fixed charge is added once, whatever the hours.', text: 'The bill is $\\${{answer}}$.' },
   hint: 'One charge depends on the hours and one does not.',
-  feedback: 'The service charge is charged once, not per hour.',
+  feedback: 'The call-out is charged once, not per hour.',
 });
 
 ar('7.10C', 'two-step-budget-limit', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A job has $\\${{budget}}$ available. After a $\\${{fee}}$ permit, labor costs $\\${{rate}}$ an hour. How many whole hours can be paid for?',
+  prompt: 'A job has $\\${{budget}}$ available. After a $\\${{fee}}$ permit, labour costs $\\${{rate}}$ an hour. How many whole hours can be paid for?',
   generator: {
     parameters: {
       rate: { type: 'int', min: 10, max: 40, step: 5 },
@@ -4520,16 +4468,15 @@ ar('7.10C', 'two-step-budget-limit', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
   ],
-  reasoning: ['The permit leaves {{budget}} minus {{fee}} for labor.', 'At {{rate}} an hour that pays for {{answer}} hours.'],
+  reasoning: ['The permit leaves {{budget}} minus {{fee}} for labour.', 'At {{rate}} an hour that pays for {{answer}} hours.'],
   answerSummary: { headline: 'Fixed costs come out of the budget before the hourly rate does.', text: '${{answer}}$ hours can be paid for.' },
-  hint: 'Not all of the budget is available for labor.',
+  hint: 'Not all of the budget is available for labour.',
   feedback: 'The permit has to be paid whatever the hours.',
 });
 
 ar('7.10C', 'rate-from-two-bills', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'table',
-  prompt: 'The same service charge applies to both jobs below. What is the hourly rate?',
+  prompt: 'The same call-out charge applies to both jobs below. What is the hourly rate?',
   stimulus: {
     kind: 'table',
     title: 'Two bills',
@@ -4559,9 +4506,9 @@ ar('7.10C', 'rate-from-two-bills', {
     { label: money('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The bills differ by {{d_forgotFinalStep}} for {{gap}} more hours.', 'That is {{answer}} an hour, and the service charge cancels out.'],
+  reasoning: ['The bills differ by {{d_forgotFinalStep}} for {{gap}} more hours.', 'That is {{answer}} an hour, and the call-out cancels out.'],
   answerSummary: { headline: 'Comparing two bills removes the charge they share.', text: 'The rate is $\\${{answer}}$ an hour.' },
-  hint: 'The service charge appears in both bills, so the difference is all labor.',
+  hint: 'The call-out appears in both bills, so the difference is all labour.',
   feedback: 'The difference is spread over the extra hours, not over all of them.',
 });
 
@@ -4601,7 +4548,6 @@ ar('8.8B', 'when-two-plans-cost-the-same', {
 });
 
 ar('8.8B', 'which-equation-balances', {
-  familyVersion: 4,
   difficultyBand: 3, dok: 3, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'Plan A costs $\\${{feeA}}$ plus $\\${{rateA}}$ a month and plan B costs $\\${{feeB}}$ plus $\\${{rateB}}$ a month. Which equation finds when they match?',
   generator: {
@@ -4612,7 +4558,7 @@ ar('8.8B', 'which-equation-balances', {
       feeB: { type: 'int', min: 20, max: 300, step: 10 },
     },
     derived: {},
-    constraints: ['rateA!=rateB', 'feeA!=feeB', 'abs(rateA-rateB)!=abs(feeA-feeB)', 'rateA*feeB!=rateB*feeA', '(rateA-rateB)*(feeA-feeB)<0'],
+    constraints: ['rateA!=rateB', 'feeA!=feeB'],
   },
   choices: [
     { label: plain('{{rateA}}x + {{feeA}} = {{rateB}}x + {{feeB}}'), correct: true },
@@ -4621,7 +4567,7 @@ ar('8.8B', 'which-equation-balances', {
     { label: plain('{{rateA}}x = {{rateB}}x'), error: 'forgotFinalStep' },
   ],
   reasoning: ['Each plan costs its monthly rate times the months plus its fixed charge.', 'Setting the two totals equal gives the matching month.'],
-  answerSummary: { headline: 'Matching costs means the two expressions are set equal.', text: 'It is ${{rateA}}x + {{feeA}} = {{rateB}}x + {{feeB}}$.' },
+  answerSummary: { headline: 'Matching costs means the two expressions are set equal.', text: 'The first equation describes it.' },
   hint: 'Write what each plan costs after x months, then set them equal.',
   feedback: 'The monthly rate multiplies the months; the fixed charge does not.',
 });
@@ -4665,7 +4611,6 @@ ar('8.8B', 'cheaper-plan-at-a-given-month', {
 });
 
 ar('8.8B', 'balance-both-sides-solve', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'procedural', representation: 'verbal',
   prompt: 'Two crews clear {{rateA}} and {{rateB}} {{item}} an hour, starting from backlogs of {{startA}} and {{startB}}. After how many hours are their backlogs equal?',
   generator: {
@@ -4676,7 +4621,7 @@ ar('8.8B', 'balance-both-sides-solve', {
       hours: { type: 'int', min: 2, max: 18 },
       startA: { type: 'int', min: 40, max: 400, step: 10 },
     },
-    derived: { gap: 'diffRate*hours',
+    derived: {
       rateB: 'rateA+diffRate',
       startB: 'startA+diffRate*hours',
       answer: 'hours',
@@ -4692,7 +4637,7 @@ ar('8.8B', 'balance-both-sides-solve', {
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
   ],
-  reasoning: ['Crew B starts ${{gap}}$ further behind but clears ${{diffRate}}$ more an hour.', 'The backlogs meet after {{answer}} hours.'],
+  reasoning: ['Crew B starts {{d_forgotFinalStep}} times {{hours}} further behind but clears {{diffRate}} more an hour.', 'The backlogs meet after {{answer}} hours.'],
   answerSummary: { headline: 'The faster crew closes the gap at the difference in the rates.', text: 'They are equal after ${{answer}}$ hours.' },
   hint: 'How much of the gap closes in one hour?',
   feedback: 'The gap closes at the difference between the rates, not at either rate.',
@@ -4729,7 +4674,6 @@ ar('8.8B', 'which-plan-wins-long-run', {
 // Small amounts saved regularly.
 
 ar('8.12C', 'total-saved-over-years', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A {{worker}} already has $\\${{start}}$ saved and adds $\\${{monthly}}$ a month for {{years}} years. What is the total saved?',
   generator: {
@@ -4757,7 +4701,7 @@ ar('8.12C', 'total-saved-over-years', {
   reasoning: ['{{years}} years is {{years}} times 12 months.', 'That adds {{added}} to the {{start}} already saved.'],
   answerSummary: { headline: 'Regular saving adds to whatever is already there.', text: 'The total is $\\${{answer}}$.' },
   hint: 'Count the months, not the years, when applying the monthly amount.',
-  feedback: 'The amount already saved counts toward the total.',
+  feedback: 'The amount already saved counts towards the total.',
 });
 
 ar('8.12C', 'months-to-reach-a-target', {
@@ -4792,7 +4736,6 @@ ar('8.12C', 'months-to-reach-a-target', {
 });
 
 ar('8.12C', 'saving-earlier-versus-more', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two savers are compared below. How much more has the better one put away?',
   stimulus: {
@@ -4824,7 +4767,7 @@ ar('8.12C', 'saving-earlier-versus-more', {
     { label: money('{{d_unitConversion}}'), error: 'unitConversion' },
   ],
   reasoning: ['Saver A puts away {{totalA}} and saver B {{totalB}}.', 'The gap is {{answer}}.'],
-  answerSummary: { headline: 'Work out both totals, then subtract.', text: 'The better saver has $\\${{answer}}$ more.' },
+  answerSummary: { headline: 'Saving longer can beat saving more each month.', text: 'The better saver has $\\${{answer}}$ more.' },
   hint: 'Neither the monthly amount nor the number of years decides it alone.',
   feedback: 'Work out each saver’s total before comparing.',
 });
@@ -4937,9 +4880,8 @@ ar('8.12D', 'compound-balance-after-a-withdrawal', {
 });
 
 ar('8.12D', 'compound-against-a-simple-deposit', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'context',
-  prompt: 'At {{r}}% for three years, one account compounds $\\${{principal}}$ yearly and another pays simple interest on $\\${{other}}$. How far apart are the two balances?',
+  prompt: 'Over three years at {{r}}%, how much more does $\\${{principal}}$ compounded yearly hold than $\\${{other}}$ at simple interest?',
   generator: {
     parameters: {
       r: INVEST_RATES,
@@ -4965,7 +4907,7 @@ ar('8.12D', 'compound-against-a-simple-deposit', {
     { label: money('{{d_unitConversion}}'), error: 'unitConversion' },
   ],
   reasoning: ['Compounded, the first reaches {{compoundTotal}}.', 'At simple interest the second reaches {{simpleTotal}}.', 'The gap is {{answer}}.'],
-  answerSummary: { headline: 'Find each balance, then subtract the smaller from the larger.', text: 'They are $\\${{answer}}$ apart.' },
+  answerSummary: { headline: 'A larger deposit at simple interest can still fall short of a smaller one compounded.', text: 'It holds $\\${{answer}}$ more.' },
   hint: 'Work out both totals before comparing.',
   feedback: 'Neither the deposit nor the method settles it on its own.',
 });
@@ -5037,7 +4979,6 @@ ar('8.12D', 'which-earns-more', {
 });
 
 ar('8.12D', 'interest-in-the-final-year', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 3, taskType: 'errorAnalysis', representation: 'context',
   prompt: 'An investment compounding at {{r}}% stands at $\\${{base}}$ after a withdrawal at the end of year two. How much interest does year three pay?',
   generator: {
@@ -5055,7 +4996,7 @@ ar('8.12D', 'interest-in-the-final-year', {
       d_usedGivenValue: 'k*8000*r/100',
       d_unitConversion: '(k*8000*(100+r)*(100+r)/10000-wdT*20)*r/1000',
     },
-    constraints: ['base>0', 'answer==round(answer)', 'd_unitConversion==round(d_unitConversion)'],
+    constraints: ['base>0', 'answer==round(answer)'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -5073,7 +5014,6 @@ ar('8.12D', 'interest-in-the-final-year', {
 // The cost of college and a plan to meet it.
 
 ar('8.12G', 'four-year-cost', {
-  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A college costs $\\${{perYear}}$ a year for tuition and $\\${{living}}$ a year to live on. What do four years cost?',
   generator: {
@@ -5081,7 +5021,7 @@ ar('8.12G', 'four-year-cost', {
       perYear: { type: 'int', min: 4000, max: 30000, step: 500 },
       living: { type: 'int', min: 3000, max: 30000, step: 500 },
     },
-    derived: { one: 'perYear+living',
+    derived: {
       answer: 'perYear*4+living*4',
       d_forgotFinalStep: 'perYear*4',
       d_partialTotal: 'perYear*8',
@@ -5095,7 +5035,7 @@ ar('8.12G', 'four-year-cost', {
     { label: money('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: money('{{d_offByOneStep}}'), error: 'offByOneStep' },
   ],
-  reasoning: ['One year costs $\\${{perYear}} + \\${{living}} = \\${{one}}$.', 'Four years cost $4 \\times \\${{one}} = \\${{answer}}$.'],
+  reasoning: ['One year costs {{perYear}} plus {{living}}, or {{d_partialTotal}}.', 'Four years cost {{answer}}.'],
   answerSummary: { headline: 'Both yearly costs run for all four years.', text: 'Four years cost $\\${{answer}}$.' },
   hint: 'Total one year first.',
   feedback: 'Living costs run every year too, not just tuition.',
@@ -5198,9 +5138,8 @@ ar('8.12G', 'two-year-versus-four-year', {
 });
 
 ar('8.12G', 'years-of-saving-already-done', {
-  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A family has saved $\\${{saved}}$ toward a $\\${{gap}}$ target and puts away $\\${{monthly}}$ a month. How many more months are needed?',
+  prompt: 'A family has saved $\\${{saved}}$ towards a $\\${{gap}}$ target and puts away $\\${{monthly}}$ a month. How many more months are needed?',
   generator: {
     parameters: {
       monthly: { type: 'int', min: 50, max: 800, step: 10 },

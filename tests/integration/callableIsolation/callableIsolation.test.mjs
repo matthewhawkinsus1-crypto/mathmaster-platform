@@ -3,15 +3,6 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 // THE CALLABLE ISOLATION BASELINE, measured in the emulators
 // (npm run test:callable-isolation:emulator; docs/plans/2026-12-10-callable-isolation-today.md).
@@ -24,11 +15,8 @@ standInClaimNotRequired();
 // district A's ids, and holds what happens (refused with which code, or
 // accepted, and whether the answer read a district A record or the call
 // wrote to one) to the checked-in table callableIsolation.expected.json.
-// It fails on any cell that differs, in either direction. It is measured with
-// stampNewWrites and dualWriteDistrictSettings (R1's) and issueDistrictClaim and
-// requestDistrictFromAccount (R2's) off, every switch off as before R1
-// (callableIsolationRunner.mjs SWITCHES_MEASURED). That state is the
-// measurement, not a failure: server enforcement
+// It fails on any cell that differs, in either direction. Today's state is
+// the measurement, not a failure: server enforcement
 // (docs/plans/2026-12-10-district-server-enforcement-design.md) will be
 // judged against it, and its counting mode compared with it.
 //

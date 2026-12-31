@@ -19,7 +19,6 @@
 //
 // Every id starts with `tcref_`.
 
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -31,6 +30,7 @@ import {
 } from './testCycleCertificationHarness.mjs';
 
 const require = createRequire(import.meta.url);
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 
 const PREFIX = 'tcref_';
 const CLASS_ID = 'tcref-class-1';

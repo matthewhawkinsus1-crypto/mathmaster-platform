@@ -26,8 +26,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { masteryChecklist } from '../../functions/shared/masteryRule.mjs';
 import { buildPrivateSupport } from '../../functions/shared/pathSolutionSupport.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -107,8 +105,6 @@ const resetStudent = async (studentId, sessionId) => {
   await db.collection('pathSessions').doc(sessionId).delete().catch(() => {});
   const prior = await db.collection('pathSubmissions').where('sessionId', '==', sessionId).get();
   await Promise.all(prior.docs.map((entry) => entry.ref.delete()));
-  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: 'independence-harness@example.com', period: '2', status: 'active' });
   await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: '2', assignedTeacherEmail: 'independence-harness@example.com' });
   const now = Date.now();
   await db.collection('pathSessions').doc(sessionId).set({
@@ -226,28 +222,6 @@ test('a hint released before the answer still marks it supported', async () => {
   assert.equal(byAttempt[3].hintUsed, true, 'attempt 3: the hint was on screen before it');
   assert.equal(byAttempt[3].isMathematicallyIndependent, false);
   assert.equal(byAttempt[3].workedExampleUsed, false, 'the review came after it');
-});
-
-test('nothing entered: Path refuses it in plain words, and the one try is still there', async () => {
-  const studentId = 'path-independence-blank-student';
-  const sessionId = 'path-independence-blank-session';
-  await resetStudent(studentId, sessionId);
-  const item = await openItem(authoredItem('blank'), 'qi-independence-blank');
-  await db.collection('pathSessions').doc(sessionId).update({ status: 'active', currentQuestion: item });
-  const { questionInstance } = await functionsIndex.issueNextQuestion.run(studentRequest(studentId, { sessionId }));
-  for (const [n, responsePayload] of [{}, { responses: {} }, { responses: { answer: '' } }, { responses: { answer: '  ' } }, { responses: { answer: '', 'answer::step': '2x = 8' } }].entries()) {
-    await assert.rejects(
-      functionsIndex.submitPathResponse.run(studentRequest(studentId, { sessionId, questionInstanceId: questionInstance.questionInstanceId, submissionId: `sub-independence-blank-${n}`, responsePayload })),
-      (error) => error.code === 'invalid-argument' && error.message === 'Nothing was entered, so no try was used. Enter an answer first.',
-      `payload ${JSON.stringify(responsePayload)}`,
-    );
-  }
-  const session = (await db.collection('pathSessions').doc(sessionId).get()).data();
-  assert.equal(Number(session.currentQuestion.attemptsUsed), 0);
-  assert.equal(session.summary.completedQuestions, 0);
-  assert.equal((await evidenceFor(studentId)).length, 0, 'no evidence of a miss');
-  const result = await answer({ studentId, sessionId, item: null, right: true });
-  assert.equal(result.grading.isCorrect, true, 'the real answer still has its try');
 });
 
 test('a review released before the answer still marks it as a worked example', async () => {

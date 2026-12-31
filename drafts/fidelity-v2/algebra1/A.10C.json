@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10C:v2-divide-by-monomial",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.10C",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Divide ${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$ by ${{d|coef}}x$. Write the complete quotient.",
+      "prompt": "Divide ${{A}}x^3{{B|signed}}x^2{{C|signed}}x$ by ${{d}}x$. Write the complete quotient.",
       "responseFields": [
         {
           "id": "answer",
@@ -32,16 +32,16 @@
       "solutionReview": {
         "headline": "Divide every term by the monomial.",
         "reasoning": [
-          "Each term contains the factor ${{d|coef}}x$.",
-          "Dividing term-by-term gives ${{a|coef}}x^2{{b|xterm}}{{c|term}}$."
+          "Each term contains the factor ${{d}}x$.",
+          "Dividing term-by-term gives ${{a}}x^2{{b|signed}}x{{c|signed}}$."
         ],
-        "answerSummary": "${{a|coef}}x^2{{b|xterm}}{{c|term}}$"
+        "answerSummary": "${{a}}x^2{{b|signed}}x{{c|signed}}$"
       },
       "attemptFeedback": [
         "Divide every term in the dividend, not just the first term."
       ],
       "supportHints": [
-        "Cancel the common factor ${{d|coef}}x$ from each term."
+        "Cancel the common factor ${{d}}x$ from each term."
       ],
       "generator": {
         "parameters": {
@@ -76,10 +76,7 @@
           "A": "d*a",
           "B": "d*b",
           "C": "d*c"
-        },
-        "constraints": [
-          "B!=0"
-        ]
+        }
       }
     },
     {
@@ -218,7 +215,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10C:v2-error-divide-every-term",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -227,7 +224,7 @@
       "assessedConstruct": "A.10C",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student divides ${{A|coef}}x^3{{B|xterm}}^2$ by ${{d|coef}}x$ and writes ${{a|coef}}x^2{{B|xterm}}^2$. Correct the student's work by writing the complete quotient.",
+      "prompt": "A student divides ${{A}}x^3{{B|signed}}x^2$ by ${{d}}x$ and writes ${{a}}x^2{{B|signed}}x^2$. Correct the student's work by writing the complete quotient.",
       "responseFields": [
         {
           "id": "answer",
@@ -239,10 +236,10 @@
       "solutionReview": {
         "headline": "The divisor must be applied to every term.",
         "reasoning": [
-          "The first term becomes ${{a|coef}}x^2$.",
-          "The second term must also be divided by ${{d|coef}}x$, giving ${{b|coef}}x$ rather than leaving it unchanged."
+          "The first term becomes ${{a}}x^2$.",
+          "The second term must also be divided by ${{d}}x$, giving ${{b}}x$ rather than leaving it unchanged."
         ],
-        "answerSummary": "${{a|coef}}x^2{{b|xterm}}$"
+        "answerSummary": "${{a}}x^2{{b|signed}}x$"
       },
       "attemptFeedback": [
         "Identify which term the student failed to divide."
@@ -274,10 +271,7 @@
         "derived": {
           "A": "d*a",
           "B": "d*b"
-        },
-        "constraints": [
-          "B!=0"
-        ]
+        }
       }
     },
     {
@@ -288,7 +282,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10C:v2-reverse-quotient-structure",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -297,7 +291,7 @@
       "assessedConstruct": "A.10C",
       "taskType": "transfer",
       "representation": "verbal",
-      "prompt": "The polynomial ${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$ is divided by ${{d|coef}}x$ to model an amount per unit. Write the complete quotient, then use multiplication by ${{d|coef}}x$ to check that all three original terms are recovered.",
+      "prompt": "The polynomial ${{A}}x^3{{B|signed}}x^2{{C|signed}}x$ is divided by ${{d}}x$ to model an amount per unit. Write the complete quotient, then use multiplication by ${{d}}x$ to check that all three original terms are recovered.",
       "responseFields": [
         {
           "id": "answer",
@@ -309,10 +303,10 @@
       "solutionReview": {
         "headline": "Use division and multiplication as inverse operations.",
         "reasoning": [
-          "Multiplying the proposed quotient by ${{d|coef}}x$ reproduces the three dividend coefficients {{A}}, {{B}}, and {{C}}.",
-          "Dividing the supplied dividend by ${{d|coef}}x$ therefore returns the complete quotient."
+          "Multiplying the proposed quotient by ${{d}}x$ reproduces the three dividend coefficients {{A}}, {{B}}, and {{C}}.",
+          "Dividing the supplied dividend by ${{d}}x$ therefore returns the complete quotient."
         ],
-        "answerSummary": "${{a|coef}}x^2{{b|xterm}}{{c|term}}$"
+        "answerSummary": "${{a}}x^2{{b|signed}}x{{c|signed}}$"
       },
       "attemptFeedback": [
         "Write the full quotient first; then check every term by multiplying it back by the divisor."
@@ -353,10 +347,7 @@
           "A": "d*a",
           "B": "d*b",
           "C": "d*c"
-        },
-        "constraints": [
-          "B!=0"
-        ]
+        }
       },
       "variants": [
         {
@@ -370,7 +361,7 @@
           "difficultyBand": 2,
           "taskType": "application",
           "representation": "context",
-          "prompt": "A production run has total cost ${{A|coef}}x^2{{B|xterm}}$ dollars for {{d|coef}}x identical items. Divide to write the cost per item as a complete simplified expression.",
+          "prompt": "A production run has total cost ${{A}}x^2+{{B}}x$ dollars for {{d}}x identical items. Divide to write the cost per item as a complete simplified expression.",
           "responseFields": [
             {
               "id": "xcoef",
@@ -394,10 +385,10 @@
           "solutionReview": {
             "headline": "Divide every term of the total polynomial by the monomial item count.",
             "reasoning": [
-              "${{A|coef}}x^2/({{d|coef}}x)={{a|coef}}x$.",
-              "${{B|coef}}x/({{d|coef}}x)={{b}}$."
+              "${{A}}x^2/({{d}}x)={{a}}x$.",
+              "${{B}}x/({{d}}x)={{b}}$."
             ],
-            "answerSummary": "${{a|coef}}x{{b|term}}$"
+            "answerSummary": "${{a}}x+({{b}})$"
           },
           "attemptFeedback": [
             "Divide both terms by the full monomial, including its x."
@@ -426,10 +417,7 @@
             "derived": {
               "A": "d*a",
               "B": "d*b"
-            },
-            "constraints": [
-              "B!=0"
-            ]
+            }
           }
         },
         {
@@ -438,7 +426,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student divides ${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$ by {{d|coef}}x and claims the quotient is ${{a|coef}}x^2{{b|xterm}}^2{{c|term}}$. Diagnose the exponent error, write the correct quotient, then verify the middle term by multiplying your middle quotient term by {{d|coef}}x.",
+          "prompt": "A student divides ${{A}}x^3+{{B}}x^2+{{C}}x$ by {{d}}x and claims the quotient is ${{a}}x^2+{{b}}x^2+{{c}}$. Diagnose the exponent error, write the correct quotient, then verify the middle term by multiplying your middle quotient term by {{d}}x.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -472,8 +460,8 @@
           "solutionReview": {
             "headline": "A quotient can be verified by multiplying it back by the divisor.",
             "reasoning": [
-              "The middle quotient term is {{b|coef}}x because x²/x=x.",
-              "Multiplying {{b|coef}}x by {{d|coef}}x recovers coefficient {{B}} on x²."
+              "The middle quotient term is {{b}}x because x²/x=x.",
+              "Multiplying {{b}}x by {{d}}x recovers coefficient {{B}} on x²."
             ],
             "answerSummary": "Correct quotient verified by multiplication."
           },
@@ -513,10 +501,7 @@
               "A": "d*a",
               "B": "d*b",
               "C": "d*c"
-            },
-            "constraints": [
-              "B!=0"
-            ]
+            }
           }
         },
         {
@@ -525,7 +510,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student divides ${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$ by ${{d|coef}}x$ and claims the quotient is ${{a|coef}}x^2{{b|xterm}}^2{{c|term}}$, forgetting to reduce the power of x in the middle term. Diagnose the error, write the correct quotient, and verify the recovered middle-term coefficient after multiplying by ${{d|coef}}x$.",
+          "prompt": "A student divides ${{A}}x^3{{B|signed}}x^2{{C|signed}}x$ by ${{d}}x$ and claims the quotient is ${{a}}x^2{{b|signed}}x^2{{c|signed}}$, forgetting to reduce the power of x in the middle term. Diagnose the error, write the correct quotient, and verify the recovered middle-term coefficient after multiplying by ${{d}}x$.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -555,7 +540,7 @@
             },
             {
               "id": "recovered-middle-coefficient",
-              "label": "Coefficient of x² after multiplying the corrected middle term by {{d|coef}}x",
+              "label": "Coefficient of x² after multiplying the corrected middle term by {{d}}x",
               "inputProfile": "number",
               "expected": "{{B}}"
             },
@@ -570,10 +555,10 @@
             "headline": "Polynomial division by a monomial divides coefficients and subtracts exponents term by term.",
             "reasoning": [
               "$x^3/x=x^2$, $x^2/x=x$, and $x/x=1$.",
-              "The middle quotient term is {{b|coef}}x, not {{b|coef}}x².",
-              "Multiplying {{b|coef}}x by {{d|coef}}x recovers {{B|coef}}x², verifying the repair."
+              "The middle quotient term is {{b}}x, not {{b}}x².",
+              "Multiplying {{b}}x by {{d}}x recovers {{B}}x², verifying the repair."
             ],
-            "answerSummary": "${{a|coef}}x^2{{b|xterm}}{{c|term}}$."
+            "answerSummary": "${{a}}x^2{{b|signed}}x{{c|signed}}$."
           },
           "attemptFeedback": [
             "Verify a disputed quotient by multiplying every corrected term back by the divisor."
@@ -614,10 +599,7 @@
               "A": "d*a",
               "B": "d*b",
               "C": "d*c"
-            },
-            "constraints": [
-              "B!=0"
-            ]
+            }
           }
         }
       ]

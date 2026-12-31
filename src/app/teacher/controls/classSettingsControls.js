@@ -3,18 +3,16 @@
  *
  * Moved verbatim from App.jsx, which calls this where the code was and passes what it reads by name. It holds no state and runs no effects: App keeps the busy flags and hands their setters in. It reaches App through the teacher kit (teacherKit.js), so it loads for a teacher and never with a student's Home.
  */
-import { serverTimestamp } from 'firebase/firestore';
+import { getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../../firebase';
 import { teacherAdmin } from '../../../auth/authService';
 import { CLASS_PERIODS, normalizeSchedule, withDayTypeSetAt } from '../../../assignmentLifecycle';
 import { normalizeStudentProfile } from '../../../studentSupport';
 import { normalizeCourseProfiles } from '../../../platform/rigor/courseProfiles.js';
-import { readSharedSetting, writeSharedSetting } from '../../../platform/district/districtSettings.js';
-import { refusedInWords } from '../refusedInWords.js';
-import { sayIfNotSent } from '../sayIfNotSent.js';
+import { sharedSettingRef, writeSharedSetting } from '../../../platform/district/districtSettings.js';
 
 export function createClassSettingsControls(
-  toastError, toastInfo, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
+  toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
   setTeacherRosterSummaries, classSchedule, setClassSchedule, courseProfiles, setCourseProfiles,
   setCourseProfilesSaving, fetchTeacherRosterSummaries,
 ) {
@@ -37,7 +35,7 @@ export function createClassSettingsControls(
       await fetchTeacherRosterSummaries();
     } catch (error) {
       console.error(error);
-      toastError('Could not change class', refusedInWords(error));
+      toastError('Could not change class', error?.message || 'Class membership could not be updated.');
     }
   };
 
@@ -57,19 +55,15 @@ export function createClassSettingsControls(
   };
 
   const handleSaveClassSchedule = async () => {
-    try {
-      // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
-      // is stamped with the server's clock, so a Test day whose A/B day is set
-      // only after its class met is never read as missed.
-      const saved = await readSharedSetting(db, 'classSchedule');
-      const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
-      await sayIfNotSent(toastInfo, writeSharedSetting(db, 'classSchedule', normalized));
-      setClassSchedule(normalized);
-      toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
-    } catch (error) {
-      console.error(error);
-      toastError('Could not save the A/B schedule', refusedInWords(error));
-    }
+    const scheduleRef = sharedSettingRef(db, 'classSchedule');
+    // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
+    // is stamped with the server's clock, so a Test day whose A/B day is set
+    // only after its class met is never read as missed.
+    const saved = await getDoc(scheduleRef);
+    const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
+    await setDoc(scheduleRef, normalized);
+    setClassSchedule(normalized);
+    toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
   };
 
   const handleUpdateCourseProfile = (period, patch) => {
@@ -83,12 +77,12 @@ export function createClassSettingsControls(
     setCourseProfilesSaving(true);
     try {
       const normalized = normalizeCourseProfiles(courseProfiles, CLASS_PERIODS);
-      await sayIfNotSent(toastInfo, writeSharedSetting(db, 'courseProfiles', { profiles: normalized, updatedAt: new Date().toISOString() }));
+      await writeSharedSetting(db, 'courseProfiles', { profiles: normalized, updatedAt: new Date().toISOString() });
       setCourseProfiles(normalized);
       toastSuccess('Course settings saved', 'Honors preflight now follows these class designations.');
     } catch (error) {
       console.error(error);
-      toastError('Could not save course settings', refusedInWords(error));
+      toastError('Could not save course settings', error.message);
     } finally {
       setCourseProfilesSaving(false);
     }

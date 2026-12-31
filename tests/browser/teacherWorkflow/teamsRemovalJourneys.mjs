@@ -16,10 +16,6 @@
 //
 //   T1  Link Period 1 to TEAMS 15001/01 and Send now; the extension creates
 //       each lesson section's TEAMS assignment, and one gets two grades.
-//       First: Save with an empty box and nothing linked saves nothing and
-//       asks for a section. Linked, an emptied box asks before it unlinks
-//       the class; a no keeps the link and puts the section back, a yes
-//       unlinks it (first-hour review, finding 58).
 //   T2  Remove several lessons from TEAMS at once (the owner, 2026-12-02):
 //       tick three, by mouse and by keyboard, and press Remove. One question
 //       names all three; nothing is recorded until it is answered, and Escape
@@ -157,31 +153,8 @@ const openRemovals = async (page) => {
 const run = async (page, viewport) => {
   // T1 ------------------------------------------------------------------------
   await openPanel(page);
-  const box = card(page).getByRole('textbox', { name: 'TEAMS section(s)' });
-  const saveWith = async (value) => {
-    await box.fill(value);
-    await card(page).getByRole('button', { name: 'Save sections' }).click();
-  };
-  const linkedTo = async () => ((await classState(page))?.sections || []).map((entry) => entry.sectionRef).join();
-  await saveWith('');
-  await card(page).getByText('Type a TEAMS section first.').waitFor({ timeout: 10000 });
-  expect('T1', !(await classState(page)), 'an empty box with nothing linked sends nothing');
-  await saveWith(SECTION);
-  await card(page).getByText(`Linked to TEAMS ${SECTION}.`).waitFor({ timeout: 10000 });
-  const unlinkQuestion = page.getByRole('alertdialog');
-  await saveWith('');
-  await unlinkQuestion.waitFor({ timeout: 10000 });
-  const unlinkAsked = await text(unlinkQuestion);
-  expect('T1', /^Unlink .+ from TEAMS\? It is linked to 15001\/01\. MathMaster stops sending this class's grades to TEAMS until you type a section and save again\./.test(unlinkAsked), `an emptied box asks before it unlinks (${unlinkAsked})`);
-  await shot(page, 'T1-unlink-question');
-  await page.keyboard.press('Enter');
-  await unlinkQuestion.waitFor({ state: 'detached', timeout: 5000 });
-  expect('T1', await linkedTo() === SECTION && await box.inputValue() === SECTION, `a no keeps the link and puts the section back (${await linkedTo()}, box "${await box.inputValue()}")`);
-  await saveWith('');
-  await unlinkQuestion.getByRole('button', { name: 'Unlink', exact: true }).click();
-  await card(page).getByText('Unlinked from TEAMS. Nothing more is synced for this class.').waitFor({ timeout: 10000 });
-  expect('T1', await linkedTo() === '', `a yes unlinks it (${await linkedTo()})`);
-  await saveWith(SECTION);
+  await card(page).getByRole('textbox', { name: 'TEAMS section(s)' }).fill(SECTION);
+  await card(page).getByRole('button', { name: 'Save sections' }).click();
   await card(page).getByText(`Linked to TEAMS ${SECTION}.`).waitFor({ timeout: 10000 });
   const send = card(page).getByRole('button', { name: 'Send now' });
   await page.waitForFunction((id) => !document.querySelector(`[data-teams-sync-class="${id}"] button.tw-btn--primary`)?.disabled, CLASS, { timeout: 30000 });
@@ -373,19 +346,7 @@ for (const viewport of VIEWPORTS) {
     expect(label, !unimplemented().length, `reached a callable the harness does not implement: ${unimplemented().join(', ')}`);
   } catch (error) {
     const where = await card(page).innerText({ timeout: 2000 }).catch(() => '(no class card)');
-    // What else is on the screen at the stop: a question, or a notice that stays, can lie over the button at phone width.
-    const over = await page.locator('[role="alertdialog"], [role="alert"], [role="status"]').evaluateAll((nodes) => nodes
-      .filter((node) => (node.innerText || '').trim())
-      .map((node) => {
-        const box = node.getBoundingClientRect();
-        return `${node.getAttribute('role')} at ${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)}: ${(node.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 200)}`;
-      })).catch(() => []);
-    // The whole error, not its first line: Playwright's call log names the button and what took the click instead.
-    const whole = error.message.split('\n').slice(1).map((line) => `      ${line}`).join('\n');
-    findings.push({
-      journey: label,
-      detail: `stopped: ${error.message.split('\n')[0]} — ${squash(where).slice(0, 600)}${whole.trim() ? `\n    the error in full:\n${whole}` : ''}${over.length ? `\n    also on the screen:\n${over.map((line) => `      ${line}`).join('\n')}` : ''}`,
-    });
+    findings.push({ journey: label, detail: `stopped: ${error.message.split('\n')[0]} — ${squash(where).slice(0, 600)}` });
     await shot(page, 'stopped');
   }
   errors.forEach((message) => findings.push({ journey: label, detail: `page error: ${message}` }));

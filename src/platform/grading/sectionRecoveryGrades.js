@@ -42,10 +42,10 @@ export const projectSectionRecoveryForAssignment = ({
     ? null
     : challengeByAssignment[assignment.id];
   if (!assignment || (!Object.keys(recoveries).length && !challengeCredit)) return { tracker, states: {}, challenge: null };
-  // A student with no answer of their own has no tracker for the assignment
-  // yet. A completed Recovery (an excused make-up) and a Live Challenge result
-  // still count, from an empty one, as Classroom passback counts them.
-  const base = tracker || {};
+  // A student whose only Warm-Up work was the Live Challenge has no tracker
+  // for the assignment yet; the challenge still counts.
+  const base = tracker || (challengeCredit ? {} : null);
+  if (!base) return { tracker, states: {}, challenge: null };
   const sections = splitGradesBySection({ tracker: base, assignment, supportProfile });
   const entries = projectCurrentAssignmentContent(assignment).entries;
   // Omissions are read from the tracker BEFORE any Recovery record is added,
@@ -55,7 +55,7 @@ export const projectSectionRecoveryForAssignment = ({
     entries.filter((entry) => entry.logicalRole === role).map((entry) => entry.storageIndex),
     omitted,
   );
-  const projected = applySectionRecoveriesToTracker({
+  return applySectionRecoveriesToTracker({
     tracker: base,
     sectionIndices: { warmup: indicesFor('warmup'), dol: indicesFor('dol') },
     sectionOriginals: { warmup: sections.warmup, dol: sections.dol },
@@ -63,10 +63,6 @@ export const projectSectionRecoveryForAssignment = ({
     assignment,
     challengeCredit,
   });
-  // Nothing was credited (the section is no longer in the content): there is
-  // still no tracker, not an empty one, so no screen reads the work as begun.
-  if (!tracker && !Object.keys(projected.tracker).length) return { ...projected, tracker };
-  return projected;
 };
 
 /** The same projection over every assignment tracker a student has. */

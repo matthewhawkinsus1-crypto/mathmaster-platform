@@ -100,36 +100,3 @@ test('the matrix reads a tool once it has loaded, not its "Opening Work View…"
   // What it checks is unchanged: the two readings are still compared.
   assert.match(scene, /if \(JSON\.stringify\(openedState\) !== JSON\.stringify\(embedded\)\) \{[\s\S]*?problems\.push\(\{ rule: 'state', detail: 'opening Work View changed the mathematics' \}\);/);
 });
-
-test('the matrix reads a balanced step once the board has committed it, not a count of milliseconds after the press', () => {
-  // The board plays a step for 620 ms before it writes the new equation. 650 ms of fixed waits read the equation
-  // still being played on a busy machine, and the run said "closing Work View changed the mathematics" (6 of 14
-  // under load, 27 December 2026) when closing had changed nothing.
-  const board = readFileSync('src/StepByStepAlgebraCore.jsx', 'utf8');
-  assert.match(board, /window\.setTimeout\(\(\) => \{ settle\(\)\.finally\(\(\) => \{ stepCommitInFlightRef\.current = false; \}\); \}, motionDuration\(620, reducedMotion, \{ floor: 40 \}\)\);/, 'the step is still committed after its animation: if that goes, so may this wait');
-  assert.match(board, /data-math-state=\{equationLatex\}/);
-  assert.match(board, /className="algebra-keep-written" onClick=\{keepPendingMoveAsWritten\}/);
-
-  const driver = executableSource(readFileSync('tests/browser/workViewMatrix.mjs', 'utf8'));
-  // Committed means: the stated equation has moved on from the one before the edit, and the step's own box is gone.
-  assert.match(driver, /const stepCommitted = \(page, equationBefore\) => page\.waitForFunction\(\s*\(before\) => \{[\s\S]*?return Boolean\(stated\) && String\(stated\.getAttribute\('data-math-state'\) \|\| ''\) !== before && !host\.querySelector\('\.algebra-keep-written'\);\s*\},\s*equationBefore,\s*\{ timeout: STEP_COMMIT_TIMEOUT_MS \},\s*\)\.then\(\(\) => true, \(\) => false\);/);
-  const edit = region(driver, "if (sceneId === 'balance-algebra') {", "if (sceneId === 'split-absolute-algebra') {", 'the balance scene\'s edit');
-  const before = edit.indexOf('const equationBefore = await page.evaluate(READ_COMMITTED_EQUATION);');
-  const firstPress = edit.indexOf('await chooseAdd.click();');
-  const keep = edit.indexOf('await keep.click();');
-  const wait = edit.indexOf('if (!(await stepCommitted(page, equationBefore))) uncommittedSteps.push(');
-  const done = edit.indexOf("return 'committed a balanced Add 1 step';");
-  for (const [name, at] of Object.entries({ before, firstPress, keep, wait, done })) assert.notEqual(at, -1, name);
-  assert.ok(before < firstPress, 'the equation before the edit is read before anything is pressed');
-  assert.ok(keep < wait && wait < done, 'the edit is not reported made until the board has committed it');
-  // What it checks is unchanged: before and after closing are still read and compared, with nothing between
-  // the first reading and the close.
-  assert.match(driver, /const keptIn = await page\.evaluate\(READ_MATH_STATE\);\s*await page\.evaluate\(CLOSE_WORK_VIEW\);\s*await page\.waitForTimeout\(350\);\s*await shoot\(page, `\$\{tag\}__7-closed`\);\s*const keptOut = await page\.evaluate\(READ_MATH_STATE\);\s*if \(JSON\.stringify\(keptOut\) !== JSON\.stringify\(keptIn\)\) \{\s*problems\.push\(\{ rule: 'state', detail: 'closing Work View changed the mathematics' \}\);/);
-  // A step that is never committed fails the scene by name. No other rule says it: the open simplification box
-  // already counts as a change a student can see.
-  assert.match(edit, /if \(!\(await stepCommitted\(page, equationBefore\)\)\) uncommittedSteps\.push\(`the board never committed the step: /);
-  // Straight after the edit, before Undo and the second edit, which a board still playing its step would only crash.
-  assert.match(driver, /const edit = await makeEdit\(page, scene\.id\);\s*if \(uncommittedSteps\.length\) \{\s*uncommittedSteps\.splice\(0\)\.forEach\(\(detail\) => problems\.push\(\{ rule: 'undo', detail \}\)\);[\s\S]*?findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;\s*\}/);
-  // And after the second edit, with the rest of the scene's findings.
-  assert.match(driver, /uncommittedSteps\.splice\(0\)\.forEach\(\(detail\) => problems\.push\(\{ rule: 'undo', detail \}\)\);\s*rows\.push\(\{/);
-});

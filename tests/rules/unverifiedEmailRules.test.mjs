@@ -9,7 +9,7 @@
 //
 // Measured with the isolation matrix's records (every collection path, each
 // seeded as district A's teacher's, teacher.a@example.test) and its five
-// operations, against firestore.rules with its district switch absent and off. Each
+// operations, against firestore.rules and firestore.rules.district-draft. Each
 // pair below sends the same requests from the same uid; only the token's email
 // differs:
 //   - an impostor (another uid, A's address, unverified) is decided exactly as
@@ -51,19 +51,17 @@ const OPENED_BY_A_ADDRESS = Object.freeze([
   ['parentContactLogs', 'get'], ['pathHistory', 'update'], ['studentMasteryProfiles', 'get'], ['liveChallengeRooms', 'get'],
 ]);
 
-// One rules file since the rules promotion; run with the district switch absent (no document) and off.
-const RUNS = { 'firestore.rules, switch absent': undefined, 'firestore.rules, switch off': false };
-const RULES = {};
+const RULES = { 'firestore.rules': null, 'firestore.rules.district-draft': null };
 
 before(async () => {
-  const rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
-  const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
-  assert.deepEqual(matrix.problems, [], 'firestore.rules: the matrix has a gap');
-  for (const [run, flag] of Object.entries(RUNS)) {
+  for (const file of Object.keys(RULES)) {
+    const rulesText = await readFile(new URL(`../../${file}`, import.meta.url), 'utf8');
+    const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
+    assert.deepEqual(matrix.problems, [], `${file}: the matrix has a gap`);
     const measured = await runIsolationMatrix({
-      matrix, world: WORLD, rulesText, projectId: 'demo-unverified-email-rules', askers: ASKERS, stampProbe: false, flag,
+      matrix, world: WORLD, rulesText, projectId: 'demo-unverified-email-rules', askers: ASKERS, stampProbe: false,
     });
-    RULES[run] = measured.collections;
+    RULES[file] = measured.collections;
   }
 });
 
@@ -72,7 +70,7 @@ const differences = (collections, left, right) => Object.keys(collections).flatM
   .filter((op) => cell(collections, path, op, left) !== cell(collections, path, op, right))
   .map((op) => `${path} ${op}: ${left} ${cell(collections, path, op, left)}, ${right} ${cell(collections, path, op, right)}`));
 
-for (const file of Object.keys(RUNS)) {
+for (const file of Object.keys(RULES)) {
   test(`${file}: the premise: A's address opens A's records to A's token, and not to another teacher's`, () => {
     const collections = RULES[file];
     for (const [path, op] of OPENED_BY_A_ADDRESS) {
@@ -95,7 +93,7 @@ for (const file of Object.keys(RUNS)) {
 }
 
 test('every comparison with the caller\'s address goes through verifiedEmail()', async () => {
-  for (const file of ['firestore.rules']) {
+  for (const file of Object.keys(RULES)) {
     const text = await readFile(new URL(`../../${file}`, import.meta.url), 'utf8');
     const helper = text.slice(text.indexOf('function verifiedEmail()'), text.indexOf('function verifiedEmail()') + 400);
     const direct = (text.match(/request\.auth\.token\.email(?![\w])/g) ?? []).length;

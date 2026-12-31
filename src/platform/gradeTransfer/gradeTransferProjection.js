@@ -4,7 +4,6 @@ import { projectCurrentAssignmentContent } from '../assignments/currentContentPr
 import {
   canonicalPresentedAssignmentGrade,
   canonicalPresentedSectionGrade,
-  isSectionLeftBlankAfterRecovery,
   recoveryHoldFor,
   sectionNotRequiredForStudent,
 } from '../grading/canonicalGradeProjection.js';
@@ -187,8 +186,6 @@ export const createGradeTransferProjection = ({
         }),
         // A held Practice-based Recovery holds its own section's row only.
         recoveryHeldFor: ({ student }) => Boolean(recoveryHoldFor({ student, assignment, sectionKey })),
-        noGradeReasonFor: ({ student }) => (isSectionLeftBlankAfterRecovery({ student, assignment, sectionKey })
-          ? 'Only a Recovery is on record: left blank, no zero sent' : ''),
         resolveStudentFinalDeadline: resolveDeadlineOnce,
         sharedDistrictIds,
         confirmedSnapshots: history.filter((item) => item.uploadConfirmedAt),

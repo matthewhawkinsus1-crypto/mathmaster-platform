@@ -197,9 +197,7 @@ await page.waitForFunction(() => typeof window.__mmGameMount === 'function', { t
 for (const [index, match] of MATCHES.entries()) {
   const previous = MATCHES[index - 1] || null;
   await seedLobby(match);
-  // The invite moves to the next room exactly as liveChallengeInvites does; the
-  // finish reads it to write this student's own place, which the screen waits for.
-  await db.collection('liveChallengeInvites').doc('harness-student').set({ roomId: match.roomId, playerKey: match.playerKey });
+  // The invite moves to the next room exactly as liveChallengeInvites does.
   await mount(match);
   await check(`match ${index + 1}: lobby of the new room`, {
     contains: [match.title, match.alias],

@@ -1,4 +1,3 @@
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import {
   assertFails, assertSucceeds, initializeTestEnvironment,
@@ -28,7 +27,7 @@ import {
 // parallel against one emulator.
 
 const PROJECT = 'mathmaster-class-rewards-rules';
-const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
+const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
 const TEACHER_A = 'cr.teacher.a@example.org';
 const TEACHER_B = 'cr.teacher.b@example.org';
 

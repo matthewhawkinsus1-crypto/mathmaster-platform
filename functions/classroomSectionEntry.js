@@ -8,7 +8,6 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
-const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
 const { requireDistrictFeature, districtFeatureEnabled } = require("./functionsCommon");
@@ -52,10 +51,9 @@ const {
   deferredClassCheckpoint,
   toDate,
 } = require("./lib/classroomGradeRuntime");
-const { CLASSROOM_RECOVERY_BLANK_MESSAGE, noWorkIsMissingNotZero, noWorkRetryRow, noWorkRetryRowIsDue } = require("./lib/classroomMissingWork");
+const { noWorkIsMissingNotZero, noWorkRetryRow, noWorkRetryRowIsDue } = require("./lib/classroomMissingWork");
 const { trackerChangedBeyondTimeOnTask } = require("./lib/classroomTrackerChange");
 const { assignmentFeedbackIsHeld } = require("./lib/activityFeedback");
-const { publicationsForStudent } = require("./lib/classroomGradeAudience");
 const sectionRecoveryGrades = require("./lib/sectionRecoveryGrades");
 const { CLASSROOM_GRADE_TRIGGER_CAPACITY } = require("./lib/classroomGradeTriggerCapacity");
 const {
@@ -844,19 +842,13 @@ const syncSectionGradeToClassroom = onDocumentWritten(
         .where("assignmentId", "==", assignmentId)
         .select(...SECTION_PASSBACK_LINK_FIELDS)
         .get();
-      // Only to a course of the student's teacher now (lib/classroomGradeAudience.js).
-      // eslint-disable-next-line no-await-in-loop
-      const publications = await publicationsForStudent(db, {
-        studentId: event.params.studentId,
-        isRootAdminEmail: authLib.isRootAdminEmail,
-        publications: publicationSnapshot.docs.filter((doc) => {
-          const publication = doc.data() || {};
-          return publication.publicationKind === "section"
-            && publication.status === "published"
-            && Boolean(publication.courseworkId)
-            && publication.sectionGradePassbackEnabled !== false
-            && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, publication);
-        }),
+      const publications = publicationSnapshot.docs.filter((doc) => {
+        const publication = doc.data() || {};
+        return publication.publicationKind === "section"
+          && publication.status === "published"
+          && Boolean(publication.courseworkId)
+          && publication.sectionGradePassbackEnabled !== false
+          && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, publication);
       });
       // eslint-disable-next-line no-await-in-loop
       if (!publications.length) { await reportRun(); continue; }
@@ -973,32 +965,15 @@ const syncSectionGradeToClassroom = onDocumentWritten(
           studentDueAt: ownDeadlines.studentDueAt,
         });
         if (!stage) { countNotSent(); continue; }
-        // Only a Recovery on record: the other parts are left blank at every
-        // stage, the final cutoff included (the same rule as TEAMS).
-        // eslint-disable-next-line no-await-in-loop
-        const leftBlank = !assignmentGradeOverride && await sectionRecoveryGrades.partLeftBlankAfterRecovery({
-          sectionKey: gradeResult.sectionKey,
-          partIndices: gradeResult.questionIndices,
-          recoveryForAssignment: afterData.sectionRecoveryByAssignment?.[assignmentId] || null,
-          tracker: afterByAssignment[assignmentId] || null,
-          challengeCredit: afterData.warmupChallengeByAssignment?.[assignmentId] || null,
-          overrides: teacherOverrides,
-        });
         // No work at the due date: nothing is sent, and Classroom shows the
         // work as Missing (lib/classroomMissingWork.js).
-        if (leftBlank) gradeResult.leftBlankAfterRecovery = true;
         if (noWorkIsMissingNotZero({ stage, progress: gradeResult })) {
           // A teacher's Retry on a row that was left failed is answered on
           // the row: why nothing was sent (lib/classroomMissingWork.js).
-          const sayBlank = leftBlank && stage === "final-deadline";
-          if (signalReason === "manual-retry" || sayBlank) {
+          if (signalReason === "manual-retry") {
             // eslint-disable-next-line no-await-in-loop
             const noWorkPrior = await db.doc(`classroomGradeSyncs/${gradeSyncDocumentId(publicationDoc.id, event.params.studentId)}`).get();
-            if (noWorkRetryRowIsDue({
-              signalReason: sayBlank ? "manual-retry" : signalReason,
-              priorExists: sayBlank || noWorkPrior.exists,
-              prior: noWorkPrior.data() || {},
-            })) {
+            if (noWorkRetryRowIsDue({ signalReason, priorExists: noWorkPrior.exists, prior: noWorkPrior.data() || {} })) {
               // eslint-disable-next-line no-await-in-loop
               await writeGradeSyncAudit(db, publicationDoc.id, event.params.studentId, {
                 // A correction sync's event, as every row of this trigger carries it.
@@ -1008,10 +983,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
                 courseworkId: publication.courseworkId || null,
                 sectionKey: gradeResult.sectionKey,
                 sectionLabel: gradeResult.sectionLabel,
-                ...noWorkRetryRow({
-                  stage, progress: gradeResult, clearedErrors: clearedClassroomErrorFields(),
-                  ...(leftBlank ? { message: CLASSROOM_RECOVERY_BLANK_MESSAGE } : {}),
-                }),
+                ...noWorkRetryRow({ stage, progress: gradeResult, clearedErrors: clearedClassroomErrorFields() }),
               });
             }
           }
@@ -1443,7 +1415,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
   // carries on without CPU and overlaps the next one (Oct 14, 2026).
   timeoutSeconds: 300,
 }, withEachDistrict("queueClassroomSectionGradeCheckpoints", undefined, async () => {
-  if (!(await districtFeatureEnabled("lmsSync"))) return runIsOff();
+  if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
   const now = Date.now();
   const cutoff = now - SECTION_CHECKPOINT_LOOKBACK_MS;
@@ -1577,7 +1549,6 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
     });
   }
   // An assignment refused or failed above was set aside so the others still ran: the run fails naming it.
-  countRun(() => ({ examined: existingAssignments.length, refused: refused.length }));
   classroomCheckpointScan.failIfAnyRefused(logger, "queueClassroomSectionGradeCheckpoints", refused);
 }));
 
@@ -1587,10 +1558,9 @@ const drainClassroomPushQueue = onSchedule({
   invoker: "private",
   timeoutSeconds: 120,
 }, withEachDistrict("drainClassroomPushQueue", undefined, async () => {
-  if (!(await districtFeatureEnabled("lmsSync"))) return runIsOff();
+  if (!(await districtFeatureEnabled("lmsSync"))) return;
   // With scopeJobWalks on, this district's pushes, under its own lease (the jobs design, decision 1).
   const result = await classroomPushQueue.drainClassroomPushQueue(getFirestore(), { walkDistrict: await jobWalkDistrict() });
-  countRun(() => ({ examined: result.due, released: result.released, held: result.held, missingGradeRecords: result.missingGradeRecords }));
   if (result.due) logger.info("Classroom push queue", result);
 }));
 

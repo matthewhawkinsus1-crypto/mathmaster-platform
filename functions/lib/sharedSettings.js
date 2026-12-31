@@ -14,17 +14,14 @@
  *
  * STEP 3 OF THE SETTINGS MOVE, THE SERVER'S HALF (sharedSettingsDocs.mjs says what it does). Loading the shared
  * module through here binds it to the server: whether DISTRICT_TENANCY.readDistrictSettings and
- * .dualWriteDistrictSettings are on (as shipped since R1: reading OFF, the dual write ON), whose district a call
- * is for, and where a fall-back to the shared document is reported (the server log: the district and the
- * document's name, never a person; the design's P5). With both switches off nothing changes, and the district is
- * never asked.
+ * .dualWriteDistrictSettings are on (both OFF as shipped), whose district a call is for, and where a fall-back
+ * to the shared document is reported (the server log: the district and the document's name, never a person; the
+ * design's P5). With both switches off nothing changes, and the district is never asked.
  */
 const logger = require("firebase-functions/logger");
 
 let loaded = null;
 let tenancyModule = null;
-// The district the shared documents belong to: the first one (functions/shared/districtProfile.mjs).
-let sharedDistrict = null;
 
 /**
  * What the shared module is told, per call: the switches in force, and how to ask the district, which it asks
@@ -39,18 +36,16 @@ function serverContext() {
     readDistrict: switches.readDistrictSettings === true,
     dualWrite: switches.dualWriteDistrictSettings === true,
     district: () => tenancyModule.requestDistrict(),
-    sharedDistrict,
-    onFallback: ({ district, name, readShared }) => logger.info(`shared settings: the district has no copy, ${readShared ? "the shared document was read" : "its built-in values are used"}`, {
-      event: readShared ? "sharedSettingsFallback" : "districtSettingsMissing", district, document: name,
+    onFallback: ({ district, name }) => logger.info("shared settings: the district has no copy, the shared document was read", {
+      event: "sharedSettingsFallback", district, document: name,
     }),
   };
 }
 
 async function sharedSettings() {
   if (!loaded) {
-    loaded = Promise.all([import("../shared/sharedSettingsDocs.mjs"), import("../shared/districtTenancy.mjs"), import("../shared/districtProfile.mjs")]).then(([docs, tenancy, profiles]) => {
+    loaded = Promise.all([import("../shared/sharedSettingsDocs.mjs"), import("../shared/districtTenancy.mjs")]).then(([docs, tenancy]) => {
       tenancyModule = tenancy;
-      sharedDistrict = profiles.resolveDistrictProfile().id;
       docs.bindSharedSettingsServer(serverContext);
       return docs;
     });

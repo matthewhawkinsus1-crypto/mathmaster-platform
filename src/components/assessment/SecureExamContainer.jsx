@@ -14,8 +14,6 @@ import { SECURE_ITEM_DRAFT_PREFIX, secureItemDraftKey } from '../../platform/ass
 import { resolveSecureExamTools } from '../../platform/assessment/secureExamTools.js';
 import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
 import { createSerialSaver, newDraftWriterId } from '../../platform/assessment/serialDraftSaves.js';
-import { answeredElsewhere, attemptSave, draftStamp, heldDraftKey, isFinalRefusal, saveWaitMs } from '../../platform/assessment/saveAttempt.js';
-import { useSaveRetry } from './useSaveRetry.js';
 import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
 import { identityStackOffset } from '../../platform/layout/stickyReveal.js';
 import {
@@ -151,7 +149,7 @@ const readLocalDraft = (examSessionId, questionInstanceId) => {
     const parsed = JSON.parse(window.localStorage.getItem(localDraftKey(examSessionId, questionInstanceId)) || 'null');
     if (!parsed || typeof parsed !== 'object' || Date.now() - Number(parsed.at || 0) > LOCAL_DRAFT_TTL_MS) return null;
     if (!parsed.responsePayload || typeof parsed.responsePayload !== 'object') return null;
-    return { responsePayload: parsed.responsePayload, at: Number(parsed.at) || 0, synced: parsed.synced === true, seen: parsed.seen || null };
+    return { responsePayload: parsed.responsePayload, at: Number(parsed.at) || 0, synced: parsed.synced === true };
   } catch { return null; }
 };
 const writeLocalDraft = (examSessionId, questionInstanceId, responsePayload) => {
@@ -160,16 +158,6 @@ const writeLocalDraft = (examSessionId, questionInstanceId, responsePayload) => 
   lastLocalStamp = at;
   try { window.localStorage.setItem(localDraftKey(examSessionId, questionInstanceId), JSON.stringify({ at, responsePayload: deviceMirrorOf(responsePayload) })); } catch { /* storage full or blocked: the server copy still applies */ }
   return at;
-};
-// The copy carries whose draft the server held when it was typed, so that a page loaded again can tell another
-// device's newer answer from the one before (saveAttempt.js). A draft without a stamp is not carried.
-const noteLocalDraftSeen = (examSessionId, questionInstanceId, writer, openedWith) => {
-  if (!openedWith || openedWith.startsWith('{')) return;
-  try {
-    const key = localDraftKey(examSessionId, questionInstanceId);
-    const parsed = JSON.parse(window.localStorage.getItem(key) || 'null');
-    if (parsed) window.localStorage.setItem(key, JSON.stringify({ ...parsed, seen: { writer, openedWith } }));
-  } catch { /* the copy is treated as before */ }
 };
 const markLocalDraftSynced = (examSessionId, questionInstanceId, at) => {
   try {
@@ -195,26 +183,18 @@ const SAVE_LABEL = {
   saving: 'Saving…',
   saved: 'Answer saved',
   offline: 'Offline — your answer is kept on this device and will save when you reconnect.',
-  error: 'Not saved yet. Trying again. Your answer is kept on this device, so keep this page open.',
-  // The server was reached and will not take it: nothing is being tried again.
-  refused: 'Not saved. Your answer is kept on this device. Tell your teacher.',
-  // Another device saved this question after this page opened it: that answer stays, and the student decides (saveAttempt.js).
-  elsewhere: 'Not saved from this device: your other device has saved an answer to this question. To use the one here, change it.',
+  error: 'Not saved yet — check your connection. Your answer is kept on this device.',
 };
 
 // The answer on screen could not be saved, so the student stays where it is.
 const OFFLINE_MOVE = 'You\'re offline, so this answer isn\'t saved yet. It is kept on this device — reconnect, then try again.';
-const unsavedMessage = (problem) => {
-  if (problem?.kind === 'elsewhere') return SAVE_LABEL.elsewhere;
-  return problem?.kind === 'network' || (typeof navigator !== 'undefined' && navigator.onLine === false)
+const unsavedMessage = (problem) => (
+  problem?.kind === 'network' || (typeof navigator !== 'undefined' && navigator.onLine === false)
     ? OFFLINE_MOVE
-    : `Your answer to this question isn't saved yet.${problem?.message ? ` ${problem.message}` : ''} Try again.`;
-};
+    : `Your answer to this question isn't saved yet.${problem?.message ? ` ${problem.message}` : ''} Try again.`
+);
 // The answer WAS saved; it is the next question that did not arrive.
 const OPEN_FAILED = 'That question couldn\'t open. Your answers are saved — check your connection, then try again.';
-// The server was not reached: the test did not start, or is not turned in.
-const START_OFFLINE = 'Your test couldn\'t start. Check your connection, then try again.';
-const SUBMIT_OFFLINE = 'Your test isn\'t turned in yet. Your saved answers are kept. Check your connection, then submit again.';
 // Time ran out and the test could not be turned in: the server was not reached.
 const TIME_UP_OFFLINE = 'Time is up. Reconnect to the internet so your test can be turned in — your saved answers are kept.';
 // Time ran out on this device's clock, and the server's clock is a moment behind it.
@@ -244,14 +224,6 @@ const bannerStyle = (tone) => ({
 // The finished and pause screens' titles wrap on a phone: sized like the
 // start screen's, with a line height of their own (the root's is a fixed
 // pixel value, and two lines of a large title overlapped under it).
-// The button that ended the test (or the question the clock closed) is gone with it: the keyboard goes to the heading
-// that says so.
-const focusHeadingOnArrival = (screen) => {
-  const heading = screen?.querySelector('h1');
-  if (!heading) return;
-  heading.tabIndex = -1;
-  heading.focus({ preventScroll: true });
-};
 const screenTitle = { marginTop: 0, fontSize: 'clamp(calc(24 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(32 * var(--mm-px)))', lineHeight: 1.2 };
 // On the dark pause screen the title takes the screen's own white: a bare <h1>
 // takes the page's heading colour (index.css), which in the light theme is
@@ -530,17 +502,6 @@ export const SecureExamContainer = ({
     } : current));
   }, []);
 
-  // This screen is gone: the student signed out or left. Nothing goes out after that, a save waiting its turn
-  // included. The answer stays on the device for the next opening.
-  const goneRef = useRef(false);
-  // Whose draft the server held when this page opened each question (saveAttempt.js, two devices).
-  const openedWithRef = useRef(new Map());
-  // The question whose answer typed here is not saved because another device's is, and those the student was told
-  // of when leaving them. The page can find it out by itself, or open on it, so a move asks here, not the save.
-  const elsewhereRef = useRef(null);
-  const toldRef = useRef(new Set());
-  useEffect(() => { goneRef.current = false; return () => { goneRef.current = true; }; }, []);
-
   /*
    * SAVE THE PENDING DRAFT NOW. Returns { ok } or { ok: false, problem }.
    *
@@ -550,50 +511,17 @@ export const SecureExamContainer = ({
    */
   const sendPendingDraft = useCallback(async () => {
     const pending = pendingDraftRef.current;
-    if (!pending || goneRef.current || terminal.has(sessionRef.current?.status)) return { ok: true };
+    if (!pending) return { ok: true };
     if (draftTimerRef.current) { window.clearTimeout(draftTimerRef.current); draftTimerRef.current = null; }
-    // "Not saved yet" stays until a save gets through: a retry is not announced each time.
-    setSaveState((shown) => (shown === 'error' ? shown : 'saving'));
+    setSaveState('saving');
     try {
-      // It failed before: another device may have saved this question since.
-      if (pending.failed) {
-        const { examSessionId, questionInstanceId, draftWriter } = pending.request;
-        const held = await attemptSave(() => issueSecureExamQuestion({ examSessionId, position: pending.position }), { waitMs: saveWaitMs({ endsAt: sessionRef.current?.expiresAt }) });
-        // Typed here in the meantime, or the screen went: as if asked afresh.
-        if (pendingDraftRef.current !== pending || goneRef.current || terminal.has(sessionRef.current?.status)) return sendPendingDraftRef.current();
-        if (answeredElsewhere(held.draftResponse, { writer: draftWriter, openedWith: openedWithRef.current.get(questionInstanceId) })) {
-          // Its copy stays on this device, not saved: the question shows it again (tellBeforeLeaving).
-          pendingDraftRef.current = null;
-          openedWithRef.current.set(questionInstanceId, heldDraftKey(held.draftResponse));
-          elsewhereRef.current = questionInstanceId;
-          toldRef.current.delete(questionInstanceId);
-          setSaveState('elsewhere');
-          return { ok: false, problem: { kind: 'elsewhere' } };
-        }
-        pending.request = { ...pending.request, lastSeenDraft: draftStamp(held.draftResponse) };
-      }
-      const send = async () => {
-        const reply = await saveSecureExamDraft(pending.request);
-        return reply;
-      };
-      const result = await attemptSave(send, {
-        waitMs: saveWaitMs({ endsAt: sessionRef.current?.expiresAt }),
-        // Given up, and received after all: it counts for this answer only, never for one typed since.
-        onLateReply: (late) => {
-          if (pendingDraftRef.current !== pending) return;
-          pendingDraftRef.current = null;
-          markLocalDraftSynced(pending.request.examSessionId, pending.request.questionInstanceId, pending.localAt);
-          mergeSaveResult(late);
-          setSaveState('saved');
-        },
-      });
+      const result = await saveSecureExamDraft(pending.request);
       if (pendingDraftRef.current === pending) pendingDraftRef.current = null;
       markLocalDraftSynced(pending.request.examSessionId, pending.request.questionInstanceId, pending.localAt);
       mergeSaveResult(result);
       setSaveState('saved');
       return { ok: true };
     } catch (saveError) {
-      pending.failed = true;
       const problem = classifySecureExamError(saveError, { expiresAt: sessionRef.current?.expiresAt });
       if (problem.kind === 'itemClosed') {
         // The question no longer takes answers (its module closed, or it was
@@ -602,7 +530,7 @@ export const SecureExamContainer = ({
         setSaveState('idle');
         return { ok: true };
       }
-      setSaveState(navigator.onLine === false ? 'offline' : isFinalRefusal(saveError, problem.kind) ? 'refused' : 'error');
+      setSaveState(navigator.onLine === false ? 'offline' : 'error');
       return { ok: false, problem };
     }
   }, [mergeSaveResult]);
@@ -614,20 +542,12 @@ export const SecureExamContainer = ({
   const serialSaveRef = useRef(null);
   if (!serialSaveRef.current) serialSaveRef.current = createSerialSaver(() => sendPendingDraftRef.current());
   const saveDraftNow = useCallback(() => serialSaveRef.current(), []);
-  // Before a move, after the save: an answer typed here that is not the saved one stops it once, to tell the student.
-  // (Submit is on the review, which a move opened.)
-  const tellBeforeLeaving = useCallback((saved) => {
-    const left = elsewhereRef.current;
-    if (!left || toldRef.current.has(left)) return;
-    toldRef.current.add(left);
-    Object.assign(saved, { ok: false, problem: { kind: 'elsewhere' } });
-  }, []);
 
   // The session as the server has it now (a teacher's pause, resume, added
   // time or submit). Start returns a paused or finished session unchanged.
   const refreshSession = useCallback(async () => {
     const active = sessionRef.current;
-    if (!active?.examSessionId || goneRef.current) return null;
+    if (!active?.examSessionId) return null;
     try {
       const result = await startSecureExamSession({ examSessionId: active.examSessionId, examType: active.examType });
       if (result?.session) setSession(result.session);
@@ -701,7 +621,6 @@ export const SecureExamContainer = ({
     });
     const instance = issued.recorded === true ? null : (issued.questionInstance || null);
     let resend = null;
-    let elsewhere = false;
     if (instance) {
       const local = readLocalDraft(activeSessionId, instance.questionInstanceId);
       const serverDraft = issued.draftResponse?.responsePayload || null;
@@ -709,27 +628,19 @@ export const SecureExamContainer = ({
       const restored = deviceWins
         ? { ...local.responsePayload, ...(Array.isArray(serverDraft?.workspaceDrafts) ? { workspaceDrafts: serverDraft.workspaceDrafts } : {}) }
         : serverDraft;
-      openedWithRef.current.set(instance.questionInstanceId, heldDraftKey(issued.draftResponse));
       latestDraftsRef.current.set(instance.questionInstanceId, restored);
       setQuestion({ ...instance, _draftResponse: restored });
       // `restored`, not the bare mirror: the mirror carries no workspace
       // drafts, and a save replaces the server's draft whole — sending it
       // alone deleted the construction the server held for another device.
-      // Another device answered it since this copy was typed: the copy is shown, and not sent.
-      elsewhere = Boolean(deviceWins && local.seen && answeredElsewhere(issued.draftResponse, local.seen));
-      if (deviceWins && !elsewhere) {
-        noteLocalDraftSeen(activeSessionId, instance.questionInstanceId, draftWriterRef.current, heldDraftKey(issued.draftResponse));
+      if (deviceWins) {
         resend = {
           request: { examSessionId: activeSessionId, questionInstanceId: instance.questionInstanceId, responsePayload: restored, supportUsage: {}, ...nextDraftStamp() },
           localAt: local.at,
-          position: issued.position,
         };
       }
       setSaveState(serverDraft || deviceWins ? 'saved' : 'idle');
-      elsewhereRef.current = elsewhere ? instance.questionInstanceId : null;
-      if (elsewhere) setSaveState('elsewhere');
     } else {
-      elsewhereRef.current = null;
       setQuestion(null);
       setSaveState('idle');
     }
@@ -744,40 +655,6 @@ export const SecureExamContainer = ({
   }, [runAutosave, nextDraftStamp]);
 
   /*
-   * THE ANSWER ON SCREEN, BEFORE IT IS SAVED AND LEFT.
-   *
-   * A box reports a key from a timer, and a tool a render, an effect and a
-   * second timer later. On a stalled page Next overtook the report: it saved
-   * the answer before the last keys and took the question away, so the rest
-   * was never reported (chromebook-day review, finding 22). So a move first
-   * waits for the reports on their way: a timer, then a render and its
-   * effects, until two such turns bring no new edit. Twenty turns at most.
-   *
-   * Submit test is pressed on the review, which a move opened, so it has no
-   * box to wait for. Time running out, a pause and a teacher's submit never
-   * wait for this, and end the move: it returns false when the student may no
-   * longer move, or when a wait is already under way.
-   */
-  const settlingRef = useRef(false);
-  const settleTurnRef = useRef(null);
-  const [settleTurn, setSettleTurn] = useState(0);
-  useEffect(() => { settleTurnRef.current?.(); }, [settleTurn]);
-  const answerSettled = useCallback(async () => {
-    if (settlingRef.current) return false;
-    settlingRef.current = true;
-    let seen = draftRevisionRef.current;
-    for (let turn = 0, still = 0; still < 2 && turn < 20; turn += 1) {
-      await new Promise((resolve) => { window.setTimeout(resolve, 0); });
-      await new Promise((resolve) => { settleTurnRef.current = resolve; setSettleTurn((current) => current + 1); });
-      still = seen === draftRevisionRef.current ? still + 1 : 0;
-      seen = draftRevisionRef.current;
-    }
-    settlingRef.current = false;
-    const now = sessionRef.current;
-    return !busyRef.current && !finishingRef.current && now?.status === EXAM_RUNTIME_STATES.IN_PROGRESS && now.clockPaused !== true;
-  }, []);
-
-  /*
    * MOVE: to a question, to the review before Submit, or to a module's end.
    * Always saves what is pending first; an answer that could not be saved
    * keeps the student where it is, with the reason.
@@ -787,11 +664,9 @@ export const SecureExamContainer = ({
     if (!active?.examSessionId || !target || busyRef.current) return;
     setNavigatorOpen(false);
     if (target.kind === 'blocked') { setNotice(target.message); return; }
-    if (!await answerSettled()) return;
     setBusyState(true); setError(''); setNotice('');
     try {
       const saved = await saveDraftNow();
-      tellBeforeLeaving(saved);
       if (!saved.ok) {
         if (!handleProblem(saved.problem)) setError(unsavedMessage(saved.problem));
         return;
@@ -809,7 +684,7 @@ export const SecureExamContainer = ({
     } finally {
       setBusyState(false);
     }
-  }, [answerSettled, handleProblem, openPosition, saveDraftNow, tellBeforeLeaving, setBusyState]);
+  }, [handleProblem, openPosition, saveDraftNow, setBusyState]);
 
   const start = async () => {
     let started = null;
@@ -828,7 +703,7 @@ export const SecureExamContainer = ({
       // Before a session exists the start screen shows the reason; after, a
       // pause or the end of time changes the screen like any other call.
       const problem = classifySecureExamError(startError, { expiresAt: started?.expiresAt });
-      if (!started || !handleProblem(problem)) setError(problem.kind === 'network' ? START_OFFLINE : (problem.message || 'The test could not be started.'));
+      if (!started || !handleProblem(problem)) setError(problem.message || 'The test could not be started.');
     } finally { setBusyState(false); }
   };
 
@@ -925,7 +800,7 @@ export const SecureExamContainer = ({
       if (integrityWarningDue(active)) setIntegrityNotice(INTEGRITY_WARNING_TEXT);
     } catch (resumeError) {
       const problem = classifySecureExamError(resumeError, { expiresAt: active.expiresAt });
-      if (!handleProblem(problem)) setError(problem.kind === 'network' ? OPEN_FAILED : (problem.message || 'Your question did not reopen. Try again.'));
+      if (!handleProblem(problem)) setError(problem.message || 'Your question did not reopen. Try again.');
     } finally { setBusyState(false); }
   }, [handleProblem, openPosition, saveDraftNow, setBusyState]);
 
@@ -947,29 +822,18 @@ export const SecureExamContainer = ({
     return () => { window.removeEventListener('online', retry); window.removeEventListener('offline', markOffline); };
   }, [runAutosave]);
 
-  // Not saved yet: tried again while the Test is open. When the Wi-Fi stays connected and the internet
-  // behind it drops, the browser never says "online", so the effect above does not run when it returns.
-  useSaveRetry({
-    failed: saveState === 'error' && session?.status === EXAM_RUNTIME_STATES.IN_PROGRESS && session.clockPaused !== true,
-    endsAt: session?.expiresAt,
-    trySave: async () => { if (pendingDraftRef.current && !busyRef.current && !finishingRef.current) await runAutosave(); },
-  });
-
   const autosaveDraft = useCallback((responsePayload, supportUsage) => {
     const active = sessionRef.current;
     if (!active?.examSessionId || !question?.questionInstanceId) return;
     latestDraftsRef.current.set(question.questionInstanceId, responsePayload);
     const localAt = writeLocalDraft(active.examSessionId, question.questionInstanceId, responsePayload);
-    noteLocalDraftSeen(active.examSessionId, question.questionInstanceId, draftWriterRef.current, openedWithRef.current.get(question.questionInstanceId));
     const usage = calculatorUsedRef.current.has(question.questionInstanceId)
       ? { ...supportUsage, calculatorUsed: true }
       : supportUsage;
     pendingDraftRef.current = {
       request: { examSessionId: active.examSessionId, questionInstanceId: question.questionInstanceId, responsePayload, supportUsage: usage, ...nextDraftStamp() },
       localAt,
-      position: positionRef.current,
     };
-    elsewhereRef.current = null;
     setSaveState('saving');
     if (draftTimerRef.current) window.clearTimeout(draftTimerRef.current);
     draftTimerRef.current = window.setTimeout(() => { draftTimerRef.current = null; runAutosave(); }, 500);
@@ -1121,8 +985,6 @@ export const SecureExamContainer = ({
     if (session?.examSessionId && terminal.has(session.status)) clearLocalDrafts(session.examSessionId);
   }, [session?.examSessionId, session?.status]);
 
-  // The answer on screen when the time ran out was not known to be saved.
-  const [unsavedAtEnd, setUnsavedAtEnd] = useState(false);
   const finish = useCallback(async (reason = 'studentSubmit') => {
     const active = sessionRef.current;
     if (!active?.examSessionId || terminal.has(active.status) || finishingRef.current) return;
@@ -1133,12 +995,10 @@ export const SecureExamContainer = ({
       // server finalizes from the last SAVED draft, so save it first. At the
       // deadline the test ends either way.
       const saved = await saveDraftNow();
-      if (goneRef.current) return;
       if (!saved.ok && reason !== 'timeExpired') {
         if (!handleProblem(saved.problem)) setError(unsavedMessage(saved.problem));
         return;
       }
-      setUnsavedAtEnd(!saved.ok || Boolean(elsewhereRef.current));
       const result = await finalizeSecureExam({ examSessionId: active.examSessionId, reason });
       pendingDraftRef.current = null;
       latestDraftsRef.current.clear();
@@ -1166,7 +1026,7 @@ export const SecureExamContainer = ({
         }
       } else {
         const problem = classifySecureExamError(finishError, { expiresAt: active.expiresAt });
-        if (!handleProblem(problem)) setError(problem.kind === 'network' ? SUBMIT_OFFLINE : (problem.message || 'The test could not be submitted yet. Try again.'));
+        if (!handleProblem(problem)) setError(problem.message || 'The test could not be submitted yet. Try again.');
       }
     } finally {
       finishingRef.current = false;
@@ -1198,8 +1058,6 @@ export const SecureExamContainer = ({
       lockThreshold: startPreview?.integrityLockThreshold,
     });
     const resuming = Boolean(startPreview?.status) && startPreview.status !== EXAM_RUNTIME_STATES.NOT_STARTED;
-    // Nothing resumes until the teacher continues it: the open test shows the pause, and goes on by itself when they do.
-    const startPaused = Boolean(pauseKind(startPreview?.status, startPreview?.clockPaused === true));
     return (
       <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
         <section style={{ width: 'min(600px,100%)', textAlign: 'left', padding: 'clamp(18px, 5vw, 30px)', border: '1px solid var(--mm-border)', borderRadius: 14, background: 'var(--mm-surface)', boxSizing: 'border-box' }}>
@@ -1213,17 +1071,17 @@ export const SecureExamContainer = ({
             </ul>
           )}
           {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
-          <button type="button" disabled={busy || (previewPending && !loadedPreview)} onClick={start} style={primaryButton(!busy && !(previewPending && !loadedPreview))}>{busy ? 'Opening…' : (startPaused ? 'Open paused test' : startLabel || (resuming ? 'Resume test' : 'Start test'))}</button>
+          <button type="button" disabled={busy || (previewPending && !loadedPreview)} onClick={start} style={primaryButton(!busy && !(previewPending && !loadedPreview))}>{busy ? 'Opening…' : (startLabel || (resuming ? 'Resume test' : 'Start test'))}</button>
         </section>
       </div>
     );
   }
 
   if (terminal.has(session.status)) {
-    const summary = finishedSummary(session, { courseTest, unsavedAtEnd });
+    const summary = finishedSummary(session, { courseTest });
     const showResults = summary.canSeeResults && typeof onOpenResults === 'function';
     return (
-      <div ref={focusHeadingOnArrival} style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
+      <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
         <section role="status" data-secure-finished={session.status} style={{ width: 'min(560px,100%)', textAlign: 'center', padding: 'clamp(20px, 5vw, 30px)', borderRadius: 14, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', boxSizing: 'border-box' }}>
           <h1 style={screenTitle}>{summary.title}</h1>
           <p style={{ lineHeight: 1.55 }}>{summary.message}</p>

@@ -19,7 +19,7 @@ import {
 } from './authService';
 import { shouldPromoteClassroomStudentSession } from './classroomSession.js';
 import { clearAccountTabStorage } from './accountTabStorage.js';
-import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
+import { clearTeamsProgressRecords } from './deviceProgressStorage.js';
 import { markStartupStage } from '../platform/runtime/startupStages.js';
 // From the shared resolver itself, which src/platform/studentName.js
 // re-exports to every screen: the same function, without the name formatting,
@@ -46,7 +46,7 @@ const sessionDisplayName = (firebaseUser, claims) => {
   return firebaseUser.displayName || firebaseUser.email || 'MathMaster user';
 };
 
-function toSession(firebaseUser, claims, resolution) {
+function toSession(firebaseUser, claims) {
   return {
     uid: firebaseUser.uid,
     role: claims.role,
@@ -58,7 +58,6 @@ function toSession(firebaseUser, claims, resolution) {
     classPeriod: null,
     accessLevel: claims.rootAdmin === true ? 'rootAdmin' : claims.role,
     isRootAdmin: claims.rootAdmin === true && claims.admin === true,
-    serverSaysAdmin: resolution?.rootAdmin,
     assignmentRepairer: claims.assignmentRepairer === true,
   };
 }
@@ -85,7 +84,6 @@ export function AuthProvider({ children }) {
       // student's TEAMS card remembered on this device.
       clearAccountTabStorage();
       clearTeamsProgressRecords();
-      clearLiveChallengeWork();
       setState({ status: 'signedOut', session: null, linkRequest: null });
       return;
     }
@@ -100,7 +98,6 @@ export function AuthProvider({ children }) {
       resolvingRef.current = null;
       clearAccountTabStorage();
       clearTeamsProgressRecords();
-      clearLiveChallengeWork();
       setState({ status: 'loading', session: null, linkRequest: null });
     }
 
@@ -117,14 +114,9 @@ export function AuthProvider({ children }) {
 
     if (resolvingRef.current === firebaseUser.uid) return;
     resolvingRef.current = firebaseUser.uid;
-    // Somebody else signed in, or this one signed out, during a wait below: the
-    // page and its sign-in are no longer theirs, so what comes back is dropped.
-    const hasLeft = () => resolvingRef.current !== firebaseUser.uid;
 
     try {
       let { claims } = await firebaseUser.getIdTokenResult();
-      if (hasLeft()) return;
-      let resolution;
       markStartupStage('claims');
 
       // Student custom tokens already carry their identity. Teachers are
@@ -132,8 +124,7 @@ export function AuthProvider({ children }) {
       // token can receive a newly deployed root-admin claim and revoked staff
       // access is never trusted merely because an older token says teacher.
       if (!claims.role || claims.role === 'teacher') {
-        resolution = await resolveSignedInRole();
-        if (hasLeft()) return;
+        const resolution = await resolveSignedInRole();
         if (resolution.needsLink) {
           markStartupStage('role', 'needs-link');
           setState({
@@ -145,7 +136,6 @@ export function AuthProvider({ children }) {
         }
         markStartupStage('role');
         ({ claims } = await firebaseUser.getIdTokenResult(true));
-        if (hasLeft()) return;
       }
 
       if (!claims.role) {
@@ -162,15 +152,13 @@ export function AuthProvider({ children }) {
         rememberDevice: readRememberDevice(),
       })) {
         await promoteTemporaryClassroomStudentSession();
-        if (hasLeft()) return;
       }
 
       writeLoginHints({ role: claims.role });
       markStartupStage('session', claims.role);
       sessionUidRef.current = firebaseUser.uid;
-      setState({ status: 'ready', session: toSession(firebaseUser, claims, resolution), linkRequest: null });
+      setState({ status: 'ready', session: toSession(firebaseUser, claims), linkRequest: null });
     } catch (caught) {
-      if (hasLeft()) return;
       console.error('Could not establish the MathMaster session:', caught);
       markStartupStage('session-failed', caught?.code);
       resolvingRef.current = null;

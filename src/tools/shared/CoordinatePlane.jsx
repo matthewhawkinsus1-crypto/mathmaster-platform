@@ -175,11 +175,6 @@ export default function CoordinatePlane({
   // never be able to land on (3, -1.5). Tools pass 0.5/0.25 only when the
   // question genuinely lives between the gridlines.
   snapStep = 1,
-  // One axis's own step, where the two scales differ (x in weeks, y in tens of
-  // dollars): one step for both cannot reach (1, 35) and (0, 25) alike. Left
-  // out, or not a positive number, that axis uses snapStep.
-  xSnapStep = null,
-  ySnapStep = null,
   cursorLabel = 'Point',
   // COORDINATE READOUT — ON BY DEFAULT, OFF WHERE READING THE PLANE IS THE ANSWER.
   //
@@ -392,18 +387,13 @@ export default function CoordinatePlane({
 
   // Minor lines sit at the resolution the student can actually click, so the
   // grid tells the truth about where a point can land.
-  // [across, up]: the same number twice unless an axis has its own step.
-  const positiveStep = (step) => Number.isFinite(Number(step)) && Number(step) > 0;
-  const xSnap = positiveStep(xSnapStep) ? Number(xSnapStep) : snapStep;
-  const ySnap = positiveStep(ySnapStep) ? Number(ySnapStep) : snapStep;
-  const minorStep = [xSnap, ySnap].map((step) => (positiveStep(step) ? Number(step) : 1));
-  const [xMinorStep, yMinorStep] = minorStep;
+  const minorStep = Number.isFinite(Number(snapStep)) && Number(snapStep) > 0 ? Number(snapStep) : 1;
   const showMinorGrid = (interactive || readableGrid)
-    && (xMax - xMin) / xMinorStep <= MAX_MINOR_LINES
-    && (yMax - yMin) / yMinorStep <= MAX_MINOR_LINES
-    && (xMinorStep < xStep || (xMinorStep !== yMinorStep && yMinorStep < yStep));
-  const xMinor = showMinorGrid ? buildMinorTicks(xMin, xMax, xMinorStep) : [];
-  const yMinor = showMinorGrid ? buildMinorTicks(yMin, yMax, yMinorStep) : [];
+    && (xMax - xMin) / minorStep <= MAX_MINOR_LINES
+    && (yMax - yMin) / minorStep <= MAX_MINOR_LINES
+    && minorStep < xStep;
+  const xMinor = showMinorGrid ? buildMinorTicks(xMin, xMax, minorStep) : [];
+  const yMinor = showMinorGrid ? buildMinorTicks(yMin, yMax, minorStep) : [];
 
   // Keep the tick labels visible when the origin is scrolled out of the window
   // instead of letting them render off the edge of the plot.
@@ -450,8 +440,8 @@ export default function CoordinatePlane({
       reach: finger ? FINGER_REACH_PX / viewBoxRenderScale({ rect, viewBoxWidth: width, viewBoxHeight: height }) : 0,
     });
     if (!point) return null;
-    const x = finger ? snapInsideWindow(point.x, xSnap, xMin, xMax) : snapValue(point.x, xSnap);
-    const y = finger ? snapInsideWindow(point.y, ySnap, yMin, yMax) : snapValue(point.y, ySnap);
+    const x = finger ? snapInsideWindow(point.x, snapStep, xMin, xMax) : snapValue(point.x, snapStep);
+    const y = finger ? snapInsideWindow(point.y, snapStep, yMin, yMax) : snapValue(point.y, snapStep);
     if (x == null || y == null) return null;
     // CLAMPED TO THE AUTHORED DOMAIN, not to the current view. Intentional
     // button zoom must not become a way to answer outside the authored graph.
@@ -478,8 +468,8 @@ export default function CoordinatePlane({
   const MIN_SPAN_STEPS = 4;
   const MAX_DOMAIN_MULTIPLE = 2;
 
-  const clampSpan = (span, domainSpan, step) => Math.min(
-    Math.max(span, step * MIN_SPAN_STEPS),
+  const clampSpan = (span, domainSpan) => Math.min(
+    Math.max(span, minorStep * MIN_SPAN_STEPS),
     domainSpan * MAX_DOMAIN_MULTIPLE,
   );
 
@@ -487,8 +477,8 @@ export default function CoordinatePlane({
     if (!zoomable) return;
     setView((current) => {
       const from = current || domain;
-      const xSpan = clampSpan((from.xMax - from.xMin) * factor, domainXMax - domainXMin, xMinorStep);
-      const ySpan = clampSpan((from.yMax - from.yMin) * factor, domainYMax - domainYMin, yMinorStep);
+      const xSpan = clampSpan((from.xMax - from.xMin) * factor, domainXMax - domainXMin);
+      const ySpan = clampSpan((from.yMax - from.yMin) * factor, domainYMax - domainYMin);
       const fx = focus && Number.isFinite(focus[0]) ? focus[0] : (from.xMin + from.xMax) / 2;
       const fy = focus && Number.isFinite(focus[1]) ? focus[1] : (from.yMin + from.yMax) / 2;
       const ratioX = (fx - from.xMin) / Math.max(1e-9, from.xMax - from.xMin);
@@ -602,7 +592,7 @@ export default function CoordinatePlane({
     setPointerPreview(null);
     setKeyboardCursor((current) => {
       const base = keyboardSpot(current || [0, 0]);
-      return keyboardSpot([base[0] + dx * xMinorStep, base[1] + dy * yMinorStep]);
+      return keyboardSpot([base[0] + dx * minorStep, base[1] + dy * minorStep]);
     });
   };
 
@@ -687,7 +677,7 @@ export default function CoordinatePlane({
   // every render: the description follows what they say, not the object.
   const toolMarksKey = JSON.stringify([toolMarks?.kinds ?? null, toolMarks?.features ?? null]);
   const generatedDescription = useMemo(() => describeCoordinatePlane({
-    xMin, xMax, yMin, yMax, xTickStep, yTickStep, snapStep, xSnapStep, ySnapStep,
+    xMin, xMax, yMin, yMax, xTickStep, yTickStep, snapStep,
     detail: descriptionDetail,
     minorGridDrawn: showMinorGrid,
     listPlottedPoints: interactive,
@@ -703,7 +693,7 @@ export default function CoordinatePlane({
     toolMarks: hasToolMarks ? toolMarks : null,
     emptyText: interactive ? 'Nothing is plotted yet.' : 'Nothing is plotted.',
   }), [
-    xMin, xMax, yMin, yMax, xTickStep, yTickStep, snapStep, xSnapStep, ySnapStep,
+    xMin, xMax, yMin, yMax, xTickStep, yTickStep, snapStep,
     describedPoints, describedLines, describedFunctions, describedPolylines, describedRegions, describedVerticals, describedHorizontals,
     nameText, hasToolMarks, interactive, descriptionDetail, showMinorGrid, toolMarksKey,
   ]);
@@ -1311,7 +1301,7 @@ export default function CoordinatePlane({
             <div className="mathmaster-plot-help" style={{ margin: '6px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textAlign: 'left' }}>
               {showPlotHelp === 'keyboard' ? null : (
                 <p style={{ margin: 0 }}>
-                  Press the grid and slide to aim{xMinorStep === 1 && yMinorStep === 1 ? ' at a whole-number point' : ''} — the point lands where you
+                  Press the grid and slide to aim{minorStep === 1 ? ' at a whole-number point' : ''} — the point lands where you
                   let go{canMovePoints ? '; drag a point to move it' : ''}.
                   {keyboardHelpVisible ? '' : ` ${KEYBOARD_ROUTE_SENTENCE}`}
                 </p>
@@ -1330,7 +1320,7 @@ export default function CoordinatePlane({
               {keyboardHelpVisible ? (
                 <p style={{ margin: '3px 0 0' }}>
                   The arrow keys move the
-                  crosshair{xMinorStep !== yMinorStep ? ` ${tidy(xMinorStep)} across or ${tidy(yMinorStep)} up` : xMinorStep === 1 ? ' one unit' : ` by ${tidy(xMinorStep)}`} (Shift for five); Enter plots it.
+                  crosshair{minorStep === 1 ? ' one unit' : ` by ${tidy(minorStep)}`} (Shift for five); Enter plots it.
                   {zoomable ? ' The +/− buttons below zoom in when you need a closer view.' : ''}
                 </p>
               ) : showPlotHelp === 'keyboard' ? (

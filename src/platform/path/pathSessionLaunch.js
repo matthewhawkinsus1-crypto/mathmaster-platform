@@ -72,7 +72,6 @@ export const weeklySessionLaunchOptions = (session = null, { weekKey = null } = 
     intendedDok: session.dok ?? null,
     intendedDifficultyBand: session.difficultyBand ?? null,
     weeklyPurpose: session.purpose || null,
-    weeklyLabel: session.purposeLabel || null,
     framework: session.context && session.context !== 'course' ? session.context : null,
     sessionKind,
     ...(sessionKind === RETENTION_PROBE ? { requiredQuestions: RETENTION_PROBE_QUESTIONS } : {}),

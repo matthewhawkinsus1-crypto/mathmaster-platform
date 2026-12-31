@@ -2234,11 +2234,11 @@
       "questions": [
         {
           "questionId": "tgp-u2-1",
-          "standard": "A.7A",
+          "standard": "A2.2A",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.7A",
+              "code": "A2.2A",
               "role": "primary"
             }
           ],
@@ -2346,11 +2346,11 @@
         },
         {
           "questionId": "tgp-u2-3",
-          "standard": "A.7C",
+          "standard": "A2.2A",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.7C",
+              "code": "A2.2A",
               "role": "primary"
             }
           ],
@@ -2408,11 +2408,11 @@
         },
         {
           "questionId": "tgp-u2-4",
-          "standard": "A2.4C",
+          "standard": "A2.2A",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.4C",
+              "code": "A2.2A",
               "role": "primary"
             }
           ],
@@ -2471,11 +2471,11 @@
         },
         {
           "questionId": "tgp-u2-5",
-          "standard": "A.7C",
+          "standard": "A2.2A",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.7C",
+              "code": "A2.2A",
               "role": "primary"
             }
           ],
@@ -2538,11 +2538,11 @@
         },
         {
           "questionId": "tgp-u2-6",
-          "standard": "A2.6A",
+          "standard": "A2.2A",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.6A",
+              "code": "A2.2A",
               "role": "primary"
             }
           ],
@@ -2791,11 +2791,11 @@
         },
         {
           "questionId": "tgp-u3-4",
-          "standard": "A2.7B",
+          "standard": "A2.2D",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7B",
+              "code": "A2.2D",
               "role": "primary"
             }
           ],
@@ -2850,11 +2850,11 @@
         },
         {
           "questionId": "tgp-u3-5",
-          "standard": "A2.7B",
+          "standard": "A2.2D",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7B",
+              "code": "A2.2D",
               "role": "primary"
             }
           ],
@@ -2994,15 +2994,13 @@
               "id": "inside",
               "label": "f(g(x)): put x² + 1 in place of x in 2x − 3. Before simplifying, 2(x² + 1) − 3 = 2x² + 2 − 3. Simplified, f(g(x)) =",
               "answer": "2x^2-1",
-              "inputProfile": "expression",
-              "gradingMode": "simplestRadicalForm"
+              "inputProfile": "expression"
             },
             {
               "id": "square",
               "label": "g(f(x)) = (2x − 3)² + 1. First expand (2x − 3)² =",
               "answer": "4x^2-12x+9",
-              "inputProfile": "expression",
-              "gradingMode": "simplestRadicalForm"
+              "inputProfile": "expression"
             },
             {
               "id": "outside",
@@ -3014,8 +3012,7 @@
                   "square"
                 ],
                 "answer": "{square}+1"
-              },
-              "gradingMode": "simplestRadicalForm"
+              }
             }
           ],
           "example": "ex-u3-compose-rule",
@@ -3372,8 +3369,7 @@
               "answer": "|T-37|=3",
               "acceptedAnswers": [
                 "|37-T|=3",
-                "|-T+37|=3",
-                "|-37+T|=3"
+                "|-T+37|=3"
               ],
               "inputProfile": "equation",
               "followThrough": {
@@ -3609,11 +3605,11 @@
       "questions": [
         {
           "questionId": "tgp-u5-1",
-          "standard": "A.5C",
+          "standard": "A2.3B",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.5C",
+              "code": "A2.3B",
               "role": "primary"
             }
           ],
@@ -4959,11 +4955,11 @@
         },
         {
           "questionId": "tgp-u8-2",
-          "standard": "A.10E",
+          "standard": "A2.7E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.10E",
+              "code": "A2.7E",
               "role": "primary"
             }
           ],
@@ -5020,11 +5016,11 @@
         },
         {
           "questionId": "tgp-u8-3",
-          "standard": "A.10E",
+          "standard": "A2.7E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.10E",
+              "code": "A2.7E",
               "role": "primary"
             }
           ],
@@ -5057,7 +5053,7 @@
           "hints": [
             "A negative product means one number is positive and the other is negative.",
             "Try each factor pair of 15 with one of its two numbers negative.",
-            "The sum is negative, so the number farther from 0 is the negative one."
+            "The sum is negative, so the larger of the two numbers is the negative one."
           ],
           "scaffold": {
             "prompt": "Let’s back up. Two numbers multiply to −15. Their signs are…",
@@ -5081,11 +5077,11 @@
         },
         {
           "questionId": "tgp-u8-4",
-          "standard": "A.10F",
+          "standard": "A2.7E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.10F",
+              "code": "A2.7E",
               "role": "primary"
             }
           ],
@@ -5283,11 +5279,11 @@
         },
         {
           "questionId": "tgp-u8-6",
-          "standard": "A.10E",
+          "standard": "A2.7E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.10E",
+              "code": "A2.7E",
               "role": "primary"
             }
           ],
@@ -5862,7 +5858,7 @@
               "2√3 + 3√3 = (2 + 3)√3 = 5√3."
             ],
             "answerSummary": "5√3",
-            "commonError": "Adding the radicands to get √39: only like radicals combine, and you add the numbers in front."
+            "commonError": "Adding the radicands to get √39: radicals add like terms, not by adding what is under the roots."
           }
         },
         {
@@ -6287,11 +6283,11 @@
         },
         {
           "questionId": "tgp-u10-2",
-          "standard": "A.11B",
+          "standard": "A2.7G",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.11B",
+              "code": "A2.7G",
               "role": "primary"
             }
           ],
@@ -6360,11 +6356,11 @@
         },
         {
           "questionId": "tgp-u10-3",
-          "standard": "A.11B",
+          "standard": "A2.7G",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.11B",
+              "code": "A2.7G",
               "role": "primary"
             }
           ],
@@ -6474,7 +6470,7 @@
             },
             {
               "id": "product",
-              "label": "x^(1/4) · x^(5/4), written as one power of x, with its exponent a reduced fraction",
+              "label": "x^(1/4) · x^(5/4), written as one power of x",
               "answer": "x^(3/2)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm",
@@ -6576,8 +6572,7 @@
               "id": "sum",
               "label": "Add the exponents and reduce the fraction: 1/2 + 1/6 =",
               "answer": "2/3",
-              "inputProfile": "number",
-              "gradingMode": "simplestRadicalForm"
+              "inputProfile": "number"
             },
             {
               "id": "product",
@@ -7062,7 +7057,7 @@
         {
           "questionId": "tgp-sat-1",
           "familyId": "mathmaster:sat:A2.2A:cubic-interval-maximum",
-          "familyVersion": 4,
+          "familyVersion": 2,
           "standard": "A2.2A",
           "prompt": "For $g(x)=x^3$, the domain is restricted to $-{{a}}\\le x\\le {{b}}$. What is the maximum value of $g$ on this interval?",
           "studentActions": [
@@ -7135,14 +7130,14 @@
               "x^3 increases everywhere, so on this interval the maximum is at the right endpoint, x={{b}}.",
               "g({{b}})={{b}}^3={{ans}}."
             ],
-            "commonError": "Using the left endpoint: (-{{a}})^3={{na3}} is negative, so it is the minimum, not the maximum.",
+            "commonError": "Using the left endpoint because {{a}} is larger: (-{{a}})^3={{na3}} is negative.",
             "answerSummary": "The maximum value is {{ans}}."
           },
           "attemptFeedback": [
             "Use the nonlinear function's structure and the stated interval or graph information to determine the requested feature."
           ],
           "supportHints": [
-            "This graph always rises. At which end of the interval is it highest?"
+            "Identify how the function behaves on the stated inputs, then use that behavior to determine its range, extreme value, or matching representation."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -7151,7 +7146,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_2A_cubic-interval-maximum_v21",
             "familyId": "mathmaster:sat:A2.2A:cubic-interval-maximum",
-            "familyVersion": 4
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. As x gets larger, the value of x³…",
@@ -7168,7 +7163,7 @@
         {
           "questionId": "tgp-sat-2",
           "familyId": "mathmaster:sat:A2.6E:greater-solution-basic",
-          "familyVersion": 3,
+          "familyVersion": 2,
           "standard": "A2.6E",
           "prompt": "The equation $|x {{neg_h|signed}}|={{r}}$ has two solutions. What is the greater solution?",
           "studentActions": [
@@ -7252,7 +7247,7 @@
             "Solve the equation and check the value in the original absolute-value relationship."
           ],
           "supportHints": [
-            "The bars mean a distance from a center. Go that far to the right of it."
+            "An absolute-value equation describes one or two values at a specified distance from a center."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -7261,7 +7256,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6E_greater_solution_basic_v21",
             "familyId": "mathmaster:sat:A2.6E:greater-solution-basic",
-            "familyVersion": 3
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. An equation |A| = d, with d positive, splits into…",
@@ -7278,9 +7273,9 @@
         {
           "questionId": "tgp-sat-3",
           "familyId": "mathmaster:sat:A2.6F:integer-count-strict",
-          "familyVersion": 4,
+          "familyVersion": 2,
           "standard": "A2.6F",
-          "prompt": "How many integer values of $x$ satisfy $|x {{neg_h|term}}|<{{r}}$?",
+          "prompt": "How many integer values of $x$ satisfy $|x {{neg_h|signed}}|<{{r}}$?",
           "studentActions": [
             "multipleResponses"
           ],
@@ -7356,7 +7351,7 @@
           "solutionReview": {
             "headline": "Count the integers strictly within {{r}} of {{h}}: {{answer}}.",
             "reasoning": [
-              "|x {{neg_h|term}}|<{{r}} means {{lo}}<x<{{hi}}.",
+              "|x {{neg_h|signed}}|<{{r}} means {{lo}}<x<{{hi}}.",
               "The integers strictly between are {{lo1}} through {{hi1}}: {{hi1}}-{{lo1|paren}}+1={{answer}} of them."
             ],
             "commonError": "Including the endpoints {{lo}} and {{hi}}: the strict < leaves them out, so the count is not {{answer2}}.",
@@ -7366,7 +7361,7 @@
             "Use the absolute-value inequality to identify every value that satisfies the stated condition."
           ],
           "supportHints": [
-            "Find both ends of the interval. Are the ends themselves allowed?"
+            "An absolute value measures distance. Translate the distance condition into the corresponding interval or pair of intervals."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -7375,7 +7370,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6F_integer_count_strict_v21",
             "familyId": "mathmaster:sat:A2.6F:integer-count-strict",
-            "familyVersion": 4
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. |A| < d means that A is…",
@@ -7392,7 +7387,7 @@
         {
           "questionId": "tgp-sat-4",
           "familyId": "mathmaster:sat:A2.7B:cubic-coefficient-parameter",
-          "familyVersion": 3,
+          "familyVersion": 2,
           "standard": "A2.7B",
           "prompt": "For all values of $x$, $({{p}}x^3+{{a}}x+{{b}})+({{q}}x^3+{{c}}x+{{d}})=kx^3+{{L}}x+{{C}}$. What is the value of $k$?",
           "studentActions": [
@@ -7505,7 +7500,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Only the x³ terms make k. Find them on the left side and add."
+            "Use polynomial operations, factor structure, or polynomial division as appropriate."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -7514,7 +7509,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7B_cubic_coefficient_parameter_v21",
             "familyId": "mathmaster:sat:A2.7B:cubic-coefficient-parameter",
-            "familyVersion": 3
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. When you add two polynomials, you add the coefficients of…",
@@ -7531,7 +7526,7 @@
         {
           "questionId": "tgp-sat-5",
           "familyId": "mathmaster:sat:A2.7C:cubic-by-linear-exact",
-          "familyVersion": 3,
+          "familyVersion": 2,
           "standard": "A2.7C",
           "prompt": "For $x\\ne-{{p}}$, which expression is equivalent to $\\dfrac{(x+{{p}})(x^2+{{q}}x+{{r}})}{x+{{p}}}$?",
           "studentActions": [
@@ -7631,7 +7626,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Look for a whole factor that is on the top and on the bottom."
+            "Use polynomial operations, factor structure, or polynomial division as appropriate."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -7640,7 +7635,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7C_cubic_by_linear_exact_v21",
             "familyId": "mathmaster:sat:A2.7C:cubic-by-linear-exact",
-            "familyVersion": 3
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. A factor that is in both the numerator and the denominator…",
@@ -7657,7 +7652,7 @@
         {
           "questionId": "tgp-sat-6",
           "familyId": "mathmaster:sat:A2.6B:translated-outside",
-          "familyVersion": 3,
+          "familyVersion": 2,
           "standard": "A2.6B",
           "prompt": "What is the solution to $\\sqrt[3]{x-{{h}}}+{{k}}={{n}}$?",
           "studentActions": [
@@ -7743,7 +7738,7 @@
             "Use the inverse relationship between cubing and taking a cube root, then verify the result in the original equation."
           ],
           "supportHints": [
-            "Get the cube root alone first. Then cube both sides."
+            "Isolate the cube-root expression before cubing both sides. Odd roots allow real positive and negative values."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -7752,7 +7747,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6B_4_translated-outside_v21",
             "familyId": "mathmaster:sat:A2.6B:translated-outside",
-            "familyVersion": 3
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. What undoes a cube root?",

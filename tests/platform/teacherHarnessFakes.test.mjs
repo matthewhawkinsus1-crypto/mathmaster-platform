@@ -230,24 +230,6 @@ test('reads are counted as Firestore bills them, once per target however many re
   fresh.stop();
 });
 
-test('a batch gives itself back from set, update and delete, as Firestore\'s does, and lands whole or not at all', async () => {
-  const db = fs.getFirestore();
-  const at = (id) => fs.doc(db, 'harnessBatch', id);
-  const own = fs.doc(db, 'districts', 'd', 'harnessBatch', 'own');
-  await fs.setDoc(at('gone'), { value: 1 });
-  // One after another, as writeSharedSetting saves both copies of a setting (src/platform/district/districtSettings.js).
-  await fs.writeBatch(db).set(own, { value: 1 }).set(at('shared'), { value: 1 }).update(at('shared'), { more: 2 }).delete(at('gone')).commit();
-  const read = async (ref) => { const found = await fs.getDoc(ref); return found.exists() ? found.data() : null; };
-  assert.deepEqual([await read(own), await read(at('shared')), await read(at('gone'))], [{ value: 1 }, { value: 1, more: 2 }, null]);
-  // One set refused by the rules refuses the batch, once.
-  fs.harnessStore.refuseNextWrite('harnessBatch/');
-  const both = () => fs.writeBatch(db).set(own, { value: 5 }).set(at('shared'), { value: 5 }).commit();
-  await assert.rejects(both(), (error) => error.code === 'permission-denied');
-  assert.deepEqual([await read(own), await read(at('shared'))], [{ value: 1 }, { value: 1, more: 2 }], 'nothing of it landed');
-  await both();
-  assert.deepEqual([await read(own), await read(at('shared'))], [{ value: 5 }, { value: 5 }], 'the next try lands');
-});
-
 test('presence heartbeats come on the harness\'s timer, or with ?presenceBeat=manual only when a driver beats', async () => {
   const timers = [];
   const load = async (search, tag) => {
@@ -275,25 +257,6 @@ test('presence heartbeats come on the harness\'s timer, or with ?presenceBeat=ma
   assert.equal(heard.length, 2, 'the beat is heard');
   assert.ok(heard[1] > heard[0]);
   stop();
-});
-
-test('a record the server or a scenario writes carries the district, as the fixture\'s do; &unstamped= still leaves one without', async () => {
-  const { harnessStore } = await loadFake('fakeFirestore.js', '?reset=1&unstamped=assignments/missed', 'stamped');
-  const district = harnessStore.get('assignments/a-today').district;
-  assert.ok(district, 'premise: the fixture is stamped');
-  const lesson = { title: 'Added by a journey' };
-  harnessStore.set('assignments/added', lesson);
-  assert.deepEqual(harnessStore.get('assignments/added'), { ...lesson, district });
-  assert.deepEqual(lesson, { title: 'Added by a journey' }, 'the caller\'s object is left alone');
-  harnessStore.set('assignments/missed', lesson);
-  assert.deepEqual(harnessStore.get('assignments/missed'), lesson);
-  // Never under a roster row, nor on a record that is no district's; a district already named stays.
-  harnessStore.set('grades/910001/gradeOverrideAudits/one', lesson);
-  assert.deepEqual(harnessStore.get('grades/910001/gradeOverrideAudits/one'), lesson);
-  harnessStore.set('settings/classSchedule', lesson);
-  assert.deepEqual(harnessStore.get('settings/classSchedule'), lesson);
-  harnessStore.set('classes/elsewhere', { name: 'Elsewhere', district: 'another' });
-  assert.equal(harnessStore.get('classes/elsewhere').district, 'another');
 });
 
 test('a callable the harness does not implement fails loudly, never with {}', async () => {

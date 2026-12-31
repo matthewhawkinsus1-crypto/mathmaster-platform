@@ -5,7 +5,7 @@
  * district, a create or whole save without it is refused, and no trigger can
  * help, because the record is never written).
  *
- * BROWSER_CARRIES_DISTRICT is THE switch, ON as shipped since R3. The build turns it
+ * BROWSER_CARRIES_DISTRICT is THE switch, OFF as shipped. The build turns it
  * into the constant globalThis.__BROWSER_CARRIES_DISTRICT__ (vite.config.js),
  * and each of the 22 writes in src/ asks that constant:
  *
@@ -40,7 +40,7 @@
  * writes asks the switch.
  */
 
-export const BROWSER_CARRIES_DISTRICT = true;
+export const BROWSER_CARRIES_DISTRICT = false;
 
 /*
  * THE ROLE-WIDE LISTS ASK BY DISTRICT (docs/plans/2026-12-13-district-queries-plan.md,
@@ -48,7 +48,7 @@ export const BROWSER_CARRIES_DISTRICT = true;
  * over a whole collection (the root administrator, any teacher) or by an owner
  * field any district's browser can write (a student's class list) is accepted
  * only when it asks `where('district', '==', <the caller's claim>)`: a rule is
- * not a filter. QUERIES_ASK_BY_DISTRICT is that switch, ON as shipped since R4, built
+ * not a filter. QUERIES_ASK_BY_DISTRICT is that switch, OFF as shipped, built
  * into the constant globalThis.__QUERIES_ASK_BY_DISTRICT__ (vite.config.js) as
  * the first one is. Each of the seven sites (the plan's rows 1-5, 7 and 8)
  * asks it in one form:
@@ -64,7 +64,7 @@ export const BROWSER_CARRIES_DISTRICT = true;
  * without the field), and, for rows 7 and 8, once their composite indexes are
  * built. tests/platform/queriesAskByDistrict.test.mjs holds the sites.
  */
-export const QUERIES_ASK_BY_DISTRICT = true;
+export const QUERIES_ASK_BY_DISTRICT = false;
 
 /** `data` with `district` added when `district` is a non-empty text; otherwise the very same object. */
 export const withDistrict = (data, district) => (typeof district === 'string' && district !== '' ? { ...data, district } : data);

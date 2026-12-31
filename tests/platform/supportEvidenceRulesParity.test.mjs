@@ -80,10 +80,7 @@ test('the student roster row pins the profile, and attempt evidence has no clien
   const update = region(grades, 'allow update:', ';', 'grades update rule');
   // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
   // record's own district is let in beside it, here by adminHere() (the record's own district); the rest of the rule is unchanged.
-  // The student's branch is the one that must carry supportProfileUnchanged(). Since the rules promotion the whole
-  // condition is also district-checked, `if ((...) && ...) && (recordInCallerDistrict())`, so the statement may open
-  // with more than one parenthesis; the branches inside are read exactly as before.
-  assert.match(update, /^allow update: if \(+adminHere\(\) \|\| teachesStudent\(\)\s*\|\| \(ownsStudent\(studentId\) && supportProfileUnchanged\(\)( && [A-Za-z]+\(\))*\)\)/);
+  assert.match(update, /^allow update: if \(adminHere\(\) \|\| teachesStudent\(\)\s*\|\| \(ownsStudent\(studentId\) && supportProfileUnchanged\(\)( && [A-Za-z]+\(\))*\)\)/);
   assert.match(grades, /ownsStudent\(studentId\) && supportProfileAbsentOnStudentCreate\(\)/);
   const evidence = region(rules, 'match /evidenceEvents/{eventId} {', '}', 'evidenceEvents rules');
   assert.match(evidence, /allow create, update, delete: if false;/);
@@ -92,8 +89,7 @@ test('the student roster row pins the profile, and attempt evidence has no clien
 });
 
 test('the evidence details allow-list, bounds and enums match the model that builds them', () => {
-  // The rule checks a group of fields only when one of them is there, each group in a function of its own.
-  const rule = ['evidenceDetailsValid', 'workloadDetailsValid', 'resourceDetailsValid'].map(fn).join('\n');
+  const rule = fn('evidenceDetailsValid');
   assert.deepEqual(sorted(listAfter(rule, 'details.keys().hasOnly(')), sorted(EVIDENCE_DETAIL_KEYS));
   assert.deepEqual(sorted(listAfter(rule, "optionalStringIn(details, 'coverage',")), sorted(EVIDENCE_COVERAGE));
   assert.deepEqual(sorted(listAfter(rule, "optionalStringIn(details, 'deliveryMode',")), sorted(EVIDENCE_DELIVERY_MODES));
@@ -102,21 +98,13 @@ test('the evidence details allow-list, bounds and enums match the model that bui
   Object.entries(EVIDENCE_DETAIL_FIELDS).forEach(([key, field]) => {
     if (field.type === 'int') assert.ok(rule.includes(`optionalIntIn(details, '${key}', ${field.min}, ${field.max})`), key);
     if (field.type === 'string') assert.ok(rule.includes(`optionalString(details, '${key}', ${field.maxLength})`), key);
-    if (field.type === 'list' || field.type === 'codeList') assert.ok(rule.includes(`let ${key} = details.get('${key}', null);`) && rule.includes(`${key} is list && ${key}.size() <= ${field.maxItems}`), key);
-    if (field.type === 'codeList') assert.deepEqual(sorted(listAfter(rule, `${key}.hasOnly(`)), sorted(field.values), key);
+    if (field.type === 'list' || field.type === 'codeList') assert.ok(rule.includes(`details.get('${key}', []).size() <= ${field.maxItems}`), key);
+    if (field.type === 'codeList') assert.deepEqual(sorted(listAfter(rule, `details.get('${key}', []).hasOnly(`)), sorted(field.values), key);
     if (field.type === 'indexString') {
-      assert.ok(rule.includes(`let ${key} = details.get('${key}', null);`) && rule.includes(`${key} is string`), key);
-      assert.ok(rule.includes(`${key}.matches('^[0-9]{1,3}(,[0-9]{1,3}){0,${field.maxItems - 1}}$')`), key);
+      assert.ok(rule.includes(`details.get('${key}', '').matches('^[0-9]{1,3}(,[0-9]{1,3}){0,${field.maxItems - 1}}$')`), key);
       assert.equal(String(field.max).length, 3, 'three digits per index');
     }
   });
-  // The two groups are named whole: a field checked in a group's function is in the list that calls it.
-  for (const group of ['workloadDetailsValid', 'resourceDetailsValid']) {
-    const checked = EVIDENCE_DETAIL_KEYS.filter((key) => new RegExp(`details(, |\\.get\\()'${key}'`).test(fn(group)));
-    const calls = fn('evidenceDetailsValid').match(new RegExp(`!details\\.keys\\(\\)\\.hasAny\\(\\[([^\\]]*)\\]\\)\\s*\\|\\| ${group}\\(details\\)`));
-    assert.ok(calls, `evidenceDetailsValid calls ${group}`);
-    assert.deepEqual(sorted([...calls[1].matchAll(/'([^']+)'/g)].map((match) => match[1])), sorted(checked), group);
-  }
   // The common rule calls it, and a staff record may not carry details.
   assert.match(fn('supportEvidenceCommonValid'), /&& evidenceDetailsValid\(d\)/);
   assert.match(fn('staffSupportEvidenceValid'), /d\.get\('details', null\) == null/);

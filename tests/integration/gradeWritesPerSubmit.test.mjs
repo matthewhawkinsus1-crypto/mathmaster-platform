@@ -56,24 +56,6 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { FieldPath as ClientFieldPath, doc, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
-// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
-// file's database, and as shipped a job told no list fails before any pass when the current district has no
-// active, valid record. These cases measure their own subject, not which districts are known, so they stand
-// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
-// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
-standInDistrictsFromTheList();
 
 const PROJECT = 'mathmaster-grade-writes';
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set: this suite must never reach a real project.');
@@ -541,19 +523,13 @@ before(async () => {
   aligned.sections.forEach((section) => section.questions.forEach((question) => { question.masteryEvidenceKeys = ['texas:A.5A']; }));
   await db.collection('assignments').doc(ASSIGNMENT_ID).set(aligned);
   await seedRosteredStudent(CLASSWORK_STUDENT);
-  // Every roster row here is stamped with the district as the backfill stamps it: with R2 on, the grade trigger stamps
-  // an unstamped row from its class once (districtRequest.js stampFromAnchor), a write that is no Submit's.
-  await db.collection('grades').doc(CLASSWORK_STUDENT).update({ [DISTRICT_FIELD]: resolveDistrictProfile().id });
 
   await Promise.all(certFamilies({ prefix: TC_PREFIX }).map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
   await db.collection('classes').doc(TC_CLASS).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Grade writes Test Cycle', course: 'algebra1', courseLevel: 'standard', period: 'Period 4', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   await db.collection('grades').doc(TC_STUDENT).set({
     displayName: TC_STUDENT, classId: TC_CLASS, classPeriod: 'Period 4', assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: {},
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
   });
   await db.collection('assignments').doc(TC_ASSIGNMENT).set(certAssignment({ prefix: TC_PREFIX, classIds: [TC_CLASS], assignmentId: TC_ASSIGNMENT }));
   // Posted to Classroom, so the release below reaches it (nothing before the
@@ -565,8 +541,7 @@ before(async () => {
   });
   await db.collection('classroomRosterLinks').doc(rosterLinkDocumentId(TC_COURSE, TC_STUDENT)).set({ courseId: TC_COURSE, studentId: TC_STUDENT, googleUserId: `google-${TC_STUDENT}` });
 
-  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-  await db.collection('classes').doc(RC_CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Grade writes Recovery', period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(RC_CLASS).set({ name: 'Grade writes Recovery', period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active', course: 'algebra1' });
   await db.collection('assignments').doc(RC_ASSIGNMENT.id).set(recoveryAssignmentDoc(RC_ASSIGNMENT));
   for (const sectionKey of ['whole', 'dol']) {
     // eslint-disable-next-line no-await-in-loop
@@ -581,7 +556,6 @@ before(async () => {
   await db.collection('grades').doc(RC_STUDENT).set({
     displayName: RC_STUDENT, classId: RC_CLASS, classPeriod: 'Period 2', assignedTeacherEmail: TEACHER_EMAIL, status: 'active',
     gradesByAssignment: { [RC_ASSIGNMENT.id]: ORIGINAL_DOL },
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
   });
   await db.collection('classroomRosterLinks').doc(rosterLinkDocumentId(RC_COURSE, RC_STUDENT)).set({ courseId: RC_COURSE, studentId: RC_STUDENT, googleUserId: `google-${RC_STUDENT}` });
 });

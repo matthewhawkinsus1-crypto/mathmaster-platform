@@ -21,15 +21,6 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set: this suite loads the real Cloud Functions.');
 
@@ -41,7 +32,7 @@ const require = createRequire(import.meta.url);
 const classroomModulePath = require.resolve(path.join(repo, 'functions/lib/classroom.js'));
 const realClassroom = require(classroomModulePath);
 const exchanges = [];
-let accountEmail = async () => 'teacher.google@example.com';
+let accountEmail = async () => 'teacher.google@desotoisd.org';
 require.cache[classroomModulePath].exports = {
   ...realClassroom,
   buildAuthUrl: (state) => `https://accounts.example.test/auth?state=${state}`,
@@ -57,7 +48,7 @@ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const db = admin.firestore();
 
 const teacherRequest = (uid) => ({
-  auth: { uid, token: { role: 'teacher', email: `${uid}@example.com`, email_verified: true } },
+  auth: { uid, token: { role: 'teacher', email: `${uid}@desotoisd.org`, email_verified: true } },
   data: {},
   rawRequest: { headers: {} },
 });
@@ -93,12 +84,12 @@ test('a state is used once, however many callbacks carry it at the same moment',
 });
 
 test('the connected Google account is stored with the connection', async () => {
-  accountEmail = async () => 'teacher.google@example.com';
+  accountEmail = async () => 'teacher.google@desotoisd.org';
   const { url } = await fns.getGoogleAuthUrl.run(teacherRequest('oauth-email-teacher'));
   const outcome = await callback({ code: 'email-code', state: stateFrom(url) });
   assert.match(outcome.location, /classroomConnected=1/);
   const stored = (await db.doc('teacherIntegrations/oauth-email-teacher').get()).data();
-  assert.equal(stored.googleAccountEmail, 'teacher.google@example.com');
+  assert.equal(stored.googleAccountEmail, 'teacher.google@desotoisd.org');
   assert.equal(stored.connectionState, 'connected');
 });
 

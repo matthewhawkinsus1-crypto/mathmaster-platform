@@ -2,7 +2,7 @@
 // KG12 (1): docs/plans/2026-12-13-break-rehearsal-findings.md; the January
 // switch order, step 6: docs/plans/2026-12-14-january-switch-order.md).
 //
-// The two-district rules (firestore.rules, `districtEnforced()`)
+// The two-district rules (firestore.rules.district-draft, `districtEnforced()`)
 // keep districts apart only while the document platformFlags/districtTenancy
 // exists with `enforced` exactly true. Absent, or anything else: every rule
 // decides as it did before the district check existed. No browser may write
@@ -10,14 +10,7 @@
 // the rules, so an operator's credentials write it, as the server's do. No
 // function of the server reads this document: the rules alone do.
 //
-// The same write names the one district the shared settings documents belong
-// to (`sharedSettingsDistrict`: the bell schedule, the marking periods and the
-// rest at settings/{name}). With the flag on, the rules refuse those documents
-// to everyone of another district, and to everyone while none is named, so the
-// flag is never turned on without it: the only district with a record, or,
-// with more than one, the one typed out (--shared-settings-district).
-//
-//   planEnable({ project, district, found, reports, districtRecords, sharedSettingsDistrict, now })   what turning it on would write, and its fingerprint
+//   planEnable({ project, district, found, reports, districtRecords, now })   what turning it on would write, and its fingerprint
 //   planTurnBack({ project, found, receipt })                the document back to what an enable's receipt says it was
 //   readFlag(db)                                              the document as it is: { exists, data, updateTime }
 //   readDistrictRecords(db)                                   { records, leftovers }: the districts with a record, and
@@ -46,8 +39,8 @@
 // not seen. Nothing else that writes district records runs meanwhile.
 //
 // WHAT IT CANNOT SEE. The tool writes the flag; it cannot see which rules are
-// deployed. Only rules that read the flag (firestore.rules from the rules
-// promotion on) keep districts apart when it is on, so its receipt says that the flag is
+// deployed. Only rules that read the flag (firestore.rules.district-draft)
+// keep districts apart when it is on, so its receipt says that the flag is
 // set, never that the rules now keep districts apart. A readiness report is a
 // check against accidents, not proof.
 //
@@ -79,8 +72,6 @@ export { RULES_FLAG_PATH };
 export const RULES_FLAG_RECEIPT_FILE = 'rules-flag-receipt.json';
 export const RULES_FLAG_RECEIPT_TEXT_FILE = 'rules-flag-receipt.md';
 export const RULES_FLAG_RECEIPT_KIND = 'mathmaster-district-rules-flag';
-/** The field that names the one district the shared settings documents belong to: the rules refuse them to every other. */
-export const SHARED_SETTINGS_DISTRICT_FIELD = 'sharedSettingsDistrict';
 export const RULES_FLAG_ACTIONS = Object.freeze(['enable', 'turn-back']);
 /** The readiness lines step 6 of the January order names: the record, every record stamped, every account labelled. */
 export const ENABLE_NEEDS_LINES = Object.freeze([1, 3, 6]);
@@ -187,9 +178,7 @@ const HINT = ' (line 6 is judged only when the report is run with --expect issue
  * (line 1, each line 6) disagree. Both are made from the same facts, so they
  * cannot, unless something is wrong: such a report is refused, never read one
  * way or the other. Compared as values: line 1's code against the record's
- * found, valid and active; each line 6's "no-accounts" against its counts,
- * and its READY against its accounts that have neither a label nor a record
- * (a report of before line 6 judged those says READY beside them).
+ * found, valid and active; each line 6's "no-accounts" against its counts.
  */
 export const reportFactsReasons = (report) => {
   const older = 'The readiness report holds no `record` and `accounts` facts, or no `code` on line 1 and line 6 (an older scripts/district-readiness.mjs made it): run it again.';
@@ -206,13 +195,10 @@ export const reportFactsReasons = (report) => {
   for (const entry of line6) {
     const kind = kindOfTopic(entry.topic);
     const counts = accounts[kind];
-    const noRecord = (counts?.noRecord ?? NaN) - (counts?.noRecordDisabled ?? 0);
-    if (!kind || !isPlainObject(counts) || !Number.isInteger(counts.carryLabel) || !Number.isInteger(counts.lackLabel) || !Number.isInteger(noRecord) || noRecord < 0) {
+    if (!kind || !isPlainObject(counts) || !Number.isInteger(counts.carryLabel) || !Number.isInteger(counts.lackLabel)) {
       disagree.push(`line 6 (${entry.topic}) has no counts`);
-    } else if ((entry.code === ACCOUNTS_CODES.NO_ACCOUNTS) !== (counts.carryLabel + counts.lackLabel + noRecord === 0)) {
-      disagree.push(`line 6 (${entry.topic}) says "${entry.code}", its counts are ${counts.carryLabel} with the label and ${counts.lackLabel} without${noRecord ? `, and ${noRecord} with no record` : ''}`);
-    } else if (noRecord > 0 && entry.status === READINESS.READY) {
-      disagree.push(`line 6 (${entry.topic}) is READY, and ${noRecord} have neither a label nor a record`);
+    } else if ((entry.code === ACCOUNTS_CODES.NO_ACCOUNTS) !== (counts.carryLabel + counts.lackLabel === 0)) {
+      disagree.push(`line 6 (${entry.topic}) says "${entry.code}", its counts are ${counts.carryLabel} with the label and ${counts.lackLabel} without`);
     }
   }
   return disagree.length ? [`The readiness report's facts and its own lines disagree (${disagree.join('; ')}): it is refused. Run it again; if it repeats, the readiness tool is wrong.`] : [];
@@ -325,8 +311,8 @@ const finish = ({ action, project, district, districts = [], found, after, reaso
   return { action, project, district, districts, reasons: [], before, after, fingerprint: flagPlanFingerprint({ action, project, district, districts, before, after }) };
 };
 
-/** What turning the flag on would write: the document as found, with `enforced` true and the shared settings' district named. */
-export const planEnable = ({ project, district, found, reports, districtRecords, sharedSettingsDistrict = '', now = new Date() }) => {
+/** What turning the flag on would write: the document as found, with `enforced` true. */
+export const planEnable = ({ project, district, found, reports, districtRecords, now = new Date() }) => {
   const reasons = [];
   if (!isText(project)) reasons.push('The project id is needed, typed out (--project).');
   if (!isText(district)) reasons.push('The district the readiness report is for is needed, typed out (--district).');
@@ -334,13 +320,7 @@ export const planEnable = ({ project, district, found, reports, districtRecords,
   if (!reasons.length && found.exists && found.data?.enforced === true) reasons.push(`${RULES_FLAG_PATH}.enforced is already true. Nothing to change.`);
   if (isText(project) && isText(district)) reasons.push(...readinessReasonsForAll({ reports, project, district, districtRecords, now }));
   const districts = Array.isArray(districtRecords?.records) ? [...new Set([district, ...districtRecords.records])].sort() : [district];
-  // Whose the shared settings documents are: the only district there is, or, with more than one, the one typed out.
-  const settingsOf = isText(sharedSettingsDistrict) ? sharedSettingsDistrict : districts.length === 1 ? districts[0] : null;
-  if (isText(project) && isText(district)) {
-    if (!settingsOf) reasons.push(`More than one district has a record (${districts.join(', ')}): say which one the shared settings documents (the bell schedule and the rest) belong to (--shared-settings-district <id>). The rules refuse them to every other district.`);
-    else if (!districts.includes(settingsOf)) reasons.push(`The shared settings documents cannot belong to "${settingsOf}": it is not a district with a record (${districts.join(', ')}).`);
-  }
-  const data = { ...(found?.exists ? found.data : {}), enforced: true, [SHARED_SETTINGS_DISTRICT_FIELD]: settingsOf };
+  const data = { ...(found?.exists ? found.data : {}), enforced: true };
   return finish({ action: 'enable', project, district, districts, found, after: { exists: true, data }, reasons });
 };
 
@@ -416,14 +396,13 @@ const writeState = async ({ db, values, before, after }) => {
 };
 
 /**
- * Write the plan: `action` 'enable' (with `reports`, `district` and, with more
- * than one district, `sharedSettingsDistrict`) or
+ * Write the plan: `action` 'enable' (with `reports` and `district`) or
  * 'turn-back' (with `receipt`). `values` is firestoreValues() (FieldPath,
  * FieldValue, Timestamp). The document is read and the plan worked out again
  * here; the fingerprint must be the dry run's.
  */
 export const applyFlagPlan = async ({
-  db = null, values = null, action, project = '', district = '', sharedSettingsDistrict = '', reports = [], receipt = null, operator = '', outDir = '',
+  db = null, values = null, action, project = '', district = '', reports = [], receipt = null, operator = '', outDir = '',
   confirmWrites = false, fingerprint = '', now = () => new Date(), tool = {},
 } = {}) => {
   const reasons = [];
@@ -439,7 +418,7 @@ export const applyFlagPlan = async ({
 
   const found = await readFlag(db);
   const plan = action === 'enable'
-    ? planEnable({ project, district, found, reports, districtRecords: await readDistrictRecords(db), sharedSettingsDistrict, now: now() })
+    ? planEnable({ project, district, found, reports, districtRecords: await readDistrictRecords(db), now: now() })
     : planTurnBack({ project, found, receipt });
   if (plan.reasons.length) throw new RulesFlagRefused(plan.reasons);
   if (plan.fingerprint !== fingerprint) {

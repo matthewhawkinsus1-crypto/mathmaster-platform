@@ -47,18 +47,6 @@ import { withClassTestDay } from '../../functions/shared/testCycleAvailability.m
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
 import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
 import { shiftDateKey } from '../../src/platform/attendance/classMeetings.js';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { wordsSentToStudent } from './support/wordsSentToStudent.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const PREFIX = 'tc15_';
 const CLASS_F = 'tc15-class-f';
@@ -177,8 +165,7 @@ const NAMES_IT = /fewer|reduc|accommodat|excus|support plan|skipp/i;
 // nothing about this one, so it is left out of the check.
 const sessionWords = (session) => {
   const { accommodationsConfirmed: _flag, ...rest } = session || {};
-  // A session id is random letters and can spell one of the words by chance: its value is left out, nothing else.
-  return wordsSentToStudent(rest);
+  return JSON.stringify(rest);
 };
 
 before(async () => {
@@ -187,8 +174,6 @@ before(async () => {
     [CLASS_F, PERIOD_F],
     [CLASS_W, PERIOD_W],
   ].map(([classId, period]) => db.collection('classes').doc(classId).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: `TC15 ${period}`, course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord: TEACHER_EMAIL, status: 'active',
   })));
   await Promise.all(Object.values(ROSTER).map(([studentId, classId, period, profile]) => db.collection('grades').doc(studentId).set({
@@ -279,7 +264,7 @@ test('set before sessions open: on the student\'s own record, with who and when 
 
   assert.deepEqual((await db.collection('assignments').doc(FEWER).get()).data(), assignmentBefore, 'the shared assignment is untouched');
   // What the student's own grade document carries says nothing about it.
-  assert.doesNotMatch(wordsSentToStudent((await readGradeDoc(id('R'))).testCycleGrades?.[FEWER] || {}), NAMES_IT);
+  assert.doesNotMatch(JSON.stringify((await readGradeDoc(id('R'))).testCycleGrades?.[FEWER] || {}), NAMES_IT);
 });
 
 test('their Test is the plan they would have had, minus the excused questions; the classmate\'s is the whole Test', async () => {
@@ -333,7 +318,7 @@ test('the student is told how many questions their Test has, and nothing that na
   assert.equal(reducedCard.stage, 'test');
   assert.equal(reducedCard.delivery.questionCount, 20);
   assert.deepEqual(reducedCard.testSkills.map((skill) => skill.questionCount), [4, 4, 4, 4, 4]);
-  assert.doesNotMatch(wordsSentToStudent(reducedCard), NAMES_IT);
+  assert.doesNotMatch(JSON.stringify(reducedCard), NAMES_IT);
 
   const wholeCard = await card(id('N'));
   assert.equal(wholeCard.delivery.questionCount, 25);
@@ -472,5 +457,5 @@ test('a Retest that stands in for a missed Test leaves out the same questions', 
   // Their card counts the Retest they will sit, skill by skill.
   const after = await card(id('M'), MISSED);
   assert.deepEqual(after.testSkills.map((skill) => skill.questionCount), [4, 4, 4, 4, 4]);
-  assert.doesNotMatch(wordsSentToStudent(after), NAMES_IT);
+  assert.doesNotMatch(JSON.stringify(after), NAMES_IT);
 });

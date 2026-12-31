@@ -1069,25 +1069,29 @@
               "id": "a",
               "label": "Graph a",
               "answer": "y > 1/2x - 3",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "b",
               "label": "Graph b",
               "answer": "y <= 1/2x - 3",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "c",
               "label": "Graph c",
               "answer": "y < 1/2x - 3",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "d",
               "label": "The inequality no graph shows (you graph it next)",
               "answer": "y >= 1/2x - 3",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             }
           ],
           "hints": [
@@ -1463,7 +1467,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Worked example — write a linear inequality in x and y for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.",
+          "prompt": "Worked example — write a linear inequality for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.",
           "graph": {
             "xMin": -10,
             "xMax": 10,
@@ -1500,7 +1504,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept, b",
+              "label": "y-intercept",
               "answer": "-5",
               "inputProfile": "number"
             },
@@ -1520,7 +1524,8 @@
               "id": "inequality",
               "label": "The inequality",
               "answer": "y >= -3/2x - 5",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "check",
@@ -1611,7 +1616,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Write a linear inequality in x and y for graphs a, b and c.",
+          "prompt": "Write a linear inequality for graphs a, b and c.",
           "candidateGraphs": [
             {
               "id": "a",
@@ -1702,19 +1707,22 @@
               "id": "a",
               "label": "Graph a",
               "answer": "y < 4x + 2",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "b",
               "label": "Graph b",
               "answer": "y >= 1/2x - 3",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "c",
               "label": "Graph c",
               "answer": "y < 3/4x - 2",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             }
           ],
           "hints": [
@@ -1861,7 +1869,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept, b",
+              "label": "y-intercept",
               "answer": "100",
               "inputProfile": "number"
             },
@@ -2208,19 +2216,22 @@
               "id": "ge0",
               "label": "The line x + y = 0 and the half-plane above it",
               "answer": "x + y >= 0",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "lt0",
               "label": "The half-plane below the line x + y = 0, without the line",
               "answer": "x + y < 0",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "le0",
               "label": "The line x + y = 0 and the half-plane below it",
               "answer": "x + y <= 0",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             }
           ],
           "hints": [
@@ -2716,13 +2727,15 @@
               "id": "a",
               "label": "Graph a",
               "answer": "x < 3",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "b",
               "label": "Graph b",
               "answer": "y >= -2",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             }
           ],
           "hints": [
@@ -3109,7 +3122,8 @@
               "id": "graphed",
               "label": "The inequality Marcus’s graph shows",
               "answer": "y <= -2x + 1",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             },
             {
               "id": "error",
@@ -3301,7 +3315,7 @@
           ],
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "Write the inequality in x and y shown by the graph. Find the slope of its boundary line first.",
+          "prompt": "Write the inequality the graph shows. Find the slope of its boundary line first.",
           "graph": {
             "xMin": -10,
             "xMax": 10,
@@ -3339,7 +3353,8 @@
               "id": "inequality",
               "label": "Inequality",
               "answer": "y >= -2x + 4",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             }
           ],
           "hints": [
@@ -3612,7 +3627,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "Honors extension — a boundary from two points. The boundary line passes through (−2, 5) and (4, −1), it is solid, and the shaded half-plane contains the origin. Write the inequality in x and y.",
+          "prompt": "Honors extension — a boundary from two points. The boundary line passes through (−2, 5) and (4, −1), it is solid, and the shaded half-plane contains the origin. Write the inequality.",
           "directionSteps": [
             "Find the slope.",
             "Find the y-intercept.",
@@ -3628,7 +3643,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept, b",
+              "label": "y-intercept",
               "answer": "3",
               "inputProfile": "number"
             },
@@ -3636,7 +3651,8 @@
               "id": "inequality",
               "label": "Inequality",
               "answer": "y <= -x + 3",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ 3x + 5"
             }
           ],
           "hints": [
@@ -3721,9 +3737,10 @@
             },
             {
               "id": "slopeIntercept",
-              "label": "With y alone, in terms of x",
+              "label": "With y alone",
               "answer": "y < 3/4x - 3",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "y ≥ mx + b"
             },
             {
               "id": "why",
@@ -3802,9 +3819,9 @@
         {
           "questionId": "m3t2l4h-p-17",
           "familyId": "mathmaster:sat:A.3D:ccmr-challenge-parameter-boundary-point",
-          "familyVersion": 3,
+          "familyVersion": 1,
           "standard": "A.3D",
-          "prompt": "The point $({{x}},{{y}})$ lies on the boundary line of $y\\le kx{{b|term}}$. What is the value of $k$?",
+          "prompt": "The point $({{x}},{{y}})$ lies on the boundary line of $y\\le kx+{{b}}$. What is the value of $k$?",
           "studentActions": [
             "multipleResponses"
           ],
@@ -3885,8 +3902,8 @@
           "solutionReview": {
             "headline": "On the boundary the inequality is an equation; substitute the point: k={{k}}.",
             "reasoning": [
-              "On the boundary line, y=kx {{b|term}} holds exactly.",
-              "Substitute ({{x}},{{y}}): {{y}}=k· {{x}} {{b|term}}.",
+              "On the boundary line, y=kx {{b|signed}} holds exactly.",
+              "Substitute ({{x}},{{y}}): {{y}}=k· {{x}} {{b|signed}}.",
               "Solve for k: {{y}}-{{b|paren}}={{kx}}. The coefficient of k is {{x}}, so k={{k}}."
             ],
             "commonError": "Forgetting to subtract {{b}} before dividing by {{x}}.",
@@ -3905,7 +3922,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3D_challenge_1_parameter-boundary-point_v21",
             "familyId": "mathmaster:sat:A.3D:ccmr-challenge-parameter-boundary-point",
-            "familyVersion": 3
+            "familyVersion": 1
           },
           "scaffold": {
             "prompt": "Let’s back up. A point on the boundary line of y ≤ kx + 2 makes…",
@@ -3922,7 +3939,7 @@
         {
           "questionId": "m3t2l4h-p-18",
           "familyId": "mathmaster:sat:A.3D:ccmr-challenge-minimum-integer-y",
-          "familyVersion": 2,
+          "familyVersion": 1,
           "standard": "A.3D",
           "prompt": "For an integer value of $y$, the point $({{x}},y)$ must satisfy $y>{{m}}x {{b|signed}}$. What is the least possible value of $y$?",
           "studentActions": [
@@ -4046,7 +4063,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3D_challenge_3_minimum-integer-y_v21",
             "familyId": "mathmaster:sat:A.3D:ccmr-challenge-minimum-integer-y",
-            "familyVersion": 2
+            "familyVersion": 1
           },
           "scaffold": {
             "prompt": "Let’s back up. For y > 4, is y = 4 a solution?",

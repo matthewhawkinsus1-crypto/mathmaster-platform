@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { describeAuthError, teacherAdmin } from './auth/authService';
 import { validateStudentNameInput } from '../functions/shared/studentIdentity.mjs';
 import {
@@ -17,9 +17,7 @@ import {
 import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
 import { checkNewStudentAccount } from './platform/admin/newStudentAccountInput.js';
 import { PASTED_LIST_ROSTERING } from './platform/admin/pastedRosterSwitch.js';
-import { wordsLeftInTheLog } from './platform/admin/deletionWords.js';
 import Dialog from './ui/Dialog.jsx';
-import { useToast } from './ui/Toast.jsx';
 
 // Root administrator only, and rarely: loaded when it is opened.
 const CombineAccountsDialog = lazy(() => import('./components/admin/CombineAccountsDialog.jsx'));
@@ -97,19 +95,6 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [status, setStatus] = useState(null);
-  // THE ANSWER IS SEEN WHERE THE PERSON IS. The box that says what happened is
-  // at the top of a long page: after "Reset PIN" or a teacher's grant it was hundreds of
-  // pixels up.
-  // When it is out of sight the same words also come in the corner notice; in
-  // sight, nothing more is said. (ClassesAdmin.jsx does the same.)
-  const answerRef = useRef(null);
-  const { showToast } = useToast();
-  const answer = error || status;
-  const answerTone = error ? 'error' : 'success';
-  useEffect(() => {
-    const box = answerRef.current?.getBoundingClientRect();
-    if (answer && box && (box.top < 0 || box.bottom > window.innerHeight)) showToast({ tone: answerTone, message: answer });
-  }, [answer, answerTone, showToast]);
   const [pendingAction, setPendingAction] = useState(null);
   const [search, setSearch] = useState('');
   const [teacherEmail, setTeacherEmail] = useState('');
@@ -218,17 +203,15 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const confirmPermanentDeletion = async () => {
     if (!deleteTarget || !isRootAdmin) return;
     const studentId = deleteTarget.studentId;
-    await runAction(
+    const result = await runAction(
       `delete:${studentId}`,
-      async () => {
-        const deleted = await teacherAdmin.permanentlyDeleteStudent(studentId, deleteConfirmation);
-        // Before the list reloads: a window opened for another student meanwhile stays, with what is typed in it.
-        setDeleteTarget((current) => (current === deleteTarget ? null : current));
-        setDeleteConfirmation((current) => (current === deleteConfirmation ? '' : current));
-        return deleted;
-      },
-      (deleted) => `${formatStudentLabel(deleteTarget, { includeId: true })} and their MathMaster data were permanently deleted.${wordsLeftInTheLog(deleted, studentId)}`,
+      () => teacherAdmin.permanentlyDeleteStudent(studentId, deleteConfirmation),
+      `${formatStudentLabel(deleteTarget, { includeId: true })} and their MathMaster data were permanently deleted.`,
     );
+    if (result) {
+      setDeleteTarget(null);
+      setDeleteConfirmation('');
+    }
   };
 
   const openNameEditor = (student) => {
@@ -301,28 +284,28 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   };
 
   return (
-    <div style={{ textAlign: 'left' }}>
-      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access'}</h2>
+    <div>
+      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : 'Student Access'}</h2>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
         {adminMode
-          ? 'Give teachers access, look after student accounts, permanently delete a student’s records, and see who changed what.'
+          ? 'Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here.'
           : 'Students sign in with a school Google account, or with their MathMaster ID and a PIN they choose once using the class code below.'}
       </p>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6, marginTop: 0 }}>
         Each student has a <strong>MathMaster ID</strong> — they sign in with it, and all of their work stays attached to it — and a{' '}
-        <strong>district ID</strong>, the only number grade exports use. They are usually the same. If a district ID is wrong,
+        <strong>district ID</strong>, the only number grade exports to TEAMS use. They are usually the same. If a district ID is wrong,
         use <em>Edit district ID</em> on the student&apos;s row: it changes only the number grade exports use.
       </p>
 
       {adminMode && !loading && !isRootAdmin && <div role="alert" style={{ ...card, background: 'var(--mm-warning-soft)', borderColor: '#f9ab00', color: 'var(--mm-warning-text)' }}><strong>Administration is visible, but server authorization is not active yet.</strong> The signed-in session does not currently carry the root-admin claim. Deploy the matching Functions build, then sign out and back in so the token refreshes. No privileged action is enabled until the server confirms root authority.</div>}
 
       {error && (
-        <div ref={answerRef} role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: '#d93025', color: 'var(--mm-error-text)' }}>
+        <div role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: '#d93025', color: 'var(--mm-error-text)' }}>
           <strong>Could not complete that.</strong> {error}
         </div>
       )}
       {status && !error && (
-        <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: '#137333', color: 'var(--mm-success-text)' }}>
+        <div role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: '#137333', color: 'var(--mm-success-text)' }}>
           {status}
         </div>
       )}
@@ -335,18 +318,13 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
           if (!newStudentCheck.ok) return;
           runAction(
             'student:create',
-            async () => {
-              const created = await teacherAdmin.createStudentAccount(newStudent);
-              // Before the list reloads, so the next student's details can be typed; changed since it was sent, it stays.
-              setNewStudent((current) => (current === newStudent ? { studentId: '', firstName: '', lastName: '', classId: '' } : current));
-              return created;
-            },
+            () => teacherAdmin.createStudentAccount(newStudent),
             (result) => `${formatStudentLabel(result, { includeId: true })} was created and is ready for sign-in setup.`,
-          );
+          ).then((result) => { if (result) setNewStudent({ studentId: '', firstName: '', lastName: '', classId: '' }); });
         }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" pattern="[0-9]{1,20}" maxLength={20} value={newStudent.studentId} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value.replace(/\D/g, '').slice(0, 20) }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
-          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Marlowe" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
-          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Exampleton" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Matthew" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Hawkins" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
           <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
         </form>
@@ -368,15 +346,16 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
             return (
               <div key={classRecord.classId} style={{ border: '1px solid var(--mm-border-soft)', borderRadius: '10px', padding: '13px 15px', background: 'var(--mm-surface-sunken)' }}>
                 <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  {classRecord.name || classRecord.classId}{classRecord.period && !String(classRecord.name || '').includes(classRecord.period) ? ` · ${classRecord.period}` : ''}
+                  {classRecord.name || classRecord.classId}{classRecord.period ? ` · ${classRecord.period}` : ''}
                 </div>
                 <div
                   style={{
                     margin: '7px 0 11px',
-                    // A code is read from the back of the room; "none yet" is not a code.
-                    ...(code
-                      ? { fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 'calc(25 * var(--mm-px))', fontWeight: 900, letterSpacing: '0.12em', color: 'var(--mm-primary-text)' }
-                      : { fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-muted)' }),
+                    fontFamily: 'ui-monospace, Menlo, Consolas, monospace',
+                    fontSize: 'calc(25 * var(--mm-px))',
+                    fontWeight: 900,
+                    letterSpacing: '0.12em',
+                    color: code ? 'var(--mm-primary-text)' : 'var(--mm-text-subtle)',
                   }}
                 >
                   {code || 'none yet'}
@@ -424,7 +403,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         {!loading && noDistrictIdCount > 0 && (
           <p data-district-id-diagnostic style={{ margin: '0 0 12px', padding: '9px 12px', borderRadius: '8px', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
             <strong>{noDistrictIdCount} student{noDistrictIdCount === 1 ? ' has' : 's have'} no usable district ID on file.</strong>{' '}
-            Their grades cannot be exported until one is added with <em>Add district ID</em> or <em>Edit district ID</em>.
+            Their grades cannot be exported to TEAMS until one is added with <em>Add district ID</em> or <em>Edit district ID</em>.
           </p>
         )}
 
@@ -437,8 +416,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
           style={{ ...inputStyle, width: '100%', maxWidth: '420px', marginBottom: '14px' }}
         />
 
-        {/* Only about a search: an empty roster is counted above ("0 students on the roster"). */}
-        {!loading && search.trim() && filteredStudents.length === 0 && (
+        {!loading && filteredStudents.length === 0 && (
           <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>
         )}
 
@@ -474,8 +452,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                   <strong style={{ fontSize: 'calc(16 * var(--mm-px))', ...(nameMissing ? { color: 'var(--mm-warning-text)', fontStyle: 'italic' } : {}) }}>{formatStudentName(student)}</strong><span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}> · MathMaster ID {student.studentId}</span>
                   <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: '3px', wordBreak: 'break-word' }}>
                     {student.classPeriod}
-                    {/* On the teacher's own list, only another teacher is worth naming. */}
-                    {student.assignedTeacherEmail && (adminMode || student.assignedTeacherEmail.toLowerCase() !== String(signedInEmail || '').toLowerCase()) && <> · Teacher: {student.assignedTeacherEmail}</>}
+                    {student.assignedTeacherEmail && <> · Teacher: {student.assignedTeacherEmail}</>}
                     {student.linkedEmail && <> · {student.linkedEmail}</>}
                   </div>
                   {/* The district ID is printed only when it is not the
@@ -601,8 +578,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
       {adminMode && isRootAdmin && <section style={card}>
         <h3 style={{ margin: '0 0 6px' }}>Teacher accounts</h3>
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
-          Each teacher listed here can sign in, unless marked Revoked. A teacher sees the roster, grades and work of
-          their own students, and the lessons other teachers have made. Only the root administrator sees every student.
+          Anyone listed here gets the instructor dashboard when they sign in with that Google account — the full
+          roster, every grade and every student&apos;s work. Add colleagues deliberately.
         </p>
 
         <form
@@ -611,13 +588,11 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
             if (!teacherEmail.trim()) return;
             runAction(
               'teacher:add',
-              async () => {
-                const added = await teacherAdmin.setTeacherAccess(teacherEmail.trim(), true);
-                setTeacherEmail((current) => (current === teacherEmail ? '' : current));
-                return added;
-              },
+              () => teacherAdmin.setTeacherAccess(teacherEmail.trim(), true),
               (result) => `${result.email} can now sign in as a teacher.`,
-            );
+            ).then((result) => {
+              if (result) setTeacherEmail('');
+            });
           }}
           style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}
         >

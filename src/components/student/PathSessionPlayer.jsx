@@ -1,10 +1,7 @@
-// The standards' official wording, which this shows (platform/path/standardsText.js).
-import '../../texasStandards.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CalculatorPanel from '../CalculatorPanel.jsx';
 import ProblemUnderstandingPanel from '../ProblemUnderstandingPanel.jsx';
 import QuestionEngine from '../../QuestionEngine.jsx';
-import { actionBarFocusOverlap } from '../../platform/layout/actionBarFocusReveal.js';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import QuestionPrompt from '../../QuestionPrompt.jsx';
 import MathText from '../common/MathText.jsx';
@@ -16,8 +13,6 @@ import PathSolutionReview from './PathSolutionReview.jsx';
 import { getEffectiveActivityPolicy, isActivityRole } from '../../platform/policies/activityPolicies.js';
 import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolicy.js';
 import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
-import { SUPPORT } from '../../../functions/shared/supportEntitlements.mjs';
-import { useLargerText } from '../../platform/layout/largerText.js';
 import PathSupportBar, { speechTextFor, supportPresentationStyle } from './PathSupportBar.jsx';
 import { questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
 import { foldPathDelivery, pathUniversalDesignRole, toolsEntitlementFromPath } from '../../platform/language/supportToolsEntitlement.js';
@@ -31,7 +26,6 @@ import { getAssessmentStandardReferences, referenceLabel } from '../../platform/
 import { assessmentItemTypeLabel, describeChallengeTier, frameworkExperience } from '../../platform/ccmr/assessmentFidelity.js';
 import { ENTER_TO_CONTINUE_HINT, shouldAdvanceOnEnter } from '../../platform/interaction/answerEntryUx.js';
 import { gradingClosesQuestion, latestAttemptCount, pathEngineQuestionRecord, sessionHeaderQuestionNumber } from '../../platform/path/pathProgression.js';
-import { forgetPathAnswers, readPathAnswers, savePathAnswers } from '../../platform/path/pathAnswerDraft.js';
 import { coursePathLevelName } from '../../platform/path/pathPassPresentation.js';
 import { PURPOSE_LABEL } from '../../platform/path/recommendationV2.js';
 import { toneTextColor } from '../../theme/themeColorRoles.js';
@@ -91,8 +85,6 @@ const DECISION_TONE = {
 
 /** The skill a student is working on, named the way a student names it. */
 const skillNameFor = (questionInstance, session) => {
-  // The demo school's skills are named, not standards with a code to look up.
-  if (session?.skillName) return session.skillName;
   const code = toDisplayCode(
     questionInstance?.teksCode
     || questionInstance?.alignmentKey
@@ -113,7 +105,7 @@ const skillNameFor = (questionInstance, session) => {
  * on a practice session turns every question into a grade, which is the
  * opposite of what practice is for.
  */
-function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowed, assessmentFramework = null, weeklyGoalRequired = null, weeklyLabel = null, onExit = null, reviewing = false }) {
+function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowed, assessmentFramework = null, weeklyGoalRequired = null, onExit = null, reviewing = false }) {
   const total = Number(session?.requiredQuestions) || 5;
   const done = Number(session?.summary?.completedQuestions) || 0;
   // While a closed question and its review are on screen, the server has
@@ -143,7 +135,7 @@ function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowe
   const challenge = describeChallengeTier(challengeTier, directFramework);
   const experience = directFramework ? frameworkExperience(directFramework) : null;
   const weeklyPurposeLabel = session?.weeklySlotKey
-    ? (weeklyLabel || PURPOSE_LABEL[session?.weeklyPurpose] || String(session?.weeklyPurpose || 'Weekly Path'))
+    ? (PURPOSE_LABEL[session?.weeklyPurpose] || String(session?.weeklyPurpose || 'Weekly Path'))
     : null;
   const courseChallengeIntent = !weeklyPurposeLabel
     && !directFramework
@@ -331,7 +323,6 @@ export const PathSessionPlayer = ({
   continueLabel = 'Next question',
   assessmentFramework = null,
   weeklyGoalRequired = null,
-  weeklyLabel = null,
   studentProfile,
   onSubmitAnswer,
   onContinue = null,
@@ -342,9 +333,6 @@ export const PathSessionPlayer = ({
   // Simulator, Demo Experience) has one already and passes false: the session is then a plain
   // <div>, so the page has one main and not a main inside a main (TT27).
   mainLandmark = true,
-  // A student's own session keeps what is typed on this device (pathAnswerDraft.js).
-  // Demo Experience does not: its questions have the same ids every time.
-  keepAnswers = false,
 }) => {
   const [responsesByQuestion, setResponsesByQuestion] = useState({});
   // SHOW THE STEP (SP-4b): whether each field's step lets its box open, for
@@ -357,26 +345,12 @@ export const PathSessionPlayer = ({
   // server intersects both with the authorized set before believing them.
   const [supportDelivery, setSupportDelivery] = useState({ presented: [], used: [] });
   const feedbackRef = useRef(null);
-  const checkRef = useRef(null);
   const workspaceRef = useRef(null);
   // The Path has the sticky action bar but not the assignment screen's
   // scroll-padding: Tab must not park a control under it (S5, job H).
   useActionBarFocusReveal(workspaceRef);
 
   const instanceId = questionInstance?.questionInstanceId || '';
-  // What this device kept of the question on screen: its boxes open with it.
-  const keptAnswers = useMemo(() => (keepAnswers ? readPathAnswers(instanceId) : {}), [keepAnswers, instanceId]);
-  // Closed (right, or out of tries): the kept copy has done its work.
-  useEffect(() => {
-    if (keepAnswers && gradingClosesQuestion(lastGradingResult)) forgetPathAnswers(instanceId);
-  }, [keepAnswers, lastGradingResult, instanceId]);
-  // The responses the last result is about: a choice changed since then has not been checked.
-  const [checked, setChecked] = useState(null);
-  const responsesRef = useRef(responsesByQuestion);
-  responsesRef.current = responsesByQuestion;
-  useEffect(() => {
-    setChecked(lastGradingResult ? { grading: lastGradingResult, values: responsesRef.current[instanceId] || keptAnswers } : null);
-  }, [lastGradingResult, instanceId]);
   // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
   // is on screen; until it is in, those boxes hold their entry and Check waits (useAnswerFormRules.js).
   useAnswerFormRules(questionInstance?.responseFields);
@@ -457,8 +431,6 @@ export const PathSessionPlayer = ({
     return speechTextFor(parts.filter(Boolean).join('. '));
   }, [questionInstance]);
 
-  // Larger text grows the page's root, as it does on an assignment: from the server's list, like every support here.
-  useLargerText((questionInstance?.applicableSupports || []).includes(SUPPORT.LARGE_TEXT));
   const presentationStyle = useMemo(
     () => supportPresentationStyle(supportDelivery.presented),
     [supportDelivery.presented],
@@ -531,11 +503,7 @@ export const PathSessionPlayer = ({
   // short, and a student who submitted at the bottom of the card should not
   // have to hunt for what the platform said back.
   useEffect(() => {
-    if (!lastFeedback && !lastGradingResult) return;
-    feedbackRef.current?.focus?.();
-    // An older Chrome leaves out the room kept for the button when the words are already in the window, so measure.
-    const covered = actionBarFocusOverlap({ target: feedbackRef.current?.getBoundingClientRect?.(), bar: checkRef.current?.getBoundingClientRect?.(), gap: 18 });
-    if (covered > 0) window.scrollBy(0, covered);
+    if (lastFeedback || lastGradingResult) feedbackRef.current?.focus?.();
   }, [lastFeedback, lastGradingResult]);
 
   // Once a response is correct, Enter becomes the same deliberate continue
@@ -587,7 +555,6 @@ export const PathSessionPlayer = ({
           attemptsAllowed={attemptsAllowed}
           assessmentFramework={assessmentFramework}
           weeklyGoalRequired={weeklyGoalRequired}
-          weeklyLabel={weeklyLabel}
           onExit={onExit}
           reviewing={reviewing}
         />
@@ -655,7 +622,7 @@ export const PathSessionPlayer = ({
   const fields = questionInstance.responseFields?.length
     ? questionInstance.responseFields
     : [{ id: 'answer', label: 'Answer', inputProfile: questionInstance.choices?.length ? 'choice' : 'text' }];
-  const values = responsesByQuestion[instanceId] || keptAnswers;
+  const values = responsesByQuestion[instanceId] || {};
   // A field with a step is not answered, and Check waits, until its step lets
   // the box open (SP-4b). The student's See every part at once support opens
   // every box at once.
@@ -663,21 +630,13 @@ export const PathSessionPlayer = ({
   const stepsReady = stepsOptional || !pathFieldsHaveSteps(fields) || (stepsOpen.instanceId === instanceId && stepsOpen.open);
   const complete = pathResponseComplete(fields, values) && stepsReady;
 
-  // The server's word on a field, while it still holds what the server read.
-  const wasRight = (fieldId) => {
-    if (!checked || checked.grading !== lastGradingResult || checked.values[fieldId] !== values[fieldId]) return null;
-    const verdict = checked.grading.parts?.find((part) => part.id === fieldId) || (fields.length === 1 ? checked.grading : null);
-    return typeof verdict?.isCorrect === 'boolean' ? verdict.isCorrect : null;
-  };
-
   const setFieldValue = (fieldId, value) => {
-    setResponsesByQuestion((current) => {
+    setResponsesByQuestion((current) => ({
+      ...current,
       // Keyed by question instance, so a second attempt opens with the work the
       // student already did rather than an empty box.
-      const next = { ...(current[instanceId] || keptAnswers), [fieldId]: value };
-      if (keepAnswers) savePathAnswers(instanceId, next);
-      return { ...current, [instanceId]: next };
-    });
+      [instanceId]: { ...(current[instanceId] || {}), [fieldId]: value },
+    }));
   };
 
   const submit = async () => {
@@ -720,7 +679,6 @@ export const PathSessionPlayer = ({
         attemptsAllowed={attemptsAllowed}
         assessmentFramework={assessmentFramework}
         weeklyGoalRequired={weeklyGoalRequired}
-        weeklyLabel={weeklyLabel}
         onExit={onExit}
         reviewing={reviewing}
       />
@@ -775,7 +733,6 @@ export const PathSessionPlayer = ({
           onSubmit={submit}
           disabled={isSubmitting || finalized}
           stepsClosed={finalized}
-          wasRight={wasRight}
           stepsOptional={stepsOptional}
           draftKey={`path-${instanceId}`}
           onStepsOpenChange={(open) => setStepsOpen((current) => (current.instanceId === instanceId && current.open === open ? current : { instanceId, open }))}
@@ -807,9 +764,7 @@ export const PathSessionPlayer = ({
             ref={feedbackRef}
             tabIndex={-1}
             aria-live="polite"
-            // Room for "Check my answer", which sticks to the bottom of the window over this: 48px of button, 10 below it
-            // and 18 above. Without it the button hid the result of the try it asked for.
-            style={{ marginTop: 16, scrollMarginBottom: 76, padding: '12px 14px', borderRadius: 9, fontSize: 'calc(14.5 * var(--mm-px))', lineHeight: 1.6, ...feedbackTone }}
+            style={{ marginTop: 16, padding: '12px 14px', borderRadius: 9, fontSize: 'calc(14.5 * var(--mm-px))', lineHeight: 1.6, ...feedbackTone }}
           >
             <MathText>
               {lastFeedback?.message
@@ -830,7 +785,6 @@ export const PathSessionPlayer = ({
             supported, so nothing is lost on an older browser. */}
         {!finalized && (
           <button
-            ref={checkRef}
             type="button"
             onClick={submit}
             disabled={!complete || isSubmitting}

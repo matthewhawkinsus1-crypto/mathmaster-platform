@@ -625,8 +625,7 @@ test('6. a hand comes down when its question locks without closing — DOL timer
   // The hand belongs to the question it was raised on: another question shows
   // "Ask my teacher", and only the question it was raised on can lower it.
   assert.match(app, /helpRequested=\{helpRequest\?\.assignmentId === activeAssignmentId && helpRequest\?\.questionIndex === currentQuestionIndex\}/);
-  assert.match(app, /assignmentLocked=\{currentSectionClosed\}/);
-  assert.match(app, /const currentSectionClosed = !preview && \(\(currentIsDOL && dolState\.status === 'ended'\) \|\| \(currentIsWarmup && warmupState\.status !== 'active'\) \|\| currentSectionManuallyLocked\);/);
+  assert.match(app, /assignmentLocked=\{!preview && \(\(currentIsDOL && dolState\.status === 'ended'\) \|\| \(currentIsWarmup && warmupState\.status !== 'active'\) \|\| currentSectionManuallyLocked\)\}/);
 });
 
 test('6. the teacher sees a raised hand: first in the Room view and first in Walkthrough, wherever the student is (PR #462 review M5)', () => {
@@ -692,13 +691,7 @@ test('6. every key the heartbeat writes is one the presence rule allows (PR #462
   assert.ok(appKeys.includes('studentId') && appKeys.includes('currentTeksCode'));
   keys.forEach((key) => assert.ok(allowed.has(key), `${key} is written by the heartbeat but not allowed by the rule`));
   Object.values(ACTIVITY_ROLES).forEach((role) => assert.match(fn, new RegExp(`'${role}'`), `the rule allows the role ${role}`));
-  // The presence write asks both, one after the other in its conjunction. Since the rules promotion the statement's
-  // whole condition is also district-checked (`... && (recordInCallerDistrict());`), so its end is not pinned here.
-  const presenceRules = region(rules, 'match /presence/{studentId} {', 'allow delete:', 'the presence rules');
-  assert.match(presenceRules, /&& presenceKeysKnown\(request\.resource\.data\)\s*&& presenceHelpRequestValid\(request\.resource\.data\)/);
-  const presenceWrite = presenceRules.indexOf('allow create, update:');
-  assert.notEqual(presenceWrite, -1, 'the presence write is found');
-  assert.doesNotMatch(executableSource(presenceRules.slice(presenceWrite)), /\|\|/, 'no branch of the write skips them');
+  assert.match(rules, /&& presenceKeysKnown\(request\.resource\.data\)\s*&& presenceHelpRequestValid\(request\.resource\.data\);/);
   assert.match(rules, /data\.helpRequestedAt > request\.time\.toMillis\(\) - 86400000\s*&& data\.helpRequestedAt < request\.time\.toMillis\(\) \+ 3600000/);
 });
 

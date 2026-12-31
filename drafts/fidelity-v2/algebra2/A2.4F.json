@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-factoring-complete-quadratic",
-      "familyVersion": 6,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve the quadratic equation by factoring. Show the factored zero-product equation and then give both solutions: ${{a|coef}}x^2{{b|xterm}}{{c|term}}=0$.",
+      "prompt": "Solve the quadratic equation by factoring. Show the factored zero-product equation and then give both solutions: ${{a}}x^2+({{b}})x+({{c}})=0$.",
       "responseFields": [
         {
           "id": "factored",
@@ -29,13 +29,7 @@
           "inputProfile": "equation",
           "expected": "{{a}}(x-({{u}}))(x-({{v}}))=0",
           "accepted": [
-            "{{a}}(x-({{v}}))(x-({{u}}))=0",
-            "(x-({{u}}))(x-({{v}}))=0",
-            "({{a}}x-({{au}}))(x-({{v}}))=0",
-            "(x-({{u}}))({{a}}x-({{av}}))=0",
-            "(x-({{v}}))(x-({{u}}))=0",
-            "({{a}}x-({{av}}))(x-({{u}}))=0",
-            "(x-({{v}}))({{a}}x-({{au}}))=0"
+            "{{a}}(x-({{v}}))(x-({{u}}))=0"
           ]
         },
         {
@@ -54,7 +48,7 @@
       "solutionReview": {
         "headline": "Factoring turns one quadratic equation into two linear factors.",
         "reasoning": [
-          "$${{a|coef}}x^2{{b|xterm}}{{c|term}}={{a|coef}}{{u|xshift}}{{v|xshift}}$$.",
+          "$${{a}}x^2+({{b}})x+({{c}})={{a}}(x-({{u}}))(x-({{v}}))$$.",
           "The zero-product property gives x={{u}} or x={{v}}."
         ],
         "answerSummary": "$x={{u}},\\;{{v}}$"
@@ -63,7 +57,7 @@
         "Do not stop at the factors; set each factor equal to zero and solve both."
       ],
       "supportHints": [
-        "Take out any common factor. Then find two numbers with the right product and sum; the roots are their opposites."
+        "The generated roots multiply and add to the coefficients after the leading factor is accounted for."
       ],
       "generator": {
         "parameters": {
@@ -85,9 +79,7 @@
         },
         "derived": {
           "b": "-a*(u+v)",
-          "c": "a*u*v",
-          "au": "a*u",
-          "av": "a*v"
+          "c": "a*u*v"
         }
       }
     },
@@ -99,7 +91,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-exact-quadratic-formula",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -108,7 +100,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "Use the quadratic formula to solve the equation exactly. The discriminant is not a perfect square, so leave the radicals in your answers. Do not round.",
+      "prompt": "Use the quadratic formula to solve the equation exactly. The discriminant is intentionally not a perfect square; do not replace the exact radicals with rounded decimals.",
       "stimulus": {
         "kind": "table",
         "title": "Quadratic coefficients",
@@ -139,23 +131,13 @@
           "id": "minus-root",
           "label": "Root from the minus sign",
           "inputProfile": "expression",
-          "expected": "(-({{p}})-sqrt({{D}}))/2",
-          "equivalence": "simplestRadicalForm",
-          "accepted": [
-            "{{half}}-sqrt({{quarter}})",
-            "{{half}}-sqrt({{D}})/2"
-          ]
+          "expected": "(-({{p}})-sqrt({{D}}))/2"
         },
         {
           "id": "plus-root",
           "label": "Root from the plus sign",
           "inputProfile": "expression",
-          "expected": "(-({{p}})+sqrt({{D}}))/2",
-          "equivalence": "simplestRadicalForm",
-          "accepted": [
-            "{{half}}+sqrt({{quarter}})",
-            "{{half}}+sqrt({{D}})/2"
-          ]
+          "expected": "(-({{p}})+sqrt({{D}}))/2"
         }
       ],
       "solutionReview": {
@@ -163,8 +145,7 @@
         "reasoning": [
           "With a=1, b={{p}}, c={{q}}, the discriminant is {{D}}.",
           "$x=\\frac{-({{p}})\\pm\\sqrt{{{D}}}}{2}$.",
-          "Because {{D}} is not a perfect square, keep the roots in exact radical form.",
-          "In simplest form, $x={{half}}\\pm\\sqrt{{{quarter}}}$."
+          "Because {{D}} is not a perfect square, keep the roots in exact radical form."
         ],
         "answerSummary": "$x=\\frac{-({{p}})-\\sqrt{{{D}}}}2$ or $x=\\frac{-({{p}})+\\sqrt{{{D}}}}2$"
       },
@@ -198,9 +179,7 @@
           }
         },
         "derived": {
-          "q": "(p*p-D)/4",
-          "half": "-p/2",
-          "quarter": "D/4"
+          "q": "(p*p-D)/4"
         }
       }
     },
@@ -212,7 +191,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -221,7 +200,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve the square-root equation. First isolate the radical, then square both sides, then solve the resulting linear equation: ${{c}}+\\sqrt{{{m|coef}}x{{b|term}}}={{r}}$.",
+      "prompt": "Solve the square-root equation. First isolate the radical, then square both sides, then solve the resulting linear equation: ${{c}}+\\sqrt{{{m}}x{{b|signed}}}={{r}}$.",
       "stimulus": {
         "kind": "steps",
         "title": "Required solve stages",
@@ -266,8 +245,8 @@
       "solutionReview": {
         "headline": "Isolate first; squaring then removes the radical cleanly.",
         "reasoning": [
-          "Subtract {{c}} to get $\\sqrt{{{m|coef}}x{{b|term}}}={{t}}$.",
-          "Squaring gives ${{m|coef}}x{{b|term}}={{t2}}$.",
+          "Subtract {{c}} to get $\\sqrt{{{m}}x{{b|signed}}}={{t}}$.",
+          "Squaring gives ${{m}}x{{b|signed}}={{t2}}$.",
           "Solving that linear equation gives x={{x}}."
         ],
         "answerSummary": "$x={{x}}$"
@@ -305,10 +284,7 @@
           "t2": "t*t",
           "b": "t*t-m*x",
           "r": "c+t"
-        },
-        "constraints": [
-          "c!=0"
-        ]
+        }
       },
       "variants": [
         {
@@ -322,7 +298,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "multipleRepresentation",
-          "prompt": "Solve ${{c}}+{{q}}\\sqrt{{{m|coef}}x{{b|term}}}={{r}}$. Subtract the constant, divide by the outside radical coefficient, square, and solve the resulting linear equation.",
+          "prompt": "Solve ${{c}}+{{q}}\\sqrt{{{m}}x{{b|signed}}}={{r}}$. Subtract the constant, divide by the outside radical coefficient, square, and solve the resulting linear equation.",
           "responseFields": [
             {
               "id": "after-subtract",
@@ -397,10 +373,7 @@
               "b": "t*t-m*x",
               "qt": "q*t",
               "r": "c+q*t"
-            },
-            "constraints": [
-              "c!=0"
-            ]
+            }
           }
         }
       ]
@@ -413,7 +386,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-context-radical-model",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -422,7 +395,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "application",
-      "prompt": "A sensor reading after $t$ seconds is $R={{d}}+{{q}}\\sqrt{t{{nh|term}}}$. At what time t will the reading equal {{reading}}? Solve the square-root equation and interpret the result as time.",
+      "prompt": "A sensor reading follows $R={{d}}+{{q}}\\sqrt{t-({{h}})}$. At what time t will the reading equal {{reading}}? Solve the square-root equation and interpret the result as time.",
       "responseFields": [
         {
           "id": "isolated",
@@ -447,8 +420,8 @@
       "solutionReview": {
         "headline": "Undo the outside operations before squaring the square-root model.",
         "reasoning": [
-          "Subtract {{d}} and divide by {{q}} to isolate $\\sqrt{t{{nh|term}}}={{s}}$.",
-          "Squaring gives $t{{nh|term}}={{s2}}$.",
+          "Subtract {{d}} and divide by {{q}} to isolate $\\sqrt{t-({{h}})}={{s}}$.",
+          "Squaring gives $t-({{h}})={{s2}}$.",
           "Therefore t={{t}} seconds."
         ],
         "answerSummary": "$t={{t}}$ seconds"
@@ -485,8 +458,7 @@
         "derived": {
           "s2": "s*s",
           "h": "t-s*s",
-          "reading": "d+q*s",
-          "nh": "-h"
+          "reading": "d+q*s"
         }
       }
     },
@@ -498,7 +470,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-isolation-error-repair",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -609,10 +581,7 @@
           "r": "c+t",
           "c2": "c*c",
           "r2": "(c+t)*(c+t)"
-        },
-        "constraints": [
-          "b!=0"
-        ]
+        }
       },
       "variants": [
         {
@@ -626,7 +595,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student tries to solve $\\sqrt{x{{b|signed}}}+{{c}}={{r}}$ by squaring before subtracting {{c}}. That step is allowed, but it does not remove the radical. Say what to do first, then finish the solution.",
+          "prompt": "A student tries to solve $\\sqrt{x{{b|signed}}}+{{c}}={{r}}$ by squaring before subtracting {{c}}. Diagnose why that step is invalid for isolating the radical, repair the setup, and finish the solution.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -664,7 +633,7 @@
             }
           ],
           "solutionReview": {
-            "headline": "Get the square root alone before you square.",
+            "headline": "The reasoning error is the order of operations, not difficult arithmetic.",
             "reasoning": [
               "Subtract {{c}} first so the square root alone equals {{t}}.",
               "Then squaring gives $x{{b|signed}}={{t2}}$.",
@@ -673,7 +642,7 @@
             "answerSummary": "Repair the isolation step; $x={{x}}$."
           },
           "attemptFeedback": [
-            "Move the outside number first. Then square and solve."
+            "Explain and repair the isolation mistake, then complete the solve."
           ],
           "supportHints": [
             "A square root should be alone on one side before squaring."
@@ -700,14 +669,11 @@
               "t2": "t*t",
               "b": "t*t-x",
               "r": "c+t"
-            },
-            "constraints": [
-              "b!=0"
-            ]
+            }
           },
           "stimulus": {
             "kind": "steps",
-            "title": "Student's order",
+            "title": "Student's incorrect order",
             "steps": [
               {
                 "id": "start",

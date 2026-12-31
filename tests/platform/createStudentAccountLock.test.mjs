@@ -8,19 +8,12 @@
 // that no path through the function legitimately writes onto an existing
 // sign-in key, and that a call which loses the race writes nothing and sends
 // no Live Challenge invite.
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeFirestore, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
 import { functionsBackendSourceAsWritten, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
-import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-test.after(standInClaimNotRequired());
 
 const TAKEN = 'That student ID already exists in MathMaster. Refresh the account list before creating it again.';
 const STUDENT = '104512';

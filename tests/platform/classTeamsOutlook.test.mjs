@@ -11,7 +11,6 @@
 // callables are the real exported ones, run on a counting in-memory store, so
 // "a student is refused" is what the shipped function does, not what its text
 // says.
-import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
@@ -36,13 +35,6 @@ import {
 } from './fixtures/classTeamsOutlook.mjs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
-import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-test.after(standInClaimNotRequired());
 
 const require = createRequire(import.meta.url);
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -302,19 +294,6 @@ Module._load = function load(request, ...rest) {
 };
 const backend = functionsRequire('./gradingFunctions.js');
 Module._load = loadModule;
-// With requestDistrictFromAccount on (R2), the request wrapper reads a caller with no district label's own
-// record (the teacher's staff record, the student's roster row) before the handler runs. Its lazy require of
-// firebase-admin comes after the stand-in above is gone, so it is handed this test's store here: the same
-// module instance gradingFunctions.js wraps its callables with. The read is the wrapper's, outside the
-// handler, and is not counted in db.counters: the counts below are the callables' own, as before.
-const { standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = functionsRequire('./lib/districtRequest.js');
-// No district's record is written: one district is known (helpers/knownDistricts.mjs).
-noDistrictRecords();
-const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => (db.docs.has(place) ? structuredClone(db.docs.get(place)) : null));
-// A student's roster row decides as its class says (studentRecordFromClass): the wrapper reads the class through the
-// anchor reader, from this store, and that read is not counted either.
-const restoreAnchorReader = standInRecordAnchorReaderForTest(async (place) => (db.docs.has(place) ? structuredClone(db.docs.get(place)) : null));
-test.after(() => { restoreAnchorReader(); restoreAccountReader(); });
 
 const teacherAuth = (email = TEACHER) => ({ uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true } });
 const studentAuth = (studentId = 'u-ada', extra = {}) => ({ uid: `uid-${studentId}`, token: { role: 'student', studentId, ...extra } });
@@ -381,7 +360,6 @@ test('a student, a signed-out caller and a teacher of another class are refused 
     await assert.rejects(call(undefined), refused('unauthenticated'));
     // A student of the class, asking about their own class (and themselves).
     await assert.rejects(call(studentAuth('u-ada')), refused('permission-denied'));
-    await assert.rejects(withSecondDistrict(() => call(studentAuth('u-ada'))), refused('permission-denied'));
     // A student whose token carries the teacher's own address is still a student.
     await assert.rejects(call(studentAuth('u-ada', { email: TEACHER, email_verified: true })), refused('permission-denied'));
     assert.equal(db.counters.reads, 0, 'a caller who is not a teacher reads nothing at all');

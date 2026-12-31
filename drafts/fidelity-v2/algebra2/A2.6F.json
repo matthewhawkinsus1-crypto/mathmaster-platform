@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-negative-outside-and-interval",
-      "familyVersion": 7,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,17 +21,13 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "procedural",
-      "prompt": "Solve $-{{a}}|{{m|coef}}x{{b|term}}|{{k|signed}}\\ge {{y}}$. Isolate the absolute value carefully, including the inequality reversal, then write the compound inequality and final interval.",
+      "prompt": "Solve $-{{a}}|{{m}}x{{b|signed}}|{{k|signed}}\\ge {{y}}$. Isolate the absolute value carefully, including the inequality reversal, then write the compound inequality and final interval.",
       "responseFields": [
         {
           "id": "isolated",
           "label": "Isolated absolute-value inequality",
           "inputProfile": "inequality",
-          "expected": "abs({{m}}x{{b|signed}})<={{D}}",
-          "accepted": [
-            "abs({{b}}+{{m}}x)<={{D}}",
-            "abs({{nb}}-{{m}}x)<={{D}}"
-          ]
+          "expected": "abs({{m}}x{{b|signed}})<={{D}}"
         },
         {
           "id": "lower",
@@ -77,10 +73,7 @@
           "k": {
             "type": "int",
             "min": -5,
-            "max": 5,
-            "exclude": [
-              0
-            ]
+            "max": 5
           }
         },
         "derived": {
@@ -88,22 +81,18 @@
           "D": "m*s",
           "y": "k-a*D",
           "left": "h-s",
-          "right": "h+s",
-          "nb": "-b"
+          "right": "h+s"
         }
       },
       "solutionReview": {
         "headline": "Dividing by a negative reverses the inequality before the absolute-value rule is applied.",
         "reasoning": [
-          "After moving {{k}} and dividing by the negative outside coefficient, the inequality becomes $|{{m|coef}}x{{b|term}}|\\le {{D}}$.",
+          "After moving {{k}} and dividing by the negative outside coefficient, the inequality becomes $|{{m}}x{{b|signed}}|\\le {{D}}$.",
           "A less-than-or-equal absolute-value inequality means the inside stays between -{{D}} and {{D}}.",
           "Solving those bounds gives the closed interval $[{{left}},{{right}}]$."
         ],
         "answerSummary": "$[{{left}},{{right}}]$."
-      },
-      "supportHints": [
-        "Move the constant, then divide by the negative number. What must the inequality sign do then?"
-      ]
+      }
     },
     {
       "id": "mm_A2_6F_v2_strict-or-two-rays",
@@ -113,7 +102,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-strict-or-two-rays",
-      "familyVersion": 8,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -122,17 +111,13 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve ${{a}}|{{m|coef}}x{{b|term}}|{{k|term}}>{{y}}$. Isolate the absolute value, write both outside linear inequalities, and give the union in interval notation.",
+      "prompt": "Solve ${{a}}|{{m}}x{{b|signed}}|{{k|signed}}>{{y}}$. Isolate the absolute value, write both outside linear inequalities, and give the union in interval notation.",
       "responseFields": [
         {
           "id": "isolated",
           "label": "Isolated absolute-value inequality",
           "inputProfile": "inequality",
-          "expected": "abs({{m}}x{{b|signed}})>{{D}}",
-          "accepted": [
-            "abs({{b}}+{{m}}x)>{{D}}",
-            "abs({{nb}}-{{m}}x)>{{D}}"
-          ]
+          "expected": "abs({{m}}x{{b|signed}})>{{D}}"
         },
         {
           "id": "left-case",
@@ -186,9 +171,7 @@
           "D": "m*s",
           "y": "a*D+k",
           "left": "h-s",
-          "right": "h+s",
-          "nb": "-b",
-          "neg_h": "-h"
+          "right": "h+s"
         }
       },
       "variants": [
@@ -203,17 +186,13 @@
           "difficultyBand": 2,
           "taskType": "procedural",
           "representation": "symbolic",
-          "prompt": "Solve $|x{{neg_h|term}}|>{{d}}$. Write the two outside inequalities and the final union in interval notation.",
+          "prompt": "Solve $|x-({{h}})|>{{d}}$. Write the two outside inequalities and the final union in interval notation.",
           "responseFields": [
             {
               "id": "isolated",
               "label": "Absolute-value inequality",
               "inputProfile": "inequality",
-              "expected": "abs(x-({{h}}))>{{d}}",
-              "accepted": [
-                "abs({{h}}-x)>{{d}}",
-                "abs({{nh}}+x)>{{d}}"
-              ]
+              "expected": "abs(x-({{h}}))>{{d}}"
             },
             {
               "id": "left-case",
@@ -238,7 +217,7 @@
             "headline": "Greater-than absolute-value inequalities describe points outside a distance band.",
             "reasoning": [
               "The boundary points are {{left}} and {{right}}.",
-              "Values farther than {{d}} unit{{d|plural}} from {{h}} lie to the left of {{left}} or to the right of {{right}}.",
+              "Values farther than {{d}} units from {{h}} lie to the left of {{left}} or to the right of {{right}}.",
               "So the solution is the union of the two exterior rays."
             ],
             "answerSummary": "$x<{{left}}$ or $x>{{right}}$."
@@ -264,9 +243,7 @@
             },
             "derived": {
               "left": "h-d",
-              "right": "h+d",
-              "nh": "-h",
-              "neg_h": "-h"
+              "right": "h+d"
             }
           }
         },
@@ -276,17 +253,13 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "multipleRepresentation",
-          "prompt": "Solve $|2x{{nc|term}}|>{{d2}}$. Write the two outside inequalities and the final union.",
+          "prompt": "Solve $|2x-({{center2}})|>{{d2}}$. Write the two outside inequalities and the final union. The boundary points are half-unit values, so keep the routine OR reasoning but handle the harder arithmetic accurately.",
           "responseFields": [
             {
               "id": "isolated",
               "label": "Absolute-value inequality",
               "inputProfile": "inequality",
-              "expected": "abs(2x-({{center2}}))>{{d2}}",
-              "accepted": [
-                "abs({{center2}}-2x)>{{d2}}",
-                "abs({{nc}}+2x)>{{d2}}"
-              ]
+              "expected": "abs(2x-({{center2}}))>{{d2}}"
             },
             {
               "id": "left-case",
@@ -308,9 +281,9 @@
             }
           ],
           "solutionReview": {
-            "headline": "Greater than means outside: solve two inequalities and join them with OR.",
+            "headline": "The OR structure is unchanged even when the boundary arithmetic is harder.",
             "reasoning": [
-              "Solve $2x{{nc|term}}<-{{d2}}$ and $2x{{nc|term}}>{{d2}}$.",
+              "Solve 2x-({{center2}})<-{{d2}} and 2x-({{center2}})>{{d2}}.",
               "The boundary points are {{left}} and {{right}}.",
               "The final union contains the two exterior open rays."
             ],
@@ -352,8 +325,7 @@
             },
             "derived": {
               "left": "(center2-d2)/2",
-              "right": "(center2+d2)/2",
-              "nc": "-center2"
+              "right": "(center2+d2)/2"
             }
           }
         }
@@ -361,15 +333,12 @@
       "solutionReview": {
         "headline": "Greater-than absolute-value inequalities describe points outside two boundaries.",
         "reasoning": [
-          "Isolation gives $|{{m|coef}}x{{b|term}}|>{{D}}$.",
-          "So ${{m|coef}}x{{b|term}}<-{{D}}$ OR ${{m|coef}}x{{b|term}}>{{D}}$. That gives $x<{{left}}$ OR $x>{{right}}$.",
+          "Isolation gives $|{{m}}x{{b|signed}}|>{{D}}$.",
+          "Being more than {{D}} units from the center means $x<{{left}}$ OR $x>{{right}}$.",
           "Because the inequality is strict, both interval endpoints are open."
         ],
         "answerSummary": "$(-\\infty,{{left}})\\cup({{right}},\\infty)$."
-      },
-      "supportHints": [
-        "Get the bars alone first. Is the inside farther from zero than the bound, or closer?"
-      ]
+      }
     },
     {
       "id": "mm_A2_6F_v2_negative-bound-contrast",
@@ -379,7 +348,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-negative-bound-contrast",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -474,10 +443,7 @@
           "An absolute value is always greater than any strictly negative number, so the '> negative' inequality is true for every real x."
         ],
         "answerSummary": "First inequality: no real solutions. Second inequality: $(-\\infty,\\infty)$."
-      },
-      "supportHints": [
-        "Every absolute value is zero or more. Compare that with the negative number in each row."
-      ]
+      }
     },
     {
       "id": "mm_A2_6F_v2_context-linear-tolerance",
@@ -487,7 +453,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-context-linear-tolerance",
-      "familyVersion": 6,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -496,21 +462,13 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "application",
-      "prompt": "A reading is $R(t)={{m|coef}}t{{b|term}}$. It is acceptable when it stays within {{tol}} units of target {{target}}. Solve the resulting absolute-value inequality for the acceptable time interval.",
+      "prompt": "A reading is $R(t)={{m}}t{{b|signed}}$. It is acceptable when it stays within {{tol}} units of target {{target}}. Solve the resulting absolute-value inequality for the acceptable time interval.",
       "responseFields": [
         {
           "id": "model",
           "label": "Tolerance inequality",
           "inputProfile": "inequality",
-          "expected": "abs({{m}}t{{inside|signed}})<={{tol}}",
-          "accepted": [
-            "abs({{m}}t{{b|signed}}-{{target}})<={{tol}}",
-            "abs(({{m}}t{{b|signed}})-{{target}})<={{tol}}",
-            "abs({{ninside}}-{{m}}t)<={{tol}}",
-            "abs({{inside}}+{{m}}t)<={{tol}}",
-            "abs({{target}}-({{m}}t{{b|signed}}))<={{tol}}",
-            "abs(t-{{h}})<={{s}}"
-          ]
+          "expected": "abs({{m}}t{{inside|signed}})<={{tol}}"
         },
         {
           "id": "lower",
@@ -559,22 +517,18 @@
           "b": "target-m*h",
           "inside": "b-target",
           "early": "h-s",
-          "late": "h+s",
-          "ninside": "-inside"
+          "late": "h+s"
         }
       },
       "solutionReview": {
         "headline": "Within a tolerance means an absolute deviation no larger than that tolerance.",
         "reasoning": [
-          "Subtract the target from the reading to get the deviation ${{m|coef}}t{{inside|term}}$.",
-          "The condition 'within {{tol}} units' becomes $|{{m|coef}}t{{inside|term}}|\\le {{tol}}$.",
+          "Subtract the target from the reading to get the deviation ${{m}}t{{inside|signed}}$.",
+          "The condition 'within {{tol}} units' becomes $|{{m}}t{{inside|signed}}|\\le {{tol}}$.",
           "The resulting compound inequality keeps t between {{early}} and {{late}}, inclusive."
         ],
         "answerSummary": "Acceptable interval $[{{early}},{{late}}]$."
-      },
-      "supportHints": [
-        "“Within” means the distance from the target is at most the tolerance. Subtract the target from R(t) first."
-      ]
+      }
     },
     {
       "id": "mm_A2_6F_v2_and-or-error-repair",
@@ -584,7 +538,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-and-or-error-repair",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -593,7 +547,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student solves $|{{m|coef}}x{{b|term}}|>{{D}}$ as the BETWEEN interval ${{left}}<x<{{right}}$. Diagnose the AND/OR error, write the corrected outside inequalities, and give the final union.",
+      "prompt": "A student solves $|{{m}}x{{b|signed}}|>{{D}}$ as the BETWEEN interval ${{left}}<x<{{right}}$. Diagnose the AND/OR error, write the corrected outside inequalities, and give the final union.",
       "responseFields": [
         {
           "id": "diagnosis",
@@ -652,8 +606,7 @@
           "b": "-m*h",
           "D": "m*s",
           "left": "h-s",
-          "right": "h+s",
-          "neg_h": "-h"
+          "right": "h+s"
         }
       },
       "variants": [
@@ -668,7 +621,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student solves $|x{{neg_h|term}}|>{{d}}$ as the BETWEEN interval ${{left}}<x<{{right}}$. Diagnose the AND/OR reasoning error, write the correct two outside inequalities, and give the final union.",
+          "prompt": "A student solves $|x-({{h}})|>{{d}}$ as the BETWEEN interval ${{left}}<x<{{right}}$. Diagnose the AND/OR reasoning error, write the correct two outside inequalities, and give the final union.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -708,7 +661,7 @@
           "solutionReview": {
             "headline": "The comparison symbol controls whether the solution is between or outside.",
             "reasoning": [
-              "$|x{{neg_h|term}}|>{{d}}$ means the distance from {{h}} is more than {{d}}.",
+              "$|x-({{h}})|>{{d}}$ means the distance from {{h}} is more than {{d}}.",
               "That occurs for x<{{left}} or x>{{right}}.",
               "The student's between interval describes the opposite distance condition."
             ],
@@ -735,8 +688,7 @@
             },
             "derived": {
               "left": "h-d",
-              "right": "h+d",
-              "neg_h": "-h"
+              "right": "h+d"
             }
           }
         }
@@ -744,15 +696,12 @@
       "solutionReview": {
         "headline": "Greater than an absolute distance uses OR, not AND.",
         "reasoning": [
-          "$|{{m|coef}}x{{b|term}}|>{{D}}$ asks for points farther than the boundary distance from the center.",
+          "$|{{m}}x{{b|signed}}|>{{D}}$ asks for points farther than the boundary distance from the center.",
           "Those points lie outside the two boundary values, so the branches are $x<{{left}}$ OR $x>{{right}}$.",
           "The corrected union is $(-\\infty,{{left}})\\cup({{right}},\\infty)$."
         ],
         "answerSummary": "$x<{{left}}$ or $x>{{right}}$."
-      },
-      "supportHints": [
-        "Test a point between the two boundaries in the inequality. Does it work?"
-      ]
+      }
     }
   ]
 }

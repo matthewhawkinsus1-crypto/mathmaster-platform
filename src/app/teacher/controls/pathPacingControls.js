@@ -6,7 +6,6 @@
 import { db } from '../../../firebase';
 import { rosterStudentLabel, rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
 import { saveClassPacing, saveSkillOverrides, saveWeeklyGoalSettings, setStudentPathIntervention } from '../../../platform/path/pathStore.js';
-import { refusedInWords } from '../refusedInWords.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../../platform/teacher/supportEventKinds.js';
 
 export function createPathPacingControls(
@@ -130,7 +129,7 @@ export function createPathPacingControls(
       console.error(error);
       toastError(
         clear ? 'Could not clear Path recommendation' : 'Could not update Path recommendation',
-        refusedInWords(error),
+        error.message,
       );
       return null;
     } finally {

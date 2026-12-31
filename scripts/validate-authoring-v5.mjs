@@ -31,7 +31,7 @@ const authorFileReport = (text) => {
     const parsed = parseAssignmentBlueprintText(text);
     validateAssignmentQuestions(parsed.questions);
     const semantic = validateQuestionsSemantics(parsed.questions);
-    const preflight = buildAssignmentV5PreflightModel(parsed.assignmentV5, { modelNamesRequired: true });
+    const preflight = buildAssignmentV5PreflightModel(parsed.assignmentV5);
     errors = [...new Set([...semantic.errors, ...preflight.errors])];
     const advice = AUTHOR_FILE_ADVICE.flatMap((id) => preflight[id]?.warnings || []);
     warnings = [...new Set([...parsed.warnings, ...semantic.warnings, ...preflight.warnings, ...advice])];

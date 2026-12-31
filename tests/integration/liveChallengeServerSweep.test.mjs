@@ -16,7 +16,6 @@
 // rooms into 2000 and runs the sweep "scheduled" in 2001: no other suite's
 // room is ever due in it.
 
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -24,24 +23,6 @@ import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
-// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
-// file's database, and as shipped a job told no list fails before any pass when the current district has no
-// active, valid record. These cases measure their own subject, not which districts are known, so they stand
-// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
-// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
-standInDistrictsFromTheList();
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -50,6 +31,7 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challen
 const functionsIndex = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
 const sweep = await import(path.join(repo, 'functions/shared/liveChallengeServerSweep.mjs'));
 const { buildChallengeRewardPolicy } = await import(path.join(repo, 'src/platform/rewards/challengeRewardPolicy.js'));
@@ -138,8 +120,7 @@ await Promise.all(bank.map((item) => {
 const seedClass = async (tag, studentCount = 2) => {
   const teacher = `sweep-${tag}-teacher@example.com`;
   const classId = `sweep-${tag}-class`;
-  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-  await db.collection('classes').doc(classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: teacher, status: 'active', course: 'algebra1', period: '3', name: `Sweep ${tag}` });
+  await db.collection('classes').doc(classId).set({ teacherOfRecord: teacher, status: 'active', course: 'algebra1', period: '3', name: `Sweep ${tag}` });
   const students = [];
   for (let index = 0; index < studentCount; index += 1) {
     const studentId = `sweep-${tag}-s${index + 1}`;
@@ -523,9 +504,7 @@ test('a finished game is never swept again, even if its private state outlived t
   await call('finishLiveChallenge', klass.as({ roomId }));
   const finished = await roomOf(roomId);
   // The private state's cleanup failed and left a due time behind.
-  // It kept its district, as the server stamped it when the room was made (release R1): the scoped sweep
-  // (release R6) asks for its own district's due rooms only.
-  await privateRef(roomId).set({ roomId, [DISTRICT_FIELD]: resolveDistrictProfile().id, serverSweepDueAt: Timestamp.fromMillis(LONG_AGO_MS) }, { merge: true });
+  await privateRef(roomId).set({ roomId, serverSweepDueAt: Timestamp.fromMillis(LONG_AGO_MS) }, { merge: true });
   await runSweep();
   assert.equal((await privateOf(roomId)).serverSweepDueAt, null, 'the sweep drops it');
   assert.equal((await roomOf(roomId)).finalizationId, finished.finalizationId, 'and changes nothing about the game');
@@ -825,7 +804,7 @@ test("a teacher's other class: a student added there is not pulled into this cla
   const klass = await seedClass('late-two-classes');
   const otherClassId = 'sweep-late-two-classes-other';
   // The same teacher's second class, with no game of its own.
-  await db.collection('classes').doc(otherClassId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: klass.teacher, status: 'active', course: 'algebra1', period: '5', name: 'Sweep other' });
+  await db.collection('classes').doc(otherClassId).set({ teacherOfRecord: klass.teacher, status: 'active', course: 'algebra1', period: '5', name: 'Sweep other' });
   const { roomId } = await create(klass);
   const late = await lateStudent('other-class');
   await call('setStudentClass', rootRequest({ studentId: late, classId: otherClassId }));

@@ -7,14 +7,12 @@
 // carried it in front of every student's Home. assessmentCrosswalk.js
 // re-exports this object, so every caller reads the same one; the crosswalk
 // loads with My Math Path, the question screen and the teacher's tools.
-//
-// The keys are EXAM_TYPES' values (examDomainRegistry.js), written out: that
-// file's list of every exam's domains came to Home for these four words.
-// tests/platform/firstLoadFrameworkLabels.test.mjs holds the two the same.
+
+import { EXAM_TYPES } from '../assessment/examDomainRegistry.js';
 
 export const FRAMEWORK_LABELS = Object.freeze({
-  digitalSAT: 'Digital SAT',
-  act: 'ACT',
-  tsia2: 'TSIA2',
-  asvab: 'ASVAB',
+  [EXAM_TYPES.DIGITAL_SAT]: 'Digital SAT',
+  [EXAM_TYPES.ACT]: 'ACT',
+  [EXAM_TYPES.TSIA2]: 'TSIA2',
+  [EXAM_TYPES.ASVAB]: 'ASVAB',
 });

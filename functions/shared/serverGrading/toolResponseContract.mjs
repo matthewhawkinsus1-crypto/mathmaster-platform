@@ -185,9 +185,7 @@ export const isToolResponse = (response) => Boolean(response)
 export const normalizeToolResponse = (raw) => {
   if (!isToolResponse(raw)) return null;
   const work = readToolWork(raw);
-  // Work that does not parse stays as it came, and work past the limit says
-  // so: neither is ever read as empty.
-  const json = work.ok ? stableStringify(work.work) : work.reason === 'unreadable-response' ? text(raw.value) : '';
+  const json = work.ok ? stableStringify(work.work) : '';
   return {
     kind: TOOL_RESPONSE_KIND,
     schemaVersion: TOOL_RESPONSE_SCHEMA_VERSION,
@@ -197,7 +195,7 @@ export const normalizeToolResponse = (raw) => {
     contractVersion: Math.max(1, Math.floor(Number(raw.contractVersion) || 1)),
     value: json.length <= TOOL_RESPONSE_LIMITS.maxJsonLength ? json : '',
     fields: [],
-    ...(work.reason === 'oversize-response' || json.length > TOOL_RESPONSE_LIMITS.maxJsonLength ? { oversize: true } : {}),
+    ...(raw.oversize === true || json.length > TOOL_RESPONSE_LIMITS.maxJsonLength ? { oversize: true } : {}),
   };
 };
 

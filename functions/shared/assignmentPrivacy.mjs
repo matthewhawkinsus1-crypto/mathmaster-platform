@@ -134,8 +134,7 @@ export const buildExtensionGrantRecord = ({
     grantedByEmail: cleanEmail(grantedByEmail) || null,
     grantedAtMs: millisOrNull(grantedAtMs),
     source: String(source || 'applyStudentAttendanceExtension'),
-    // The student's teacher now. `grantedByEmail` says who gave it, and gives no access.
-    authorizedTeacherEmails: authorizedEmails(teacherOfRecordEmail),
+    authorizedTeacherEmails: authorizedEmails(grantedByEmail, teacherOfRecordEmail),
   };
 };
 
@@ -152,8 +151,6 @@ export const legacyExtensionGrantId = (assignmentId) => `legacy__${String(assign
  * section-access overrides) belong to that one assigned instance. Carried
  * into a copy they publish students' records again, and the copy, once
  * assigned to the same class, would open closed or on the wrong day.
- * The rules a class was given the lesson with (lessonRules.mjs) stay behind
- * too: a copy takes the rules of the class it is given to, on that day.
  * Authored configuration (minutes, instruction dates per period, Live
  * Challenge settings, section-access defaults) is kept.
  *
@@ -188,7 +185,6 @@ export const stripAssignmentInstanceState = (assignment) => {
   if (!isObject(assignment)) return assignment;
   const next = { ...assignment };
   PER_STUDENT_ASSIGNMENT_FIELDS.forEach((field) => { delete next[field]; });
-  delete next.lessonRules;
   Object.entries(SECTION_RUNTIME_STATE_FIELDS).forEach(([section, fields]) => {
     if (!isObject(next[section])) return;
     const kept = { ...next[section] };

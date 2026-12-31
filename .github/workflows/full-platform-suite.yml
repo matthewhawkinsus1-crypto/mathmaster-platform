@@ -30,13 +30,7 @@ jobs:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',platform-tests,') }}
     name: Platform tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
-    # 40, not 25. Node deals the test files to the four parts in name order, so every file added moves the
-    # later ones to another part, and by chance the slow files can fall together. On one tree of 27 December
-    # 2026 the third part held about 44 minutes of test time against 20 to 24 in the others, and was cancelled
-    # at 25 with every test so far passing; its re-run passed in 22.8. Any merge can deal them again. The limit
-    # is for a run that hangs, and costs nothing on a run that passes. A split by measured time would be the
-    # cure. tests/platform/platformSuiteTimeLimit.test.mjs holds the limit.
-    timeout-minutes: 40
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -231,13 +225,6 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:unverified-teacher-sign-ins:emulator
-
-      # The empty-attempt count (read only) against Firestore: what is counted,
-      # by district and activity; no id, name or answer on the screen; nothing written.
-      - name: Certify the empty-attempt count against Firestore
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run test:blank-attempts-count:emulator
 
   # About 7.5 minutes: one suite, the longest (main's run of 2026-12-19).
   firestore-certifications-isolation:
@@ -476,55 +463,6 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:callable-boundaries:emulator
-
-  # The real app in a real browser, a real sign-in, the real callables and the
-  # repository's firestore.rules, together: what no fake school can show. Six
-  # journeys (tests/browser/realRules), each starting its own emulators, one
-  # after another because they share ports. About 10 minutes with setup.
-  # It is in this suite because the rules, the functions and the app can each
-  # break it, and no one browser area holds all three.
-  real-rules-browser:
-    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',real-rules-browser,') }}
-    name: The app in a browser with the real rules and callables
-    runs-on: ubuntu-24.04
-    # The six steps' own limits add up to 52: the job outlasts them all, so a slow run never loses its last step.
-    timeout-minutes: 60
-    env:
-      PLAYWRIGHT_MODULE: playwright
-    steps:
-      - uses: actions/checkout@v6
-      - uses: ./.github/actions/setup
-        with: { browser: "true" }
-      - run: npm --prefix functions ci
-
-      - name: A student signs in, opens a lesson and submits it
-        timeout-minutes: 8
-        run: npm run test:real-rules-browser:emulator
-
-      - name: A class made in the app today, and its students' first sign-ins
-        if: ${{ !cancelled() }}
-        timeout-minutes: 8
-        run: npm run test:new-class-browser:emulator
-
-      - name: What a browser keeps of a teacher's records goes with the sign-out
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run test:stored-copy-browser:emulator
-
-      - name: The first district beside a made-up second one, both browser switches on
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run test:district-switches-browser:emulator
-
-      - name: The next student on a shared Chromebook has their own support records
-        if: ${{ !cancelled() }}
-        timeout-minutes: 8
-        run: npm run test:shared-device-supports-browser:emulator
-
-      - name: A late answer to an earlier sign-in changes nothing
-        if: ${{ !cancelled() }}
-        timeout-minutes: 8
-        run: npm run test:late-sign-in-answer-browser:emulator
 
   # The standalone tool tests, the release and content audits, the builds and
   # lint.

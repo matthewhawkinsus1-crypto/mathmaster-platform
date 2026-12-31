@@ -348,12 +348,6 @@ test('"Your turn" puts focus where the student can act: the answer, the next emp
   assert.equal(run({ focusFirst: () => false, nextEmpty: () => null, acceptsFocus: () => true }), 'hint-control');
   assert.equal(doc.activeElement, hint);
   assert.equal(run({ focusFirst: () => false, nextEmpty: () => empty, acceptsFocus: () => false }), 'hint-control');
-  // Work with nothing to type in (Graph a line, Step by step): its heading, before the Hint control.
-  const heading = element('heading');
-  const drawn = { contains: () => false, querySelector: (selector) => ({ '[data-work-heading]': heading, '[data-hint-control]': hint })[selector] || null };
-  assert.equal(focusAfterYourTurn(drawn, { doc, focusFirst: () => false, nextEmpty: () => null }), 'work-heading');
-  assert.equal(doc.activeElement, heading);
-  assert.equal(heading.tabIndex, -1, 'reached by the hand-over only, never a Tab stop');
   // The Work View Help drawer's copy: the Hint control is found in the page when the work has none.
   const bare = { contains: () => false, querySelector: () => null };
   assert.equal(focusAfterYourTurn(bare, { doc: { activeElement: null, querySelector: (selector) => (selector === '[data-hint-control]' ? hint : null) }, focusFirst: () => false, nextEmpty: () => null }), 'hint-control');
@@ -726,14 +720,10 @@ test('the Hint panel loads the player on demand, and draws nothing of it with no
   // and nothing in the question's chunk imports those slides. (Shared modules are split out by the build, and some
   // of that reached the first load: scripts/check-first-load-budget.mjs.)
   const playerImports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
-  assert.deepEqual(playerImports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
-  // The moving picture is the chunk's own too: React and its plan, which imports nothing, and only the player loads it.
-  const movingImports = [...read('src/platform/supports/workedExample/MovingBoard.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
-  assert.deepEqual(movingImports, ['react', './movingPlan.js']);
-  assert.doesNotMatch(read('src/platform/supports/workedExample/movingPlan.js'), /^import /m);
+  assert.deepEqual(playerImports, ['react', './exampleSlides.js']);
   assert.doesNotMatch(read('src/platform/supports/workedExample/exampleSlides.js'), /^import /m);
   for (const file of ['src/QuestionEngine.jsx', 'src/platform/supports/hints/HintPanel.jsx', 'src/platform/supports/workedExample/examplePlayer.js', 'src/platform/supports/workedExample/yourTurnFocus.js']) {
-    assert.doesNotMatch(executableSource(read(file)), /exampleSlides|MovingBoard|movingPlan/, `${file} does not import the player's slides or its moving picture`);
+    assert.doesNotMatch(executableSource(read(file)), /exampleSlides/, `${file} does not import the player's slides`);
   }
   // The assignment screen is in Home's first load: it hands the lesson over and imports none of the example's code
   // (its rules reach the question families and their graders).

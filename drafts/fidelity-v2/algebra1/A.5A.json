@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-balance-workspace",
-      "familyVersion": 7,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,12 +20,12 @@
       "assessedConstruct": "A.5A",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Solve ${{a|coef}}x {{b|term}} = {{c|coef}}x {{d|term}}$ in the balance workspace.",
+      "prompt": "Solve ${{a}}x {{b|signed}} = {{c}}x {{d|signed}}$ in the balance workspace.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
           "Move variable terms so all $x$ terms are on one side.",
-          "Subtract ${{c|coef}}x$: ${{ac|coef}}x{{b|term}}={{d}}$. Then undo the constant and divide by {{ac}}: $x={{x}}$."
+          "Then undo the remaining constant; the equation was constructed to solve to $x={{x}}$."
         ],
         "answerSummary": "$x={{x}}$"
       },
@@ -33,7 +33,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Get the x terms on one side first. Do the same thing to both sides each time."
+        "Name what each number represents, then choose the operation or relationship that connects them."
       ],
       "generator": {
         "parameters": {
@@ -44,7 +44,7 @@
           },
           "c": {
             "type": "int",
-            "min": 2,
+            "min": 1,
             "max": 6
           },
           "x": {
@@ -59,13 +59,10 @@
           }
         },
         "derived": {
-          "d": "a*x+b-c*x",
-          "ac": "a-c"
+          "d": "a*x+b-c*x"
         },
         "constraints": [
-          "a!=c",
-          "b!=0",
-          "d!=0"
+          "a!=c"
         ]
       },
       "type": "stepAlgebra",
@@ -82,7 +79,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-two-step",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -91,7 +88,7 @@
       "assessedConstruct": "A.5A",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Solve ${{a|coef}}x {{b|term}}={{rhs}}$.",
+      "prompt": "Solve ${{a}}x {{b|signed}}={{rhs}}$.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -104,7 +101,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Undo the constant first, then the number multiplying x. Do each step to both sides."
+        "Name what each number represents, then choose the operation or relationship that connects them."
       ],
       "generator": {
         "parameters": {
@@ -148,7 +145,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-context-equation",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -170,7 +167,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Take the fixed fee out of the bill first. What does the rest of the money pay for?"
+        "Name what each number represents, then choose the operation or relationship that connects them."
       ],
       "generator": {
         "parameters": {
@@ -211,7 +208,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-distribution",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -220,7 +217,7 @@
       "assessedConstruct": "A.5A",
       "taskType": "errorAnalysis",
       "representation": "symbolic",
-      "prompt": "A student distributes in ${{a}}(x{{b|term}})={{rhs}}$ but forgets to multiply the second term inside the parentheses by {{a}}. Correct the student's error by solving the original equation for $x$.",
+      "prompt": "A student distributes in ${{a}}(x{{b|signed}})={{rhs}}$ but forgets to multiply the second term inside the parentheses by {{a}}. Correct the student's error by solving the original equation for $x$.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -279,7 +276,7 @@
           "coverageKey": "adaptive-d3b3-compare-valid-equation-methods",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "Solve ${{a}}(x{{b|term}})={{rhs}}$. Student A distributes to BOTH terms before solving. Student B first divides both sides by {{a}} and then solves $x{{b|term}}={{inside}}$. Decide why both methods preserve equality, solve for x, and verify the solution in the ORIGINAL equation.",
+          "prompt": "Solve ${{a}}(x{{b|signed}})={{rhs}}$. Student A distributes to BOTH terms before solving. Student B first divides both sides by {{a}} and then solves $x{{b|signed}}={{inside}}$. Decide why both methods preserve equality, solve for x, and verify the solution in the ORIGINAL equation.",
           "responseFields": [
             {
               "id": "method",
@@ -323,7 +320,7 @@
           "solutionReview": {
             "headline": "Different legal equation moves can be compared by whether they preserve the same solution set.",
             "reasoning": [
-              "Distributing gives {{a|coef}}x plus the distributed constant; dividing both sides by {{a}} first gives x{{b|term}}={{inside}}.",
+              "Distributing gives {{a}}x plus the distributed constant; dividing both sides by {{a}} first gives x{{b|signed}}={{inside}}.",
               "Both routes isolate the same x={{x}}.",
               "Substitution makes both sides of the original equation equal {{rhs}}, confirming the solution."
             ],
@@ -369,7 +366,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-reverse-constant",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -378,7 +375,7 @@
       "assessedConstruct": "A.5A",
       "taskType": "reverseReasoning",
       "representation": "verbal",
-      "prompt": "The equation ${{a|coef}}x+b={{rhs}}$ has solution $x={{x}}$. Find $b$.",
+      "prompt": "The equation ${{a}}x+b={{rhs}}$ has solution $x={{x}}$. Find $b$.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -391,7 +388,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "You know x, so put it into the equation. Then b is the only unknown left."
+        "Name what each number represents, then choose the operation or relationship that connects them."
       ],
       "generator": {
         "parameters": {
@@ -436,7 +433,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "Solve ${{a}}(x{{b|term}})={{c|coef}}x{{d|term}}$. A student distributes only to x and rewrites the left side as ${{a|coef}}x{{b|term}}$. Diagnose the first error, solve the ORIGINAL equation, and verify the solution in both sides of the original equation.",
+          "prompt": "Solve ${{a}}(x{{b|signed}})={{c}}x{{d|signed}}$. A student distributes only to x and rewrites the left side as ${{a}}x{{b|signed}}$. Diagnose the first error, solve the ORIGINAL equation, and verify the solution in both sides of the original equation.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -482,7 +479,7 @@
           "solutionReview": {
             "headline": "A correct solution chain preserves equivalence at every step and can be checked in the original equation.",
             "reasoning": [
-              "Distribution gives ${{a|coef}}x{{ab|term}}={{c|coef}}x{{d|term}}$.",
+              "Distribution gives ${{a}}x+({{ab}})={{c}}x+({{d}})$.",
               "Solving that equation gives x={{x}}.",
               "Substitution into both original sides gives {{value}}, confirming the repaired solution."
             ],

@@ -47,8 +47,6 @@ import {
 } from '../../../../functions/shared/algebra/algebraAstEngine.mjs';
 import { DEFAULT_SUPPORT_LEVEL, resolveEquationAfterMove } from '../../../../functions/shared/algebra/algebraSupportLevels.mjs';
 import { ParenthesisNode, parse } from '../../../../functions/shared/algebra/safeMath.mjs';
-import { MOVING_EXPLANATIONS } from '../../../../functions/shared/learningDesignSwitches.mjs';
-import { algebraMoveStage } from './movingStage.js';
 
 export const STEP_ALGEBRA_REPLAY_TOOL = 'stepAlgebra';
 export const STEP_ALGEBRA_REPLAY_OPERATIONS = Object.freeze(['add', 'subtract', 'multiply', 'divide']);
@@ -148,8 +146,6 @@ const playReplayMove = (equation, operation, operand) => {
       // and a side still had to be simplified after it.
       cancelled: cancels.length && compact(cancelledLatex) !== compact(afterLatex) ? cancelledLatex : '',
       after: afterLatex,
-      // The same move in parts, for the picture that moves (movingStage.js).
-      ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? algebraMoveStage({ equation, operation, operand: move.operandExpression, cancels, after: afterLatex }) : {}),
     },
   };
 };
@@ -186,7 +182,6 @@ const checkBoard = (first, variable, value) => {
     cancelled: '',
     after: `${expressionToLatex(leftValue)} = ${expressionToLatex(rightValue)}`,
     sideValue: expressionToLatex(leftValue),
-    ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? { stage: { kind: 'lines' } } : {}),
   };
 };
 

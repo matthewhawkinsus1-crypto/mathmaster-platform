@@ -274,15 +274,3 @@ test('a refused rush batch is time up when the server says so, or by this device
   assert.equal(rushRefusalIsTimeUp('functions/unavailable', -400), false);
   assert.equal(rushRefusalIsTimeUp(undefined, -400), false);
 });
-
-test('an answer the server found empty is dropped and the round opens again, silently at the buzzer', () => {
-  const empty = { code: 'functions/failed-precondition', message: 'Nothing was entered, so no try was used. Enter an answer first.', details: { reason: 'blank-response' } };
-  assert.equal(classifyAnswerRefusal(empty), REFUSAL_OUTCOME.NOTHING_ENTERED);
-  assert.equal(classifyAnswerRefusal({ ...empty, details: {} }), REFUSAL_OUTCOME.CLOSED, 'any other failed precondition is still a closed round');
-  const submit = region(round, 'const submit = async', 'const retryPending', 'submit');
-  const retry = region(round, 'const retryPending = async () => {', 'useEffect(', 'retry');
-  assert.match(submit, /outcome === REFUSAL_OUTCOME\.NOTHING_ENTERED\) reopenUnanswered\(error, \{ quietly: atRoundEnd \}\);/);
-  assert.match(retry, /outcome === REFUSAL_OUTCOME\.NOTHING_ENTERED\) reopenUnanswered\(error, \{ quietly: pending\.autoFinalizedAtRoundEnd === true \}\);/);
-  const reopen = region(round, 'const reopenUnanswered = ', '\n  };', 'reopenUnanswered');
-  assert.match(reopen, /setPending\(null\);\s*pendingRef\.current = null;\s*window\.localStorage\.removeItem\(pendingKey\);/);
-});

@@ -197,10 +197,6 @@ const LAUNCHER = {
 // only, never stored.
 const floatingMemory = { position: null, size: null };
 
-// Whether the graph has any size at all. On a small phone held sideways, a Test's toolbar and the keypad leave it none,
-// and JSXGraph throws when it draws a curve on a board without height, which took the whole page with it.
-const hasRoom = (box) => Boolean(box && box.clientWidth > 0 && box.clientHeight > 0);
-
 // Narrower than this the graph sits above the list (a phone, the secure test's drawer).
 const SIDE_BY_SIDE_FROM = 520;
 
@@ -353,7 +349,7 @@ export default function GraphingCalculatorPanel({
   }, [keepLinesKey, calculator]);
   const [angleMode, setAngleMode] = useState(ANGLE_MODES.RADIANS);
   const [view, setView] = useState(() => [...DEFAULT_VIEWPORT]);
-  const [boardState, setGraphState] = useState('idle');
+  const [graphState, setGraphState] = useState('idle');
   const [retry, setRetry] = useState(0);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   // A plotted point the student tapped: its coordinates show beside it.
@@ -367,8 +363,6 @@ export default function GraphingCalculatorPanel({
   const [selectedLine, setSelectedLine] = useState(null);
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [boardSize, setBoardSize] = useState({ width: 0, height: 0 });
-  // Ready to be drawn on: not while the graph has no size, and again when it has one, so the lines are drawn then.
-  const graphState = boardState === 'ready' && !(boardSize.width > 0 && boardSize.height > 0) ? 'no-room' : boardState;
   const [windowDraft, setWindowDraft] = useState(null);
   const [windowError, setWindowError] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -429,9 +423,8 @@ export default function GraphingCalculatorPanel({
     if (next && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EXAM_TOOL_OPEN_EVENT, { detail: { tool: TOOL } }));
   }, []);
 
-  // A host that owns the open state opens and closes the panel, in the same
-  // drawing as the press that asked: a key pressed next finds it open.
-  useLayoutEffect(() => {
+  // A host that owns the open state opens and closes the panel.
+  useEffect(() => {
     if (typeof openProp === 'boolean') setOpen(openProp);
   }, [openProp, setOpen]);
 
@@ -591,8 +584,7 @@ export default function GraphingCalculatorPanel({
         pan: { enabled: true, needShift: false, needTwoFingers: false },
         zoom: { enabled: true, wheel: true, needShift: false, pinch: true, min: 0.0005, max: 5000 },
         keyboard: { enabled: false },
-        // The panel tells the board its size (boardToDraw): JSXGraph's own watch drops the second of two quick changes.
-        resize: { enabled: false },
+        resize: { enabled: true, throttle: 100 },
       });
       ['x', 'y'].forEach((key) => {
         markPlanePart(board.defaultAxes?.[key], 'axis');
@@ -664,22 +656,10 @@ export default function GraphingCalculatorPanel({
     };
   }, [open, available, retry]);
 
-  const boardToDraw = () => {
-    const board = boardRef.current;
-    const box = boardBoxRef.current;
-    if (!board || graphState !== 'ready' || !hasRoom(box)) return null;
-    // The board follows the box: another size, or none until now, is taken up before anything is drawn on it.
-    if (board.canvasWidth !== box.clientWidth || board.canvasHeight !== box.clientHeight) {
-      board.resizeContainer(box.clientWidth, box.clientHeight, true, true);
-      board.setBoundingBox(viewRef.current, false);
-    }
-    return board;
-  };
-
   // Draw every graphable line. JSXGraph is handed functions, never text.
   useEffect(() => {
-    const board = boardToDraw();
-    if (!board) return;
+    const board = boardRef.current;
+    if (!board || graphState !== 'ready') return;
     board.suspendUpdate();
     drawnRef.current.forEach((element) => {
       try { board.removeObject(element); } catch { /* already removed */ }
@@ -755,8 +735,8 @@ export default function GraphingCalculatorPanel({
   // The shaded side of each inequality, for the part of the plane on screen:
   // drawn again as the view moves, under the lines.
   useEffect(() => {
-    const board = boardToDraw();
-    if (!board) return;
+    const board = boardRef.current;
+    if (!board || graphState !== 'ready') return;
     board.suspendUpdate();
     regionsRef.current.forEach((element) => {
       try { board.removeObject(element); } catch { /* already removed */ }
@@ -778,8 +758,8 @@ export default function GraphingCalculatorPanel({
   // The selected line is drawn bolder, as on the test-day calculator.
   const selectedIndex = lines.findIndex((line) => line.id === selectedLine);
   useEffect(() => {
-    const board = boardToDraw();
-    if (!board) return;
+    const board = boardRef.current;
+    if (!board || graphState !== 'ready') return;
     board.suspendUpdate();
     drawnRef.current.forEach((graph) => {
       if (graph.mmLineIndex === undefined) return; // a plotted point
@@ -804,7 +784,7 @@ export default function GraphingCalculatorPanel({
 
   const applyView = useCallback((next) => {
     setView(next);
-    if (hasRoom(boardBoxRef.current)) boardRef.current?.setBoundingBox(next, false);
+    boardRef.current?.setBoundingBox(next, false);
   }, []);
 
   // The view for the graph's shape: the default one (x from −10 to 10, square
@@ -812,10 +792,8 @@ export default function GraphingCalculatorPanel({
   // scale when the graph changes size (the list hidden, the keys opened).
   useEffect(() => {
     const before = sizeRef.current;
-    if (!(boardSize.width > 0) || !(boardSize.height > 0)) return;
-    // The last size with room: a graph that had none for a while comes back to the same scale.
     sizeRef.current = boardSize;
-    boardToDraw();
+    if (!(boardSize.width > 0) || !(boardSize.height > 0)) return;
     if (atHomeRef.current) applyView(homeViewport(boardSize));
     else if (before.width > 0 && before.height > 0) applyView(resizeViewport(viewRef.current, before, boardSize));
   // Only when the size changes: moving the view is not a reason to reset it.
@@ -852,8 +830,8 @@ export default function GraphingCalculatorPanel({
   const tracedY = tracedEntry && traceX !== null ? evaluateAt(tracedEntry, traceX) : null;
   const tracedColor = selectedIndex >= 0 ? tone(lines[selectedIndex]) : null;
   useEffect(() => {
-    const board = boardToDraw();
-    if (!board) return;
+    const board = boardRef.current;
+    if (!board || graphState !== 'ready') return;
     board.suspendUpdate();
     tracedRef.current.forEach((element) => {
       try { board.removeObject(element); } catch { /* already removed */ }
@@ -1016,17 +994,13 @@ export default function GraphingCalculatorPanel({
   const sized = expanded
     ? { width: Math.max(0, viewportSize.width - 2 * GRAPHING_PANEL_SIZE.margin), height: Math.max(0, viewportSize.height - 2 * GRAPHING_PANEL_SIZE.margin) }
     : clampCalculatorSize({ ...(panelSize || GRAPHING_PANEL_SIZE), ...window_ });
-  // The new student view's question frame opens it beside the work, in a size that fits there, until the student moves
-  // or resizes it (next/questionCalculatorPlace.js). None on a phone, at full size, or with that view off.
-  const room = globalThis.__NEW_STUDENT_VIEW__ && floating && !narrow && !expanded ? globalThis.mathmasterCalculatorPlace?.dock() ?? null : null;
-  const docked = globalThis.__NEW_STUDENT_VIEW__ && room && !position;
-  const panelWidth = globalThis.__NEW_STUDENT_VIEW__ && room && !panelSize ? room.width : sized.width;
-  const panelHeight = globalThis.__NEW_STUDENT_VIEW__ && room && !panelSize ? room.height : sized.height;
+  const panelWidth = sized.width;
+  const panelHeight = sized.height;
   const panelDimensions = () => ({ panelWidth, panelHeight, ...window_ });
   // It opens at the lower-left on the STAAR screen, over the question, as the test's does; at the lower-right on an
   // ordinary assignment (`openCorner`). Full size always fills the window from its top-left.
   const firstCorner = CALCULATOR_CORNERS.includes(openCorner) ? openCorner : 'bottom-left';
-  const placed = globalThis.__NEW_STUDENT_VIEW__ && docked ? { x: room.x, y: room.y } : position && !expanded
+  const placed = position && !expanded
     ? clampCalculatorPosition({ ...position, ...panelDimensions() })
     : calculatorCornerPosition(expanded ? 'bottom-left' : firstCorner, { ...panelDimensions(), margin: expanded ? GRAPHING_PANEL_SIZE.margin : 16 });
   // A focused answer box (or anything else focused outside the panel) is never left behind it (WCAG 2.4.11): the
@@ -1122,28 +1096,6 @@ export default function GraphingCalculatorPanel({
     setOpen(false);
     window.requestAnimationFrame?.(() => returnTo?.focus?.({ preventScroll: true }));
   };
-
-  const closeOnEscape = (event) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    event.stopPropagation();
-    // Escape closes what is open on top first: the graph's settings.
-    if (settingsOpen) setSettingsOpen(false);
-    else close();
-  };
-  // On a question, focus goes in a frame after opening, later on a slow
-  // device: until then Escape lands on the button that opened the panel, and
-  // closes it as well. In the secure exam (showLauncher) the toolbar's button
-  // keeps the exam's own Escape (SecureExamContainer.jsx closeToolSheetOnEscape).
-  const closeOnEscapeRef = useRef(closeOnEscape);
-  closeOnEscapeRef.current = closeOnEscape;
-  useLayoutEffect(() => {
-    const opener = returnFocusRef.current;
-    if (!open || showLauncher || !opener?.matches?.('button')) return undefined;
-    const onKeyDown = (event) => closeOnEscapeRef.current(event);
-    opener.addEventListener('keydown', onKeyDown);
-    return () => opener.removeEventListener('keydown', onKeyDown);
-  }, [open, showLauncher]);
 
   // The exam asks its open tools to close, as Close does: Escape pressed
   // anywhere in the test while a phone's sheet is open (EXAM_TOOL_CLOSE_EVENT).
@@ -1253,7 +1205,7 @@ export default function GraphingCalculatorPanel({
           role="dialog"
           aria-labelledby={`${baseId}-title`}
           tabIndex={-1}
-          data-graphing-calculator={floating ? (narrow ? 'fullscreen' : globalThis.__NEW_STUDENT_VIEW__ && docked ? 'docked' : 'floating') : (narrow ? 'sheet' : 'drawer')}
+          data-graphing-calculator={floating ? (narrow ? 'fullscreen' : 'floating') : (narrow ? 'sheet' : 'drawer')}
           // A stop in the host's Tab round (the secure exam's), between the
           // two stops around it.
           data-exam-tool-panel={onTabOut ? TOOL : undefined}
@@ -1262,7 +1214,14 @@ export default function GraphingCalculatorPanel({
           // as it does the keypad drawer. Not in the secure exam: there no
           // dialog of the exam's lets focus out to the calculator.
           data-work-view-floating-tool={showLauncher ? undefined : 'graphing-calculator'}
-          onKeyDown={closeOnEscape}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            event.stopPropagation();
+            // Escape closes what is open on top first: the graph's settings.
+            if (settingsOpen) setSettingsOpen(false);
+            else close();
+          }}
           style={{
             position: 'fixed',
             zIndex: EXAM_TOOL_LAYERS[TOOL],
@@ -1602,16 +1561,16 @@ export default function GraphingCalculatorPanel({
                   ref={boardBoxRef}
                   role="img"
                   aria-label={graphDescription}
-                  data-graphing-board={boardState}
+                  data-graphing-board={graphState}
                   className="gc-board"
                   // Inline, so JSXGraph (which makes a box with no position of its own "relative") leaves it filling the frame.
                   style={{ position: 'absolute', inset: 0 }}
                   data-mm-plane=""
                 />
                 <span id={`${baseId}-board-keys`} hidden>Left and right arrow keys move a point along the selected line. Up and down arrow keys move the graph. Plus and minus zoom. Home is the default view.</span>
-                {boardState !== 'ready' && (
+                {graphState !== 'ready' && (
                   <div role="status" className="gc-board-note">
-                    {boardState === 'failed' ? (
+                    {graphState === 'failed' ? (
                       <div>
                         <p style={{ margin: '0 0 8px' }}>The graph could not load. Your lines and their tables still work.</p>
                         <button type="button" onClick={() => setRetry((count) => count + 1)} style={BUTTON}>Try again</button>
@@ -1675,7 +1634,7 @@ export default function GraphingCalculatorPanel({
                   </div>
                 )}
               </div>
-              {keyPoints && boardState === 'ready' && anyDrawn && (
+              {keyPoints && graphState === 'ready' && anyDrawn && (
                 <p className="gc-hint" data-graphing-point-hint="">
                   {pointHint(shown, selectedDraws ? selectedIndex : -1, points, { solutions })}
                 </p>

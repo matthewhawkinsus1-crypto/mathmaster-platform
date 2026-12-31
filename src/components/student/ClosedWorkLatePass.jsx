@@ -7,18 +7,12 @@ import {
   latePassHeldWords,
   latePassOfferFrom,
 } from '../../platform/rewards/latePassCandidates.js';
-import { LATE_ANSWER_PRACTICE } from '../../platform/student/lateAnswerReviewWords.js';
 
 // "Practice anyway": the server records it, as it does when Review My Work
 // shows the solutions, and the pass is refused on that work from then on
 // (functions/lib/reviewMyWork.js recordClosedPracticeHandler). Here, not in
 // rewardsClient.js, so it joins no first load.
-const recordClosedPractice = async ({ assignmentId }) => {
-  // This device's own answers go in first.
-  const { sendMyAnswersFirst } = await import('../../services/answersBeforeSolutionsService.js');
-  await sendMyAnswersFirst(assignmentId);
-  return (await httpsCallable(functions, 'recordClosedPractice')({ assignmentId: String(assignmentId || '') })).data || {};
-};
+const recordClosedPractice = async ({ assignmentId }) => (await httpsCallable(functions, 'recordClosedPractice')({ assignmentId: String(assignmentId || '') })).data || {};
 
 // The confirm step (#694), loaded only when "Use a Late Pass" is pressed.
 const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
@@ -41,10 +35,6 @@ const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
  *                          credit)", which first has the server record it
  *                          (`onRecordPractice`), so the pass is refused on
  *                          this work from then on, as it says.
- *   it cannot, but a late  the same choice, without the pass: "Practice anyway
- *   answer waits for the   (no credit)" or "Not now" (owner, 2026-12-24). An
- *   teacher                answer that has not arrived yet will not count once
- *                          the student has seen the answers here.
  *   it cannot, and the     one line above the questions
  *   reason helps           (latePassCandidates.js REASONS_SHOWN)
  *   anything else          the questions, exactly as before
@@ -112,12 +102,6 @@ export default function ClosedWorkLatePass({
   const [reopened, setReopened] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [notNow, setNotNow] = useState(false);
-  // "Not now" and back: the pressed button is gone, so the focus goes to what replaced it.
-  const asked = useRef(null);
-  const pressed = useRef(false);
-  const answerNotNow = (value) => { pressed.current = true; setNotNow(value); };
-  useEffect(() => { if (pressed.current) asked.current?.focus(); }, [notNow]);
   const used = useRef(false);
   const inFlight = useRef(false);
 
@@ -145,11 +129,7 @@ export default function ClosedWorkLatePass({
   }
   const offer = state.status === 'ready' ? latePassOfferFrom(state.answer) : null;
 
-  // Late answers wait for the teacher, and the answers here were not seen yet.
-  const lateAnswersWait = state.status === 'ready' && Number(state.answer?.lateAnswersWaiting) > 0;
-  const passOffered = offer?.kind === 'offer';
-
-  if ((passOffered || lateAnswersWait) && !acknowledged) {
+  if (offer?.kind === 'offer' && !acknowledged) {
     const practiceAnyway = async () => {
       if (inFlight.current) return;
       inFlight.current = true;
@@ -163,40 +143,29 @@ export default function ClosedWorkLatePass({
         // next question asks the server again.
         answers.delete(assignmentId);
         setAcknowledged(true);
-      } catch (failure) {
-        setError(failure?.answersStillSending === true ? failure.message : LATE_PASS_OFFER.lockFailed);
+      } catch {
+        setError(LATE_PASS_OFFER.lockFailed);
       } finally {
         inFlight.current = false;
         setBusy(false);
       }
     };
-    // "Not now": nothing is shown or recorded, and the way back asks again.
-    if (notNow && !passOffered) {
-      return (
-        <div data-late-pass-gate="not-now" style={{ padding: 16 }}>
-          <button ref={asked} type="button" style={button(false)} onClick={() => answerNotNow(false)}>{LATE_PASS_OFFER.practiceAnywayLabel}</button>
-        </div>
-      );
-    }
     return (
       <section data-late-pass-gate="choice" aria-labelledby="closed-work-late-pass-title" style={panel}>
-        <h2 id="closed-work-late-pass-title" ref={asked} tabIndex={-1} style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
-          {passOffered ? <><span aria-hidden="true">⏰ </span>{LATE_PASS_OFFER.practiceTitle}</> : LATE_ANSWER_PRACTICE.title}
+        <h2 id="closed-work-late-pass-title" style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
+          <span aria-hidden="true">⏰ </span>{LATE_PASS_OFFER.practiceTitle}
         </h2>
-        {passOffered && (
-          <p style={{ margin: '8px 0 0', lineHeight: 1.5 }}>
-            {offer.windowEndsWords ? `Use a Late Pass and you can finish it for full credit until ${offer.windowEndsWords}. ` : ''}
-            {offer.sentence} {latePassHeldWords(offer.passesHeld)}
-          </p>
-        )}
-        <p data-late-pass-warning="" style={{ margin: '8px 0 0', lineHeight: 1.5, fontWeight: 800 }}>{lateAnswersWait ? LATE_ANSWER_PRACTICE.sentence : LATE_PASS_OFFER.practiceWarning}</p>
+        <p style={{ margin: '8px 0 0', lineHeight: 1.5 }}>
+          {offer.windowEndsWords ? `Use a Late Pass and you can finish it for full credit until ${offer.windowEndsWords}. ` : ''}
+          {offer.sentence} {latePassHeldWords(offer.passesHeld)}
+        </p>
+        <p data-late-pass-warning="" style={{ margin: '8px 0 0', lineHeight: 1.5, fontWeight: 800 }}>{LATE_PASS_OFFER.practiceWarning}</p>
         {error && <p role="alert" style={{ margin: '8px 0 0', color: 'var(--mm-error-text)', fontWeight: 800 }}>{error}</p>}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
-          {passOffered && <button type="button" data-late-pass-use="" style={button(true)} disabled={busy} onClick={() => setDialogOpen(true)}>{LATE_PASS_OFFER.useLabel}</button>}
+          <button type="button" data-late-pass-use="" style={button(true)} disabled={busy} onClick={() => setDialogOpen(true)}>{LATE_PASS_OFFER.useLabel}</button>
           <button type="button" data-late-pass-practice-anyway="" style={button(false)} disabled={busy} onClick={practiceAnyway}>
             {busy ? 'One moment…' : LATE_PASS_OFFER.practiceAnywayLabel}
           </button>
-          {!passOffered && <button type="button" style={button(false)} disabled={busy} onClick={() => answerNotNow(true)}>{LATE_ANSWER_PRACTICE.notNowLabel}</button>}
         </div>
         {dialogOpen && (
           <Suspense fallback={null}>

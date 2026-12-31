@@ -19,7 +19,7 @@ import {
   resolveAddMenuChoice,
 } from './regressionAddMenu.js';
 import './RegressionCalculator.css';
-import { useBlankSubmitRef, useSubmitLabel } from '../shared/ToolRuntimeContext';
+import { useSubmitLabel } from '../shared/ToolRuntimeContext';
 import { regressionFeedbackText } from './regressionFeedback.js';
 import { START_OVER } from '../../platform/student/studentWords.js';
 import { enteredXyTable, givenXyTable } from '../shared/toolTableReading.js';
@@ -120,7 +120,6 @@ export default function RegressionCalculator({ questionData = {}, onAction }) {
   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
   // A secure host names the final action ("Record answer"); see ToolRuntimeContext.
   const submitActionLabel = useSubmitLabel('Check my regression');
-  const submitButtonRef = useBlankSubmitRef();
 
   const record = (type, detail = {}) => setProcessEvidence((events) => [...events, { type, ...detail }]);
   const commitRows = (next) => setRows(next);
@@ -748,7 +747,7 @@ export default function RegressionCalculator({ questionData = {}, onAction }) {
       <div className="regression-submit-row">
         {/* The student's words, not the platform's: "workflow" is our
             vocabulary for a sequence of steps, not theirs (PQ-029). */}
-        <button ref={submitButtonRef} className="regression-submit" data-primary-answer-action="true" type="button" onClick={check}>
+        <button className="regression-submit" data-primary-answer-action="true" type="button" onClick={check}>
           {submitActionLabel}
         </button>
         {/* Its verdict is already a live region, so the attempt outcome

@@ -15,25 +15,18 @@
 // ingested, a TEAMS target published, a transfer saved) is made by the
 // platform's own callable, as there.
 
-import test, { after, before } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
 import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument } from '../../functions/shared/workspaceDraftSchema.mjs';
 import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
 import { recordAssignmentActivity } from '../../src/assignmentLifecycle.js';
 import { buildStudentRecoverySummary } from '../../src/platform/recovery/studentRecoveryModel.js';
 import { A, isolationWorld } from '../integration/callableIsolation/callableIsolationWorld.mjs';
 import { CALLABLES } from '../integration/callableIsolation/callableIsolationCases.mjs';
-
-// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
-// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
-// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
-let restoreR2Switches = () => {};
-before(() => { restoreR2Switches = standInR2SwitchesOff(); });
-after(() => { restoreR2Switches(); });
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const GRADING = { file: 'gradingFunctions.js', nowMs: NOW, fresh: true, firstDraw: (db) => db.dump().length * 1000 };
@@ -121,7 +114,6 @@ const TABLES = {
   sweepStudentResponseCheckpoints: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
   getStudentPersistenceRecoveryReport: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
   applyWorkspaceDraftRecovery: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
-  reviewLateAnswers: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
   // With CALCULATOR_TECHNIQUES on (SWITCHED_ON below): the class's teacher and the root administrator are answered.
   listClassTechniqueStages: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U I I I I I I I I I I' },
   listGradeTransferState: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U P P A A A A A A P P' },
@@ -166,33 +158,8 @@ const withSwitchOn = async (name, run) => {
   try { return await run(); } finally { delete globalThis[flag]; }
 };
 
-// RELEASE R5 (claimRequired on): the cases of this file that break the rule in wrappedFunctionsProof.mjs. A teacher
-// whose sign-in carries no district label and whose staff record names none is served while one district is known;
-// the writers' test below also runs their two writes beside a second district.
-// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
-// is logged, one more line; each job's own failure is the same.
-expectClaimRequiredFindings({
-  'finalizeStudentResponseCheckpoints, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
-  'publishTeamsSyncTargetsOnSchedule, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
-  // A student whose label names a district the platform does not have, sending their work: as release R2 shipped
-  // the call is answered, each submission "retryable" with the district's refusal as its reason; with claimRequired
-  // on the whole call is refused first, in the same words (R5-PRE2, tests/platform/
-  // callerWithoutDistrictWritesNothing.test.mjs). Nothing is written either way; what differs is the answer's shape.
-  'ingestStudentSubmissions its own input, student of the class, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, log, requests, touches.',
-});
-
-// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
-// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
-// district records first: that read fails, so the run fails there ("the list of districts could not be read;
-// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
-// as before; what differs is where it stopped, so what it logged and which reads it reached.
-expectFromRecordsFindings({
-  'finalizeStudentResponseCheckpoints, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
-  'publishTeamsSyncTargetsOnSchedule, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
-});
-
-test('gradingFunctions: the forty-three callables, wrapped, behave exactly as before', async () => {
-  assert.equal(GRADING_CALLABLES.length, 43);
+test('gradingFunctions: the forty-two callables, wrapped, behave exactly as before', async () => {
+  assert.equal(GRADING_CALLABLES.length, 42);
   const tables = {};
   for (const name of GRADING_CALLABLES) {
     const inputs = inputsOf(name) ?? OWN_INPUTS[name];
@@ -203,7 +170,7 @@ test('gradingFunctions: the forty-three callables, wrapped, behave exactly as be
     tables[name] = tableOf(inputs, await withSwitchOn(name, () => proveIdentical(GRADING, name, inputs, () => documentDb(seed), { extraCallers: STUDENTS })), STUDENTS);
   }
   if (process.env.PRINT_TABLES) console.log(JSON.stringify(tables));
-  assert.equal(Object.keys(tables).length, 43);
+  assert.equal(Object.keys(tables).length, 42);
   assert.deepEqual(tables, TABLES);
   // Every callable but requestMyTeamsSend answered its own caller here (that one is driven below).
   GRADING_CALLABLES.filter((name) => name !== 'requestMyTeamsSend')
@@ -342,20 +309,10 @@ test('gradingFunctions: every writer reaches its write, wrapped, exactly as befo
     await drive(GRADING, 'familyOutreach', { action: 'saveSettings', settings: { signName: 'Ms. Alpha', tutoring: 'Tuesdays at 3' } }, TEACHER_OF_RECORD, BASE, 'saveSettings'),
     (answer) => answer?.signName);
 
-  // RELEASE R5 for this teacher, whose sign-in and staff record name no district: while one district is known the
-  // write is as with claimRequired off; once a second is known the callable answers, each item it would have written
-  // is refused inside it, logged, and left unwritten.
-  const teacherUnderClaimRequired = async (name, data, seed) => {
-    const { oneKnown, secondKnown } = await besideClaimRequired(GRADING, name, asked(data, TEACHER_OF_RECORD), seed);
-    assert.deepEqual([oneKnown.finding, Boolean(oneKnown.on.outcome.answered), oneKnown.on.wrote], [null, true, true], `${name}, one district known`);
-    assert.equal(secondKnown.finding, 'Answered. Wrote nothing. Differs: answer, database, log, requests, touches.', `${name}, a second district known`);
-  };
-
   // The teacher sweeps the class's answers: Ada's Warm-Up answer, due a minute ago.
   record('sweepStudentResponseCheckpoints', 'an answer due',
     await drive(GRADING, 'sweepStudentResponseCheckpoints', { assignmentId: A.assignment, classId: A.class }, TEACHER_OF_RECORD, { ...BASE, [CHECKPOINT]: checkpoint(NOW - 60_000) }, 'an answer due'),
     (answer) => JSON.stringify(answer?.outcomes));
-  await teacherUnderClaimRequired('sweepStudentResponseCheckpoints', { assignmentId: A.assignment, classId: A.class }, { ...BASE, [CHECKPOINT]: checkpoint(NOW - 60_000) });
 
   // The extension's sync step, for real (not a dry run), after the teacher publishes the class's target.
   const published = await step(GRADING, 'publishTeamsSyncTargets', { classId: A.class, targets: [TEAMS_TARGET] }, TEACHER_OF_RECORD, BASE);
@@ -414,20 +371,6 @@ test('gradingFunctions: every writer reaches its write, wrapped, exactly as befo
       assignmentId: A.lateAssignment, classId: A.class, commit: true, previewTokens: draftPreview.answered.proposals.map((proposal) => proposal.previewToken),
     }, TEACHER_OF_RECORD, draftPreview.seed, 'commit'),
     (answer) => answer?.committed);
-  await teacherUnderClaimRequired('applyWorkspaceDraftRecovery', {
-    assignmentId: A.lateAssignment, classId: A.class, commit: true, previewTokens: draftPreview.answered.proposals.map((proposal) => proposal.previewToken),
-  }, draftPreview.seed);
-
-  // Ada's answer from Wednesday reaches the server today, after the close: it
-  // is kept for the teacher, who counts it.
-  const arrived = await step(GRADING, 'ingestStudentSubmissions', { submissions: [{
-    kind: 'ordinarySubmission', actionId: 'grading-proof-late', assignmentId: A.lateAssignment, questionIndex: 0, questionId: 'c1', activityRole: 'classwork',
-    variantIndex: 0, previousTotalAttempts: 0, capturedAt: WEDNESDAY - 1000, response: { kind: 'scalar', type: 'literal', value: '3/4' },
-  }] }, ADA, BASE);
-  assert.equal(arrived.answered.receipts[0].disposition, 'held-for-teacher');
-  record('reviewLateAnswers', 'the teacher counts the late answer',
-    await drive(GRADING, 'reviewLateAnswers', { action: 'decide', classIds: [A.class], receiptIds: [arrived.answered.receipts[0].receiptId], count: true }, TEACHER_OF_RECORD, arrived.seed, 'count'),
-    (answer) => answer?.results?.[0]?.disposition);
 
   // Ada practises for her Warm-Up Recovery: the teacher upgraded the lesson's
   // Recovery content (authoringFunctions.js) and taught its Warm-Up yesterday;
@@ -460,7 +403,6 @@ test('gradingFunctions: every writer reaches its write, wrapped, exactly as befo
     ['reviewRetroactiveAccommodation', 'the teacher approves the previewed row', 'applied', 'wrote'],
     ['reconcileAssignmentActivityProjection', 'her classwork complete', 100, 'wrote'],
     ['applyWorkspaceDraftRecovery', 'the teacher recovers the previewed answer', true, 'wrote'],
-    ['reviewLateAnswers', 'the teacher counts the late answer', 'accepted', 'wrote'],
     ['advanceSectionRecovery', 'Ada gives up a Practice item', 'practicing', 'wrote'],
   ]);
 });
@@ -477,39 +419,5 @@ test('gradingFunctions: which functions reached a write in this proof, and why t
   ];
   if (process.env.PRINT_TABLES) console.log(JSON.stringify({ ran: [...RAN].sort(), wrote: [...WROTE].sort() }));
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS].sort());
-  assert.equal(RAN.size, 46);
-});
-
-test('gradingFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
-  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
-  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district nothing
-  // differs: the same answer, database, log, requests and touches. What differs: a caller whose sign-in names a
-  // district the platform does not have is now refused with the district's refusal, writing nothing; and the
-  // section-close trigger on a record stamped with a district the platform does not have no longer runs as that
-  // district: it is refused and logged.
-  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
-    'ingestStudentSubmissions its own input, student of the class, unknown district': ['answer', 'database', 'log', 'requests', 'touches'],
-    'recordClosedPractice its own input, student of the class, unknown district': ['answer', 'database', 'touches'],
-    'loadMyReviewWork its own input, student of the class, unknown district': ['answer', 'database', 'touches'],
-    'expediteCheckpointsOnSectionClose, the backfill stamps it (another district)': ['log', 'requests'],
-    'expediteCheckpointsOnSectionClose, the backfill stamps it (another district) (observed)': ['log', 'requests'],
-    'expediteCheckpointsOnSectionClose, stamped again, this district to another': ['log', 'requests'],
-    'expediteCheckpointsOnSectionClose, stamped again, this district to another (observed)': ['log', 'requests'],
-    'expediteCheckpointsOnSectionClose, the assignment deleted (another district)': ['log', 'requests'],
-    'expediteCheckpointsOnSectionClose, the assignment deleted (another district) (observed)': ['log', 'requests'],
-  });
-  // The student's submission is answered, not refused: its receipt says "retryable", the refusal as its reason,
-  // and nothing is written (before, it was accepted and graded).
-  assert.deepEqual(Object.keys(unknownDistrictCasesNotRefused()), ['ingestStudentSubmissions its own input, student of the class, unknown district']);
-  const ingested = asShippedSummaryOf('ingestStudentSubmissions its own input, student of the class, unknown district');
-  assert.deepEqual([ingested.answer, ingested.wrote, ingested.logged], ['answered', false, [['error', 'Could not ingest a student submission']]]);
-  const stampedElsewhere = Object.keys(Object.fromEntries(AS_SHIPPED_DIFFERENCES)).filter((where) => !isUnknownDistrictCase(where));
-  assert.equal(stampedElsewhere.length, 6);
-  stampedElsewhere.forEach((where) => assert.deepEqual(asShippedSummaryOf(where), {
-    answer: 'answered',
-    wrote: false,
-    logged: [['error', 'expediteCheckpointsOnSectionClose: the record names "north-district", which is not a known active district; the trigger did not run.']],
-    // The refusal is logged by the wrapper, outside any request: the handler never runs.
-    districts: [null],
-  }, where));
+  assert.equal(RAN.size, 45);
 });

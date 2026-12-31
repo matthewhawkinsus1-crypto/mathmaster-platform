@@ -23,9 +23,6 @@
  *       # one), and its sha256. Nothing is deleted. Review the list, then:
  *   ... the same command ... --plan <sha256>
  *       # deletes, only if what would be deleted now is that list, unchanged.
- *       # Accounts with no district label (all of them, until accounts are
- *       # given one) also need --acknowledge-unlabelled-accounts <n>, the
- *       # number the planning run printed.
  *
  * --bucket must be the project's own (<project>.appspot.com or
  * <project>.firebasestorage.app), unless every service is the emulator. The
@@ -49,7 +46,7 @@ import { ACCOUNT_CERTIFICATE_TEXT_FILE, DistrictAccountPurgeRefused, purgeDistri
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--assume-single-district', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--resume'],
-  values: ['--district', '--project', '--bucket', '--export', '--out', '--operator', '--plan', '--acknowledge-unlabelled-accounts'],
+  values: ['--district', '--project', '--bucket', '--export', '--out', '--operator', '--plan'],
 });
 const execute = args.flags.has('--execute');
 const problems = [...args.problems];
@@ -66,9 +63,6 @@ if (!execute && ['--i-understand-this-deletes', '--delete-sign-in-accounts-and-f
   problems.push('--i-understand-this-deletes, --delete-sign-in-accounts-and-files and --resume mean nothing without --execute.');
 }
 if (!execute && args.values['--plan']) problems.push('--plan means nothing without --execute.');
-const acknowledged = args.values['--acknowledge-unlabelled-accounts'];
-if (acknowledged !== undefined && !/^[1-9]\d*$/.test(acknowledged)) problems.push('--acknowledge-unlabelled-accounts is the number the planning run printed.');
-if (acknowledged !== undefined && !args.values['--plan']) problems.push('--acknowledge-unlabelled-accounts goes with --plan, after the list has been reviewed.');
 if (args.values['--plan'] && !/^[0-9a-f]{64}$/.test(args.values['--plan'])) problems.push('--plan is the sha256 the planning run printed: 64 lowercase hex characters.');
 if (args.values['--plan'] && args.flags.has('--resume')) problems.push('--plan and --resume do not go together: a run that was cut off finishes its own journal.');
 // Finding 5: the bucket is the project's own, unless every service is the emulator.
@@ -99,7 +93,6 @@ try {
     currentDistrictId: resolveDistrictProfile().id,
     tool: toolVersion('scripts/purge-district-accounts.mjs'),
     plan: args.values['--plan'] ?? null,
-    acknowledgedUnlabelled: acknowledged === undefined ? null : Number(acknowledged),
     backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
     readRecord: !execute && Boolean(project),
   });
@@ -107,8 +100,7 @@ try {
     const { counts } = result;
     console.log(`PLAN WRITTEN. Nothing was deleted.\n\nWould delete ${counts.studentAccounts} student and ${counts.teacherAccounts} teacher sign-in accounts and ${counts.files} stored files of district "${args.values['--district']}".`);
     console.log(`The list, naming each one, is in ${result.planFile} (private to you: keep it that way). Review it.`);
-    if (counts.unlabelledAccounts) console.log(`${counts.unlabelledAccounts} of those accounts carry no district label: only the export says they are this district's.`);
-    console.log(`To delete exactly that list, run the same command again with: --plan ${result.planSha256}${counts.unlabelledAccounts ? ` --acknowledge-unlabelled-accounts ${counts.unlabelledAccounts}` : ''}`);
+    console.log(`To delete exactly that list, run the same command again with: --plan ${result.planSha256}`);
     process.exit(0);
   }
   if (!result.executed) {

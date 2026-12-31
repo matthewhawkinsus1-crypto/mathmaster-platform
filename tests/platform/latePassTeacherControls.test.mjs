@@ -35,13 +35,6 @@ import { latePassFinishByWords } from '../../src/platform/rewards/latePassCandid
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
-import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-test.after(standInClaimNotRequired());
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const HOUR = 3_600_000;
@@ -273,21 +266,12 @@ test('a teacher gives a Late Pass with an end date; never one without; never in 
 test('a student, or nobody signed in, is refused by every teacher callable before any store runs', async () => {
   const require = createRequire(new URL('../../functions/index.js', import.meta.url));
   const functions = require('./rewardsFunctions.js');
-  // With requestDistrictFromAccount on, the request wrapper reads a label-less caller's own record (and a
-  // student's class) before the handler runs. There is no store here: the wrapper is handed one with no records,
-  // so the read is answered rather than failing (a failed read is now refused 'unavailable' at the wrapper).
-  const { standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = require('./lib/districtRequest.js');
-  const restore = [standInAccountRecordReaderForTest(async () => null), standInRecordAnchorReaderForTest(async () => null)];
-  try {
-    const student = { auth: { uid: 'u1', token: { role: 'student', studentId: 's1', email: 's1@school.org', email_verified: true } }, data: { classId: 'c1', useId: 'x', reason: 'r', enabled: true, openAtOnce: 1, perWeek: 2 } };
-    for (const name of ['setLatePassClassPolicy', 'getLatePassClassSummary', 'undoLatePassUse']) {
-      // eslint-disable-next-line no-await-in-loop
-      await assert.rejects(functions[name].run(student), (error) => error.code === 'permission-denied', name);
-      // eslint-disable-next-line no-await-in-loop
-      await assert.rejects(functions[name].run({ data: student.data }), (error) => error.code === 'unauthenticated', name);
-    }
-  } finally {
-    restore.reverse().forEach((undo) => undo());
+  const student = { auth: { uid: 'u1', token: { role: 'student', studentId: 's1', email: 's1@school.org', email_verified: true } }, data: { classId: 'c1', useId: 'x', reason: 'r', enabled: true, openAtOnce: 1, perWeek: 2 } };
+  for (const name of ['setLatePassClassPolicy', 'getLatePassClassSummary', 'undoLatePassUse']) {
+    // eslint-disable-next-line no-await-in-loop
+    await assert.rejects(functions[name].run(student), (error) => error.code === 'permission-denied', name);
+    // eslint-disable-next-line no-await-in-loop
+    await assert.rejects(functions[name].run({ data: student.data }), (error) => error.code === 'unauthenticated', name);
   }
 });
 

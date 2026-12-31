@@ -127,20 +127,6 @@ export const differenceLines = (entries) => entries.filter((entry) => entry.stat
   .map((entry) => `${entry.to} differs from ${entry.from} in ${entry.differingFields.join(', ') || 'its fields'}.`);
 
 /**
- * The compare's last line: 'Nothing differs' only when no document is left to copy, none differs, and no copy
- * stands where the shared document is gone. This is what is read before the screens or the server read the copies.
- */
-export const compareSentence = (entries) => {
-  const named = (status, also = () => true) => entries.filter((entry) => entry.status === status && also(entry)).map((entry) => entry.name);
-  const parts = [
-    ['not copied', named(COPY_STATUS.TO_COPY)],
-    ['differ', named(COPY_STATUS.DIFFERS)],
-    ['copied, and the shared document is gone', named(COPY_STATUS.NO_SOURCE, (entry) => entry.targetHash !== null)],
-  ].filter(([, names]) => names.length);
-  return parts.length ? `SOMETHING DIFFERS: ${parts.map(([what, names]) => `${what}: ${names.join(', ')}`).join('; ')}.` : 'Nothing differs.';
-};
-
-/**
  * Why the district's record does not allow a copy (the backfill tool's own check, in this tool's words):
  * it must exist, say "active", and be the only record, because the shared documents are the one current
  * district's.

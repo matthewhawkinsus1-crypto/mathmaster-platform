@@ -43,24 +43,6 @@ import {
 import {
   admin, db, fns, readRecord, readSession, studentRequest, teacherRequest, TEACHER_EMAIL,
 } from '../testCycleCertificationHarness.mjs';
-import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
-import { standInDistrictsFromTheList } from '../../platform/helpers/districtsFromTheList.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
-// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
-// file's database, and as shipped a job told no list fails before any pass when the current district has no
-// active, valid record. These cases measure their own subject, not which districts are known, so they stand
-// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
-// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
-standInDistrictsFromTheList();
 
 const { createRequire } = await import('node:module');
 const require = createRequire(import.meta.url);
@@ -146,8 +128,6 @@ before(async () => {
   }));
   await Promise.all([[PRACTICE_CLASS, 'Period 2'], [COURSE_CLASS, 'Period 3'], [HOLD_CLASS, 'Period 4']].map(([classId, period]) => (
     db.collection('classes').doc(classId).set({
-      // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-      [DISTRICT_FIELD]: resolveDistrictProfile().id,
       name: `Auto-finalize ${period}`, course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord: TEACHER_EMAIL, status: 'active',
     })
   )));

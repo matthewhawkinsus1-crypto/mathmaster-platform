@@ -10,7 +10,6 @@
  */
 import { Suspense, lazy, useMemo } from 'react';
 import { noticeClasses } from '../../../platform/teacher/nextView/familiesModel.js';
-import { PageSaysTheTitle } from '../pageSaysTheTitle.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -39,7 +38,7 @@ export default function FamiliesFailureNotices({ classes = [], contacts = [], ac
       {offered.classes.length === 0
         ? <p className="tn-empty">You have no class to send notices for.</p>
         // Opens on the first class it is given: the top bar's. A change of class starts it afresh.
-        : <PageSaysTheTitle.Provider value><Suspense fallback={<p role="status" className="tn-empty">Loading…</p>}><TeamsFailureNotices key={offered.opensOn.classId} classes={offered.classes} contacts={contacts} nowValue={nowValue} /></Suspense></PageSaysTheTitle.Provider>}
+        : <Suspense fallback={<p role="status" className="tn-empty">Loading…</p>}><TeamsFailureNotices key={offered.opensOn.classId} classes={offered.classes} contacts={contacts} nowValue={nowValue} /></Suspense>}
     </div>
   );
 }

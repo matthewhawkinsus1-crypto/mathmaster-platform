@@ -76,18 +76,12 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
-
-// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
-// real sign-in does since R2, so the driver measures the server as R5 ships it.
-const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
 const PROJECT = 'mathmaster-game-harness';
 const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
 const VITE_PORT = Number(process.env.SHELL_QA_VITE_PORT || 5198);
@@ -177,8 +171,8 @@ const { unitX, unitY } = await import(path.join(repo, 'src/platform/liveChalleng
 const { awaitSettledSubmission } = await import(path.join(here, 'support/submissionSettled.mjs'));
 
 const authFor = (identity = {}) => (identity.as === 'teacher'
-  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
-  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
+  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
 
 const bridgeCalls = [];
 const bridge = http.createServer(async (request, response) => {
@@ -243,8 +237,7 @@ const nameOf = (studentId) => {
   return `${FIRST[index % FIRST.length]} ${LAST[(index + studentId.length) % LAST.length]}`;
 };
 for (const entry of Object.values(CLASSES)) {
-  // Stamped as the backfill stamps every class: a student's district is read from their class.
-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name, [DISTRICT_FIELD]: resolveDistrictProfile().id });
+  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name });
 }
 for (const key of Object.keys(CLASSES)) {
   const batch = db.batch();
@@ -895,7 +888,7 @@ await run('classic', async (S) => {
   await shot(teacher, 'A07-projector-results-movement');
 
   // A STUDENT REFRESHES ON THE RESULTS: the same results.
-  const before = (await textOf(s1)).match(/You (placed|tied for) \S+ of the \d+ who answered/)?.[0] || null;
+  const before = (await textOf(s1)).match(/You (placed|tied for) \S+ of \d+/)?.[0] || null;
   await s1.page.reload({ waitUntil: 'domcontentloaded' });
   check(S, await waitForStudentStage(s1, 'roundResults', 15_000), 'a refresh on the results lost the results');
   check(S, before && await waitForText(s1, before, 8_000), `after a refresh the results no longer say "${before}"`);
@@ -1689,26 +1682,14 @@ const watchQuestion = (handle) => handle.page.evaluate(() => {
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  // A question already on screen has its first place written down before the
-  // watch counts as begun. A busy machine can go a while without drawing a
-  // frame: a phone was once taken offline and read before its first one, and
-  // the empty record was reported as a question that moved.
-  return new Promise((resolve) => {
-    const until = performance.now() + 10_000;
-    const ready = () => (watch.entries.length || !document.querySelector('[data-live-challenge-engine]') || performance.now() > until
-      ? resolve()
-      : setTimeout(ready, 10));
-    ready();
-  });
 });
 // Every place the question on screen has been since the watch began (or since it
 // appeared): one, to a pixel, when nothing moved it.
 const questionPlaces = (handle) => handle.page.evaluate(() => window.__mmQuestionWatch?.entries.at(-1)?.tops || []);
 const heldSince = async (S, handle, moments) => {
   const tops = await questionPlaces(handle);
-  // Nothing written down is a watch that saw no question, not a question that moved.
-  if (!check(S, tops.length > 0, `${handle.studentId} (${handle.device}): ${moments}: the question's place was never read, so whether it held is not known`)) return;
-  check(S, Math.max(...tops) - Math.min(...tops) <= 1, `${handle.studentId} (${handle.device}): ${moments} moved the question (its top, in the page, was at ${JSON.stringify(tops)})`);
+  const spread = tops.length ? Math.max(...tops) - Math.min(...tops) : null;
+  check(S, spread !== null && spread <= 1, `${handle.studentId} (${handle.device}): ${moments} moved the question (its top, in the page, was at ${JSON.stringify(tops)})`);
 };
 const bankedLine = (handle) => handle.page.evaluate(() => {
   const line = document.querySelector('[data-mm-banked-line]');

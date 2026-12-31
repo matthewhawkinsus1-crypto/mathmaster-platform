@@ -7,7 +7,6 @@ import {
   normalizeSchedule,
   setScheduleDayTypeOverride,
 } from '../../assignmentLifecycle.js';
-import { bellTimesToFix } from '../../platform/admin/bellTimesToFix.js';
 
 const buttonBase = {
   minHeight: 44,
@@ -84,27 +83,12 @@ export default function ClassScheduleSettings({
   // for a new Test day. Said here, where the day is chosen, before saving.
   const lateNotice = lateDayTypeNotice({ schedule, nowValue: today, classPeriods });
   const [editingDayType, setEditingDayType] = useState(todayState.dayType || 'A');
-  // Said once Save is pressed, and gone as soon as the times are put right.
-  const [saveRefused, setSaveRefused] = useState(false);
-  const toFix = saveRefused ? bellTimesToFix(schedule, todayKey, classPeriods) : '';
-  const save = () => {
-    const refused = Boolean(bellTimesToFix(schedule, todayKey, classPeriods));
-    setSaveRefused(refused);
-    if (!refused) onSave?.();
-  };
   const dayPeriods = schedule.daySchedules?.[editingDayType]?.periods || {};
   const todayOverride = schedule.modifiedSchedules?.[todayKey]?.periods || null;
 
   const push = (next) => onChange?.(normalizeSchedule(next));
 
-  // The times below follow the day today now is, so they are not typed into the other day. Clear goes back to the
-  // week's pattern; a day with none (a Friday) leaves them where they are.
-  const setTodayDayType = (dayType) => {
-    const next = setScheduleDayTypeOverride(schedule, today, dayType);
-    push(next);
-    const now = getScheduleDayType(next, today).dayType;
-    if (now) setEditingDayType(now);
-  };
+  const setTodayDayType = (dayType) => push(setScheduleDayTypeOverride(schedule, today, dayType));
 
   const updateDayPeriod = (period, field, value) => {
     push({
@@ -254,8 +238,7 @@ export default function ClassScheduleSettings({
           </div>
         </details>
 
-        {toFix && <p role="alert" style={{ margin: '20px 0 0', color: 'var(--mm-error-text)', fontWeight: 700, lineHeight: 1.5 }}>{toFix}</p>}
-        <button type="button" onClick={save} style={{ ...buttonBase, marginTop: 20, border: 0, background: '#1a73e8', color: '#fff' }}>
+        <button type="button" onClick={onSave} style={{ ...buttonBase, marginTop: 20, border: 0, background: '#1a73e8', color: '#fff' }}>
           Save A/B Schedule
         </button>
       </div>

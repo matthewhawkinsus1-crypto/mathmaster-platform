@@ -5,22 +5,21 @@ push to main. It ends in one check, **CI gate**, the only check a pull request
 must pass. This page says what each kind of run does, how to run everything,
 and how to clear the queue.
 
-The account runs 20 jobs at a time. A full run is 105 jobs and about 842 minutes
+The account runs 20 jobs at a time. A full run is 104 jobs and about 835 minutes
 of runner time, so one full run fills every runner for about 40 minutes
 (main's run of 2026-12-19 was 92 jobs and 819 minutes, before the twelve jobs
-added that day: "The longest jobs are split" below, and the real-rules
-browser job). That
+added that day: "The longest jobs are split" below). That
 is why a pull request does not run everything on every push.
 
 ## What runs when
 
 | | What runs | Jobs | Runner minutes |
 | --- | --- | --- | --- |
-| **Draft pull request** | The fast tier: every platform test, Firestore rules, the emulator suites, tool tests, audits, both builds and lint, and one browser job, the app with the real rules and callables. No browser workflow. | 14 | about 66 |
-| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 21 to 105 | 106 to 842 |
+| **Draft pull request** | The fast tier: every platform test, Firestore rules, the emulator suites, tool tests, audits, both builds and lint. No browser workflow. | 13 | about 59 |
+| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 104 | 99 to 835 |
 | **Lessons or documents only** (draft or ready) | Platform tests, tool tests, audits, builds, lint, one integration suite, and for lessons the "every question renders" browser job. | 8 to 10 | 46 to 51 |
-| **Pull request labelled `full-ci`** | Everything, as main. | 105 | about 842 |
-| **Push to main** | Everything, always. Nothing below can change this. | 105 | about 842 |
+| **Pull request labelled `full-ci`** | Everything, as main. | 104 | about 835 |
+| **Push to main** | Everything, always. Nothing below can change this. | 104 | about 835 |
 | **Nightly** | The nightly workflows, at their own times, as before. They do not go through `ci.yml`. | | |
 
 The first job of every run, **Changed areas**, decides this and prints a table
@@ -56,9 +55,9 @@ A browser workflow runs when the pull request changes a file in its area
 (`scripts/lib/ciAreas.mjs`). For example:
 
 - A change under `src/` runs accessibility, the student and teacher journeys,
-  the student runtime gates, theme and others: 78 to 92 jobs.
+  the student runtime gates, theme and others: 77 to 91 jobs.
 - A change to `functions/` outside `functions/shared/` runs the fast tier, the
-  Live Challenge browser job and the emulator journeys: 21 jobs. It does not
+  Live Challenge browser job and the emulator journeys: 20 jobs. It does not
   run the accessibility, theme or journey workflows.
 - A change to CI itself (`.github/`, the scripts named in `RUN_EVERYTHING`)
   runs everything.
@@ -67,7 +66,7 @@ A browser workflow runs when the pull request changes a file in its area
 
 A pull request that changes only `teacher-import-jsons/`, `docs/` and top-level
 `.md` files runs the full platform suite without its emulator jobs (the four Firestore
-rules and emulator certification jobs, Live Challenge launch, the app with the real rules). Nothing those jobs run reads a lesson or a
+rules and emulator certification jobs, Live Challenge launch). Nothing those two jobs run reads a lesson or a
 document, and a test checks that.
 
 A changed lesson also runs **every-question-renders**, the browser job that
@@ -160,18 +159,18 @@ GitHub has no "main first" setting for runners. What the lanes do is cap the
 pull-request work that can be in the runner queue when main's jobs arrive.
 
 The arithmetic, with the figures above (a ready student-UI pull request is
-about 700 runner minutes, a suite about 62; the pool is 20 runners):
+about 700 runner minutes, a suite about 55; the pool is 20 runners):
 
 | Lanes (browser, suite) | Most pull-request work ahead of main | Of the 20-runner pool |
 | --- | --- | --- |
-| 1, 3 (before) | 700 + 3 × 62 = 886 runner minutes | about 45 minutes |
-| **2, 3 (now)** | 2 × 700 + 3 × 62 = 1,586 runner minutes | about 80 minutes |
-| 3, 6 (the caps) | 3 × 700 + 6 × 62 = 2,472 runner minutes | about 2 hours |
+| 1, 3 (before) | 700 + 3 × 55 = 865 runner minutes | about 45 minutes |
+| **2, 3 (now)** | 2 × 700 + 3 × 55 = 1,565 runner minutes | about 80 minutes |
+| 3, 6 (the caps) | 3 × 700 + 6 × 55 = 2,430 runner minutes | about 2 hours |
 | none (2026-12-05) | 20 × 697 = 13,900 runner minutes | about 11.5 hours |
 
 That is the worst case: every lane holding a pull request that changed
-`src/`. Most ready pull requests are far smaller (a server change is 21 jobs,
-106 minutes; documents 8 jobs, 46), and drafts never enter a browser lane.
+`src/`. Most ready pull requests are far smaller (a server change is 20 jobs,
+99 minutes; documents 8 jobs, 46), and drafts never enter a browser lane.
 
 Why two and not one: the pool does about 20 runner minutes a minute, and a
 student-UI pull request needs about 700, so with any number of lanes the pool
@@ -252,10 +251,7 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
 
 Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
 the two jobs this change added by splitting the two longest, plus the twelve
-added on 2026-12-19 (below), plus `real-rules-browser` (six journeys, four of them timed on
-a 4-core machine at under 6 minutes together, so about 7 with setup; not yet
-timed on a runner). `tests/platform/realRulesJourneysInCi.test.mjs` holds that
-job to every journey in `tests/browser/realRules`.
+added on 2026-12-19 (below).
 
 ## The longest jobs are split, never trimmed
 

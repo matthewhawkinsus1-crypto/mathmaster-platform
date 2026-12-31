@@ -168,10 +168,6 @@ harness.saveDraft = async (position, responses) => {
   await saveSecureExamDraft({ examSessionId: harness.sessionId, questionInstanceId: issued.questionInstance.questionInstanceId, responsePayload: { responses } });
 };
 harness.draft = async (position) => (await issueSecureExamQuestion({ examSessionId: harness.sessionId, position }))?.draftResponse?.responsePayload?.responses || null;
-// The same draft whole: a Rich Tool's work is its `raw`, not a response.
-harness.draftPayload = async (position) => (await issueSecureExamQuestion({ examSessionId: harness.sessionId, position }))?.draftResponse?.responsePayload || null;
-// Which page wrote it, and its revision.
-harness.draftHeld = async (position) => (await issueSecureExamQuestion({ examSessionId: harness.sessionId, position }))?.draftResponse || null;
 harness.session = async () => (await listStudentSecureExamSessions()).sessions.find((entry) => entry.examSessionId === harness.sessionId) || null;
 
 const shell = (children) => (
@@ -229,8 +225,6 @@ const buildDashboardStates = async () => {
 
 const mount = async () => {
   const root = createRoot(document.getElementById('root'));
-  // The screen taken away, as signing out does.
-  harness.unmount = () => root.unmount();
   if (scenario === 'course') {
     const { session } = await createSecureExamSession({
       studentId: 'harness-student', examType: 'courseTest', title: 'Unit 4 Test: Linear Equations',

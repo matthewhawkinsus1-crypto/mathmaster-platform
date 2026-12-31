@@ -42,7 +42,6 @@
 // to name, they hold the countdown to the round's own kind, whatever comes
 // first.
 
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -51,8 +50,6 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { roundBarAtNarrowWidths, roundBarProblems } from './support/roundBarFit.mjs';
 
 const require = createRequire(import.meta.url);
@@ -60,10 +57,6 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
-
-// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
-// real sign-in does since R2, so the driver measures the server as R5 ships it.
-const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
 const PROJECT = 'mathmaster-game-harness';
 const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
 const VITE_PORT = Number(process.env.LINE_VITE_PORT || 5197);
@@ -138,14 +131,15 @@ await import(path.join(repo, 'tests/integration/support/emulatorTransactions.mjs
 const functionsIndex = require(path.join(repo, 'functions/platformEntry.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const db = admin.firestore();
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const { generateLineQuestion } = await import(path.join(repo, 'functions/shared/lineGraphGenerator.mjs'));
 const { latticePointsInView, slopeOf, yInterceptOf } = await import(path.join(repo, 'functions/shared/lineGraphMath.mjs'));
 const { lineGraphFormatOfMode, lineLockoutMs } = await import(path.join(repo, 'functions/shared/lineGraphRules.mjs'));
 const { unitX, unitY } = await import(path.join(repo, 'src/platform/liveChallenge/lineGraphModel.js'));
 
 const authFor = (identity = {}) => (identity.as === 'teacher'
-  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
-  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
+  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
 
 const bridgeCalls = [];
 // When the teacher ended each game (the bridge's clock). A student's request
@@ -210,8 +204,7 @@ const CLASSES = Object.freeze({
 const studentsOf = (key) => Array.from({ length: CLASSES[key].size }, (_, index) => `${CLASSES[key].classId}-s${index + 1}`);
 
 for (const entry of Object.values(CLASSES)) {
-  // Stamped as the backfill stamps every class: a student's district is read from their class.
-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name, [DISTRICT_FIELD]: resolveDistrictProfile().id });
+  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name });
 }
 for (const key of Object.keys(CLASSES)) {
   const batch = db.batch();

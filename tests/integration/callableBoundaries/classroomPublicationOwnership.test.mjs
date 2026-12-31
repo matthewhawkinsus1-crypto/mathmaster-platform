@@ -24,20 +24,10 @@
  * own on another assignment, so their answers show the callables working and
  * the legacy post absent.
  */
-import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const {
   NOTHING_CHANGED, answerGoogle, browser, changesBetween, db, deleteDocuments, googleCallsSince, googleFixtures, googleMark,
@@ -46,6 +36,7 @@ const {
 
 const requireFromRepo = createRequire(path.join(repo, 'package.json'));
 // The administrator's address comes from the code that recognises it.
+const { ROOT_ADMIN_EMAIL } = requireFromRepo('./functions/shared/rolePolicyIdentity.cjs');
 const { gradeSyncDocumentId } = requireFromRepo('./functions/lib/publication.js');
 const { CLASSROOM_PUSH_QUEUE, queueEntryId } = requireFromRepo('./functions/lib/classroomPushQueue.js');
 
@@ -62,8 +53,6 @@ const LEGACY = { id: 'ownership-legacy-post', courseId: 'course-legacy', coursew
 const OWNER_POST = { id: 'ownership-owner-post', assignmentId: 'ownership-owner-assignment', courseId: 'course-owner', courseworkId: 'coursework-owner' };
 const OTHER_POST = { id: 'ownership-other-post', assignmentId: 'ownership-other-assignment', courseId: 'course-other', courseworkId: 'coursework-other' };
 const STUDENT = 'ownership-student';
-// The other teacher's own student, on the other teacher's post: their monitor lists the students they teach.
-const OTHER_STUDENT = 'ownership-student-other';
 // A second student, whose row on the legacy post failed: what "Retry all" queues.
 const FAILED_STUDENT = 'ownership-student-failed';
 
@@ -132,10 +121,6 @@ before(async () => {
     ...syncRow(LEGACY.id, ASSIGNMENT), syncId: gradeSyncDocumentId(LEGACY.id, FAILED_STUDENT), studentId: FAILED_STUDENT,
     status: 'failed', errorStatus: 'UNAVAILABLE', message: 'Google Classroom did not answer.',
   });
-  await db.collection('classroomGradeSyncs').doc(gradeSyncDocumentId(OTHER_POST.id, OTHER_STUDENT)).set({
-    ...syncRow(OTHER_POST.id, OTHER_POST.assignmentId), syncId: gradeSyncDocumentId(OTHER_POST.id, OTHER_STUDENT), studentId: OTHER_STUDENT,
-  });
-  await db.collection('grades').doc(OTHER_STUDENT).set({ classId: CLASS.other, displayName: 'Other Student', status: 'active', gradesByAssignment: {} });
   // A row's retry resends from the student's grade record, which must exist.
   await db.collection('grades').doc(STUDENT).set({ classId: CLASS.owner, displayName: 'Ownership Student', status: 'active', gradesByAssignment: {} });
 

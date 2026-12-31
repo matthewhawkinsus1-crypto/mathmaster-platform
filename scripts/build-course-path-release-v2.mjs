@@ -28,7 +28,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { OUT as CHALLENGE_LENGTHS_PATH, refreshLengths } from './build-live-challenge-lengths.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -257,8 +256,6 @@ export const RELEASE_FILE_PATHS = Object.freeze({
   manifest: MANIFEST_PATH,
   documents: DOCUMENTS_PATH,
   browserManifest: BROWSER_MANIFEST_PATH,
-  // The Live Challenge setup's question times, worked out from the same seeds.
-  challengeLengths: CHALLENGE_LENGTHS_PATH,
 });
 
 /**
@@ -360,7 +357,6 @@ export function writeCourseReleaseFiles({ manifest, documents, freshBuildMetadat
   } else {
     kept.push(paths.browserManifest);
   }
-  if (paths.challengeLengths) (refreshLengths(paths.challengeLengths) ? written : kept).push(paths.challengeLengths);
   return { ...plan, buildMetadata, written, kept };
 }
 
@@ -448,7 +444,6 @@ async function main() {
     [MANIFEST_PATH]: 'certified manifest, committed',
     [DOCUMENTS_PATH]: 'answer-bearing package — server-side only, never Hosting',
     [BROWSER_MANIFEST_PATH]: 'identity only, committed',
-    [CHALLENGE_LENGTHS_PATH]: 'Live Challenge question times, committed',
   };
   console.log(`\nWrote:`);
   result.written.forEach((file) => console.log(`  ${path.relative(ROOT, file)}  (${describe[file] || 'release file'})`));
@@ -457,7 +452,7 @@ async function main() {
     result.kept.forEach((file) => console.log(`  ${path.relative(ROOT, file)}  (${describe[file] || 'release file'})`));
   }
   if (!result.unchanged) {
-    console.log('\nThe release changed: commit the files written above with the content change (the answer-bearing package is ignored by git).');
+    console.log('\nThe release changed: commit the manifest and the browser identity with the content change.');
   }
   console.log('');
 }

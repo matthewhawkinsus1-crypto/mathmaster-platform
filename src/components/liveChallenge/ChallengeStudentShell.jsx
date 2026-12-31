@@ -114,7 +114,7 @@ export function StudentLobbyCard({ room, alias, joining = false, playerCount = 0
       <p style={{ margin: '8px 0 0', color: '#b8c4ef' }}>
         {lobbyGameWords(room)}
         {rounds ? ` · ${rounds} round${rounds === 1 ? '' : 's'}` : ''}
-        {room?.timingMode === 'pace' ? globalThis.__LIVE_CHALLENGE_PACE__ ? ' · No clock' : ' · Pace Race' : globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && !rush && room?.roundSeconds ? ' · each question has its own time' : room?.roundSeconds ? ` · ${rush ? '' : 'about '}${room.roundSeconds}s each` : ''}
+        {room?.timingMode === 'pace' ? ' · Pace Race' : room?.roundSeconds ? ` · ${rush ? '' : 'about '}${room.roundSeconds}s each` : ''}
       </p>
       {rewards.length > 0 && <p style={{ margin: '10px 0 0', color: '#ffd23f', fontWeight: 900 }}>🏆 {rewards.join(' · ')}</p>}
       <div className="mm-gp-tagline" style={{ marginTop: 20, fontSize: 'clamp(calc(13 * var(--mm-px)), calc(3.4vw * var(--mm-text-scale, 1)), calc(17 * var(--mm-px)))' }}>
@@ -221,16 +221,6 @@ export function StudentRoundResultsCard({ view, presentation, guidance, rushRoun
 }
 
 /**
- * A ref for what arrives as the thing with the keyboard goes: the clock closes the choices, the game's end takes the
- * round off the page. The keyboard comes here instead of to nowhere, and what it lands on is read. A student whose
- * keyboard is somewhere that stays keeps it.
- */
-export const takeLostFocus = (node) => {
-  const at = document.activeElement;
-  if (node && (!at || at === document.body || at.matches(':disabled'))) node.focus({ preventScroll: true });
-};
-
-/**
  * The end: how you finished, what reached your wallet, then the top of the
  * class (with your own row when you are outside it).
  *
@@ -271,7 +261,7 @@ export function StudentFinalCard({ selfRow, presentation, totalPlayers = 0, rows
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       <section data-mm-student-final={podium ? 'podium' : '1'} className={CARD} style={card}>
-        <h2 ref={takeLostFocus} tabIndex={-1} style={{ ...eyebrow, marginTop: 0, marginBottom: 0 }}>Challenge complete</h2>
+        <div style={eyebrow}>Challenge complete</div>
         {selfRow && podium && (
           <div data-mm-final-headline="place" style={{ margin: '10px 0 4px' }}>
             {/* A podium finish gets the trophy (silver and bronze below first). */}

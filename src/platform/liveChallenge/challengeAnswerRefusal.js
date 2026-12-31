@@ -24,9 +24,6 @@
  *                     closed and dropped, and the student read "Time was up").
  *   closed            the round is over for this answer (time up, closed,
  *                     gone). The screen catches up, as it always has.
- *   nothing-entered   the answer held nothing at all, so the server recorded
- *                     nothing. The envelope is dropped and the round opens
- *                     again; at the buzzer it is dropped without a word.
  *   transient         anything else (offline, a server hiccup, and this
  *                     device's own request timing out: httpsCallable reports
  *                     that as deadline-exceeded too, with no reason from the
@@ -51,15 +48,12 @@ export const REFUSAL_OUTCOME = Object.freeze({
   RETRY_AT_GO: 'retry-at-go',
   PAUSED: 'paused',
   CLOSED: 'closed',
-  NOTHING_ENTERED: 'nothing-entered',
   TRANSIENT: 'transient',
 });
 
 // The server's reason for an answer that arrived before the round's GO
 // (functions/shared/liveChallengeParity.mjs submissionArrivalDecision).
 export const ROUND_NOT_STARTED = 'round_not_started';
-// ...for an answer with nothing in it (functions/shared/serverGrading/blankWork.mjs).
-export const BLANK_RESPONSE = 'blank-response';
 // ...while the teacher had the round paused (liveChallengeTimer.mjs).
 export const ROUND_PAUSED = 'round_paused';
 // ...after the round's time, grace included, or on a round with no timeline.
@@ -103,7 +97,6 @@ const serverSaidTimeUp = (error) => {
 export const classifyAnswerRefusal = (error) => {
   const code = String(error?.code || '');
   if (/already-exists/.test(code)) return REFUSAL_OUTCOME.ALREADY_RECORDED;
-  if (serverReason(error) === BLANK_RESPONSE) return REFUSAL_OUTCOME.NOTHING_ENTERED;
   if (refusedBeforeGo(error)) return REFUSAL_OUTCOME.RETRY_AT_GO;
   if (refusedWhilePaused(error)) return REFUSAL_OUTCOME.PAUSED;
   if (/deadline-exceeded/.test(code) && !serverSaidTimeUp(error)) return REFUSAL_OUTCOME.TRANSIENT;

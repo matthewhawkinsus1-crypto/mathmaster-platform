@@ -26,15 +26,13 @@
 //      holding the link's commit until the real deletion has finished.
 //
 // EMULATOR ONLY: a demo- project, and it stops at once without the emulators.
-import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
-import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -44,16 +42,10 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This suite runs only inside the 
 assert.ok(process.env.FIREBASE_AUTH_EMULATOR_HOST, 'This suite runs only inside the Auth emulator (npm run test:roster-link-deleted-student:emulator).');
 assert.match(String(process.env.GCLOUD_PROJECT || ''), /^demo-/, 'a demo- project, which no real project can be');
 
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). The two cases below that
-// stand stamping in do it over this (standInOver), so it is still there afterwards.
-test.after(standInClaimNotRequired());
-
 const fns = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const db = admin.firestore();
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 
 // Made-up people on a reserved domain.
 const TEACHER = 'rl.teacher@district.example.test';
@@ -267,13 +259,9 @@ test('a correction between two living students is unchanged: replaced and report
 // carries the caller's district. The world is built before stamping, as every record is before the
 // backfill, so the district on the row is the one the link wrote, not one it kept.
 test('with stampNewWrites on, a link writes its district on the roster row and on the stored link', async () => {
-  // Built with stamping off, whatever this tree ships (R1 turns it on), so the district asserted below is
-  // the one the link wrote.
-  const unstamped = standInOver({ stampNewWrites: false });
-  let classId;
-  try { classId = await buildWorld(); } finally { unstamped(); }
+  const classId = await buildWorld();
   assert.equal((await rosterRecord(DOOMED))[DISTRICT_FIELD], undefined, 'built with stamping off: no district yet');
-  const restore = standInOver({ stampNewWrites: true });
+  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
   try {
     await link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe');
     // A correction: the classmate becomes the target, DOOMED the old owner.

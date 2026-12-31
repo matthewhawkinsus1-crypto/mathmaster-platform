@@ -4,12 +4,9 @@ import { useToolRuntimeContext } from './ToolRuntimeContext';
 export default function useToolSubmission(onAction) {
   const [feedback, setFeedback] = useState(null);
   const submittedRef = useRef(false);
-  const { showImmediateFeedback, workIsBlank } = useToolRuntimeContext();
+  const { showImmediateFeedback } = useToolRuntimeContext();
   const submit = (result, response = null, metadata = {}) => {
     const payload = { ...result, response, metadata };
-    // Nothing entered: no verdict, no attempt, no try (blankWork.mjs). The
-    // button already says so; this is the press that reached here another way.
-    if (workIsBlank?.(response)) return payload;
     setFeedback(showImmediateFeedback ? payload : null);
     submittedRef.current = true;
     onAction?.('ATTEMPT_SUBMITTED', payload);

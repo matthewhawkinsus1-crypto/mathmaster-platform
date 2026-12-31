@@ -8,10 +8,9 @@
  * power's magnitude), the same all-or-nothing rule for quadratic roots.
  */
 import declaration from '../declarations/complexPlaneLab.mjs';
-import { bindToolGrader } from '../toolGraderBinding.mjs';
+import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
-import { exactEntryEquals } from '../../toolMath/shared/exactEntry.mjs';
-import { decimalTolerance, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
+import { nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
 import {
   complexAdd,
   complexConjugateValue,
@@ -23,15 +22,15 @@ import {
   normalizedQuarterTurns,
   quadraticRootsComplex,
   rotateByPowerOfI,
+  sameComplexSet,
   toComplex,
 } from '../../toolMath/complexPlane/complexMath.mjs';
 
 const entry = (value) => (value === null || value === undefined ? '' : String(value));
 const filled = (value) => entry(value).trim() !== '';
-// A blank box never matches. A decimal is read with Number(), within the
-// tolerance, or a twentieth of the value where that is less; a fraction or a root is right when it equals the key.
-const matchesNumber = (answer, expected, tolerance = 0.01) => filled(answer)
-  && (nearlyEqual(entry(answer), expected, decimalTolerance(expected, tolerance)) || exactEntryEquals(answer, expected));
+// The lab's own rule: a blank box never matches, and the number is read with
+// Number(), so "1/2" is not accepted where the lab would not accept it.
+const matchesNumber = (answer, expected, tolerance = 0.01) => filled(answer) && nearlyEqual(entry(answer), expected, tolerance);
 
 const part = (id, label, answer, isCorrect) => ({ id, label, isComplete: filled(answer), isCorrect, response: entry(answer) });
 
@@ -136,9 +135,9 @@ const quadraticRoots = (question, work) => {
   const roots = quadraticRootsComplex(quadratic);
   const values = [work.r1Re, work.r1Im, work.r2Re, work.r2Im];
   const complete = values.every(filled);
+  const actual = [{ re: Number(entry(work.r1Re)), im: Number(entry(work.r1Im)) }, { re: Number(entry(work.r2Re)), im: Number(entry(work.r2Im)) }];
   // Root order does not matter, and the pair is marked as one answer.
-  const correct = complete && [roots, [...roots].reverse()].some(([first, second]) => [first.re, first.im, second.re, second.im]
-    .every((expected, index) => matchesNumber(values[index], expected)));
+  const correct = complete && sameComplexSet(actual, roots, 0.01);
   return gradedResult({
     isComplete: complete,
     parts: [{

@@ -82,8 +82,7 @@ function MathEditor({ entry, value, emit, readOnly, readOnlyRef, autoFocus, labe
   // element has upgraded and its own shortcuts exist to extend.
   useEffect(() => {
     const wrapper = wrapperRef.current;
-    // A number box keeps every word as typed (MathInput), these two included.
-    if (!wrapper || entry.toolProfile === 'number') return undefined;
+    if (!wrapper) return undefined;
     let cancelled = false;
     const applyWordShortcuts = () => {
       const mathField = wrapper.querySelector('math-field');
@@ -94,7 +93,7 @@ function MathEditor({ entry, value, emit, readOnly, readOnlyRef, autoFocus, labe
     applyWordShortcuts();
     window.customElements?.whenDefined?.('math-field').then(applyWordShortcuts);
     return () => { cancelled = true; };
-  }, [entry.toolProfile]);
+  }, []);
 
   // MathLive takes focus in its keyboard sink and never names it, whatever
   // the host's aria-label says. MathInput names the sink with the ariaLabel

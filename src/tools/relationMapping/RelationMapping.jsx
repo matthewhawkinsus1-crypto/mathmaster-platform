@@ -22,7 +22,7 @@ import relationMappingGrader, {
 import { givenRelationInstruction } from './relationMappingCopy.js';
 import { arrowText, domainNodeName, mappingStatus, orderedArrows, rangeNodeName } from './arrowDescriptions.js';
 import { FUNCTION_CHOICES } from '../../../functions/shared/relationFunctionChoice.mjs';
-import { SubmitText, useSubmitLabel } from '../shared/ToolRuntimeContext';
+import { useSubmitLabel } from '../shared/ToolRuntimeContext';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import { useFocusSafeDisabled } from '../../components/common/useFocusSafeDisabled.js';
 import {
@@ -638,7 +638,7 @@ export default function RelationMapping({ questionData = {}, onAction, coachingR
             );
           })}
 
-          <button data-mm-enter-action="submit" type="button" onClick={check} style={{ ...primaryButton, width: '100%' }}><SubmitText>Check</SubmitText></button>
+          <button data-mm-enter-action="submit" type="button" onClick={check} style={{ ...primaryButton, width: '100%' }}>{submitActionLabel}</button>
 
           {feedback && !coachingReplaced ? (
             <div style={{ marginTop: 14 }}>

@@ -15,19 +15,11 @@
 // Recommended for You is built from — that is what makes it impossible for the
 // panel and the map to disagree about the same skill.
 
-// The standards' official wording, which this shows (platform/path/standardsText.js).
-import '../../texasStandards.js';
 import { STATUS, explainForStudent, explainRecommendationEvidence } from './recommendationEngine.js';
 import { describeSkill, teksCodeFromSkillId, teksSkillId } from './skillGraph.js';
 import { RETENTION_CHECK_ACTION_LABEL } from './pathSessionLaunch.js';
 import { districtUnitForSkill } from './districtUnits.js';
 import { toDisplayCode } from '../../utils/teksUtils.js';
-
-// The Path map's words for a skill with no published practice yet; the weekly
-// cards say the same (WeeklyPathGoalPanel.jsx).
-export const PRACTICE_BEING_PREPARED = 'Practice for this skill is being prepared. Your teacher can see when it is ready.';
-// And for when the check of what is published failed: nothing is known to be missing.
-export const PRACTICE_NOT_CHECKED = 'We could not check which practice is ready. Open this page again.';
 
 export const PATH_MARK = Object.freeze({
   [STATUS.REQUIRED]: { symbol: '★', label: 'Assigned', tone: '#a50e0e' },
@@ -54,7 +46,6 @@ export const PATH_MARK = Object.freeze({
 export const CONTENT_PENDING_MARK = Object.freeze({
   symbol: '◌', label: 'Coming soon', tone: '#7a4f00',
 });
-const NOT_CHECKED_LABEL = 'Not checked';
 
 // A skill already mastered, offered again briefly because retention is due.
 // Its own mark, because "do this again" after "you have mastered this" needs a
@@ -195,21 +186,18 @@ const toPathNode = (row, extra = {}, { profile = null } = {}) => {
  * Availability is a separate axis from where the student is in the course: a
  * skill can be recommended, unlocked and still have nothing to practise. So it
  * is applied after the pedagogy rather than mixed into it, and it can only ever
- * close a door — it never opens one that prerequisites had locked. `isCovered`
- * answers null when the check itself failed: closed too, and said as that.
+ * close a door — it never opens one that prerequisites had locked.
  */
 const withCoverage = (node, isCovered) => {
-  if (typeof isCovered !== 'function') return node;
-  const covered = isCovered(node.skillId);
-  if (covered) return node;
+  if (typeof isCovered !== 'function' || isCovered(node.skillId)) return node;
   return {
     ...node,
     selectable: false,
     contentPending: true,
     symbol: CONTENT_PENDING_MARK.symbol,
-    statusLabel: covered === null ? NOT_CHECKED_LABEL : CONTENT_PENDING_MARK.label,
+    statusLabel: CONTENT_PENDING_MARK.label,
     tone: CONTENT_PENDING_MARK.tone,
-    reason: covered === null ? PRACTICE_NOT_CHECKED : PRACTICE_BEING_PREPARED,
+    reason: 'Practice for this skill is being prepared. Your teacher can see when it is ready.',
     // Nothing to practise means nothing is being recommended, so no evidence
     // for a recommendation either.
     evidence: [],

@@ -18,7 +18,6 @@
  *   teamsSyncTargets           target.rows / withheld / excused / unresolved entries
  *                              that carry the student id or district number
  *   teamsSyncLedger            entry.cells.{id} and entry.cells.{district number}
- *   (whose a row or a number is, when two students hold one number: studentWho.js)
  *
  * Not here: the outside-ids lookup (`outsideIds`). By the lead's decision (O8 of
  * docs/plans/2026-12-10-outside-ids-lookup-design.md) no live function is changed
@@ -35,13 +34,7 @@
  * both collections are read in pages, every document checked.
  */
 
-const { readOnce } = require("./dryRunWrites");
-const { severalAtOnce } = require("./severalAtOnce");
-const { isTheirNumber, namesStudent, whoIs } = require("./studentWho");
-
 const PAGE = 300;
-/** Documents looked at, and rewritten, at a time: each in its own transaction, so their order does not matter. */
-const AT_ONCE = 25;
 
 const CHECKPOINT_COLLECTIONS = Object.freeze(["classroomGradeCheckpointState", "classroomSectionGradeCheckpointState"]);
 const CHECKPOINT_FIELDS = Object.freeze(["pendingStudentDueAt", "pendingStudentFinalAt"]);
@@ -57,16 +50,18 @@ const count = (deleted, label, by = 1) => {
   if (by > 0) deleted[label] = (deleted[label] || 0) + by;
 };
 
-/** Every document of a collection, in pages; a page's documents several at a time. */
+/** Every document of a collection, in pages. */
 async function eachDocument(db, collectionName, visit) {
   let last = null;
   for (;;) {
     let query = db.collection(collectionName).orderBy("__name__").limit(PAGE);
     if (last) query = query.startAfter(last);
-    // eslint-disable-next-line no-await-in-loop, no-loop-func
-    const page = await readOnce(`${collectionName} after ${last?.id ?? ""}`, () => query.get());
     // eslint-disable-next-line no-await-in-loop
-    await severalAtOnce(page.docs, AT_ONCE, visit);
+    const page = await query.get();
+    for (const document of page.docs) {
+      // eslint-disable-next-line no-await-in-loop
+      await visit(document);
+    }
     if (page.size < PAGE) return;
     last = page.docs[page.docs.length - 1];
   }
@@ -95,33 +90,16 @@ async function rewrite(db, ref, change) {
   });
 }
 
-/** One transaction that takes several students out of one document, each from what the last left. Gives those it named. */
-async function rewriteForEach(db, ref, students, change) {
-  return db.runTransaction(async (transaction) => {
-    const snapshot = await transaction.get(ref);
-    if (!snapshot.exists) return [];
-    let data = snapshot.data() || {};
-    const patch = {};
-    const changed = [];
-    for (const student of students) {
-      const part = change(data, student);
-      if (!part) continue;
-      Object.assign(patch, part);
-      data = { ...data, ...part };
-      changed.push(student);
-    }
-    if (changed.length) transaction.update(ref, patch);
-    return changed;
-  });
-}
+const namesStudent = (entry, ids) => entry && typeof entry === "object"
+  && [entry.studentId, entry.sisStudentId, entry.sis].some((value) => value !== undefined && value !== null && ids.has(String(value)));
 
 /**
  * Erase what the student left in records that are not theirs alone. `studentId` is
  * the MathMaster id; `districtNumber` the roster's sisStudentId (may be empty).
  * Adds counts to `deleted`, under names that say what was taken out.
  */
-async function eraseStudentOwnWork({ db, studentId, districtNumber = "", who = null, FieldPath, FieldValue, deleted = {} }) {
-  await eraseStudentsOwnWork({ db, students: [{ studentId, districtNumber, who, deleted }], FieldPath, FieldValue });
+async function eraseStudentOwnWork({ db, studentId, districtNumber = "", FieldPath, FieldValue, deleted = {} }) {
+  await eraseStudentsOwnWork({ db, students: [{ studentId, districtNumber, deleted }], FieldPath, FieldValue });
   return deleted;
 }
 
@@ -130,13 +108,13 @@ async function eraseStudentOwnWork({ db, studentId, districtNumber = "", who = n
  * records are found by their own queries; the two TEAMS sync collections, which can
  * only be read whole, are read ONCE, and each document is rewritten once without
  * every listed student. Each student's counts go to their own `deleted`, exactly as
- * a deletion of that student alone would count them. `who` (studentWho.js) says which numbers are theirs alone;
- * without it, all of theirs are.
+ * a deletion of that student alone would count them.
  */
 async function eraseStudentsOwnWork({ db, students, FieldPath, FieldValue }) {
   const listed = students.map((student) => {
     const id = String(student.studentId);
-    return { id, who: student.who || whoIs(student), deleted: student.deleted || (student.deleted = {}) };
+    const sis = String(student.districtNumber || "").trim();
+    return { id, ids: new Set([id, ...(sis ? [sis] : [])]), deleted: student.deleted || (student.deleted = {}) };
   });
 
   for (const { id, deleted } of listed) {
@@ -182,7 +160,7 @@ async function eraseStudentsOwnWork({ db, students, FieldPath, FieldValue }) {
   }
 
   // TEAMS sync targets: each listed student's rows (by id or district number) in each target's lists. Read once.
-  const inTarget = (target, student) => TARGET_LISTS.some((list) => Array.isArray(target?.[list]) && target[list].some((entry) => namesStudent(entry, student.who)));
+  const inTarget = (target, student) => TARGET_LISTS.some((list) => Array.isArray(target?.[list]) && target[list].some((entry) => namesStudent(entry, student.ids)));
   await eachDocument(db, TEAMS_SYNC_TARGETS, async (document) => {
     const named = listed.filter((student) => inTarget(document.data()?.target, student));
     if (!named.length) return;
@@ -191,7 +169,7 @@ async function eraseStudentsOwnWork({ db, students, FieldPath, FieldValue }) {
       TARGET_LISTS.forEach((list) => {
         const entries = data?.target?.[list];
         if (!Array.isArray(entries)) return;
-        const kept = entries.filter((entry) => !named.some((student) => namesStudent(entry, student.who)));
+        const kept = entries.filter((entry) => !named.some((student) => namesStudent(entry, student.ids)));
         if (kept.length !== entries.length) patch[`target.${list}`] = kept;
       });
       return Object.keys(patch).length ? patch : null;
@@ -203,13 +181,13 @@ async function eraseStudentsOwnWork({ db, students, FieldPath, FieldValue }) {
   await eachDocument(db, TEAMS_SYNC_LEDGER, async (document) => {
     const cells = document.data()?.entry?.cells;
     if (!cells || typeof cells !== "object") return;
-    const named = listed.filter((student) => Object.keys(cells).some((key) => isTheirNumber(key, student.who)));
+    const named = listed.filter((student) => Object.keys(cells).some((key) => student.ids.has(key)));
     if (!named.length) return;
-    const keys = Object.keys(cells).filter((key) => named.some((student) => isTheirNumber(key, student.who)));
+    const keys = Object.keys(cells).filter((key) => named.some((student) => student.ids.has(key)));
     const fields = keys.flatMap((key) => [new FieldPath("entry", "cells", key), FieldValue.delete()]);
     await document.ref.update(...fields);
     named.forEach((student) => count(student.deleted, `${TEAMS_SYNC_LEDGER}Entries`));
   });
 }
 
-module.exports = { eraseStudentOwnWork, eraseStudentsOwnWork, eachDocument, rewrite, rewriteForEach, AT_ONCE };
+module.exports = { eraseStudentOwnWork, eraseStudentsOwnWork, eachDocument, rewrite, namesStudent };

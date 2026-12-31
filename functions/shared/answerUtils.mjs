@@ -15,19 +15,16 @@ import {
   sameFormPreservingExpression,
   sameNumericPair,
   samePolynomialEquationRelation,
-  sameText,
   sameValue,
   splitTopLevelCommaList,
   typedAsEditorSpelling,
   withoutStaleSetStamp,
 } from './answerEquivalence.mjs';
-import { countingCapitals } from './capitalLetters.mjs';
 import { sameEquivalentExpression } from './equivalentExpression.mjs';
 import { exactConstantValue } from './exactConstantValue.mjs';
 import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
 import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 import { answerWithoutFieldUnit } from './fieldUnits.mjs';
-import { pairKeyReader } from './pairKeyReader.mjs';
 
 export const normalizeMathAnswer = normalizeAnswer;
 export const parseNumericAnswer = asNumber;
@@ -292,10 +289,10 @@ export const formSpecificComparatorLoaded = (mode) => FORM_SPECIFIC_COMPARATORS.
 // ordinary grader would accept 5·10a for 50a, which no "simplify" key means,
 // and its terms and factors in another order are the comparator's to take
 // (grader spellings, 2026-11), not this fallback's.
-const sameWrittenForm = countingCapitals((studentAnswer, acceptedAnswer) => (
+const sameWrittenForm = (studentAnswer, acceptedAnswer) => (
   sameFormPreservingExpression(studentAnswer, acceptedAnswer, { reorder: false })
   || (normalizeMathAnswer(studentAnswer) !== '' && normalizeMathAnswer(studentAnswer) === normalizeMathAnswer(acceptedAnswer))
-));
+);
 
 /*
  * A CHOICE IS THE OPTION PICKED, NOT ITS VALUE (GR06). Read as a value, an
@@ -364,7 +361,7 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
 
   // A field that asks for a polynomial in simplest form (answerForm:
   // 'simplifiedPolynomial') takes only an answer with nothing left to do:
-  // 7k^2-3k+4-2k^2+9k-10 has 5k^2+6k-6's value, and is still not simplified.
+  // 2a^3+5a-7-a^3+3a-2 has a^3+8a-9's value, and is still not simplified.
   // The value is then compared as for any other field.
   if (fieldRequiresSimplifiedPolynomial(field) && !isSimplifiedPolynomial(studentAnswer)) return false;
 
@@ -389,7 +386,7 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
       if (typeof acceptedAnswer !== 'string') return false;
       const key = normalizeAnswer(acceptedAnswer);
       return sameNumericPair(studentAnswer, acceptedAnswer, tolerance(1e-6), { mixedNumbers: true })
-        || (/^\(.*,.*\)$/.test(key) && sameText(studentAnswer, acceptedAnswer));
+        || (/^\(.*,.*\)$/.test(key) && normalizeAnswer(studentAnswer) === key);
     });
   }
 
@@ -527,7 +524,6 @@ export const orderedPairKey = (value) => {
   const coordinates = parts.map(readableCoordinate);
   return coordinates.every((coordinate) => coordinate !== null) ? coordinates : null;
 };
-pairKeyReader.read = orderedPairKey;
 
 /** Is a student's response written as two coordinates in brackets? (Not whether they are right.) */
 export const looksLikeOrderedPair = (value) => {

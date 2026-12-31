@@ -5602,59 +5602,6 @@
       },
       "class": "crossDistrictByNonAdmin"
     },
-    "repairCollapsedQuestions": {
-      "module": "authoringFunctions.js",
-      "takes": [
-        "assignmentId",
-        "sourceAssignmentId"
-      ],
-      "teacher": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "student": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "administrator": {
-        "outcome": "accepted",
-        "readA": false,
-        "dependsOnA": true,
-        "wroteA": true,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "ownerTeacher": {
-        "outcome": "accepted",
-        "readA": false,
-        "dependsOnA": true,
-        "wroteA": true,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "ownerStudent": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "class": "onlyAdministrator"
-    },
     "reportLiveChallengeProgress": {
       "module": "liveChallengeFunctions.js",
       "takes": [
@@ -6165,59 +6112,6 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "ownerStudent": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "class": "onlyAdministrator"
-    },
-    "reviewLateAnswers": {
-      "module": "gradingFunctions.js",
-      "takes": [
-        "classIds",
-        "studentIds"
-      ],
-      "teacher": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "student": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "administrator": {
-        "outcome": "accepted",
-        "readA": false,
-        "dependsOnA": true,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "ownerTeacher": {
-        "outcome": "accepted",
-        "readA": false,
-        "dependsOnA": true,
-        "wroteA": false,
         "namedA": false,
         "wroteOther": false,
         "outside": 0
@@ -8547,58 +8441,6 @@
       },
       "class": "onlyAdministrator"
     },
-    "teachingSettings": {
-      "module": "teachingSettingsFunctions.js",
-      "takes": [
-        "classId"
-      ],
-      "teacher": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "student": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "administrator": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "ownerTeacher": {
-        "outcome": "accepted",
-        "readA": false,
-        "dependsOnA": true,
-        "wroteA": true,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "ownerStudent": {
-        "outcome": "refused: permission-denied",
-        "readA": false,
-        "dependsOnA": false,
-        "wroteA": false,
-        "namedA": false,
-        "wroteOther": false,
-        "outside": 0
-      },
-      "class": "refusedToAll"
-    },
     "teamsNoticeOutbox": {
       "module": "parentNoticeFunctions.js",
       "takes": [
@@ -9273,7 +9115,6 @@
     "refreshBuiltInCoursePathBank": "Refreshes the platform's course banks (the root administrator); takes nothing.",
     "refreshReleasedAsvabPathBank": "Refreshes the platform's ASVAB bank (the root administrator); takes nothing.",
     "refreshReleasedCcmrPathBanks": "Refreshes the platform's SAT, ACT and TSIA2 banks (the root administrator); takes nothing.",
-    "removeTestQuestionsFromPathBank": "Takes the secure Tests' questions out of the platform's bank (the root administrator); takes a count only.",
     "repairAssignmentQuestionWithAI": "Takes a repair prompt only; returns a suggestion and names no record. Its AI call is refused by the harness.",
     "reportClientCrashes": "Counts crashes into the platform's health counters (closed-shape buckets); takes no record id.",
     "reportStudentDeviceQueue": "The caller's own device's queue of unsent work; takes a device id the caller names.",

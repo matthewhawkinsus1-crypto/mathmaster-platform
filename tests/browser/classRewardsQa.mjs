@@ -38,12 +38,6 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
-
-// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
-// database holds no record that names their district, so before R5 the server read them as the current
-// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
-// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
 const PORT = Number(process.env.CLASS_REWARDS_QA_PORT || 5198);
 const API_PORT = Number(process.env.CLASS_REWARDS_QA_API_PORT || 5298);
 const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';

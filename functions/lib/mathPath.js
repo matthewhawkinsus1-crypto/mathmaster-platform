@@ -23,13 +23,6 @@ async function pathGeneration() {
   return generationModule;
 }
 
-// Where the options a box holds for itself stand on the screen.
-let boxOptionOrderModule = null;
-async function boxOptionOrder() {
-  if (!boxOptionOrderModule) boxOptionOrderModule = await import('../shared/boxOptionOrder.mjs');
-  return boxOptionOrderModule;
-}
-
 /**
  * The question a student is actually given, from the family that was selected.
  *
@@ -38,24 +31,19 @@ async function boxOptionOrder() {
  * graded. A question with no generator is returned unchanged, which is every
  * question in the bank today — this is additive, and nothing that works now
  * changes shape.
- *
- * Either way, a box with its own options is given the order to show them in,
- * from the same seed (shared/boxOptionOrder.mjs). Grading does not read it.
  */
 async function instantiateQuestion(question, seedKey, {
   preferredDok = null,
   preferredDifficultyBand = null,
 } = {}) {
   const generation = await pathGeneration();
-  const { withBoxOptionOrder } = await boxOptionOrder();
   if (!generation.hasPathGenerator(question) && !generation.hasPathVariants(question)) {
-    return { question: withBoxOptionOrder(question, seedKey), parameters: null, reason: null };
+    return { question, parameters: null, reason: null };
   }
-  const drawn = generation.generatePathInstanceWithRetries(question, seedKey, 4, {
+  return generation.generatePathInstanceWithRetries(question, seedKey, 4, {
     preferredDok,
     preferredDifficultyBand,
   });
-  return { ...drawn, question: withBoxOptionOrder(drawn.question, seedKey) };
 }
 
 /**
@@ -67,10 +55,10 @@ async function instantiateQuestion(question, seedKey, {
  * unbound, or that generates an ungradeable question one draw in twenty, has
  * to fail at import rather than at nine in the morning in a classroom.
  */
-async function buildTemplateIssuePlan(question, { samples = 8, dataDisplays } = {}) {
+async function buildTemplateIssuePlan(question, { samples = 8 } = {}) {
   const generation = await pathGeneration();
   if (!generation.hasPathGenerator(question) && !generation.hasPathVariants(question)) {
-    const plan = await buildIssuePlan(question, { dataDisplays });
+    const plan = await buildIssuePlan(question);
     return { issuable: plan.issuable, reason: plan.reason, samples: 0 };
   }
   const drawn = generation.samplePathInstances(question, samples);
@@ -78,7 +66,7 @@ async function buildTemplateIssuePlan(question, { samples = 8, dataDisplays } = 
   if (failed) return { issuable: false, reason: failed.reason || 'generator_failed', samples: drawn.length };
   for (const entry of drawn) {
     // eslint-disable-next-line no-await-in-loop
-    const plan = await buildIssuePlan(entry.question, { dataDisplays });
+    const plan = await buildIssuePlan(entry.question);
     if (!plan.issuable) return { issuable: false, reason: `generated_${plan.reason}`, samples: drawn.length };
   }
   return { issuable: true, reason: null, samples: drawn.length };
@@ -135,7 +123,7 @@ async function lineFormPolicy() {
 // (fieldUnits.mjs): `60 mph` in "Speed, in miles per hour" is 60.
 let fieldUnitsModule = null;
 async function fieldUnitPolicy() {
-  if (!fieldUnitsModule) fieldUnitsModule = await import('../shared/fieldUnitReading.mjs');
+  if (!fieldUnitsModule) fieldUnitsModule = await import('../shared/fieldUnits.mjs');
   return fieldUnitsModule;
 }
 
@@ -354,16 +342,6 @@ function normalizeChoices(choices, question = {}, sourceKey = 'question', { keep
   })).filter((choice) => choice.label !== '');
 }
 
-// A box's options in the order its item was issued with (`choiceOrder`,
-// shared/boxOptionOrder.mjs). Their ids are already made, so only their places
-// change. An item issued without an order, or with one that does not fit its
-// options, is shown as the author wrote it.
-function inIssuedOrder(choices, order) {
-  const fits = Array.isArray(order) && order.length === choices.length
-    && new Set(order).size === order.length && order.every((place) => choices[place]);
-  return fits ? order.map((place) => choices[place]) : choices;
-}
-
 function normalizeResponseFields(fields = [], question = {}, { keepIssued = false } = {}) {
   const safeSymbols = (value) => (Array.isArray(value) ? value : [])
     .map((symbol) => String(symbol || '').trim())
@@ -394,7 +372,7 @@ function normalizeResponseFields(fields = [], question = {}, { keepIssued = fals
       // that has one carries it.
       ...answerFormOf(field),
       placeholder: field?.placeholder ? String(field.placeholder).slice(0, 60) : null,
-      ...(Array.isArray(field?.choices) ? { choices: inIssuedOrder(normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }), field.choiceOrder) } : {}),
+      ...(Array.isArray(field?.choices) ? { choices: normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }) } : {}),
       // SP-3: the parts this field's label builds on, so the screen writes the
       // student's own values into it. Never the follow-through answer: a key.
       ...(publicFollowThrough(field) ? { followThrough: publicFollowThrough(field) } : {}),
@@ -447,48 +425,6 @@ function privateFollowThrough(field) {
 // the ordered pairs they are classifying, the worked steps in an error-analysis
 // item. Allowlisted field by field and coerced to primitives, so an authoring
 // key nobody anticipated cannot ride along.
-// What each kind sends, and nothing else: a name another kind uses does not pass.
-// A list holds entries, with the names an entry may have.
-const DISPLAY_AXIS = { axisLabel: 'words', min: 'number', max: 'number', step: 'number' };
-const DISPLAY_BARS = { axisLabel: 'words', valueLabel: 'words', max: 'number', step: 'number' };
-const DISPLAY_PART = { label: 'words', value: 'number' };
-const DISPLAY_SET = { label: 'words', region: 'words' };
-const DISPLAY_SHAPES = {
-  dotPlot: { ...DISPLAY_AXIS, groups: [{ label: 'words', counts: [{ value: 'number', count: 'number' }] }] },
-  boxPlot: { ...DISPLAY_AXIS, groups: [{ label: 'words', low: 'number', q1: 'number', median: 'number', q3: 'number', high: 'number' }] },
-  histogram: { ...DISPLAY_BARS, bins: [{ from: 'number', to: 'number', count: 'number' }] },
-  barGraph: { ...DISPLAY_BARS, percent: 'yes', bars: [DISPLAY_PART] },
-  circleGraph: { axisLabel: 'words', valueLabel: 'words', percent: 'yes', sectors: [DISPLAY_PART] },
-  stemAndLeaf: { axisLabel: 'words', rows: [{ stem: 'number', leaves: 'numbers' }] },
-  setDiagram: { axisLabel: 'words', rings: [DISPLAY_SET], beside: [DISPLAY_SET] },
-  numberLine: { min: 'number', max: 'number', step: 'number', endsOnly: 'yes', points: [DISPLAY_PART] },
-  shadedGrid: { across: 'number', down: 'number', shaded: 'number' },
-  chips: { positive: 'number', negative: 'number' },
-  squaresOnTriangle: { squares: [{ place: 'words', area: 'number', label: 'words' }], sides: [{ place: 'words', label: 'words' }] },
-};
-
-function sanitizeDisplayPart(source, shape) {
-  // A template's numbers arrive as the text they were written into.
-  const number = (value) => (value === '' || typeof value === 'boolean' || value === null ? NaN : Number(value));
-  const clean = {};
-  Object.entries(shape).forEach(([key, sort]) => {
-    const value = source[key];
-    if (sort === 'words') { if (typeof value === 'string') clean[key] = value.slice(0, 80); }
-    else if (sort === 'number') { if (Number.isFinite(number(value))) clean[key] = number(value); }
-    else if (sort === 'yes') { if (value === true) clean[key] = true; }
-    else if (!Array.isArray(value)) return;
-    else if (sort === 'numbers') clean[key] = value.slice(0, 40).map(number);
-    else clean[key] = value.slice(0, 40).filter((entry) => entry && typeof entry === 'object').map((entry) => sanitizeDisplayPart(entry, sort[0]));
-  });
-  return clean;
-}
-
-/** An unknown kind keeps its name alone, and is refused for it (dataDisplay.mjs). */
-function sanitizeDisplay(source) {
-  const kind = String(source.kind || '').slice(0, 80);
-  return { kind, ...sanitizeDisplayPart(source, Object.prototype.hasOwnProperty.call(DISPLAY_SHAPES, kind) ? DISPLAY_SHAPES[kind] : {}) };
-}
-
 function sanitizeStimulus(stimulus, depth = 0) {
   if (!stimulus || typeof stimulus !== 'object') return null;
   const clean = {
@@ -552,9 +488,6 @@ function sanitizeStimulus(stimulus, depth = 0) {
         .filter((shade) => shade.side),
     };
   }
-  // A data display (functions/shared/dataDisplay.mjs), checked when the
-  // question was issued: the kind, its words and its numbers, nothing else.
-  if (stimulus.display && typeof stimulus.display === 'object') clean.display = sanitizeDisplay(stimulus.display);
   if (stimulus.table && typeof stimulus.table === 'object') {
     clean.table = {
       headers: (Array.isArray(stimulus.table.headers) ? stimulus.table.headers : []).slice(0, 8).map((value) => String(value)),
@@ -824,26 +757,7 @@ function storedToolPayload(question) {
  * A question that names no tool is the original field-graded kind, and is still
  * issued on the original grader.
  */
-// Why a question's data display keeps it from being issued, or null. Loaded
-// only for a question that holds one. `on` is the switch
-// (functions/shared/dataDisplaySwitch.mjs); a test passes it on.
-async function dataDisplayRefusal(question, on) {
-  const stimulus = question?.stimulus;
-  if (!stimulus || typeof stimulus !== 'object' || !(stimulus.display || Array.isArray(stimulus.panels))) return null;
-  const { dataDisplayFault, displayStandsAlone, stimuliWithDisplay } = await import('../shared/dataDisplay.mjs');
-  const held = stimuliWithDisplay(stimulus);
-  if (!held.length) return null;
-  const { PATH_DATA_DISPLAYS } = await import('../shared/dataDisplaySwitch.mjs');
-  if (!(on ?? PATH_DATA_DISPLAYS)) return 'data_displays_off';
-  if (!held.every(displayStandsAlone)) return 'data_display_mixed_with_other_material';
-  // Checked as the student will receive it.
-  const fault = held.map((entry) => dataDisplayFault(sanitizeStimulus(entry).display)).find(Boolean);
-  return fault ? `data_display_${fault}` : null;
-}
-
-async function buildIssuePlan(question, { dataDisplays } = {}) {
-  const refused = await dataDisplayRefusal(question, dataDisplays);
-  if (refused) return { issuable: false, reason: refused, toolPayload: null, privateGrading: null };
+async function buildIssuePlan(question) {
   const contracts = await pathToolContracts();
   const toolId = contracts.resolvePathToolId(question);
   if (toolId) {

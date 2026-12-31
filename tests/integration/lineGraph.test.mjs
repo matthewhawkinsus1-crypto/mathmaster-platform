@@ -16,7 +16,6 @@
 // writes each student's first tries as mastery evidence only while the
 // owner's switch is on.
 
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -26,17 +25,6 @@ import { fileURLToPath } from 'node:url';
 
 import * as Q from '../../functions/shared/graphFeatureRational.mjs';
 import { latticePointsInView, slopeOf, yInterceptOf } from '../../functions/shared/lineGraphMath.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -44,6 +32,7 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challen
 
 const functionsIndex = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const db = admin.firestore();
 
 // Unique to this file: the integration files share one emulator in parallel.
@@ -85,7 +74,7 @@ const publicRow = async (roomId, studentId) => {
 
 for (const entry of Object.values(CLASSES)) {
   // eslint-disable-next-line no-await-in-loop
-  await db.collection('classes').doc(entry.id).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Lines ${entry.id}` });
+  await db.collection('classes').doc(entry.id).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Lines ${entry.id}` });
 }
 for (const key of Object.keys(CLASSES)) {
   const batch = db.batch();

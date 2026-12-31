@@ -23,7 +23,6 @@
  *     reopening anything it already recorded.
  */
 
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -35,18 +34,8 @@ import {
   db, fns, readRecord, readCorrectionPlan, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL, OTHER_TEACHER_EMAIL,
 } from './testCycleCertificationHarness.mjs';
 import { createRequire } from 'node:module';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
 
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
-
+const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)('../../functions/shared/rolePolicyIdentity.cjs');
 
 // This file's own copy of the certification fixture (CI08). `npm run
 // test:challenge-finish` runs it beside testCycleCertification, which owns the
@@ -142,8 +131,6 @@ before(async () => {
     return db.collection('pathQuestionBank').doc(id).set(fields);
   }));
   await db.collection('classes').doc(NAV_CLASS_ID).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Navigation Algebra I', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
@@ -228,7 +215,8 @@ test("a practice test is set only by the student's own teachers, and their exten
   // A teacher who does not teach the student cannot set them a practice test.
   const notTheirs = await refusal(fns.createSecureExamSession.run(teacherRequest({ studentId: EXTRA_TIME_STUDENT, examType: 'act', questionCount: 2 }, OTHER_TEACHER_EMAIL)));
   assert.equal(notTheirs?.code, 'permission-denied', 'only the student\'s own teacher sets them a practice test');
-  // One recorded as OTHER_TEACHER's (set while they taught the student) is not theirs now that they do not.
+  // One set before that rule (made here by the student's teacher, then recorded as OTHER_TEACHER's) is still
+  // proctored by the teacher who set it, without the student's accommodation.
   const byOther = await createSimulation(EXTRA_TIME_STUDENT, 'act', 2);
   await db.collection('examSessions').doc(byOther.examSessionId).update({ createdBy: `uid-${OTHER_TEACHER_EMAIL}` });
   await fns.startSecureExamSession.run(student(EXTRA_TIME_STUDENT, { examSessionId: byOther.examSessionId }));
@@ -238,19 +226,24 @@ test("a practice test is set only by the student's own teachers, and their exten
 
   const other = await fns.listProctorExamSessions.run(teacherRequest({}, OTHER_TEACHER_EMAIL));
   assert.equal(other.sessions.some((row) => row.examSessionId === theirs.examSessionId), false, "another teacher does not see this student's practice test");
-  assert.equal(other.sessions.some((row) => row.examSessionId === byOther.examSessionId), false, 'nor one recorded as set by them');
+  const createdRow = other.sessions.find((row) => row.examSessionId === byOther.examSessionId);
+  assert.ok(createdRow, 'a teacher still sees a practice test they created');
+  assert.equal('extendedTimeMultiplier' in createdRow, false, "but not the student's accommodation");
+  assert.equal('baseTimeLimitSeconds' in createdRow, false);
 
-  // Proctoring follows the same line, for both.
-  for (const { examSessionId } of [theirs, byOther]) {
-    for (const action of ['lock', 'extendTime', 'forceSubmit']) {
-      // eslint-disable-next-line no-await-in-loop
-      const denied = await refusal(fns.proctorExamAction.run(teacherRequest({ examSessionId, action, minutes: 5 }, OTHER_TEACHER_EMAIL)));
-      assert.equal(denied?.code, 'permission-denied', `another teacher cannot ${action} this student's practice test`);
-    }
+  // Proctoring follows the same line. OTHER_TEACHER neither set `theirs` nor teaches its student.
+  for (const action of ['lock', 'extendTime', 'forceSubmit']) {
     // eslint-disable-next-line no-await-in-loop
-    assert.equal((await readSession(examSessionId)).status, 'in_progress', 'nothing changed');
+    const denied = await refusal(fns.proctorExamAction.run(teacherRequest({ examSessionId: theirs.examSessionId, action, minutes: 5 }, OTHER_TEACHER_EMAIL)));
+    assert.equal(denied?.code, 'permission-denied', `another teacher cannot ${action} this student's practice test`);
   }
-  await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'lock' }));
+  assert.equal((await readSession(theirs.examSessionId)).status, 'in_progress', 'nothing changed');
+  // The teacher who set `byOther` proctors it, and gets back the time a proctor needs, not the accommodation.
+  const locked = await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'lock' }, OTHER_TEACHER_EMAIL));
+  assert.equal(locked.session.status, 'locked_proctor');
+  assert.equal('extendedTimeMultiplier' in locked.session, false, "the creator's proctor response carries no accommodation");
+  assert.equal('baseTimeLimitSeconds' in locked.session, false);
+  assert.ok(Number(locked.session.timeLimitSeconds) > 0 && Number(locked.session.expiresAt) > 0, 'the time limit and deadline stay');
   const unlocked = await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'unlock' }));
   assert.equal(unlocked.session.extendedTimeMultiplier, 1.5, "the student's own teacher gets it");
 });
@@ -582,8 +575,6 @@ test('a course Test: skipped questions are zero over the PLAN, held until releas
 
 test('the answers wait for everyone the Test is assigned to: a period with no sessions open, a student who joins later, a reset', async () => {
   await Promise.all([ROSTER_P1, ROSTER_P3].map((classId, index) => db.collection('classes').doc(classId).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: `Roster Algebra I ${index ? 'P3' : 'P1'}`, course: 'algebra1', courseLevel: 'standard',
     period: index ? 'Period 3' : 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   })));
@@ -929,7 +920,7 @@ test('a draft sent after time is up is refused, and the test is graded on the la
   assert.equal(stored.responses[questionInstanceId].grading.isCorrect, true, 'the draft saved in time is the one graded');
 });
 
-test('a record holder past the 400 the teacher\'s table reads is still counted in what a release confirms, unnamed once they have moved', async () => {
+test('a record holder past the 400 the teacher\'s table reads is still on the list a release confirms', async () => {
   // Assigned to the roster P1 class; 400 records of students who finished,
   // and one more, out of the roster (they moved class), still testing.
   await db.collection('assignments').doc(CAP_ASSIGNMENT_ID).set({ ...navAssignment({ classIds: [ROSTER_P1] }), id: CAP_ASSIGNMENT_ID });
@@ -943,17 +934,14 @@ test('a record holder past the 400 the teacher\'s table reads is still counted i
   await batch.commit();
   const listing = await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID }));
   assert.equal(listing.rows.some((row) => row.studentId === CAP_HOLDER), false, 'the table itself stops at 400 records');
-  assert.equal(listing.answersRelease.test.stillTestingMoved, 1, 'but the student still testing is counted');
-  assert.doesNotMatch(JSON.stringify(listing), new RegExp(CAP_HOLDER), 'and, with another teacher now, not named');
+  assert.ok(listing.answersRelease.test.stillTestingIds.includes(CAP_HOLDER), 'but the student still testing is on the list');
   // So the release the teacher confirms goes through, rather than refusing forever.
-  await fns.releaseTestCycleAnswers.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID, stage: 'test', confirmed: listing.answersRelease.test.confirmKeys, confirmedMoved: 1 }));
+  await fns.releaseTestCycleAnswers.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID, stage: 'test', confirmed: listing.answersRelease.test.confirmKeys }));
   assert.equal((await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID }))).answersRelease.test.released, true);
 });
 
 test('the roster the review re-check caches only ever holds the answers: a student who joins closes them at once', async () => {
   await db.collection('classes').doc(CACHE_CLASS).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Cache Algebra I', course: 'algebra1', courseLevel: 'standard', period: 'Period 5', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   const enroll = (studentId) => db.collection('grades').doc(studentId).set({
@@ -1004,8 +992,6 @@ let raceSessions = null;
 const raceSetup = () => {
   raceSessions ||= (async () => {
     await db.collection('classes').doc(RACE_CLASS).set({
-      // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-      [DISTRICT_FIELD]: resolveDistrictProfile().id,
       name: 'Race Algebra I', course: 'algebra1', courseLevel: 'standard', period: 'Period 6', teacherOfRecord: TEACHER_EMAIL, status: 'active',
     });
     await Promise.all([RACE_STARTER, RACE_TAKER].map((studentId) => db.collection('grades').doc(studentId).set({

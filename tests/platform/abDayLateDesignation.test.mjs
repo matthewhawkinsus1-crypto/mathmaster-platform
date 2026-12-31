@@ -152,9 +152,9 @@ test('the save stamps changed dates with the server\'s clock, the picker shows t
   assert.ok(settingsSeam.returned.includes('handleSaveClassSchedule'), 'App takes the save from the factory');
   assert.match(app, /\n {8}handleSaveClassSchedule=\{handleSaveClassSchedule\}\n/, 'and hands it to the teacher\'s screen');
   const save = region(classSettings, 'const handleSaveClassSchedule = async () => {', '\n  };', 'the bell schedule save');
-  assert.match(save, /const saved = await readSharedSetting\(db, 'classSchedule'\);/);
+  assert.match(save, /const saved = await getDoc\(scheduleRef\);/);
   assert.match(save, /const normalized = withDayTypeSetAt\(saved\.exists\(\) \? saved\.data\(\) : null, normalizeSchedule\(classSchedule\), serverTimestamp\(\)\);/);
-  assert.match(save, /await sayIfNotSent\(toastInfo, writeSharedSetting\(db, 'classSchedule', normalized\)\);/);
+  assert.match(save, /await setDoc\(scheduleRef, normalized\);/);
   assert.match(classSettings, /import \{[^}]*\bwithDayTypeSetAt\b[^}]*\} from '\.\.\/\.\.\/\.\.\/assignmentLifecycle';/);
 
   const settings = executableSource(read('src/components/teacher/ClassScheduleSettings.jsx'));

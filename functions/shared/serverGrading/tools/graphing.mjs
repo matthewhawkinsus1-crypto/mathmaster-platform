@@ -21,7 +21,7 @@
  * a part correct, the verdict is unchanged.
  */
 import declaration from '../declarations/graphing.mjs';
-import { bindToolGrader } from '../toolGraderBinding.mjs';
+import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { workText } from '../../toolMath/scenario/scenarioWork.mjs';
 

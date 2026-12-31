@@ -5,11 +5,10 @@ import { createSecureExamSession } from '../../services/secureExamService.js';
 import { EXAM_TYPES } from '../../platform/assessment/examDomainRegistry.js';
 import { getExamPolicy } from '../../platform/policies/examPolicyResolver.js';
 import { describePracticeTestTime } from '../../platform/assessment/secureExamResultsModel.js';
-import { studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName.js';
 
 const fieldLabel = { fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' };
-const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box', padding: '0 9px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)' };
+const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box' };
 
 /*
  * The teacher side of "Tests & Exams" holds the same two things the student
@@ -17,7 +16,7 @@ const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop
  * simulations. Both run on this one secure runtime, so both are administered
  * from one screen rather than from two that could drift apart.
  */
-export const TeacherSecureExamDashboard = ({ students = [], classes = [], teacherEmail = '', canAdminister = false, testCycleAssignments = [], classId = null, focusedTestCycleAssignmentId = null, onPreviewTestCycle = null }) => {
+export const TeacherSecureExamDashboard = ({ students = [], classes = [], teacherEmail = '', testCycleAssignments = [], classId = null, focusedTestCycleAssignmentId = null, onPreviewTestCycle = null }) => {
   /*
    * WHICH TEST CYCLES, AND WHICH ONE OPEN.
    *
@@ -38,11 +37,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
       || String(right.dueAt || right.dueDate || '').localeCompare(String(left.dueAt || left.dueDate || '')));
   }, [testCycleAssignments, showArchivedCycles, focusedTestCycleAssignmentId, classId]);
   const archivedCount = testCycleAssignments.filter((assignment) => assignment.archived).length;
-  // The class at the top of the page is whose students a practice test is made for: the box lists them and starts on
-  // one of them. A choice from another class is not carried over, so a test is never made for a student not shown.
-  const classStudents = useMemo(() => (classId ? studentsInClass({ students, classes, classId }) : students), [students, classes, classId]);
-  const [chosenId, setStudentId] = useState(null);
-  const studentId = chosenId === '' || classStudents.some((student) => student.id === chosenId) ? chosenId : classStudents[0]?.id || '';
+  const [studentId, setStudentId] = useState(students[0]?.id || '');
   const [examType, setExamType] = useState(EXAM_TYPES.DIGITAL_SAT);
   const [questionCount, setQuestionCount] = useState(10);
   const [accommodationsConfirmed, setAccommodationsConfirmed] = useState(false);
@@ -61,7 +56,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
   const canCreate = Boolean(studentId) && timing.questionCount !== null && !creating;
   // Picker options and the confirmation name each student, or say
   // "Name unavailable · ID x" so two nameless students are told apart.
-  const pickerStudents = useMemo(() => [...classStudents].sort(compareStudentsByName), [classStudents]);
+  const pickerStudents = useMemo(() => [...students].sort(compareStudentsByName), [students]);
   const create = async (event) => {
     event.preventDefault();
     if (!canCreate) return;
@@ -81,12 +76,12 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
     finally { setCreating(false); }
   };
   return (
-    <div data-screen="tests">
+    <div>
       {/* minmax(0, 1fr): a plain `1fr` track is as wide as its widest card's
           table, which pushed every card past the page's edge where the
           last column was cut off with no way to scroll to it. */}
-      {testCycleAssignments.length > 0 && <section style={{ marginBottom: 28, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}><div style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}><h2 style={{ margin: 0 }}>My Course Tests</h2>{archivedCount > 0 && <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)' }}><input type="checkbox" checked={showArchivedCycles} onChange={(event) => setShowArchivedCycles(event.target.checked)} />Show {archivedCount} archived</label>}</div>{orderedCycles.map((testCycleAssignment, index) => <TestCycleControls key={testCycleAssignment.id} assignment={testCycleAssignment} classId={classId} students={students} classes={classes} teacherEmail={teacherEmail} canAdminister={canAdminister} onPreview={onPreviewTestCycle} defaultOpen={focusedTestCycleAssignmentId ? testCycleAssignment.id === focusedTestCycleAssignmentId : index === 0} />)}</section>}
-      <h2 style={{ marginTop: 0 }}>{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Tests' : 'College & Career Simulations'}</h2>
+      {testCycleAssignments.length > 0 && <section style={{ marginBottom: 28, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}><div style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}><h2 style={{ margin: 0 }}>My Course Tests</h2>{archivedCount > 0 && <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)' }}><input type="checkbox" checked={showArchivedCycles} onChange={(event) => setShowArchivedCycles(event.target.checked)} />Show {archivedCount} archived</label>}</div>{orderedCycles.map((testCycleAssignment, index) => <TestCycleControls key={testCycleAssignment.id} assignment={testCycleAssignment} classId={classId} students={students} classes={classes} teacherEmail={teacherEmail} onPreview={onPreviewTestCycle} defaultOpen={focusedTestCycleAssignmentId ? testCycleAssignment.id === focusedTestCycleAssignmentId : index === 0} />)}</section>}
+      <h2 style={{ marginTop: 0 }}>College &amp; Career Simulations</h2>
       <section style={{ padding: 'clamp(14px, 3vw, 20px)', border: '1px solid var(--mm-border)', borderRadius: 12, background: 'var(--mm-surface-sunken)', marginBottom: 28, textAlign: 'left' }}>
         <h2 style={{ marginTop: 0 }}>Create a practice test</h2>
         <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>Answers are checked on the server. Students can skip, flag and change answers until they submit; the timer submits for them when time runs out; leaving the test window is logged, and a third time pauses the test for you to review.</p>

@@ -37,12 +37,11 @@ const humanize = (value) => String(value || '')
   .replace(/^\w/, (letter) => letter.toUpperCase());
 
 /** The document title for what is on screen. Pure. */
-export const pageTitleFor = ({ signedIn = true, role = null, view = null, studentMode = null, teacherTab = null, assignmentTitle = '', recoveryOpen = false } = {}) => {
+export const pageTitleFor = ({ signedIn = true, role = null, view = null, studentMode = null, teacherTab = null, assignmentTitle = '' } = {}) => {
   const suffix = 'MathMaster';
   if (!signedIn) return `Sign in – ${suffix}`;
   if (role === 'student') {
     if (view === 'assignment') return `${String(assignmentTitle || '').trim() || 'Assignment'} – ${suffix}`;
-    if (view === 'assignmentResult' && recoveryOpen) return `Recovery – ${suffix}`;
     if (view === 'assignmentResult') return `Assignment result – ${suffix}`;
     const screen = STUDENT_MODE_TITLES[studentMode] || humanize(studentMode) || 'Home';
     return `${screen} – ${suffix}`;

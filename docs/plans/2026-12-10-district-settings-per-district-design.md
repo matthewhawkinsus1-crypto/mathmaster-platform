@@ -106,7 +106,6 @@ match /districts/{districtId}/status/{name} { allow read, write: if false; }   /
 ```
 
 - Every grant needs the sign-in to carry its district (`callerDistrict()` reads the claim). **Until the claims are given (priorities item 9, second half), no browser can use the new path,** which is what makes the early steps below server-only.
-- **Added 2026-12-26:** under the district switch the shared documents are refused to every district but the one they belong to: [the shared settings documents, one district's](2026-12-26-shared-settings-by-district.md). The block above is still to be built.
 - `list` is not granted: nothing lists the collection today, and a list across a district's settings would include `policy`.
 - The 17 shared-document cells close in the last step, when the old `settings` block stops granting the seven names. Until then they stay open exactly as today.
 - Emulator cases: a district's teacher reads and writes its own seven and is refused the other district's; a student reads and does not write; nobody reads `policy` or the three status documents from a browser; root follows the rules' platform-staff design (one district at a time, Q4).

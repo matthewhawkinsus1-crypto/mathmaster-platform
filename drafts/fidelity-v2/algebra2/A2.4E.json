@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4E:v2-quadratic-regression-table",
-      "familyVersion": 7,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -59,11 +59,10 @@
         "headline": "Regression technology uses the complete table to formulate the quadratic model.",
         "reasoning": [
           "Running quadratic regression on all five rows returns the coefficients a={{a}}, b={{b}}, and c={{c}}.",
-          "The fitted model is $y={{a|coef}}x^2{{b|xterm}}{{c|term}}$.",
-          "Evaluating the fitted model at x={{xp}} gives {{pred}}.",
-          "$x={{xp}}$ is outside the data from $-2$ to 2, so this prediction is an extrapolation."
+          "The fitted model is $y={{a}}x^2+({{b}})x+({{c}})$.",
+          "Evaluating the fitted model at x={{xp}} gives {{pred}}."
         ],
-        "answerSummary": "$y={{a|coef}}x^2{{b|xterm}}{{c|term}}$; prediction {{pred}}."
+        "answerSummary": "$y={{a}}x^2+({{b}})x+({{c}})$; prediction {{pred}}."
       },
       "attemptFeedback": [
         "Use the quadratic-regression command on the full data set rather than fitting only three selected points."
@@ -122,7 +121,7 @@
           "representation": "table",
           "prompt": "The table gives the observations $(-2,{{ym2}})$, $(-1,{{ym1}})$, $(0,{{y0}})$, $(1,{{y1}})$ and $(2,{{y2}})$. Use quadratic regression technology on all five symmetric observations to formulate $y=ax^2+c$ (the fitted x-term is 0). Enter a, b, and c from technology, then predict y at $x={{xp}}$.",
           "context": {
-            "title": "Quadratic regression",
+            "title": "Accessible quadratic regression",
             "note": "The table is symmetric about x=0, but you must still use the regression tool and enter all three reported coefficients."
           },
           "generator": {
@@ -170,7 +169,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4E:v2-quadratic-context-interpolation",
-      "familyVersion": 5,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -217,10 +216,10 @@
         "headline": "Technology formulates the model; interpolation uses that fitted equation inside the observed range.",
         "reasoning": [
           "Quadratic regression on all five measurements returns a={{a}}, b={{b}}, c={{c}}.",
-          "The model is $y={{a|coef}}x^2{{b|xterm}}{{c|term}}$.",
+          "The model is $y={{a}}x^2+({{b}})x+({{c}})$.",
           "At x={{xp}} the model predicts {{pred}}, an interpolation because {{xp}} lies inside the measured x-range."
         ],
-        "answerSummary": "$y={{a|coef}}x^2{{b|xterm}}{{c|term}}$; $y({{xp}})={{pred}}$."
+        "answerSummary": "$y={{a}}x^2+({{b}})x+({{c}})$; $y({{xp}})={{pred}}$."
       },
       "attemptFeedback": [
         "Do not label the prediction as extrapolation; x={{xp}} is between observed inputs."
@@ -275,7 +274,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4E:v2-square-root-regression-extrapolation",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -325,7 +324,7 @@
           "The full-table least-squares fit gives a={{a}}.",
           "The fitted model predicts {{pred}} at x={{x25}}; this is extrapolation beyond the observed x-range."
         ],
-        "answerSummary": "$y={{a}}\\sqrt{x{{neg_h|term}}}{{k|term}}$; prediction {{pred}}."
+        "answerSummary": "$y={{a}}\\sqrt{x-({{h}})}+({{k}})$; prediction {{pred}}."
       },
       "attemptFeedback": [
         "Use the square-root fit on all five rows; do not estimate a from one convenient point."
@@ -361,8 +360,7 @@
           "y4": "2*a+k",
           "y9": "3*a+k",
           "y16": "4*a+k",
-          "pred": "5*a+k",
-          "neg_h": "-h"
+          "pred": "5*a+k"
         }
       },
       "variants": [
@@ -380,7 +378,7 @@
           "prompt": "Use square-root regression technology on all five rows to formulate $y=a\\sqrt{x-h}+k$. The fitted scale a is non-integer. Enter a, h, and k and extrapolate to x={{x25}}.",
           "context": {
             "title": "Square-root regression with fractional scale",
-            "note": "Use all five observations. The value of a may be a decimal."
+            "note": "Use all five observations. The non-integer scale makes the numeric fit more demanding, but the regression procedure is unchanged."
           },
           "generator": {
             "parameters": {
@@ -418,8 +416,7 @@
               "y4": "2*a+k",
               "y9": "3*a+k",
               "y16": "4*a+k",
-              "pred": "5*a+k",
-              "neg_h": "-h"
+              "pred": "5*a+k"
             }
           }
         }
@@ -433,7 +430,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4E:v2-square-root-context-interpolation",
-      "familyVersion": 5,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -483,7 +480,7 @@
           "At x={{xt}}, the radicand is {{rad}} and its square root is {{s}}.",
           "The fitted model predicts {{pred}}; the target is inside the observed range."
         ],
-        "answerSummary": "$y={{a}}\\sqrt{x{{neg_h|term}}}{{k|term}}$; interpolation {{pred}}."
+        "answerSummary": "$y={{a}}\\sqrt{x-({{h}})}+({{k}})$; interpolation {{pred}}."
       },
       "attemptFeedback": [
         "Because the target is between the smallest and largest observed x-values, the prediction is interpolation."
@@ -530,8 +527,7 @@
           "y4": "2*a+k",
           "y9": "3*a+k",
           "y16": "4*a+k",
-          "pred": "a*s+k",
-          "neg_h": "-h"
+          "pred": "a*s+k"
         }
       }
     },
@@ -543,7 +539,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4E:v2-technology-entry-error-repair",
-      "familyVersion": 6,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -554,7 +550,7 @@
       "taskType": "errorAnalysis",
       "type": "dataModelingLab",
       "mode": "quadraticFitPrediction",
-      "prompt": "A student runs quadratic regression on the five-row table but records the x-term coefficient with the wrong sign, claiming $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. Re-run the regression technology on the full table, repair the model by entering the actual a, b, and c, then use the corrected model to predict y at $x=3$.",
+      "prompt": "A student runs quadratic regression on the five-row table but records the x-term coefficient with the wrong sign, claiming $y={{a}}x^2+({{wrongB}})x+({{c}})$. Re-run the regression technology on the full table, repair the model by entering the actual a, b, and c, then use the corrected model to predict y at $x=3$.",
       "points": [
         [
           -2,
@@ -590,11 +586,10 @@
         "headline": "Technology output must be recorded faithfully before the model is used.",
         "reasoning": [
           "Re-running quadratic regression gives b={{b}}, not {{wrongB}}.",
-          "The corrected fitted model is $y={{a|coef}}x^2{{b|xterm}}{{c|term}}$.",
-          "Using that corrected model at x=3 gives {{pred}}.",
-          "$x=3$ is outside the data from $-2$ to 2, so this prediction is an extrapolation."
+          "The corrected fitted model is $y={{a}}x^2+({{b}})x+({{c}})$.",
+          "Using that corrected model at x=3 gives {{pred}}."
         ],
-        "answerSummary": "Corrected model $y={{a|coef}}x^2{{b|xterm}}{{c|term}}$; prediction {{pred}}."
+        "answerSummary": "Corrected model $y={{a}}x^2+({{b}})x+({{c}})$; prediction {{pred}}."
       },
       "attemptFeedback": [
         "The error is in transcribing the technology result, not in the data. Re-run the full regression rather than trying to adjust the prediction only."
@@ -648,10 +643,10 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student runs quadratic regression on the five-row table but copies the sign of b incorrectly, writing $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. Re-run the regression, identify the transcription error, enter the correct a, b, c, and verify the corrected prediction at x=3.",
+          "prompt": "A student runs quadratic regression on the five-row table but copies the sign of b incorrectly, writing $y={{a}}x^2+({{wrongB}})x+({{c}})$. Re-run the regression, identify the transcription error, enter the correct a, b, c, and verify the corrected prediction at x=3.",
           "context": {
             "title": "Regression sign audit",
-            "note": "Compare the technology output with what the student wrote down."
+            "note": "The coefficient sizes are intentionally small so the task emphasizes verifying and repairing technology output rather than heavy arithmetic."
           },
           "generator": {
             "parameters": {

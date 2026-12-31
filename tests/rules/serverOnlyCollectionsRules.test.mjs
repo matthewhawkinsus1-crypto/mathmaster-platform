@@ -87,8 +87,6 @@ const SERVER_ONLY = [
   'disciplineStatus', // the last check of the district's violation form, and the SchoolStatus switch
   'familyMessages', // a family message queued for the extension to send through SchoolStatus
   'familyOutreachSettings', // the name a teacher signs family messages with, and their tutoring times
-  'classTeachingSettings', // how a class's new lessons start
-  'teacherTeachingSettings', // the same, for all of a teacher's classes
   'aiLessonImports', // a teacher's lesson import: the file's record, status and (later) the draft
   'aiUsageBudgets', // a district's monthly AI budget
   'aiUsageMonths', // what a district has reserved and spent on AI this month
@@ -143,19 +141,6 @@ test('the TEAMS gradebook mirror, a subcollection of grades, is server-only for 
     await refused(`${who} listing a class's mirrors`, getDocs(collection(db, 'teamsSyncClasses/seed/mirror')));
     await refused(`${who} writing a mirror`, setDoc(doc(db, path), { mirror: 'forged' }));
     await refused(`${who} deleting a mirror`, deleteDoc(doc(db, path)));
-  }
-});
-
-test('the record of changes to how new lessons start is server-only for everyone', async () => {
-  for (const changes of ['classTeachingSettings/seed/changes', 'teacherTeachingSettings/seed/changes']) {
-    const path = `${changes}/000001`;
-    await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), path), { byEmail: TEACHER_A, revision: 1 }); });
-    for (const [who, db] of everyone()) {
-      await refused(`${who} reading a change`, getDoc(doc(db, path)));
-      await refused(`${who} listing the changes`, getDocs(collection(db, changes)));
-      await refused(`${who} writing a change`, setDoc(doc(db, path), { byEmail: 'forged' }));
-      await refused(`${who} deleting a change`, deleteDoc(doc(db, path)));
-    }
   }
 });
 
@@ -252,21 +237,19 @@ test("the console following a report before it is written is given it when it la
 });
 
 // Every attempt's answer (captures C1 and C2): not even the student it is about
-// reads their own record, under the rules with the district switch absent or
-// on. The id names the student, which is exactly what an owner rule would key on.
-test('studentAnswerHistory: the student it is about cannot read, list or write their own record, with the district switch absent or on', async () => {
+// reads their own record, under the deployed rules or the district draft. The
+// id names the student, which is exactly what an owner rule would key on.
+test('studentAnswerHistory: the student it is about cannot read, list or write their own record, under both rules files', async () => {
   const own = 'S_A__a1__q0__v0';
-  for (const switchState of ['absent', 'on']) {
-    const rulesFile = `firestore.rules, switch ${switchState}`;
+  for (const rulesFile of ['firestore.rules', 'firestore.rules.district-draft']) {
     const draftEnv = await initializeTestEnvironment({
-      projectId: `${PROJECT}-history-${switchState}`,
-      firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: HOST, port: Number(PORT) },
+      projectId: `${PROJECT}-history-${rulesFile.includes('draft') ? 'draft' : 'live'}`,
+      firestore: { rules: await readFile(new URL(`../../${rulesFile}`, import.meta.url), 'utf8'), host: HOST, port: Number(PORT) },
     });
     try {
       await draftEnv.clearFirestore();
       await draftEnv.withSecurityRulesDisabled(async (context) => {
         await setDoc(doc(context.firestore(), `studentAnswerHistory/${own}`), { studentId: 'S_A', district: 'd1', attempts: [] });
-        if (switchState === 'on') await setDoc(doc(context.firestore(), 'platformFlags/districtTenancy'), { enforced: true });
       });
       const people = [
         ['the student', draftEnv.authenticatedContext('uid-sa', { role: 'student', studentId: 'S_A', district: 'd1' }).firestore()],

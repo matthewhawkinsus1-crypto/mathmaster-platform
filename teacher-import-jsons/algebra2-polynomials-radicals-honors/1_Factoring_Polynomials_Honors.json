@@ -29,17 +29,12 @@
       "questions": [
         {
           "questionId": "fph-wu-1",
-          "standard": "A.10E",
+          "standard": "A2.7E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.10E",
-              "role": "primary"
-            },
-            {
-              "framework": "teks",
               "code": "A2.7E",
-              "role": "secondary"
+              "role": "primary"
             }
           ],
           "studentActions": [
@@ -176,7 +171,7 @@
             "reasoning": [
               "Take out the GCF {{g}}: {{g}}(x⁴ − {{k4}}).",
               "x⁴ − {{k4}} = (x²)² − ({{k2}})² = (x² + {{k2}})(x² − {{k2}}).",
-              "x² − {{k2}} = (x + {{k}})(x − {{k}}), and x² + {{k2}} is never 0, so it is prime."
+              "x² − {{k2}} = (x + {{k}})(x − {{k}}), and x² + {{k2}} is a sum of squares, which is prime."
             ],
             "answerSummary": "{{g}}(x² + {{k2}})(x + {{k}})(x − {{k}})",
             "commonError": "Stopping at {{g}}(x² + {{k2}})(x² − {{k2}}): x² − {{k2}} is still a difference of squares."
@@ -207,17 +202,12 @@
         },
         {
           "questionId": "fph-wu-3",
-          "standard": "A.10E",
+          "standard": "A2.7E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.10E",
-              "role": "primary"
-            },
-            {
-              "framework": "teks",
               "code": "A2.7E",
-              "role": "secondary"
+              "role": "primary"
             }
           ],
           "studentActions": [
@@ -394,12 +384,10 @@
           "responses": [
             {
               "id": "grouped",
-              "label": "After grouping: (a + b)(…), with … =",
-              "answer": "x^2-5x+6",
+              "label": "After grouping: (a + b)(…) =",
+              "answer": "(a+b)(x^2-5x+6)",
               "inputProfile": "expression",
-              "acceptedAnswers": [
-                "(a+b)(x^2-5x+6)"
-              ]
+              "gradingMode": "factoredForm"
             },
             {
               "id": "factored",
@@ -741,9 +729,7 @@
               "label": "In x, simplified: (x + 1)³ − 8 =",
               "answer": "(x-1)(x^2+4x+7)",
               "inputProfile": "expression",
-              "acceptedAnswers": [
-                "(1-x)(-x^2-4x-7)"
-              ]
+              "gradingMode": "factoredForm"
             }
           ],
           "hints": [
@@ -810,10 +796,7 @@
               "id": "square",
               "label": "Show it: a⁴ + 4a² + 16 = (a⁴ + 8a² + 16) − 4a² = (a² + 4)² − (…)², with … =",
               "answer": "2a",
-              "inputProfile": "expression",
-              "acceptedAnswers": [
-                "-2a"
-              ]
+              "inputProfile": "expression"
             }
           ],
           "guidedNotes": {
@@ -1347,10 +1330,10 @@
             "reasoning": [
               "With u = x²: u² {{s|signed}}u − {{P}} = (u − {{m2}})(u + {{n}}).",
               "Substitute back: (x² − {{m2}})(x² + {{n}}).",
-              "x² − {{m2}} = (x − {{m}})(x + {{m}}), and x² + {{n}} is never 0, so it is prime."
+              "x² − {{m2}} = (x − {{m}})(x + {{m}}), and x² + {{n}} is a sum of squares, which is prime."
             ],
             "answerSummary": "(x − {{m}})(x + {{m}})(x² + {{n}})",
-            "commonError": "Factoring x² + {{n}}. It is never 0, so it does not factor over the real numbers."
+            "commonError": "Factoring x² + {{n}}: a sum of squares does not factor over the real numbers."
           },
           "generator": {
             "parameters": {
@@ -1683,7 +1666,7 @@
         {
           "questionId": "fph-p-8",
           "familyId": "mathmaster:sat:A2.7E:ccmr-challenge-grouping-parameter",
-          "familyVersion": 2,
+          "familyVersion": 1,
           "standard": "A2.7E",
           "prompt": "For all values of $x$, $x^3+{{p}}x^2+{{k}}x+t=(x+{{p}})(x^2+{{k}})$. What is the value of $t$?",
           "studentActions": [
@@ -1789,7 +1772,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Multiply out the right side. Which product has no x in it?"
+            "Use polynomial operations, factor structure, or polynomial division as appropriate."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1798,7 +1781,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7E_challenge_grouping_parameter_v21",
             "familyId": "mathmaster:sat:A2.7E:ccmr-challenge-grouping-parameter",
-            "familyVersion": 2
+            "familyVersion": 1
           },
           "questionFamily": {
             "scope": "assignment"
@@ -1997,7 +1980,7 @@
         {
           "questionId": "fph-p-12",
           "familyId": "mathmaster:sat:A2.7D:ccmr-challenge-factor-parameter-cubic",
-          "familyVersion": 2,
+          "familyVersion": 1,
           "standard": "A2.7D",
           "prompt": "The polynomial $P(x)=x^3+{{b}}x^2+{{c}}x+k$ has factor $x+{{p}}$. If $k$ is positive, what is the value of $k$?",
           "studentActions": [
@@ -2090,7 +2073,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "A factor tells you a zero of the polynomial. Put that x in and set the result to zero."
+            "Use polynomial operations, factor structure, or polynomial division as appropriate."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2099,7 +2082,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7D_challenge_factor_parameter_cubic_v21",
             "familyId": "mathmaster:sat:A2.7D:ccmr-challenge-factor-parameter-cubic",
-            "familyVersion": 2
+            "familyVersion": 1
           },
           "questionFamily": {
             "scope": "assignment"

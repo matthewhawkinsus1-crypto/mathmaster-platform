@@ -45,7 +45,6 @@ export const JOB_WALK_PERIOD_MS = Object.freeze({
   presence: 5 * MINUTE, // expireStaleStudentPresence
   liveSpotlightFrames: 5 * MINUTE, // deleteExpiredStudentSpotlightFrames
   askTeacherQuestions: 24 * 60 * MINUTE, // expireAskTeacherQuestions
-  accessMoves: 5 * MINUTE, // finishAccessMoves
 });
 export const UNWALKED = Object.freeze({ ENDED: 'ended', SUSPENDED: 'suspended', UNKNOWN: 'unknown', LETTER_CASE: 'letter case' });
 

@@ -167,12 +167,9 @@ test('a round command that raced Finish is told the match finished, not that its
   }
 });
 
-test('final speed scoring uses activeRoundSeconds rather than the teacher baseline', async () => {
+test('final speed scoring uses activeRoundSeconds rather than the teacher baseline', () => {
   const block = topLevelDeclaration(server, 'exports.submitLiveChallengeResponse');
-  assert.match(block, /const activeRoundMs = Math\.round\(challenge\.openedRoundSeconds\(latestRoom\) \* 1000 \* timeMultiplier\);/);
-  const { openedRoundSeconds } = await import('../../functions/shared/liveChallenge.mjs');
-  assert.equal(openedRoundSeconds({ activeRoundSeconds: 90, roundSeconds: 45 }), 90, 'the round as it was opened');
-  assert.equal(openedRoundSeconds({ roundSeconds: 45 }), 45, 'the teacher baseline only when the round stored none');
+  assert.match(block, /const activeRoundMs = (?:Math\.round\()?challenge\.normalizeRoundSeconds\([\s\S]*latestRoom\.activeRoundSeconds \|\| latestRoom\.roundSeconds/);
   assert.match(block, /totalMs: activeRoundMs/);
   assert.doesNotMatch(block, /totalMs: challenge\.normalizeRoundSeconds\(latestRoom\.roundSeconds\) \* 1000/);
 });

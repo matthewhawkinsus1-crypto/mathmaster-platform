@@ -11,8 +11,6 @@
 // The question is the guard's own, read only: staticGraphRefusal, over each file's static imports, judged as the
 // guard would judge it as that process's entry. A load the static imports do not show (a require made at run time)
 // is not foreseen: such a step is started, and its refusal is a failure, red, never a green CI would not give.
-// Nor is an import() made at run time: the one kind that needs it, a real-rules browser journey loading the callables'
-// host, is named in LOADS_AT_RUN_TIME and judged with the file.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -92,9 +90,6 @@ export const nodeProcessesOf = (command, { scripts = {}, repoRoot = process.cwd(
     return files.length ? [{ files, test, emulator }] : [];
   });
 
-/** What a file loads with import() at run time, which its static imports do not show. */
-const LOADS_AT_RUN_TIME = Object.freeze([{ files: /^tests\/browser\/realRules\/[^/]+\.mjs$/, loads: 'tests/integration/callableBoundaries/callableHost.mjs' }]);
-
 /** A test node --test runs in the guard's test mode, as everything runs in CI; nothing else does. */
 const inTestMode = (file, test) => test && /^tests\/.*\.test\.mjs$/.test(file);
 
@@ -108,11 +103,8 @@ export const guardRefusalOf = (command, { scripts = {}, repoRoot = process.cwd()
       const relative = path.relative(repoRoot, path.resolve(repoRoot, file)).split(path.sep).join('/');
       if (relative.startsWith('scripts/') || relative.startsWith('..') || inTestMode(relative, test)) continue;
       const env = emulator ? { ...environment, FIRESTORE_EMULATOR_HOST: environment.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080' } : environment;
-      const loadedLater = LOADS_AT_RUN_TIME.filter((entry) => entry.files.test(relative)).map((entry) => entry.loads);
-      for (const judged of [relative, ...loadedLater]) {
-        const refusal = staticGraphRefusal(path.join(repoRoot, judged), judged, env, false);
-        if (refusal) return { file: judged, refusal };
-      }
+      const refusal = staticGraphRefusal(path.join(repoRoot, relative), relative, env, false);
+      if (refusal) return { file: relative, refusal };
     }
   }
   return null;

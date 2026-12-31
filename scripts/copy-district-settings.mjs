@@ -26,7 +26,7 @@ import path from 'node:path';
 
 import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
-  COPY_STATUS, SETTINGS_COPY_REPORT_TEXT_FILE, SettingsCopyRefused, WrittenButReportFailed, copySettings, compareSentence, differenceLines, readSettingsCopyPlan, settingsCopyDocuments, typedProblems,
+  COPY_STATUS, SETTINGS_COPY_REPORT_TEXT_FILE, SettingsCopyRefused, WrittenButReportFailed, copySettings, differenceLines, readSettingsCopyPlan, settingsCopyDocuments, typedProblems,
 } from './lib/districtSettingsCopy.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -77,7 +77,6 @@ try {
     differenceLines(plan.entries).forEach((line) => console.log(`\n  DIFFERS: ${line}`));
     const toCopy = plan.entries.filter((entry) => entry.status === COPY_STATUS.TO_COPY).length;
     console.log(`\n${toCopy} to copy, ${plan.entries.filter((entry) => entry.status === COPY_STATUS.EQUAL).length} already equal, ${plan.entries.filter((entry) => entry.status === COPY_STATUS.DIFFERS).length} differ, ${plan.entries.filter((entry) => entry.status === COPY_STATUS.NO_SOURCE).length} with no source.`);
-    console.log(compareSentence(plan.entries));
     console.log(`Plan fingerprint: ${plan.fingerprint}`);
     console.log('An --execute must repeat this fingerprint; it refuses if any document changes before it runs.');
     process.exit(0);

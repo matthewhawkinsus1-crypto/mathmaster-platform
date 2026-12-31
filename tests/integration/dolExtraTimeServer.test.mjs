@@ -38,29 +38,10 @@ import {
 import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
 import { withinOneSchoolDay } from './support/schoolDay.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
-import { idIsOurs } from './support/ownDocuments.mjs';
 import {
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
   studentAssignmentOverrideId,
 } from '../../functions/shared/studentAssignmentOverrides.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
-// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
-// file's database, and as shipped a job told no list fails before any pass when the current district has no
-// active, valid record. These cases measure their own subject, not which districts are known, so they stand
-// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
-// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
-standInDistrictsFromTheList();
 
 const require = createRequire(import.meta.url);
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
@@ -70,7 +51,7 @@ const { FieldPath, FieldValue } = require(path.join(repo, 'functions/node_module
 
 const P = 'd7-';
 const ZONE = 'America/Chicago';
-const TEACHER = 'd7.teacher@example.com';
+const TEACHER = 'd7.teacher@desotoisd.org';
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -199,8 +180,7 @@ const teardown = async () => {
     const snapshot = await db.collection(name).get();
     // eslint-disable-next-line no-await-in-loop
     await Promise.all(snapshot.docs
-      // Its own ids only: the prefix at the start or after a separator, never inside another file's random id.
-      .filter((doc) => idIsOurs(P)(doc.id) || String(doc.data()?.studentId || '').startsWith(P) || String(doc.data()?.assignmentId || '').startsWith(P))
+      .filter((doc) => doc.id.startsWith(P) || doc.id.includes(P) || String(doc.data()?.studentId || '').startsWith(P) || String(doc.data()?.assignmentId || '').startsWith(P))
       .map((doc) => doc.ref.delete()));
   }
   for (const student of Object.values(STUDENTS)) {
@@ -219,7 +199,7 @@ before(async () => {
   await db.collection('settings').doc('classSchedule').set({ modifiedSchedules: { [TODAY]: { periods: schedulePeriods() } } }, { merge: true });
   for (const klass of CLASSES) {
     // eslint-disable-next-line no-await-in-loop
-    await db.collection('classes').doc(klass.classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: klass.period, period: klass.period, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+    await db.collection('classes').doc(klass.classId).set({ name: klass.period, period: klass.period, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
   }
   for (const student of Object.values(STUDENTS)) {
     // eslint-disable-next-line no-await-in-loop
@@ -366,10 +346,7 @@ test('Classroom: the class\'s final wake-up is not returned to a student whose o
   // gradePassbackEnabled as publishOneCourse writes it: the checkpoint
   // scheduler asks Firestore for `gradePassbackEnabled == true` (issue #545,
   // tests/platform/classroomCheckpointScans.test.mjs).
-  // The publications carry their district, as the publishing callable has stamped them since release R1: with
-  // scopeJobWalks on (release R6) the checkpoint schedulers ask for their own district's links only.
   await db.collection('classroomLinks').doc(`${P}publication`).set({
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     schemaVersion: 2, publicationId: `${P}publication`, assignmentId: A_CLASSROOM, courseId: COURSE, courseName: 'D7',
     courseworkId: `${P}coursework`, teacherUid: `uid-${TEACHER}`, status: 'published', maxPoints: 100, sectionKey: 'whole',
     gradePassbackEnabled: true,
@@ -470,7 +447,6 @@ test('Classroom: the class\'s due wake-up and a manual retry wait for an individ
     dueAt: new Date(NOW - HOUR).toISOString(), lateDueAt: new Date(NOW + 5 * DAY).toISOString(),
   });
   await db.collection('classroomLinks').doc(`${P}publication-due`).set({
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     schemaVersion: 2, publicationId: `${P}publication-due`, assignmentId: A_DUE, courseId: COURSE, courseName: 'D7',
     courseworkId: `${P}coursework-due`, teacherUid: `uid-${TEACHER}`, status: 'published', maxPoints: 100, sectionKey: 'whole',
   });
@@ -508,7 +484,6 @@ test('Classroom (split section): the class\'s final wake-up is deferred for a la
   const assignment = { ...classroomAssignment(), title: 'D7 section columns' };
   await db.collection('assignments').doc(A_SECTION).set(assignment);
   await db.collection('classroomLinks').doc(`${P}publication-section`).set({
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     schemaVersion: 2, publicationId: `${P}publication-section`, assignmentId: A_SECTION, courseId: COURSE, courseName: 'D7',
     courseworkId: `${P}coursework-section`, teacherUid: `uid-${TEACHER}`, status: 'published', maxPoints: 100,
     sectionKey: 'classwork', publicationKind: 'section', gradePassbackEnabled: false, sectionGradePassbackEnabled: true,

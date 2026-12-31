@@ -28,7 +28,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4B:fuel-cost-for-a-longer-trip",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -42,7 +42,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A {{vehicle}} uses {{g1}} gallons to travel {{m1}} miles. Fuel costs $\\${{price}}$ a gallon. What does the fuel cost for {{m2}} miles?",
+   "prompt": "A {{vehicle}} uses {{g1}} gallons to travel {{m1}} miles. Fuel costs $\\${{price}}$ a gallon. What is the fuel cost of a {{m2}}-mile trip?",
    "solutionReview": {
     "headline": "Find the gallons first, then their cost.",
     "reasoning": [
@@ -157,7 +157,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:6.4B:fuel-cost-for-a-longer-trip",
-    "sourcePrompt": "A {{vehicle}} uses {{g1}} gallons to travel {{m1}} miles. Fuel costs $\\${{price}}$ a gallon. What does the fuel cost for {{m2}} miles?"
+    "sourcePrompt": "A {{vehicle}} uses {{g1}} gallons to travel {{m1}} miles. Fuel costs $\\${{price}}$ a gallon. What is the fuel cost of a {{m2}}-mile trip?"
    }
   },
   {
@@ -343,7 +343,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4B:reading-the-log-row-that-is-wrong",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -360,30 +360,28 @@
    "prompt": "A {{machine}} runs at one steady rate, but one row of its log is wrong. The shift target is {{target}} {{item}}. What should the {{h3}}-hour row have read?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Hours",
-      "{{item}} made"
+    "columns": [
+     "Hours",
+     "{{item}} made"
+    ],
+    "rows": [
+     [
+      "{{h1}}",
+      "{{v1}}"
      ],
-     "rows": [
-      [
-       "{{h1}}",
-       "{{v1}}"
-      ],
-      [
-       "{{h2}}",
-       "{{v2}}"
-      ],
-      [
-       "{{h3}}",
-       "{{vBad}}"
-      ],
-      [
-       "{{h4}}",
-       "{{v4}}"
-      ]
+     [
+      "{{h2}}",
+      "{{v2}}"
+     ],
+     [
+      "{{h3}}",
+      "{{vBad}}"
+     ],
+     [
+      "{{h4}}",
+      "{{v4}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Recover the rate from the rows that agree.",
@@ -547,7 +545,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4C:smaller-share-after-reinforcement",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -565,13 +563,13 @@
    "solutionReview": {
     "headline": "Split first, then add the reinforcement.",
     "reasoning": [
-     "{{a}} to {{b}} splits {{total}} into equal shares of {{unit}}, so driving starts with {{d_forgotFinalStep}}.",
+     "{{a}} to {{b}} splits {{total}} into {{a}}+{{b}} shares of {{unit}}, so driving starts with {{d_forgotFinalStep}}.",
      "With {{extra}} more that is {{answer}}."
     ],
     "answerSummary": "There are ${{answer}}$ driving."
    },
    "attemptFeedback": [
-    "Find the size of one share first, then add the ${{extra}}$ who joined driving."
+    "The roster figure is the paper strength, not the number on this job."
    ],
    "supportHints": [
     "The two numbers in the ratio say how many equal shares the crew makes."
@@ -710,7 +708,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4C:total-crew-from-one-side",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -724,12 +722,12 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A {{crew}} booked for {{booked}} keeps {{first}} to {{second}} at {{a}} to {{b}}. It has {{secondCount}} {{second}}. After {{extra}} more {{first}} arrive, how many people are there in all?",
+   "prompt": "A {{crew}} booked for {{booked}} keeps {{first}} to {{second}} at {{a}} to {{b}}. It has {{secondCount}} {{second}}. After {{extra}} more {{first}} arrive, how many are there?",
    "solutionReview": {
     "headline": "One share first, then both sides, then the arrivals.",
     "reasoning": [
      "{{secondCount}} {{second}} is {{b}} shares, so one share is {{unit}} and there are {{firstCount}} {{first}}.",
-     "All together that is {{firstCount}} + {{secondCount}} + {{extra}} = {{answer}} people."
+     "With {{extra}} more that is {{answer}} people."
     ],
     "answerSummary": "There are ${{answer}}$ people."
    },
@@ -861,7 +859,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:6.4C:total-crew-from-one-side",
-    "sourcePrompt": "A {{crew}} booked for {{booked}} keeps {{first}} to {{second}} at {{a}} to {{b}}. It has {{secondCount}} {{second}}. After {{extra}} more {{first}} arrive, how many people are there in all?"
+    "sourcePrompt": "A {{crew}} booked for {{booked}} keeps {{first}} to {{second}} at {{a}} to {{b}}. It has {{secondCount}} {{second}}. After {{extra}} more {{first}} arrive, how many are there?"
    }
   },
   {
@@ -892,7 +890,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4C:which-record-breaks-the-ratio",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -909,35 +907,33 @@
    "prompt": "Three of these batches were mixed to one ratio and one was not. The order sheet asks for {{spec}}. How many {{second}} does the odd batch need to match the others?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Batch",
-      "{{first}}",
-      "{{second}}"
+    "columns": [
+     "Batch",
+     "{{first}}",
+     "{{second}}"
+    ],
+    "rows": [
+     [
+      "1",
+      "{{f1}}",
+      "{{s1}}"
      ],
-     "rows": [
-      [
-       "1",
-       "{{f1}}",
-       "{{s1}}"
-      ],
-      [
-       "2",
-       "{{f2}}",
-       "{{s2}}"
-      ],
-      [
-       "3",
-       "{{f3}}",
-       "{{sBad}}"
-      ],
-      [
-       "4",
-       "{{f4}}",
-       "{{s4}}"
-      ]
+     [
+      "2",
+      "{{f2}}",
+      "{{s2}}"
+     ],
+     [
+      "3",
+      "{{f3}}",
+      "{{sBad}}"
+     ],
+     [
+      "4",
+      "{{f4}}",
+      "{{s4}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Recover the ratio from the batches that agree.",
@@ -1448,7 +1444,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4D:which-supplier-is-cheaper-and-by-how-much",
-   "familyVersion": 5,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -1465,30 +1461,28 @@
    "prompt": "Two suppliers quote as shown. On an order of {{want}} {{item}}, how much does the cheaper one save?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Supplier",
-      "{{item}}",
-      "Price"
+    "columns": [
+     "Supplier",
+     "{{item}}",
+     "Price"
+    ],
+    "rows": [
+     [
+      "A",
+      "{{nA}}",
+      "$\\${{pA}}$"
      ],
-     "rows": [
-      [
-       "A",
-       "{{nA}}",
-       "$\\${{pA}}$"
-      ],
-      [
-       "B",
-       "{{nB}}",
-       "$\\${{pB}}$"
-      ]
+     [
+      "B",
+      "{{nB}}",
+      "$\\${{pB}}$"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Compare the prices each, not the quoted totals.",
     "reasoning": [
-     "Supplier A comes to $\\${{eachA}}$ each and B at $\\${{eachB}}$ each.",
+     "Supplier A works out at $\\${{eachA}}$ each and B at $\\${{eachB}}$ each.",
      "Over {{want}} {{item}} the gap of the two unit prices comes to $\\${{answer}}$."
     ],
     "answerSummary": "The saving is $\\${{answer}}$."
@@ -1534,8 +1528,8 @@
      },
      "want": {
       "type": "int",
-      "min": 20,
-      "max": 60,
+      "min": 10,
+      "max": 40,
       "step": 10
      }
     },
@@ -1550,7 +1544,6 @@
     "constraints": [
      "eachA!=eachB",
      "abs(eachA-eachB)>1",
-     "nA!=nB",
      "answer!=d_forgotFinalStep",
      "answer!=d_partialTotal",
      "answer!=d_usedGivenValue",
@@ -1785,7 +1778,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.5A:drawn-length-from-a-budget",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -1799,7 +1792,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A plan uses 1 inch to {{feet}} feet. Fencing runs $\\${{rate}}$ a foot, $\\${{budget}}$ is available and {{allowance}} inches are already fenced. How many more inches on the plan can be fenced?",
+   "prompt": "A plan uses 1 inch to {{feet}} feet. Fencing runs $\\${{rate}}$ a foot, $\\${{budget}}$ is available and {{allowance}} inches are already fenced. How many more inches can be fenced?",
    "solutionReview": {
     "headline": "Money to feet, then feet back to the drawing.",
     "reasoning": [
@@ -1904,7 +1897,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:6.5A:drawn-length-from-a-budget",
-    "sourcePrompt": "A plan uses 1 inch to {{feet}} feet. Fencing runs $\\${{rate}}$ a foot, $\\${{budget}}$ is available and {{allowance}} inches are already fenced. How many more inches on the plan can be fenced?"
+    "sourcePrompt": "A plan uses 1 inch to {{feet}} feet. Fencing runs $\\${{rate}}$ a foot, $\\${{budget}}$ is available and {{allowance}} inches are already fenced. How many more inches can be fenced?"
    }
   },
   {
@@ -1935,7 +1928,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.5A:which-scale-row-is-wrong",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -1952,30 +1945,28 @@
    "prompt": "A plan is drawn to one scale, but one row of this schedule does not fit it. What should that row read in feet?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Drawn (in)",
-      "Real (ft)"
+    "columns": [
+     "Drawn (in)",
+     "Real (ft)"
+    ],
+    "rows": [
+     [
+      "{{a1}}",
+      "{{r1}}"
      ],
-     "rows": [
-      [
-       "{{a1}}",
-       "{{r1}}"
-      ],
-      [
-       "{{a2}}",
-       "{{r2}}"
-      ],
-      [
-       "{{a3}}",
-       "{{rBad}}"
-      ],
-      [
-       "{{a4}}",
-       "{{r4}}"
-      ]
+     [
+      "{{a2}}",
+      "{{r2}}"
+     ],
+     [
+      "{{a3}}",
+      "{{rBad}}"
+     ],
+     [
+      "{{a4}}",
+      "{{r4}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Recover the scale from the rows that agree.",
@@ -2036,8 +2027,6 @@
      "a3>a1+2",
      "listed!=answer",
      "rBad!=r4",
-     "a3!=a1+4",
-     "a3!=a1",
      "answer!=d_forgotFinalStep",
      "answer!=d_offByOneStep",
      "answer!=d_usedGivenValue",
@@ -2448,7 +2437,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4E:gap-between-two-written-forms",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -2465,22 +2454,20 @@
    "prompt": "Two {{shop}} records describe shares of one order of {{total}} {{item}}. The sheet expected a gap of {{expected}}. How many more {{item}} does the larger share cover?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Record",
-      "Share"
+    "columns": [
+     "Record",
+     "Share"
+    ],
+    "rows": [
+     [
+      "First",
+      "{{p}}%"
      ],
-     "rows": [
-      [
-       "First",
-       "{{p}}%"
-      ],
-      [
-       "Second",
-       "$\\frac{{{num}}}{{{den}}}$"
-      ]
+     [
+      "Second",
+      "$\\frac{{{num}}}{{{den}}}$"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Put both shares into {{item}} before comparing.",
@@ -2645,7 +2632,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4F:two-markdowns-in-sequence",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -2681,7 +2668,7 @@
       "values": [
        "drill",
        "compressor",
-       "sander",
+       "welder",
        "generator",
        "grinder"
       ]
@@ -2807,7 +2794,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4F:list-price-behind-a-benchmark-cut",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -2843,7 +2830,7 @@
       "values": [
        "drill",
        "compressor",
-       "sander",
+       "welder",
        "generator",
        "grinder"
       ]
@@ -2977,7 +2964,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4F:which-claim-the-figures-support",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -2994,22 +2981,20 @@
    "prompt": "A {{crew}} logged two days against a target of {{total}} {{item}} and pledged {{pledge}}. How many more must be cleared to reach {{goal}}% of the target?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Day",
-      "{{item}} cleared"
+    "columns": [
+     "Day",
+     "{{item}} cleared"
+    ],
+    "rows": [
+     [
+      "1",
+      "{{day1}}"
      ],
-     "rows": [
-      [
-       "1",
-       "{{day1}}"
-      ],
-      [
-       "2",
-       "{{day2}}"
-      ]
+     [
+      "2",
+      "{{day2}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "The goal is a percentage of the target, not the whole of it.",
@@ -3176,7 +3161,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4G:bill-with-tip-and-split",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -3190,7 +3175,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A {{crew}} of {{people}} splits a $\\${{bill}}$ bill evenly after adding a {{p}}% tip. To the nearest dollar, what does each person pay?",
+   "prompt": "A {{crew}} of {{people}} splits a $\\${{bill}}$ bill evenly after adding a {{p}}% tip. What does each person pay?",
    "solutionReview": {
     "headline": "Add the tip before splitting, not after.",
     "reasoning": [
@@ -3249,7 +3234,6 @@
     "constraints": [
      "each!=answer",
      "withTip>people",
-     "withTip==round(withTip)",
      "answer!=d_percentNotApplied",
      "answer!=d_forgotFinalStep",
      "answer!=d_usedGivenValue",
@@ -3305,7 +3289,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:6.4G:bill-with-tip-and-split",
-    "sourcePrompt": "A {{crew}} of {{people}} splits a $\\${{bill}}$ bill evenly after adding a {{p}}% tip. To the nearest dollar, what does each person pay?"
+    "sourcePrompt": "A {{crew}} of {{people}} splits a $\\${{bill}}$ bill evenly after adding a {{p}}% tip. What does each person pay?"
    }
   },
   {
@@ -3336,7 +3320,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4G:ticket-price-inside-a-total",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -3372,7 +3356,7 @@
       "values": [
        "drill",
        "compressor",
-       "sander",
+       "welder",
        "generator",
        "grinder"
       ]
@@ -3497,7 +3481,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4G:total-cost-of-a-payment-plan",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -3514,36 +3498,34 @@
    "prompt": "Two ways to pay for a $\\${{price}}$ {{tool}} are shown. What does plan A cost in total?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Plan",
-      "Terms"
+    "columns": [
+     "Plan",
+     "Terms"
+    ],
+    "rows": [
+     [
+      "A",
+      "{{p}}% deposit, then {{months}} payments of $\\${{monthly}}$"
      ],
-     "rows": [
-      [
-       "A",
-       "{{p}}% deposit, then {{months}} payments of $\\${{monthly}}$"
-      ],
-      [
-       "B",
-       "full price less {{q}}%"
-      ]
+     [
+      "B",
+      "full price less {{q}}%"
      ]
-    }
+    ]
    },
    "solutionReview": {
-    "headline": "A deposit and installments are both part of the plan.",
+    "headline": "A deposit and instalments are both part of the plan.",
     "reasoning": [
-     "The deposit is {{p}}% of $\\${{price}}$, and the {{months}} payments add $\\${{d_forgotFinalStep}}$.",
+     "The deposit is {{p}}% of $\\${{price}}$, and the {{months}} payments add {{months}}x$\\${{monthly}}$.",
      "Together plan A costs $\\${{answer}}$."
     ],
     "answerSummary": "Plan A costs $\\${{answer}}$."
    },
    "attemptFeedback": [
-    "The installments alone leave the deposit unpaid."
+    "The instalments alone leave the deposit unpaid."
    ],
    "supportHints": [
-    "The deposit is a percentage of the ticket price, not of the installments."
+    "The deposit is a percentage of the ticket price, not of the instalments."
    ],
    "generator": {
     "parameters": {
@@ -3552,7 +3534,7 @@
       "values": [
        "drill",
        "compressor",
-       "sander",
+       "welder",
        "generator",
        "grinder"
       ]
@@ -3684,7 +3666,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4H:material-in-two-units",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -3698,12 +3680,12 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A job needs {{pieces}} lengths of {{part}} at {{feetEach}} feet {{inchEach}} inches each. How many full feet is that, leaving out any extra inches?",
+   "prompt": "A job needs {{pieces}} lengths of {{part}} at {{feetEach}} feet {{inchEach}} inches each. How many whole feet of material is that?",
    "solutionReview": {
-    "headline": "Work in one unit before totaling.",
+    "headline": "Work in one unit before totalling.",
     "reasoning": [
-     "Each length is ${{feetEach}} \\times 12 + {{inchEach}}$ inches, so {{pieces}} of them come to {{totalInches}} inches.",
-     "That is {{answer}} full feet, with any extra inches left out."
+     "Each length is {{feetEach}}x12+{{inchEach}} inches, so {{pieces}} of them come to {{totalInches}} inches.",
+     "That is {{answer}} whole feet."
     ],
     "answerSummary": "It is ${{answer}}$ whole feet."
    },
@@ -3811,7 +3793,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:6.4H:material-in-two-units",
-    "sourcePrompt": "A job needs {{pieces}} lengths of {{part}} at {{feetEach}} feet {{inchEach}} inches each. How many full feet is that, leaving out any extra inches?"
+    "sourcePrompt": "A job needs {{pieces}} lengths of {{part}} at {{feetEach}} feet {{inchEach}} inches each. How many whole feet of material is that?"
    }
   },
   {
@@ -3995,7 +3977,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.4H:conversion-row-that-does-not-fit",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -4012,30 +3994,28 @@
    "prompt": "This conversion chart should use one steady rate. One row does not. What should that row read?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Pounds",
-      "Ounces"
+    "columns": [
+     "Pounds",
+     "Ounces"
+    ],
+    "rows": [
+     [
+      "{{a1}}",
+      "{{o1}}"
      ],
-     "rows": [
-      [
-       "{{a1}}",
-       "{{o1}}"
-      ],
-      [
-       "{{a2}}",
-       "{{o2}}"
-      ],
-      [
-       "{{a3}}",
-       "{{oBad}}"
-      ],
-      [
-       "{{a4}}",
-       "{{o4}}"
-      ]
+     [
+      "{{a2}}",
+      "{{o2}}"
+     ],
+     [
+      "{{a3}}",
+      "{{oBad}}"
+     ],
+     [
+      "{{a4}}",
+      "{{o4}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Recover the rate from the rows that agree.",
@@ -4091,7 +4071,6 @@
      "a3>a1+3",
      "printed!=answer",
      "oBad!=o4",
-     "a3!=a1+4",
      "answer!=d_forgotFinalStep",
      "answer!=d_offByOneStep",
      "answer!=d_usedGivenValue",
@@ -4512,7 +4491,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.5B:which-shift-cleared-the-larger-share",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -4526,31 +4505,29 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "Two shifts worked different sized batches, as shown, and the log reported a gap of {{reported}}. How many more {{item}} did the shift that cleared more really clear?",
+   "prompt": "Two shifts worked different sized batches, as shown, and the log reported a gap of {{reported}}. How many more {{item}} did the larger shift really clear?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Shift",
-      "Batch",
-      "Cleared"
+    "columns": [
+     "Shift",
+     "Batch",
+     "Cleared"
+    ],
+    "rows": [
+     [
+      "Early",
+      "{{tA}}",
+      "{{pA}}%"
      ],
-     "rows": [
-      [
-       "Early",
-       "{{tA}}",
-       "{{pA}}%"
-      ],
-      [
-       "Late",
-       "{{tB}}",
-       "{{pB}}%"
-      ]
+     [
+      "Late",
+      "{{tB}}",
+      "{{pB}}%"
      ]
-    }
+    ]
    },
    "solutionReview": {
-    "headline": "Turn each percentage into a count before comparing.",
+    "headline": "A percentage of a bigger batch is a bigger count.",
     "reasoning": [
      "Early cleared {{cA}} and Late cleared {{cB}}.",
      "The gap between them is {{answer}} {{item}}."
@@ -4619,7 +4596,6 @@
      "cA!=cB",
      "abs(cA-cB)>19",
      "pA!=pB",
-     "hA!=hB",
      "answer!=d_forgotFinalStep",
      "answer!=d_wrongPercentBase",
      "answer!=d_usedGivenValue",
@@ -4675,7 +4651,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:6.5B:which-shift-cleared-the-larger-share",
-    "sourcePrompt": "Two shifts worked different sized batches, as shown, and the log reported a gap of {{reported}}. How many more {{item}} did the shift that cleared more really clear?"
+    "sourcePrompt": "Two shifts worked different sized batches, as shown, and the log reported a gap of {{reported}}. How many more {{item}} did the larger shift really clear?"
    }
   },
   {
@@ -4706,7 +4682,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.5C:three-forms-of-one-order",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -4769,14 +4745,13 @@
       "min": 4,
       "max": 5
      },
-     "heldShare": {
+     "held": {
       "type": "int",
-      "min": 6,
-      "max": 17
+      "min": 100,
+      "max": 470
      }
     },
     "derived": {
-     "held": "hundreds*5*heldShare",
      "total": "hundreds*100",
      "first": "total*p/100",
      "second": "total*num/den",
@@ -5042,7 +5017,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.5C:correcting-the-record-that-disagrees",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -5059,26 +5034,28 @@
    "prompt": "Three clerks recorded the same share of {{total}} {{item}} and one disagrees. What should clerk C have recorded?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Clerk",
-      "Record"
+    "columns": [
+     "Clerk",
+     "Record"
+    ],
+    "rows": [
+     [
+      "A",
+      "{{p}}%"
      ],
-     "rows": [
-      [
-       "A",
-       "{{p}}%"
-      ],
-      [
-       "B",
-       "$\\frac{{{num}}}{{{den}}}$"
-      ],
-      [
-       "C",
-       "{{cCount}} {{item}}"
-      ]
+     [
+      "B",
+      "$\\frac{{{num}}}{{{den}}}$"
+     ],
+     [
+      "C",
+      "{{cCount}} {{item}}"
+     ],
+     [
+      "Noted",
+      "{{noted}} {{item}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Two records agree; correct the third to match them.",
@@ -5127,6 +5104,11 @@
       "min": 8,
       "max": 60,
       "step": 4
+     },
+     "noted": {
+      "type": "int",
+      "min": 30,
+      "max": 400
      }
     },
     "derived": {
@@ -5137,10 +5119,11 @@
      "cCount": "answer+off",
      "d_forgotFinalStep": "cCount",
      "d_exponentError": "round(answer*num/den)",
-     "d_usedGivenValue": "total-answer"
+     "d_usedGivenValue": "noted"
     },
     "constraints": [
      "num<den",
+     "noted!=answer",
      "round(answer*num/den)!=answer",
      "answer!=d_forgotFinalStep",
      "answer!=d_exponentError",
@@ -5392,7 +5375,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4B:hours-behind-a-pay-packet",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -5410,7 +5393,7 @@
    "solutionReview": {
     "headline": "Take off the basic block before dividing the remainder.",
     "reasoning": [
-     "The first {{plain}} hours pay ${{plain}} \\times {{rate}}$ dollars, leaving the rest at $\\${{over}}$ an hour.",
+     "The first {{plain}} hours pay {{plain}}x$\\${{rate}}$, leaving the rest at $\\${{over}}$ an hour.",
      "That is {{extra}} more hours, so {{answer}} in all."
     ],
     "answerSummary": "It was ${{answer}}$ hours."
@@ -5557,7 +5540,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4B:which-quote-is-cheapest-per-unit",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -5574,35 +5557,33 @@
    "prompt": "Three suppliers quote as shown. What does the cheapest one charge for {{want}} {{item}}?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Supplier",
-      "{{item}}",
-      "Price"
+    "columns": [
+     "Supplier",
+     "{{item}}",
+     "Price"
+    ],
+    "rows": [
+     [
+      "A",
+      "{{nA}}",
+      "$\\${{pA}}$"
      ],
-     "rows": [
-      [
-       "A",
-       "{{nA}}",
-       "$\\${{pA}}$"
-      ],
-      [
-       "B",
-       "{{nB}}",
-       "$\\${{pB}}$"
-      ],
-      [
-       "C",
-       "{{nC}}",
-       "$\\${{pC}}$"
-      ]
+     [
+      "B",
+      "{{nB}}",
+      "$\\${{pB}}$"
+     ],
+     [
+      "C",
+      "{{nC}}",
+      "$\\${{pC}}$"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "The lowest quoted total is not the lowest price each.",
     "reasoning": [
-     "The prices for one are $\\${{low}}$, $\\${{eachB}}$ and $\\${{eachC}}$.",
+     "Per {{item}} the quotes work out at $\\${{low}}$, $\\${{eachB}}$ and $\\${{eachC}}$.",
      "The cheapest is $\\${{low}}$, so {{want}} cost $\\${{answer}}$."
     ],
     "answerSummary": "It costs $\\${{answer}}$."
@@ -5930,7 +5911,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4C:time-to-finish-with-a-head-start",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -5948,7 +5929,7 @@
    "solutionReview": {
     "headline": "Only the unfinished part still takes time.",
     "reasoning": [
-     "{{order}} less the {{already}} done leaves ${{k}} \\times {{hours}}$ still to make.",
+     "{{order}} less the {{already}} done leaves {{k}}x{{hours}} still to make.",
      "At {{k}} an hour that is {{answer}} hours."
     ],
     "answerSummary": "It needs ${{answer}}$ more hours."
@@ -6101,7 +6082,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4C:steady-rate-row-that-fails",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -6115,41 +6096,39 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A pump is supposed to move a steady number of liters a minute. One reading does not fit. What should it read?",
+   "prompt": "A pump is supposed to move a steady number of litres a minute. One reading does not fit. What should it read?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Minutes",
-      "Liters"
+    "columns": [
+     "Minutes",
+     "Litres"
+    ],
+    "rows": [
+     [
+      "{{m1}}",
+      "{{l1}}"
      ],
-     "rows": [
-      [
-       "{{m1}}",
-       "{{l1}}"
-      ],
-      [
-       "{{m2}}",
-       "{{l2}}"
-      ],
-      [
-       "{{m3}}",
-       "{{lBad}}"
-      ],
-      [
-       "{{m4}}",
-       "{{l4}}"
-      ]
+     [
+      "{{m2}}",
+      "{{l2}}"
+     ],
+     [
+      "{{m3}}",
+      "{{lBad}}"
+     ],
+     [
+      "{{m4}}",
+      "{{l4}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Recover the rate from the readings that agree.",
     "reasoning": [
-     "The readings that agree give {{k}} liters a minute.",
-     "{{m3}} minutes should read {{answer}} liters, not {{lBad}}."
+     "The readings that agree give {{k}} litres a minute.",
+     "{{m3}} minutes should read {{answer}} litres, not {{lBad}}."
     ],
-    "answerSummary": "It should read ${{answer}}$ liters."
+    "answerSummary": "It should read ${{answer}}$ litres."
    },
    "attemptFeedback": [
     "The reading on the gauge is not what this row should show."
@@ -6257,7 +6236,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:7.4C:steady-rate-row-that-fails",
-    "sourcePrompt": "A pump is supposed to move a steady number of liters a minute. One reading does not fit. What should it read?"
+    "sourcePrompt": "A pump is supposed to move a steady number of litres a minute. One reading does not fit. What should it read?"
    }
   },
   {
@@ -6288,7 +6267,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.12C:average-across-two-weeks",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -6374,7 +6353,6 @@
      "m1!=m2",
      "min(m1,m2)!=answer",
      "round((m1+m2)/2)!=answer",
-     "total%(d1+d2)==0",
      "answer!=d_partialTotal",
      "answer!=d_meanMedianSwap",
      "answer!=d_usedGivenValue",
@@ -6461,7 +6439,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.12C:run-needed-to-lift-an-average",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -6479,8 +6457,8 @@
    "solutionReview": {
     "headline": "Work with the totals the averages stand for.",
     "reasoning": [
-     "{{np1}} runs at {{goal}} minutes need ${{goal}} \\times {{np1}}$ minutes in total.",
-     "The first {{n}} used ${{mean}} \\times {{n}}$, so the next must take {{answer}}."
+     "{{np1}} runs at {{goal}} minutes need {{goal}}x{{np1}} minutes in total.",
+     "The first {{n}} used {{mean}}x{{n}}, so the next must take {{answer}}."
     ],
     "answerSummary": "It must take ${{answer}}$ minutes."
    },
@@ -6610,7 +6588,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.12C:average-pulled-by-one-large-load",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -6627,34 +6605,32 @@
    "prompt": "Five loads were logged as shown and {{logged}} was entered as the average. What is the average really?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Load",
-      "{{item}}"
+    "columns": [
+     "Load",
+     "{{item}}"
+    ],
+    "rows": [
+     [
+      "1",
+      "{{v1}}"
      ],
-     "rows": [
-      [
-       "1",
-       "{{v1}}"
-      ],
-      [
-       "2",
-       "{{v2}}"
-      ],
-      [
-       "3",
-       "{{v3}}"
-      ],
-      [
-       "4",
-       "{{v4}}"
-      ],
-      [
-       "5",
-       "{{v5}}"
-      ]
+     [
+      "2",
+      "{{v2}}"
+     ],
+     [
+      "3",
+      "{{v3}}"
+     ],
+     [
+      "4",
+      "{{v4}}"
+     ],
+     [
+      "5",
+      "{{v5}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "One large load pulls the average above the middle value.",
@@ -6731,7 +6707,6 @@
     "constraints": [
      "answer>v3",
      "logged!=answer",
-     "total%5==0",
      "answer!=d_partialTotal",
      "answer!=d_meanMedianSwap",
      "answer!=d_usedGivenValue",
@@ -7149,7 +7124,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.3B:scaling-row-that-does-not-hold",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -7166,30 +7141,28 @@
    "prompt": "Every run below was scaled by the same fraction, except one. What should that run have finished at?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Before",
-      "After"
+    "columns": [
+     "Before",
+     "After"
+    ],
+    "rows": [
+     [
+      "{{b1}}",
+      "{{a1}}"
      ],
-     "rows": [
-      [
-       "{{b1}}",
-       "{{a1}}"
-      ],
-      [
-       "{{b2}}",
-       "{{a2}}"
-      ],
-      [
-       "{{b3}}",
-       "{{aBad}}"
-      ],
-      [
-       "{{b4}}",
-       "{{a4}}"
-      ]
+     [
+      "{{b2}}",
+      "{{a2}}"
+     ],
+     [
+      "{{b3}}",
+      "{{aBad}}"
+     ],
+     [
+      "{{b4}}",
+      "{{a4}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Recover the fraction from the runs that agree.",
@@ -7259,7 +7232,6 @@
      "off!=num",
      "sheet!=answer",
      "aBad!=a4",
-     "u3!=u1+4",
      "answer!=d_forgotFinalStep",
      "answer!=d_offByOneStep",
      "answer!=d_usedGivenValue",
@@ -7346,7 +7318,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.14C:closing-balance-after-a-fee",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -7363,26 +7335,24 @@
    "prompt": "A register opened at $\\${{start}}$ and recorded the entries shown, then a $\\${{fee}}$ service charge. What is the closing balance?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Entry",
-      "Amount"
+    "columns": [
+     "Entry",
+     "Amount"
+    ],
+    "rows": [
+     [
+      "Deposit",
+      "$\\${{dep}}$"
      ],
-     "rows": [
-      [
-       "Deposit",
-       "$\\${{dep}}$"
-      ],
-      [
-       "Withdrawal",
-       "$\\${{wd}}$"
-      ],
-      [
-       "Deposit",
-       "$\\${{dep2}}$"
-      ]
+     [
+      "Withdrawal",
+      "$\\${{wd}}$"
+     ],
+     [
+      "Deposit",
+      "$\\${{dep2}}$"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Deposits add, withdrawals and charges take away.",
@@ -8006,7 +7976,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.13A:gross-behind-a-pay-slip",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -8030,7 +8000,7 @@
     "answerSummary": "The gross was $\\${{answer}}$."
    },
    "attemptFeedback": [
-    "Add the $\\${{dues}}$ back first. What is left is {{pctLeft}}% of the gross, not all of it."
+    "The dues came out of the gross, so adding them on top overstates it."
    ],
    "supportHints": [
     "The dues came off after the tax, so they go back on first."
@@ -8169,7 +8139,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.13A:which-bracket-the-receipt-shows",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -8183,33 +8153,31 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "Three earners were taxed at the same rate, but one line of the table is wrong. What tax should that line show?",
+   "prompt": "Two earners were taxed at the same rate, but one line is wrong. What tax should that line show?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Earner",
-      "Gross",
-      "Tax"
+    "columns": [
+     "Earner",
+     "Gross",
+     "Tax"
+    ],
+    "rows": [
+     [
+      "A",
+      "$\\${{g1}}$",
+      "$\\${{t1}}$"
      ],
-     "rows": [
-      [
-       "A",
-       "$\\${{g1}}$",
-       "$\\${{t1}}$"
-      ],
-      [
-       "B",
-       "$\\${{g2}}$",
-       "$\\${{tBad}}$"
-      ],
-      [
-       "C",
-       "$\\${{g3}}$",
-       "$\\${{t3}}$"
-      ]
+     [
+      "B",
+      "$\\${{g2}}$",
+      "$\\${{tBad}}$"
+     ],
+     [
+      "C",
+      "$\\${{g3}}$",
+      "$\\${{t3}}$"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Recover the rate from the lines that agree.",
@@ -8331,7 +8299,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:7.13A:which-bracket-the-receipt-shows",
-    "sourcePrompt": "Three earners were taxed at the same rate, but one line of the table is wrong. What tax should that line show?"
+    "sourcePrompt": "Two earners were taxed at the same rate, but one line is wrong. What tax should that line show?"
    }
   },
   {
@@ -8527,7 +8495,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.13E:principal-behind-the-interest",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -8545,7 +8513,7 @@
    "solutionReview": {
     "headline": "The rate applies once for every year.",
     "reasoning": [
-     "Over {{years}} years at {{r}}% the account earns {{years}} times {{r}}% of the principal.",
+     "Over {{years}} years at {{r}}% the account earns {{r}}x{{years}}% of the principal.",
      "$\\${{interest}}$ is that share, so the principal was $\\${{answer}}$."
     ],
     "answerSummary": "$\\${{answer}}$ was put in."
@@ -8676,7 +8644,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.13E:compound-balance-after-two-years",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -8725,7 +8693,7 @@
      "r": {
       "type": "int",
       "min": 5,
-      "max": 10,
+      "max": 25,
       "step": 5
      },
      "posted": {
@@ -8745,8 +8713,6 @@
     },
     "constraints": [
      "posted!=answer",
-     "answer==round(answer)",
-     "year1==round(year1)",
      "answer!=d_simpleForCompound",
      "answer!=d_partialTotal",
      "answer!=d_usedGivenValue",
@@ -8833,7 +8799,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.13F:sale-then-coupon-then-tax",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -8869,7 +8835,7 @@
       "values": [
        "drill",
        "compressor",
-       "sander",
+       "welder",
        "generator",
        "grinder"
       ]
@@ -8894,7 +8860,7 @@
      "t": {
       "type": "int",
       "min": 5,
-      "max": 10,
+      "max": 25,
       "step": 5
      },
      "posted": {
@@ -8916,8 +8882,6 @@
     "constraints": [
      "sale-coupon>0",
      "posted!=answer",
-     "answer==round(answer)",
-     "d_percentNotApplied==round(d_percentNotApplied)",
      "answer!=d_forgotFinalStep",
      "answer!=d_percentNotApplied",
      "answer!=d_usedGivenValue",
@@ -9004,7 +8968,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.13F:list-price-behind-a-till-receipt",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -9018,7 +8982,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "After {{p}}% was taken off and a $\\${{coupon}}$ coupon applied, a {{tool}} came to $\\${{paid}}$. A newer model lists at $\\${{ticket}}$. What was the list price of this one?",
+   "prompt": "After {{p}}% was taken off and a $\\${{coupon}}$ coupon applied, a {{tool}} came to $\\${{paid}}$. The ticket read $\\${{ticket}}$. What was the list price?",
    "solutionReview": {
     "headline": "Put the coupon back before undoing the percentage.",
     "reasoning": [
@@ -9040,7 +9004,7 @@
       "values": [
        "drill",
        "compressor",
-       "sander",
+       "welder",
        "generator",
        "grinder"
       ]
@@ -9136,7 +9100,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:7.13F:list-price-behind-a-till-receipt",
-    "sourcePrompt": "After {{p}}% was taken off and a $\\${{coupon}}$ coupon applied, a {{tool}} came to $\\${{paid}}$. A newer model lists at $\\${{ticket}}$. What was the list price of this one?"
+    "sourcePrompt": "After {{p}}% was taken off and a $\\${{coupon}}$ coupon applied, a {{tool}} came to $\\${{paid}}$. The ticket read $\\${{ticket}}$. What was the list price?"
    }
   },
   {
@@ -9167,7 +9131,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.13F:how-many-the-budget-buys-on-sale",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -9184,26 +9148,24 @@
    "prompt": "The sale below runs while $\\${{budget}}$ is available to spend. How many {{tool}}s can be bought?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Item",
-      "Value"
+    "columns": [
+     "Item",
+     "Value"
+    ],
+    "rows": [
+     [
+      "List price",
+      "$\\${{price}}$"
      ],
-     "rows": [
-      [
-       "List price",
-       "$\\${{price}}$"
-      ],
-      [
-       "Sale",
-       "{{p}}% off"
-      ],
-      [
-       "Ordered last time",
-       "{{ordered}}"
-      ]
+     [
+      "Sale",
+      "{{p}}% off"
+     ],
+     [
+      "Ordered last time",
+      "{{ordered}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Price one at the sale rate before dividing the budget.",
@@ -9226,7 +9188,7 @@
       "values": [
        "drill",
        "compressor",
-       "sander",
+       "welder",
        "generator",
        "grinder"
       ]
@@ -9523,7 +9485,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12A:term-behind-the-interest-charged",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -9571,7 +9533,7 @@
      },
      "stated": {
       "type": "int",
-      "min": 2,
+      "min": 1,
       "max": 9
      }
     },
@@ -9674,7 +9636,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12A:monthly-payment-on-a-loan",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -9688,29 +9650,27 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A loan is set out below. What is the monthly payment, to the nearest dollar?",
+   "prompt": "A loan is set out below. What is the monthly payment?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Item",
-      "Value"
+    "columns": [
+     "Item",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Amount borrowed",
+      "$\\${{principal}}$"
      ],
-     "rows": [
-      [
-       "Amount borrowed",
-       "$\\${{principal}}$"
-      ],
-      [
-       "Simple interest",
-       "{{r}}% a year"
-      ],
-      [
-       "Term",
-       "{{years}} years"
-      ]
+     [
+      "Simple interest",
+      "{{r}}% a year"
+     ],
+     [
+      "Term",
+      "{{years}} years"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Interest is repaid alongside the amount borrowed.",
@@ -9818,7 +9778,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:8.12A:monthly-payment-on-a-loan",
-    "sourcePrompt": "A loan is set out below. What is the monthly payment, to the nearest dollar?"
+    "sourcePrompt": "A loan is set out below. What is the monthly payment?"
    }
   },
   {
@@ -9849,7 +9809,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12B:card-balance-across-two-months",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -9887,9 +9847,9 @@
      },
      "r": {
       "type": "int",
-      "min": 5,
-      "max": 10,
-      "step": 5
+      "min": 10,
+      "max": 20,
+      "step": 10
      },
      "payment": {
       "type": "int",
@@ -9917,8 +9877,6 @@
      "month1-payment>0",
      "balance-payment>0",
      "statement!=answer",
-     "answer==round(answer)",
-     "d_partialTotal==round(d_partialTotal)",
      "answer!=d_partialTotal",
      "answer!=d_percentNotApplied",
      "answer!=d_usedGivenValue",
@@ -10005,7 +9963,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12B:months-to-clear-a-balance",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -10023,7 +9981,7 @@
    "solutionReview": {
     "headline": "Only the unpaid part still takes months.",
     "reasoning": [
-     "The $\\${{already}}$ already paid leaves ${{payment}} \\times {{months}}$ dollars outstanding.",
+     "The $\\${{already}}$ already paid leaves $\\${{payment}}$x{{months}} outstanding.",
      "At $\\${{payment}}$ a month that is {{answer}} more months."
     ],
     "answerSummary": "It takes ${{answer}}$ more months."
@@ -10156,7 +10114,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12B:extra-paid-over-the-amount-borrowed",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -10173,26 +10131,24 @@
    "prompt": "A loan is repaid on the terms below. How much more than the amount borrowed is handed over?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Item",
-      "Value"
+    "columns": [
+     "Item",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Borrowed",
+      "$\\${{principal}}$"
      ],
-     "rows": [
-      [
-       "Borrowed",
-       "$\\${{principal}}$"
-      ],
-      [
-       "Monthly payment",
-       "$\\${{payment}}$"
-      ],
-      [
-       "Months",
-       "{{months}}"
-      ]
+     [
+      "Monthly payment",
+      "$\\${{payment}}$"
+     ],
+     [
+      "Months",
+      "{{months}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Total the payments before comparing with the loan.",
@@ -10332,7 +10288,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4D:worth-once-two-years-of-loss-are-applied",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -10368,7 +10324,7 @@
       "values": [
        "drill",
        "compressor",
-       "sander",
+       "welder",
        "generator",
        "grinder"
       ]
@@ -10494,7 +10450,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4D:value-before-a-rise-and-a-fee",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -10530,7 +10486,7 @@
       "values": [
        "drill",
        "compressor",
-       "sander",
+       "welder",
        "generator",
        "grinder"
       ]
@@ -10656,7 +10612,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4D:percent-rise-between-two-readings",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -10673,22 +10629,20 @@
    "prompt": "Output was logged over two years as shown. What was the percent increase?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Year",
-      "{{item}}"
+    "columns": [
+     "Year",
+     "{{item}}"
+    ],
+    "rows": [
+     [
+      "1",
+      "{{before}}"
      ],
-     "rows": [
-      [
-       "1",
-       "{{before}}"
-      ],
-      [
-       "2",
-       "{{after}}"
-      ]
+     [
+      "2",
+      "{{after}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "A percent increase is measured against the starting value.",
@@ -10832,7 +10786,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4E:drums-then-cost-from-a-tank",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -10846,20 +10800,20 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "Using 1 gallon = 4 liters, a tank of {{liters}} liters is emptied into {{size}}-gallon drums. Each drum costs $\\${{each}}$ to ship. What is the shipping bill?",
+   "prompt": "Using 1 gallon = 4 litres, a {{litres}}-litre tank is emptied into {{size}}-gallon drums. Each drum costs $\\${{each}}$ to ship. What is the shipping bill?",
    "solutionReview": {
-    "headline": "Liters to gallons to drums, then price the drums.",
+    "headline": "Litres to gallons to drums, then price the drums.",
     "reasoning": [
-     "{{liters}} liters is {{gallons}} gallons, which fills {{drums}} drums of {{size}} gallons.",
+     "{{litres}} litres is {{gallons}} gallons, which fills {{drums}} drums of {{size}} gallons.",
      "At $\\${{each}}$ a drum that is $\\${{answer}}$."
     ],
     "answerSummary": "The bill is $\\${{answer}}$."
    },
    "attemptFeedback": [
-    "Pricing every liter charges far more than the drums cost."
+    "Pricing every litre charges far more than the drums cost."
    ],
    "supportHints": [
-    "The shipping is charged per drum, not per liter."
+    "The shipping is charged per drum, not per litre."
    ],
    "generator": {
     "parameters": {
@@ -10887,9 +10841,9 @@
     },
     "derived": {
      "gallons": "size*drums",
-     "liters": "gallons*4",
+     "litres": "gallons*4",
      "answer": "drums*each",
-     "d_unitConversion": "liters*each",
+     "d_unitConversion": "litres*each",
      "d_forgotFinalStep": "drums",
      "d_usedGivenValue": "billed"
     },
@@ -10950,7 +10904,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:7.4E:drums-then-cost-from-a-tank",
-    "sourcePrompt": "Using 1 gallon = 4 liters, a tank of {{liters}} liters is emptied into {{size}}-gallon drums. Each drum costs $\\${{each}}$ to ship. What is the shipping bill?"
+    "sourcePrompt": "Using 1 gallon = 4 litres, a {{litres}}-litre tank is emptied into {{size}}-gallon drums. Each drum costs $\\${{each}}$ to ship. What is the shipping bill?"
    }
   },
   {
@@ -10981,7 +10935,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4E:litres-needed-to-fill-an-order",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -10995,20 +10949,20 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "Using 1 gallon = 4 liters, an order needs {{drums}} drums holding {{size}} gallons each. {{have}} liters are already in store. How many more liters are needed?",
+   "prompt": "Using 1 gallon = 4 litres, an order needs {{drums}} drums holding {{size}} gallons each. {{have}} litres are already in store. How many more litres are needed?",
    "solutionReview": {
-    "headline": "Convert the order to liters before subtracting the stock.",
+    "headline": "Convert the order to litres before subtracting the stock.",
     "reasoning": [
-     "{{drums}} drums of {{size}} gallons is {{gallons}} gallons, or {{needLitres}} liters.",
+     "{{drums}} drums of {{size}} gallons is {{gallons}} gallons, or {{needLitres}} litres.",
      "With {{have}} already in store, {{answer}} more are needed."
     ],
-    "answerSummary": "${{answer}}$ more liters are needed."
+    "answerSummary": "${{answer}}$ more litres are needed."
    },
    "attemptFeedback": [
-    "Subtracting liters from gallons compares two different units."
+    "Subtracting litres from gallons compares two different units."
    ],
    "supportHints": [
-    "The stock is measured in liters, so the order has to be too."
+    "The stock is measured in litres, so the order has to be too."
    ],
    "generator": {
     "parameters": {
@@ -11102,7 +11056,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:7.4E:litres-needed-to-fill-an-order",
-    "sourcePrompt": "Using 1 gallon = 4 liters, an order needs {{drums}} drums holding {{size}} gallons each. {{have}} liters are already in store. How many more liters are needed?"
+    "sourcePrompt": "Using 1 gallon = 4 litres, an order needs {{drums}} drums holding {{size}} gallons each. {{have}} litres are already in store. How many more litres are needed?"
    }
   },
   {
@@ -11133,7 +11087,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.4E:heavier-load-across-two-systems",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -11150,22 +11104,20 @@
    "prompt": "Using 1 kilogram = 1000 grams, two loads were weighed as shown. What is the heavier load in grams?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Load",
-      "Weight"
+    "columns": [
+     "Load",
+     "Weight"
+    ],
+    "rows": [
+     [
+      "A",
+      "{{kg}} kilograms"
      ],
-     "rows": [
-      [
-       "A",
-       "{{kg}} kilograms"
-      ],
-      [
-       "B",
-       "{{grams}} grams"
-      ]
+     [
+      "B",
+      "{{grams}} grams"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Put both weights in one unit before comparing.",
@@ -11455,7 +11407,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.3B:stock-before-four-adjustments",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -11472,30 +11424,28 @@
    "prompt": "The adjustments below were applied to a stock of {{item}}, leaving {{end}}. What was the stock before them?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Adjustment",
-      "Change"
+    "columns": [
+     "Adjustment",
+     "Change"
+    ],
+    "rows": [
+     [
+      "1",
+      "+{{a}}"
      ],
-     "rows": [
-      [
-       "1",
-       "+{{a}}"
-      ],
-      [
-       "2",
-       "-{{b}}"
-      ],
-      [
-       "3",
-       "+{{c}}"
-      ],
-      [
-       "4",
-       "-{{d}}"
-      ]
+     [
+      "2",
+      "-{{b}}"
+     ],
+     [
+      "3",
+      "+{{c}}"
+     ],
+     [
+      "4",
+      "-{{d}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Total the changes, then undo them.",
@@ -11655,7 +11605,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.3B:two-stages-against-a-shrinking-run",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -11669,7 +11619,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A {{machine}} finishes $\\frac{{{n1}}}{{{d1}}}$ of {{total}} {{item}}, then $\\frac{{{n2}}}{{{d2}}}$ of what is left. A log sheet predicts {{expected}} left. How many are really left?",
+   "prompt": "Out of {{total}} {{item}}, a {{machine}} completed {{n1}} in {{d1}}, and later {{n2}} in {{d2}} of the untouched balance. Against a sheet reading {{expected}}, how many stand unfinished?",
    "solutionReview": {
     "headline": "The second fraction is taken of what was left.",
     "reasoning": [
@@ -11753,7 +11703,6 @@
      "n2<d2",
      "total-firstDone-total*n2/d2>0",
      "expected!=answer",
-     "expected<total",
      "answer!=d_wrongPercentBase",
      "answer!=d_forgotFinalStep",
      "answer!=d_usedGivenValue",
@@ -11809,7 +11758,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:7.3B:two-stages-against-a-shrinking-run",
-    "sourcePrompt": "A {{machine}} finishes $\\frac{{{n1}}}{{{d1}}}$ of {{total}} {{item}}, then $\\frac{{{n2}}}{{{d2}}}$ of what is left. A log sheet predicts {{expected}} left. How many are really left?"
+    "sourcePrompt": "Out of {{total}} {{item}}, a {{machine}} completed {{n1}} in {{d1}}, and later {{n2}} in {{d2}} of the untouched balance. Against a sheet reading {{expected}}, how many stand unfinished?"
    }
   },
   {
@@ -11840,7 +11789,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:A.3B:hours-until-a-tank-reaches-a-level",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -11854,11 +11803,11 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A tank held {{start}} liters and {{end}} liters {{hours}} hours later. At that rate, how many more hours until it holds {{floor}} liters?",
+   "prompt": "A tank held {{start}} litres and {{end}} litres {{hours}} hours later. At that rate, how many more hours until it holds {{floor}} litres?",
    "solutionReview": {
     "headline": "Only the fall still to come takes more time.",
     "reasoning": [
-     "The tank falls {{rate}} liters an hour, and {{end}} less {{floor}} is ${{rate}} \\times {{moreHours}}$.",
+     "The tank falls {{rate}} litres an hour, and {{end}} less {{floor}} is {{rate}}x{{moreHours}}.",
      "That takes {{answer}} more hours."
     ],
     "answerSummary": "It takes ${{answer}}$ more hours."
@@ -11965,7 +11914,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:A.3B:hours-until-a-tank-reaches-a-level",
-    "sourcePrompt": "A tank held {{start}} liters and {{end}} liters {{hours}} hours later. At that rate, how many more hours until it holds {{floor}} liters?"
+    "sourcePrompt": "A tank held {{start}} litres and {{end}} litres {{hours}} hours later. At that rate, how many more hours until it holds {{floor}} litres?"
    }
   },
   {
@@ -11996,7 +11945,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:A.3B:level-the-tank-started-from",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -12013,30 +11962,28 @@
    "prompt": "A tank falls by the same amount every hour. Using the readings below, how much did it hold at hour zero?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Hour",
-      "Liters"
+    "columns": [
+     "Hour",
+     "Litres"
+    ],
+    "rows": [
+     [
+      "{{h1}}",
+      "{{l1}}"
      ],
-     "rows": [
-      [
-       "{{h1}}",
-       "{{l1}}"
-      ],
-      [
-       "{{h2}}",
-       "{{l2}}"
-      ]
+     [
+      "{{h2}}",
+      "{{l2}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Run the rate backwards to hour zero.",
     "reasoning": [
-     "Between the readings the tank loses {{rate}} liters an hour.",
+     "Between the readings the tank loses {{rate}} litres an hour.",
      "Adding {{h1}} hours of that back to {{l1}} gives {{answer}}."
     ],
-    "answerSummary": "It held ${{answer}}$ liters."
+    "answerSummary": "It held ${{answer}}$ litres."
    },
    "attemptFeedback": [
     "The first reading is not the starting level."
@@ -12172,7 +12119,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:A.3B:faster-of-a-rising-and-a-falling-tank",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -12186,36 +12133,34 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "Two tanks were logged over the same {{hours}} hours. How many liters an hour does the falling one lose?",
+   "prompt": "Two tanks were logged over the same {{hours}} hours. How many litres an hour does the falling one lose?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Tank",
-      "Start",
-      "End"
+    "columns": [
+     "Tank",
+     "Start",
+     "End"
+    ],
+    "rows": [
+     [
+      "A",
+      "{{aStart}}",
+      "{{aEnd}}"
      ],
-     "rows": [
-      [
-       "A",
-       "{{aStart}}",
-       "{{aEnd}}"
-      ],
-      [
-       "B",
-       "{{bStart}}",
-       "{{bEnd}}"
-      ]
+     [
+      "B",
+      "{{bStart}}",
+      "{{bEnd}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "A rate is the change shared over the time.",
     "reasoning": [
-     "Tank A goes from {{aStart}} to {{aEnd}}, a fall of {{d_forgotFinalStep}} liters over {{hours}} hours.",
-     "That is {{answer}} liters an hour."
+     "Tank A goes from {{aStart}} to {{aEnd}}, a fall of {{d_forgotFinalStep}} litres over {{hours}} hours.",
+     "That is {{answer}} litres an hour."
     ],
-    "answerSummary": "It loses ${{answer}}$ liters an hour."
+    "answerSummary": "It loses ${{answer}}$ litres an hour."
    },
    "attemptFeedback": [
     "The rising tank's rate answers about the wrong tank."
@@ -12320,7 +12265,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:A.3B:faster-of-a-rising-and-a-falling-tank",
-    "sourcePrompt": "Two tanks were logged over the same {{hours}} hours. How many liters an hour does the falling one lose?"
+    "sourcePrompt": "Two tanks were logged over the same {{hours}} hours. How many litres an hour does the falling one lose?"
    }
   },
   {
@@ -12351,7 +12296,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:A2.6L:hours-after-the-crew-changes",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -12409,13 +12354,13 @@
      },
      "extra": {
       "type": "int",
-      "min": 2,
+      "min": 1,
       "max": 4
      },
      "quoted": {
       "type": "int",
       "min": 2,
-      "max": 10
+      "max": 14
      }
     },
     "derived": {
@@ -12433,7 +12378,6 @@
      "quoted!=answer",
      "round(leftWork/w2)>0",
      "round(leftWork/(w2+extra))!=round(leftWork/w2)",
-     "leftWork%w2==0",
      "answer!=d_forgotFinalStep",
      "answer!=d_offByOneStep",
      "answer!=d_usedGivenValue",
@@ -12680,7 +12624,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:A2.6L:setting-that-keeps-the-product-fixed",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -12697,30 +12641,28 @@
    "prompt": "Setting and speed vary inversely, so every pair below should give one product. One does not. What speed should it show?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Setting",
-      "Speed"
+    "columns": [
+     "Setting",
+     "Speed"
+    ],
+    "rows": [
+     [
+      "{{x1}}",
+      "{{y1}}"
      ],
-     "rows": [
-      [
-       "{{x1}}",
-       "{{y1}}"
-      ],
-      [
-       "{{x2}}",
-       "{{y2}}"
-      ],
-      [
-       "{{x3}}",
-       "{{yBad}}"
-      ],
-      [
-       "{{x4}}",
-       "{{y4}}"
-      ]
+     [
+      "{{x2}}",
+      "{{y2}}"
+     ],
+     [
+      "{{x3}}",
+      "{{yBad}}"
+     ],
+     [
+      "{{x4}}",
+      "{{y4}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Recover the fixed product from the pairs that agree.",
@@ -13037,7 +12979,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.9C:how-many-fit-in-each-case",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -13055,7 +12997,7 @@
    "solutionReview": {
     "headline": "Set the leftovers aside before dividing.",
     "reasoning": [
-     "The {{extra}} left over never went into a case, leaving ${{groups}} \\times {{each}}$ packed.",
+     "The {{extra}} left over never went into a case, leaving {{groups}}x{{each}} packed.",
      "Shared between {{groups}} cases that is {{answer}} each."
     ],
     "answerSummary": "Each case holds ${{answer}}$."
@@ -13206,7 +13148,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:6.9C:space-left-on-a-shelf",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -13220,29 +13162,27 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A shelf is described below. Stock arrives in boxes of {{per}} but goes on the shelf one at a time. How many more {{item}} fit?",
+   "prompt": "A shelf is described below and stock arrives in boxes of {{per}}. How many more {{item}} fit?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Shelf",
-      "Amount"
+    "columns": [
+     "Shelf",
+     "Amount"
+    ],
+    "rows": [
+     [
+      "Holds at most",
+      "{{limit}}"
      ],
-     "rows": [
-      [
-       "Holds at most",
-       "{{limit}}"
-      ],
-      [
-       "Already on it",
-       "{{on}}"
-      ],
-      [
-       "Ordered",
-       "{{ordered}}"
-      ]
+     [
+      "Already on it",
+      "{{on}}"
+     ],
+     [
+      "Ordered",
+      "{{ordered}}"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Room left is the limit less what is already there.",
@@ -13361,7 +13301,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:6.9C:space-left-on-a-shelf",
-    "sourcePrompt": "A shelf is described below. Stock arrives in boxes of {{per}} but goes on the shelf one at a time. How many more {{item}} fit?"
+    "sourcePrompt": "A shelf is described below and stock arrives in boxes of {{per}}. How many more {{item}} fit?"
    }
   },
   {
@@ -13392,7 +13332,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.10C:bill-with-call-out-labour-and-parts",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -13406,17 +13346,17 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A {{worker}} charges $\\${{fee}}$ to come out plus $\\${{rate}}$ an hour, and used $\\${{parts}}$ of parts. What is the bill for {{hours}} hours?",
+   "prompt": "A {{worker}} charges $\\${{fee}}$ to call out plus $\\${{rate}}$ an hour, and fitted $\\${{parts}}$ of parts. What is a {{hours}}-hour bill?",
    "solutionReview": {
-    "headline": "The service charge is charged once, whatever the hours.",
+    "headline": "The call-out is charged once, whatever the hours.",
     "reasoning": [
-     "{{hours}} hours at $\\${{rate}}$ is $\\${{rate}} \\times {{hours}}$, plus $\\${{parts}}$ of parts.",
-     "With the $\\${{fee}}$ service charge the bill is $\\${{answer}}$."
+     "{{hours}} hours at $\\${{rate}}$ is $\\${{rate}}$x{{hours}}, plus $\\${{parts}}$ of parts.",
+     "With the $\\${{fee}}$ call-out the bill is $\\${{answer}}$."
     ],
     "answerSummary": "The bill is $\\${{answer}}$."
    },
    "attemptFeedback": [
-    "Leaving out the service charge understates the bill."
+    "Leaving the call-out out understates the bill."
    ],
    "supportHints": [
     "Three separate charges make up the bill."
@@ -13430,7 +13370,7 @@
        "technician",
        "plumber",
        "fitter",
-       "roofer"
+       "electrician"
       ]
      },
      "fee": {
@@ -13526,7 +13466,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:7.10C:bill-with-call-out-labour-and-parts",
-    "sourcePrompt": "A {{worker}} charges $\\${{fee}}$ to come out plus $\\${{rate}}$ an hour, and used $\\${{parts}}$ of parts. What is the bill for {{hours}} hours?"
+    "sourcePrompt": "A {{worker}} charges $\\${{fee}}$ to call out plus $\\${{rate}}$ an hour, and fitted $\\${{parts}}$ of parts. What is a {{hours}}-hour bill?"
    }
   },
   {
@@ -13557,7 +13497,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.10C:hours-inside-a-bill",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -13571,17 +13511,17 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A bill of $\\${{total}}$ covers a $\\${{fee}}$ service charge, $\\${{parts}}$ of parts and labor at $\\${{rate}}$ an hour. How many hours were worked?",
+   "prompt": "A bill of $\\${{total}}$ covers a $\\${{fee}}$ call-out, $\\${{parts}}$ of parts and labour at $\\${{rate}}$ an hour. How many hours were worked?",
    "solutionReview": {
     "headline": "Strip the fixed charges before dividing by the rate.",
     "reasoning": [
-     "Taking off the service charge and the parts leaves $\\${{rate}} \\times {{hours}}$ of labor.",
+     "Taking off the call-out and the parts leaves $\\${{rate}}$x{{hours}} of labour.",
      "At $\\${{rate}}$ an hour that is {{answer}} hours."
     ],
     "answerSummary": "It was ${{answer}}$ hours."
    },
    "attemptFeedback": [
-    "Dividing the whole bill counts the service charge and parts as labor."
+    "Dividing the whole bill counts the call-out and parts as labour."
    ],
    "supportHints": [
     "Only part of the bill was earned by the hour."
@@ -13683,7 +13623,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:7.10C:hours-inside-a-bill",
-    "sourcePrompt": "A bill of $\\${{total}}$ covers a $\\${{fee}}$ service charge, $\\${{parts}}$ of parts and labor at $\\${{rate}}$ an hour. How many hours were worked?"
+    "sourcePrompt": "A bill of $\\${{total}}$ covers a $\\${{fee}}$ call-out, $\\${{parts}}$ of parts and labour at $\\${{rate}}$ an hour. How many hours were worked?"
    }
   },
   {
@@ -13714,7 +13654,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.10C:hours-a-budget-covers",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -13728,43 +13668,41 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A job is costed below. How many whole hours of labor can be paid for?",
+   "prompt": "A job is costed below. How many whole hours of labour can be paid for?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Item",
-      "Amount"
+    "columns": [
+     "Item",
+     "Amount"
+    ],
+    "rows": [
+     [
+      "Budget",
+      "$\\${{budget}}$"
      ],
-     "rows": [
-      [
-       "Budget",
-       "$\\${{budget}}$"
-      ],
-      [
-       "Permit",
-       "$\\${{permit}}$"
-      ],
-      [
-       "Labor",
-       "$\\${{rate}}$ an hour"
-      ]
+     [
+      "Permit",
+      "$\\${{permit}}$"
+     ],
+     [
+      "Labour",
+      "$\\${{rate}}$ an hour"
      ]
-    }
+    ]
    },
    "solutionReview": {
-    "headline": "The permit is paid before any labor.",
+    "headline": "The permit is paid before any labour.",
     "reasoning": [
-     "The permit comes out first, leaving $\\${{rate}} \\times {{hours}}$ and a little over.",
+     "The permit comes out first, leaving $\\${{rate}}$x{{hours}} and a little over.",
      "That pays for {{answer}} whole hours."
     ],
     "answerSummary": "${{answer}}$ whole hours can be paid for."
    },
    "attemptFeedback": [
-    "Spending the whole budget on labor leaves the permit unpaid."
+    "Spending the whole budget on labour leaves the permit unpaid."
    ],
    "supportHints": [
-    "Not all of the budget is available for labor."
+    "Not all of the budget is available for labour."
    ],
    "generator": {
     "parameters": {
@@ -13863,7 +13801,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:ar:7.10C:hours-a-budget-covers",
-    "sourcePrompt": "A job is costed below. How many whole hours of labor can be paid for?"
+    "sourcePrompt": "A job is costed below. How many whole hours of labour can be paid for?"
    }
   },
   {
@@ -13894,7 +13832,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.8B:cost-of-a-plan-after-a-joining-fee",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -13913,7 +13851,7 @@
     "headline": "The joining fee is paid once and the yearly charge once a year.",
     "reasoning": [
      "{{months}} months at $\\${{rateA}}$ plus the $\\${{feeA}}$ joining fee is $\\${{d_forgotFinalStep}}$.",
-     "The yearly charge is paid {{years}} time{{years|plural}}, giving $\\${{answer}}$."
+     "The yearly charge applies {{years}} times, giving $\\${{answer}}$."
     ],
     "answerSummary": "It costs $\\${{answer}}$."
    },
@@ -14210,7 +14148,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.8B:total-paid-on-the-better-plan",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -14227,28 +14165,26 @@
    "prompt": "Over {{months}} months, which of the two plans below costs less, and what is its total?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Plan",
-      "Joining",
-      "Monthly"
+    "columns": [
+     "Plan",
+     "Joining",
+     "Monthly"
+    ],
+    "rows": [
+     [
+      "A",
+      "$\\${{feeA}}$",
+      "$\\${{rateA}}$"
      ],
-     "rows": [
-      [
-       "A",
-       "$\\${{feeA}}$",
-       "$\\${{rateA}}$"
-      ],
-      [
-       "B",
-       "$\\${{feeB}}$",
-       "$\\${{rateB}}$"
-      ]
+     [
+      "B",
+      "$\\${{feeB}}$",
+      "$\\${{rateB}}$"
      ]
-    }
+    ]
    },
    "solutionReview": {
-    "headline": "Total both plans over the whole period.",
+    "headline": "A lower joining fee does not always mean a lower total.",
     "reasoning": [
      "Over {{months}} months plan A costs $\\${{costA}}$ and plan B costs $\\${{costB}}$.",
      "The cheaper of the two is $\\${{answer}}$."
@@ -14569,7 +14505,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12C:monthly-amount-a-target-needs",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -14593,7 +14529,7 @@
     "answerSummary": "It is $\\${{answer}}$ a month."
    },
    "attemptFeedback": [
-    "Spreading the whole target ignores the money already saved."
+    "Spreading the whole target ignores the money already put by."
    ],
    "supportHints": [
     "The target is not all still to be saved."
@@ -14731,7 +14667,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12C:months-still-to-go",
-   "familyVersion": 4,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -14748,31 +14684,29 @@
    "prompt": "A savings plan stands as below. How many more months until the target is reached?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Item",
-      "Amount"
+    "columns": [
+     "Item",
+     "Amount"
+    ],
+    "rows": [
+     [
+      "Target",
+      "$\\${{target}}$"
      ],
-     "rows": [
-      [
-       "Target",
-       "$\\${{target}}$"
-      ],
-      [
-       "Saved so far",
-       "$\\${{saved}}$"
-      ],
-      [
-       "Each month",
-       "$\\${{monthly}}$"
-      ]
+     [
+      "Saved so far",
+      "$\\${{saved}}$"
+     ],
+     [
+      "Each month",
+      "$\\${{monthly}}$"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Only the shortfall still takes months.",
     "reasoning": [
-     "$\\${{target}}$ less the $\\${{saved}}$ already saved leaves $\\${{monthly}} \\times {{months}}$.",
+     "$\\${{target}}$ less the $\\${{saved}}$ already put by leaves $\\${{monthly}}$x{{months}}.",
      "At $\\${{monthly}}$ a month that is {{answer}} months."
     ],
     "answerSummary": "It takes ${{answer}}$ more months."
@@ -14905,7 +14839,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12D:compounding-around-a-mid-term-withdrawal",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -14943,9 +14877,9 @@
      },
      "r": {
       "type": "int",
-      "min": 5,
-      "max": 10,
-      "step": 5
+      "min": 10,
+      "max": 20,
+      "step": 10
      },
      "wd": {
       "type": "int",
@@ -14973,8 +14907,6 @@
      "year1-wd>0",
      "posted!=answer",
      "principal*r/100>wd",
-     "answer==round(answer)",
-     "d_partialTotal==round(d_partialTotal)",
      "answer!=d_partialTotal",
      "answer!=d_simpleForCompound",
      "answer!=d_usedGivenValue",
@@ -15061,7 +14993,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12D:deposit-behind-a-two-year-balance",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -15099,9 +15031,9 @@
      },
      "r": {
       "type": "int",
-      "min": 5,
-      "max": 10,
-      "step": 5
+      "min": 10,
+      "max": 20,
+      "step": 10
      },
      "listed": {
       "type": "int",
@@ -15120,7 +15052,6 @@
     },
     "constraints": [
      "listed!=answer",
-     "balance==round(balance)",
      "answer!=d_forgotFinalStep",
      "answer!=d_offByOneStep",
      "answer!=d_usedGivenValue",
@@ -15207,7 +15138,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12D:what-compounding-adds-over-simple",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -15224,22 +15155,20 @@
    "prompt": "Two accounts each hold $\\${{principal}}$ at {{r}}% for two years, as shown. What does the compound account hold?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Account",
-      "Interest"
+    "columns": [
+     "Account",
+     "Interest"
+    ],
+    "rows": [
+     [
+      "X",
+      "simple"
      ],
-     "rows": [
-      [
-       "X",
-       "simple"
-      ],
-      [
-       "Y",
-       "compounded yearly"
-      ]
+     [
+      "Y",
+      "compounded yearly"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Compounding pays on interest already earned.",
@@ -15676,7 +15605,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:8.12G:cost-of-the-cheaper-route",
-   "familyVersion": 3,
+   "familyVersion": 2,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -15693,25 +15622,23 @@
    "prompt": "Two routes to the same degree are costed below. What does the cheaper route cost in all?",
    "stimulus": {
     "kind": "table",
-    "table": {
-     "headers": [
-      "Route",
-      "Years",
-      "Cost a year"
+    "columns": [
+     "Route",
+     "Years",
+     "Cost a year"
+    ],
+    "rows": [
+     [
+      "Direct",
+      "4",
+      "$\\${{costA}}$"
      ],
-     "rows": [
-      [
-       "Direct",
-       "4",
-       "$\\${{costA}}$"
-      ],
-      [
-       "Transfer",
-       "2 then 2",
-       "$\\${{costB1}}$ then $\\${{costB2}}$"
-      ]
+     [
+      "Transfer",
+      "2 then 2",
+      "$\\${{costB1}}$ then $\\${{costB2}}$"
      ]
-    }
+    ]
    },
    "solutionReview": {
     "headline": "Total every year of each route before comparing.",

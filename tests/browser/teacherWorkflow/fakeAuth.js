@@ -20,18 +20,9 @@
  * signed-in account (another tab signed someone else in). `?authDelayMs=<ms>`
  * makes resolving an account's claims that slow, so what the app shows while
  * the next account is still resolving can be observed.
- *
- * THE DISTRICT LABEL. Every account here carries `district`, the current
- * district, as a real account's token does once issueDistrictClaim has
- * labelled it: with BROWSER_CARRIES_DISTRICT on, the writes that carry it
- * (src/platform/district/browserCarriesDistrict.js) then write it.
- * `?noDistrict=1` signs in the same accounts without it, as an account not
- * yet labelled.
  */
 import { TEACHER_EMAIL } from './fixture.js';
-import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
-const districtLabel = new URLSearchParams(window.location.search).get('noDistrict') === '1' ? {} : { district: CURRENT_DISTRICT_ID };
 const teacher = {
   uid: new URLSearchParams(window.location.search).get('teacherUid') || 'harness-teacher-uid',
   email: TEACHER_EMAIL,
@@ -41,7 +32,7 @@ const teacher = {
   // (AuthProvider reads rootAdmin && admin), so the Teacher View /
   // Administration workspace renders — the dark-mode certification audits it.
   getIdTokenResult: async () => ({ claims: {
-    role: 'teacher', email: TEACHER_EMAIL, ...districtLabel,
+    role: 'teacher', email: TEACHER_EMAIL,
     ...(new URLSearchParams(window.location.search).get('rootAdmin') === '1' ? { rootAdmin: true, admin: true } : {}),
   } }),
   getIdToken: async () => 'harness-token',
@@ -58,7 +49,7 @@ const studentAccount = (id) => ({
   displayName: null,
   photoURL: null,
   harnessStudentId: id,
-  getIdTokenResult: async () => slowly({ claims: { role: 'student', studentId: id, ...districtLabel } }),
+  getIdTokenResult: async () => slowly({ claims: { role: 'student', studentId: id } }),
   getIdToken: async () => 'harness-token',
 });
 const studentId = params.get('as') === 'student' ? (params.get('studentId') || '910002') : null;

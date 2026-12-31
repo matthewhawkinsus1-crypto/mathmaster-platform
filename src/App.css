@@ -350,6 +350,17 @@
   text-align: center;
 }
 
+.mathmaster-support-large-text {
+  font-size: 120%;
+}
+
+.mathmaster-support-large-text input,
+.mathmaster-support-large-text button,
+.mathmaster-support-large-text select,
+.mathmaster-support-large-text textarea {
+  font-size: 1em;
+}
+
 .mathmaster-support-high-contrast {
   color: var(--mm-text-strong);
   background: var(--mm-surface) !important;
@@ -360,17 +371,7 @@
 .mathmaster-support-high-contrast select,
 .mathmaster-support-high-contrast textarea {
   border-width: 2px !important;
-  /* The strongest edge of the theme that is on: black in the dark theme could not be seen. The names are set too,
-     for the dark theme's own rules (index.css), which are stronger than this one and read them. */
-  border-color: var(--mm-text-strong) !important;
-  --mm-border: var(--mm-text-strong);
-  --mm-control-border: var(--mm-text-strong);
-}
-
-/* The math answer box draws its own edge (MathInput.jsx), and keeps its red or green one in the light theme. */
-.mathmaster-support-high-contrast math-field {
-  --mm-control-border: var(--mm-text-strong);
-  --mm-math-edge: var(--mm-text-strong);
+  border-color: #000 !important;
 }
 
 /* ------------------------------------------------- Responsive dashboard pass
@@ -854,21 +855,12 @@
     z-index: 72;
     margin: 0 auto 10px;
     padding: 2px 0 1px;
-    /* The work passes under one clean edge, the width of the question: the
-       page's grey, faded out at the foot, let half-cut words show below and
-       beside the card. */
-    background: var(--mm-surface);
-  }
-
-  .mathmaster-desktop-question-content .mathmaster-desktop-question-anchor:not(.is-collapsed) {
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--mm-border-soft);
-  }
-
-  /* The STAAR test screen pins the card lower, over the line after it: no taller there. */
-  .staar-shell .mathmaster-desktop-question-content .mathmaster-desktop-question-anchor:not(.is-collapsed) {
-    padding-bottom: 1px;
-    border-bottom: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--mm-sticky-fade-strong) 0%,
+      var(--mm-sticky-fade) 82%,
+      var(--mm-sticky-fade-clear) 100%
+    );
   }
 
   .mathmaster-desktop-question-content
@@ -877,8 +869,13 @@
     box-shadow: 0 5px 14px rgba(32, 33, 36, 0.12);
   }
 
-  /* "Current question" is the anchor's last child: the task card's column and
-     an opaque card of its own (live QA, Algebra I DOL #2, 1400×1000). */
+  /* The anchor's background fades out over its last ~18% so the sticky stack
+     does not end in a hard edge. "Current question" is the anchor's last
+     child, so it sat in that fade with no surface of its own, and whatever
+     scrolled beneath read straight through its text — the guided-notes card
+     printed across "Write a function that models this situation" (live QA,
+     Algebra I DOL #2, 1400×1000). It gets the task card's column and an
+     opaque card of its own. */
   .mathmaster-desktop-question-content
     .mathmaster-desktop-question-anchor
     .mathmaster-current-question {
@@ -1047,6 +1044,40 @@
   padding: 6px 8px;
 }
 
+.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current strong {
+  overflow: hidden;
+  color: var(--mm-text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current > span {
+  margin-top: 2px;
+  color: var(--mm-text-muted);
+  font-size: calc(11 * var(--mm-px));
+  font-weight: 750;
+}
+
+.mathmaster-assignment-compact-nav .mathmaster-compact-nav-alert {
+  color: var(--mm-accent-text) !important;
+  font-weight: 900 !important;
+}
+
+.mathmaster-assignment-compact-nav .mathmaster-compact-nav-back {
+  min-width: 42px;
+  padding-inline: 10px;
+  font-size: calc(22 * var(--mm-px));
+  line-height: 1;
+}
+
 @media (max-width: 768px) and (orientation: portrait) {
   /* One phone viewport = one question. The old large assignment header and
      activity overview remain available on wider screens, while the compact
@@ -1079,10 +1110,6 @@
     display: none !important;
   }
 
-  .mathmaster-assignment-name-heard {
-    display: block;
-  }
-
   .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
     display: block;
   }
@@ -1110,6 +1137,14 @@
 
   .mathmaster-assignment-screen .mathmaster-assignment-compact-nav button span {
     display: none;
+  }
+
+  .mathmaster-assignment-screen .mathmaster-compact-nav-current strong {
+    font-size: calc(12 * var(--mm-px));
+  }
+
+  .mathmaster-assignment-screen .mathmaster-compact-nav-current > span {
+    font-size: calc(9 * var(--mm-px));
   }
 
   .mathmaster-assignment-screen .mathmaster-question-stage {
@@ -1932,14 +1967,8 @@
   cursor: pointer;
 }
 
-/* The STAAR test screen says it in its own line. Drawn unseen behind it, this
-   one's height still pushed the question's pinned card down. */
-body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
-  display: none !important;
-}
-
 @media (max-width: 768px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
-  .mathmaster-warmup-banner.is-in-assignment {
+  .mathmaster-assignment-screen .mathmaster-warmup-banner {
     display: none !important;
   }
 
@@ -1949,12 +1978,6 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
 
   .mathmaster-assignment-screen .mathmaster-assignment-status-panel {
     display: grid;
-  }
-
-  /* "More" whole: on a laptop at 200% the section tabs beside it cut it to "M…" (WCAG 1.4.4). They wrap; it is one
-     short word. */
-  .mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-more {
-    flex: 0 0 auto;
   }
 }
 
@@ -2027,8 +2050,7 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
     padding: 4px 8px;
     font-size: calc(12 * var(--mm-px));
     white-space: normal;
-    /* Grows with the text: at 200% "progress" ran off the screen. */
-    max-width: calc(76 * var(--mm-px));
+    max-width: 76px;
     line-height: 1.1;
   }
 
@@ -2636,14 +2658,16 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 16px;
-  /* As wide as the question, so nothing shows beside it as it passes under;
-     its buttons keep a 900px column in the middle. */
-  margin: 18px 0 0;
+  max-width: 900px;
+  margin: 18px auto 0;
   /* An iPad in landscape reports a bottom safe area (the home indicator);
      the bar's buttons stay above it. */
-  padding: 10px max(14px, calc(50% - 436px)) max(10px, env(safe-area-inset-bottom));
+  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--mm-tint-border);
-  background: var(--mm-surface);
+  border-radius: 14px 14px 0 0;
+  background: var(--mm-surface-frosted);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 -6px 18px rgba(32, 33, 36, 0.1);
 }
 
 .mathmaster-desktop-action-bar-tools {
@@ -2664,6 +2688,13 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
 /* The submit button carries its own top margin for the old inline position. */
 .mathmaster-desktop-action-bar-primary > * {
   margin-top: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mathmaster-desktop-action-bar {
+    backdrop-filter: none;
+    background: var(--mm-surface);
+  }
 }
 
 /* THE WIDE WORK VIEW (student UX pass, R-13).
@@ -2701,7 +2732,7 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
   max-width: 860px;
   margin: 0 auto 12px;
   padding: 8px 14px;
-  border-radius: 24px;
+  border-radius: 999px;
   font-size: calc(13 * var(--mm-px));
   font-weight: 700;
 }

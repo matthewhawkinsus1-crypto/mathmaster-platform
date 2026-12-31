@@ -1,8 +1,8 @@
 // EVERY LIST QUERY THE BROWSER SENDS TO A DISTRICT-CHECKED COLLECTION, as
 // the app builds it today (src/ at the time of writing; the switches lane's
 // inventory, docs/plans/2026-12-13-district-queries-plan.md, rows 1-40, rows
-// 41-43, which the detector below found, and rows 44-45, added since), and
-// what the two-district rules (firestore.rules) ask of it once the
+// 41-43, which the detector below found, and row 44, added since), and
+// what the draft rules (firestore.rules.district-draft) ask of it once the
 // district switch is on:
 //
 //   - `asksByDistrict: true`: the query must add `where('district', '==',
@@ -72,7 +72,7 @@ export const LIST_QUERIES = Object.freeze([
   q({ row: 19, site: 'src/platform/classPointsClient.js', what: 'a student\'s ledger', collection: 'classPointTransactions', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['classId', '==', who.classId]] }),
   q({ row: 20, site: 'src/platform/classPointsClient.js', what: 'a student\'s redemptions', collection: 'classPointRewardRedemptions', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['classId', '==', who.classId]] }),
   q({ row: 21, site: 'src/platform/rewards/classRewardsClient.js', what: 'a student\'s reward requests', collection: 'classRewardRequests', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['classId', '==', who.classId]] }),
-  q({ row: 22, site: 'src/platform/rewards/classRewardsClient.js', what: 'a teacher\'s pending reward requests', collection: 'classRewardRequests', asker: 'teacher', asksByDistrict: false, where: (who) => [['authorizedTeacherEmails', 'array-contains', who.email], ['status', '==', 'pending']] }),
+  q({ row: 22, site: 'src/platform/rewards/classRewardsClient.js', what: 'a teacher\'s pending reward requests', collection: 'classRewardRequests', asker: 'teacher', asksByDistrict: false, where: (who) => [['authorizedTeacherEmails', 'array-contains', who.email], ['classId', '==', who.classId], ['status', '==', 'pending']] }),
   q({ row: 23, site: 'src/platform/rewards/rewardsClient.js', what: 'a student\'s available grants', collection: 'rewardGrants', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['classId', '==', who.classId], ['status', '==', 'available']] }),
   q({ row: 24, site: 'src/platform/rewards/rewardsClient.js', what: 'a student\'s grants', collection: 'rewardGrants', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['classId', '==', who.classId]] }),
   q({ row: 25, site: 'src/platform/rewards/rewardsClient.js', what: 'a student\'s late passes', collection: 'latePassUses', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['classId', '==', who.classId]] }),
@@ -99,12 +99,6 @@ export const LIST_QUERIES = Object.freeze([
 
   // ---- added with FIRST-REVIEW-READ: asked only when the read by id is refused ----
   q({ row: 44, site: 'src/platform/preflight/assignmentQuestionReviewStore.js', what: 'a teacher\'s own review of one assignment', collection: 'assignmentQuestionReviews', asker: 'teacher', asksByDistrict: false, where: (who) => [['ownerUid', '==', who.uid], ['assignmentId', '==', ASSIGNMENT_A]] }),
-
-  // ---- added with LATE-ANSWERS-ON-RESULTS: no browser can write a receipt ----
-  q({ row: 45, site: 'src/platform/student/myLateAnswersStore.js', what: 'a student\'s own answers waiting for the teacher', collection: 'studentSubmissionReceipts', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['disposition', '==', 'held-for-teacher']] }),
-
-  // ---- the case review: why a last day moved
-  q({ row: 46, site: 'src/platform/caseReview/caseReviewStore.js', what: 'one student\'s reward grants', collection: 'rewardGrants', asker: 'teacher', asksByDistrict: false, where: (who) => [['studentId', '==', S_A], ['authorizedTeacherEmails', 'array-contains', who.email]] }),
 ]);
 
 /**

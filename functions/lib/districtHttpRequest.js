@@ -11,7 +11,7 @@
  * the teacher's district). So it runs as a request with district null, as a
  * callable before sign-in does, and settles the district from that record
  * (settleRequestDistrictFromRecord, functions/lib/districtSignIn.js: piece 3's
- * rule, behind requestDistrictFromAccount, on since R2).
+ * rule, behind requestDistrictFromAccount, off).
  *
  *   withRequestBeforeSignIn(name, handler)   run handler(req, res) as one request of district null
  *

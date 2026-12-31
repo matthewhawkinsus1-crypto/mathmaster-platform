@@ -2,8 +2,6 @@
 
 const https = require('https');
 const {
-  AI_KEY_REFUSED_MESSAGE,
-  AI_NOT_SET_UP_MESSAGE,
   AssignmentAiError,
   DEFAULT_PROVIDER_TIMEOUT_MS,
   MAX_PROMPT_CHARS,
@@ -107,7 +105,10 @@ async function requestGemini({
 } = {}) {
   const key = String(apiKey || '').trim();
   if (!key) {
-    throw new AssignmentAiError('failed-precondition', AI_NOT_SET_UP_MESSAGE, { details: { secret: 'GEMINI_API_KEY' } });
+    throw new AssignmentAiError(
+      'failed-precondition',
+      'MathMaster Honors AI is not configured yet. The GEMINI_API_KEY secret needs administrator attention.',
+    );
   }
 
   const selectedModel = String(model || DEFAULT_GEMINI_ASSIGNMENT_MODEL).trim() || DEFAULT_GEMINI_ASSIGNMENT_MODEL;
@@ -180,8 +181,8 @@ async function requestGemini({
     if (response.status === 401 || response.status === 403) {
       throw new AssignmentAiError(
         'failed-precondition',
-        AI_KEY_REFUSED_MESSAGE,
-        { status: response.status, details: { ...details, secret: 'GEMINI_API_KEY' } },
+        "MathMaster's Gemini credential was rejected. The GEMINI_API_KEY secret needs administrator attention.",
+        { status: response.status, details },
       );
     }
     if (response.status === 404 || /not found|does not exist|not supported|not available/i.test(message)) {

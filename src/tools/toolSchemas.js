@@ -20,9 +20,8 @@ import { formAwareAnchorsForMode, resolveConstructionPolicy } from './graphing2/
 import { LINE_READOUT_VALUES } from './graphing2/lineReadoutPolicy.js';
 import { radicalSolveKey } from './signSolutionAnalyzer/signSolutionMath.js';
 import { SEQUENCE_NOTATIONS, sequenceWritesRules } from './sequenceExplorer/sequenceNotation.js';
-import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
 import { calculatorTechniqueItemProblems } from '../../functions/shared/calculatorTechniques/catalog.mjs';
-import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
 const TOOL_IDS = new Set([
   'dataModelingLab','regressionCalculator','inverseCompositionLab','functionOperationsLab','systemsWorkspace','parabolaGeometryLab','polynomialWorkshop',
   'signSolutionAnalyzer','sequenceExplorer','complexPlaneLab','exponentialLogBridge','transformationsLab',
@@ -32,8 +31,6 @@ const TOOL_IDS = new Set([
 ]);
 // Calculator technique items: only in a build with the switch on (functions/shared/learningDesignSwitches.mjs).
 if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_IDS.add('calculatorTechnique');
-// Plane Space: only in a build with its switch on (the same module).
-if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace');
 
 const isPositiveInteger = (value) => Number.isInteger(Number(value)) && Number(value) >= 1;
 const isValidLogBase = (value) => Number.isFinite(Number(value)) && Number(value) > 0 && Math.abs(Number(value) - 1) > 1e-6;
@@ -189,11 +186,6 @@ export const validateToolQuestion = (question = {}) => {
   // in TOOL_IDS, so the item is refused above as an unknown tool, on every import path.
   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && toolId === 'calculatorTechnique') {
     errors.push(...calculatorTechniqueItemProblems(question));
-  }
-  // A Plane Space item, checked against what the tool can show and the server can mark. Off, the id is
-  // not in TOOL_IDS, so the item is refused above as an unknown tool.
-  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') {
-    errors.push(...planeSpaceQuestionProblems(question));
   }
 
   if (toolId === 'dataModelingLab') {
@@ -432,7 +424,7 @@ export const validateToolQuestion = (question = {}) => {
     // The area model takes two binomial coefficient lists (x only, 2 × 2), or
     // two factors written as polynomials in any letters (any size).
     const writesFactors = question.leftFactor !== undefined || question.rightFactor !== undefined;
-    if (question.mode === 'multiplyArea' && writesFactors && !areaModelKey(question)) errors.push(`multiplyArea mode requires leftFactor and rightFactor written as polynomials in simplest form with no zero term, at most ${POLYNOMIAL_TEXT_LIMITS.terms} terms each and at most ${POLYNOMIAL_TEXT_LIMITS.cells} cells (for example leftFactor "n^2+3n-5", rightFactor "n-4").`);
+    if (question.mode === 'multiplyArea' && writesFactors && !areaModelKey(question)) errors.push(`multiplyArea mode requires leftFactor and rightFactor written as polynomials in simplest form with no zero term, at most ${POLYNOMIAL_TEXT_LIMITS.terms} terms each and at most ${POLYNOMIAL_TEXT_LIMITS.cells} cells (for example leftFactor "a^2+3a-4", rightFactor "a+2").`);
     if (question.mode === 'multiplyArea' && !writesFactors && (!Array.isArray(question.leftBinomial) || question.leftBinomial.length !== 2 || !Array.isArray(question.rightBinomial) || question.rightBinomial.length !== 2)) errors.push('multiplyArea mode requires two binomial coefficient arrays of length 2.');
     if (question.mode === 'addSubtract' && !addSubtractKey(question)) errors.push(`addSubtract mode requires operation "add" or "subtract" and firstPolynomial and secondPolynomial written as polynomials in simplest form with no zero term (at most ${POLYNOMIAL_TEXT_LIMITS.terms} terms each, ${POLYNOMIAL_TEXT_LIMITS.columns} kinds of term in all).`);
     if (question.mode === 'division') {
@@ -441,8 +433,8 @@ export const validateToolQuestion = (question = {}) => {
     }
     // Long and synthetic division read the dividend and divisor written as
     // polynomials in one letter with whole-number coefficients.
-    if (question.mode === 'longDivision' && !longDivisionKey(question)) errors.push(`longDivision mode requires dividend and divisor written as polynomials in one letter, in simplest form with whole-number coefficients: a divisor of degree 1 to ${DIVISION_LIMITS.divisorDegree} and a dividend of at least its degree and at most degree ${DIVISION_LIMITS.degree} (for example dividend "n^3+4n^2-10", divisor "n+3").`);
-    if (question.mode === 'syntheticDivision' && !syntheticDivisionKey(question)) errors.push(`syntheticDivision mode requires a linear divisor (ax + b) and a dividend of degree 1 to ${DIVISION_LIMITS.degree}, written as polynomials in one letter in simplest form with whole-number coefficients (for example dividend "2x^3-7x^2-10x+24", divisor "x-4").`);
+    if (question.mode === 'longDivision' && !longDivisionKey(question)) errors.push(`longDivision mode requires dividend and divisor written as polynomials in one letter, in simplest form with whole-number coefficients: a divisor of degree 1 to ${DIVISION_LIMITS.divisorDegree} and a dividend of at least its degree and at most degree ${DIVISION_LIMITS.degree} (for example dividend "x^3-4x+2", divisor "x+3").`);
+    if (question.mode === 'syntheticDivision' && !syntheticDivisionKey(question)) errors.push(`syntheticDivision mode requires a linear divisor (ax + b) and a dividend of degree 1 to ${DIVISION_LIMITS.degree}, written as polynomials in one letter in simplest form with whole-number coefficients (for example dividend "x^3-4x^2+6x-4", divisor "x-2").`);
     if (question.mode === 'graphConnection' && (!Array.isArray(question.roots) || question.roots.length < 1)) errors.push('graphConnection mode requires at least one root/multiplicity entry.');
     if (question.mode === 'synthetic') {
       // Synthetic division divides by x − r: the dividend's full coefficient

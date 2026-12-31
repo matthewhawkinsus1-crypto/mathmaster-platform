@@ -10,7 +10,6 @@ import {
 import {
   getTeamsSyncMirror, getTeamsSyncState, setTeamsSyncCategory, setTeamsSyncMakeupRule, setTeamsSyncMatches, setTeamsSyncRoute,
 } from '../../platform/gradeTransfer/teamsSyncStore.js';
-import RoutesList from './next/RoutesList.jsx';
 import './teamsAudit.css';
 
 /*
@@ -29,10 +28,6 @@ import './teamsAudit.css';
  * shown at once and saved in the order made; one the server refuses goes back.
  * The route choices are TEAMS_ROUTE_CHOICES (teamsRouteChoices): Extra credit
  * is shown but cannot be chosen in a class whose extra credit writes are off.
- *
- * `byLine` (the new view's Routes & make-ups tab): the same lines, one short
- * line each until pressed, with a search (next/RoutesList.jsx). The controls
- * and the saves are the ones here.
  *
  * Its own chunk (TeamsSyncClassCard lazy-loads it). It reads getTeamsSyncMirror
  * once when opened (the copy, for the teacher's own TEAMS assignments, and the
@@ -180,7 +175,7 @@ const RoutingLine = memo(function RoutingLine({ line, saving, pendingMakeup, ass
   );
 });
 
-export default function TeamsRoutingScreen({ classId, className = 'this class', buildTargets = () => [], labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], state: givenState = null, onSaved = () => {}, api = DEFAULT_API, byLine = false }) {
+export default function TeamsRoutingScreen({ classId, className = 'this class', buildTargets = () => [], labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], state: givenState = null, onSaved = () => {}, api = DEFAULT_API }) {
   const [loaded, setLoaded] = useState(null);
   const [ownState, setOwnState] = useState(null);
   const [error, setError] = useState('');
@@ -317,12 +312,6 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
   const shown = routing.lines.filter((line) => (only === 'unmatched' ? line.unmatched : only === 'makeups' ? Boolean(line.makeup?.current) : true));
   const { counts } = routing;
   const saving = false;
-  const drawLine = (line) => (
-    <RoutingLine key={line.key} line={line} saving={saving} pendingMakeup={line.makeup ? pendingMakeups[line.makeup.key] : undefined}
-      assignments={assignments} actions={actions} partsFor={partsFor} countsOnItsOwn={countsOnItsOwn} extraCreditWrites={extraCreditWrites} />
-  );
-  const said = <div role="status" className={notice ? 'tw-notice tw-small' : 'tw-sr-only'} data-tone={notice?.tone} data-routing-notice>{notice?.text}</div>;
-  if (byLine) return <div data-teams-routing={classId} style={{ marginTop: 6 }}><RoutesList lines={routing.lines} counts={counts} className={className} drawLine={drawLine} onRefresh={load} notice={said} /></div>;
   return (
     <div className="tw-stack" style={{ gap: 10, marginTop: 6, minWidth: 0 }} data-teams-routing={classId}>
       <p className="tw-small tw-muted" style={{ margin: 0 }}>
@@ -343,10 +332,13 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
         </label>
         <button type="button" className="tw-btn tw-btn--sm" onClick={load}>Refresh</button>
       </div>
-      {said}
+      <div role="status" className={notice ? 'tw-notice tw-small' : 'tw-sr-only'} data-tone={notice?.tone} data-routing-notice>{notice?.text}</div>
       <div className="tw-route__head" aria-hidden="true"><span>MathMaster lesson, route and category</span><span>TEAMS assignment</span><span>Make-up rule</span></div>
       <ul className="tw-route__list" aria-label={`How ${className}'s lessons and TEAMS assignments are routed`}>
-        {shown.map(drawLine)}
+        {shown.map((line) => (
+          <RoutingLine key={line.key} line={line} saving={saving} pendingMakeup={line.makeup ? pendingMakeups[line.makeup.key] : undefined}
+            assignments={assignments} actions={actions} partsFor={partsFor} countsOnItsOwn={countsOnItsOwn} extraCreditWrites={extraCreditWrites} />
+        ))}
       </ul>
       {shown.length === 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>Nothing to show.</p>}
     </div>

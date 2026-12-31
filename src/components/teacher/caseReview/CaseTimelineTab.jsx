@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { EmptyNote, Prov, day, when } from './CaseReviewParts.jsx';
-import { dayInFewWords } from './timelineDayWords.js';
 
 /*
  * TIMELINE — meaningful recorded events, grouped by school day, newest last.
@@ -49,8 +48,7 @@ export default function CaseTimelineTab({ model }) {
       {model.timeline.truncated && <p className="cr-note">Only the most recent events are shown; the JSON export has them all.</p>}
       {days.length ? days.map(([dateKey, dayEntries]) => (
         <details key={`${dateKey}-${expandAll}`} className="tw-disclosure" open={expandAll || days.length <= OPEN_DAYS_LIMIT || undefined}>
-          {/* A closed day says what happened on it: over a marking period fifty-nine bars read only a date and "1 event". */}
-          <summary>{day(dayEntries[0].atMs)} <span className="cr-note">· {dayEntries.length} event{dayEntries.length === 1 ? '' : 's'}</span>{dayInFewWords(dayEntries) && <span className="cr-note cr-day-words">: {dayInFewWords(dayEntries)}</span>}</summary>
+          <summary>{day(dayEntries[0].atMs)} <span className="cr-note">· {dayEntries.length} event{dayEntries.length === 1 ? '' : 's'}</span></summary>
           <div className="tw-disclosure__body">
             <ul className="cr-facts">
               {dayEntries.map((entry, index) => (

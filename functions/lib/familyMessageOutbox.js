@@ -34,7 +34,6 @@
 const crypto = require("node:crypto");
 const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
 const { districtStampFor } = require("./districtStamp");
-const { currentTeacherListsInTransaction, studentsTaughtNow } = require("./currentTeacher");
 
 let sharedModules = null;
 const loadShared = async () => {
@@ -150,8 +149,7 @@ async function queueFamilyMessages({ db, teacherEmail, classId, classData = {}, 
   for (const [studentId, incidents] of byStudent) {
     const student = students.get(studentId) || null;
     if (!student || student.classId !== classId) {
-      // Answered only to a teacher who asked for this student by id.
-      if (wanted) results.push({ studentId, status: "notOnRoster" });
+      results.push({ studentId, status: "notOnRoster" });
       continue;
     }
     const sisStudentId = messages.districtIdOf(studentId, student);
@@ -368,13 +366,8 @@ async function claimNextFamilyMessage({ db, teacherEmail, runnerId, nowMs, newAt
   return { mode: settings.mode, message: null, held };
 }
 
-/**
- * Load one message for the teacher who holds it, inside a transaction.
- * `stillTaught`: refuse it once the student has another teacher. Not asked when
- * a send is reported or given back, so a message that did go out is recorded.
- * That check is read outside the transaction, as claimChecks is and why.
- */
-async function ownMessage(db, transaction, teacher, messageId, { stillTaught = false } = {}) {
+/** Load one message for the teacher who holds it, inside a transaction. */
+async function ownMessage(db, transaction, teacher, messageId) {
   const { messages } = await loadShared();
   const id = text(messageId);
   if (!/^[0-9a-f]{32}_\d{1,3}$/.test(id)) throw new messages.FamilyMessageError("That message was not found.", "not-found");
@@ -383,10 +376,6 @@ async function ownMessage(db, transaction, teacher, messageId, { stillTaught = f
   if (!snapshot.exists) throw new messages.FamilyMessageError("That message was not found.", "not-found");
   const stored = { id, ...snapshot.data() };
   if (lower(stored.teacherOfRecord) !== teacher) throw new messages.FamilyMessageError("Only the teacher who queued a message can send or change it.", "permission-denied");
-  const studentId = text(stored.studentId);
-  if (stillTaught && !(await studentsTaughtNow(db, teacher, [studentId])).has(studentId)) {
-    throw new messages.FamilyMessageError("This student has a different teacher now. Do not send this message.", "permission-denied");
-  }
   return { ref, stored };
 }
 
@@ -394,7 +383,7 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
   const { messages } = await loadShared();
   const teacher = lower(teacherEmail);
   return db.runTransaction(async (transaction) => {
-    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId, { stillTaught: true });
+    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
     const settingsSnap = await txGetSharedSetting(db, transaction, "familyMessaging");
     // The switch is read again: it may have been turned off since the claim.
     const gate = messages.messagingGate(settingsSnap.exists ? settingsSnap.data() : {}, stored.sisStudentId);
@@ -406,16 +395,9 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
 }
 
 /** Write the Parent Contacts record and the message's state together. */
-async function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp }) {
+function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp }) {
   const contactId = contactIdFor(stored.id);
-  // The student may have changed class since this was queued: the contact is
-  // read by their teacher now, and still says who sent it. Read before any write.
-  const studentId = text(stored.studentId);
-  const teachers = await currentTeacherListsInTransaction(db, transaction, [studentId]);
-  const contact = {
-    ...messages.parentContactForFamilyMessage({ ...stored, ...update }, { ...logContact, nowMs }),
-    authorizedTeacherEmails: teachers.get(studentId) || [],
-  };
+  const contact = messages.parentContactForFamilyMessage({ ...stored, ...update }, { ...logContact, nowMs });
   transaction.set(db.collection("parentContactLogs").doc(contactId), stamp(db.collection("parentContactLogs").doc(contactId), { ...contact, createdAtServer: serverTimestamp() }));
   transaction.update(ref, { ...update, parentContactId: contactId });
   return contactId;
@@ -429,7 +411,7 @@ async function reportFamilyMessage({ db, teacherEmail, messageId, attemptId, out
     const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
     const { update, logContact } = messages.reportFamilyMessage(stored, { attemptId, outcome, reason, confirmation, nowMs });
     if (logContact) {
-      const parentContactId = await writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
+      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
       return { messageId: stored.id, state: update.state, parentContactId };
     }
     transaction.update(ref, update);
@@ -465,7 +447,7 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
      */
     const guard = db.collection(OUTREACH_GUARDS).doc(teacher);
     if (action === "requeue") await transaction.get(guard);
-    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId, { stillTaught: true });
+    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
     const outreachRequeue = action === "requeue" && messages.familyMessageKind(stored) === messages.FAMILY_MESSAGE_KINDS.OUTREACH;
     const others = outreachRequeue
       ? (await transaction.get(lookbackQuery(db, messages, teacher, today))).docs.map((entry) => ({ id: entry.id, ...entry.data() }))
@@ -480,7 +462,7 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
     const { update, logContact } = messages.teacherFamilyMessageAction(stored, { action, nowMs, by: teacher, others });
     if (outreachRequeue) transaction.set(guard, stamp(guard, { queueGuardAtMs: nowMs, queueGuardMessageId: stored.id }), { merge: true });
     if (logContact) {
-      const parentContactId = await writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
+      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
       return { ...messages.familyMessageView({ ...stored, ...update }, nowMs), parentContactId };
     }
     transaction.update(ref, update);
@@ -492,8 +474,7 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
  * The teacher's messages for a date range, as the screen shows them. `kind`:
  * the Discipline Tracker's own by default, so a message framed in "Message a
  * family" never shows up there as that day's discipline message; "outreach"
- * for those; "all" for the extension's counts. A student who has another
- * teacher now is left out.
+ * for those; "all" for the extension's counts.
  */
 async function listFamilyMessages({ db, teacherEmail, fromDateKey, toDateKey, classId = "", nowMs, kind = "discipline" }) {
   const { messages } = await loadShared();
@@ -503,11 +484,9 @@ async function listFamilyMessages({ db, teacherEmail, fromDateKey, toDateKey, cl
     .where("dateKey", "<=", toDateKey)
     .limit(2000)
     .get();
-  const list = snapshot.docs
+  return snapshot.docs
     .map((entry) => messages.familyMessageView({ id: entry.id, ...entry.data() }, nowMs))
     .filter((message) => (kind === "all" || message.kind === kind) && (!classId || message.classId === classId));
-  const taught = await studentsTaughtNow(db, teacherEmail, list.map((message) => message.studentId));
-  return list.filter((message) => taught.has(message.studentId));
 }
 
 /*
@@ -525,7 +504,7 @@ async function visibleTestDistrictIds({ db, teacherEmail, isRootAdmin = false, t
   if (!teacher) return [];
   const { messages } = await loadShared();
   const [assigned, owned] = await Promise.all([
-    db.collection("grades").where("assignedTeacherEmail", "==", teacher).select("sisStudentId", "classId").get(),
+    db.collection("grades").where("assignedTeacherEmail", "==", teacher).select("sisStudentId").get(),
     db.collection("classes").where("teacherOfRecord", "==", teacher).select().get(),
   ]);
   const classIds = owned.docs.map((entry) => entry.id);
@@ -535,8 +514,7 @@ async function visibleTestDistrictIds({ db, teacherEmail, isRootAdmin = false, t
     const snapshot = await db.collection("grades").where("classId", "in", classIds.slice(index, index + 30)).select("sisStudentId").get();
     classMembers.push(...snapshot.docs);
   }
-  // The assigned teacher answers only for a student who has no class.
-  const onRoster = new Set([...assigned.docs.filter((entry) => !text(entry.data()?.classId)), ...classMembers]
+  const onRoster = new Set([...assigned.docs, ...classMembers]
     .map((entry) => messages.districtIdOf(entry.id, entry.data() || {}))
     .filter(Boolean));
   return ids.filter((id) => onRoster.has(id));
@@ -552,8 +530,7 @@ async function messagingSettingsForCaller({ db, teacherEmail, isRootAdmin = fals
 /**
  * The teacher's own messages by id, as the screen shows them: what "Message a
  * family" looks at again while a text is on its way (one read per message,
- * never the whole list). An id that is not theirs is left out, and so is a
- * student who has another teacher now.
+ * never the whole list). An id that is not theirs is left out.
  */
 async function familyMessagesById({ db, teacherEmail, messageIds = [], nowMs }) {
   const { messages } = await loadShared();
@@ -561,10 +538,8 @@ async function familyMessagesById({ db, teacherEmail, messageIds = [], nowMs }) 
   const ids = [...new Set((Array.isArray(messageIds) ? messageIds : []).map(text).filter((id) => /^[0-9a-f]{32}_\d{1,3}$/.test(id)))].slice(0, 60);
   if (!ids.length) return [];
   const snapshots = await db.getAll(...ids.map((id) => db.collection(MESSAGES).doc(id)));
-  const own = snapshots.filter((entry) => entry.exists && lower(entry.data()?.teacherOfRecord) === teacher);
-  const taught = await studentsTaughtNow(db, teacher, own.map((entry) => entry.data().studentId));
-  return own
-    .filter((entry) => taught.has(text(entry.data().studentId)))
+  return snapshots
+    .filter((entry) => entry.exists && lower(entry.data()?.teacherOfRecord) === teacher)
     .map((entry) => messages.familyMessageView({ id: entry.id, ...entry.data() }, nowMs));
 }
 

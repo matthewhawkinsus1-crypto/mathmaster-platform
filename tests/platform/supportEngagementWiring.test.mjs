@@ -51,7 +51,7 @@ test('the ledger hook is wired for real student credit work and imported where i
 test('the hook records through the shared engaged-now rule, at most once per minute', () => {
   assert.match(hook, /isEngagedNow\(\{/);
   assert.match(hook, /pageVisible: typeof document === 'undefined' \? true : document\.visibilityState === 'visible'/);
-  assert.match(hook, /if \(last\.studentId === studentId && last\.assignmentId === assignmentId && last\.minute === minute\) return;/);
+  assert.match(hook, /if \(last\.assignmentId === assignmentId && last\.minute === minute\) return;/);
   assert.match(hook, /recordEngagementMinute\(\{ db, studentId, assignmentId, nowMs \}\)/);
   assert.doesNotMatch(hook, /disableIdleTimer|isIdle/, 'the evidence clock knows nothing about the idle prompt');
 });

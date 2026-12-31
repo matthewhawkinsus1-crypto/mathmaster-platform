@@ -4,7 +4,6 @@ import { buildStudentPathOptions } from '../../platform/path/studentPathOptions'
 import { curateStudentPanel, resolveChoiceState } from '../../platform/path/studentPanel';
 import { fetchSessionPathCoverage } from '../../platform/path/pathCoverageService.js';
 import { practisableOptions } from '../../platform/path/recommendedCoverage.js';
-import { loadStandardsText, standardsTextSettled } from '../../platform/path/standardsText.js';
 import { toneTextColor } from '../../theme/themeColorRoles.js';
 
 // "Recommended for You" — the student's independent path.
@@ -92,17 +91,6 @@ export default function RecommendedSkills({
   }, [courseId, coverageOverride]);
   const coverage = coverageOverride !== undefined ? coverageOverride : loadedCoverage;
 
-  // A card shows its standard's full wording, which comes after Home's first
-  // paint. The panel waits for it as it waits for the index, so a card never
-  // changes its words once it is on the screen.
-  const [wordingSettled, setWordingSettled] = useState(standardsTextSettled);
-  useEffect(() => {
-    if (wordingSettled) return undefined;
-    let cancelled = false;
-    loadStandardsText().then(() => { if (!cancelled) setWordingSettled(true); });
-    return () => { cancelled = true; };
-  }, [wordingSettled]);
-
   // Prefer the options the caller already evaluated: My Math Path uses the
   // same object, and two evaluations could drift apart between renders. Only
   // skills a student can practise are offered (recommendedCoverage.js).
@@ -113,7 +101,7 @@ export default function RecommendedSkills({
     }), coverage);
   }, [coverage, pathOptions, student, assignments, courseId, pacing, teacherOverrides, requiredSkillIds]);
 
-  const panel = useMemo(() => (options && wordingSettled ? curateStudentPanel(options) : null), [options, wordingSettled]);
+  const panel = useMemo(() => (options ? curateStudentPanel(options) : null), [options]);
 
   if (!panel || panel.isEmpty) return null;
 

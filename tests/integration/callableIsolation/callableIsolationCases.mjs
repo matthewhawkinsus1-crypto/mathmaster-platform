@@ -48,9 +48,6 @@ const lastWeek = (nowMs) => disciplineDateKey(nowMs - 7 * 86400000);
 // A class reward, as a teacher writes one into their class's catalog.
 const REWARD_ITEM = Object.freeze({ itemId: 'seat-day', label: 'Choose your seat for a day', description: '', cost: 50, active: true, weeklyLimitPerStudent: 1 });
 
-// A teacher is named on the row only for a student in no class; otherwise the class sets their teacher.
-const outOfClass = ({ callAsAdministrator, A }) => callAsAdministrator('setStudentClass', { studentId: A.student, classId: null });
-
 // District A's teacher maps A's class to its Google Classroom course first: a mapping is the caller's own (by uid).
 const mapCourse = ({ call, A }) => call('saveClassroomCourseMapping', { courseId: A.course, courseName: 'District A Algebra (Classroom)', classId: A.class });
 
@@ -190,10 +187,6 @@ export const CALLABLES = Object.freeze({
     prepare: ({ call, A }) => call('previewTeacherQuestionRepair', { assignmentId: A.assignment, baseRevision: 1, replacements: CLARIFIED_W1 }),
     data: (A, preview) => ({ assignmentId: A.assignment, baseRevision: 1, replacements: CLARIFIED_W1, expectedPlanHash: preview?.planHash }),
   }) },
-  repairCollapsedQuestions: { module: 'authoringFunctions.js', ...drive({
-    takes: ['assignmentId', 'sourceAssignmentId'],
-    data: (A) => ({ assignmentId: A.collapsedLesson, sourceAssignmentId: A.collapsedSource }),
-  }) },
   commitFullAssignmentRepair: { module: 'authoringFunctions.js', ...notYetDriven('Takes assignmentId. Only the platform administrator and designated repairers may call it (its own check; a platform tool, tied to no class), so no district owner can be the control; a valid request is a version-2 Full Assignment Audit packet, which this harness does not build yet. Tried: district B\'s teacher and student are refused (permission-denied).') },
   createAssignmentContentVersion: { module: 'authoringFunctions.js', ...notYetDriven('As commitFullAssignmentRepair: takes assignmentId; administrator and designated repairers only; needs a version-2 Full Assignment Audit packet. Tried: district B\'s teacher and student are refused (permission-denied).') },
   authorAssignmentWithAI: { module: 'authoringFunctions.js', ...noRecordId('Takes a prompt (and an optional enrichment request); writes a new draft of the caller\'s own. Its AI call is refused by the harness.') },
@@ -228,8 +221,6 @@ export const CALLABLES = Object.freeze({
   // ---- rewardsFunctions.js: Class Points, reward grants, Practice and Late Passes, class rewards ----
   getLatePassClassSummary: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
   getStudentRewards: { module: 'rewardsFunctions.js', ...drive({ takes: ['studentId', 'classId'], data: (A) => ({ studentId: A.student, classId: A.class }) }) },
-  // A teacher's starting values for a new lesson: behind TEACHING_SETTINGS, off as shipped; the runner turns it on, so the class check is what is measured.
-  teachingSettings: { module: 'teachingSettingsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ action: 'save', level: 'class', classId: A.class, values: { dueDays: 3 }, baseRevision: 0 }) }) },
   setLatePassClassPolicy: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, enabled: true, openAtOnce: 1, perWeek: 4 }) }) },
   saveClassRewardCatalog: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, items: [REWARD_ITEM], baseRevision: null }) }) },
   awardClassPoints: { module: 'rewardsFunctions.js', ...drive({
@@ -416,7 +407,6 @@ export const CALLABLES = Object.freeze({
   rebuildPathCoverage: { module: 'mathPathFunctions.js', ...noRecordId('Rebuilds the platform\'s bank coverage (the root administrator); takes course names only.') },
   diagnosePathSkill: { module: 'mathPathFunctions.js', ...noRecordId('Reports the platform bank\'s coverage of a skill (the root administrator); takes a skill key.') },
   withdrawQuestionFromPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Takes a platform bank document\'s id (one bank for every district), not a district\'s record; the root administrator\'s since the owner approved it (2026-12-11; it was open to any teacher).') },
-  removeTestQuestionsFromPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Takes the secure Tests\' questions out of the platform\'s bank (the root administrator); takes a count only.') },
   hydrateAssignmentCcmr: { module: 'mathPathFunctions.js', ...noRecordId('Takes an assignment OBJECT the caller is editing, not an id; ranks bundled practice items for it.') },
   promoteQuestionToPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).') },
 
@@ -442,7 +432,7 @@ export const CALLABLES = Object.freeze({
     note: 'Open to anyone signed in or not: the class\'s join code is the secret. Every caller is handed district A\'s code (issued first by A\'s teacher), so this measures what the code alone allows.',
   }) },
   createStudentAccount: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ studentId: '7000001', firstName: 'Nova', lastName: 'Newcomb', classId: A.class }), ...ADMIN_TOOL }) },
-  assignStudentToTeacher: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId', 'teacherEmail'], prepare: outOfClass, data: (A) => ({ studentId: A.student, teacherEmail: A.teacherEmail, classPeriod: '1' }), ...ADMIN_TOOL }) },
+  assignStudentToTeacher: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId', 'teacherEmail'], data: (A) => ({ studentId: A.student, teacherEmail: A.teacherEmail, classPeriod: '1' }), ...ADMIN_TOOL }) },
   saveClass: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, name: 'District A Algebra, renamed' }), ...ADMIN_TOOL }) },
   setClassStatus: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, action: 'archive' }), ...ADMIN_TOOL }) },
   setStudentClass: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId', 'classId'], data: (A) => ({ studentId: A.student, classId: A.noticeClass }), ...ADMIN_TOOL }) },
@@ -546,7 +536,6 @@ export const CALLABLES = Object.freeze({
   getStudentPersistenceRecoveryReport: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
   listClassTechniqueStages: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'Refused to everyone while CALCULATOR_TECHNIQUES is off (as shipped), before it reads anything.' }) },
   applyWorkspaceDraftRecovery: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'A dry run (the default): it reports what it would recover and writes nothing.' }) },
-  reviewLateAnswers: { module: 'gradingFunctions.js', ...drive({ takes: ['classIds', 'studentIds'], data: (A) => ({ action: 'list', classIds: [A.class], studentIds: [A.student] }), note: 'The list; deciding needs an answer that arrived late (callableBoundaries/lateArrivals.test.mjs).' }) },
   listGradeTransferState: { module: 'gradingFunctions.js', ...drive({ takes: ['classIds'], data: (A) => ({ classIds: [A.class] }) }) },
   persistGradeTransferSnapshot: { module: 'gradingFunctions.js', ...drive({ takes: ['snapshot.classId', 'snapshot.assignmentId'], data: (A) => ({ snapshot: transferSnapshot(A, 'transfer_isoA0001') }) }) },
   confirmGradeTransferUploaded: { module: 'gradingFunctions.js', ...drive({ takes: ['transferId'], prepare: ({ call, A }) => call('persistGradeTransferSnapshot', { snapshot: transferSnapshot(A, 'transfer_isoA0002') }), data: () => ({ transferId: 'transfer_isoA0002' }) }) },

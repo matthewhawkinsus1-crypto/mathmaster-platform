@@ -19,14 +19,10 @@
 // Only firebase-admin/firestore (getFirestore, FieldValue) and the logger are
 // stood in for; everything the module requires of its own is real.
 
-import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
-import { SECOND_DISTRICT } from './knownDistricts.mjs';
 import crypto from 'node:crypto';
 import Module, { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-// No test reaches the outside world, in a run of this file alone as well as in the suite.
-import '../../../scripts/lib/testNetworkGuard.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const functionsRoot = path.join(repoRoot, 'functions');
@@ -59,10 +55,6 @@ const IDENTITY_WRAPPERS = Object.freeze({
   // The first sign-in's decision (KG14), behind the same switch: before the wrapper, nothing.
   settleFirstSignInFromRecord: async () => null,
   recordOfAnotherDistrict: async () => false,
-  // A student's district from their class (the lead's ruling on R2), behind the same switches: before the
-  // wrapper, the record as read.
-  studentRecordFromClass: async (record) => record,
-  studentDistrictFromClassOn: async () => false,
 });
 
 /** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */
@@ -117,7 +109,7 @@ const LOGGER = Object.freeze(Object.fromEntries(['debug', 'info', 'log', 'warn',
 // The request context is the guard module's AsyncLocalStorage: both loads and
 // this harness share one copy of it (and of the wrapper), or nothing could be
 // seen. Every other module of functions/ is loaded afresh for each side.
-const SHARED = new Set(['lib/districtGuard.js', 'lib/districtRequest.js', 'lib/oneKnownDistrict.js'].map((file) => path.join(functionsRoot, file)));
+const SHARED = new Set(['lib/districtGuard.js', 'lib/districtRequest.js'].map((file) => path.join(functionsRoot, file)));
 const ownModule = (file) => file.startsWith(functionsRoot + path.sep) && !file.includes(`${path.sep}node_modules${path.sep}`) && !SHARED.has(file);
 
 /**
@@ -161,33 +153,15 @@ const loadedWith = new WeakMap();
 // lines (if it ever wrote one) are seen and compared too.
 for (const file of SHARED) delete Module._cache[file];
 const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest.js'), { wrapped: true });
-// The same instance the wrapper above loaded: its reader of a named record's district.
-const administratorDistrict = requireWithStandIns(path.join(functionsRoot, 'lib/administratorDistrict.js'), { wrapped: true });
-
-// And its one-known-district rule, which a list (functionsCommon loadClasses) asks too.
-const oneKnownDistrict = requireWithStandIns(path.join(functionsRoot, 'lib/oneKnownDistrict.js'), { wrapped: true });
 
 /** Loads functions/<file> as written, wrapped or not (options: requireWithStandIns). Returns its exports. */
 export function loadFunctionsModule(file, { wrapped, realFieldValue = false, standIns = {} }) {
-  // The administrator's identity stays as the test set it (tests/support/standInAdministrator.mjs).
-  for (const key of Object.keys(Module._cache)) if (ownModule(key) && !key.endsWith('rolePolicyIdentity.cjs')) delete Module._cache[key];
+  for (const key of Object.keys(Module._cache)) if (ownModule(key)) delete Module._cache[key];
   const options = { wrapped, realFieldValue, standIns };
   const loaded = requireWithStandIns(path.join(functionsRoot, file), options);
   loadedWith.set(loaded, options);
   Object.values(loaded).filter((value) => value && typeof value === 'object').forEach((value) => loadedWith.set(value, options));
   return loaded;
-}
-
-/**
- * Forget the capture switch the answer-history store keeps a minute per instance
- * (functions/lib/studentAnswerHistoryStore.js, captureSwitches). gradingFunctions.js and mathPathFunctions.js
- * require that store only when they first record an answer, inside a run, so every copy of a module loaded for
- * the same case shares the one instance then in the require cache: the first run would read the switch and the
- * runs after it would not, whatever the copy. Called before each run of a compared case, so each run reads it as
- * a fresh copy's first call does.
- */
-export function forgetKeptCaptureSwitch() {
-  Module._cache[path.join(functionsRoot, 'lib/studentAnswerHistoryStore.js')]?.exports?.resetCaptureSwitchCache?.();
 }
 
 /** One error object shared by both sides (a database that fails with it): proves the very object passes through. */
@@ -247,17 +221,6 @@ const keepingTypes = (value) => {
 };
 
 /**
- * One document of a test's database, or null, read without counting it: documentDb's peek(), or a test's own
- * database that keeps its documents in a `store` Map by path (helpers/teamsNoticeWorld.mjs).
- */
-const peekAt = (db, place) => {
-  const docPath = String(place);
-  if (typeof db?.peek === 'function') return db.peek(docPath);
-  if (db?.store instanceof Map) return db.store.has(docPath) ? structuredClone(db.store.get(docPath)) : null;
-  throw new Error('this test\'s database has neither peek() nor a store Map: give it one, as documentDb has');
-};
-
-/**
  * Runs exports[name].run(input) on one side with a fresh database from
  * `makeDb`, the clock fixed at `nowMs`. Returns what it answered or the error
  * it failed with, the database after (via `dump`), the log, and whose
@@ -296,7 +259,6 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     return value;
   };
   for (const level of ['log', 'info', 'warn', 'error']) console[level] = (...args) => { state.logs.push([`console.${level}`, ...JSON.parse(JSON.stringify(args))]); };
-  let restoreWrapperReaders = () => {};
   try {
     state.db = await makeDb();
     // Where this run's "random" ids start: 0, or (a chain of steps, each its
@@ -306,29 +268,6 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     state.auth = fakeAdminAuth(typeof users === 'function' ? users() : users);
     state.logs = [];
     seen.length = 0;
-    // With requestDistrictFromAccount on (R2), the request wrapper reads before the handler runs, through
-    // firebase-admin: a caller with no district label's own record (staff record or roster row), and, for a
-    // grade's or an assignment's trigger, the records that give its district (its classes, the staff record of
-    // each teacher it names, an Auth account's email). Here each is read from this run's own database and
-    // sign-in accounts, as the real wrapper reads the real ones, and what an earlier run kept is forgotten. These
-    // reads are the wrapper's, outside the handler: they are not counted in the run's reads or sign-in calls, and
-    // open no database (so they are not one of the handler's requests either). A database that fails fails them
-    // too. With the switch off the wrapper reads none of them, and these readers are never asked.
-    const restoreReaders = [
-      shared.standInAccountRecordReaderForTest(async (place) => peekAt(state.db, place)),
-      shared.standInRecordAnchorReaderForTest(async (place) => peekAt(state.db, place)),
-      shared.standInAccountEmailReaderForTest(async (uid) => {
-        const user = state.auth.accounts.get(uid);
-        if (!user || user.disabled) return null;
-        return typeof user.email === 'string' && user.email.trim() !== '' ? user.email : null;
-      }),
-      // The records an administrator's request names, each for its district alone (functions/lib/administratorDistrict.js).
-      // Whether a second district's record is active (functions/lib/oneKnownDistrict.js): this run's own database's.
-      oneKnownDistrict.standInActiveRecordIdsForTest(async () => [CURRENT_DISTRICT_ID, SECOND_DISTRICT].filter((id) => peekAt(state.db, `districts/${id}`)?.status === 'active')),
-      administratorDistrict.standInDistrictsReaderForTest(async (places) => places.map((place) => peekAt(state.db, place)?.district)),
-    ];
-    oneKnownDistrict.forgetUnlabelledClassesForTest();
-    restoreWrapperReaders = () => restoreReaders.reverse().forEach((restoreReader) => restoreReader());
     // The database as the function finds it, to tell whether it wrote anything.
     const before = JSON.stringify(dump(state.db));
     // Counted from here: the function's own run, not the test's setup.
@@ -354,7 +293,6 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     };
     return { outcome, after, touched, wrote: JSON.stringify(after) !== before || authWrites > 0, logged: state.logs.slice(), requests: seen.slice(), auth: { calls: state.auth.calls.slice(), accounts: [...state.auth.accounts.entries()] } };
   } finally {
-    restoreWrapperReaders();
     Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes, randomInt: real.randomInt });
     Math.random = real.mathRandom;
     Object.assign(console, real.console);
@@ -528,12 +466,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
         update: batch.update,
         create: batch.create,
         delete: batch.delete,
-        // One write result per write, as Firestore's commit answers (functions/shared/sharedSettingsDocs.mjs
-        // reads the first, for the dual write of a shared settings document).
-        commit: async () => {
-          writes.forEach((apply) => apply());
-          return writes.map(() => ({ writeTime: realFirestore.Timestamp.fromMillis(Date.now()) }));
-        },
+        commit: async () => { writes.forEach((apply) => apply()); },
       };
     },
     runTransaction: async (fn) => {
@@ -547,9 +480,6 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       return result;
     },
     touches,
-    // One document, or null, read without counting it (the request wrapper's own read of the caller's record, in
-    // runOnce). It fails as every read does when the database is failing.
-    peek: (docPath) => { fail(); const data = store.get(docPath); return data === undefined ? null : copyOf(data); },
     dump: () => [...store.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([docPath, data]) => [docPath, JSON.parse(JSON.stringify(data))]),
     // The documents as stored, for the next step of a chain to start from: a
     // date stays a date, a timestamp a timestamp (dump writes them as text,

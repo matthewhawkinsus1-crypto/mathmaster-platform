@@ -85,7 +85,6 @@ const loadRecorded = async () => {
     export const getDoc = (...args) => { record(['getDoc', ...args]); return 'snapshot'; };
     export const onSnapshot = (...args) => { record(['onSnapshot', ...args]); return 'unsubscribe'; };
     export const setDoc = (...args) => { record(['setDoc', ...args]); return 'written'; };
-    export const writeBatch = () => { throw new Error('a batch with OWN_SETTINGS off'); };
   `;
   const mapUrl = pathToFileURL(path.join(root, 'functions/shared/sharedSettingsDocs.mjs')).href;
   const source = readFileSync(path.join(root, MODULE), 'utf8')
@@ -142,7 +141,7 @@ test('a read is getDoc of the same document; a listener onSnapshot of it with th
 /** toSession as src/auth/AuthProvider.jsx has it, run on its own (its display name helper stubbed). */
 const toSession = (() => {
   const source = read('src/auth/AuthProvider.jsx');
-  const start = source.indexOf('function toSession(firebaseUser, claims, resolution) {');
+  const start = source.indexOf('function toSession(firebaseUser, claims) {');
   assert.ok(start >= 0, 'AuthProvider.jsx turns the claims into the session in toSession');
   const end = source.indexOf('\n}\n', start);
   return new Function('sessionDisplayName', `${source.slice(start, end + 2)}\nreturn toSession;`)(() => 'A Name');
@@ -162,7 +161,7 @@ test('no claim, today\'s every sign-in, is no district: the session says null an
     assert.equal(callerDistrict(session), null, JSON.stringify(claims));
   }
   // Every other field of the session is what it was.
-  assert.deepEqual(Object.keys(toSession(user, { role: 'teacher' })), ['uid', 'role', 'studentId', 'district', 'email', 'displayName', 'photoURL', 'classPeriod', 'accessLevel', 'isRootAdmin', 'serverSaysAdmin', 'assignmentRepairer']);
+  assert.deepEqual(Object.keys(toSession(user, { role: 'teacher' })), ['uid', 'role', 'studentId', 'district', 'email', 'displayName', 'photoURL', 'classPeriod', 'accessLevel', 'isRootAdmin', 'assignmentRepairer']);
 });
 
 test('a malformed claim, or no session at all, answers no district and never throws', () => {
@@ -180,8 +179,8 @@ test('the claims are read in one place: toSession; the module reads none', () =>
 
 test('it imports only Firestore\'s document helpers and the import-free path map', () => {
   assert.deepEqual(read(MODULE).match(/^import .*$/gm), [
-    "import { doc, getDoc, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';",
-    "import { DISTRICT_SETTINGS_PLACES, districtSettingsPath, sharedSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';",
+    "import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';",
+    "import { sharedSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';",
   ]);
   assert.doesNotMatch(read('functions/shared/sharedSettingsDocs.mjs'), /^\s*import\b/m);
 });
@@ -190,8 +189,8 @@ test('it imports only Firestore\'s document helpers and the import-free path map
 test('every browser file that reached a shared settings document reaches the same one through the accessor', () => {
   const expected = {
     'src/App.jsx': [/readSharedSetting\(db, 'classSchedule'\)/, /watchSharedSetting\(\s*db,\s*'classSchedule',/, /readSharedSetting\(db, 'courseProfiles'\)/, /readSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC\)/, /readSharedSetting\(db, 'assignmentFolders'\)/],
-    'src/app/teacher/controls/classSettingsControls.js': [/const saved = await readSharedSetting\(db, 'classSchedule'\);[\s\S]*?await sayIfNotSent\(toastInfo, writeSharedSetting\(db, 'classSchedule', normalized\)\);/, /await sayIfNotSent\(toastInfo, writeSharedSetting\(db, 'courseProfiles', \{ profiles: normalized, updatedAt: new Date\(\)\.toISOString\(\) \}\)\);/],
-    'src/app/teacher/controls/assignmentLibraryControls.js': [/await sayIfNotSent\(toastInfo, writeSharedSetting\(db, 'assignmentFolders', \{ paths: normalized \}\)\);/, /await sayIfNotSent\(toastInfo, writeSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC, \{/],
+    'src/app/teacher/controls/classSettingsControls.js': [/const scheduleRef = sharedSettingRef\(db, 'classSchedule'\);[\s\S]*?await getDoc\(scheduleRef\);[\s\S]*?await setDoc\(scheduleRef, normalized\);/, /await writeSharedSetting\(db, 'courseProfiles', \{ profiles: normalized, updatedAt: new Date\(\)\.toISOString\(\) \}\);/],
+    'src/app/teacher/controls/assignmentLibraryControls.js': [/await writeSharedSetting\(db, 'assignmentFolders', \{ paths: normalized \}\);/, /await writeSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC, \{/],
     'src/components/teacher/next/PointsAndPasses.jsx': [/await readSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC\)/],
     'src/platform/grades/responseDetailStore.js': [/splitSwitchOn\(\(await readSharedSetting\(db, 'serverGrading'\)\)\.data\(\)\)/],
     'src/platform/path/pathStore.js': [/readSharedSetting\(db, PACING_DOC\)/, /writeSharedSetting\(db, PACING_DOC, \{/, /readSharedSetting\(db, WEEKLY_GOAL_DOC\)/, /writeSharedSetting\(db, WEEKLY_GOAL_DOC, \{/, /readSharedSetting\(db, OVERRIDES_DOC\)/, /writeSharedSetting\(db, OVERRIDES_DOC, \{/],

@@ -1,6 +1,4 @@
 import { EXIT_TICKET } from './studentWords.js';
-import { LATE_ANSWER_TEXT } from './lateAnswerReviewWords.js';
-import { WAITING_FOR_TEACHER } from './lateAnswerWords.js';
 import { getStoredAssignmentQuestions } from '../contract/storedAssignmentV5.js';
 import { getIncludedQuestionIndices } from '../../assignmentLifecycle.js';
 
@@ -250,8 +248,6 @@ export const buildReviewMyWorkModel = ({ result = null, assignment = null } = {}
         ? (isObject(row.deliveredQuestion) ? row.deliveredQuestion : storedQuestion)
         : null;
       const outcome = Object.values(REVIEW_OUTCOME).includes(row.outcome) ? row.outcome : REVIEW_OUTCOME.NOT_ANSWERED;
-      // Nothing recorded, but an answer arrived late: what became of it.
-      const lateText = Object.hasOwn(LATE_ANSWER_TEXT, row.lateAnswer ?? '') ? LATE_ANSWER_TEXT[row.lateAnswer] : null;
       return {
         key: `${row.index}-${row.questionId || position}`,
         index: Number(row.index),
@@ -262,9 +258,9 @@ export const buildReviewMyWorkModel = ({ result = null, assignment = null } = {}
         role: String(row?.sectionRole || storedQuestion?.activityRole || '').trim().toLowerCase() || null,
         prompt: rowPrompt(row, storedQuestion),
         outcome,
-        outcomeLabel: lateText && row.lateAnswer === 'waiting' ? WAITING_FOR_TEACHER : OUTCOME_LABEL[outcome],
+        outcomeLabel: OUTCOME_LABEL[outcome],
         credit: Number.isFinite(Number(row.credit)) && row.credit !== null ? Number(row.credit) : null,
-        answer: lateText ? { kind: 'none', text: lateText } : withPartVerdicts(formatSubmittedAnswer(row.submittedResponse, solutionQuestion || storedQuestion), row.parts),
+        answer: withPartVerdicts(formatSubmittedAnswer(row.submittedResponse, solutionQuestion || storedQuestion), row.parts),
         solutionQuestion,
         solutionUnavailable: !solutionQuestion,
         teacherLine: teacherReasonLine(row),

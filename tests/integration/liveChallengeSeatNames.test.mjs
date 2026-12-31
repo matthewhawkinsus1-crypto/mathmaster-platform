@@ -16,23 +16,11 @@
 // applies the room's setting in its own transaction
 // (liveChallengeExperience.mjs seatAliasUnder).
 
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -43,6 +31,7 @@ const functionsEntry = require(path.join(repo, 'functions/entry.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
 const { replayExperienceFromRoom, replayRequestFromRoom } = await import(path.join(repo, 'src/platform/liveChallenge/challengeReplayModel.js'));
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const db = admin.firestore();
 const { FieldValue } = admin.firestore;
 
@@ -88,8 +77,7 @@ const boardName = async (roomId, studentId) => {
 };
 const codeNameOf = (roomId, slot) => challenge.challengeAlias(slot, parseInt((require('node:crypto')).createHash('sha256').update(roomId).digest('hex').slice(0, 6), 16));
 
-// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Seat Names Period 5' });
+await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Seat Names Period 5' });
 for (const [studentId, firstName, lastName] of ROSTER) {
   // eslint-disable-next-line no-await-in-loop
   await db.collection('grades').doc(studentId).set({ assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '5', firstName, lastName });

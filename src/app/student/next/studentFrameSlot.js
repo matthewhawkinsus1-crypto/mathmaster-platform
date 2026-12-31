@@ -57,7 +57,7 @@ export function studentViewOptedIn(studentId, options) {
   return decided.on;
 }
 
-export class StudentFrameBoundary extends Component {
+class StudentFrameBoundary extends Component {
   constructor(props) {
     super(props);
     this.state = { failed: false };

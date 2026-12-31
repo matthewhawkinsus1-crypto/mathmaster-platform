@@ -188,9 +188,7 @@ console.log('assignmentIntegratedAiWiring.test.mjs: all assertions passed');
 
 test('integrated AI failures expose actionable configuration messages instead of hiding every error', () => {
   assert.match(functionsIndex, /OPENAI_API_KEY/);
-  // The teacher reads who to ask; the key and the function to redeploy are the administrator's self-test's.
-  assert.match(functionsIndex, /AI_NOT_SET_UP_MESSAGE/);
-  assert.doesNotMatch(functionsIndex, /in Firebase Secret Manager/);
+  assert.match(functionsIndex, /not configured on this Firebase deployment/);
   assert.match(service, /assignmentAiFailureMessage/);
   assert.match(preflight, /assignmentAiFailureMessage\(error\)/);
 });

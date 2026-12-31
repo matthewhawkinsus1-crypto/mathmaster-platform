@@ -49,7 +49,7 @@ const live = {
 };
 
 test('the presence archive writes a session summary for a student on the roster', async () => {
-  const db = new FakeFirestore({ grades: { 'S-77': { classId: 'class-a', assignedTeacherEmail: 'teacher.a@example.com' } } });
+  const db = new FakeFirestore({ grades: { 'S-77': { classId: 'class-a', assignedTeacherEmail: 'teacher.a@desotoisd.org' } } });
   assert.equal(await archiveWith(db)({ live, studentId: 'S-77', observedAt: 61_000 }), true);
   assert.equal(db.writes.filter((write) => write.collection === SUMMARIES).length, 1);
 });
@@ -79,17 +79,15 @@ test('permanent deletion erases the student\'s unfinished work, delivery trail, 
   // presence/{studentId} triggers an archive that still finds the row: it must find it marked, and write nothing.
   const deletion = topLevelDeclarationsBetween(SERVER, 'function findStudentForDeletion', 'exports.permanentlyDeleteStudent').map(({ text }) => text).join('\n');
   const marked = deletion.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp()');
-  const ownDocuments = deletion.indexOf('await clear(adminPolicy.STUDENT_DIRECT_COLLECTIONS,');
+  const ownDocuments = deletion.indexOf('for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS)');
   const rosterDeleted = deletion.indexOf('await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");');
   assert.ok(marked > -1 && ownDocuments > -1 && rosterDeleted > -1, 'the three steps are still in the deletion');
   assert.ok(marked < ownDocuments, 'the roster row is marked before presence is deleted');
   assert.ok(ownDocuments < rosterDeleted, 'the roster row is deleted after presence (it goes last)');
-  assert.match(deletion, /const clear = async [^]*?await severalAtOnce\(collectionNames, COLLECTIONS_AT_ONCE,/, 'and only once every one of them is done');
-  assert.match(deletion, /deleted\[label\] = Number\(deleted\[label\] \|\| 0\) \+ number;/, 'a count is added to what an earlier step counted under the same name');
 });
 
 test('…and none for a student whose roster row is marked for deletion: the archive the deletion triggers writes nothing', async () => {
-  const db = new FakeFirestore({ grades: { 'S-77': { classId: 'class-a', assignedTeacherEmail: 'teacher.a@example.com', permanentDeletionStartedAt: 1_000 } } });
+  const db = new FakeFirestore({ grades: { 'S-77': { classId: 'class-a', assignedTeacherEmail: 'teacher.a@desotoisd.org', permanentDeletionStartedAt: 1_000 } } });
   assert.equal(await archiveWith(db)({ live, studentId: 'S-77', observedAt: 61_000 }), false);
   assert.equal(db.writes.filter((write) => write.collection === SUMMARIES).length, 0);
 });

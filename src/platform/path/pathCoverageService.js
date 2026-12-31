@@ -65,19 +65,12 @@ export const fetchPathCoverage = async (courseId) => {
  * next visit reads again.
  */
 const sessionCoverage = new Map();
-// The courses whose last read failed. Null closes every skill either way, but
-// "not published" and "could not check" are different sentences to a student.
-const failedChecks = new Set();
-
-export const sessionPathCoverageFailed = (courseId) => failedChecks.has(String(courseId));
 
 export const fetchSessionPathCoverage = (courseId) => {
   if (!courseId) return Promise.resolve(null);
   const key = String(courseId);
   if (!sessionCoverage.has(key)) {
-    failedChecks.delete(key);
     const reading = readCoverageIndex(key).catch((error) => {
-      failedChecks.add(key);
       if (sessionCoverage.get(key) === reading) sessionCoverage.delete(key);
       return failClosed(error);
     });
@@ -122,15 +115,6 @@ export const diagnosePathSkill = async ({ targetAlignmentKey, assessmentFramewor
   const call = httpsCallable(functions, 'diagnosePathSkill');
   const result = await call({ targetAlignmentKey, assessmentFramework });
   return result.data || {};
-};
-
-/**
- * Secure Test questions still in the practice bank. With no count it only
- * looks; with the count it gave, it removes them.
- */
-export const removeTestQuestionsFromPathBank = async (removeCount = null) => {
-  const call = httpsCallable(functions, 'removeTestQuestionsFromPathBank');
-  return (await call(removeCount === null ? {} : { removeCount })).data || {};
 };
 
 /**

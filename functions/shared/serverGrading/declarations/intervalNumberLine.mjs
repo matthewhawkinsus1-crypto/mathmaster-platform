@@ -12,15 +12,8 @@
  * import grading mathematics here — that belongs in ../tools/intervalNumberLine.mjs.
  */
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
-import { PLACE_A_POINT } from '../../placePointSwitch.mjs';
-import { placePointFault } from '../../toolMath/intervalNumberLine/placePoint.mjs';
 
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-
-const pointsSupport = (question) => {
-  const fault = placePointFault(question);
-  return fault ? { supported: false, reason: `place-point-${fault}` } : { supported: true };
-};
 
 export default declareTool({
   // Work shape v1 — exactly the tool's own state, as it has always submitted it:
@@ -35,22 +28,16 @@ export default declareTool({
   // IntervalNumberLine.jsx never reads `question.mode`: every question renders
   // the same number line, with the asked stages beside it.
   defaultMode: 'numberLine',
-  // Placing points (`mode: 'placePoint'`) is behind its switch. Its work is
-  // { points: [{ label, value }] }: where each named point was put.
-  resolveMode: (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT)
-    ? (question) => (question?.mode === 'placePoint' ? 'placePoint' : 'numberLine')
-    : () => 'numberLine',
-  modes: (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) ? { numberLine: SHARED, placePoint: SHARED } : {
+  resolveMode: () => 'numberLine',
+  modes: {
     numberLine: SHARED,
   },
   // A question with no `intervals` has no answer key. The tool used to mark an
   // empty graph "correct" against an empty key; nothing is marked against a
   // missing key now, on the device or on the server.
   supports: (question) => (
-    (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question?.mode === 'placePoint'
-      ? pointsSupport(question)
-      : Array.isArray(question?.intervals) && question.intervals.length > 0 && question.intervals.every(isPlainObject)
-        ? { supported: true }
-        : { supported: false, reason: 'no-answer-key' }
+    Array.isArray(question?.intervals) && question.intervals.length > 0 && question.intervals.every(isPlainObject)
+      ? { supported: true }
+      : { supported: false, reason: 'no-answer-key' }
   ),
 });

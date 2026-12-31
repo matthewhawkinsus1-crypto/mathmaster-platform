@@ -1,7 +1,6 @@
 "use strict";
 const { districtStampFor } = require("./districtStamp");
 const { getSharedSetting, setSharedSetting } = require("./sharedSettings");
-const { studentsTaughtNow } = require("./currentTeacher");
 
 /**
  * THE DISTRICT FORM, FILLED IN BY THE BACKEND.
@@ -135,8 +134,7 @@ async function transition(db, incidentIds, { from, update }) {
 }
 
 /**
- * One batch. `scope` narrows it ({ teacherEmail, classIds, dateKey }; `taughtBy`, a
- * teacher: only students they teach now, the rest wait for the scheduled run); `force`
+ * One batch. `scope` narrows it ({ teacherEmail, classIds, dateKey }); `force`
  * sends every pending group in scope now (Send now) instead of only due ones.
  * `districtForm` is the district's form; left out, its profile's. With no
  * form (null) nothing is read, written or posted.
@@ -161,14 +159,12 @@ async function submitDisciplineForms({
     await transition(db, stale, { from: ["sending"], update: () => ({ state: "unknown", reason: "The send was interrupted. It may or may not have been recorded." }) });
   }
 
-  const inScope = (await incidents.where("form.state", "==", "pending").get()).docs
+  const pending = (await incidents.where("form.state", "==", "pending").get()).docs
     .map((entry) => ({ id: entry.id, ...entry.data() }))
     .filter((incident) => !shared.isVoidedIncident(incident))
     .filter((incident) => !scope.teacherEmail || incident.teacherOfRecord === scope.teacherEmail)
     .filter((incident) => !scope.classIds || scope.classIds.includes(incident.classId))
     .filter((incident) => !scope.dateKey || incident.dateKey === scope.dateKey);
-  const taught = scope.taughtBy ? await studentsTaughtNow(db, scope.taughtBy, inScope.map((incident) => incident.studentId)) : null;
-  const pending = taught ? inScope.filter((incident) => taught.has(incident.studentId)) : inScope;
   if (!pending.length) return summary;
 
   const [studentsById, classesById, scheduleSnapshot] = await Promise.all([

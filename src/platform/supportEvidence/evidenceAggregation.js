@@ -580,7 +580,6 @@ export const buildAssignmentEvidenceRow = ({
     classDueAtMs,
     classFinalAtMs,
     attendanceFinalAtMs,
-    attendanceExtensionRecorded: Boolean(override?.extension),
     individualizedDue: supportDeadline
       ? {
         dueAtMs: supportDeadline.supportDueAtMs,

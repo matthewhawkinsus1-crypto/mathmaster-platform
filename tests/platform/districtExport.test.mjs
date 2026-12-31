@@ -29,7 +29,6 @@ import {
   canonicalJson, collectionPathOf, encodeFirestoreValue, exportDistrictData, exportFileFor, manifestChecksum, planDistrictExport, sha256, timestampText,
 } from '../../scripts/lib/districtExport.mjs';
 import { readExportFile, verifyDistrictExport } from '../../scripts/lib/districtExportVerify.mjs';
-import { DEMO_DISTRICT_ID } from '../../scripts/lib/districtRecordWriter.mjs';
 import { PLATFORM_SETTINGS_DOCS, DISTRICT_SETTINGS_DOCS, TENANCY_COLLECTIONS } from './tenancy/tenancyInventory.mjs';
 import { FakeDistrictDatabase, FakeTimestamp } from './helpers/fakeDistrictDatabase.mjs';
 
@@ -228,41 +227,6 @@ test('without the assumption only records stamped with the district are taken; a
 
   const stamped = new FakeDistrictDatabase({ 'grades/mine': { [DISTRICT_FIELD]: CURRENT }, 'grades/theirs': { [DISTRICT_FIELD]: 'other-district' } });
   assert.equal((await run(stamped, { assumeSingleDistrict: false })).manifest.complete, true, 'all stamped: complete, with the other district\'s left where they are');
-});
-
-test('the demo district\'s export is complete beside the settings the whole deployment shares; every other district\'s is not', async () => {
-  const world = (district) => new FakeDistrictDatabase({
-    'classes/theirs': { name: 'P1', [DISTRICT_FIELD]: district },
-    'settings/classSchedule': { bells: [] },
-    'settings/gradingPeriods': { periods: [] },
-    'disciplineStatus/teamsNotices': { mode: 'on' },
-  });
-  const demo = world(DEMO_DISTRICT_ID);
-  const outDir = newDirectory();
-  const { manifest } = await run(demo, { district: DEMO_DISTRICT_ID, assumeSingleDistrict: false, outDir });
-  assert.deepEqual([manifest.complete, manifest.incompleteBecause], [true, []]);
-  assert.deepEqual(exportedPaths(outDir, manifest), ['classes/theirs'], 'the shared documents are left where they are');
-  assert.deepEqual(manifest.skipped.filter((entry) => entry.reason === SKIP_REASONS.SHARED_DOCUMENT).map((entry) => [entry.collection, entry.documents]), [['disciplineStatus', 1], ['settings', 2]]);
-  // Never taken, but not passed over either: a shared document that says a district or holds records, and one nobody knows.
-  for (const [where, data, reason] of [
-    ['settings/classSchedule', { bells: [], [DISTRICT_FIELD]: DEMO_DISTRICT_ID }, SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR],
-    ['disciplineStatus/teamsNotices/log/one', { text: 'x', [DISTRICT_FIELD]: DEMO_DISTRICT_ID }, SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR],
-    ['disciplineStatus/somethingNew', { mode: 'on' }, SKIP_REASONS.UNSTAMPED],
-  ]) {
-    const odd = world(DEMO_DISTRICT_ID);
-    odd.put(where, data);
-    const place = newDirectory();
-    const { manifest: found } = await run(odd, { district: DEMO_DISTRICT_ID, assumeSingleDistrict: false, outDir: place });
-    assert.deepEqual([found.complete, exportedPaths(place, found)], [false, ['classes/theirs']], where);
-    assert.equal(found.skipped.filter((entry) => entry.reason === reason).reduce((sum, entry) => sum + entry.documents, 0), 1, where);
-  }
-  // A record of any other collection that says no district still makes the demo's export incomplete.
-  demo.put('grades/nobody', { name: 'Nobody says' });
-  assert.equal((await run(demo, { district: DEMO_DISTRICT_ID, assumeSingleDistrict: false })).manifest.complete, false);
-  for (const district of [CURRENT, 'other-district']) {
-    const other = (await run(world(district), { district, assumeSingleDistrict: false })).manifest;
-    assert.deepEqual([other.complete, other.incompleteBecause.length], [false, 2], district);
-  }
 });
 
 test('a record stamped with another district is never taken, and under the assumption it proves the assumption false', async () => {

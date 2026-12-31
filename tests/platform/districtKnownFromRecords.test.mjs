@@ -2,14 +2,10 @@
 // docs/plans/2026-12-11-callers-district-design.md; gap 5 of the two-district
 // rehearsal).
 //
-//   - RELEASE R7 TURNED knownDistrictsFromRecords ON. What it ships is the "ON"
-//     cases below, and the case marked AS SHIPPED measures it with no switch
-//     stood in;
-//   - switch knownDistrictsFromRecords OFF (as shipped until R7, and R7's
-//     undo; stood in by name here): the request wrapper reads nothing and does
-//     not even load the records reader (functions/lib/districtRecords.js); a
-//     district is known only from the checked-in list, whatever profiles were
-//     handed in;
+//   - switch knownDistrictsFromRecords OFF (as shipped): the request wrapper
+//     reads nothing and does not even load the records reader
+//     (functions/lib/districtRecords.js); a district is known only from the
+//     checked-in list, whatever profiles were handed in;
 //   - ON: before each wrapped request, the active records' profiles are handed
 //     to districtProfileOf, so a district with an active, valid record is known
 //     and judged by its own profile; a district in the checked-in list keeps the
@@ -24,11 +20,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId, districtProfileOf, districtTenancy, requestDistrict, stampDistrict, standInDistrictTenancyForTest, setDistrictRecordProfiles,
+  DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId, districtProfileOf, requestDistrict, stampDistrict, standInDistrictTenancyForTest, setDistrictRecordProfiles,
 } from '../../functions/shared/districtTenancy.mjs';
 import { buildDistrictProfile, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
-import { noDistrictRecords } from './helpers/knownDistricts.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -78,23 +73,14 @@ const insideEachWrapper = async (auth, ask) => ({
   job: await withEachDistrict('probe', async () => [B], async () => ask(null))({}).catch((refusal) => ({ jobRefused: refusal.message })),
 });
 
-/** Release R7's one switch, stood in as off: what shipped until R7, and R7's undo. */
-const BEFORE_R7 = { knownDistrictsFromRecords: false };
-
-test('as shipped (release R7) the switch is on, and the inactive-district switch beside it is still off', () => {
-  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
+test('as shipped the switch is off, and the inactive-district switch now lives beside it, off', () => {
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, false);
   assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false);
 });
 
-test('OFF (R7\'s undo): the wrappers do not load the records reader at all, and B is not known whatever was handed in', () => withSwitches(BEFORE_R7, async () => {
-  // Every wrapper, with this switch's real reader in place: nothing loads districtRecords.js. (With claimRequired on,
-  // as shipped since release R5, the wrapper also asks whether only one district is known; that read is stood in.)
-  const restoreActive = noDistrictRecords();
-  try {
-    await insideEachWrapper(teacherOf(A), (auth) => outcome(() => requestDistrict(auth)));
-  } finally {
-    restoreActive();
-  }
+test('OFF: the wrappers do not load the records reader at all, and B is not known whatever was handed in', async () => {
+  // Every wrapper, with the real reader in place: nothing loads districtRecords.js.
+  await insideEachWrapper(teacherOf(A), (auth) => outcome(() => requestDistrict(auth)));
   assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'with the switch off the records reader is never required');
 
   const reader = recordsReader(() => ({ [B]: profileB }));
@@ -107,12 +93,11 @@ test('OFF (R7\'s undo): the wrappers do not load the records reader at all, and 
     assert.equal(districtProfileOf(A), resolveDistrictProfile(), 'A is the checked-in profile, the very object');
   });
   assert.equal(reader.state.reads, 0, 'nothing is read with the switch off');
-}));
+});
 
-/** A district whose record is active is known inside every wrapper; one with no record is refused. Run under `under(run)`. */
-const knownInsideEveryWrapper = async (under) => {
+test('ON: a district whose record is active is known inside every wrapper, by its own profile, and stamped as itself; one with no record is still refused', async () => {
   const reader = recordsReader(() => ({ [B]: profileB }));
-  await withRecords(reader, () => under(async () => {
+  await withRecords(reader, () => withSwitches({ knownDistrictsFromRecords: true, stampNewWrites: true }, async () => {
     const seen = await insideEachWrapper(teacherOf(B), (auth) => outcome(() => ({
       caller: auth ? callerDistrictId(auth) : null,
       timeZone: districtProfileOf(B).settings.timeZone,
@@ -128,25 +113,6 @@ const knownInsideEveryWrapper = async (under) => {
     const unknown = await withCallerDistrict('probe', async (request) => outcome(() => callerDistrictId(request.auth)))({ auth: teacherOf(C), data: {} });
     assert.deepEqual(unknown, { refused: 'permission-denied: This account is not assigned to a district.' });
   }));
-  return reader;
-};
-
-test('ON: a district whose record is active is known inside every wrapper, by its own profile, and stamped as itself; one with no record is still refused', async () => {
-  await knownInsideEveryWrapper((run) => withSwitches({ knownDistrictsFromRecords: true, stampNewWrites: true }, run));
-});
-
-test('AS SHIPPED (release R7, no switch stood in): the same; and the current district is known from the list with no record at all, by the list\'s own profile', async () => {
-  assert.equal(districtTenancy(), DISTRICT_TENANCY, 'no switch is stood in');
-  await knownInsideEveryWrapper((run) => run());
-  // The current district with NO record anywhere (the reader answers none): every wrapped request still knows it, as before R7.
-  const none = recordsReader(() => ({}));
-  await withRecords(none, async () => {
-    const seen = await withCallerDistrict('probe', async (request) => outcome(() => ({ caller: callerDistrictId(request.auth), profile: districtProfileOf(A) })))({ auth: teacherOf(A), data: {} });
-    assert.equal(seen.district.caller, A);
-    assert.equal(seen.district.profile, resolveDistrictProfile(), 'the checked-in profile, the very object');
-    assert.throws(() => districtProfileOf(B), /No district profile/, 'B, with no active record, is not known');
-  });
-  assert.equal(none.state.reads, 1, 'one read of the records for the one request');
 });
 
 test('ON: a district in the checked-in list keeps the list\'s profile, even when its record says otherwise', async () => {
@@ -181,8 +147,7 @@ test('the switch turned off again: what was known from records is no longer cons
   const reader = recordsReader(() => ({ [B]: profileB }));
   await withRecords(reader, async () => {
     await withSwitches({ knownDistrictsFromRecords: true }, () => withCallerDistrict('probe', async () => null)({ auth: teacherOf(B), data: {} }));
-    assert.equal(districtProfileOf(B), profileB, 'known while the switch is on (as shipped)');
-    await withSwitches(BEFORE_R7, async () => { assert.throws(() => districtProfileOf(B), /No district profile/); });
+    assert.throws(() => districtProfileOf(B), /No district profile/);
   });
 });
 

@@ -58,7 +58,7 @@ function SupportCell({ support }) {
     ? 'Not recorded'
     // Not using an on-demand support is the student's choice, not a gap.
     : (measurableUse && support.available && !support.used ? 'not used (optional)' : '');
-  return <span>{parts.join(' · ') || '—'}{note ? <em className="tw-muted"> · {note}</em> : null}{support.providedWords && <div className="tw-small tw-muted" data-provided-words>{support.providedWords}</div>}</span>;
+  return <span>{parts.join(' · ') || '—'}{note ? <em className="tw-muted"> · {note}</em> : null}</span>;
 }
 
 function AssignmentCard({ row, expanded }) {
@@ -73,7 +73,7 @@ function AssignmentCard({ row, expanded }) {
       <dl className="se-report__facts">
         <div><dt>Class due</dt><dd>{when(row.classDueAtMs)}</dd></div>
         <div><dt>Individualized due</dt><dd>{row.individualizedDue ? <>{when(row.individualizedDue.dueAtMs)} <Prov level="derived" /></> : 'None'}</dd></div>
-        <div><dt>Final cutoff for this student</dt><dd>{when(row.effectiveFinalAtMs)}{row.attendanceExtensionRecorded ? ' (an attendance extension is recorded)' : row.attendanceFinalAtMs ? ' (this student’s own date)' : ''}</dd></div>
+        <div><dt>Final cutoff for this student</dt><dd>{when(row.effectiveFinalAtMs)}{row.attendanceFinalAtMs ? ' (attendance extension)' : ''}</dd></div>
         <div><dt>Last work</dt><dd>{Number.isFinite(row.attempts.lastAtMs) ? when(row.attempts.lastAtMs) : 'Time not recorded'} · {row.attempts.total} attempt{row.attempts.total === 1 ? '' : 's'}</dd></div>
         <div><dt>Active time</dt><dd>{row.engagement.activeMinutes !== null ? `${row.engagement.activeMinutes} min` : 'Not recorded'} <Prov level={row.engagement.provenance} /></dd></div>
         <div><dt>Condition</dt><dd>{row.condition.value === 'modified' ? `Modified: ${row.condition.modifications.map(supportLabel).join(', ') || 'recorded as modified'}` : 'Standard (grade-level)'} <Prov level={row.condition.provenance} /></dd></div>
@@ -322,7 +322,7 @@ export default function SupportEvidenceReportView({
                           <td>{support.label}</td>
                           <td><SupportClassificationTag supportId={support.supportId} classification={support.classification} /></td>
                           <td>{support.configured ? 'Yes' : 'No'}</td>
-                          <td>{supportHeadline(support)}{support.providedNote && <div className="tw-small tw-muted" data-provided-words>{support.providedNote}</div>}</td>
+                          <td>{supportHeadline(support)}</td>
                           <td>{support.tracksUse ? `${support.assignmentsUsed} assignment${support.assignmentsUsed === 1 ? '' : 's'} · ${support.uses} use${support.uses === 1 ? '' : 's'}` : 'n/a'}</td>
                           <td>{`${support.assignmentsNotApplicable || 0} · ${support.assignmentsUnavailable || 0}`}</td>
                           <td>{support.staffRecords}</td>

@@ -1,9 +1,6 @@
 // A CALLER WITH NO DISTRICT IS REFUSED BEFORE ANYTHING IS WRITTEN, ONCE claimRequired IS ON: THE FOUR
 // CALLABLES THE SWEEP FOUND BY READING, EACH MEASURED HERE.
 //
-// The refusal is once a second district is known. While one district is known a caller with no label is that
-// district's, and each call is answered as a labelled caller's is.
-//
 // With claimRequired on, a stamp refuses a caller whose sign-in carries no district label and whose own
 // record names none. Three callables wrote first and then did not even say so:
 //   ingestStudentSubmissions: the time a student spent on a question was written to their record, and the
@@ -30,7 +27,6 @@
 //
 // Every switch is stood in by name, so this file says the same thing whichever switches are on as shipped.
 
-import { SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -123,20 +119,15 @@ const ANSWER = {
 // Without it the function is reached and this change refuses. Either way the student's work is not half-taken.
 const CLASS_REFUSAL = createRequire(import.meta.url)('../../functions/lib/districtRequest.js').STUDENT_CLASS_HAS_NO_DISTRICT;
 const STUDENT_HAS_NO_DISTRICT = CLASS_REFUSAL ? `permission-denied: ${CLASS_REFUSAL}` : NO_DISTRICT;
-const ingest = (switches, auth, submissions = [TIME, ANSWER], beside = {}) => call(switches, GRADING, 'ingestStudentSubmissions', { data: { submissions }, auth }, { ...STUDENT_WORK, ...beside });
+const ingest = (switches, auth, submissions = [TIME, ANSWER]) => call(switches, GRADING, 'ingestStudentSubmissions', { data: { submissions }, auth }, STUDENT_WORK);
 const receipts = (ran) => ran.answered.receipts.map((receipt) => `${receipt.actionId}: ${receipt.disposition}${receipt.reason ? ` (${receipt.reason})` : ''}`);
 const INGESTED = { receipts: ['time-1: accepted', 'answer-1: accepted'], wrote: ['grades', 'studentSubmissionReceipts'] };
 const HALF = { receipts: ['time-1: accepted', 'answer-1: retryable (ingestion-error:This account is not assigned to a district.)'], wrote: ['grades'] };
 
 test('ingestStudentSubmissions: with claimRequired on, a student with no district is refused before their time or their answer is written', async () => {
-  const ran = await ingest(WITH_R5, ADA, undefined, SECOND_DISTRICT_ACTIVE);
+  const ran = await ingest(WITH_R5, ADA);
   assert.equal(ran.answer, STUDENT_HAS_NO_DISTRICT);
   nothingDone(ran);
-  // While one district is known, a class naming none is that district's (functions/lib/oneKnownDistrict.js): all of the
-  // student's work is taken, never half.
-  const one = await ingest(WITH_R5, ADA);
-  assert.equal(one.answer, 'answered');
-  assert.deepEqual({ receipts: receipts(one), wrote: one.wrote }, INGESTED);
 });
 
 // (With R1 and R2 on the student carries the label: release R2 decides a student with none from their class,
@@ -151,12 +142,10 @@ test('ingestStudentSubmissions: a student of this district has their work taken,
 
 test('ingestStudentSubmissions: its own refusals still come first, in their own words, for a student with no district', async () => {
   for (const [label, switches] of Object.entries(SWITCHES)) {
-    for (const second of [false, true]) {
-      const ran = await ingest(switches, ADA, [], second ? SECOND_DISTRICT_ACTIVE : {});
-      const classRefusesFirst = second && CLASS_REFUSAL && switches.requestDistrictFromAccount;
-      assert.equal(ran.answer, classRefusesFirst ? STUDENT_HAS_NO_DISTRICT : 'invalid-argument: No submissions were supplied.', `${label}, ${second ? 'two districts' : 'one district'}`);
-      nothingDone(ran);
-    }
+    const ran = await ingest(switches, ADA, []);
+    const classRefusesFirst = CLASS_REFUSAL && switches.requestDistrictFromAccount;
+    assert.equal(ran.answer, classRefusesFirst ? STUDENT_HAS_NO_DISTRICT : 'invalid-argument: No submissions were supplied.', label);
+    nothingDone(ran);
   }
 });
 
@@ -193,18 +182,15 @@ const opened = async () => {
   return openedTest;
 };
 const ADD = { assignmentId: TEST_ID, addClassIds: ['c-other'], addStudentIds: ['u-dee'] };
-const addTo = async (switches, auth, data = ADD, beside = {}) => call(switches, TEST_CYCLE, 'updateTestCycleAudience', { data, auth }, { ...await opened(), ...beside });
+const addTo = async (switches, auth, data = ADD) => call(switches, TEST_CYCLE, 'updateTestCycleAudience', { data, auth }, await opened());
 const added = (ran) => [...ran.answered.classes, ...ran.answered.students].map((entry) => `${entry.classId ?? entry.studentId}: ${entry.outcome}${entry.outcome === 'failed' ? ` (${entry.detail})` : ''}`);
 const ADDED = { added: ['c-other: added', 'u-dee: added'], wrote: ['assignments', 'grades', 'testCycleRecords'] };
 const PART = { added: ['c-other: added', 'u-dee: failed (A server error stopped this student being added. Nothing was changed for them; try again.)'], wrote: ['assignments'] };
 
-test('updateTestCycleAudience: with claimRequired on, a teacher with no district is refused before the class or the student is added once a second district is known; while one is known, both are added', async () => {
-  const ran = await addTo(WITH_R5, CALLERS.teacher, ADD, SECOND_DISTRICT_ACTIVE);
+test('updateTestCycleAudience: with claimRequired on, a teacher with no district is refused before the class or the student is added', async () => {
+  const ran = await addTo(WITH_R5, CALLERS.teacher);
   assert.equal(ran.answer, NO_DISTRICT);
   nothingDone(ran);
-  const one = await addTo(WITH_R5, CALLERS.teacher);
-  assert.equal(one.answer, 'answered');
-  assert.deepEqual({ added: added(one), wrote: one.wrote }, ADDED);
 });
 
 test('updateTestCycleAudience: a teacher of this district adds both, claimRequired on or off; and with it off, so does one with no label', async () => {
@@ -272,20 +258,15 @@ const combined = async () => {
   }
   return combinedAccounts;
 };
-const FINISH = Object.freeze({ ...PAIR, dryRun: false, planDigest: 'the-reviewed-plan' });
-const finish = async (switches, auth, data = FINISH, beside = {}) => call(switches, ACCOUNTS, 'combineStudentAccounts', { data, auth }, { ...await combined(), ...beside });
+const finish = async (switches, auth, data = { ...PAIR, dryRun: false, planDigest: 'the-reviewed-plan' }) => call(switches, ACCOUNTS, 'combineStudentAccounts', { data, auth }, await combined());
 // What finishing again does: the retired account's sessions ended, and the merge's line of what was done written
 // again (one write; the line says the same, so the records do not differ).
 const FINISHED = { writes: 1, accounts: ['revokeRefreshTokens'] };
 
-test('combineStudentAccounts, finishing a merge already committed: with claimRequired on, an administrator with no district is refused before anything is done again once a second district is known; while one is known, they finish it', async () => {
-  const ran = await finish(WITH_R5, ROOT, FINISH, SECOND_DISTRICT_ACTIVE);
+test('combineStudentAccounts, finishing a merge already committed: with claimRequired on, an administrator with no district is refused before anything is done again', async () => {
+  const ran = await finish(WITH_R5, ROOT);
   assert.equal(ran.answer, NO_DISTRICT);
   nothingDone(ran);
-  const one = await finish(WITH_R5, ROOT);
-  assert.equal(one.answer, 'answered');
-  assert.equal(one.answered.alreadyCombined, true);
-  assert.deepEqual({ writes: one.writes, accounts: one.accounts }, FINISHED);
 });
 
 test('combineStudentAccounts, finishing a merge already committed: an administrator of this district finishes it, claimRequired on or off; and with it off, so does one with no label', async () => {
@@ -327,26 +308,16 @@ test('combineStudentAccounts, finishing a merge already committed: left as it is
 // is never on while requestDistrictFromAccount is off.
 const PAIR_SWITCHES = { ...ALL_OFF, stampNewWrites: true, dualWriteDistrictSettings: true, issueDistrictClaim: true, claimRequired: true };
 
-test('with claimRequired on and requestDistrictFromAccount off the three ask nothing: once a second district is known, a caller with no district is answered part-way, as before this change; while one is known, in full', async () => {
-  const work = await ingest(PAIR_SWITCHES, ADA, undefined, SECOND_DISTRICT_ACTIVE);
+test('with claimRequired on and requestDistrictFromAccount off the three ask nothing: a caller with no district is answered part-way, as before this change', async () => {
+  const work = await ingest(PAIR_SWITCHES, ADA);
   assert.equal(work.answer, 'answered');
   assert.deepEqual({ receipts: receipts(work), wrote: work.wrote }, HALF);
-  const audience = await addTo(PAIR_SWITCHES, CALLERS.teacher, ADD, SECOND_DISTRICT_ACTIVE);
+  const audience = await addTo(PAIR_SWITCHES, CALLERS.teacher);
   assert.equal(audience.answer, 'answered');
   assert.deepEqual({ added: added(audience), wrote: audience.wrote }, PART);
-  const merge = await finish(PAIR_SWITCHES, ROOT, FINISH, SECOND_DISTRICT_ACTIVE);
+  const merge = await finish(PAIR_SWITCHES, ROOT);
   assert.equal(merge.answer, NO_DISTRICT);
   assert.deepEqual({ writes: merge.writes, accounts: merge.accounts }, { writes: 0, accounts: ['revokeRefreshTokens'] });
-
-  const oneWork = await ingest(PAIR_SWITCHES, ADA);
-  assert.equal(oneWork.answer, 'answered');
-  assert.deepEqual({ receipts: receipts(oneWork), wrote: oneWork.wrote }, INGESTED);
-  const oneAudience = await addTo(PAIR_SWITCHES, CALLERS.teacher);
-  assert.equal(oneAudience.answer, 'answered');
-  assert.deepEqual({ added: added(oneAudience), wrote: oneAudience.wrote }, ADDED);
-  const oneMerge = await finish(PAIR_SWITCHES, ROOT);
-  assert.equal(oneMerge.answer, 'answered');
-  assert.deepEqual({ writes: oneMerge.writes, accounts: oneMerge.accounts }, FINISHED);
 });
 
 // ---------------------------------------------------------------------------------------------------------
@@ -366,20 +337,18 @@ const oauthCallback = httpFunction(loadFunctionsModule('classroomFunctions.js', 
 }), 'oauthCallback');
 /** The OAuth state getGoogleAuthUrl writes (its own shape), with the district given, or none. */
 const stateRecord = (district) => ({ createdAt: new Date(NOW - 60_000), expiresAt: NOW + 5 * 60_000, createdBy: 'teacher-uid-1', ...(district === undefined ? {} : { [DISTRICT_FIELD]: district }) });
-// `beside`: records kept beside the state; they are left out of `left`.
-const callback = (switches, district, beside = {}) => withSwitches(switches, async () => {
+const callback = (switches, district) => withSwitches(switches, async () => {
   google.length = 0;
   const ran = await runOnce(oauthCallback, 'oauthCallback', { query: { code: 'code-1', state: STATE } }, {
-    makeDb: () => documentDb({ [`oauthStates/${STATE}`]: stateRecord(district), ...beside }), dump: (db) => db.dump(), nowMs: NOW,
+    makeDb: () => documentDb({ [`oauthStates/${STATE}`]: stateRecord(district) }), dump: (db) => db.dump(), nowMs: NOW,
   });
-  return { answered: ran.outcome.answered.status === 302 ? ran.outcome.answered.location.replace(/^https?:\/\/[^?]+/, '{app}') : `${ran.outcome.answered.status}: ${ran.outcome.answered.body}`, google: google.slice(), left: ran.after.map(([path]) => path).filter((path) => !(path in beside)) };
+  return { answered: ran.outcome.answered.status === 302 ? ran.outcome.answered.location.replace(/^https?:\/\/[^?]+/, '{app}') : `${ran.outcome.answered.status}: ${ran.outcome.answered.body}`, google: google.slice(), left: ran.after.map(([path]) => path) };
 });
 const CONNECTED = { answered: '{app}?classroomConnected=1', google: ['exchange code-1', 'account email'], left: ['teacherIntegrations/teacher-uid-1'] };
 const REFUSED = { answered: '403: This account is not assigned to a district.', google: [], left: [] };
 
-test('oauthCallback, measured and left as it is: with claimRequired on, a state that names no district is refused before Google is called once a second district is known (while one is known, it connects); the single-use state is used up and nothing else is written', async () => {
-  assert.deepEqual(await callback(WITH_R5, undefined, SECOND_DISTRICT_ACTIVE), REFUSED);
-  assert.deepEqual(await callback(WITH_R5, undefined), CONNECTED);
+test('oauthCallback, measured and left as it is: with claimRequired on, a state that names no district is refused before Google is called; the single-use state is used up and nothing else is written', async () => {
+  assert.deepEqual(await callback(WITH_R5, undefined), REFUSED);
   // The same as a state naming a district the platform does not have, which is refused this way from R2 on.
   assert.deepEqual(await callback(R1_AND_R2, 'no-such-district'), REFUSED);
   assert.deepEqual(await callback(WITH_R5, 'no-such-district'), REFUSED);

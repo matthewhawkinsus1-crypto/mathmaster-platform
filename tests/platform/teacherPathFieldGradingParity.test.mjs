@@ -95,16 +95,3 @@ test('Teacher Simulator reads 1,250 as production does: one number, but two valu
   const listed = await runOne(fieldQuestion({ id: 'grouped-list', expected: '1250', inputProfile: 'list' }), '1,250');
   assert.equal(listed.grading.isCorrect, false);
 });
-
-test('Teacher Simulator counts nothing for an empty answer, like production', async () => {
-  for (const answer of ['', '  ']) {
-    const result = await runOne(fieldQuestion({ id: 'empty', expected: '4', equivalence: 'numeric', inputProfile: 'number' }), answer);
-    assert.equal(result.rejected, true);
-    assert.equal(result.reason, 'blank-response');
-    assert.equal(result.grading.attemptNumber, 0);
-    assert.equal(result.grading.questionFinalized, false);
-  }
-  const zero = await runOne(fieldQuestion({ id: 'zero', expected: '4', equivalence: 'numeric', inputProfile: 'number' }), '0');
-  assert.equal(zero.rejected, undefined, 'a zero is an answer');
-  assert.equal(zero.grading.isCorrect, false);
-});

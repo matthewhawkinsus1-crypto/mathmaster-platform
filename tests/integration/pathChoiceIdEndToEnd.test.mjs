@@ -26,8 +26,6 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -110,8 +108,6 @@ const seedSession = async ({ studentId, sessionId, item }) => {
   await db.collection('pathSessions').doc(sessionId).delete().catch(() => {});
   const prior = await db.collection('pathSubmissions').where('sessionId', '==', sessionId).get();
   await Promise.all(prior.docs.map((entry) => entry.ref.delete()));
-  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: 'choice-harness@example.com', period: '2', status: 'active' });
   await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: '2', assignedTeacherEmail: 'choice-harness@example.com' });
   const now = Date.now();
   await db.collection('pathSessions').doc(sessionId).set({
@@ -183,39 +179,4 @@ test('a wrong option, as served, is still graded wrong', async () => {
 test('the right option of a field-level multiple-choice item, as served, is graded right', async () => {
   const grading = await answerAsServed({ authored: fieldLevelChoice, label: 'Function', tag: 'field-right' });
   assert.equal(grading.isCorrect, true);
-});
-
-test('an answer sent while the student is being moved names the teacher they have when it is written', async (t) => {
-  const tag = 'moving';
-  const studentId = `path-choice-harness-${tag}-student`;
-  const sessionId = `path-choice-harness-${tag}-session`;
-  const newClass = db.collection('classes').doc('path-choice-harness-new-class');
-  const newTeacher = 'choice-harness-new@example.com';
-  await newClass.set({ teacherOfRecord: newTeacher, status: 'active' });
-  await seedSession({ studentId, sessionId, item: await openItem(fieldLevelChoice, `qi-choice-harness-${tag}`) });
-  const { questionInstance } = await functionsIndex.issueNextQuestion.run(studentRequest(studentId, { sessionId }));
-  const option = servedOptions(questionInstance).find((choice) => choice.label === 'Function');
-
-  // The move lands after everything the callable reads beforehand, and before
-  // its transaction reads anything.
-  const { runTransaction } = db;
-  t.after(() => { db.runTransaction = runTransaction; return newClass.delete(); });
-  let moved = false;
-  db.runTransaction = async function movedFirst(...args) {
-    if (!moved) {
-      moved = true;
-      await db.collection('grades').doc(studentId).update({ classId: newClass.id, assignedTeacherEmail: newTeacher });
-    }
-    return runTransaction.apply(this, args);
-  };
-  await functionsIndex.submitPathResponse.run(studentRequest(studentId, {
-    sessionId,
-    questionInstanceId: questionInstance.questionInstanceId,
-    submissionId: `sub-choice-harness-${tag}`,
-    responsePayload: { responses: { answer: option.id } },
-  }));
-  assert.equal(moved, true, 'the move happened during the submission');
-  const events = await db.collection('grades').doc(studentId).collection('evidenceEvents').get();
-  assert.ok(events.size > 0, 'the answer wrote its evidence');
-  events.docs.forEach((event) => assert.deepEqual(event.data().authorizedTeacherEmails, [newTeacher]));
 });

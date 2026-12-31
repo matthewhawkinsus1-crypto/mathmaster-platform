@@ -67,8 +67,6 @@ const STUDENT_DIRECT_COLLECTIONS = Object.freeze([
   "growthRewardState",
   // The student's CCMR plan, keyed by studentId (shared/ccmrPlan.mjs).
   "studentCcmrPlans",
-  // accessMoves/{studentId}: their records still to be moved to a new teacher (lib/accessMoves.js).
-  "accessMoves",
   // helpAcknowledgements/{studentId}: the teacher's latest "Seen" / "On my
   // way" for the student's raised hand (src/platform/supports/askTeacher.js).
   "helpAcknowledgements",
@@ -174,7 +172,6 @@ const PREPRODUCTION_PRESERVED_COLLECTIONS = Object.freeze([
   "adminControl",
   "adminAuditLog",
   "pathQuestionBank",
-  "secureTestQuestions",
   "pathCoverage",
   "examQuestionBank",
   "modelingLabDefinitions",

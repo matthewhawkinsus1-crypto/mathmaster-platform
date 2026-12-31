@@ -36,7 +36,6 @@ import assert from 'node:assert/strict';
 
 import { db, fns, studentRequest, teacherRequest } from '../canonicalPersistenceHarness.mjs';
 import { createRequire } from 'node:module';
-import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { getQuestionCredit, normalizeQuestionRecord } from '../../../src/attemptPolicy.js';
 import {
   CLASS_ID,
@@ -59,24 +58,8 @@ import {
   useSchoolSchedule,
   warmupStateAt,
 } from '../../platform/helpers/warmupServerLifecycle.mjs';
-import { standInJobWalksNotScoped } from '../../platform/helpers/jobWalksNotScoped.mjs';
-import { standInDistrictsFromTheList } from '../../platform/helpers/districtsFromTheList.mjs';
 
-// R6 (scopeJobWalks on as shipped): the scheduled jobs run here walk records this file writes itself, with no
-// district on them (in production the server's writers and, since release R3, the browser stamp them). A scoped
-// walk finds no record without a district, so these cases, which measure their own subject and not the scope,
-// stand scopeJobWalks in as off, by name: release R6's undo, with every assertion as it was
-// (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured). Not undone: this file
-// runs as its own process, and a hook that undoes it can run before tests registered after a top-level await.
-standInJobWalksNotScoped();
-// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
-// file's database, and as shipped a job told no list fails before any pass when the current district has no
-// active, valid record. These cases measure their own subject, not which districts are known, so they stand
-// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
-// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
-standInDistrictsFromTheList();
-
-const TEACHER = 'warmup.reopen.teacher@example.com';
+const TEACHER = 'warmup.reopen.teacher@desotoisd.org';
 const STUDENT = 'wreopen-student-a';
 const ASSIGNMENT = 'wreopen-lmr';
 // The Warm-Up timer the teacher starts as the student begins: long enough for
@@ -181,9 +164,6 @@ before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({
     name: 'Algebra I — Period 1', course: 'algebra1', courseLevel: 'standard',
     period: PERIOD, teacherOfRecord: TEACHER, status: 'active',
-    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
-    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
-    district: CURRENT_DISTRICT_ID,
   });
   await db.collection('grades').doc(STUDENT).set({
     displayName: 'Warm-Up Reopen Student', classId: CLASS_ID, classPeriod: PERIOD,

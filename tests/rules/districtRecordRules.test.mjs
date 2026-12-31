@@ -38,10 +38,8 @@ import { DISTRICT_SETTINGS_PLACES, districtSettingsPath } from '../../functions/
 //     same way, and a query across every collection named `status` reaches
 //     none of them.
 //
-// The one opening beneath a district's record, its own copies of the seven
-// documents its screens share, has its own cases in
-// tests/rules/districtOwnSettings.test.mjs. The policy settings, and any name
-// not of the seven, stay refused to everyone, as proven here.
+// The day a screen reads a district's settings, that reader gets its own
+// rule and its own cases here, for that district's people only.
 //
 // The records seeded are the ones the write script would write, so a change
 // to the record's shape is exercised here too. Synthetic identities only.

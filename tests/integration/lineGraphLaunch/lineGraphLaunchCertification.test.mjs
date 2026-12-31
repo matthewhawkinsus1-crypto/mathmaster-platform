@@ -50,22 +50,6 @@ import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
-import { standInDistrictsFromTheList } from '../../platform/helpers/districtsFromTheList.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
-// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
-// file's database, and as shipped a job told no list fails before any pass when the current district has no
-// active, valid record. These cases measure their own subject, not which districts are known, so they stand
-// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
-// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
-standInDistrictsFromTheList();
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const require = createRequire(import.meta.url);
@@ -83,7 +67,6 @@ const { createDeviceFarm } = await import('../support/deviceFarm.mjs');
 const { closeScenario } = await import('../support/launchScenarioClose.mjs');
 const { createSimHost } = await import('../support/liveChallengeSimHost.mjs');
 const { LINE_PLAN } = await import('../support/liveChallengeSimLineRound.mjs');
-const { CURRENT_DISTRICT_ID } = await import(path.join(repo, 'functions/shared/districtProfileData.mjs'));
 const db = admin.firestore();
 
 const SPRINT_CLASS = Number(process.env.LINE_LAUNCH_SPRINT) || 30;
@@ -148,11 +131,7 @@ const classFor = (key, size) => ({
   students: Array.from({ length: size }, (_, index) => `ll-${key}-s${String(index + 1).padStart(2, '0')}`),
 });
 const seedClass = async (entry) => {
-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.key, name: `Line ${entry.key}`,
-    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
-    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
-    district: CURRENT_DISTRICT_ID,
-  });
+  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.key, name: `Line ${entry.key}` });
   const batch = db.batch();
   entry.students.forEach((studentId, index) => batch.set(db.collection('grades').doc(studentId), {
     assignedTeacherEmail: entry.teacher, classId: entry.classId, classPeriod: entry.key, firstName: `Line${index + 1}`, lastName: entry.key,

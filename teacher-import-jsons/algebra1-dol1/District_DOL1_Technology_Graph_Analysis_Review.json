@@ -408,7 +408,7 @@
           "standard": "A.3C",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A studio charges a one-time sign-up fee plus a fixed cost per hour. The graph shows the total cost for 0 to 10 hours, including parts of an hour.",
+          "prompt": "A gym charges a one-time sign-up fee plus a fixed cost per visit. The graph shows the total cost for a reasonable number of visits.",
           "studentActions": [
             "readGraph",
             "findXIntercepts",
@@ -466,10 +466,7 @@
             "yMin": -6,
             "yMax": 12
           },
-          "correctDomain": [
-            "all real numbers",
-            "-∞<x<∞"
-          ],
+          "correctDomain": "all real numbers",
           "correctRange": "y >= -4",
           "notation": "inequality"
         },
@@ -495,10 +492,7 @@
             "yMin": -8,
             "yMax": 10
           },
-          "correctDomain": [
-            "all real numbers",
-            "-∞<x<∞"
-          ],
+          "correctDomain": "all real numbers",
           "correctRange": "y <= 7",
           "notation": "inequality"
         },
@@ -699,10 +693,7 @@
             "yMin": -8,
             "yMax": 30
           },
-          "correctDomain": [
-            "all real numbers",
-            "-∞<x<∞"
-          ],
+          "correctDomain": "all real numbers",
           "correctRange": "y > -4",
           "notation": "inequality"
         },
@@ -893,10 +884,7 @@
             "yMin": -10,
             "yMax": 9
           },
-          "correctDomain": [
-            "all real numbers",
-            "-∞<x<∞"
-          ],
+          "correctDomain": "all real numbers",
           "correctRange": "y <= 6",
           "notation": "inequality"
         },
@@ -1016,10 +1004,7 @@
             "yMin": -20,
             "yMax": 8
           },
-          "correctDomain": [
-            "all real numbers",
-            "-∞<x<∞"
-          ],
+          "correctDomain": "all real numbers",
           "correctRange": "y < 5",
           "notation": "inequality"
         },
@@ -1368,10 +1353,7 @@
             "yMin": -9,
             "yMax": 14
           },
-          "correctDomain": [
-            "all real numbers",
-            "-∞<x<∞"
-          ],
+          "correctDomain": "all real numbers",
           "correctRange": "y >= -6",
           "notation": "inequality"
         },
@@ -1485,10 +1467,7 @@
             "yMin": -3,
             "yMax": 40
           },
-          "correctDomain": [
-            "all real numbers",
-            "-∞<x<∞"
-          ],
+          "correctDomain": "all real numbers",
           "correctRange": "y > 1",
           "notation": "inequality"
         },

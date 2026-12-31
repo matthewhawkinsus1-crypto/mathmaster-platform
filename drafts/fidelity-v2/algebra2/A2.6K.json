@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-translated-reciprocal-three-notations",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "representationTranslation",
-      "prompt": "For $f(x)=\\frac{{{a}}}{x{{neg_h|term}}}{{k|term}}$, determine the vertical and horizontal asymptotes. Then represent both the domain and range in interval notation, inequality form, and set-builder notation.",
+      "prompt": "For $f(x)=\\frac{{{a}}}{x-({{h}})}{{k|signed}}$, determine the vertical and horizontal asymptotes. Then represent both the domain and range in interval notation, inequality form, and set-builder notation.",
       "responseFields": [
         {
           "id": "vertical",
@@ -45,11 +45,7 @@
           "id": "domain-inequality",
           "label": "Domain — inequality",
           "inputProfile": "inequality",
-          "expected": "x!={{h}}",
-          "accepted": [
-            "x<{{h}} or x>{{h}}",
-            "x>{{h}} or x<{{h}}"
-          ]
+          "expected": "x!={{h}}"
         },
         {
           "id": "domain-set",
@@ -76,12 +72,7 @@
           "id": "range-inequality",
           "label": "Range — inequality",
           "inputProfile": "inequality",
-          "expected": "y!={{k}}",
-          "accepted": [
-            "f(x)!={{k}}",
-            "y<{{k}} or y>{{k}}",
-            "y>{{k}} or y<{{k}}"
-          ]
+          "expected": "y!={{k}}"
         },
         {
           "id": "range-set",
@@ -131,9 +122,6 @@
             "min": -7,
             "max": 7
           }
-        },
-        "derived": {
-          "neg_h": "-h"
         }
       },
       "variants": [
@@ -148,7 +136,7 @@
           "difficultyBand": 2,
           "taskType": "representationTranslation",
           "representation": "multipleRepresentation",
-          "prompt": "For $f(x)=\\frac{1}{x{{neg_h|term}}}{{k|term}}$, identify the vertical and horizontal asymptotes, then write the domain and range in interval notation, inequality form, and set-builder notation.",
+          "prompt": "For $f(x)=\\frac{1}{x-({{h}})}{{k|signed}}$, identify the vertical and horizontal asymptotes, then write the domain and range in interval notation, inequality form, and set-builder notation.",
           "responseFields": [
             {
               "id": "vertical",
@@ -172,11 +160,7 @@
               "id": "domain-inequality",
               "label": "Domain — inequality",
               "inputProfile": "inequality",
-              "expected": "x!={{h}}",
-              "accepted": [
-                "x<{{h}} or x>{{h}}",
-                "x>{{h}} or x<{{h}}"
-              ]
+              "expected": "x!={{h}}"
             },
             {
               "id": "domain-set",
@@ -203,12 +187,7 @@
               "id": "range-inequality",
               "label": "Range — inequality",
               "inputProfile": "inequality",
-              "expected": "y!={{k}}",
-              "accepted": [
-                "f(x)!={{k}}",
-                "y<{{k}} or y>{{k}}",
-                "y>{{k}} or y<{{k}}"
-              ]
+              "expected": "y!={{k}}"
             },
             {
               "id": "range-set",
@@ -259,9 +238,6 @@
                 "min": -3,
                 "max": 3
               }
-            },
-            "derived": {
-              "neg_h": "-h"
             }
           }
         }
@@ -275,7 +251,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-two-vertical-asymptotes-domain",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -284,7 +260,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "representationTranslation",
-      "prompt": "For $g(x)=\\frac{{{a}}}{{{p|xshift}}{{q|xshift}}}$, use the denominator factors to determine both vertical asymptotes and represent the domain in interval notation, as three inequality regions, and in set-builder notation.",
+      "prompt": "For $g(x)=\\frac{{{a}}}{(x-({{p}}))(x-({{q}}))}$, use the denominator factors to determine both vertical asymptotes and represent the domain in interval notation, as three inequality regions, and in set-builder notation.",
       "stimulus": {
         "kind": "table",
         "title": "Denominator factors",
@@ -296,12 +272,12 @@
           ],
           "rows": [
             [
-              "x{{neg_p|term}}",
+              "x-({{p}})",
               "{{p}}",
               "excluded"
             ],
             [
-              "x{{neg_q|term}}",
+              "x-({{q}})",
               "{{q}}",
               "excluded"
             ]
@@ -395,9 +371,7 @@
           }
         },
         "derived": {
-          "q": "p+gap",
-          "neg_p": "-p",
-          "neg_q": "-q"
+          "q": "p+gap"
         }
       }
     },
@@ -409,7 +383,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-squared-denominator-positive-range",
-      "familyVersion": 6,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -418,7 +392,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "For $p(x)=\\frac{{{a}}}{{{h|xshift}}^2}{{k|term}}$, determine the asymptotic domain restriction and the one-sided range. Represent both domain and range in interval, inequality, and set-builder notation.",
+      "prompt": "For $p(x)=\\frac{{{a}}}{(x-({{h}}))^2}{{k|signed}}$ with {{a}}>0, determine the asymptotic domain restriction and the one-sided range. Represent both domain and range in interval, inequality, and set-builder notation.",
       "responseFields": [
         {
           "id": "vertical",
@@ -442,11 +416,7 @@
           "id": "domain-inequality",
           "label": "Domain — inequality",
           "inputProfile": "inequality",
-          "expected": "x!={{h}}",
-          "accepted": [
-            "x<{{h}} or x>{{h}}",
-            "x>{{h}} or x<{{h}}"
-          ]
+          "expected": "x!={{h}}"
         },
         {
           "id": "domain-set",
@@ -473,10 +443,7 @@
           "id": "range-inequality",
           "label": "Range — inequality",
           "inputProfile": "inequality",
-          "expected": "y>{{k}}",
-          "accepted": [
-            "p(x)>{{k}}"
-          ]
+          "expected": "y>{{k}}"
         },
         {
           "id": "range-set",
@@ -498,7 +465,7 @@
         "headline": "A positive number divided by a nonzero square is always positive.",
         "reasoning": [
           "x={{h}} makes the squared denominator zero, so it is excluded.",
-          "For every allowed x, {{a}}/{{h|xshift}}^2 is positive.",
+          "For every allowed x, {{a}}/(x-({{h}}))^2 is positive.",
           "Therefore p(x) is always above y={{k}}: the range is y>{{k}}, not merely y≠{{k}}."
         ],
         "answerSummary": "Domain x≠{{h}}; range y>{{k}}."
@@ -537,7 +504,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-squared-denominator-negative-range",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -546,7 +513,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "For $r(x)=\\frac{-{{a}}}{{{h|xshift}}^2}{{k|term}}$, use the formula and the asymptotic-behavior table to determine the domain and one-sided range. Represent each in interval, inequality, and set-builder notation.",
+      "prompt": "For $r(x)=\\frac{-{{a}}}{(x-({{h}}))^2}{{k|signed}}$, use the formula and the asymptotic-behavior table to determine the domain and one-sided range. Represent each in interval, inequality, and set-builder notation.",
       "stimulus": {
         "kind": "table",
         "title": "Asymptotic behavior",
@@ -578,11 +545,7 @@
           "id": "domain-inequality",
           "label": "Domain — inequality",
           "inputProfile": "inequality",
-          "expected": "x!={{h}}",
-          "accepted": [
-            "x<{{h}} or x>{{h}}",
-            "x>{{h}} or x<{{h}}"
-          ]
+          "expected": "x!={{h}}"
         },
         {
           "id": "domain-set",
@@ -609,10 +572,7 @@
           "id": "range-inequality",
           "label": "Range — inequality",
           "inputProfile": "inequality",
-          "expected": "y<{{k}}",
-          "accepted": [
-            "r(x)<{{k}}"
-          ]
+          "expected": "y<{{k}}"
         },
         {
           "id": "range-set",
@@ -634,7 +594,7 @@
         "headline": "A negative reciprocal-square term keeps every output below the horizontal asymptote.",
         "reasoning": [
           "x={{h}} is excluded because the denominator is zero.",
-          "-{{a}}/{{h|xshift}}^2 is always negative for allowed x.",
+          "-{{a}}/(x-({{h}}))^2 is always negative for allowed x.",
           "So r(x) approaches {{k}} from below but never reaches it, giving y<{{k}}."
         ],
         "answerSummary": "Domain x≠{{h}}; range y<{{k}}."
@@ -673,7 +633,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-notation-error-full-repair",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -682,7 +642,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $s(x)=\\frac{{{a}}}{{{h|xshift}}^2}{{k|term}}$ and writes domain $[{{h}},\\infty)$ and range $(-\\infty,{{k}})\\cup({{k}},\\infty)$. Diagnose the two mistakes, then repair the domain and range in interval, inequality, and set-builder notation.",
+      "prompt": "A student analyzes $s(x)=\\frac{{{a}}}{(x-({{h}}))^2}{{k|signed}}$ and writes domain $[{{h}},\\infty)$ and range $(-\\infty,{{k}})\\cup({{k}},\\infty)$. Diagnose the two mistakes, then repair the domain and range in interval, inequality, and set-builder notation.",
       "stimulus": {
         "kind": "steps",
         "title": "Student work",
@@ -730,11 +690,7 @@
           "id": "domain-inequality",
           "label": "Correct domain — inequality",
           "inputProfile": "inequality",
-          "expected": "x!={{h}}",
-          "accepted": [
-            "x<{{h}} or x>{{h}}",
-            "x>{{h}} or x<{{h}}"
-          ]
+          "expected": "x!={{h}}"
         },
         {
           "id": "domain-set",
@@ -761,10 +717,7 @@
           "id": "range-inequality",
           "label": "Correct range — inequality",
           "inputProfile": "inequality",
-          "expected": "y>{{k}}",
-          "accepted": [
-            "s(x)>{{k}}"
-          ]
+          "expected": "y>{{k}}"
         },
         {
           "id": "range-set",
@@ -876,11 +829,7 @@
               "id": "domain-inequality",
               "label": "Correct domain — inequality",
               "inputProfile": "inequality",
-              "expected": "x!=0",
-              "accepted": [
-                "x<0 or x>0",
-                "x>0 or x<0"
-              ]
+              "expected": "x!=0"
             },
             {
               "id": "domain-set",
@@ -907,10 +856,7 @@
               "id": "range-inequality",
               "label": "Correct range — inequality",
               "inputProfile": "inequality",
-              "expected": "y>0",
-              "accepted": [
-                "s(x)>0"
-              ]
+              "expected": "y>0"
             },
             {
               "id": "range-set",

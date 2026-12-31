@@ -143,7 +143,7 @@ test('Test F: listSignInAccess selects exactly the shared roster fields — ever
   assert.equal(gradesReads.length, 1, 'listSignInAccess reads the grades collection once');
   const select = callable.match(/collection\("grades"\)\.select\(([^)]*)\)\.get\(\)/);
   assert.ok(select, 'the grades read must be a projection');
-  assert.equal(select[1].replace(/\s+/g, '').replace(/,$/, ''), '...identity.TEACHER_ROSTER_SELECT_FIELDS,...districtField');
+  assert.equal(select[1].replace(/\s+/g, '').replace(/,$/, ''), '...identity.TEACHER_ROSTER_SELECT_FIELDS');
   assert.doesNotMatch(callable, /\.getAll\(|\.doc\([^)]*\)\.get\(\)/, 'no per-student document reads in the roster callable');
 
   HISTORY_FIELDS.forEach((field) => assert.ok(!identity.TEACHER_ROSTER_SELECT_FIELDS.includes(field), `the roster must not select ${field}`));
@@ -264,12 +264,11 @@ const KNOWN_GRADES_DOCUMENT_ACCESS = {
   // App's teacher-only handlers moved to the teacher's screen (G2), and its
   // async assignment actions from there to a module it loads on demand.
   // The census names the top-level function a reference sits in, and the
-  // actions are built inside one factory: its one is saveQuestionEditor's (a
+  // actions are built inside one factory: its two are saveQuestionEditor's (a
   // teacher saving a question-weight change migrates the affected grades in
-  // one transaction). Repair-from-Library had the other; the server makes
-  // that repair now (repairCollapsedQuestions), so the browser touches no
-  // grades document for it.
-  'src/app/teacher/workspaceAssignmentActions.js': { createAssignmentActions: 1 },
+  // one transaction) and handleRepairAssignmentFromLibrary's (Repair-from-
+  // Library writes corrected grades).
+  'src/app/teacher/workspaceAssignmentActions.js': { createAssignmentActions: 2 },
   'src/platform/supportEvidence/supportEvidenceStore.js': {
     // Writes the support profile projection.
     saveSupportProfileRevision: 1,

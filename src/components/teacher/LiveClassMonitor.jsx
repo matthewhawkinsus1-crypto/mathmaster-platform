@@ -12,18 +12,16 @@ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
 // prefetch (app/teacher/teacherPanels.js, teacher's first load).
 // So are Class points' award dialog and its activity panel, and Today's Live
 // Attendance, drawn only once the teacher opens one.
-import { ClassPointsAwardDialog, ClassPointsHistoryPanel, LiveAttendancePanel as AttendancePanel, PromptLine, StudentSpotlightView, WorthAConversationTile } from '../../app/teacher/teacherPanels.js';
+import { ClassPointsAwardDialog, ClassPointsHistoryPanel, LiveAttendancePanel as AttendancePanel, StudentSpotlightView, WorthAConversationTile } from '../../app/teacher/teacherPanels.js';
 import HelpAcknowledgeControls from './HelpAcknowledgeControls.jsx';
 import { classPointsBalanceFor, watchClassPointAccounts } from '../../platform/classPointsClient.js';
 import DOLCountdown from '../student/DOLCountdown.jsx';
 import { dolExtraTimeForClass } from '../../platform/teacher/dolExtraTimeRoster.js';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel } from '../../platform/studentName';
 import { smallButtonStyle } from './liveMonitorStyles.js';
-import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
 import {
   assignmentIsForStudent,
   getDOLState,
-  getPeriodWindow,
   getWarmupState,
 } from '../../assignmentLifecycle.js';
 import { buildWalkthroughMonitor, WALKTHROUGH_STATUS } from '../../platform/teacher/walkthroughMonitor.js';
@@ -31,20 +29,16 @@ import { resolveWalkthroughSelection, walkthroughAssignmentsForClass } from '../
 import { classworkModel, describeClassworkPace } from '../../platform/teacher/classworkModel.js';
 import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
 import {
-  calmWhenNothingOpen,
   LIVE_ATTENDANCE_MARK,
   attendanceByStudentForDay,
   attendanceIsAbsent,
   buildLiveAttendanceEvent,
-  liveRoomCounts,
   localAttendanceDateKey,
   normalizeLiveAttendance,
-  testOpenLine,
 } from '../../platform/teacher/liveAttendance.js';
 import { studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { suggestMovesForClass } from '../../platform/teacher/liveCoaching.js';
 import { seeNextQueue } from '../../platform/teacher/liveSeeNext.js';
-import { onlyNotStarted } from '../../platform/teacher/onlyNotStarted.js';
 import { liveInspectorTarget } from '../../platform/teacher/liveInspectorTarget.js';
 import {
   SPOTLIGHT_FRAME_COLLECTION,
@@ -54,7 +48,7 @@ import {
   publicStudentLabel,
   scheduleSpotlightExpiry,
 } from '../../platform/liveSpotlight.js';
-import { activeTeacherSpotlightQueries, spotlightWatchableStudents } from '../../platform/liveSpotlightQueries.js';
+import { activeTeacherSpotlightQueries } from '../../platform/liveSpotlightQueries.js';
 import {
   SUPPORT_EVENT_KIND,
   SUPPORT_EVENT_STAGE,
@@ -92,7 +86,7 @@ const FLAG_LABEL = {
 
 const REPRESENTATION_GLYPH = {
   graph: '📈', table: '▦', numberLine: '↔', mapping: '⇉',
-  orderedPairs: '⁙', symbolic: '𝑥', interactive: '✥',
+  orderedPairs: '⁙', symbolic: '𝑥', interactive: '✥', text: '¶',
 };
 
 const STATE_COLOR = {
@@ -204,7 +198,7 @@ function StudentTile({
   // One line for assistive tech: the name, or "Name unavailable · ID 101410".
   const tileLabel = formatStudentLabel({ studentId: row.id, displayName: row.nameMissing ? '' : row.name }, { lastFirst: false });
   const live = row.live;
-  const glyph = REPRESENTATION_GLYPH[live?.representation] || '';
+  const glyph = REPRESENTATION_GLYPH[live?.representation] || REPRESENTATION_GLYPH.text;
 
   // The tile is a group, and its name row is the button that opens the student.
   // The whole tile used to be role="button" around the buttons below it, which a
@@ -213,8 +207,7 @@ function StudentTile({
   const nameRow = (
     <>
       <span style={{ fontWeight: 700, color: 'var(--mm-text-strong)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.name}</span>
-      {/* With nothing to open, the line below says so; here it would only cut the name short. */}
-      {!row.nothingOpen && <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: style.chip, whiteSpace: 'nowrap' }}>{row.headline}</span>}
+      <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: style.chip, whiteSpace: 'nowrap' }}>{row.headline}</span>
     </>
   );
   const nameRowStyle = { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 };
@@ -239,7 +232,7 @@ function StudentTile({
           aria-label={`${tileLabel}: ${row.headline}`}
           // A button does not inherit the page's letter spacing or text rendering, so they are
           // named: the row reads exactly as it did before it was a button.
-          style={{ ...nameRowStyle, minHeight: 25, width: '100%', margin: 0, padding: 0, border: 0, background: 'none', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+          style={{ ...nameRowStyle, width: '100%', margin: 0, padding: 0, border: 0, background: 'none', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer' }}
         >
           {nameRow}
         </button>
@@ -253,10 +246,9 @@ function StudentTile({
         <div data-student-id-label="true" style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.idLabel}</div>
       )}
 
-      {/* Home does not load the levels: with none, nothing is said, not "Establishing Baseline" (polish walk, row 477). */}
-      {profile && <div style={{ marginTop: 5 }}>
+      <div style={{ marginTop: 5 }}>
         <StudentPerformanceBadge profile={profile} size="small" showEngagement={false} studentName={row.name} />
-      </div>}
+      </div>
 
       {classPoints && (
         <ClassPointsMiniControl
@@ -268,9 +260,9 @@ function StudentTile({
 
       {live?.assignmentId ? (
         <>
-          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>
-            {glyph && <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>}
-            {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · <PromptLine live={live} />
+          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>
+            {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · {live.questionLabel || live.assignmentTitle || 'Working'}
           </div>
           <ProgressStrip questionStates={live.questionStates} questionIndex={live.questionIndex} conceal={roomMode} />
           <div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-subtle)', marginTop: 6 }}>
@@ -297,7 +289,7 @@ function StudentTile({
           )}
         </>
       ) : (
-        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : row.nothingOpen ? row.headline : 'No assignment open'}</div>
+        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>No assignment open</div>
       )}
 
       {suggestion && (
@@ -367,21 +359,6 @@ function StudentTile({
         <button type="button" onClick={(event) => { event.stopPropagation(); onSpotlight(row); }} style={{ ...smallButtonStyle, marginTop: 8, borderColor: '#681da8', background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)' }}>Ask to Present</button>
       )}
     </div>
-  );
-}
-
-// On a phone, a class of 26 where 22 have not started was 17 screens of one card. Each is one line there, and a press opens the card.
-function NotStartedLine({ row, folded, children }) {
-  if (!folded) return children;
-  const style = SEVERITY_STYLE[row.severity] || SEVERITY_STYLE[LIVE_SEVERITY.OK];
-  return (
-    <details className="tw-disclosure" data-not-started-line={row.id} style={{ minWidth: 0, border: 0, background: 'none' }}>
-      <summary style={{ flexWrap: 'nowrap', padding: '9px 14px', border: `2px solid ${style.border}`, borderRadius: 12, background: style.background }}>
-        <span style={{ flex: 1, minWidth: 0, fontWeight: 700, overflowWrap: 'anywhere' }}>{row.name}{row.nameMissing && row.idLabel ? ` · ${row.idLabel}` : ''}</span>
-        <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, whiteSpace: 'nowrap', color: row.severity === LIVE_SEVERITY.OK ? 'var(--mm-text-muted)' : style.chip }}>{row.headline}</span>
-      </summary>
-      <div style={{ marginTop: 6 }}>{children}</div>
-    </details>
   );
 }
 
@@ -633,7 +610,6 @@ export default function LiveClassMonitor({
   // is shown there. The ordinary Room view is the teacher's own screen, so a
   // nameless student keeps the labelled 'ID x' line that tells them apart.
   const projecting = mode === 'room' && roomMode;
-  const phone = usePhoneWidth();
   useEffect(() => {
     onProjectingChange?.(projecting);
   }, [projecting, onProjectingChange]);
@@ -681,7 +657,7 @@ export default function LiveClassMonitor({
   // the requests and the presented frame emptied until the new ones answered.
   // They follow the class's roster now, and only a change in who is in it.
   const spotlightRosterKey = useMemo(() => (activeClassId ? JSON.stringify([...new Set(
-    spotlightWatchableStudents(studentsInClass({ students, classes, classId: activeClassId }), activeClassId)
+    studentsInClass({ students, classes, classId: activeClassId })
       .map((student) => String(student?.id || student?.studentId || '').trim())
       .filter(Boolean),
   )]) : '[]'), [students, classes, activeClassId]);
@@ -810,9 +786,6 @@ export default function LiveClassMonitor({
   }), [assignments, activeClassId, activeClassPeriodLabel, eligibilityMinute, gradingPeriodSettings]);
   const eligibleAssignmentIds = useMemo(() => new Set(eligibleAssignments.map((assignment) => String(assignment.id))), [eligibleAssignments]);
   const teachableAssignments = eligibleAssignments;
-  // The class has nothing it can open, or is sitting a Test, so nobody in it is late (liveAttendance.js).
-  const testLine = testOpenLine(eligibleAssignments, activeClassId, getPeriodWindow(classSchedule, activeClassPeriodLabel, nowValue), nowValue);
-  const nothingOpen = testLine ? 'test' : Boolean(activeClassId) && eligibleAssignments.length === 0;
 
   // Switching class starts the room over: no assignment, question position or
   // "checked" mark from the previous class may carry into this one. The
@@ -986,10 +959,10 @@ export default function LiveClassMonitor({
     });
   }, [walkthroughRoster, selectedAssignment, effectiveTeacherQuestionIndex, liveTeachingPaceReady, checkedStudentIds, effectiveAttendance, nowValue]);
 
-  const { rows, classStats, counts } = useMemo(() => calmWhenNothingOpen(summarizeLiveClass(monitoredRoster, {
+  const { rows, classStats, counts } = useMemo(() => summarizeLiveClass(monitoredRoster, {
     nowValue,
     assignmentId: displayAssignmentId === 'all' ? null : displayAssignmentId,
-  }), nothingOpen), [monitoredRoster, nowValue, displayAssignmentId, nothingOpen]);
+  }), [monitoredRoster, nowValue, displayAssignmentId]);
 
   const absentCount = Math.max(0, roster.length - monitoredRoster.length);
   const visibleRows = mode === 'attention' ? rows.filter((row) => row.severity !== LIVE_SEVERITY.OK) : rows;
@@ -1004,9 +977,6 @@ export default function LiveClassMonitor({
     }
     return classPeriod !== 'all' ? { classId: null, classPeriod } : null;
   }, [activeClassId, classes, classPeriod]);
-
-  // Counted by the new Home's rule, with the bell of the class shown: all periods together have none.
-  const { working: workingCount, needsYou: needLookCount } = liveRoomCounts(rows, timerContext && classSchedule && getPeriodWindow(classSchedule, timerContext.classPeriod, nowValue), nowValue);
 
   const activeSectionTimers = useMemo(() => {
     if (!timerContext || !classSchedule) return [];
@@ -1196,24 +1166,20 @@ export default function LiveClassMonitor({
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Live Class</h2>
         <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
-          {workingCount} of {monitoredRoster.length} present students working
-          {/* With one lesson chosen, a student in another has no tile: say so, or they are in no number. */}
-          {monitoredRoster.length > counts.total && ` · ${monitoredRoster.length - counts.total} on another lesson`}
+          {counts.online} of {counts.total} present students working
           {absentCount > 0 && <span> · {absentCount} absent</span>}
           {counts.helpRequests > 0 && <strong data-live-help-count="" style={{ color: 'var(--mm-danger)' }}> · {counts.helpRequests} asked for help</strong>}
-          {needLookCount > 0 && <strong style={{ color: 'var(--mm-danger)' }}> · {needLookCount} need a look</strong>}
+          {counts.needsAttention > 0 && <strong style={{ color: 'var(--mm-danger)' }}> · {counts.needsAttention} need a look</strong>}
           {classStats.meanAccuracy !== null && ` · class average ${classStats.meanAccuracy}%`}
         </span>
       </div>
-
-      {testLine && <p className="tw-notice" style={{ marginBottom: 12 }}>{testLine}</p>}
 
       {/* One Tab stop, the selected tab; the panel below is what the tabs control. */}
       <div role="tablist" aria-label="Live monitoring mode" onKeyDown={moveBetweenModes} style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 12 }}>
         {[
           ['room', 'Room'],
-          ['walkthrough', `Walkthrough${!nothingOpen && walkthrough.counts.needsCheck ? ` · ${walkthrough.counts.needsCheck}` : ''}`],
-          ['attention', `Attention${needLookCount ? ` · ${needLookCount}` : ''}`],
+          ['walkthrough', `Walkthrough${walkthrough.counts.needsCheck ? ` · ${walkthrough.counts.needsCheck}` : ''}`],
+          ['attention', `Attention${counts.needsAttention ? ` · ${counts.needsAttention}` : ''}`],
         ].map(([id, label]) => (
           <button key={id} ref={(node) => { tabRefs.current[id] = node; }} id={liveClassTabId(id)} type="button" role="tab" aria-selected={mode === id} aria-controls={LIVE_CLASS_PANEL_ID} tabIndex={mode === id ? 0 : -1} onClick={() => switchMode(id)} style={{ ...controlStyle, cursor: 'pointer', fontWeight: 900, background: mode === id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mode === id ? '#1a73e8' : 'var(--mm-border)', color: mode === id ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
         ))}
@@ -1288,7 +1254,6 @@ export default function LiveClassMonitor({
           attendanceByStudentId={effectiveAttendance}
           onMark={handleAttendanceMark}
           busyStudentId={attendanceBusyStudentId}
-          buttonStyle={smallButtonStyle}
         />
       )}
 
@@ -1377,7 +1342,7 @@ export default function LiveClassMonitor({
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                 <div>
                   <strong style={{ color: 'var(--mm-primary-text)' }}>Teacher is on Classwork Q{effectiveTeacherQuestionIndex + 1} of {selectedClasswork.questions.length}</strong>
-                  <div style={{ marginTop: 4, maxWidth: 760, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}><PromptLine question={currentQuestion} /></div>
+                  <div style={{ marginTop: 4, maxWidth: 760, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>{String(currentQuestion?.prompt || currentQuestion?.question || 'Current classwork question').slice(0, 220)}</div>
                 </div>
                 {liveTeachingActiveForClass ? (
                   <span style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-success-text)', background: 'var(--mm-success-bg)', padding: '5px 9px', borderRadius: 999 }}>Following the live teaching exemplar</span>
@@ -1439,7 +1404,8 @@ export default function LiveClassMonitor({
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${roomMode ? 330 : 230}px, 1fr))`, gap: roomMode ? 16 : 12 }}>
           {visibleRows.map((row) => (
-            <NotStartedLine key={row.id} row={row} folded={phone && !projecting && onlyNotStarted(row, integrityByStudentId[row.id])}><StudentTile
+            <StudentTile
+              key={row.id}
               row={row}
               onOpenStudent={onOpenStudent}
               profile={learningProfilesByStudentId[row.id] || null}
@@ -1456,7 +1422,7 @@ export default function LiveClassMonitor({
               teacherEmail={teacherEmail}
               showAttemptSignals={!projecting}
               onInspect={inspectFor(row)}
-            /></NotStartedLine>
+            />
           ))}
         </div>
       )}

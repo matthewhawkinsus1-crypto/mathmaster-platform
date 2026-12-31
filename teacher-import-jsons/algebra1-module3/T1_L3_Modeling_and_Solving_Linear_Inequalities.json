@@ -694,10 +694,7 @@
               "id": "ineq",
               "label": "An inequality for the number of boxes, b, in this region",
               "answer": "b>420",
-              "inputProfile": "inequality",
-              "acceptedAnswers": [
-                "b>=421"
-              ]
+              "inputProfile": "inequality"
             },
             {
               "id": "sample",
@@ -801,7 +798,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Use the graph of f(b) = 3.75b + 25 to answer each question. Write an inequality for the first two answers and a number for the third.",
+          "prompt": "Use the graph of f(b) = 3.75b + 25 to answer each question. Write an equation or an inequality for each answer.",
           "graph": {
             "xMin": 0,
             "xMax": 600,
@@ -834,10 +831,7 @@
               "id": "b",
               "label": "How many boxes would Elijah have to sell to earn less than $2,050?",
               "answer": "b<540",
-              "inputProfile": "inequality",
-              "acceptedAnswers": [
-                "0<=b<540"
-              ]
+              "inputProfile": "inequality"
             },
             {
               "id": "c",
@@ -2011,7 +2005,7 @@
             "Only whole numbers make sense in the situation: check the whole number you choose in the original inequality."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. Which symbol means “at least”?",
+            "prompt": "Let’s back up. A goal of “at least” an amount uses which symbol?",
             "options": [
               "≤",
               "≥"

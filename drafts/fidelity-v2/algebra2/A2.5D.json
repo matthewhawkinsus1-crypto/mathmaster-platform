@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-same-base-complete-solve",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve ${{b}}^{x{{c|term}}}={{b}}^{{{n}}}$. Show the equal-exponents equation before giving x.",
+      "prompt": "Solve ${{b}}^{x+({{c}})}={{b}}^{{n}}$. Show the equal-exponents equation before giving x.",
       "responseFields": [
         {
           "id": "exponents",
@@ -39,7 +39,7 @@
       "solutionReview": {
         "headline": "Equal positive bases allow the exponents to be equated.",
         "reasoning": [
-          "Because both sides have base {{b}}, set $x{{c|term}}={{n}}$.",
+          "Because both sides have base {{b}}, set $x+({{c}})={{n}}$.",
           "Solving that linear equation gives $x={{x}}$."
         ],
         "answerSummary": "$x={{x}}$"
@@ -81,7 +81,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-nonpower-exponential-log-solve",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "scientific",
@@ -90,7 +90,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "procedural",
-      "prompt": "Solve ${{target}}={{a}}\\cdot 2^x$. Give the exact solution as a logarithm. Do not round.",
+      "prompt": "Solve ${{target}}={{a}}\\cdot 2^x$. The isolated ratio is intentionally not a power of 2, so give an exact logarithmic solution and a decimal approximation.",
       "stimulus": {
         "kind": "table",
         "title": "Solve plan",
@@ -122,18 +122,7 @@
           "id": "exact",
           "label": "Exact solution for x",
           "inputProfile": "expression",
-          "expected": "ln({{ratio}})/ln(2)",
-          "accepted": [
-            "log_2({{ratio}})",
-            "log_{2}({{ratio}})",
-            "log({{ratio}})/log(2)",
-            "\\frac{\\ln {{ratio}}}{\\ln 2}",
-            "\\frac{\\ln({{ratio}})}{\\ln(2)}",
-            "\\frac{\\ln({{ratio}})}{\\ln2}",
-            "\\frac{\\log {{ratio}}}{\\log 2}",
-            "\\frac{\\log({{ratio}})}{\\log(2)}",
-            "\\log_{2}\\left({{ratio}}\\right)"
-          ]
+          "expected": "ln({{ratio}})/ln(2)"
         }
       ],
       "solutionReview": {
@@ -141,7 +130,7 @@
         "reasoning": [
           "Divide by {{a}} to get $2^x={{ratio}}$.",
           "Taking natural logs gives $x\\ln2=\\ln({{ratio}})$.",
-          "Therefore $x=\\ln({{ratio}})/\\ln2$ exactly."
+          "Therefore $x=\\ln({{ratio}})/\\ln2$ exactly; a calculator may be used afterward if a decimal is desired."
         ],
         "answerSummary": "$x=\\frac{\\ln({{ratio}})}{\\ln2}$"
       },
@@ -182,7 +171,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-common-log-affine-argument",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -227,7 +216,7 @@
         "reasoning": [
           "$\\log({{m}}x{{c|signed}})={{n}}$ means ${{m}}x{{c|signed}}=10^{{n}}={{power}}$.",
           "Solving the linear equation gives $x={{x}}$.",
-          "The original log argument is {{power}}>0, so the solution works."
+          "The original log argument is {{power}}>0, so the generated solution is real."
         ],
         "answerSummary": "$x={{x}}$"
       },
@@ -328,22 +317,6 @@
               "power": "pow(base,n)",
               "c": "power-m*x"
             }
-          },
-          "stimulus": {
-            "kind": "table",
-            "title": "Logarithm conversion",
-            "table": {
-              "headers": [
-                "Log form",
-                "Exponential form"
-              ],
-              "rows": [
-                [
-                  "$\\log_{{{base}}}(A)={{n}}$",
-                  "$A={{base}}^{{{n}}}$"
-                ]
-              ]
-            }
           }
         }
       ]
@@ -356,7 +329,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-context-noninteger-time",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "scientific",
@@ -377,18 +350,7 @@
           "id": "exact",
           "label": "Exact time t",
           "inputProfile": "expression",
-          "expected": "ln(3)/ln(2)",
-          "accepted": [
-            "log_2(3)",
-            "log_{2}(3)",
-            "log(3)/log(2)",
-            "\\frac{\\ln 3}{\\ln 2}",
-            "\\frac{\\ln(3)}{\\ln(2)}",
-            "\\frac{\\ln(3)}{\\ln2}",
-            "\\frac{\\log 3}{\\log 2}",
-            "\\frac{\\log(3)}{\\log(2)}",
-            "\\log_{2}\\left(3\\right)"
-          ]
+          "expected": "ln(3)/ln(2)"
         },
         {
           "id": "time",
@@ -436,7 +398,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-exponential-error-complete-repair",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "scientific",
@@ -493,18 +455,7 @@
           "id": "exact",
           "label": "Correct exact x",
           "inputProfile": "expression",
-          "expected": "ln({{ratio}})/ln(2)",
-          "accepted": [
-            "log_2({{ratio}})",
-            "log_{2}({{ratio}})",
-            "log({{ratio}})/log(2)",
-            "\\frac{\\ln {{ratio}}}{\\ln 2}",
-            "\\frac{\\ln({{ratio}})}{\\ln(2)}",
-            "\\frac{\\ln({{ratio}})}{\\ln2}",
-            "\\frac{\\log {{ratio}}}{\\log 2}",
-            "\\frac{\\log({{ratio}})}{\\log(2)}",
-            "\\log_{2}\\left({{ratio}}\\right)"
-          ]
+          "expected": "ln({{ratio}})/ln(2)"
         }
       ],
       "solutionReview": {
@@ -584,22 +535,11 @@
               "id": "exact",
               "label": "Correct exact x",
               "inputProfile": "expression",
-              "expected": "ln(3)/ln(2)",
-              "accepted": [
-                "log_2(3)",
-                "log_{2}(3)",
-                "log(3)/log(2)",
-                "\\frac{\\ln 3}{\\ln 2}",
-                "\\frac{\\ln(3)}{\\ln(2)}",
-                "\\frac{\\ln(3)}{\\ln2}",
-                "\\frac{\\log 3}{\\log 2}",
-                "\\frac{\\log(3)}{\\log(2)}",
-                "\\log_{2}\\left(3\\right)"
-              ]
+              "expected": "ln(3)/ln(2)"
             }
           ],
           "solutionReview": {
-            "headline": "Get the exponential part alone before you take a logarithm.",
+            "headline": "The conceptual issue is isolation order, not heavy computation.",
             "reasoning": [
               "Divide by 2 first to get $2^x=3$.",
               "Then use logarithms: $x=\\ln3/\\ln2$."

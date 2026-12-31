@@ -3,7 +3,7 @@
 /**
  * THE PIN SIGN-IN'S DISTRICT, decided from the student's own roster record
  * before the sign-in writes anything (docs/plans/2026-12-11-callers-district-design.md,
- * piece 3, rule 3), behind the switch requestDistrictFromAccount (on since R2).
+ * piece 3, rule 3), behind the switch requestDistrictFromAccount, off.
  *
  * Kept apart from the request wrapper's own require in accountsFunctions.js:
  * the backend is read as text with the wrapper taken out
@@ -21,20 +21,13 @@
  *   currentDistrictRequest()                  the request now running, { district, name, unknownDistrict }, or
  *                                             null (setStudentAccountStatus: an account found by its address
  *                                             must be of the same district, slice DEACT 4(b))
-
- *   studentRecordFromClass(record)            a student's roster row with the district its class gives,
- *                                             refused when the class has none or the row names another, and
- *                                             "unavailable" when the class's teacher is not the row's
- *   studentDistrictFromClassOn()              whether it decides (either R2 switch on): a roster read asks
- *                                             first, so that off it reads exactly what it did
  */
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
-  currentDistrictRequest, studentRecordFromClass, studentDistrictFromClassOn,
+  currentDistrictRequest,
 } = require("./districtRequest");
 
 module.exports = {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
   currentDistrictRequest,
-  studentRecordFromClass, studentDistrictFromClassOn,
 };

@@ -689,9 +689,7 @@ export const lineBlockTemplate = ({ seed, scope, blockIndex, config }) => {
   const used = new Set();
   return Object.freeze(positions.map((position) => {
     const tier = tiers[position];
-    // Where a rush has no choosing (liveChallengeFairGuessing.mjs), a horizontal
-    // or vertical line, which has no boxes to build, is only drawn.
-    const itemType = config.guessRule && !isClassic(config) && position === specialPosition ? GRAPH : itemTypes[position];
+    const itemType = itemTypes[position];
     const form = position === specialPosition ? SPECIAL_FORM : forms[position];
     const catalog = lineVariantsFor(itemType, form, tier);
     const fresh = catalog.filter((entry) => !used.has(`${itemType}|${form}|${entry.id}`));

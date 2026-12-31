@@ -5,7 +5,7 @@
 //   npx vite --host 127.0.0.1 --port 5199 --strictPort &
 //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/stepAlgebraFirstOperand.mjs
 //
-//   ONLY=plain,cold,steps,list,blind,space,check,refused,cancel,double   some journeys (names below)
+//   ONLY=plain,cold,steps,list,blind,space,check,cancel,double   some journeys (names below)
 //   REPEAT=<n>       fresh stages raced in each journey, per device and speed
 //                    (default 3)
 //   THROTTLE=1,4,6   CPU throttling rates (default 1,4)
@@ -54,12 +54,6 @@
 //           it). The step is committed and its box goes; the cursor is back on
 //           the Divide tile the move began from, not on the page. (In a
 //           composed question: tests/browser/workflowStepEnter.mjs.)
-//   refused a move the board refuses, on the standalone board: Divide, 0,
-//           placed on both sides. The student is told why. The operation is
-//           still in hand with its value in the box, and is on neither side:
-//           no "placed" mark is left on a side, and the line under the box
-//           says to place it, not that a side is still needed. Then 5 in
-//           place of 0, placed on both sides, is the move it always was.
 //   cancel  a pair cancelled with no operation in hand on the standalone
 //           board: x + 4 − 4 = 9 (and x = 9 + 4 − 4), one term of the pair
 //           pressed by keyboard (Enter on it, as the directions say) or by
@@ -87,7 +81,7 @@
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
-const JOURNEYS = ['plain', 'cold', 'steps', 'list', 'blind', 'space', 'check', 'refused', 'cancel', 'double'];
+const JOURNEYS = ['plain', 'cold', 'steps', 'list', 'blind', 'space', 'check', 'cancel', 'double'];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const REPEAT = Number(process.env.REPEAT ?? 3);
 const THROTTLE = (process.env.THROTTLE || '1,4').split(',').map(Number).filter((rate) => rate >= 1);
@@ -520,63 +514,6 @@ if (wanted('check')) {
       }
     }
     await throttle(cdp, 1);
-    await context.close();
-  }
-}
-
-/* ========================================= the board after a refused move */
-
-// Divide by a value, placed on both sides (the keys of stagedStep, to there).
-const placedOnBothSides = async (page, device, value) => {
-  await operandBox(page).waitFor({ timeout: 60_000 });
-  await painted(page);
-  if (device === 'phone') {
-    await page.locator(`.algebra-operation-composer button[aria-label="Insert ${value}"]`).first().tap();
-    await settle(page, 200);
-    await page.locator('.algebra-pickup-button').first().tap();
-  } else {
-    await page.keyboard.type(value);
-    await settle(page, 200);
-    await page.keyboard.press('Enter');
-  }
-  await settle(page, 300);
-  await press(page.locator('[aria-label$="on the left side"]').first(), device);
-  await settle(page, 300);
-  await press(page.locator('[aria-label$="on the right side"]').first(), device);
-  await settle(page, 600);
-};
-
-if (wanted('refused')) {
-  console.log('\nrefused');
-  const REFUSAL = 'Multiplying or dividing both sides by zero is not allowed.';
-  for (const device of deviceNames) {
-    const { context, page } = await open('plain', device);
-    const label = `refused ${device}`;
-    await freshStage(page);
-    await divide(page).waitFor({ timeout: 120_000 });
-    await press(divide(page), device);
-    await placedOnBothSides(page, device, '0');
-    check(await page.getByText(REFUSAL, { exact: true }).first().isVisible().catch(() => false), `${label}: the student is told why`);
-    check(await boardState(page) === '5x=35', `${label}: the equation is as it was`, await boardState(page));
-    const marks = await page.locator('[data-placed-side]').count();
-    check(marks === 0, `${label}: no side is marked as holding the operation`, `${marks} marked`);
-    const line = (await page.locator('.algebra-placement-progress').first().innerText().catch(() => '(no line)')).trim();
-    check(!/null|still needed|^Placed on/.test(line) && line !== '(no line)', `${label}: the line under the box says to place it`, line);
-    const held = await operandBox(page).evaluate((element) => element.getValue()).catch(() => '(no box)');
-    check(held === '0', `${label}: the operation is still in hand, its value in the box`, held);
-    // And the student puts it right: 5 in place of 0, placed on both sides, is the move it always was.
-    if (device === 'phone') {
-      // The box brings its keypad back when it is tapped.
-      await operandBox(page).tap();
-      await operandBox(page).evaluate((element) => { element.setValue(''); element.dispatchEvent(new Event('input', { bubbles: true })); });
-    } else {
-      await operandBox(page).click();
-      await page.keyboard.press('Backspace');
-    }
-    await settle(page, 200);
-    await placedOnBothSides(page, device, '5');
-    const cancellable = await page.locator('[aria-label="5, mark this factor for cancellation"]').count();
-    check(cancellable > 0, `${label}: then 5 in its place is placed on both sides and its 5s can be crossed out`, `${cancellable} to cross out`);
     await context.close();
   }
 }

@@ -19,34 +19,23 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-import { noDistrictRecords } from './knownDistricts.mjs';
 import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictContractWiring, withoutEarlyDistrictRefusal, withoutDistrictStamp } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
-// The real district stamp (functions/lib/districtStamp.js): on as shipped since release R1, so a callable's writes carry the district.
+// The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
 const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
 const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 // The district request wrapper, as deployed: a wrapped callable runs through it here too.
-const { currentDistrictRequest, withCallerDistrict, standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = require('../../../functions/lib/districtRequest.js');
+const { currentDistrictRequest, withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
 // The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
-  studentRecordFromClass, studentDistrictFromClassOn,
 } = require('../../../functions/lib/districtSignIn.js');
-const { classDocsOf } = require('../../../functions/lib/oneKnownDistrict.js');
 const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
-const { inAnotherDistrictFor } = require('../../../functions/lib/districtRead.js');
-const { standInDistrictsReaderForTest } = require('../../../functions/lib/administratorDistrict.js');
-const accessMoves = require('../../../functions/lib/accessMoves.js');
-
-// No district record is active unless a test stands one in: its database has none (helpers/knownDistricts.mjs).
-noDistrictRecords();
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
-/** Timestamp.now(): the server's own clock, for a time that must stand inside a list. */
-export const NOW_ON_THE_SERVER = Object.freeze({ seconds: 1793800000, nanoseconds: 0 });
 const arrayOp = (op) => (...values) => Object.freeze({ fieldValue: op, values });
 export const FAKE_FIELD_VALUE = Object.freeze({
   delete: () => DELETE,
@@ -378,7 +367,7 @@ export const topLevelFunction = (name) => withoutEarlyDistrictRefusal(withoutDis
 export const callableSource = (name) => withoutDistrictContractWiring(callableSourceAsWritten(name));
 
 const HELPERS = [
-  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'translateClassError', 'loadClasses',
+  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
   'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
   'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
 ];
@@ -397,18 +386,13 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     settleRequestDistrictFromRecord,
     settleFirstSignInFromRecord,
     recordOfAnotherDistrict,
-    studentRecordFromClass,
-    studentDistrictFromClassOn,
     listingDistrictFor,
-    classDocsOf,
-    inAnotherDistrictFor,
     HttpsError,
     authLib,
     districtStampFor,
     refuseUnissuedDistrict,
     signInClaimsFor,
     FieldValue: FAKE_FIELD_VALUE,
-    Timestamp: { now: () => NOW_ON_THE_SERVER },
     getFirestore: () => db,
     getAuth: () => auth,
     logger: { info() {}, warn() {}, error() {} },
@@ -422,14 +406,6 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
     STUDENT_NOT_ON_ROSTER_MESSAGE: constant('STUDENT_NOT_ON_ROSTER_MESSAGE'),
     serializableDate: (value) => value ?? null,
-    // The row and the job that moves the student's other records are committed for real; the job itself is run
-    // against the emulator (tests/integration/studentMovedTest.test.mjs), and here only recorded.
-    reauthorizeStudentRecords: async () => ({}),
-    accessMoves: {
-      ...accessMoves,
-      runAccessMove: async (_db, studentId) => { (db.accessMovesRun ||= []).push(studentId); return { outcome: 'done', counts: {} }; },
-    },
-    moveStudentRecords: async (_db, studentIds) => { (db.accessMovesRun ||= []).push(...studentIds); return { waiting: 0 }; },
     // A roster change invites the student to their class's Live Challenge if
     // one is on. That is Live Challenge machinery (transactions, rooms), run
     // against the emulator in tests/integration/liveChallengeServerSweep; here
@@ -448,30 +424,6 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     ...Object.keys(collaborators),
     `"use strict";\n${HELPERS.map(topLevelFunctionAsWritten).join('\n')}\nconst exports = {};\n${callableSourceAsWritten(name)}\nreturn exports.${name};`,
   );
-  // With requestDistrictFromAccount on (R2), the request wrapper reads a caller with no label's own record (their
-  // staff record or roster row) through firebase-admin, before the handler runs. Here it reads it from this database,
-  // as the real wrapper reads the real one. The read is the wrapper's, outside the handler: it is not counted in the
-  // handler's reads. With the switch off the wrapper reads nothing, and this reader is never asked.
-  const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => {
-    const [collection, id] = String(place).split('/');
-    const stored = db?.docsOf?.(collection)?.get(id);
-    return stored === undefined ? null : structuredClone(stored);
-  });
-  // A student's district is the one their class gives (studentRecordFromClass): with R2 on, it reads the class
-  // (classes/{classId}) through the anchor reader, kept a minute. Here it reads it from this database, the same way
-  // and for the same reason: the read is the district machinery's, not the handler's, and is not counted. Off, it is
-  // never asked.
-  const restoreAnchorReader = standInRecordAnchorReaderForTest(async (place) => {
-    const [collection, id] = String(place).split('/');
-    const stored = db?.docsOf?.(collection)?.get(id);
-    return stored === undefined ? null : structuredClone(stored);
-  });
-  // The district of each record an administrator's request names (functions/lib/administratorDistrict.js): with R2 on the
-  // wrapper reads it before the handler runs. From this database too, and not counted, for the same reason.
-  const restoreDistrictsReader = standInDistrictsReaderForTest(async (places) => places.map((place) => {
-    const [collection, id] = place.split('/');
-    return db?.docsOf?.(collection)?.get(id)?.district;
-  }));
   try {
     return await factory(...Object.values(collaborators))(request);
   } catch (error) {
@@ -479,10 +431,6 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
       throw new Error(`${name} now depends on something this harness does not supply (${error.message}). Add it to serverCallableHarness.mjs.`);
     }
     throw error;
-  } finally {
-    restoreDistrictsReader();
-    restoreAnchorReader();
-    restoreAccountReader();
   }
 };
 

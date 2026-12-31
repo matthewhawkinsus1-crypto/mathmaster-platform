@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * THE DEMO DISTRICT'S PEOPLE: training teachers, classes and spare made-up students, and its own settings, written as the
+ * THE DEMO DISTRICT'S PEOPLE: training teachers, classes and spare made-up students, written as the
  * administrator's own functions write them, each carrying the demo district
  * (docs/plans/2026-12-17-demo-people-writer-design.md; scripts/lib/demoPeopleWriter.mjs says how).
  *
@@ -16,12 +16,6 @@
  *   ... the same command as the run that was cut off ... --resume
  *       # finishes that run from its journal; a class already written is never sent again.
  *
- *   ... the same command ... --add
- *       # ADDS PEOPLE LATER. The input holds only what is new: teachers with their classes, classes for a teacher
- *       # already there, or { "addTo": "<class id>", "students": <n> }. Numbered on from what is there; nobody there
- *       # is changed. Dry run, --execute and --resume as above; the confirmation says ADD. Keep --out: its undo is
- *       # scripts/undo-demo-people.mjs --run <that directory>, while nobody has used the added people.
- *
  * IT REFUSES, before anything is written, unless: the district is the demo district and its record carries
  * demo: true; every id is in the made-up block; every teacher is on the demo record's one email domain; this
  * checkout has claimRequired on and the scheduled jobs' rule ready for two districts; the rules' flag reads
@@ -32,7 +26,7 @@
  *
  * Its way back is the existing tools': the end mark, export and purge-district-data for the students, classes and
  * staff records, then purge-district-accounts for the sign-in accounts (not purge-students, which refuses a district
- * outside the program's list). The demo record waits 0 days.
+ * outside the program's list). The demo record waits 0 days. The writer has no undo of its own.
  */
 import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
@@ -44,18 +38,16 @@ import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs'
 import { browserCarriesDistrictInThisCheckout } from './lib/districtReadiness.mjs';
 import { readCheckout } from './lib/deploymentVouches.mjs';
 import { fileURLToPath } from 'node:url';
-import { readAddFacts } from './lib/demoPeopleAdding.mjs';
 import {
-  DEMO_STUDENT_ID_RANGE, DemoPeopleRefused, JOURNAL_FILE, PLAN_FILE, buildPlan, deploymentProblems, planCounts, readInput, runDemoPeople,
+  DemoPeopleRefused, JOURNAL_FILE, PLAN_FILE, buildPlan, deploymentProblems, planCounts, readInput, runDemoPeople,
 } from './lib/demoPeopleWriter.mjs';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--execute', '--resume', '--add'],
+  flags: ['--execute', '--resume'],
   values: ['--input', '--project', '--confirm-project', '--operator-email', '--readiness', '--out', '--plan', '--operator', '--confirm'],
 });
 const execute = args.flags.has('--execute');
 const resume = args.flags.has('--resume');
-const add = args.flags.has('--add');
 const value = (flag) => args.values[flag] ?? '';
 const project = value('--project');
 const outDir = value('--out');
@@ -95,7 +87,7 @@ if (fileProblem) {
   console.error(`${fileProblem}\nNothing was read or written.`);
   process.exit(2);
 }
-const read = readInput(fs.readFileSync(value('--input'), 'utf8'), { add });
+const read = readInput(fs.readFileSync(value('--input'), 'utf8'));
 if (read.problems.length) {
   console.error(`REFUSED. The input has ${read.problems.length} problem(s); nothing was read or written:\n  - ${read.problems.join('\n  - ')}`);
   process.exit(1);
@@ -108,28 +100,23 @@ try {
   process.exit(2);
 }
 
-/** The plan, checked against --plan and --confirm: at once, or (--add) once what is there has been read. */
-const makePlan = (facts = null) => {
-  let plan;
-  try {
-    plan = buildPlan({ input: read.input, project, operatorEmail: value('--operator-email').trim().toLowerCase(), add: facts });
-  } catch (error) {
-    console.error(error.message);
-    process.exit(1);
-  }
-  if (execute && value('--plan') !== plan.fingerprint) {
-    console.error(`REFUSED. --plan does not match the plan made now: the input, the project${facts ? ', the people already there' : ''} or the operator email changed since the dry run. Run the dry run again and read it. Nothing was written.`);
-    process.exit(1);
-  }
-  const counts = planCounts(plan);
-  const confirmation = `${facts ? 'ADD' : 'WRITE'} ${counts.teachers + counts.students} DEMO PEOPLE TO ${plan.district}`;
-  if (execute && value('--confirm') !== confirmation) {
-    console.error(`REFUSED. --confirm must be typed exactly: "${confirmation}". Nothing was written.`);
-    process.exit(1);
-  }
-  return { plan, counts, confirmation };
-};
-const made = add ? null : makePlan();
+let plan;
+try {
+  plan = buildPlan({ input: read.input, project, operatorEmail: value('--operator-email').trim().toLowerCase() });
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+if (execute && value('--plan') !== plan.fingerprint) {
+  console.error('REFUSED. --plan does not match the plan made now: the input, the project or the operator email changed since the dry run. Run the dry run again and read it. Nothing was written.');
+  process.exit(1);
+}
+const counts = planCounts(plan);
+const confirmation = `WRITE ${counts.teachers + counts.students} DEMO PEOPLE TO ${plan.district}`;
+if (execute && value('--confirm') !== confirmation) {
+  console.error(`REFUSED. --confirm must be typed exactly: "${confirmation}". Nothing was written.`);
+  process.exit(1);
+}
 
 // Guard 16, before anything opens: at --execute against a live project, this checkout must be exactly what the
 // deployed functions run, clean (the purge tool's check), because guard 7 judges this checkout's switches.
@@ -146,12 +133,6 @@ if (deployment.length) {
 if (!execute && decision.backend === 'live') console.log('Note: --execute will refuse unless this checkout is exactly the commit the deployed functions run, with nothing uncommitted (guard 16).');
 const { db } = openDatabase(project);
 const { FieldValue } = firestoreValues();
-const journaled = add && resume ? JSON.parse(fs.readFileSync(path.join(outDir, JOURNAL_FILE), 'utf8')).add : null;
-if (add && resume && !journaled) {
-  console.error(`REFUSED. The run in --out ${outDir} was not an --add run: finish it without --add. Nothing was written.`);
-  process.exit(1);
-}
-const { plan, counts, confirmation } = made ?? makePlan(journaled ?? await readAddFacts({ db, district: read.input.district, teachers: read.input.teachers, range: DEMO_STUDENT_ID_RANGE }));
 console.log(JSON.stringify({ project, district: plan.district, counts }, null, 2));
 if (execute) fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
 let result;
@@ -175,4 +156,3 @@ if (!result.written) {
 }
 console.log(JSON.stringify(result.receipt, null, 2));
 console.log(`\nWRITTEN. Receipt and journal in ${outDir}.`);
-if (add) console.log('NOTE: the demo\'s own settings were left as they are. A class added now starts at the first pacing part, and a course the demo did not have has no Library folders: set both as the demo teacher.');

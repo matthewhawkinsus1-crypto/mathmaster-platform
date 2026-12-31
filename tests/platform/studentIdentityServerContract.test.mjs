@@ -41,9 +41,7 @@ const HISTORY_FIELDS = [
 
 test('the teacher roster projection is the shared field list and the shared row builder', () => {
   const roster = callable('listSignInAccess');
-  // The shared list and, only once districts are kept apart, the one field that says whose the record is.
-  assert.match(roster, /db\.collection\("grades"\)\.select\(\.\.\.identity\.TEACHER_ROSTER_SELECT_FIELDS, \.\.\.districtField\)\.get\(\)/);
-  assert.ok(roster.includes('const districtField = inAnotherDistrict.active ? ["district"] : [];'));
+  assert.match(roster, /db\.collection\("grades"\)\.select\(\.\.\.identity\.TEACHER_ROSTER_SELECT_FIELDS\)\.get\(\)/);
   assert.match(roster, /identity\.buildTeacherRosterSummaryRow\(rosterDoc\.id,/);
   assert.match(roster, /\.sort\(identity\.compareStudentIdentities\)/);
   assert.match(roster, /const identity = await studentIdentity\(\);/);
@@ -246,12 +244,6 @@ test('signing in never creates a roster row', () => {
   const mask = presence.match(/db\.getAll\([\s\S]*?\{ fieldMask: \[([^\]]*)\] \}/);
   assert.ok(mask, 'the roster check is a masked read');
   assert.deepEqual(mask[1].split(',').map((field) => field.trim()), ['"classPeriod"', '"status"', '"district"']);
-  // With R2 on (studentDistrictFromClassOn), and only then, the row's class joins them: a student's district is
-  // their class's (studentRecordFromClass, the lead's ruling of 2026-12-19). Off, the read above, unchanged. And the
-  // teacher the row names, since the class is trusted only when it is that class's teacher (option (b), audit four).
-  const masks = [...presence.matchAll(/\{ fieldMask: \[([^\]]*)\] \}/g)].map((found) => found[1].split(',').map((field) => field.trim()));
-  assert.deepEqual(masks, [['"classPeriod"', '"status"', '"district"'], ['"classPeriod"', '"status"', '"district"', '"classId"', '"assignedTeacherEmail"']]);
-  assert.match(presence, /const withClass = await studentDistrictFromClassOn\(\);[\s\S]*!withClass \? \{ fieldMask: \[/);
   assert.doesNotMatch(presence, /\.(?:set|create|update)\(/);
   assert.doesNotMatch(code, /function ensureStudentRecord/);
 });

@@ -4,7 +4,6 @@ import { useModalDialog } from '../../ui/Dialog.jsx';
 import { RushRaceBoard, rushBadges, rushSettingsLine } from './GraphFeatureRushHost.jsx';
 import { lineSettingsLine } from './LineGraphHost.jsx';
 import RevealedLine from './RevealedLine.jsx';
-import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
 import {
   ChallengeClockText,
   ChallengeCountdown,
@@ -224,9 +223,7 @@ function ArenaBadge({ children, accent = '#7aa8ff' }) {
       fontSize: 'clamp(calc(12 * var(--mm-px)), calc(1.1vw * var(--mm-text-scale, 1)), calc(16 * var(--mm-px)))',
       fontWeight: 900,
       letterSpacing: '.035em',
-      // A long skill name wraps on a phone: on one line it widened the panel past the screen.
-      maxWidth: '100%',
-      boxSizing: 'border-box',
+      whiteSpace: 'nowrap',
     }}>
       {children}
     </span>
@@ -313,6 +310,7 @@ const PODIUM_RANKS = Object.freeze({
 });
 
 function PodiumPlace({ row, place, height, revealDelay, presentation, rewards = null }) {
+  if (!row) return <div />;
   // The step's height and position come from its place; the medal, title and
   // number come from the player's rank, which tied players share.
   const rank = Math.max(1, Math.min(3, Number(row.rank) || place));
@@ -439,11 +437,6 @@ function FinalPodium({ room = null, leaderboard = [], presentation, rewardsByKey
   const remaining = board.rows;
   const podium = board.podium;
   const hasPodium = Boolean(podium.first);
-  // Fewer than six players (or a tie) leave steps out, never to be guessed from an empty one: the title
-  // names what is shown, the steps that are left stand in the middle, and with none the screen thanks
-  // everyone instead of announcing a podium.
-  const steps = [podium.first, podium.second, podium.third].filter(Boolean).length;
-  const title = ['Great work, everyone!', 'Challenge Winner', 'Top Two', 'Final Podium'][steps];
   const boardRef = useRef(null);
   const fit = useRowsThatFit(boardRef, remaining.length);
   const shownBelow = fit.room ? remaining.slice(0, fit.rows) : [];
@@ -452,26 +445,26 @@ function FinalPodium({ room = null, leaderboard = [], presentation, rewardsByKey
   const lines = rewardSummaryLines(rewardSummary);
   const hasRecognitions = podiumRecognitionRows(room).length > 0;
   return (
-    <div className="mm-arena-finish" style={{ display: 'grid', ...(hasPodium ? { gridTemplateRows: hasRecognitions ? 'auto auto auto minmax(0,1fr)' : 'auto auto minmax(0,1fr)' } : { alignContent: 'center' }), gap: hasPodium ? 'clamp(10px, 1.8vh, 20px)' : 'clamp(18px, 4vh, 40px)', minHeight: 0, height: '100%' }}>
+    <div className="mm-arena-finish" style={{ display: 'grid', gridTemplateRows: hasRecognitions ? 'auto auto auto minmax(0,1fr)' : 'auto auto minmax(0,1fr)', gap: 'clamp(10px, 1.8vh, 20px)', minHeight: 0, height: '100%' }}>
       <div style={{ textAlign: 'center' }}>
         <div style={labelStyle}>Challenge Complete</div>
         {/* Its own colour: the global h2 rule (index.css) would paint it dark on the arena. */}
-        <h2 style={{ margin: '4px 0 0', fontSize: 'clamp(calc(32 * var(--mm-px)), calc(6vh * var(--mm-text-scale, 1)), calc(58 * var(--mm-px)))', lineHeight: 1, letterSpacing: '-.025em', color: '#f7f9ff', fontWeight: 1000 }}>{title}</h2>
+        <h2 style={{ margin: '4px 0 0', fontSize: 'clamp(calc(32 * var(--mm-px)), calc(6vh * var(--mm-text-scale, 1)), calc(58 * var(--mm-px)))', lineHeight: 1, letterSpacing: '-.025em', color: '#f7f9ff', fontWeight: 1000 }}>Final Podium</h2>
         <div style={{ marginTop: 6, color: 'rgba(236,241,255,.72)', fontWeight: 800, fontSize: 'clamp(calc(14 * var(--mm-px)), calc(1.4vw * var(--mm-text-scale, 1)), calc(19 * var(--mm-px)))' }}>
-          {hasPodium && (presentation.placementPoints ? 'Ranked by championship points.' : `Ranked by ${presentation.total.long}.`)}{lines.length ? ` Rewards: ${lines.join(' · ')}.` : ''}
+          {presentation.placementPoints ? 'Ranked by championship points.' : `Ranked by ${presentation.total.long}.`}{lines.length ? ` Rewards: ${lines.join(' · ')}.` : ''}
           {/* No room under the podium (a small or zoomed projector): the note moves up here. */}
           {hasPodium && !fit.room && someoneUnseen && <span data-mm-final-more="header"> Everyone sees their own final place on their device.</span>}
         </div>
       </div>
       {hasPodium ? (
-        <div style={{ maxWidth: [0, 400, 660, 940][steps], width: '100%', margin: '0 auto', display: 'grid', gridTemplateColumns: ['', 'minmax(0,1fr)', 'minmax(0,1fr) minmax(0,1.12fr)', 'minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr)'][steps], gap: 14, alignItems: 'end' }}>
-          {podium.second && <PodiumPlace row={podium.second} place={2} height="clamp(44px, 8vh, 72px)" revealDelay={80} presentation={presentation} rewards={rewardsByKey?.get(podium.second.playerKey) || null} />}
+        <div style={{ maxWidth: 940, width: '100%', margin: '0 auto', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr)', gap: 14, alignItems: 'end' }}>
+          <PodiumPlace row={podium.second} place={2} height="clamp(44px, 8vh, 72px)" revealDelay={80} presentation={presentation} rewards={rewardsByKey?.get(podium.second?.playerKey) || null} />
           <PodiumPlace row={podium.first} place={1} height="clamp(70px, 12vh, 112px)" revealDelay={620} presentation={presentation} rewards={rewardsByKey?.get(podium.first?.playerKey) || null} />
-          {podium.third && <PodiumPlace row={podium.third} place={3} height="clamp(32px, 6vh, 52px)" revealDelay={350} presentation={presentation} rewards={rewardsByKey?.get(podium.third.playerKey) || null} />}
+          <PodiumPlace row={podium.third} place={3} height="clamp(32px, 6vh, 52px)" revealDelay={350} presentation={presentation} rewards={rewardsByKey?.get(podium.third?.playerKey) || null} />
         </div>
       ) : (
         // No place may be projected (two players, or everyone tied): no ranking at all.
-        <section data-mm-podium-none={board.totalCount} style={{ ...glassPanel, padding: 'clamp(14px, 2.4vh, 26px)', maxWidth: 860, width: '100%', margin: '0 auto', textAlign: 'center', color: '#f7f9ff', fontWeight: 900, lineHeight: 1.35, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(2.8vw * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' }}>
+        <section data-mm-podium-none={board.totalCount} style={{ ...glassPanel, padding: 'clamp(14px, 2.4vh, 26px)', maxWidth: 860, width: '100%', margin: '0 auto', textAlign: 'center', color: '#f7f9ff', fontWeight: 900, fontSize: 'clamp(calc(18 * var(--mm-px)), calc(2.2vw * var(--mm-text-scale, 1)), calc(28 * var(--mm-px)))' }}>
           {board.totalCount === 1 ? '1 player finished.' : `${board.totalCount} players finished.`} Everyone sees their own final place on their device.
         </section>
       )}
@@ -505,14 +498,10 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
   const lines = rewardSummaryLines(room?.rewardSummary);
   return (
     <div className="mm-arena-lobby-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(min(100%, 320px),1.15fr)', gap: 'clamp(12px, 1.6vw, 22px)' }}>
-      <section style={{ ...glassPanel, padding: 'clamp(18px, 3vw, 44px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+      <section style={{ ...glassPanel, padding: 'clamp(18px, 3vw, 44px)', display: 'grid', alignContent: 'center', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <div className="mm-arena-orb mm-arena-orb-a" />
         <div className="mm-arena-orb mm-arena-orb-b" />
-        {/* Taller than the card at large text: these words scroll and Start Challenge stays under them. All in one, both
-            ends were cut and the button could not be reached. A named stop, as the question's box is: the browser makes
-            words that scroll a stop of its own, and the projector's Tab order skipped the button after one it did not
-            know. */}
-        <div role="region" aria-label="Arena Lobby" tabIndex={0} style={{ position: 'relative', zIndex: 1, minHeight: 0, overflowY: 'auto' }}>
+        <div style={{ position: 'relative', zIndex: 1 }}>
           <div style={labelStyle}>Arena Lobby</div>
           <div data-mm-lobby-count={joinedCount} style={{ marginTop: 8, fontSize: 'clamp(calc(76 * var(--mm-px)), calc(17vh * var(--mm-text-scale, 1)), calc(150 * var(--mm-px)))', lineHeight: 0.85, fontWeight: 1000, letterSpacing: '-.06em' }}>{joinedCount}</div>
           <div style={{ marginTop: 10, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(2.2vw * var(--mm-text-scale, 1)), calc(28 * var(--mm-px)))', fontWeight: 900 }}>{joinedCount === 1 ? 'student ready' : 'students ready'}</div>
@@ -524,12 +513,12 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
           <div style={{ marginTop: 18, display: 'inline-flex', alignItems: 'center', gap: 9, padding: '10px 14px', borderRadius: 999, background: 'rgba(99,226,255,.1)', border: '1px solid rgba(99,226,255,.28)', color: '#c8f6ff', fontWeight: 900 }}>
             <span className="mm-arena-pulse" data-mm-status-dot="" /> Waiting for teacher to start
           </div>
+          {typeof onStart === 'function' && <div style={{ marginTop: 18 }}>
+            <button type="button" disabled={joinedCount < 1 || busy === 'start'} onClick={onStart} style={{ ...bigButton, opacity: joinedCount < 1 || busy === 'start' ? 0.5 : 1 }}>
+              {busy === 'start' ? 'Starting Challenge…' : 'Start Challenge'}
+            </button>
+          </div>}
         </div>
-        {typeof onStart === 'function' && <div style={{ marginTop: 18, position: 'relative', zIndex: 1, flexShrink: 0 }}>
-          <button type="button" disabled={joinedCount < 1 || busy === 'start'} onClick={onStart} style={{ ...bigButton, opacity: joinedCount < 1 || busy === 'start' ? 0.5 : 1 }}>
-            {busy === 'start' ? 'Starting Challenge…' : 'Start Challenge'}
-          </button>
-        </div>}
       </section>
 
       <section style={{ ...glassPanel, padding: 'clamp(14px, 1.6vw, 22px)', overflow: 'hidden', display: 'grid', gridTemplateRows: 'auto minmax(0,1fr)', gap: 12 }}>
@@ -583,10 +572,7 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
   const liveRows = standingsRows(leaderboard);
   const liveBoard = publicStandingsRows(room, liveRows, { spaceForRows: rows });
   const prompt = String(room?.currentQuestion?.prompt || '');
-  // A question with a table, a graph or steps under it is written at the long question's size, so both are on screen.
-  const promptSize = prompt.length > 220 || room?.currentQuestion?.stimulus ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
-  // A graph stands beside the words, where the screen has its height; under them only its top showed.
-  const graphBeside = Boolean(room?.currentQuestion?.stimulus?.graph || room?.currentQuestion?.stimulus?.panels?.length);
+  const promptSize = prompt.length > 220 ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
   const answeredShare = joinedCount > 0 ? Math.min(100, Math.round((answeredCount / joinedCount) * 100)) : 0;
   return (
     <div className="mm-arena-running-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.45fr) minmax(min(100%, 320px),.85fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
@@ -600,8 +586,7 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
         {/* A long question scrolls in this box, and on a phone the column around it scrolls, and neither held anything
             Tab could reach (TT27, fifth slice; axe scrollable-region-focusable on a phone): a named region the keyboard
             can reach and scroll from. */}
-        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto', ...(graphBeside ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 16, alignItems: 'start' } : null) }}>
-          <div>
+        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto' }}>
           <div style={labelStyle}>{finishing ? 'Finishing up' : locked ? 'Time is up' : 'Solve now'}</div>
           <MathText
             as="div"
@@ -609,8 +594,6 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
           >
             {room?.currentQuestion?.prompt}
           </MathText>
-          </div>
-          <RoundQuestionMaterial question={room?.currentQuestion} projector />
         </div>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'clamp(calc(14 * var(--mm-px)), calc(1.4vw * var(--mm-text-scale, 1)), calc(19 * var(--mm-px)))', fontWeight: 900, color: 'rgba(236,241,255,.78)' }}>
@@ -702,16 +685,6 @@ const LINE_FORMAT_LABELS = Object.freeze({
   [LINE_GRAPH_FORMAT.RUSH]: 'Rush',
 });
 
-// What a Classic round asks, from the room's settings. The room's public card
-// does not say whether THIS round is drawn or named, so a game with both says
-// both: "Place two points" stood over a round answered by choosing an equation.
-export const lineTaskWords = ({ itemTypes = [], nameStyle } = {}) => {
-  const kinds = Array.isArray(itemTypes) ? itemTypes : [];
-  if (!kinds.includes('name')) return 'Place two points — let go to check.';
-  if (kinds.includes('graph')) return 'Draw it or name it, as your screen asks.';
-  return nameStyle === 'build' ? 'Build its equation.' : 'Choose its equation.';
-};
-
 // `finishing`: past the class's buzzer while students with extended time
 // finish their set (Classic, Sprint) — the room's neutral "still finishing",
 // never who. Their lines after the buzzer never move the race board.
@@ -731,9 +704,9 @@ function LineRunningView({ room, clock, clockOffsetMs, players, joinedCount, row
   const raceBoard = publicStandingsRows(room, rushRaceRanked(race), { spaceForRows: rows });
   let headline = 'Everyone has their own lines. Graph as many as you can!';
   if (locked) headline = 'Saving the last answers — results next.';
-  else if (together) headline = `Everyone has the same line. ${lineTaskWords(config)}`;
+  else if (together) headline = 'Everyone has the same line. Place two points — let go to check.';
   else if (format === LINE_GRAPH_FORMAT.SPRINT) headline = `Everyone works through ${config.sprintLength || 'their'} lines. Accuracy breaks ties.`;
-  else if (format === LINE_GRAPH_FORMAT.CLASSIC) headline = `Everyone has their own line. ${lineTaskWords(config)}`;
+  else if (format === LINE_GRAPH_FORMAT.CLASSIC) headline = 'Everyone has their own line. Place two points — let go to check.';
   return (
     <div className="mm-arena-running-grid" data-mm-line-running={format || 'line'} style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(min(100%, 320px),1fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
       <section style={{ ...glassPanel, padding: 'clamp(16px, 2.4vw, 32px)', display: 'grid', gridTemplateRows: 'auto minmax(0,1fr) auto', gap: 14, overflow: 'hidden' }}>
@@ -1053,7 +1026,7 @@ export default function LiveChallengeArenaProjector({
     try { if (document.fullscreenElement) await document.exitFullscreen?.(); } catch { /* CSS viewport remains active */ }
   };
   const stage = room ? clock.stage : null;
-  const presentation = presentationProp || scorePresentation({ scoringStrategyId: room?.scoringStrategyId, questionSet: roomRunsQuestionSets(room), itemPoints: globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? isRushGame(questionSetGameOf(room)) || Boolean(room?.lineGraph?.config?.guessRule) : isRushGame(questionSetGameOf(room)) });
+  const presentation = presentationProp || scorePresentation({ scoringStrategyId: room?.scoringStrategyId, questionSet: roomRunsQuestionSets(room), itemPoints: isRushGame(questionSetGameOf(room)) });
   const gameLabel = room ? projectorGameLabel(room) : 'Live Challenge';
   const accent = familyAccent(room);
   const title = room?.title || 'MathMaster Live Challenge';
@@ -1098,9 +1071,6 @@ export default function LiveChallengeArenaProjector({
           mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 85%);
         }
         .mm-arena-shell > * { position: relative; z-index: 1; min-width: 0; }
-        /* The question before a game or a round is ended covers the screen, as on the console. As one more row of the
-           stage (the rule above) it opened under the controls and squeezed the results out of their panels. */
-        .mm-arena-shell > .mm-shell-dialog-backdrop { position: fixed; z-index: 20000; }
         .mm-arena-shell button:focus-visible, .mm-arena-shell select:focus-visible, .mm-arena-shell [role="region"]:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 2px; }
         .mm-arena-pulse {
           width: 9px;
@@ -1156,7 +1126,6 @@ export default function LiveChallengeArenaProjector({
              controls took the whole height, squeezing the round to nothing and cutting the controls' last line. */
           .mm-arena-shell { overflow-y: auto !important; grid-template-rows: auto auto auto !important; }
           .mm-arena-running-grid { grid-auto-rows: max-content; }
-          .mm-arena-lobby-grid { grid-auto-rows: max-content; }
           .mm-arena-running-grid > * { min-width: 0; }
           .mm-arena-header-row { flex-wrap: wrap; min-width: 0; }
           .mm-arena-header-row h1 { white-space: normal !important; overflow-wrap: anywhere; }

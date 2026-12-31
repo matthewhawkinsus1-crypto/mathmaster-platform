@@ -10,15 +10,13 @@ import { describeDolClose, DOL_OPEN_NOTICE } from '../../platform/assessment/dol
 import { extraTimeFrom } from '../../platform/assessment/extraTimeWords.js';
 import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
 import { resolveQuestionMaximumAttempts, resolveQuestionReplacementAllowed, resolveTeacherGrantedExtraAttempts } from '../../attemptPolicy';
-import { buildQuestionDraftKey, questionDraftRestoreGeneration } from '../../questionDraftStorage';
-import { classworkNotesFor, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../platform/notes/classworkNotes.js';
+import { buildQuestionDraftKey } from '../../questionDraftStorage';
 import { formatRemainingTime, getWarmupState, getSectionVariantMode, studentDueDateLines } from '../../assignmentLifecycle';
 import { nextHelpRequest } from '../../platform/supports/helpRequest.js';
 import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
 import { TeacherAnswersList } from '../../components/student/TeacherAnswersList.jsx';
 import { getStudentSupportPresentation } from '../../studentSupport';
 import QuestionAnnouncer from '../../components/common/QuestionAnnouncer.jsx';
-import { saveLineWhenClosed } from '../../platform/student/saveStatusModel.js';
 import DOLCountdown from '../../components/student/DOLCountdown.jsx';
 import AssignmentNotice from '../../components/student/AssignmentNotice.jsx';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
@@ -51,12 +49,9 @@ import {
 } from '../../platform/liveChallenge/warmupChallengeLink.js';
 import { NO_RECORDS } from './noRecords.js';
 import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
-import QuestionChooser from './QuestionChooser.jsx';
 import { db } from '../../firebase.js';
 import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
 import { districtSetting } from '../../platform/district/districtSettings.js';
-import { studentViewOptedIn } from './next/studentFrameSlot.js';
-import { StudentQuestionSlot } from './next/studentQuestionSlot.js';
 
 // No Recovery is open on this assignment: no closed section's tab leads anywhere.
 const NO_SECTION_DOORS = Object.freeze([]);
@@ -80,7 +75,7 @@ export function createAssignmentWorkspaceView(
   teachAssignmentLive, endLiveTeaching, controlWalkthroughTimer, handleLoadScratchpad, handleSaveScratchpad,
   handleFamilyDelivery, handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor,
   countedQuestionKnownFor, handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
-  renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
+  renderStudentWarmupBanner, renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
   openStudentRecovery, startAssignment, reopenedWork,
 ) {
   const renderAssignmentWorkspace = (preview = false) => {
@@ -185,24 +180,17 @@ export function createAssignmentWorkspaceView(
       && !lifecycle.isPracticeOnly
       && currentManualSectionState.enabled
       && !currentManualSectionState.isOpen;
-    // No answer is taken here now.
-    const currentSectionClosed = !preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked);
     const assignmentFeedbackHeld = !preview && !lifecycle.isPracticeOnly && renderMemo('heldTeacherFeedback', [assignment], () => assignmentHasHeldTeacherFeedback(assignment));
     const currentFeedbackReleased = lifecycle.isPracticeOnly || assignmentFeedbackWasReleased(assignment)
       || (activeActivityPolicy.feedback === 'afterAssignmentSubmit' && ['correct', 'expired'].includes(currentRecord.status));
     const runtimeActivityRole = !preview && lifecycle.isPracticeOnly ? 'practice' : activeQuestionRole;
     const runtimeActivityPolicy = getEffectiveActivityPolicy(runtimeActivityRole, assignment);
     const currentCheckpointOutcome = preview ? null : checkpointOutcomes[currentQuestionIndex] || null;
-    const currentAnswered = questionRecordView(workingTracker?.[currentQuestionIndex]).totalAttempts > 0;
     // The DOL's lock message, open notice and close receipt: a teacher's
     // "Close now" never reads as the timer, and "when time ends" only while it is open.
     const currentDolCopy = currentIsDOL && !preview
-      ? describeDolClose({ status: dolState.status, teacherClosed: dolState.teacherClosed, outcome: currentCheckpointOutcome, extendedTime: dolState.extendedTime, endsAt: dolState.endsAt, answered: currentAnswered })
+      ? describeDolClose({ status: dolState.status, teacherClosed: dolState.teacherClosed, outcome: currentCheckpointOutcome, extendedTime: dolState.extendedTime, endsAt: dolState.endsAt })
       : null;
-    // A closed Warm-Up with no answer in it has no saved work to look over.
-    const closedUnansweredWarmup = !preview && currentIsWarmup && warmupState.status === 'closed' && !currentAnswered
-      ? 'The Warm-Up is closed for this class. No answer can be turned in now.'
-      : '';
     const currentQuestionBlueprint = questions[currentQuestionIndex];
     const currentReplacementAllowed = resolveQuestionReplacementAllowed({
       question: currentQuestionBlueprint,
@@ -544,6 +532,7 @@ export function createAssignmentWorkspaceView(
     const engineNextEntry = visibleQuestionEntries
       .slice(currentVisibleEntryPosition + 1)
       .find((entry) => entryIsWorkableNow(entry)) || nextQuestionEntry;
+    const nextQuestionSectionMeta = engineNextEntry ? (activitySectionMeta[engineNextEntry.role] || { label: engineNextEntry.role }) : null;
     const nextQuestionDestinationLabel = engineNextEntry ? `Question ${engineNextEntry.sectionPosition + 1} of ${navigationSections.find((section) => section.role === engineNextEntry.role)?.entries.length || 1}` : '';
     const currentNavigationSectionIndex = navigationSections.findIndex((section) => section.role === currentNavigationSection?.role);
     const laterNavigationSections = currentNavigationSectionIndex >= 0
@@ -840,24 +829,6 @@ export function createAssignmentWorkspaceView(
       </Suspense>
     ));
 
-    // Classwork's note cards (platform/notes/classworkNotes.js, CLASSWORK_NOTES):
-    // before its first question, and behind the Notes button in Classwork and
-    // Practice. Not a question: nothing that counts, grades or records work
-    // reads this. `opening` on the question they come before (a locked one shows no cards: ClassworkNotesOpening.jsx).
-    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', [
-      assignment, activeQuestionRole, runtimeActivityRole, preview, user?.id, activeAssignmentId, questionDraftRestoreGeneration(),
-      currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
-    ], () => {
-      const lines = classworkNotesFor({ assignment, sectionRole: activeQuestionRole, activityRole: runtimeActivityRole });
-      return lines && {
-        lines,
-        generation: questionDraftRestoreGeneration(),
-        opening: activeQuestionRole === 'classwork' && currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
-        // One record for the lesson, whichever question it is opened from.
-        draftKey: `${buildQuestionDraftKey({ studentId: preview ? 'teacher-preview' : user?.id || 'anonymous', assignmentId: activeAssignmentId, questionIndex: NOTES_DRAFT_INDEX, sessionMode: preview ? 'preview' : 'graded' })}:${NOTES_DRAFT_SUFFIX}`,
-      };
-    }) : null;
-
     // While the Warm-Up challenge is live it IS the screen. Rendering the
     // assignment underneath would leave a student scrolling between a timed
     // round and the work it replaced.
@@ -901,6 +872,7 @@ export function createAssignmentWorkspaceView(
           backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
           minHeight: '100vh',
           padding: '20px',
+          fontSize: supportPresentation.largeText ? '120%' : undefined,
         }}
       >
         {/*
@@ -924,6 +896,7 @@ export function createAssignmentWorkspaceView(
             onAssignmentRefresh={fetchAssignments}
           />
         )}
+        {!preview && renderStudentWarmupBanner()}
         {!preview && shouldShowWarmupWaitingPanel({ decision: warmupChallengeDecision, invite: liveChallengeInvite }) && (
           <WarmupChallengeGate decision={warmupChallengeDecision} />
         )}
@@ -1015,8 +988,6 @@ export function createAssignmentWorkspaceView(
             </section>
           )}
 
-          {/* The header is not drawn on a phone or in a short window (a laptop at 200%): there, a screen reader is given its name by this. */}
-          <h1 className="mathmaster-assignment-name-heard mm-visually-hidden">{assignment.title}</h1>
           <header className="mathmaster-assignment-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: '18px 24px', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '22px', gap: '20px', flexWrap: 'wrap' }}>
             <div style={{ textAlign: 'left', flex: '1 1 390px' }}>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 5 }}>
@@ -1043,9 +1014,9 @@ export function createAssignmentWorkspaceView(
                 )}
               </div>
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                <h1 data-clutter="name" style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(23 * var(--mm-px))' }}>{assignment.title}</h1>
+                <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(23 * var(--mm-px))' }}>{assignment.title}</h1>
                 {lifecycleBadge.label && <span style={{ padding: '4px 9px', borderRadius: '999px', background: lifecycleBadge.background, color: lifecycleBadge.color, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{lifecycleBadge.label}</span>}
-                {assignmentHasClasswork && assignment?.guidedNotesBySection?.classwork !== 'off' && <span data-clutter="hide" style={{ padding: '4px 9px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED NOTES · CLASSWORK</span>}
+                {assignmentHasClasswork && assignment?.guidedNotesBySection?.classwork !== 'off' && <span style={{ padding: '4px 9px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED NOTES · CLASSWORK</span>}
                 {/* Which version a section hands out is the teacher's setting,
                     not something a student acts on (pass 3, RUN-16). */}
                 {preview && <span style={{ padding: '4px 9px', borderRadius: '999px', background: currentSectionVariantMode === 'shared' ? 'var(--mm-success-bg)' : 'var(--mm-accent-soft)', color: currentSectionVariantMode === 'shared' ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{currentSectionVariantMode === 'shared' ? `${currentSectionMeta.label.toUpperCase()} · SAME VERSION` : `${currentSectionMeta.label.toUpperCase()} · PERSONALIZED VERSIONS`}</span>}
@@ -1078,7 +1049,7 @@ export function createAssignmentWorkspaceView(
               )}
             </div>
 
-            <div data-clutter="hide" style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
               <div style={{ textAlign: 'right', minWidth: 190 }}>
                 <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textTransform: 'uppercase', fontWeight: 900 }}>
                   {preview
@@ -1170,14 +1141,18 @@ export function createAssignmentWorkspaceView(
                   </div>
                   <div className="mathmaster-unified-question-controls mathmaster-focus-inline-controls">
                     <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
-                    <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
+                    <select
+                      aria-label="Choose a question"
+                      value={currentQuestionIndex}
+                      onChange={(event) => chooseNavigatorOption(event.target.value)}
+                    >
                       {visibleQuestionEntries.map((entry) => (
                         <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
                       ))}
                       {navigatorDoors.map((found) => (
                         <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
                       ))}
-                    </QuestionChooser>
+                    </select>
                     <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
                   </div>
                 </>
@@ -1252,7 +1227,7 @@ export function createAssignmentWorkspaceView(
                   </span>
                   <small>Question {currentSectionQuestionNumber} of {currentSectionQuestionCount}</small>
                 </div>
-                <div className="mathmaster-question-number-strip" data-clutter="hide" role="group" aria-label={`${compactSectionLabel(currentNavigationSection || { role: activeQuestionRole })} questions`}>
+                <div className="mathmaster-question-number-strip" role="group" aria-label={`${compactSectionLabel(currentNavigationSection || { role: activeQuestionRole })} questions`}>
                   {(currentNavigationSection?.entries || []).map((entry) => {
                     const shown = navigatorQuestionFor(entry);
                     const current = entry.index === currentQuestionIndex;
@@ -1278,14 +1253,18 @@ export function createAssignmentWorkspaceView(
 
               <div className="mathmaster-unified-question-controls">
                 <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
-                <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
+                <select
+                  aria-label="Choose a question"
+                  value={currentQuestionIndex}
+                  onChange={(event) => chooseNavigatorOption(event.target.value)}
+                >
                   {visibleQuestionEntries.map((entry) => (
                     <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
                   ))}
                   {navigatorDoors.map((found) => (
                     <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
                   ))}
-                </QuestionChooser>
+                </select>
                 <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
               </div>
             </div>
@@ -1450,23 +1429,7 @@ export function createAssignmentWorkspaceView(
               && <div style={{ display: 'inline-block', margin: '6px 8px', padding: '5px 10px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 950, letterSpacing: '0.08em' }}><span style={SR_ONLY_STYLE}>Instructional phase: </span>{({ iDo: 'I DO', weDo: 'WE DO', youDo: 'YOU DO' })[questions[currentQuestionIndex].instructionalPhase]}</div>}
             {/* "Ask my teacher" answers, on any question of this assignment —
                 one closed since it was asked keeps its answer here. */}
-            {/* THE NEW STUDENT VIEW'S QUESTION FRAME (next/studentQuestionSlot.js) is drawn before them, and before the question,
-                which it never holds. Off, the build folds this to the answers alone. */}
-            {globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id) ? (
-              <StudentQuestionSlot host={{
-                title: assignment.title, sectionLabel: currentSectionMeta.label, number: currentSectionQuestionNumber, count: currentSectionQuestionCount,
-                backLabel: studentAssignmentBackLabel, leave: leaveAssignment, hasPrevious: Boolean(previousQuestionEntry), hasNext: Boolean(nextQuestionEntry),
-                previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
-                collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '', studentId: user?.id,
-                // What only the lesson's header says, which this layout does not draw.
-                statusOpen: assignmentStatusOpen, late: lifecycle.isLate, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
-                classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
-                dailyClasswork: assignmentHasClasswork ? classworkGradesByAssignment?.[assignment.id] || {} : null,
-              }}
-              >
-                {!preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
-              </StudentQuestionSlot>
-            ) : !preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
+            {!preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
             {familyEngineLoading || familyPinPending ? <p role="status" style={{ padding: 24, margin: 0 }}>Loading this question…</p> : <QuestionEngine
               key={`${activeAssignmentId}-${currentQuestionIndex}-${currentRecord.variantIndex}-${preview ? `preview-${previewSessionId}` : lifecycle.status}-draft${workspaceDraftGeneration}`}
               // Each one function for App's life, calling this render's
@@ -1518,8 +1481,6 @@ export function createAssignmentWorkspaceView(
               // follows this prop). Null while there is none to send to.
               onSpotlightFrame={preview ? null : studentSpotlightRequest && publishSpotlightWork}
               draftRestore={draftRestoreFocus?.questionIndex === currentQuestionIndex ? draftRestoreFocus : null}
-              // Kept with an answer (handleResponseCheckpoint); activityRole below is 'practice' after the due date.
-              sectionRole={activeQuestionRole}
               // Which question a teacher signal belongs to, as this engine was shown it.
               attemptSignalContext={renderMemo('attemptSignalContext', [currentQuestionIndex, runtimeActivityRole], () => ({ questionIndex: currentQuestionIndex, activityRole: runtimeActivityRole }))}
               question={questions[currentQuestionIndex]}
@@ -1537,17 +1498,15 @@ export function createAssignmentWorkspaceView(
               studentProfile={preview ? null : renderMemo('studentProfile', [adaptiveStudentProfile || user?.profile], () => adaptiveStudentProfile || user?.profile, sameStableValue)}
               guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
               guidedNotesMode={currentGuidedNotesMode}
-              classworkNotes={classworkNotes}
-              assignmentLocked={currentSectionClosed}
+              assignmentLocked={!preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked)}
               assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
                 ? currentDolCopy.lockMessage
-                : closedUnansweredWarmup ? closedUnansweredWarmup
                 : !preview && currentIsWarmup && warmupState.status === 'closed'
-                  ? 'The Warm-Up is closed for this class. Your saved work is available for review, but no new submission is allowed.'
+                  ? 'Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed.'
                   : !preview && currentIsWarmup && warmupState.status === 'ended'
                     ? 'This class period has ended. Your Warm-Up is available for review only.'
                     : !preview && currentIsWarmup && warmupState.status === 'waiting'
-                      ? `The Warm-Up opens ${warmupState.minutesBeforeStart ? `${warmupState.minutesBeforeStart} minutes before your class begins` : 'as class starts'}.`
+                      ? `The Warm-Up opens ${warmupState.minutesBeforeStart} minutes before your class begins.`
                       : !preview && currentIsWarmup
                         ? 'The Warm-Up is only available on its instructional day during your class window.'
                         : currentSectionManuallyLocked
@@ -1591,6 +1550,7 @@ export function createAssignmentWorkspaceView(
               assignmentId={activeAssignmentId}
               executionScope={preview ? 'teacherPreview' : lifecycle.isPracticeOnly ? 'postDuePractice' : 'student'}
               nextQuestionLabel={nextQuestionDestinationLabel}
+              nextQuestionSectionLabel={nextQuestionSectionMeta?.label || ''}
               sectionComplete={Boolean(currentNavigationSection?.complete)}
               sectionLabel={currentSectionMeta.label}
               sectionQuestionCount={currentSectionQuestionCount}
@@ -1629,7 +1589,7 @@ export function createAssignmentWorkspaceView(
                       is ever "Answer recorded", and only once the server has it
                       (RUN-11, saveStatusModel.describeRuntimeSaveLine). */}
                   {studentSaveLine
-                    ? (currentSectionClosed ? saveLineWhenClosed(studentSaveLine) : studentSaveLine)
+                    ? studentSaveLine
                             : studentPersistenceStatus === 'rejected'
                               ? 'This change was not accepted because the assignment is no longer available.'
                               // The device queue could not be written: the last
@@ -1649,9 +1609,9 @@ export function createAssignmentWorkspaceView(
                   {studentDraftSaveProblem.text}
                 </p>
               )}
-              {!preview && /-(internal|unavailable|deadline-exceeded)$/.test(studentReportingError || '') && (
+              {!preview && studentReportingError && (
                 <p role="status" style={{ margin: '2px 4px 0', color: 'var(--mm-warning-text)', fontSize: 'calc(11 * var(--mm-px))' }}>
-                  MathMaster can’t be reached right now. Check your connection.
+                  Device reporting unavailable ({studentReportingError}); locally saved work is unchanged.
                 </p>
               )}
               {/* "When time ends" is a promise only an open window can keep. */}

@@ -11,6 +11,3 @@ export const addDoc = async (reference, data) => {
   created.push({ path: reference.path, data });
   return { id: `new-${created.length}` };
 };
-/** Every updateDoc, newest last (assignNeedsAClass.test.mjs). */
-export const updated = [];
-export const updateDoc = async (reference, data) => { updated.push({ reference, data }); };

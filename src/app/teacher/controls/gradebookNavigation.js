@@ -7,8 +7,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../../firebase';
 import { joinResponseDetail } from '../../../platform/grades/responseDetailStore.js';
 import { normalizeStudentProfile } from '../../../studentSupport';
-import { readClassGradeRecords } from '../../../platform/assignments/classGradeRead.js';
-import { fetchEvidenceEventsForTeacher } from '../../../platform/history/evidencePersistence.js';
+import { fetchStudentEvidenceEvents } from '../../../platform/history/evidencePersistence.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 
 export function createGradebookNavigation(
@@ -57,14 +56,12 @@ export function createGradebookNavigation(
    */
   const loadClassGradeRecords = async (classId) => {
     const roster = studentsInClass({ students: allStudents, classes, classId });
-    // { students, notOpened }: a student who has since moved to another teacher is left out and counted.
-    return readClassGradeRecords(roster, async (student) => {
-      const snapshot = await getDoc(doc(db, 'grades', student.id));
-      if (!snapshot.exists()) return null;
-      // Whole records: each record's detail is stored apart (gradeEntryStorage.mjs).
-      const data = await joinResponseDetail(db, snapshot.id, snapshot.data() || {});
-      return { id: snapshot.id, ...data, profile: normalizeStudentProfile(data?.profile || data) };
-    });
+    const snapshots = await Promise.all(roster.map((student) => getDoc(doc(db, 'grades', student.id))));
+    // Whole records: each record's detail is stored apart (gradeEntryStorage.mjs).
+    const records = await Promise.all(snapshots
+      .filter((snapshot) => snapshot.exists())
+      .map(async (snapshot) => ({ id: snapshot.id, data: await joinResponseDetail(db, snapshot.id, snapshot.data() || {}) })));
+    return records.map(({ id, data }) => ({ id, ...data, profile: normalizeStudentProfile(data?.profile || data) }));
   };
 
   const openGradeExport = ({ classIds = [], assignmentId = null } = {}) => {
@@ -102,7 +99,7 @@ export function createGradebookNavigation(
     try {
       // Settled, not all: one student with an unreadable history must not cost
       // the teacher the answer for the other twenty-nine.
-      const results = await Promise.allSettled(ids.map((id) => fetchEvidenceEventsForTeacher(id)));
+      const results = await Promise.allSettled(ids.map((id) => fetchStudentEvidenceEvents(id)));
       setClassEvidenceByStudentId(Object.fromEntries(results.map((result, index) => [
         ids[index],
         result.status === 'fulfilled' ? result.value : [],

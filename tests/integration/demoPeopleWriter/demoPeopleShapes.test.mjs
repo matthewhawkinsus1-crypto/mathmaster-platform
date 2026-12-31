@@ -9,7 +9,6 @@
 // with the callable's, field for field: the same field names, and the same value wherever a value is not the
 // server's own time or the caller's uid. A callable that gains, drops or renames a field turns this red.
 
-import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -17,17 +16,9 @@ import path from 'node:path';
 
 import { adminAuth, db, repo, shutdown, signedIn } from '../callableBoundaries/callableHost.mjs';
 import { aliasShape, auditShape, classShape, rosterShape, teacherShape } from '../../../scripts/lib/demoPeopleWriter.mjs';
-import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
+const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
 
 const AT = Symbol('the server time');
 const BY = Symbol('the caller');

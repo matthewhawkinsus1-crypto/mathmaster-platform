@@ -48,17 +48,6 @@ import { assistanceKeysIn } from '../../functions/shared/questionRuntimePolicy.m
 import {
   db, fns, readCorrectionPlan, readRecord, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL, OTHER_TEACHER_EMAIL,
 } from './testCycleCertificationHarness.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const require = createRequire(import.meta.url);
 const secureItems = require('../../functions/lib/secureItems.js');
@@ -173,8 +162,6 @@ before(async () => {
     generator: { parameters: { a: { type: 'int', min: 1, max: 5 } } },
   });
   await db.collection('classes').doc(CLASS_ID).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Rich Period 1', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   await db.collection('grades').doc(STUDENT).set({
@@ -376,12 +363,9 @@ test('Corrections bring each missed skill back on the same Rich Tool, with feedb
       }));
       if (!sawWrongPath) {
         // Unfinished work spends no try.
-        for (const nothing of [null, {}, { value: '', list: [] }]) {
-          // eslint-disable-next-line no-await-in-loop
-          const refused = await refusal(submit(nothing));
-          assert.equal(refused?.code, 'invalid-argument');
-          assert.match(refused.message, /Nothing was entered, so no try was used/);
-        }
+        // eslint-disable-next-line no-await-in-loop
+        const refused = await refusal(submit(null));
+        assert.equal(refused?.code, 'invalid-argument');
         // eslint-disable-next-line no-await-in-loop
         const open = (await readCorrectionPlan(ASSIGNMENT_ID, STUDENT)).activeQuestions[target.correctionId];
         assert.equal(Number(open.attemptsUsed || 0), 0);

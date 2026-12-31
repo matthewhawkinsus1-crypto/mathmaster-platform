@@ -4,9 +4,7 @@
  * the break rehearsal's KG12 (1); the January switch order, step 6).
  *
  * The two-district rules keep districts apart only while platformFlags/districtTenancy
- * says `enforced: true`. This writes that one document, and nothing else. The same document
- * names the one district the shared settings documents belong to (`sharedSettingsDistrict`):
- * the rules refuse the bell schedule, the marking periods and the rest to every other.
+ * says `enforced: true`. This writes that one document, and nothing else.
  *
  *   node scripts/set-district-rules-flag.mjs --project <project-id> --district <id> --readiness <report.json>
  *       # DRY RUN: reads the document, prints it as it is, what would be written, whether the
@@ -19,13 +17,11 @@
  *       # district needs its record valid (any status: shown, not refused), line 3 READY,
  *       # and, only while its record is active, line 6 READY or NOTED only for having no
  *       # accounts (a district not active has its accounts' counts shown, not refused).
- *       # With more than one district record, --shared-settings-district <id> is needed too, typed
- *       # out: whose the shared settings documents are. With one record it is that district.
  *       # One tool at a time: a record written between this tool's read and its write is not seen.
  *
  *   ... the same with --execute --confirm-project <project-id> --plan <fingerprint> \
  *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes
- *       # WRITES `enforced: true` and the shared settings' district, with the update time it read as the write's precondition,
+ *       # WRITES `enforced: true`, with the update time it read as the write's precondition,
  *       # and leaves a receipt (0600) of the document before and after in the new directory.
  *
  *   node scripts/set-district-rules-flag.mjs --turn-back --receipt <rules-flag-receipt.json> --project <project-id>
@@ -35,7 +31,7 @@
  *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes
  *
  * It cannot see which rules are deployed: the flag keeps districts apart only under rules
- * that read it (firestore.rules from the rules promotion on). Release those first, and confirm them; then
+ * that read it (firestore.rules.district-draft). Deploy those first, and confirm them; then
  * the flag (docs/plans/2026-12-14-january-switch-order.md, step 6).
  *
  * Run only by the owner, or the one person the owner names, on the owner's yes.
@@ -51,7 +47,7 @@ import {
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--turn-back', '--i-understand-this-writes'],
-  values: ['--project', '--confirm-project', '--district', '--shared-settings-district', '--receipt', '--plan', '--operator', '--out'],
+  values: ['--project', '--confirm-project', '--district', '--receipt', '--plan', '--operator', '--out'],
   repeated: ['--readiness'],
 });
 const readinessFiles = args.lists['--readiness'];
@@ -59,14 +55,13 @@ const execute = args.flags.has('--execute');
 const turnBack = args.flags.has('--turn-back');
 const project = args.values['--project'] ?? '';
 const district = args.values['--district'] ?? '';
-const sharedSettingsDistrict = args.values['--shared-settings-district'] ?? '';
 const problems = [...args.problems];
 keepOutputPrivate();
 if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (turnBack) {
   if (!args.values['--receipt']) problems.push('--turn-back needs --receipt <the rules-flag-receipt.json the run that turned it on wrote>.');
-  const meaningless = [...(Object.hasOwn(args.values, '--district') ? ['--district'] : []), ...(Object.hasOwn(args.values, '--shared-settings-district') ? ['--shared-settings-district'] : []), ...(readinessFiles.length ? ['--readiness'] : [])];
+  const meaningless = [...(Object.hasOwn(args.values, '--district') ? ['--district'] : []), ...(readinessFiles.length ? ['--readiness'] : [])];
   if (meaningless.length) problems.push(`--turn-back takes no ${meaningless.join(' or ')}: turning back is always allowed, and restores what the receipt says.`);
 } else {
   if (!district) problems.push('--district <id> is needed, typed out: the district the readiness report is for.');
@@ -102,7 +97,7 @@ try {
   const { db } = openDatabase(project);
   if (!execute) {
     const found = await readFlag(db);
-    const plan = turnBack ? planTurnBack({ project, found, receipt }) : planEnable({ project, district, found, reports, districtRecords: await readDistrictRecords(db), sharedSettingsDistrict });
+    const plan = turnBack ? planTurnBack({ project, found, receipt }) : planEnable({ project, district, found, reports, districtRecords: await readDistrictRecords(db) });
     console.log(`DRY RUN. Nothing was written. ${RULES_FLAG_PATH} in project "${project}":`);
     console.log(`  now    ${describeState(found)}`);
     if (plan.reasons.length) throw new RulesFlagRefused(plan.reasons);
@@ -120,7 +115,7 @@ try {
     process.exit(0);
   }
   const written = await applyFlagPlan({
-    db, values: firestoreValues(), action: turnBack ? 'turn-back' : 'enable', project, district, sharedSettingsDistrict, reports, receipt,
+    db, values: firestoreValues(), action: turnBack ? 'turn-back' : 'enable', project, district, reports, receipt,
     operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`, outDir: args.values['--out'],
     confirmWrites: args.flags.has('--i-understand-this-writes'), fingerprint: args.values['--plan'], tool: toolVersion('scripts/set-district-rules-flag.mjs'),
   });

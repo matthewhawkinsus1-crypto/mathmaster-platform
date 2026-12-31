@@ -10,8 +10,7 @@
 // skips the check (a new `|| someoneElse()`) fails here, though another branch
 // of the same statement is checked.
 //
-// The rules it reads are firestore.rules, which hold the district check since
-// the draft file was promoted into them (docs/plans/2026-12-19-rules-promotion.md).
+// A DRAFT FOR REVIEW, with the rules it tests (docs/handoffs/lanes/rules-matrix.md).
 //
 // And the cost of the check, measured on the rules text: no statement may read
 // more documents than the service allows one request (10 for a single-document
@@ -25,13 +24,12 @@ import { readFileSync } from 'node:fs';
 import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from './tenancy/tenancyInventory.mjs';
 import { districtCheckCoverage, documentsRead, guarded, statementReads } from './helpers/districtCheckCoverage.mjs';
 
-const RULES_TEXT = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
+const RULES_TEXT = readFileSync(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
 const READ_LIMIT = 10;
 
 /** Granting rules on collections that are not a district's, and why they carry no district check. */
 const REVIEWED = Object.freeze({
-  settings: 'One document per name, all of them one district\'s: the switch\'s own document names it (sharedSettingsDistrict), and sharedSettingIsCallers refuses every other district (tests/rules/sharedSettingsByDistrict.test.mjs). No record check applies: the documents carry no district. serverGrading is the platform\'s.',
-  'districts/settings': 'A district\'s own copy of the seven documents its screens share. The district is the one in the path, asked of the sign-in itself (isCallerDistrict), whether the switch is on or off (tests/rules/districtOwnSettings.test.mjs).',
+  settings: 'One document per name for the whole deployment today; a field cannot make one document mean two districts. Closed by moving a district\'s settings to its own path (priorities item 21), not by a check here.',
   platformFlags: 'The platform\'s switches, the same for every district (the district switch among them); every signed-in user reads them.',
   platformHealthDaily: 'The platform\'s own health counts; the root administrator reads them.',
   platformMigrations: 'Markers of the whole deployment\'s one-time migrations; the root administrator reads them.',
@@ -60,7 +58,7 @@ test('the check walks every alternative: one that skips it is found, however the
 test('every granting allow on a district\'s collection passes the district check on every way in', () => {
   const rows = districtCheckCoverage(RULES_TEXT, DISTRICT_PATHS);
   assert.ok(rows.length > 100, 'the rules were read');
-  const open = rows.filter((row) => !row.guarded && !row.listByOwner).map(({ line, path, operations }) => `firestore.rules:${line} ${path} (${operations.join(', ')})`);
+  const open = rows.filter((row) => !row.guarded && !row.listByOwner).map(({ line, path, operations }) => `the draft (firestore.rules.district-draft):${line} ${path} (${operations.join(', ')})`);
   assert.deepEqual(open, [], 'these permissions let someone into a district\'s record without the district check');
 });
 
@@ -138,7 +136,7 @@ test('every other granting allow is on the reviewed list with its reason, and th
 test('no rule reads more documents than one request may, with the check on', () => {
   const rows = statementReads(RULES_TEXT);
   const worst = rows.reduce((max, row) => (row.reads.length > max.reads.length ? row : max));
-  assert.ok(worst.reads.length <= READ_LIMIT, `firestore.rules:${worst.line} ${worst.key} may read ${worst.reads.length} documents`);
+  assert.ok(worst.reads.length <= READ_LIMIT, `the draft:${worst.line} ${worst.key} may read ${worst.reads.length} documents`);
   // Measured 2026-12-10 for the draft: 4, liveSpotlightFrames (read, and create and update).
   assert.ok(worst.reads.length >= 4, 'the reads were counted');
   assert.deepEqual(documentsRead("get(/databases/$(database)/documents/grades/$((studentId))).data.get('x', null) && exists((/databases/$(database)/documents/grades/$(studentId)))"),

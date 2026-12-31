@@ -4,12 +4,11 @@
 // code here was moved from index.js as it stood; helpers that another domain
 // also uses are in functionsCommon.js.
 
-const { getFirestore, FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
+const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
-const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -17,8 +16,6 @@ const logger = require("firebase-functions/logger");
 const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const { weightedQuestionTotals } = require("./lib/questionWeights");
 const authLib = require("./lib/auth");
-const { studentsTaughtNow } = require("./lib/currentTeacher");
-const heldResults = require("./lib/heldResults");
 const mathPath = require("./lib/mathPath");
 /* =========================================================================
  * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
@@ -347,17 +344,12 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       });
     }
 
-    // A held Quiz or Test answer says in its entry that it waits (lib/heldResults.js).
-    const entries = gradeData?.gradesByAssignment?.[assignmentId];
-    const storedRecord = await heldResults.gradeEntryFor({
-      assignment, question, questionIndex: checkpoint.questionIndex, record: finalization.record, previous: entries?.[String(checkpoint.questionIndex)],
-    });
     const gradeUpdates = [
       // The record here, whole or (by the policy above) as its summary with
       // the detail beside it (responseDetail), one detailRef.
       ...await questionRecordUpdates({
         writer: transaction, gradeRef, studentId: gradeRef.id, assignmentId,
-        questionKey: String(checkpoint.questionIndex), record: storedRecord, policy: recordPolicy,
+        questionKey: String(checkpoint.questionIndex), record: finalization.record, policy: recordPolicy,
       }),
       new FieldPath("supportUsageByAssignment", assignmentId),
       finalization.supportUsage,
@@ -400,9 +392,10 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       // The event key is deterministic for this exact attempt, so a retry after
       // a partial failure repeats the same write rather than appending a second
       // evidence record.
-      // Held Quiz and Test results wait (lib/heldResults.js).
-      const evidenceRef = gradeRef.collection(await heldResults.evidenceCollectionFor({ assignment, question })).doc(String(finalization.evidenceEvent.eventKey));
-      transaction.set(evidenceRef, stamp(evidenceRef, finalization.evidenceEvent));
+      transaction.set(
+        gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)),
+        stamp(gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)), finalization.evidenceEvent),
+      );
     }
     retire(decision.status, decision.reason, {
       cutoff: decision.cutoff ? new Date(decision.cutoff) : null,
@@ -426,191 +419,6 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
   return outcome;
 }
 
-/*
- * A RECOVERY'S SAVED ANSWERS, TURNED IN WHEN ITS TIME ENDS.
- *
- * The rule, who it applies to and what it leaves alone:
- * functions/shared/sectionRecoveryTurnIn.mjs. This reads the authoritative
- * documents, asks it, and writes the result where advanceSectionRecovery's
- * Submit writes it. Run each minute by finalizeStudentResponseCheckpoints.
- */
-
-/**
- * The saved answers as they stood at the close. The document is one the
- * student's browser writes, and each answer's own time is that device's clock,
- * so neither can say an answer was saved in time: Firestore can, for an hour.
- * Later than that, the document counts only if the server last wrote it by the
- * close. Throws when the read should simply be tried again next minute.
- */
-async function readSavedRecoveryAnswersAtClose({ db, turnIn, drafts, studentId, assignmentId, closesAtMs, now }) {
-  const ref = db.collection(WORKSPACE_DRAFT_COLLECTION).doc(drafts.recoveryDraftDocumentId({ studentId, assignmentId }));
-  if (now - closesAtMs <= turnIn.RECOVERY_READ_AS_OF_CLOSE_MS) {
-    const asOfClose = await db.runTransaction((transaction) => transaction.get(ref), {
-      readOnly: true, readTime: Timestamp.fromMillis(closesAtMs),
-    });
-    return asOfClose.exists ? asOfClose.data() : null;
-  }
-  const latest = await ref.get();
-  if (!latest.exists) return null;
-  const savedAtMs = millisOf(latest.data()?.updatedAt);
-  if (savedAtMs && savedAtMs <= closesAtMs) return latest.data();
-  logger.warn("A Recovery's saved answers could not be shown to be in time, so none were turned in", { studentId, assignmentId, closesAtMs, savedAtMs });
-  return null;
-}
-
-async function turnInOneSectionRecovery({ db, ref, schedule, classPeriodCache, now }) {
-  const [turnIn, drafts, service] = await Promise.all([
-    import("./shared/sectionRecoveryTurnIn.mjs"),
-    import("./shared/recoveryAnswerDraft.mjs"),
-    sectionRecoveryService(),
-  ]);
-  const preread = await ref.get();
-  if (!preread.exists) return "missing";
-  const studentId = String(preread.data()?.studentId || "");
-  const assignmentId = String(preread.data()?.assignmentId || "");
-  const section = String(preread.data()?.section || "");
-  const invalid = (reason) => ref.update({
-    status: turnIn.RECOVERY_TURN_IN_STATUS.INVALID, reason, candidateFinalizeAt: null, decidedAt: FieldValue.serverTimestamp(),
-  }).then(() => turnIn.RECOVERY_TURN_IN_STATUS.INVALID);
-  if (!studentId || !assignmentId || !RECOVERY_SECTION_KEYS.has(section)) return invalid("incomplete-row");
-  const gradeRef = db.collection("grades").doc(studentId);
-  const assignmentRef = db.collection("assignments").doc(assignmentId);
-  const overrideRef = await studentOverrideRef(db, studentId, assignmentId);
-  const gradePreread = await gradeRef.get();
-  const gradePrereadData = gradePreread.exists ? gradePreread.data() || {} : {};
-  const classPeriod = await resolveCheckpointClassPeriod(db, authoritativeStudentClassId(gradePrereadData), gradePrereadData, classPeriodCache);
-  const stamp = await districtStampFor();
-
-  let answerHistoryInput = null;
-  // First without the saved answers, to learn whether this Recovery is due and
-  // when it closed; then with them, deciding everything again.
-  const attempt = (saved) => db.runTransaction(async (transaction) => {
-    answerHistoryInput = null;
-    const [rowSnapshot, assignmentSnapshot, gradeSnapshot, overrideSnapshot] = await Promise.all([
-      transaction.get(ref),
-      transaction.get(assignmentRef),
-      transaction.get(gradeRef),
-      overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
-    ]);
-    if (rowSnapshot.data()?.status !== turnIn.RECOVERY_TURN_IN_OPEN) return { outcome: "skipped" };
-    const retire = (status, reason, extra = {}) => {
-      transaction.update(ref, { status, reason, candidateFinalizeAt: null, decidedAt: FieldValue.serverTimestamp(), ...extra });
-      return { outcome: status };
-    };
-    const row = rowSnapshot.data();
-    // Still promised a turn-in, with nothing to turn in now: time may be given again.
-    const lookAgainLater = (status, reason, extra = {}) => {
-      const since = millisOf(row.unsettledSince) || now;
-      const at = turnIn.nextUnsettledLook({ rowId: ref.id, since, now });
-      if (at === null) return retire(status, reason, extra);
-      transaction.update(ref, { reason, candidateFinalizeAt: new Date(at), unsettledSince: new Date(since), ...extra });
-      return { outcome: "unsettled" };
-    };
-    const { INVALID, NOTHING_SAVED, TURNED_IN } = turnIn.RECOVERY_TURN_IN_STATUS;
-    if (!assignmentSnapshot.exists || !gradeSnapshot.exists) return retire(INVALID, assignmentSnapshot.exists ? "missing-grade-record" : "missing-assignment");
-    const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
-    const gradeData = await hydrateGradeData({ transaction, gradeRef, gradeData: gradeSnapshot.data() || {}, assignmentIds: [assignmentId] });
-    const classId = authoritativeStudentClassId(gradeData);
-    // What advanceSectionRecovery refuses, this never turns in. Either can be undone.
-    const record = gradeData.sectionRecoveryByAssignment?.[assignmentId]?.[section] || null;
-    const refuse = turnIn.awaitsRecoveryTurnIn(record) ? lookAgainLater : retire;
-    if (secureAssignmentMode(assignment) || assignment.secure === true) return refuse(INVALID, "secure-assignment");
-    if (!studentMatchesAssignmentAudience({ assignment, classId })) return refuse(INVALID, "not-assigned-to-class");
-
-    const questions = runtimeQuestionsFromAssignment(assignment);
-    const studentOmitted = await studentOmittedFor({ assignment, gradeData, assignmentId });
-    const sectionIndices = studentRequiredIndices(runtimeIncludedQuestionIndicesForSection(assignment, section), studentOmitted);
-    const tracker = gradeData.gradesByAssignment?.[assignmentId] || {};
-    const overrides = gradeData.teacherGradeOverridesByAssignment?.[assignmentId] || {};
-    const original = assignmentGradeProgress(tracker, sectionIndices, questions, overrides);
-    const context = service.buildSectionRecoveryContext({
-      assignment,
-      section,
-      sectionEntries: sectionIndices.map((storageIndex) => ({ storageIndex, question: questions[storageIndex] })),
-      questions,
-      tracker,
-      sectionOriginal: { score: original.total ? original.grade : null, attempted: original.attempted, total: original.total },
-      record: gradeData.sectionRecoveryByAssignment?.[assignmentId]?.[section] || null,
-      studentId,
-      classId,
-      classPeriod,
-      schedule,
-      supportEvents: null,
-      challengeCredit: gradeData.warmupChallengeByAssignment?.[assignmentId] || null,
-      studentProfile: gradeData.profile || null,
-      privateOverride: privateOverrideFrom(overrideSnapshot),
-      overrides,
-      sectionModeFor: (role) => serverSectionVariantMode(assignment, role),
-      nowValue: now,
-    });
-    const decision = turnIn.decideRecoveryTurnIn({ context });
-    if (decision.action === "retire") return retire(decision.status, decision.reason);
-    if (decision.action === "look-later") return lookAgainLater(NOTHING_SAVED, decision.reason);
-    if (decision.action === "look-again") {
-      transaction.update(ref, { candidateFinalizeAt: new Date(decision.at), unsettledSince: null });
-      return { outcome: "look-again" };
-    }
-    const { closesAtMs } = decision;
-    // Already read for this very close, which cannot change: only a new one can.
-    if (millisOf(row.emptyAtClose) === closesAtMs) return lookAgainLater(NOTHING_SAVED, row.reason || "no-finished-answer-saved");
-    // The date moved since the answers were read: read them again for the new one.
-    if (!saved || saved.closesAtMs !== closesAtMs) return { outcome: "due", closesAtMs };
-
-    const { responses, closed: usedUpItemIds } = drafts.savedRecoveryResponses({
-      document: saved.document, section, opportunity: context.record.plan?.opportunity || 1, items: context.record.plan?.items || [],
-    });
-    const outcome = service.submitRecoveryAnswers({ context, responses, usedUpItemIds, turnedIn: { closedAt: closesAtMs }, at: closesAtMs });
-    if (!outcome) return lookAgainLater(NOTHING_SAVED, "no-finished-answer-saved", { emptyAtClose: new Date(closesAtMs) });
-    // Beside the grade and never part of it: the misconception records Submit
-    // writes, under the same keys. Read first, as every read of a transaction is.
-    const evidence = outcome.misconceptionEvidence?.length
-      ? service.recoveryMisconceptionEvidenceRecords({ entries: outcome.misconceptionEvidence, studentId, assignmentId, section, occurredAt: closesAtMs })
-      : [];
-    const evidenceRefs = evidence.map((record) => gradeRef.collection(service.MISCONCEPTION_EVIDENCE_COLLECTION).doc(record.eventKey));
-    const storedEvidence = evidenceRefs.length ? await transaction.getAll(...evidenceRefs) : [];
-    transaction.update(gradeRef, new FieldPath("sectionRecoveryByAssignment", assignmentId, section), outcome.record);
-    evidence.forEach((record, index) => transaction.set(evidenceRefs[index], stamp(evidenceRefs[index], record, { stored: storedEvidence[index] })));
-    answerHistoryInput = { studentId, assignmentId, section, action: service.RECOVERY_ACTION.SUBMIT, payload: { responses }, outcome, at: closesAtMs };
-    return retire(TURNED_IN, outcome.record.status, { closedAt: new Date(closesAtMs) });
-  });
-
-  let result = await attempt(null);
-  if (result.outcome === "due") {
-    const { closesAtMs } = result;
-    const document = await readSavedRecoveryAnswersAtClose({ db, turnIn, drafts, studentId, assignmentId, closesAtMs, now });
-    result = await attempt({ closesAtMs, document });
-  }
-  if (answerHistoryInput) await answerHistory().recordRecoveryAttempts(db, answerHistoryInput);
-  return result.outcome;
-}
-
-/** Every Recovery whose time has ended (or that is due another look). One that fails is tried again next minute. */
-async function turnInDueSectionRecoveries({ db, now, walkDistrict, readSchedule }) {
-  const { RECOVERY_TURN_IN_OPEN, RECOVERY_TURN_IN_BUDGET_MS, eachWithinTime } = await import("./shared/sectionRecoveryTurnIn.mjs");
-  const rows = walkDistrict ? db.collection(CHECKPOINT_COLLECTION).where("district", "==", walkDistrict) : db.collection(CHECKPOINT_COLLECTION);
-  const due = await rows
-    .where("status", "==", RECOVERY_TURN_IN_OPEN)
-    .where("candidateFinalizeAt", "<=", new Date(now))
-    .orderBy("candidateFinalizeAt")
-    .limit(CHECKPOINT_BATCH_LIMIT)
-    .get();
-  if (due.empty) return;
-  const schedule = await readSchedule();
-  const classPeriodCache = new Map();
-  const outcomes = {};
-  const done = await eachWithinTime(due.docs, async (snapshot) => {
-    try {
-      const outcome = await turnInOneSectionRecovery({ db, ref: snapshot.ref, schedule, classPeriodCache, now });
-      outcomes[outcome] = (outcomes[outcome] || 0) + 1;
-    } catch (error) {
-      outcomes.failed = (outcomes.failed || 0) + 1;
-      logger.error("Could not turn in a Recovery's saved answers", { rowId: snapshot.id, message: error?.message });
-    }
-  }, { budgetMs: RECOVERY_TURN_IN_BUDGET_MS, clock: Date.now });
-  logger.info("Recovery turn-in batch complete", { due: due.size, examined: done, ...outcomes });
-  countRun(() => ({ failed: outcomes.failed ?? 0 }));
-}
-
 exports.finalizeStudentResponseCheckpoints = onSchedule(
   {
     schedule: "every 1 minutes",
@@ -625,21 +433,6 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
     const now = Date.now();
     // With scopeJobWalks on, this district's checkpoints only (the jobs design, decision 1).
     const walkDistrict = await jobWalkDistrict();
-    // The class schedule, read at most once a run and only when something is due.
-    let schedule;
-    const readSchedule = async () => {
-      if (schedule === undefined) {
-        const scheduleSnapshot = await getSharedSetting(db, "classSchedule");
-        schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
-      }
-      return schedule;
-    };
-    // Recoveries first, and apart: neither can stop the other's run.
-    await turnInDueSectionRecoveries({ db, now, walkDistrict, readSchedule })
-      .catch((error) => {
-        logger.error("Could not look for Recoveries whose time has ended", { message: error?.message });
-        countRun(() => ({ failed: 1 }));
-      });
     const checkpoints = walkDistrict ? db.collection(CHECKPOINT_COLLECTION).where("district", "==", walkDistrict) : db.collection(CHECKPOINT_COLLECTION);
     const due = await checkpoints
       .where("status", "==", CHECKPOINT_STATUS_ACTIVE)
@@ -667,7 +460,8 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
       .get();
     if (due.empty && unhinted.empty) return;
 
-    await readSchedule();
+    const scheduleSnapshot = await getSharedSetting(db, "classSchedule");
+    const schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
     // Whether records are written split (splitGradeRecords), read once per run.
     const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
     const classPeriodCache = new Map();
@@ -687,7 +481,6 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
       }
     }
     logger.info("Deadline response checkpoint batch complete", { examined: due.size + unhinted.size, unhinted: unhinted.size, ...outcomes });
-    countRun(() => ({ examined: due.size + unhinted.size, ...outcomes }));
   }),
 );
 
@@ -723,45 +516,12 @@ const closedSectionKeys = (assignment = {}) => {
   return keys;
 };
 
-/*
- * The final date moved, or one student's dates on the assignment changed: look
- * at those Recoveries now, not when their rows say. Only when to look moves.
- * The turn-in works out each student's own close, and puts a row that is not
- * due back to it. A row already given up on is opened again. Extra time kept
- * in a student's own document does not come through here
- * (sectionRecoveryTurnIn.mjs nextUnsettledLook finds it).
- */
-async function expediteRecoveryTurnIns({ assignmentId, before, after }) {
-  if (!before) return;
-  const { SCHOOL_TIME_ZONE, assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
-  const closeMoved = assignmentFinalCloseAt(after, SCHOOL_TIME_ZONE) !== assignmentFinalCloseAt(before, SCHOOL_TIME_ZONE);
-  const [was, is] = [before.studentOverrides || {}, after.studentOverrides || {}];
-  const studentIds = new Set([...Object.keys(was), ...Object.keys(is)].filter((id) => JSON.stringify(was[id]) !== JSON.stringify(is[id])));
-  if (!closeMoved && !studentIds.size) return;
-  const { RECOVERY_TURN_IN_OPEN, RECOVERY_TURN_IN_WAKES } = await import("./shared/sectionRecoveryTurnIn.mjs");
-  const db = getFirestore();
-  const rows = await db.collection(CHECKPOINT_COLLECTION)
-    .where("assignmentId", "==", assignmentId)
-    .where("status", "in", RECOVERY_TURN_IN_WAKES)
-    .get();
-  const now = Date.now();
-  const writer = db.bulkWriter();
-  rows.docs.filter((row) => closeMoved || studentIds.has(row.data()?.studentId)).forEach((row) => {
-    const settled = row.data()?.status !== RECOVERY_TURN_IN_OPEN;
-    if (!settled && !(millisOf(row.data()?.candidateFinalizeAt) > now)) return;
-    writer.update(row.ref, { candidateFinalizeAt: new Date(now), ...(settled ? { status: RECOVERY_TURN_IN_OPEN, unsettledSince: null } : {}) });
-  });
-  await writer.close();
-}
-
 exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
   "assignments/{assignmentId}",
   withRecordDistrict("expediteCheckpointsOnSectionClose", async (event) => {
     const before = event.data?.before?.exists ? event.data.before.data() : null;
     const after = event.data?.after?.exists ? event.data.after.data() : null;
     if (!after) return;
-    await expediteRecoveryTurnIns({ assignmentId: event.params.assignmentId, before, after })
-      .catch((error) => logger.error("Could not bring Recovery turn-ins forward", { assignmentId: event.params.assignmentId, message: error?.message }));
     const previous = closedSectionKeys(before || {});
     const current = closedSectionKeys(after);
     // Only sections that became closed, or were closed again at a new time.
@@ -798,37 +558,6 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
   }),
 );
 
-/**
- * Quiz and Test answers that waited for the teacher's release count from it
- * (lib/heldResults.js): their evidence records move to evidenceEvents when the
- * lesson is released, or when their question stops being held for any other
- * reason. It asks nothing on any other change to a lesson, and it runs
- * whatever HELD_RESULTS_WAIT says, so turning that off strands no answer.
- * Retried until it finishes; each run goes on with what still waits.
- */
-exports.countReleasedResults = onDocumentWritten(
-  { document: "assignments/{assignmentId}", timeoutSeconds: 540, retry: true },
-  withRecordDistrict("countReleasedResults", async (event) => {
-    const after = event.data?.after?.exists ? event.data.after.data() || {} : null;
-    if (!after) return;
-    const before = event.data?.before?.exists ? event.data.before.data() || {} : {};
-    if (!await heldResults.resultsMayHaveBeenReleased(before, after)) return;
-    const { assignmentId } = event.params;
-    const stamp = await districtStampFor();
-    let result;
-    try {
-      result = await heldResults.countWaitingResults(getFirestore(), assignmentId, { stamp });
-    } catch (error) {
-      // Its index is not there yet (code 9): until the switch is on, nothing can be waiting, so there is nothing to retry for.
-      const { heldResultsWaitOn } = await import("./shared/learningDesignSwitches.mjs");
-      if (Number(error?.code) !== 9 || heldResultsWaitOn()) throw error;
-      logger.warn("Waiting Quiz and Test results were not looked for: the index is missing", { assignmentId });
-      return;
-    }
-    if (result.found) logger.info("Quiz and Test results counted at release", { assignmentId, ...result });
-  }),
-);
-
 // Every attempt's answer (capture C1, functions/lib/studentAnswerHistoryStore.js):
 // written after the answer's own transaction commits, never inside it, and
 // nothing at all while district stamping or the capture's switch is off.
@@ -852,25 +581,6 @@ async function submissionDisposition() {
 
 const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
 
-/** The student's saved work on one assignment, read only to date an answer that arrived late (lateArrivals.mjs). */
-const savedWorkOnAssignment = ({ db, transaction, studentId, assignmentId }) => (
-  transaction.get(db.collection("studentWorkspaceDrafts").doc(`${studentId}__${assignmentId}`))
-);
-
-/** This student's receipts for one question, read only when a try waits for an earlier one (lateArrivals.mjs). */
-const receiptsForQuestion = async ({ db, transaction, studentId, envelope }) => (
-  await transaction.get(db.collection(SUBMISSION_RECEIPT_COLLECTION)
-    .where("studentId", "==", studentId).where("assignmentId", "==", envelope.assignmentId)
-    .where("questionIndex", "==", envelope.questionIndex))
-).docs.map((entry) => entry.data() || {});
-
-/** An empty answer never waits for the teacher: there is nothing to decide, so it is refused as empty. */
-const refuseEmptyLate = ({ decision, dispositions, ingestion, ...answer }) => {
-  if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER) return decision;
-  const built = ingestion.buildIngestedAttempt(answer);
-  return built.blank === true ? { disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, reason: built.reason } : decision;
-};
-
 /**
  * Ingest ONE envelope inside a transaction and return its receipt.
  *
@@ -879,21 +589,13 @@ const refuseEmptyLate = ({ decision, dispositions, ingestion, ...answer }) => {
  * together — so a teacher never sees a grade without its evidence, and a
  * deadline can never turn one response into two attempts.
  */
-// `teacherReview` is set only by reviewLateAnswers: the teacher counted an answer held in its receipt. `reviewedOnRow`
-// is then the class the student's roster row named when that teacher's right to decide was checked.
-async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission", teacherReview = null, reviewedOnRow = null }) {
+async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission" }) {
   const ingestion = await submissionIngestion();
   const dispositions = await submissionDisposition();
-  const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
-  const solutions = await import("./shared/solutionsOpened.mjs");
-  const lateArrivals = await import("./shared/lateArrivals.mjs");
-  const reviewMyWork = require("./lib/reviewMyWork");
-  const reviewDeps = await reviewMyWork.reviewMyWorkDeps();
+  const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
 
   const gradeRef = db.collection("grades").doc(studentId);
   const assignmentRef = db.collection("assignments").doc(envelope.assignmentId);
-  const openRef = gradeRef.collection(reviewMyWork.REVIEW_MY_WORK_OPENS_COLLECTION).doc(envelope.assignmentId);
-  const unlockRef = gradeRef.collection(solutions.LATE_PASS_SOLUTION_UNLOCKS_COLLECTION).doc(envelope.assignmentId);
   const receiptRef = db.collection(SUBMISSION_RECEIPT_COLLECTION).doc(
     `${encodeURIComponent(studentId)}__${encodeURIComponent(envelope.actionId)}`.slice(0, 1400),
   );
@@ -908,14 +610,12 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
   let answerHistoryInput = null;
   const receipt = await db.runTransaction(async (transaction) => {
     answerHistoryInput = null;
-    const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot, openSnapshot, unlockSnapshot] = await Promise.all([
+    const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot] = await Promise.all([
       transaction.get(assignmentRef),
       transaction.get(gradeRef),
       transaction.get(receiptRef),
       checkpointRef ? transaction.get(checkpointRef) : Promise.resolve(null),
       overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
-      transaction.get(openRef),
-      transaction.get(unlockRef),
     ]);
     const privateOverride = privateOverrideFrom(overrideSnapshot);
 
@@ -930,12 +630,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      * outcome is carried alongside, for the recovery report rather than for
      * the queue.
      */
-    const previous = receiptSnapshot.exists ? receiptSnapshot.data() || {} : null;
-    const held = lateArrivals.receiptIsHeld(previous);
-    if (held && !teacherReview) {
-      return { actionId: envelope.actionId, disposition: previous.disposition, reason: previous.reason || null, receiptId: receiptSnapshot.id };
-    }
-    if (previous && !held) {
+    if (receiptSnapshot.exists) {
+      const previous = receiptSnapshot.data() || {};
       return {
         actionId: envelope.actionId,
         disposition: dispositions.SUBMISSION_DISPOSITION.DUPLICATE,
@@ -965,13 +661,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       gradeData: storedGradeData,
       assignmentIds: [envelope.assignmentId],
     });
-    const classNow = authoritativeStudentClassId(gradeData);
-    if (teacherReview && classNow !== reviewedOnRow) {
-      return { actionId: envelope.actionId, disposition: dispositions.SUBMISSION_DISPOSITION.RETRYABLE, reason: lateArrivals.STUDENT_CHANGED_CLASS_REASON };
-    }
-    // An answer the teacher counts is judged by the class it was held in: the student may have changed class since.
-    const classId = held ? previous.classId || null : classNow;
-    const reviewedBy = teacherReview ? { classId, teacherReview: { ...teacherReview, reviewedAt: FieldValue.serverTimestamp() } } : {};
+    const classId = authoritativeStudentClassId(gradeData);
 
     const question = assignment ? runtimeQuestionsFromAssignment(assignment)?.[envelope.questionIndex] || null : null;
 
@@ -1006,17 +696,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     // pinned profile (functions/shared/supportDeadline.mjs) — same answer the
     // student's dashboard and the checkpoint finalizer give.
     const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
-    // Whether this student had the solutions before this answer arrived
-    // (solutionsOpened.mjs), from the server's own records. A teacher's draft
-    // recovery is not a delivery: its time is the server's own save time. An
-    // answer the teacher counts passed this check when it arrived.
-    const solutionsOpenedAtMs = historySource === "draft-recovery" || teacherReview ? null : solutions.solutionsOpenedAt({
-      open: openSnapshot.exists ? openSnapshot.data() || {} : null,
-      unlock: unlockSnapshot.exists ? unlockSnapshot.data() || {} : null,
-      now,
-    });
-    const decide = (numbered) => ingestion.decideSubmissionIngestion({
-      envelope: numbered,
+    const decision = ingestion.decideSubmissionIngestion({
+      envelope,
       assignmentExists: assignmentSnapshot.exists,
       gradeRecordExists: gradeSnapshot.exists,
       authorizedForClass: assignment
@@ -1030,36 +711,10 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       liveSectionAccess: assignment
         ? ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId })
         : null,
-      teacherHadWarmupOpen: teacherHadWarmupOpenAt({ assignment, classId, atMs: envelope.capturedAt || now }),
       question,
       canonicalRecord,
       deliveryAttempts: envelope.deliveryAttempts || 0,
       now,
-    });
-    let ordinaryDecision = decide(envelope);
-    if (ordinaryDecision.reason === "awaiting-earlier-attempt") {
-      const receipts = await receiptsForQuestion({ db, transaction, studentId, envelope });
-      const numbered = lateArrivals.numberedWithoutDeclined({ envelope, canonicalRecord, receipts });
-      if (numbered) ordinaryDecision = decide(numbered);
-    }
-    const openedDecision = solutions.decideAfterSolutionsOpened({
-      decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs, activityRole,
-      warmupsWithheld: solutionsOpenedAtMs !== null && reviewMyWork.warmupReopenPending({ assignment, now: solutionsOpenedAtMs, deps: reviewDeps }),
-    });
-    // An answer that arrives after the close waits for the teacher, unless the
-    // server held the same answer before it (lateArrivals.mjs).
-    const late = historySource === "submission" && !teacherReview
-      && lateArrivals.arrivedAfterClose({ capturedAt: envelope.capturedAt, finalCloseAtMs, now });
-    const lateDecision = lateArrivals.decideLateArrival({
-      decision: openedDecision,
-      late,
-      saved: late && await lateArrivals.answerSavedBeforeClose({
-        envelope, finalCloseAtMs, checkpointSnapshot,
-        readDraft: () => savedWorkOnAssignment({ db, transaction, studentId, assignmentId: envelope.assignmentId }),
-      }),
-    });
-    const decision = refuseEmptyLate({
-      decision: lateDecision, dispositions, ingestion, envelope, assignment, question, canonicalRecord, gradeDocument: gradeData, privateOverride, ingestedAt: now,
     });
 
     if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
@@ -1069,14 +724,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       if (!dispositions.RETIRING_DISPOSITIONS.includes(decision.disposition)) {
         return { actionId: envelope.actionId, disposition: decision.disposition, reason: decision.reason };
       }
-      const heldFields = decision.disposition === dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER
-        ? lateArrivals.heldReceiptFields({ envelope, classId, finalCloseAtMs })
-        : {};
-      if (!heldFields) {
-        return { actionId: envelope.actionId, disposition: dispositions.SUBMISSION_DISPOSITION.NEEDS_REVIEW, reason: "late-answer-too-large" };
-      }
       transaction.set(receiptRef, stamp(receiptRef, {
-        ...heldFields,
         studentId,
         actionId: envelope.actionId,
         assignmentId: envelope.assignmentId,
@@ -1085,7 +733,6 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: decision.reason || null,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-        ...reviewedBy,
       }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
@@ -1110,17 +757,13 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      * Only Practice is affected: Warm-Up/Classwork/DOL responses are never
      * touched by a Practice Pass and never reach this branch.
      */
-    // For an answer that waited while its student changed class, a pass used in either class.
-    const classIdsForPass = [...new Set([classId, classNow])].filter(Boolean);
-    if (question?.activityRole === "practice" && classIdsForPass.length) {
+    if (question?.activityRole === "practice" && classId) {
       const rewards = await classPointRewards();
-      const redemptionSnaps = await Promise.all(classIdsForPass.map((passClassId) => transaction.get(
+      const redemptionSnap = await transaction.get(
         db.collection(CLASS_POINT_REWARD_REDEMPTIONS_COLLECTION).doc(rewards.practicePassRedemptionId({
-          studentId, classId: passClassId, assignmentId, rewardCode: rewards.PRACTICE_PASS_REWARD_CODE,
+          studentId, classId, assignmentId, rewardCode: rewards.PRACTICE_PASS_REWARD_CODE,
         })),
-      )));
-      const isLive = (snapshot) => rewards.isActivePracticePassRedemption(snapshot.exists ? snapshot.data() : null);
-      const redemptionSnap = redemptionSnaps.find(isLive) || redemptionSnaps[0];
+      );
       // A use a teacher undid is history, not a waiver: Practice is required
       // again and its responses are accepted normally.
       if (rewards.isActivePracticePassRedemption(redemptionSnap.exists ? redemptionSnap.data() : null)) {
@@ -1137,7 +780,6 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
           reason: "practice-pass-redeemed",
           capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
           issuedAt: FieldValue.serverTimestamp(),
-          ...reviewedBy,
         }, { stored: receiptSnapshot }));
         return {
           actionId: envelope.actionId,
@@ -1206,11 +848,11 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       assignment,
       question,
       canonicalRecord,
-      // Its class decides the question's version, a granted extra try and a reopened DOL.
-      gradeDocument: held ? { ...gradeData, classId } : gradeData,
+      gradeDocument: gradeData,
       classworkIndices,
       dolIndices,
       modelingLabMarker,
+      requireStepWork: serverGradingSettings.requireStepWork === true,
       privateOverride,
       // `now` is when the SERVER heard about this, which is the receipt's
       // business. The academic time is resolved from the capture, bounded by
@@ -1240,33 +882,10 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: built.reason,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-        ...reviewedBy,
       }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
         disposition: dispositions.SUBMISSION_DISPOSITION.SUPERSEDED,
-        reason: built.reason,
-        receiptId: receiptRef.id,
-      };
-    }
-
-    if (built.blank) {
-      // Nothing was entered (buildIngestedAttempt): the record, the grade and
-      // the tries stay exactly as they are. The receipt lets the device drop
-      // the delivery, so the question opens again.
-      transaction.set(receiptRef, stamp(receiptRef, {
-        studentId,
-        actionId: envelope.actionId,
-        assignmentId,
-        questionIndex: envelope.questionIndex,
-        disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
-        reason: built.reason,
-        capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
-        issuedAt: FieldValue.serverTimestamp(),
-      }, { stored: receiptSnapshot }));
-      return {
-        actionId: envelope.actionId,
-        disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
         reason: built.reason,
         receiptId: receiptRef.id,
       };
@@ -1297,16 +916,12 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       });
     }
 
-    // A held Quiz or Test answer says in its entry that it waits (lib/heldResults.js).
-    const storedRecord = await heldResults.gradeEntryFor({
-      assignment, question, questionIndex: envelope.questionIndex, record: built.record, previous: canonicalRecord,
-    });
     const updates = [
       // The record here, whole or (by the policy above) as its summary with
       // the detail beside it (responseDetail), one detailRef.
       ...await questionRecordUpdates({
         writer: transaction, gradeRef, studentId, assignmentId,
-        questionKey: String(envelope.questionIndex), record: storedRecord, policy: recordPolicy,
+        questionKey: String(envelope.questionIndex), record: built.record, policy: recordPolicy,
       }),
       new FieldPath("supportUsageByAssignment", assignmentId),
       built.supportUsage,
@@ -1345,9 +960,10 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     if (built.evidenceEvent?.eventKey) {
       // Deterministic for this exact attempt, so a retry after a partial
       // failure repeats the same write rather than appending a second record.
-      // Held Quiz and Test results wait (lib/heldResults.js).
-      const evidenceRef = gradeRef.collection(await heldResults.evidenceCollectionFor({ assignment, question })).doc(String(built.evidenceEvent.eventKey));
-      transaction.set(evidenceRef, stamp(evidenceRef, built.evidenceEvent));
+      transaction.set(
+        gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)),
+        stamp(gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)), built.evidenceEvent),
+      );
     }
 
     // THE EXPLICIT SUBMISSION IS NEWER AUTHORITY THAN ITS OWN CHECKPOINT.
@@ -1377,7 +993,6 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // the gap between them rather than by moving the grade.
       academicOccurredAt: new Date(built.academicAt),
       issuedAt: FieldValue.serverTimestamp(),
-      ...reviewedBy,
     }, { stored: receiptSnapshot }));
 
     answerHistoryInput = {
@@ -1479,7 +1094,8 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
   const db = getFirestore();
   const now = Date.now();
   // Platform switches for server grading (settings/serverGrading), read once
-  // per call.
+  // per call. `requireStepWork` retires the legacy Step Algebra step path once
+  // queues from clients built before step work existed have drained.
   const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const receipts = [];
   const hints = {};
@@ -1623,16 +1239,6 @@ function serverSectionVariantMode(assignment = {}, role = "") {
   return ["shared", "personalized", "variant", "adaptive"].includes(mode) ? mode : "personalized";
 }
 
-/**
- * The row the minute job finds this Recovery by when its time ends
- * (sectionRecoveryTurnIn.mjs). `storedRow`: that row as this transaction read it,
- * so the stamp refuses one stored under another district.
- */
-function enrollRecoveryTurnInRow({ transaction, rowRef, storedRow, turnIn, stamp, studentId, assignmentId, section, classId, endsAtMs, now }) {
-  const row = turnIn.buildRecoveryTurnInRow({ studentId, assignmentId, section, classId, endsAtMs, now });
-  transaction.set(rowRef, stamp(rowRef, { ...row, enrolledAt: FieldValue.serverTimestamp() }, { stored: storedRow }));
-}
-
 exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecovery", async (request) => {
   const { studentId } = requireStudent(request);
   const assignmentId = String(request.data?.assignmentId || "").trim();
@@ -1641,7 +1247,7 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
   if (!assignmentId || !RECOVERY_SECTION_KEYS.has(section)) {
     throw new HttpsError("invalid-argument", "A Recovery request needs an assignment and a Warm-Up or DOL section.");
   }
-  const [service, turnIn] = await Promise.all([sectionRecoveryService(), import("./shared/sectionRecoveryTurnIn.mjs")]);
+  const service = await sectionRecoveryService();
   if (!Object.values(service.RECOVERY_ACTION).includes(action)) {
     throw new HttpsError("invalid-argument", "Unknown Recovery action.");
   }
@@ -1689,19 +1295,16 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
     : null;
   const stamp = await districtStampFor(request.auth);
 
-  const turnInRowRef = db.collection(CHECKPOINT_COLLECTION).doc(turnIn.recoveryTurnInRowId({ studentId, assignmentId, section }));
-
   // Every attempt's answer (capture C1): what this action graded, written
   // after its transaction commits (functions/lib/studentAnswerHistoryStore.js).
   let answerHistoryInput = null;
   try {
     const answered = await db.runTransaction(async (transaction) => {
       answerHistoryInput = null;
-      const [assignmentSnapshot, gradeSnapshot, overrideSnapshot, turnInRow] = await Promise.all([
+      const [assignmentSnapshot, gradeSnapshot, overrideSnapshot] = await Promise.all([
         transaction.get(assignmentRef),
         transaction.get(gradeRef),
         overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
-        action === service.RECOVERY_ACTION.START ? transaction.get(turnInRowRef) : Promise.resolve(null),
       ]);
       if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment is no longer available.");
       if (!gradeSnapshot.exists) throw new HttpsError("failed-precondition", "Your class record is not ready yet.");
@@ -1761,10 +1364,6 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
           new FieldPath("sectionRecoveryByAssignment", assignmentId, section),
           outcome.record,
         );
-      }
-      // Started: from now on, look at this Recovery when its time ends.
-      if (outcome.changed && action === service.RECOVERY_ACTION.START) {
-        enrollRecoveryTurnInRow({ transaction, rowRef: turnInRowRef, storedRow: turnInRow, turnIn, stamp, studentId, assignmentId, section, classId: authoritativeStudentClassId(gradeData), endsAtMs: context.opportunity.recoveryEndsAtMs, now: actedAt });
       }
       // Misconception evidence from items the server legitimately graded —
       // a side effect, written apart from attempt events (so it never moves
@@ -1843,11 +1442,10 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
     throw new HttpsError("invalid-argument", "A student, an assignment and a Warm-Up or DOL section are required.");
   }
   if (!teacherEmail) throw new HttpsError("permission-denied", "A verified teacher email is required.");
-  const [service, resolution, recoveryPlan, turnIn] = await Promise.all([
+  const [service, resolution, recoveryPlan] = await Promise.all([
     sectionRecoveryService(),
     import("./shared/sectionRecoveryResolution.mjs"),
     import("./shared/sectionRecoveryPlan.mjs"),
-    import("./shared/sectionRecoveryTurnIn.mjs"),
   ]);
   if (!resolution.isHeldRecoveryAction(action)) {
     throw new HttpsError("invalid-argument", "Choose how to resolve this Recovery.");
@@ -1867,17 +1465,14 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
   const nowIso = new Date().toISOString();
   const stamp = await districtStampFor(request.auth);
 
-  const turnInRowRef = db.collection(CHECKPOINT_COLLECTION).doc(turnIn.recoveryTurnInRowId({ studentId, assignmentId, section }));
-
   let answerHistoryOverride = null;
   try {
     const resolved = await db.runTransaction(async (transaction) => {
       answerHistoryOverride = null;
-      const [gradeSnap, assignmentSnap, overrideSnapshot, turnInRow] = await Promise.all([
+      const [gradeSnap, assignmentSnap, overrideSnapshot] = await Promise.all([
         transaction.get(gradeRef),
         transaction.get(assignmentRef),
         overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
-        action === resolution.HELD_RECOVERY_ACTION.ISSUE_REPLACEMENT ? transaction.get(turnInRowRef) : Promise.resolve(null),
       ]);
       if (!gradeSnap.exists || !assignmentSnap.exists) throw new HttpsError("not-found", "The student or assignment was not found.");
       // The records whole (stored beside the grades document; gradeEntryStorage.mjs).
@@ -1987,15 +1582,10 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
       transaction.update(
         gradeRef,
         new FieldPath("sectionRecoveryByAssignment", assignmentId, section),
-        // The student has a question to answer again: what they save is turned in
-        // if time ends first (the owner, Q205).
-        replacements ? turnIn.enrollRecoveryTurnIn(applied.record) : applied.record,
+        applied.record,
         new FieldPath("classroomReleaseSignals", assignmentId),
         { requestedAt: nowIso, reason: "manual-retry", source: "teacher-recovery-resolution" },
       );
-      if (replacements) {
-        enrollRecoveryTurnInRow({ transaction, rowRef: turnInRowRef, storedRow: turnInRow, turnIn, stamp, studentId, assignmentId, section, classId, endsAtMs: context.opportunity.recoveryEndsAtMs, now: Date.now() });
-      }
       const auditRef = gradeRef.collection("gradeOverrideAudits").doc();
       transaction.set(auditRef, stamp(auditRef, {
         scope: "sectionRecovery",
@@ -2275,18 +1865,13 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
   const draftRefs = assignmentIds.map((assignmentId) => db
     .collection(WORKSPACE_DRAFT_COLLECTION)
     .doc(workspaceDraftDocumentId({ studentId, assignmentId })));
-  // By assignment (single-field indexes only), so My Math Path and Live
-  // Challenge events never crowd out the assignments asked about.
-  const eventsIn = (name) => Promise.all(chunks.map((ids) => gradeRef.collection(name)
-    .where("source.assignmentId", "in", ids)
-    .limit(Math.ceil(limits.maxEvents / chunks.length))
-    .get()));
-  // Quiz and Test answers still waiting for the release (lib/heldResults.js) are the teacher's to see. Read first:
-  // one that is released meanwhile is then found in both places, never in neither.
-  const { heldResultsWaitOn } = await import("./shared/learningDesignSwitches.mjs");
-  const waitingSnapshots = heldResultsWaitOn() ? await eventsIn(heldResults.HELD_EVIDENCE_EVENTS) : [];
-  const [countedSnapshots, receiptSnapshots, draftSnapshots, auditSnapshot, misconceptionSnapshots] = await Promise.all([
-    eventsIn(heldResults.EVIDENCE_EVENTS),
+  const [eventSnapshots, receiptSnapshots, draftSnapshots, auditSnapshot, misconceptionSnapshots] = await Promise.all([
+    // By assignment (single-field indexes only), so My Math Path and Live
+    // Challenge events never crowd out the assignments asked about.
+    Promise.all(chunks.map((ids) => gradeRef.collection("evidenceEvents")
+      .where("source.assignmentId", "in", ids)
+      .limit(Math.ceil(limits.maxEvents / chunks.length))
+      .get())),
     Promise.all(chunks.map((ids) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
       .where("studentId", "==", studentId)
       .where("assignmentId", "in", ids)
@@ -2302,14 +1887,13 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
       .get())),
   ]);
 
-  const eventSnapshots = [...waitingSnapshots, ...countedSnapshots];
   const drafts = {};
   draftSnapshots.forEach((snapshot, index) => {
     if (snapshot.exists) drafts[assignmentIds[index]] = snapshot.data() || {};
   });
   const response = caseEvidence.buildCaseEvidenceResponse({
     request: validation.request,
-    events: [...new Map(eventSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => [entry.id, { id: entry.id, data: entry.data() || {} }]))).values()],
+    events: eventSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, data: entry.data() || {} }))),
     receipts: receiptSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => entry.data() || {})),
     drafts,
     audits: auditSnapshot.docs.map((entry) => entry.data() || {}),
@@ -2652,7 +2236,6 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
   const nowIso = new Date().toISOString();
   const identity = await studentIdentity();
   const integrityPrivacy = await import("./shared/integrityOverridePrivacy.mjs");
-  const { currentTeacherList } = await import("./shared/authorizationContext.mjs");
   const stamp = await districtStampFor(request.auth);
 
   let answerHistoryOverride = null;
@@ -2666,7 +2249,6 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
     if (!authLib.isRootAdminEmail(teacherEmail) && !ownsClass) {
       throw new HttpsError("permission-denied", "Only this student's teacher of record may change this assignment grade.");
     }
-    const currentTeachers = currentTeacherList({ student: gradeData, classRecord: classSnap?.exists ? { ...classSnap.data(), classId: classSnap.id } : null });
     const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
     if (!authLib.isRootAdminEmail(teacherEmail) && !studentMatchesAssignmentAudience({ assignment, classId: gradeData.classId || null })) {
       throw new HttpsError("permission-denied", "This assignment is not assigned to the student's current class.");
@@ -2727,8 +2309,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
         studentName: identity.studentNameForStorage(studentIdentityRecord(identity, studentId, gradeData)),
         classId: gradeData.classId || null, assignmentId, assignmentTitle: assignment.title || null,
         originClassId: gradeData.classId || null, originTeacherEmail: teacherEmail,
-        // An administrator may give the zero: who reads it is the student's teacher.
-        createdByEmail: teacherEmail, authorizedTeacherEmails: currentTeachers, createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
+        createdByEmail: teacherEmail, authorizedTeacherEmails: [teacherEmail], createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
         source: "teacher", confidence: "confirmed", relatedEventId: incidentRef.id };
       transaction.set(incidentRef, stamp(incidentRef, { ...commonEvent, kind: "academicIntegrityIncident", stage: "teacherConfirmed",
         signalKey: `academicIntegrityIncident:${incidentRef.id}`, summary: ASSIGNMENT_ZERO_REASONS[reasonCode], note: incidentDetails.note,
@@ -3975,154 +3556,6 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
 }));
 
 /*
- * ANSWERS THAT ARRIVED AFTER THE CLOSE: THE TEACHER'S LIST, AND THEIR DECISION.
- *
- * A waiting answer goes with its student (lib/lateAnswerClasses.js): it is
- * listed and decided by the teacher of the class the student is in now. Only
- * classes the caller teaches; `noClass` is the students in no class, or in one
- * without a teacher, for the administrator alone. `list` returns what waits
- * (question numbers and times, never a response); `studentIds` names the
- * students a page has in its classes, whose answers may have arrived in
- * another. `decide` counts one class's named answers or does not.
- * Counting runs each through the ordinary path, in the order the student gave
- * them, so attempts, credit and a newer answer are judged as for any
- * submission, by the class the answer was held in; not counting writes only
- * the receipt, which keeps the answer.
- *
- * A student in no class is tied to the administrator by no class, so there the
- * receipt and the student's roster row are each compared with the request's
- * district (lib/lateAnswerClasses.js ofAnotherDistrict): one that names another
- * district is not listed, and is answered as an answer not in the list.
- */
-const LATE_ANSWERS_LIST_LIMIT = 2000;
-const LATE_ANSWERS_DECIDE_LIMIT = 100;
-const LATE_ANSWERS_CLASS_LIMIT = 30;
-const LATE_ANSWERS_STUDENT_LIMIT = 2000;
-
-exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("reviewLateAnswers", async (request) => {
-  const action = String(request.data?.action || "list");
-  const classIds = Array.isArray(request.data?.classIds)
-    ? [...new Set(request.data.classIds.map((value) => String(value || "").trim()).filter(Boolean))]
-    : [];
-  const noClass = request.data?.noClass === true;
-  if ((!classIds.length && !noClass) || classIds.length > LATE_ANSWERS_CLASS_LIMIT || !["list", "decide"].includes(action)) {
-    throw new HttpsError("invalid-argument", `Choose 1 to ${LATE_ANSWERS_CLASS_LIMIT} classes, and an action.`);
-  }
-  const classId = classIds[0] || null;
-  if (action === "decide" && classIds.length + (noClass ? 1 : 0) !== 1) throw new HttpsError("invalid-argument", "Decide one class's answers at a time.");
-  const receiptIds = Array.isArray(request.data?.receiptIds)
-    ? [...new Set(request.data.receiptIds.map((value) => String(value || "")).filter((value) => value && !value.includes("/")))]
-    : [];
-  if (action === "decide" && (!receiptIds.length || receiptIds.length > LATE_ANSWERS_DECIDE_LIMIT || typeof request.data?.count !== "boolean")) {
-    throw new HttpsError("invalid-argument", `Choose 1 to ${LATE_ANSWERS_DECIDE_LIMIT} answers, and whether they count.`);
-  }
-  const email = callerEmail(request);
-  // The administrator's part of a teacher's callable, so it is asked here and not by requireRootAdmin.
-  if (noClass && !(email && (await import("./shared/rolePolicy.mjs")).isRootAdmin(request.auth))) {
-    throw new HttpsError("permission-denied", "Only the administrator decides for students in no class.");
-  }
-  for (const id of classIds) {
-    // eslint-disable-next-line no-await-in-loop
-    await requireClassTeacher(request, id);
-  }
-  const db = getFirestore();
-  const { assignmentTitles, classesNow, ofAnotherDistrict, waitingReceipts } = require("./lib/lateAnswerClasses");
-  const { recordOfAnotherDistrict } = require("./lib/districtSignIn");
-  const { DISTRICT_FIELD } = await import("./shared/districtTenancy.mjs");
-  const anotherDistricts = (receipts) => ofAnotherDistrict(db, receipts, { isAnother: recordOfAnotherDistrict, districtField: DISTRICT_FIELD });
-  const dispositions = await submissionDisposition();
-  const lateArrivals = await import("./shared/lateArrivals.mjs");
-  const HELD = dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER;
-
-  if (action === "list") {
-    const named = Array.isArray(request.data?.studentIds) ? request.data.studentIds.filter((id) => typeof id === "string") : [];
-    const { waiting, truncated } = await waitingReceipts(
-      // Only what a row needs: the answer each receipt keeps can be large, and stays unread.
-      db.collection(SUBMISSION_RECEIPT_COLLECTION).where("disposition", "==", HELD)
-        .select("classId", "studentId", "assignmentId", "questionIndex", "issuedAt", "capturedAt", "closedAt", DISTRICT_FIELD),
-      { classIds, studentIds: named.slice(0, LATE_ANSWERS_STUDENT_LIMIT) },
-    );
-    const classOf = await classesNow(db, waiting.map((entry) => entry.data().studentId), { known: classIds });
-    const here = waiting.map((entry) => ({ receiptId: entry.id, data: entry.data(), now: classOf.get(entry.data().studentId)?.classId }))
-      .filter(({ now }) => (now === null ? noClass : classIds.includes(now)));
-    const elsewhere = await anotherDistricts(here.filter(({ now }) => now === null).map(({ receiptId, data }) => ({ id: receiptId, data })));
-    const rows = here.filter(({ receiptId }) => !elsewhere.has(receiptId));
-    const titles = await assignmentTitles(db, rows.filter(({ data, now }) => (data.classId || null) !== now).map(({ data }) => data.assignmentId));
-    return {
-      truncated: truncated || named.length > LATE_ANSWERS_STUDENT_LIMIT || rows.length > LATE_ANSWERS_LIST_LIMIT,
-      answers: rows.slice(0, LATE_ANSWERS_LIST_LIMIT).map(({ receiptId, data, now }) => ({
-        receiptId,
-        classId: now,
-        studentId: data.studentId,
-        assignmentId: data.assignmentId,
-        questionNumber: Number(data.questionIndex) + 1,
-        arrivedAt: millisOf(data.issuedAt),
-        deviceSaysAt: millisOf(data.capturedAt),
-        closedAt: millisOf(data.closedAt),
-        // The page may not have an assignment its student was given in another class.
-        fromAnotherClass: (data.classId || null) !== now,
-        assignmentTitle: titles.get(data.assignmentId) || null,
-      })),
-    };
-  }
-
-  const count = request.data.count;
-  const snapshots = await db.getAll(...receiptIds.map((id) => db.collection(SUBMISSION_RECEIPT_COLLECTION).doc(id)));
-  // A receipt that waits, or that a teacher has decided: no other receipt is a late answer.
-  const mine = snapshots.filter((entry) => entry.exists && (lateArrivals.receiptIsHeld(entry.data()) || entry.data()?.teacherReview));
-  const classOf = await classesNow(db, mine.map((entry) => entry.data().studentId), { known: classIds });
-  const isHere = (entry) => classOf.get(entry.data().studentId)?.classId === classId;
-  if (mine.length !== receiptIds.length || mine.some((entry) => !isHere(entry) && classId && entry.data().classId !== classId)) {
-    throw new HttpsError("not-found", "An answer in this list is not from this class. Load the list again.");
-  }
-  if (!mine.every(isHere)) throw new HttpsError("permission-denied", "A student in this list is no longer in this class.");
-  if (!classId && (await anotherDistricts(mine.map((entry) => ({ id: entry.id, data: entry.data() })))).size) {
-    throw new HttpsError("not-found", "An answer in this list is not from this class. Load the list again.");
-  }
-
-  const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
-  const teacherReview = { classId, count, reviewedByEmail: email };
-  const ordered = mine.map((entry) => ({ ref: entry.ref, data: entry.data() }))
-    .sort((left, right) => (millisOf(left.data.capturedAt) || 0) - (millisOf(right.data.capturedAt) || 0)
-      || (millisOf(left.data.issuedAt) || 0) - (millisOf(right.data.issuedAt) || 0));
-  const results = [];
-  for (const { ref, data } of ordered) {
-    let result;
-    const reviewedOnRow = classOf.get(data.studentId).onRow;
-    try {
-      const envelope = count ? lateArrivals.heldEnvelopeOf(data) : null;
-      if (envelope) {
-        // eslint-disable-next-line no-await-in-loop
-        result = await ingestOneSubmission({ db, studentId: data.studentId, envelope, now: Date.now(), serverGradingSettings, teacherReview, reviewedOnRow });
-      } else if (count) {
-        result = { disposition: lateArrivals.receiptIsHeld(data) ? "unreadable" : dispositions.SUBMISSION_DISPOSITION.DUPLICATE };
-      } else {
-        // eslint-disable-next-line no-await-in-loop
-        result = await db.runTransaction(async (transaction) => {
-          const [current, grade] = await transaction.getAll(ref, db.collection("grades").doc(data.studentId));
-          if (!lateArrivals.receiptIsHeld(current.data())) return { disposition: dispositions.SUBMISSION_DISPOSITION.DUPLICATE };
-          if (authoritativeStudentClassId(grade.data() || {}) !== reviewedOnRow) {
-            return { disposition: dispositions.SUBMISSION_DISPOSITION.RETRYABLE, reason: lateArrivals.STUDENT_CHANGED_CLASS_REASON };
-          }
-          transaction.update(ref, {
-            disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
-            reason: lateArrivals.LATE_ARRIVAL_DECLINED_REASON,
-            teacherReview: { ...teacherReview, reviewedAt: FieldValue.serverTimestamp() },
-          });
-          return { disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID };
-        });
-      }
-    } catch (error) {
-      logger.error("Could not decide a late answer", { classId, studentId: data.studentId, errorMessage: error?.message, errorCode: error?.code ?? null });
-      result = { disposition: dispositions.SUBMISSION_DISPOSITION.RETRYABLE };
-    }
-    results.push({ receiptId: ref.id, disposition: result.disposition, reason: result.reason || null });
-  }
-  logger.info("Late answers decided", { classId, count, answers: results.length });
-  return { classId, count, results };
-}));
-
-/*
  * HOW A CLASS DID ON EACH STAGE OF A CALCULATOR TECHNIQUE ITEM.
  *
  * The one server function of the calculator technique trainings
@@ -4447,32 +3880,20 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
     Promise.all(classIds.map((classId) => db.collection("classPointRewardRedemptions").where("classId", "==", classId).get())),
   ]);
 
-  const redemptions = redemptionGroups.flatMap((group) => group.docs.map((entry) => entry.data() || {}));
-  const rowsOf = (data) => (Array.isArray(data?.rows) ? data.rows : []);
-  // A stored transfer lists the class as it was. Students with another teacher
-  // now are left out of the answer; the stored record is not changed.
-  const email = callerEmail(request);
-  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
-  const taught = isRootAdmin ? null : await studentsTaughtNow(db, email, [
-    ...snapshotGroups.flatMap((group) => group.docs.flatMap((entry) => rowsOf(entry.data()).map((row) => row?.studentId))),
-    ...redemptions.map((value) => value.studentId),
-  ]);
-  const shown = (studentId) => !taught || taught.has(String(studentId || ""));
-
   const snapshots = snapshotGroups.flatMap((group) => group.docs.map((entry) => {
     const data = entry.data() || {};
     return {
       id: entry.id,
       ...data,
-      ...(Array.isArray(data.rows) ? { rows: data.rows.filter((row) => shown(row?.studentId)) } : {}),
       createdAt: serializableGradeTransferDate(data.createdAt),
       uploadConfirmedAt: serializableGradeTransferDate(data.uploadConfirmedAt),
     };
   }));
-  const practicePassKeys = [...new Set(redemptions
-    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed" && shown(value.studentId))
+  const practicePassKeys = [...new Set(redemptionGroups.flatMap((group) => group.docs
+    .map((entry) => entry.data() || {})
+    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed")
     .map((value) => `${String(value.studentId || "")}__${String(value.classId || "")}__${String(value.assignmentId || "")}`)
-    .filter((value) => !value.startsWith("__")))];
+    .filter((value) => !value.startsWith("__"))))];
 
   return { snapshots, practicePassKeys };
 }));
@@ -4844,7 +4265,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   timeZone: "America/Chicago",
   timeoutSeconds: 300,
 }, withEachDistrict("publishTeamsSyncTargetsOnSchedule", undefined, async () => {
-  if (!(await districtFeatureEnabled("gradebookSync"))) return runIsOff();
+  if (!(await districtFeatureEnabled("gradebookSync"))) return;
   const db = getFirestore();
   const module = await loadTeamsSyncServer();
   const { publishScheduledTeamsSyncTargets } = require("./lib/teamsSyncScheduledTargets");
@@ -4856,7 +4277,6 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
     publish: ({ classId, email, targetsInput, publishedBy }) => writeTeamsSyncTargets({ db, module, classId, email, targetsInput, publishedBy, walkDistrict }),
     walkDistrict,
   });
-  countRun(() => ({ published: result.published.length, skipped: result.skipped.length, failed: result.failed.length }));
   logger.info("TEAMS sync scheduled publish", {
     builder: result.builder,
     published: result.published.map((entry) => ({ classId: entry.classId, targets: entry.published, changed: entry.changed, droppedRows: entry.droppedRows, reviewHolds: entry.reviewHolds, makeupRules: entry.makeupRules, practicePasses: entry.practicePasses })),
@@ -4922,13 +4342,6 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
       teamsGradebookCopyDoc(classRef, authority.classId, entry.sectionRef),
     ]))
     : [];
-  const parsed = sections.map((entry, index) => ({
-    mirror: snapshots[index * 2]?.exists ? module.parseTeamsMirror(snapshots[index * 2].data()?.mirror) : null,
-    copy: snapshots[index * 2 + 1]?.exists ? module.parseTeamsGradebookCopy(snapshots[index * 2 + 1].data()?.copy) : null,
-  }));
-  const forCaller = authority.isRootAdmin ? parsed : await require("./lib/teamsMirrorAudience").sectionsForTeacher(db, {
-    teacherEmail: authority.email, classId: authority.classId, sections: parsed,
-  });
   return {
     classId: authority.classId,
     selection: module.teamsSelectionState(classState.selection),
@@ -4951,14 +4364,14 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
         readAt: stored?.readAt || null,
         preview: stored?.preview === true,
         tooLarge: stored?.tooLarge === true,
-        mirror: forCaller[index].mirror,
+        mirror: stored ? module.parseTeamsMirror(stored.mirror) : null,
         // The whole TEAMS gradebook, as last read (it may be newer than the
         // mirror: a copy needs only its own section read).
         copy: copy ? {
           readAt: copy.readAt || null,
           preview: copy.preview === true,
           tooLarge: copy.tooLarge === true,
-          gradebook: forCaller[index].copy,
+          gradebook: module.parseTeamsGradebookCopy(copy.copy),
         } : null,
       };
     }),

@@ -1,5 +1,4 @@
 import { absenceDatesText, extensionAmountText } from '../../../../functions/shared/extensionReasons.mjs';
-import { laterDateLabel } from '../../../platform/caseReview/laterDate.js';
 import { extensionRowsFor } from '../../../platform/caseReview/completionAnalysis.js';
 import { CASE_PROVENANCE } from '../../../platform/caseReview/caseProvenance.js';
 import { Prov, Tile, day, when } from './CaseReviewParts.jsx';
@@ -92,7 +91,7 @@ export default function CaseCompletionTab({ model }) {
                     {row.afterDeadline.notCountedAfterClose ? <div className="cr-note">{row.afterDeadline.notCountedAfterClose} answer{row.afterDeadline.notCountedAfterClose === 1 ? '' : 's'} not counted (after the final cutoff)</div> : null}
                   </td>
                   <td>{yes(row.resumed)}{row.workDays.length > 1 ? ` (${row.workDays.length} days)` : ''}</td>
-                  <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', laterDateLabel(row.reopened.laterDate), ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery (${recovery.status})`)].filter(Boolean).join(' · ') || '—'}</td>
+                  <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery (${recovery.status})`)].filter(Boolean).join(' · ') || '—'}</td>
                   <td>
                     {row.time.activeMinutes !== null ? `${row.time.activeMinutes} min` : 'Not recorded'} <Prov level={row.time.activeProvenance} />
                     {row.sessions.ledger.length ? <div className="cr-note">{row.sessions.ledger.length} server-timed session{row.sessions.ledger.length === 1 ? '' : 's'}</div>

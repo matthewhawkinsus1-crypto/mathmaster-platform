@@ -114,8 +114,9 @@ export const skipReason = ({ student = {}, classRecord = undefined } = {}) => {
 const teachersFor = (classRecord, existing = null) => {
   const teacher = email(classRecord?.teacherOfRecord);
   const origin = email(existing?.originTeacherEmail) || teacher;
-  // The class's teacher now, and nobody from before (functions/shared/authorizationContext.mjs).
-  return { originTeacherEmail: origin || null, authorizedTeacherEmails: teacher ? [teacher] : [] };
+  const list = [...(Array.isArray(existing?.authorizedTeacherEmails) ? existing.authorizedTeacherEmails : []), origin, teacher]
+    .map(email).filter(Boolean);
+  return { originTeacherEmail: origin || null, authorizedTeacherEmails: [...new Set(list)] };
 };
 
 /** A new pass for one slot. */

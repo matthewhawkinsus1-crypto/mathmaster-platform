@@ -6,15 +6,12 @@
 // reduced numerator/denominator, but reject answers that introduce extra
 // canceling polynomial factors and therefore extra domain holes.
 
-import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   normalizeAlgebraicText,
-  parseMonomial,
   parsePolynomial,
   polynomialDegree,
   samePolynomial,
 } from './algebraicForm.mjs';
-import { sameFractionSum } from './fractionSums.mjs';
 
 const stripOuterParens = (value) => {
   let text = String(value ?? '').trim();
@@ -66,10 +63,6 @@ const isZeroPolynomial = (poly, tolerance) => {
   return Boolean(poly && zero && samePolynomial(poly, zero, tolerance));
 };
 
-/** The highest power of letters in one term. A function (`ln(3)`, one name to the reader) is no letter. */
-const letterDegree = (poly) => Math.max(0, ...[...poly.keys()].map((key) => (
-  [...parseMonomial(key)].reduce((total, [name, power]) => total + (name[0] === '{' ? 0 : power), 0))));
-
 /**
  * Compare two reduced rational expressions by polynomial cross-products.
  *
@@ -78,13 +71,10 @@ const letterDegree = (poly) => Math.max(0, ...[...poly.keys()].map((key) => (
  * - numerator and denominator on each side must be readable polynomials;
  * - expected and submitted numerator degrees must match;
  * - expected and submitted denominator degrees must match;
- * - degree above 6 is refused, counted in letters: cln(3)^3 is of degree 1;
+ * - degree above 6 is refused;
  * - extra canceling polynomial factors are therefore rejected.
  */
-const sameRationalExpressionAsProducts = (left, right, tolerance = 1e-6) => {
-  const sums = sameFractionSum(left, right, tolerance);
-  if (sums !== undefined) return sums;
-
+export const sameRationalExpression = (left, right, tolerance = 1e-6) => {
   const a = splitTopLevelRatio(left);
   const b = splitTopLevelRatio(right);
   if (!a || !b) return false;
@@ -102,16 +92,12 @@ const sameRationalExpressionAsProducts = (left, right, tolerance = 1e-6) => {
     polynomialDegree(bn),
     polynomialDegree(bd),
   ];
-  if ([an, ad, bn, bd].some((poly) => letterDegree(poly) > 6)) return false;
+  if (degrees.some((degree) => degree > 6)) return false;
   if (degrees[0] !== degrees[2] || degrees[1] !== degrees[3]) return false;
 
   const leftCross = parsePolynomial(`(${a.numerator})*(${b.denominator})`);
   const rightCross = parsePolynomial(`(${b.numerator})*(${a.denominator})`);
   return Boolean(leftCross && rightCross && samePolynomial(leftCross, rightCross, tolerance));
 };
-
-export const sameRationalExpression = (left, right, tolerance = 1e-6) => (
-  sameRationalExpressionAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameRationalExpressionAsProducts(a, b, tolerance))
-);
 
 export default sameRationalExpression;

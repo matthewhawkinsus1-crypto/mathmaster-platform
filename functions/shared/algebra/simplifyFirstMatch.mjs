@@ -49,37 +49,6 @@
  * factories, and the instance's own node classes and functions.
  */
 
-import { SIMPLIFY_DID_NOT_SETTLE, SimplifyDidNotSettleError } from './simplifyDidNotSettle.mjs';
-
-/*
- * WHERE IT GIVES UP. simplify applies its rules over and over until the
- * expression comes back to a form it has already had. An expression that
- * never comes back to one, each pass writing a form that is new, would keep
- * it working for ever: an answer that a grader never finishes. So it gives
- * up, in two ways, and is then refused with SimplifyDidNotSettleError, which
- * the callers treat as they treat text they cannot read.
- *
- *   PASSES. One that has not settled in SIMPLIFY_PASS_LIMIT passes. The most
- *   any expression needed, over the grader fuzz, the tests and the audit's
- *   own sweep (30 December 2026, about 150,000 expressions), was 18.
- *
- *   GROWTH. One whose text has grown past SIMPLIFY_GROWTH_FACTOR times the
- *   length it came with, and SIMPLIFY_GROWTH_ROOM letters more. The passes
- *   alone do not bound the time: a form that grows on every pass makes each
- *   pass slower than the last, and two hundred of them can take minutes. The
- *   text is the one simplify already writes on each pass, so measuring it
- *   costs nothing. Over the same expressions the nearest any settling one
- *   came was 0.06 of its first length and the 200, where twice is the limit.
- *
- * An expression that settles inside both gets the answer it always got: the
- * counting changes nothing else. tests/platform/simplifyGivesUp.test.mjs
- * holds it.
- */
-export const SIMPLIFY_PASS_LIMIT = 200;
-export const SIMPLIFY_GROWTH_FACTOR = 2;
-export const SIMPLIFY_GROWTH_ROOM = 200;
-export { SIMPLIFY_DID_NOT_SETTLE, SimplifyDidNotSettleError };
-
 // The constants a rule may name (simplify.js SUPPORTED_CONSTANTS).
 const SUPPORTED_CONSTANTS = Object.freeze({
   true: true, false: true, e: true, i: true, Infinity: true, LN2: true, LN10: true,
@@ -433,12 +402,7 @@ export const withSimplifyFirstMatch = (factories) => {
       res = removeParens(res);
       const visited = {};
       let str = res.toString({ parenthesis: 'all' });
-      // Added here, with the two checks in the loop: see WHERE IT GIVES UP, above.
-      let passes = 0;
-      const mayGrowTo = SIMPLIFY_GROWTH_FACTOR * str.length + SIMPLIFY_GROWTH_ROOM;
       while (!visited[str]) {
-        passes += 1;
-        if (passes > SIMPLIFY_PASS_LIMIT || str.length > mayGrowTo) throw new SimplifyDidNotSettleError();
         visited[str] = true;
         lastsym = 0;
         let laststr = str;

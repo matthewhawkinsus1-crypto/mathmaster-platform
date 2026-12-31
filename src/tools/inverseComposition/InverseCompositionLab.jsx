@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
 import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
-import { decimalTolerance, round, roundForScreen } from '../shared/toolMath';
+import { round } from '../shared/toolMath';
 import {
   composeValue,
   evaluateSpecWithDomain,
@@ -12,7 +12,6 @@ import {
   inverseLabInitialX,
   inverseLabInputLocked,
   inverseLabRequiredParts,
-  inverseLabRoundTrip,
   inverseValue,
   restrictionDescription,
 } from './inverseCompositionMath';
@@ -22,15 +21,7 @@ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import inverseCompositionGrader from '../../../functions/shared/serverGrading/tools/inverseCompositionLab.mjs';
 import { useRevealAnswers, SubmitText } from '../shared/ToolRuntimeContext';
-import { inverseLabMissMessage } from './inverseLabFeedback.js';
 import { UNANSWERED } from '../shared/judgmentChoices.js';
-
-// Rounded for the screen, or to four significant figures where a copy of the
-// rounded number would be marked wrong (0.001 for 0.00137).
-const shown = (value, places) => {
-  const few = round(value, places);
-  return Math.abs(few - value) <= decimalTolerance(value) ? few : roundForScreen(value);
-};
 
 const inputStyle = { width:'100%', boxSizing:'border-box', padding:'9px 10px', border:'1px solid var(--mm-tint-border)', borderRadius:8, background:'var(--mm-surface)' };
 const Field = ({ label, children }) => <label style={{ display:'block', fontSize:'calc(13 * var(--mm-px))', fontWeight:700, color:'var(--mm-text-muted)' }}>{label}<div style={{marginTop:5}}>{children}</div></label>;
@@ -114,26 +105,25 @@ export default function InverseCompositionLab({ questionData = {}, onAction }) {
     };
   }, [baseGraphBounds, showInverse, fx, x, inverseAtFx]);
 
-  // f⁻¹(f(x)) is the x the question gave, unless that x is on the side of the
-  // vertex f does not keep (the grader's own round trip).
-  const returnsX = inverseLabRoundTrip(f, Number(x)) === Number(x);
   const feedbackBlock = feedback ? (() => {
     // The shared grader marks exactly the parts this view asks for.
     const parts = Array.isArray(feedback.metadata?.parts) ? feedback.metadata.parts : [];
+    const missed = parts.filter((part) => !part.isCorrect).map((part) => part.id);
     const explain = feedback.isCorrect
       ? mode === 'composition'
         ? 'Correct — both composition orders are evaluated correctly.'
         : mode === 'inverse'
-          ? returnsX
-            ? 'Correct — the inverse undoes f and returns the original input.'
-            : 'Correct — the inverse returns the input on the side of the vertex that f keeps.'
+          ? 'Correct — the inverse undoes f and returns the original input.'
           : 'Correct — every requested function relationship checks out.'
-      : inverseLabMissMessage({
-        parts,
-        quadratic: f.type === 'quadratic',
-        inverseAvailable: canInvert && Number.isFinite(fx),
-        returnsX,
-      });
+      : missed.includes('fog') && missed.includes('gof')
+        ? 'Neither composition is right yet. Work the inside function first, then put its output into the outside function.'
+        : missed.includes('fog')
+          ? '(g ∘ f) is right but (f ∘ g) is not. In (f ∘ g), g acts first.'
+          : missed.includes('gof')
+            ? '(f ∘ g) is right but (g ∘ f) is not. In (g ∘ f), f acts first.'
+            : missed.includes('restriction')
+              ? 'The arithmetic is right, but the domain restriction is not. A parabola only becomes one-to-one when you keep a single side of its vertex.'
+              : 'The inverse value is off. f⁻¹ undoes f, so f⁻¹(f(x)) has to give you back the x you started with.';
     return <div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={explain}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div>;
   })() : null;
 
@@ -188,19 +178,19 @@ export default function InverseCompositionLab({ questionData = {}, onAction }) {
             ? <div style={{marginTop:12,padding:11,borderRadius:9,background:'var(--mm-surface-sunken)',border:'1px solid var(--mm-border)',fontSize:'calc(13 * var(--mm-px))',color:'var(--mm-text-muted)'}}><strong>Given input:</strong> x = {x}</div>
             : <Field label="Choose input x"><input type="number" step="0.1" value={x} onChange={(e)=>setX(e.target.value)} style={inputStyle}/></Field>}
           <div style={{display:'grid',gridTemplateColumns:showComposition?'1fr 1fr':'1fr',gap:10,marginTop:12}}>
-            <div style={{padding:12,borderRadius:10,background:'var(--mm-surface-tint)'}}><strong>f(x)</strong><div style={{fontSize:'calc(24 * var(--mm-px))',fontWeight:900,marginTop:4}}>{Number.isFinite(fx)?shown(fx,3):'undefined'}</div></div>
-            {showComposition ? <div style={{padding:12,borderRadius:10,background:'var(--mm-surface-tint)'}}><strong>g(x)</strong><div style={{fontSize:'calc(24 * var(--mm-px))',fontWeight:900,marginTop:4}}>{Number.isFinite(gx)?shown(gx,3):'undefined'}</div></div> : null}
+            <div style={{padding:12,borderRadius:10,background:'var(--mm-surface-tint)'}}><strong>f(x)</strong><div style={{fontSize:'calc(24 * var(--mm-px))',fontWeight:900,marginTop:4}}>{Number.isFinite(fx)?round(fx,3):'undefined'}</div></div>
+            {showComposition ? <div style={{padding:12,borderRadius:10,background:'var(--mm-surface-tint)'}}><strong>g(x)</strong><div style={{fontSize:'calc(24 * var(--mm-px))',fontWeight:900,marginTop:4}}>{Number.isFinite(gx)?round(gx,3):'undefined'}</div></div> : null}
           </div>
         </Panel>
 
         {showComposition ? <Panel title="2 · Function-machine composition">
           <div style={{display:'grid',gridTemplateColumns:'1fr auto 1fr auto 1fr',alignItems:'center',gap:7,textAlign:'center',marginBottom:14}}>
-            <div style={{padding:11,borderRadius:10,background:'var(--mm-primary-subtle)'}}>{x}</div><strong>→ g →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-accent-subtle)'}}>{Number.isFinite(gx)?shown(gx,2):'undefined'}</div><strong>→ f →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-success-bg)',fontWeight:800}}>{revealAnswers?(Number.isFinite(fog)?shown(fog,2):'undefined'):'?'}</div>
+            <div style={{padding:11,borderRadius:10,background:'var(--mm-primary-subtle)'}}>{x}</div><strong>→ g →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-accent-subtle)'}}>{Number.isFinite(gx)?round(gx,2):'undefined'}</div><strong>→ f →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-success-bg)',fontWeight:800}}>{revealAnswers?(Number.isFinite(fog)?round(fog,2):'undefined'):'?'}</div>
           </div>
           <Field label={`Enter (f ∘ g)(${x})`}><input type="number" step="0.1" value={fogAnswer} onChange={(e)=>setFogAnswer(e.target.value)} style={inputStyle}/></Field>
           <div style={{height:10}}/>
           <div style={{display:'grid',gridTemplateColumns:'1fr auto 1fr auto 1fr',alignItems:'center',gap:7,textAlign:'center',marginBottom:14}}>
-            <div style={{padding:11,borderRadius:10,background:'var(--mm-primary-subtle)'}}>{x}</div><strong>→ f →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-accent-subtle)'}}>{Number.isFinite(fx)?shown(fx,2):'undefined'}</div><strong>→ g →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-success-bg)',fontWeight:800}}>{revealAnswers?(Number.isFinite(gof)?shown(gof,2):'undefined'):'?'}</div>
+            <div style={{padding:11,borderRadius:10,background:'var(--mm-primary-subtle)'}}>{x}</div><strong>→ f →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-accent-subtle)'}}>{Number.isFinite(fx)?round(fx,2):'undefined'}</div><strong>→ g →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-success-bg)',fontWeight:800}}>{revealAnswers?(Number.isFinite(gof)?round(gof,2):'undefined'):'?'}</div>
           </div>
           <Field label={`Enter (g ∘ f)(${x})`}><input type="number" step="0.1" value={gofAnswer} onChange={(e)=>setGofAnswer(e.target.value)} style={inputStyle}/></Field>
           {mode === 'composition' ? <>
@@ -230,7 +220,7 @@ export default function InverseCompositionLab({ questionData = {}, onAction }) {
 
         {showInverse ? <Panel title={showComposition ? "4 · Verify the inverse" : "3 · Verify the inverse"}>
           {canInvert && Number.isFinite(fx) ? <>
-            <Field label={`f⁻¹(${shown(fx,3)}) =`}><input type="number" step="0.1" value={inverseAnswer} onChange={(e)=>setInverseAnswer(e.target.value)} style={inputStyle}/></Field>
+            <Field label={`f⁻¹(${round(fx,3)}) =`}><input type="number" step="0.1" value={inverseAnswer} onChange={(e)=>setInverseAnswer(e.target.value)} style={inputStyle}/></Field>
           </> : <div style={{padding:12,borderRadius:10,background:'var(--mm-error-bg)',color:'var(--mm-error-text)'}}>On its full domain this function is not one-to-one, so it has no inverse function. Your teacher needs to restrict its domain before an inverse can be found.</div>}
 
           {/* Also shown whenever the question asks it. It used to need a

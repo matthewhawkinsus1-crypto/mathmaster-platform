@@ -38,24 +38,6 @@ import {
   writeGrades,
 } from './helpers/sectionPassbackHarness.mjs';
 import { canonicalPresentedSectionGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
-import { standInJobWalksNotScopedAndClaimNotRequired } from './helpers/jobWalksNotScoped.mjs';
-import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
-
-// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
-// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
-// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
-// measured).
-test.after(standInDistrictsFromTheList());
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// R6 (scopeJobWalks on as shipped): these cases measure a job's walk as it was before R6 (its queries, fields
-// and pages, over records that name no district, the job's body often called outside any district's pass), not
-// the scope: scopeJobWalks is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured).
-test.after(standInJobWalksNotScopedAndClaimNotRequired());
 
 const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
 const queue = requireFromFunctions('./lib/classroomPushQueue.js');

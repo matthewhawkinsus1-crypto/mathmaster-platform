@@ -4,13 +4,12 @@
 // The deployed backend, on a small database that answers reads and refuses (and counts) any write. Proves:
 //   - as shipped (studentGoals off), every caller is refused before the database is read, and nothing is written;
 //   - a teacher is refused as the wrong role, switch on or off;
-//   - with the switch on, the district must be KNOWN, not assumed: with stamping off (as it shipped before R1), with no
+//   - with the switch on, the district must be KNOWN, not assumed: with stamping off (as shipped), with no
 //     district on the sign-in, or with a class of another district, each call is refused and nothing is written;
 //   - with the switch on and the district known, the suggestions are read from the student's own records only,
 //     with the bounded read of their evidence (the last six weeks, at most 200), and nothing is written.
 // What the records hold and how a goal is set, settled and deleted is the emulator suite,
 // tests/integration/studentGoals.test.mjs.
-import { noDistrictRecords, withActiveRecords, withSecondDistrict, withStaffDistricts } from './helpers/knownDistricts.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -81,8 +80,6 @@ Module._load = loadModule;
 
 // ---- the world: one student in one class of the current district, with a little recent work ----
 const CURRENT = resolveDistrictProfile().id;
-// The request wrapper asks which districts' records are active (claimRequired on): none, unless a case says otherwise.
-test.after(noDistrictRecords());
 const STUDENT = 'S-GOAL-1';
 const NOW = Date.now();
 const DAY = 24 * 60 * 60 * 1000;
@@ -145,25 +142,16 @@ test('a teacher is refused as the wrong role, with the switch on or off', async 
   }
 });
 
-test('switch on, district not known: stamping off, no district on the sign-in, or a class of another district, each refused with nothing written', async () => {
+test('switch on, district not known: stamping off (as shipped), no district on the sign-in, or a class of another district, each refused with nothing written', async () => {
   const unavailable = 'Goals are not available for your class yet.';
   for (const name of NAMES) {
-    const stampingOff = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: { stampNewWrites: false } });
+    const stampingOff = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: null });
     assert.deepEqual([stampingOff.error?.code, stampingOff.error?.message, stampingOff.writes], ['failed-precondition', unavailable, 0], `${name}: stamping off`);
-    // The goals' own check, with R2's two switches off: on, the request wrapper reads this student's own record first
-    // (tests/platform/studentDistrictFromClass.test.mjs).
-    const noClaim = await call(name, student(null), GOAL, { switches: GOALS_ON, tenancy: { ...KNOWN, issueDistrictClaim: false, requestDistrictFromAccount: false } });
+    const noClaim = await call(name, student(null), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
     assert.deepEqual([noClaim.error?.code, noClaim.error?.message, noClaim.writes], ['failed-precondition', unavailable, 0], `${name}: no district on the sign-in`);
     seed({ classDistrict: null });
-    const classUnstamped = await withSecondDistrict(() => call(name, student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN }));
-    assert.deepEqual([classUnstamped.error?.code, classUnstamped.writes], ['failed-precondition', 0], `${name}: a class that names no district, once a second is known`);
-    const alone = (staff) => withStaffDistricts(staff, () => withActiveRecords([], () => call(name, student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN })));
-    const one = await alone({});
-    // (Setting a goal is served as far as its write, which this database refuses.)
-    assert.equal(one.error?.message ?? null, name === 'setMyGoal' ? 'a write was attempted' : null, `${name}: while one district is known, such a class is that district's`);
-    const ofAnother = await alone({ 't@example.org': 'a-second-district' });
-    assert.deepEqual([ofAnother.error?.code, ofAnother.writes], ['failed-precondition', 0], `${name}: unless its teacher's staff record names another`);
-    seed({ classDistrict: null });
+    const classUnstamped = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
+    assert.deepEqual([classUnstamped.error?.code, classUnstamped.writes], ['failed-precondition', 0], `${name}: a class that names no district`);
     seed({ classDistrict: 'some-other-district' });
     const otherClass = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
     assert.deepEqual([otherClass.error?.code, otherClass.writes], ['failed-precondition', 0], `${name}: a class of another district`);

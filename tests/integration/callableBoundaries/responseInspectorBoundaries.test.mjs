@@ -34,22 +34,12 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { splitIntegrityConsequence } from '../../../functions/shared/integrityOverridePrivacy.mjs';
-import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const {
   FieldPath, NOTHING_CHANGED, browser, changesBetween, db, googleCallsSince, googleFixtures, googleMark,
   projectSnapshot, rawCall, refusalOf, shutdown, signedIn,
 } = await import('./callableHost.mjs');
 const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
-const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
 
 const CLASS = {
   own: 'boundary-class-own',
@@ -154,9 +144,6 @@ before(async () => {
     await db.collection('classes').doc(teacher.classId).set({
       name: `Boundary ${key}`, course: 'algebra1', courseLevel: 'standard', period: 'Period 1',
       teacherOfRecord: teacher.email, status: 'active',
-      // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
-      // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
-      district: CURRENT_DISTRICT_ID,
     });
     // eslint-disable-next-line no-await-in-loop
     await db.collection('teacherDirectory').doc(teacher.email).set({ email: teacher.email, active: true });
@@ -165,9 +152,6 @@ before(async () => {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('grades').doc(student.id).set({
       displayName: student.id, classId: student.classId, classPeriod: 'Period 1', status: 'active',
-      // The class's teacher of record, as the server copies it onto the row (classModel membershipFieldsFor): with R2
-      // on, a row's class gives its district only when the row names that class's teacher (rowTeacherRefusal).
-      assignedTeacherEmail: Object.values(TEACHER).find((teacher) => teacher.classId === student.classId).email,
       gradesByAssignment: {}, assignmentActivity: { [SHARED]: { totalTimeSeconds: 1800 } },
     });
     // eslint-disable-next-line no-await-in-loop

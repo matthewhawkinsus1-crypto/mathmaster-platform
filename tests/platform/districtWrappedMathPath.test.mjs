@@ -6,23 +6,14 @@
 // bank is the real Algebra I seed; a session is started, and a question
 // issued, by the platform itself, and the cases that follow start there.
 
-import test, { after, before } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
 import { normalizeLabDefinition } from '../../src/platform/labs/labDefinitionSchema.js';
-// The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
-const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
-
-// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
-// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
-// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
-let restoreR2Switches = () => {};
-before(() => { restoreR2Switches = standInR2SwitchesOff(); });
-after(() => { restoreR2Switches(); });
 
 const require = createRequire(import.meta.url);
 const algebra1 = require('../../functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json');
@@ -38,28 +29,9 @@ const STUDENTS = {
   'student of the class, unknown district': studentAccount('u-ada', { [DISTRICT_FIELD]: UNKNOWN }),
 };
 const BASE = Object.freeze({
-  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
-  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
-  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1' },
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', assignedTeacherEmail: TEACHER, course: 'algebra1' },
   ...Object.fromEntries(algebra1.documents.map((question) => [`pathQuestionBank/${question.id}`, question])),
-});
-
-// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
-// is logged; the job's own failure is the same.
-expectClaimRequiredFindings({
-  'expireAskTeacherQuestions, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
-  'publishWeeklyPathGrades, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
-});
-
-// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
-// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
-// district records first: that read fails, so the run fails there ("the list of districts could not be read;
-// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
-// as before; what differs is where it stopped, so what it logged and which reads it reached.
-expectFromRecordsFindings({
-  'expireAskTeacherQuestions, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
-  'publishWeeklyPathGrades, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
 });
 
 test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as before', async () => {
@@ -76,7 +48,6 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as 
     ['promoteQuestionToPathBank', { 'retired': {} }, at(BASE)],
     ['seedPathQuestionBank', { 'a dry run': { dryRun: true, items: [algebra1.documents[0]] }, 'no items': {} }, at(BASE)],
     ['withdrawQuestionFromPathBank', { 'a bank question': { bankId: algebra1.documents[0].id }, 'none named': {} }, at(BASE)],
-    ['removeTestQuestionsFromPathBank', { 'a look': {}, 'a count it did not give': { removeCount: 3 } }, at(BASE)],
     ['diagnosePathSkill', { 'an Algebra I skill': { assessmentFramework: 'algebra1', targetAlignmentKey: 'texas:A.2A' }, 'nothing named': {} }, at(BASE)],
     ['resolveWeeklyPathGoalSnapshot', { 'this week': { weekKey: WEEK, goal: { questions: 10 } }, 'no week': {} }, at(BASE)],
     ['getStudentWeeklyPathGoalSnapshot', { 'this week': { weekKey: WEEK }, 'not a week': { weekKey: '2026-W49' } }, at(BASE)],
@@ -91,7 +62,7 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as 
     ['setStudentPathIntervention', { 'a TEKS for the student': { studentId: 'u-ada', teksCode: 'A.2A' }, 'no student': {} }, at(BASE)],
     ['startMyMathPathSession', { practice: { sessionKind: 'practice', targetAlignmentKey: 'texas:A.2A', assessmentFramework: 'algebra1' }, 'an unknown kind': { sessionKind: 'explode' } }, at(BASE)],
     ['issueNextQuestion', { 'the session': { sessionId }, 'no session': {} }, at(started.seed)],
-    ['submitPathResponse', { 'the question': { sessionId, questionInstanceId, submissionId: 'submission-1', responsePayload: { responses: { answer: '1<=y and y<=2' } } }, 'no session': {} }, at(issued.seed)],
+    ['submitPathResponse', { 'the question': { sessionId, questionInstanceId, submissionId: 'submission-1', response: { answer: '1<=y and y<=2' } }, 'no session': {} }, at(issued.seed)],
     ['getMyPathSessionRecap', { 'the session': { sessionId }, 'no session': {} }, at(issued.seed)],
     ['submitModelingLab', { 'a lab it refuses': { assignmentId: 'a1', labId: 'lab-1', submissionId: 'submission-2', submission: {} }, 'nothing named': {} }, at(BASE)],
     ['hydrateAssignmentCcmr', { 'no assignment object': { assignmentId: 'a1' }, 'nothing named': {} }, at(BASE)],
@@ -116,7 +87,6 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as 
     // withdrawal of this bank question is refused too (failed-precondition): it would leave its skill short of the
     // families a session needs, and no confirmation is sent. Both sides of the wrapper agree.
     withdrawQuestionFromPathBank: { 'a bank question': 'U P P P P P P F F P P', 'none named': 'U P P P P P P I I P P' },
-    removeTestQuestionsFromPathBank: { 'a look': 'U P P P P P P A A P P', 'a count it did not give': 'U P P P P P P F F P P' },
     diagnosePathSkill: { 'an Algebra I skill': 'U P P P P P P A A P P', 'nothing named': 'U P P P P P P I I P P' },
     resolveWeeklyPathGoalSnapshot: { 'this week': 'U P P P P P P P P I I', 'no week': 'U P P P P P P P P I I' },
     getStudentWeeklyPathGoalSnapshot: { 'this week': 'U P P P P P P P P A A', 'not a week': 'U P P P P P P P P I I' },
@@ -267,43 +237,6 @@ test('mathPathFunctions: which functions reached a write in this proof, and why 
   // withdrawQuestionFromPathBank's one bank question here would leave its skill
   // short, so even the administrator is refused without a confirmation, and
   // its writes are driven in tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs.
-  // removeTestQuestionsFromPathBank has none to remove here; its writes are
-  // driven in tests/integration/myPathJourney/secureTestQuestions.test.mjs.
-  const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'removeTestQuestionsFromPathBank', 'runWeeklyPathClassroomSyncNow', 'withdrawQuestionFromPathBank'];
+  const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'runWeeklyPathClassroomSyncNow', 'withdrawQuestionFromPathBank'];
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...CANNOT].sort());
-});
-
-test('mathPathFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
-  // A student is a caller of the district because their class is stamped (as the backfill stamps every class
-  // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
-  // the answer is the same while one district is known (functions/lib/oneKnownDistrict.js); once a second is,
-  // the same student is refused, in the class's words, before anything is written.
-  assert.deepEqual(await asShippedWithClassUnstamped(MATH_PATH, 'startMyMathPathSession', { sessionKind: 'practice', targetAlignmentKey: 'texas:A.2A', assessmentFramework: 'algebra1' }, STUDENTS['student of the class'], BASE, 'classes/c1'), { oneKnown: { answer: 'answered', wrote: true }, secondKnown: { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false } });
-  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
-  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district nothing
-  // differs: the same answer, database, log, requests and touches. What differs: a caller whose sign-in names a
-  // district the platform does not have is now refused with the district's refusal, writing nothing (the two
-  // released-bank refreshes refused them before too, after more reads); and the evidence trigger on a record
-  // stamped with a district the platform does not have no longer runs as that district: it is refused and logged.
-  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
-    'seedPathQuestionBank a dry run, root administrator, unknown district': ['answer'],
-    'startMyMathPathSession practice, student of the class, unknown district': ['answer', 'database', 'touches'],
-    'issueNextQuestion the session, student of the class, unknown district': ['answer', 'database', 'touches'],
-    'submitPathResponse the question, student of the class, unknown district': ['answer', 'database', 'touches'],
-    'refreshBuiltInCoursePathBank algebra1, root administrator, unknown district': ['answer', 'database', 'touches'],
-    'refreshReleasedAsvabPathBank asvab, root administrator, unknown district': ['touches'],
-    'refreshReleasedCcmrPathBanks ccmr, root administrator, unknown district': ['touches'],
-    'rebuildPathCoverage coverage, root administrator, unknown district': ['answer', 'database', 'touches'],
-    'updateMyMathPathMasteryFromEvidence, an event of another district': ['database', 'log', 'requests', 'touches'],
-  });
-  assert.deepEqual(unknownDistrictCasesNotRefused(), {}, `each is refused with "${NOT_IN_A_DISTRICT}" and writes nothing`);
-  assert.deepEqual(Object.keys(Object.fromEntries(AS_SHIPPED_DIFFERENCES)).filter((where) => !isUnknownDistrictCase(where)), ['updateMyMathPathMasteryFromEvidence, an event of another district']);
-  assert.equal(Object.keys(unknownDistrictCasesAsShipped()).length, AS_SHIPPED_DIFFERENCES.size - 1);
-  assert.deepEqual(asShippedSummaryOf('updateMyMathPathMasteryFromEvidence, an event of another district'), {
-    answer: 'answered',
-    wrote: false,
-    logged: [['error', 'updateMyMathPathMasteryFromEvidence: the record names "north-district", which is not a known active district; the trigger did not run.']],
-    // The refusal is logged by the wrapper, outside any request: the handler never runs.
-    districts: [null],
-  });
 });

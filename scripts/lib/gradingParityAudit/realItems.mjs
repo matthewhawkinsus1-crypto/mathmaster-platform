@@ -1,6 +1,5 @@
 /*
- * EVERY GRADABLE QUESTION IN teacher-import-jsons, AS A STUDENT IS GIVEN IT,
- * and in our own test lessons (tests/fixtures/lessons).
+ * EVERY GRADABLE QUESTION IN teacher-import-jsons, AS A STUDENT IS GIVEN IT.
  *
  * Each lesson is compiled the way a teacher's import compiles it
  * (src/assignmentBlueprint.js parseAssignmentBlueprintText), section by
@@ -35,7 +34,6 @@ export const lessonFiles = () => {
     }
   };
   walk(path.join(ROOT, 'teacher-import-jsons'));
-  walk(path.join(ROOT, 'tests/fixtures/lessons'));
   return files;
 };
 

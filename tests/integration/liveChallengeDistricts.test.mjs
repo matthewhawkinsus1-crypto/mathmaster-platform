@@ -21,7 +21,6 @@
 //   beside it: every top-level record of B's game carries B, a student of A is refused B's game, and A's game
 //   and students are unchanged until A plays its own game, whose records all carry A.
 
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -44,6 +43,7 @@ standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites
 const functionsIndex = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/lib/auth.js'));
 const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
 const db = admin.firestore();
 
@@ -154,9 +154,7 @@ test('LC3: the administrator signed in for district B is not heard as the host o
   // A host last heard an hour ago: a calibration from the host now would record it.
   await db.doc(`liveChallengePrivate/${roomA}`).update({ hostHeardAt: new Date(Date.now() - 3_600_000) });
   const before = await recordsOfA();
-  // Refused before the callable runs (functions/lib/administratorDistrict.js), and nothing recorded.
-  const refused = await failureOf(call('calibrateLiveChallengeClock', administratorOf(B, { roomId: roomA })));
-  assert.equal(refused?.code, 'permission-denied', `refused, not ${refused?.code || 'accepted'}`);
+  await call('calibrateLiveChallengeClock', administratorOf(B, { roomId: roomA }));
   assert.deepEqual(await recordsOfA(), before, 'A\'s room\'s private state is unchanged');
   await call('calibrateLiveChallengeClock', teacherOf(A, { roomId: roomA }));
   assert.notDeepEqual(await recordsOfA(), before, 'the control: A\'s own teacher is heard');

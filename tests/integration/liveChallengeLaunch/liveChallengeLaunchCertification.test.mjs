@@ -52,15 +52,6 @@ import { createRequire } from 'node:module';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const require = createRequire(import.meta.url);
@@ -78,7 +69,6 @@ const { closeScenario } = await import('../support/launchScenarioClose.mjs');
 const { createSimHost } = await import('../support/liveChallengeSimHost.mjs');
 const { STANDINGS_MIN_PUBLISH_INTERVAL_MS, STANDINGS_TOP_ROWS } = await import(path.join(repo, 'functions/shared/liveChallengeStandingsProjection.mjs'));
 const { classStandingsRows } = await import(path.join(repo, 'functions/shared/liveChallengePrivacy.mjs'));
-const { CURRENT_DISTRICT_ID } = await import(path.join(repo, 'functions/shared/districtProfileData.mjs'));
 const { FINAL_READ_AFTER_MS, FINAL_REPAIR_ASK_MS } = await import(path.join(repo, 'src/platform/liveChallenge/challengeFinalRepair.js'));
 const db = admin.firestore();
 
@@ -177,11 +167,7 @@ const classFor = (key, size) => ({
   students: Array.from({ length: size }, (_, index) => `lc-${key}-s${String(index + 1).padStart(2, '0')}`),
 });
 const seedClass = async (entry) => {
-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.key, name: `Launch ${entry.key}`,
-    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
-    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
-    district: CURRENT_DISTRICT_ID,
-  });
+  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.key, name: `Launch ${entry.key}` });
   const batch = db.batch();
   entry.students.forEach((studentId, index) => batch.set(db.collection('grades').doc(studentId), {
     assignedTeacherEmail: entry.teacher, classId: entry.classId, classPeriod: entry.key, firstName: `Cert${index + 1}`, lastName: entry.key,

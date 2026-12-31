@@ -45,10 +45,6 @@ export function useTeacherRosterData(
     // and the gradebook sees each grades document joined to it.
     // The roster's detail listeners follow the roster itself (not who has
     // split records yet), so they restart only when a student joins or leaves.
-    // Each student's record as it was last read. A snapshot carries every student whoever's record changed, and `data()`
-    // builds the whole record again each time it is asked. Only the changed ones are read again, once each: one answer
-    // read 165 students' work four times over, about a second of a teacher's page standing still.
-    const records = new Map();
     let latestStudents = null;
     let detailFailed = false;
     let detailByStudent = new Map();
@@ -74,9 +70,7 @@ export function useTeacherRosterData(
     };
     const stopGrades = onSnapshot(
       studentGradeSourceForViewer(viewer),
-      (latest) => {
-        latest.docChanges().forEach(({ doc: changed }) => records.set(changed.id, changed.data()));
-        const snapshot = { docs: latest.docs.map(({ id }) => ({ id, data: () => records.get(id) })) };
+      (snapshot) => {
         latestStudents = collectStudentGradeSnapshot(snapshot);
         const ids = latestStudents.map((student) => String(student.id)).sort();
         const key = ids.join('|');

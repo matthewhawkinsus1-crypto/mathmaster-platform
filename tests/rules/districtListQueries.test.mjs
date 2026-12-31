@@ -11,9 +11,9 @@
 //
 // Every list query the app sends to a district-checked collection
 // (helpers/districtListQueries.mjs), run in the Firestore emulator by every
-// person of the isolation matrix in every query shape, against firestore.rules
-// (the draft, since the rules promotion) with platformFlags/districtTenancy.enforced
-// true and with the switch absent (today). It holds:
+// person of the isolation matrix in every query shape, against the draft with
+// platformFlags/districtTenancy.enforced true and against today's
+// firestore.rules. It holds:
 //   - district A's own people get exactly today's result: as the app sends
 //     the query, or, where the query must ask by district, with that one
 //     filter added;
@@ -88,7 +88,6 @@ const records = (ctx) => [
   ['classPointRewardRedemptions/redemption-a', { studentId: S_A, classId: CLASS_A, rewardId: 'practice-pass' }],
   ['classRewardRequests/request-a', { ...owned, rewardId: 'reward-a', status: 'pending' }],
   ['rewardGrants/grant-a', { ...owned, rewardId: 'reward-a', status: 'available' }],
-  ['studentSubmissionReceipts/receipt-a', { studentId: S_A, assignmentId: ASSIGNMENT_A, disposition: 'held-for-teacher', reason: 'arrived-after-close' }],
   ['latePassUses/use-a', { ...owned, assignmentId: ASSIGNMENT_A }],
   ['studentSupportEvents/event-a', { ...owned, dateKey: SUPPORT_DATE_KEY, kind: 'parentFollowUp', createdAt: ctx.at(-MINUTE) }],
   ['parentContactLogs/contact-a', { ...owned, recordType: 'contact', followUpDate: '2026-12-20', occurredAt: ctx.at(-MINUTE) }],
@@ -176,8 +175,7 @@ let todaysRules;
 before(async () => {
   setLogLevel('silent');
   todaysRules = await readFile(new URL('firestore.rules', ROOT), 'utf8');
-  // One file since the rules promotion: firestore.rules, measured with the switch absent (today) and on.
-  enforcedDraft = todaysRules;
+  enforcedDraft = await readFile(new URL('firestore.rules.district-draft', ROOT), 'utf8');
   today = await measure({ projectId: TODAY_PROJECT, rulesText: todaysRules, enforced: undefined, shapes: ['asApp'] });
   draft = await measure({ projectId: DRAFT_PROJECT, rulesText: enforcedDraft, enforced: true });
 });

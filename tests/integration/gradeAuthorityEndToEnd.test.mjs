@@ -25,15 +25,6 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { deleteField, doc, setDoc, updateDoc } from 'firebase/firestore';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const PROJECT = 'mathmaster-grade-authority-e2e';
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set — this suite must never reach a real project.');
@@ -309,14 +300,16 @@ test('15. verdict fields in a submission are ignored wherever the server can gra
   assert.equal(regraded.partialCredit, 0);
   assert.equal(regraded.gradedBy, 'server');
 
-  // With no work to read, nothing is recorded.
+  // Stripping the raw work does not fall back to the claimed verdict either.
   await ingest(studentId, [submissionEnvelope({
     actionId: `${studentId}-q1-no-work`,
     questionIndex: 1,
     record: { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1 },
     response: null,
   })]);
-  assert.deepEqual(await readRecord(studentId, 1), {});
+  const unproven = await readRecord(studentId, 1);
+  assert.notEqual(unproven.status, 'correct', 'a claimed correct without the raw response is not credited');
+  assert.ok(Number(unproven.partialCredit) <= 90);
 });
 
 /* ==========================================================================

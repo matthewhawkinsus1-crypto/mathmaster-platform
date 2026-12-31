@@ -11,6 +11,7 @@ import {
   TEACHER_HISTORY_DOCUMENT_ID, planTeacherHistoryWrite, readTeacherHistoryEntry, teacherRouteKey,
   teacherRouteSignature, writeTeacherRouteState,
 } from '../../platform/teacher/teacherBrowserHistory.js';
+import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
 
 export function useTeacherBrowserHistory(
   toastInfo, user, urlArrival, activeView, setActiveView, setTeacherTab, teacherTab, setTeacherWorkspaceMode,
@@ -44,7 +45,7 @@ export function useTeacherBrowserHistory(
       return { surface: 'preview', assignmentId: activeAssignmentId || '', questionIndex: currentQuestionIndex };
     }
     const administrationVisible = teacherWorkspaceMode === 'administration'
-      && user.canAdminister === true;
+      && (user.isRootAdmin === true || isRootAdminEmail(user.email));
     if (administrationVisible) return { surface: 'administration', adminTab };
     return {
       surface: 'workspace',
@@ -59,7 +60,7 @@ export function useTeacherBrowserHistory(
       },
     };
   }, [
-    user?.role, user?.canAdminister, activeView, activeAssignmentId, currentQuestionIndex,
+    user?.role, user?.isRootAdmin, user?.email, activeView, activeAssignmentId, currentQuestionIndex,
     teacherWorkspaceMode, adminTab, teacherTab, assignmentHubTarget, profileDrawerStudentId,
     caseReviewStudentId, supportReportStudentId, testCyclePreviewAssignment?.id,
   ]);

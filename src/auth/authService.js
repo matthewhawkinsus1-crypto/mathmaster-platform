@@ -25,13 +25,13 @@ import {
   nextClassroomSessionExpiry,
 } from './classroomSession.js';
 import { clearAccountTabStorage } from './accountTabStorage.js';
-import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
+import { clearTeamsProgressRecords } from './deviceProgressStorage.js';
 
 const REMEMBER_DEVICE_KEY = 'mathmaster.rememberDevice';
 const LAST_ROLE_KEY = 'mathmaster.lastRole';
 const LAST_STUDENT_ID_KEY = 'mathmaster.lastStudentId';
 
-const callable = (name, options) => httpsCallable(functions, name, options);
+const callable = (name) => httpsCallable(functions, name);
 
 /**
  * Shared devices are the norm in a classroom, so "remember me" is opt-in.
@@ -292,9 +292,6 @@ export const teacherAdmin = {
     callable('previewTeacherQuestionRepair')(payload).then((result) => result.data || {}),
   commitTeacherQuestionRepair: (payload) =>
     callable('commitTeacherQuestionRepair')(payload).then((result) => result.data || {}),
-  // A question saved collapsed, put right by the server in one step: the question and every student's record on it.
-  repairCollapsedQuestions: (payload) =>
-    callable('repairCollapsedQuestions')(payload).then((result) => result.data || {}),
 
   // Classes, rosters, and the three different things "remove" can mean.
   listClasses: () => callable('listClasses')().then((result) => result.data || {}),
@@ -366,8 +363,7 @@ export const teacherAdmin = {
   setStudentAccountStatus: ({ studentId, active }) =>
     callable('setStudentAccountStatus')({ studentId, active }).then((result) => result.data || {}),
   permanentlyDeleteStudent: (studentId, confirmation) =>
-    // The server has nine minutes for it; without this the page gives up after 70 seconds and calls it a failure.
-    callable('permanentlyDeleteStudent', { timeout: 540000 })({ studentId, confirmation }).then((result) => result.data || {}),
+    callable('permanentlyDeleteStudent')({ studentId, confirmation }).then((result) => result.data || {}),
   previewPreproductionReset: () =>
     callable('resetPreproductionTestData')({ dryRun: true }).then((result) => result.data || {}),
   resetPreproductionTestData: (confirmation) =>
@@ -385,7 +381,6 @@ export async function signOutSession() {
   clearAccountTabStorage();
   // So does what a student's TEAMS card remembered on this device.
   clearTeamsProgressRecords();
-  clearLiveChallengeWork();
   await signOut(auth);
 }
 

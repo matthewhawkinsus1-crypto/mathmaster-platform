@@ -22,21 +22,11 @@
 //   * the read-scope switch reads, turns on and off, and is audited;
 //   * nobody but the root administrator can run either.
 
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -49,6 +39,7 @@ assert.ok(
 
 const functionsIndex = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules', 'firebase-admin'));
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const { ADMIN_AUDIT_COLLECTION } = require(path.join(repo, 'functions/lib/auth.js'));
 const db = admin.firestore();
 
@@ -151,10 +142,10 @@ test('a run moves the details off the shared document, verbatim, and keeps the d
   assert.equal(record.studentId, 'pm-student-1');
   assert.equal(record.assignmentId, 'pm-a1');
   assert.equal(record.source, 'migrated-from-assignment');
-  assert.deepEqual(record.authorizedTeacherEmails, ['teacher.a@example.test'], 'readable by the teacher of record, not the one who granted it');
+  assert.deepEqual([...record.authorizedTeacherEmails].sort(), ['former.teacher@example.test', 'teacher.a@example.test'], 'readable by the granting teacher and the teacher of record');
 
   const last = (await grant('pm-student-3', 'pm-zz-last')).data();
-  assert.deepEqual(last.authorizedTeacherEmails, ['teacher.b@example.test'], 'the teacher of record');
+  assert.deepEqual(last.authorizedTeacherEmails, ['teacher.b@example.test'], 'a teacher who is both is listed once');
   assert.deepEqual((await overrides('pm-zz-last'))['pm-student-3'].extension, { dateKey: '2026-10-08', grantedAt: 1759300000000 }, 'the last page was reached and minimized');
 
   const audits = await db.collection(ADMIN_AUDIT_COLLECTION).where('action', '==', 'assignment_privacy_migrated').get();

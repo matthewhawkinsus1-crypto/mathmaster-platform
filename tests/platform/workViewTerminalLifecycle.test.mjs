@@ -42,12 +42,10 @@ test('terminal Work View close is automatic cleanup, not a saved phone dismissal
 });
 
 test('every terminal outcome leaves an actionable continuation outside Work View', () => {
-  // Exactly one (polish walk, row 415): the action bar's, whatever the outcome (it asks only whether the question is locked).
-  const wayOn = region(engine, 'const closedQuestionWayOn = !locked', ': null;', 'the way on from a closed question');
-  assert.match(wayOn, /typeof onNextQuestion === 'function'\s*\? \{ kind: 'next', label: 'Next question →', onClick: onNextQuestion \}/);
-  const bar = region(engine, ') : barContinueAction ? (', ') : null}', 'the action bar after Submit');
-  assert.match(bar, /onClick=\{barContinueAction\.onClick\}/);
-  assert.equal((engine.match(/onClick=\{(?:onNextQuestion|barContinueAction\.onClick)\}/g) || []).length, 1, 'one button goes on');
+  const continuation = region(engine, 'locked && !sectionComplete', "{terminalFeedbackHidden", 'terminal continuation');
+  assert.match(continuation, /typeof onNextQuestion === 'function'/);
+  assert.match(continuation, /onClick=\{onNextQuestion\}/);
+  assert.match(continuation, />Next Question</);
 });
 
 

@@ -78,7 +78,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-variables-both-sides",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -87,7 +87,7 @@
       "assessedConstruct": "A.5B",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Solve ${{a|coef}}x{{b|term}} \\le {{c|coef}}x{{d|term}}$. Write the solution as an inequality.",
+      "prompt": "Solve ${{a}}x{{b|signed}} \\le {{c}}x{{d|signed}}$. Write the solution as an inequality.",
       "responseFields": [
         {
           "id": "answer",
@@ -99,7 +99,7 @@
       "solutionReview": {
         "headline": "Move variable terms to one side before isolating x.",
         "reasoning": [
-          "Subtract {{c|coef}}x from both sides to get ${{delta|coef}}x{{b|signed}}\\le {{d}}$.",
+          "Subtract {{c}}x from both sides to get ${{delta}}x{{b|signed}}\\le {{d}}$.",
           "Then subtract {{b}} and divide by positive {{delta}}, giving $x\\le {{bound}}$."
         ],
         "answerSummary": "$x\\le {{bound}}$"
@@ -108,7 +108,7 @@
         "Collect the x-terms together before handling the constants."
       ],
       "supportHints": [
-        "Subtract the smaller x-term from both sides. Then the x-coefficient is positive and the sign does not turn."
+        "The constructed coefficient difference {{delta}} is positive, so the final division does not reverse the inequality."
       ],
       "generator": {
         "parameters": {
@@ -136,11 +136,7 @@
         "derived": {
           "a": "c+delta",
           "d": "b+delta*bound"
-        },
-        "constraints": [
-          "a!=0",
-          "c!=0"
-        ]
+        }
       },
       "variants": [
         {
@@ -152,11 +148,11 @@
           "coverageKey": "adaptive-d2b4-negative-result-after-combining",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "Solve ${{a|coef}}x{{b|signed}}\\le {{c|coef}}x{{d|term}}$. After collecting variable terms, the coefficient of x is negative, so continue through the inequality reversal and write the final solution.",
+          "prompt": "Solve ${{a}}x{{b|signed}}\\le {{c}}x{{d|signed}}$. After collecting variable terms, the coefficient of x is negative, so continue through the inequality reversal and write the final solution.",
           "responseFields": [
             {
               "id": "combined",
-              "label": "Inequality after subtracting {{c|coef}}x from both sides",
+              "label": "Inequality after subtracting {{c}}x from both sides",
               "inputProfile": "expression",
               "expected": "-{{g}}x{{b|signed}}<={{d}}"
             },
@@ -176,8 +172,8 @@
           "solutionReview": {
             "headline": "A multi-step inequality can require reversal only at the final negative division.",
             "reasoning": [
-              "Subtracting {{c|coef}}x gives $-{{g|coef}}x{{b|signed}}\\le{{d}}$.",
-              "Subtracting {{b}} gives $-{{g|coef}}x\\le{{rhs2}}$.",
+              "Subtracting {{c}}x gives $-{{g}}x{{b|signed}}\\le{{d}}$.",
+              "Subtracting {{b}} gives $-{{g}}x\\le{{rhs2}}$.",
               "Dividing by -{{g}} reverses the inequality, producing x≥{{bound}}."
             ],
             "answerSummary": "$x\\ge{{bound}}$"
@@ -215,12 +211,7 @@
               "a": "c-g",
               "rhs2": "-g*bound",
               "d": "b+rhs2"
-            },
-            "constraints": [
-              "a!=0",
-              "c!=0",
-              "b!=0"
-            ]
+            }
           }
         }
       ]
@@ -233,7 +224,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-negative-coefficient-number-line",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "tool",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -283,10 +274,7 @@
           "b": {
             "type": "int",
             "min": -8,
-            "max": 8,
-            "exclude": [
-              0
-            ]
+            "max": 8
           },
           "bound": {
             "type": "int",
@@ -308,7 +296,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-context-capacity",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -329,11 +317,7 @@
           "id": "solution",
           "label": "Solved inequality",
           "inputProfile": "inequality",
-          "expected": "h<={{maxh}}",
-          "accepted": [
-            "0<=h<={{maxh}}",
-            "0<=h and h<={{maxh}}"
-          ]
+          "expected": "h<={{maxh}}"
         }
       ],
       "solutionReview": {
@@ -381,7 +365,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-error-negative-division",
-      "familyVersion": 6,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -390,7 +374,7 @@
       "assessedConstruct": "A.5B",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student solves $-{{g|coef}}x \\le {{rhs}}$ and writes $x\\le {{wrong}}$. The student divided by a negative number but did not reverse the inequality. Correct the solution.",
+      "prompt": "A student solves $-{{g}}x \\le {{rhs}}$ and writes $x\\le {{wrong}}$. The student divided by a negative number but did not reverse the inequality. Correct the solution.",
       "responseFields": [
         {
           "id": "answer",
@@ -402,7 +386,7 @@
       "solutionReview": {
         "headline": "A negative division reverses the order relation.",
         "reasoning": [
-          "Dividing $-{{g|coef}}x\\le{{rhs}}$ by $-{{g}}$ changes $\\le$ to $\\ge$.",
+          "Dividing $-{{g}}x\\le{{rhs}}$ by $-{{g}}$ changes $\\le$ to $\\ge$.",
           "The boundary value is {{correct}}, so the correct solution is $x\\ge {{correct}}$."
         ],
         "answerSummary": "$x\\ge {{correct}}$"
@@ -441,7 +425,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "A student solves $-{{g|coef}}x{{b|term}}\\le {{rhs}}$ and writes $x\\le {{bound}}$. Repair the algebra, explain the inequality reversal, and use the test point $x={{test}}$ to check which side of the boundary actually belongs to the solution set.",
+          "prompt": "A student solves $-{{g}}x+{{b}}\\le {{rhs}}$ and writes $x\\le {{bound}}$. Repair the algebra, explain the inequality reversal, and use the generated test point x={{test}} to verify which side of the boundary actually belongs to the solution set.",
           "responseFields": [
             {
               "id": "isolated",
@@ -497,7 +481,7 @@
           "solutionReview": {
             "headline": "The reversal rule can be verified directly against the original inequality.",
             "reasoning": [
-              "Subtract {{b}} to obtain $-{{g|coef}}x\\le{{isolatedRhs}}$.",
+              "Subtract {{b}} to obtain $-{{g}}x\\le{{isolatedRhs}}$.",
               "Dividing by the negative coefficient reverses the sign, giving $x\\ge{{bound}}$.",
               "The test point {{test}} is on that side of the boundary and makes the original left side {{testLeft}}, which is at most {{rhs}}."
             ],
@@ -537,17 +521,14 @@
               "rhs": "b+isolatedRhs",
               "test": "bound+step",
               "testLeft": "-g*test+b"
-            },
-            "constraints": [
-              "b!=0"
-            ]
+            }
           }
         },
         {
           "coverageKey": "adaptive-d3b3-reversal-test-point-audit",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A student solves $-{{g|coef}}x\\le{{rhs}}$ and writes $x\\le{{correct}}$. Diagnose the direction error, write the correct solution, then use x={{test}} to verify which side of the boundary satisfies the ORIGINAL inequality.",
+          "prompt": "A student solves $-{{g}}x\\le{{rhs}}$ and writes $x\\le{{correct}}$. Diagnose the direction error, write the correct solution, then use x={{test}} to verify which side of the boundary satisfies the ORIGINAL inequality.",
           "responseFields": [
             {
               "id": "diagnosis",

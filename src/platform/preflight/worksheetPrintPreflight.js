@@ -1,5 +1,4 @@
 import {
-  isNumberLineType,
   printableVisualsFromResolvedQuestion,
   solutionLinesFromResolvedQuestion,
   structuredGivenLinesFromResolvedQuestion,
@@ -79,8 +78,7 @@ const graphChoiceCount = (question = {}) => asArray(question.graphs).filter((ent
 const hasStructuredProblemData = (question = {}) => Boolean(
   clean(question.equation || question.equationLatex)
   || asArray(question.equations).length
-  // Not a number line's: there it is the key in words, and the sheet leaves it out.
-  || (clean(question.inequalityText || question.inequality) && !isNumberLineType(question.type || question.toolId))
+  || clean(question.inequalityText || question.inequality)
   || isObject(question.functionSpec)
 );
 

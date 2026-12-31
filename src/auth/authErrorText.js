@@ -13,10 +13,6 @@ export const FRIENDLY_ERRORS = {
   'auth/popup-closed-by-user': 'The Google sign-in window closed before finishing.',
   'auth/network-request-failed': 'No connection. Check the network and try again.',
   'auth/unauthorized-domain': 'This web address is not authorized for Google sign-in yet.',
-  // The owner's words (Q591, 27 December 2026). The sign-in SDK only says
-  // "Firebase: Error (auth/...)" for these.
-  'auth/internal-error': 'Google sign-in did not open. Check the Wi-Fi and try again. If it keeps happening, tell your teacher.',
-  'auth/popup-blocked': 'The browser blocked the Google sign-in window. Allow pop-ups for this site, then try again.',
   'functions/unauthenticated': 'Sign in again to continue.',
   'functions/permission-denied': 'Those sign-in details are not correct.',
   'functions/resource-exhausted': 'Too many attempts. Wait a few minutes and try again.',
@@ -29,10 +25,6 @@ export const FRIENDLY_ERRORS = {
 };
 
 /** Turns any auth failure into something worth showing a student or teacher. */
-// The SDK's own message when it has nothing to say: the code in brackets.
-// Never shown to a person; it goes to the log.
-const SDK_CODE_ONLY = /^Firebase: Error \(auth\/[a-z0-9-]+\)\.?$/;
-
 export function describeAuthError(error) {
   if (!error) return 'Something went wrong. Try again.';
   const code = error.code || '';
@@ -48,10 +40,6 @@ export function describeAuthError(error) {
   // "INTERNAL" (upper case) is the server failing, not the connection.
   if (code === 'functions/internal' && message.startsWith('INTERNAL')) {
     return 'MathMaster could not finish that. Try again in a moment, and tell your teacher if it keeps happening.';
-  }
-  if (SDK_CODE_ONLY.test(message)) {
-    console.warn('Sign-in failed:', code || message);
-    return FRIENDLY_ERRORS[code] || 'Sign-in did not work. Try again. If it keeps happening, tell your teacher.';
   }
   return FRIENDLY_ERRORS[code] || (bareCode ? null : message) || 'Something went wrong. Try again.';
 }

@@ -1,4 +1,3 @@
-import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -14,7 +13,6 @@ import {
   activeStudentSpotlightQuery,
   activeTeacherSpotlightQuery,
 } from '../../src/platform/liveSpotlightQueries.js';
-import { waitingReceiptsQuery } from '../../src/platform/student/myLateAnswersStore.js';
 
 // Authenticated requests, through the real Security Rules, in the Firestore
 // emulator.
@@ -29,10 +27,10 @@ import { waitingReceiptsQuery } from '../../src/platform/student/myLateAnswersSt
 // will fail to connect, which is a real failure and not a skip.
 
 const PROJECT = 'mathmaster-rules-test';
-const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
-const TEACHER_A = 'teacher.a@example.com';
-const TEACHER_B = 'teacher.b@example.com';
-const TEACHER_LEGACY = 'teacher.legacy@example.com';
+const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const TEACHER_A = 'teacher.a@desotoisd.org';
+const TEACHER_B = 'teacher.b@desotoisd.org';
+const TEACHER_LEGACY = 'teacher.legacy@desotoisd.org';
 const CLASS_POINTS_ACCOUNT_A = classPointsAccountId('STUDENT_A', 'class-a');
 
 let env;
@@ -328,29 +326,24 @@ test('the student reads their own evidence and mastery whatever the access list 
   await assertFails(getDoc(doc(studentB(), 'studentMasteryProfiles/STUDENT_A')));
 });
 
-test('a record with no access list is readable by the student\'s current teacher, and by no other', async () => {
-  // Every assignment answer's event is in this state (attemptEvidenceEvent.mjs
-  // writes no list). The roster row the path names says who teaches the
-  // student now, so no list is needed for that teacher and none is guessed.
+test('a record with no access list is readable by no teacher at all', async () => {
+  // Exactly the state of every record written before this existed, which is
+  // why the backfill has to report zero before the scoped rules go live.
   await env.withSecurityRulesDisabled(async (context) => {
     await setDoc(doc(context.firestore(), 'grades/STUDENT_A/evidenceEvents/ev-legacy'), { studentId: 'STUDENT_A' });
   });
-  await assertSucceeds(getDoc(doc(teacherA(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
+  await assertFails(getDoc(doc(teacherA(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
   await assertFails(getDoc(doc(teacherB(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
   await assertSucceeds(getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
 });
 
-test('after a move, the new teacher reads the history and the old teacher does not', async (t) => {
-  // What `reauthorizeContext` writes: origin untouched, the access list the
-  // teacher who has them now. The roster row moves with it.
-  await seedChildren([TEACHER_B]);
-  const enroll = (classId, assignedTeacherEmail) => env.withSecurityRulesDisabled((context) => (
-    setDoc(doc(context.firestore(), 'grades/STUDENT_A'), { classId, assignedTeacherEmail }, { merge: true })));
-  t.after(() => enroll('class-a', TEACHER_A));
-  await enroll('class-b', TEACHER_B);
+test('after a move, the new teacher reads the history and the old teacher keeps theirs', async () => {
+  // What `reauthorizeContext` writes: origin untouched, access list carrying
+  // the teacher who was there plus the teacher who has them now.
+  await seedChildren([TEACHER_A, TEACHER_B]);
   for (const path of CHILD_PATHS) {
     await assertSucceeds(getDoc(doc(teacherB(), path)));
-    await assertFails(getDoc(doc(teacherA(), path)));
+    await assertSucceeds(getDoc(doc(teacherA(), path)));
   }
   // And the record still says where the work actually happened.
   const record = await getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-1'));
@@ -360,7 +353,7 @@ test('after a move, the new teacher reads the history and the old teacher does n
 
 test('a teacher who never taught the student and does not now is refused', async () => {
   await seedChildren([TEACHER_A]);
-  const teacherC = env.authenticatedContext('uid-c', { role: 'teacher', email: 'teacher.c@example.com' }).firestore();
+  const teacherC = env.authenticatedContext('uid-c', { role: 'teacher', email: 'teacher.c@desotoisd.org' }).firestore();
   for (const path of CHILD_PATHS) {
     await assertFails(getDoc(doc(teacherC, path)));
   }
@@ -1152,16 +1145,6 @@ test('a submission receipt is readable by its own student and writable by nobody
   await assertFails(getDoc(doc(studentB(), 'studentSubmissionReceipts/STUDENT_A__action-1')));
   await assertFails(getDoc(doc(stranger(), 'studentSubmissionReceipts/STUDENT_A__action-1')));
 
-  // What the results page lists while late answers wait: its own student's, and nobody else's.
-  await env.withSecurityRulesDisabled(async (context) => {
-    for (const [student, disposition] of [['STUDENT_A', 'held-for-teacher'], ['STUDENT_B', 'held-for-teacher'], ['STUDENT_A', 'permanently-invalid']]) {
-      await setDoc(doc(context.firestore(), `studentSubmissionReceipts/${student}__${disposition}`), { studentId: student, assignmentId: 'A1', questionIndex: 1, disposition });
-    }
-  });
-  const mine = await assertSucceeds(getDocs(waitingReceiptsQuery(studentA(), 'STUDENT_A')));
-  assert.deepEqual(mine.docs.map((entry) => entry.id), ['STUDENT_A__held-for-teacher']);
-  await assertFails(getDocs(waitingReceiptsQuery(studentB(), 'STUDENT_A')));
-
   // A forged receipt would tell a device its work landed when it did not.
   await assertFails(setDoc(doc(studentA(), 'studentSubmissionReceipts/STUDENT_A__forged'), {
     studentId: 'STUDENT_A', actionId: 'forged', disposition: 'accepted',
@@ -1468,7 +1451,7 @@ test('no client can write, forge, or edit a Class Points transaction', async () 
   const forged = {
     schemaVersion: 1, studentId: 'STUDENT_A', classId: 'class-a', amount: 999,
     reasonCode: 'teacherBonus', reasonLabel: 'forged', sourceType: 'teacherAward',
-    issuedByUid: 'forged', issuedByEmail: 'nobody@example.com', requestId: 'forged',
+    issuedByUid: 'forged', issuedByEmail: 'nobody@desotoisd.org', requestId: 'forged',
     isReversal: false, reversalOf: null, authorizedTeacherEmails: [TEACHER_A],
   };
   await assertFails(setDoc(doc(studentA(), 'classPointTransactions/forged'), forged));

@@ -15,11 +15,6 @@
 //       once, and a second reload does not bring it back.
 //   R3  A kept problem for a draft that is no longer on the device (retired,
 //       submitted elsewhere) is not shown after a reload.
-//   K   An answer is kept only for the question it was typed on: Next,
-//       Previous, the question list, the keyboard and the way back to
-//       assignments; and the next question keeps the one typed on it.
-//   S   A question that has not changed keeps what the student typed: one with
-//       its own numbers, opened for the first time, on a Chromebook and a phone.
 //
 // The refusal is planted the way draftSaveHealth.js keeps it (the guard that
 // refuses a real draft is covered by draftSaveFailureNotice.test.mjs). At
@@ -114,106 +109,6 @@ check(!(await says(page, /Some work needs attention/, 2000)), 'Home does not say
 check((await kept(page)) === null, 'and it is dropped', String(await kept(page)));
 
 await context.close();
-
-console.log('\nK — an answer is kept only for the question it was typed on');
-const threeQuestions = ({ assignment, student }) => {
-  const store = window.__mmHarnessStore;
-  const question = (n) => ({ prompt: `Solve ${n}x = ${n * 5} for x.`, type: 'literal', solveFor: 'x', acceptedAnswers: ['5'], questionId: `kept-${n}`, activityRole: 'classwork' });
-  const { sections } = store.get(`assignments/${assignment}`);
-  store.update(`assignments/${assignment}`, { sections: sections.map((section) => (section.role === 'classwork' ? { ...section, questions: [question(2), question(3), question(4)] } : section)) });
-  const grades = store.get(`grades/${student}`) || {};
-  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [assignment]: {} } });
-};
-const answersKept = (view) => view.evaluate(() => window.__mmHarnessStore.paths('studentResponseCheckpoints/')
-  .map((path) => window.__mmHarnessStore.get(path)).map((kept) => `${kept.questionId}=${kept.response?.value || (kept.response?.fields || []).map((field) => field.response ?? field.value).join('/')}${kept.isComplete ? '' : ' (unfinished)'} ${kept.activityRole}`).sort().join(', '));
-const on = (view, n) => view.locator('.mathmaster-question-stage').getByText(`Solve ${n}x = ${n * 5} for x.`).first().waitFor({ timeout: 20000 });
-const next = (view) => view.getByRole('button', { name: /^Next/ }).first().click();
-const previous = (view) => view.getByRole('button', { name: /Previous/ }).first().click();
-const WAYS = {
-  Next: [2, async (view) => { await next(view); await on(view, 3); }],
-  Previous: [3, async (view) => { await previous(view); await on(view, 2); }],
-  'the question list': [2, async (view) => {
-    const list = view.locator('select').filter({ has: view.locator('option', { hasText: 'Classwork Q3' }) }).first();
-    await list.selectOption({ label: await list.locator('option', { hasText: 'Classwork Q3' }).first().textContent() }); await on(view, 4);
-  }],
-  'Next, by keyboard': [2, async (view) => { await view.getByRole('button', { name: /^Next/ }).first().press('Enter'); await on(view, 3); }],
-  'the way back to assignments': [2, async (view) => { await view.locator('.mathmaster-assignment-unified-nav button').first().click(); await view.locator('.mathmaster-question-stage').waitFor({ state: 'detached', timeout: 20000 }); }],
-};
-for (const [way, [n, leave]] of Object.entries(WAYS)) {
-  for (const [when, pause] of [['at once', 0], ['after a pause', 2600]]) {
-    const school = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
-    const view = await school.newPage();
-    view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
-    await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'real', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
-    await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
-    await view.waitForTimeout(800);
-    await view.evaluate(threeQuestions, { assignment: ASSIGNMENT, student: STUDENT });
-    await view.waitForTimeout(600);
-    await openAssignment(view);
-    for (let at = 2; at < n; at += 1) { await next(view); await on(view, at + 1); await view.waitForTimeout(500); }
-    await view.locator('.mathmaster-question-stage math-field').first().click();
-    await view.keyboard.type('7');
-    await view.waitForTimeout(pause || 150);
-    await leave(view);
-    await view.waitForTimeout(2600);
-    const now = await answersKept(view);
-    check(now === `kept-${n}=7 classwork`, `K  ${way}, ${when}: the answer is kept for its own question and for no other`, now || 'nothing kept');
-    if (way === 'Next') {
-      await view.locator('.mathmaster-question-stage math-field').first().click();
-      await view.keyboard.type('4');
-      await view.waitForTimeout(2600);
-      const both = await answersKept(view);
-      check(both === `kept-${n}=7 classwork, kept-${n + 1}=4 classwork`, `K  ${way}, ${when}, then an answer typed there: each question keeps its own`, both || 'nothing kept');
-    }
-    await school.close();
-  }
-}
-
-console.log('\nS — a question that has not changed keeps what the student typed');
-for (const [device, options] of [['Chromebook', { viewport: { width: 1366, height: 768 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
-  const school = await newSchoolContext(browser, options);
-  const view = await school.newPage();
-  view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
-  await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'family', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
-  await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
-  await view.waitForTimeout(800);
-  await openAssignment(view);
-  const prompt = () => view.locator('.mathmaster-question-stage .mathmaster-question-prompt').first().innerText();
-  const asked = await prompt();
-  await view.locator('.mathmaster-question-stage math-field').first().click();
-  await view.keyboard.type('7');
-  const state = () => view.evaluate(() => {
-    const submit = [...document.querySelectorAll('button')].filter((button) => /^Submit/.test(button.textContent.trim()) && button.getBoundingClientRect().height > 0)[0];
-    return `${document.querySelector('.mathmaster-question-stage math-field')?.value} in the box, Submit ${!submit ? 'missing' : submit.disabled || submit.getAttribute('aria-disabled') === 'true' ? 'closed' : 'open'}`;
-  });
-  for (const [after, wait] of [['at once', 500], ['once it is saved', 4000], ['after the clock has moved on', 32000]]) {
-    await view.waitForTimeout(wait);
-    const now = await state();
-    check(now === '7 in the box, Submit open', `S  ${device}, ${after}: the answer can still be submitted`, now);
-  }
-  const kept = await answersKept(view);
-  check(/=7 classwork$/.test(kept) && !kept.includes('unfinished'), `S  ${device}: and it is kept, finished`, kept || 'nothing kept');
-  check(await prompt() === asked, `S  ${device}: it is the same question`);
-  await school.close();
-}
-{
-  const school = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
-  const view = await school.newPage();
-  view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
-  await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'family', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
-  await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
-  await view.waitForTimeout(800);
-  await openAssignment(view);
-  await view.locator('.mathmaster-question-stage math-field').first().click();
-  await view.keyboard.type('7');
-  await view.waitForTimeout(150);
-  await next(view);
-  await view.waitForTimeout(2600);
-  const kept = await answersKept(view);
-  check(/^[^,]*=7 classwork$/.test(kept) && !kept.includes('unfinished'), 'S  Next: the answer typed on it is kept, finished', kept || 'nothing kept');
-  await school.close();
-}
-
 await browser.close();
 console.log(`\n${failures.length ? `${failures.length} failure(s)` : 'all passed'}`);
 process.exit(failures.length ? 1 : 0);

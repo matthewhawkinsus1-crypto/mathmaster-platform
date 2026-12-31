@@ -275,9 +275,7 @@ const pristineRelation = (question) => {
 const MAX_RELATION_BRANCHES = 8;
 const MAX_BRANCH_EXPRESSIONS = 5;
 
-// `budget` is the question's own unless a caller only records the state, unjudged
-// (stepAlgebraStepVerification.mjs).
-const finalRelation = (pristine, relation, budget = null) => {
+const finalRelation = (pristine, relation) => {
   if (!isObject(relation)) return null;
   const branches = Array.isArray(relation.branches) ? relation.branches : [];
   if (branches.length > MAX_RELATION_BRANCHES) return null;
@@ -296,8 +294,8 @@ const finalRelation = (pristine, relation, budget = null) => {
       special: null,
       original: pristine.original,
     };
-  const limit = budget || studentExpressionBudget(...(pristine.branches || []).flatMap((branch) => branch.expressions || []));
-  if (!state.branches.every((branch) => branch.expressions.every((expression) => isSafeStudentExpression(expression, limit)))) return null;
+  const budget = studentExpressionBudget(...(pristine.branches || []).flatMap((branch) => branch.expressions || []));
+  if (!state.branches.every((branch) => branch.expressions.every((expression) => isSafeStudentExpression(expression, budget)))) return null;
   try {
     return restorableRelationState(state);
   } catch {

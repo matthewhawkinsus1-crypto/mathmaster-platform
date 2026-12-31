@@ -122,8 +122,6 @@ const renderChoiceText = (value, { dimensions = false } = {}) => {
 
 // A choice field: one radio group (choiceGroup.js) — one tab stop, arrows
 // move and select, and the chosen option carries a ✓ as well as its colour.
-// Once graded, only the chosen option takes the mark's colour: an option the
-// student did not choose was not marked, right or wrong.
 function ChoiceFieldOptions({ label, options, value, grade, markId, onSelect, dimensions = false }) {
   const raws = options.map((option) => String(option));
   const optionProps = useChoiceGroup({ ids: raws, value, onSelect });
@@ -144,7 +142,7 @@ function ChoiceFieldOptions({ label, options, value, grade, markId, onSelect, di
               minHeight: '46px',
               padding: '10px 12px',
               borderRadius: '8px',
-              border: `2px solid ${!selected ? 'var(--mm-border)' : grade ? (grade.isCorrect ? '#188038' : '#d93025') : '#1a73e8'}`,
+              border: `2px solid ${selected ? '#1a73e8' : grade ? (grade.isCorrect ? '#188038' : '#d93025') : 'var(--mm-border)'}`,
               background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
               color: 'var(--mm-text-strong)',
               fontSize: 'calc(16 * var(--mm-px))',
@@ -211,7 +209,7 @@ const ANSWERS_DRAFT = draftNormalizer(draftShape.map(draftShape.nullable(draftSh
 // drawn. Read aloud reads only those (SP-1c).
 // `stepsOptional`: the student's See every part at once support. A part's
 // step (SHOW THE STEP, above) never holds its answer box shut for them.
-function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey, verdictsWithheld = false, partByPart = false, onShownPartsChange = null, stepsOptional = false, StepComponent = null, savesFirst = false }) {
+function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey, verdictsWithheld = false, partByPart = false, onShownPartsChange = null, stepsOptional = false, StepComponent = null }) {
   const { prompt, answerFields = NO_FIELDS } = question;
   // Read as the box its key says it is: an older import stamped some number
   // boxes as set boxes (RT02), and the grader reads them the same way.
@@ -347,8 +345,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
     // so is the whole fix: an x-intercept box and a zero box look
     // identical and reject each other's answers.
     const answerShape = describeAnswerFormat(field);
-    // The words and the example sit above the box, where they wrap, and
-    // the box is empty: an example in it looked like a typed answer. An
+    // The box keeps the example alone and the words sit above it, where
+    // they wrap ("for exampl…" was all a 127px box could show). An
     // inequality's example is in x and y when the prompt and the label
     // name both (answerFormatHints.js readsXAndY). A number box's example
     // is never one this box's grader would mark right (the 2026-11-06
@@ -401,8 +399,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
   const lineGrades = Array.isArray(feedback?.partGrades) ? feedback.partGrades : null;
   // A part emptied since it was passed (Undo, a restored draft) opens again.
   const openPartId = (safeFields.some((field) => field.id === walk.open) ? walk.open : null) ?? firstOpenPart();
-  // `savesFirst`: a Recovery's question is saved here and turned in later, so "submit" would name the wrong button.
-  const reviewHeading = !verdictsWithheld ? 'Review all parts' : savesFirst ? 'Review all parts, then save your answer' : 'Review all parts, then submit';
+  const reviewHeading = verdictsWithheld ? 'Review all parts, then submit' : 'Review all parts';
   const partName = (id) => `Part ${safeFields.findIndex((field) => field.id === id) + 1} of ${safeFields.length}`;
   const partState = (field) => {
     if (afterGrading) return afterMiss.includes(field.id) || !partDone.get(field.id) ? 'open' : 'answered';

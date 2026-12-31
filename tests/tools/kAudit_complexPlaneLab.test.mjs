@@ -296,12 +296,10 @@ const typed = (value) => {
 };
 
 // The stated value must be the key exactly, or — said with ≈ — the key
-// rounded to two places, or to four significant figures where two places are
-// more than a twentieth off (0.04 for 1/27) and would be marked wrong.
+// rounded to two places.
 const assertStated = (item, truth, label) => {
   const { text, approximate } = typed(item.value);
-  const two = Number(truth.toFixed(2));
-  const rounded = Math.abs(two - truth) <= (Math.abs(truth) / 20) * (1 + 1e-9) ? two : Number(truth.toPrecision(4));
+  const rounded = Number(truth.toFixed(2));
   if (approximate) {
     assert.equal(Number(text), rounded === 0 ? 0 : rounded, `${label}: ${item.label} "${item.value}" is the key ${truth} rounded`);
     assert.ok(Math.abs(Number(text) - truth) > 1e-12, `${label}: ${item.label} is said to be approximate but is exact`);

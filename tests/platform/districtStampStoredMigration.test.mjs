@@ -27,20 +27,14 @@ const seedWith = (student) => ({
   'grades/legacy1': { classPeriod: '1', firstName: 'Cy', lastName: 'Old', assignedTeacherEmail: 'someone.else@school.example', ...student },
 });
 const migrate = (seed) => stateAfter(SPEC, 'migrateClassesFromPeriods', { data: { dryRun: false }, auth: ROOT, rawRequest: { headers: {} } }, seed);
-// Stamping is on as shipped (release R1); each case still names the switch it runs with, so the off case
-// (the undo: a release with stamping off) stays proven whatever ships.
-const withStampNewWrites = (stampNewWrites) => async (run) => {
-  // claimRequired (on as shipped since release R5) is stood in as off: the administrator here carries no district
-  // label and has no staff record in these databases, and the case is the stamp, not the claim.
-  const restore = standInDistrictTenancyForTest({ stampNewWrites, claimRequired: false });
+const withStamping = async (run) => {
+  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
   try {
     return await run();
   } finally {
     restore();
   }
 };
-const withStamping = withStampNewWrites(true);
-const withoutStamping = withStampNewWrites(false);
 
 test('the roster query asks for `district` (the fake database answers every field, so this is read from the code)', () => {
   const code = executableSource(fs.readFileSync('functions/accountsFunctions.js', 'utf8'));
@@ -68,7 +62,7 @@ test('stamping on: a roster record with no district, or of this district, is mov
 });
 
 test('stamping off: nothing is checked; a record of another district is moved as today, its district untouched', async () => {
-  const ran = await withoutStamping(() => migrate(seedWith({ [DISTRICT_FIELD]: 'another-district' })));
+  const ran = await migrate(seedWith({ [DISTRICT_FIELD]: 'another-district' }));
   assert.ok(ran.outcome.answered, JSON.stringify(ran.outcome.failed ?? null));
   assert.equal(ran.seed['grades/legacy1'].classId, 'c1');
   assert.equal(ran.seed['grades/legacy1'][DISTRICT_FIELD], 'another-district');

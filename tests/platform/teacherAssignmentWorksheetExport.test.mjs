@@ -5,11 +5,7 @@ import {
   buildTeacherAssignmentWorksheetModel,
   eligibleStudentsForTeacherWorksheet,
 } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
-import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
 import { PRINT_OUTPUT_MODES, worksheetFileName } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
-
-// The worker that works the answers out in the app is a browser's; its own function answers here.
-const answersOf = async (questions) => questions.map((item) => answerKeyLines(item));
 
 const question = (overrides = {}) => ({
   type: 'algebra',
@@ -44,14 +40,14 @@ const v5Assignment = ({
   }],
 });
 
-test('shared student worksheet exports directly without a student and never leaks answers', async () => {
+test('shared student worksheet exports directly without a student and never leaks answers', () => {
   const assignment = v5Assignment({
     id: 'shared-1',
     title: 'Shared Functions Practice',
     mode: 'shared',
   });
   assert.equal(assignmentNeedsStudentForWorksheet(assignment), false);
-  const model = await buildTeacherAssignmentWorksheetModel({ assignment });
+  const model = buildTeacherAssignmentWorksheetModel({ assignment });
   assert.equal(model.studentName, '');
   assert.equal(model.sections.length, 1);
   assert.equal(JSON.stringify(model).includes('Subtract 3'), false);
@@ -59,21 +55,21 @@ test('shared student worksheet exports directly without a student and never leak
 });
 
 
-test('teacher copy and answer key use the same resolved shared question while exposing only requested key data', async () => {
+test('teacher copy and answer key use the same resolved shared question while exposing only requested key data', () => {
   const assignment = v5Assignment({
     id: 'shared-key-1',
     title: 'Shared Key Practice',
     mode: 'shared',
   });
 
-  const teacherModel = await buildTeacherAssignmentWorksheetModel({
+  const teacherModel = buildTeacherAssignmentWorksheetModel({
     assignment,
     outputMode: PRINT_OUTPUT_MODES.TEACHER,
-  }, answersOf);
-  const keyModel = await buildTeacherAssignmentWorksheetModel({
+  });
+  const keyModel = buildTeacherAssignmentWorksheetModel({
     assignment,
     outputMode: PRINT_OUTPUT_MODES.ANSWER_KEY,
-  }, answersOf);
+  });
 
   assert.equal(teacherModel.outputMode, PRINT_OUTPUT_MODES.TEACHER);
   assert.equal(keyModel.outputMode, PRINT_OUTPUT_MODES.ANSWER_KEY);
@@ -86,14 +82,14 @@ test('teacher copy and answer key use the same resolved shared question while ex
   assert.equal('solutionLines' in keyModel.sections[0].questions[0], false);
 });
 
-test('personalized teacher worksheet requires a student and carries that student name', async () => {
+test('personalized teacher worksheet requires a student and carries that student name', () => {
   const assignment = v5Assignment({
     id: 'personal-1',
     title: 'Personalized Practice',
     mode: 'personalized',
   });
   assert.equal(assignmentNeedsStudentForWorksheet(assignment), true);
-  await assert.rejects(
+  assert.throws(
     () => buildTeacherAssignmentWorksheetModel({ assignment }),
     /Choose a student/,
   );
@@ -104,7 +100,7 @@ test('personalized teacher worksheet requires a student and carries that student
     profile: {},
     gradesByAssignment: { 'personal-1': { 0: { variantIndex: 2 } } },
   };
-  const model = await buildTeacherAssignmentWorksheetModel({ assignment, student, studentProfile: student.profile });
+  const model = buildTeacherAssignmentWorksheetModel({ assignment, student, studentProfile: student.profile });
   assert.equal(model.studentName, 'Student Seventeen');
   assert.equal(model.classPeriod, '3rd Period');
   assert.equal(model.sections[0].questions.length, 1);

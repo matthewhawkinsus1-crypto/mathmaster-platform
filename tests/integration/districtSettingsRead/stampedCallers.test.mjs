@@ -64,9 +64,10 @@ const { submitDisciplineForms } = functionsRequire('./lib/disciplineFormBatch.js
 const { saveMessagingSettings } = functionsRequire('./lib/familyMessageOutbox.js');
 const { setTeamsNoticeSwitch } = functionsRequire('./lib/teamsNoticeOutbox.js');
 
-// The current district: the one whose server writes reach both its own copy and the shared document.
-const DISTRICT = CURRENT_DISTRICT_ID;
-// The discipline batch posts to the REQUEST's district's form (jobs design, decision 4): the form page stood in below is this one's.
+const DISTRICT = 'district-s';
+// The discipline batch posts to the REQUEST's district's form (jobs design, decision 4), so the made-up district
+// has a profile here: the current district's, form included, since the form page stood in below is that form's.
+standInDistrictProfilesForTest({ [DISTRICT]: { ...DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID], name: 'Stamped Callers District', shortName: 'Stamped S' } });
 const asDistrict = (run) => withRecordDistrict('stampedCallersTest', run)({ data: { exists: true, data: () => ({ [DISTRICT_FIELD]: DISTRICT }) } });
 const withSwitches = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);

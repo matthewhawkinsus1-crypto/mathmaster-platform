@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5E:v2-domain-invalid-candidate",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,11 +21,11 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "A solver proposes $x={{candidate}}$ for $\\log_2{{h|xshift}}={{n}}$. Determine whether the proposed solution is reasonable by checking the ORIGINAL logarithmic equation.",
+      "prompt": "A solver proposes $x={{candidate}}$ for $\\log_2(x-({{h}}))={{n}}$. Determine whether the proposed solution is reasonable by checking the ORIGINAL logarithmic equation.",
       "responseFields": [
         {
           "id": "argument",
-          "label": "Log argument $x{{neg_h|term}}$ at the candidate",
+          "label": "Log argument $x-({{h}})$ at the candidate",
           "inputProfile": "number",
           "expected": "{{arg}}"
         },
@@ -97,8 +97,7 @@
         },
         "derived": {
           "candidate": "h-d",
-          "arg": "candidate-h",
-          "neg_h": "-h"
+          "arg": "candidate-h"
         }
       }
     },
@@ -110,7 +109,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5E:v2-common-log-valid-candidate",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -119,7 +118,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "A solver proposes $x={{x}}$ for $\\log({{m|coef}}x{{c|term}})={{n}}$, where log means base 10. Check the ORIGINAL equation and decide whether the solution is reasonable.",
+      "prompt": "A solver proposes $x={{x}}$ for $\\log({{m}}x{{c|signed}})={{n}}$, where log means base 10. Check the ORIGINAL equation and decide whether the solution is reasonable.",
       "stimulus": {
         "kind": "table",
         "title": "Candidate verification",
@@ -134,7 +133,7 @@
               "{{x}}"
             ],
             [
-              "Original argument ${{m|coef}}x{{c|term}}$",
+              "Original argument ${{m}}x{{c|signed}}$",
               "?"
             ],
             [
@@ -244,7 +243,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "table",
-          "prompt": "A solver proposes x={{x}} for $\\log({{m|coef}}x{{c|term}})={{n}}$, where log means base 10 and the x-coefficient is negative. Check the ORIGINAL argument, verify the base-10 log value, rewrite the original equality exponentially, and decide whether the candidate is reasonable.",
+          "prompt": "A solver proposes x={{x}} for $\\log({{m}}x{{c|signed}})={{n}}$, where log means base 10 and the x-coefficient is negative. Check the ORIGINAL argument, verify the base-10 log value, rewrite the original equality exponentially, and decide whether the candidate is reasonable.",
           "responseFields": [
             {
               "id": "argument",
@@ -346,7 +345,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5E:v2-positive-domain-but-wrong-value",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -355,7 +354,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "interpretation",
-      "prompt": "A solver proposes $x={{candidate}}$ for $\\log_2{{h|xshift}}={{n}}$ and argues that the candidate is reasonable because the log argument is positive. Determine whether that reasoning is sufficient.",
+      "prompt": "A solver proposes $x={{candidate}}$ for $\\log_2(x-({{h}}))={{n}}$ and argues that the candidate is reasonable because the log argument is positive. Determine whether that reasoning is sufficient.",
       "stimulus": {
         "kind": "table",
         "title": "Domain is only the first check",
@@ -370,8 +369,8 @@
               "{{candidate}}"
             ],
             [
-              "Argument $x{{neg_h|term}}$",
-              "?"
+              "Argument $x-({{h}})$",
+              "{{arg}}"
             ],
             [
               "Required right side",
@@ -445,7 +444,7 @@
         "Do not stop after the domain check; compare the actual logarithm value with the original right side."
       ],
       "supportHints": [
-        "Find $\\log_2$ of the argument. Does it equal the right side?"
+        "The generated argument is one power of 2 higher than the equation requires."
       ],
       "generator": {
         "parameters": {
@@ -463,8 +462,7 @@
         "derived": {
           "wrongLog": "n+1",
           "arg": "pow(2,wrongLog)",
-          "candidate": "h+arg",
-          "neg_h": "-h"
+          "candidate": "h+arg"
         }
       },
       "variants": [
@@ -479,7 +477,7 @@
           "difficultyBand": 3,
           "taskType": "interpretation",
           "representation": "multipleRepresentation",
-          "prompt": "A solver proposes x={{candidate}} for $\\log_2{{h|xshift}}=1$ and argues that the candidate is reasonable because the log argument is positive. Check the domain AND the original equality, then judge the reasoning.",
+          "prompt": "A solver proposes x={{candidate}} for $\\log_2(x-({{h}}))=1$ and argues that the candidate is reasonable because the log argument is positive. Check the domain AND the original equality, then judge the reasoning.",
           "responseFields": [
             {
               "id": "argument",
@@ -559,8 +557,7 @@
               "n": "1",
               "wrongLog": "2",
               "arg": "4",
-              "candidate": "h+4",
-              "neg_h": "-h"
+              "candidate": "h+4"
             }
           }
         }
@@ -574,7 +571,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5E:v2-two-log-original-check",
-      "familyVersion": 5,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -583,7 +580,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "interpretation",
-      "prompt": "A candidate $x={{x}}$ is proposed for $\\log_2{{h1|xshift}}+\\log_2{{h2|xshift}}={{sum}}$. Determine whether the candidate is reasonable by checking BOTH original log arguments and the original equation.",
+      "prompt": "A candidate $x={{x}}$ is proposed for $\\log_2(x-({{h1}}))+\\log_2(x-({{h2}}))={{sum}}$. Determine whether the candidate is reasonable by checking BOTH original log arguments and the original equation.",
       "responseFields": [
         {
           "id": "arg1",
@@ -661,7 +658,7 @@
         "A multi-log equation requires checking every argument, not just one."
       ],
       "supportHints": [
-        "Each argument is a power of 2, so you can find each logarithm exactly."
+        "The arguments were generated as powers of 2 so each logarithm can be evaluated exactly."
       ],
       "generator": {
         "parameters": {

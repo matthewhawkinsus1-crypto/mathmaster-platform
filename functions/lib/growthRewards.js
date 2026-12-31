@@ -130,7 +130,7 @@ async function deliverGrowthPoints(db, modules, award, nowMs) {
     const accountSnap = await transaction.get(accountRef);
     const existingAccount = accountSnap.exists ? accountSnap.data() : null;
     const baseAccount = existingAccount || classPoints.emptyAccount({ studentId, classId });
-    const authContext = classPoints.classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount, studentRecord: roster.gradeData });
+    const authContext = classPoints.classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount });
 
     const transactionData = {
       schemaVersion: classPoints.CLASS_POINTS_SCHEMA_VERSION,
@@ -190,7 +190,7 @@ async function deliverGrowthBadge(db, modules, award, nowMs) {
     const roster = await readRosterInTransaction(transaction, db, modules, { classId, studentId });
     if (!roster.valid) return { outcome: "skipped", reason: roster.reason };
 
-    const authContext = classPoints.classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null, studentRecord: roster.gradeData });
+    const authContext = classPoints.classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null });
     transaction.set(grantRef, stamp(grantRef, {
       ...rewardGrants.buildRewardGrant({
         grantId: award.id,

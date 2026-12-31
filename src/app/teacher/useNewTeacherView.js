@@ -19,35 +19,23 @@ import { onLeaveNewTeacherView, saveNewTeacherView, startingNewTeacherView } fro
 // their own in every student's first load.
 export const NEW_VIEW_ONLY_TEACHER_TABS = Object.freeze(['rewards']);
 
-// The page's own mark. Set in the switch itself, before the screens draw again, and not only in the effect
-// after they have: a shared screen reads it while drawing (its title, the tool it opens on), and one left
-// open through a switch kept the other view's words (audit nine).
-const markPage = (on) => {
-  const root = typeof document !== 'undefined' ? document.documentElement : null;
-  if (!root) return;
-  if (on) root.dataset.teacherView = 'new';
-  else delete root.dataset.teacherView;
-};
-
 export default function useNewTeacherView(teacherUid, teacherTab = null, setTeacherTab = null) {
   const [on, setOnState] = useState(() => startingNewTeacherView(teacherUid));
 
   // Another teacher signed in on this device: their own choice.
-  useEffect(() => {
-    const starting = startingNewTeacherView(teacherUid);
-    markPage(starting);
-    setOnState(starting);
-  }, [teacherUid]);
+  useEffect(() => { setOnState(startingNewTeacherView(teacherUid)); }, [teacherUid]);
 
   useEffect(() => {
-    markPage(on);
-    return () => markPage(false);
+    const root = typeof document !== 'undefined' ? document.documentElement : null;
+    if (!root) return undefined;
+    if (on) root.dataset.teacherView = 'new';
+    else delete root.dataset.teacherView;
+    return () => { delete root.dataset.teacherView; };
   }, [on]);
 
   const setOn = useCallback((next) => {
     const value = next === true;
     saveNewTeacherView(teacherUid, value);
-    markPage(value);
     setOnState(value);
   }, [teacherUid]);
 

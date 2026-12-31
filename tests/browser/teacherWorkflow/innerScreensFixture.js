@@ -82,11 +82,8 @@ const CORRECTIONS = {
 };
 
 /** The student's card for the scenario's Test Cycle, as getStudentTestCycle sends it. */
-export const innerScreensCard = ({ studentId = null, testSessionId = null } = {}) => {
-  // `testSessionId`: the cycle before all that, with its Test open and this sandbox session its attempt.
-  const record = testSessionId
-    ? { assignmentId: INNER_SCREENS_TEST_CYCLE_ID, studentId, review: { complete: true }, test: { examSessionId: testSessionId, state: 'assigned' } }
-    : { ...RECORD, studentId };
+export const innerScreensCard = ({ studentId = null } = {}) => {
+  const record = { ...RECORD, studentId };
   const state = resolveTestCycleStage({ policy: POLICY, record, reviewProgress: { attempted: 1, total: 1, complete: true } });
   return {
     success: true,
@@ -100,12 +97,12 @@ export const innerScreensCard = ({ studentId = null, testSessionId = null } = {}
     statusLabel: state.statusLabel,
     detail: state.detail,
     phases: buildTestCyclePhaseStatus({ state, record }),
-    examSessionId: testSessionId,
-    reviewExamSessionId: testSessionId ? null : INNER_SCREENS_TEST_SESSION_ID,
-    testReviewExamSessionId: testSessionId ? null : INNER_SCREENS_TEST_SESSION_ID,
+    examSessionId: null,
+    reviewExamSessionId: INNER_SCREENS_TEST_SESSION_ID,
+    testReviewExamSessionId: INNER_SCREENS_TEST_SESSION_ID,
     testAnswersHeld: false,
     grade: testCycleGradeBreakdown(record, POLICY),
-    corrections: testSessionId ? null : CORRECTIONS,
+    corrections: CORRECTIONS,
     availability: { open: true, reason: 'open', opensAt: null },
     schedule: null,
     dueAt: null,

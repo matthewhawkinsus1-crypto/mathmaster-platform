@@ -81,17 +81,12 @@ const bump = (table, key, field) => {
 };
 
 /** Run `fn` as one request of `district`. A call inside a request keeps the outer request. */
-function runWithDistrictRequest({ district = null, name = "", unknownDistrict = false, awaitingDistrict = false, oneKnown = null, districtUnavailable = null } = {}, fn) {
+function runWithDistrictRequest({ district = null, name = "", unknownDistrict = false, awaitingDistrict = false } = {}, fn) {
   if (storage.getStore()) return fn();
   return storage.run({
     summary: emptySummary(name, district),
     unknownDistrict: unknownDistrict === true,
     awaitingDistrict: awaitingDistrict === true && district === null && unknownDistrict !== true,
-    // claimRequired on (release R5): this request's own answer to "which is the one known district", so that
-    // nothing decided inside it goes by another request's; and the words to refuse with when the districts
-    // could not be read for it ("try again"). Null when the wrapper read none.
-    oneKnown: oneKnown && typeof oneKnown === "object" ? { district: oneKnown.district ?? null, unavailable: oneKnown.unavailable ?? null } : null,
-    districtUnavailable: typeof districtUnavailable === "string" && districtUnavailable !== "" ? districtUnavailable : null,
     readTops: new Set(),
     inRecursiveDelete: false,
   }, fn);
@@ -117,17 +112,6 @@ function currentRequestIdentity() {
   if (!context) return null;
   const identity = { district: context.summary.district, name: context.summary.name, unknownDistrict: context.unknownDistrict === true };
   return context.awaitingDistrict ? { ...identity, awaitingDistrict: true } : identity;
-}
-
-/**
- * What the wrapper read for the request now running, with claimRequired on (release R5): its own one known
- * district, `oneKnown` ({ district, unavailable }), and the "try again" words, `districtUnavailable`, when the
- * districts could not be read for it. Null outside a request and for one the wrapper handed neither.
- */
-function currentRequestOwnAnswer() {
-  const context = storage.getStore();
-  if (!context || (!context.oneKnown && !context.districtUnavailable)) return null;
-  return { oneKnown: context.oneKnown, districtUnavailable: context.districtUnavailable };
 }
 
 /**
@@ -360,7 +344,6 @@ async function loadDistrictClassify() {
 module.exports = {
   DISTRICT_FIELD,
   currentRequestIdentity,
-  currentRequestOwnAnswer,
   currentRequestSummary,
   installDistrictGuard,
   loadDistrictClassify,

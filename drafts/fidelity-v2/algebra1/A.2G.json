@@ -113,7 +113,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2G:v2-vertical-equation-slope",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -133,26 +133,8 @@
         {
           "id": "slope",
           "label": "Slope classification",
-          "inputProfile": "choice",
-          "expected": "undefined",
-          "choices": [
-            {
-              "id": "undefined",
-              "label": "Undefined"
-            },
-            {
-              "id": "zero",
-              "label": "0"
-            },
-            {
-              "id": "positive",
-              "label": "Positive"
-            },
-            {
-              "id": "negative",
-              "label": "Negative"
-            }
-          ]
+          "inputProfile": "text",
+          "expected": "undefined"
         }
       ],
       "solutionReview": {
@@ -427,7 +409,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2G:v2-error-vertical-zero-slope",
-      "familyVersion": 4,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -436,31 +418,13 @@
       "assessedConstruct": "A.2G",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student says, “The line through $({{x}},{{y1}})$ and $({{x}},{{y2}})$ has slope 0 because one coordinate does not change.” Correct the student's claim by choosing the actual slope classification.",
+      "prompt": "A student says, “The line through $({{x}},{{y1}})$ and $({{x}},{{y2}})$ has slope 0 because one coordinate does not change.” Correct the student's claim by entering the actual slope classification.",
       "responseFields": [
         {
           "id": "answer",
           "label": "Actual slope classification",
-          "inputProfile": "choice",
-          "expected": "undefined",
-          "choices": [
-            {
-              "id": "undefined",
-              "label": "Undefined"
-            },
-            {
-              "id": "zero",
-              "label": "0"
-            },
-            {
-              "id": "positive",
-              "label": "Positive"
-            },
-            {
-              "id": "negative",
-              "label": "Negative"
-            }
-          ]
+          "inputProfile": "text",
+          "expected": "undefined"
         }
       ],
       "solutionReview": {

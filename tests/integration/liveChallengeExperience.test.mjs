@@ -11,17 +11,6 @@ import { createRequire } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -49,7 +38,6 @@ const TEACHER = 'option-b-teacher@example.com';
 const ROOM = 'option-b-experience-room';
 const STUDENT = 'option-b-student';
 const PLAYER_KEY = 'option-b-public-player';
-const CLASS_ID = 'option-b-class';
 
 const teacherRequest = (data) => ({
   auth: { uid: 'option-b-teacher-uid', token: { role: 'teacher', email: TEACHER, email_verified: true } },
@@ -145,15 +133,10 @@ const seed = async () => {
     status: 'running',
     teacherEmail: TEACHER,
   });
-  // The student's class, stamped with the district as the backfill stamps every class, and the row naming its teacher,
-  // as the server writes it: with R2 on, a student's district is their class's (districtRequest.js studentRecordFromClass).
-  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', name: 'Option B class' });
   await db.collection('grades').doc(STUDENT).set({
     studentId: STUDENT,
     firstName: 'Ada',
     lastName: 'Lovelace',
-    classId: CLASS_ID,
-    assignedTeacherEmail: TEACHER,
   });
 };
 

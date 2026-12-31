@@ -8,8 +8,7 @@ import {
 import { resolveDeliveredQuestionMetadata } from '../assignments/assignmentAdaptation.js';
 import { normalizeContextualQuestion } from '../context/wordProblemLayer.js';
 import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
-import { assignmentWorksheetModel, buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from './assignmentWorksheetPdfModel.js';
-import { requestAnswerKeyLines } from './answerKeyRequest.js';
+import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from './assignmentWorksheetPdfModel.js';
 import { buildStudentFamilyContext } from '../generation/familyDelivery.js';
 import { formatStudentLabel } from '../studentName.js';
 import { EXIT_TICKET_SPELLED_OUT } from '../student/studentWords.js';
@@ -39,12 +38,12 @@ const displayNameFor = (student) => {
   return formatStudentLabel(student, { lastFirst: false });
 };
 
-/** The assignment as it runs, and each question it prints, resolved, before the sheet is made. */
-export const teacherWorksheetEntries = ({
+export const buildTeacherAssignmentWorksheetModel = ({
   assignment = {},
   student = null,
   learningProfile = null,
   studentProfile = null,
+  outputMode = PRINT_OUTPUT_MODES.STUDENT,
 } = {}) => {
   const runtimeRepair = prepareAssignmentForRuntime(assignment, { source: 'teacherWorksheet' });
   const runtimeAssignment = runtimeRepair.assignment;
@@ -123,27 +122,12 @@ export const teacherWorksheetEntries = ({
     });
   }
 
-  return { runtimeAssignment, printableEntries };
-};
-
-const sheetOf = ({ runtimeAssignment, printableEntries }, { student = null, outputMode = PRINT_OUTPUT_MODES.STUDENT }, answerLinesFor) => ({
-  assignment: runtimeAssignment,
-  student: student
-    ? { displayName: displayNameFor(student), classPeriod: student.classPeriod || '' }
-    : { displayName: '', classPeriod: '' },
-  entries: printableEntries,
-  outputMode,
-  answerLinesFor,
-});
-
-/** The sheet's model with neither the parts nor the answers the export adds. */
-export const teacherAssignmentWorksheetModel = (options = {}) => assignmentWorksheetModel(sheetOf(teacherWorksheetEntries(options), options));
-
-/** The export's model (pdfLoaders.js): the answers are worked out only for a copy that prints them. */
-export const buildTeacherAssignmentWorksheetModel = async (options = {}, answersOf = requestAnswerKeyLines) => {
-  const resolved = teacherWorksheetEntries(options);
-  if ((options.outputMode ?? PRINT_OUTPUT_MODES.STUDENT) === PRINT_OUTPUT_MODES.STUDENT) return buildAssignmentWorksheetModel(sheetOf(resolved, options));
-  const questions = resolved.printableEntries.map(({ question }) => question);
-  const lines = await answersOf(questions);
-  return buildAssignmentWorksheetModel(sheetOf(resolved, options, (question) => lines[questions.indexOf(question)]));
+  return buildAssignmentWorksheetModel({
+    assignment: runtimeAssignment,
+    student: student
+      ? { displayName: displayNameFor(student), classPeriod: student.classPeriod || '' }
+      : { displayName: '', classPeriod: '' },
+    entries: printableEntries,
+    outputMode,
+  });
 };

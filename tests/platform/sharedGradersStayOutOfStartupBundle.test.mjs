@@ -44,8 +44,6 @@ const HEAVY = [
   'functions/shared/factoredPolynomialExpressionEquivalence.mjs',
   'functions/shared/simplestRadicalFormEquivalence.mjs',
   'functions/shared/formSpecificFieldGrading.mjs',
-  // The longer readings of a number box's own unit, registered the same way.
-  'functions/shared/fieldUnitReading.mjs',
 ];
 
 const RESOLVE_EXTENSIONS = ['', '.js', '.jsx', '.mjs', '/index.js', '/index.jsx'];

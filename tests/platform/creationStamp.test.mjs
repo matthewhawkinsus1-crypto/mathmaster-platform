@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
-import { oneKnownDistrict, withActiveRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 
 const require = createRequire(import.meta.url);
 const { CREATION_STAMPED, stampCreatedRecord, standInCreationAnchorReaderForTest } = require('../../functions/lib/creationStamp.js');
@@ -52,10 +51,8 @@ test('one collection: ask-teacher questions, named by their studentId; the three
   });
 });
 
-test('off (with neither switch, or with only one of the two): nothing read, nothing written', async () => {
-  // Each stand-in sets both switches, so each case means what it says whatever ships. Since release R2 both are on
-  // as shipped (the as-shipped case is the next test); before R2, as shipped was stamping on alone, the last case.
-  for (const switches of [{ requestDistrictFromAccount: false, stampNewWrites: false }, { requestDistrictFromAccount: true, stampNewWrites: false }, { requestDistrictFromAccount: false, stampNewWrites: true }]) {
+test('off (as shipped, or with only one of the two switches): nothing read, nothing written', async () => {
+  for (const switches of [null, { requestDistrictFromAccount: true }, { stampNewWrites: true }]) {
     const reads = [];
     const restore = standInCreationAnchorReaderForTest(async (db, where) => { reads.push(where); return ROSTER[where] ?? null; });
     const db = fakeDb({ 'askTeacherQuestions/q1': question('s1') });
@@ -69,20 +66,7 @@ test('off (with neither switch, or with only one of the two): nothing read, noth
   }
 });
 
-test('as shipped (release R2: both switches on, no stand-in): a question is stamped from the student\'s class', async () => {
-  const reads = [];
-  const restore = standInCreationAnchorReaderForTest(async (db, where) => { reads.push(where); return ROSTER[where] ?? null; });
-  const db = fakeDb({ 'askTeacherQuestions/q1': question('s1') });
-  try {
-    assert.deepEqual(await stampCreatedRecord({ db, collection: 'askTeacherQuestions', id: 'q1' }), { outcome: 'stamped', district: 'district-a' });
-  } finally {
-    restore();
-  }
-  assert.deepEqual(db.writes, [['askTeacherQuestions/q1', { district: 'district-a' }]]);
-  assert.ok(reads.length > 0, 'the student\'s roster row is read');
-});
-
-test('on: stamped from the student\'s class; kept when it agrees; overwritten (and logged) when the student wrote another; left alone with no anchor once a second district is known', () => withSecondDistrict(async () => {
+test('on: stamped from the student\'s class; kept when it agrees; overwritten (and logged) when the student wrote another; left alone with no anchor', async () => {
   const reads = [];
   const restore = standInCreationAnchorReaderForTest(async (db, where) => { reads.push(where); return ROSTER[where] ?? null; });
   try {
@@ -109,36 +93,9 @@ test('on: stamped from the student\'s class; kept when it agrees; overwritten (a
   }
   // A found anchor is kept a minute: s1's row and class were each read once for three questions.
   assert.deepEqual(reads.filter((where) => where === 'grades/s1' || where === 'classes/c1'), ['grades/s1', 'classes/c1']);
-}));
-
-test('while one district is known, a question whose student is in no class, or whose class names no district, is stamped with it; not when a label or a teacher names another, or the class\'s label is no text', async () => {
-  const [ONE] = await oneKnownDistrict.programDistrictIds();
-  const roster = {
-    'grades/s-none': { classId: 'c-none' }, 'classes/c-none': { name: 'no district yet', teacherOfRecord: 'T@example.org' }, 'teacherDirectory/t@example.org': { district: ONE },
-    'grades/s-odd': { classId: 'c-odd' }, 'classes/c-odd': { district: 42, teacherOfRecord: 't@example.org' }, 'grades/s-empty': { classId: 'c-empty' }, 'classes/c-empty': { district: '' },
-    'grades/s-slash': { classId: 'Period 1/A' }, 'grades/s-out': {}, 'grades/s-gone': { classId: 'c-gone' },
-    'grades/s-other': { classId: 'c-none', district: 'district-b' }, 'grades/s-out-other': { district: 'district-b' },
-    'grades/s-staff': { classId: 'c-staff' }, 'classes/c-staff': { teacherOfRecord: 'b@example.org' }, 'teacherDirectory/b@example.org': { district: 'district-b' },
-  };
-  const stampedFor = async (studentId, extra = {}) => {
-    const restore = standInCreationAnchorReaderForTest(async (db, where) => { if (where.split('/').length !== 2) throw new Error('no document can be there'); return roster[where] ?? null; });
-    const db = fakeDb({ 'askTeacherQuestions/q': question(studentId, extra) });
-    try {
-      const { outcome } = await withSwitches(ON, () => stampCreatedRecord({ db, collection: 'askTeacherQuestions', id: 'q' }));
-      return [outcome, db.records['askTeacherQuestions/q'].district ?? null];
-    } finally { restore(); }
-  };
-  await withActiveRecords([ONE], async () => {
-    for (const studentId of ['s-none', 's-out', 's-gone', 's-empty', 's-slash']) assert.deepEqual(await stampedFor(studentId), ['stamped', ONE], studentId);
-    assert.deepEqual(await stampedFor('s-none', { district: 'district-b' }), ['corrected', ONE], 'the student\'s own word never decides');
-    for (const studentId of ['s-other', 's-out-other', 's-staff', 's-nobody', 's-odd']) assert.deepEqual(await stampedFor(studentId), ['no-anchor', null], studentId);
-  });
-  await withSecondDistrict(async () => {
-    for (const studentId of ['s-none', 's-out', 's-gone']) assert.deepEqual(await stampedFor(studentId), ['no-anchor', null], studentId);
-  });
 });
 
-test('the audit\'s J3: an anchor that is not there yet is not kept, so a student placed (or a class given its district) a moment later is stamped at once', () => withSecondDistrict(async () => {
+test('the audit\'s J3: an anchor that is not there yet is not kept, so a student placed (or a class given its district) a moment later is stamped at once', async () => {
   const roster = { 'grades/s4': {}, 'grades/s5': { classId: 'c5' }, 'classes/c5': { name: 'no district yet' } };
   const reads = [];
   const restore = standInCreationAnchorReaderForTest(async (db, where) => { reads.push(where); return roster[where] ?? null; });
@@ -160,4 +117,4 @@ test('the audit\'s J3: an anchor that is not there yet is not kept, so a student
   }
   // Each anchor that was missing is read again; once found, it is kept (s5's row is read once, c5 twice, then kept).
   assert.deepEqual(reads, ['grades/s4', 'grades/s5', 'classes/c5', 'grades/s4', 'classes/c5']);
-}));
+});

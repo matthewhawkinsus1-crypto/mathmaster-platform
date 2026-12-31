@@ -15,11 +15,7 @@
 //   4. every trigger that runs on a write of those collections, handed the
 //      REAL before and after snapshots of each of the twenty, does nothing:
 //      the database it is given counts and refuses every touch, and so does
-//      `fetch`. The answer-key shadow copy may make its one read. The
-//      backfill comes before release R2, so R2's two switches stand in as off;
-//   5. as shipped (R2 on), once the class is stamped too (the release order:
-//      every class before R2) and the district is one the server knows: the
-//      same, every trigger does nothing (the shadow its one read).
+//      `fetch`. The answer-key shadow copy may make its one read.
 //
 //   npm run test:district-backfill:emulator
 //
@@ -36,20 +32,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ASSIGNMENT_KEYS_COLLECTION } from '../../../functions/shared/assignmentKeySplit.mjs';
-import { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
 import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
 import { isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture } from '../../../scripts/lib/districtTestFixture.mjs';
-import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
-// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-backfill';
@@ -127,7 +113,6 @@ const LESSON = Object.freeze({
 });
 const shadowLib = functionsRequire('./lib/assignmentKeyShadow.js');
 const districtStampLib = functionsRequire('./lib/districtStamp.js');
-const districtRequestLib = functionsRequire('./lib/districtRequest.js');
 const assignmentRecord = (index) => ({
   ...structuredClone(LESSON),
   title: `Lesson ${index}`, assignedClassIds: [`${DISTRICT}-class-1`], assignedClassPeriods: ['Period 3'], status: 'published',
@@ -173,34 +158,24 @@ const backend = {
   ...functionsRequire('./gradingFunctions.js'),
   ...functionsRequire('./entry.js'),
   ...functionsRequire('./classroomSectionEntry.js').cloudFunctions,
-  ...functionsRequire('./teachingSettingsFunctions.js'),
 };
 Module._load = loadModule;
-// The rules on a lesson (writeLessonRules) are off as shipped: on here, so that its trigger is really run.
-globalThis.__LESSON_RULES__ = true;
 const TRIGGERS = Object.freeze({
   grades: ['syncGradeToClassroom', 'syncSectionGradeToClassroom'],
-  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys', 'writeLessonRules'],
+  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'],
 });
-// R2's two switches off: the backfill runs before release R2 (its runbook's order). With requestDistrictFromAccount
-// on, a trigger runs only for a record whose class gives a district the server knows; the as-shipped check
-// (step 5) stamps the class and stands the district in as known.
-const R2_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
-const AS_SHIPPED = null;
 /** Run a shipped trigger on one write, and say what it touched. */
-const wake = async (name, before, after, params, { switches = R2_OFF } = {}) => {
+const wake = async (name, before, after, params) => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = reach('fetch');
   touches.count = 0;
   touches.log = [];
   let error = null;
-  const restoreSwitches = standInOver(switches);
   try {
     await backend[name].run({ data: { before, after }, params, id: 'event-1', time: '2026-12-10T12:00:00.000Z' });
   } catch (thrown) {
     error = thrown;
   } finally {
-    restoreSwitches();
     globalThis.fetch = realFetch;
   }
   return { touches: touches.count, log: [...touches.log], error: error?.message ?? null };
@@ -280,11 +255,10 @@ test('ten grades and ten assignments are backfilled: the district added and noth
         // The shipped trigger is the shadow's own body, which first reaches for its copy...
         assert.deepEqual([result.log, result.error], [['collection(assignmentKeys)'], null], `${name} on ${documentPath}: it reaches first for its own copy`);
         // ...and that body, given the real database to read, reads its copy once, finds it current, and stops:
-        // with stamping off (as before release R1) AND with it on (as shipped since R1, and during a backfill),
-        // where a copy it would make now would carry the district but the old one does not. MEASURED: it does not rewrite the old copy.
+        // with stamping off (as shipped) AND with it on (as during a real backfill), where a copy it would
+        // make now would carry the district but the old one does not. MEASURED: it does not rewrite the old copy.
         for (const stampNewWrites of [false, true]) {
-          // Stamping off is before release R1, so R2's switches are off too; on, R2's stay off (before R2, as the backfill is).
-          const restore = standInOver({ stampNewWrites, ...R2_OFF });
+          const restore = standInDistrictTenancyForTest({ stampNewWrites });
           try {
             // Control: the stamp the shadow writes with does put the district on a copy while the stand-in is on.
             // eslint-disable-next-line no-await-in-loop
@@ -304,36 +278,6 @@ test('ten grades and ten assignments are backfilled: the district added and noth
       }
     }
   }
-
-  // 5. As shipped (R2 on): the class stamped as the classes' backfill stamps it, and the made-up district one the
-  // server knows. The wrapper reads each record's class through this test's database: that read is the wrapper's
-  // own, before the trigger runs, and is not one of the trigger's touches.
-  assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true], 'as shipped: R2 on');
-  const classPath = `classes/${DISTRICT}-class-1`;
-  await db.doc(classPath).update({ [DISTRICT_FIELD]: DISTRICT });
-  const restoreProfiles = standInDistrictProfilesForTest({ [DISTRICT]: { name: 'Backfill Test District', shortName: 'Backfill Test', state: 'TX' } });
-  const anchorsRead = [];
-  const restoreAnchors = districtRequestLib.standInRecordAnchorReaderForTest(async (where) => {
-    anchorsRead.push(where);
-    const snapshot = await db.doc(where).get();
-    return snapshot.exists ? snapshot.data() : null;
-  });
-  try {
-    for (const documentPath of TWENTY) {
-      const [collection] = documentPath.split('/');
-      for (const name of TRIGGERS[collection]) {
-        // eslint-disable-next-line no-await-in-loop
-        const result = await wake(name, beforeSnapshots.get(documentPath), afterSnapshots.get(documentPath), paramsOf(documentPath), { switches: AS_SHIPPED });
-        const expected = name === 'shadowAssignmentKeys' ? [1, ['collection(assignmentKeys)'], null] : [0, [], null];
-        assert.deepEqual([result.touches, result.log, result.error], expected, `as shipped (R2): ${name} on ${documentPath}: the stamp was taken for a change`);
-      }
-    }
-  } finally {
-    restoreAnchors();
-    restoreProfiles();
-    await db.doc(classPath).update({ [DISTRICT_FIELD]: adminFirestore.FieldValue.delete() });
-  }
-  assert.deepEqual([...new Set(anchorsRead)], [classPath], 'as shipped: the wrapper read the class, the one anchor of each record');
 });
 
 test('control: on these same records, the change each trigger exists for does reach the database', async () => {
@@ -349,8 +293,6 @@ test('control: on these same records, the change each trigger exists for does re
     absorbSharedStudentControls: [a, { ...a, studentOverrides: { [GRADE_IDS[0]]: { lateDueAt: '2026-12-20' } } }, assignment.ref.path],
     queueReleasedAssessmentGrades: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
     expediteCheckpointsOnSectionClose: [a, { ...a, warmup: { closedByClassId: { [`${DISTRICT}-class-1`]: { closedAt: '2026-12-09T14:00:00.000Z' } } } }, assignment.ref.path],
-    countReleasedResults: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
-    writeLessonRules: [{ ...a, assignedClassIds: [] }, a, assignment.ref.path],
   };
   for (const [name, [beforeData, afterData, documentPath]] of Object.entries(changed)) {
     // eslint-disable-next-line no-await-in-loop

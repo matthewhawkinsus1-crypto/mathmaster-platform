@@ -277,8 +277,7 @@ test('a Retry on a student with no work answers on the row, and only on a row th
   const row = runtime.noWorkRetryRow({ stage: 'manual-retry', progress: { attempted: 0, total: 4 }, clearedErrors: { error: 'cleared' } });
   assert.deepEqual(row, {
     error: 'cleared', status: 'skipped-no-work', stage: 'manual-retry', grade: null, attempted: 0, total: 4,
-    isFinal: false, studentVisible: false,
-    leftBlankAfterRecovery: false, returnedToStudent: false, message: runtime.CLASSROOM_NO_WORK_MESSAGE,
+    isFinal: false, studentVisible: false, returnedToStudent: false, message: runtime.CLASSROOM_NO_WORK_MESSAGE,
   });
   // In the monitor: said plainly, with why, and no longer offered to "Retry all".
   assert.equal(gradeSyncStatusLabel(row), 'No work yet: Missing in Classroom');

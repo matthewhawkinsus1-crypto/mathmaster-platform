@@ -1,5 +1,4 @@
 import { ConditionTag, Prov, day, pct } from './CaseReviewParts.jsx';
-import { laterDateLabel } from '../../../platform/caseReview/laterDate.js';
 import { CASE_PROVENANCE } from '../../../platform/caseReview/caseProvenance.js';
 import { gradeItemLabel } from '../../../platform/caseReview/caseReviewExport.js';
 
@@ -79,7 +78,7 @@ export default function CaseGradesTab({ model, onOpenAssignment }) {
               <div><dt>Assigned</dt><dd>{day(row.releaseAtMs)}</dd></div>
               <div><dt>Class due</dt><dd>{day(row.classDueAtMs)}</dd></div>
               <div><dt>Individualized due</dt><dd>{row.individualizedDueAtMs ? <>{day(row.individualizedDueAtMs)} <Prov level={CASE_PROVENANCE.DERIVED} /></> : 'None'}</dd></div>
-              <div><dt>Final cutoff for this student</dt><dd>{day(row.finalAtMs)}{[row.attendanceExtension ? 'attendance extension' : '', laterDateLabel(row.laterDate)].filter(Boolean).map((word) => ` (${word})`).join('')}</dd></div>
+              <div><dt>Final cutoff for this student</dt><dd>{day(row.finalAtMs)}{row.attendanceExtension ? ' (attendance extension)' : ''}</dd></div>
               <div><dt>Completed on</dt><dd>{row.completedAtMs ? <>{day(row.completedAtMs)} <Prov level={row.completedAtProvenance} /></> : 'Not complete'}</dd></div>
               <div><dt>Condition</dt><dd><ConditionTag value={row.condition.value} /> <Prov level={row.condition.caseProvenance} /></dd></div>
               <div><dt>Overall MathMaster grade</dt><dd>{pct(row.score)}</dd></div>

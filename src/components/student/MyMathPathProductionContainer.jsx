@@ -77,7 +77,6 @@ export const MyMathPathProductionContainer = ({
   intendedDok = null,
   intendedDifficultyBand = null,
   weeklyPurpose = null,
-  weeklyLabel = null, // as the week's card named it
   weeklyGoalRequired = null,
   completesWeeklyGoal = false,
   studentProfile,
@@ -698,7 +697,7 @@ export const MyMathPathProductionContainer = ({
     const goalSessions = nextStep.required || weeklyGoalRequired;
     const recapHasItems = recap.status === 'ready' && Array.isArray(recap.data?.items) && recap.data.items.length > 0;
     const weeklyPurposeLabel = session?.weeklySlotKey
-      ? (weeklyLabel || PURPOSE_LABEL[session?.weeklyPurpose] || 'Weekly Path')
+      ? (PURPOSE_LABEL[session?.weeklyPurpose] || 'Weekly Path')
       : null;
     const courseChallengeIntent = !weeklyPurposeLabel
       && !directAssessment
@@ -835,9 +834,7 @@ export const MyMathPathProductionContainer = ({
         </div>
       )}
       <PathSessionPlayer
-        weeklyLabel={weeklyLabel}
         mainLandmark={mainLandmark}
-        keepAnswers
         onExit={onReturnToDashboard}
         session={session}
         questionInstance={currentQuestion}

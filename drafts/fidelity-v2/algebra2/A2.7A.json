@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-add-components-standard-form",
-      "familyVersion": 6,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Add $({{a}}{{b|signed}}i)+({{c}}{{d|signed}}i)$. First combine the real parts and the imaginary coefficients separately, then write the simplified result in standard $a+bi$ form.",
+      "prompt": "Add $({{a}}+({{b}})i)+({{c}}+({{d}})i)$. First combine the real parts and the imaginary coefficients separately, then write the simplified result in standard $a+bi$ form.",
       "responseFields": [
         {
           "id": "real-part",
@@ -48,9 +48,9 @@
         "reasoning": [
           "Real parts: {{a}}+{{c}}={{re}}.",
           "Imaginary coefficients: {{b}}+{{d}}={{im}}.",
-          "The result is {{re}}{{im|signed}}i."
+          "The result is {{re}}+({{im}})i."
         ],
-        "answerSummary": "${{re}}{{im|signed}}i$"
+        "answerSummary": "${{re}}+({{im}})i$"
       },
       "attemptFeedback": [
         "Combine real with real and imaginary coefficient with imaginary coefficient before writing standard form."
@@ -63,38 +63,22 @@
           "a": {
             "type": "int",
             "min": -9,
-            "max": 9,
-            "exclude": [
-              0
-            ]
+            "max": 9
           },
           "b": {
             "type": "int",
             "min": -9,
-            "max": 9,
-            "exclude": [
-              -1,
-              0,
-              1
-            ]
+            "max": 9
           },
           "c": {
             "type": "int",
             "min": -9,
-            "max": 9,
-            "exclude": [
-              0
-            ]
+            "max": 9
           },
           "d": {
             "type": "int",
             "min": -9,
-            "max": 9,
-            "exclude": [
-              -1,
-              0,
-              1
-            ]
+            "max": 9
           }
         },
         "derived": {
@@ -103,8 +87,7 @@
         },
         "constraints": [
           "re!=0",
-          "im!=0",
-          "abs(im)!=1"
+          "im!=0"
         ]
       }
     },
@@ -116,7 +99,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-subtract-pure-imaginary-edge",
-      "familyVersion": 7,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -125,7 +108,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Subtract $({{a}}{{b|signed}}i)-({{a}}{{d|signed}}i)$. Distribute the subtraction, determine the real and imaginary components, and write the result in simplified standard form.",
+      "prompt": "Subtract $({{a}}+({{b}})i)-({{a}}+({{d}})i)$. Distribute the subtraction, determine the real and imaginary components, and write the result in simplified standard form. This family deliberately allows the real component to cancel completely.",
       "stimulus": {
         "kind": "table",
         "title": "Component bookkeeping",
@@ -190,38 +173,24 @@
           "a": {
             "type": "int",
             "min": -8,
-            "max": 8,
-            "exclude": [
-              0
-            ]
+            "max": 8
           },
           "b": {
             "type": "int",
             "min": -10,
-            "max": 10,
-            "exclude": [
-              -1,
-              0,
-              1
-            ]
+            "max": 10
           },
           "d": {
             "type": "int",
             "min": -10,
-            "max": 10,
-            "exclude": [
-              -1,
-              0,
-              1
-            ]
+            "max": 10
           }
         },
         "derived": {
           "im": "b-d"
         },
         "constraints": [
-          "im!=0",
-          "abs(im)!=1"
+          "im!=0"
         ]
       }
     },
@@ -233,7 +202,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-multiply-general-components",
-      "familyVersion": 6,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -242,7 +211,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Multiply $({{a}}{{b|signed}}i)({{c}}{{d|signed}}i)$. Use $i^2=-1$, determine the final real part and imaginary coefficient, and write the product in standard $a+bi$ form.",
+      "prompt": "Multiply $({{a}}+({{b}})i)({{c}}+({{d}})i)$. Use $i^2=-1$, determine the final real part and imaginary coefficient, and write the product in standard $a+bi$ form.",
       "stimulus": {
         "kind": "table",
         "title": "FOIL structure",
@@ -297,9 +266,9 @@
         "reasoning": [
           "The real part is ac-bd={{a}}({{c}})-{{b}}({{d}})={{re}}.",
           "The imaginary coefficient is ad+bc={{a}}({{d}})+{{b}}({{c}})={{im}}.",
-          "The simplified product is {{re}}{{im|signed}}i."
+          "The simplified product is {{re}}+({{im}})i."
         ],
-        "answerSummary": "${{re}}{{im|signed}}i$"
+        "answerSummary": "${{re}}+({{im}})i$"
       },
       "attemptFeedback": [
         "The bd·i² term contributes -bd to the real part because i²=-1."
@@ -322,9 +291,7 @@
             "min": -6,
             "max": 6,
             "exclude": [
-              -1,
-              0,
-              1
+              0
             ]
           },
           "c": {
@@ -340,9 +307,7 @@
             "min": -6,
             "max": 6,
             "exclude": [
-              -1,
-              0,
-              1
+              0
             ]
           }
         },
@@ -352,8 +317,7 @@
         },
         "constraints": [
           "re!=0",
-          "im!=0",
-          "abs(im)!=1"
+          "im!=0"
         ]
       }
     },
@@ -365,7 +329,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
-      "familyVersion": 8,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -384,7 +348,7 @@
         },
         {
           "id": "real-part",
-          "label": "Final real part",
+          "label": "Final real part after subtracting {{c}}",
           "inputProfile": "number",
           "expected": "{{re}}"
         },
@@ -405,8 +369,8 @@
       "solutionReview": {
         "headline": "Conjugates multiply to a real number.",
         "reasoning": [
-          "$({{a}}+{{b}}i)({{a}}-{{b}}i)=({{a}})^2+{{b}}^2={{product}}$ because $i^2=-1$.",
-          "Then ${{product}}-{{c|paren}}={{re}}$.",
+          "({{a}}+{{b}}i)({{a}}-{{b}}i)={{a}}^2+{{b}}^2={{product}} because i²=-1.",
+          "Subtract {{c}} to get {{re}}.",
           "The imaginary component is 0, so the final result is purely real."
         ],
         "answerSummary": "${{re}}$"
@@ -429,16 +393,13 @@
           },
           "b": {
             "type": "int",
-            "min": 2,
+            "min": 1,
             "max": 8
           },
           "c": {
             "type": "int",
             "min": -10,
-            "max": 20,
-            "exclude": [
-              0
-            ]
+            "max": 20
           }
         },
         "derived": {
@@ -458,7 +419,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
-      "familyVersion": 7,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -467,7 +428,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student multiplies $({{a}}{{b|signed}}i)({{c}}{{d|signed}}i)$ and incorrectly treats $i^2$ as $+1$, producing real part {{wrongRe}} instead of the correct value. Diagnose the error, repair the real and imaginary components, and finish the product in standard form.",
+      "prompt": "A student multiplies $({{a}}+({{b}})i)({{c}}+({{d}})i)$ and incorrectly treats $i^2$ as $+1$, producing real part {{wrongRe}} instead of the correct value. Diagnose the error, repair the real and imaginary components, and finish the product in standard form.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's multiplication",
@@ -492,7 +453,7 @@
           "choices": [
             {
               "id": "i-square",
-              "label": "Use i²=-1, so the last product changes sign."
+              "label": "Use i²=-1, so the bd·i² contribution is -bd."
             },
             {
               "id": "i-square-positive",
@@ -528,11 +489,11 @@
       "solutionReview": {
         "headline": "The defining identity i²=-1 changes the real contribution of the last FOIL term.",
         "reasoning": [
-          "The last product is $({{b}})({{d}})i^2$. With $i^2=-1$ it is {{nbd}}, not {{bd}}.",
-          "The correct real part is ${{ac}}{{nbd|signed}}={{re}}$.",
-          "The imaginary coefficient is ${{ad}}{{bc|signed}}={{im}}$, so the product is {{re}}{{im|signed}}i."
+          "The student used +bd instead of -bd in the real part.",
+          "The correct real part is ac-bd={{re}}.",
+          "The imaginary coefficient is ad+bc={{im}}, so the product is {{re}}+({{im}})i."
         ],
-        "answerSummary": "${{re}}{{im|signed}}i$"
+        "answerSummary": "${{re}}+({{im}})i$"
       },
       "attemptFeedback": [
         "Repair the i² substitution first, then recompute both final components."
@@ -555,9 +516,7 @@
             "min": -6,
             "max": 6,
             "exclude": [
-              -1,
-              0,
-              1
+              0
             ]
           },
           "c": {
@@ -573,27 +532,19 @@
             "min": -6,
             "max": 6,
             "exclude": [
-              -1,
-              0,
-              1
+              0
             ]
           }
         },
         "derived": {
           "wrongRe": "a*c+b*d",
           "re": "a*c-b*d",
-          "im": "a*d+b*c",
-          "ac": "a*c",
-          "bd": "b*d",
-          "nbd": "-(b*d)",
-          "ad": "a*d",
-          "bc": "b*c"
+          "im": "a*d+b*c"
         },
         "constraints": [
           "wrongRe!=re",
           "re!=0",
-          "im!=0",
-          "abs(im)!=1"
+          "im!=0"
         ]
       },
       "variants": [
@@ -608,7 +559,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student multiplies $({{a}}{{b|signed}}i)({{c}}{{d|signed}}i)$ but uses $i^2=+1$. Diagnose the mistake, correct the real and imaginary components, and write the repaired product in standard form.",
+          "prompt": "A student multiplies $({{a}}+({{b}})i)({{c}}+({{d}})i)$ but uses $i^2=+1$. Diagnose the mistake, correct the real and imaginary components, and write the repaired product in standard form.",
           "generator": {
             "parameters": {
               "a": {
@@ -625,12 +576,12 @@
               "b": {
                 "type": "choice",
                 "values": [
-                  -4,
                   -3,
                   -2,
+                  -1,
+                  1,
                   2,
-                  3,
-                  4
+                  3
                 ]
               },
               "c": {
@@ -647,30 +598,24 @@
               "d": {
                 "type": "choice",
                 "values": [
-                  -4,
                   -3,
                   -2,
+                  -1,
+                  1,
                   2,
-                  3,
-                  4
+                  3
                 ]
               }
             },
             "derived": {
               "wrongRe": "a*c+b*d",
               "re": "a*c-b*d",
-              "im": "a*d+b*c",
-              "ac": "a*c",
-              "bd": "b*d",
-              "nbd": "-(b*d)",
-              "ad": "a*d",
-              "bc": "b*c"
+              "im": "a*d+b*c"
             },
             "constraints": [
               "wrongRe!=re",
               "re!=0",
-              "im!=0",
-              "abs(im)!=1"
+              "im!=0"
             ]
           }
         }

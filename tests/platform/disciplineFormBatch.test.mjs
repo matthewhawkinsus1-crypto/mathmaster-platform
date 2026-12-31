@@ -7,23 +7,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { requestDistrict, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
-import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
-
-// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
-// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
-// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
-// measured).
-test.after(standInDistrictsFromTheList());
 
 const require = createRequire(import.meta.url);
 const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState, SENDING_STALE_MS, MAX_RETRIES } = require('../../functions/lib/disciplineFormBatch.js');
-const { withEachDistrict } = require('../../functions/lib/districtRequest.js');
-
-// With requestDistrictFromAccount on (R2, as shipped), the form is read only inside a district's request:
-// the scheduled job's pass or a teacher's Send now (functions/disciplineFunctions.js). So every run here goes
-// through the scheduled job's own wrapper, as one district's pass. Outside any request: the last tests.
-const inAPass = (fn) => withEachDistrict('submitDisciplineFormsOnSchedule', undefined, fn)();
 
 const FORM_PAGE = readFileSync(new URL('./fixtures/campusViolationTrackerForm.html', import.meta.url), 'utf8');
 const at = (hhmm, day = '2026-11-30') => Date.parse(`${day}T${hhmm}:00-06:00`);
@@ -34,40 +20,25 @@ const fakeDb = (seed) => {
   const valueAt = (data, field) => field.split('.').reduce((value, key) => value?.[key], data);
   const snapshot = (path) => {
     const data = store.get(path);
-    return { id: path.split('/').at(-1), exists: data !== undefined, data: () => structuredClone(data), ref: ref(path) };
+    return { id: path.split('/')[1], exists: data !== undefined, data: () => structuredClone(data), ref: ref(path) };
   };
-  const write = (path, data, options) => { store.set(path, options?.merge ? { ...store.get(path), ...structuredClone(data) } : structuredClone(data)); };
-  // A document's subcollections, as real Firestore has them (a district's own copy of a shared settings
-  // document lives at districts/{id}/status/{name}).
-  const collectionAt = (prefix) => ({
-    doc: (id) => ref(`${prefix}/${id}`),
-    where: (field, op, value) => ({
-      get: async () => ({
-        docs: [...store.keys()]
-          .filter((path) => path.startsWith(`${prefix}/`) && path.split('/').length === prefix.split('/').length + 1 && valueAt(store.get(path), field) === value)
-          .map(snapshot),
-      }),
-    }),
-  });
   const ref = (path) => ({
     path,
-    id: path.split('/').at(-1),
+    id: path.split('/')[1],
     get: async () => snapshot(path),
-    set: async (data, options) => { write(path, data, options); },
-    collection: (name) => collectionAt(`${path}/${name}`),
+    set: async (data, options) => { store.set(path, options?.merge ? { ...store.get(path), ...structuredClone(data) } : structuredClone(data)); },
   });
   let queue = Promise.resolve();
   const db = {
     store,
-    collection: (name) => collectionAt(name),
-    // A batch, as real Firestore's: the writes are applied together at commit, one result each.
-    batch: () => {
-      const writes = [];
-      return {
-        set(entry, data, options) { writes.push([entry.path, structuredClone(data), options]); return this; },
-        commit: async () => { for (const [path, data, options] of writes) write(path, data, options); return writes.map(() => ({})); },
-      };
-    },
+    collection: (name) => ({
+      doc: (id) => ref(`${name}/${id}`),
+      where: (field, op, value) => ({
+        get: async () => ({
+          docs: [...store.keys()].filter((path) => path.startsWith(`${name}/`) && valueAt(store.get(path), field) === value).map(snapshot),
+        }),
+      }),
+    }),
     getAll: async (...refs) => refs.filter((entry) => entry?.path).map((entry) => snapshot(entry.path)),
     // Transactions run one at a time, as Firestore's contention makes them.
     runTransaction: (fn) => {
@@ -101,7 +72,7 @@ const incident = (id, overrides = {}) => {
   const occurredAtMs = overrides.occurredAtMs ?? at('08:05');
   return {
     classId: 'alg1-p1', classPeriod: 'Period 1', studentId: 'u-ada', type: 'tardy', detail: '',
-    occurredAtMs, dateKey: '2026-11-30', teacherOfRecord: 'teacher@example.com',
+    occurredAtMs, dateKey: '2026-11-30', teacherOfRecord: 'teacher@desotoisd.org',
     form: { state: 'pending', attempts: 0 }, ...overrides,
   };
 };
@@ -112,7 +83,7 @@ const world = (incidents) => fakeDb({
     'u-ben': { classId: 'alg1-p1', displayName: 'Ortiz, Ben', sisStudentId: '1500102' },
     'u-dee': { classId: 'alg1-p1', firstName: 'Dee', lastName: 'Park' },
   },
-  classes: { 'alg1-p1': { period: 'Period 1', teacherOfRecord: 'teacher@example.com' } },
+  classes: { 'alg1-p1': { period: 'Period 1', teacherOfRecord: 'teacher@desotoisd.org' } },
   settings: {
     classSchedule: {
       version: 2,
@@ -123,7 +94,7 @@ const world = (incidents) => fakeDb({
 });
 const stateOf = (db, id) => db.store.get(`disciplineIncidents/${id}`).form;
 const quiet = { warn() {} };
-const run = (db, forms, now, extra = {}) => inAPass(() => submitDisciplineForms({ db, fetchImpl: forms.fetchImpl, now, delayMs: 0, logger: quiet, ...extra }));
+const run = (db, forms, now, extra = {}) => submitDisciplineForms({ db, fetchImpl: forms.fetchImpl, now, delayMs: 0, logger: quiet, ...extra });
 
 test('after the period ends, each student gets one response with every category they had', async () => {
   const db = world({
@@ -177,9 +148,6 @@ test('a changed district form stops the batch and says why; nothing is guessed',
   assert.equal(forms.posts.length, 0);
   assert.match(summary.formProblems[0], /no longer offers: Electronic Device Collected/);
   assert.equal(db.store.get('disciplineStatus/form').ok, false);
-  // The district's own copy is written with it, the same (dualWriteDistrictSettings, on as shipped).
-  // (The district is read inside a pass: R5 on, outside any request there is no district to read.)
-  assert.deepEqual(db.store.get(`districts/${await inAPass(() => requestDistrict())}/status/disciplineForm`), db.store.get('disciplineStatus/form'));
   assert.equal(stateOf(db, 't1').state, 'pending', 'still waiting, to go once the form is fixed');
   // A sign-in page instead of the form: also stopped.
   const signIn = fakeForms({ page: '<html>Sign in</html>' });
@@ -212,22 +180,6 @@ test('a form that answers 503 is tried again on later runs, then reported', asyn
   const dns = fakeForms({ reply: () => ({ throws: 'fetch failed', code: 'ENOTFOUND' }) });
   await run(offline, dns, at('09:41'));
   assert.equal(stateOf(offline, 't1').state, 'pending');
-});
-
-test('a teacher\'s Send now leaves out a student they no longer teach, whose tap waits for the scheduled run', async () => {
-  const db = world({ t1: incident('t1'), t2: incident('t2', { studentId: 'u-ben' }) });
-  db.store.get('grades/u-ben').classId = 'geo-p2';
-  db.store.set('classes/geo-p2', { period: 'Period 2', teacherOfRecord: 'another.teacher@example.test' });
-  const forms = fakeForms();
-  const teacher = incident('t1').teacherOfRecord;
-  const scope = { teacherEmail: teacher, taughtBy: teacher };
-  const summary = await run(db, forms, at('08:20'), { force: true, scope });
-  assert.deepEqual(forms.posts.map((post) => /entry\.53561676=(\d+)/.exec(post.body)[1]), ['1500101']);
-  assert.doesNotMatch(JSON.stringify(summary), /u-ben|Ortiz|1500102/, 'nor does the answer name them');
-  assert.equal(stateOf(db, 't2').state, 'pending');
-  // The administrator's send, and the scheduled one, are for the class as it was.
-  await run(db, forms, at('09:41'));
-  assert.equal(stateOf(db, 't2').state, 'submitted');
 });
 
 test('a refusal, or a redirect to a sign-in, is reported and not retried', async () => {
@@ -284,10 +236,10 @@ test('Send now for one class and one day leaves the rest alone', async () => {
     t1: incident('t1'),
     t2: incident('t2', { classId: 'alg1-p5', classPeriod: 'Period 5' }),
     t3: incident('t3', { dateKey: '2026-11-19', occurredAtMs: at('08:05', '2026-11-19') }),
-    t4: incident('t4', { teacherOfRecord: 'other@example.com' }),
+    t4: incident('t4', { teacherOfRecord: 'other@desotoisd.org' }),
   });
   const forms = fakeForms();
-  await run(db, forms, at('08:20'), { force: true, scope: { teacherEmail: 'teacher@example.com', classIds: ['alg1-p1'], dateKey: '2026-11-30' } });
+  await run(db, forms, at('08:20'), { force: true, scope: { teacherEmail: 'teacher@desotoisd.org', classIds: ['alg1-p1'], dateKey: '2026-11-30' } });
   assert.deepEqual(['t1', 't2', 't3', 't4'].map((id) => stateOf(db, id).state), ['submitted', 'pending', 'pending', 'pending']);
 });
 
@@ -313,7 +265,7 @@ test('in SchoolStatus test mode a test student\'s violations never reach the dis
 
 test('the form a run posts to is the district profile\'s; handed another district\'s form, the same run posts there instead', async () => {
   const { districtSetting } = await import('../../functions/shared/districtProfile.mjs');
-  assert.deepEqual(await inAPass(() => districtDisciplineForm()), districtSetting('disciplineForm'), 'the current district has a form, and it is its profile\'s');
+  assert.deepEqual(await districtDisciplineForm(), districtSetting('disciplineForm'), 'the current district has a form, and it is its profile\'s');
   // Another district: its own address, its own entry ids (read from its live form), its own words.
   const other = {
     formId: 'OTHER_district_form_id_0123456789',
@@ -334,7 +286,7 @@ test('the form a run posts to is the district profile\'s; handed another distric
   const forms = fakeForms({ page });
   const gets = [];
   const fetchImpl = (url, options = {}) => { if (options.method !== 'POST') gets.push(url); return forms.fetchImpl(url, options); };
-  const summary = await inAPass(() => submitDisciplineForms({ db, fetchImpl, now: at('09:41'), delayMs: 0, logger: quiet, districtForm: other }));
+  const summary = await submitDisciplineForms({ db, fetchImpl, now: at('09:41'), delayMs: 0, logger: quiet, districtForm: other });
   assert.deepEqual(summary.formProblems, []);
   assert.deepEqual(gets, ['https://docs.google.com/forms/d/e/OTHER_district_form_id_0123456789/viewform']);
   assert.deepEqual(forms.posts, [{
@@ -351,19 +303,19 @@ test('a district with no form: a run reads nothing, writes nothing and posts now
   const fetched = [];
   const fetchImpl = async (url) => { fetched.push(url); throw new Error('something was fetched'); };
   for (const force of [false, true]) {
-    const summary = await inAPass(() => submitDisciplineForms({ db, fetchImpl, now: at('16:45'), delayMs: 0, logger: quiet, force, districtForm: null }));
+    const summary = await submitDisciplineForms({ db, fetchImpl, now: at('16:45'), delayMs: 0, logger: quiet, force, districtForm: null });
     assert.deepEqual(summary, { submitted: [], waiting: [], blocked: [], retry: [], failed: [], unknown: [], testOnly: [], formProblems: [], noForm: true });
   }
   assert.deepEqual([touched, fetched], [[], []]);
   // With a form, the same world is read (so the refusal above is the missing form's doing).
-  await assert.rejects(inAPass(() => submitDisciplineForms({ db, fetchImpl, now: at('16:45'), delayMs: 0, logger: quiet })), /the database was reached/);
+  await assert.rejects(submitDisciplineForms({ db, fetchImpl, now: at('16:45'), delayMs: 0, logger: quiet }), /the database was reached/);
   // And a run with a form does not say noForm.
   const withForm = await run(world({}), fakeForms(), at('16:45'));
   assert.equal('noForm' in withForm, false);
 });
 
 test('a new tap waits for the district\'s form; in a district with no form it is recorded as going nowhere', async () => {
-  assert.deepEqual(newIncidentFormState(await inAPass(() => districtDisciplineForm())), { state: 'pending', attempts: 0 }, 'the current district: exactly what a tap has always started as');
+  assert.deepEqual(newIncidentFormState(await districtDisciplineForm()), { state: 'pending', attempts: 0 }, 'the current district: exactly what a tap has always started as');
   assert.deepEqual(newIncidentFormState(null), { state: 'none', attempts: 0 });
   // A tap in state `none` is never picked up by a run, whatever form the run is given.
   const db = world({ t1: incident('t1', { form: newIncidentFormState(null) }) });
@@ -372,37 +324,4 @@ test('a new tap waits for the district\'s form; in a district with no form it is
   assert.equal(forms.posts.length, 0);
   assert.deepEqual([summary.submitted, summary.waiting, summary.blocked], [[], [], []]);
   assert.deepEqual(stateOf(db, 't1'), { state: 'none', attempts: 0 });
-});
-
-// ---- OUTSIDE ANY REQUEST (requestDistrictFromAccount, R2)
-
-test('as shipped (R2): outside any request the form is refused, and nothing is read or posted', async () => {
-  const touched = [];
-  const refuse = (what) => () => { touched.push(what); throw new Error(`the database was reached: ${what}`); };
-  const db = { collection: refuse('collection'), getAll: refuse('getAll'), runTransaction: refuse('runTransaction') };
-  const forms = fakeForms();
-  const outside = /The discipline form is read only inside a district's request \(a callable, or one district's pass of a job\)\. Nothing was sent\./;
-  await assert.rejects(districtDisciplineForm(), outside);
-  await assert.rejects(submitDisciplineForms({ db, fetchImpl: forms.fetchImpl, now: at('09:41'), delayMs: 0, logger: quiet }), outside);
-  assert.deepEqual([touched, forms.posts], [[], []]);
-});
-
-test('with both R2 switches off (the undo): outside any request a run is the current district\'s, as before R2', async () => {
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
-  try {
-    const { districtSetting } = await import('../../functions/shared/districtProfile.mjs');
-    assert.deepEqual(await districtDisciplineForm(), districtSetting('disciplineForm'));
-    assert.deepEqual(newIncidentFormState(await districtDisciplineForm()), { state: 'pending', attempts: 0 });
-    const db = world({ t1: incident('t1'), t3: incident('t3', { studentId: 'u-ben', type: 'deviceCollected' }) });
-    const forms = fakeForms();
-    const summary = await submitDisciplineForms({ db, fetchImpl: forms.fetchImpl, now: at('09:41'), delayMs: 0, logger: quiet });
-    assert.deepEqual(forms.posts.map((post) => post.body), [
-      'entry.53561676=1500101&entry.1778257346=Ada&entry.516660125=Lovelace&entry.601474741=1st+period&entry.420745546=Tardy&fvv=1&pageHistory=0',
-      'entry.53561676=1500102&entry.1778257346=Ben&entry.516660125=Ortiz&entry.601474741=1st+period&entry.420745546=Electronic+Device+Collected&fvv=1&pageHistory=0',
-    ]);
-    assert.equal(summary.submitted.length, 2);
-    assert.deepEqual(['t1', 't3'].map((id) => stateOf(db, id).state), ['submitted', 'submitted']);
-  } finally {
-    restore();
-  }
 });

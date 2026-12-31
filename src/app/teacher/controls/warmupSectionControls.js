@@ -10,8 +10,6 @@ import {
   earlySectionAccessState, getWarmupState, getSectionAccessState as getSectionAccessStateForAnyone, localDateKey,
   opensEarlyByPrerequisite,
 } from '../../../assignmentLifecycle';
-import { refusedInWords } from '../refusedInWords.js';
-import { sayIfNotSent } from '../sayIfNotSent.js';
 
 export function createWarmupSectionControls(
   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classSchedule, setWarmupControlBusyKey,
@@ -50,7 +48,7 @@ export function createWarmupSectionControls(
       return;
     }
     if (state.opensAt && nowMs < state.opensAt.getTime()) {
-      toastInfo('Warm-Up has not opened yet', `It opens ${state.minutesBeforeStart ? `${state.minutesBeforeStart} minutes before ${classLabel} begins` : `as ${classLabel} starts`}.`);
+      toastInfo('Warm-Up has not opened yet', `It opens ${state.minutesBeforeStart} minutes before ${classLabel} begins.`);
       return;
     }
     if (state.status === 'ended') {
@@ -134,7 +132,7 @@ export function createWarmupSectionControls(
           },
         };
       }
-      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { warmup, updatedAt: changedAt }));
+      await updateDoc(doc(db, 'assignments', assignment.id), { warmup, updatedAt: changedAt });
 
       if (action === 'timer') {
         toastSuccess(
@@ -151,7 +149,7 @@ export function createWarmupSectionControls(
       console.error(error);
       toastError(
         action === 'timer' ? 'Could not set Warm-Up timer' : `Could not ${action} Warm-Up`,
-        refusedInWords(error),
+        error.message,
       );
     } finally {
       setWarmupControlBusyKey(null);
@@ -208,11 +206,11 @@ export function createWarmupSectionControls(
       const entry = { state: nextState, changedAt, changedBy: user?.email || user?.id || 'teacher' };
       config.overridesByClassId = { ...(config.overridesByClassId || {}), [classId]: entry };
       sectionAccess[activityRole] = { ...config, defaultState: config.defaultState === 'closed' ? 'closed' : 'open' };
-      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { sectionAccess, updatedAt: changedAt }));
+      await updateDoc(doc(db, 'assignments', assignment.id), { sectionAccess, updatedAt: changedAt });
       toastSuccess(`${label} ${nextState}`, `${assignment.title} · ${classLabel}`);
     } catch (error) {
       console.error(error);
-      toastError(`Could not ${nextState === 'open' ? 'open' : 'close'} ${label}`, refusedInWords(error));
+      toastError(`Could not ${nextState === 'open' ? 'open' : 'close'} ${label}`, error.message);
     } finally {
       setSectionAccessBusyKey(null);
     }

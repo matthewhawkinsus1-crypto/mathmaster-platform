@@ -40,17 +40,6 @@ import {
   OTHER_TEACHER_EMAIL, TEACHER_EMAIL, admin,
 } from './testCycleCertificationHarness.mjs';
 import { withinOneSchoolDay } from './support/schoolDay.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const require = createRequire(import.meta.url);
 // The tests that place a Test day relative to "today" (J, K, L, M) each run
@@ -124,14 +113,10 @@ before(async () => {
   }));
 
   await db.collection('classes').doc(CERT_CLASS_ID).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Certification Algebra I — Period 1', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   await db.collection('classes').doc(CERT_OTHER_CLASS_ID).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Certification Algebra I — Period 2', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
@@ -1068,8 +1053,6 @@ test('I43+I44: every surface reads the same canonical recorded grade', async () 
 
 test('teacher scoping: another teacher can neither see nor release this class\'s course tests', async () => {
   await db.collection('classes').doc('cert-class-foreign').set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Foreign', course: 'algebra1', period: 'P9', teacherOfRecord: OTHER_TEACHER_EMAIL, status: 'active',
   });
   const listed = await fns.listProctorExamSessions.run(
@@ -1191,8 +1174,6 @@ test('J: a Test day is never scheduled into a meeting that has ended, and an unr
   t.after(cleanup);
 
   await db.collection('classes').doc(CLASS).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Certification PR21', course: 'algebra1', courseLevel: 'standard', period: PERIOD, teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   await db.collection('grades').doc(STUDENT).set({
@@ -1317,8 +1298,6 @@ test('K: a preview of a Test whose session is not open describes it and opens no
   });
 
   await db.collection('classes').doc(CLASS).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Certification PR20', course: 'algebra1', courseLevel: 'standard', period: PERIOD, teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   await db.collection('grades').doc(STUDENT).set({
@@ -1431,8 +1410,6 @@ test('L: a reopen of a stranded day runs like any window: who sat it does Correc
   });
 
   await db.collection('classes').doc(CLASS).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Certification PR21L', course: 'algebra1', courseLevel: 'standard', period: PERIOD, teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   for (const studentId of [SAT, ABSENT]) {
@@ -1570,8 +1547,6 @@ test('M: the first Test start records the class sitting; a day that stops resolv
   });
 
   await db.collection('classes').doc(CLASS).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Certification Sitting M', course: 'algebra1', courseLevel: 'standard', period: PERIOD, teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   for (const studentId of [SAT, ABSENT]) {
@@ -1711,8 +1686,6 @@ test('N: a miss on the Test is recorded server-side, hidden until release, and n
   });
   await Promise.all(familyIds.map((id, index) => db.collection('pathQuestionBank').doc(id).set(lineFamily(id, index))));
   await db.collection('classes').doc(CLASS).set({
-    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
-    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Certification Mistaken', course: 'algebra1', courseLevel: 'standard', period: 'CERT MISTAKEN Period', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   await db.collection('grades').doc(STUDENT).set({

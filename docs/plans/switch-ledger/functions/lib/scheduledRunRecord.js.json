@@ -1,3 +1,0 @@
-[
-{"key":"90493c425b84cd44","at":"+1,178 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."}
-]

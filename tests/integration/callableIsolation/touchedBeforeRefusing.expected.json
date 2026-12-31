@@ -16,14 +16,12 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 6,
+          "reads": 2,
           "writes": 0,
           "auth": 0,
           "touched": [
             "get assignments/{id}",
-            "get classes/{id}",
-            "get grades/{id}",
-            "get testCycleRecords/{id}"
+            "get classes/{id}"
           ]
         },
         "student": {
@@ -2028,14 +2026,12 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 6,
+          "reads": 2,
           "writes": 0,
           "auth": 0,
           "touched": [
             "get assignments/{id}",
-            "get classes/{id}",
-            "get grades/{id}",
-            "get testCycleRecords/{id}"
+            "get classes/{id}"
           ]
         },
         "student": {
@@ -3708,9 +3704,9 @@
           "writes": 0,
           "auth": 0,
           "touched": [
-            "get classes/{id}",
             "get examSessions/{id}",
-            "get grades/{id}"
+            "get grades/{id}",
+            "query classes where teacherOfRecord EQUAL {caller}"
           ]
         },
         "student": {
@@ -4480,47 +4476,6 @@
         }
       }
     },
-    "repairCollapsedQuestions": {
-      "module": "authoringFunctions.js",
-      "audience": "teacher",
-      "refused": {
-        "signedOut": {
-          "outcome": "refused: unauthenticated",
-          "kind": "signedOut",
-          "reads": 0,
-          "writes": 0,
-          "auth": 0,
-          "touched": []
-        },
-        "teacher": {
-          "outcome": "refused: permission-denied",
-          "kind": "relationship",
-          "reads": 3,
-          "writes": 0,
-          "auth": 0,
-          "touched": [
-            "get assignments/{id}",
-            "get classes/{id}"
-          ]
-        },
-        "student": {
-          "outcome": "refused: permission-denied",
-          "kind": "role",
-          "reads": 0,
-          "writes": 0,
-          "auth": 0,
-          "touched": []
-        },
-        "ownerStudent": {
-          "outcome": "refused: permission-denied",
-          "kind": "role",
-          "reads": 0,
-          "writes": 0,
-          "auth": 0,
-          "touched": []
-        }
-      }
-    },
     "reportLiveChallengeProgress": {
       "module": "liveChallengeFunctions.js",
       "audience": "student",
@@ -4628,7 +4583,7 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 5,
+          "reads": 3,
           "writes": 0,
           "auth": 0,
           "touched": [
@@ -4945,46 +4900,6 @@
             "get classPointTransactions/{id}",
             "get classes/{id}",
             "get grades/{id}"
-          ]
-        },
-        "student": {
-          "outcome": "refused: permission-denied",
-          "kind": "role",
-          "reads": 0,
-          "writes": 0,
-          "auth": 0,
-          "touched": []
-        },
-        "ownerStudent": {
-          "outcome": "refused: permission-denied",
-          "kind": "role",
-          "reads": 0,
-          "writes": 0,
-          "auth": 0,
-          "touched": []
-        }
-      }
-    },
-    "reviewLateAnswers": {
-      "module": "gradingFunctions.js",
-      "audience": "teacher",
-      "refused": {
-        "signedOut": {
-          "outcome": "refused: unauthenticated",
-          "kind": "signedOut",
-          "reads": 0,
-          "writes": 0,
-          "auth": 0,
-          "touched": []
-        },
-        "teacher": {
-          "outcome": "refused: permission-denied",
-          "kind": "relationship",
-          "reads": 1,
-          "writes": 0,
-          "auth": 0,
-          "touched": [
-            "get classes/{id}"
           ]
         },
         "student": {
@@ -6238,14 +6153,12 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 6,
+          "reads": 2,
           "writes": 0,
           "auth": 0,
           "touched": [
             "get assignments/{id}",
-            "get classes/{id}",
-            "get grades/{id}",
-            "get testCycleRecords/{id}"
+            "get classes/{id}"
           ]
         },
         "student": {
@@ -6840,53 +6753,11 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 6,
+          "reads": 2,
           "writes": 0,
           "auth": 0,
           "touched": [
             "get assignments/{id}",
-            "get classes/{id}",
-            "get grades/{id}",
-            "get testCycleRecords/{id}"
-          ]
-        },
-        "student": {
-          "outcome": "refused: permission-denied",
-          "kind": "role",
-          "reads": 0,
-          "writes": 0,
-          "auth": 0,
-          "touched": []
-        },
-        "ownerStudent": {
-          "outcome": "refused: permission-denied",
-          "kind": "role",
-          "reads": 0,
-          "writes": 0,
-          "auth": 0,
-          "touched": []
-        }
-      }
-    },
-    "teachingSettings": {
-      "module": "teachingSettingsFunctions.js",
-      "audience": "teacher",
-      "refused": {
-        "signedOut": {
-          "outcome": "refused: unauthenticated",
-          "kind": "signedOut",
-          "reads": 0,
-          "writes": 0,
-          "auth": 0,
-          "touched": []
-        },
-        "teacher": {
-          "outcome": "refused: permission-denied",
-          "kind": "relationship",
-          "reads": 1,
-          "writes": 0,
-          "auth": 0,
-          "touched": [
             "get classes/{id}"
           ]
         },
@@ -6897,16 +6768,6 @@
           "writes": 0,
           "auth": 0,
           "touched": []
-        },
-        "administrator": {
-          "outcome": "refused: permission-denied",
-          "kind": "relationship",
-          "reads": 1,
-          "writes": 0,
-          "auth": 0,
-          "touched": [
-            "get classes/{id}"
-          ]
         },
         "ownerStudent": {
           "outcome": "refused: permission-denied",

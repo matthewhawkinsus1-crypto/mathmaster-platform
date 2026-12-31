@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Dialog from '../../ui/Dialog.jsx';
 import { describeAuthError, teacherAdmin } from '../../auth/authService.js';
 
@@ -15,25 +15,11 @@ const LABELS = {
   fundamental: 'Fundamental correction',
 };
 
-const questionsOf = ({ sections, questions }) => (
-  sections?.length ? sections.flatMap((section) => section?.questions || []) : questions || []
-);
-
-// A question by its place in the lesson, as every other screen names it. Its
-// id is the lesson file's own.
-const placeOf = (questions, { questionId, flatIndex = questions.findIndex((question) => question?.questionId === questionId) }) => (
-  Number.isInteger(flatIndex) && flatIndex >= 0 ? `Question ${flatIndex + 1}` : questionId
-);
-
-// The mathematics and the generator, asked for only once there are words to
-// show. If they cannot be fetched, the words are shown as they were sent.
-const QuestionWords = lazy(() => import('./UpgradeQuestionWords.jsx').catch(() => ({ default: ({ text }) => text })));
-
 function upgradeError(error, fallback) {
   const errorCode = String(error?.code || '').trim();
   const reason = String(error?.details?.reason || '').trim();
   const message = errorCode === 'functions/internal'
-    ? 'MathMaster could not show what this update would change. Nothing was changed. Try again later, and tell your MathMaster administrator if it keeps happening.'
+    ? 'The Content V2 server function is not running the current upgrade code. Redeploy the two Content V2 functions, then reopen this preview.'
     : (describeAuthError(error) || fallback);
   return {
     message,
@@ -49,8 +35,6 @@ export default function AssignmentContentUpgradeModal({
   onUpgraded,
 }) {
   const [preview, setPreview] = useState(null);
-  const liveQuestions = questionsOf(assignment);
-  const releaseQuestions = questionsOf(targetAssignment);
   const [loading, setLoading] = useState(true);
   const [committing, setCommitting] = useState(false);
   const [error, setError] = useState(null);
@@ -116,7 +100,7 @@ export default function AssignmentContentUpgradeModal({
       setSuccess(
         result?.alreadyUpgraded
           ? `Content V${version} was already saved on this assigned copy. No second upgrade was created.`
-          : `Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
+          : `Upgrade complete. Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
       );
 
       try {
@@ -220,23 +204,22 @@ export default function AssignmentContentUpgradeModal({
                 <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
                   {preview.recovery.map((entry) => (
                     <li key={entry.questionId}>
-                      <strong>{placeOf(liveQuestions, entry)}</strong>: {entry.ok ? 'Recovery will be added.' : `No Recovery: ${(entry.issues || []).map((item) => item.message).join(' ')}`}
+                      <strong>{entry.questionId}</strong>: {entry.ok ? 'Recovery will be added.' : `No Recovery: ${(entry.issues || []).map((item) => item.message).join(' ')}`}
                     </li>
                   ))}
                 </ul>
               </div>
             )}
 
-            <Suspense fallback={null}>
             <div style={{ display: 'grid', gap: 10 }}>
               {(preview.changes || []).filter((change) => change.classification !== 'unchanged').map((change) => (
                 <article key={change.questionId} style={{ border: '1px solid var(--mm-border)', borderRadius: 9, padding: 12 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                    <strong>{placeOf(liveQuestions, change)}</strong>
+                    <strong>{change.questionId}</strong>
                     <span>{LABELS[change.classification] || change.classification}</span>
                   </div>
-                  {change.beforePrompt && <p style={{ marginBottom: 4 }}><strong>Before:</strong> <QuestionWords text={change.beforePrompt} questions={liveQuestions} questionId={change.questionId} /></p>}
-                  {change.afterPrompt && <p style={{ marginTop: 4 }}><strong>V{preview.toVersion}:</strong> <QuestionWords text={change.afterPrompt} questions={releaseQuestions} questionId={change.questionId} /></p>}
+                  {change.beforePrompt && <p style={{ marginBottom: 4 }}><strong>Before:</strong> {change.beforePrompt}</p>}
+                  {change.afterPrompt && <p style={{ marginTop: 4 }}><strong>V{preview.toVersion}:</strong> {change.afterPrompt}</p>}
                   {change.reason && <p style={{ color: 'var(--mm-text-muted)' }}>{change.reason}</p>}
                   {change.classification === 'fundamental' && (
                     <label style={{ display: 'block', fontWeight: 800 }}>
@@ -259,7 +242,6 @@ export default function AssignmentContentUpgradeModal({
                 </article>
               ))}
             </div>
-            </Suspense>
           </>
         )}
 

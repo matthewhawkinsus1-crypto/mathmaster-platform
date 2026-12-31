@@ -51,15 +51,13 @@ const CCMR_LABEL = {
   [CCMR_EXPECTATION.REQUIRED]: 'Required',
 };
 
-// `group`: a row of buttons is named by the words above it. A <label> would name, and press, its first button.
-function Field({ label, hint, children, group = false }) {
-  const Tag = group ? 'div' : 'label';
+function Field({ label, hint, children }) {
   return (
-    <Tag {...(group ? { role: 'group', 'aria-label': label } : null)} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
+    <label style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
       <span style={{ fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' }}>{label}</span>
       {children}
       {hint && <span style={{ fontSize: 'calc(11.5 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>{hint}</span>}
-    </Tag>
+    </label>
   );
 }
 
@@ -137,7 +135,6 @@ export default function WeeklyPathControls({
 
         <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))' }}>
           <Field
-            group
             label="Sessions per week"
             hint="A commitment about the student's time. It is not a number of standards — a standard is never used up."
           >

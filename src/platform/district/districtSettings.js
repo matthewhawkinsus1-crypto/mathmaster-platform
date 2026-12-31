@@ -17,9 +17,8 @@
 //     writeSharedSetting, by name, over the path the server uses too
 //     (functions/shared/sharedSettingsDocs.mjs, decision B3). Today each name
 //     is exactly the document it was, settings/{name} or
-//     disciplineStatus/{name}. A district's own copy of the seven settings,
-//     its fallback and the save of both are below, behind OWN_SETTINGS
-//     (ownSettingsSwitch.js), OFF as shipped: the build then has none of it.
+//     disciplineStatus/{name}. The per-district path, its fallback and the
+//     dual write go in sharedSettingsPath, the one place marked LATER STEPS.
 //
 //   - the caller's district, callerDistrict(session): the one place it is asked for.
 //
@@ -28,8 +27,8 @@
 // student-ID format (no first-load reader, decision B5), and the sign-in
 // screen's methods (identity design, step 10).
 
-import { doc, getDoc, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';
-import { DISTRICT_SETTINGS_PLACES, districtSettingsPath, sharedSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
+import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
+import { sharedSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
 
 /** The current district's first-load settings: a copy the tests hold equal to its profile. */
 export const CURRENT_DISTRICT_SETTINGS = Object.freeze({
@@ -59,82 +58,11 @@ export const callerDistrict = (session) => (typeof session?.district === 'string
 
 /** A shared settings document's reference, by name (sharedSettingsDocs.mjs). An unknown name throws. */
 export const sharedSettingRef = (db, name) => doc(db, ...sharedSettingsPath(name));
-
-/*
- * THE DISTRICT'S OWN COPY, only while OWN_SETTINGS is not 'off' (ownSettingsSwitch.js says what each position does).
- * Whose a request is comes from the sign-in, once its token has been read; the district the shared documents belong
- * to is the build's constant. A person of another district is never sent to a shared document, to read or to save:
- * it is another district's, and the rules refuse it.
- */
-const hasOwnCopy = (name) => Object.hasOwn(DISTRICT_SETTINGS_PLACES, name) && DISTRICT_SETTINGS_PLACES[name] === 'settings';
-/** For this sign-in: its own copy's reference (null with no district), and whether the shared document is its district's. */
-const placesFor = async (db, name) => {
-  await db.callerDistrictReady();
-  const district = db.callerDistrictField()?.district;
-  if (!district) return { own: null, shares: true };
-  return { own: doc(db, ...districtSettingsPath(district, name)), shares: district === globalThis.__SHARED_SETTINGS_DISTRICT__ };
-};
-const readsOwn = ({ own, shares }) => own && (globalThis.__READ_OWN_SETTINGS__ || !shares);
-const readPlaces = async (db, name) => {
-  const places = await placesFor(db, name);
-  if (!readsOwn(places)) return getDoc(sharedSettingRef(db, name));
-  const mine = await getDoc(places.own);
-  return mine.exists() || !places.shares ? mine : getDoc(sharedSettingRef(db, name));
-};
-const watchPlaces = (db, name, next, error) => {
-  let left = false;
-  let stopOwn = null;
-  let stopShared = null;
-  const leaveShared = () => { stopShared?.(); stopShared = null; };
-  const openShared = () => { if (!stopShared) stopShared = onSnapshot(sharedSettingRef(db, name), next, error); };
-  placesFor(db, name).then((places) => {
-    if (left) return;
-    if (!readsOwn(places)) { openShared(); return; }
-    stopOwn = onSnapshot(places.own, (mine) => {
-      if (!mine.exists() && places.shares) { openShared(); return; }
-      leaveShared();
-      next(mine);
-    }, error);
-  }).catch((problem) => { if (!left) error?.(problem); });
-  return () => { left = true; stopOwn?.(); stopShared?.(); };
-};
-const writePlaces = async (db, name, value, options) => {
-  const { own, shares } = await placesFor(db, name);
-  const rest = options === undefined ? [value] : [value, options];
-  if (!own) return setDoc(sharedSettingRef(db, name), ...rest);
-  if (!shares) return setDoc(own, ...rest);
-  return writeBatch(db).set(own, ...rest).set(sharedSettingRef(db, name), ...rest).commit();
-};
-
 /** Its snapshot: getDoc of the reference. */
-export const readSharedSetting = (db, name) => (globalThis.__OWN_SETTINGS__ && hasOwnCopy(name)
-  ? readPlaces(db, name)
-  : getDoc(sharedSettingRef(db, name)));
+export const readSharedSetting = (db, name) => getDoc(sharedSettingRef(db, name));
 /** A live listener on it, with the caller's own callbacks: onSnapshot of the reference. */
-export const watchSharedSetting = (db, name, ...observer) => (globalThis.__OWN_SETTINGS__ && hasOwnCopy(name)
-  ? watchPlaces(db, name, ...observer)
-  : onSnapshot(sharedSettingRef(db, name), ...observer));
+export const watchSharedSetting = (db, name, ...observer) => onSnapshot(sharedSettingRef(db, name), ...observer);
 /** A write of it: setDoc of the reference with the very value, and the options only when given. */
-export const writeSharedSetting = (db, name, value, options) => {
-  if (globalThis.__OWN_SETTINGS__ && hasOwnCopy(name)) return writePlaces(db, name, value, options);
-  return options === undefined
-    ? setDoc(sharedSettingRef(db, name), value)
-    : setDoc(sharedSettingRef(db, name), value, options);
-};
-
-let settingsUnreadSaidTo = '';
-/**
- * A teacher is told, once a page, when a read of their settings fails: the built-in bell times the screen then shows
- * look like the school's. Only while OWN_SETTINGS is not 'off'. The words are the owner's yes (Q611); a student is told nothing (Q612).
- */
-export const saySettingsUnread = (session, showToast) => {
-  if (session?.role !== 'teacher' || settingsUnreadSaidTo === session.uid) return;
-  settingsUnreadSaidTo = session.uid;
-  showToast({
-    tone: 'warning',
-    // It stays until the teacher closes it.
-    duration: 0,
-    title: 'Your school\'s settings could not be read',
-    message: 'The bell times, marking periods and class settings on this screen may not be your school\'s. Reload the page. Do not save any of them until you see your own again.',
-  });
-};
+export const writeSharedSetting = (db, name, value, options) => (options === undefined
+  ? setDoc(sharedSettingRef(db, name), value)
+  : setDoc(sharedSettingRef(db, name), value, options));

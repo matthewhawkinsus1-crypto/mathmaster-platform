@@ -26,18 +26,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, requestDistrict, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
-// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-guard';
@@ -93,7 +83,7 @@ test.before(async () => {
   assert.equal(response.status, 200);
   // A staff record naming a district the platform does not know: the request is flagged, and every ask in it refused.
   const records = { 'teacherDirectory/unknown@context.test': { [DISTRICT_FIELD]: MINE } };
-  const restoreSwitches = standInOver({ requestDistrictFromAccount: true });
+  const restoreSwitches = standInDistrictTenancyForTest({ requestDistrictFromAccount: true });
   const restoreReader = standInAccountRecordReaderForTest(async (documentPath) => records[documentPath] ?? null);
   restore = () => { restoreReader(); restoreSwitches(); };
 });

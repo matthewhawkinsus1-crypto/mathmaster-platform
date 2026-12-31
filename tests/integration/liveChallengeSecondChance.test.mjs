@@ -19,15 +19,6 @@ import { createRequire } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
-// after a top-level await.
-standInClaimNotRequired();
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -54,7 +45,6 @@ const functionsIndex = require(path.join(repo, 'functions/index.js'));
 const admin = requireFunctionsModule('firebase-admin');
 const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
 const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
-const { classifyAnswerRefusal } = await import(path.join(repo, 'src/platform/liveChallenge/challengeAnswerRefusal.js'));
 const db = admin.firestore();
 
 const TEACHER = 'teacher@example.com';
@@ -145,14 +135,6 @@ await privateRef.set({
 await addPlayer(MISSER, 'pk-missed', 'Swift Otter');
 await addPlayer(ACER, 'pk-aced', 'Bright Heron');
 
-// Nothing entered is not a miss: refused, and the student may still answer.
-const blankRefusals = [];
-for (const responsePayload of [{}, { responses: { answer: '' } }]) {
-  await functionsIndex.submitLiveChallengeResponse.run(studentRequest({ roomId: ROOM, roundIndex: 0, responsePayload }, MISSER))
-    .then(() => blankRefusals.push(null), (error) => blankRefusals.push({ code: error.code, message: error.message, outcome: classifyAnswerRefusal(error) }));
-}
-const misserAfterBlank = (await privateRef.collection('players').doc(MISSER).get()).data();
-
 // Round 0: one student misses it, the other gets it.
 await functionsIndex.submitLiveChallengeResponse.run(studentRequest({
   roomId: ROOM, roundIndex: 0, responsePayload: { responses: { answer: 'not-the-answer' } },
@@ -177,12 +159,6 @@ const afterScheduled = await functionsIndex.advanceLiveChallenge.run(teacherRequ
 await waitForAuthoritativeRoundStart();
 const stateAfterPlan = (await privateRef.get()).data();
 const roomAfterPlan = (await roomRef.get()).data();
-
-test('an empty answer is refused and the round is still open to that student', () => {
-  assert.deepEqual(blankRefusals, [1, 2].map(() => ({ code: 'failed-precondition', message: 'Nothing was entered, so no try was used. Enter an answer first.', outcome: 'nothing-entered' })));
-  assert.equal(misserAfterBlank.answeredRound, -1);
-  assert.equal(misserAfterBlank.roundsAnswered, 0);
-});
 
 test('running past the last scheduled round does not end the game when something was missed', () => {
   assert.notEqual(roomAfterPlan.status, 'finished');

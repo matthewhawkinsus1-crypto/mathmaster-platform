@@ -98,9 +98,7 @@ test('Enter activates the primary check action', () => {
 
 test('student work is kept per question instance, so a second attempt is not a blank box', () => {
   assert.ok(player.includes('responsesByQuestion'), 'responses are stored per question instance');
-  // Its existing work: what this page holds, else what this device kept of it (pathAnswerDraft.js).
-  assert.ok(player.includes('const next = { ...(current[instanceId] || keptAnswers), [fieldId]: value };')
-    && player.includes('return { ...current, [instanceId]: next };'),
+  assert.ok(player.includes('[instanceId]: { ...(current[instanceId] || {}), [fieldId]: value }'),
     'a new value merges into that question\'s existing work');
 });
 

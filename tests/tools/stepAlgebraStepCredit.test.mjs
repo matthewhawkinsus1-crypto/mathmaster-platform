@@ -72,7 +72,6 @@ import {
   equationMoveStepGrade,
   equationRewriteStepGrade,
   equationStatePatch,
-  equationStepWithProgress,
   equationStepWork,
   interceptStepGrade,
   interceptStepWork,
@@ -81,7 +80,6 @@ import {
   rejectedMoveStatePatch,
   relationStatePatch,
   relationStepGrade,
-  relationStepWithProgress,
   relationStepWork,
   stepActionCountsAttempt,
   stepCreditContext,
@@ -171,16 +169,10 @@ const equationSession = (question, { supportLevel = 3, workspaceQuestion = quest
 // counter always restarts (LinearInterceptsOrchestrator solverQuestionRecord).
 const stepNumberFor = (session) => (session.zeroVariable ? 1 : Number(session.records.browser.algebraState?.stepNumber || 0) + 1);
 
-/** What the workspace does last with a committed step: the progress it made. */
-const committed = (session, payload, after, move = null) => ({
-  ...payload,
-  ...equationStepWithProgress(payload, { record: session.records.browser, move, before: session.equation, after, start: parseEquationInput(session.workspaceQuestion) }),
-});
-
 /** saveStep: a balanced, inefficient or rejected move. */
 const movePayload = (session, { move, action, after = session.equation }) => {
   const stepGrade = equationMoveStepGrade({ action, move, supportLevel: session.supportLevel, before: session.equation, after, question: session.workspaceQuestion });
-  return committed(session, {
+  return {
     stepGrade,
     countsAttempt: stepActionCountsAttempt(action),
     statePatch: stepGrade.accepted
@@ -194,11 +186,11 @@ const movePayload = (session, { move, action, after = session.equation }) => {
       supportLevel: session.supportLevel,
       zeroVariable: session.zeroVariable,
     }),
-  }, after, move);
+  };
 };
 
 /** rewriteStepPayload: Rewrite / Simplify, like terms, structure tools, distribution, cancellation. */
-const rewritePayload = (session, after, { kind, label }) => committed(session, {
+const rewritePayload = (session, after, { kind, label }) => ({
   stepGrade: equationRewriteStepGrade({ kind, label, supportLevel: session.supportLevel, before: session.equation, after, question: session.workspaceQuestion }),
   countsAttempt: stepActionCountsAttempt(STEP_ACTIONS.REWRITE),
   statePatch: equationStatePatch({ equation: after, supportLevel: session.supportLevel, stepNumber: stepNumberFor(session) }),
@@ -211,7 +203,7 @@ const rewritePayload = (session, after, { kind, label }) => committed(session, {
     supportLevel: session.supportLevel,
     zeroVariable: session.zeroVariable,
   }),
-}, after);
+});
 
 /**
  * attemptMove + commitMove: the operand as typed, where the student wrote it,
@@ -313,7 +305,7 @@ test('a rewrite the workspace accepts is credited even where the fast sampler se
   // defined sample (a negative x) where the two sides differ. The server must
   // follow the workspace: refusing the step would leave the state it reached
   // unrecorded, and every later step from it would fail continuity.
-  const session = equationSession({ ...LINEAR, equation: 'x + x + x + 1 + 1 + 2 + 2 = 42/2' });
+  const session = equationSession(LINEAR);
   const typed = '3 (x^2)^(1/2) + 6';
   assert.equal(
     compareIdentically(parse(latexToExpression(typed)), parse(session.equation.left)),
@@ -322,7 +314,7 @@ test('a rewrite the workspace accepts is credited even where the fast sampler se
   );
   rewriteSide(session, 'left', typed);
   // The next step starts from the state that rewrite reached.
-  rewriteSide(session, 'right', '21');
+  rewriteSide(session, 'right', '\\frac{42}{2}');
   assert.equal(records(session).server.stepGrades.length, 2);
   assert.ok(records(session).server.stepGrades.every((entry) => entry.accepted && entry.earned === 1), 'both rewrites earn their credit on the server');
   assert.equal(records(session).server.partialCredit, records(session).browser.partialCredit);
@@ -534,11 +526,9 @@ const relationSession = (question) => ({
 const relationStep = (session, after, { kind = 'relation-step', label, transition }) => {
   assert.equal(validateRelationTransition(session.state, after, transition).valid, true, `the workspace accepts ${label}`);
   step(session, {
-    ...relationStepWithProgress({
-      stepGrade: relationStepGrade({ kind, label, before: session.state, after, question: session.question }),
-      statePatch: relationStatePatch(after),
-    }, { record: session.records.browser, transition, before: session.state, after, start: parseRelationSource(session.question.equation, 'x') }),
+    stepGrade: relationStepGrade({ kind, label, before: session.state, after, question: session.question }),
     countsAttempt: stepActionCountsAttempt(STEP_ACTIONS.RELATION_STEP),
+    statePatch: relationStatePatch(after),
     stepWork: relationStepWork({ kind, label, before: session.state, after, transition }),
   }, label);
   session.state = after;

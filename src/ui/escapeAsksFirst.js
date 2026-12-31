@@ -9,8 +9,7 @@
  *   const onEscape = useEscapeThatAsks(typed, close);
  *   <Dialog onClose={onEscape} closeOnEscape={!busy} …>
  *
- * Dialog calls onClose only for Escape (ui/Dialog.jsx), so this is Escape's path alone. The lesson review's buttons use
- * it too, while its lesson is not saved.
+ * Dialog calls onClose only for Escape (ui/Dialog.jsx), so this is Escape's path alone.
  */
 import { useCallback } from 'react';
 import { useToast } from './Toast.jsx';
@@ -22,17 +21,10 @@ export const ESCAPE_ASK = Object.freeze({
   cancelLabel: 'Keep editing',
 });
 
-// The lesson review, over a lesson that is kept nowhere yet: its Close and Back buttons ask this too (owner's Q489).
-export const LEAVE_LESSON_ASK = Object.freeze({
-  title: 'This lesson is not saved yet. Leave it?',
-  confirmLabel: 'Leave without saving',
-  cancelLabel: 'Stay',
-});
-
-export function useEscapeThatAsks(typed, close, ask = ESCAPE_ASK) {
+export function useEscapeThatAsks(typed, close) {
   const { confirm } = useToast();
   return useCallback(async () => {
-    if (typed && !(await confirm(ask))) return;
+    if (typed && !(await confirm(ESCAPE_ASK))) return;
     close?.();
-  }, [typed, close, ask, confirm]);
+  }, [typed, close, confirm]);
 }

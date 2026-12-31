@@ -5,8 +5,7 @@
 // Proven here, against an in-memory database:
 //   - the switch ships off;
 //   - off: saveTeacherTokens writes exactly what it wrote before, byte for
-//     byte, and nothing asks for a key (with district stamping off, the undo
-//     of R1; with stamping on as shipped, the same bytes and then `district`);
+//     byte, and nothing asks for a key;
 //   - on: it writes the sealed form, and the refresh token Google sends only
 //     once is still kept across a refresh;
 //   - either way, a read accepts plain and sealed tokens; a plain read never
@@ -22,15 +21,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { isSealed, open, seal } from '../../functions/shared/tokenSealing.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
-import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-test.after(standInClaimNotRequired());
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const requireFromFunctions = createRequire(path.join(root, 'functions/lib/classroom.js'));
@@ -58,17 +49,6 @@ const provider = async () => { keyRequests.push('asked'); return { keyId: 'teach
 const FIRST_CONSENT = Object.freeze({ access_token: 'ya29.first', refresh_token: '1//only-once', scope: 'classroom', token_type: 'Bearer', expiry_date: 1765400000000 });
 const REFRESHED = Object.freeze({ access_token: 'ya29.second', expiry_date: 1765403600000 });
 const NOW = '2026-12-10T15:00:00.000Z';
-const CURRENT = resolveDistrictProfile().id;
-
-/* Run with district stamping off (the undo of R1), restored after. */
-const stampingOff = async (fn) => {
-  const restore = standInOver({ stampNewWrites: false });
-  try {
-    return await fn();
-  } finally {
-    restore();
-  }
-};
 
 const fresh = (t, { enabled = false, keyProvider = provider } = {}) => {
   documents = new Map();
@@ -85,39 +65,26 @@ test('the switch ships off', () => {
   assert.match(executableSource(readFileSync(path.join(root, 'functions/lib/classroom.js'), 'utf8')), /^const SEAL_TEACHER_TOKENS = false;$/m);
 });
 
-test('off: a connect writes exactly what it wrote before, byte for byte, and no key is asked for (stamping off; as shipped, then its district)', async (t) => {
+test('off: a connect writes exactly what it wrote before, byte for byte, and no key is asked for', async (t) => {
+  fresh(t);
+  await classroom.saveTeacherTokens({ ...FIRST_CONSENT }, 'teacher-1', { googleAccountEmail: 'Teacher@School.example' });
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].path, 'teacherIntegrations/teacher-1');
+  assert.deepEqual(writes[0].options, { merge: true });
   // What saveTeacherTokens wrote before sealing existed, in its order.
   const before = { googleTokens: { ...FIRST_CONSENT }, connectionState: 'connected', lastError: null, googleAccountEmail: 'Teacher@School.example', updatedAt: NOW };
-  for (const [stamping, expected] of [['off', before], ['on', { ...before, district: CURRENT }]]) {
-    const connect = async () => {
-      fresh(t);
-      await classroom.saveTeacherTokens({ ...FIRST_CONSENT }, 'teacher-1', { googleAccountEmail: 'Teacher@School.example' });
-    };
-    // eslint-disable-next-line no-await-in-loop
-    await (stamping === 'off' ? stampingOff(connect) : connect());
-    assert.equal(writes.length, 1, `stamping ${stamping}`);
-    assert.equal(writes[0].path, 'teacherIntegrations/teacher-1');
-    assert.deepEqual(writes[0].options, { merge: true });
-    assert.equal(JSON.stringify(writes[0].record), JSON.stringify(expected), `stamping ${stamping}`);
-    assert.deepEqual(keyRequests, []);
-  }
+  assert.equal(JSON.stringify(writes[0].record), JSON.stringify(before));
+  assert.deepEqual(keyRequests, []);
 });
 
-test('off: a refresh keeps the refresh token and writes it plain, byte for byte, with no key asked for (stamping off; as shipped, then its district)', async (t) => {
+test('off: a refresh keeps the refresh token and writes it plain, byte for byte, with no key asked for', async (t) => {
+  fresh(t);
+  await classroom.saveTeacherTokens({ ...FIRST_CONSENT }, 'teacher-1');
+  await classroom.saveTeacherTokens({ ...REFRESHED }, 'teacher-1');
   const before = { googleTokens: { ...FIRST_CONSENT, ...REFRESHED }, connectionState: 'connected', lastError: null, updatedAt: NOW };
-  for (const [stamping, expected] of [['off', before], ['on', { ...before, district: CURRENT }]]) {
-    const refresh = async () => {
-      fresh(t);
-      await classroom.saveTeacherTokens({ ...FIRST_CONSENT }, 'teacher-1');
-      await classroom.saveTeacherTokens({ ...REFRESHED }, 'teacher-1');
-    };
-    // eslint-disable-next-line no-await-in-loop
-    await (stamping === 'off' ? stampingOff(refresh) : refresh());
-    assert.equal(JSON.stringify(writes[1].record), JSON.stringify(expected), `stamping ${stamping}`);
-    // eslint-disable-next-line no-await-in-loop
-    assert.deepEqual(await classroom.getStoredTokens('teacher-1'), { ...FIRST_CONSENT, ...REFRESHED });
-    assert.deepEqual(keyRequests, []);
-  }
+  assert.equal(JSON.stringify(writes[1].record), JSON.stringify(before));
+  assert.deepEqual(await classroom.getStoredTokens('teacher-1'), { ...FIRST_CONSENT, ...REFRESHED });
+  assert.deepEqual(keyRequests, []);
 });
 
 test('on: the tokens are written sealed, open to the same tokens, and keep the refresh token across a refresh', async (t) => {
@@ -175,18 +142,11 @@ test('the old single-teacher connection moves to a teacher in either form, and i
   }
 });
 
-test('off: a plain move from the old connection writes the tokens exactly as before (stamping off; as shipped, then its district)', async (t) => {
-  const before = { googleTokens: { ...FIRST_CONSENT }, connectionState: 'connected', migratedFromLegacy: true, migratedAt: NOW };
-  for (const [stamping, expected] of [['off', before], ['on', { ...before, district: CURRENT }]]) {
-    const move = async () => {
-      fresh(t);
-      documents.set('teacherIntegrations/default', { googleTokens: { ...FIRST_CONSENT } });
-      await classroom.getStoredTokens('teacher-1');
-    };
-    // eslint-disable-next-line no-await-in-loop
-    await (stamping === 'off' ? stampingOff(move) : move());
-    const moved = writes.find((entry) => entry.path === 'teacherIntegrations/teacher-1');
-    assert.equal(JSON.stringify(moved.record), JSON.stringify(expected), `stamping ${stamping}`);
-    assert.deepEqual(keyRequests, []);
-  }
+test('off: a plain move from the old connection writes the tokens exactly as before', async (t) => {
+  fresh(t);
+  documents.set('teacherIntegrations/default', { googleTokens: { ...FIRST_CONSENT } });
+  await classroom.getStoredTokens('teacher-1');
+  const moved = writes.find((entry) => entry.path === 'teacherIntegrations/teacher-1');
+  assert.equal(JSON.stringify(moved.record), JSON.stringify({ googleTokens: { ...FIRST_CONSENT }, connectionState: 'connected', migratedFromLegacy: true, migratedAt: NOW }));
+  assert.deepEqual(keyRequests, []);
 });

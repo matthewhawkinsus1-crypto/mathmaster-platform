@@ -166,9 +166,7 @@ const UX_PASS = {
           ...teks('A.3A'),
           prompt: 'What is the slope of the line through (1, 2) and (4, 8)?',
           studentActions: ['multipleResponses'],
-          // The author's own hint: the one kind of words still drawn inside an
-          // empty box, for the certification's math-box-placeholder scene.
-          responses: [{ id: 'm', label: 'Slope', answer: '2', placeholder: 'one number' }],
+          responses: [{ id: 'm', label: 'Slope', answer: '2' }],
         },
       ],
     },

@@ -14,13 +14,6 @@ import { at, contactsIn, messagesIn, outbox, queue, serverTimestamp, TEACHER, wo
 import { buildStudentTeamsGradesFixture } from './fixtures/classTeamsOutlook.mjs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
-import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
-
-// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
-// that names their district, so before R5 the server read them as the current district's. These cases measure
-// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
-// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-test.after(standInClaimNotRequired());
 
 const require = createRequire(import.meta.url);
 const lib = require('../../functions/lib/familyOutreach.js');
@@ -302,16 +295,14 @@ test('F7: while a text is on its way the screen asks only for those messages, an
   db.store.set(`familyMessages/${'f'.repeat(32)}_1`, { ...db.store.get(`familyMessages/${adaId}`), teacherOfRecord: 'someone.else@example.org' });
   const reads = [];
   const getAll = db.getAll;
-  db.getAll = async (...refs) => { reads.push(...refs.map((entry) => entry.path).filter(Boolean)); return getAll(...refs); };
+  db.getAll = async (...refs) => { reads.push(...refs.map((entry) => entry.path)); return getAll(...refs); };
   const listed = [];
   const collection = db.collection;
   db.collection = (name) => ({ ...collection(name), where: (...args) => { listed.push(name); return collection(name).where(...args); } });
   const answer = await lib.outreachMessageStates({ db, teacherEmail: TEACHER, messageIds: [adaId, `${'f'.repeat(32)}_1`, 'not-an-id', adaId], nowMs: at('09:02') });
   assert.equal(answer.textMode, 'test');
   assert.deepEqual(answer.messages.map((entry) => [entry.id, entry.state]), [[adaId, 'queued']]);
-  assert.deepEqual(reads, [
-    `familyMessages/${adaId}`, `familyMessages/${'f'.repeat(32)}_1`, 'grades/u-ada', 'classes/alg1-p1',
-  ], 'one read per message asked for, and who teaches that student now');
+  assert.deepEqual(reads, [`familyMessages/${adaId}`, `familyMessages/${'f'.repeat(32)}_1`], 'one read per message asked for');
   assert.deepEqual(listed, [], 'the teacher\'s whole list is not read');
   assert.ok(benId && !JSON.stringify(answer).includes(benId));
   assert.deepEqual((await lib.outreachMessageStates({ db, teacherEmail: TEACHER, messageIds: [], nowMs: at('09:02') })).messages, []);

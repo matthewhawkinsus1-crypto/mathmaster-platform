@@ -32,7 +32,7 @@ test('requireClassTeacher is declared once, and keeps the behaviour and wording 
     const requireClassTeacher = body(
       async () => 'uid',
       () => ({ collection: () => ({ doc: () => ({ get: async () => classSnapshot }) }) }),
-      'classes', HttpsError, () => email, { isRootAdminEmail: (value) => value === root },
+      'classes', HttpsError, () => email, { ROOT_ADMIN_EMAIL: root },
     );
     try { return { ok: await requireClassTeacher({}, 'c1'), classSnapshot }; } catch (error) { return { error }; }
   };

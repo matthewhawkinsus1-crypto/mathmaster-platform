@@ -89,11 +89,6 @@ export const ExamPrepHeader = ({
    * region says how long is left and what happens to the answers, and the
    * same words stay on screen. The region is always mounted, so the words are
    * a change a screen reader reads, not a region that arrives already filled.
-   *
-   * A warning belongs to its deadline: when the teacher adds time the old words
-   * go, and the new end is warned of afresh. The time left is worked out here
-   * from the deadline itself. `secondsRemaining` is still the old deadline's on
-   * the first look at a new one, and it used the new one's warnings up.
    */
   const [timeAlert, setTimeAlert] = useState(null);
   const previousRemainingMsRef = useRef(null);
@@ -101,12 +96,12 @@ export const ExamPrepHeader = ({
   const scopeModule = Number.isInteger(timeScope?.module) ? timeScope.module : null;
   useEffect(() => {
     if (secondsRemaining == null || clockPaused) { previousRemainingMsRef.current = null; return; }
-    const remainingMs = initialDeadline - Date.now();
+    const remainingMs = secondsRemaining * 1000;
     const due = takeDueTimeAlert({ key: `${scopeModule ? `module${scopeModule}` : 'test'}|${initialDeadline}`, remainingMs, previousRemainingMs: previousRemainingMsRef.current });
     previousRemainingMsRef.current = remainingMs;
-    if (due) setTimeAlert({ ...due, deadline: initialDeadline });
+    if (due) setTimeAlert(due);
   }, [secondsRemaining, clockPaused, initialDeadline, scopeModule]);
-  const timeAlertText = timeAlert?.deadline === initialDeadline
+  const timeAlertText = timeAlert
     ? (scopeModule ? `${timeAlert.words} of module ${scopeModule}'s time.` : `${timeAlert.words} on this test. ${UNFINISHED_WORK_LINE.test}`)
     : '';
 

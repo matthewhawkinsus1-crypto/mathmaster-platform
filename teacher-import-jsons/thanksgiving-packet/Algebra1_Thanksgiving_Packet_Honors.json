@@ -1367,7 +1367,7 @@
             {
               "id": "sameAge",
               "label": "Card B",
-              "text": "Words: Each age is paired with every person at the party who is that age. Two of the people are 15."
+              "text": "Words: Each age is paired with every person at the party who is that age."
             },
             {
               "id": "tableRepeatOutput",
@@ -2746,7 +2746,7 @@
           ],
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A class measured a bean plant for 8 weeks. The scatterplot shows its height, y centimeters, x weeks after planting. First fit a line by hand. Then run linear regression, and use the regression line to predict the height at week 10, to the nearest whole centimeter.",
+          "prompt": "A class measured a bean plant for 8 weeks. The scatterplot shows its height, y centimeters, x weeks after planting. First fit a line by hand. Then run linear regression, and use the regression line to predict the height at week 10.",
           "points": [
             {
               "x": 1,
@@ -2782,7 +2782,7 @@
             }
           ],
           "predictionX": 10,
-          "predictionTolerance": 0.5,
+          "predictionTolerance": 2,
           "xAxisLabel": "Weeks after planting",
           "yAxisLabel": "Height (centimeters)",
           "hints": [
@@ -3404,11 +3404,11 @@
         },
         {
           "questionId": "tg-u5-q3",
-          "standard": "A.2E",
+          "standard": "A.2F",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.2E",
+              "code": "A.2F",
               "role": "primary"
             },
             {
