@@ -1,0 +1,252 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:49:09 +0000
+Subject: [PATCH 2/2] Read a letter typed in another font as the letter
+ (FOLD_LOOK_ALIKE_CHARACTERS)
+
+A pasted equation or some keyboards give an x or a 2 that looks the same but is
+another character. The answer looked right and was marked wrong. Now it is read
+as the plain letter or digit, by the instant check and the server alike.
+Website and functions go out in the same release. No stored work is marked again.
+
+The owner's yes: Q916.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ ...2-11-what-changes-with-every-switch-off.md |  2 +-
+ .../shared/answerEquivalence.mjs.json         |  2 +
+ functions/shared/answerEquivalence.mjs        |  8 ++--
+ .../helpers/lookAlikeFoldVerdicts.mjs         | 21 +++++-----
+ tests/platform/lookAlikeFold.test.mjs         | 40 ++++++++++---------
+ .../responseInspectorReasons.test.mjs         |  9 ++++-
+ 6 files changed, 48 insertions(+), 34 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index cd32a26480..32d754f43b 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -182,7 +182,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill Mastered by the evidence keeps it until it slips; the assignment average then shows Secure at most, so a skill Mastered by the average alone shows Secure at once | `assignmentAverageSecureAtMost.test.mjs` (off: every reader of the two records is byte for byte `main`'s over 600 students), `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
+ | `HELD_RESULTS_WAIT` | `functions/shared/learningDesignSwitches.mjs` (held Quiz and Test results and the skill record; the owner's Q482, 24 December 2026; the build defines `globalThis.__HELD_RESULTS_WAIT__` from it, `vite.config.js`) | off | the evidence record of an answer to a Quiz or Test question whose results the teacher still holds waits in `grades/{id}/heldEvidenceEvents`, and moves to `evidenceEvents` when it is no longer held (`functions/lib/heldResults.js`); the student's teacher sees waiting records where they see counted ones, the student does not; records already written stay as they are | `heldResults.test.mjs` ("the switch is off as shipped, for the server and the build", "only a teacher's page asks for waiting records, and only with the switch on"), and against Firestore `tests/integration/heldResults.test.mjs` ("switch off, as shipped") |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+-| `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
++| `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | on (Q916) | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("switched off"): off, every verdict is what it was before; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 340afb78af..4fc6fce1cd 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"0094005bff3c440a","at":"+1212,5","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"0f4eddcc5410820d","at":"+110,3","box":"a","what":"Q916: a letter or digit in another font is read as the plain one, on screen and on the server (lookAlikeFold.test.mjs)"},
+ {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+@@ -14,6 +15,7 @@
+ {"key":"4b52a31e6ce12556","at":"+2455,5","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
+ {"key":"592e7061a8fef4d3","at":"+1054","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"6181abcd83c0c19a","at":"+1317","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"6d12f3a99993f36b","at":"+116","box":"a","what":"Q916: a letter or digit in another font is read as the plain one, on screen and on the server (lookAlikeFold.test.mjs)"},
+ {"key":"789a499f70484dc2","at":"+89","box":"b","what":"the division sign is left out of the look-alike fold; the switch is still off (lookAlikeFold.test.mjs)"},
+ {"key":"8dc364ab73706461","at":"+1181,2","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 063f40121e..2f4ed0c206 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -107,13 +107,13 @@ const asEditorSpelling = (value) => String(value ?? '')
+  * its meaning: tests/platform/lookAlikeFold.test.mjs sweeps every authored key
+  * and finds none the fold changes.
+  *
+- * OFF AS SHIPPED. It changes how every typed answer on the platform is read,
+- * and the browser's instant check and the server's grade must turn it on in
+- * the same release (hosting and functions together), or a student would be
++ * ON AS SHIPPED. It changes how every typed answer on the platform is read,
++ * and the browser's instant check and the server's grade must turn it on (or
++ * off again) in the same release (hosting and functions together), or a student would be
+  * told "right" by one and "wrong" by the other. Off, the build drops it: the
+  * grader reads exactly what it read before.
+  */
+-export const FOLD_LOOK_ALIKE_CHARACTERS = false;
++export const FOLD_LOOK_ALIKE_CHARACTERS = true;
+ 
+ // \mathit{…}, \mathsf{…}, \mathcal{…}: the command and its own braces go and
+ // what they hold stays, braces inside it included (\mathit{x^{2}} → x^{2}).
+diff --git a/tests/platform/helpers/lookAlikeFoldVerdicts.mjs b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
+index 28870b5ac8..1ba991a193 100644
+--- a/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
++++ b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
+@@ -2,30 +2,30 @@
+  * Every field grader's verdict on a student's text against a key (CF4,
+  * lookAlikeFold.test.mjs): the secure close, the Path and Live Challenge
+  * grader, the assignment matcher, and an assignment question graded on the
+- * device and on the server. Run as a script with `--switch-on`, it loads the
+- * graders with FOLD_LOOK_ALIKE_CHARACTERS turned on (a load hook rewrites
++ * device and on the server. Run as a script with `--switch-off`, it loads the
++ * graders with FOLD_LOOK_ALIKE_CHARACTERS turned off (a load hook rewrites
+  * that one line of answerEquivalence.mjs, nothing else) and prints the
+- * verdicts of the rows given as JSON in argv: what shipping the switch on
+- * would grade. A row list too long for argv is read from stdin ("-").
+- * With `--fold-first` as well, the same hook also swaps the fold and
++ * verdicts of the rows given as JSON in argv: what was graded before the
++ * switch was turned on (the owner's Q916). A row list too long for argv is read from stdin ("-").
++ * With `--fold-first`, the same hook swaps the fold and
+  * asEditorSpelling in normalizeStructuralMathLive, so the rows are graded
+  * with the fold read first (CF5: the order changes no verdict).
+  */
+ import { createRequire, register } from 'node:module';
+ import { pathToFileURL } from 'node:url';
+ 
+-export const SWITCH_LINE = 'export const FOLD_LOOK_ALIKE_CHARACTERS = false;';
++export const SWITCH_LINE = 'export const FOLD_LOOK_ALIKE_CHARACTERS = true;';
+ 
+ export const ORDER_CALL = 'lookAlikesFolded(asEditorSpelling(value))';
+ const FOLD_FIRST_CALL = 'asEditorSpelling(lookAlikesFolded(value))';
+ 
+-const hook = ({ foldFirst = false } = {}) => `
++const hook = ({ foldFirst = false, switchOff = false } = {}) => `
+ export async function load(url, context, nextLoad) {
+   const result = await nextLoad(url, context);
+   if (!url.endsWith('/functions/shared/answerEquivalence.mjs')) return result;
+   let source = String(result.source);
+-  if (!source.includes(${JSON.stringify(SWITCH_LINE)})) throw new Error('the switch line moved: lookAlikeFoldVerdicts.mjs cannot turn it on');
+-  source = source.replace(${JSON.stringify(SWITCH_LINE)}, 'export const FOLD_LOOK_ALIKE_CHARACTERS = true;');
++  if (!source.includes(${JSON.stringify(SWITCH_LINE)})) throw new Error('the switch line moved: lookAlikeFoldVerdicts.mjs cannot turn it off');
++  if (${switchOff}) source = source.replace(${JSON.stringify(SWITCH_LINE)}, 'export const FOLD_LOOK_ALIKE_CHARACTERS = false;');
+   if (${foldFirst}) {
+     if (source.split(${JSON.stringify(ORDER_CALL)}).length !== 2) throw new Error('the fold call moved: lookAlikeFoldVerdicts.mjs cannot swap its order');
+     source = source.replace(${JSON.stringify(ORDER_CALL)}, ${JSON.stringify(FOLD_FIRST_CALL)});
+@@ -80,7 +80,8 @@ const readStdin = async () => {
+ };
+ 
+ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+-  if (process.argv.includes('--switch-on')) register(`data:text/javascript,${encodeURIComponent(hook({ foldFirst: process.argv.includes('--fold-first') }))}`);
++  const [foldFirst, switchOff] = ['--fold-first', '--switch-off'].map((flag) => process.argv.includes(flag));
++  if (foldFirst || switchOff) register(`data:text/javascript,${encodeURIComponent(hook({ foldFirst, switchOff }))}`);
+   const last = process.argv[process.argv.length - 1];
+   const rows = JSON.parse(last === '-' ? await readStdin() : last);
+   const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : verdictsFor;
+diff --git a/tests/platform/lookAlikeFold.test.mjs b/tests/platform/lookAlikeFold.test.mjs
+index f9c679e7b0..3a150b151b 100644
+--- a/tests/platform/lookAlikeFold.test.mjs
++++ b/tests/platform/lookAlikeFold.test.mjs
+@@ -3,12 +3,12 @@
+  * three confirmed it): the same character in another face or width — 𝑥, ｘ,
+  * ℎ, 𝟐, ′, smart quotes, \mathit — is read as the plain one, in
+  * answerEquivalence.mjs, which the browser and the server both grade with.
+- * Behind FOLD_LOOK_ALIKE_CHARACTERS, off as shipped.
++ * Behind FOLD_LOOK_ALIKE_CHARACTERS, on as shipped (Q916).
+  *
+  * Every verdict here is asked of every field grader (the secure close, the
+  * Path grader, the assignment matcher, the device and the server), with the
+- * switch as shipped (off: today's verdict) and with it on (a load hook turns
+- * on that one line, lookAlikeFoldVerdicts.mjs).
++ * switch as shipped and with it off (a load hook turns that one line off,
++ * lookAlikeFoldVerdicts.mjs).
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -26,14 +26,17 @@ import { SWITCH_LINE, assignmentVerdictsFor, verdictsFor } from './helpers/lookA
+ 
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const helper = path.join(root, 'tests/platform/helpers/lookAlikeFoldVerdicts.mjs');
+-const withSwitchOn = (rows, mode = []) => JSON.parse(execFileSync(process.execPath, [helper, '--switch-on', ...mode, '-'], {
++const inItsOwnProcess = (rows, mode) => JSON.parse(execFileSync(process.execPath, [helper, ...mode, '-'], {
+   input: JSON.stringify(rows), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+ }));
+ 
+ const RIGHT = { secure: true, path: true, assignment: true, device: true, server: true };
+ const WRONG = { secure: false, path: false, assignment: false, device: false, server: false };
+ 
+-// [student, key, today, with the fold]: the plan's 21 rows, then audit
++const withSwitchOff = (rows, mode = []) => inItsOwnProcess(rows, ['--switch-off', ...mode]);
++const withSwitchOn = (rows, mode = []) => inItsOwnProcess(rows, mode);
++
++// [student, key, without the fold, with it]: the plan's 21 rows, then audit
+ // three's pairs (its confirmation of ec3401023 and its read before it).
+ const TABLE = [
+   ['𝑥+1', 'x+1', WRONG, RIGHT],
+@@ -42,7 +45,7 @@ const TABLE = [
+   ['𝟐𝑥', '2x', WRONG, RIGHT],
+   ['ℎ+1', 'h+1', WRONG, RIGHT],
+   ['𝑥²', 'x^2', WRONG, RIGHT],
+-  // A division sign is not a look-alike: these three stay as they are today.
++  // A division sign is not a look-alike: these three stay as they are.
+   ['6\\div2', '3', WRONG, WRONG],
+   ['540÷12', '45', WRONG, WRONG],
+   ['x\\div2', '\\frac{x}{2}', WRONG, WRONG],
+@@ -76,18 +79,18 @@ const TABLE = [
+   ['\\mathit{x^{2}', 'x^2', WRONG, WRONG],
+ ];
+ 
+-test('shipped off: the switch is false, and the grader reads exactly what it read before', async () => {
+-  assert.equal(FOLD_LOOK_ALIKE_CHARACTERS, false);
+-  assert.ok(readFileSync(path.join(root, 'functions/shared/answerEquivalence.mjs'), 'utf8').includes(SWITCH_LINE), 'the line the switch-on run turns on');
+-  assert.notEqual(normalizeAnswer('𝑥+1'), normalizeAnswer('x+1'));
+-  const { switchOn, verdicts } = await verdictsFor(TABLE.map(([student, key]) => [student, key]));
+-  assert.equal(switchOn, false);
+-  TABLE.forEach(([student, key, today], index) => assert.deepEqual(verdicts[index], today, `today: ${student} for ${key}`));
++test('switched off: the grader reads exactly what it read before', () => {
++  assert.ok(readFileSync(path.join(root, 'functions/shared/answerEquivalence.mjs'), 'utf8').includes(SWITCH_LINE), 'the line the switch-off run turns off');
++  const { switchOn, verdicts } = withSwitchOff(TABLE.map(([student, key]) => [student, key]));
++  assert.equal(switchOn, false, 'the hook turned the switch off');
++  TABLE.forEach(([student, key, today], index) => assert.deepEqual(verdicts[index], today, `without the fold: ${student} for ${key}`));
+ });
+ 
+-test('switched on: the 21 rows, audit three\'s pairs and the nested font groups, the same in every grader', () => {
+-  const { switchOn, verdicts } = withSwitchOn(TABLE.map(([student, key]) => [student, key]));
+-  assert.equal(switchOn, true, 'the hook turned the switch on');
++test('on as shipped: the 21 rows, audit three\'s pairs and the nested font groups, the same in every grader', async () => {
++  assert.equal(FOLD_LOOK_ALIKE_CHARACTERS, true);
++  assert.equal(normalizeAnswer('𝑥+1'), normalizeAnswer('x+1'));
++  const { switchOn, verdicts } = await verdictsFor(TABLE.map(([student, key]) => [student, key]));
++  assert.equal(switchOn, true);
+   TABLE.forEach(([student, key, , folded], index) => assert.deepEqual(verdicts[index], folded, `with the fold: ${student} for ${key}`));
+ });
+ 
+@@ -233,8 +236,9 @@ test('the sweep: no authored key or choice changes verdict with the fold on', as
+   assert.ok(files > 400 && keys > 40000, `the sweep reads the banks (${files} files, ${keys} keys)`);
+   assert.ok(cases.length > 0, 'there are keys and options the fold changes: each is graded');
+   const rows = cases.map(({ response, field }) => ({ response, field }));
+-  const off = await assignmentVerdictsFor(rows);
+-  const on = withSwitchOn(rows, ['--assignment']);
++  const off = withSwitchOff(rows, ['--assignment']);
++  assert.equal(off.switchOn, false);
++  const on = await assignmentVerdictsFor(rows);
+   assert.equal(on.switchOn, true);
+   const changed = cases.filter((_, index) => off.verdicts[index] !== on.verdicts[index]).map(({ where }) => where);
+   assert.deepEqual(changed, [], 'every key and option the fold touches grades as before');
+diff --git a/tests/platform/responseInspectorReasons.test.mjs b/tests/platform/responseInspectorReasons.test.mjs
+index e3ea4834d8..f917b813fa 100644
+--- a/tests/platform/responseInspectorReasons.test.mjs
++++ b/tests/platform/responseInspectorReasons.test.mjs
+@@ -207,7 +207,7 @@ test('a dropped percent sign, a decimal comma, other digits and a fraction chara
+     [{ id: 'r2', label: 'r²', answer: 0.49 }, '49%', '0.49', 'percent', 'r²: typed 49%, read by the grader as 49.', 'The grader dropped the percent sign. Read as 0.49, it matches the key.'],
+     [{ id: 'r2', label: 'r²', answer: 0.49 }, '49\\%', '0.49', 'percent', 'r²: typed 49\\%, read by the grader as 49.', 'The grader dropped the percent sign. Read as 0.49, it matches the key.'],
+     [{ id: 'r2', label: 'r²', answer: 0.49 }, '0,49', '0.49', 'decimal-comma', 'r²: typed 0,49.', 'The grader does not read a comma as a decimal point. Read as 0.49, it matches the key.'],
+-    [{ id: 'n', label: 'n', answer: 49 }, '４９', '49', 'digits', 'n: typed ４９.', 'The grader does not read the digits ４ ９. Read as 49, it matches the key.'],
++    [{ id: 'n', label: 'n', answer: 49 }, '٤٩', '49', 'digits', 'n: typed ٤٩.', 'The grader does not read the digits ٤ ٩. Read as 49, it matches the key.'],
+     [{ id: 'm', label: 'm', answer: 2.5 }, '2½', '2 1/2', 'fraction-character', 'm: typed 2½.', 'The grader does not read the fraction ½. Read as 2 1/2, it matches the key.'],
+   ];
+   for (const [field, typed, reading, rule, first, second] of cases) {
+@@ -218,6 +218,13 @@ test('a dropped percent sign, a decimal comma, other digits and a fraction chara
+     assert.equal(found.parts[0].rules[0].rule, rule, typed);
+     assert.deepEqual(linesOf(found), [first, second], typed);
+   }
++  // Full-width and mathematical digits are read as plain ones (FOLD_LOOK_ALIKE_CHARACTERS): right, with nothing to explain.
++  for (const typed of ['４９', '𝟒𝟗']) {
++    const work = { question: multiAnswer([{ id: 'n', label: 'n', answer: 49 }]), response: fieldsResponse({ n: typed }) };
++    const model = inspect(work);
++    assert.equal(reason(model, 'parser-changed-input'), null, typed);
++    assert.equal(gradeServerResponse(work).isCorrect, true, typed);
++  }
+ });
+ 
+ test('a pair typed with an unread dash is read as written; an ordered-pair question it cannot read was never graded', () => {
+-- 
+2.43.0
+
