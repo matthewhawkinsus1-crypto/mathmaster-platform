@@ -2,6 +2,32 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 31 December 2026, 16:50 UTC: the sample district view, cut again for the new main: CONFIRMED, held off
+
+**Covers:** `claude/lane-coordinator-reports-design` at `52a8199a95`, folder `slice-patches/on-main-39c9edb0c258/`, on main `39c9edb0c258`. Both applied by me from scratch; both trees are the lane's.
+
+| File | Was | sha256 now | Tree |
+|---|---|---|---|
+| `CR-1`, alone | `7e5e36b40999` | `0ee326d0da8f04f142e2f840a8f65af92b1a9191b45010d5446d0ff5942c6103` | `3ff2e62dfe83` |
+| `CR-1-VITE`, on it | `92dbce13d637` | `57a214d97cb04de53365c5045878877cd693f14d8304e7b5e64ca66f162620dc` | `556aa54f74b7` |
+
+**A new cut was needed:** neither old file applies on this main. **Only places moved.**
+
+- **`CR-1`:** all 19 files add and remove exactly the same lines as before. Only the row's place in the switches table moved, and the lines around it are main's.
+- **`CR-1-VITE`:** in `vite.config.js` the same three lines are added, further down.
+- **`CR-1-VITE`, the made-up school's config:** the old cut brought a `define` block of its own. Main now has one, so the same setting sits last inside main's, and the wrapper is gone. Its value is the same, letter for letter; the two comment lines moved in by two spaces. This is the one place where the added text differs at all.
+
+**Run on these trees:**
+
+- Ledger 0 for both in one step from main, and 0 for `CR-1` alone.
+- Every test that names a changed file, 49 files: 582 pass, 0 fail, 0 skipped.
+- **Switched off, the built site is main's byte for byte,** all 830 files. No file in it holds the view.
+- **Switched on:** two files more, the view and its style. Sign-in, student Home and teacher Home by content: -1, 0 and +1 bytes, which is noise.
+- **On the sealed rig, ending "proved": `sampleDistrictFits.mjs` passes, 90 of 90 checks at nine sizes,** as the earlier cut did. That script sets the switch by itself, so I also ran it on the made-up school's own config, whose line moved: with `SAMPLE_DISTRICT_VIEW=on` 90 of 90; without it there is no District tab and the script stops.
+- I looked at the picture at 1366 by 768: Demo Experience, District, one course and one campus chosen. The five cards, both choosers and "Sample district: every number here is made up" are there.
+
+**Not run:** the whole suite (no line moved that calls for it), and CI's other browser jobs. **As before:** no CI job runs the new check until a line is added to a workflow, and turning the view on is the owner's decision.
+
 ## 31 December 2026, 06:35 UTC: track 11: TAKE (the browser jobs are settled); and the graph game's script repair: TAKE
 
 ### The three together: TAKE
