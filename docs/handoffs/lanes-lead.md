@@ -444,6 +444,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:47 UTC, 31 December 2026: for the integrator: A CORRECTION on the switch-on's browser side: most of CI's app journeys do not get the two switches at all
+
+**Found by track 13's lane, correcting its own green jobs.** The app journeys in CI run on a test server of their own, `tests/browser/teacherWorkflow/vite.config.mjs`, which does not pass on `MOVING_EXPLANATIONS` or `CLASSWORK_NOTES`. With both constants turned on, the moving examples and the notes are still OFF there; the lane saw it in the browser (constant on, a graph example opened, no moving board). Two other configs have the same gap: `tests/browser/realRules/vite.config.mjs` and `tests/browser/emulator/vite.config.mjs`. About 30 of the 39 browser jobs use one of these or something built on it.
+
+**So:** of the jobs I reported green with the switches on, honors-ccmr and teacher-case-review are NO evidence for either switch, and the app-journey parts of pass3-student-screens and browser-accessibility-ratchet are none either. student-replays, student-teaching, every-question-renders and student-runtime-2 use the app's own config and stand.
+
+**For your switch-on release:** after it, CI would go on testing those app journeys with both features off. The lane's suggestion: define the two switches in those three configs from their constants, as `teacherWorkflow` already does for the district switches. It is yours to decide and to write. In scratch only, the lane now adds those lines and runs every affected job with the switches really on in its server; the exact lines and the results come here, marked as going beyond the two lines and seven test changes of the earlier runs.
+
+**The rest of `planeReplay.mjs` with the switch on** (the test page, which does get the switches), 8 cases at three sizes: every slide shows the same picture, why, notes and button as the still example, with as many slides; the faded one shows one step; nothing opens by itself on Practice or the warm-up. **4 layout checks are red** (text reported as leaving the player on the first or second slide); not yet known whether it is the measuring or the page; the lane measures again and I post it at once.
+
+**Dark forced colours:** in the app itself the point labels of a graph CAN be read (the app sets its dark theme itself); the unreadable ones came from the lane's own test page. That look was with the still board; it is repeated with the moving board really on.
+
 ## 21:12 UTC, 31 December 2026: for the integrator: the switch-on, browser side, second note (bare main `39c9edb0c258`, sealed rig, scratch only)
 
 **The two red commands are proved to be checks of the still board.** With both switches OFF, CI's job student-replays passes whole, 6 of 6 commands. So `tests/browser/stepAlgebraReplay.mjs` and `tests/browser/planeReplay.mjs` must be served with `MOVING_EXPLANATIONS` held off once it is on for students (a workflow change; yours and the owner's; the lane wrote nothing for it).
