@@ -52,11 +52,11 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 **Order: by file name, as `LC_ALL=C ls` gives it** (18 before 18b, 33 before 33b).
 
 **The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 53k, all off: the new student view's groups 5 to 9,
-moving examples and notes, Plane Space's student work, two changes to CI, and the built-in AI's proposals for teacher settings**, tree `315becae9708`. **The third step is 54 to 57z7, everything that acts with no
-switch**: the server's refusals of what it cannot mark, step credit, the tool samples and typed fractions, excluded values, the teacher view's visitor set, the brackets hint, the saved Classic choice, the calculator on a short screen, simpler lines in examples, and Pre-Flight for Plane Space outside tests, tree `9d1c79f0a314`.
+moving examples and notes, Plane Space's student work, two changes to CI, and the built-in AI's proposals for teacher settings**, tree `315becae9708`. **The third step is 54 to 57z9, everything that acts with no
+switch**: the server's refusals of what it cannot mark, step credit, the tool samples and typed fractions, excluded values, the teacher view's visitor set, the brackets hint, the saved Classic choice, the calculator on a short screen, simpler lines in examples, and Pre-Flight for Plane Space outside tests, tree `f88a0377992a`.
 **The third step, and what stands on it, is not released before the tool sample lane's patch 14 is in it.** With 57h a fraction box can lose the phone keypad, and with 57k
 browser test pages without a stand-in would read the new setting from the live database: run no browser script on these trees unless outside addresses are blocked.
-**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `d2941fbe7e47`. 
+**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `6ee193b1afd5`. 
 **After track 3, a step of its own, "mends that act with no switch"; none is placed yet.** From the teacher view lane, all audit nine TAKE: `50f628aac953` (Log Out waits for the last draft; Q777, Q791, Q836, Q839), `5a647113dc7f` (the
 integrity mark is not projected; Q790, Q839), `5a10e6a830ae` (nor the support panel; Q837), `729732d2b121` (a kept sign-in in every tab; Q838). From the blank-submit lane, the Test's pause: `9307405e110a`, `7224ac15c197`, `e8d69a10c1bf` (Q789, Q844, Q845; audit seven TAKE),
 **released with the server before the website, or together, never the website first.** With them the polish lane's second student-view set. **Two conditions on the release that carries
@@ -142,6 +142,8 @@ The third step, everything that acts once released:
 | `57z5-TEACHER-SETTINGS-AI-3-THE-PROOF-AND-ONEIL` | `a8b6eb68af0e7d09d5bafd9545057fbd0981267b0a8c43dad2e224e53cf8d2d3` | `fa68aadfb308` | built-in AI lane, its 04, unchanged; off (`TEACHING_SETTINGS_AI`); audit ten TAKE with the next, which mends its proof | nothing |
 | `57z6-TEACHER-SETTINGS-AI-4-THE-PROOF-MENDED` | `23bb1f1c2aa78fde9e6b2f22f4fe9a0af20cf529b17cb30b025775dd6824a0a9` | `857b44073e28` | built-in AI lane, its 06, unchanged; the proof script only; audit ten TAKE | nothing |
 | `57z7-TOOL-SAMPLE-13-BROWSER-CHECKS-FIND-THE-TEXT-BOXES` | `d16bb68262108e4e3338ab82332e8dd1560cae663662954e0383d08c63e8117f` | `9d1c79f0a314` | tool sample lane, its 13, unchanged; tests only; goes out with 57h, never apart; audit ten TAKE | nothing |
+| `57z8-TOOL-SAMPLE-14A-BROWSER-SCRIPTS-STAY-HERE` | `9ea9135f4c37532131649c1add744315cfd752f13913e70613e17a3e70205c6a` | `d0b854155833` | `9ea9135f4c37` (`claude/lane-tool-sample-never-graded`); audit ten TAKE; tests only | nothing |
+| `57z9-TOOL-SAMPLE-14B-TURNED-TABLET-KEEPS-THE-KEYPAD` | `2581df03da9e3f2be115197e74ff8e7b84bcc6fc0af90ffd6050489b82be2161` | `f88a0377992a` | `2581df03da9e` (`claude/lane-tool-sample-never-graded`); audit ten TAKE | nothing |
 
 - **The functions go out with the website or before it.** 57e to 57h, 57m, 57n and 57q change marks. 57b to 57d change grades: some that read too high go down. The functions and the website go out together for those.
 - 54 to 57 go together, after 19. 57b and 57c only as a pair, 57d after them. 57r to 57v were cut without track 3. If track 3 goes first, the teacher view lane's `after-track-3/` copies replace them.
@@ -151,10 +153,10 @@ The fourth step:
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
-| `58-LIVE-CHALLENGE-PROJECTOR-NAMES-AND-LOBBY` | `26a315fd21d0b21b5274dc9facd3132ba26b942c08f258be15926283e30a391d` | `cc6aa3c9381a` | Live Challenge lane, unchanged; a visible change, no switch; Q760 to Q763; audit nine TAKE | nothing |
-| `59-LIVE-CHALLENGE-THREE-SWITCHES-ON` | `d75843498fc5faa3411568a4c0e2c9e616fcab17fbb1a8e26902c83f888e3980` | `34521450d489` | Live Challenge lane, `ff32cb215bb5`; turns on `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING`, `LIVE_CHALLENGE_PACE`; Q760 to Q763; audit nine TAKE | `vite.config.js`: only the lines around the change differ |
-| `60-LIVE-CHALLENGE-PACE-WORDS` | `64523b9ea9c8fc6adb9b88db56a24e5862cfc8178522b7e40ab94f5de2c54990` | `89ee7cca57ca` | Live Challenge lane, `280584b0c8f3`; new words; Q760 to Q763; audit nine TAKE | `LiveChallengeStudent.jsx`'s ledger record: only the lines around the change differ |
-| `61-LIVE-CHALLENGE-NO-CLOCK-NO-SPEED-POINTS` | `6c7c7cdb782062aeffb1e33f691587ce811b82f6816925c302b6b04ee64731cc` | `d2941fbe7e47` | Live Challenge lane, unchanged; no switch of its own; Q763; audit nine TAKE | nothing |
+| `58-LIVE-CHALLENGE-PROJECTOR-NAMES-AND-LOBBY` | `26a315fd21d0b21b5274dc9facd3132ba26b942c08f258be15926283e30a391d` | `360740ce8829` | Live Challenge lane, unchanged; a visible change, no switch; Q760 to Q763; audit nine TAKE | nothing |
+| `59-LIVE-CHALLENGE-THREE-SWITCHES-ON` | `d75843498fc5faa3411568a4c0e2c9e616fcab17fbb1a8e26902c83f888e3980` | `83b1076991d1` | Live Challenge lane, `ff32cb215bb5`; turns on `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING`, `LIVE_CHALLENGE_PACE`; Q760 to Q763; audit nine TAKE | `vite.config.js`: only the lines around the change differ |
+| `60-LIVE-CHALLENGE-PACE-WORDS` | `64523b9ea9c8fc6adb9b88db56a24e5862cfc8178522b7e40ab94f5de2c54990` | `03873f996bb2` | Live Challenge lane, `280584b0c8f3`; new words; Q760 to Q763; audit nine TAKE | `LiveChallengeStudent.jsx`'s ledger record: only the lines around the change differ |
+| `61-LIVE-CHALLENGE-NO-CLOCK-NO-SPEED-POINTS` | `6c7c7cdb782062aeffb1e33f691587ce811b82f6816925c302b6b04ee64731cc` | `6ee193b1afd5` | Live Challenge lane, unchanged; no switch of its own; Q763; audit nine TAKE | nothing |
 
 **58 to 61 act when released: the server and the website go out together.** As built, 58 to 60 add 85 bytes to each Home and 61 none.
 

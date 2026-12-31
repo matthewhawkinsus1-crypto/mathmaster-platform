@@ -1,0 +1,245 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+index 25de8c7feb..f55144c7e5 100644
+--- a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+@@ -1,4 +1,9 @@
+ [
+ {"key":"5b02f730fb27365d","at":"+491,2","box":"a","what":"a space key on MathMaster's phone keypad, for a mixed number, only where a fraction is taken"},
+-{"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"789b9e8f464c79d6","at":"+239","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"},
++{"key":"992a3f4d0b65e5ba","at":"+236,2","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"},
++{"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"c766bec0f258e316","at":"+244","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"},
++{"key":"d2bafc3633a7fafe","at":"+20","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"},
++{"key":"da0da4a87af80c49","at":"+232","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/numberEntry.js.json b/docs/plans/switch-ledger/src/platform/interaction/numberEntry.js.json
+index 540cff7fc4..d32d2b151d 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/numberEntry.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/numberEntry.js.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"10cd9aaa50b25db4","at":"+77,34","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: keypadBoxes marks and gives back the boxes, leaving a fraction box its own marker"},
+ {"key":"43d19002f155e656","at":"+20,2","box":"d","what":"the phone keypad types one space after a whole number, for 1 1/2; one point in each number; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"959e0d48c2d33fed","at":"+38","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: keypadBoxes marks and gives back the boxes, leaving a fraction box its own marker"},
+ {"key":"9fda4a6d43c0b395","at":"+64,4","box":"d","what":"the phone keypad types one space after a whole number, for 1 1/2; one point in each number; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"a53218df400bde5a","at":"+29","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: keypadBoxes marks and gives back the boxes, leaving a fraction box its own marker"},
+ {"key":"a974d5f00ea7ca65","at":"+24,2","box":"d","what":"the phone keypad types one space after a whole number, for 1 1/2; one point in each number; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
+ {"key":"e081ddea7b448b23","at":"+70","box":"d","what":"the phone keypad types one space after a whole number, for 1 1/2; one point in each number; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
+ {"key":"fa57b41b68e83af5","at":"+61","box":"d","what":"the phone keypad types one space after a whole number, for 1 1/2; one point in each number; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
+diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
+index 461b1af753..f5a8e74cef 100644
+--- a/src/components/student/MobileViewportContainer.jsx
++++ b/src/components/student/MobileViewportContainer.jsx
+@@ -17,7 +17,7 @@ import {
+ import { isBrowserPinchZoomed, readStableViewportBox } from '../../platform/mobile/mobileInteractionFoundation.js';
+ import { useQuestionLifecycle } from '../../platform/question/QuestionLifecycleContext.jsx';
+ import { LANGUAGE_TOOLS } from '../../platform/student/studentWords.js';
+-import { acceptsFractionEntry, applyNumberKey } from '../../platform/interaction/numberEntry.js';
++import { acceptsFractionEntry, applyNumberKey, keypadBoxes } from '../../platform/interaction/numberEntry.js';
+ import { ACTION_BAR_HEIGHT_VAR, STICKY_TASK_HEIGHT_VAR, stickyHeightRef } from '../../platform/layout/stickyHeightRef.js';
+ 
+ const NUMERIC_SELECTOR = 'input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"], input[data-mathmaster-mobile-keypad="true"]';
+@@ -229,36 +229,19 @@ export const MobileViewportContainer = ({
+   useEffect(() => {
+     const root = rootRef.current;
+     if (!root || !isMobile) return undefined;
+-    // Each input's original inputmode, to restore on cleanup. A Path session
++    // Each input as it came, to restore on cleanup. A Path session
+     // keeps this container mounted across questions, so inputs of questions
+     // already left are dropped as new ones arrive rather than held (with their
+     // detached question trees) for the whole session.
+-    const originals = new Map();
+-    const prepareNumericInputs = (scope) => {
+-      originals.forEach((_, input) => { if (!input.isConnected) originals.delete(input); });
+-      const candidates = [
+-        ...(scope?.matches?.(NUMERIC_SELECTOR) ? [scope] : []),
+-        ...(scope?.querySelectorAll?.(NUMERIC_SELECTOR) || []),
+-      ];
+-      candidates.forEach((input) => {
+-        if (!originals.has(input)) originals.set(input, input.getAttribute('inputmode'));
+-        input.setAttribute('inputmode', 'none');
+-        input.setAttribute('data-mathmaster-mobile-keypad', 'true');
+-      });
+-    };
+-    prepareNumericInputs(root);
++    const boxes = keypadBoxes(NUMERIC_SELECTOR);
++    boxes.take(root);
+     const observer = new MutationObserver((mutations) => mutations.forEach((mutation) => (
+-      [...mutation.addedNodes].forEach((node) => node.nodeType === 1 && prepareNumericInputs(node))
++      [...mutation.addedNodes].forEach((node) => node.nodeType === 1 && boxes.take(node))
+     )));
+     observer.observe(root, { childList: true, subtree: true });
+     return () => {
+       observer.disconnect();
+-      originals.forEach((inputMode, input) => {
+-        if (!input?.isConnected) return;
+-        if (inputMode === null) input.removeAttribute('inputmode');
+-        else input.setAttribute('inputmode', inputMode);
+-        input.removeAttribute('data-mathmaster-mobile-keypad');
+-      });
++      boxes.giveBack();
+     };
+   }, [isMobile]);
+ 
+diff --git a/src/platform/interaction/numberEntry.js b/src/platform/interaction/numberEntry.js
+index e72b481e37..7c1e7b3483 100644
+--- a/src/platform/interaction/numberEntry.js
++++ b/src/platform/interaction/numberEntry.js
+@@ -26,6 +26,7 @@
+  * the phone keypad's ± already covers negatives.
+  */
+ export const NUMBER_ENTRY_ATTRIBUTE = 'data-mm-number-entry';
++const KEYPAD_MARKER = 'data-mathmaster-mobile-keypad';
+ 
+ export const FRACTION_ENTRY_PROPS = Object.freeze({
+   type: 'text',
+@@ -34,7 +35,7 @@ export const FRACTION_ENTRY_PROPS = Object.freeze({
+   autoCorrect: 'off',
+   autoCapitalize: 'off',
+   spellCheck: false,
+-  'data-mathmaster-mobile-keypad': 'true',
++  [KEYPAD_MARKER]: 'true',
+   [NUMBER_ENTRY_ATTRIBUTE]: 'fraction',
+ });
+ 
+@@ -73,4 +74,38 @@ export const applyNumberKey = (current, key, { fraction = false, bareMinus = tru
+   return `${text}${key}`;
+ };
+ 
++/**
++ * The boxes a phone's question hands to MathMaster's keypad, and gives back as
++ * they came when the phone layout ends (a tablet turned on its side).
++ *
++ * A fraction box carries the marker itself (FRACTION_ENTRY_PROPS), and is
++ * found by nothing else: it is a text box. So its marker is left on. Taken
++ * off, the box was not found when the tablet was turned back, and the student
++ * had no MathMaster keypad there for the rest of the question.
++ */
++export const keypadBoxes = (selector) => {
++  const taken = new Map();
++  return {
++    take(scope) {
++      taken.forEach((_, input) => { if (!input.isConnected) taken.delete(input); });
++      [
++        ...(scope?.matches?.(selector) ? [scope] : []),
++        ...(scope?.querySelectorAll?.(selector) || []),
++      ].forEach((input) => {
++        if (!taken.has(input)) taken.set(input, { inputMode: input.getAttribute('inputmode'), marked: input.hasAttribute(KEYPAD_MARKER) });
++        input.setAttribute('inputmode', 'none');
++        input.setAttribute(KEYPAD_MARKER, 'true');
++      });
++    },
++    giveBack() {
++      taken.forEach(({ inputMode, marked }, input) => {
++        if (!input.isConnected) return;
++        if (inputMode === null) input.removeAttribute('inputmode');
++        else input.setAttribute('inputmode', inputMode);
++        if (!marked) input.removeAttribute(KEYPAD_MARKER);
++      });
++    },
++  };
++};
++
+ export default FRACTION_ENTRY_PROPS;
+diff --git a/tests/platform/fractionBoxKeepsKeypadAfterTurn.test.mjs b/tests/platform/fractionBoxKeepsKeypadAfterTurn.test.mjs
+new file mode 100644
+index 0000000000..b1d79a8e90
+--- /dev/null
++++ b/tests/platform/fractionBoxKeepsKeypadAfterTurn.test.mjs
+@@ -0,0 +1,64 @@
++/*
++ * A TABLET TURNED ON ITS SIDE AND BACK KEEPS THE KEYPAD ON ITS FRACTION BOXES.
++ *
++ * The phone layout marks every number box for MathMaster's keypad and takes
++ * the mark off when it ends. A fraction box is a text box that comes marked,
++ * and the mark is the only thing it is found by; with it gone, the box had no
++ * MathMaster keypad for the rest of the question.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { FRACTION_ENTRY_PROPS, keypadBoxes } from '../../src/platform/interaction/numberEntry.js';
++
++const container = readFileSync(new URL('../../src/components/student/MobileViewportContainer.jsx', import.meta.url), 'utf8');
++const SELECTOR = container.match(/const NUMERIC_SELECTOR = '([^']+)';/)[1];
++
++const box = (attributes) => {
++  const held = new Map(Object.entries(attributes));
++  return {
++    isConnected: true,
++    getAttribute: (name) => held.get(name) ?? null,
++    hasAttribute: (name) => held.has(name),
++    setAttribute: (name, value) => { held.set(name, String(value)); },
++    removeAttribute: (name) => { held.delete(name); },
++    // The selector is a list of input[name="value"].
++    matches: (selector) => selector.split(',').some((part) => { const [, name, value] = part.trim().match(/^input\[([\w-]+)="([^"]*)"\]$/); return held.get(name) === value; }),
++    now: () => Object.fromEntries(held),
++  };
++};
++const question = (...boxes) => ({ querySelectorAll: (selector) => boxes.filter((one) => one.matches(selector)) });
++
++const fractionBox = () => box({ type: FRACTION_ENTRY_PROPS.type, inputmode: FRACTION_ENTRY_PROPS.inputMode, 'data-mathmaster-mobile-keypad': FRACTION_ENTRY_PROPS['data-mathmaster-mobile-keypad'] });
++
++test('upright, on its side, upright again: a fraction box and a number box both open the keypad', () => {
++  const fraction = fractionBox();
++  const number = box({ type: 'number' });
++  const root = question(fraction, number);
++  for (const turn of ['first', 'second', 'third']) {
++    const before = [fraction.now(), number.now()];
++    const boxes = keypadBoxes(SELECTOR);
++    boxes.take(root);
++    for (const one of [fraction, number]) {
++      assert.equal(one.getAttribute('data-mathmaster-mobile-keypad'), 'true', `${turn} time upright`);
++      assert.equal(one.getAttribute('inputmode'), 'none', `${turn} time upright: not the device's own keyboard as well`);
++    }
++    boxes.giveBack();
++    assert.deepEqual([fraction.now(), number.now()], before, 'each box is as it came');
++  }
++});
++
++test('a box that arrives marked twice is still given back as it first came', () => {
++  const number = box({ type: 'text', inputmode: 'decimal' });
++  const boxes = keypadBoxes(SELECTOR);
++  boxes.take(question(number));
++  boxes.take(number);
++  boxes.giveBack();
++  assert.deepEqual(number.now(), { type: 'text', inputmode: 'decimal' });
++});
++
++test('the phone question takes and gives back its boxes through it', () => {
++  assert.match(container, /const boxes = keypadBoxes\(NUMERIC_SELECTOR\);\s*boxes\.take\(root\);/);
++  assert.match(container, /observer\.disconnect\(\);\s*boxes\.giveBack\(\);/);
++  assert.doesNotMatch(container, /removeAttribute\('data-mathmaster-mobile-keypad'\)/);
++});
+diff --git a/tests/platform/longSessionResources.test.mjs b/tests/platform/longSessionResources.test.mjs
+index 1a20016d11..66f2b05e37 100644
+--- a/tests/platform/longSessionResources.test.mjs
++++ b/tests/platform/longSessionResources.test.mjs
+@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ import { positionalHookSource } from './helpers/appScreens.mjs';
++import { keypadBoxes } from '../../src/platform/interaction/numberEntry.js';
+ 
+ const read = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
+ 
+@@ -23,6 +24,16 @@ test('the walkthrough timer closes the AudioContext it opens for its beep', () =
+ 
+ test('the mobile keypad container forgets inputs that left the page', () => {
+   const container = read('src/components/student/MobileViewportContainer.jsx');
+-  const prepare = region(container, 'const prepareNumericInputs = (scope) => {', 'input.setAttribute(\'inputmode\', \'none\');', 'prepareNumericInputs');
+-  assert.match(prepare, /originals\.forEach\(\(_, input\) => \{ if \(!input\.isConnected\) originals\.delete\(input\); \}\);/);
++  assert.match(container, /mutation\.addedNodes\]\.forEach\(\(node\) => node\.nodeType === 1 && boxes\.take\(node\)\)/, 'each arrival goes through take()');
++  const input = () => { const held = new Map(); return { isConnected: true, matches: () => true, getAttribute: (name) => held.get(name) ?? null, hasAttribute: (name) => held.has(name), setAttribute: (name, value) => held.set(name, value), removeAttribute: (name) => held.delete(name) }; };
++  const [left, stays] = [input(), input()];
++  const boxes = keypadBoxes('input');
++  boxes.take(left);
++  left.isConnected = false;
++  boxes.take(stays);
++  // Were it still held, giving back would reach it now that it is on the page.
++  left.isConnected = true;
++  boxes.giveBack();
++  assert.equal(left.getAttribute('inputmode'), 'none', 'the input that left was dropped when the next one arrived');
++  assert.equal(stays.getAttribute('inputmode'), null, 'the one on the page is given back');
+ });
