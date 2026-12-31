@@ -320,7 +320,17 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Two points that make no graph:* "The two points are one above the other, so they make no graph. Move one left or right." "The two points are at the same height, so they make no graph. Move one up or down."
   - *Printed:* "Draw the graph. Put a filled dot at each end."
 
-**Still to build for P.2F to P.2I:** relative maximum and minimum of a piecewise graph, zeros of a sine or cosine graph, and reading a drawn arcsine or arccosine graph.
+**Built, being checked, not turned on: two more things to read off a graph (P.2I).** You can ask for the relative maximum and minimum of a piecewise graph, and for the zeros of a sine or cosine graph.
+
+- **Relative maximum and minimum.** Students type the y-values, such as 4, 5. Some classes count the two ends of the graph and some do not, so both answers are right. The key shows both when they differ. Neither can be asked of a graph with a level piece, because classes answer that in two ways.
+- **Zeros of a wave.** The screen says how far to look, such as from x = −π to x = 3π, and both edges count. Every zero is needed. They can be asked only when they fall where the student can read them.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
+  - *On the screen:* "Relative maximum", "Relative minimum". "For a relative maximum or minimum, give the y-value. Put a comma between two. If there is none, write none." "Zeros". "Every zero from x = −π to x = 3π. Put a comma between two. If there is none, write none."
+  - *Hints:* "A relative maximum is the y-value of a point that is higher than the graph just to its left and just to its right." "A relative minimum is the y-value of a point that is lower than the graph just to its left and just to its right." "A zero is an x-value where the wave meets the x-axis."
+  - *Not readable:* "Check how you wrote Zeros. Use numbers such as 0, π, or none." (Where no π is on the axis: "such as −3, 1, or none".)
+  - *Printed:* "Zeros from x = −π to x = 3π". "For a relative maximum or minimum, give the y-value. If there is none, write none." On the key: "Relative minimum: −1, or −1, 1 when the ends of the graph count".
+
+**Still to build for P.2F to P.2I:** reading a drawn arcsine or arccosine graph.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 
