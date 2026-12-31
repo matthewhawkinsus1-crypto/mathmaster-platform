@@ -34,7 +34,8 @@ process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
 process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
 globalThis.__PLANE_SPACE__ = true;
 
-const { CLASS_ID, db, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
+const { CLASS_ID, db, fns, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teacherRequest, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
+const { planeSpaceStudentWorkFacts } = await import('../../src/tools/planeSpace/planeSpaceStudentWorkFacts.js');
 const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
 const { PLANE_SPACE_ASSIGNMENT_ID: ASSIGNMENT_ID, planeSpaceAssignment, BUILD_START, TURN_SYSTEM } = await import('./support/planeSpaceFixture.mjs');
 
@@ -146,4 +147,49 @@ test('a wrong try can be followed by a right one, and the right one stands', asy
   assertMarkedWrong(first, 'first try');
   const second = await submit(studentId, 1, { moves: EIGHT }, { attempts: Number(first.record.totalAttempts) || 1 });
   assert.equal(second.record.status, 'correct', JSON.stringify(second.record));
+});
+
+/*
+ * View Student Work (the owner's yes, Q722). The Gradebook's dialog asks the real inspectStudentResponse
+ * callable, as this student's teacher, and shows what planeSpaceStudentWorkFacts makes of the answer the
+ * real grading function stored. Nothing here is a stand-in for either function.
+ */
+const studentWork = async (studentId, questionIndex) => planeSpaceStudentWorkFacts(
+  await fns.inspectStudentResponse.run(teacherRequest({ studentId, assignmentId: ASSIGNMENT_ID, questionIndex })),
+);
+
+test('View Student Work: a teacher is shown the three planes a student built, right or wrong', async () => {
+  const right = await student();
+  await submit(right, 0, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] });
+  const shown = await studentWork(right, 0);
+  assert.deepEqual(shown.slice(0, 3), [
+    { label: 'Plane A', value: 'x = 1' },
+    { label: 'Plane B', value: 'y = 2' },
+    { label: 'Plane C', value: 'z = 3' },
+  ]);
+  assert.equal(shown[3].label, 'How the planes meet');
+  assert.match(shown[3].value, /one point/);
+
+  const wrong = await student();
+  await submit(wrong, 0, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [1, 1, 0, 3]] });
+  const seen = await studentWork(wrong, 0);
+  assert.deepEqual(seen[2], { label: 'Plane C', value: 'x + y = 3' });
+  assert.match(seen[3].value, /whole line/);
+});
+
+test('View Student Work: a teacher is shown where a turn started, every move, and where it ended', async () => {
+  const studentId = await student();
+  await submit(studentId, 1, { moves: EIGHT });
+  const shown = await studentWork(studentId, 1);
+  assert.equal(shown[0].label, 'Started from');
+  assert.deepEqual(shown.slice(1, 9).map((fact) => fact.label), [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Move ${n}`));
+  assert.match(shown[1].value, /which makes A:/);
+  assert.ok(shown.length >= 10, 'the system it ended on follows the eight moves');
+});
+
+test('View Student Work: nothing is shown before the student has submitted', async () => {
+  const studentId = await student();
+  const untouched = await fns.inspectStudentResponse.run(teacherRequest({ studentId, assignmentId: ASSIGNMENT_ID, questionIndex: 0 })).catch((error) => ({ refused: error.code || String(error) }));
+  // Whether the callable answers with an empty view or refuses, the dialog draws nothing of the tool's.
+  assert.equal(planeSpaceStudentWorkFacts(untouched), null);
 });

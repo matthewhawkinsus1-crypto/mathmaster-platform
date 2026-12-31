@@ -1,0 +1,3 @@
+[
+{"key":"000fb43e66ddf831","at":"+1,16 (added)","box":"b","what":"PLANE-SPACE-9-STUDENT-WORK: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: reads the facts to show from the Response Inspector's model; imported only by PlaneSpaceStudentWork.jsx. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+]

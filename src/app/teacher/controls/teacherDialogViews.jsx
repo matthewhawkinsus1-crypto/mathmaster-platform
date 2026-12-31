@@ -8,6 +8,54 @@ import { contentVersionOf } from '../../../platform/assignments/assignmentConten
 import { buildCurrentContentPortablePackage } from '../../../platform/assignments/currentContentPortableAssignment.js';
 import { formatStudentName } from '../../../platform/studentName';
 
+// What a student built in Plane Space, above the scratchpad (tools/planeSpace/planeSpaceStudentWorkMount.jsx). Only
+// in a build with PLANE_SPACE on (functions/shared/learningDesignSwitches.mjs): while off this is null, and that
+// file and these lines are in no chunk. Two things keep a build with the switch off byte for byte what it was
+// (each measured, each first got wrong):
+//   - this file imports nothing for it. An import here, even one the off build never uses, changes a chunk. The
+//     code is asked for only once the dialog has drawn an empty holder, and draws itself into the holder.
+//   - the holder is not written into the dialog's own JSX, where a child that is never drawn still leaves a
+//     `false` behind. The dialog is drawn as it always was, and the holder is put between its heading and its
+//     scratchpad afterwards, in the one line that hands the drawn dialog back (the end of
+//     renderTeacherScratchpadDialog). What createTeacherDialogViews returns is the three names App takes, as before.
+// One holder for one answer: the same ref while the dialog shows the same answer, so the code is asked once.
+let planeSpaceStudentWorkHolder = null;
+const withPlaneSpaceStudentWork = globalThis.__PLANE_SPACE__
+  ? (shown, answer) => {
+    // `shown` is the backdrop holding the Dialog, whose children are its heading and its scratchpad.
+    const dialog = shown?.props?.children;
+    const parts = dialog?.props?.children;
+    if (!answer || !Array.isArray(parts) || parts.length !== 2) return shown;
+    const { studentId, assignmentId, questionIndex } = answer;
+    const key = `${studentId}|${assignmentId}|${questionIndex}`;
+    if (planeSpaceStudentWorkHolder?.key !== key) {
+      planeSpaceStudentWorkHolder = {
+        key,
+        ref: (node) => {
+          if (!node) return undefined;
+          let gone = false;
+          let remove = null;
+          import('../../../tools/planeSpace/planeSpaceStudentWorkMount.jsx').then((module) => {
+            if (!gone) remove = module.showPlaneSpaceStudentWork(node, { studentId, assignmentId, questionIndex });
+          }, () => {});
+          return () => { gone = true; remove?.(); };
+        },
+      };
+    }
+    const Backdrop = shown.type;
+    const Box = dialog.type;
+    return (
+      <Backdrop {...shown.props}>
+        <Box {...dialog.props}>
+          {parts[0]}
+          <div key={key} ref={planeSpaceStudentWorkHolder.ref} data-plane-space-student-work-holder="" />
+          {parts[1]}
+        </Box>
+      </Backdrop>
+    );
+  }
+  : null;
+
 export function createTeacherDialogViews(
   allStudents, setTeacherScratchpadDialog, teacherScratchpadDialog, teacherScratchpadLoading, exportJsonAssignment,
   exportJsonCopied, deleteDialog, deleteEvidence, deleteClassroomAcknowledged, setDeleteClassroomAcknowledged,
@@ -362,7 +410,7 @@ export function createTeacherDialogViews(
 
   const renderTeacherScratchpadDialog = () => {
     if (!teacherScratchpadDialog) return null;
-    return (
+    const shown = (
       <div
         role="presentation"
         onMouseDown={(event) => {
@@ -480,6 +528,7 @@ export function createTeacherDialogViews(
         </Dialog>
       </div>
     );
+    return globalThis.__PLANE_SPACE__ ? withPlaneSpaceStudentWork(shown, teacherScratchpadDialog) : shown;
   };
   return [renderDeleteAssignmentDialog, renderExportJsonDialog, renderTeacherScratchpadDialog];
 }
