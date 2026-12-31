@@ -5,7 +5,7 @@
 | Patch | sha256 | Tree after it | What it is |
 | --- | --- | --- | --- |
 | `01-MOVING-EXAMPLES.patch` | `f005e70d7b064afed179eb61d127e9840ee1c3ae6181fef516aedef56465fd62` | `c57d868157b4` | 37 examples for ten standards: data, tests, a browser check. New files only |
-| `02-CARD-UNDER-THE-HINT.patch` | `6f7780f9e71d2172a756cd3f50779b51b557c4c6fe84d13c3385a229a6e25f00` | `749f5d0d1e8f` | the card, behind `PATH_MOVING_EXAMPLES`, off |
+| `02-CARD-UNDER-THE-HINT.patch` | `b2cad77effdecfd57e77698c464aef22d4038be78a23fc668b1bb6d7582ec517` | `af83bf4ae4a9` | the card, behind `PATH_MOVING_EXAMPLES`, off |
 
 The first cut, `b4115241947f` (ten examples), is withdrawn.
 
@@ -13,7 +13,7 @@ The first cut, `b4115241947f` (ten examples), is withdrawn.
 
 **The audit of the first ten:** all ten answers right; three changes owed, all wording. All three are made, and four phrases of the Spanish.
 
-**Audit of 31 December:** 01, take. 02, take with changes, on `5167f3550a1a`: a test was owed for the lookup's refusal of the student's own problem. Writing it showed a gap: the same problem in other words was not refused. The bank asks no such question today. It is refused now, and the test holds it for all 37. So 02 is cut again and **this 02 waits for its audit**. Over 171,122 questions the bank draws, no student loses the example.
+**Audit of 31 December:** 01, take. 02, take with changes, twice: the page must not show an example that is the student's own problem, and a test must hold that. The first two tries (`5167f3550a1a`, `6f7780f9e71d`, withdrawn) missed that problem in the bank's own wording. This 02 compares numbers: where every number of the example's problem is in the question, the example is not shown. The test asks it in the bank's own words. **This 02 waits for its audit.** Over 341,964 questions the bank draws, no student loses the example. It cannot see a problem that is the same but written with other numbers, such as 15 squared for 225. The bank test above all keeps answers safe.
 
 **This cut** takes the place of `3cf46d77a8b7` and `a35065cfb5c9`, now withdrawn. Two things changed:
 
