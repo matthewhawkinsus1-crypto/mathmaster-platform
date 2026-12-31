@@ -4,9 +4,9 @@
 
 `25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch`, sha256 `7a7b07934fee`, at `6c0e11de7d`. On 24, `f253880512ab`, to `0b36847ce1fd`; with the CI step `fe21c58b1ed9`. The one change is made, and **no change is owed.** 01 to 24 have not moved.
 
-**A run of the whole suite before this cut may count for it,** as the lanes lead ruled, for these reasons:
+**The whole suite runs on the final tree itself, `fe21c58b1ed9`** (the lanes lead, 12:38 UTC), so no earlier run is needed. What I looked at before I knew it still holds:
 
-1. **One file moved.** From `978c0ec923c3` to `fe21c58b1ed9`, and from `48a86eac203a`, where the lane's suite runs, to `fe21c58b1ed9`: `tests/browser/movingExamplesWritten.mjs`, and nothing else.
+1. **One file moved.** From `978c0ec923c3` to `fe21c58b1ed9`, and from the cut between, `48a86eac203a`: `tests/browser/movingExamplesWritten.mjs`, and nothing else.
 2. **The suite never runs that file.** I looked for its name in `tests`, `scripts`, `src`, `package.json` and `.github`: only the CI job `student-replays` starts it. Seven test files open it to read its text. I found them by running the 833 test files that look into folders or name `tests/browser`, and noting who opens it.
 3. **What is around it passes on `fe21c58b1ed9`:** 299 of 299 tests, none skipped, in 13 files: those seven, the three asked for, and three more.
 
