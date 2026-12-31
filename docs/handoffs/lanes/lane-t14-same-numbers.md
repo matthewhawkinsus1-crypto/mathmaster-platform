@@ -25,14 +25,14 @@ Pieces 2 and 3 were cut again at the auditor's asking (02 as `ce95df562566`, `bb
 
 | What | Where | Result |
 | --- | --- | --- |
-| Own tests of pieces 2 and 3, the switch ledger's and the player's two files | tree `e21ca72d8a7e` | 75 of 75 pass |
-| Breaks made on purpose in 01c, and in pieces 2 and 3 | 01c as it is; the code of pieces 2 and 3 as in tree `e21ca72d8a7e` | 3 of 3; 78 of 78 red, some of them only after a test was added or mended |
+| Every test file the patches touch, and the switch ledger's | tree `e21ca72d8a7e` | **98 of 99 pass, 1 FAILS.** This page said "75 of 75"; that was wrong: the run was on the cut before (`dcc38ae1d770`), as the script that cuts had stopped and the checkout had not moved. **02 and 03 are being mended and cut again; do not take these two.** |
+| Breaks made on purpose in 01c, and in pieces 2 and 3 | 01c as it is; the code of pieces 2 and 3 as in tree `e21ca72d8a7e` | 3 of 3; NOT PROVED for this cut: one test was red without any break, so a red one says nothing by itself. All are run again on the next cut |
 | Breaks made on purpose in 01b | tree `135d7059f56c` | 17 of 17 red |
 | Switch ledger, one step from `9c9f13f819e7` | trees `135d7059f56c`, `52720b9c1d95`, `2d87e4b5602f` and `e21ca72d8a7e` | 0 each |
 | Built site, switches off, one fixed build stamp | the base tree and each of the five trees, 745 files each | all six the same, byte for byte; first load unchanged |
 | Time, processor slowed six times, on the rig: how long the choice of an example takes more than today | the code of pieces 2 and 3 as in tree `e21ca72d8a7e` but for two small mendings, switch on | the first in a lesson 105 to 320 ms, once for each load of the page, or in pieces of 35 ms at most where a question is on screen before it; every later one 11 to 90 ms, most under 30 |
 | Lint | tree `e21ca72d8a7e` | no error |
-| Whole unit suite, and `tests/tools` | tree `e21ca72d8a7e` | running. On the cut before, `36fd64a55300`, which has 01, 01b and 01c as they are: 25,907 tests, 25,905 pass, 0 fail, 2 skipped; and 2,169 of 2,169 |
+| Whole unit suite, and `tests/tools` | tree `e21ca72d8a7e` | NOT RUN: stopped, as this tree is not kept. On the cut before, `36fd64a55300`, which has 01, 01b and 01c as they are: 25,907 tests, 25,905 pass, 0 fail, 2 skipped; and 2,169 of 2,169 |
 | CI's two browser jobs: `afterLastMiss` is in one, `workedExamplePlayer` in the other | earlier cuts, switches off: the same built site as this one. The first on `98f173360e03`, the second on `605638ae9a13` | both pass, 29 of 29 commands. The second failed once before, on `98f173360e03`: in `readAloudTranslate.mjs` a page took over 8 seconds to open while other checks ran beside it |
 | Looked at on the shared sealed rig ("proved"), as a made-up student, 1366 x 768 and 360 wide | tree `e21ca72d8a7e` with the switches on, the integrator's line and the note cards' switches in a scratch copy; "Watch it" on the earlier cut `605638ae9a13`, not again since; switches off on the withdrawn `98f173360e03`, the same built site | see below |
 
