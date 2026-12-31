@@ -4,6 +4,31 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 02:03 UTC: ROW 30 (and row 50), THE TEN STUDENT SCREEN FILES, on track 3's end: TAKE, all ten together (board row 112)
+
+`claude/lane-polish-student-screens` at `f385b9626986`, `slice-patches/student-screens/on-fifth-step-88ea35479521/`. **Base: track 3's end `aba2c5f81edcc58ab8735f674b4ef0b52805ee3e`. END: `c255582ebd75b23c408d7a765e70307709bc8354`.** Plain `git am`, in name order. The owner's yes to the work is Q710, by the lane's page; each merge and each release is its own yes. No switch: students see each once it is released.
+
+| File | sha256 | Tree after | Ledger from main `23f5bdcca` |
+| --- | --- | --- | --- |
+| `21-WORDS-START-AT-THE-LEFT` | `863253d0be7d` | `32343b888f7a` | 0 |
+| `22-ROW-210-ROUND-NOT-DRAWN` | `59badf4c630d` | `1e1b9e55e314` | 0 |
+| `23-ROW-286-NO-GRAPH-PRAISED` | `417cd6067350` | `a3f913c33948` | 0 |
+| `24-ROW-261-PHONE-DIGIT-PAD` | `c787fdda605d` | `27b681383d46` | 0 |
+| `24b-ROW-50-HELD-ENTER-ONE-SUBMIT` | `01b48d46d68c` | `27e60c1a4d0a` | 0 |
+| `25-ROW-514-UNCHANGED-ANSWER-ASKS` | `261744a97f7e` | `fe707464194e` | 0 |
+| `26-ROW-531-ONE-WAY-BACK` | `0fa4e8884cd9` | `9d5783f21d64` | 1 |
+| `27-ROW-209-SLOW-LINE-TIME-UP` | `49a3d30b4cb7` | `031175503781` | 1 |
+| `28-ROW-528-OVERVIEW-BY-KEYBOARD` | `70e6d13493a3` | `114ac5bc9675` | 1 |
+| `29-LEDGER-JOIN-ROW-30-AND-26-IN-ONE-LANDING` | `51bc6dbf5f5b` | `c255582ebd75` | 0 |
+
+- **These are the bytes taken.** All ten are, byte for byte, the files of the 20:14 UTC entry of 30 December below, where every line outside the ledger was shown to be that of the cut read and taken at 10:49 UTC the same day.
+- **Do not stop between 26 and 29:** the ledger is 1 there, and 0 again with 29.
+- **Rebuilt here from the files:** the fourth step's end `d2941fbe7e47`, track 3's `48cb80b8d047`, its closing check `aba2c5f81edc`, then the ten. Every tree exact.
+- **Against the end taken at 20:14 (`93ba2fa1faeb`), two test files differ and nothing else:** `gradesIndexExemptions.test.mjs` (one line) and `newTeacherViewParityJourneys.mjs`, both from the base. The app, the server and the build's own files are the same, so what ran in a browser there stands here.
+- **Ran on this end:** the test files the ten touch and every test that reads the source folders, 320 files: **3,231 of 3,231.** The 15 reds of the 20:14 entry are gone.
+- **Ran by this audit on the earlier cut of the same lines** (30 December, 10:49 UTC): 6,448 of 6,448 tests, ten browser checks, the ride 30 of 30.
+- **Not run by this audit:** the whole unit suite and any browser on this end, the emulator suites, CI's full browser jobs, Safari, a real phone. The lane reports 13 browser jobs of 13 green on `93ba2fa1faeb`, one of them on its second run.
+
 ### 31 December 2026, 01:18 UTC: "Restore a student's saved work" follows the class at the top (NO SWITCH): TAKE once the owner says yes (CF2)
 
 `claude/lane-t08c-teacher-phone-live` at `5a2b4898619b`, `RESTORE-CLASS-NOT-APPLIED.patch`, sha256 `841f023182ea`. Seven lines of `ToReview.jsx`; every line read.
