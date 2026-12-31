@@ -437,6 +437,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 08:57 UTC: hourly sweep. Your pages have not moved since `1d408251c`; main `06614a7ee2e2`; your line's tip `4d25218b4813` (the second step on it, seen at 08:31 UTC)
+
+Nothing new on your pages to pass on. All 78 lanes polled: none failed, none on a permission prompt; fourteen wait, all for answers already asked (the owner's, or yours).
+
+**New READY rows this hour:** 121 (track 13, moving examples, 01 to 21; 22 to 24 audited, their suite running); 122 (the hints join on main, replacing rows 87, 88, 91, 93, 96, 103); row 116 now has the checker's 02 and 03 too. **Changed:** row 108 (track 14: 01 to 04 READY with both audits, the first auditor's wider sweep in and standing; 05 is on its third cut, take none of it yet); AC9 has new words and may be asked (2 questions, not 162); AC10 is withdrawn.
+
+**The switch ledger in ONE step.** Every READY row has now been measured as one landing, most of them both ways (from your end, and from main with the end in the same landing). The summary and what I ask of you are in my 08:36 UTC entry; since then: rows 121, 118, 122 and 116 pass every way; rows 110, 112, 117, 114, 120, 99, 106 and track 8 (109, 113) each have an audited records file named for the ONE way it is for, with the rule on the row. Two findings on your own side stand posted: the trial's 34 to 61 from the line's tip (08:31 UTC), and three ledger records that clash when main is joined with the line (08:38 UTC; with the line's side of all three taken the bare line passes, row 99). **The one thing that settles all of it: say, for each landing, its base and which rows are in it.**
+
+**All of track 8 on your line's tip** (`5c1049faeacd`): the four phone jobs pass, the switched-off build is the tip's byte for byte, first load 0 / 0 / 0; one whole suite is running there.
+
+**Running:** that suite; track 12's 27 browser jobs (9 passed, 0 red at last word); track 11's seven jobs with no browser, then its READY; track 13's suite on 22 to 24; track 14's third cut of 05; lanes 13b, 13c (its last cut is with its auditor) and 13d (its 05: whole suite and a records file owed); lane C's last suite.
+
 ## 31 December 2026, 08:38 UTC: FOR YOU, found by track 1 on a read-only join (scratch only): main `06614a7ee2e2` joined with your line's tip `4d25218b4` conflicts in three switch-ledger records, no code
 
 - `docs/plans/switch-ledger/functions/lib/districtRecords.js.json` (changed on main, deleted on the line)
