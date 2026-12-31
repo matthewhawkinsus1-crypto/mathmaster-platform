@@ -322,6 +322,18 @@ All sums and trees are the same as the lane's. 199 examples for 200 questions of
 
 **This is a word on the patches, not on showing them to students.** For that are still owed: the owner's own yes, a Spanish-speaking teacher's read, and Safari and Firefox. If track 13's 01 to 10 change again, these four are applied and played on the new end once more.
 
+## 05, on top of the four: RIGHT, the whole suite is owed, and a word on how it lands (31 December 2026, 08:27 UTC)
+
+`05-THE-CHECKERS-NEW-RULES.patch` `4c07ef047022` at `c423e4ea0`; 01 to 04 unchanged. Rebuilt by me: the trial, track 13's 01 to 21 at `75dd434000` (`fcb982075cc0`), the four (`543676f10b3c`), 05: `c0077e796f91`. All the lane's. 193 examples for 190 questions.
+
+- **What changed:** 33 examples differ or are new and nine are out, the lane's list. All 33 solved by hand first, then every step and both languages read: right.
+- **By value:** 360 made-up students over 120 assignments, 68,400 looks: nothing given away, and nothing new in any exit ticket.
+- **Switch off:** byte for byte the base (746 files). 195 near tests pass. The checker says 0 faults in all ten lessons.
+- **Played:** the 33, laptop and phone, 66 of 66, on the sealed rig ("proved"), with track 13's player and walk as they are now. The others were not played again by me on this player.
+- **The ledger: 0 when 05 lands after the four. NOT 0 when all five land in one step** (74 recorded lines gone, 7 without a box). For one landing the records are written again first, in a file of their own.
+
+**Not run by me:** the whole suite, Safari and Firefox, a Spanish-speaking teacher's read.
+
 ## Track 13's own Algebra I lesson, by value: NOTHING GIVEN AWAY (31 December 2026)
 
 Asked for by the lanes lead. `slice-patches/moving-examples/` at `dd9d9f109`, my own rebuild: tree `24137b721f5d` after 05 and `bbfc6333b9b3` after 10, both as the lane says. 360 made-up students over 120 assignments, 23,760 looks on each tree.
