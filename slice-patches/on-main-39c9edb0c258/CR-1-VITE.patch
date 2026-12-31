@@ -1,0 +1,69 @@
+diff --git a/tests/browser/teacherWorkflow/vite.config.mjs b/tests/browser/teacherWorkflow/vite.config.mjs
+index d12a21e17f..3f44ab6ced 100644
+--- a/tests/browser/teacherWorkflow/vite.config.mjs
++++ b/tests/browser/teacherWorkflow/vite.config.mjs
+@@ -74,6 +74,9 @@ export default defineConfig({
+     'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
+     'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+     ...ownSettingsConstants(OWN_SETTINGS, CURRENT_DISTRICT_ID),
++    // SAMPLE_DISTRICT_VIEW=on starts the made-up school with the sample District tab in Demo Experience
++    // (src/platform/demo/sampleDistrictViewSwitch.js). Off otherwise, as shipped.
++    'globalThis.__SAMPLE_DISTRICT_VIEW__': JSON.stringify(process.env.SAMPLE_DISTRICT_VIEW === 'on'),
+   },
+   optimizeDeps: { exclude: ['firebase'] },
+   server: { host: '127.0.0.1', port: Number(process.env.TEACHER_HARNESS_PORT || 5188), strictPort: true },
+diff --git a/tests/platform/sampleDistrictBuildLine.test.mjs b/tests/platform/sampleDistrictBuildLine.test.mjs
+new file mode 100644
+index 000000000..0565d0e8c
+--- /dev/null
++++ b/tests/platform/sampleDistrictBuildLine.test.mjs
+@@ -0,0 +1,28 @@
++// THE BUILD TURNS SAMPLE_DISTRICT_VIEW INTO ITS CONSTANT (vite.config.js), AND ONLY THE MADE-UP SCHOOL MAY BE STARTED WITH
++// IT ON (SAMPLE_DISTRICT_VIEW=on, tests/browser/teacherWorkflow/vite.config.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++
++test('the build folds the switch from its one file', () => {
++  const config = read('vite.config.js');
++  assert.match(config, /^import \{ SAMPLE_DISTRICT_VIEW \} from '\.\/src\/platform\/demo\/sampleDistrictViewSwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__SAMPLE_DISTRICT_VIEW__': JSON\.stringify\(SAMPLE_DISTRICT_VIEW\),$/m);
++  assert.doesNotMatch(config, /process\.env\.SAMPLE_DISTRICT_VIEW/, 'nothing in a shell can turn it on in the real build');
++});
++
++test('the made-up school asks for it by name, and is off without', async () => {
++  const constantWith = async (value) => {
++    const before = process.env.SAMPLE_DISTRICT_VIEW;
++    if (value === undefined) delete process.env.SAMPLE_DISTRICT_VIEW; else process.env.SAMPLE_DISTRICT_VIEW = value;
++    try {
++      const { default: harness } = await import(`../browser/teacherWorkflow/vite.config.mjs?${value}`);
++      return harness.define['globalThis.__SAMPLE_DISTRICT_VIEW__'];
++    } finally { if (before === undefined) delete process.env.SAMPLE_DISTRICT_VIEW; else process.env.SAMPLE_DISTRICT_VIEW = before; }
++  };
++  assert.equal(await constantWith(undefined), 'false');
++  assert.equal(await constantWith('on'), 'true');
++  assert.equal(await constantWith('1'), 'false');
++});
+diff --git a/vite.config.js b/vite.config.js
+index c93cec336e..33ba1ce449 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -8,6 +8,7 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
++import { SAMPLE_DISTRICT_VIEW } from './src/platform/demo/sampleDistrictViewSwitch.js'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+@@ -65,6 +66,8 @@ export default defineConfig(() => {
+     define: {
+       'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
+       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
++      // The sample District view in Demo Experience (src/platform/demo/sampleDistrictViewSwitch.js), OFF as shipped.
++      'globalThis.__SAMPLE_DISTRICT_VIEW__': JSON.stringify(SAMPLE_DISTRICT_VIEW),
+       // The screens read and save the district's own copy of the seven settings
+       // (src/platform/district/ownSettingsSwitch.js), OFF as shipped: folded out.
+       ...ownSettingsConstants(OWN_SETTINGS, CURRENT_DISTRICT_ID),

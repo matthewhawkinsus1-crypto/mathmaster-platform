@@ -1,0 +1,557 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index a61482dd43..713fbbe9fa 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -80,6 +80,7 @@
+ {"key":"72f9336a5b78f9ee","at":"+259","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"74ecddc6a2806d0a","at":"+276,4","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): readStudentRosterPresence's comment says the roster read also takes the teacher the row names; the switch is asked before the mask is chosen, as before"},
+ {"key":"754bcccf15629f35","at":"+2779,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"771d5262290c7594","at":"+441,4","box":"b","what":"The coordinator's role is off and no staff record holds it: nothing is read, refused or written that was not before."},
+ {"key":"780136ebb6a444f8","at":"+534","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
+ {"key":"79c2d13be972fe26","at":"+1336,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
+@@ -87,6 +88,8 @@
+ {"key":"7def082bea147e24","at":"+545","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"7e0725a210e4d890","at":"+2947,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"7f4d28d488a4a5c2","at":"+416,7","box":"b","what":"A signed-in teacher who reloads while closed is told who they are and nothing is written (holdWhileClosed, off: false)"},
++{"key":"8474fe4856950e1b","at":"+2564","box":"b","what":"The coordinator's role is off and no staff record holds it: nothing is read, refused or written that was not before."},
++{"key":"85ceac38e376fede","at":"+2587","box":"b","what":"The coordinator's role is off and no staff record holds it: nothing is read, refused or written that was not before."},
+ {"key":"85d554680528fa49","at":"+454,3","box":"c","what":"A teacher of another district than the current one is told at sign-in which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
+ {"key":"885cc06b6f986642","at":"+927,7","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+@@ -156,6 +159,7 @@
+ {"key":"f1729d2e0067b096","at":"+2635,8","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"f44f96466b6fe810","at":"+282,2","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): readStudentRosterPresence's comment and classId return, only with an R2 switch on"},
+ {"key":"f5ee032365c84137","at":"+2646,0","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"f653b01870ed59f6","at":"+28","box":"b","what":"The coordinator's role is off and no staff record holds it: nothing is read, refused or written that was not before."},
+ {"key":"f6d1b0f96a4d2a86","at":"+918","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"f98160c3b1412120","at":"+910,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"faae83c118295492","at":"+11","box":"a","what":"imports for the scheduled job that finishes a move"},
+diff --git a/docs/plans/switch-ledger/functions/lib/coordinatorSignIn.js.json b/docs/plans/switch-ledger/functions/lib/coordinatorSignIn.js.json
+new file mode 100644
+index 0000000000..9b63500263
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/coordinatorSignIn.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"46993b77163ea700","at":"+1,116 (added)","box":"b","what":"A coordinator who does not teach signs in, or is told why not. Behind COORDINATOR_SWITCHES.giveRole, off: nothing more is read (notes/coordinator-role.md)."}
++]
+diff --git a/docs/plans/switch-ledger/notes/coordinator-role.md b/docs/plans/switch-ledger/notes/coordinator-role.md
+index f03e62c5f1..6953aaf064 100644
+--- a/docs/plans/switch-ledger/notes/coordinator-role.md
++++ b/docs/plans/switch-ledger/notes/coordinator-role.md
+@@ -28,3 +28,13 @@ The owner's Q689: a read-only role that shows class results without student name
+ - It comes after the hold for closed hours, which refuses everyone alike, and before anything is read for the caller.
+ - A check that names no district (a coordinator's): the request goes on as anyone's, so its district is worked out and its record asked whether it is open. A check that names one: the request runs in that one.
+ - Held by `tests/platform/districtRequestNarrowSignIn.test.mjs`, and with real sign-ins over HTTP by `tests/integration/callableBoundaries/coordinatorSignIn.test.mjs`: every deployed function but four refuses a coordinator, and nothing is written.
++
++## Piece 4: the sign-in
++
++**Box b.** `functions/lib/coordinatorSignIn.js`, new, asked by `resolveSignedInRole` before its teacher check, and by `setTeacherAccess` (`functions/accountsFunctions.js`, seven lines in four places).
++
++- With `giveRole` off, and a sign-in that does not say it is a coordinator's, nothing is read and the sign-in goes on as before.
++- `setTeacherAccess` asks no switch: it refuses to turn on the record of a coordinator who does not teach, and takes the role away when it turns a record off. No record holds the role as shipped, so it writes what it wrote.
++- An account that still has another role's labels when its coordinator first signs in has them taken off and waits an hour and five minutes from then: nobody is a teacher and a coordinator who does not teach at once.
++- Two pinned counts in `tests/platform/districtSignInClaims.test.mjs` move, 12 to 14 and 3 to 4 (after `setCoordinator`): the two calls this piece adds, each of the kind the test asks for.
++- Held by `tests/platform/coordinatorSignIn.test.mjs` and, with real sign-ins, `tests/integration/callableBoundaries/coordinatorSignIn.test.mjs`.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index eec34462a8..382bbe2e40 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -26,6 +26,7 @@ const logger = require("firebase-functions/logger");
+ const { screensOfAnotherDistrict } = require("./lib/districtScreens");
+ const authLib = require("./lib/auth");
+ const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
++const { refuseMakingACoordinatorATeacher, roleTakenWithAccess, signInAsCoordinator } = require("./lib/coordinatorSignIn");
+ // Loaded only by a permanent deletion (the owner's deletion rule, group 1).
+ const studentOwnWorkErasure = () => require("./lib/studentOwnWorkErasure");
+ // The records a district may have to keep, and the path that deletes them when it asks (group 3).
+@@ -439,6 +440,10 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+     return { role: null, platformAdmin: true, email };
+   }
+ 
++  // A coordinator who does not teach (lib/coordinatorSignIn.js). Its switch off: null, and nothing is read.
++  const coordinator = await signInAsCoordinator({ db, request, email, assignClaims });
++  if (coordinator) return coordinator;
++
+   // The staff record is stamped only from a district it or the sign-in already has (finding A2).
+   const stamp = await districtStampFor(request.auth, { storedDecides: true });
+ 
+@@ -2576,6 +2581,7 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
+ 
+   const ref = db.collection(authLib.TEACHER_COLLECTION).doc(email);
+   const existing = await ref.get();
++  if (active) await refuseMakingACoordinatorATeacher(existing.data());
+   const uid = existing.data()?.uid || null;
+   // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+   await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
+@@ -2599,6 +2605,7 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
+     email,
+     active,
+     accessLevel: "teacher",
++    ...(active ? {} : await roleTakenWithAccess(existing.data())),
+     updatedAt: FieldValue.serverTimestamp(),
+     updatedBy: actor.uid,
+   }, { stored: existing }), { merge: true });
+diff --git a/functions/lib/coordinatorSignIn.js b/functions/lib/coordinatorSignIn.js
+new file mode 100644
+index 0000000000..587b5474e5
+--- /dev/null
++++ b/functions/lib/coordinatorSignIn.js
+@@ -0,0 +1,119 @@
++"use strict";
++
++/**
++ * A COORDINATOR WHO DOES NOT TEACH, AT SIGN-IN (functions/shared/coordinatorRole.mjs; the owner's Q689). Asked by
++ * resolveSignedInRole before its teacher check, because such a person is never a teacher.
++ *
++ *   signInAsCoordinator({ db, request, email, assignClaims })  the answer the browser is given, or null when this is
++ *       not such a person and resolveSignedInRole goes on as before; or it refuses
++ *   refuseMakingACoordinatorATeacher(record)  setTeacherAccess, before it turns a staff record on
++ *   roleTakenWithAccess(record)               setTeacherAccess, what it also writes when it turns one off
++ *
++ * With COORDINATOR_SWITCHES.giveRole off, and a sign-in that does not say it is a coordinator's, nothing is read here.
++ *
++ * The labels are written whole, so nothing a teacher's, a student's or an administrator's sign-in carried stays beside
++ * them. A sign-in whose role has ended, has not started, or is switched off has its labels taken off and is told so.
++ *
++ * Nobody is a teacher and a coordinator who does not teach at once. setCoordinator takes a teacher's labels off and has
++ * the role start when their last sign-in has run out. An account that still has another role's labels here was not
++ * reached by it: they are taken off now, and the wait is counted from now.
++ */
++const { FieldValue } = require("firebase-admin/firestore");
++const { HttpsError } = require("firebase-functions/v2/https");
++
++const { TEACHER_COLLECTION, isRootAdminEmail } = require("./auth");
++const { signInClaimsFor } = require("./districtClaims");
++const { settleFirstSignInFromRecord } = require("./districtSignIn");
++const { districtStampFor } = require("./districtStamp");
++const { ACCESS_ENDED, ACCESS_NOT_STARTED } = require("./narrowSignIn");
++
++const COORDINATOR_NOT_A_TEACHER = "This person is a coordinator who does not teach. Take the coordinator role away before you make them a teacher.";
++/** Added to HOUR_AFTER_TEACHING_MS, as in coordinatorFunctions.js: the wait is written before the labels come off. */
++const LABELS_COME_OFF_WITHIN_MS = 5 * 60 * 1000;
++/** What firebase puts on every token, and is no label of ours. */
++const NOT_LABELS = new Set(["iss", "aud", "auth_time", "user_id", "sub", "iat", "exp", "email", "email_verified", "firebase", "name", "picture", "phone_number", "uid"]);
++
++let roleModule = null;
++const loadRole = async () => {
++  if (!roleModule) roleModule = await import("../shared/coordinatorRole.mjs");
++  return roleModule;
++};
++
++/** Whether the sign-in already carries exactly these labels, and no other. */
++const carriesExactly = (token, wanted) => {
++  const carried = Object.keys(token).filter((key) => !NOT_LABELS.has(key));
++  return carried.length === Object.keys(wanted).length && carried.every((key) => token[key] === wanted[key]);
++};
++
++/** A sign-in never moves an account between districts, as for a teacher; and a coordinator's always names one. */
++const refuseAnotherDistrict = (token, district) => {
++  if (district === undefined || (token.district !== undefined && token.district !== null && token.district !== district)) {
++    throw new HttpsError("permission-denied", "That record belongs to another district.");
++  }
++};
++
++let readAccountLabels = async (uid) => (await require("firebase-admin/auth").getAuth().getUser(uid)).customClaims ?? {};
++/** TESTS ONLY: read an account's labels with `reader(uid)` until the returned function is called. */
++function standInAccountLabelsForTest(reader) {
++  const original = readAccountLabels;
++  readAccountLabels = reader;
++  return () => { readAccountLabels = original; };
++}
++
++async function signInAsCoordinator({ db, request, email, assignClaims }) {
++  const { uid, token } = request.auth;
++  const role = await loadRole();
++  const saysCoordinator = role.isCoordinatorSignIn(request.auth);
++  if (!saysCoordinator && role.coordinatorSwitches().giveRole !== true) return null;
++  if (email && isRootAdminEmail(email)) return null;
++
++  const ref = email ? db.collection(TEACHER_COLLECTION).doc(email) : null;
++  const snapshot = ref ? await ref.get() : null;
++  const record = snapshot?.exists ? snapshot.data() : null;
++  const { gives, claims } = role.coordinatorSignInOf(record);
++  if (gives === "nothing") {
++    // Not a coordinator's sign-in, or one whose holder teaches now: resolveSignedInRole goes on, and a teacher's labels
++    // are written over a coordinator's.
++    if (!saysCoordinator || (record && record.active !== false)) return null;
++  }
++  // The account is asked, not the sign-in, which may be older than the labels.
++  const holdsTheRole = gives === "coordinator" || gives === "later";
++  const mustWait = holdsTheRole && ![undefined, role.COORDINATOR_ROLE].includes((await readAccountLabels(uid)).role);
++  if (mustWait) {
++    refuseAnotherDistrict(token, record.district);
++    await settleFirstSignInFromRecord(record);
++    const startsAtMs = Math.max(record[role.COORDINATOR_FIELD].startsAtMs, Date.now() + role.HOUR_AFTER_TEACHING_MS + LABELS_COME_OFF_WITHIN_MS);
++    const stamp = await districtStampFor(request.auth, { storedDecides: true });
++    await ref.set(stamp(ref, { [role.COORDINATOR_FIELD]: { startsAtMs } }, { stored: snapshot }), { merge: true });
++  }
++  if (gives !== "coordinator" || mustWait) {
++    // The labels of what this person was: taken off, so the database's rules and every function refuse the next token.
++    if (mustWait || token.role !== undefined) await assignClaims(uid, {});
++    throw new HttpsError("permission-denied", gives === "later" || mustWait ? ACCESS_NOT_STARTED : ACCESS_ENDED);
++  }
++
++  const stamp = await districtStampFor(request.auth, { storedDecides: true });
++  await settleFirstSignInFromRecord(record);
++  const wanted = await signInClaimsFor(claims, record);
++  refuseAnotherDistrict(token, wanted.district);
++  if (!carriesExactly(token, wanted)) await assignClaims(uid, claims, record);
++  // `active` is not named: it stays false, as the appointment wrote it.
++  await ref.set(stamp(ref, { email, lastSignInAt: FieldValue.serverTimestamp(), uid }, { stored: snapshot }), { merge: true });
++  return { role: role.COORDINATOR_ROLE, email };
++}
++
++async function refuseMakingACoordinatorATeacher(record) {
++  const role = await loadRole();
++  if (role.isCoordinatorWhoDoesNotTeach(record)) throw new HttpsError("failed-precondition", COORDINATOR_NOT_A_TEACHER);
++}
++
++/**
++ * A teacher who is also a coordinator, when their access is turned off: the role goes with it. Left on, the record
++ * would read as a coordinator's who does not teach. A record that holds no such role is written as before.
++ */
++async function roleTakenWithAccess(record) {
++  const role = await loadRole();
++  return record?.[role.COORDINATOR_FIELD]?.on === true ? role.coordinatorRemoval() : {};
++}
++
++module.exports = { COORDINATOR_NOT_A_TEACHER, refuseMakingACoordinatorATeacher, roleTakenWithAccess, signInAsCoordinator, standInAccountLabelsForTest };
+diff --git a/tests/integration/callableBoundaries/coordinatorSignIn.test.mjs b/tests/integration/callableBoundaries/coordinatorSignIn.test.mjs
+index a2f4687054..38f627f8c1 100644
+--- a/tests/integration/callableBoundaries/coordinatorSignIn.test.mjs
++++ b/tests/integration/callableBoundaries/coordinatorSignIn.test.mjs
+@@ -16,7 +16,8 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ 
+-import { COORDINATOR_MAY_ALWAYS_ASK, coordinatorAppointment, coordinatorClaims, coordinatorRemoval, standInCoordinatorSwitchesForTest } from '../../../functions/shared/coordinatorRole.mjs';
++import { COORDINATOR_MAY_ALWAYS_ASK, HOUR_AFTER_TEACHING_MS, coordinatorAppointment, coordinatorClaims, coordinatorRemoval, standInCoordinatorSwitchesForTest } from '../../../functions/shared/coordinatorRole.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ 
+ const { adminAuth, db, fns, projectSnapshot, refusalOf, repo, shutdown, signedIn } = await import('./callableHost.mjs');
+@@ -32,7 +33,7 @@ const uids = [];
+ const records = [];
+ let people;
+ 
+-const person = async (label, { claims, staff = null, email = `coordinator.${label}@example.test` }) => {
++const person = async (label, { claims = null, staff = null, email = `coordinator.${label}@example.test` }) => {
+   if (staff) {
+     await db.collection('teacherDirectory').doc(email).set({ email, ...staff });
+     records.push(email);
+@@ -98,3 +99,38 @@ test('a question on the list: past the guard for a coordinator of this district;
+     assert.deepEqual(await asked('coordinator'), { code: 'functions/permission-denied', message: ACCESS_ENDED });
+   } finally { undo.forEach((put) => put()); }
+ });
++
++test('the whole way with the role on: a first sign-in is given it, it is not made a teacher\'s, and taken away it is gone', async () => {
++  const undo = standInCoordinatorSwitchesForTest({ giveRole: true });
++  const email = 'coordinator.first@example.test';
++  const record = db.collection('teacherDirectory').doc(email);
++  const labelsOf = async (uid) => (await adminAuth.getUser(uid)).customClaims ?? {};
++  try {
++    const first = await person('first', { staff: { district: HERE, ...coordinatorAppointment(started) } });
++    assert.deepEqual(first.role, { role: 'coordinator', email });
++    assert.deepEqual(await labelsOf(first.uid), { ...coordinatorClaims(), district: HERE });
++    assert.deepEqual(await refusalOf(first.call(STANDS_IN_FOR_A_QUESTION, {})), { code: 'functions/permission-denied', message: NOT_ON_THE_LIST });
++    const kept = (await record.get()).data();
++    assert.deepEqual([kept.active, kept.uid, kept.coordinator.on], [false, first.uid, true]);
++    // Not a teacher by the administrator's "Restore".
++    // The administrator's made-up account is shared by this suite's files: one left by another is taken away first.
++    await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL).then((user) => adminAuth.deleteUser(user.uid), () => null);
++    const administrator = await person('administrator', { email: ROOT_ADMIN_EMAIL, claims: { role: 'teacher', admin: true, rootAdmin: true, district: HERE } });
++    assert.equal((await refusalOf(administrator.call('setTeacherAccess', { email, active: true }))).code, 'functions/failed-precondition');
++    assert.equal((await record.get()).data().active, false);
++    // An account that was not reached when the role was given, and still has a teacher's labels: it waits, from now.
++    const late = await person('late', { claims: { role: 'teacher', district: HERE }, staff: { district: HERE, ...coordinatorAppointment(started) } });
++    const asked = Date.now();
++    for (let time = 0; time < 2; time += 1) assert.deepEqual(await refusalOf(late.call('resolveSignedInRole', {})), { code: 'functions/permission-denied', message: ACCESS_NOT_STARTED }); // eslint-disable-line no-await-in-loop
++    const { active, coordinator } = (await db.collection('teacherDirectory').doc('coordinator.late@example.test').get()).data();
++    assert.deepEqual([active, coordinator.on, coordinator.sees, coordinator.schools], [false, true, 'district', []]);
++    assert.ok(coordinator.startsAtMs >= asked + HOUR_AFTER_TEACHING_MS, 'an hour at least, counted from now');
++    assert.deepEqual(await labelsOf(late.uid), {});
++    // Taken away: told so, and the account carries no role.
++    await record.set(coordinatorRemoval(), { merge: true });
++    assert.deepEqual(await refusalOf(first.call('resolveSignedInRole', {})), { code: 'functions/permission-denied', message: ACCESS_ENDED });
++    assert.equal((await labelsOf(first.uid)).role, undefined);
++    // The control: a teacher signs in as one, with the role on.
++    assert.equal((await people.teacher.call('resolveSignedInRole', {})).role, 'teacher');
++  } finally { undo(); }
++});
+diff --git a/tests/platform/coordinatorSignIn.test.mjs b/tests/platform/coordinatorSignIn.test.mjs
+new file mode 100644
+index 0000000000..3d350538c6
+--- /dev/null
++++ b/tests/platform/coordinatorSignIn.test.mjs
+@@ -0,0 +1,209 @@
++// A COORDINATOR WHO DOES NOT TEACH, AT SIGN-IN (functions/lib/coordinatorSignIn.js, asked by resolveSignedInRole and
++// setTeacherAccess in functions/accountsFunctions.js). The same with real sign-ins over HTTP:
++// tests/integration/callableBoundaries/coordinatorSignIn.test.mjs.
++//
++//   - the switch off: nothing is read for anyone, and a staff record that holds the role gives nothing;
++//   - on: exactly the role, the label the rules read and the district of their own staff record, and the record stays
++//     "not active", so no other part of the site takes them for a teacher;
++//   - everyone else is answered as before, a teacher who is also a coordinator as a teacher;
++//   - ended, not started, switched off, no record: told so, and the labels are taken off;
++//   - an account still with another role's labels: taken off, and the wait begins now;
++//   - their access cannot be "restored" into a teacher's, and a teacher whose access is turned off loses the role.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
++import { FakeFirestore, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
++import { SECOND_DISTRICT, withSecondDistrict } from './helpers/knownDistricts.mjs';
++import { standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { HOUR_AFTER_TEACHING_MS, coordinatorAppointment, coordinatorClaims, coordinatorRemoval, standInCoordinatorSwitchesForTest } from '../../functions/shared/coordinatorRole.mjs';
++
++const require = createRequire(import.meta.url);
++const { COORDINATOR_NOT_A_TEACHER, signInAsCoordinator, standInAccountLabelsForTest } = require('../../functions/lib/coordinatorSignIn.js');
++const { ACCESS_ENDED, ACCESS_NOT_STARTED } = require('../../functions/lib/narrowSignIn.js');
++
++const HERE = resolveDistrictProfile().id;
++const EMAIL = 'coordinator@district-one.example';
++const UID = 'uid-coordinator';
++const LABELS = { ...coordinatorClaims(), district: HERE };
++const appointed = (over = {}, how = {}) => ({ email: EMAIL, district: HERE, ...coordinatorAppointment({ nowMs: Date.now() - 1000, ...how }), ...over });
++const refused = (message, code = 'permission-denied') => (error) => { assert.equal(error.code, code); assert.equal(error.message, message); return true; };
++
++/** The made-up database replaces a field in a field where the real one merges into it. The role is one, so here it is merged. */
++class School extends FakeFirestore {
++  commit(write) {
++    const role = write.op === 'merge' && write.payload.coordinator;
++    const stored = role && this.data(write.ref.collectionPath, write.ref.id)?.coordinator;
++    return super.commit(stored ? { ...write, payload: { ...write.payload, coordinator: { ...stored, ...role } } } : write);
++  }
++}
++const school = (record) => ({ db: new School({ teacherDirectory: record ? { [EMAIL]: record } : {}, studentDirectory: {}, grades: {} }), auth: fakeAdminAuth() });
++const signIn = async ({ db, auth }, token = {}) => {
++  const undo = standInAccountLabelsForTest(async (uid) => auth.claims.get(uid) ?? {});
++  try { return await runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid: UID, token: { email: EMAIL, email_verified: true, ...token } }, data: {} } }); } finally { undo(); }
++};
++const staffRecord = ({ db }) => db.data('teacherDirectory', EMAIL);
++const withRole = async (run, giveRole = true) => {
++  const undo = standInCoordinatorSwitchesForTest({ giveRole });
++  try { return await run(); } finally { undo(); }
++};
++
++test('the switch off: nothing is read for a sign-in that is not a coordinator\'s, and the record gives nothing', async () => {
++  const noDatabase = { collection: () => { throw new Error('the database was read'); } };
++  for (const token of [{}, { role: 'teacher', district: HERE }, { role: 'student' }]) {
++    assert.equal(await signInAsCoordinator({ db: noDatabase, request: { auth: { uid: UID, token } }, email: EMAIL, assignClaims: null }), null); // eslint-disable-line no-await-in-loop
++  }
++  const place = school(appointed());
++  assert.equal((await signIn(place)).role, null);
++  assert.deepEqual([...place.auth.claims], [], 'no label is given');
++  assert.deepEqual(place.db.writes, []);
++});
++
++test('on: exactly the role, the rules\' label and their own district; the record stays not active', () => withRole(async () => {
++  // A first sign-in, one that still carries what a teacher's did, and one that carries another's labels.
++  for (const token of [{}, { role: 'teacher', district: HERE, assignmentRepairer: true }, { ...LABELS, districtAdmin: true }, { ...LABELS, rulesUntil: 5 }]) {
++    const place = school(appointed({ displayName: 'A Made-Up Coordinator' }));
++    assert.deepEqual(await signIn(place, token), { role: 'coordinator', email: EMAIL }); // eslint-disable-line no-await-in-loop
++    assert.deepEqual(place.auth.claims.get(UID), LABELS);
++    const { active, coordinator, uid, accessLevel, displayName } = staffRecord(place);
++    assert.deepEqual({ active, on: coordinator.on, uid, accessLevel, displayName }, { active: false, on: true, uid: UID, accessLevel: undefined, displayName: 'A Made-Up Coordinator' });
++  }
++  const again = school(appointed());
++  await signIn(again, LABELS);
++  assert.equal(again.auth.claims.size, 0, 'labels already right are not written again');
++  again.auth.claims.set(UID, LABELS);
++  for (const token of [LABELS, {}]) assert.equal((await signIn(again, token)).role, 'coordinator', 'nor do they make their holder wait, by an older sign-in either'); // eslint-disable-line no-await-in-loop
++}));
++
++test('on: a teacher who is also a coordinator, a teacher and a stranger are answered as before', async () => {
++  for (const record of [appointed({ active: true }), { email: EMAIL, district: HERE, active: true }, { email: EMAIL, district: HERE, active: false }, null]) {
++    const answers = [];
++    for (const giveRole of [false, true]) {
++      const place = school(record);
++      const answer = await withRole(() => signIn(place), giveRole); // eslint-disable-line no-await-in-loop
++      answers.push({ answer, claims: [...place.auth.claims], active: staffRecord(place)?.active });
++    }
++    assert.deepEqual(answers[1], answers[0]);
++  }
++});
++
++test('on: the root administrator is never one, whatever their staff record says', () => withRole(async () => {
++  const db = new FakeFirestore({ teacherDirectory: { [ROOT_ADMIN_EMAIL]: { ...appointed(), email: ROOT_ADMIN_EMAIL } } });
++  const answer = await runServerCallable('resolveSignedInRole', { db, auth: fakeAdminAuth(), request: { auth: { uid: 'uid-root', token: { email: ROOT_ADMIN_EMAIL, email_verified: true, district: HERE } }, data: {} } });
++  assert.equal(answer.rootAdmin, true);
++}));
++
++test('ended, not started, no record, switched off, an address not verified: told so, and the labels are taken off', async () => {
++  const cases = [
++    ['ended', { ...appointed(), ...coordinatorRemoval() }, LABELS, ACCESS_ENDED],
++    ['no record', null, LABELS, ACCESS_ENDED],
++    ['not verified', appointed(), { ...LABELS, email_verified: false }, ACCESS_ENDED],
++    ['not started', appointed({}, { nowMs: Date.now(), hasSignedInAsTeacher: true }), { role: 'teacher', district: HERE }, ACCESS_NOT_STARTED],
++    ['switched off', appointed(), LABELS, ACCESS_ENDED, false],
++  ];
++  for (const [why, record, token, message, giveRole = true] of cases) {
++    const place = school(record);
++    await assert.rejects(withRole(() => signIn(place, token), giveRole), refused(message), why); // eslint-disable-line no-await-in-loop
++    assert.equal(place.auth.claims.get(UID)?.role, undefined, why);
++    assert.equal(place.auth.claims.has(UID), true, `${why}: the labels were taken off`);
++    assert.deepEqual(place.db.writes, [], why);
++  }
++  // One who teaches again: a teacher, with a teacher's labels alone.
++  const teaches = school(appointed({ active: true }));
++  assert.equal((await withRole(() => signIn(teaches, LABELS))).role, 'teacher');
++  assert.equal(teaches.auth.claims.get(UID).role, 'teacher');
++  assert.equal(teaches.auth.claims.get(UID).rulesUntil, undefined);
++});
++
++test('an account that still has another role\'s labels waits, from now, whatever the record says; one whose labels are off does not wait again', () => withRole(async () => {
++  const WAIT_MS = HOUR_AFTER_TEACHING_MS + 5 * 60 * 1000;
++  const teacher = { role: 'teacher', district: HERE };
++  const waiting = appointed({}, { nowMs: Date.now(), hasSignedInAsTeacher: true });
++  // Then a sign-in from before the labels were put on, and one that says it is a coordinator's already.
++  for (const [record, token] of [[appointed(), teacher], [waiting, teacher], [appointed(), {}], [appointed(), LABELS]]) {
++    const place = school(record);
++    place.auth.claims.set(UID, teacher);
++    const asked = Date.now();
++    await assert.rejects(signIn(place, token), refused(ACCESS_NOT_STARTED)); // eslint-disable-line no-await-in-loop
++    assert.deepEqual(place.auth.claims.get(UID), {});
++    const { startsAtMs, ...rest } = staffRecord(place).coordinator;
++    assert.ok(startsAtMs >= asked + WAIT_MS && startsAtMs <= Date.now() + WAIT_MS, String(startsAtMs - asked));
++    assert.deepEqual([rest, staffRecord(place).active], [{ on: true, sees: 'district', schools: [] }, false]);
++    // Asked again with the same old sign-in, now that the labels are off: still waiting, and not longer.
++    await assert.rejects(signIn(place, token), refused(ACCESS_NOT_STARTED)); // eslint-disable-line no-await-in-loop
++    assert.equal(staffRecord(place).coordinator.startsAtMs, startsAtMs);
++  }
++  // A coordinator's sign-in whose record holds no role has nothing to wait for.
++  const none = school(null);
++  none.auth.claims.set(UID, teacher);
++  await assert.rejects(signIn(none, LABELS), refused(ACCESS_ENDED));
++  // A start later than that is not brought nearer.
++  const far = Date.now() + 10 * WAIT_MS;
++  const place = school(appointed({ coordinator: { on: true, sees: 'district', schools: [], startsAtMs: far } }));
++  place.auth.claims.set(UID, teacher);
++  await assert.rejects(signIn(place, teacher), refused(ACCESS_NOT_STARTED));
++  assert.equal(staffRecord(place).coordinator.startsAtMs, far);
++  // When the labels cannot be taken off, the longer wait is already written.
++  const down = school(appointed());
++  down.auth.claims.set(UID, teacher);
++  down.auth.setCustomUserClaims = async () => { throw new Error('the sign-in service is down'); };
++  await assert.rejects(signIn(down, teacher));
++  assert.ok(staffRecord(down).coordinator.startsAtMs > Date.now() + HOUR_AFTER_TEACHING_MS);
++}));
++
++test('a record of another district than the sign-in\'s is refused, and nothing is written; nor is a sign-in given with no district on it', async () => {
++  const another = refused('That record belongs to another district.');
++  const undo = standInDistrictProfilesForTest({ [SECOND_DISTRICT]: { name: 'A second district', shortName: 'Second', state: 'TX' } });
++  const tried = async (record, token) => {
++    // The labels are off the account, or still on it.
++    for (const labels of [null, token]) {
++      const place = school(record);
++      if (labels) place.auth.claims.set(UID, labels);
++      await assert.rejects(withRole(() => signIn(place, token)), another); // eslint-disable-line no-await-in-loop
++      assert.deepEqual([...place.auth.claims], labels ? [[UID, labels]] : []);
++      assert.deepEqual(place.db.writes, []);
++    }
++  };
++  try {
++    await withSecondDistrict(async () => {
++      await tried(appointed({ district: SECOND_DISTRICT }), { role: 'teacher', district: HERE });
++      const place = school(appointed({ district: SECOND_DISTRICT }));
++      await withRole(() => signIn(place));
++      assert.equal(place.auth.claims.get(UID).district, SECOND_DISTRICT, 'a first sign-in is in the district of the staff record');
++    });
++    // With the switches that put a district on a sign-in, or stamp a record with one, turned back.
++    const back = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, stampNewWrites: false });
++    try {
++      await tried(appointed(), {});
++      await tried(appointed({ district: SECOND_DISTRICT }), { role: 'teacher', district: HERE });
++    } finally { back(); }
++  } finally { undo(); }
++});
++
++test('a coordinator who does not teach is not made a teacher by "Restore", whatever the switch says', async () => {
++  const place = school(appointed({ uid: UID }));
++  place.auth.users.add(UID);
++  const before = place.db.dump();
++  const give = (active) => runServerCallable('setTeacherAccess', { ...place, request: teacherRequest(ROOT_ADMIN_EMAIL, { email: EMAIL, active }, { rootAdmin: true }) });
++  await assert.rejects(give(true), refused(COORDINATOR_NOT_A_TEACHER, 'failed-precondition'));
++  assert.deepEqual(place.db.dump(), before);
++  assert.equal(place.auth.claims.size, 0);
++  // Turning them off is not refused, and ends the role at once.
++  Object.assign(place.auth, { updateUser: async () => {}, revokeRefreshTokens: async () => {} });
++  await give(false);
++  assert.deepEqual([staffRecord(place).active, staffRecord(place).coordinator.on], [false, false]);
++});
++
++test('a teacher\'s access turned off takes the coordinator\'s role with it, and any other record is written as before', async () => {
++  const turnOff = async (record) => {
++    const place = school(record);
++    await runServerCallable('setTeacherAccess', { ...place, request: teacherRequest(ROOT_ADMIN_EMAIL, { email: EMAIL, active: false }, { rootAdmin: true }) });
++    return staffRecord(place);
++  };
++  const both = await turnOff(appointed({ active: true }));
++  assert.equal(both.active, false);
++  assert.equal(both.coordinator.on, false);
++  assert.equal(Object.hasOwn(await turnOff({ email: EMAIL, district: HERE, active: true }), 'coordinator'), false);
++});
+diff --git a/tests/platform/districtSignInClaims.test.mjs b/tests/platform/districtSignInClaims.test.mjs
+index 4fe6043b39..84b4f70030 100644
+--- a/tests/platform/districtSignInClaims.test.mjs
++++ b/tests/platform/districtSignInClaims.test.mjs
+@@ -214,7 +214,9 @@ test('every caller hands assignClaims the account\'s own record, or clears the a
+     });
+   });
+   // 11 until setCoordinator (functions/coordinatorFunctions.js), which adds one: it clears the labels of what a person was.
+-  assert.equal(calls.length, 12, `the claim-writing calls of the backend:\n${calls.map((entry) => `${entry.file}: ${entry.call}`).join('\n')}`);
++  // 12 until the coordinator's sign-in (functions/lib/coordinatorSignIn.js), which adds two: it gives the role's labels
++  // from the person's own staff record, and clears them when the role has ended.
++  assert.equal(calls.length, 14, `the claim-writing calls of the backend:\n${calls.map((entry) => `${entry.file}: ${entry.call}`).join('\n')}`);
+   const clearing = calls.filter((entry) => /^assignClaims\(uid, \{\}\)$/.test(entry.call));
+   // A platform administrator's labels (resolveSignedInRole, behind issueRoleClaims): exactly { platformAdmin: true },
+   // which signInClaims hands back with no district (platformRoles.test.mjs). Exactly one such call, in one file.
+@@ -223,7 +225,8 @@ test('every caller hands assignClaims the account\'s own record, or clears the a
+   // `decided`: a student's own roster row as its class decides it (studentRecordFromClass, the lead's ruling on R2).
+   const withRecord = calls.filter((entry) => /, (?:record|decided|staffRecord|existing\.data\(\) \?\? null|snapshot\.data\(\) \?\? null)\)$/.test(entry.call));
+   // 2 until setCoordinator.
+-  assert.equal(clearing.length, 3, 'unlinking a Google account, switching a teacher off, and giving or taking a coordinator\'s role');
++  // 3 until the coordinator's sign-in: the fourth clears a role that has ended.
++  assert.equal(clearing.length, 4, 'unlinking a Google account, switching a teacher off, giving or taking a coordinator\'s role, and a role that has ended');
+   assert.deepEqual(calls.filter((entry) => !clearing.includes(entry) && !withRecord.includes(entry) && !platform.includes(entry)), [], 'a call that writes claims without the account\'s record would give every account the current district');
+   assert.equal(count(codeOf('functions/accountsFunctions.js'), /\bmintSignInToken\(uid, claims, record\)/g), 1, 'the PIN token carries what the account was given');
+ });
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 4c30ac3e51..99395d209f 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -255,6 +255,8 @@ const WIRED = Object.freeze({
+   'functions/shared/rewardGrantStore.mjs': ['rewardGrants'],
+   // A coordinator's role given or taken: the staff record and its line in the administrators' record.
+   'functions/coordinatorFunctions.js': ['teacherDirectory', 'adminAuditLog'],
++  // A coordinator's own staff record, at sign-in.
++  'functions/lib/coordinatorSignIn.js': ['teacherDirectory'],
+   // The smaller writers: entry points, libraries and stores.
+   'functions/entry.js': ['liveChallengeRooms', 'assignmentAiAudit'],
+   'functions/functionsCommon.js': ['adminAuditLog'],
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 6b571c7a57..d7bf97aaf3 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -27,6 +27,7 @@ const { screensOfAnotherDistrict } = require('../../../functions/lib/districtScr
+ export const authLib = require('../../../functions/lib/auth.js');
+ // The real district stamp (functions/lib/districtStamp.js): on as shipped since release R1, so a callable's writes carry the district.
+ const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
++const { refuseMakingACoordinatorATeacher, roleTakenWithAccess, signInAsCoordinator } = require('../../../functions/lib/coordinatorSignIn.js');
+ const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
+ // The district request wrapper, as deployed: a wrapped callable runs through it here too.
+ const { currentDistrictRequest, withCallerDistrict, standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = require('../../../functions/lib/districtRequest.js');
+@@ -411,6 +412,9 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     authLib,
+     districtStampFor,
+     refuseUnissuedDistrict,
++    refuseMakingACoordinatorATeacher,
++    roleTakenWithAccess,
++    signInAsCoordinator,
+     signInClaimsFor,
+     FieldValue: FAKE_FIELD_VALUE,
+     Timestamp: { now: () => NOW_ON_THE_SERVER },

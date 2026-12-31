@@ -1,6 +1,23 @@
 # The coordinator's role (track 2 of twenty), off
 
-## THE CUT TO USE: `on-d2941fbe7e47/`
+## THE WHOLE SET ON THE INTEGRATOR'S LINE, 31 December 2026: 01, 02, 03, 05, 06 and 04
+
+**The base is the line, not main:** `7867fcc5ec`, tree `3daa30ac8e2f`. The line does not go on main `39c9edb0c258` cleanly (three ledger record files), which is the integrator's to mend. The files of `on-d2941fbe7e47/` go on it with every byte they had; 04 is new, in `on-the-line-7867fcc5ec/`. In this order, `git apply --index`:
+
+| Patch | sha256 | Tree after |
+|---|---|---|
+| 01 | `4f23ef395543` | `4ec9ced20eb8` |
+| 02 | `44cd0db079d8` | `254db29e90d2` |
+| 03 | `d51ac31927b0` | `1cbd0e89f028` |
+| 05 | `9e83616fd1ff` | `04e03d2fe0d4` |
+| 06 | `69cbb606e8b1` | `0da5e2e2f194` |
+| `04-THE-SIGN-IN` | `97820c642fa2` | `8265f5eb0953` |
+
+**04:** new file `functions/lib/coordinatorSignIn.js`, and seven lines in four places of `functions/accountsFunctions.js`. A coordinator who does not teach signs in as one, or is told why not; "Restore" and "Grant teacher access" do not make them a teacher; a teacher whose access is turned off loses the role with it. No new server function. `resolveSignedInRole` and `setTeacherAccess` change; with the switch off neither reads or writes anything more. Joins: `districtSignInClaims.test.mjs`, 12 to 14 and 3 to 4; one entry in `districtStamping.test.mjs`; three names in `helpers/serverCallableHarness.mjs`.
+
+**Ledger, all six as ONE commit:** 0 from the line's own merge base with main, `666581f983f9` (the line and these land together); 1 from the line, for 03's two records, and 0 with `03b` on top (tree `6739aff41f02`), which is for that case only. Without 03 and 04: 0 both ways.
+
+## The cut on the integrator's posted end: `on-d2941fbe7e47/`
 
 Cut again on the integrator's posted end, tree `d2941fbe7e47` (commit `6899d1248` of `claude/lane-after-release-set`, then files 34 to 61 of `slice-patches/launch-trial-other-side/` as at `0efb9ca4b`). Ledger: `node scripts/switch-ledger.mjs --base 23f5bdcca`.
 
@@ -10,9 +27,9 @@ Cut again on the integrator's posted end, tree `d2941fbe7e47` (commit `6899d1248
 | `02-A-SIGN-IN-HELD-TO-A-SHORT-LIST` | `44cd0db079d8` (same bytes) | `65252f45a2c6` |
 | `05-GIVING-THE-ROLE` | `9e83616fd1ff` | on 02: `1166082309ce` |
 | `06-THE-ADMINISTRATORS-BOX` | `69cbb606e8b1` | on 05: `b0313bd8b32b` |
-| `03-THE-HOOK` | `d51ac31927b0` | on 02: `46323561170a`. **HELD by the integrator, do not apply:** it is cut again later on a newer `main` |
+| `03-THE-HOOK` | `d51ac31927b0` | on 02: `46323561170a`. The hold was lifted on 31 December |
 
-05 goes on with or without 03 (with 03 under it, the tree after is `9113d4a022cd`). 03's ledger record is joined for one step from `main`: `--base 23f5bdcca` is 0; from its own parent alone it is not. 04, the sign-in, is not here: it waits for the integrator on `functions/accountsFunctions.js` and is not cut on this base yet.
+05 goes on with or without 03 (with 03 under it, the tree after is `9113d4a022cd`). 03's ledger record is joined for one step from `main`: `--base 23f5bdcca` is 0; from its own parent alone it is not. 04, the sign-in, is cut on the line: above.
 
 ## One landing, measured as ONE commit on tree `d2941fbe7e47`
 
@@ -24,7 +41,7 @@ Cut again on the integrator's posted end, tree `d2941fbe7e47` (commit `6899d1248
 | 01 02 03 05 06 | `4db7df4c4855` | 0 | **1** |
 | 01 02 03 05 06 and `03b` | `441ae736f927` | **1** | 0 |
 
-`03b-RECORDS-IF-THE-BASE-LANDED-FIRST` (`e15fa5e3a47b`) changes one ledger record file and nothing else. Put it on **only** if the line is on `main` before 03 is. 03 is held and is to be cut again, so both ways may be out of date by then.
+`03b-RECORDS-IF-THE-BASE-LANDED-FIRST` (`e15fa5e3a47b`) changes one ledger record file and nothing else. Put it on **only** if the line is on `main` before 03 is.
 
 One new server function, `setCoordinator` (05), refused while the switch is off. It writes `teacherDirectory`, `adminAuditLog` and the person's sign-in accounts. No trigger, no rule, no file under `src/`.
 

@@ -2,6 +2,17 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
+## On main `39c9edb0c258`, 31 December 2026
+
+| Files | sha256 | Tree | State |
+|---|---|---|---|
+| `on-main-39c9edb0c258/CR-1.patch` | `0ee326d0da8f` (was `7e5e36b40999`) | `3ff2e62dfe83` | Cut again on the lanes lead's word: one table row's place. With the auditor for that hunk |
+| `on-main-39c9edb0c258/CR-1-VITE.patch`, on it. **Never one without the other** | `57a214d97cb0` (was `92dbce13d637`) | `556aa54f74b7` | Cut again on the lanes lead's word: two places. With the auditor for those hunks |
+| Rows 742, 743 and N98, below, same bytes | | `f1e4197cd19c` | Apply; ledger 0 |
+| Row 630, below, same bytes, on `18c1416ed6c2` | | `9272ed305b0c` | Applies; ledger 0 |
+
+The rest of this page stands on the fourth set, which is not on main.
+
 ## As it stands, 28 December 2026, 01:18 UTC, on the fourth set's end tree: `f80367512598`
 
 **Nothing here is on main.** The base is main `e621c17f0d0d` with the 82 patches of `slice-patches/fourth-set-on-main-e621c17f/` on `claude/lane-polish-fixes-assignments-library` at `762f0d3f25de`. Every file here applies there with the bytes it had. Apply with `git apply --index`, in the order given. Every row: switch ledger from the end tree exit 0, and `switchLedger.test.mjs`. For the old main see this page at `90961faf5`.

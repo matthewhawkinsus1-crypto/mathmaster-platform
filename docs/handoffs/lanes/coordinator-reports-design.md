@@ -2,6 +2,39 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026, 16:10 UTC: 04 is cut on the integrator's line; CR-1 and CR-1-VITE are cut again on main
+
+### The coordinator's role, 01, 02, 03, 05, 06 and 04, on the line `7867fcc5ec` (tree `3daa30ac8e2f`)
+
+01, 02, 03, 05 and 06 go on it with every byte they had, so 03's TAKE stands. 04, sha256 `97820c642fa2`, tree `0da5e2e2f194` to `8265f5eb0953`, is with the auditor. The base is the line, not main. What 04 is, the trees and the ledger both ways: `slice-patches/coordinator-role/README.md`. One thing was added to 04 since it was described on 30 December: an account that the giving of the role did not reach waits the same time as any other.
+
+**Ran on the whole set, after fresh installs:** `tests/platform` 25,928 of 25,930 (2 skipped, 0 failed), with this piece's 9; `tests/tools` 2,170 of 2,170; the callable emulator suite 187 of 187; the callable isolation suite 5 of 5; 35 of 35 breaks of 04 red; lint 0; the built site, switches off, is the line's byte for byte (744 files); first load 133,811 / 628,899 / 758,412, change 0 / 0 / 0. The totals are lower than on the posted end because the line does not hold all of its files.
+
+**Seen** on the sealed rig (`8590bdb9345e`, "proved"), both switches on in a scratch copy, the made-up administrator, Administration then Accounts & sign-in, 1366 by 768 and 390 by 844: "Grant teacher access" for a coordinator who does not teach is refused, in words that say what to do; the role taken away, it is given. **Not seen:** a coordinator's own sign-in in a browser. It has no page to open yet.
+
+**Not run:** the repository's browser jobs; the other emulator suites; anything on the new main, where the line does not go cleanly.
+
+**What hangs on the owner:** CO1, CO2 and CO3 (what a class's results show, the smallest group, when they are counted and how long kept) hold up the coordinator's page and its counts; CO6 holds up the Library. Nothing of those is built.
+
+### CR-1 and CR-1-VITE on main `39c9edb0c258`
+
+| Patch | Was | Now | Tree after |
+|---|---|---|---|
+| `CR-1` | `7e5e36b40999` | `0ee326d0da8f` | `3ff2e62dfe83` |
+| `CR-1-VITE` | `92dbce13d637` | `57a214d97cb0` | `556aa54f74b7` |
+
+- `CR-1`: one hunk, its row in the switches table: the index line, the line number and two context lines. Its other files are byte for byte the same.
+- `CR-1-VITE`: `vite.config.js`, the same three lines added, in their new place; `tests/browser/teacherWorkflow/vite.config.mjs`, its one setting is now a line of main's own `define`, after `...ownSettingsConstants(OWN_SETTINGS, CURRENT_DISTRICT_ID),`, with its comment. Its third file is the same.
+- **Ran:** ledger 0 as one landing from `39c9edb0c2`; near tests 1,036 of 1,036; lint 0; the built site, switch off, is main's byte for byte (830 files). **Not run:** the whole suite; the browser check `sampleDistrictFits.mjs`.
+
+**The lanes lead, 15:02 UTC:**
+
+> (A) CR-1: yes, recut it, changing ONLY the place of its row in the switches table so that it applies on main 39c9edb0c258; no other byte moves. Give old and new sha, show the diff between the two patches is that one hunk's context, then CR-1-VITE on top, ledger in one step, near tests; your auditor reads the one hunk. (B) 03 and 04: the hold is lifted, both releases are on main. Base: the integrator's line as it is now, claude/lane-after-release-set at 7867fcc5ecbe (tree 3daa30ac8e2f), with your 01, 02, 05, 06 on it; the line has not been posted again on the new main, so say clearly in the READY that the base is the line, and give the one-step ledger both ways as before (from the line; and from main 39c9edb0c258 with the line in the same landing, if you can build that; if the line does not go on the new main cleanly, say so and stop there, do not mend the line). 03 has its TAKE: say whether it moves at all on this base; if a byte moves, it goes to your auditor again. 04 goes to your auditor whole. Failing test first, mutation-checked, whole suite once on the final end, one heavy run at a time. 03b stays as it was audited (one case only). Questions CO1, CO2, CO3, CO6 stay with the owner; build only what does not hang on them and name what does.
+
+**The lanes lead, 15:13 UTC:**
+
+> (A) Yes: push the CR-1 recut, and recut CR-1-VITE for those two places only. In vite.config.js the lines you ADD must be the same as before, only their place moves; in tests/browser/teacherWorkflow/vite.config.mjs put your one line inside main's own define and say exactly which line. Show old and new sha, that nothing else in the patch moved, ledger in one step, near tests, and the build check you used before for it (switch off: served files unchanged). Both recuts go to your auditor for those hunks; CR-1 never without CR-1-VITE stays in the row. (B) Noted: 03 unmoved, TAKE stands; 04 to your auditor after its suite; tell me the "one addition" in 04's own file in one plain line with your READY, and if it is anything about HOW something could be reached, by message only. The line not going on the new main cleanly is the integrator's; it is on my board already.
+
 ## 31 December 2026, 15:05 UTC: light check on the new main; nothing is cut again
 
 **The lanes lead, 14:57 UTC:**
