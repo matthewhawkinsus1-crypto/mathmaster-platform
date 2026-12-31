@@ -14,8 +14,7 @@ The line with main `666581f98` joined: commit `f3d3a3201`, tree `0c52cf6225a2`. 
 ## What people see
 
 **Students**
-- First sign-in: a student who has a PIN types it when connecting a Google account. After a PIN reset they are signed out within the hour, and the screen says so. The class code's box is called "Code from your teacher".
-  **To mend first:** its help says "If your teacher gave you none, leave this empty", but while set-up codes are off a student who does so is refused (audit eleven).
+- First sign-in: a student who has a PIN types it when connecting a Google account. After a PIN reset they are signed out within the hour, and the screen says so. The class code's box is called "Code from your teacher". A student with no code is told to ask their teacher.
 - On a shared Chromebook the next student starts at their own Home, with their own notices and nothing of the student before.
 - A step taken just before leaving a question is kept.
 - An empty answer no longer spends a try in the inequality rewrite.
@@ -74,13 +73,13 @@ The line with main `666581f98` joined: commit `f3d3a3201`, tree `0c52cf6225a2`. 
 ## The sets, and which audit took each
 
 Audit eleven looked for each part's TAKE and compared the line with what was taken: its page, round 143 (`claude/lane-audit-eleven`, 30 December 2026). That page names where each
-word stands. Every part but C now has a TAKE.
+word stands. Every part has a TAKE.
 
 | Set | Audit |
 | --- | --- |
 | A. Small set, before a second district: goes first, by itself | four |
 | B. Second settings release: goes second, by itself | four |
-| C. First sign-in and set-up codes | **eleven: TAKE WITH ONE CHANGE**, the help sentence above |
+| C. First sign-in and set-up codes | eleven; its one change is made (Q893), and with it a second patch, "A student's first sign-in and who may set it up" |
 | D. CI and test repairs | seven; 981 and 979 also four; 16 eleven |
 | E. My Math Path: a smaller file, course level, new skills | eight |
 | F. Administration, four patches | eight |
@@ -101,7 +100,6 @@ word stands. Every part but C now has a TAKE.
 | U. The launch list, 02 to 33b | 02 to 08 and 12 to 16 two; 09 three; 10 four; 11 (off) and 17 eleven; from 18 on, each row of `launch-trial-other-side/README.md` |
 
 **Still open:**
-- C's help sentence: mended and read before the question goes out.
 - 987: its functions release needs a yes of its own, after its count script has run.
 - Before the set-up codes switch goes on: one point, with the integrator. Before the new district's screens go on: they are to be driven switched on.
 
@@ -115,4 +113,5 @@ Nine change. The integrator has the table of 30 December: ten new steps and the 
 ## Tests
 
 On step 1 before main was joined: platform 25,698 pass, 0 fail; tools 2,165; emulator suites 52 of 52; every browser job but the two forced-colours ones, which fail here in one
-self-test that `docs/ci.md` puts down to the browser's version. On this commit: switch ledger 0; the platform run, tools, audits and builds are going.
+self-test that `docs/ci.md` puts down to the browser's version. With main `666581f98` joined (`f3d3a3201`): platform 25,718 pass, 0 fail; tools 2,165 of 2,165;
+audits and builds; switch ledger 0. The two first sign-in patches came after that run.
