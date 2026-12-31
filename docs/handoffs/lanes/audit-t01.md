@@ -9,7 +9,7 @@
 | GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK, second cut | `9cb2722ba1b4` | `9eaa8bb79d67`, on the bare base | **TAKE,** switched off |
 | 06 ON-THE-TRIAL-NO-FIRST-DAY-STEP-FOR-AN-ADMINISTRATOR-WITH-NO-CLASS | `609f3a672eb0` | `3e9074241c25`, on the trial's 33b | **TAKE,** switched off. Not to be applied before the integrator's word on the file |
 
-The first cut of the pass mark, `06d8686b6a75` in the section below, is withdrawn by the lane. **The whole unit suite on the pass mark's tree** is the lane's own run, by its word at 22:30 UTC and not seen by me: `tests/platform` 25,568 of 25,570 passed, 0 failed, 2 skipped; `tests/tools` 2,165 of 2,165. Nothing is owed on it but CI's browser jobs. **Owed by the lane for 05 and 06:** the whole unit suite, running now on 04, 05 and 06 together over 33b, tree `1f9523bdba33`, which I rebuilt from the files.
+The first cut of the pass mark, `06d8686b6a75` in the section below, is withdrawn by the lane. **The whole unit suite on the pass mark's tree** is the lane's own run, by its word at 22:30 UTC and not seen by me: `tests/platform` 25,568 of 25,570 passed, 0 failed, 2 skipped; `tests/tools` 2,165 of 2,165. Nothing is owed on it but CI's browser jobs. **05 and 06, the whole unit suite** on 04, 05 and 06 together over 33b, tree `1f9523bdba33`, which I rebuilt from the files: the lane's own run, by its word at 23:57 UTC and not seen by me. `tests/platform` 25,705 of 25,707 passed, 0 failed, 2 skipped; `tests/tools` 2,165 of 2,165. **Both now wait only for the integrator's word** and CI's browser jobs.
 
 - **The pass mark on the trial:** its code applies there; one ledger record, `gradebookTabView.jsx.json`, does not and has to be joined by whoever lands it. The lane's README says so.
 - **06 goes with 05,** or after it: by itself it takes the first-day card away and leaves the new view's old one.
@@ -28,7 +28,7 @@ The first cut of the pass mark, `06d8686b6a75` in the section below, is withdraw
 | GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK | `06d8686b6a75` | `10307e3b5d22`, on the bare base | **TAKE WITH CHANGES,** below |
 | 05 ON-THE-TRIAL-NEW-VIEW-HOME-FOR-AN-ADMINISTRATOR-WITH-NO-CLASS | `e5c37e2039e8` | `c9ea0f0767e2`, on the trial's 33b | **TAKE,** switched off. Not to be applied before the integrator's word on the file |
 
-The whole unit suite is owed by the lane for both.
+The whole unit suite was owed by the lane for both; it has run since (first section).
 
 **The change to the pass mark patch.** The count follows the district's mark, and the colours beside it do not. Seen in a district that passes at 60, with students at 55, 65 and 75:
 - **The gradebook's own table,** under the count: 75% is green and 65% is not, though the line above says one student is below 60%. `src/app/teacher/gradebookTabView.jsx:243` holds its own `score >= 70`. Both views draw this table. Before the patch the count and the colour agreed; after it they do not. It has to follow the same mark, with a test. The list's row 18 names the colour as part of the fault and the patch as its cure.

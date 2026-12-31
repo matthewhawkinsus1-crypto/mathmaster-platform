@@ -1,5 +1,22 @@
 # Audit of lane 13c: moving examples, Algebra 2 polynomials and radicals
 
+## The second cut: every change I asked for by message is made. No verdict on the sums yet
+
+**Read:** 31 December 2026, 02:00 UTC, at `b0348c118`, on the first lane's 01 to 10 as at `dd9d9f109` (tree `bbfc6333b9b3`, rebuilt here). End tree `df063f8acc49`, rebuilt here from the eight files.
+
+- **The changed and new examples:** 22 different problems solved by hand before I opened the lane's. All agree. I read every changed line, reason and Spanish sentence. All nine faults I named are mended, and so are both of my other remarks. The checker has 0 faults, and the 56 division tables are right.
+- **What an example can give away, counted again and better.** My first count, below, spread its 400 students over only 7 assignments. That is too few, because the numbers a student gets depend on the assignment. **Now each of 400 students has an assignment of their own:** about 146,000 looks, by value, letters renamed, exit tickets and warm-ups included. No example is a student's own problem or ends on their own answer. The shared by-value test of track 15 b's auditor, over 120 assignments, agrees.
+- **What is left is chance:** a middle line has the value of a student's answer for 1 to 3 in 100 on four questions.
+
+**Still to come before a TAKE:**
+
+1. Three answer lines a little too wide for a phone (found after this cut was made).
+2. Four more problems the lane has changed since, on its own finding. I read them in the next cut.
+3. The first lane's 06, not yet audited: until it is, the sums can move.
+4. The lane's whole suite, and then my own runs once more on the final tree: the near tests, the built site with the switch off, and every changed example on the sealed rig.
+
+# The first cut, as read before
+
 **Read:** 30 December 2026, at `95961547a` of `claude/lane-t13c-moving-examples-algebra-2-polynomials`, folder `slice-patches/moving-examples-13c/`.
 **Base:** `0dfd339e0660` with the first lane's 01 to 10 as at `69a312daad`: tree `8b8b101641a3`. That lane cuts its 03 to 10 again, so every tree below will be restated. **This page judges the examples, not the sums.**
 
@@ -23,7 +40,7 @@ Which examples, and how, is with the lane and the lanes lead. Nearly all of it i
 ## What I ran
 
 - **By hand:** all 254 problems, answers written before the lane's were opened. All agree. I read every line, reason and Spanish sentence of the 296 examples and found no false one. A program of my own checked the 56 synthetic-division tables.
-- **Made-up students,** with a matcher of my own that works each answer out as a number, so roots, fractions and powers count, and letters may be renamed: 400 students, about 146,000 looks. One example fails, for 9 of the 400.
+- **Made-up students,** with a matcher of my own that works each answer out as a number, so roots, fractions and powers count, and letters may be renamed: 400 students over 7 assignments, about 146,000 looks. One example fails, for 9 of the 400.
 - **For some questions a clean checker is not enough** (detail with the owner). I solved those for each student: none is shown their own answer as the result.
 - **Breaks:** 12 red, each for its own reason. Two kinds of false line are not seen by the checker, as the writers' guide says: a number inside a division table, and a line marked for the eye. I checked both kinds as above.
 - **Switch off:** the base's site, byte for byte, 746 files, so the first load is the base's. **Ledger:** 0. Lint: no error.
