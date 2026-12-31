@@ -2,6 +2,17 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-31, 03:40 UTC: half of CI's browser jobs on all the track 10 lane's patches at once, Chromium
+
+**Base** `87f598b05451`. **Tree** `1e40dec09b85` (the track 10 lane's). **Rig** `10102713930b`, CI's fonts, Chromium 159.0.8154.112. No Firefox in this one.
+
+- **Asked 44, ran 44, passed 42, red 2.** Two at a time, in three stretches (the container's time limit stopped it twice); a job cut off partway was run again from its start.
+- **Red: `theme-certification/forced-colours/phone` and `theme-certification/forced-colours-lab/phone`.** Both at `forcedColorsSelfTest.mjs`, first failing line `FAIL math-fixed-colour    light  found nothing`. Run again one at a time: the same line, both. It is the row in the rig's `KNOWN-LOCAL-RESULTS.md` that is red on `main` alone here too. `forcedColorsCertification.mjs` passes in both. `main` was not run again beside this tree.
+- **Reached a real address: none** (no `!!! REACHED` line).
+- **Not run by these jobs, as in CI:** two nightly-only commands (`stepAlgebraOperandDraftJourneys.mjs` at slow speed, `familyPinContainment.mjs --slow`), and `workViewTerminalTransition.mjs`, which belongs to the chromebook job in the other half.
+- **Packages:** nothing was installed, so `functions/` lacks six packages of its lock file and has `node-forge` 1.4.4 for 1.5.0. Neither red is a server check.
+- **Not run:** the other 44 jobs (the track 10 lane has them), the unit suite, lint, the ledger.
+
 ## 2026-12-30, 19:55 UTC: Track 10, the Firefox half: what Firefox alone gets wrong
 
 **Base** `225bf1b91d64`. **Tree** `223c3cfe13e9`: the integrator's trial list, then board rows 83, 81, 82, 78, 77 and 79, built with the track 10 lane's `make-tree.sh`, same hash as theirs. **Rig** `10102713930b` (`946e22f43098` or later), started with the demo school: "proved" in Chromium 159.0.8154.112 and in **Firefox 155.0**. Nothing got out. 1366x768 and 390x844. Firefox is Playwright's, on Linux: not a school's Firefox, and nothing here speaks for Safari. Nothing was installed.
