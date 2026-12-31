@@ -4,7 +4,7 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 59. Applied in order, they give the last tree below.
 - **58 and 59 are new, and not ready for audit yet** (item 27 below): the last full run is going.
-- **56 and 57 are new** (item 26 below). Audit ten: TAKE, nothing owed. Audit eight is reading them.
+- **56 and 57 are new** (item 26 below). Audits eight and ten: TAKE, nothing owed.
 - **54 and 55** (item 25 below). Audits eight and ten: TAKE, nothing owed.
 - **49 to 53** (items 22 to 24 below). Audits eight and ten: TAKE, nothing owed.
 - **47 and 48** (item 21 below): one sentence on the screen, and the ledger. Audits eight and ten: TAKE, nothing owed.
