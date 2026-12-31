@@ -29,14 +29,7 @@ import { buildStudentPathOptions } from '../../src/platform/path/studentPathOpti
 import { getSkillGraph, teksCodeFromSkillId } from '../../src/platform/path/skillGraph.js';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
-import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
-
 const require = createRequire(import.meta.url);
-
-// R5 (claimRequired on as shipped): these cases call the server's own code outside any request, where it has no
-// district to read settings for once the read switch is on (the second settings release). Every deployed function
-// runs in a request (districtRequestCoverage.test.mjs). Their subject is not the claim: it is stood in as off, by name.
-test.after(standInClaimNotRequired());
 const mathPath = require('../../functions/lib/mathPath.js');
 const pathContentRelease = require('../../functions/lib/pathContentRelease.js');
 const pathSessionLock = require('../../functions/lib/pathSessionLock.js');
@@ -55,10 +48,10 @@ const fakeDb = (documents) => {
   const all = (name) => Object.entries(documents)
     .filter(([key]) => key.startsWith(`${name}/`) && !key.slice(name.length + 1).includes('/'))
     .map(([key, data]) => ({ id: key.slice(name.length + 1), data: () => data }));
-  const collection = (name) => ({
+  return {
+    reads,
+    collection: (name) => ({
       doc: (id) => ({
-        // A document beneath a document (a district's own settings, districts/{id}/settings/{name}).
-        collection: (inner) => collection(`${name}/${id}/${inner}`),
         get: async () => {
           reads.push(`${name}/${id}`);
           const data = documents[`${name}/${id}`];
@@ -72,8 +65,8 @@ const fakeDb = (documents) => {
           return { docs: all(name).filter((entry) => (entry.data()?.[field] || []).includes(value)) };
         },
       }),
-  });
-  return { reads, collection };
+    }),
+  };
 };
 
 // A skill the server's evidence calls Secure, not Mastered.

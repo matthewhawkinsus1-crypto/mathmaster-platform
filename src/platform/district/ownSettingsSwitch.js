@@ -5,7 +5,7 @@
  * pacing, the weekly Path goals and the skill overrides, at
  * districts/{id}/settings/{name} in place of settings/{name}.
  *
- * OWN_SETTINGS is THE switch, 'readOwn' as shipped (the second settings
+ * OWN_SETTINGS is THE switch, 'saveBoth' as shipped (the first settings
  * release). Its three positions:
  *
  *   'off'       every read and save is the shared document, as today. The build
@@ -27,7 +27,7 @@
  *
  * The code is in districtSettings.js. This module is the build's alone.
  */
-export const OWN_SETTINGS = 'readOwn';
+export const OWN_SETTINGS = 'saveBoth';
 
 export const OWN_SETTINGS_POSITIONS = Object.freeze(['off', 'saveBoth', 'readOwn']);
 

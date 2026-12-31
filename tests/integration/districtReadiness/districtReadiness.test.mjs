@@ -164,10 +164,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
   assert.equal(lines['switches (this checkout)'].status, 'noted');
   // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout; release R2: issueDistrictClaim and
-  // requestDistrictFromAccount on as well; release R5: claimRequired on; release R6: scopeJobWalks on; release R7: knownDistrictsFromRecords on; the second settings release: readDistrictSettings on; the rest off. (The tool reads the checkout's
+  // requestDistrictFromAccount on as well; release R5: claimRequired on; release R6: scopeJobWalks on; release R7: knownDistrictsFromRecords on; the rest off. (The tool reads the checkout's
   // switches: no stand-in reaches it.)
-  assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: stampNewWrites on, issueDistrictClaim on, .*requestDistrictFromAccount on, .*refuseInactiveDistrict off, readDistrictSettings on, dualWriteDistrictSettings on[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
-  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'claimRequired', 'requestDistrictFromAccount', 'knownDistrictsFromRecords', 'readDistrictSettings', 'dualWriteDistrictSettings', 'scopeJobWalks']);
+  assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: stampNewWrites on, issueDistrictClaim on, .*requestDistrictFromAccount on, .*refuseInactiveDistrict off, readDistrictSettings off, dualWriteDistrictSettings on[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
+  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'claimRequired', 'requestDistrictFromAccount', 'knownDistrictsFromRecords', 'dualWriteDistrictSettings', 'scopeJobWalks']);
   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
@@ -315,10 +315,7 @@ test('3. a district named by its profile file, with no record: exit 1, with its 
   assert.deepEqual([lines.record.status, lines.record.why], ['not ready', `no record for "${OTHER}"`]);
   assert.equal(lines['known to the server'].status, 'not ready', 'not in the program\'s own list');
   assert.deepEqual([lines[`other record ${CURRENT}`].status, lines[`other record ${CURRENT}`].why], ['ready', 'valid, "active"']);
-  // Since the second settings release a district has its own settings, not a copy of the first one's: nothing is
-  // compared, and the line names those it has not set.
-  assert.equal(lines['settings copy'].status, 'noted');
-  assert.match(lines['settings copy'].why, /^this district keeps its own settings, .*nothing to compare\. Not set, so the built-in ones are used: classSchedule, /);
+  assert.equal(lines['settings copy'].status, 'not ready');
   assert.equal(lines['accounts: staff'].status, 'noted', 'a new district has no accounts before rostering');
   assert.match(lines['accounts: staff'].why, /^no accounts yet: 0 carry the district's label;.* 1 carry another district's;/);
   assertNoPerson(JSON.stringify(report));

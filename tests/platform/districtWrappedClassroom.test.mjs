@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings, expectFromRecordsFindings, OWN_SETTINGS_RUNS } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings, expectFromRecordsFindings } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -584,10 +584,4 @@ test('classroomFunctions as shipped (R2 on), one district: every case above answ
       districts: [null],
     }, where);
   });
-});
-
-test('the same cases with the district\'s own settings read (the second settings release): each the same, and nobody is newly refused', () => {
-  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings).
-  assert.ok(OWN_SETTINGS_RUNS.same > 0);
-  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), []);
 });

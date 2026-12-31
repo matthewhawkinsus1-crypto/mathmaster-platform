@@ -488,7 +488,7 @@ test('Message a family: the text channel asks whose district it is, so a strange
   assert.equal(texts.touches, 0);
   const outreachLib = functionsRequire('./lib/familyOutreach.js');
   const empty = { exists: false, data: () => undefined, docs: [], empty: true, size: 0, forEach: () => {} };
-  const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty, collection: () => query }) };
+  const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty }) };
   const emptyDb = { collection: () => query, getAll: async () => [] };
   await assert.rejects(() => outreachLib.openOutreach({ auth: stranger, db: emptyDb, teacherEmail: TEACHER, nowMs: Date.UTC(2026, 11, 9, 18) }), (error) => error.name === 'DistrictTenancyError');
   const claimed = await outreachLib.openOutreach({ auth: withClaim(teacherAuth, CURRENT), db: emptyDb, teacherEmail: TEACHER, nowMs: Date.UTC(2026, 11, 9, 18) });
@@ -503,7 +503,7 @@ test('Message a family: the text channel asks whose district it is, so a strange
   // against a database that answers (the class is the caller's), a stranger's
   // sign-in is refused at the channels for opening, drafting and logging an email.
   const classDoc = { exists: true, id: 'alg1-p3', data: () => ({ teacherOfRecord: TEACHER, classId: 'alg1-p3' }) };
-  const answering = { ...emptyDb, collection: (name) => ({ ...query, doc: () => ({ get: async () => (name === 'classes' ? classDoc : empty) }) }), doc: () => ({ get: async () => empty, collection: () => query }) };
+  const answering = { ...emptyDb, collection: (name) => ({ ...query, doc: () => ({ get: async () => (name === 'classes' ? classDoc : empty) }) }), doc: () => ({ get: async () => empty }) };
   standIn = answering;
   try {
     for (const [action, extra] of [['open', {}], ['draft', { studentIds: ['u-ada'], purpose: 'checkIn' }], ['logEmail', { message: { studentId: 'u-ada', subject: 'Hello', body: 'Hello.' } }]]) {
@@ -521,7 +521,7 @@ test('Message a family: a district without family messaging is offered email and
   const outreachLib = functionsRequire('./lib/familyOutreach.js');
   // An empty database: every document is missing and every query is empty.
   const empty = { exists: false, data: () => undefined, docs: [], empty: true, size: 0, forEach: () => {} };
-  const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty, collection: () => query }) };
+  const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty }) };
   const emptyDb = { collection: () => query, getAll: async () => [] };
   const channelsOf = async () => (await outreachLib.openOutreach({ db: emptyDb, teacherEmail: TEACHER, nowMs: Date.UTC(2026, 11, 9, 18) })).district.channels.map((channel) => channel.id);
   assert.deepEqual(await channelsOf(), ['text', 'email']);

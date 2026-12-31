@@ -547,8 +547,6 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       return result;
     },
     touches,
-    // A copy of one document at another place, counted as no touch (wrappedFunctionsProof.mjs withOwnSettings).
-    plant: (from, to) => { if (store.has(from)) storeSet(to, keepingTypes(store.get(from))); return store.has(from); },
     // One document, or null, read without counting it (the request wrapper's own read of the caller's record, in
     // runOnce). It fails as every read does when the database is failing.
     peek: (docPath) => { fail(); const data = store.get(docPath); return data === undefined ? null : copyOf(data); },

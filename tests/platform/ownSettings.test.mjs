@@ -13,7 +13,6 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { DISTRICT_SETTINGS_PLACES } from '../../functions/shared/sharedSettingsDocs.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
 import { OWN_SETTINGS, OWN_SETTINGS_POSITIONS, ownSettingsConstants } from '../../src/platform/district/ownSettingsSwitch.js';
@@ -67,12 +66,6 @@ test('the switch ships off, and may leave it only with the browser carrying its 
   for (const harness of ['tests/browser/realRules/vite.config.mjs', ...(OWN_SETTINGS === 'off' ? [] : ['tests/browser/teacherWorkflow/vite.config.mjs'])]) {
     assert.match(readFileSync(path.join(root, harness), 'utf8'), /\.\.\.ownSettingsConstants\(/, harness);
   }
-});
-
-test('the two halves go together: while the server reads the district\'s own copy, the screens save it', () => {
-  // With the server reading the copies and the screens at 'off', a teacher's save would reach the shared document
-  // alone, and the server would go on with the settings as they were. 'saveBoth' is enough: both are saved.
-  if (DISTRICT_TENANCY.readDistrictSettings) assert.notEqual(OWN_SETTINGS, 'off', 'readDistrictSettings is on: OWN_SETTINGS is saveBoth or readOwn');
 });
 
 test('off: every read, listener and save is the shared document, whoever asks, and the district is never asked', async () => {

@@ -26,9 +26,8 @@
 // process, and the tools' emulator-only environment variables, which they
 // refuse anywhere but the emulators with a demo- project. "Today" is every
 // switch off: release R1 ships stampNewWrites and dualWriteDistrictSettings
-// on, release R2 issueDistrictClaim and requestDistrictFromAccount, and the
-// second settings release readDistrictSettings, so
-// this process stands all five in as off until a step turns one on, and the
+// on, and release R2 issueDistrictClaim and requestDistrictFromAccount, so
+// this process stands all four in as off until a step turns one on, and the
 // backfill and its undo are told stamping is off where a step says so.
 //
 //   npm run test:two-district-rehearsal:emulator
@@ -248,12 +247,12 @@ const browserRead = async (firestore, docPath) => {
 /**
  * The switches in force in this process, through the only door that exists for that: the test hook. Each set is
  * laid over today's switches, every one off (null: today's), not over the checkout's: releases R1 and R2 ship
- * four on, and the second settings release readDistrictSettings.
+ * four on.
  */
 // (scopeJobWalks, on as shipped since release R6, is one of them: off today.)
 // Release R7 turned knownDistrictsFromRecords on as shipped: "today" names it off too, and the step that turns it
 // on does so by name, as it always did.
-const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false, knownDistrictsFromRecords: false, readDistrictSettings: false });
+const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
 let restoreSwitches = () => {};
 const switches = (set) => { restoreSwitches(); restoreSwitches = standInOver({ ...TODAY_SWITCHES, ...set }); };
 

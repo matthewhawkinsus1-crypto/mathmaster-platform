@@ -23,14 +23,7 @@ import { normalizeGradingPeriodSettings, resolveAssignmentGradingPeriod } from '
 import { syncFunctionsTeamsSync, teamsSyncBuilderClosure, teamsSyncVendorDrift } from '../../scripts/sync-functions-teams-sync.mjs';
 import { classifyChangedFiles } from '../../scripts/lib/releasePlan.mjs';
 
-import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
-
 const require = createRequire(import.meta.url);
-
-// R5 (claimRequired on as shipped): these cases call the server's own code outside any request, where it has no
-// district to read settings for once the read switch is on (the second settings release). Every deployed function
-// runs in a request (districtRequestCoverage.test.mjs). Their subject is not the claim: it is stood in as off, by name.
-test.after(standInClaimNotRequired());
 const scheduled = require('../../functions/lib/teamsSyncScheduledTargets.js');
 
 const NOW = Date.parse('2026-11-20T15:00:00Z');
@@ -175,8 +168,7 @@ const fakeDb = (collections) => {
   return {
     collection: (name) => ({
       ...query(name),
-      // No district has a copy of its own here: the shared settings are read.
-      doc: (id) => ({ collection: (sub) => fakeDb(collections[`${name}/${id}`] || {}).collection(sub), get: async () => (collections[name]?.[id] ? { exists: true, data: () => collections[name][id] } : { exists: false, data: () => undefined }) }),
+      doc: (id) => ({ get: async () => (collections[name]?.[id] ? { exists: true, data: () => collections[name][id] } : { exists: false, data: () => undefined }) }),
     }),
   };
 };

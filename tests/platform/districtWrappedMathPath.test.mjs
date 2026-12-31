@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings, OWN_SETTINGS_RUNS } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 import { normalizeLabDefinition } from '../../src/platform/labs/labDefinitionSchema.js';
 // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
 const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
@@ -306,16 +306,4 @@ test('mathPathFunctions as shipped (R2 on), one district: every case above answe
     // The refusal is logged by the wrapper, outside any request: the handler never runs.
     districts: [null],
   });
-});
-
-test('the same cases with the district\'s own settings read (the second settings release): each the same, and only a caller whose district is unknown is newly refused', () => {
-  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings).
-  assert.ok(OWN_SETTINGS_RUNS.same > 0);
-  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), [
-    'getMyWeeklyPathHistory history, student of the class, unknown district',
-    'getTeacherWeeklyPathCompletions the class this week, root administrator, unknown district',
-    'getTeacherWeeklyPathCompletions the class this week, teacher, unknown district',
-    'resolveWeeklyPathGoalSnapshot no week, student of the class, unknown district',
-    'resolveWeeklyPathGoalSnapshot this week, student of the class, unknown district',
-  ]);
 });

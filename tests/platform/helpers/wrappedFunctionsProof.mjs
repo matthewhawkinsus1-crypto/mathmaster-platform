@@ -28,7 +28,6 @@ import { resolveDistrictProfile } from '../../../functions/shared/districtProfil
 import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
 import { requiresRootAdmin } from '../../../functions/shared/rolePolicy.mjs';
 import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
-import { DISTRICT_SETTINGS_PLACES, sharedSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { documentDb, forgetKeptCaptureSwitch, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
 
 const require = createRequire(import.meta.url);
@@ -70,8 +69,7 @@ const load = (spec, wrapped) => {
  * R2 switches as they ship, below): its own copy, so a module that keeps state
  * between calls sees each case once per copy, as the other two do. It is loaded
  * before the unwrapped copy, so the last copy loaded is the unwrapped one, as it
- * was before this copy was added. `ownSettings` is a fourth, for the run with the
- * district's own settings read.
+ * was before this copy was added.
  */
 export const modulesOf = (spec) => {
   if (spec.fresh) {
@@ -82,8 +80,7 @@ export const modulesOf = (spec) => {
     const scoped = load(spec, true);
     const listed = load(spec, true);
     const fromRecords = load(spec, true);
-    const ownSettings = load(spec, true);
-    return { wrapped, shipped, required, unscoped, scoped, listed, fromRecords, ownSettings, unwrapped: load(spec, false) };
+    return { wrapped, shipped, required, unscoped, scoped, listed, fromRecords, unwrapped: load(spec, false) };
   }
   if (!spec.modules) {
     const wrapped = load(spec, true);
@@ -93,8 +90,7 @@ export const modulesOf = (spec) => {
     const scoped = load(spec, true);
     const listed = load(spec, true);
     const fromRecords = load(spec, true);
-    const ownSettings = load(spec, true);
-    spec.modules = { wrapped, shipped, required, unscoped, scoped, listed, fromRecords, ownSettings, unwrapped: load(spec, false) };
+    spec.modules = { wrapped, shipped, required, unscoped, scoped, listed, fromRecords, unwrapped: load(spec, false) };
   }
   return spec.modules;
 };
@@ -117,19 +113,12 @@ export const modulesOf = (spec) => {
  * as shipped too, and "as before" stands them in as off the same way (their
  * undo comes before R5's). What each changes is its own pair of runs of each
  * case (RELEASE R6 and RELEASE R7, further down).
- *
- * THE SECOND SETTINGS RELEASE (readDistrictSettings) comes after all of them, so it is off in every run above. Each
- * case is run once more with every switch as shipped, over the database of release R7's runs with the district's own
- * copy of each shared settings document beside it, as the copy tool leaves them, and held to the run as R7 shipped it
- * (sameWithTheDistrictsOwnSettings, below).
  */
-export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false, readDistrictSettings: false });
+export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
 const R2_SWITCHES_AS_SHIPPED = Object.freeze({
   issueDistrictClaim: DISTRICT_TENANCY.issueDistrictClaim,
   requestDistrictFromAccount: DISTRICT_TENANCY.requestDistrictFromAccount,
-  readDistrictSettings: false,
 });
-const EVERY_SWITCH_AS_SHIPPED = DISTRICT_TENANCY;
 /**
  * Stand these switches in over the ones in force now (others stood in stay), until the returned function is
  * called, which puts back exactly what was in force before.
@@ -200,11 +189,11 @@ export const asShippedSummaryOf = (where) => {
   };
 };
 /**
- * One run of `name` with the R2 switches and the settings read as shipped (runOnce's options): wrapped (the shipped copy of the module),
+ * One run of `name` with the R2 switches as shipped (runOnce's options): wrapped (the shipped copy of the module),
  * or, `unwrapped: true`, the module as it was before the wrapper, outside any request.
  */
 export const runAsShipped = async (spec, name, request, options, { unwrapped = false } = {}) => {
-  const restore = standInSwitches({ ...R2_SWITCHES_AS_SHIPPED, readDistrictSettings: DISTRICT_TENANCY.readDistrictSettings });
+  const restore = standInSwitches(R2_SWITCHES_AS_SHIPPED);
   try {
     return await runOnce(modulesOf(spec)[unwrapped ? 'unwrapped' : 'shipped'], name, request, { nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), dump: dumpStore, fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0, ...options });
   } finally {
@@ -237,43 +226,6 @@ export const asShippedWithClassUnstamped = async (spec, name, data, auth, seed, 
   return { oneKnown: one.short, secondKnown: two.short };
 };
 
-const OWN_PLACES = Object.entries(DISTRICT_SETTINGS_PLACES).map(([name, place]) => [sharedSettingsPath(name).join('/'), `districts/${CURRENT}/${place}/${name}`]);
-const OWN_PATHS = new Set(OWN_PLACES.map(([, own]) => own));
-const withoutOwnSettings = (entries) => (Array.isArray(entries) ? entries.filter((entry) => !OWN_PATHS.has(entry?.[0])) : entries);
-/** A case's database with the district's own copy of each settings document in it. A database that keeps none is given back as it is. */
-const withOwnSettings = (db, copied) => {
-  if (!(db?.store instanceof Map) && typeof db?.plant !== 'function') return db;
-  OWN_PLACES.forEach(([shared, own]) => {
-    const has = typeof db.plant === 'function' ? db.plant(shared, own) : db.store.has(shared);
-    if (has && typeof db.plant !== 'function') db.store.set(own, structuredClone(db.store.get(shared)));
-    if (has) copied.add(own.split('/').at(-1));
-  });
-  return db;
-};
-/** How many cases were held to it, how many of those over a database with a copy in it, and those refused only since the district's own settings are asked for. */
-export const OWN_SETTINGS_RUNS = { same: 0, withCopies: 0, refused: [] };
-/**
- * The second settings release: the same answer, database, log, outside calls and sign-in accounts. A document nobody
- * has stored has no copy, and reading it adds the server's own line saying so (functions/lib/sharedSettings.js); for a
- * document with a copy that line is a finding. One thing may differ: a caller whose sign-in names a district the platform does not have is refused, having written nothing.
- * The copies are taken out of the database compared, and are equal to the shared documents, so a copy that should have
- * been read and was not is not seen here: tests/platform/sharedSettingsStep3.test.mjs sees it.
- */
-const sameWithTheDistrictsOwnSettings = ({ own, ownExtra, shipped, shippedExtra, copied, where }) => {
-  const logged = own.logged.filter(([, , detail]) => detail?.event !== 'sharedSettingsFallback' || copied.has(detail.document));
-  if (isUnknownDistrictCase(where) && !isDeepStrictEqual(own.outcome, shipped.outcome)) {
-    assert.deepEqual([own.outcome.failed?.message, own.wrote], [NOT_IN_A_DISTRICT, false], `${where}: refused, nothing written`);
-    OWN_SETTINGS_RUNS.refused.push(where);
-    return;
-  }
-  assert.deepEqual(own.outcome, shipped.outcome, `${where}: the same answer with the district's own settings`);
-  // Compared before it is asserted: a failing deepEqual writes out a whole database.
-  [['database', own.after, shipped.after], ['log', withoutTestFrames(logged), withoutTestFrames(shipped.logged)], ['outside calls', ownExtra, shippedExtra], ['sign-in accounts', own.auth, shipped.auth]]
-    .forEach(([part, now, before]) => { assert.ok(isDeepStrictEqual(now, before), `${where}: the same ${part} with the district's own settings`); });
-  OWN_SETTINGS_RUNS.same += 1;
-  if (copied.size) OWN_SETTINGS_RUNS.withCopies += 1;
-};
-
 /**
  * One case, both sides; asserts they are identical and that the wrapped side
  * ran as the request `expected` (the unwrapped side as none). Returns what the
@@ -285,7 +237,7 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   const modules = modulesOf(spec);
   // A hand-made spec.modules must hold every copy a run asks for: a missing one fails both runs of a pair alike,
   // and they would compare equal with nothing measured.
-  for (const copy of ['wrapped', 'unwrapped', 'shipped', 'required', 'unscoped', 'scoped', 'listed', 'fromRecords', 'ownSettings']) assert.ok(modules[copy], `${where}: the proof has no "${copy}" copy of the module`);
+  for (const copy of ['wrapped', 'unwrapped', 'shipped', 'required', 'unscoped', 'scoped', 'listed', 'fromRecords']) assert.ok(modules[copy], `${where}: the proof has no "${copy}" copy of the module`);
   const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0 };
   // Each run starts with no answer-history capture switch kept from the run before it (harness forgetKeptCaptureSwitch):
   // the copies share that store, so otherwise only the first would read the switch, and the as-shipped run's reads
@@ -360,19 +312,6 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   };
   const listed = await lists('listed', false);
   const fromRecords = await lists('fromRecords', true);
-  // And once more, with every switch as shipped, over that same database with the district's own copy of each shared
-  // settings document in it: the second settings release, held to the run as R7 shipped it.
-  const copied = new Set();
-  const restoreOwn = standInSwitches(EVERY_SWITCH_AS_SHIPPED);
-  let own;
-  try {
-    forgetKeptCaptureSwitch();
-    own = await runOnce(modules.ownSettings, name, input, { ...options, makeDb: async () => withOwnSettings(await recordedSetUp(), copied), dump: (db) => withoutOwnSettings(dump(db)) });
-  } finally {
-    restoreOwn();
-  }
-  const ownExtra = extra ? extra() : null;
-  sameWithTheDistrictsOwnSettings({ own, ownExtra, shipped: { ...fromRecords.ran, after: withoutOwnSettings(fromRecords.ran.after) }, shippedExtra: fromRecords.ranExtra, copied, where });
   assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
   if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
   assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);

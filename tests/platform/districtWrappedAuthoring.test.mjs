@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 
 import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 import { ALGEBRA1_TRANSFORMATIONS_RECOVERY_V2 as RECOVERY_MIGRATION } from '../../functions/shared/recoveryMigrations.mjs';
-import { OWN_SETTINGS_RUNS, AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, NOT_IN_A_DISTRICT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, NOT_IN_A_DISTRICT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -205,10 +205,4 @@ test('authoringFunctions as shipped (R2 on), one district: every case above answ
     assert.equal(AS_SHIPPED_RUNS.get(where).shipped.touched.writes, 0, `${where}: nothing written`);
   });
   assert.equal(Object.keys(unknownDistrictCasesAsShipped()).length, AS_SHIPPED_DIFFERENCES.size, 'every difference is such a caller');
-});
-
-test('the same cases with the district\'s own settings read (the second settings release): each the same, and nobody is newly refused', () => {
-  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings).
-  assert.ok(OWN_SETTINGS_RUNS.same > 0);
-  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), []);
 });
