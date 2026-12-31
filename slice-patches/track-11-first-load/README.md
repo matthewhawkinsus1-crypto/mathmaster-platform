@@ -2,7 +2,7 @@
 
 **The owner's answers** (`docs/handoffs/priority-list.md` on `claude/district-platform-phase2`, `061a242a2`): **yes to T11-5 (Q875), T11-1 (Q876) and OFFLINE (Q874). T11-2 is HELD (Q877)**: both its cuts are withdrawn, see below. **WORKFLOW (T11-W) has no answer yet: do not apply it.** I have applied nothing.
 
-**Not READY yet:** the browser jobs and the whole suites on this base are running (last section).
+**Not READY yet:** the browser jobs are done, the whole suites on this base are running (last section).
 
 **Base of each:** `6899d1248` on `claude/lane-after-release-set`, then files 34 to 61 with 53k of its `slice-patches/launch-trial-other-side/` as at `0efb9ca4b`, in `LC_ALL=C ls` order: tree `d2941fbe7e4735fd6c5717ee00671ca00f8e0e61`. `git apply --index`, in any order; no `--3way` needed. Switch ledger 0 in one step from `23f5bdcca7c9` on each and together.
 
@@ -95,10 +95,24 @@ A trial build saved 3,496 bytes of student Home, not the 12,650 estimated: other
 
 `WORKFLOW-NOT-APPLIED-ci-runs-the-two-later-code-checks.patch`, on the three together. It needs T11-5 and T11-1. One new job, `later-code`, in `student-teacher-journeys.yml`: builds the app as production does and runs their two checks. On the rig on the older trial, with T11-2's check as a third, the job took six and a half minutes; without it about five, side by side with the others. The 573 tests in files that name a workflow or the CI plan pass on it. GitHub has not run it.
 
+## The graph game's browser script, tests only, not applied
+
+`RUSH-SCRIPT-NOT-APPLIED-waits-for-the-next-graph.patch`, on `d2941fbe7e47`: tree `17554983faff0311a3274c3d4065e1a3614c1587`; on the three together `6e460699f080e6ed33c0bd7404e65a495c7a7098`. Not part of this track's work: asked for by the lanes lead, found by audit three. No owner's question: nothing a person sees.
+
+In `graphFeatureRushGame.mjs`, two players, the keyboard step presses "Does Not Exist" and did not wait for the next graph, so the next press could be a wrong answer on that one. About one run in nine (318 of 3,000 made-up seeds). The patch waits, and checks that the graph came: one check more, none looser. With a seed chosen for the case (scratch only): **red on the base, green with the patch.**
+
 ## Run, and not run yet
 
-**On this base:** `student-runtime-2`, `-3` and `-4` passed on the tree that still held T11-2 (`609372cb5520`), 27 of 27 commands. They run again in the full set. RUNNING, no result yet: all 76 browser jobs CI would choose, on `915e9238c724`, which differs from the tree above by that one line, in a check none of the 76 runs; then the whole unit suite, tools, lint, build and budget on `475219002c55`, then on each patch alone. `npm ci` was run again in `functions/` (its lock differs from the older trial's); not at the root (the same lock).
+**The 76 browser jobs CI would choose, on `915e9238c724`** (the three together but for one line of T11-5's own browser check, which none of them runs): **70 green, 6 red, none of the six from these patches.** `node_modules` is a copy, and "outside of Vite" is 0 in the logs.
+
+| Red | Why | Green |
+|---|---|---|
+| `pass3-graph-feature-rush` | the script fault above; audit three has it red on the base alone | the whole job, on the three with the script's patch, `6e460699f080` |
+| `pass3-student-journeys-2`, `resizeLoopJourneys.mjs` only | a fault of the trial (57h: the phone's number keypad); audit three has it red on the base alone | the whole job, 12 of 12 commands, on the three with that patch and `KEEP-THE-KEYPAD-MARK` `af28d6324600` of the keypad lane, `a1a73eab67a1`. **It cannot be green on the list's end without the keypad patch** |
+| the four `forced-colours` jobs, `forcedColorsSelfTest.mjs` only | this container's newer browser, the row in the rig's `KNOWN-LOCAL-RESULTS.md`, word for word: `math-fixed-colour light found nothing`, nothing else red | not here; CI passes it. The real check of each job, `forcedColorsCertification.mjs`, passes in all four |
+
+**RUNNING, no result yet:** the whole unit suite, tools, lint, build and budget on `475219002c55`, then on each patch alone; then the bytes, the owner's three measurements, and my own run of T11-5's and T11-1's checks in the built app. `npm ci` was run again in `functions/` (its lock differs from the older trial's); not at the root (the same lock).
 
 **On the older trial, not claimed for this one:** whole suite green on T11-5, T11-1 and T11-2 together (26,152 tests, 26,150 pass, 0 fail, 2 skipped) and on T11-1 alone (26,140; 26,138 pass, 0 fail, the same 2 skipped). The browser run there was stopped at 19 jobs passed and 4 red: `student-runtime-2`, `-3` and `-4`, since repaired by the trial's `57z7`, and `teacher-case-review`, where one server could not start (this container ran out of file watchers). That one counts as red until it passes here.
 
-**Audit three** (`audit-three.md`, 08d92601a5): TAKE carried to this base for the patches as they were before the owner's numbers were written in and with T11-2 among them, on condition that the browser jobs are green. At `37f06e6be` it read this set: only the owner's numbers had moved, every tree equal. **It found one fault, in a check and not in the app:** `answerKeptBeforeTyping.mjs`, scene "ahead", went red at 1366 and 390 with T11-5 and OFFLINE together, because OFFLINE gives that screen the right words ("connected to the internet") and the check knew only the old ones. Do not use T11-5 `c2367b7dd98e`. Its cure is in this T11-5, and it saw it pass on the three together and on T11-5 alone; my own run of that check waits for a quiet machine.
+**Audit three** (`audit-three.md`, 6d9c10aab9): **TAKE of the three together, `475219002c55`, once the 76 browser jobs are green**; its own whole suite on `915e9238c724`: 26,195 pass, 0 fail, 2 skipped; `measure.mjs` -515 / -24,507 / -22,993. WORKFLOW: TAKE once the owner says yes to it. At `37f06e6be` it read this set: only the owner's numbers had moved, every tree equal. **It found one fault, in a check and not in the app:** `answerKeptBeforeTyping.mjs`, scene "ahead", went red at 1366 and 390 with T11-5 and OFFLINE together, because OFFLINE gives that screen the right words ("connected to the internet") and the check knew only the old ones. Do not use T11-5 `c2367b7dd98e`. Its cure is in this T11-5, and it saw it pass on the three together and on T11-5 alone; my own run of that check waits for a quiet machine.

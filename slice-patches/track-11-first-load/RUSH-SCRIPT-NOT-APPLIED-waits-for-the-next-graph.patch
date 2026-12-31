@@ -1,0 +1,13 @@
+diff --git a/tests/browser/graphFeatureRushGame.mjs b/tests/browser/graphFeatureRushGame.mjs
+index 09d806eb9..873809d13 100644
+--- a/tests/browser/graphFeatureRushGame.mjs
++++ b/tests/browser/graphFeatureRushGame.mjs
+@@ -691,6 +691,8 @@ await run('two-player-grand-prix', async () => {
+     check(S, spoken.regions.some((text) => /Pointer at \(/.test(text)), `A: the keyboard cursor is not announced (${JSON.stringify(spoken)})`);
+   } else if (keyed) {
+     await a.page.getByRole('button', { name: 'Does Not Exist' }).click();
++    // Before anything presses again: the next press would be held until the next graph, and be a wrong answer there.
++    check(S, await waitForQuestionChange(a, keyed.questionIndex), 'A: "Does Not Exist" did not complete a graph that has none');
+   }
+ 
+   // B plays by touch, with a miss now and then.
