@@ -1,0 +1,221 @@
+From 3a8a61c05fcc6189a608b9530e0cebf352d708a0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 15:43:56 +0000
+Subject: [PATCH] CI: the moving pictures are tried alone too
+
+MOVING_EXPLANATIONS may be turned on before the written examples' own switch.
+The older server of job student-replays has that one alone again, and the walk
+of the written examples gets a server with both. A separate file, on 01 to 27
+and the workflow file; 01 to 27 land without it.
+
+Changes .github/workflows/student-teacher-journeys.yml: needs the owner's own
+yes, through the integrator.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../workflows/student-teacher-journeys.yml    | 12 +++++--
+ tests/browser/movingExamplesWritten.mjs       | 10 +++---
+ .../movingExamplesWritten.vite.config.mjs     | 20 ++++++++++++
+ tests/browser/movingExamplesWrittenMain.jsx   |  2 +-
+ .../stepAlgebraReplayMoving.vite.config.mjs   |  9 +++---
+ .../platform/pass3BrowserDriversInCi.test.mjs | 31 ++++++++++++++++---
+ 6 files changed, 66 insertions(+), 18 deletions(-)
+ create mode 100644 tests/browser/movingExamplesWritten.vite.config.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 0290bdda77..b5c06c27ac 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1538,15 +1538,23 @@ jobs:
+           npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/moving-harness.log 2>&1 &
+           for i in {1..120}; do curl -fsS http://127.0.0.1:5198/tests/browser/feedbackTeaches.html >/dev/null && break; sleep 1; done
+           node tests/browser/stepAlgebraReplayMoving.mjs && node tests/browser/planeReplayMoving.mjs
++      # The written examples have a switch of their own (WRITTEN_EXAMPLES), and so a
++      # server of their own: the step before tries the moving pictures alone.
++      - name: Start the written examples' server (both switches on here only)
++        if: ${{ !cancelled() }}
++        run: |
++          npx vite --config tests/browser/movingExamplesWritten.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort >/tmp/written-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5197/tests/browser/movingExamplesWritten.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/written-harness.log; exit 1
+       # An example written for one question (movingExamples/), on the server the
+       # step before started: two played to the end on a laptop and a phone, then
+       # a changed question, an exit ticket, a late file, no file, reduced motion
+-      # and Spanish. About a minute. The switch is on in that server only.
++      # and Spanish. About two minutes.
+       - name: Written moving examples (the question's own, laptop and phone)
+         if: ${{ !cancelled() }}
+         env:
+           PLAYWRIGHT_MODULE: playwright
+-          AUDIT_ORIGIN: "http://127.0.0.1:5198"
++          AUDIT_ORIGIN: "http://127.0.0.1:5197"
+         run: node tests/browser/movingExamplesWritten.mjs
+       # WE-D: a radical equation example plays on the relation workspace's own
+       # engine, with the factoring slides (in the sequence on Classwork, behind
+diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
+index 0c3bc15fee..3e4462ae8f 100644
+--- a/tests/browser/movingExamplesWritten.mjs
++++ b/tests/browser/movingExamplesWritten.mjs
+@@ -1,9 +1,9 @@
+ // THE WRITTEN MOVING EXAMPLES, ON A STUDENT'S SCREEN (docs/plans/2026-12-30-moving-examples-writers-guide.md).
+ //
+-//   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
+-//   AUDIT_ORIGIN=http://127.0.0.1:5198 node tests/browser/movingExamplesWritten.mjs [--lessons=<the lessons' folder>] [--unit=algebra1/module3-t1-l1] [--pages=<how many at once, 3>] [--shots]
++//   npx vite --config tests/browser/movingExamplesWritten.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5197 node tests/browser/movingExamplesWritten.mjs [--lessons=<the lessons' folder>] [--unit=algebra1/module3-t1-l1] [--pages=<how many at once, 3>] [--shots]
+ //
+-// The switch is on in that server and nowhere else. Without --lessons it watches two examples of one lesson, named below.
++// Both switches are on in that server and nowhere else. Without --lessons it watches two examples of one lesson, named below.
+ // For every plan, on a laptop (1366 by 768) and a 360 px phone: the
+ // question it was written for shows it, each step moves and ends on its line, every bracket drawn has its other half, nothing goes sideways, and the problem and the answer are whole on their pages. Then the edges:
+ // a changed question, an exit ticket, a file that comes late, reduce motion, Spanish, the box under the answer page, and what opens by itself on Classwork.
+@@ -14,7 +14,7 @@ import path from 'node:path';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+-const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
+ const PLANS = path.join(here, '../../src/platform/supports/workedExample/movingExamples');
+ const ARTIFACTS = path.join(here, 'artifacts/movingExamplesWritten');
+ mkdirSync(ARTIFACTS, { recursive: true });
+@@ -257,7 +257,7 @@ const offered = async (page) => {
+ // The box under the answer page: with a written example it is there where today's app has an example too, and only there.
+ const boxLesson = ONE.slice(ONE.indexOf('/') + 1);
+ const canRead = existsSync(fileOf(boxLesson));
+-if (!canRead) console.log(`The box under the answer page was not looked at: ${boxLesson} is not in the folder named.`);
++if (!canRead) console.log(`The box under the answer page, and what opens by itself on Classwork, were not looked at: ${boxLesson} is not in the folder named.`);
+ for (const id of canRead ? BOXES : []) {
+   const at = { lesson: boxLesson, id, role: 'practice' };
+   const { page: without, context: today } = await open(LAPTOP, at, { before: noFiles });
+diff --git a/tests/browser/movingExamplesWritten.vite.config.mjs b/tests/browser/movingExamplesWritten.vite.config.mjs
+new file mode 100644
+index 0000000000..6dd1d3afae
+--- /dev/null
++++ b/tests/browser/movingExamplesWritten.vite.config.mjs
+@@ -0,0 +1,20 @@
++/*
++ * The moving explanations' own server (stepAlgebraReplayMoving.vite.config.mjs) with the
++ * written examples' switch ON as well (movingExamples/writtenSwitch.js), as a build would
++ * be after the owner flips both. Used only by tests/browser/movingExamplesWritten.mjs.
++ *
++ *   npx vite --config tests/browser/movingExamplesWritten.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort
++ */
++import path from 'node:path';
++import { defineConfig } from 'vite';
++import movingConfig from './stepAlgebraReplayMoving.vite.config.mjs';
++
++export default defineConfig(async (env) => {
++  const base = await movingConfig(env);
++  return {
++    ...base,
++    // Its own dependency cache: the switch changes what the app's modules contain.
++    cacheDir: path.join(base.root, 'node_modules/.vite-written-examples-on'),
++    define: { ...base.define, 'globalThis.__WRITTEN_EXAMPLES__': 'true' },
++  };
++});
+diff --git a/tests/browser/movingExamplesWrittenMain.jsx b/tests/browser/movingExamplesWrittenMain.jsx
+index 8f2820c10d..08f2cc9f8c 100644
+--- a/tests/browser/movingExamplesWrittenMain.jsx
++++ b/tests/browser/movingExamplesWrittenMain.jsx
+@@ -1,5 +1,5 @@
+ // One question of a real lesson in the real QuestionEngine, for the moving examples written for it.
+-// Driven by tests/browser/movingExamplesWritten.mjs, on a server with the switch on (stepAlgebraReplayMoving.vite.config.mjs).
++// Driven by tests/browser/movingExamplesWritten.mjs, on a server with both switches on (movingExamplesWritten.vite.config.mjs).
+ //
+ // The driver hands the lesson over (window.__writtenLesson, its file's text).
+ //
+diff --git a/tests/browser/stepAlgebraReplayMoving.vite.config.mjs b/tests/browser/stepAlgebraReplayMoving.vite.config.mjs
+index 47b4c578ee..0bdca9d4bf 100644
+--- a/tests/browser/stepAlgebraReplayMoving.vite.config.mjs
++++ b/tests/browser/stepAlgebraReplayMoving.vite.config.mjs
+@@ -1,9 +1,8 @@
+ /*
+- * The app's own Vite config with the moving explanations switch ON, and the
+- * written examples' own switch with it
++ * The app's own Vite config with ONE change: the moving explanations switch ON
+  * (globalThis.__MOVING_EXPLANATIONS__ = true), as a build would be after the
+- * owner flips functions/shared/learningDesignSwitches.mjs. Used by
+- * tests/browser/stepAlgebraReplayMoving.mjs and movingExamplesWritten.mjs; the shipped constant is not
++ * owner flips functions/shared/learningDesignSwitches.mjs. Used only by
++ * tests/browser/stepAlgebraReplayMoving.mjs; the shipped constant is not
+  * touched.
+  *
+  *   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort
+@@ -22,6 +21,6 @@ export default defineConfig(async (env) => {
+     root,
+     // Its own dependency cache: the switch changes what the app's modules contain.
+     cacheDir: path.join(root, 'node_modules/.vite-moving-explanations-on'),
+-    define: { ...base.define, 'globalThis.__MOVING_EXPLANATIONS__': 'true', 'globalThis.__WRITTEN_EXAMPLES__': 'true' },
++    define: { ...base.define, 'globalThis.__MOVING_EXPLANATIONS__': 'true' },
+   };
+ });
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 59a0b7b4f1..930549c9a4 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -9,7 +9,7 @@
+ //   teacher the teacher-workflow harness on 5188 (TEACHER_HARNESS_ORIGIN)
+ //   a11yApp the accessibility App harness, which askMyTeacherJourneys needs
+ //   stubbed the emulator Vite config's stubbed services (secureAccessParity)
+-//   moving  the plain server with MOVING_EXPLANATIONS on (movingExamplesWritten)
++//   written the plain server with MOVING_EXPLANATIONS and WRITTEN_EXAMPLES on (movingExamplesWritten)
+ //   self    the driver starts its own servers (emulator, bridge, Vite)
+ //   vite    the driver starts the plain dev server itself, and nothing else:
+ //           no emulator, no bridge, no callables (systemsRushScreens)
+@@ -33,7 +33,7 @@ const SERVERS = {
+   teacher: /npx vite --config tests\/browser\/teacherWorkflow\/vite\.config\.mjs/,
+   a11yApp: /TEACHER_HARNESS_PORT=(\d+) npx vite --config tests\/browser\/accessibilityAppHarness\.vite\.config\.mjs/,
+   stubbed: /npx vite --config tests\/browser\/emulator\/vite\.config\.mjs[^\n]*--port (\d+)/,
+-  moving: /npx vite --config tests\/browser\/stepAlgebraReplayMoving\.vite\.config\.mjs[^\n]*--port (\d+)/,
++  written: /npx vite --config tests\/browser\/movingExamplesWritten\.vite\.config\.mjs[^\n]*--port (\d+)/,
+   self: null,
+   vite: null,
+ };
+@@ -77,8 +77,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'student-teaching', 'plain', ['feedbackTeachesHintPlace']],
+   // The worked-example replays, out of the student job and its 35 minutes (WE-E2).
+   ['student-teacher-journeys.yml', 'student-replays', 'plain', ['stepAlgebraReplay', 'radicalReplay', 'planeReplay', 'divisionReplay']],
+-  // An example written for one question, with the switch on in its server only.
+-  ['student-teacher-journeys.yml', 'student-replays', 'moving', ['movingExamplesWritten']],
++  // An example written for one question, with both switches on in its server only.
++  ['student-teacher-journeys.yml', 'student-replays', 'written', ['movingExamplesWritten']],
+   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'stubbed', ['secureAccessParity']],
+   // The secure exam's reference sheet and graphing calculator stay in the
+   // test's Tab round, in the real app (student-a11y-2).
+@@ -329,7 +329,7 @@ for (const [workflow, job, server, drivers] of DRIVERS) {
+       assert.ok(start, `${job} starts the ${server} server before ${driver}`);
+       const port = start.match(pattern)[1];
+       if (server === 'plain') assert.match(step, /AUDIT_ORIGIN: "http:\/\/127\.0\.0\.1:5199"/, `${driver} is pointed at 5199`);
+-      if (server === 'moving') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the server with the switch on`);
++      if (server === 'written') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the server with the switch on`);
+       if (server === 'stubbed') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the stubbed server`);
+       if (server === 'a11yApp') assert.match(step, new RegExp(`TEACHER_HARNESS_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the accessibility App harness`);
+     });
+@@ -615,3 +615,24 @@ test('the student gates let no step fail quietly, and the new view\'s screens st
+   assert.match(step[0], /^ +PLAYWRIGHT_MODULE: playwright$/m);
+   assert.doesNotMatch(step[0], /timeout-minutes|github\.event_name/);
+ });
++
++test('the moving pictures are tried alone, as they may go out first, and the written examples with both switches on', async () => {
++  const defines = async (file) => (await (await import(`../browser/${file}`)).default({ command: 'serve', mode: 'development' })).define;
++  const alone = await defines('stepAlgebraReplayMoving.vite.config.mjs');
++  assert.deepEqual([alone['globalThis.__MOVING_EXPLANATIONS__'], alone['globalThis.__WRITTEN_EXAMPLES__']], ['true', 'false']);
++  const both = await defines('movingExamplesWritten.vite.config.mjs');
++  assert.deepEqual([both['globalThis.__MOVING_EXPLANATIONS__'], both['globalThis.__WRITTEN_EXAMPLES__']], ['true', 'true']);
++  // Each driver is sent to its own server, and the two servers do not share a port.
++  const steps = stepsOf(jobsOf(read('student-teacher-journeys.yml'))['student-replays']);
++  const portOf = (driver, config) => {
++    const at = steps.findIndex((step) => step.includes(`node tests/browser/${driver}.mjs`));
++    const start = steps.slice(0, at + 1).findLast((step) => step.includes(`--config tests/browser/${config}.vite.config.mjs `));
++    assert.ok(start, `${config} is started before ${driver}`);
++    const [, port] = start.match(/--port (\d+) --strictPort/);
++    assert.ok(steps[at].includes(`AUDIT_ORIGIN: "http://127.0.0.1:${port}"`), `${driver} is sent there`);
++    return port;
++  };
++  const old = ['stepAlgebraReplayMoving', 'planeReplayMoving'].map((driver) => portOf(driver, 'stepAlgebraReplayMoving'));
++  assert.equal(old[0], old[1]);
++  assert.notEqual(portOf('movingExamplesWritten', 'movingExamplesWritten'), old[0]);
++});
+-- 
+2.43.0
+

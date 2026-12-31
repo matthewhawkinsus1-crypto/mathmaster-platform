@@ -76,6 +76,14 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 
 **Which forms the guard reads (21).** Fractions, mixed numbers and decimals; roots from the square root to the sixth, with a number or a letter in front; powers; products; thousands with a comma; each in LaTeX, typed as in an answer box, or in the words of a sentence. The list itself is `FORMS` in `tests/platform/movingExamplesPlans.test.mjs`. It is the list of track 14's rule for examples and a student's own questions, so the two read alike. A matrix's size, 3 × 4, is read as a size and not as 12. **Not read:** an answer that is a whole sentence, a unit, or the role of one part. The guide tells writers so.
 
+## 28: CI tries the moving pictures alone too. A separate file; 01 to 27 land without it
+
+**NOT READY. It changes `.github/workflows/student-teacher-journeys.yml`: it needs the owner's own yes, through the integrator.** `workflow-28/28-CI-TRIES-THE-MOVING-PICTURES-ALONE.patch`, sha256 `32962bdd3d438c51df2a40cf88b63674e0c46ad04b8a2e19e87b9b14f4224e1f`, on 01 to 27 **and the workflow file**: `1ceccc9b0b9d` to `9bd212e2330d`; on the posted end `68b44b11bd10`.
+
+- **Why:** `MOVING_EXPLANATIONS` may be turned on before `WRITTEN_EXAMPLES`. Since 27 the one moving server of job `student-replays` has both on, so nothing in CI tries the first alone.
+- **What:** that server has `MOVING_EXPLANATIONS` alone again, its file as it was before 27, for `stepAlgebraReplayMoving` and `planeReplayMoving`. The walk of the written examples gets a server of its own with both, on port 5197: one step more in the workflow, and the walk's step is sent there. Nothing of the app changes.
+- **Ran:** its test is red without the change; four breaks, each red; 380 of 380 near tests; ledger 0 as one commit on both bases. **Running:** the whole job with and without it, for the minutes it adds.
+
 ## 27: a switch of its own
 
 `MOVING_EXPLANATIONS` may be turned on for what the app has today: the examples it plays itself move. The written examples hung on the same switch and would have come with it. Now they have their own.

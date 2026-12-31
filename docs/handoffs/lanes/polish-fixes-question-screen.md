@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 15:44 UTC: track 13: 28 cut, a separate file for CI; its minutes are being measured
+
+- **The lanes lead, 15:40 UTC, in short:** row 121 says 01 to 27 READY but for the word on `vite.config.js`. Track 14 makes its join now. 28: yes, as a separate file, never needed for landing 01 to 27: CI's moving server with `MOVING_EXPLANATIONS` alone for the two old checks, both on for the walk. It needs the owner's own yes, through the integrator. Give the exact lines and the added minutes, measured. Both auditors read it.
+- **28 `32962bdd3d43`,** to `9bd212e2330d`. NOT READY: `slice-patches/moving-examples/README.md`.
+
 ## 31 December, 15:39 UTC: track 13: 01 to 27 READY but for the integrator's word on vite.config.js
 
 | End | 01 to 27 | with the workflow file |
