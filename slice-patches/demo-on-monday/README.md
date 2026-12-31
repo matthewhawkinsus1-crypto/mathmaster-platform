@@ -1,8 +1,8 @@
 # The five demo and calendar groups, on the Monday candidate
 
-**31 December 2026. A trial. NOT APPLIED anywhere, not audited in this form, and the runs are not finished.** One patch for each pull request. Each merge and each turning on is the owner's.
+**31 December 2026. A trial. NOT APPLIED anywhere, not audited in this form. The runs on 1 and 2 are finished; the whole suite with 3 and 4 is running.** One patch for each pull request. Each merge and each turning on is the owner's.
 
-Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-patches/monday-candidate/README.md` on `claude/lane-support-records`). If that tree changes, these are cut again.
+Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-patches/monday-candidate/README.md` on `claude/lane-support-records`). They apply unchanged on `306c72450330` too, which is that tree plus its own mend 0012. The candidate is changing again (its page lists what joins), so these will be tried again on the next tree, and cut again if needed.
 
 | Order | Patch | sha256 | Tree after |
 |---|---|---|---|
@@ -32,9 +32,15 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 | The walk on the five together, 1280 by 800, and 390 by 844 with the demo's own dates | 63 checks each, 0 findings, before the groups were cut |
 | The rehearsal, on the five without the two changes above | 14 of 14 |
 | Near tests on the five | 127 of 129. The two red ones are the candidate's own: `lessonLinksJourneys.mjs` loads its browser without the guard |
-| The rehearsal, the walk at both sizes and the whole suite, on the tree after 2 | running |
+| The rehearsal, on the tree after 2 | 13 of 13. The fourteenth step, the demo's own dates, comes with 3 |
+| The walk, on the tree after 2, both sizes, with the demo's screens turned on by the walk itself | 54 checks each, 0 findings. The other 9 come with 3 |
+| The whole platform suite, on the tree after 2 | 25,220 tests: 25,216 pass, 2 fail, 2 skipped (they need an emulator). The 2 that fail are the candidate's own, the same `lessonLinksJourneys.mjs` |
+| Those tests on `306c72450330` with 1 and 2 on it | 9 of 9 |
+| The tools suite, on the tree after 2 | 2,165 of 2,165 |
+| The whole suite with 1 to 4 on `306c72450330` (tree `ee7626652dc9`) | running |
 
 ## Not run
 
-- The whole suite on the trees after 3, 4 and 5.
+- The whole suite on the trees after 3 and after 5, and on `306c72450330` with only 1 and 2.
+- Anything on the candidate's next tree.
 - Safari, Firefox, a real phone, a real sign-in with Google, anything on a real project.
