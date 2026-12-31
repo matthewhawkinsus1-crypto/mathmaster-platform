@@ -295,6 +295,33 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The course-level rule starts on 17 January (after-release lane, held patch, at `e8002f3087`): TAKE
+
+`MY-MATH-PATH-RULE-STARTS-17-JANUARY.patch`, read and run on `293a25167f`. Its sha256 matches. The lane's own join is not pushed, so I did not see the tree it gives there.
+
+**What it changes:** one line of code, the date. Sunday 17 January 2027 is a Sunday. The 26 changed lines in the ledger differ only by the date, but for one box's key. The rule itself is as I took it.
+
+**The sample week, 27 January, is right.** With the 20th back in its place the same three checks fail, and for the reason given: the Algebra I calendar has the Module 4 test from 20 to 22 January, and with no new skills in the week those three checks have nothing to compare. No check was loosened.
+
+**So I looked at the real first week by itself**, the week of the 17th, which no check now covers with the rule on in mid-week:
+
+- 64 kinds of week for the failing student (standard and Honors, 3 to 6 sessions, with and without a check due, a skill just mastered and exam practice), first opened on Wednesday the 20th: as many sessions with the rule as without in all 64, no Challenge or exam session left in any, no skill twice, none empty.
+- Opened on Monday the 18th, the week still has its two new skills, now at course level. From Wednesday the 20th it is all review, at course level.
+
+**One sentence to put right, not a reason to wait:** the README and the test's comment say no new skill is planned "that week". It is so only for a student who first opens the week on the 20th or later.
+
+| Check | Result |
+|---|---|
+| `aboveLevelRuleInPath.test.mjs` | 15 of 15 |
+| Related tests, and every test that reads the ledger or a fingerprint | 109 files, 1,315 tests: 1,309 pass, 6 fail |
+| Switch ledger, against main at `39c9edb0c2` | 0, before the patch and after |
+| Lint, on the two changed code files | exit 0 |
+| Faults I planted: the date left at the 10th, a Monday, a week late, the first week missed | 4 of 4 red |
+
+The six red tests are red without the patch too: my folder lacks a server package they need.
+
+**Not run:** the whole suite, a build, and the browser. **To remember:** if the release falls on 17 January or later, the date must move again; the release tool and the build refuse until it does.
+
 ### Arctangent graphs, to draw and to read (new courses lane, 56 and 57, at `98829dcb08`): TAKE
 
 Patches 1 to 55 are the files I took before. Every tree matches, `f5e3f1bf37d6` at the end of the set and `cebe95e1c6de` at the end of the join.
