@@ -9,7 +9,7 @@
 - **Tests:** 2,934 of 2,934, none skipped, in 246 files. Three breaks, each red. Lint: no error. The lane's walk of the edges passed.
 - **Ledger:** 0 in one step from `9c9f13f819e7`, from the trial's base, from the launch line's posted end and from main `23f5bdcca`. The records-only file, `f7dc0372f4e7`, still fits on top where 01 landed first: 0 on both bases (`530a1a2f5dcf`, `7b5cf2ccb5b6`), red without it.
 
-**Owed before 01 to 25 are READY:** the whole suite with `tests/tools` on `978c0ec923c3`, which the lane is running, and the owner's yes for the CI step. **The switch stays off until 25 is in, for every lesson.**
+**Owed before 01 to 25 are READY:** the whole suite with `tests/tools` on `978c0ec923c3`, which the lane is running. For the CI step, `cf807cce5201`: the owner's yes is recorded (Q885); the integrator confirms it for this cut. **The switch stays off until 25 is in, for every lesson.**
 
 ## 31 December, 10:50 UTC: READY is taken back. One change is owed in 02, or in a new file on top
 
