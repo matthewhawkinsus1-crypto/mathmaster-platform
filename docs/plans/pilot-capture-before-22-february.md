@@ -8,7 +8,7 @@
 
 ## Where it stands: 30 December, late evening
 
-You said yes to Q783 to Q788, Q824 to Q833, Q835, and Q886 to Q889. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
+You said yes to Q783 to Q788, Q824 to Q833, Q835, Q886 to Q889, and Q892. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
 
 | | What | Patch (`slice-patches/`) | Its switch |
 |---|---|---|---|
@@ -19,6 +19,7 @@ You said yes to Q783 to Q788, Q824 to Q833, Q835, and Q886 to Q889. Everything b
 | | Growth between the two checks | `pilot-5-growth` | `pilotReport`, off |
 | Q835 | The Monday command | `pilot-7-monday-command` | None: it does nothing until you run it, and refuses while `pilotReport` is off |
 | Q888 | The command that starts a pilot | `pilot-8-start-a-pilot` | The same |
+| Q892 | Only a pilot's teachers see the "Pilot check" box, and only they can make or give a check | `pilot-10-pilot-teachers-only` | `pilotReport`, off. **A pilot must be started before its teachers can make the start check** |
 | Q787 | One page of steps for pilot teachers | A draft: `docs/plans/pilot-teacher-steps.md` | |
 | Q788 | Keep every answer | The code is on main. `pilot-6-answer-switch-tool` is the way to turn it on | Two live settings |
 

@@ -27,7 +27,7 @@ It comes after R8, the small set for a second district and the second settings r
 | What is sent | `functions,path-admin,hosting`, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
 
-Measured on main `666581f983f9`, on the tree `52f3cc6aabfe`: 287 definitions identical, no conflict. **Not tried:** the release tool, the walk by a person, and anything against the real project.
+Measured on main `666581f983f9`, on the tree `52f3cc6aabfe`: 287 definitions identical, no conflict. **It is measured again on `main` as it is after the second settings release.** **Not tried:** the release tool, the walk by a person, and anything against the real project.
 
 ---
 
@@ -41,7 +41,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
-- **Keep every file in `release-reports/` and `~/mathmaster-r7`**: nothing deleted, moved or changed there.
+- **Keep every file in `release-reports/`, `~/mathmaster-r7`, `~/mathmaster-r8`, `~/mathmaster-small` and `~/mathmaster-settings2`**: nothing deleted, moved or changed there.
 - Not in this prompt, each its own yes: `studentUseDays`, `assignmentAnswerHistory` and `pathAnswerHistory` turned on, the pilot report, every other release, a second district, `refuseInactiveDistrict`, any other switch.
 - The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
 - Never print a student's or a teacher's name, an account's address or the project's id in a public place.
@@ -111,7 +111,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 
 ```
 . ~/mathmaster-pilot1/names.sh && gcloud firestore indexes composite list --database='(default)' --project "$LIVE" --format=json > "$NOTES/indexes.json"
-. ~/mathmaster-pilot1/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --expect claimRequired=true --expect knownDistrictsFromRecords=true --json > "$NOTES/ready.json" ; echo "exit $?"
+. ~/mathmaster-pilot1/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect readDistrictSettings=true --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --expect claimRequired=true --expect knownDistrictsFromRecords=true --json > "$NOTES/ready.json" ; echo "exit $?"
 . ~/mathmaster-pilot1/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));for(const l of r.lines.filter((l)=>l.status==="not ready"||[1,2,4,6,7,8,9,10,11,12,19,21,22,23,24,25].includes(l.number)))console.log(l.number,l.status.toUpperCase(),l.topic,"|",l.why);console.log(r.checkedAt,r.ready?"READY":"NOT READY")'
 ```
 
@@ -204,9 +204,9 @@ Then the live switches, which this only reads:
 . ~/mathmaster-pilot1/names.sh && node scripts/set-student-data-capture.mjs --project "$LIVE" --confirm-project "$LIVE"
 ```
 
-Expect three lines, `off` before each: `assignmentAnswerHistory`, `pathAnswerHistory`, `studentUseDays`, and `Read only: nothing was written.` **STOP if one says ON.**
+Expect three lines: `<ANSWER_SWITCHES_NOW>` (the integrator writes here which of `assignmentAnswerHistory` and `pathAnswerHistory` are on before this release), `studentUseDays` off, and `Read only: nothing was written.` **STOP if one is not as written here.**
 
-**Were the minutes kept?** No screen says so. I open the Firebase console myself, Firestore, `pathSessions`, and only the newest session of made-up student one. It has `activeSeconds`, a number above 0, and `district`, `tx-desoto`. I change nothing there and open nobody else's. If `activeSeconds` is missing or 0, STOP and tell the integrator: the release itself is safe, but nothing is being recorded.
+**Were the minutes kept?** No screen says so. First I read made-up student one's **MathMaster ID** in the teacher's Sign-In Access. Then I open the Firebase console myself, Firestore, `pathSessions`, and set a filter: field `studentId`, equal to that ID. **Without the filter the list shows real students' sessions.** I open the newest one it finds, by `createdAt`. It has `activeSeconds`, a number above 0, and `district`, `tx-desoto`. I change nothing there and open nobody else's. If `activeSeconds` is missing or 0, STOP and tell the integrator: the release itself is safe, but nothing is being recorded.
 
 **STOP on anything refused or missing.** Write the words and the time down.
 

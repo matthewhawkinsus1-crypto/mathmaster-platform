@@ -9,7 +9,7 @@ It comes after the first pilot release, and goes alone (your decision 67).
 ## For the owner: what changes
 
 - **Nothing that a teacher or a student can see.** The pilot report, the start check and the end check are in the program, and off for every district.
-- **Turning it on is the next step, not this one:** one line in the program, on its own yes and a release of its own. From then on **every teacher of your district** sees a box "Pilot check" on a Test Cycle.
+- **Turning it on is the next step, not this one:** one line in the program, on its own yes and a release of its own. After that, once a pilot is started, **only the teachers of its classes** see a box "Pilot check" on a Test Cycle (Q892).
 - Two commands come with it, to start a pilot and to store its weeks each Monday. Both refuse while the report is off.
 
 ## What the integrator fills in
@@ -21,12 +21,12 @@ It comes after the first pilot release, and goes alone (your decision 67).
 | Its tree | starts `<PILOT2_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `<PILOT2_PULL_REQUESTS>` |
 | Functions | **three more than before:** `createPilot`, `getPilotReport`, `storePilotWeeks`. Every other definition the same |
-| Program files changed | 20 under `functions/` and 25 under `src/`, most of them the Test Cycle's. The integrator puts the list here: `<PILOT2_FILES>` |
+| Program files changed | 21 under `functions/` and 25 under `src/`, most of them the Test Cycle's. The integrator puts the list here: `<PILOT2_FILES>` |
 | Rules, indexes, jobs | no change |
 | What is sent | `functions,path-admin,hosting`, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
 
-Measured on main `666581f983f9` with the first pilot release on it: 287 functions before, 290 after, no conflict. **Not tried:** the release tool, the walk by a person, and anything against the real project.
+Measured on main `666581f983f9` with the first pilot release on it: 287 functions before, 290 after, no conflict. **It is measured again on `main` as it is once the first pilot release is on it.** **Not tried:** the release tool, the walk by a person, and anything against the real project.
 
 ---
 
@@ -40,7 +40,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
-- **Keep every file in `release-reports/` and `~/mathmaster-r7`**: nothing deleted, moved or changed there.
+- **Keep every file in `release-reports/`, `~/mathmaster-r7`, `~/mathmaster-r8`, `~/mathmaster-small`, `~/mathmaster-settings2` and `~/mathmaster-pilot1`**: nothing deleted, moved or changed there.
 - Not in this prompt, each its own yes: turning the pilot report on, starting a pilot, the days opened, keeping every answer, every other release, a second district, any other switch.
 - The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
 - Never print a student's or a teacher's name, an account's address or the project's id in a public place.
@@ -64,7 +64,9 @@ Expect: `<PILOT2_COMMIT>`, then `MAIN GATE: passed`. Go on only then.
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: the page of the first pilot release says yes to all its points; no class is running and no student is taking a Test; nobody merges to `main`.
+**First, one Test Cycle on the program as it is now.** In `R2 check` the teacher gives a Test Cycle with a short Test, opens the sessions, waives Review for made-up student one, who takes the Test. The teacher releases the result and I write the score down. Row 2 of the walk looks at it again. If one is there already, finished, I use that.
+
+Ask me to confirm, and wait: that is done; the page of the first pilot release says yes to all its points; no class is running and no student is taking a Test; nobody merges to `main`.
 
 ```
 mkdir -m 700 ~/mathmaster-pilot2
@@ -110,7 +112,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 
 ```
 . ~/mathmaster-pilot2/names.sh && gcloud firestore indexes composite list --database='(default)' --project "$LIVE" --format=json > "$NOTES/indexes.json"
-. ~/mathmaster-pilot2/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --expect claimRequired=true --expect knownDistrictsFromRecords=true --json > "$NOTES/ready.json" ; echo "exit $?"
+. ~/mathmaster-pilot2/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect readDistrictSettings=true --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --expect claimRequired=true --expect knownDistrictsFromRecords=true --json > "$NOTES/ready.json" ; echo "exit $?"
 . ~/mathmaster-pilot2/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));for(const l of r.lines.filter((l)=>l.status==="not ready"||[1,2,4,6,7,8,9,10,11,12,19,21,22,23,24,25].includes(l.number)))console.log(l.number,l.status.toUpperCase(),l.topic,"|",l.why);console.log(r.checkedAt,r.ready?"READY":"NOT READY")'
 ```
 
@@ -144,7 +146,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 . ~/mathmaster-pilot2/names.sh && node scripts/release-firebase.mjs --only functions,path-admin,hosting | tee "$NOTES/plan.txt"
 ```
 
-Expect: only the changed files of the table; from the comparison exactly three lines `added`: `createPilot`, `getPilotReport`, `storePilotWeeks`, nothing removed or changed, and then `The definitions differ.`, which is right this time; `Provenance OK`, exit 0; the steps in the order of `functions,path-admin,hosting`; at the end `Plan only.` **STOP on any difference, and if `indexes`, `rules` or `database` is named.**
+Expect: only the changed files of the table; from the comparison a first line ending `287 function(s) at <PILOT1_COMMIT>, 290 in this checkout.`, then exactly three lines `added`: `createPilot`, `getPilotReport`, `storePilotWeeks`, nothing removed or changed, and then `The definitions differ.`, and an exit of 1. Both are right this time; `Provenance OK`, exit 0; the steps in the order of `functions,path-admin,hosting`; at the end `Plan only.` **STOP on any difference, and if `indexes`, `rules` or `database` is named.**
 
 **If it says `CI gate: FAILED` or `RUNNING`, or `Deploy refused`: STOP and tell the integrator, who puts it right. Never an override, whatever the tool prints.**
 
@@ -193,11 +195,12 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 | | What I do | What I should see |
 |---|---|---|
 | 1 | I sign out and in with Google as the main administrator; a teacher signs in with Google; made-up student one by PIN; made-up student two with Google | Home, four times |
-| 2 | The teacher opens a Test Cycle of `R2 check` that was finished before this release | The scores as they were. **No box "Pilot check"** |
-| 3 | The teacher gives `R2 check` a new Test Cycle with a short Test. **No box "Pilot check"** there either. Both students see it | The card says "Test", never "Start check" |
-| 4 | Student one takes the Test and turns it in | No score yet |
-| 5 | The teacher releases the results. Student one looks | The score, and the review opens as before |
-| 6 | The teacher looks at student one's grade for it in MathMaster | The same score |
+| 2 | The teacher opens the Test Cycle made before this release (before step 1) | The score as it was. **No box "Pilot check"** |
+| 3 | The teacher gives `R2 check` a new Test Cycle with a short Test, open now. **No box "Pilot check"** there either | Both students' cards say "Test", never "Start check" |
+| 4 | The teacher presses **Open secure Test sessions for this class**. For student one, **Waive Review** | Student one can start the Test. Student two still has Review first |
+| 5 | Student one takes the Test and turns it in | No score yet |
+| 6 | The teacher presses **Release 1 Test result** | Student one sees the score, their own answers and which were right. The correct answers and worked solutions stay closed, because student two has not turned theirs in. **That is right** |
+| 7 | The teacher looks at student one's grade for it in MathMaster | The same score |
 
 Then the command that starts a pilot, which must refuse:
 

@@ -1,6 +1,6 @@
-# The eight pilot patches, in the order they are placed
+# The nine pilot patches, in the order they are placed
 
-**Nothing here is merged, released or turned on before the owner's yes by number.** The same eight patches as in their own folders, stacked on main `666581f983f9` (pull request 1039). Each goes on the one before it with nothing to settle. They make two releases, because the pilot report is released on its own (the owner's decision 67).
+**Nothing here is merged, released or turned on before the owner's yes by number.** The same nine patches as in their own folders, stacked on main `666581f983f9` (pull request 1039). Each goes on the one before it with nothing to settle. They make two releases, because the pilot report is released on its own (the owner's decision 67).
 
 ## Release 1: what is recorded about use
 
@@ -10,7 +10,7 @@
 | `0002-Which-days-a-student-opened-MathMaster-behind-its-ow.patch` | `pilot-4-days-opened` | `2dd4eea8aafc8e6efd94eb7299993efdaf783b0d` | `72160905d54f3cd8787a00ba2aaa7cfb6840f9b353a4a721d8d6575a99e23cff` |
 | `0003-A-terminal-tool-for-the-switches-that-keep-every-ans.patch` | `pilot-6-answer-switch-tool` | `52f3cc6aabfe8865831d1446fe6d6f0c31b43579` | `172605f2d0d91319a9980ae36111ed02399b39ed42021d25e717a641ba12ad28` |
 
-- **It goes out as** functions and website, in either order. No rule, index, new function or schedule.
+- **It goes out as** `functions,path-admin,hosting`, in that order. No rule, index, new function or schedule.
 - **What changes for a student or teacher on the day:** nothing to see. Minutes on My Math Path are recorded from the release on.
 - **Off until turned on, each by its own yes:** the days opened (`studentUseDays`; counsel's answer on telling families comes first), and the two switches that keep every answer. The third patch is the command that turns on those two; it is no part of the release itself, but works only from a commit that is live.
 - **How the days opened are turned on:** by the function `setStudentDataCaptureSwitch`, or by the same command, which knows the third switch in this order.
@@ -24,23 +24,24 @@
 | `0006-The-pilot-report-s-growth-between-the-start-check-an.patch` | `pilot-5-growth` | `16a32328b11db22b039fdf7df2b80a18a80ac39a` | `51d8f8615e7b5526b9b4dd082642cd8b5f41698f918ebc35474d76e9096c2c1f` |
 | `0007-The-Monday-command-store-a-pilot-s-ended-weeks-from-.patch` | `pilot-7-monday-command` | `215bc35f61a85196f34a31f9f960e9c9766a8022` | `6dd0d467ff04dbf8eb477368ee5b0154f194e5b314e7be62319b00bf60c40a70` |
 | `0008-Start-a-pilot-from-the-terminal.patch` | `pilot-8-start-a-pilot` | `c12a184ed502316a4ba958ed058c97e620af2bb5` | `4cba1a949b02a1c60a81f23988b23e961b9cf833af83dab04eb5ee0ee11f22c2` |
+| `0009-Only-a-pilot-s-teachers-can-make-or-give-a-start-che.patch` | `pilot-10-pilot-teachers-only` | `56094417bfb8531b503ad35300c6f20ebf4254d2` | `0195333197c876dde3ca34a9d542305f7f300c2fd02e4c00b9c55d6c89b73166` |
 
-- **It goes out as** functions and website together. Three new functions: `createPilot`, `storePilotWeeks`, `getPilotReport`. No rule, index or schedule.
+- **It goes out as** `functions,path-admin,hosting`, in that order. Three new functions: `createPilot`, `storePilotWeeks`, `getPilotReport`. No rule, index or schedule.
 - **What changes on the day:** nothing. Everything is behind `pilotReport`, off for every district.
-- **Not in these eight:** turning `pilotReport` on. That is `slice-patches/pilot-9-turn-on`, with its own yes and a release of its own, after this one.
-- The last two patches are commands. They refuse while `pilotReport` is off.
+- **Not in these nine:** turning `pilotReport` on. That is `slice-patches/pilot-9-turn-on`, with its own yes and a release of its own, after this one.
+- The seventh and eighth patches are commands. They refuse while `pilotReport` is off.
 
 ## What was compared
 
-- Audit seven has taken the finished tree on main `4c57c407a3e5`. Since then two things changed: main, by pull request 1039, and one lookup in the growth patch (its own page says which), which goes back to the audit.
+- Audit seven has taken the finished tree on main `4c57c407a3e5`. It has since taken the first eight on this main as well. **The ninth, the owner's Q892, goes to it now.**
 - Each release was merged onto main as a trial, in a local copy: no conflict, the same trees as above, the switch ledger clean on each merge, the data map up to date.
 - **If main moves:** cut the stack again, and take what `node scripts/generate-district-data-map.mjs` writes.
 
 ## Checks on the whole stack
 
-- First load, compressed, sign-in / student Home / teacher Home: release 1 adds 0 / 12 / 12 bytes, release 2 adds 1 / 1,159 / 1,220 more. The owner allowed each (Q833, Q887).
+- First load, compressed, sign-in / student Home / teacher Home: release 1 adds 0 / 12 / 12 bytes, release 2 adds 0 / 1,160 / 1,223 more. The owner allowed 12 (Q833), and 1,159 / 1,223 (Q887).
 - On the stack audit seven read: 1,223 near tests; the pilot report 53 of 53; export and purge 6 of 6; student deletion 83 of 83; account isolation 5 of 5; the live switches 22 of 22; Test Cycle, day record and answer history 162 of 162; database rules 592 of 592.
-- On this tree: every Test Cycle emulator test 309 of 309 and the pilot report 53 of 53, with the report stood in as on and as off. Release 1 alone: 2,659 near tests, none failed.
+- With the ninth patch: every Test Cycle emulator test 310 of 310. The pilot report 53 of 53, with it turned on. Release 1 alone: 2,659 near tests, none failed.
 - The full suite on this tree: running; added here when done.
 
 The owner's two release pages, not filled in yet: `slice-patches/PILOT-RELEASE-1-PROMPT.md` and `slice-patches/PILOT-RELEASE-2-PROMPT.md`.

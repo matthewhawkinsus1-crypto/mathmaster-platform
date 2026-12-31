@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:51:09 +0000
+Date: Thu, 31 Dec 2026 00:31:49 +0000
 Subject: [PATCH] The pilot report is on for today's district
 
 The owner's yes is asked and not yet given. The tests that held the switch
@@ -9,9 +9,15 @@ off now turn it off themselves.
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
  ...2-11-what-changes-with-every-switch-off.md |  2 +-
+ .../functions/lib/pilotReportGatherer.js.json |  2 +-
+ .../functions/lib/pilotSnapshotStore.js.json  |  2 +-
+ .../functions/pilotReportFunctions.js.json    |  2 +-
  .../shared/districtProfileData.mjs.json       |  3 +++
  .../shared/districtServerFeatures.mjs.json    |  2 +-
  .../switch-ledger/notes/pilot-report-on.md    | 13 ++++++++++++
+ functions/lib/pilotReportGatherer.js          |  2 +-
+ functions/lib/pilotSnapshotStore.js           |  4 ++--
+ functions/pilotReportFunctions.js             |  2 +-
  functions/shared/districtProfileData.mjs      |  2 ++
  functions/shared/districtServerFeatures.mjs   |  2 +-
  .../pilotReport/pilotReportFunctions.test.mjs | 17 ++++++++-------
@@ -23,7 +29,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  tests/integration/testCycleChecks.test.mjs    | 21 +++++++++++--------
  tests/platform/districtFeatureGate.test.mjs   |  7 ++++---
  tests/platform/districtRecord.test.mjs        |  9 +++++---
- 15 files changed, 74 insertions(+), 35 deletions(-)
+ 21 files changed, 81 insertions(+), 42 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/pilot-report-on.md
  create mode 100644 tests/integration/pilotReport/pilotReportOff.mjs
@@ -41,6 +47,33 @@ index 51b43d2372..716350156b 100644
  | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
  | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
  | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
+diff --git a/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json b/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
+index 26428b81ce..a6e971d7f0 100644
+--- a/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
++++ b/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b936cd79a6a1f984","at":"+1,533 (added)","box":"b","what":"what the pilot report and the start command read: only while pilotReport is on; notes/pilot-growth.md, notes/pilot-start-command.md"}
++{"key":"ec166b9aa2d43a9b","at":"+1,533 (added)","box":"b","what":"the pilot report, only while a district's pilotReport is on (a changed comment in this patch); notes/pilot-report-slice-q.md, notes/pilot-report-on.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/pilotSnapshotStore.js.json b/docs/plans/switch-ledger/functions/lib/pilotSnapshotStore.js.json
+index 327214c5bf..426192e0e1 100644
+--- a/docs/plans/switch-ledger/functions/lib/pilotSnapshotStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/pilotSnapshotStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c40743712a21eabc","at":"+1,290 (added)","box":"b","what":"writes and reads a pilot's record and its stored weeks, behind pilotReport; forgetStudent, which a deletion calls, runs with the switch off too; notes/pilot-report-slice-q.md; growth: notes/pilot-growth.md"}
++{"key":"ec1f40397d6d4371","at":"+1,290 (added)","box":"b","what":"the pilot report, only while a district's pilotReport is on (a changed comment in this patch); notes/pilot-report-slice-q.md, notes/pilot-report-on.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json b/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json
+index 9e6f63c145..03ff1e574d 100644
+--- a/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"75449cf79af51fda","at":"+1,155 (added)","box":"b","what":"the pilot report's own functions and the code they share with the Monday command: they refuse while pilotReport is off; notes/pilot-monday-command.md"}
++{"key":"6ec9f0d9807651bc","at":"+1,155 (added)","box":"b","what":"the pilot report, only while a district's pilotReport is on (a changed comment in this patch); notes/pilot-report-slice-q.md, notes/pilot-report-on.md"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
 new file mode 100644
 index 0000000000..3cdc5bce1b
@@ -61,7 +94,7 @@ index 950ebb1903..2475d03c7d 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/pilot-report-on.md b/docs/plans/switch-ledger/notes/pilot-report-on.md
 new file mode 100644
-index 0000000000..bd4e5d6325
+index 0000000000..1688216483
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pilot-report-on.md
 @@ -0,0 +1,13 @@
@@ -71,13 +104,54 @@ index 0000000000..bd4e5d6325
 +
 +**The change:** `pilotReport: true` in today's district's profile (`functions/shared/districtProfileData.mjs`).
 +
-+**What a teacher sees, every teacher of the district and not the pilot's alone:** the controls of a Test Cycle have a new box, "Pilot check". There a teacher may use the assessment as "A Test (counts in the gradebook)", which is how it starts, "A start check (not a grade)" or "An end check (not a grade)". It can be chosen only before the assessment is opened for students. A Test Cycle left as a Test works as before.
++**What a teacher sees:** nothing, until a pilot is started. Then a teacher of a class in it, and nobody else (Q892), has a box "Pilot check" in the controls of each Test Cycle. There they may use the assessment as "A Test (counts in the gradebook)", which is how it starts, "A start check (not a grade)" or "An end check (not a grade)", before it is opened for students. A Test Cycle left as a Test works as before.
 +
 +**What a student sees:** nothing, until a teacher gives them a check. It is called "Start check" or "End check" and promises no score.
 +
 +**What it allows the main administrator:** starting a pilot and storing its weeks, from the terminal. Nothing is stored by itself.
 +
 +**Back out:** take the line out and release again. What a pilot stored stays. An assessment made a check stays one, in no gradebook, and no new student can be given it.
+diff --git a/functions/lib/pilotReportGatherer.js b/functions/lib/pilotReportGatherer.js
+index 55ff4704bd..01a0f517b1 100644
+--- a/functions/lib/pilotReportGatherer.js
++++ b/functions/lib/pilotReportGatherer.js
+@@ -36,7 +36,7 @@
+  *
+  * LOADED BY the pilot report's callables alone (functions/pilotReportFunctions.js:
+  * tests/platform/pilotReport.test.mjs holds that), behind the district switch
+- * `pilotReport`, off for every district as shipped.
++ * `pilotReport`, off unless the district's profile turns it on.
+  *
+  * WHAT IS TRUSTED, EXACTLY (decision D5; audit R3, R9):
+  *   - THE PILOT'S RECORD, districts/{district}/pilots/{pilotId}. Only the
+diff --git a/functions/lib/pilotSnapshotStore.js b/functions/lib/pilotSnapshotStore.js
+index 08b77792c1..bbe3fcb8d6 100644
+--- a/functions/lib/pilotSnapshotStore.js
++++ b/functions/lib/pilotSnapshotStore.js
+@@ -35,8 +35,8 @@
+  * LOADED BY the pilot report's callables (functions/pilotReportFunctions.js) and, for
+  * forgetStudent alone, the student deletion (functions/accountsFunctions.js). Every write is:
+  *   - DRY RUN unless `execute: true` (it answers what it would write);
+- *   - REFUSED unless the district's pilotReport switch is on (off for every
+- *     district: functions/shared/districtFeatures.mjs);
++ *   - REFUSED unless the district's pilotReport switch is on (off unless
++ *     its profile turns it on: functions/shared/districtServerFeatures.mjs);
+  *   - a week is CREATE-ONLY, and weeks are stored in order: a second write of
+  *     the same week, or a week before the last one stored, is refused.
+  *
+diff --git a/functions/pilotReportFunctions.js b/functions/pilotReportFunctions.js
+index 5240326781..23492d9991 100644
+--- a/functions/pilotReportFunctions.js
++++ b/functions/pilotReportFunctions.js
+@@ -11,7 +11,7 @@
+  *                                                  administrator's class-by-class and whole-pilot versions
+  *
+  * EVERY ONE, IN THIS ORDER (as setFamilyMessagingMode): a signed-in teacher (the verified token's role); then
+- * the district's `pilotReport` switch (OFF for every district as shipped: functions/shared/districtFeatures.mjs),
++ * the district's `pilotReport` switch (off unless the district's profile turns it on: functions/shared/districtServerFeatures.mjs),
+  * refused before anything is read or written; then, for createPilot and storePilotWeeks, the root
+  * administrator; then the district from the token (the request wrapper's), never from the request.
+  *
 diff --git a/functions/shared/districtProfileData.mjs b/functions/shared/districtProfileData.mjs
 index 7a99435999..474756d89a 100644
 --- a/functions/shared/districtProfileData.mjs
@@ -245,10 +319,10 @@ index 454a474267..3d668a1416 100644
    return { ...done, all: done.stdout + done.stderr };
  };
 diff --git a/tests/integration/testCycleChecks.test.mjs b/tests/integration/testCycleChecks.test.mjs
-index 8fe54270c7..88c74dd642 100644
+index 0673aa5240..f8ce3da1b1 100644
 --- a/tests/integration/testCycleChecks.test.mjs
 +++ b/tests/integration/testCycleChecks.test.mjs
-@@ -118,15 +118,18 @@ after(async () => {
+@@ -124,15 +124,18 @@ after(async () => {
  });
  
  test('with the switch off, nothing becomes a check, the teacher is offered none, and a check made earlier is not given', async () => {
@@ -275,7 +349,7 @@ index 8fe54270c7..88c74dd642 100644
 +  } finally { undo(); }
  });
  
- test('a teacher makes the two checks: an end check names a start check of theirs, and only the server links them', async () => {
+ test('only a teacher of a class in a started pilot is offered a check, can make one or give one', async () => {
 diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
 index 53debfdec5..2430270c2c 100644
 --- a/tests/platform/districtFeatureGate.test.mjs
