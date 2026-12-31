@@ -295,6 +295,36 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Arcsine and arccosine graphs, brackets at a jump, room on paper (new courses lane, 37 to 40, at `fef74076f8`): TAKE
+
+Patches 1 to 36 are the files I took before. Every tree matches: `9702e94856df`, `995423c52ec8`, `9a75922fa91e` and `c37d579cec0b` for 37 to 40, and `332afe2b4916` at the end of the join. Audit ten has the marking and the key.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**Both of my points on the piecewise graph are mended (39).**
+- **Brackets:** `[-6, -1]` and `[2, ∞)` are now right in the example I gave. Of the 49 answers I tried last time, those two are the only ones whose mark changed.
+- **Paper:** the student's page has a table with a tall row for each answer, on the wave page too, and says "If there is none, write none." where that can be the answer. The lane had not measured the page since its last change to the symmetry choices. I did: 51 questions on 49, 48 and 48 pages, nothing cut off. I looked at the new pages, students' and key, and they are right.
+
+**The new screen (38).** The student places the middle point of an arcsine or arccosine graph, then either end, and the graph is drawn through them. It uses the wave tool's screen, so I checked that drawing a wave is as it was: the grid's markup is the same as before 31, character for character, on four waves at two sizes. The four graphs on the printed key are the right ones by hand.
+
+**One thing worth adding some day, not asked for now:** the printed key gives `(−5, 0)` for a stretch and does not say that `[−5, 0]` is right as well, which the screen takes. A teacher marking paper would not know.
+
+| Check | Result |
+|---|---|
+| Switch ledger: 37, 38 and 39 each on the one before, the whole set, the join's new rule, the whole join | 0, all six |
+| Lint, on 40 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 40 | 487 files, 5,541 tests: 5,539 pass, 2 fail |
+| The same on the join | 491 files, 5,585 tests: 5,583 pass, the same 2 fail |
+| `inverseGraph.mjs`, 1366, 390 and 320 wide, and as the server sends it | pass, on the browser here and on Chrome 140 |
+| `waveGraph`, `waveReading`, `pieceReading`, `pieceGraph` | pass |
+| `unfinishedAnswer.mjs --new-courses` on the join | 301 of 301 |
+| Faults I planted | 12 of 12 red: 10 in the tests, 2 more in the browser check |
+| Dark, and by keyboard, 1366 and 390 wide | the graph is clear, and the arrow keys and Space place both points |
+
+The two red tests are red on the base too: `recordsWithoutDistrict`, and one that needs a server package my folder does not have.
+
+**Not run:** the whole suite and `polish-screens`; the lane ran both on the join. The new words wait for the owner.
+
 ### Reading a drawn step or piecewise graph (new courses lane, 33 to 36, at `2203a01946`): TAKE, with two small things to mend later
 
 Patches 1 to 32 are the files I took before. Every tree matches: `34b336e1c429` with 34, `927ca6a31b63` with 36, `35341f53985f` for 33 and 34 on the join, `07152094c33f` at the end of the join. Audit ten has the marking and the key. **33 and 34 mend both of my points on reading a wave:** the bracketed numbers I named are read, and a test now goes red if the screen stops reporting what is typed.
