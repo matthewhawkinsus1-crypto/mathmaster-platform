@@ -1,6 +1,6 @@
 # Track 8, lane B: a phone's own layout for making and giving work
 
-Branch `claude/lane-t08b-teacher-phone-assigning`. **Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-set` when this lane started (20:01 UTC, 30 December 2026), plus lane A's pieces 01 to 05 as cut on the line; tree `735bc8d821c6`.** Patches and pictures: `slice-patches/t08b-teacher-phone-assigning/`.
+Branch `claude/lane-t08b-teacher-phone-assigning`. **Base: `eb49e40c0b33` (tree `08b3011bee22`), the tip of `claude/lane-after-release-set` when this lane started (20:01 UTC, 30 December 2026), plus lane A's pieces 01 to 05 as cut on the line; tree `735bc8d821c6`.** Patches and pictures: `slice-patches/t08b-teacher-phone-assigning/`.
 
 Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question editor, 6 Weekly Path, 7 Pacing. One patch a page.
 
@@ -29,7 +29,7 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 - **Off:** the whole build is the base's, byte for byte (`diff -r`, same stamp, 744 files). First load 133,820 / 628,908 / 758,421, change 0 / 0 / 0.
 - **601, 768 and 1366 wide, and the usual view at 390, full page, off against on:** 15 of 16 pictures the same to the pixel. **One is not: the Assign form at 601**, 46 pixels by 1 shade in 255. The rules do not cause it: the same sheet with a width that can never apply gives the very same picture.
 - **Broken on purpose, in the stylesheets:** piece 1, 8 breaks, 7 red (dates not wrapping breaks nothing a reader sees; a form that cannot scroll was found only after the check was made to scroll by hand; a ninth break showed a rule that did nothing, now out); piece 2, 7 of 7; piece 3, 6 of 6.
-- **Ledger** from `eb49e40c08` in one step: 0. From `9c9f13f819e7` the base itself is not 0: 2 hunks without a box and 4 gone, before this lane; not mine to mend. **Lint** exit 0. `switchLedger` and the phone unit test: 19 of 19.
+- **Ledger** from `eb49e40c0b33` in one step: 0. From `9c9f13f819e7` the base itself is not 0: 2 hunks without a box and 4 gone, before this lane; not mine to mend. **Lint** exit 0. `switchLedger` and the phone unit test: 19 of 19.
 - **Piece 3 was cut once more after its browser run:** one rule written another way, the same effect, because the unit test could not read it. Run again on the final file: 43 of 43.
 
 **The whole suite on `83057be0f7b8`:** `tests/platform` 25,714 tests, 25,712 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. An earlier try on `ae92c79b367d` was stopped: one file was killed for memory while the rig ran beside it.
@@ -65,7 +65,7 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 - **Off:** the whole build is the base's, byte for byte, 744 files; first load change 0 / 0 / 0, and with the switch on too.
 - **601, 768, 1366 and the usual view at 390, full page, off against on:** 20 of 20 pictures the same to the pixel (three on a second try, the page still loading on the first).
 - **Broken on purpose:** 18 breaks in the stylesheets, 16 red. The two that stayed green were rules that did nothing; both are taken out.
-- **Ledger** 0 after each, from `eb49e40c08`. **Lint** exit 0. Phone unit tests and `switchLedger` pass on every tree. After the second cut the checks of pieces 1, 2, 4 and 5 were run again: no finding. The 20 pictures and the breaks are from the first cut; the stylesheets are the same.
+- **Ledger** 0 after each, from `eb49e40c0b33`. **Lint** exit 0. Phone unit tests and `switchLedger` pass on every tree. After the second cut the checks of pieces 1, 2, 4 and 5 were run again: no finding. The 20 pictures and the breaks are from the first cut; the stylesheets are the same.
 
 **Not seen:** the editor on a lesson students have worked on, or with a replaced question; Weekly Path with a short week, a swap or a mastery band that is a button. No made-up lesson or student here has them.
 
