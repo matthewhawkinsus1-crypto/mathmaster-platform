@@ -1,0 +1,24 @@
+From 4967cd1d46f553d3d1bdb69af2ee0170a7b52cd5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 21:34:04 +0000
+Subject: [PATCH] Both sets: the switch ledger with the curve on the edge
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json   | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+index 19d7f811cc25398d72807401e413331166489942..f4a3e1916b4110173edcbfc1effb47fe922411de 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"72e4f68018daecec","at":"+61","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"bfab8b2915590853","at":"+58,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"ecab775093b610de","at":"+1,113 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"9515fc49e8265951","at":"+1,115 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+-- 
+2.43.0
+

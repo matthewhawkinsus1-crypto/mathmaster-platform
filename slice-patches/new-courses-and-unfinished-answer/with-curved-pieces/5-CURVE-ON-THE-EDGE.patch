@@ -1,0 +1,76 @@
+From 26aadf7b7f8a6e2443a7ccfb760a2c8b5fb70b0b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 21:33:36 +0000
+Subject: [PATCH] A curve that turns on the edge of the grid is drawn whole
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../src/tools/pieceGraph/pieceDrawing.js.json |  2 ++
+ src/tools/pieceGraph/pieceDrawing.js          |  4 +++-
+ tests/platform/pieceCurves.test.mjs           | 24 +++++++++++++++++++
+ 3 files changed, 29 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+index 35b34943d582d15193c672677c15f1a8eb984e53..19d7f811cc25398d72807401e413331166489942 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"72e4f68018daecec","at":"+61","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"bfab8b2915590853","at":"+58,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"ecab775093b610de","at":"+1,113 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/src/tools/pieceGraph/pieceDrawing.js b/src/tools/pieceGraph/pieceDrawing.js
+index aa7a65f2a2dee04ee177b7e903db810585c9b8bf..e27fdf421951e019a0bf320ec179e7b9c07612c1 100644
+--- a/src/tools/pieceGraph/pieceDrawing.js
++++ b/src/tools/pieceGraph/pieceDrawing.js
+@@ -55,8 +55,10 @@ const curveShape = (grid, { bend, slope, rise, lo, hi, loFilled, hiFilled }) =>
+   const [left, right, low, high] = [grid.left, grid.left + COLUMNS, grid.bottom, grid.bottom + ROWS];
+   const [start, stop] = [lo ?? left, hi ?? right];
+   const edges = [low, high].flatMap((edge) => { const under = b * b - 4 * a * (c - edge); return under < 0 ? [] : [-1, 1].map((sign) => (-b + sign * Math.sqrt(under)) / (2 * a)); });
++  // A turn on an edge is inside, however the last decimal falls.
++  const inside = (y) => y > low - 1e-9 && y < high + 1e-9;
+   const cuts = [start, ...edges.filter((x) => x > start && x < stop), stop].sort((x, y) => x - y);
+-  const runs = cuts.slice(1).map((to, index) => [cuts[index], to]).filter(([from, to]) => { const mid = height((from + to) / 2); return to > from && mid > low && mid < high; })
++  const runs = cuts.slice(1).map((to, index) => [cuts[index], to]).filter(([from, to]) => to > from && inside(height((from + to) / 2)))
+     // Touching an edge at a turn is not leaving the grid.
+     .reduce((list, [from, to]) => { if (list.at(-1)?.[1] === from) list.at(-1)[1] = to; else list.push([from, to]); return list; }, []);
+   const place = (x) => placeAt(grid, { x, y: height(x) });
+diff --git a/tests/platform/pieceCurves.test.mjs b/tests/platform/pieceCurves.test.mjs
+index 6b1b89dfb24f4a8417605c190e23e850f3f1da90..68deab0e67cc6303bd22d209bd0a1bce98754749 100644
+--- a/tests/platform/pieceCurves.test.mjs
++++ b/tests/platform/pieceCurves.test.mjs
+@@ -123,6 +123,30 @@ test('an arrow is at the edge of the grid, where the curve leaves it, and points
+   assert.deepEqual([left.dots.map(({ open }) => open), right.dots.map(({ open }) => open)], [[true], [false]]);
+ });
+ 
++test('a curve that turns on the top or bottom edge of the grid is drawn whole', () => {
++  const grids = [-6, 0, -12, -3].map((bottom) => ({ left: -8, bottom }));
++  let seen = 0;
++  for (const grid of grids) for (const [top, under] of [[1, 1], [2, 3], [1, 3], [4, 3], [3, 5], [1, 5], [7, 10]]) for (const up of [1, -1]) for (const turn of [-3, -1, 0, 2]) for (const reach of [1, 2, 3, 5]) {
++    const edge = up > 0 ? grid.bottom : grid.bottom + 12;
++    // Its height at x: the edge, and a number of thirds, fifths or tenths for each step squared from the turn.
++    if ((top / under) * reach * reach > 12) continue;
++    const span = { bend: { top: up * top, under }, slope: { top: -2 * up * top * turn, under }, rise: { top: up * top * turn * turn + edge * under, under }, lo: turn - reach, hi: turn + reach, loFilled: true, hiFilled: true };
++    const { curves, dots } = spanShape(grid, span);
++    assert.deepEqual([curves.length, dots.length], [1, 2], JSON.stringify([grid, span]));
++    // It goes from one dot to the other.
++    [curves[0][0], curves[0].at(-1)].forEach((end, index) => end.forEach((value, axis) => assert.ok(Math.abs(value - dots[index].at[axis]) < 1e-6)));
++    seen += 1;
++  }
++  assert.ok(seen > 400, String(seen));
++  // And as questions to read.
++  for (const [piece, grid] of [[{ square: '2/3', slope: '4/3', intercept: '-16/3', from: -4, to: 2 }], [{ square: 1, slope: 2, intercept: -29, from: -6, to: 4 }, { yStep: 5, yFrom: -30 }]]) {
++    const question = { type: 'pieceGraph', mode: 'describePieces', prompt: 'Read it.', pieces: [piece], ...(grid ? { grid } : {}), asks: ['increasing'] };
++    assert.deepEqual(pieceQuestionProblems(question), []);
++    const read = readPieces(question);
++    assert.equal(spanShape(read.grid, read.key[0]).curves.length, 1);
++  }
++});
++
+ test('assigned: six questions import with no error and are marked; the answers are worked by hand', () => {
+   const { model, questions, semantic } = compileTeacherImport(IMPORT);
+   assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
+-- 
+2.43.0
+

@@ -76,7 +76,7 @@ On that last tree: the planted fault in the rule red, ledger 0, lint 0. Full run
 
 On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangent's reader in place of the secant's, stays green because it changes nothing: the rule asks only whether an answer can be read, and the two readers differ only in the units they count in. Ledger 0, lint 0. Full run: 25,940 tests, 25,937 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 602 of 602.
 
-**With 60 to 62 too** (curved pieces), after those: the four in [`with-curved-pieces/`](with-curved-pieces/), not 60 to 63.
+**With 60 to 64 too** (curved pieces), after those: the six in [`with-curved-pieces/`](with-curved-pieces/), not 60 to 65.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
@@ -84,8 +84,10 @@ On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangen
 | 2 | 61, on this tree; its code is the same, with switch-ledger files joined | `4071aedb6a2ad3d303ed912f45c8e710ee51c501` | `26c2d56823b8b83383144332e1c9231c16cdeb5f` | `f4a7eab4cfdbc1ff3ceab82405a159fe395597e962cf8769c7e01c16895e513e` |
 | 3 | 62, on this tree; the same code | `043bf846b48cfde92d82e491147b7e13ca70f40d` | `4e608c898a79f4f90c83d863059994f37fae2eb3` | `8caac09364f74c07551517128952e998de19055fb2c554a8895710aa6c0b02e8` |
 | 4 | A curve's missing point is named, and the switch ledger | `f007dd666bd22849623cd2e2901979eb7451c06c` | `09af78c7305b0103664909feaa0be351d1129253` | `5821c146c927ddeecbe5fa6a7303aaeb133dd95eec4003fa06ceb5797125cdaf` |
+| 5 | 64, on this tree; its code is the same | `26aadf7b7f8a6e2443a7ccfb760a2c8b5fb70b0b` | `7686bb57e7582891fe3b83034f1b0e15284b3dcd` | `341c7da3ed8549ee55fbf01e3d9d35fc1a9e1442331aad0609d254f07240486f` |
+| 6 | The switch ledger | `4967cd1d46f553d3d1bdb69af2ee0170a7b52cd5` | `f96aaa6646ff9111980113a1919b315709603e9d` | `44c5e7d019aa36b94003aa84ede1181b753b2a255ecdb985c6852a59ad8c70aa` |
 
-On that last tree: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the full run's numbers are on the other README.
+On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the full run's numbers are on the other README.
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 
@@ -99,7 +101,7 @@ On that last tree: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the 
 | 3 | 52, on this tree; its code is the same, with switch-ledger files joined | `55faf562cd0ef30c9d59223d3b0e656a710b9e1a` | `81b45d9579441eaa441da96fa741f8b63998bf10` | `1a85552fea46b8c4d9e64cc23364f5cba574c54ccfa4721424d3d3fcf42bf65a` |
 | 4 | The switch ledger | `fd1d1eb27c578a15f75ff686d2289e0ba9eaf932` | `15b7e073c7f4bdf927ad864e44f30d50a3f6dfb7` | `d10ed17622b471d796cd79783a9bd09a2b0d71721d51de41cfdb7041f265fdf0` |
 
-On that last tree: planted faults in the rule 2 of 2 red, ledger 0, lint 0; full suite on the tree after 2: 25,901 tests, 25,898 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 pass; `polish-screens` all 59; `unfinishedAnswer.mjs --new-courses` 387; built with the switches off, the same as the base. After 3 and 4: 177 tests nearby pass, ledger 0, the same build; the full suite was not run again.
+On the tree of 4: planted faults in the rule 2 of 2 red, ledger 0, lint 0; full suite on the tree after 2: 25,901 tests, 25,898 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 pass; `polish-screens` all 59; `unfinishedAnswer.mjs --new-courses` 387; built with the switches off, the same as the base. After 3 and 4: 177 tests nearby pass, ledger 0, the same build; the full suite was not run again.
 
 **With 54 too** (reading a tangent or cotangent graph), after those: the two in [`with-reading-tangent/`](with-reading-tangent/), not 54 or 55.
 
@@ -108,9 +110,9 @@ On that last tree: planted faults in the rule 2 of 2 red, ledger 0, lint 0; full
 | 1 | 54, on this tree; its code is the same, with switch-ledger files joined | `cdc6c9a6cef99b7b43ec123dd000065e2e90140a` | `2fc4258f582fa21fecc3f551262a0ddc2694e049` | `578100a353c28dddf131fcffa6f0cc312dac7a393990eede8b76827765e1ec5a` |
 | 2 | The new boxes are named when missing, and the switch ledger | `c4a831ffd007abbf1ac4a5dd468f1b39916ee599` | `5ff63dfe7c95331995ef0e4b6b7aeddc3a23ffe8` | `26c7c892a94fe9f7e68ab1a459dc05545f057ec56cde79cd2aa00d61cfde2c08` |
 
-On that last tree: planted faults in the rule 3 of 3 red, ledger 0, lint 0; 25,915 platform tests, 25,912 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; `unfinishedAnswer.mjs --new-courses` 430 ok; the switches-off build is the base's, file by file.
+On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; 25,915 platform tests, 25,912 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; `unfinishedAnswer.mjs --new-courses` 430 ok; the switches-off build is the base's, file by file.
 
-Checks of the four in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
+Checks of the six in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 
 The Unit Circle has no rule: a turned side is there or it is not, and how many marks a question wants is part of its answer. A proof's "lines it uses" are never called missing, because a given uses none.
 

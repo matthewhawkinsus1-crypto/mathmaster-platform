@@ -1,9 +1,9 @@
-# Geometry and Precalculus: 63 patches, in order
+# Geometry and Precalculus: 65 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 63. Applied in order, they give the last tree below.
-- **60 to 63 are new, and ready for audit** (items 28 to 30 below).
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 65. Applied in order, they give the last tree below.
+- **60 to 65 are new, and with the audits** (items 28 to 31 below).
 - **58 and 59** (item 27 below): both audits TAKE, joined too. Audit eight's two small mends hold nothing back, and are patch 62.
 - **56 and 57 are new** (item 26 below). Audits eight and ten: TAKE, nothing owed.
 - **54 and 55** (item 25 below). Audits eight and ten: TAKE, nothing owed.
@@ -84,6 +84,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 61 | Curved pieces in a piecewise graph, to draw and to read (P.2F, P.2I) | `d0b825f56bb994d7cad2adf66e86ee0acbd6ce7b` | `d3115459f825564c55552d3aadc5383698f22023` | `4ab3b2e5bea7a0c57d3e73764dbd8d774d9c6891326de6d05d14309315ddee61` |
 | 62 | Secant graphs: no empty branch while one is placed, and a height is asked for as a plain number | `0d7cea632202e9a1fc9ffaefaac9e1794e1e8625` | `32a12b65b714130e1d929f721ec1f95e196eeeac` | `ebb512c955b1c987d4abdc1e2256f856e441449272161b7e3adc5ff0bffc6f89` |
 | 63 | New courses: the switch ledger with curved pieces | `5d0479fe7d0a113d99288516fb54a75295980d29` | `62d80397bbcf3f76a04534d6fc0be9ce57d094f4` | `a3216a0865ca6be17504946b2c95de68efb364579b787ac6370a428c2e38ec92` |
+| 64 | A curve that turns on the edge of the grid is drawn whole | `e8be9fd6cc7e5523ab8e58aabf241c2ae142a094` | `b2114b9e5b9835f9b4adccb8f04b38609e181ae5` | `005f4437eb70da1d5ea6743ba365f23eeb19c8c840b792e294d6971339969901` |
+| 65 | New courses: the switch ledger with the curve on the edge | `1307ed2a60686dad4796ab08befb3168f7d25b8a` | `7b838c75edea14c074a6991545b90f4e25490fa4` | `6b861d1b82b4d614b395b74bf3cd99fc42fba5c57056bc99da5751b16d4f80b0` |
 
 ## What is not as the audits read it
 
@@ -140,6 +142,7 @@ Everything not named here is the audited code, moved.
     - To read one, `oneWay` cuts a curve in two where it turns, and the rules for reading lines then hold. It must turn at a crossing of the grid.
     - A printed table with ten or eleven rows was put on the page after its graph, for straight pieces too. Its rows are now as tall as fits.
 30. **Audit eight's two mends on 58** (62; 63 is the whole set's ledger). While a graph was being placed, a branch that turns off the grid was drawn as a line with no numbers in it, and is now left out. A relative maximum or minimum that could not be read is asked for as "numbers such as −3, 1", with no π.
+31. **A curve that turns exactly on the top or bottom edge of the grid** (64, and 65 its ledger) could vanish, for some fractions, because of the last decimal. Audit eight found it in 61. It is drawn whole now, on screen and on paper; no mark changes.
 
 ## Checks
 
@@ -169,6 +172,7 @@ Everything not named here is the audited code, moved.
 | Patch 61: browser | `pieceGraph.mjs` and `pieceReading.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 83 questions, student 81 pages, answer key 80, teacher 80, nothing cut off |
 | Patch 62 | its test goes red with the mend taken out; `secantGraph.mjs` passes at every size, and with the question issued by the server |
 | Patches 60 to 63: switch ledger, lint | ledger exit 0 for each from the tree under it, and over the whole set with 63; lint 0 |
+| Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |
 | Patch 58: planted faults | 59 planted: 58 red at once, and the last after a check was added |
