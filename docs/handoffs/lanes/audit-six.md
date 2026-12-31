@@ -21,6 +21,25 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The new student view for 4 January, on main (polish fixes lane, 31 December)
+
+`slice-patches/new-student-view/on-main/`, 01 to 14, and `teacher-classic-choice/57x`, on main `39c9edb0c258`, tree `64c2a6711931`. Read at `2927bac8a6`, and 14 again as recut at `745d6274d` (`21d6268dd016`, end tree `ea8fc09c979d`). **01 to 13: TAKE. 57x: TAKE. 14: TAKE WITH CHANGES, one small guard.**
+
+**The owner's condition on 14 (Q926).** I found no blocker for every student: nothing that stops every student from working, loses work or gives a wrong grade. I found one that stops some students: those on a laptop or Chromebook with a browser too old for the CSS rule `:has()`.
+
+- **The change asked for in 14: keep today's view where the browser has no `:has()`.** Chrome has had it since 105, Safari since 15.4, Firefox since 121. The frame's laptop layout hangs on it. Without it the list of places covers the middle of the page, Home is far below, and a press on the answer box does not land: the student cannot answer. Today's view works there, and a phone-size screen works in both. There is no button back; only `?classic=1`. Tried by taking `:has()` out of the served styles, not with an old browser. I do not know how many such devices the district has. A guard of one line in `studentViewOptedIn` (`CSS.supports('selector(:has(a))')`) mended it: today's view, answer saved, and other browsers still get the new view. The unit tests' own page says no to that question, so nine tests need it answered yes.
+- **01 to 11:** no line of the app or of a test differs from what I took on the launch line. 13 turns the switch on. 14 changes the default in one file. Every sum and tree matches, and the ledger is clean from main after 12, 13, 14 and 57x.
+- **Against the real rules and server code,** in today's view and in the new one, laptop and phone: a wrong answer, a right one after a reload, and a two-part answer half right gave the same saved record. An answer sent offline, with the tab closed, arrived at the next sign-in in both views (laptop).
+- **Mid-question at the release:** the typed answer and "2 of 3 tries left" are there in the new view, and the answer counted as the second try. **Storage cleared at sign-out:** the typed answer came back, as today.
+- **The frame's file slow or refused:** today's screens within 10 seconds in my runs. The answer typed was kept and graded.
+- **A secure Test, a live round:** their checks pass (Secure Test, Frame, Places). **An exit ticket that closes on a typed answer:** the same in both views, and nothing is turned in. **A Recovery on a phone:** the answer is saved in both, and at 375 by 667 the new view shows 8 number keys at once where today's shows 3.
+- **Storage blocked or full:** the app does not get past sign-in in either view. Not new.
+- **The first cut of 14 turned Places red,** which CI runs, and Screens: both opened "today's view" at a plain address. The recut mends both and no line of the app differs. Places 486 of 486, Screens 115 of 115.
+- **What CI does not cover:** the real-rules journeys and the plain harness leave the switch out, so they go on testing today's view after 13 and 14. I ran mine with the switch set by hand. Worth a journey on the new view soon; it does not hold the release.
+- 496 of 496 tests in the 40 files that reach the student set, and 198 in those that reach 57x. Six faults of mine in 14 and two in 57x each turned a test red. Question, Grades and Bar Text pass. With the switch off, 0 of 830 built files differ after 12. First load is within its baseline. Eleven test names go, each replaced by one for the new behaviour.
+- **57x (`d0cf356f1db7`)** alone on main gives tree `609df160b25f`, with the same lines as the launch list's.
+- Not run: the whole suites, the emulator jobs of the repository, a real old browser, and the sets that may merge under these.
+
 ## The second set on the release line, and the exit ticket patch mended (polish fixes lane, 30 December)
 
 `slice-patches/new-student-view/release-line/`, 01 to 25, at `427451f48`, on tree `d2941fbe7e47`; end tree `b1937ff8e7e6`. **TAKE, all 25 as a whole.**
