@@ -2,6 +2,19 @@
 
 Auditor: track 6's. **This page holds verdicts and counts only.** Which examples and how: with the lane and the lanes lead, by message.
 
+## File 11, at `81b44d6c8` (31 December 2026): TAKE
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 11, twelve more examples for `module4-t1-l4` | `7f2c9f94939c` | `bfb927e30579` on 01 to 21 and 03; `99f02df20f12` on all ten | **TAKE** |
+| 11b, one ledger record, only if 03 is on the line before 11 | `41ead32cd9d3` | `5924ff4b9992` on 03 and 11 | **TAKE** |
+
+- Every line read, in English and Spanish; all twelve worked out by hand: right.
+- **Switch off:** the base's built site, byte for byte, 746 files. **Ledger 0** in one landing, and with 11b when 03 is on the line first. The checker: 0 faults. **My breaks:** 6 of 6 red.
+- **With this switch and track 14's both on,** 200 made-up students in both lessons: nothing to change, and a worked example for every question that has one written.
+- **On the sealed rig** ("proved"): 24 of 24 watches to the end, in a scratch copy of the lesson where these twelve are the ones that play. The choice between them and the others was run in the program, not watched in a browser.
+- 265 of 265 tests in the test files nearest to it. The whole suite on the eleven is the lane's; it had not ended when this was written.
+
 ## Final cut, ten files, at `c320b1ca1` (31 December 2026): TAKE on all ten
 
 **Base:** track 13's 01 to 21, tree `fcb982075cc0`. All ten sums and trees rebuilt by me and equal; each file touches its own list of examples and its ledger record, nothing else. All ten together: tree `e51412e42f40`.
