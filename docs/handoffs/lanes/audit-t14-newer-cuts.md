@@ -8,7 +8,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 | --- | --- | --- | --- |
 | 04 | `1394eabd466a` | `6e2c1057efa8` | **TAKE.** Same switch, off. To be in before the switch goes on |
 
-01 to 03 are unchanged. 04 closes the written limit named below, and the five gaps in tests. **Still owed:** the lane's whole suite and `tests/tools` on this tree, and track 6's auditor.
+01 to 03 are unchanged. 04 closes the written limit named below, and the five gaps in tests. **The second reader has said yes:** track 6's auditor, both sweeps, 40 other students; 444 of 34,611 examples not shown (1.3 in 100); one rare case, by message, which neither of us makes a condition. **Still owed:** the lane's whole suite and `tests/tools` on this tree.
 
 | What ran, on this tree itself | Result |
 | --- | --- |
