@@ -56,7 +56,7 @@ const withGrades = async (run, { layout = 'wide', server = shipped } = {}) => {
     const draw = (element) => React.act(async () => { reactRoot.render(element); });
     await run({
       React, Dialog, container, settle, draw,
-      show: async (props) => { await draw(React.createElement(Grades, { ...buildNewStudentGrades(), ...props })); await settle(); },
+      show: async (props) => { await draw(React.createElement(Grades, { ...buildNewStudentGrades(), watchLateAnswers: () => {}, ...props })); await settle(); },
       press: async (node) => { await React.act(async () => { node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))].onClick({ stopPropagation() {}, preventDefault() {} }); }); await settle(); },
     });
   } finally {

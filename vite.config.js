@@ -23,7 +23,7 @@ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
 import { DISTRICT_CALENDAR_SETS, PACING_BY_DISTRICT } from './functions/shared/pacingCalendars.mjs'
 import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
 import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
-import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
+import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
 import { CLASS_RULES, LATE_PASS_CHOICES, LATE_POINTS, LESSON_RULES, OWN_CLASS_CHOICES } from './functions/shared/teachingSettingsSwitch.mjs'
@@ -171,7 +171,7 @@ export default defineConfig(() => {
       alias: [
         { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
         // With the new student view on, today's Home is not in the first load. Off, there is no such alias.
-        ...(NEW_STUDENT_VIEW ? [STUDENT_HOME_ON_DEMAND] : []),
+        ...(NEW_STUDENT_VIEW ? NEW_STUDENT_VIEW_ON_DEMAND : []),
       ],
     },
   }

@@ -23,7 +23,7 @@ const check = (ok, what, detail = '') => {
 const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const TABLET = { viewport: { width: 800, height: 1000 } };
 const PHONE = { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true };
-const openQa = async (size, { support = false, passes = '', scale = 1, ...options } = {}) => {
+const openQa = async (size, { support = false, passes = '', late = false, scale = 1, ...options } = {}) => {
   const context = await browser.newContext({ deviceScaleFactor: SHOTS ? 2 : 1, colorScheme: 'light', reducedMotion: 'reduce', ...size, ...options });
   await context.route('**/*', (route) => (route.request().url().startsWith(origin) || /^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
   const page = await context.newPage();
@@ -31,7 +31,7 @@ const openQa = async (size, { support = false, passes = '', scale = 1, ...option
   await page.clock.setFixedTime(new Date('2026-10-26T15:00:00Z'));
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`${origin}/tests/browser/newStudentGradesQa.html?${support ? 'support=1&' : ''}${passes ? `passes=${passes}` : ''}`, { waitUntil: 'load', timeout: 120000 });
+  await page.goto(`${origin}/tests/browser/newStudentGradesQa.html?${support ? 'support=1&' : ''}${late ? 'late=1&' : ''}${passes ? `passes=${passes}` : ''}`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForSelector('.sv-top', { timeout: 60000 });
   await page.waitForSelector('[data-grades-tab]');
   if (scale !== 1) await page.evaluate((times) => { document.documentElement.style.fontSize = `${16 * times}px`; }, scale);
@@ -184,6 +184,27 @@ const scenes = {
     await wholePage(large.page, 'phone at 200%, Late Passes');
     await large.context.close();
     check(errors.length === 0, 'passes: no page error', errors);
+  },
+  late: async () => {
+    const WAITING = 'Waiting for your teacher';
+    for (const [name, size, options] of [['laptop', LAPTOP], ['tablet', TABLET], ['phone', PHONE], ['phone dark', PHONE, { colorScheme: 'dark' }], ['phone at 200%', PHONE, { support: true, scale: 2 }]]) {
+      const { context, page, errors } = await openQa(size, { late: true, ...options });
+      const row = page.locator('[data-grade-status]', { has: page.locator('[data-open-grade="closed-too"]') });
+      const chip = row.locator('.sv-g-chip').first();
+      check((await chip.innerText()).includes(WAITING), `${name}: missed work with late answers says they wait`);
+      check(await page.locator('.sv-g-chip', { hasText: WAITING }).count() === 1, `${name}: no other row says so`);
+      await wholePage(page, `${name}, late answers wait`);
+      await chip.scrollIntoViewIfNeeded();
+      await shot(page, `late-${name.replaceAll(/[ %]+/g, '-')}`);
+      await page.locator('[data-open-grade="closed-too"]').click();
+      const said = page.locator('[data-late-answers]');
+      check(await said.innerText() === '3 of your answers arrived after this assignment closed. Your teacher will decide if they count.', `${name}: opened, it says how many`);
+      await wholePage(page, `${name}, that grade open`);
+      await said.scrollIntoViewIfNeeded();
+      await shot(page, `late-${name.replaceAll(/[ %]+/g, '-')}-open`);
+      check(errors.length === 0, `${name}, late answers wait: no page error`, errors);
+      await context.close();
+    }
   },
   app: async () => {
     const { context, page, errors } = await openStudent({ studentId: '910002', params: { teamsGrades: '1' }, ...LAPTOP });

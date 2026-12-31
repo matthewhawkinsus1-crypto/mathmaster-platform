@@ -61,3 +61,23 @@ to `src/app/student/next/studentHomeOnDemand.js`, so only the Home that is drawn
 is fetched, and App.jsx asks for it, folded, when sign-in names the student.
 With the switch off there is no such alias, `StudentDashboardView.jsx` is
 main's file again, and the build is main's by `diff -r`. No new read.
+
+## Home under the first-load ceiling (after slice 6): every hunk is (b)
+
+With the switch on, what Home does not show at first is no longer downloaded
+before it. Every swap is made where App.jsx's import is resolved
+(`scripts/lib/studentHomeOnDemand.mjs`, from `vite.config.js`, with the switch
+only), so with the switch off no shared file is built differently:
+
+- **The open assignment's screen** (`assignmentWorkspaceOnDemand.js`): fetched
+  as soon as Home is on the page; the question's own code follows when the
+  browser is idle, as it always did.
+- **The assignment page's Recovery panel** (`assignmentPageOnDemand.js`):
+  fetched with that page.
+- **Home's later parts** (`studentNextHomeLater.js`), after Home is drawn.
+- Two of the new view's own files are split, so Home does not bring what only
+  the list and the page use.
+
+What saves a student's answer stays in the first load (the owner's call,
+`tests/platform/firstLoadStudentScreens.test.mjs`). No new read: Home still
+asks once for its own Late Pass uses, and shares the one TEAMS answer.

@@ -34,8 +34,9 @@ export const latePassSource = ({ count = 2, open = true, policy = null, onFinish
   student: { id: STUDENT_ID, classId: CLASS_ID, classPeriod: 'Period 1' },
 });
 
-export const buildNewStudentGrades = ({ hidden = null } = {}) => {
-  const assignments = [...ASSIGNMENTS, HELD];
+/** `missed`: with one more lesson, closed and never answered ("Scatter Plots", closed-too). */
+export const buildNewStudentGrades = ({ hidden = null, missed = false } = {}) => {
+  const assignments = [...ASSIGNMENTS, HELD, ...(missed ? [CLOSED_TOO] : [])];
   const gradeCenter = buildStudentGradeCenter({
     assignments, classId: CLASS_ID, classPeriod: 'Period 1', studentId: STUDENT_ID, nowValue: NOW, courseLabel: 'Algebra I',
     tracker: { ...TRACKER, held: { 0: correct, 1: partly } },

@@ -1,5 +1,4 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import useMyTeamsGrades from '../../../platform/student/useMyTeamsGrades.js';
 import { firstOpenLiveQuestionIndex } from '../../../platform/student/liveSectionEntry.js';
 import { STUDENT_DESTINATION } from '../../../platform/student/navigationModel.js';
 import { whatChangedUpdatesLabel } from '../../../platform/student/whatChangedModel.js';
@@ -7,11 +6,9 @@ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student
 import { useGradesHidden } from '../../../platform/student/nextView/studentGradeHidden.js';
 import { NEXT_TAB, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
 import { HOME_ROWS, HOME_WAY, nextHomeAction, nextHomeGrade, nextHomePath, nextHomeRows, nextHomeWays, otherLiveWork } from '../../../platform/student/nextView/studentNextHome.js';
-import BuildStamp from '../BuildStamp.jsx';
-import ClassPointsCelebrations from '../ClassPointsCelebrations.jsx';
 import DOLCountdown from '../DOLCountdown.jsx';
 import HiddenGradeMask from '../HiddenGradeMask.jsx';
-import useStudentNextLatePass from './useStudentNextLatePass.js';
+import useStudentNextHomeLater from './useStudentNextHomeLater.js';
 import { NextChip, NextGrade, nextSupportClass } from './StudentNextParts.jsx';
 
 /*
@@ -46,8 +43,7 @@ export default function StudentNextHome({
   const hideCountdowns = supportPresentation.hideCountdowns === true;
   const [hidden, toggleHidden] = useGradesHidden(next?.student?.id);
   const nowValue = dashboard?.nowValue;
-  const latePass = useStudentNextLatePass(next, nowValue, { home: true });
-  const teams = useMyTeamsGrades({ studentId: next?.student?.id || student?.id || null });
+  const { later, teams, windows } = useStudentNextHomeLater({ next, nowValue, studentId: next?.student?.id || student?.id || null });
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const updatesRef = useRef(null);
   useEffect(() => { if (updatesOpen) updatesRef.current?.querySelector('#mm-what-changed-heading')?.focus(); }, [updatesOpen]);
@@ -56,11 +52,11 @@ export default function StudentNextHome({
   const others = otherLiveWork(dashboard, nextAction);
   const toDo = buildNextAssignments({
     dashboard, gradeCenter: next?.gradeCenter || null, gradingPeriodSettings: next?.gradingPeriodSettings || null,
-    recoveryByAssignment: next?.recoveryByAssignment || {}, reopenedByAssignment, nowValue, windows: latePass.windows, hideCountdowns,
+    recoveryByAssignment: next?.recoveryByAssignment || {}, reopenedByAssignment, nowValue, windows, hideCountdowns,
   }).tabs.find((tab) => tab.id === NEXT_TAB.TO_DO).entries;
   const week = nextHomeRows(toDo, { nowValue, most: phone ? HOME_ROWS.phone : HOME_ROWS.wide });
-  const grade = nextHomeGrade({ gradeCenter: next?.gradeCenter || null, teams: teams.grades, classId: next?.student?.classId || null });
-  const ways = nextHomeWays({ ways: next?.ways || [], windows: latePass.windows, hideCountdowns, nowValue });
+  const grade = nextHomeGrade({ gradeCenter: next?.gradeCenter || null, teams, classId: next?.student?.classId || null });
+  const ways = nextHomeWays({ ways: next?.ways || [], windows, hideCountdowns, nowValue });
   const path = nextHomePath(next?.weeklyPath || null, { hideCountdowns });
   const updates = whatChangedPanel ? whatChangedUpdatesLabel(whatChangedUnseenCount) : null;
 
@@ -188,8 +184,8 @@ export default function StudentNextHome({
         </div>
         {updatesButton}
         {updatesPanel}
-        {classPoints && <ClassPointsCelebrations announcements={classPoints.announcements} />}
-        <BuildStamp />
+        {classPoints && later && <later.ClassPointsCelebrations announcements={classPoints.announcements} />}
+        {later && <later.BuildStamp />}
         {action?.live && (
           <section className="svn-dock svn-live" data-next-live-bar="" aria-label={action.live.label}>
             <p className="svn-next__main"><strong className="svn-live__title">{action.live.label}{action.live.endsAt && <> · <Left endsAt={action.live.endsAt} /></>}</strong><span className="svn-muted">{action.live.title}</span></p>
@@ -285,8 +281,8 @@ export default function StudentNextHome({
           {goal && <div data-next-goal="">{goal}</div>}
         </div>
       </div>
-      {classPoints && <ClassPointsCelebrations announcements={classPoints.announcements} />}
-      <BuildStamp />
+      {classPoints && later && <later.ClassPointsCelebrations announcements={classPoints.announcements} />}
+      {later && <later.BuildStamp />}
     </div>
   );
 }

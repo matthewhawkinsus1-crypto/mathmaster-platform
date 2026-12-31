@@ -15,9 +15,10 @@ import {
 import { assertCapability, region } from './helpers/sourceContract.mjs';
 import { importsComponent } from './helpers/componentImport.mjs';
 import { appFactorySeam, appFactorySource, positionalHookSource, teacherControlsSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
+import { asShipped } from './helpers/newStudentScreens.mjs';
 
 const app = fs.readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
-const lazyScreens = fs.readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8');
+const lazyScreens = asShipped(fs.readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'));
 const gradeCenter = fs.readFileSync(
   new URL('../../src/components/student/StudentGradeCenter.jsx', import.meta.url),
   'utf8',

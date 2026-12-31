@@ -3,7 +3,7 @@
  * a held grade, a Recovery, missing work, a closed lesson and a TEAMS answer, which no harness student has together.
  * Served by the new view's harness (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs), for
  * tests/browser/newStudentViewGrades.mjs. `?support=1`: large text and high contrast. `?passes=1`: two Late Passes, `=open`: one of
- * them in use. Presses are kept in window.__went.
+ * them in use. `?late=1`: late answers wait for the teacher on two assignments. Presses are kept in window.__went.
  */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -25,7 +25,10 @@ const support = new URLSearchParams(window.location.search).get('support') ? { l
 // As App does for the signed-in student.
 if (support.largeText) requestLargerText();
 const passes = new URLSearchParams(window.location.search).get('passes');
-const props = buildNewStudentGrades();
+const late = Boolean(new URLSearchParams(window.location.search).get('late'));
+const props = buildNewStudentGrades({ missed: late });
+const lateAnswers = late ? { 'closed-too': 3, closed: 1 } : {};
+const watchLateAnswers = (studentId, onCounts) => onCounts(lateAnswers);
 const latePass = {
   onCheck: async () => ({ allowed: true, passesHeld: 2, windowEndsWords: 'Tue 10:00 AM', sentence: 'Classwork and Practice open. The Warm-Up and exit ticket stay closed.' }),
   onUse: async (input) => { window.__went.push(['use', input.assignmentId]); return { windowEndsWords: 'Tue 10:00 AM' }; },
@@ -40,7 +43,7 @@ createRoot(document.getElementById('root')).render(
     <div data-authenticated-student-shell="">
       <main>
         <StudentGradesNext
-          {...props} supportPresentation={support} onNavigate={say('navigate')}
+          {...props} watchLateAnswers={watchLateAnswers} supportPresentation={support} onNavigate={say('navigate')}
           onOpenResult={say('result')} onStart={say('start')} onPractice={say('practice')} onOpenRecovery={say('recovery')} onWayAction={say('way')}
           latePass={latePass} latePassTab={passes ? latePassSource({ open: passes === 'open' }) : null}
         />

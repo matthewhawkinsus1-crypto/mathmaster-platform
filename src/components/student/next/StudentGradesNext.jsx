@@ -27,6 +27,7 @@ import WorkloadReceipt from '../WorkloadReceipt.jsx';
 import { formatDateTime, studentDueText } from '../../../assignmentLifecycle';
 import { LATE_PASS_OFFER, gradeRowOffersLatePass } from '../../../platform/rewards/latePassCandidates.js';
 import { checkLatePassUse, spendLatePass } from '../../../platform/rewards/rewardsClient.js';
+import { lateAnswerWords } from '../../../platform/student/lateAnswerWords.js';
 import { LEVEL } from '../../../platform/student/navigationModel.js';
 import { useTellFrameInside } from '../../../platform/student/nextView/studentFrameInside.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
@@ -36,6 +37,7 @@ import { applyTodayToGradeActions, describeGradeMath, missingGradeWarning } from
 import { CLOSED_WORK, EXIT_TICKET_SPELLED_OUT, SEE_RESULTS } from '../../../platform/student/studentWords.js';
 import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../../platform/student/teamsGradebookModel.js';
 import { TEAMS_LATE_PASS_KIND, TEAMS_PATH, buildTeamsNextSteps } from '../../../platform/student/teamsNextStepsModel.js';
+import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
 import useMyTeamsGrades from '../../../platform/student/useMyTeamsGrades.js';
 import { latePassLeftText } from '../../../platform/student/nextView/studentNextWork.js';
 import useStudentLatePasses from '../../../platform/student/nextView/useStudentLatePasses.js';
@@ -102,7 +104,7 @@ function RecoveryCard({ item, onOpen }) {
   );
 }
 
-function GradeDetail({ entry, today, hidden, recoveries, extensionWords, act, headingId, children }) {
+function GradeDetail({ entry, today, hidden, recoveries, extensionWords, late, act, headingId, children }) {
   const grade = gradeCellFor(entry);
   const cells = sectionCellsFor(entry).filter((cell) => cell.kind !== 'absent');
   return (
@@ -110,7 +112,8 @@ function GradeDetail({ entry, today, hidden, recoveries, extensionWords, act, he
       {children}
       {/* The teacher's word on this grade comes first (the design's "Where every piece of today's information went"). */}
       {entry.teacherGradeText && <p data-teacher-grade className="sv-g-strong">{entry.teacherGradeText}</p>}
-      {entry.exclusionText && <p className="sv-g-quiet">{entry.exclusionText}</p>}
+      {late && <p data-late-answers="">{late.sentence}</p>}
+      {entry.exclusionText && !late?.headline && <p className="sv-g-quiet">{entry.exclusionText}</p>}
       <ExtensionNote words={extensionWords} />
       {cells.length > 0 && (
         <table className="sv-g-sections" aria-labelledby={headingId}>
@@ -148,7 +151,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, lateWindow, ...rest })
           <button type="button" className="sv-g-close" onClick={onClose}>Close<span className="mm-visually-hidden"> this grade</span></button>
         </div>
         <h2 id={id} ref={headingRef} tabIndex={-1}>{entry.title}</h2>
-        <p className="sv-g-panel__grade"><strong data-kind={grade.kind}><Score cell={grade} hidden={hidden} /></strong> <Chip chip={statusChipFor(entry, rest.recoveries, lateWindow)} /></p>
+        <p className="sv-g-panel__grade"><strong data-kind={grade.kind}><Score cell={grade} hidden={hidden} /></strong> <Chip chip={statusChipFor(entry, rest.recoveries, lateWindow, rest.late)} /></p>
       </GradeDetail>
     </section>
   );
@@ -158,7 +161,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, lateWindow, ...rest })
 
 const COLUMNS = Object.freeze([['warmup', 'Warm-Up'], ['classwork', 'Classwork'], ['practice', 'Practice'], ['dol', 'Exit tkt']]);
 
-function GradeTable({ caption, entries, selected, hidden, recoveries, lateWindows, onOpen }) {
+function GradeTable({ caption, entries, selected, hidden, recoveries, lateWindows, lateFor, onOpen }) {
   const narrow = Boolean(selected);
   return (
     <table className="sv-g-card sv-g-table" data-narrow={narrow || undefined}>
@@ -189,7 +192,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, lateWindow
                 </td>
               ))}
               <td className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></td>
-              <td><Chip chip={statusChipFor(entry, recoveriesFor(recoveries, entry.assignmentId), lateWindows.get(entry.assignmentId))} /></td>
+              <td><Chip chip={statusChipFor(entry, recoveriesFor(recoveries, entry.assignmentId), lateWindows.get(entry.assignmentId), lateFor(entry))} /></td>
             </tr>
           );
         })}
@@ -198,7 +201,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, lateWindow
   );
 }
 
-function GradeList({ label, entries, open, hidden, recoveries, lateWindows, todayByAssignment, extensionWordsByAssignmentId, onOpen, act }) {
+function GradeList({ label, entries, open, hidden, recoveries, lateWindows, lateFor, todayByAssignment, extensionWordsByAssignmentId, onOpen, act }) {
   const id = useId();
   return (
     <ul className="sv-g-card sv-g-list" aria-label={label}>
@@ -210,13 +213,13 @@ function GradeList({ label, entries, open, hidden, recoveries, lateWindows, toda
         return (
           <li key={entry.assignmentId} data-grade-status={entry.status}>
             <button type="button" className="sv-g-list__row" data-open-grade={entry.assignmentId} aria-expanded={isOpen} aria-controls={isOpen ? bodyId : undefined} onClick={() => onOpen(entry.assignmentId)}>
-              <span className="sv-g-list__name"><span id={`${bodyId}-name`}>{entry.title}</span><Chip chip={statusChipFor(entry, mine, lateWindows.get(entry.assignmentId))} /></span>
+              <span className="sv-g-list__name"><span id={`${bodyId}-name`}>{entry.title}</span><Chip chip={statusChipFor(entry, mine, lateWindows.get(entry.assignmentId), lateFor(entry))} /></span>
               <span className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></span>
               <span className="sv-g-turn" aria-hidden="true">›</span>
             </button>
             {isOpen && (
               <div id={bodyId} className="sv-g-list__body">
-                <GradeDetail entry={entry} hidden={hidden} headingId={`${bodyId}-name`} recoveries={mine} today={todayByAssignment?.[entry.assignmentId] || null} extensionWords={extensionWordsByAssignmentId[entry.assignmentId] || null} act={act}>
+                <GradeDetail entry={entry} hidden={hidden} headingId={`${bodyId}-name`} recoveries={mine} today={todayByAssignment?.[entry.assignmentId] || null} extensionWords={extensionWordsByAssignmentId[entry.assignmentId] || null} late={lateFor(entry)} act={act}>
                   <p className="sv-g-over">{closedWords(entry)}</p>
                 </GradeDetail>
               </div>
@@ -374,6 +377,7 @@ function Tabs({ tabs, current, onChoose, panelId, phone }) {
 export default function StudentGradesNext({
   gradeCenter, supportPresentation = {}, onOpenResult = null, onPractice = null, onStart = null, todayByAssignment = null,
   waysToRaise = undefined, onWayAction = null, whatChangedPanel = null, extensionWordsByAssignmentId = {}, onNavigate = null, onLogout = null,
+  watchLateAnswers = undefined, // for tests, as today's Grades has it (useMyLateAnswers.js)
   studentId = null, teamsGrades = undefined, recoveryOpportunities = [], onOpenRecovery = null, latePass = DEFAULT_LATE_PASS, latePassesHeld = 0,
   // The new view's own: what the Late Passes tab reads (useStudentLatePasses.js).
   next = null, // the mount's (App.jsx): the student, and My Rewards' own Late Pass answers
@@ -382,6 +386,8 @@ export default function StudentGradesNext({
   const layout = useStudentFrameLayout();
   const phone = layout === STUDENT_LAYOUT.PHONE;
   const [hidden, toggleHidden] = useGradesHidden(studentId);
+  const waitingAnswers = useMyLateAnswers(studentId, watchLateAnswers);
+  const lateFor = (entry) => lateAnswerWords(entry, waitingAnswers[entry.assignmentId]);
   const loadedTeams = useMyTeamsGrades({ studentId, enabled: teamsGrades === undefined });
   const teams = teamsGrades === undefined ? loadedTeams : teamsGrades;
   const [classId, setClassId] = useState(null);
@@ -463,7 +469,7 @@ export default function StudentGradesNext({
   useEffect(() => { if (selected) headingRef.current?.focus({ preventScroll: layout === STUDENT_LAYOUT.WIDE }); }, [selected?.assignmentId, layout]); // eslint-disable-line react-hooks/exhaustive-deps
   const onKeyDown = (event) => { if (event.key === 'Escape' && selected && !latePassFor && !event.defaultPrevented) { event.preventDefault(); close(); } };
 
-  const listProps = { hidden, recoveries: recoveryOpportunities, lateWindows, onOpen: open };
+  const listProps = { hidden, recoveries: recoveryOpportunities, lateWindows, lateFor, onOpen: open };
   const grades = (list, caption) => (phone
     ? <GradeList {...listProps} label={caption} entries={list} open={openId} todayByAssignment={todayByAssignment} extensionWordsByAssignmentId={extensionWordsByAssignmentId} act={act} />
     : <GradeTable {...listProps} caption={caption} entries={list} selected={selected} />);
@@ -526,7 +532,7 @@ export default function StudentGradesNext({
       {selected ? (
         <GradePanel
           entry={selected} hidden={hidden} headingRef={headingRef} onClose={close} act={act} recoveries={recoveriesFor(recoveryOpportunities, selected.assignmentId)}
-          today={todayByAssignment?.[selected.assignmentId] || null} extensionWords={extensionWordsByAssignmentId[selected.assignmentId] || null} lateWindow={lateWindows.get(selected.assignmentId)}
+          today={todayByAssignment?.[selected.assignmentId] || null} extensionWords={extensionWordsByAssignmentId[selected.assignmentId] || null} lateWindow={lateWindows.get(selected.assignmentId)} late={lateFor(selected)}
         />
       ) : <>{numbers}{raise}</>}
     </div>

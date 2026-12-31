@@ -5,6 +5,7 @@
 // view never sees today's Home, so App.jsx's import of it becomes an on-demand
 // pair (scripts/lib/studentHomeOnDemand.mjs): only the Home that is drawn is
 // fetched, asked for as soon as sign-in names the student.
+// (The other swaps of the same kind: studentHomeFirstLoad.test.mjs.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -12,20 +13,19 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { installMinimalDom } from './helpers/minimalDom.mjs';
 import { firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
-import { STUDENT_HOME_ON_DEMAND } from '../../scripts/lib/studentHomeOnDemand.mjs';
+import { NEW_STUDENT_VIEW_ON_DEMAND, STUDENT_HOME_ON_DEMAND } from '../../scripts/lib/studentHomeOnDemand.mjs';
 import { NEW_STUDENT_VIEW } from '../../src/platform/student/newStudentViewSwitch.js';
 import { newStudentViewStorageKey } from '../../src/platform/student/nextView/studentViewPreference.js';
 import viteConfig from '../../vite.config.js';
 
 const read = (file) => readFileSync(path.join(repo, file), 'utf8');
 const TODAY = path.join(repo, 'src/components/student/StudentDashboardView.jsx');
-const isHomeAlias = ({ find }) => String(find) === String(STUDENT_HOME_ON_DEMAND.find);
 
 test('switch off: App.jsx\'s Home is today\'s own file, in the first load, and the build has no swap', async () => {
   assert.equal(NEW_STUDENT_VIEW, false);
   const { resolve } = await viteConfig({ command: 'build', mode: 'production' });
-  assert.equal(resolve.alias.filter(isHomeAlias).length, 0);
-  assert.match(read('vite.config.js'), /^\s*\.\.\.\(NEW_STUDENT_VIEW \? \[STUDENT_HOME_ON_DEMAND\] : \[\]\),$/m, 'the swap follows the one switch');
+  assert.equal(resolve.alias.filter(({ find }) => NEW_STUDENT_VIEW_ON_DEMAND.some((swap) => String(swap.find) === String(find))).length, 0);
+  assert.match(read('vite.config.js'), /^\s*\.\.\.\(NEW_STUDENT_VIEW \? NEW_STUDENT_VIEW_ON_DEMAND : \[\]\),$/m, 'the swap follows the one switch');
   assert.equal(firstLoadGraph().get(TODAY), path.join(repo, 'src/App.jsx'), 'only App.jsx brings it');
 });
 
@@ -48,14 +48,14 @@ test('switch on: the swap takes App.jsx\'s import and no other, so nothing in th
   assert.deepEqual(imports, ['../../lazyScreens.js'], 'what stands in for it brings only a file the first load has');
 });
 
-test('every config that turns the switch on makes the swap too', async () => {
+test('every config that turns the switch on makes every swap too', async () => {
   const dir = path.join(repo, 'tests/browser');
   const configs = readdirSync(dir, { recursive: true }).filter((file) => /vite\.config\.m?js$/.test(file))
     .filter((file) => /'globalThis\.__NEW_STUDENT_VIEW__': *'true'/.test(readFileSync(path.join(dir, file), 'utf8')));
   assert.ok(configs.length > 0);
   for (const file of configs) {
     const { default: config } = await import(pathToFileURL(path.join(dir, file)));
-    assert.equal(config.resolve.alias.filter(isHomeAlias).length, 1, file);
+    for (const swap of NEW_STUDENT_VIEW_ON_DEMAND) assert.equal(config.resolve.alias.filter(({ find }) => String(find) === String(swap.find)).length, 1, `${file}: ${swap.find}`);
     assert.ok(config.resolve.alias.length > 1, `${file} keeps the harness's own`);
   }
 });

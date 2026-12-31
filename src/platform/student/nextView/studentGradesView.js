@@ -70,8 +70,12 @@ const STATUS_CHIP = Object.freeze({
   [GRADE_STATUS.EXCUSED]: { icon: '✓', tone: 'quiet' },
 });
 
-/** The one chip a row carries: held first, then a Late Pass open on it, then a Recovery it can act on, else the model's own status words. */
-export const statusChipFor = (entry, recoveries = [], window = null) => {
+/**
+ * The one chip a row carries: late answers its teacher has still to decide on, where nothing is recorded (`late`,
+ * lateAnswerWords.js); then held; then a Late Pass open on it; then a Recovery it can act on; else the model's own status words.
+ */
+export const statusChipFor = (entry, recoveries = [], window = null, late = null) => {
+  if (late?.headline) return { icon: '◷', text: late.headline, tone: 'doing' };
   if (gradeIsHeld(entry)) return { icon: '…', text: entry.statusLabel, tone: 'doing' };
   if (window) return { icon: '⏰', text: `Late Pass · ${window.left}`, tone: 'pass' };
   const recovery = recoveries.find((item) => RECOVERY_CHIP[item.phase] || RECOVERY_CHIP[item.state]);

@@ -4,6 +4,7 @@
 //   - a grade the teacher holds draws no number on any screen, and says who holds it;
 //   - "Hide grade" masks every number on every screen, and is one answer for all of them, per student;
 //   - every number drawn is the model's own; missing work is never a 0;
+//   - while late answers wait for the teacher it says so, in the words today's Grades has;
 //   - one Grades is drawn, never both: the new one where the frame is, today's on a page without it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,11 +62,12 @@ const withVite = async (run, { layout = 'wide', optedIn = [] } = {}) => {
     restoreDom();
   }
 };
+const noneWait = () => {}; // no receipts to read: the real watch would start Firebase
 const withGrades = (layout, run) => withVite(async (page) => {
   const { default: Grades } = await page.server.ssrLoadModule('/src/components/student/next/StudentGradesNext.jsx');
   // Compiled before the screen asks for them, so no wait below depends on how busy the machine is.
   for (const later of ['next/StudentReportCardNext.jsx', 'MyYear.jsx']) await page.server.ssrLoadModule(`/src/components/student/${later}`);
-  await run({ ...page, show: (props) => page.draw(page.React.createElement(Grades, { ...buildNewStudentGrades(), ...props })) });
+  await run({ ...page, show: (props) => page.draw(page.React.createElement(Grades, { ...buildNewStudentGrades(), watchLateAnswers: noneWait, ...props })) });
 }, { layout });
 // A marking period that is over: its own number, and one graded assignment.
 const withPastPeriod = () => {
@@ -94,6 +96,10 @@ test('a held grade has no number in any cell, whatever its sections marked; miss
   assert.deepEqual(gradeCellFor(held), { kind: 'held', text: HELD_BY_TEACHER });
   assert.deepEqual(sectionCellsFor(held).map((cell) => cell.kind), ['held', 'held', 'absent', 'absent']);
   assert.doesNotMatch(JSON.stringify(sectionCellsFor(held).map((cell) => cell.text)), /\d/);
+  // Late answers with nothing recorded are said before a Late Pass or a Recovery; a grade that is recorded stays the row's word.
+  const pastDue = gradeCenter.entriesByAssignmentId['past-due'];
+  assert.deepEqual(statusChipFor(pastDue, recoveryOpportunities, { left: '1 hour left' }, { headline: 'Waiting for your teacher' }), { icon: '◷', text: 'Waiting for your teacher', tone: 'doing' });
+  assert.equal(statusChipFor(pastDue, [], null, { headline: null }).text, statusChipFor(pastDue).text);
   // Held outranks an open Recovery on the chip too.
   assert.equal(statusChipFor(held, recoveryOpportunities).text, 'Pending Grade');
   assert.deepEqual(gradeCellFor(gradeCenter.entriesByAssignmentId['past-due']), { kind: 'none', text: '—' });
@@ -287,11 +293,49 @@ test('a Late Pass is offered on this marking period\'s closed work, never on a p
   }
 });
 
+test('late answers that wait for the teacher are said as today\'s Grades says them, on the row and in the grade that is open', async () => {
+  // Three wait on work with nothing recorded, one on graded work; one on work the teacher excused, which says nothing.
+  const waiting = { 'closed-too': 3, closed: 1, excused: 1 };
+  const said = ['closed-too', 'closed', 'recovery'];
+  const watchLateAnswers = (studentId, onCounts) => { assert.equal(studentId, buildNewStudentGrades({ missed: true }).studentId); onCounts(waiting); };
+  const today = {};
+  await withVite(async ({ server: vite, React, draw, container }) => {
+    const { default: Today } = await vite.ssrLoadModule('/src/components/student/StudentGradeCenter.jsx');
+    await draw(React.createElement(Today, { ...buildNewStudentGrades({ missed: true }), watchLateAnswers }));
+    const { entriesByAssignmentId } = buildNewStudentGrades({ missed: true }).gradeCenter;
+    for (const id of said) {
+      const row = elements(container).find((node) => node.localName === 'article' && words(node).includes(entriesByAssignmentId[id].title));
+      today[id] = { sentence: words(one(row, 'data-late-answers')), headline: words(row).includes('Waiting for your teacher'), missed: words(row).includes(entriesByAssignmentId[id].exclusionText || '\0') };
+    }
+  });
+  assert.deepEqual(today['closed-too'], { sentence: '3 of your answers arrived after this assignment closed. Your teacher will decide if they count.', headline: true, missed: false });
+  assert.deepEqual([today.closed.headline, today.closed.sentence?.slice(0, 22), today.recovery.sentence], [false, '1 of your answers arri', null]);
+  for (const layout of ['wide', 'tablet', 'phone']) {
+    await withGrades(layout, async ({ show, container, press }) => {
+      await show({ ...buildNewStudentGrades({ missed: true }), watchLateAnswers });
+      const rowOf = (id) => all(container, 'data-grade-status').find((row) => one(row, 'data-open-grade', id));
+      for (const id of said) {
+        const { exclusionText } = buildNewStudentGrades({ missed: true }).gradeCenter.entriesByAssignmentId[id];
+        assert.equal(words(rowOf(id)).includes('Waiting for your teacher'), today[id].headline, `${layout}, ${id}: the row`);
+        await press(one(container, 'data-open-grade', id));
+        const opened = layout === 'phone' ? rowOf(id) : one(container, 'data-grade-panel', id);
+        assert.deepEqual({
+          sentence: words(one(opened, 'data-late-answers')), headline: words(opened).includes('Waiting for your teacher'), missed: words(opened).includes(exclusionText || '\0'),
+        }, today[id], `${layout}, ${id}: open`);
+        await press(one(container, 'data-open-grade', id));
+      }
+      // The next student on the same computer is told nothing of the last one's.
+      await show({ ...buildNewStudentGrades({ missed: true }), studentId: 'someone-else', watchLateAnswers: noneWait });
+      assert.doesNotMatch(words(container), /Waiting for your teacher/);
+    });
+  }
+});
+
 test('one Grades is drawn: the new one where the frame is, today\'s on a page without it', async () => {
   await withVite(async ({ server, React, draw, settle, container }) => {
     const { StudentNextScreen } = await server.ssrLoadModule('/src/app/student/next/studentNextScreen.js');
     const { default: Grades } = await server.ssrLoadModule('/src/components/student/next/StudentGradesNext.jsx');
-    const props = { ...buildNewStudentGrades(), studentId: 's1', next: { student: { id: 's1' } } };
+    const props = { ...buildNewStudentGrades(), watchLateAnswers: noneWait, studentId: 's1', next: { student: { id: 's1' } } };
     let todays = 0;
     const today = () => { todays += 1; return React.createElement('i', null, 'today'); };
     const screen = (key) => React.createElement(StudentNextScreen, { key, next: Grades, today, props });
