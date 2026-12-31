@@ -49,4 +49,6 @@ to mend yet.
 - `show-it.mjs`: 0, 49 and 50 ms (0, 49 and 60,000 before).
 - With the switch off, the built site is byte for byte the same: 746 files.
 - 278 unit tests in files that name the closing or the ledger: none red. Lint 0. Ledger from `23f5bdcca`: 0.
-- Not run: the whole suite.
+- **Audit: TAKE** (`docs/handoffs/lanes/audit-closed-screen.md` on `claude/lane-audit-t15c`).
+- Browser job `pass3-student-screens`, divided, on `b01c69d72b7c`: 10 of 10 steps, `maintenanceNotice` among them.
+- The whole suite and `tests/tools`: running on `b01c69d72b7c` (31 December, 02:11 UTC).

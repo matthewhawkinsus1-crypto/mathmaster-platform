@@ -29,8 +29,10 @@ seconds, `pass3-student-question` 18 minutes 12 seconds.
 **One step was red in that run and again in the next (31 December, 01:07 UTC): `maintenanceNotice`,** in
 `pass3-student-screens`. **The cause is found and is not the split:** the closed screen itself can come a minute late, by
 half a millisecond's chance (`../finding-closed-screen-a-minute-late/`). It can turn the undivided job red the same way.
-Every other step passed both times. The second run took 15 minutes 42 seconds, alone on the machine. No run of the
-divided `pass3-student-screens` has been green in every step yet.
+Every other step passed both times. The second run took 15 minutes 42 seconds, alone on the machine. **With the closed screen mended (`7eb60732cdd7`,
+in that folder), the job is green in every step:** 10 of 10, 16 minutes 22 seconds, alone on the machine (31 December, 01:54
+to 02:11 UTC, sealed rig, no alarm, tree `b01c69d72b7c`: this lane's end, WORKFLOW-01 to 04, both split files and the
+mend). Land the mend before the split or with it: without it this job, divided or not, is red now and then.
 
 **On CI's own machine** (eight runs of 28 to 30 December, before the four new steps): the question frame check 542 to 795
 seconds, the other six together 561 to 626, setting up 38 to 65. The four steps the launch list adds
