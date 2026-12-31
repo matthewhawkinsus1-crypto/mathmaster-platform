@@ -19,7 +19,7 @@ index 000000000..6fbc3b046
 + */
 +export const WATCHED_RECHECK_SCREENS = false;
 diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
-index b6115fa1f..855cd40ba 100644
+index b6115fa1f..596c73826 100644
 --- a/src/app/student/studentShellViews.jsx
 +++ b/src/app/student/studentShellViews.jsx
 @@ -7,6 +7,7 @@ import {
@@ -42,19 +42,29 @@ index b6115fa1f..855cd40ba 100644
  export function createStudentShellViews(
    user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
    studentOutboxDepth, studentPendingGradeCount, studentNeedsReviewCount, studentPersistenceStatus,
-@@ -356,6 +362,12 @@ export function createStudentShellViews(
-         // assignment so does the Warm-Up's banner.
-         notice={preview ? null : renderStudentPinnedNotice()}
-       />
-+      {/* A watched re-check the student's teacher started ("Quick check").
-+          Never in a preview and never during a Test; with the build's switch
-+          off there is nothing here. */}
-+      {globalThis.__WATCHED_RECHECK__ && !preview && !secureExamActive && user?.role === 'student' && user.id && (
-+        <Suspense fallback={null}><WatchedRecheckPrompt studentId={user.id} studentProfile={user.profile} /></Suspense>
-+      )}
-       {!preview && studentSpotlightRequest?.status === SPOTLIGHT_STATUS.REQUESTED && (
-         // Not a dialog (NAV-23): it takes no focus and blocks nothing; it is a
-         // labelled region, and its arrival is said in the live region above.
+@@ -324,6 +330,22 @@ export function createStudentShellViews(
+   // Test Cycle and Recovery. Screens that draw their own <main> (the result
+   // page, My Math Path, Tests & Exams, the assignment) keep the empty anchor.
+   const renderStudentIdentityShell = (content, { preview = false, main = false } = {}) => {
++    // A watched re-check the student's teacher started ("Quick check"), drawn
++    // beside the screen. Never in a preview and never during a Test. A whole
++    // statement on the build's switch: off, the build drops it and nothing of
++    // it is left in this file.
++    if (globalThis.__WATCHED_RECHECK__) {
++      const shown = content;
++      // eslint-disable-next-line no-param-reassign
++      content = (
++        <>
++          {!preview && !secureExamActive && user?.role === 'student' && user.id && (
++            <Suspense fallback={null}><WatchedRecheckPrompt studentId={user.id} studentProfile={user.profile} /></Suspense>
++          )}
++          {shown}
++        </>
++      );
++    }
+     const studentShellLogoutRisk = preview ? null : describeLogoutRisk({
+       outboxDepth: studentOutboxDepth,
+       pendingGradeCount: studentPendingGradeCount,
 diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
 index c36ec0401..b4d1883a1 100644
 --- a/src/app/teacher/newViewScreens.jsx
@@ -259,10 +269,10 @@ index a6e372612..ab821c80f 100644
    );
 diff --git a/src/components/teacher/watchedRecheck/WatchedRecheck.jsx b/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
 new file mode 100644
-index 000000000..6bca18cdb
+index 000000000..f2a8dd338
 --- /dev/null
 +++ b/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
-@@ -0,0 +1,260 @@
+@@ -0,0 +1,264 @@
 +/*
 + * THE TEACHER'S WATCHED RE-CHECK (docs/plans/integrity-signals-think-tank.md,
 + * section 8): the button on a student's page, and the dialog it opens.
@@ -287,7 +297,7 @@ index 000000000..6bca18cdb
 +import { formatStudentName } from '../../../platform/studentName.js';
 +import {
 +  WATCHED_RECHECK_MISS_CAUTION, WATCHED_RECHECK_NO_QUESTION, WATCHED_RECHECK_NOTE_LIMIT, WATCHED_RECHECK_RESULT,
-+  WATCHED_RECHECK_RESULT_LABEL, WATCHED_RECHECK_WORK_KINDS,
++  WATCHED_RECHECK_RESULT_LABEL, WATCHED_RECHECK_TAKEN_DOWN, WATCHED_RECHECK_WORK_KINDS, watchedRecheckTakenDown,
 +} from '../../../../functions/shared/watchedRecheck.mjs';
 +import {
 +  askWatchedRecheck, openWatchedRecheck, recordWatchedRecheckResult, saveWatchedRecheckSetting, startWatchedRecheck,
@@ -299,6 +309,9 @@ index 000000000..6bca18cdb
 +const dialogStyle = { width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto', background: 'var(--mm-surface)', color: 'var(--mm-text)', borderRadius: 16, boxShadow: '0 24px 70px rgba(0,0,0,.28)', textAlign: 'left' };
 +const bodyStyle = { padding: '16px 20px 20px', display: 'grid', gap: 14 };
 +const KIND_NAME = { classwork: 'Classwork', practice: 'Practice', dol: 'DOL' };
++// The re-checks this page has seen on a student's screen, for as long as the page is open: one found off the
++// screen again with no result was taken down, and the teacher is told.
++const STARTED_HERE = new Set();
 +
 +const dayOf = (iso) => {
 +  const date = new Date(iso || Date.now());
@@ -364,6 +377,7 @@ index 000000000..6bca18cdb
 +      {!entry.questionAvailable && (
 +        <div className="tw-small" role="status">{WATCHED_RECHECK_NO_QUESTION}. You may ask one aloud and still record what you saw.</div>
 +      )}
++      {entry.takenDown && <div role="alert" className="tw-small" data-watched-recheck-taken-down>{WATCHED_RECHECK_TAKEN_DOWN}</div>}
 +      {entry.questionAvailable && !started && (
 +        <div className="tw-row">
 +          <button type="button" className="tw-btn tw-btn--primary" disabled={busy} onClick={() => onStart(entry.recheckId)}>Start — I am watching</button>
@@ -408,7 +422,7 @@ index 000000000..6bca18cdb
 +  const load = useCallback(async () => {
 +    try {
 +      const answer = await openWatchedRecheck({ classId, studentId: student.id });
-+      setRead({ status: 'ready', setting: answer.setting, today: answer.today || [], cannotAskNow: answer.cannotAskNow || null });
++      setRead({ status: 'ready', setting: answer.setting, today: watchedRecheckTakenDown({ entries: answer.today || [], startedIds: STARTED_HERE }), cannotAskNow: answer.cannotAskNow || null });
 +    } catch (error) {
 +      setRead((current) => (current.status === 'ready' ? current : { status: 'failed', message: watchedRecheckProblem(error) }));
 +    }
@@ -416,8 +430,8 @@ index 000000000..6bca18cdb
 +  useEffect(() => { load(); }, [load]);
 +
 +  const open = read.status === 'ready' ? read.today.find((entry) => entry.state === 'ready' || entry.state === 'started') : null;
-+  // While a question is on the student's screen, look again for their answer.
-+  const waiting = open?.state === 'started' && !open.answer;
++  // While a question is on the student's screen, look again: for their answer, and for the question having been taken down.
++  const waiting = open?.state === 'started';
 +  useEffect(() => {
 +    if (!waiting) return undefined;
 +    const timer = setInterval(load, 5000);
@@ -552,10 +566,10 @@ index dfb33fe12..3804c8b9f 100644
  /**
 diff --git a/src/platform/teacher/watchedRecheck/watchedRecheckClient.js b/src/platform/teacher/watchedRecheck/watchedRecheckClient.js
 new file mode 100644
-index 000000000..bcb094123
+index 000000000..d144c34b5
 --- /dev/null
 +++ b/src/platform/teacher/watchedRecheck/watchedRecheckClient.js
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,62 @@
 +/*
 + * THE WATCHED RE-CHECK, the browser's calls and what the teacher's dialog
 + * chooses from (functions/watchedRecheckFunctions.js; the rules and the words
@@ -568,6 +582,7 @@ index 000000000..bcb094123
 +import { httpsCallable } from 'firebase/functions';
 +import { functions } from '../../../firebase.js';
 +import { getPrimaryTeksCodes } from '../../contract/alignments.js';
++import { watchedRecheckWorkIsTest } from '../../../../functions/shared/watchedRecheck.mjs';
 +
 +const call = async (name, data) => (await httpsCallable(functions, name)(data)).data || {};
 +
@@ -599,6 +614,8 @@ index 000000000..bcb094123
 +  const kinds = new Set(workKinds.map((kind) => clean(kind).toLowerCase()));
 +  return (Array.isArray(assignments) ? assignments : [])
 +    .filter((assignment) => assignment?.id && (assignment.assignedClassIds || []).map(clean).includes(clean(classId)))
++    // Never a Test: the server refuses one too.
++    .filter((assignment) => !watchedRecheckWorkIsTest(assignment))
 +    .map((assignment) => {
 +      const standards = new Map();
 +      (Array.isArray(assignment.sections) ? assignment.sections : []).forEach((section) => {

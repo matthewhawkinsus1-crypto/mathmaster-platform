@@ -58,12 +58,45 @@ index e1769e544..f40538880 100644
  });
  export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
  
+diff --git a/functions/shared/teachingSettingsStore.mjs b/functions/shared/teachingSettingsStore.mjs
+index ce0e29870..84e874b3e 100644
+--- a/functions/shared/teachingSettingsStore.mjs
++++ b/functions/shared/teachingSettingsStore.mjs
+@@ -16,6 +16,7 @@
+  * A save and its line in the record are one transaction, and a save names the
+  * revision it was made from: if someone saved in between, nothing is written.
+  */
++import { watchedRecheckKept } from './watchedRecheck.mjs';
+ import {
+   TEACHING_SETTINGS_LIST, classLeftWithoutSections, teachingSetting, teachingSettingAllowedWords, teachingSettingAllows, teachingSettingsProblem,
+ } from './teachingSettings.mjs';
+@@ -133,15 +134,19 @@ const write = (transaction, { at, email, stored: held, changes, nowMs, undoes =
+   const values = cleanValues(record);
+   changes.forEach(({ id, to }) => { if (to === null) delete values[id]; else values[id] = to; });
+   const revision = (Number(record.revision) || 0) + 1;
++  // The watched re-check's own choices for this class are not in the list yet: this write replaces the whole
++  // record, so it carries them over. A record without them is written exactly as before.
++  const recheck = watchedRecheckKept(record);
+   const when = new Date(nowMs).toISOString();
+   const stamp = districtStamper();
+   transaction.set(at.ref, stamp(at.ref, {
+     schemaVersion: 1,
+     ...(at.level === 'class' ? { classId: at.classId } : { teacherEmail: email }),
+-    values,
++    values: { ...recheck.values, ...values },
+     revision,
+     updatedAt: when,
+     updatedByEmail: email,
++    ...recheck.who,
+   }, { stored: held }));
+   const lineRef = at.ref.collection(TEACHING_SETTINGS_CHANGES).doc(changeId(revision));
+   transaction.set(lineRef, stamp(lineRef, {
 diff --git a/functions/shared/watchedRecheck.mjs b/functions/shared/watchedRecheck.mjs
 new file mode 100644
-index 000000000..1a6d07e52
+index 000000000..77cf5b05d
 --- /dev/null
 +++ b/functions/shared/watchedRecheck.mjs
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,263 @@
 +/*
 + * THE WATCHED RE-CHECK, started by the teacher
 + * (docs/plans/integrity-signals-think-tank.md, section 8; the owner's Q805
@@ -143,6 +176,52 @@ index 000000000..1a6d07e52
 +  return { enabled: stored.enabled === true, workKinds };
 +};
 +
++/**
++ * HOW A CLASS KEEPS IT: four choices in `values` of the class's teaching
++ * settings record (classTeachingSettings/{classId}), each true or false. That
++ * is the shape an on-or-off choice in TEACHING_SETTINGS_LIST has, so these can be listed
++ * there later without moving any data. Until they are, only the re-check's
++ * own function writes them, and the teaching settings store carries them over
++ * when it writes the record (watchedRecheckKept).
++ */
++export const WATCHED_RECHECK_SETTING_IDS = Object.freeze({
++  enabled: 'watchedRecheck', classwork: 'watchedRecheckClasswork', practice: 'watchedRecheckPractice', dol: 'watchedRecheckDol',
++});
++const WHO_FIELDS = Object.freeze(['watchedRecheckUpdatedAt', 'watchedRecheckUpdatedByEmail']);
++const valuesOf = (record) => (record?.values && typeof record.values === 'object' && !Array.isArray(record.values) ? record.values : {});
++
++/** A class's setting from its record. On only when the record says true; a kind of work is used unless it says false. */
++export const watchedRecheckSettingFromRecord = (record = null) => {
++  const values = valuesOf(record);
++  return normalizeWatchedRecheckSetting({
++    enabled: values[WATCHED_RECHECK_SETTING_IDS.enabled] === true,
++    workKinds: WATCHED_RECHECK_WORK_KINDS.filter((kind) => values[WATCHED_RECHECK_SETTING_IDS[kind]] !== false),
++  });
++};
++
++/** The four choices to store for a setting. */
++export const watchedRecheckValuesToStore = (setting) => {
++  const { enabled, workKinds } = normalizeWatchedRecheckSetting(setting);
++  return {
++    [WATCHED_RECHECK_SETTING_IDS.enabled]: enabled === true,
++    ...Object.fromEntries(WATCHED_RECHECK_WORK_KINDS.map((kind) => [WATCHED_RECHECK_SETTING_IDS[kind], workKinds.includes(kind)])),
++  };
++};
++
++/**
++ * What a class's record holds of this setting, for a writer of the whole
++ * record to carry over. A record that never held it gives two empty objects.
++ */
++export const watchedRecheckKept = (record = null) => {
++  const values = valuesOf(record);
++  return {
++    values: Object.fromEntries(Object.values(WATCHED_RECHECK_SETTING_IDS)
++      .filter((id) => values[id] === true || values[id] === false)
++      .map((id) => [id, values[id]])),
++    who: Object.fromEntries(WHO_FIELDS.filter((field) => typeof record?.[field] === 'string').map((field) => [field, record[field]])),
++  };
++};
++
 +/** What a teacher sent to store, or the sentence that says why it cannot be. */
 +export const watchedRecheckSettingToStore = (given = null) => {
 +  if (!given || typeof given !== 'object' || Array.isArray(given)) return { error: 'Say whether the watched re-check is on or off.' };
@@ -171,7 +250,7 @@ index 000000000..1a6d07e52
 +  attendanceMark = null,
 +  testUnderWay = false,
 +} = {}) => {
-+  if (!teachesStudentNow) return { reason: 'not-current-teacher', message: 'Only this student\'s current teacher can ask a watched re-check.' };
++  if (!teachesStudentNow) return { reason: 'not-current-teacher', message: 'Only this student\'s current teacher can ask a watched re-check. A substitute or another teacher cannot.' };
 +  if (!normalizeWatchedRecheckSetting(setting).enabled) return { reason: 'setting-off', message: 'The watched re-check is off for this class.' };
 +  const inClassTime = periodWindow && Number(periodWindow.startMs) <= nowMs && nowMs < Number(periodWindow.endMs);
 +  if (!inClassTime) return { reason: 'not-class-time', message: 'A watched re-check is for class time only. This class is not meeting now.' };
@@ -210,9 +289,26 @@ index 000000000..1a6d07e52
 +  if (!asked) return null;
 +  if (result) return { state: 'recorded', result: result.evidence?.result || WATCHED_RECHECK_RESULT.DID_NOT_WATCH };
 +  if (clean(asked.dateKey) !== clean(todayKey)) return { state: 'lapsed', result: WATCHED_RECHECK_RESULT.DID_NOT_WATCH };
++  // `dealt` is what the student's record holds, ended or not (heldWatchedRecheck).
 +  if (dealt && clean(dealt.recheckId) === clean(asked.id)) return { state: 'started', result: null };
 +  return { state: 'ready', result: null };
 +};
++
++/** What a teacher reads when a started re-check is found off the student's screen with no result. */
++export const WATCHED_RECHECK_TAKEN_DOWN = 'This re-check is no longer on the student\'s screen. A change to the student\'s My Math Path recommendation takes it down. Press Start again when you are watching.';
++
++/**
++ * Today's re-checks as the teacher's page shows them, marking one that this
++ * page saw started and now finds ready again with no result: it was taken off
++ * the student's screen, and the teacher must be told (it is never silent).
++ * `startedIds` is the page's own memory, a Set; it is added to here.
++ */
++export const watchedRecheckTakenDown = ({ entries = [], startedIds = new Set() } = {}) => (Array.isArray(entries) ? entries : []).map((entry) => {
++  const id = clean(entry?.recheckId);
++  if (entry?.state === 'started') { startedIds.add(id); return { ...entry, takenDown: false }; }
++  if (entry?.state !== 'ready') { startedIds.delete(id); return { ...entry, takenDown: false }; }
++  return { ...entry, takenDown: startedIds.has(id) };
++});
 +
 +/**
 + * What the student's screen is given: the words, and how to draw the question.
@@ -229,10 +325,38 @@ index 000000000..1a6d07e52
 +  answered: false,
 +});
 +
-+/** What is dealt to a student now, read from their record, or null. */
++/**
++ * The re-check held on a student's record, whether or not its class meeting
++ * has ended, or null. This is what the TEACHER's side reads: after the bell the
++ * question is gone from the student's screen, and the teacher can still read
++ * the answer and record what they saw.
++ */
++export const heldWatchedRecheck = (raw = null) => {
++  const held = raw && typeof raw === 'object' ? raw.watchedRecheck : null;
++  return held && typeof held === 'object' && clean(held.recheckId) ? held : null;
++};
++
++/**
++ * A course Test lesson: a re-check is never asked on one. The same three marks
++ * the authoring functions read (isCourseTestLesson in authoringFunctions.js).
++ */
++export const watchedRecheckWorkIsTest = (assignment = null) => (
++  clean(assignment?.assessmentPolicy?.mode) === 'testCycle'
++  || Boolean(assignment?.secureTestReference && typeof assignment.secureTestReference === 'object')
++  || Boolean(assignment?.testBlueprint && typeof assignment.testBlueprint === 'object')
++);
++export const WATCHED_RECHECK_WORK_IS_TEST = 'A watched re-check is never asked on a Test.';
++
++/** The id of a student's nth re-check of a day. One id, so two asks at once cannot both be made. */
++export const watchedRecheckId = ({ studentId, dateKey, number }) => `${clean(studentId)}-recheck-${clean(dateKey)}-${Math.max(1, Math.floor(Number(number)) || 1)}`;
++
++/** The note kept with a result. "I did not watch" keeps nothing, so no note either. */
++export const watchedRecheckNoteFor = (result, value) => (result === WATCHED_RECHECK_RESULT.DID_NOT_WATCH ? null : watchedRecheckNote(value));
++
++/** What is on a student's screen now, read from their record, or null. Gone when the class meeting ends. */
 +export const dealtWatchedRecheck = (raw = null, nowMs = 0) => {
-+  const dealt = raw && typeof raw === 'object' ? raw.watchedRecheck : null;
-+  if (!dealt || typeof dealt !== 'object' || !clean(dealt.recheckId)) return null;
++  const dealt = heldWatchedRecheck(raw);
++  if (!dealt) return null;
 +  if (Number(dealt.endsAt) > 0 && nowMs >= Number(dealt.endsAt)) return null;
 +  return dealt;
 +};
@@ -338,10 +462,10 @@ index 000000000..794b28353
 +};
 diff --git a/functions/watchedRecheckFunctions.js b/functions/watchedRecheckFunctions.js
 new file mode 100644
-index 000000000..12ccbd64e
+index 000000000..9b6e6c0f6
 --- /dev/null
 +++ b/functions/watchedRecheckFunctions.js
-@@ -0,0 +1,475 @@
+@@ -0,0 +1,522 @@
 +"use strict";
 +
 +/*
@@ -367,7 +491,7 @@ index 000000000..12ccbd64e
 + * WHERE IT IS KEPT
 + *   studentSupportEvents        one "asked" record and one "result" record a
 + *                               re-check; append-only, no student can read it
-+ *   classTeachingSettings       the class's setting, in the field `watchedRecheck`
++ *   classTeachingSettings       the class's setting, as four choices in `values`
 + *   studentPathInterventions    what is on the student's screen now, in the
 + *                               field `watchedRecheck` of the student's own
 + *                               document (the student already listens to it);
@@ -428,7 +552,7 @@ index 000000000..12ccbd64e
 +  const { rules } = await shared();
 +  if (!classId) return rules.normalizeWatchedRecheckSetting(null);
 +  const snapshot = await db.collection(CLASS_SETTINGS).doc(classId).get();
-+  return rules.normalizeWatchedRecheckSetting(snapshot.exists ? snapshot.data()?.watchedRecheck : null);
++  return rules.watchedRecheckSettingFromRecord(snapshot.exists ? snapshot.data() : null);
 +}
 +
 +/**
@@ -471,8 +595,31 @@ index 000000000..12ccbd64e
 +  return { student, classId, setting, dateKey, periodWindow, todayEvents, refusal };
 +}
 +
++/**
++ * The student's typed answer as the TEACHER reads it: the words, and whether
++ * they match. Worked out here, each time, and never stored where the student
++ * can read it: the student is not shown whether the answer matched. The
++ * checker is only called; a question it cannot check is "not checked" (null).
++ */
++async function answerForTeacher(held) {
++  if (!held?.answered || !held.answer) return null;
++  const { instance, grading } = await shared();
++  let matches = null;
++  try {
++    const response = JSON.parse(held.answer.response);
++    const drawn = instance.reproduceFamilyQuestionFromPin({ question: held.question, pin: held.pin });
++    if (!drawn.error && response) {
++      const graded = grading.gradeFamilyInstanceResponse({ question: drawn.question, response });
++      if (graded?.graded) matches = graded.isCorrect === true;
++    }
++  } catch {
++    matches = null;
++  }
++  return { text: held.answer.text || null, matches, at: held.answer.at || null };
++}
++
 +/** Today's re-checks for one student, newest first, each with where it stands. */
-+async function todaysRechecks(db, { studentId, todayEvents, dateKey, nowMs }) {
++async function todaysRechecks(db, { studentId, todayEvents, dateKey }) {
 +  const { rules } = await shared();
 +  const asked = todayEvents.filter((event) => event.kind === rules.WATCHED_RECHECK_EVENT_KIND.ASKED);
 +  if (!asked.length) return [];
@@ -480,7 +627,9 @@ index 000000000..12ccbd64e
 +    .filter((event) => event.kind === rules.WATCHED_RECHECK_EVENT_KIND.RESULT)
 +    .map((event) => [text(event.relatedEventId), event]));
 +  const screen = await db.collection(STUDENT_SCREEN).doc(studentId).get();
-+  const dealt = rules.dealtWatchedRecheck(screen.exists ? screen.data() : null, nowMs);
++  // Held, ended or not: after the bell the teacher still reads the answer and records what they saw.
++  const dealt = rules.heldWatchedRecheck(screen.exists ? screen.data() : null);
++  const typed = await answerForTeacher(dealt);
 +  return asked
 +    .sort((a, b) => text(b.createdAt).localeCompare(text(a.createdAt)))
 +    .map((event) => {
@@ -499,7 +648,7 @@ index 000000000..12ccbd64e
 +        note: result?.note || null,
 +        startedAt: result?.evidence?.startedAt || (mine?.startedAt ? new Date(mine.startedAt).toISOString() : null),
 +        // What the student typed, as one more fact beside what the teacher saw.
-+        answer: result?.evidence?.answer || (mine?.answered ? mine.answer || null : null),
++        answer: result?.evidence?.answer || (mine ? typed : null),
 +      };
 +    });
 +}
@@ -530,10 +679,12 @@ index 000000000..12ccbd64e
 +    if (given.error) throw settingErrors(given.error);
 +    const stamp = await districtStampFor(request.auth);
 +    const held = await ref.get();
-+    // Only this one field: the class's other teaching settings are kept.
++    // Only these choices: the class's other teaching settings are kept.
 +    await ref.set(stamp(ref, {
 +      classId,
-+      watchedRecheck: { ...given.setting, updatedAt: new Date().toISOString(), updatedByEmail: email },
++      values: rules.watchedRecheckValuesToStore(given.setting),
++      watchedRecheckUpdatedAt: new Date().toISOString(),
++      watchedRecheckUpdatedByEmail: email,
 +    }, { stored: held }), { merge: true });
 +    return { setting: given.setting };
 +  }
@@ -545,7 +696,7 @@ index 000000000..12ccbd64e
 +  const now = await studentNow(db, { studentId, teacherEmail: email, nowMs });
 +  return {
 +    setting,
-+    today: await todaysRechecks(db, { studentId, todayEvents: now.todayEvents, dateKey: now.dateKey, nowMs }),
++    today: await todaysRechecks(db, { studentId, todayEvents: now.todayEvents, dateKey: now.dateKey }),
 +    // Why a re-check cannot be asked right now, in words, or null.
 +    cannotAskNow: now.refusal ? now.refusal.message : null,
 +  };
@@ -579,13 +730,15 @@ index 000000000..12ccbd64e
 +  const nowMs = Date.now();
 +  const now = await studentNow(db, { studentId, teacherEmail: email, nowMs });
 +  if (now.refusal) throw refuse(now.refusal);
-+  const open = (await todaysRechecks(db, { studentId, todayEvents: now.todayEvents, dateKey: now.dateKey, nowMs }))
-+    .find((entry) => entry.state === "ready" || entry.state === "started");
-+  if (open) throw new HttpsError("failed-precondition", "This student already has a re-check waiting. Record what you saw first.", { reason: "one-at-a-time" });
++  const todays = await todaysRechecks(db, { studentId, todayEvents: now.todayEvents, dateKey: now.dateKey });
++  const open = todays.find((entry) => entry.state === "ready" || entry.state === "started");
++  const oneAtATime = () => new HttpsError("failed-precondition", "This student already has a re-check waiting. Record what you saw first.", { reason: "one-at-a-time" });
++  if (open) throw oneAtATime();
 +
 +  const assignmentSnapshot = await db.collection("assignments").doc(assignmentId).get();
 +  if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That piece of work is no longer available.");
 +  const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
++  if (rules.watchedRecheckWorkIsTest(assignment)) throw new HttpsError("failed-precondition", rules.WATCHED_RECHECK_WORK_IS_TEST, { reason: "work-is-test" });
 +  const givenTo = (Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds : []).map(text);
 +  if (!now.classId || !givenTo.includes(now.classId)) {
 +    throw new HttpsError("failed-precondition", "That piece of work was not given to this student's class.", { reason: "work-not-for-class" });
@@ -595,7 +748,8 @@ index 000000000..12ccbd64e
 +  const chosen = standards.find((code) => code.toLowerCase() === standard.toLowerCase());
 +  if (!chosen) throw new HttpsError("failed-precondition", "That standard is not in this work's Classwork, Practice or DOL as your class uses the watched re-check.", { reason: "standard-not-in-work" });
 +
-+  const ref = db.collection(SUPPORT_EVENTS).doc();
++  // The day's nth re-check has one id: two asks at the same moment make one record, never two.
++  const ref = db.collection(SUPPORT_EVENTS).doc(rules.watchedRecheckId({ studentId, dateKey: now.dateKey, number: todays.length + 1 }));
 +  const picked = questionRules.pickWatchedRecheckQuestion({
 +    questions,
 +    workKinds: now.setting.workKinds,
@@ -606,7 +760,7 @@ index 000000000..12ccbd64e
 +  });
 +  const stamp = await districtStampFor(request.auth);
 +  const nowIso = new Date(nowMs).toISOString();
-+  await ref.create(stamp(ref, {
++  const made = () => ref.create(stamp(ref, {
 +    schemaVersion: 1,
 +    kind: rules.WATCHED_RECHECK_EVENT_KIND.ASKED,
 +    stage: "actionTaken",
@@ -640,6 +794,12 @@ index 000000000..12ccbd64e
 +      pin: picked.available ? JSON.stringify(picked.pin) : null,
 +    },
 +  }));
++  try {
++    await made();
++  } catch (error) {
++    if (error?.code === 6 || error?.code === "already-exists") throw oneAtATime();
++    throw error;
++  }
 +  return {
 +    recheckId: ref.id,
 +    state: "ready",
@@ -680,21 +840,37 @@ index 000000000..12ccbd64e
 +  const now = await studentNow(db, { studentId: asked.studentId, teacherEmail: email, nowMs });
 +  if (now.refusal) throw refuse(now.refusal);
 +  if (asked.dateKey !== now.dateKey) throw new HttpsError("failed-precondition", "That re-check was for another day. Ask a new one.", { reason: "lapsed" });
-+  if ((await resultRef(db, recheckId).get()).exists) throw new HttpsError("failed-precondition", "That re-check already has a result.", { reason: "recorded" });
 +  const slot = parsed(asked.evidence?.slot);
 +  const pin = parsed(asked.evidence?.pin);
-+  if (asked.evidence?.questionAvailable !== true || !slot || !pin) {
-+    throw new HttpsError("failed-precondition", `${rules.WATCHED_RECHECK_NO_QUESTION}. You may ask one aloud and record what you saw.`, { reason: "no-question" });
-+  }
 +  const ref = db.collection(STUDENT_SCREEN).doc(asked.studentId);
 +  const stamp = await districtStampFor(request.auth);
-+  const stored = await ref.get();
-+  const dealt = rules.dealtWatchedRecheck(stored.exists ? stored.data() : null, nowMs);
-+  if (dealt && dealt.recheckId !== recheckId) throw new HttpsError("failed-precondition", "This student already has a re-check on their screen.", { reason: "one-at-a-time" });
-+  const forStudent = dealt || rules.watchedRecheckForStudent({
-+    recheckId, startedAtMs: nowMs, endsAtMs: now.periodWindow.endMs, picked: { available: true, question: slot, pin },
++  // One transaction with the result record: a Start beside a result can never
++  // leave the question on the screen after its result.
++  const forStudent = await db.runTransaction(async (transaction) => {
++    const [result, stored] = await Promise.all([transaction.get(resultRef(db, recheckId)), transaction.get(ref)]);
++    if (result.exists) throw new HttpsError("failed-precondition", "That re-check already has a result.", { reason: "recorded" });
++    if (asked.evidence?.questionAvailable !== true || !slot || !pin) {
++      throw new HttpsError("failed-precondition", `${rules.WATCHED_RECHECK_NO_QUESTION}. You may ask one aloud and record what you saw.`, { reason: "no-question" });
++    }
++    const held = rules.heldWatchedRecheck(stored.exists ? stored.data() : null);
++    const onScreen = rules.dealtWatchedRecheck(stored.exists ? stored.data() : null, nowMs);
++    // Pressing Start again while it is on the screen changes nothing.
++    if (onScreen && onScreen.recheckId === recheckId) return onScreen;
++    if (onScreen && onScreen.recheckId !== recheckId) {
++      // Another re-check is on the screen. Only one that already has its result is a leftover to replace.
++      const other = await transaction.get(resultRef(db, onScreen.recheckId));
++      if (!other.exists) throw new HttpsError("failed-precondition", "This student already has a re-check on their screen.", { reason: "one-at-a-time" });
++    }
++    const fresh = rules.watchedRecheckForStudent({
++      recheckId, startedAtMs: nowMs, endsAtMs: now.periodWindow.endMs, picked: { available: true, question: slot, pin },
++    });
++    // The same re-check started again after it ended keeps the answer already typed; nothing else is ever carried.
++    if (held && held.recheckId === recheckId && held.answered) Object.assign(fresh, { answered: true, answer: held.answer || null, startedAt: held.startedAt || fresh.startedAt });
++    // The whole field is replaced, never merged: nothing of an earlier question is mixed into this one.
++    if (stored.exists) transaction.update(ref, { watchedRecheck: fresh });
++    else transaction.set(ref, stamp(ref, { studentId: asked.studentId, watchedRecheck: fresh }, { stored: stored }));
++    return fresh;
 +  });
-+  await ref.set(stamp(ref, { studentId: asked.studentId, watchedRecheck: forStudent }, { stored: stored }), { merge: true });
 +  return { recheckId, state: "started", startedAt: new Date(forStudent.startedAt).toISOString() };
 +}));
 +
@@ -712,7 +888,7 @@ index 000000000..12ccbd64e
 +  if (!recheckId || !Object.values(rules.WATCHED_RECHECK_RESULT).includes(result)) {
 +    throw new HttpsError("invalid-argument", "Choose Showed it, Could not show it or I did not watch.");
 +  }
-+  const note = rules.watchedRecheckNote(request.data?.note);
++  const note = rules.watchedRecheckNoteFor(result, request.data?.note);
 +  const db = getFirestore();
 +  const asked = await askedRecord(db, recheckId);
 +  if (!(await studentsTaughtNow(db, email, [asked.studentId])).has(asked.studentId)) {
@@ -731,6 +907,7 @@ index 000000000..12ccbd64e
 +    if (existing.exists) throw new HttpsError("failed-precondition", "That re-check already has a result.", { reason: "recorded" });
 +    const onScreen = screen.exists ? screen.data() || {} : {};
 +    const dealt = onScreen.watchedRecheck && onScreen.watchedRecheck.recheckId === recheckId ? onScreen.watchedRecheck : null;
++    const typed = await answerForTeacher(dealt);
 +    // "I did not watch" keeps nothing about the student: not the answer either.
 +    const keepsAnswer = result !== rules.WATCHED_RECHECK_RESULT.DID_NOT_WATCH;
 +    transaction.create(ref, stamp(ref, {
@@ -761,7 +938,7 @@ index 000000000..12ccbd64e
 +        familyId: asked.evidence?.familyId || null,
 +        fingerprint: asked.evidence?.fingerprint || null,
 +        startedAt: dealt?.startedAt ? new Date(dealt.startedAt).toISOString() : null,
-+        answer: keepsAnswer && dealt?.answered ? dealt.answer || null : null,
++        answer: keepsAnswer ? typed : null,
 +      },
 +    }));
 +    if (dealt) {
@@ -785,7 +962,7 @@ index 000000000..12ccbd64e
 +exports.answerWatchedRecheck = onCall(withCallerDistrict("answerWatchedRecheck", async (request) => {
 +  const { studentId } = requireStudent(request);
 +  await requireDistrictFeature("watchedRecheck", request.auth);
-+  const { rules, instance, grading } = await shared();
++  const { rules } = await shared();
 +  const recheckId = validId(request.data?.recheckId);
 +  const response = request.data?.response && typeof request.data.response === "object" ? request.data.response : null;
 +  if (!recheckId || !response) throw new HttpsError("invalid-argument", "Enter your answer first.");
@@ -798,25 +975,66 @@ index 000000000..12ccbd64e
 +    const dealt = rules.dealtWatchedRecheck(screen.exists ? screen.data() : null, nowMs);
 +    if (!dealt || dealt.recheckId !== recheckId) throw new HttpsError("failed-precondition", "This question is no longer open.", { reason: "not-open" });
 +    if (dealt.answered) return;
-+    // Whether the typed answer matches, as a fact for the teacher. The
-+    // checker is only called; a question it cannot check is "not checked".
-+    let matches = null;
-+    const drawn = instance.reproduceFamilyQuestionFromPin({ question: dealt.question, pin: dealt.pin });
-+    if (!drawn.error) {
-+      const graded = grading.gradeFamilyInstanceResponse({ question: drawn.question, response });
-+      if (graded?.graded) matches = graded.isCorrect === true;
-+    }
++    // Only what the student typed is kept here, where the student can read it.
++    // Whether it matches is worked out for the teacher alone (answerForTeacher).
 +    transaction.update(ref, {
 +      "watchedRecheck.answered": true,
 +      "watchedRecheck.answer": {
 +        text: text(request.data?.answerText).slice(0, ANSWER_TEXT_LIMIT) || null,
-+        matches,
++        response: JSON.stringify(response),
 +        at: new Date(nowMs).toISOString(),
 +      },
 +    });
 +  });
 +  return { recheckId, saved: true };
 +}));
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 9a0980d68..3c91486b0 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -489,11 +489,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   classTeachingSettings: {
+-    holds: 'How one class\'s new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (off as shipped).',
++    holds: 'How one class\'s new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (off as shipped). Also whether the class uses the watched re-check and on which kinds of work, written only by its own function while that district switch is on (off as shipped).',
+     keyedBy: 'class id',
+     studentData: [],
+     other: 'teacher email',
+-    readFrom: 'functions/teachingSettingsFunctions.js, functions/shared/teachingSettingsStore.mjs',
++    readFrom: 'functions/teachingSettingsFunctions.js, functions/shared/teachingSettingsStore.mjs, functions/watchedRecheckFunctions.js',
+     confirmed: true,
+   },
+   'classTeachingSettings/changes': {
+@@ -1249,11 +1249,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   studentPathInterventions: {
+-    holds: 'The temporary My Math Path skill recommendation a teacher set for one student.',
++    holds: 'The temporary My Math Path skill recommendation a teacher set for one student. With the watched re-check on for a district (off as shipped), also the one re-check question on the student\'s screen now, in the field `watchedRecheck`, with the answer the student typed; taken away when the teacher records what they saw.',
+     keyedBy: 'student id',
+-    studentData: ['ids'],
++    studentData: ['ids', 'work'],
+     other: '',
+-    readFrom: 'functions/mathPathFunctions.js, firestore.rules',
++    readFrom: 'functions/mathPathFunctions.js, functions/watchedRecheckFunctions.js, firestore.rules',
+     confirmed: true,
+   },
+   studentPersistenceResolutions: {
+@@ -1297,11 +1297,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   studentSupportEvents: {
+-    holds: 'One support or intervention event about a student: a platform signal, a teacher note, an attendance or integrity record.',
++    holds: 'One support or intervention event about a student: a platform signal, a teacher note, an attendance or integrity record, or a watched re-check a teacher asked for and what the teacher saw.',
+     keyedBy: 'random id',
+     studentData: ['name', 'ids', 'work', 'messages'],
+     other: 'teacher emails; teacher summary and note; attendance and integrity incidents',
+-    readFrom: 'src/platform/teacher/studentSupportStore.js, firestore.rules',
++    readFrom: 'src/platform/teacher/studentSupportStore.js, functions/watchedRecheckFunctions.js, firestore.rules',
+     confirmed: true,
+   },
+   studentWorkspaceDrafts: {
 diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
 index cf0065332..7950e612d 100644
 --- a/tests/integration/callableIsolation/callableIsolation.expected.json
@@ -863,10 +1081,10 @@ index f665af6a3..7f7d4fa7d 100644
  /** Domain modules not reached yet, smallest first, each callable by name. */
 diff --git a/tests/integration/watchedRecheck.test.mjs b/tests/integration/watchedRecheck.test.mjs
 new file mode 100644
-index 000000000..df3560b8a
+index 000000000..8d8cf8719
 --- /dev/null
 +++ b/tests/integration/watchedRecheck.test.mjs
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,449 @@
 +/*
 + * The watched re-check a teacher starts, against a real Firestore: the five
 + * real callables (functions/watchedRecheckFunctions.js). Run through
@@ -1018,8 +1236,10 @@ index 000000000..df3560b8a
 +  await db.collection('classTeachingSettings').doc(CLASS).set({ ...LABEL, classId: CLASS, values: { A1: 3 }, revision: 4 });
 +  assert.deepEqual(await turnOn({ enabled: true, workKinds: ['practice', 'dol'] }), { setting: { enabled: true, workKinds: ['practice', 'dol'] } });
 +  const stored = (await db.collection('classTeachingSettings').doc(CLASS).get()).data();
-+  assert.deepEqual([stored.values, stored.revision, stored[DISTRICT_FIELD]], [{ A1: 3 }, 4, LABEL[DISTRICT_FIELD]], 'the other settings and the district are as they were');
-+  assert.deepEqual([stored.watchedRecheck.enabled, stored.watchedRecheck.workKinds, stored.watchedRecheck.updatedByEmail], [true, ['practice', 'dol'], TEACHER]);
++  assert.deepEqual([stored.values.A1, stored.revision, stored[DISTRICT_FIELD]], [3, 4, LABEL[DISTRICT_FIELD]], 'the other settings and the district are as they were');
++  // Four choices in `values`, each true or false: the shape a listed on-or-off teaching setting has.
++  assert.deepEqual(stored.values, { A1: 3, watchedRecheck: true, watchedRecheckClasswork: false, watchedRecheckPractice: true, watchedRecheckDol: true });
++  assert.equal(stored.watchedRecheckUpdatedByEmail, TEACHER);
 +});
 +
 +test('ask, start, the student\'s answer, and "Showed it": two records, the question on the screen only between Start and the result, and no grade touched', async () => {
@@ -1065,10 +1285,14 @@ index 000000000..df3560b8a
 +  screen = await screenOf(studentId);
 +  assert.equal(screen.watchedRecheck.answered, true);
 +  assert.equal(screen.watchedRecheck.answer.text, 'x = 4', 'the first answer is the one kept');
-+  assert.ok([true, false, null].includes(screen.watchedRecheck.answer.matches));
++  // The student can read this document: it holds what they typed, and never whether it matched.
++  assert.deepEqual(Object.keys(screen.watchedRecheck.answer).sort(), ['at', 'response', 'text']);
++  assert.doesNotMatch(JSON.stringify(screen), /matches|isCorrect|correct/i);
 +
 +  const open = await call('watchedRecheckSetting', teacher({ action: 'open', classId: CLASS, studentId }));
 +  assert.deepEqual([open.today.length, open.today[0].state, open.today[0].answer.text], [1, 'started', 'x = 4']);
++  assert.ok([true, false, null].includes(open.today[0].answer.matches) && 'matches' in open.today[0].answer, 'whether it matches is worked out for the teacher');
++  assert.equal(record.id, `${studentId}-recheck-${TODAY}-1`, 'the day\'s first re-check has one id');
 +
 +  await assert.rejects(call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'guilty' })), (error) => error.code === 'invalid-argument');
 +  await assert.rejects(call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'showed' }, OTHER_TEACHER)), refusedFor('not-current-teacher'));
@@ -1080,6 +1304,7 @@ index 000000000..df3560b8a
 +    [record.id, record.relatedEventId, record.stage, record.evidence.result, record.evidence.answer.text, record.note.length, record[DISTRICT_FIELD]],
 +    [`${asked.recheckId}-result`, asked.recheckId, 'teacherConfirmed', 'showed', 'x = 4', 500, LABEL[DISTRICT_FIELD]],
 +  );
++  assert.deepEqual(Object.keys(record.evidence.answer).sort(), ['at', 'matches', 'text'], 'the teacher\'s record holds the fact; no student can read it');
 +  assert.equal(record.summary, 'The student was asked to work one question in class and showed it.');
 +  assert.ok(record.evidence.startedAt, 'the time it started');
 +  assert.deepEqual(await screenOf(studentId), recommendation, 'off the student\'s screen, and the recommendation is as it was');
@@ -1110,7 +1335,7 @@ index 000000000..df3560b8a
 +  await call('answerWatchedRecheck', student(second, { recheckId: asked.recheckId, response: { kind: 'ordinary', value: '7' }, answerText: '7' }));
 +  await call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'didNotWatch', note: 'a fire drill' }));
 +  result = (await eventsOf(second)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT);
-+  assert.deepEqual([result.evidence.result, result.evidence.answer], ['didNotWatch', null]);
++  assert.deepEqual([result.evidence.result, result.evidence.answer, result.note], ['didNotWatch', null, null], 'not the answer, and not the note');
 +  assert.match(result.summary, /Nothing is recorded about the student/);
 +});
 +
@@ -1155,6 +1380,159 @@ index 000000000..df3560b8a
 +  await call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'showed', note: 'asked aloud' }));
 +  const result = (await eventsOf(studentId)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT);
 +  assert.deepEqual([result.evidence.result, result.note, result.evidence.startedAt, result.evidence.answer], ['showed', 'asked aloud', null, null]);
++});
++
++// ------------------------------------------------------------------ what an audit found (audit ten)
++
++const YESTERDAY = zonedDateKey(Date.now() - 86_400_000, SCHOOL_TIME_ZONE);
++const response = (value) => ({ kind: 'ordinary', value });
++const askOne = async (studentId) => call('askWatchedRecheck', teacher({ studentId, assignmentId: ASSIGNMENT, standard: STANDARD }));
++// A re-check of an earlier day, written as the functions would have written it.
++const seedEarlier = async (studentId, { recorded = false, onScreen = false } = {}) => {
++  const today = await askOne(studentId);
++  const todays = (await db.collection('studentSupportEvents').doc(today.recheckId).get()).data();
++  await db.collection('studentSupportEvents').doc(today.recheckId).delete();
++  const id = `${studentId}-recheck-${YESTERDAY}-1`;
++  await db.collection('studentSupportEvents').doc(id).set({ ...todays, dateKey: YESTERDAY, evidence: { ...todays.evidence, dateKey: YESTERDAY } });
++  if (recorded) {
++    await db.collection('studentSupportEvents').doc(`${id}-result`).set({
++      ...LABEL, kind: WATCHED_RECHECK_EVENT_KIND.RESULT, studentId, dateKey: YESTERDAY, relatedEventId: id, note: null, evidence: { dateKey: YESTERDAY, result: 'couldNotShow' },
++    });
++  }
++  if (onScreen) {
++    await db.collection('studentPathInterventions').doc(studentId).set({
++      ...LABEL,
++      studentId,
++      watchedRecheck: {
++        recheckId: id, startedAt: Date.now() - 86_400_000, endsAt: Date.now() - 80_000_000, answered: true,
++        answer: { text: 'old answer', response: JSON.stringify(response('old')), at: 'then' },
++        question: { ...JSON.parse(todays.evidence.slot), prompt: 'OLD PROMPT', hints: ['old hint'], teacherNotes: 'old notes' },
++        pin: JSON.parse(todays.evidence.pin),
++      },
++    });
++  }
++  return id;
++};
++
++test('three asks at the same moment make one re-check, never three', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const settled = await Promise.allSettled([askOne(studentId), askOne(studentId), askOne(studentId)]);
++  assert.equal(settled.filter((entry) => entry.status === 'fulfilled').length, 1);
++  for (const entry of settled.filter((one) => one.status === 'rejected')) assert.ok(refusedFor('one-at-a-time')(entry.reason), String(entry.reason));
++  assert.equal((await eventsOf(studentId)).length, 1);
++});
++
++test('Start beside a result never leaves the question on the screen after its result', async () => {
++  await turnOn();
++  for (let round = 0; round < 12; round += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    const studentId = await seedStudent();
++    // eslint-disable-next-line no-await-in-loop
++    const asked = await askOne(studentId);
++    // eslint-disable-next-line no-await-in-loop
++    const [, recorded] = await Promise.allSettled([
++      call('startWatchedRecheck', teacher({ recheckId: asked.recheckId })),
++      call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'didNotWatch' })),
++    ]);
++    assert.equal(recorded.status, 'fulfilled', String(recorded.reason));
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal(await screenOf(studentId), null, `round ${round}: the result is in, so nothing is on the screen`);
++  }
++});
++
++test('an answer sent for another re-check is refused and changes nothing', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const asked = await askOne(studentId);
++  await call('startWatchedRecheck', teacher({ recheckId: asked.recheckId }));
++  const before = await screenOf(studentId);
++  await assert.rejects(call('answerWatchedRecheck', student(studentId, { recheckId: `${asked.recheckId}x`, response: response('1'), answerText: '1' })), refusedFor('not-open'));
++  assert.deepEqual(await screenOf(studentId), before);
++});
++
++test('a second question is never put over the one on the screen', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const asked = await askOne(studentId);
++  await call('startWatchedRecheck', teacher({ recheckId: asked.recheckId }));
++  const before = await screenOf(studentId);
++  // A second "asked" record, as if one had been made another way.
++  const first = (await db.collection('studentSupportEvents').doc(asked.recheckId).get()).data();
++  await db.collection('studentSupportEvents').doc(`${asked.recheckId}-second`).set(first);
++  await assert.rejects(call('startWatchedRecheck', teacher({ recheckId: `${asked.recheckId}-second` })), refusedFor('one-at-a-time'));
++  assert.deepEqual(await screenOf(studentId), before);
++});
++
++test('yesterday\'s started re-check: it cannot be started, recorded or answered, and today\'s question takes nothing from it', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const old = await seedEarlier(studentId, { onScreen: true });
++  const before = await screenOf(studentId);
++  await assert.rejects(call('startWatchedRecheck', teacher({ recheckId: old })), refusedFor('lapsed'));
++  await assert.rejects(call('recordWatchedRecheckResult', teacher({ recheckId: old, result: 'showed' })), refusedFor('lapsed'));
++  await assert.rejects(call('answerWatchedRecheck', student(studentId, { recheckId: old, response: response('1') })), refusedFor('not-open'));
++  assert.deepEqual(await screenOf(studentId), before);
++  assert.equal((await eventsOf(studentId)).length, 1, 'no result was written for it');
++  assert.deepEqual((await call('watchedRecheckSetting', teacher({ action: 'open', classId: CLASS, studentId }))).today, [], 'it is not among today\'s');
++
++  const asked = await askOne(studentId);
++  await call('startWatchedRecheck', teacher({ recheckId: asked.recheckId }));
++  const { watchedRecheck: dealt } = await screenOf(studentId);
++  const record = (await db.collection('studentSupportEvents').doc(asked.recheckId).get()).data();
++  assert.deepEqual(Object.keys(dealt).sort(), ['answered', 'endsAt', 'pin', 'question', 'recheckId', 'startedAt']);
++  assert.deepEqual([dealt.recheckId, dealt.answered, dealt.question, dealt.pin], [asked.recheckId, false, JSON.parse(record.evidence.slot), JSON.parse(record.evidence.pin)], 'the whole field is the new question');
++  assert.doesNotMatch(JSON.stringify(dealt), /OLD PROMPT|old hint|old notes|old answer/);
++});
++
++test('yesterday\'s recorded re-check stays as it was recorded', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const old = await seedEarlier(studentId, { recorded: true });
++  const before = JSON.stringify(await eventsOf(studentId));
++  await assert.rejects(call('startWatchedRecheck', teacher({ recheckId: old })), refusedFor('lapsed'));
++  await assert.rejects(call('recordWatchedRecheckResult', teacher({ recheckId: old, result: 'showed' })), refusedFor('lapsed'));
++  assert.equal(JSON.stringify(await eventsOf(studentId)), before);
++  assert.equal(await screenOf(studentId), null);
++});
++
++test('after the bell the question is gone from the student, and the teacher still reads the answer and records what they saw', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const asked = await askOne(studentId);
++  await call('startWatchedRecheck', teacher({ recheckId: asked.recheckId }));
++  await call('answerWatchedRecheck', student(studentId, { recheckId: asked.recheckId, response: response('12'), answerText: '12' }));
++  // The class meeting ends.
++  await db.collection('studentPathInterventions').doc(studentId).update({ 'watchedRecheck.endsAt': Date.now() - 1000 });
++  await classInSession(false);
++  try {
++    assert.equal(dealtWatchedRecheck(await screenOf(studentId), Date.now()), null, 'nothing is on the student\'s screen');
++    const open = await call('watchedRecheckSetting', teacher({ action: 'open', classId: CLASS, studentId }));
++    assert.deepEqual([open.today[0].state, open.today[0].answer.text], ['started', '12'], 'the teacher\'s card still offers the three results, with the answer');
++    assert.deepEqual(await call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'showed' })), { recheckId: asked.recheckId, state: 'recorded', result: 'showed' });
++  } finally {
++    await classInSession(true);
++  }
++  const result = (await eventsOf(studentId)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT);
++  assert.equal(result.evidence.answer.text, '12');
++  assert.equal(await screenOf(studentId), null);
++});
++
++test('a re-check is never asked on a Test lesson', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const lesson = (await db.collection('assignments').doc(ASSIGNMENT).get()).data();
++  for (const [name, mark] of Object.entries({
++    policy: { assessmentPolicy: { mode: 'testCycle' } }, reference: { secureTestReference: { testId: 't' } }, blueprint: { testBlueprint: { sections: [] } },
++  })) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.collection('assignments').doc(`${RUN}-test-${name}`).set({ ...lesson, ...mark });
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(call('askWatchedRecheck', teacher({ studentId, assignmentId: `${RUN}-test-${name}`, standard: STANDARD })), refusedFor('work-is-test'), name);
++    // eslint-disable-next-line no-await-in-loop
++    await db.collection('assignments').doc(`${RUN}-test-${name}`).delete();
++  }
++  assert.deepEqual(await eventsOf(studentId), []);
 +});
 diff --git a/tests/platform/callableIsolationCoverage.test.mjs b/tests/platform/callableIsolationCoverage.test.mjs
 index eb62c448c..68bbbad2d 100644
@@ -1339,6 +1717,44 @@ index d8cd7c028..5e138def0 100644
    for (const line of found) assert.doesNotThrow(() => sharedSettingsPath(line.split(' ')[2]), line);
  });
  
+diff --git a/tests/platform/teachingSettingsStore.test.mjs b/tests/platform/teachingSettingsStore.test.mjs
+index 351f8a33b..61f7a0db0 100644
+--- a/tests/platform/teachingSettingsStore.test.mjs
++++ b/tests/platform/teachingSettingsStore.test.mjs
+@@ -66,6 +66,33 @@ test('a save stores only what was chosen, and one line in the record', async ()
+   assert.equal(db.counters.writes, writes);
+ });
+ 
++// The watched re-check keeps a class's own choices in the same record (functions/shared/watchedRecheck.mjs,
++// WATCHED_RECHECK_SETTING_IDS). They are not in the list yet, and a save writes the whole record.
++test('a save and an undo carry a class\'s watched re-check choices over; a record without them is written exactly as before', async () => {
++  const plain = await world();
++  await save(plain, { dueDays: 3 });
++  const before = await stored(plain, 'classTeachingSettings/c1');
++  assert.deepEqual(Object.keys(before).filter((key) => /recheck/i.test(key)), [], 'nothing of the re-check is written for a class that never set it');
++  assert.deepEqual(before.values, { dueDays: 3 });
++
++  const db = await world();
++  const recheck = { watchedRecheck: true, watchedRecheckClasswork: true, watchedRecheckPractice: false, watchedRecheckDol: true };
++  await db.doc('classTeachingSettings/c1').set({
++    classId: 'c1', values: { ...recheck, notASetting: 'x' }, watchedRecheckUpdatedAt: '2026-10-06T15:00:00.000Z', watchedRecheckUpdatedByEmail: 'rowan.teacher@example.test', somethingElse: 1,
++  });
++  const saved = await save(db, { dueDays: 3 });
++  assert.deepEqual(saved.values, { dueDays: 3 }, 'the answer to the browser is today\'s: only listed settings');
++  const record = await stored(db, 'classTeachingSettings/c1');
++  assert.deepEqual(record.values, { ...recheck, dueDays: 3 }, 'the four choices stay; anything else unlisted still leaves');
++  assert.deepEqual([record.watchedRecheckUpdatedAt, record.watchedRecheckUpdatedByEmail, record.somethingElse], ['2026-10-06T15:00:00.000Z', 'rowan.teacher@example.test', undefined]);
++  // Apart from the carried choices, the record is the plain one, field for field.
++  const { watchedRecheckUpdatedAt: unusedAt, watchedRecheckUpdatedByEmail: unusedBy, ...rest } = record;
++  assert.deepEqual({ ...rest, values: { dueDays: 3 } }, before);
++  await undoTeachingSettings(db, { level: 'class', classId: 'c1', changeId: saved.changeId, teacher: ME, nowMs: NOW + 1000 });
++  const undone = await stored(db, 'classTeachingSettings/c1');
++  assert.deepEqual([undone.values, undone.watchedRecheckUpdatedByEmail], [recheck, 'rowan.teacher@example.test'], 'an undo keeps them too');
++});
++
+ test("only the class's teacher of record: not another teacher, not the main administrator, not a class that is not there", async () => {
+   const db = await world();
+   for (const teacher of [OTHER, { ...OTHER, isRootAdmin: true }]) {
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
 index 74bc59b69..7df98652b 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
@@ -1353,10 +1769,10 @@ index 74bc59b69..7df98652b 100644
  
 diff --git a/tests/platform/watchedRecheck.test.mjs b/tests/platform/watchedRecheck.test.mjs
 new file mode 100644
-index 000000000..c3583aaef
+index 000000000..0e66e88d6
 --- /dev/null
 +++ b/tests/platform/watchedRecheck.test.mjs
-@@ -0,0 +1,286 @@
+@@ -0,0 +1,387 @@
 +// The watched re-check a teacher starts (docs/plans/integrity-signals-think-tank.md, section 8; the owner's Q805 and
 +// Q812): its rules, its words, and that with its switches off nothing a current user sees changes.
 +//
@@ -1373,6 +1789,9 @@ index 000000000..c3583aaef
 +  WATCHED_RECHECK_RESULT, WATCHED_RECHECK_RESULT_LABEL, WATCHED_RECHECK_STUDENT_BODY, WATCHED_RECHECK_STUDENT_TITLE,
 +  WATCHED_RECHECK_WORK_KINDS, dealtWatchedRecheck, normalizeWatchedRecheckSetting, watchedRecheckForStudent,
 +  watchedRecheckNote, watchedRecheckRefusal, watchedRecheckSettingToStore, watchedRecheckState, watchedRecheckSummary,
++  WATCHED_RECHECK_SETTING_IDS, WATCHED_RECHECK_TAKEN_DOWN, watchedRecheckKept, watchedRecheckSettingFromRecord,
++  watchedRecheckTakenDown, watchedRecheckValuesToStore,
++  WATCHED_RECHECK_WORK_IS_TEST, heldWatchedRecheck, watchedRecheckId, watchedRecheckNoteFor, watchedRecheckWorkIsTest,
 +} from '../../functions/shared/watchedRecheck.mjs';
 +import { pickWatchedRecheckQuestion, watchedRecheckStandards } from '../../functions/shared/watchedRecheckQuestion.mjs';
 +import { WATCHED_RECHECK_SCREENS } from '../../functions/shared/watchedRecheckSwitch.mjs';
@@ -1601,14 +2020,15 @@ index 000000000..c3583aaef
 +  assert.doesNotMatch(backend, /collection\("grades"\)\.doc\([^)]*\)\.(?:set|update|create|delete)/);
 +  assert.doesNotMatch(backend, /teamsSync|parentContact|familyMessage|familyOutreach|gradeOverride|teacherGradeOverrides|classroomGradeSync|sendMail|outbox/i);
 +  // The checker is called, never changed, and its verdict is stored only as a fact beside the teacher's result.
-+  assert.match(bodyOf('answerWatchedRecheck'), /grading\.gradeFamilyInstanceResponse\(/);
++  assert.match(region(backend, 'async function answerForTeacher(', '\n}\n'), /grading\.gradeFamilyInstanceResponse\(/);
 +  assert.match(bodyOf('answerWatchedRecheck'), /"watchedRecheck\.answer": \{/);
 +});
 +
 +test('"I did not watch" keeps nothing about the student, and a result is recorded once', () => {
 +  const record = bodyOf('recordWatchedRecheckResult');
 +  assert.match(record, /const keepsAnswer = result !== rules\.WATCHED_RECHECK_RESULT\.DID_NOT_WATCH;/);
-+  assert.match(record, /answer: keepsAnswer && dealt\?\.answered \? dealt\.answer \|\| null : null/);
++  assert.match(record, /answer: keepsAnswer \? typed : null/);
++  assert.match(record, /const note = rules\.watchedRecheckNoteFor\(result, request\.data\?\.note\);/);
 +  assert.match(record, /if \(existing\.exists\) throw new HttpsError\("failed-precondition", "That re-check already has a result\."/);
 +  assert.match(record, /transaction\.create\(ref,/);
 +});
@@ -1620,7 +2040,9 @@ index 000000000..c3583aaef
 +  const shell = executableSource(read('src/app/student/studentShellViews.jsx'));
 +  assert.match(shell, /const WatchedRecheckPrompt = globalThis\.__WATCHED_RECHECK__ \? lazy\(\(\) => import\('\.\.\/\.\.\/components\/student\/WatchedRecheckPrompt\.jsx'\)\) : null;/);
 +  // The student's prompt: only with the switch, never in a preview, never during a Test.
-+  assert.match(shell, /\{globalThis\.__WATCHED_RECHECK__ && !preview && !secureExamActive && user\?\.role === 'student' && user\.id && \(\s*<Suspense fallback=\{null\}><WatchedRecheckPrompt /);
++  // A whole statement on the constant, so the off build drops it and no first-load file holds a byte of it.
++  assert.match(shell, /if \(globalThis\.__WATCHED_RECHECK__\) \{\s*const shown = content;\s*content = \(\s*<>\s*\{!preview && !secureExamActive && user\?\.role === 'student' && user\.id && \(\s*<Suspense fallback=\{null\}><WatchedRecheckPrompt /);
++  assert.equal(shell.match(/__WATCHED_RECHECK__/g).length, 2, 'the lazy import and the one statement');
 +  const page = executableSource(read('src/components/teacher/next/StudentPageParts.jsx'));
 +  assert.match(page, /const WatchedRecheck = globalThis\.__WATCHED_RECHECK__ \? lazy\(\(\) => import\('\.\.\/watchedRecheck\/WatchedRecheck\.jsx'\)\) : null;/);
 +  assert.match(page, /\{WatchedRecheck && <Suspense fallback=\{null\}><WatchedRecheck /);
@@ -1642,4 +2064,99 @@ index 000000000..c3583aaef
 +  ]);
 +  // The rules module a screen reads brings nothing with it.
 +  assert.doesNotMatch(executableSource(read('functions/shared/watchedRecheck.mjs')), /\bimport\b/);
++});
++
++test('a class keeps it as four choices in its teaching settings, each true or false, so they can be listed there without moving data', async () => {
++  const { TEACHING_SETTINGS_LIST } = await import('../../functions/shared/teachingSettings.mjs');
++  const ids = Object.values(WATCHED_RECHECK_SETTING_IDS);
++  assert.deepEqual(ids, ['watchedRecheck', 'watchedRecheckClasswork', 'watchedRecheckPractice', 'watchedRecheckDol']);
++  assert.deepEqual(TEACHING_SETTINGS_LIST.filter((entry) => ids.includes(entry.id)), [], 'not listed yet: no id is taken by another setting');
++  // The values are the list's own on/off choice.
++  const onOff = TEACHING_SETTINGS_LIST.find((entry) => entry.id === 'classworkOn').options.map((option) => option.value ?? option);
++  const stored = watchedRecheckValuesToStore({ enabled: true, workKinds: ['practice'] });
++  assert.deepEqual(stored, { watchedRecheck: true, watchedRecheckClasswork: false, watchedRecheckPractice: true, watchedRecheckDol: false });
++  for (const value of Object.values(stored)) assert.ok(onOff.includes(value), `${value} is one of the list's choices (${onOff.join(', ')})`);
++  assert.deepEqual(watchedRecheckSettingFromRecord({ values: stored }), { enabled: true, workKinds: ['practice'] });
++  // Never stored, damaged, or anything but true: off.
++  for (const record of [null, {}, { values: null }, { values: [] }, { values: { watchedRecheck: 'on' } }, { values: { watchedRecheck: 1 } }, { watchedRecheck: { enabled: true } }]) {
++    assert.equal(watchedRecheckSettingFromRecord(record).enabled, false, JSON.stringify(record));
++  }
++  assert.deepEqual(watchedRecheckSettingFromRecord({ values: { watchedRecheck: true } }).workKinds, ['classwork', 'practice', 'dol'], 'a kind of work is used unless it says false');
++  // What a writer of the whole record carries over: the four choices and who set them, and nothing else.
++  assert.deepEqual(watchedRecheckKept(null), { values: {}, who: {} });
++  assert.deepEqual(watchedRecheckKept({ values: { dueDays: 3 }, updatedAt: 'x' }), { values: {}, who: {} });
++  assert.deepEqual(
++    watchedRecheckKept({ values: { ...stored, dueDays: 3, watchedRecheckDol: 'maybe' }, watchedRecheckUpdatedAt: 't', watchedRecheckUpdatedByEmail: 'who', updatedAt: 'x' }),
++    { values: { watchedRecheck: true, watchedRecheckClasswork: false, watchedRecheckPractice: true }, who: { watchedRecheckUpdatedAt: 't', watchedRecheckUpdatedByEmail: 'who' } },
++  );
++  const server = executableSource(fs.readFileSync(path.join(repo, 'functions/watchedRecheckFunctions.js'), 'utf8'));
++  assert.match(server, /values: rules\.watchedRecheckValuesToStore\(given\.setting\)/);
++  assert.match(server, /rules\.watchedRecheckSettingFromRecord\(/);
++});
++
++test('a started re-check found off the student\'s screen with no result is never silent: the teacher is told to press Start again', () => {
++  const seen = new Set();
++  const entry = (state, extra = {}) => ({ recheckId: 'r1', state, ...extra });
++  assert.deepEqual(watchedRecheckTakenDown({ entries: [entry('ready')], startedIds: seen }).map((e) => e.takenDown), [false], 'asked and never started: nothing to say');
++  assert.deepEqual(watchedRecheckTakenDown({ entries: [entry('started')], startedIds: seen }).map((e) => e.takenDown), [false]);
++  const after = watchedRecheckTakenDown({ entries: [entry('ready'), { recheckId: 'r2', state: 'ready' }], startedIds: seen });
++  assert.deepEqual(after.map((e) => [e.recheckId, e.takenDown]), [['r1', true], ['r2', false]], 'only the one this page saw started');
++  assert.deepEqual(watchedRecheckTakenDown({ entries: [entry('started')], startedIds: seen }).map((e) => e.takenDown), [false], 'started again: the line goes');
++  assert.deepEqual(watchedRecheckTakenDown({ entries: [entry('recorded', { result: 'showed' })], startedIds: seen }).map((e) => e.takenDown), [false]);
++  assert.equal(seen.has('r1'), false, 'a recorded re-check is forgotten');
++  assert.match(WATCHED_RECHECK_TAKEN_DOWN, /no longer on the student's screen/);
++  assert.match(WATCHED_RECHECK_TAKEN_DOWN, /Press Start again/);
++  const dialog = executableSource(fs.readFileSync(path.join(repo, 'src/components/teacher/watchedRecheck/WatchedRecheck.jsx'), 'utf8'));
++  assert.match(dialog, /entry\.takenDown && <div role="alert"[^>]*data-watched-recheck-taken-down>\{WATCHED_RECHECK_TAKEN_DOWN\}/, 'the card says it, as an alert');
++  assert.match(dialog, /const waiting = open\?\.state === 'started';/, 'the page keeps looking while a question is on the screen, answered or not');
++});
++
++test('a substitute or another teacher is told so in plain words', () => {
++  const refusal = watchedRecheckRefusal({ teachesStudentNow: false });
++  assert.equal(refusal.reason, 'not-current-teacher');
++  assert.equal(refusal.message, 'Only this student\'s current teacher can ask a watched re-check. A substitute or another teacher cannot.');
++});
++
++test('what an audit found: the student is never told whether it matched, a Test is never used, and after the bell the teacher can still record', async () => {
++  const server = executableSource(read('functions/watchedRecheckFunctions.js'));
++  // Whether the answer matches is worked out for the teacher and never written to the student's own document.
++  const answer = region(server, 'exports.answerWatchedRecheck = ', '\n}));');
++  assert.doesNotMatch(answer, /matches|isCorrect|gradeFamilyInstanceResponse/);
++  assert.match(server, /evidence: \{[\s\S]*?answer: keepsAnswer \? typed : null,/);
++  // Start replaces the whole field, inside one transaction with the result record.
++  const start = region(server, 'exports.startWatchedRecheck = ', '\n}));');
++  assert.match(start, /db\.runTransaction\(/);
++  assert.match(start, /transaction\.get\(resultRef\(db, recheckId\)\)/);
++  assert.match(start, /if \(stored\.exists\) transaction\.update\(ref, \{ watchedRecheck: fresh \}\);\s*else transaction\.set\(ref, stamp\(ref, \{ studentId: asked\.studentId, watchedRecheck: fresh \}, \{ stored: stored \}\)\);/);
++  assert.doesNotMatch(start, /merge/);
++
++  // The record a student's document holds: on the screen until the bell, held for the teacher after it.
++  const raw = { watchedRecheck: { recheckId: 'r1', endsAt: 1000, answered: true } };
++  assert.equal(dealtWatchedRecheck(raw, 999).recheckId, 'r1');
++  assert.equal(dealtWatchedRecheck(raw, 1000), null);
++  assert.equal(heldWatchedRecheck(raw).recheckId, 'r1');
++  for (const nothing of [null, {}, { watchedRecheck: null }, { watchedRecheck: { recheckId: ' ' } }]) assert.equal(heldWatchedRecheck(nothing), null);
++  assert.deepEqual(watchedRecheckState({ asked: { id: 'r1', dateKey: 'd' }, dealt: heldWatchedRecheck(raw), todayKey: 'd' }), { state: 'started', result: null });
++
++  // One id for a student's nth re-check of a day.
++  assert.equal(watchedRecheckId({ studentId: ' s1 ', dateKey: '2026-10-06', number: 2 }), 's1-recheck-2026-10-06-2');
++  assert.equal(watchedRecheckId({ studentId: 's1', dateKey: '2026-10-06', number: 0 }), 's1-recheck-2026-10-06-1');
++  // "I did not watch" keeps no note.
++  assert.deepEqual(Object.values(WATCHED_RECHECK_RESULT).map((result) => watchedRecheckNoteFor(result, ' seen ')), ['seen', 'seen', null]);
++
++  // A Test lesson, by the same three marks the authoring functions read.
++  assert.match(read('functions/authoringFunctions.js'), /const isCourseTestLesson = \(assignment = \{\}\) => \(\s*String\(assignment\?\.assessmentPolicy\?\.mode \|\| ""\) === "testCycle"\s*\|\| Boolean\(assignment\?\.secureTestReference && typeof assignment\.secureTestReference === "object"\)\s*\|\| Boolean\(assignment\?\.testBlueprint && typeof assignment\.testBlueprint === "object"\)\s*\);/);
++  for (const lesson of [{ assessmentPolicy: { mode: 'testCycle' } }, { secureTestReference: {} }, { testBlueprint: {} }]) assert.equal(watchedRecheckWorkIsTest(lesson), true);
++  for (const lesson of [null, {}, { assessmentPolicy: { mode: 'lesson' } }, { secureTestReference: 'x' }, { testBlueprint: null }]) assert.equal(watchedRecheckWorkIsTest(lesson), false);
++  assert.equal(WATCHED_RECHECK_WORK_IS_TEST, 'A watched re-check is never asked on a Test.');
++  assert.match(server, /if \(rules\.watchedRecheckWorkIsTest\(assignment\)\) throw/);
++  // The teacher's list of work leaves a Test out.
++  const { watchedRecheckWork } = await import('../../src/platform/teacher/watchedRecheck/watchedRecheckClient.js').catch(() => ({}));
++  if (watchedRecheckWork) {
++    const lesson = { id: 'a', assignedClassIds: ['c'], sections: [{ role: 'practice', questions: [{ alignments: [{ framework: 'teks', code: 'A.3A', role: 'primary' }] }] }] };
++    const listed = watchedRecheckWork({ assignments: [lesson, { ...lesson, id: 't', testBlueprint: {} }], classId: 'c', workKinds: ['practice'] });
++    assert.deepEqual(listed.map((entry) => entry.assignmentId), ['a']);
++  } else {
++    assert.match(executableSource(read('src/platform/teacher/watchedRecheck/watchedRecheckClient.js')), /\.filter\(\(assignment\) => !watchedRecheckWorkIsTest\(assignment\)\)/);
++  }
 +});

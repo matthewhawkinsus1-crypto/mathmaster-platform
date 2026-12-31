@@ -23,10 +23,10 @@ index 887ed83f5..f417fee56 100644
  // `?server=1`: the harness runs server ingestion (fakeServer.js — the shared
 diff --git a/tests/browser/teacherWorkflow/fakeWatchedRecheck.js b/tests/browser/teacherWorkflow/fakeWatchedRecheck.js
 new file mode 100644
-index 000000000..db9d97308
+index 000000000..346342d57
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/fakeWatchedRecheck.js
-@@ -0,0 +1,244 @@
+@@ -0,0 +1,259 @@
 +/*
 + * The five watched re-check callables for the harness
 + * (functions/watchedRecheckFunctions.js), over the harness's documents. The
@@ -44,14 +44,19 @@ index 000000000..db9d97308
 +  WATCHED_RECHECK_NO_QUESTION,
 +  WATCHED_RECHECK_RESULT,
 +  WATCHED_RECHECK_WHY_TEACHER,
++  WATCHED_RECHECK_WORK_IS_TEST,
 +  dealtWatchedRecheck,
-+  normalizeWatchedRecheckSetting,
++  heldWatchedRecheck,
 +  watchedRecheckForStudent,
-+  watchedRecheckNote,
++  watchedRecheckId,
++  watchedRecheckNoteFor,
 +  watchedRecheckRefusal,
++  watchedRecheckSettingFromRecord,
 +  watchedRecheckSettingToStore,
 +  watchedRecheckState,
 +  watchedRecheckSummary,
++  watchedRecheckValuesToStore,
++  watchedRecheckWorkIsTest,
 +} from '../../../functions/shared/watchedRecheck.mjs';
 +import { pickWatchedRecheckQuestion, watchedRecheckStandards } from '../../../functions/shared/watchedRecheckQuestion.mjs';
 +import { effectiveAttendanceForStudentDay } from '../../../functions/shared/attendanceDay.mjs';
@@ -72,7 +77,7 @@ index 000000000..db9d97308
 +  .map((path) => ({ id: path.split('/').pop(), ...harnessStore.get(path) }))
 +  .filter((event) => event.studentId === studentId && event.dateKey === dateKey);
 +
-+const classSetting = (classId) => normalizeWatchedRecheckSetting(harnessStore.get(`classTeachingSettings/${classId}`)?.watchedRecheck || null);
++const classSetting = (classId) => watchedRecheckSettingFromRecord(harnessStore.get(`classTeachingSettings/${classId}`) || null);
 +
 +const studentNow = (studentId, nowMs) => {
 +  const student = harnessStore.get(`grades/${studentId}`);
@@ -94,9 +99,23 @@ index 000000000..db9d97308
 +  return { student, classId, setting, dateKey, periodWindow, todayEvents, refusal };
 +};
 +
-+const todaysRechecks = ({ studentId, todayEvents, dateKey, nowMs }) => {
++// What the student typed, as the teacher reads it: whether it matches is worked out here and never stored.
++const answerForTeacher = (held) => {
++  if (!held?.answered || !held.answer) return null;
++  let matches = null;
++  try {
++    const drawn = reproduceFamilyQuestionFromPin({ question: held.question, pin: held.pin });
++    if (!drawn.error) {
++      const graded = gradeFamilyInstanceResponse({ question: drawn.question, response: JSON.parse(held.answer.response) });
++      if (graded?.graded) matches = graded.isCorrect === true;
++    }
++  } catch { matches = null; }
++  return { text: held.answer.text || null, matches, at: held.answer.at || null };
++};
++
++const todaysRechecks = ({ studentId, todayEvents, dateKey }) => {
 +  const results = new Map(todayEvents.filter((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT).map((event) => [text(event.relatedEventId), event]));
-+  const dealt = dealtWatchedRecheck(harnessStore.get(`studentPathInterventions/${studentId}`) || null, nowMs);
++  const dealt = heldWatchedRecheck(harnessStore.get(`studentPathInterventions/${studentId}`) || null);
 +  return todayEvents
 +    .filter((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.ASKED)
 +    .sort((a, b) => text(b.createdAt).localeCompare(text(a.createdAt)))
@@ -115,7 +134,7 @@ index 000000000..db9d97308
 +        result: where.result,
 +        note: result?.note || null,
 +        startedAt: result?.evidence?.startedAt || (mine?.startedAt ? new Date(mine.startedAt).toISOString() : null),
-+        answer: result?.evidence?.answer || (mine?.answered ? mine.answer || null : null),
++        answer: result?.evidence?.answer || answerForTeacher(mine),
 +      };
 +    });
 +};
@@ -130,8 +149,6 @@ index 000000000..db9d97308
 +const questionsOf = (assignment) => (assignment.sections || []).flatMap((section) => (section.questions || [])
 +  .map((question) => ({ ...question, activityRole: question.activityRole || section.role || 'classwork' })));
 +
-+let made = 0;
-+
 +export const watchedRecheckHandlers = {
 +  watchedRecheckSetting: (data = {}) => {
 +    const classId = text(data.classId);
@@ -142,9 +159,9 @@ index 000000000..db9d97308
 +      const given = watchedRecheckSettingToStore(data.setting);
 +      if (given.error) throw rejection('invalid-argument', given.error);
 +      const path = `classTeachingSettings/${classId}`;
-+      const next = { ...given.setting, updatedAt: new Date().toISOString(), updatedByEmail: TEACHER_EMAIL };
-+      if (harnessStore.get(path)) harnessStore.update(path, { watchedRecheck: next });
-+      else harnessStore.set(path, { classId, watchedRecheck: next });
++      const held = harnessStore.get(path);
++      const who = { watchedRecheckUpdatedAt: new Date().toISOString(), watchedRecheckUpdatedByEmail: TEACHER_EMAIL };
++      harnessStore.set(path, { ...(held || { classId }), ...who, values: { ...held?.values, ...watchedRecheckValuesToStore(given.setting) } });
 +      return { setting: given.setting };
 +    }
 +    const setting = classSetting(classId);
@@ -152,7 +169,7 @@ index 000000000..db9d97308
 +    if (!studentId || !setting.enabled) return { setting, today: [] };
 +    const nowMs = Date.now();
 +    const now = studentNow(studentId, nowMs);
-+    return { setting, today: todaysRechecks({ studentId, todayEvents: now.todayEvents, dateKey: now.dateKey, nowMs }), cannotAskNow: now.refusal ? now.refusal.message : null };
++    return { setting, today: todaysRechecks({ studentId, todayEvents: now.todayEvents, dateKey: now.dateKey }), cannotAskNow: now.refusal ? now.refusal.message : null };
 +  },
 +
 +  askWatchedRecheck: (data = {}) => {
@@ -163,17 +180,18 @@ index 000000000..db9d97308
 +    const nowMs = Date.now();
 +    const now = studentNow(studentId, nowMs);
 +    if (now.refusal) throw refuse(now.refusal);
-+    if (todaysRechecks({ studentId, todayEvents: now.todayEvents, dateKey: now.dateKey, nowMs }).some((entry) => entry.state === 'ready' || entry.state === 'started')) {
++    const todays = todaysRechecks({ studentId, todayEvents: now.todayEvents, dateKey: now.dateKey });
++    if (todays.some((entry) => entry.state === 'ready' || entry.state === 'started')) {
 +      throw rejection('failed-precondition', 'This student already has a re-check waiting. Record what you saw first.', 'one-at-a-time');
 +    }
 +    const assignment = harnessStore.get(`assignments/${assignmentId}`);
 +    if (!assignment) throw rejection('not-found', 'That piece of work is no longer available.');
++    if (watchedRecheckWorkIsTest(assignment)) throw rejection('failed-precondition', WATCHED_RECHECK_WORK_IS_TEST, 'work-is-test');
 +    if (!(assignment.assignedClassIds || []).includes(now.classId)) throw rejection('failed-precondition', 'That piece of work was not given to this student\'s class.', 'work-not-for-class');
 +    const questions = questionsOf(assignment);
 +    const chosen = watchedRecheckStandards({ questions, workKinds: now.setting.workKinds }).find((code) => code.toLowerCase() === standard.toLowerCase());
 +    if (!chosen) throw rejection('failed-precondition', 'That standard is not in this work\'s Classwork, Practice or DOL as your class uses the watched re-check.', 'standard-not-in-work');
-+    made += 1;
-+    const recheckId = `recheck-${nowMs}-${made}`;
++    const recheckId = watchedRecheckId({ studentId, dateKey: now.dateKey, number: todays.length + 1 });
 +    const picked = pickWatchedRecheckQuestion({ questions, workKinds: now.setting.workKinds, standard: chosen, recheckId, studentId, seenFingerprints: [] });
 +    const nowIso = new Date(nowMs).toISOString();
 +    harnessStore.set(`studentSupportEvents/${recheckId}`, {
@@ -205,11 +223,14 @@ index 000000000..db9d97308
 +    if (asked.evidence?.questionAvailable !== true || !slot || !pin) throw rejection('failed-precondition', `${WATCHED_RECHECK_NO_QUESTION}. You may ask one aloud and record what you saw.`, 'no-question');
 +    const path = `studentPathInterventions/${asked.studentId}`;
 +    const stored = harnessStore.get(path);
-+    const dealt = dealtWatchedRecheck(stored || null, nowMs);
-+    if (dealt && dealt.recheckId !== recheckId) throw rejection('failed-precondition', 'This student already has a re-check on their screen.', 'one-at-a-time');
-+    const forStudent = dealt || watchedRecheckForStudent({ recheckId, startedAtMs: nowMs, endsAtMs: now.periodWindow.endMs, picked: { available: true, question: slot, pin } });
-+    if (stored) harnessStore.update(path, { watchedRecheck: forStudent });
-+    else harnessStore.set(path, { studentId: asked.studentId, watchedRecheck: forStudent });
++    const held = heldWatchedRecheck(stored || null);
++    const onScreen = dealtWatchedRecheck(stored || null, nowMs);
++    if (onScreen && onScreen.recheckId === recheckId) return { recheckId, state: 'started', startedAt: new Date(onScreen.startedAt).toISOString() };
++    if (onScreen && !harnessStore.get(`studentSupportEvents/${onScreen.recheckId}-result`)) throw rejection('failed-precondition', 'This student already has a re-check on their screen.', 'one-at-a-time');
++    const forStudent = watchedRecheckForStudent({ recheckId, startedAtMs: nowMs, endsAtMs: now.periodWindow.endMs, picked: { available: true, question: slot, pin } });
++    if (held && held.recheckId === recheckId && held.answered) Object.assign(forStudent, { answered: true, answer: held.answer || null, startedAt: held.startedAt || forStudent.startedAt });
++    // The whole field is replaced, never merged into an earlier question.
++    harnessStore.set(path, { ...(stored || {}), studentId: asked.studentId, watchedRecheck: forStudent });
 +    return { recheckId, state: 'started', startedAt: new Date(forStudent.startedAt).toISOString() };
 +  },
 +
@@ -217,7 +238,7 @@ index 000000000..db9d97308
 +    const recheckId = text(data.recheckId);
 +    const result = text(data.result);
 +    if (!recheckId || !Object.values(WATCHED_RECHECK_RESULT).includes(result)) throw rejection('invalid-argument', 'Choose Showed it, Could not show it or I did not watch.');
-+    const note = watchedRecheckNote(data.note);
++    const note = watchedRecheckNoteFor(result, data.note);
 +    const asked = askedRecord(recheckId);
 +    const nowMs = Date.now();
 +    if (asked.dateKey !== zonedDateKey(nowMs, SCHOOL_TIME_ZONE)) throw rejection('failed-precondition', 'That re-check was for another day and is kept as not watched. Ask a new one.', 'lapsed');
@@ -237,7 +258,7 @@ index 000000000..db9d97308
 +        dateKey: asked.dateKey, standard: asked.evidence?.standard || null, why: asked.evidence?.why || WATCHED_RECHECK_WHY_TEACHER, result,
 +        familyId: asked.evidence?.familyId || null, fingerprint: asked.evidence?.fingerprint || null,
 +        startedAt: dealt?.startedAt ? new Date(dealt.startedAt).toISOString() : null,
-+        answer: keepsAnswer && dealt?.answered ? dealt.answer || null : null,
++        answer: keepsAnswer ? answerForTeacher(dealt) : null,
 +      },
 +    });
 +    if (dealt) {
@@ -258,15 +279,9 @@ index 000000000..db9d97308
 +    const dealt = dealtWatchedRecheck(harnessStore.get(path) || null, nowMs);
 +    if (!dealt || dealt.recheckId !== recheckId) throw rejection('failed-precondition', 'This question is no longer open.', 'not-open');
 +    if (dealt.answered) return { recheckId, saved: true };
-+    let matches = null;
-+    const drawn = reproduceFamilyQuestionFromPin({ question: dealt.question, pin: dealt.pin });
-+    if (!drawn.error) {
-+      const graded = gradeFamilyInstanceResponse({ question: drawn.question, response });
-+      if (graded?.graded) matches = graded.isCorrect === true;
-+    }
 +    harnessStore.update(path, {
 +      'watchedRecheck.answered': true,
-+      'watchedRecheck.answer': { text: text(data.answerText).slice(0, 300) || null, matches, at: new Date(nowMs).toISOString() },
++      'watchedRecheck.answer': { text: text(data.answerText).slice(0, 300) || null, response: JSON.stringify(response), at: new Date(nowMs).toISOString() },
 +    });
 +    return { recheckId, saved: true };
 +  },
@@ -296,10 +311,10 @@ index 000000000..0eef85304
 +};
 diff --git a/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs b/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
 new file mode 100644
-index 000000000..b9ee6dd17
+index 000000000..92b014429
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
-@@ -0,0 +1,247 @@
+@@ -0,0 +1,264 @@
 +// THE TEACHER-STARTED WATCHED RE-CHECK — AGAINST THE REAL APP, WITH ITS SWITCH ON.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/watchedRecheck.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort &
@@ -325,6 +340,8 @@ index 000000000..b9ee6dd17
 +//       why; once marked present, the teacher chooses the work and the standard
 +//       and asks: a question is ready, and nothing is on the student's screen
 +//   T3  "Start — I am watching": only now is it on the student's screen
++//   T3b a My Math Path recommendation set meanwhile takes the question off the
++//       screen: the teacher's page says so, and Start puts it back
 +//   S1  the student reads the owner's exact words over their work, with no
 +//       timer, answers once, and is told only that the teacher has the answer
 +//   T4  the teacher sees what the student typed, writes a note and records
@@ -339,7 +356,7 @@ index 000000000..b9ee6dd17
 +import path from 'node:path';
 +import { newSchoolContext } from './schoolClock.mjs';
 +import {
-+  WATCHED_RECHECK_EVENT_KIND, WATCHED_RECHECK_STUDENT_BODY, WATCHED_RECHECK_STUDENT_TITLE,
++  WATCHED_RECHECK_EVENT_KIND, WATCHED_RECHECK_STUDENT_BODY, WATCHED_RECHECK_STUDENT_TITLE, WATCHED_RECHECK_TAKEN_DOWN,
 +} from '../../../functions/shared/watchedRecheck.mjs';
 +
 +const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -418,8 +435,8 @@ index 000000000..b9ee6dd17
 +  await shot(page, 't1-setting-off');
 +  await dialog.getByRole('button', { name: 'Turn on for this class' }).click();
 +  await dialog.getByText('Watched re-check is on for this class').waitFor({ timeout: 10000 }).catch(() => {});
-+  const setting = await page.evaluate((classId) => window.__mmHarnessStore.get(`classTeachingSettings/${classId}`)?.watchedRecheck || null, CLASS);
-+  check(setting?.enabled === true, `T1 ${tag} turned on, kept on the class`, JSON.stringify(setting));
++  const setting = await page.evaluate((classId) => window.__mmHarnessStore.get(`classTeachingSettings/${classId}`)?.values || null, CLASS);
++  check(setting?.watchedRecheck === true && setting.watchedRecheckClasswork === true, `T1 ${tag} turned on, kept on the class`, JSON.stringify(setting));
 +
 +  /* ------------------------------------ T2: only a student marked present */
 +  const cannot = dialog.locator('[data-watched-recheck-cannot]');
@@ -463,6 +480,21 @@ index 000000000..b9ee6dd17
 +  const dealt = (await stored(page, 'screen', STUDENT))?.watchedRecheck;
 +  check(Boolean(dealt?.recheckId) && dealt.recheckId === events[0].id && Boolean(dealt.question) && Boolean(dealt.pin), `T3 ${tag} the student's own document holds the question`, JSON.stringify(dealt));
 +  await shot(page, 't3-started');
++
++  /* ------------- T3b: taken off the screen by a Path recommendation: said */
++  // Setting a My Math Path recommendation writes the student's document whole, as the server does.
++  await page.evaluate((studentId) => window.__mmHarnessStore.set(`studentPathInterventions/${studentId}`, {
++    studentId, skillId: 'journey-skill', teksCode: 'A.2A', action: 'recommend', source: 'teacher-live', expiresAt: Date.now() + 3600000,
++  }), STUDENT);
++  const takenDown = dialog.locator('[data-watched-recheck-taken-down]');
++  await takenDown.waitFor({ timeout: 15000 }).catch(() => {});
++  check((await takenDown.count()) === 1 && (await takenDown.innerText().catch(() => '')) === WATCHED_RECHECK_TAKEN_DOWN, `T3b ${tag} the teacher is told the re-check was taken down and Start is needed again`, await dialog.innerText());
++  await shot(page, 't3b-taken-down');
++  await dialog.getByRole('button', { name: 'Start — I am watching' }).click();
++  await started.waitFor({ timeout: 10000 }).catch(() => {});
++  const again = await stored(page, 'screen', STUDENT);
++  check((await started.count()) === 1 && again?.watchedRecheck?.recheckId === dealt?.recheckId && again.skillId === 'journey-skill', `T3b ${tag} Start again puts it back, beside the recommendation`, JSON.stringify(again));
++  check((await dialog.locator('[data-watched-recheck-taken-down]').count()) === 0, `T3b ${tag} and the line goes`);
 +  await page.close();
 +
 +  /* ---------------------------------------------------- S1: the student */

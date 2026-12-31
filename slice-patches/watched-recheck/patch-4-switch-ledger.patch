@@ -1,3 +1,41 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 3919eb1cf..120f6aaed 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -7,7 +7,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ ## Summary
+ 
+ - **179 collections** in all: **164 belong to a district** and **15 belong to the platform**.
+-- **112 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 109; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
++- **112 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 109; student work or activity in 37; grades, scores or points in 54; messages or free-text notes in 19.
+ - **No platform collection holds a student's personal data.** A test fails if that stops being true.
+ - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
+ 
+@@ -52,7 +52,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `classPointTransactions` | One line of a student's Class Points ledger: points awarded, spent or reversed, with the reason and who issued it. Record id: random id. | ID, grades | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classRewardCatalogs` | The list of rewards (label, description, point cost) a teacher offers in one class. Record id: class id. | none | teacher email of last editor | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classRewardRequests` | One student's request to buy a class reward with points, and whether the teacher approved or declined it. Record id: derived request id. | name, ID, grades | student display label; teacher emails; teacher decline reason | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `classTeachingSettings` | How one class's new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (off as shipped). Record id: class id. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `classTeachingSettings` | How one class's new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (off as shipped). Also whether the class uses the watched re-check and on which kinds of work, written only by its own function while that district switch is on (off as shipped). Record id: class id. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classTeachingSettings/changes` | One change to those choices: when, who, the old and new values, and whether it was undone. Record id: revision number, under the class id. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classes` | One class: its name, period, course and the teacher of record. Record id: random id for new classes; period-1..period-8 for migrated ones. | none | teacher email (teacherOfRecord) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classes/classPointAnnouncements` | A class-wide announcement that a student earned points, showing only a "First L." label, the amount and the reason. Record id: random id. | name, grades | shortened student name only, no student id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+@@ -155,13 +155,13 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `studentMasteryHistory` | Weekly snapshots of one student's mastery profile, showing growth over time. Record id: student id. | ID, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentMasteryProfiles` | One student's mastery level on each skill, derived from their evidence. Record id: student id. | ID, grades | authorised teacher emails (including former teachers) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentPathInterventionAudit` | A log line that a teacher set or cleared a My Math Path recommendation for a student. Record id: random id. | ID | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `studentPathInterventions` | The temporary My Math Path skill recommendation a teacher set for one student. Record id: student id. | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentPathInterventions` | The temporary My Math Path skill recommendation a teacher set for one student. With the watched re-check on for a district (off as shipped), also the one re-check question on the student's screen now, in the field `watchedRecheck`, with the answer the student typed; taken away when the teacher records what they saw. Record id: student id. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentPersistenceResolutions` | A teacher's acknowledgement that a problem saving one student's work on one assignment was resolved, with a reason. Record id: derived from student id + assignment id. | ID, messages | teacher uid and email; reason text | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentResponseCheckpoints` | A server-held draft of one student's answer to one question, finalised later if the student never submits. Record id: checkpoint id derived from student, assignment and question. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentRetentionSchedules` | One student's schedule of when each mastered skill is due for a retention check. Record id: student id. | ID, grades | teacher emails of who may see it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentSessionSummaries` | A summary of one student work session on one assignment: time active, questions answered and correct, focus losses. Record id: session key (student + assignment + start time). | name, ID, work, grades | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentSubmissionReceipts` | A receipt that one submitted action from a student's device was received and how it was handled, with the answer itself when it arrived after the close and waits for the teacher, or the teacher did not count it. Record id: studentId__actionId. | ID, work | class id; the email of the teacher who decided a late answer | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `studentSupportEvents` | One support or intervention event about a student: a platform signal, a teacher note, an attendance or integrity record. Record id: random id. | name, ID, work, messages | teacher emails; teacher summary and note; attendance and integrity incidents | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentSupportEvents` | One support or intervention event about a student: a platform signal, a teacher note, an attendance or integrity record, or a watched re-check a teacher asked for and what the teacher saw. Record id: random id. | name, ID, work, messages | teacher emails; teacher summary and note; attendance and integrity incidents | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentWorkspaceDrafts` | A server copy of one student's in-progress work on one assignment, so it can be recovered on another device. Record id: studentId__assignmentId. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `teacherDirectory` | One teacher account: email, access level, active flag and last sign-in. Record id: teacher email. | none | teacher email and Firebase uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `teacherIntegrations` | One teacher's Google Classroom connection: the Google OAuth tokens and Google account email. Record id: teacher Firebase uid (legacy: default). | none | OAuth tokens (access and refresh); teacher Google account email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index e1c04a674..19373fb07 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
@@ -55,14 +93,27 @@ index 000000000..b12a9dd9a
 +[
 +{"key":"07ae4007d3565099","at":"+51,7","box":"b","what":"The district switch watchedRecheck, declared; no district profile sets it, so it is off. notes/watched-recheck.md"}
 +]
+diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsStore.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsStore.mjs.json
+index 8420deb6d..88fac32f3 100644
+--- a/docs/plans/switch-ledger/functions/shared/teachingSettingsStore.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/teachingSettingsStore.mjs.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"b1f958795d97f375","at":"+1,220 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"0057a47dda5e408b","at":"+19","box":"b","what":"Carries a class's watched re-check choices over when the teaching settings store rewrites the class's record. Reached only with TEACHING_SETTINGS on (off), and a record without those choices (every record while watchedRecheck is off) is written exactly as before; teachingSettingsStore.test.mjs pins both. notes/watched-recheck.md"},
++{"key":"2d8ce098f7298e6e","at":"+147","box":"b","what":"Carries a class's watched re-check choices over when the teaching settings store rewrites the class's record. Reached only with TEACHING_SETTINGS on (off), and a record without those choices (every record while watchedRecheck is off) is written exactly as before; teachingSettingsStore.test.mjs pins both. notes/watched-recheck.md"},
++{"key":"6accc62a5b9c0417","at":"+136,3","box":"b","what":"Carries a class's watched re-check choices over when the teaching settings store rewrites the class's record. Reached only with TEACHING_SETTINGS on (off), and a record without those choices (every record while watchedRecheck is off) is written exactly as before; teachingSettingsStore.test.mjs pins both. notes/watched-recheck.md"},
++{"key":"b1f958795d97f375","at":"+1,220 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
++{"key":"b57ec21663ed0f55","at":"+143","box":"b","what":"Carries a class's watched re-check choices over when the teaching settings store rewrites the class's record. Reached only with TEACHING_SETTINGS on (off), and a record without those choices (every record while watchedRecheck is off) is written exactly as before; teachingSettingsStore.test.mjs pins both. notes/watched-recheck.md"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/watchedRecheck.mjs.json b/docs/plans/switch-ledger/functions/shared/watchedRecheck.mjs.json
 new file mode 100644
-index 000000000..7b73fd945
+index 000000000..dfe1264eb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/watchedRecheck.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"6d3d418ce44ec4d9","at":"+1,172 (added)","box":"b","what":"The watched re-check's rules and words. Imported only by its functions (behind the district switch watchedRecheck, off for every district) and its screens (behind the build switch WATCHED_RECHECK_SCREENS, off). notes/watched-recheck.md"}
++{"key":"129c7b70632f5707","at":"+1,263 (added)","box":"b","what":"The watched re-check's rules and words. Imported by its functions (behind the district switch watchedRecheck, off for every district), its screens (behind the build switch WATCHED_RECHECK_SCREENS, off) and the teaching settings store's carry-over (behind TEACHING_SETTINGS, off). notes/watched-recheck.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/watchedRecheckQuestion.mjs.json b/docs/plans/switch-ledger/functions/shared/watchedRecheckQuestion.mjs.json
 new file mode 100644
@@ -84,19 +135,19 @@ index 000000000..67549b2d1
 +]
 diff --git a/docs/plans/switch-ledger/functions/watchedRecheckFunctions.js.json b/docs/plans/switch-ledger/functions/watchedRecheckFunctions.js.json
 new file mode 100644
-index 000000000..0d16ec523
+index 000000000..a78822825
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/watchedRecheckFunctions.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a322cd6b7a3cf829","at":"+1,469 (added)","box":"b","what":"The five watched re-check callables: each asks the district switch watchedRecheck, off for every district, before it reads or writes, and refuses. notes/watched-recheck.md"}
++{"key":"8e46628cedc1f266","at":"+1,516 (added)","box":"b","what":"The five watched re-check callables: each asks the district switch watchedRecheck, off for every district, before it reads or writes, and refuses. notes/watched-recheck.md"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/watched-recheck.md b/docs/plans/switch-ledger/notes/watched-recheck.md
 new file mode 100644
-index 000000000..a50746d29
+index 000000000..1594c9472
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/watched-recheck.md
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,28 @@
 +# The teacher-started watched re-check
 +
 +Box **b**: behind two switches, both off. The owner's yes to build it: Q805 and Q812, 30 December 2026. The design is section 8 of `docs/plans/integrity-signals-think-tank.md` (branch `claude/lane-integrity-signals-think-tank`). Turning either switch on is its own question.
@@ -108,21 +159,25 @@ index 000000000..a50746d29
 +
 +A class also has its own setting, off until its teacher turns it on.
 +
-+**With the switches off, nothing changes.** No existing function is changed. One small helper is added beside the bell schedule's own (`classMeetingWindow` in `functions/shared/classSchedule.mjs`: a class's window by the class record's period); only the re-check calls it. No screen, button or word is added. The first load is not larger: measured on `23f5bdcca7c9` with the build stamp fixed, sign-in 137755 to 137754 bytes gzip, student Home 667388 to 667373, teacher Home 788032 to 788022, with the same number of files.
++**With the switches off, nothing changes.** No screen, button or word is added. Every first-load file is the same size as on main, byte for byte as written: the student's prompt is mounted by one whole statement on the build switch, which the off build drops.
++
++Two existing files gain code that only the re-check reaches. `functions/shared/classSchedule.mjs` gains `classMeetingWindow` (a class's bell window by the class record's period); only the re-check calls it. `functions/shared/teachingSettingsStore.mjs` carries a class's re-check choices over when it rewrites the class's record; a record without them is written exactly as before, and `teachingSettingsStore.test.mjs` pins both.
 +
 +**With both on, and the class's setting on:** in class time, for a student marked present who is not sitting a Test, the student's current teacher presses "Ask a watched re-check" on the student's page of the new teacher view and chooses the work and the standard. One generated question on that standard, with new numbers, is made ready. It appears on the student's screen only when the teacher presses "Start — I am watching". The teacher records "Showed it", "Could not show it" or "I did not watch", with an optional note. There is no timer.
 +
 +**What it never does:** change a grade, start a hold, write to a family, or decide anything from the student's typed answer. No stored work is regraded.
 +
-+**Where it is kept:** two new kinds in `studentSupportEvents` (`watchedRecheckAsked`, `watchedRecheckResult`); the class's setting in the field `watchedRecheck` of `classTeachingSettings`; the question on the student's screen in the field `watchedRecheck` of the student's own `studentPathInterventions` document, removed when the result is recorded. No security rule changes.
++**Where it is kept:** two new kinds in `studentSupportEvents` (`watchedRecheckAsked`, `watchedRecheckResult`); the class's setting as four true-or-false choices in `values` of its `classTeachingSettings` record (`watchedRecheck`, `watchedRecheckClasswork`, `watchedRecheckPractice`, `watchedRecheckDol`), the shape an on-or-off entry of `TEACHING_SETTINGS_LIST` has, so they can be listed there later without moving data; the question on the student's screen in the field `watchedRecheck` of the student's own `studentPathInterventions` document, removed when the result is recorded. No security rule changes.
 +
-+**Turning the build switch on adds to the first load** (measured: student Home +66 bytes gzip, teacher Home +60). That needs the owner's yes by number.
++**Turning the build switch on adds to the first load.** The figures are in `slice-patches/watched-recheck/README.md`. That needs the owner's yes by number.
++
++**A re-check taken off the screen is never silent.** Setting or clearing a My Math Path recommendation rewrites the student's document and takes the question off. The teacher's page says so and asks for Start again.
 +
 +**The two hunks in box c** are React import lines that gain `Suspense` and `lazy`.
 +
 +Held by `tests/platform/watchedRecheck.test.mjs`, `tests/integration/watchedRecheck.test.mjs` (the callables on the emulator) and `tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs` (teacher and student; not in a workflow).
 diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
-index d8f17f4c0..2ce98c731 100644
+index d8f17f4c0..b3b45e2c3 100644
 --- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 @@ -2,6 +2,8 @@
@@ -138,7 +193,7 @@ index d8f17f4c0..2ce98c731 100644
  {"key":"50fab67aa565c60f","at":"+350,3","box":"a","what":"A teacher’s request to share an answer stays in view (polish walk row 231); waits for the owner's yes; notes/spotlight-request-stays-in-view.md"},
  {"key":"97a57d1202bf9f31","at":"+236,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"a4ea074f1b25667b","at":"+357,8","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; the student shell's role=alert notice, only with QUERIES_ASK_BY_DISTRICT on and never in a teacher's preview"},
-+{"key":"a6014ac38894d9e7","at":"+365,6","box":"b","what":"The student's prompt mount: drawn only with the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"},
++{"key":"abcd39416e690756","at":"+333,16","box":"b","what":"The student's prompt mount: one whole statement on the build switch WATCHED_RECHECK_SCREENS, off; the off build drops it and leaves no byte of it. notes/watched-recheck.md"},
  {"key":"b467142e56a947ab","at":"+191","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"ddfe746343632558","at":"+187,3","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"ed6d48d53d3726d2","at":"+198","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
@@ -187,12 +242,12 @@ index 5db905618..9366db75b 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json b/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json
 new file mode 100644
-index 000000000..036fa7385
+index 000000000..5bc18829a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"769b2cd38e83cfce","at":"+1,260 (added)","box":"b","what":"The teacher's watched re-check button and dialog. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
++{"key":"3b3ccb1816f9d5af","at":"+1,264 (added)","box":"b","what":"The teacher's watched re-check button and dialog. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
 new file mode 100644
@@ -206,10 +261,10 @@ index 000000000..3989acd3c
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/watchedRecheck/watchedRecheckClient.js.json b/docs/plans/switch-ledger/src/platform/teacher/watchedRecheck/watchedRecheckClient.js.json
 new file mode 100644
-index 000000000..0ba4b290b
+index 000000000..a7713fc35
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/watchedRecheck/watchedRecheckClient.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1d4b01d3e992a75b","at":"+1,59 (added)","box":"b","what":"The browser's calls for the watched re-check. Imported only by the two screens, which are behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
++{"key":"1a56f4bf7b3099f8","at":"+1,62 (added)","box":"b","what":"The browser's calls for the watched re-check. Imported only by the two screens, which are behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
 +]
