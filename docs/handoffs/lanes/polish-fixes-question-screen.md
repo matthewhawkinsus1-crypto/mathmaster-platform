@@ -1,5 +1,15 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 06:55 UTC: track 13: 19 mended, 20 as taken, 21 new; the whole suite runs on the end
+
+- **Sums:** 19 `5c0984b0cbec`, 20 `23a64fa3fa99` (byte for byte the one with the TAKE), 21 `1afeb836c6de`, to `fcb982075cc0`, `4245bb23514c` with the workflow file. This takes back the 20 of 06:27 (`b58ebf67b68d`): its new part is in 21. NOT READY.
+- **The auditor, 06:23 UTC, in short:** 20 TAKE. Mend 19, send the sums, start the whole suite with `tests/tools` at once on that end; only what moved is read again.
+- **The lanes lead, 06:23 UTC, in short:** the changes in 19, then the one whole suite. A small file 21 for the spellings still unread, the list agreed with track 14, and for a line written as a multiple. Lanes stand on 01 to 18. Until 21 has its TAKE, a lesson with roots joins only if its own audit says that it uses none of those forms.
+- **Found on the way:** the first 21 took a matrix's size for a product and refused a good example in another lane. Mended before it was sent, with a test.
+- **Done:** lesson 5 watched again, 52 watches, no fault. Switch-off build on the posted end with all 21: 746 files, 0 differ. Every lane's plans: no new fault. 60 against 400: `slice-patches/moving-examples/README.md`.
+- **Number line:** the lanes' counts are in the design: 26 questions have no example without it. No code before the integrator's word.
+- **Running:** the whole suite with `tests/tools` on `4245bb23514c`.
+
 ## 31 December, 06:27 UTC: track 13: TAKE on 14 to 18; 19 and 20 cut again for the audit
 
 - **The auditor, 06:06 UTC, in short:** TAKE on 14 to 18. It solved all 26 problems of lesson 5 first, and every answer agrees. Four changes owed in 19, one of them because the guard did not know a line written as a multiple of itself. Hold the whole suite until they are in.

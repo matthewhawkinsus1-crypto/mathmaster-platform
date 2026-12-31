@@ -1,0 +1,207 @@
+From 954bb0357f9751e140b23f845e980ef9d14bcc17 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 06:44:55 +0000
+Subject: [PATCH] Moving examples: the student's line in other forms, and one
+ spelling for a number
+
+A line of the plane is the student's line however it is written, times a number
+too. Before, the guard knew it only as it stood in the answer.
+
+A number is one number in every way that an answer box, a step or a sentence
+writes it, also typed in plain words outside a formula. The forms are the same
+list as the rule that keeps examples clear of a student's own questions, so the
+two guards read alike; the test holds the list.
+
+The writer's guide says the first, and what no program sees: the unit and the
+role of a part.
+
+Off as shipped (MOVING_EXPLANATIONS).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ ...026-12-30-moving-examples-writers-guide.md |  2 +
+ .../movingExamples/planForm.js.json           |  2 +-
+ .../workedExample/movingExamples/planForm.js  | 47 ++++++++++++++--
+ tests/platform/movingExamplesPlans.test.mjs   | 55 +++++++++++++++++++
+ 4 files changed, 99 insertions(+), 7 deletions(-)
+
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+index 8fbdbe2ab4..3a53bac905 100644
+--- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -95,6 +95,8 @@ An arrow is gone in the next step. Repeat it where the student must still read i
+    - **A number is an answer only where it is a number.** The 2 in `x^{2}` is not the answer 2, unless the question asks about powers. The 1 in `\frac{1}{100}` is not the answer 1, the 3 in `\sqrt[3]{x}` is not the answer 3, and the 0 in `0 = x^{2} - 9` is not the answer 0. **In words it is one:** say "the first two equations", not "equations 1 and 2".
+    - **A Warm-Up needs two.** A whole class has the same numbers in it, and each assignment its own, so the program tries 60 assignments.
+    - **An answer counts however it is written.** A root, a built fraction, a decimal or a product that comes to the student's answer is that answer. Every line counts: `from`, `doing`, `gives`, and what a plane shows.
++   - **A line of the plane is the same line times a number:** `50x + 25y = 200` is `200x + 100y = 800`. Divide yours out and look at the student's.
++   - **Where a question asks for a unit, use another unit. Where it asks for the role of one part, ask about another part.** The program does not see these.
+    - **Keep away from the lesson's own lines.** Beside its question, an example must not show one of the student's sides worked out. It must not share a side and an answer with any question of the lesson.
+ 2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
+ 3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+index 6368bf901e..5428b0464f 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"9fe9bd8aaf48c7e6","at":"+1,429 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"6ff1461011a5c3f5","at":"+1,464 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
+index 5e979423bf..c9f4af0226 100644
+--- a/src/platform/supports/workedExample/movingExamples/planForm.js
++++ b/src/platform/supports/workedExample/movingExamples/planForm.js
+@@ -256,7 +256,10 @@ export const buildMovingExample = (plan) => {
+ // What a piece comes to, typed as a lesson types it (5√3, root(4)(81), −3/2) or in LaTeX: its letters, and its value at three places.
+ // The same for two ways of writing one thing. A second time by the order the letters come in, so √(mn) and √(xy) are one. Nothing for a word, for one letter alone, and for what cannot be read.
+ const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
++const PARTS = { '¼': '1/4', '½': '1/2', '¾': '3/4', '⅓': '1/3', '⅔': '2/3' };
+ const typed = (piece) => letterRunsAsProducts(piece
++  .replace(/×/g, '*').replace(/(\d*)([¼½¾⅓⅔])/g, (_, whole, part) => (whole ? `(${whole}+${PARTS[part]})` : `(${PARTS[part]})`))
++  .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\s*(\([^()]*\)|\d+(?:\.\d+)?|[a-z])/gi, (_, index, inside) => ` nthRoot(${inside}, ${[...index].map((one) => RAISED.indexOf(one)).join('')})`)
+   .replace(/root\s*\(([^()]*)\)\s*\(([^()]*)\)/g, ' nthRoot($2, $1)')
+   .replace(/(√|∛|∜)\s*(\([^()]*\)|\d+(?:\.\d+)?|[a-z])/gi, (_, root, inside) => (root === '∜' ? ` nthRoot(${inside}, 4)` : ` ${root === '√' ? 'sqrt' : 'cbrt'}(${inside})`))
+   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((one) => RAISED.indexOf(one)).join('')}`)
+@@ -264,15 +267,43 @@ const typed = (piece) => letterRunsAsProducts(piece
+ const PLACES = [1.7, 2.9, 0.6];
+ // 1\frac{1}{9} is a mixed number, 1 + 1/9, or 1 times 1/9: it is looked for as both. 2,275 and 2{,}275 are one number; (2, 275) is a point.
+ const MIXED = /(\d+)\s*(\\[dt]?frac\{(\d+)\}\{(\d+)\})/g;
+-const thousands = (text) => String(text).replace(/(\d)\{,\}(?=\d{3}(?!\d))/g, '$1').replace(/(?<![\d.,(])\d{1,3}(?:,\d{3})+(?![\d,)])/g, (number) => number.replace(/,/g, ''));
++const thousands = (text) => String(text).replace(/(\d)\{,\}(?=\d{3}(?!\d))/g, '$1').replace(/(?<![\d.,(])\d{1,3}(?:,\d{3})+(?!\d|,\d)/g, (number) => number.replace(/,/g, ''));
+ const worths = (piece) => {
+-  const mixed = String(piece).replace(MIXED, '($1+$2)');
++  const mixed = String(piece).replace(MIXED, '($1+$2)').replace(/(?<![\w./^)])(\d+)\s+(\d+\/\d+)(?![\w/])/g, '($1+$2)');
+   return mixed === String(piece) ? worthsAs(piece) : [...worthsAs(mixed), ...worthsAs(piece)];
+ };
++// Told in words, mathematics is the mathematics it is: "2 1/3 cups", "about 3∛2", "the cube root of 5". Each is read beside the line it stands in.
++const ROOTS = { square: 2, cube: 3, fourth: 4, fifth: 5, sixth: 6 };
++const count = (text, sign) => text.split(sign).length;
++// "(about 3∛2)" is cut at the word, and leaves a bracket with no other half.
++const evened = (piece) => {
++  const text = piece.trim();
++  if (count(text, ')') > count(text, '(')) return text.replace(/\)$/, '').trim();
++  return count(text, '(') > count(text, ')') ? text.replace(/^\(/, '').trim() : text;
++};
++const withWords = (text) => {
++  const plain = text.replace(/\$[^$]+\$/g, ' ; ');
++  const pieces = plain.split(/(?:(?!sqrt|cbrt)(?<![A-Za-z])[A-Za-z]){1}(?!cbrt|sqrt)[A-Za-z]+(?![\w(])|[;:?!]|[.,](?!\d)/).map(evened).filter((piece) => /[\d¼½¾⅓⅔]/.test(piece) && /[√∛∜/^·×¼½¾⅓⅔]|\.\d|sqrt|cbrt/.test(piece));
++  const roots = [...plain.matchAll(/\b(square|cube|fourth|fifth|sixth) root of (\d+(?:\.\d+)?|[a-z])\b/gi)].map(([, root, inside]) => `\\sqrt[${ROOTS[root.toLowerCase()]}]{${inside}}`);
++  return [text, ...[...pieces, ...roots].map((piece) => `$${piece}$`)].join(' ');
++};
++
++// A line of the plane, however it is written: 50x + 25y = 200 and y = -2x + 8 are one. Null for anything else, and for one letter alone.
++const lineKey = (relation) => {
++  try {
++    const [{ sides, signs }, ...others] = readLine(typed(relation));
++    const names = lettersIn([{ sides }]);
++    if (others.length || signs.length !== 1) return null;
++    const gap = (first, second) => valueOf(`(${sides[0]})-(${sides[1]})`, { [names[0]]: first, [names[1]]: second });
++    const c = gap(0, 0); const a = gap(1, 0) - c; const b = gap(0, 1) - c;
++    if (![a, b, c].every(Number.isFinite) || Math.abs(a) < 1e-9 || Math.abs(b) < 1e-9 || Math.abs(gap(2, 3) - (2 * a + 3 * b + c)) > 1e-6) return null;
++    return `${names} ${[b / a, c / a].map((value) => Number(value.toPrecision(9)) + 0)}`;
++  } catch { return null; }
++};
+ const worthsAs = (piece) => {
+   try {
+-    const plain = String(piece).replace(/[−–]/g, '-').replace(/(?<!\\left|\\right)\|([^|]+)(?<!\\right)\|/g, '\\left|$1\\right|').trim();
+-    if (!plain || /^(?:-?[a-z]|no|yes)$/i.test(plain) || /(?<![\\a-z])(?!root|cbrt|sqrt)[a-z]{4,}/i.test(plain)) return [];
++    const plain = String(piece).replace(/[−–]/g, '-').replace(/(?<=[a-z\d)])(sqrt|cbrt)(?=\s*\()/gi, ' $1').replace(/(?<!\\left|\\right)\|([^|]+)(?<!\\right)\|/g, '\\left|$1\\right|').trim();
++    if (!plain || /^(?:-?[a-z]|no|yes|\d+\s*×\s*\d+)$/i.test(plain) || /(?<![\\a-z])(?!root|cbrt|sqrt)[a-z]{4,}/i.test(plain)) return [];
+     const expression = /[\\{]/.test(plain) ? oneText(typed(plain)) : typed(plain);
+     const met = [...new Set(expression.replace(/sqrt|cbrt|nthRoot|abs|\bpi\b/g, ' ').match(/[a-z]/gi) || [])];
+     const at = (names) => PLACES.slice(0, names.length ? 3 : 1).map((place) => valueOf(expression, Object.fromEntries(names.map((name, index) => [name, place + index * 1.3]))));
+@@ -327,7 +358,7 @@ const noZeroSides = (text) => text.replace(/\$([^$]+)\$/g, (whole, formula) => {
+ export const saysTheAnswer = (question, example) => {
+   const answers = knownAnswers(question);
+   if (!answers) return 'its answer cannot be read here, so nothing can say that the example keeps it';
+-  const lines = linesOf(example);
++  const lines = linesOf(example).map(withWords);
+   // 1. By what it comes to. On the way every true line can come to 0 or 1 (a zero checked, a slope times its opposite), so there those are
+   //    left to what is written. As the example's own answer they count.
+   const known = new Map(answers.filter((answer) => !/^[([].*,/.test(answer)).flatMap((answer) => worths(thousands(answer).replace(NAMED, '')).map((key) => [key, answer])));
+@@ -336,6 +367,10 @@ export const saysTheAnswer = (question, example) => {
+   const named = (text) => formulasOf(text).flatMap((formula) => formula.split(PIECE)).filter((part) => /=/.test(part) && /[a-z]/i.test(part) && part.split(SIGN).every((side, place) => place % 2 || PLAIN.test(side.trim()) || /^\s*[a-z]\s*$/i.test(side))).map((part) => `$${part}$`).join(' ');
+   const piece = lines.map((line) => found(line, false) ?? found(named(line), true)).find(Boolean) ?? found(example.answer, true);
+   if (piece) return `it writes ${piece.trim()}, the value of this question's answer “${known.get(worths(piece).find((key) => known.has(key)))}”`;
++  //    A line of the plane is the same line times any number, and with any sign: to draw it is what the question asks.
++  const theirs = new Map(answers.map((answer) => [lineKey(answer), answer]).filter(([key]) => key));
++  const drawn = theirs.size ? lines.flatMap(formulasOf).flatMap((formula) => formula.split(PIECE)).find((part) => theirs.has(lineKey(part))) : null;
++  if (drawn) return `it writes ${drawn.trim()}, the line of this question's answer “${theirs.get(lineKey(drawn))}”`;
+   // 2. As it is written, for every answer that is more than a number: an expression, an equation, a point.
+   const written = answers.filter((answer) => !PLAIN.test(answer) && /[\d=^√/]/.test(answer) && flat(answer).length >= 3);
+   const whole = lines.map((line) => flat(line));
+@@ -349,7 +384,7 @@ export const saysTheAnswer = (question, example) => {
+   const numbers = steps.map((line) => (powers ? line : line.replace(/\^(?:\{-?\d+\}|\d)/g, '^{ }')).replace(/\\sqrt\[\d+\]/g, (root) => (index ? root : '\\sqrt')).replace(/\\frac\{1\}/g, '\\frac{ }')).map(noZeroSides);
+   // Told or worked out, each is looked for as if it were the only one.
+   const told = questionAnswerValues(question);
+-  const asked = told.length && !told.some((answer) => /\$|\d,\d{3}/.test(answer)) ? question : { ...question, answerFields: undefined, acceptedAnswers: answers.map(thousands) };
++  const asked = told.length && !told.some((answer) => /\$|\d,\d{3}|\{,\}/.test(answer)) ? question : { ...question, answerFields: undefined, acceptedAnswers: answers.map(thousands) };
+   const safe = (some) => similarExampleIsSafe(asked, { prompt: example.prompt, steps: some, answer: example.answer });
+   return safe(steps) || (safe(numbers) && !steps.some((line) => hintRevealsAnswer(line, answers.filter((answer) => !PLAIN.test(answer))))) ? null : 'one of its answers is written in a step';
+ };
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+index 15860bd5c6..a520c9572f 100644
+--- a/tests/platform/movingExamplesPlans.test.mjs
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -711,3 +711,58 @@ test('what a point means, and what a part of an expression means, are answers th
+   assert.ok(says('m3t2l1-cw-8', 'So it is $(300, 150)$.'));
+   assert.ok(says('m3l3-cw-2', 'This is the price of one box of popcorn.'));
+ });
++
++test('the student\'s line is seen as it is, or times a number, or with other sides', () => {
++  const beside = (question) => (more) => givesAway(question, { prompt: 'Another problem.', steps: [{ show: 'Look.', why: '', board: more }], answer: '$z = 88$' });
++  const typed = beside({ prompt: 'Write the inequality.', answerFields: [{ id: 'a', answer: '200x + 100y <= 800' }] });
++  const kept = beside({ type: 'systemsWorkspace', mode: 'inequalities', prompt: 'Graph it.', expectedConstraints: [{ A: 200, B: 100, C: -800, relation: '<=' }] });
++  const slope = beside({ type: 'systemsWorkspace', mode: 'inequalities', prompt: 'Graph it.', expectedConstraints: [{ m: -2, b: 8, relation: '<=' }] });
++  [typed, kept, slope].forEach((says) => {
++    assert.match(says({ applied: '50x + 25y \\ge 200' }), /the line of this question's answer/);
++    assert.ok(says({ applied: 'y = -2x + 8' }));
++    assert.match(says({ applied: 'y - 8 = -2x' }), /the line of/);
++    assert.match(says({ plane: { says: ['2x + y = 8'] } }), /the line of/, 'drawn on a plane');
++    assert.equal(says({ applied: '50x + 25y \\ge 225' }), null, 'another line');
++    assert.equal(says({ applied: '2x = 8' }), null, 'one letter is no line of theirs');
++  });
++  assert.equal(beside({ prompt: 'Solve.', answerFields: [{ id: 'x', answer: 'x = 4' }] })({ applied: '2x = 8' }), null, 'on the way to it');
++});
++
++test('one number is one number in every way that a box, a step or a sentence writes it', () => {
++  // The same forms as the rule that keeps examples clear of a student's own questions (examplesKeepClearSpellings.test.mjs, track 14):
++  // the two guards read one list. A form added to one is added to the other.
++  const FORMS = [
++    ['3∛2', '3\\sqrt[3]{2}', '3cbrt(2)', '3·∛(2)', '3³√2'],
++    ['2a∛(3a)', '2a\\sqrt[3]{3a}', '2acbrt(3a)', '2a ³√(3a)'],
++    ['2∜3', '2\\sqrt[4]{3}', '2 ⁴√3', '2∜(3)'],
++    ['2k∜(k^3)', '2k\\sqrt[4]{k^3}', '2k ⁴√(k³)', '2k\\sqrt[4]{k^{3}}'],
++    ['⁶√5', '\\sqrt[6]{5}', '⁶√(5)'],
++    ['7√(10)', '7√10', '7\\sqrt{10}', '7sqrt(10)'],
++    ['√7/5', '\\frac{\\sqrt{7}}{5}', '(√7)/5', '\\dfrac{\\sqrt{7}}{5}'],
++    ['3∛2/5', '(3∛2)/5', '\\frac{3\\sqrt[3]{2}}{5}'],
++    ['10/9', '1 1/9', '1\\frac{1}{9}', '1\\dfrac{1}{9}', '\\frac{10}{9}', '1 \\tfrac{1}{9}'],
++    ['15625', '15,625', '15{,}625'],
++    ['0.75', '3/4', '\\frac{3}{4}', '¾', '.75'],
++    ['-1/2', '−\\frac{1}{2}', '\\frac{-1}{2}', '-\\frac12', '\\dfrac{-1}{2}', '\\left(-\\tfrac{1}{2}\\right)', '(-1)/2', '-0.5'],
++    ['5√2', '5·√2', '√2·5', '5 \\cdot \\sqrt{2}', '\\sqrt{2} \\cdot 5', '5×√2'],
++  ];
++  const says = (answer, show) => givesAway({ prompt: 'Work it out.', answerFields: [{ id: 'x', answer }] }, { prompt: 'Another problem.', steps: [{ show, why: '' }], answer: '$z = 88$' });
++  FORMS.forEach((forms) => forms.forEach((answer) => forms.forEach((form) => {
++    assert.ok(says(answer, `So $${form}$.`), `${answer} in $${form}$`);
++    if (!form.includes('\\') && !form.includes('{')) assert.ok(says(answer, `So it is ${form} now.`), `${answer} in the words ${form}`);
++  })));
++  [['3∛2', '$3\\sqrt[3]{5}$'], ['3∛2', '$3\\sqrt{2}$'], ['3∛2', '$3\\sqrt[3]{20}$'], ['3∛2', '3∛5'], ['10/9', '$1\\frac{1}{8}$'], ['10/9', '1, 1/9'], ['10/9', '21 1/9'], ['0.75', '10.75 or 3/40'], ['√7', '∛7']]
++    .forEach(([answer, form]) => assert.equal(says(answer, `Look at ${form} now.`), null, `${answer} is not in ${form}`));
++  // In a sentence, with what stands beside it there.
++  assert.ok(says('2275', 'It costs 2,275, and no more.'));
++  assert.ok(says('2275', 'It is a lot (about 2,275).'));
++  assert.equal(says('2275', 'The point (2,275) is on it.'), null);
++  assert.ok(says('7/3', 'Take 2 1/3 cups (2 1/3).'));
++  assert.ok(says('3\\sqrt[3]{2}', 'It is long (about 3∛2).'));
++  assert.ok(says('∛5', 'It is the cube root of 5.'));
++  assert.ok(says('√5', 'It is the square root of 5.'));
++  // The size of a matrix is no product: 12 does not give 3 × 4 away. The size itself does.
++  assert.equal(says('3 × 4', 'So $12$, and $4 \\times 3$.'), null);
++  assert.ok(says('3 × 4', 'So $3 \\times 4$.'));
++  assert.ok(says('3 × 4', 'It is 3 × 4 now.'));
++});
+-- 
+2.43.0
+

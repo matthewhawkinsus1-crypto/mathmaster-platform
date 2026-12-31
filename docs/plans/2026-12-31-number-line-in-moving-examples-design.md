@@ -8,7 +8,16 @@ The board of a moving example can show lines of mathematics and a coordinate pla
 
 Counted in the lessons: **21 questions are answered on the number line tool** (exit tickets, quizzes and tests left out), copies in Honors lessons counted. 6 in Module 3, Topic 1, Lesson 3; 2 in Module 3, Topic 2, Lesson 4; 8 in Algebra 2 Honors, Module 1, Lesson 1; 5 in the three Thanksgiving packets. One more question speaks of a number line in words.
 
-What the writers' lanes say it would free: *asked at 05:59 UTC, not in yet.*
+What the writers' lanes say it would free, 31 December: **26 questions** that have no moving example, and 10 that would be better with a picture.
+
+| Lane | No example now | Better with one |
+| --- | --- | --- |
+| Algebra 1 (13b) | 13 | 3 |
+| Algebra 2, polynomials (13c) | 0 | 0 |
+| Algebra 2, functions (13d) | 11 | 7 |
+| Module 3, Topic 2 (this lane) | 2 | 0 |
+
+Most of 13b's need only one circle and one shaded side.
 
 ## What it draws
 
@@ -23,6 +32,10 @@ The shading is a thick bar on the line, so it is not told by color alone. At mos
 A writer gives the inequality, and the program works out the rest, so the picture cannot disagree with the mathematics:
 
 `numberLine: { shade: 'x < 8' }`, `numberLine: { shade: ['x \\le -4', 'x > 2'] }`, `numberLine: { circles: 'x < 8' }` for the circle first.
+
+What the counted questions need, by that count: one ray; a stretch with two filled circles; a stretch with one filled and one open; two rays outward; a ray and a stretch, with three ends. The circles come first, then the shading, then the interval in symbols under it.
+
+Two needs change the numbers under the line: some scales go in tens or hundreds, so the writer may give the step between marks. One question shows separate dots and no shading.
 
 ## Which files
 

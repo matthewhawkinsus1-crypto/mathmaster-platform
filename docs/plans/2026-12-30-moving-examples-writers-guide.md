@@ -95,6 +95,8 @@ An arrow is gone in the next step. Repeat it where the student must still read i
    - **A number is an answer only where it is a number.** The 2 in `x^{2}` is not the answer 2, unless the question asks about powers. The 1 in `\frac{1}{100}` is not the answer 1, the 3 in `\sqrt[3]{x}` is not the answer 3, and the 0 in `0 = x^{2} - 9` is not the answer 0. **In words it is one:** say "the first two equations", not "equations 1 and 2".
    - **A Warm-Up needs two.** A whole class has the same numbers in it, and each assignment its own, so the program tries 60 assignments.
    - **An answer counts however it is written.** A root, a built fraction, a decimal or a product that comes to the student's answer is that answer. Every line counts: `from`, `doing`, `gives`, and what a plane shows.
+   - **A line of the plane is the same line times a number:** `50x + 25y = 200` is `200x + 100y = 800`. Divide yours out and look at the student's.
+   - **Where a question asks for a unit, use another unit. Where it asks for the role of one part, ask about another part.** The program does not see these.
    - **Keep away from the lesson's own lines.** Beside its question, an example must not show one of the student's sides worked out. It must not share a side and an answer with any question of the lesson.
 2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
 3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
