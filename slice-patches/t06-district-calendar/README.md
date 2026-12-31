@@ -21,7 +21,8 @@ The line has moved to `745b83aa9f33`, and A, D1 and C2 as cut for the base or th
 - What was joined by hand: neighbouring lines of the switches page and of ledger records, and one count of functions in a test. No code was changed for it.
 - Switch ledger 0 at every step, measured from the line itself. Near tests 158 of 158 on the end tree. The built site with the switch off is the line's, file for file.
 - First load (sign-in / student Home / teacher Home): the line 133,820 / 628,908 / 758,421; with these, switch off, the same; switch on 134,011 / 629,625 / 759,532.
-- **Not ready:** the whole suites on the end tree are running, and the auditor has not read the joins or C3.
+- Without C3, on `12c8b464c7cc`: the whole suites are green, tests/platform 25,757 (2 skipped) and tests/tools 2,165, none red; this track's emulator suite 20 of 20; lint 0. They apply on `a3d74e2c1dcc` too.
+- **Not ready:** A to D2 wait for the auditor's word on the joins. **The C3 file here is WITHDRAWN** (`37156326faae`, and `b6fae62d3717` on the first base): it is being cut again.
 - They do not apply on main alone, which lacks the line's changes to the same files.
 
 ## On the first base and on the trial
@@ -60,7 +61,7 @@ One switch, `OWN_CALENDAR` (`functions/shared/closedDays.mjs`), **off**. Off, th
 - **C2. OWNER-GATED WORDS.** The page "Closed days & courses", a tab of Administration after Classes. Over the trial, patch 11's district
   administrator has the tab too. Pictures, on the made-up school: `pictures/`.
 - **D2.** `saveClass` refuses such a course for a new class or a changed one. It changes `functions/accountsFunctions.js`, which is with the integrator.
-- **C3. NOT READY.** As a person signs in, their browser asks the callable for their own district's calendar and holds it before any screen is
+- **C3. WITHDRAWN, being cut again.** As a person signs in, their browser asks the callable for their own district's calendar and holds it before any screen is
   drawn. The server says whose it is. It is kept on the device by district for an hour, so only the first opening on a device waits, 5 seconds at
   most. With no answer the sign-in goes on and the calendar is "not known yet": what is worked out from it is shown and not saved (an attendance
   extension, a grade sent as final, "everybody has finished" before feedback is released, whether an answer was given in class).

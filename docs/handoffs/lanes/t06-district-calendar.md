@@ -4,8 +4,8 @@
 **This branch** stands on the lanes lead's tip `50263f6e0`, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
 
 **State, 30 December 2026.** **The auditor says TAKE for A, B, the workflow file, D1, C1, C2 and D2-AFTER-C, nothing owed.** Ready to land: A, B with the workflow file, D1, C1. C2 waits for the owner's yes to its words, D2 for the integrator. The whole unit suite is green on A alone and on the end tree, on this lane's machine and, on the end tree, on the auditor's.
-**C3**, each browser holding its own district's calendar from the sign-in, is cut again for the auditor's 17 to 21, tree `31fc64fa4527`. Not READY: its whole suite is running.
-**On the launch line** the pieces are cut again too; the table is in the patch folder's README. Row 99's files do not apply there. Not READY.
+**C3**, each browser holding its own district's calendar from the sign-in: the files here are withdrawn. The auditor's 22 and 23 are made (a page already open follows the calendar when it comes; two more things wait for it). Its whole suites are running on `283c676b548f`; not READY.
+**On the launch line** the pieces are cut again too; the table is in the patch folder's README. Row 99's files do not apply there. A to D2 there, tree `12c8b464c7cc`: whole suites green, tests/platform 25,757 (2 skipped) and tests/tools 2,165; they wait for the auditor's word on the joins.
 
 - **A:** also mends the script that copies the weekly planner to the server at deploy, which missed A's new file. **C2:** a save that worked is never called "Not saved"; one with no answer says "This may not have been saved."; the kinds of closed day are no longer cut off; its tab leaves the reset tab's line as it was. The other files are the same bytes.
 - **B and the workflow file land in one step.** A unit test is red with B alone.
