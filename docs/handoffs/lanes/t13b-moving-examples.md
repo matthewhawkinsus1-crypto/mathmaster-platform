@@ -2,7 +2,7 @@
 
 **Session:** https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL. **Branch:** `claude/lane-t13b-moving-examples-algebra-1`. **Patches:** `slice-patches/t13b-moving-examples/`.
 
-**31 December 2026, 00:30 UTC.** All ten units are cut. 03 is taken by the auditor. 01 and 02 were taken as `58151fe73379` and `aa43ae280e43` and then changed in three places, so those are owed a short reading; 04 to 10 are owed their first. Not READY.
+**31 December 2026, 01:20 UTC.** All ten units are cut at `997a91aa4`; the auditor finds every answer and step right and asks for small changes. They are made and watched, and wait in `slice-patches/t13b-moving-examples/next/HELD-EDITS.diff` (on the ten together; not a cut). One recut follows when the auditor's browser results and track 13's audited 06 are in. Not READY.
 
 **Base commit:** `225bf1b91d` (the launch line's tip when track 13 cut) with its trial 02 to 60, tree `0dfd339e0660`, then 01, tree `6dfb800e415c`. Both rebuilt here.
 
@@ -40,7 +40,7 @@
 
 - **On each patch's own tree:** the checker, 0 faults; `movingExamplesPlans`, `switchLedger` and `ciPlan`, 50 of 50; the ledger 0 in one step from 01 and from `9c9f13f819e7`.
 - **Under track 13's newer 01 to 10 as well** (tree `bbfc6333b9b3`, not audited yet): the checker, 0 faults on all ten files.
-- **All ten together, before the last small changes to five of them:** `tests/platform` 26,151 passed, 2 skipped by the tests themselves, none failed; `tests/tools` 2,174 passed; lint clean; the app built with the switch off is the same as the base's, but for the time and the commit written into it. The whole suite is running again on the final ten.
+- **All ten together, before the last small changes to five of them:** `tests/platform` 26,151 passed, 2 skipped by the tests themselves, none failed; `tests/tools` 2,174 passed; lint clean; the app built with the switch off is the same as the base's, but for the time and the commit written into it. The whole suite ran again on the ten as cut at `997a91aa4`: 26,151 passed, 2 skipped by the tests themselves, none failed; `tests/tools` 2,174 passed. It has not run on the held edits.
 - **Numbers:** every plan against every question of its lesson, exit questions too, over 90 made-up assignments. That comparison reads formulas, not words.
 - **Browser:** sealed rig `946e22f43098`, its start ended "proved", with track 13's older 02 and 03 under these plans. Every one of the 208 examples was played to its end on a laptop (1366 by 768) and a phone (360 by 740); the second of a pair as another made-up student where the first student is rightly shown its partner. Small buttons, keyboard and Spanish were run on 01 only. It ran in a scratch copy of track 13's driver with the same checks, except that powers read aloud ("squared") count as digits and a dollar sign before a number counts as money, not as raw code.
 - **Not run:** the player as track 13's newer patches change it. No Safari or Firefox. No Spanish-speaking teacher has read the Spanish.

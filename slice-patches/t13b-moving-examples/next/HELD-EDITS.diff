@@ -1,0 +1,228 @@
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js
+index 2abb449a7..3aeacbb07 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js
+@@ -25,17 +25,17 @@ export default {
+     {
+       id: 'counted-or-poured',
+       covers: of('2_2_2', '2_2_13', '3_3_10'),
+-      problem: 'A lift holds at most $12$ crates of $9$ kilograms each. A jug pours out $7$ cups of juice without stopping. Which numbers can $x$ be: crates on the lift, or cups poured?',
+-      es: { problem: 'Un montacargas lleva como mucho $12$ cajas de $9$ kilogramos cada una. Una jarra vierte $7$ tazas de jugo sin parar. ¿Qué números puede ser $x$: cajas en el montacargas, o tazas vertidas?', answer: 'Cajas: solo números enteros hasta $12$. Tazas: cualquier número de $0$ a $7$.' },
++      problem: 'A club can buy at most $12$ books at $9$ dollars each. A jug pours out $7$ cups of juice without stopping. Which numbers can $x$ be: books bought, or cups poured?',
++      es: { problem: 'Un club puede comprar como mucho $12$ libros a $9$ dólares cada uno. Una jarra vierte $7$ tazas de jugo sin parar. ¿Qué números puede ser $x$: libros comprados, o tazas vertidas?', answer: 'Libros: solo números enteros hasta $12$. Tazas: cualquier número de $0$ a $7$.' },
+       steps: [
+-        line('x', '0, 1, 2, ..., 12', '\\{0, 1, 2, ..., 12\\}', 'words', w('Crates: can there be 2 and a half?', 'No. They are counted one by one.', 'Cajas: ¿puede haber 2 y media?', 'No. Se cuentan de una en una.'), { because: 'crates come whole, from none to 12' }),
+-        line('9x', '9 \\cdot 0, \\; 9 \\cdot 1, \\; ..., \\; 9 \\cdot 12', '\\{0, 9, 18, ..., 108\\}', 'words', w('Their weight goes up by 9 each time.', 'It skips the numbers between, so it is a list too.', 'Su peso sube 9 cada vez.', 'Se salta los números intermedios, así que también es una lista.'), { because: '9 kilograms for each whole crate, up to 108' }),
++        line('x', '0, 1, 2, ..., 12', '\\{0, 1, 2, ..., 12\\}', 'words', w('Books: can there be 2 and a half?', 'No. They are counted one by one.', 'Libros: ¿puede haber 2 y medio?', 'No. Se cuentan de uno en uno.'), { because: 'books come whole, from none to 12' }),
++        line('9x', '9 \\cdot 0, \\; 9 \\cdot 1, \\; ..., \\; 9 \\cdot 12', '\\{0, 9, 18, ..., 108\\}', 'words', w('The cost goes up by 9 each time.', 'It skips the numbers between, so it is a list too.', 'El costo sube 9 cada vez.', 'Se salta los números intermedios, así que también es una lista.'), { because: '9 dollars for each whole book, up to 108' }),
+         line('x', '0 \\le x, \\; x \\le 7', '0 \\le x \\le 7', 'words', w('Juice: can half a cup be poured?', 'Yes, and every amount between.', 'Jugo: ¿se puede verter media taza?', 'Sí, y cualquier cantidad intermedia.'), { because: 'pouring passes through every amount from none to 7 cups' }),
+       ],
+       proof: 'words',
+-      because: 'crates are counted, juice is measured; 9 times 12 is 108',
++      because: 'books are counted, juice is measured; 9 times 12 is 108',
+       answer: 'whole numbers to 12; 0 <= x <= 7',
+-      answerSays: 'Crates: whole numbers only, up to $12$. Cups: any number from $0$ to $7$.',
++      answerSays: 'Books: whole numbers only, up to $12$. Cups: any number from $0$ to $7$.',
+     },
+     ...[
+       { id: 'read-a-falling-line', covers: of('2_2_3'), rule: '-2x + 8', zero: 4, b: 8, next: [1, 6], how: ['It goes down as you move to the right.', 'Baja cuando vas hacia la derecha.'] },
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
+index ffc49b307..431a6681b 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
+@@ -465,11 +465,11 @@ export default {
+     {
+       id: 'find-k-from-the-solution',
+       covers: both('q23'),
+-      problem: 'The system $kx + 5y = 74$ and $3x - y = 6$ has the solution $(4, 6)$. Find $k$.',
+-      es: { problem: 'El sistema $kx + 5y = 74$ y $3x - y = 6$ tiene la solución $(4, 6)$. Halla $k$.' },
++      problem: 'The system $kx + 5y = 74$ and $7x - 2y = 16$ has the solution $(4, 6)$. Find $k$.',
++      es: { problem: 'El sistema $kx + 5y = 74$ y $7x - 2y = 16$ tiene la solución $(4, 6)$. Halla $k$.' },
+       start: '4k + 5(6) = 74',
+       steps: [
+-        line('3x - y = 6', '3(4) - 6 = 6', '6 = 6', 'true', w('Try the pair in the equation without $k$.', 'It works there: 12 take away 6 is 6. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona: 12 menos 6 es 6. Ahora usa la otra.')),
++        line('7x - 2y = 16', '7(4) - 2(6) = 16', '16 = 16', 'true', w('Try the pair in the equation without $k$.', 'It works there: 28 take away 12 is 16. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona: 28 menos 12 es 16. Ahora usa la otra.')),
+         line('kx + 5y = 74', 'k(4) + 5(6) = 74', '4k + 30 = 74', 'words', w('Put 4 in for $x$ and 6 for $y$.', 'A solution makes both equations true, so use the one with $k$.', 'Pon 4 en lugar de $x$ y 6 en lugar de $y$.', 'Una solución hace verdaderas las dos ecuaciones, así que usa la que tiene $k$.'), { because: 'x is 4 and y is 6 at the solution' }),
+         line('4k + 30 = 74', '4k = 74 - 30', '4k = 44', 'solutions', w('Subtract 30 from both sides.', 'Now the $k$-term is alone.', 'Resta 30 de los dos lados.', 'Ahora el término con $k$ está solo.')),
+         line('4k = 44', '\\frac{4k}{4} = \\frac{44}{4}', 'k = 11', 'solutions', w('Divide both sides by 4.', 'Now $k$ is alone.', 'Divide los dos lados entre 4.', 'Ahora $k$ está sola.')),
+@@ -479,11 +479,11 @@ export default {
+     {
+       id: 'find-k-from-the-solution-two',
+       covers: both('q23'),
+-      problem: 'The system $kx + 10y = 90$ and $x + y = 5$ has the solution $(8, -3)$. Find $k$.',
+-      es: { problem: 'El sistema $kx + 10y = 90$ y $x + y = 5$ tiene la solución $(8, -3)$. Halla $k$.' },
++      problem: 'The system $kx + 10y = 90$ and $9x + 4y = 60$ has the solution $(8, -3)$. Find $k$.',
++      es: { problem: 'El sistema $kx + 10y = 90$ y $9x + 4y = 60$ tiene la solución $(8, -3)$. Halla $k$.' },
+       start: '8k + 10(-3) = 90',
+       steps: [
+-        line('x + y = 5', '8 + (-3) = 5', '5 = 5', 'true', w('Try the pair in the equation without $k$.', 'It works there. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona. Ahora usa la otra.')),
++        line('9x + 4y = 60', '9(8) + 4(-3) = 60', '60 = 60', 'true', w('Try the pair in the equation without $k$.', 'It works there. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona. Ahora usa la otra.')),
+         line('kx + 10y = 90', 'k(8) + 10(-3) = 90', '8k - 30 = 90', 'words', w('Put 8 in for $x$, and put -3 in for $y$.', 'A solution makes both equations true, so use the one with $k$.', 'Pon 8 en lugar de $x$, y pon -3 en lugar de $y$.', 'Una solución hace verdaderas las dos ecuaciones, así que usa la que tiene $k$.'), { because: 'x is 8 and y is -3 at the solution' }),
+         line('8k - 30 = 90', '8k = 90 + 30', '8k = 120', 'solutions', w('Add 30 to both sides.', 'Now the $k$-term is alone.', 'Suma 30 a los dos lados.', 'Ahora el término con $k$ está solo.')),
+         line('8k = 120', '\\frac{8k}{8} = \\frac{120}{8}', 'k = 15', 'solutions', w('Divide both sides by 8.', 'Now $k$ is alone.', 'Divide los dos lados entre 8.', 'Ahora $k$ está sola.')),
+@@ -555,16 +555,16 @@ export default {
+     {
+       id: 'separate-values-or-every-value',
+       covers: ['h:dol5-honors-q28'],
+-      problem: 'Lee orders at least $12$ and at most $15$ uniforms. A tent rope is $30$ feet long, and any length of it can be used. Write a reasonable domain for each.',
+-      es: { problem: 'Lee pide al menos $12$ y como mucho $15$ uniformes. Una cuerda mide $30$ pies, y se puede usar cualquier parte de ella. Escribe un dominio razonable para cada caso.', answer: '$\\{12, 13, 14, 15\\}$, y $0 \\le x \\le 30$.' },
++      problem: 'A tent rope is $30$ feet long, and any length of it can be used. Lee orders at least $12$ and at most $15$ uniforms. Write a reasonable domain for each.',
++      es: { problem: 'Una cuerda mide $30$ pies, y se puede usar cualquier parte de ella. Lee pide al menos $12$ y como mucho $15$ uniformes. Escribe un dominio razonable para cada caso.', answer: '$0 \\le x \\le 30$. Luego $\\{12, 13, 14, 15\\}$.' },
+       steps: [
+-        line('12', '12, 13, 14, 15', '\\{12, 13, 14, 15\\}', 'words', w('Uniforms: can there be 12 and a half?', 'No. Only whole numbers work, so list each one in a set.', 'Uniformes: ¿puede haber 12 y medio?', 'No. Solo sirven los números enteros, así que escribe cada uno en un conjunto.'), { because: 'uniforms come whole, from 12 to 15' }),
+         line('0 < 30', '0 \\le x, \\; x \\le 30', '0 \\le x \\le 30', 'words', w('Rope: can 10 and a half feet be used?', 'Yes, and every length between. Use an inequality.', 'Cuerda: ¿se pueden usar 10 pies y medio?', 'Sí, y cualquier longitud intermedia. Usa una desigualdad.'), { because: 'any length from none to all 30 feet' }),
++        line('12', '12, 13, 14, 15', '\\{12, 13, 14, 15\\}', 'words', w('Uniforms: can there be 12 and a half?', 'No. Only whole numbers work, so list each one in a set.', 'Uniformes: ¿puede haber 12 y medio?', 'No. Solo sirven los números enteros, así que escribe cada uno en un conjunto.'), { because: 'uniforms come whole, from 12 to 15' }),
+       ],
+       proof: 'words',
+-      because: 'uniforms are counted, rope is measured',
+-      answer: '12 to 15 whole; 0 <= x <= 30',
+-      answerSays: '$\\{12, 13, 14, 15\\}$, and $0 \\le x \\le 30$.',
++      because: 'rope is measured, uniforms are counted',
++      answer: '0 <= x <= 30; 12 to 15 whole',
++      answerSays: '$0 \\le x \\le 30$. Then $\\{12, 13, 14, 15\\}$.',
+     },
+     {
+       id: 'an-equation-from-a-graph',
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js
+index 80cbfd7cd..7d6d2448f 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js
+@@ -69,8 +69,8 @@ export default {
+       answerSays: '$x + y = 240$ and $9x + 16y = 2790$.',
+     },
+     ...[
+-      { id: 'slope-from-standard-form', covers: ['h:dol5-staar-q04-honors'], sign: '-', other: '', way: ['It is positive, so the line rises.', 'Es positiva, así que la recta sube.'], by: '-5', half: '-5y = -13x + 40', gives: 'y = \\frac{13}{5}x - 8', slope: '\\frac{13}{5}' },
+-      { id: 'slope-from-standard-form-plus', covers: ['a:dol5-staar-q04'], sign: '+', other: '-', way: ['It is negative, so the line falls.', 'Es negativa, así que la recta baja.'], by: '5', half: '5y = -13x + 40', gives: 'y = -\\frac{13}{5}x + 8', slope: '-\\frac{13}{5}' },
++      { id: 'slope-from-standard-form', covers: ['a:dol5-staar-q04'], sign: '-', other: '', way: ['It is positive, so the line rises.', 'Es positiva, así que la recta sube.'], by: '-5', half: '-5y = -13x + 40', gives: 'y = \\frac{13}{5}x - 8', slope: '\\frac{13}{5}' },
++      { id: 'slope-from-standard-form-plus', covers: ['h:dol5-staar-q04-honors'], sign: '+', other: '-', way: ['It is negative, so the line falls.', 'Es negativa, así que la recta baja.'], by: '5', half: '5y = -13x + 40', gives: 'y = -\\frac{13}{5}x + 8', slope: '-\\frac{13}{5}' },
+     ].map(({ id, covers, sign, way, by, half, gives, slope }) => ({
+       id,
+       covers,
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
+index aa7d6d0fc..116c1467b 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
+@@ -119,7 +119,7 @@ export default {
+       arrows: w('Carry the other point the same way. Draw both arrows.', 'The input 5 became 1. The input -5 became -1.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'La entrada 5 pasó a ser 1. La entrada -5 pasó a ser -1.'), end: through,
+     }),
+     insideAndOut({ id: 'inside-and-outside-minus', covers: of('cw-3', 'cw-5', 'pr-13'), sign: '-', n: 6, m: 3, b: 2, insideGives: '3x - 16', outsideGives: '3x - 4' }),
+-    insideAndOut({ id: 'inside-and-outside-plus', covers: of('cw-6'), sign: '+', n: 6, m: 3, b: 1, insideGives: '3x + 19', outsideGives: '3x + 7' }),
++    insideAndOut({ id: 'inside-and-outside-plus', covers: of('cw-6'), sign: '+', n: 6, m: 3, b: 10, insideGives: '3x + 28', outsideGives: '3x + 16' }),
+     {
+       id: 'one-point-two-changes',
+       covers: of('cw-9'),
+@@ -168,16 +168,16 @@ export default {
+     {
+       id: 'from-a-graph-to-its-rule',
+       covers: of('pr-8'),
+-      problem: 'Here $f(x) = x$. One graph passes through $(0, -4)$ and $(6, 2)$. Another passes through $(0, 0)$ and $(3, 9)$. Write each with $f(x)$.',
+-      es: { problem: 'Aquí $f(x) = x$. Una gráfica pasa por $(0, -4)$ y $(6, 2)$. Otra pasa por $(0, 0)$ y $(3, 9)$. Escribe cada una con $f(x)$.', answer: '$f(x) - 4$ y $3f(x)$.' },
++      problem: 'Here $f(x) = x$. One graph passes through $(0, -9)$ and $(6, -3)$. Another passes through $(0, 0)$ and $(1, 6)$. Write each with $f(x)$.',
++      es: { problem: 'Aquí $f(x) = x$. Una gráfica pasa por $(0, -9)$ y $(6, -3)$. Otra pasa por $(0, 0)$ y $(1, 6)$. Escribe cada una con $f(x)$.', answer: '$f(x) - 9$ y $6f(x)$.' },
+       steps: [
+-        { plane: { points: [[0, -4], [6, 2]], on: ['y = x - 4', 'y = x - 4'], lines: ['y = x', 'y = x - 4'], arrows: [[[0, 0], [0, -4]], [[6, 6], [6, 2]]] }, ...w('First graph: compare each point with $f$, straight up or down.', 'Both are 4 lower, whatever the input. So take 4 from $f(x)$.', 'Primera gráfica: compara cada punto con $f$, hacia arriba o hacia abajo.', 'Los dos están 4 más abajo, sea cual sea la entrada. Así que quita 4 a $f(x)$.') },
+-        { plane: { points: [[0, 0], [3, 9]], on: ['y = 3x', 'y = 3x'], lines: ['y = 3x'], arrows: [[[3, 3], [3, 9]]] }, ...w('Second graph: at 0 nothing moved, but at 3 it did.', 'The output 3 became 9, so it was multiplied by 3.', 'Segunda gráfica: en 0 no se movió nada, pero en 3 sí.', 'El resultado 3 pasó a ser 9, así que se multiplicó por 3.') },
++        { plane: { points: [[0, -9], [6, -3]], on: ['y = x - 9', 'y = x - 9'], lines: ['y = x', 'y = x - 9'], arrows: [[[0, 0], [0, -9]], [[6, 6], [6, -3]]] }, ...w('First graph: compare each point with $f$, straight up or down.', 'Both are 9 lower, whatever the input. So take 9 from $f(x)$.', 'Primera gráfica: compara cada punto con $f$, hacia arriba o hacia abajo.', 'Los dos están 9 más abajo, sea cual sea la entrada. Así que quita 9 a $f(x)$.') },
++        { plane: { points: [[0, 0], [1, 6]], on: ['y = 6x', 'y = 6x'], lines: ['y = 6x'], arrows: [[[1, 1], [1, 6]]] }, ...w('Second graph: at 0 nothing moved, but at 1 it did.', 'The output 1 became 6, so it was multiplied by 6.', 'Segunda gráfica: en 0 no se movió nada, pero en 1 sí.', 'El resultado 1 pasó a ser 6, así que se multiplicó por 6.') },
+       ],
+       proof: 'words',
+-      because: '0 - 4 is -4 and 6 - 4 is 2; 3 times 0 is 0 and 3 times 3 is 9',
+-      answer: 'f(x) - 4 and 3f(x)',
+-      answerSays: '$f(x) - 4$ and $3f(x)$.',
++      because: '0 - 9 is -9 and 6 - 9 is -3; 6 times 0 is 0 and 6 times 1 is 6',
++      answer: 'f(x) - 9 and 6f(x)',
++      answerSays: '$f(x) - 9$ and $6f(x)$.',
+     },
+     {
+       id: 'three-changes-to-one-point',
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
+index 3ad56aa08..e89804cf2 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
+@@ -114,16 +114,16 @@ export default {
+     ].map(({ id, a, d, g, r }) => ({
+       id,
+       covers: both('wu-1'),
+-      problem: `Find the next term of each. (P) $${a.join(', ')}, \\ldots$ (Q) $${g.join(', ')}, \\ldots$`,
+-      es: { problem: `Halla el siguiente término de cada una. (P) $${a.join(', ')}, \\ldots$ (Q) $${g.join(', ')}, \\ldots$`, answer: `$${a[2] + d}$ y $${g[2] * r}$.` },
++      problem: `Find the next term of each. (P) $${g.join(', ')}, \\ldots$ (Q) $${a.join(', ')}, \\ldots$`,
++      es: { problem: `Halla el siguiente término de cada una. (P) $${g.join(', ')}, \\ldots$ (Q) $${a.join(', ')}, \\ldots$`, answer: `$${g[2] * r}$ y $${a[2] + d}$.` },
+       steps: [
+-        line(`${a[1]} - ${a[0]} = ${d}`, `${a[2]} - ${a[1]} = ${d}`, `${a[2]} + ${d} = ${a[2] + d}`, 'true', w('P: subtract neighbors.', `The difference is ${d} both times, so use it on the last term.`, 'P: resta los vecinos.', `La diferencia es ${d} las dos veces, así que úsala con el último término.`)),
+-        line(`\\frac{${g[1]}}{${g[0]}} = ${r}`, `\\frac{${g[2]}}{${g[1]}} = ${r}`, `${g[2]} \\cdot ${r} = ${g[2] * r}`, 'true', w('Q: divide neighbors.', `The ratio is ${r} both times, so use it on the last term.`, 'Q: divide los vecinos.', `La razón es ${r} las dos veces, así que úsala con el último término.`)),
++        line(`\\frac{${g[1]}}{${g[0]}} = ${r}`, `\\frac{${g[2]}}{${g[1]}} = ${r}`, `${g[2]} \\cdot ${r} = ${g[2] * r}`, 'true', w('P: divide neighbors.', `The ratio is ${r} both times, so use it on the last term.`, 'P: divide los vecinos.', `La razón es ${r} las dos veces, así que úsala con el último término.`)),
++        line(`${a[1]} - ${a[0]} = ${d}`, `${a[2]} - ${a[1]} = ${d}`, `${a[2]} + ${d} = ${a[2] + d}`, 'true', w('Q: subtract neighbors.', `The difference is ${d} both times, so use it on the last term.`, 'Q: resta los vecinos.', `La diferencia es ${d} las dos veces, así que úsala con el último término.`)),
+       ],
+       proof: 'words',
+-      because: `P goes up by ${d}; in Q each term is ${r} times the one before`,
+-      answer: `${a[2] + d} and ${g[2] * r}`,
+-      answerSays: `$${a[2] + d}$ and $${g[2] * r}$.`,
++      because: `in P each term is ${r} times the one before; Q goes up by ${d}`,
++      answer: `${g[2] * r} and ${a[2] + d}`,
++      answerSays: `$${g[2] * r}$ and $${a[2] + d}$.`,
+     })),
+     ...[
+       { id: 'power-before-times', a: 11, b: 10, n: 3, p: 1000 },
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
+index 635439704..7c90ca794 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
+@@ -95,7 +95,7 @@ export default {
+       answerSays: '$\\sqrt{42}$ and $4\\sqrt{3}$ are. $\\sqrt{28}$ is not: 4 is a factor.',
+     },
+     ...[
+-      { id: 'square-and-square-root', r: 70, b: 80 },
++      { id: 'square-and-square-root', r: 110, b: 80 },
+     ].map(({ id, r, b }) => ({
+       id,
+       covers: both('wu-1'),
+@@ -127,7 +127,7 @@ export default {
+       answerSays: `$${s}$, and $${left}$ is left.`,
+     })),
+     ...[
+-      { id: 'squares-on-each-side', n: 2550, a: 50 },
++      { id: 'squares-on-each-side', n: 12200, a: 110 },
+     ].map(({ id, n, a }) => ({
+       id,
+       covers: both('wu-3'),
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
+index f89852f61..4f19374fd 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
+@@ -49,12 +49,12 @@ export default {
+       problem: 'A line crosses the $x$-axis at $-3$ and the $y$-axis at $6$. Name its $x$-intercept, its zero and its $y$-intercept.',
+       es: { problem: 'Una recta cruza el eje $x$ en $-3$ y el eje $y$ en $6$. Nombra su intersección con el eje $x$, su cero y su intersección con el eje $y$.', answer: '$(-3, 0)$, el cero $-3$, y $(0, 6)$.' },
+       steps: [
+-        { plane: { points: [[-3, 0]], on: ['y = 2x + 6'], lines: ['y = 2x + 6'] }, ...w('Follow the line to the $x$-axis. It crosses at -3.', 'On this axis $y$ is 0, so the point is $(-3, 0)$.', 'Sigue la recta hasta el eje $x$. Lo cruza en -3.', 'En este eje $y$ es 0, así que el punto es $(-3, 0)$.') },
++        { plane: { points: [[-3, 0]], on: ['y = 0'] }, ...w('Mark where the line crosses the $x$-axis: at -3.', 'On this axis $y$ is 0, so the point is $(-3, 0)$.', 'Marca dónde la recta cruza el eje $x$: en -3.', 'En este eje $y$ es 0, así que el punto es $(-3, 0)$.') },
+         { plane: { arrows: [[[0, 0], [-3, 0]]] }, ...w('The zero is the input there.', 'It is the number -3 alone, not a point.', 'El cero es la entrada de ahí.', 'Es solo el número -3, no un punto.') },
+-        { plane: { points: [[0, 6]], on: ['y = 2x + 6'] }, ...w('Follow the line to the $y$-axis. It crosses at 6.', 'On this axis $x$ is 0, so the point is $(0, 6)$.', 'Sigue la recta hasta el eje $y$. Lo cruza en 6.', 'En este eje $x$ es 0, así que el punto es $(0, 6)$.') },
++        { plane: { points: [[0, 6]], on: ['x = 0'], arrows: [[[0, 0], [0, 6]]] }, ...w('Mark where the line crosses the $y$-axis: at 6.', 'On this axis $x$ is 0, so the point is $(0, 6)$.', 'Marca dónde la recta cruza el eje $y$: en 6.', 'En este eje $x$ es 0, así que el punto es $(0, 6)$.') },
+       ],
+       proof: 'words',
+-      because: 'the line through (-3, 0) and (0, 6) is y = 2x + 6',
++      because: 'a point on the x-axis has y = 0, and a point on the y-axis has x = 0',
+       answer: '(-3, 0), -3, (0, 6)',
+       answerSays: '$(-3, 0)$, the zero $-3$, and $(0, 6)$.',
+     },
+@@ -278,9 +278,9 @@ export default {
+       problem: 'Line $p$ is parallel to $y = 3x - 4$ and passes through $(4, 1)$. Graph line $p$.',
+       es: { problem: 'La recta $p$ es paralela a $y = 3x - 4$ y pasa por $(4, 1)$. Dibuja la recta $p$.', answer: 'La recta por $(4, 1)$ y $(5, 4)$.' },
+       steps: [
+-        { plane: { points: [[0, -4], [1, -1]], on: ['y = 3x - 4', 'y = 3x - 4'], lines: ['y = 3x - 4'], arrows: [[[0, -4], [1, -4]], [[1, -4], [1, -1]]] }, ...w('Draw the given line. Read its slope: right 1, up 3.', 'A parallel line leans in exactly the same way.', 'Dibuja la recta dada. Lee su pendiente: 1 a la derecha, 3 hacia arriba.', 'Una recta paralela tiene exactamente la misma inclinación.') },
++        line('y = mx + b', 'y = 3x - 4', 'm = 3', 'words', w('Read the slope of the given line.', 'It is 3: right 1, up 3. A parallel line leans the same way.', 'Lee la pendiente de la recta dada.', 'Es 3: 1 a la derecha, 3 hacia arriba. Una recta paralela tiene la misma inclinación.'), { because: 'in y = mx + b the slope is m' }),
+         { plane: { points: [[4, 1], [5, 4]], on: ['y = 3x - 11', 'y = 3x - 11'], arrows: [[[4, 1], [5, 1]], [[5, 1], [5, 4]]] }, ...w('Start at $(4, 1)$. Make the same move.', 'Right 1 and up 3 again. That gives a second point.', 'Empieza en $(4, 1)$. Haz el mismo movimiento.', '1 a la derecha y 3 hacia arriba otra vez. Eso da un segundo punto.') },
+-        { plane: { lines: ['y = 3x - 11'] }, ...w('Draw line $p$ through both points.', 'The two lines never meet.', 'Dibuja la recta $p$ por los dos puntos.', 'Las dos rectas nunca se tocan.') },
++        { plane: { lines: ['y = 3x - 11'] }, ...w('Draw line $p$ through both points.', 'It leans like the given line, and passes through $(4, 1)$.', 'Dibuja la recta $p$ por los dos puntos.', 'Se inclina como la recta dada, y pasa por $(4, 1)$.') },
+       ],
+       proof: 'words',
+       because: 'slope 3 from (4, 1) reaches (5, 4)',
+@@ -397,7 +397,7 @@ export default {
+       steps: [
+         line('4x - 2y = 6', 'y = 2x + 1', '4x - 2(2x + 1) = 6', 'words', w('Put $2x + 1$ in where $y$ was.', 'Keep the parentheses, so the -2 multiplies both parts.', 'Pon $2x + 1$ donde estaba $y$.', 'Conserva los paréntesis, para que el -2 multiplique las dos partes.'), { because: 'y equals 2x + 1, so it may stand in its place' }),
+         line('', '4x - 4x - 2 = 6', '-2 = 6', 'solutions', w('Multiply. The $x$-terms cancel.', 'No letter is left. Read what is left.', 'Multiplica. Los términos con $x$ se cancelan.', 'No queda ninguna letra. Lee lo que queda.')),
+-        { plane: { points: [[0, 1], [0, -3]], on: ['y = 2x + 1', '4x - 2y = 6'], lines: ['y = 2x + 1', '4x - 2y = 6'] }, ...w('That is false, whatever $x$ is. Draw both lines to see why.', 'They run side by side and never meet, so no pair works.', 'Eso es falso, sea cual sea $x$. Dibuja las dos rectas para ver por qué.', 'Van lado a lado y nunca se tocan, así que ningún par funciona.') },
++        line('-2 = 6', '-2 < 6', '-2 \\ne 6', 'true', w('Is what is left true? No, whatever $x$ is.', 'No $x$ can mend it, so no pair works in both equations.', '¿Es verdad lo que queda? No, sea cual sea $x$.', 'Ninguna $x$ lo arregla, así que ningún par sirve en las dos ecuaciones.')),
+       ],
+       proof: 'words',
+       because: 'both lines have slope 2, with intercepts 1 and -3',
