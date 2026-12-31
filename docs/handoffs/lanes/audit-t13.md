@@ -25,6 +25,7 @@
 - **Tests:** 2,832 of 2,832, none skipped, in the 238 files that name a changed file or test what is read aloud. Five breaks, each red. Lint: no error. Ledger 0, in one step from `9c9f13f819e7`.
 - **120 assignments, seven made-up students across them, 5,520 looks at the new lesson:** nobody was shown the answer of the question on screen. In four looks the answer was a number that the example's own problem gives; that tells nothing.
 - **Sealed rig:** the opening page of all 31 fits at 360 px; 58 watches to the end, laptop and phone. Two examples were not watched, since this made-up student is rightly given another: `put-both-numbers-in` and `put-both-larger-numbers-in`.
+- **The widths were measured in the real mathematics fonts.** Looked at again at 05:00 UTC, on a fresh server: `node_modules` is a copy and not a link, "outside of Vite" stands 0 times in the log, and every font file was served. The opening pages of both lessons, 37 and 31, fit at 360 px.
 - **Owed before READY:** the changes, then the whole suite and `tests/tools` on the end.
 
 # The cut of 03:23, as read before
