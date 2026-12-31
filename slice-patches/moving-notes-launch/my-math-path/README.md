@@ -13,7 +13,7 @@ The first cut, `b4115241947f` (ten examples), is withdrawn.
 
 **The audit of the first ten:** all ten answers right; three changes owed, all wording. All three are made, and four phrases of the Spanish.
 
-**Audit of 31 December:** 01, take. 02, take with changes, twice: the page must not show an example that is the student's own problem, and a test must hold that. The first two tries (`5167f3550a1a`, `6f7780f9e71d`, withdrawn) missed that problem in the bank's own wording. This 02 compares numbers: where every number of the example's problem is in the question, the example is not shown. The test asks it in the bank's own words. **This 02 waits for its audit.** Over 341,964 questions the bank draws, no student loses the example. It cannot see a problem that is the same but written with other numbers, such as 15 squared for 225. The bank test above all keeps answers safe.
+**Audit of 31 December: both patches here, take, nothing owed, once the whole run is clean.** 02 was take with changes twice before: the page must not show an example that is the student's own problem, and a test must hold that. The first two tries (`5167f3550a1a`, `6f7780f9e71d`, withdrawn) missed that problem in the bank's own wording. This 02 compares numbers: where every number of the example's problem is in the question, the example is not shown. The test asks it in the bank's own words. Over 341,964 questions the bank draws, no student loses the example. It cannot see a problem that is the same but written with other numbers, such as 15 squared for 225. The bank test above all keeps answers safe.
 
 **This cut** takes the place of `3cf46d77a8b7` and `a35065cfb5c9`, now withdrawn. Two things changed:
 
@@ -47,4 +47,4 @@ The first cut, `b4115241947f` (ten examples), is withdrawn.
 
 **Before the switch goes on:** the bank test reads the seed file. A question changed live in the bank, and not in the seed, would not be seen. The auditor asks that the test can also read the live bank's report at each bank release.
 
-**Not done:** the audit of this 02. A Spanish-speaking teacher has not read the Spanish, which is held back. Not tried by hand: a question with several boxes in a signed-in session, and a student with Translate.
+**Not done:** A Spanish-speaking teacher has not read the Spanish, which is held back. Not tried by hand: a question with several boxes in a signed-in session, and a student with Translate.
