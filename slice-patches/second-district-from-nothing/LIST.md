@@ -26,6 +26,8 @@ Walked on 30 December 2026, on the emulators and the shared sealed rig only, wit
 | 18 | A teacher | The gradebook counts "Below 70%" and colours by it, in its table and in the new view's class grid. This district's pass mark is 60 | assumes the current district | **Patch `GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK`**. Other places that say 70: below |
 | 19 | A student | With no bell times set, the Warm-Up and the exit ticket say "Opens in class" and give no day. The new view tells the teacher to set bell times; the usual view does not (14) | missing step | With 14. The calendar and bell times are track 6 |
 | 20 | An administrator who teaches nothing, once the first-day switch and the set-up switch are both on | The first-day card takes the place of the mended ones, in both views: "No classes yet… Only an administrator can create one… ask your administrator", and no button to Administration | wrong words | Found with both on in scratch. **Patch 06**, cut; waits for the integrator's word |
+| 21 | A teacher in the usual view | The line under "Instructor Dashboard", on every screen, says "eight class periods". It is written in, whatever the district has | assumes the current district | Asked: `src/app/teacher/TeacherWorkspace.jsx:1094` is an ask-first file. Not cut |
+| 22 | A teacher, both views | The schedule page is an "A/B Bell Schedule": Monday and Wednesday are A days, Tuesday and Thursday B days, Friday is chosen by hand, and there are eight periods. A district whose classes meet every day has no such choice there | assumes the current district | With the calendar and bell times (track 6): `ClassScheduleSettings.jsx`, `functions/shared/classSchedule.mjs`. Not touched |
 
 ## Item 1, exactly
 
@@ -59,7 +61,7 @@ With today's server, what 04 and 05 say sends the administrator to a page that r
 
 ## Not walked
 
-Google sign-in (the rig blocks it), a Live Challenge, a Test, a lesson brought in or built with AI, a teacher's screens at a phone's size, Firefox and Safari's engines. On item 1 the screens were walked to the end only by a stand-in: the rig's made-up root administrator, with their staff record in the new district. My Math Path had no question bank on the rig, so its practice was not opened. For the export, the lesson's deadline was moved into the past in the database.
+Google sign-in (the rig blocks it), a Live Challenge, a Test, a lesson brought in or built with AI, Firefox and Safari's engines. On item 1 the screens were walked to the end only by a stand-in: the rig's made-up root administrator, with their staff record in the new district. My Math Path had no question bank on the rig, so its practice was not opened. For the export, the lesson's deadline was moved into the past in the database.
 
 ## Worked as it should
 
@@ -67,3 +69,4 @@ Google sign-in (the rig blocks it), a Live Challenge, a Test, a lesson brought i
 - With the switch on, no screen opened in either teacher view, nor any student screen, named the current district's gradebook or Google Classroom.
 - **The whole first day, on screen,** with the switches for the first day and for pasting on, in scratch only: the teacher opened the ready lesson from Home, looked it over and gave it to the class; two students came in with the class code, one at a Chromebook's size and one at a phone's; one answered a question and it was marked right; the teacher saw it in both gradebooks; the export made one file per section, each with the student's number and grade.
 - Pasting a list: six rows, three good. The three others each said why they were not sent, and could be copied back out.
+- **A teacher's screens at a phone's size** (390 by 844): all 19 places of the usual view's menu besides Home and the Demo Experience, and all 7 of the new view's, opened; none runs off the side. Wide tables slide inside their own frame. In the new view, the first tab of each. Opened and looked at only: nothing was saved from the phone.

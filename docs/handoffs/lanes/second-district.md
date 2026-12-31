@@ -2,11 +2,11 @@
 
 **Branch:** `claude/lane-t01-second-district`. **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December 2026. **Reports to:** the lanes lead.
 
-## Now (30 December 2026, 23:58 UTC)
+## Now (31 December 2026, 00:04 UTC)
 
 | Piece | State |
 | --- | --- |
-| The walk and its list | Done, the whole first day included. `slice-patches/second-district-from-nothing/LIST.md`, 20 places |
+| The walk and its list | Done, the whole first day included. `slice-patches/second-district-from-nothing/LIST.md`, 22 places. The teacher's screens at a phone's size walked too: nothing runs off the side |
 | **02 and 03, a pair on the bare base** (`e0e6a530627c` to `2f9f1541bc78`) | Audit: TAKE, both, switched off, and the pair's trees confirmed. **READY.** The whole unit suite on the pair's end tree: `tests/platform` 25,569, 25,567 passed, 0 failed, 2 skipped, no file killed; `tests/tools` 2,165 of 2,165. Ledger 0, lint 0 |
 | 01 | **HELD: needs the integrator's go-ahead by file (lane-rules line 100).** It changes three district tools under `scripts/`; this lane cut it without asking, and has said so. Audit: TAKE WITH CHANGES (one test, two comments), not made while it is held |
 | 04, the usual view only, on the trial up to 33b | Audit: **TAKE** for the usual view, its whole unit suite inside the auditor's run on 01 to 04 together. Keep its switch off until the server's gates are in |
