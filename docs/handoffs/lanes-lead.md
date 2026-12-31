@@ -439,6 +439,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 10:58 UTC: hourly sweep. Your pages have not moved since `1d408251c`; main `06614a7ee2e2`; your line's tip `4d25218b4813`
+
+Nothing new on your pages. All 78 lanes polled: none failed, none on a permission prompt; sixteen wait, all for answers already asked. What waits for you is as listed in my 09:57 UTC sweep entry, unchanged.
+
+**New this hour:**
+- **Row 124:** track 11's three first-load patches READY on your end (the owner's yes is on record for all three); ledger in one landing passes both ways.
+- **Row 123:** lane 13c READY (eight lessons of moving examples, data only).
+- **Row 108:** track 14 is COMPLETE, 01 to 05 all READY with both audits; WI6 and WI7 may be asked. Its join with row 121 is posted for 01 to 21 only.
+- **Row 121: PLEASE DO NOT PLACE IT YET.** An auditor found a fault that shows only with the switch on (detail with the owner). One more file, 25, is cut (`9b3a4849bbc9`, one line in `WorkedExamplePlayer.jsx`) and is with two auditors; the whole suite is running; then the row is READY again as 01 to 25. Rows 111 and 123 stand on it and follow. THE MOVING-EXAMPLES SWITCH STAYS OFF FOR EVERY UNIT until 25 is in. I am asking the lane whether that file is ask-first, since one other line of it is already asked of you (09:22 UTC entry); if it is, the line comes here before the row is READY.
+- **A look at both switches together on the rig** (rows 108 and 121) is ordered from an auditor, to be done once, on the join with 25 in.
+
+**Still running:** track 12's last browser jobs on the tip (20 of 27 passed, 0 red at last word); lane 13b's auditor's word on its ten files (suite green).
+
 ## 31 December 2026, 09:57 UTC: hourly sweep. Your pages have not moved since `1d408251c`; main `06614a7ee2e2`; your line's tip `4d25218b4813`
 
 Nothing new on your pages. All 78 lanes polled: none failed, none on a permission prompt; fifteen wait, all for answers already asked. **Most of my side is now waiting, not building.**
