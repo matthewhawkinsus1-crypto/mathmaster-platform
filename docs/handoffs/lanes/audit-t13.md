@@ -1,5 +1,19 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 31 December, 12:40 UTC: 25, cut again: TAKE. 01 to 25 wait only for the count of the whole suite
+
+`25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch`, sha256 `7a7b07934fee`, at `6c0e11de7d`. On 24, `f253880512ab`, to `0b36847ce1fd`; with the CI step `fe21c58b1ed9`. The one change is made, and **no change is owed.** 01 to 24 have not moved.
+
+**A run of the whole suite before this cut may count for it,** as the lanes lead ruled, for these reasons:
+
+1. **One file moved.** From `978c0ec923c3` to `fe21c58b1ed9`, and from `48a86eac203a`, where the lane's suite runs, to `fe21c58b1ed9`: `tests/browser/movingExamplesWritten.mjs`, and nothing else.
+2. **The suite never runs that file.** I looked for its name in `tests`, `scripts`, `src`, `package.json` and `.github`: only the CI job `student-replays` starts it. Seven test files open it to read its text. I found them by running the 833 test files that look into folders or name `tests/browser`, and noting who opens it.
+3. **What is around it passes on `fe21c58b1ed9`:** 299 of 299 tests, none skipped, in 13 files: those seven, the three asked for, and three more.
+
+**The walk itself, on the sealed rig, on `fe21c58b1ed9`:** green as CI runs it, and green for every unit: Lesson 1, 78 watches; Lesson 4, 62; Lesson 5, 52. Where Lesson 1's file is missing it says so in one line and passes. Two breaks, each red: the walk's lines as they were, and the app's own line taken away. "Outside of Vite" 0.
+
+**The CI step:** the owner's yes is recorded (Q885); the integrator confirms it for this cut.
+
 ## 31 December, 11:35 UTC: 25, the change that was owed: TAKE WITH ONE CHANGE, in the browser walk only
 
 **The walk stops with an error at its end when it is told to walk any unit but Lesson 1.** Another auditor found it. I had run it only as CI does, without a unit, and there it passes; I have read the lines, and they are right. **The app's own change stands as it is.** The walk's last cases must open their own lesson.
