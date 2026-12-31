@@ -51,4 +51,4 @@ to mend yet.
 - 278 unit tests in files that name the closing or the ledger: none red. Lint 0. Ledger from `23f5bdcca`: 0.
 - **Audit: TAKE** (`docs/handoffs/lanes/audit-closed-screen.md` on `claude/lane-audit-t15c`).
 - Browser job `pass3-student-screens`, divided, on `b01c69d72b7c`: 10 of 10 steps, `maintenanceNotice` among them.
-- The whole suite and `tests/tools`: running on `b01c69d72b7c` (31 December, 02:11 UTC).
+- **The whole suite and `tests/tools`, on `b01c69d72b7c` (31 December, 02:11 to 03:13 UTC): 28,695 run, 28,693 pass, 0 fail, 2 skipped** (platform 26,484, tools 2,211). Lint 0.

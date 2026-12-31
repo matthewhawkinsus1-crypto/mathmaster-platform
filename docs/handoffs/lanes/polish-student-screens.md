@@ -1181,10 +1181,11 @@ Tip: `claude/lane-after-release-set` `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`,
 
 **The forms to take: `slice-patches/student-screens/on-fifth-step-88ea35479521/`.** Base: track 3's end `88ea35479521`. End: `93ba2fa1faeb7da79677b1023c7c5f3d78c6d322`. Ledger from main `23f5bdcca`: 0. Only ledger records moved. **The base has since moved by one test line: same files, end `f8e9426c878802090237b5e2963dc7db8f3e38d5` on `48cb80b8d047`, built site byte for byte the same.** Whole unit suite: no red but the base's own 15, which that line cures. Audit: TAKE stands (20:14 UTC). Browser jobs: 13 asked, 13 ran, 140 steps, all green, one job on its second run (the README says which). The folder named in the section above is superseded.
 
-## A CI split, and a fault found by it (31 December, 01:39 UTC)
+## A CI split, and a fault found by it and mended (31 December, 03:14 UTC): both ready from this side
 
-- **WORKFLOW-06, `slice-patches/student-screens/workflow-OWNER-GATED-question-job/`:** `pass3-student-screens` becomes two jobs, about 20 and 18 minutes here for 36. Two files, audit TAKE on both. Not applied; the owner's yes by number, and the lead's word that it is ready.
-- **`slice-patches/student-screens/finding-closed-screen-a-minute-late/`:** the closed screen (switched off) can come a minute late. It turned `maintenanceNotice.mjs` red twice in the split's runs; the split does not cause it. For the lane that holds that screen.
+- **WORKFLOW-06, `slice-patches/student-screens/workflow-OWNER-GATED-question-job/`:** `pass3-student-screens` becomes two jobs, about 16 to 20 and 18 minutes here for 36. Two files, audit TAKE on both, both jobs green. Not applied; the owner's yes by number.
+- **The closed screen (switched off) could come a minute late: mended,** `slice-patches/student-screens/finding-closed-screen-a-minute-late/`, `7eb60732cdd7`, audit TAKE. The lead gave this lane the one file for it. It goes before the split or with it. Whole suite with everything on, tree `b01c69d72b7c`: 28,695 run, 0 fail, 2 skipped.
+- **Row 30's ten on track 3's newest end `aba2c5f81edc`: END `c255582ebd75`,** unchanged files, audit TAKE there.
 
 ## Polish notes
 

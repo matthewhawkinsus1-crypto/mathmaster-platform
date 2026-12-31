@@ -36,7 +36,7 @@ With `T2-TEAMS-CLASS-JUST-UNLINKED-CHECK` too (base `fbd4a48088fa`), before thes
 
 **Audit: TAKE, all ten together, on this end** (student-polish audit, 31 December; `docs/handoffs/lanes/ll-audit-student-polish.md` on `claude/lane-ll-audit-student-polish` at `aaa4372a04`, top entry): every tree exact, 3,231 of 3,231 tests here.
 
-This end differs from `f8e9426c8788` in one file, `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, so what ran there stands for the app here. On this end itself: the unit test files these ten touch and `gradesIndexExemptions.test.mjs`, 90 of 90. Not run on it: the whole suite, and any browser job.
+This end differs from `f8e9426c8788` in one file, `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, so what ran there stands for the app here. On this end itself: the unit test files these ten touch and `gradesIndexExemptions.test.mjs`, 90 of 90. Not run on it: any browser job. The whole suite ran on it with seven more files on top (WORKFLOW-01 to 04, the CI split's two and the closed screen's mend, tree `b01c69d72b7c`): 28,695 run, 0 fail, 2 skipped.
 
 ## The files, with the trees on `88ea35479521`
 
