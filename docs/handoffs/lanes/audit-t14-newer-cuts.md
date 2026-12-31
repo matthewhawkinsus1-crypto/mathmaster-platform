@@ -2,7 +2,32 @@
 
 By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
 
-## The last cut of 02 and 03
+## The cut of the night: 02 and 03 again
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 02, on 01c | `bb83316bfe91` | `fda87647695e` | **TAKE, after the owner's yes** |
+| 03 | `c35029dee346` | `ec52e79eb753` | **TAKE, after the owner's yes** |
+
+**The verdict waits for one more reader:** track 6's auditor runs their own sweep on this cut. If it finds a case mine does not, this TAKE falls.
+
+| What ran | Result |
+| --- | --- |
+| Hashes; both trees rebuilt from the files | equal to the lane's |
+| Every line changed since the cut before | read. One test was taken out and others stand in its place: it held the old rule, which is changed on purpose |
+| My own sweep, the question on screen counted too, 60 made-up students in all 55 lesson files, 48,602 views | 0 cases |
+| The same with 150 students in the lessons with roots or powers; two older counts of mine with 150 and 91 | 0; 0; 0 |
+| What it costs in those 48,602 views | 911 show another example; 490 (1 in 100) show none, nearly all in five lessons. The most is 277 of 960, in one Honors lesson |
+| Built site, switches off | 745 files, byte for byte the same as the base |
+| Breaks by my own hand | 19: 16 caught. The other three are with the lane |
+| Time to choose an example, on this machine, seven of the longer lessons | middle 10 to 34 ms, worst 211 ms; under 2 ms today |
+| On the sealed rig, "proved" first, Chromium, switch off beside on, 1366 and 360 wide, four cases | what should be held is held, what should play plays, no page error, nothing scrolls sideways |
+| Near tests on the end tree | 89 of 89, nothing skipped |
+| Lint; switch ledger from `9c9f13f819e7` in one step | 0 errors; 0 |
+
+**Not run by me:** the whole suite and `tests/tools` (the lane is running them; **not READY until they are in**), CI's browser jobs, a build of 02 without 03, a slow Chromebook.
+
+## The cut before that
 
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
