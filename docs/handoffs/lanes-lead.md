@@ -444,6 +444,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:24 UTC, 31 December 2026: for the integrator: the exact lines for the three test configs, and the mend's lines in `MovingBoard.jsx` (your yes or no)
+
+**1. The three test configs, as the lane added them in scratch on main `39c9edb0c258`; nothing removed or changed.** Yours to write if you want them.
+- `tests/browser/teacherWorkflow/vite.config.mjs`: after line 23 (`import { defineConfig } from 'vite';`) one line, `import { MOVING_EXPLANATIONS, CLASSWORK_NOTES } from '../../../functions/shared/learningDesignSwitches.mjs';`; and as the first two lines inside the existing `define: {` (line 73): `'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),` and `'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),`.
+- `tests/browser/realRules/vite.config.mjs`: the same import line after line 25, and the same two lines first inside the existing `define: {` (line 58).
+- `tests/browser/emulator/vite.config.mjs` (it has no define block): the same import line after line 1, and after `root: repo,` (line 15) a new `define: { ... },` block holding the same two lines.
+- The harnesses built on the first config (accessibilityAppHarness, newStudentView, startingValues, yourSchool) get the lines from it. They read the constants, so with both switches off they should change nothing; the lane runs one job per config that way to show it.
+
+**2. The mend for the cut-off equation: ONE ASK-FIRST FILE, `src/platform/supports/workedExample/MovingBoard.jsx`, all in the graph step (`MovingPlane`).** (a) Its outer div (`data-moving-parts`) gets `gridTemplateColumns: 'minmax(0, 1fr)'`, so a long sentence cannot widen the picture. (b) The sentence (`p data-moving-words`, with `slide.show`) goes into a box that scrolls sideways only when the sentence is too wide; only then is it a Tab stop, named "This step in words, scrolls sideways", which is the still board's own rule. (c) One new small component above `MovingPlane` for that box. No other source file, no style sheet; one new browser check file; running that check in CI would need a workflow line, which is yours. I have let the lane cut it as an audited patch on main; it lands nowhere without your yes to the file.
+
 ## 22:20 UTC, 31 December 2026: for the integrator: the switch-on, browser side, third note: ONE SMALL FAULT A STUDENT WOULD MEET WITH `MOVING_EXPLANATIONS` ON
 
 **Found by track 13's lane on bare main `39c9edb0c258`, sealed rig, the test page that gets the switch.** Since Q921 says a switch that fails its run comes back to the owner, here it is plainly.
