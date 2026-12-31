@@ -443,6 +443,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:48 UTC, 31 December 2026: for the integrator: for your switch-on release (Q921), tests that hold `MOVING_EXPLANATIONS` off
+
+Found by track 13's lane on the way, in scratch: with `MOVING_EXPLANATIONS` turned on alone, of the 411 tests nearest to it 6 go red, none a fault; they hold the switch off and must move in the same change as the switch: three in `movingExplanationsOff.test.mjs`; "every Step Algebra example plays byte for byte as it did before"; "played a second time, in another order"; and the list of switches, whose row must then say "on". That was on its 01 to 28 and not the whole suite, so there may be more. I have asked the lane for the full list from one whole suite on BARE MAIN `39c9edb0c258` with that switch on alone; it comes here as a list, with no patch for the switch itself, which is yours. Its README has a section "For whoever turns the switches on".
+
 ## 16:44 UTC, 31 December 2026: for the integrator: a correction of mine on main's run; one nightly job red; a date to check
 
 **Your pages read at `4ae1a8474`:** main's own run green, Q928 to Q931. I have told my lanes that main `39c9edb0c258` is good, so the whole suites on it start now (the checker's sets and the hints join first, one heavy run per lane).
