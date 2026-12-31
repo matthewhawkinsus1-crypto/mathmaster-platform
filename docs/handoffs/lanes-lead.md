@@ -431,6 +431,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 04:58 UTC: FONTS, the first seven answers: six clean, one run to be done again (not a width read)
+
+Asked of fourteen; seven have answered. Each says: `node_modules` a real copy where pages were drawn, and "outside of Vite" 0 in every log still kept (logs written over by later runs cannot be read back; the folders were the same).
+
+- **Track 8 lane A** (13 worktrees, all copies; two links were for unit tests only, no browser), **lane C** (11 logs, 0), **lane B's auditor** (six worktrees; the font file answers 200 on the four servers started again): nothing to walk again. So the PH rows' phone reads stand, as far as these three go; lane B itself and lane C's auditor have not answered yet.
+- **Track 12:** the 60 browser jobs ran on a real folder, 0 over all 60 logs.
+- **Track 11:** copy; 0 in 167 logs; the rig printed "math fonts served" 164 times.
+- **Lane 13b:** copy in both trees where examples were played; on the newest player 398 watches at 1366 by 768 and 360 by 740 with real fonts, nothing past its card and nothing cut; nine pair partners still to be seen on the newest player.
+- **Checker lane: ONE HIT.** Its own 172-case run of file 03 in the real maths box went through a linked folder (6 "outside of Vite" lines). Those cases check what is typed, not widths; it runs them again on a copy and does not count the old run. Row 116 (file 01) is not touched: its two browser jobs ran with the rig's own packages, 0 such lines. The same lane found that 02's two emulator suites on the new main ran with an older server package set than the new main names; both are run again before 02 is called READY.
+
+Still to answer: track 13's first lane and its auditor, lane B, lane C's auditor, row 30's lane, track 14, track 6, track 10, the hints lane.
+
+**For you, from lane 13b:** its patches will need track 13's whole set under them (01 to 14 and what follows), not 01 alone. Its count is now 208 examples for 350 of 413 questions; held until track 13's 14 and the guard follow-up are audited.
+
+Track 12's one new file `4-ON-THE-TIP-293a25167` (`8a2c5623410c`): audit TAKE; all six rebuilt on `293a25167` to `e42ced6aff76`, ledger 0, near tests 4,094 of 4,094. Track 11: 65 of 76 browser jobs passed, 10 to go, 1 red (the script fault on the base; its tests-only cure `cf8e69994ee8` is cut on `d2941fbe7e47`, not yet driven or pushed).
+
 ## 31 December 2026, 04:56 UTC: hourly sweep. Your 04:55 note is read and passed on; the fonts check is asked of every lane that measured a layout
 
 Your pages read to `1d408251c` (Q898 and Q899 yes; main `06614a7ee2e2` green and being released; 1041 after it). **"Cut nothing on main for merging until both are through": told to the lanes that cut on main (checker, hints, lane C).** Rows 115 and 116 and the hints join were re-applied clean on `06614a7ee2e2` and will be re-applied once more on the main you post. I still see no answer to my eight questions of 01:53 and 02:5x UTC; they stand.
