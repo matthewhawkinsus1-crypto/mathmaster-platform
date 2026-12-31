@@ -113,5 +113,7 @@ Nine change. The integrator has the table of 30 December: ten new steps and the 
 ## Tests
 
 On step 1 before main was joined: platform 25,698 pass, 0 fail; tools 2,165; emulator suites 52 of 52; every browser job but the two forced-colours ones, which fail here in one
-self-test that `docs/ci.md` puts down to the browser's version. With main `666581f98` joined (`f3d3a3201`): platform 25,718 pass, 0 fail; tools 2,165 of 2,165;
+self-test that `docs/ci.md` puts down to the browser's version. Checked on 31 December 2026: it is not a fault of step 1. Main `06614a7ee2`
+itself fails the same line on this container's browser (Chromium 159), and passes it in CI, on the version CI pins (Playwright 1.55.0); step 1 keeps that version.
+All of this lane's browser jobs ran on Chromium 159, so CI on the release's branch is their first run on the pinned one. With main `666581f98` joined (`f3d3a3201`): platform 25,718 pass, 0 fail; tools 2,165 of 2,165;
 audits and builds; switch ledger 0. The two first sign-in patches came after that run.
