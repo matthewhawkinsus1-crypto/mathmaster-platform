@@ -1,0 +1,65 @@
+From 8384488edd4e15afb7f1cb88b8c92071f71a7400 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:47:32 +0000
+Subject: [PATCH] The new teacher view walk presses the button of a class just
+ unlinked from TEAMS
+
+One class linked and the others not: the one card names each of the others, in
+order, and the linked class has its own card. That class unlinked again says
+so on its card, with a button named for it that opens the Sync tab at its box.
+No check pressed that button. Tests only.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../newTeacherViewParityJourneys.mjs          | 38 +++++++++++++++++++
+ 1 file changed, 38 insertions(+)
+
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 014cff4b0e..ecc01a47e7 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -144,6 +144,44 @@ const JOURNEYS = [
+     await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
+     await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
+   }],
++  // A class just unlinked keeps its card while it says so, and that card has a way to Sync of its own (TeamsSyncClassCard.jsx).
++  ['unlinkedNow', 'one class linked: the card names each of the others and not that one; the class just unlinked has its own button to the Sync tab', async (page, done) => {
++    const panel = page.locator('[data-teams-sync-panel]');
++    const one = panel.locator('[data-teams-not-linked]');
++    const onSync = () => page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
++    await place(page, 'teams');
++    const cards = panel.locator('[data-teams-sync-class]');
++    await cards.first().getByLabel('TEAMS section(s)').waitFor({ timeout: WAIT });
++    const [name, ...others] = await cards.locator('strong:first-child').allInnerTexts();
++    if (others.length < 2) throw new Error(`the Sync tab lists ${others.length + 1} classes`);
++    const card = panel.locator(`[data-teams-sync-class="${await cards.first().getAttribute('data-teams-sync-class')}"]`);
++    await card.getByLabel('TEAMS section(s)').fill('15001/05');
++    await card.getByRole('button', { name: 'Save sections' }).click();
++    await card.getByText('Not linked to TEAMS').waitFor({ state: 'detached', timeout: WAIT });
++    for (const at of ['Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
++      await tab(page, at);
++      await one.getByText(`${others.join(', ')}: this page fills in once a class has its TEAMS section.`, { exact: true }).waitFor({ timeout: WAIT });
++      if (await cards.count() !== 1 || await card.count() !== 1) throw new Error(`${at} draws ${await cards.count()} class cards, not the linked class's one`);
++      if (await card.locator('[data-teams-open-sync]').count()) throw new Error(`${at} sends a linked class to Sync for its section`);
++    }
++    await done('one-linked');
++    await one.getByRole('button', { name: 'Link a class on the Sync tab', exact: true }).click();
++    await onSync();
++    await card.getByText('Details and TEAMS sections').click();
++    await card.getByLabel('TEAMS section(s)').fill('');
++    await card.getByRole('button', { name: 'Save sections' }).click();
++    await page.getByRole('button', { name: 'Unlink', exact: true }).click();
++    await card.getByText('Unlinked from TEAMS').waitFor({ timeout: WAIT });
++    await tab(page, 'Outlook');
++    await card.getByText('Unlinked from TEAMS').waitFor({ timeout: WAIT });
++    const own = card.getByRole('button', { name: `Add the TEAMS section for ${name}, on the Sync tab`, exact: true });
++    await own.waitFor({ timeout: WAIT });
++    if (/Enter this class/.test(await card.innerText())) throw new Error('the card asks for a section and has no box for it');
++    await done('unlinked-now');
++    await own.click();
++    await onSync();
++    await card.getByRole('textbox').waitFor({ timeout: WAIT });
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });

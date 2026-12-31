@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-31, 01:03 UTC: the check audit one named is made: a class just unlinked from TEAMS
+
+**The lead, 00:47 UTC, what binds:** track 3's row is listed, base `d2941fbe7e47`, END `aba2c5f81edc`. Make the small check at once, both halves (unlink one class and press its button; some classes linked and others not), tests only, shown red on a broken button, after the end, to audit one. The keypad patch `af28d6324600` has its audit's TAKE (track 13's auditor, 00:30 UTC); its join for this end carries the same source.
+
+**Made:** `slice-patches/track-3-after-the-end/T2-TEAMS-CLASS-JUST-UNLINKED-CHECK.patch`, sha256 `4a960d7435a3`, on `aba2c5f81edc`, tree `fbd4a48088fa`, ledger 0. Green at laptop and phone size, light and dark; the whole `teacher-new-view` job PASS; four breakages red. With audit one now.
+
 ## 2026-12-31, 00:46 UTC: audit one says TAKE; track 3 can be listed on `aba2c5f81edc`
 
 **Audit one, 00:46 UTC, in full:** "AUDIT ONE: T-TEAMS-ONE-CARD-CHECK.patch, sha256 11ee8c791d71: TAKE. Branch at da66cc7d59, base d2941fbe7e47, the step's end 48cb80b8d047, THE END aba2c5f81edc: all built by me from the files; ledger 0 from 23f5bdcca. Tests only, one file. Existing test edited: newTeacherViewParityJourneys.mjs, one check. Does it ask less? MORE than before: the sentence must be said exactly once, the button must be there exactly once, on each of the four tabs. The old check took the first card and asked neither. LESS in one place, as you say: the button's class name. That button (0029's, in TeamsSyncClassCard.jsx) now shows only on a class just unlinked, and I found no test or walk that names it. Not a condition; a small check that unlinks one class and presses it would close the gap. Not covered before or now: some classes linked and others not (the card then lists their names). Run by me, sealed: the old check on 48cb80b8d047 is red 4 of 4, so the need is real; the new one is green 4 of 4 (laptop and phone, light and dark). Four breaks of mine, all red: the class cards drawn too, no button, a button that does nothing, the card missing on one tab. I ran this journey only, not the rest of the job."
