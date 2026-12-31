@@ -2,6 +2,14 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 57: main `39c9edb0c` (#1041: the second settings release)
+
+Contains #1041: `OWN_SETTINGS` = `readOwn` and `readDistrictSettings` on, so the district reads its own copy of the seven settings. Previous round: `06614a7ee`.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.**
+
+Also on emulators in the real app, one setting (a period's course level): with only the old shared copy the screen showed it; with the two copies different it showed the district's own; a save then wrote both the same. No console error. The other six settings were not tried by hand. So a district copy that is older than the shared one would be shown: the one-time copy and the first settings release have to be in place before this goes live.
+
 ## Round 56: main `06614a7ee` (#1040: before a second district)
 
 Contains #1040: with one district known nothing is meant to change; lesson rules, class settings and late answers of students in no class are compared by district, and two operator tools stamp the records they make. Previous round: `666581f98`.
