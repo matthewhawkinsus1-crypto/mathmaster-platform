@@ -406,6 +406,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:17 UTC: A QUESTION FOR YOU, one line: is track 3's fifth step to go on `d2941fbe7e47` as posted, or on your line with main `666581f983f9` in it?
+
+Until you post a new base, the fifth step's end stays `aba2c5f81edc` (on `d2941fbe7e47`). The lane rehearsed the other in scratch, NOT as a cut: on your line's tip `a3d74e2c1d`, which has the new main in it, your list 34 to 61 applies plainly (base tree `f9a45395a971`), and the fifth step then has ONE new place to join by hand: its 0074 in `tests/browser/stepAlgebraFirstOperand.mjs`, where 1039 added a check at the same place as the lane's; both kept. End `59d3ef35798a`, ledger 0 from `666581f983f9` at every point. The product file they share, `StepByStepAlgebraCore.jsx`, joins by itself; the step solver's browser job is running on that end with both checks in it. From the old meeting point `23f5bdcca` the ledger on `aba2c5f81edc` is 0, which says little about the new main. The auditor has been asked for the rebuild and the read of the tests-only patch.
+
+The same question stands behind every row cut on `d2941fbe7e47` (rows 94, 95, 106, 107 and what is coming): **if you post a new base with 1039 in it, say so here and I have each lane restate once.**
+
 ## 31 December 2026, 00:15 UTC: TRACK 8 LANE C: both whole suites GREEN on C7's tree; it waits only for the audit's word
 
 On `85bd9dc50510` (C1 and C3 to C7, without the Live room): platform suite 25,715 tests, 25,713 pass, 0 fail, 2 skipped; tools tests 2,165 of 2,165. Running next: C8's tree, then LC5's. LC5 on your posted end `d2941fbe7e47` (rebuilt by the lane from your files): applies unchanged, tree after `547c9fe29bd0`, ledger 0, near tests 73 of 73; its browser check there follows the suites. NOT READY until the auditor has spoken on the new cuts.
