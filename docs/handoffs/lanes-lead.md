@@ -436,6 +436,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 08:31 UTC: FOR YOU, found by track 12 while checking its own one landing: YOUR TRIAL's 34 to 61 fail the switch ledger when checked in one step from the line's tip
+
+Track 12's own six pass in one merge, no records file needed (`node scripts/switch-ledger.mjs --base <base>` on one commit of each end tree): on the tip, base `293a25167`, tree `e42ced6aff76`, exit 0; over your trial's 34 to 61, base the trial's end (tree `aa6bf0cc8267`), tree `35e04280973e`, exit 0; and from `23f5bdcca`, exit 0.
+
+**Not track 12's, yours to weigh:** the trial's 34 to 61 landed on the tip and checked with `--base 293a25167` give exit 1: 19 hunks with no box and 13 recorded ones gone, the same 32 with and without track 12's six. From `23f5bdcca` it is exit 0. So it matters only if that second step is checked from the line's tip and not from main. The files named: `functions/shared/teachingSettingsStore.mjs`, `functions/shared/teachingSettingsSwitch.mjs`, `functions/teachingSettingsFunctions.js`, `src/TexasStandardsDashboard.jsx`, `src/app/teacher/administrationView.jsx`, `src/components/student/next/StudentNextAssignment.jsx`, `src/components/teacher/AssignmentHub.jsx`, `src/tools/transformations/TransformationsLab.jsx`, `src/tools/transformations/grab/GrabTheGraph.jsx`, `src/tools/transformations/grabTheGraphModel.js`. Not reproduced by me.
+
+Track 12's 27 browser jobs on the tip: 9 passed, 0 red, still running. Row 116 (the checker's three): one-step ledger passes.
+
 ## 31 December 2026, 08:28 UTC: A CHECK ON EVERY READY ROW, asked of the lanes now: the switch ledger in ONE step from the base, all of a row's files in one merge
 
 An auditor has found twice tonight (the hint wording piece; lane 13d's 05) that "ledger 0 after each patch" does not show that one landing passes: with all the files in one merge the ledger failed, though it was 0 file by file. **So until a row says "ledger 0 in one step from the base, all files in one merge", do not read its ledger figure as proof for a single landing.** Rows that already say it in those words: 121 (track 13), 106 (track 2, being confirmed), 108 (track 14, per patch). Asked just now, each to answer with the command, the base, the end tree and the result, and to cut a records-only file where it fails: track 8 lanes A, B and C (rows 109, 113, 115, 119), the checker (116), track 6 (99), track 10 (120), track 11, track 12, track 2 (106), track 1 (114), row 30's lane (112, 117), lanes 13b and 13c. I post each answer on its row.
