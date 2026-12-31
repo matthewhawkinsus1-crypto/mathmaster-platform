@@ -1580,6 +1580,17 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - **Numbers:** at 1d and at the end of the set, ledger 0, lint 0, near tests 369 and 387 pass.
 - Not run by me: the full suite, and the other CI jobs.
 
+## For main: the example's heading at large text, main-7 (31 December): TAKE
+
+`main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch`, `8d2549aadcaa`, after main-6 (`d8c454e61115`): tree `64e312839ba5`. Low priority; nothing else waits on it. Three rules of one stylesheet, `SupportSheet.css`; nothing about answers or grades.
+
+- **In the real app, built both ways, in today's student view and the new one:** the lane's check fails 4 of 10 sizes without the patch in each view and 0 with it. In each view the six pictures that should not change are the same, byte for byte.
+- **Every wording the app puts in that heading** (the example with Skip and with Close, the notes, and the two directions titles), on the real stylesheet at 15 widths from 280 to 1366 and 7 text sizes from 100% to 300%: 20 of 525 cases bad without it, 0 with it.
+- **Longer words:** the app writes these headings in English only, so I tried Spanish ones of my own. All fit up to 200%. What is left is a single word wider than the screen, at 250% or more on the narrowest phones, which the patch does not make worse.
+- **Numbers:** ledger 0, lint 0, near tests 76 pass, no test name removed. Four of five planted faults red.
+- Raised only: the fifth fault, dropping `margin-left: auto`, is seen by no test (the button would sit at the left of its own row); and no workflow runs `exampleHeaderLargeText.mjs`, so in CI only the stylesheet's text is held.
+- Not run by me: the full suite, and Safari or Firefox.
+
 ## For main: the example closes on the heading, and the task gives its space (31 December): TAKE, both
 
 `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` (`58c6b0df342a`), then `main-6-TASK-GIVES-ITS-SPACE.patch` (`9a1aebf5e880`), on main `39c9edb0c258` after the set to `main-4`: trees `6aea94e12d16` and `144e43b89bcf`. Both match. No switch. They carry the owner's decisions Q905 and Q911, which reached me through the lane; each still needs the owner's own yes to merge.
