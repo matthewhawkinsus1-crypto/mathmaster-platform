@@ -86,6 +86,7 @@
 {"key":"e769883936370de9","at":"+3630","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
 {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+{"key":"f15398deab834932","at":"+4556","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"f1a4f483cca0fe7d","at":"+1696","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App clears the notice with the signed-in account, only with QUERIES_ASK_BY_DISTRICT on"},
 {"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 {"key":"fb692b8d6f1d70de","at":"+739","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},

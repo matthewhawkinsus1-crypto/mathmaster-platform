@@ -9,19 +9,22 @@
  *   exit      the same chip for an open exit ticket; the time is left out for a student with no countdowns
  *   full      full screen is the whole page's, only on a press; remembered on the device and taken up on the first press
  *             after a reload; Up leaves it and goes up, keeping the choice; the button ends it for good
+ *   round     a Live Challenge round covers the places: Tab skips them, and the account menu opens over it;
+ *   refused   a browser that refuses full screen: the button stays, keeps focus and says so
  *   notices   the pack-up line, a Spotlight request and a Live Challenge invite are full-width rows under the bar; a
  *             student who declutters sees one
  *   phone     More holds Rewards, Tests, the account and Log Out; Escape closes it and focus is back on More; no target
  *             is under 44px; nothing scrolls sideways
  *   text      at 200% browser text no part of the top bar is off the screen, laptop and phone, and what sticks still
  *             clears it
+ *   larger    the larger-text accommodation makes the frame's words and Home's 1.2 times their size, once
  *   exam      a secure exam in progress: no frame, and today's identity bar
  *
  *   node tests/browser/newStudentViewFrame.mjs [--only=phone,full] [--shots=<dir>]
  *
  * CI runs it in student-runtime-browser-gates / pass3-student-screens.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
 
@@ -152,6 +155,34 @@ const scenes = {
     await page.waitForTimeout(400);
     check(!(await inFullScreen(page)) && await saved(page, PLAIN) === null, 'full: the button ends it, and it is forgotten');
     await context.close();
+  },
+  // A browser that refuses: the button stays, keeps focus and says so, until the student moves on from it.
+  refused: async () => {
+    const said = (page) => page.locator('.sv-top [role="status"]').filter({ hasText: 'Full screen is not available here' });
+    for (const [studentId, theme] of [[PLAIN, 'light'], [SUPPORTED, 'dark']]) {
+      const { context, page, errors } = await openStudent({ studentId, params: WARM_UP_OPEN, ...LAPTOP, colorScheme: theme });
+      await page.evaluate(() => { window.asked = 0; document.documentElement.requestFullscreen = () => { window.asked += 1; return Promise.reject(new TypeError('not granted')); }; });
+      const button = page.locator('[data-student-full-screen]');
+      const before = await button.boundingBox();
+      const focused = () => button.evaluate((node) => node === document.activeElement);
+      check(await said(page).count() === 0, `refused ${theme}: nothing said before a press`);
+      await button.focus();
+      for (const [key, asked] of [['Enter', 1], ['Space', 2]]) {
+        await page.keyboard.press(key);
+        await page.waitForTimeout(200);
+        check(await page.evaluate(() => window.asked) === asked && await said(page).count() === 1 && await focused(), `refused ${theme}: ${key} asks, the button says it is not available and keeps focus`);
+      }
+      const words = await said(page).evaluate((node) => { const r = node.getBoundingClientRect(); return { inside: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, cut: node.scrollWidth > node.clientWidth + 1, height: r.height }; });
+      check(words.inside && !words.cut && words.height > 20 && JSON.stringify(await button.boundingBox()) === JSON.stringify(before), `refused ${theme}: the words are whole and on screen, and the bar does not move`, words);
+      await shot(page, `laptop-full-screen-refused-${theme}`);
+      await page.keyboard.press('Tab');
+      check(await said(page).count() === 0 && await button.count() === 1, `refused ${theme}: the words go when the student moves on, and the button stays`);
+      await button.click();
+      await page.waitForTimeout(200);
+      check(await said(page).count() === 1 && await focused(), `refused ${theme}: the same for a click`);
+      check(errors.length === 0, `refused ${theme}: no page error`, errors);
+      await context.close();
+    }
   },
   notices: async () => {
     // On Grades: Home draws the Live Challenge as a card of its own.
@@ -344,6 +375,66 @@ const row = page.locator('[data-next-row]').first();
     });
     check(edges.count > 7 && edges.other.length === 0 && edges.want !== 'rgb(0, 0, 0)', 'dark: with high contrast every edge in the frame is the strong text colour', edges);
     await context.close();
+  },
+  // Against a student without it, on the same page: taking the setting off one page would leave the classes that a second growth hangs on.
+  larger: async () => {
+    const FRAME = ['.sv-place__label', '.sv-up', '.sv-account__me', '.sv-saved'];
+    const HOME = ['.svn-page', '.svn-h1', '.svn-h2', '.svn-button', '.svn-chip', '.svn-eyebrow', '.svn-prow'];
+    const sizes = (page, parts) => page.evaluate((all) => Object.fromEntries(all.map((part) => { const node = [...document.querySelectorAll(part)].find((one) => one.getClientRects().length); return [part, node ? parseFloat(getComputedStyle(node).fontSize) : null]; })), parts);
+    for (const [name, size] of [['laptop', LAPTOP], ['phone', PHONE]]) {
+      const seen = [];
+      for (const studentId of [PLAIN, SUPPORTED]) {
+        const { context, page } = await openStudent({ studentId, params: WARM_UP_OPEN, ...size });
+        const home = await sizes(page, [...FRAME, ...HOME]);
+        // Below a place the way up is a button, with a size of its own. On a phone a grade opens in the list, with no level below.
+        if (name === 'laptop') {
+          await page.locator('.sv-place[data-place="grades"]').click();
+          await page.locator('[data-open-grade]').first().click();
+          await page.waitForSelector('button[data-student-up]', { timeout: 30000 });
+        }
+        seen.push({ ...home, ...(await sizes(page, ['button[data-student-up]'])) });
+        await context.close();
+      }
+      const [usual, larger] = seen;
+      const both = [...FRAME, 'button[data-student-up]', ...HOME].filter((part) => usual[part] && larger[part]);
+      const grown = both.map((part) => `${part} ${usual[part]} to ${larger[part]}, ${(larger[part] / usual[part]).toFixed(2)} times`);
+      // On a phone the account's name is in More and the save status is drawn only when there is a problem.
+      check((name === 'phone' ? FRAME.slice(0, 2) : [...FRAME, 'button[data-student-up]']).every((part) => both.includes(part)) && HOME.filter((part) => both.includes(part)).length >= 3, `larger ${name}: the frame's words and Home's are there to measure`, both);
+      check(both.every((part) => Math.abs(larger[part] / usual[part] - 1.2) < 0.01), `larger ${name}: every one is 1.2 times its size`, grown);
+      console.log(`  ${grown.join('; ')}`);
+    }
+  },
+  // A Live Challenge round, the full-screen surface of a game (.mm-rush-shell, .mm-line-shell), under the top bar. Its own
+  // rule for where it sits is read from the game's file; the rest of the round is not needed here.
+  round: async () => {
+    for (const [name, size] of [['laptop', LAPTOP], ['phone', PHONE]]) for (const [shell, file] of [['mm-rush-shell', 'GraphFeatureRushRound'], ['mm-line-shell', 'LineGraphRound']]) {
+      const place = readFileSync(new URL(`../../src/components/liveChallenge/${file}.jsx`, import.meta.url), 'utf8').match(/position: fixed; top: var\(--mm-student-identity-stack-offset[^\n]*/)[0];
+      const { context, page } = await openStudent({ studentId: PLAIN, ...size });
+      await page.evaluate(([cls, rule]) => {
+        const style = document.createElement('style'); style.textContent = `.${cls} { ${rule} background: #101034; }`;
+        const round = document.createElement('div'); round.className = cls; round.innerHTML = style.outerHTML + '<button>Exit the round</button>';
+        document.querySelector('[data-authenticated-student-shell]').append(round);
+      }, [shell, place]);
+      const words = `round ${name} ${shell}`;
+      const hidden = [];
+      let reached = false;
+      for (let press = 0; press < 40; press += 1) {
+        await page.keyboard.press('Tab');
+        const at = await page.evaluate(() => { const node = document.activeElement; return { words: node.getAttribute('aria-label') || node.textContent, frame: Boolean(node.closest('.sv-rail, .sv-bar')) }; });
+        if (at.frame) hidden.push(at.words);
+        reached ||= at.words === 'Exit the round';
+      }
+      check(reached && hidden.length === 0, `${words}: Tab reaches the round and no place behind it`, hidden);
+      if (name === 'laptop') {
+        await page.locator('.sv-account__me').click();
+        const out = page.locator('.sv-account__panel button').filter({ hasText: 'Log Out' });
+        check(await out.evaluate((node) => { const r = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), `${words}: the account menu opens over the round`);
+        await shot(page, `laptop-${shell}`);
+      }
+      await page.evaluate((cls) => document.querySelector(`.${cls}`).remove(), shell);
+      check(await page.evaluate(() => getComputedStyle(document.querySelector('.sv-rail, .sv-bar')).visibility) === 'visible', `${words}: the places are back when it ends`);
+      await context.close();
+    }
   },
   exam: async () => {
     const { context, page } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...LAPTOP });

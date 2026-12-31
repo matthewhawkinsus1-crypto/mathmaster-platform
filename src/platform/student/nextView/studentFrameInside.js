@@ -9,6 +9,10 @@
  * what is open (`title`) and how to leave it (`onUp`), and the frame draws
  * "‹ Grades" and "Grades › Unit 3 Review". The screen takes it back when it
  * closes that, or leaves the page. One at a time: the screen on the page.
+ *
+ * A screen with a way out of its own (a Test Cycle card) hands it over the
+ * same way. `upLabel` names where Up goes when that is not the place: a
+ * Recovery run goes back to its assignment.
  */
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
@@ -19,17 +23,17 @@ const put = (next) => { inside = next; listeners.forEach((listener) => listener(
 
 export const studentFrameInside = () => inside;
 
-/** The frame's side: `{ level, title, onUp }`, or null. */
+/** The frame's side: `{ level, title, upLabel, onUp }`, or null. */
 export const useStudentFrameInside = () => useSyncExternalStore(subscribe, studentFrameInside, () => null);
 
 /** The screen's side. `title` null: nothing is open below the place. */
-export const useTellFrameInside = ({ level, title, onUp }) => {
+export const useTellFrameInside = ({ level, title, upLabel = null, onUp }) => {
   const latest = useRef(onUp);
   latest.current = onUp;
   useEffect(() => {
     if (!title) return undefined;
-    const mine = { level, title, onUp: () => latest.current?.() };
+    const mine = { level, title, upLabel, onUp: () => latest.current?.() };
     put(mine);
     return () => { if (inside === mine) put(null); };
-  }, [level, title]);
+  }, [level, title, upLabel]);
 };

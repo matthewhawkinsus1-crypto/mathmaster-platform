@@ -94,8 +94,9 @@ export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0
     phone,
     below,
     // A screen that owns its own exit keeps it in slice 1b: the Up place names the place there.
-    up: where.ownsItsExit ? { kind: 'place', label: place.label }
-      : below ? { kind: 'up', level: where.level, label: place.label, name: `Up to ${place.label}` }
+    // One that hands its way out to the frame (a Test Cycle card, Corrections) gets a real Up place.
+    up: below ? { kind: 'up', level: where.level, label: below.upLabel || place.label, name: `Up to ${below.upLabel || place.label}` }
+      : where.ownsItsExit ? { kind: 'place', label: place.label }
         : studentUpPlace(where.level, { origin: where.origin }),
     crumbs: below && crumbs.length ? [...crumbs, { level: 'inside', label: below.title }] : crumbs,
     counts: { [LEVEL.ASSIGNMENTS]: Math.max(0, Number(frame.lateOrMissing) || 0), [LEVEL.GRADES]: Math.max(0, Number(waysToRaise) || 0) },

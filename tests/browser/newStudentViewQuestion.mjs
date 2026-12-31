@@ -792,6 +792,42 @@ const frame = () => [
       await close();
     }));
   }],
+  ['frame: larger text is larger once', async () => {
+    // The page's root is 120% for this student (platform/layout/largerText.js): the frame's own buttons are 1.2 times
+    // another student's, not 1.44, and the strip's status keeps its last word.
+    await Promise.all([['a laptop', LAPTOP], ['the narrowest columns', { viewport: { width: 1200, height: 700 } }], ['a phone', PHONE]].map(async ([name, device]) => {
+      const [plain, large] = await Promise.all(['910004', '910005'].map(async (student) => {
+        const { page, close } = await openQuestion('classwork/1', { device, student });
+        const seen = await page.evaluate(() => {
+          const button = [...document.querySelectorAll('.mathmaster-desktop-action-bar-tools > button, .sv-q-dock')].find((entry) => entry.checkVisibility());
+          const chip = document.querySelector('.mathmaster-assignment-status-chip');
+          return { size: parseFloat(getComputedStyle(button).fontSize), words: chip.innerText, cut: chip.scrollWidth - chip.clientWidth };
+        });
+        await close();
+        return seen;
+      }));
+      check(Math.abs(large.size / plain.size - 1.2) < 0.02, `frame: on ${name}, larger text makes a tool's button 1.2 times the size`, JSON.stringify([plain.size, large.size]));
+      check(large.words && large.cut <= 1 && plain.cut <= 1, `frame: on ${name}, the strip's status is whole`, JSON.stringify([plain, large]));
+    }));
+  }],
+  ['frame: a long status in full screen', async () => {
+    // The longest real one, a reopened lesson's (myTeamsGrades.js, describeReopenedWork), written into the chip.
+    await Promise.all([[1366, '910005'], [1200, '910005'], [1200, '910004']].map(async ([width, student]) => {
+      const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width, height: 768 } }, student });
+      await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
+      await page.locator('html[data-question-full]').waitFor({ state: 'attached', timeout: 10_000 });
+      const seen = await page.evaluate(() => {
+        const way = () => [...document.querySelectorAll('[data-question-full-screen="on"]')].find((entry) => entry.checkVisibility()).getBoundingClientRect();
+        const before = way().right;
+        const chip = document.querySelector('.mathmaster-assignment-status-chip');
+        chip.textContent = 'Reopened: earn up to 85 until Fri, Jan 16, 11:59 PM +1';
+        const out = way();
+        return { before, cut: chip.scrollWidth - chip.clientWidth, chip: chip.getBoundingClientRect().right, right: out.right, window: window.innerWidth };
+      });
+      check(seen.cut <= 1 && seen.chip <= seen.window && seen.right <= seen.window && Math.abs(seen.right - seen.before) <= 1, `frame: in full screen ${width} wide, ${student === '910005' ? 'larger text, ' : ''}a long status is whole and "Exit full screen" stays at the right, in the window`, JSON.stringify(seen));
+      await close();
+    }));
+  }],
   ['frame: Hide task beside an open calculator', async () => {
     // With a tool beside the page the task is above the work: its button is on it, seen and pressed, and not under the tools.
     await Promise.all([[/^\|?\|?.*Graphing calculator/, 'the graphing calculator'], [/References/, 'References']].map(async ([tool, name]) => {

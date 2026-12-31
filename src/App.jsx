@@ -4554,7 +4554,7 @@ function App() {
               return startAssignment(way.assignmentId, 0, { origin: NAV_LEVEL.GRADES });
             }}
             whatChangedPanel={renderWhatChangedPanel(false)}
-            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user } } : null)}
+            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
           />
         </>,
       );

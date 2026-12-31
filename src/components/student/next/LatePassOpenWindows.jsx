@@ -61,15 +61,16 @@ function FinishLatePass({ entry, onFinish, onFinished }) {
   );
 }
 
-/** `windows`: openLatePassWindows' answer. `onFinish`, `onFinished`: as FinishLatePass's; with no way to ask, no button. */
-export default function LatePassOpenWindows({ windows = [], onFinish = null, onFinished = null }) {
+/** `windows`: openLatePassWindows' answer. `onFinish`, `onFinished`: as FinishLatePass's; with no way to ask, no button. `showTimeLeft` is false for a
+ * student who sees no countdowns, who gets the end alone; My Rewards has no such rule. */
+export default function LatePassOpenWindows({ windows = [], onFinish = null, onFinished = null, showTimeLeft = true }) {
   const canFinish = LATE_PASS_FINISH === true && typeof onFinish === 'function';
   return (
     <>
       {windows.map((entry) => (
         <React.Fragment key={entry.assignmentId}>
           <p className="rw-feedback rw-feedback--info" role="status" data-qa="late-pass-open">
-            <strong>Open: {entry.title}.</strong> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`} Finish by {entry.endsWords}.
+            <strong>Open: {entry.title}.</strong>{showTimeLeft && <> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`}</>} Finish by {entry.endsWords}.
           </p>
           {canFinish && <FinishLatePass entry={entry} onFinish={onFinish} onFinished={onFinished} />}
         </React.Fragment>

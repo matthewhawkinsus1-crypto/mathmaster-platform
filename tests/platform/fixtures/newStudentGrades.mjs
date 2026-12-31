@@ -20,6 +20,20 @@ const HELD = {
   ],
 };
 
+const CLOSED_TOO = {
+  schemaVersion: 5, id: 'closed-too', title: 'Scatter Plots', assignedClassIds: [CLASS_ID], dueAt: inHours(-24 * 18), lateDueAt: inHours(-24 * 12),
+  sections: [{ id: 'classwork', role: 'classwork', questions: [question('C1', 'classwork')] }],
+};
+// One closed lesson reopened by a pass and more that one could reopen; the student holds two.
+export const latePassSource = ({ count = 2, open = true, policy = null, onFinish = null } = {}) => ({
+  assignments: [...ASSIGNMENTS, HELD, CLOSED_TOO],
+  loadUses: async () => (open ? [{ assignmentId: open === true ? 'closed-too' : open, status: 'redeemed', windowEndsAt: new Date(Date.now() + 17.5 * 3600e3).toISOString() }] : []),
+  loadPolicy: async () => policy,
+  onFinish,
+  passes: { count, nextExpiry: count ? new Date(Date.now() + 8 * 24 * 3600e3).toISOString() : null },
+  student: { id: STUDENT_ID, classId: CLASS_ID, classPeriod: 'Period 1' },
+});
+
 export const buildNewStudentGrades = ({ hidden = null } = {}) => {
   const assignments = [...ASSIGNMENTS, HELD];
   const gradeCenter = buildStudentGradeCenter({

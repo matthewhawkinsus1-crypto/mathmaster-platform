@@ -173,13 +173,8 @@ html[data-student-layout='phone'] .svn-page .svn-headrow { align-items: center; 
 html[data-student-layout='phone'] .svn-page .svn-big { font-size: calc(30 * var(--mm-px)); }
 html[data-student-layout='phone'] .svn-page .svn-big--words { font-size: calc(18 * var(--mm-px)); }
 
-/* ------------------------------------------------------------ Accommodations: today's two classes, on the page itself */
-.svn-page.mathmaster-support-large-text { font-size: calc(17 * var(--mm-px)); }
-.mathmaster-support-large-text .svn-button, .mathmaster-support-large-text .svn-input, .mathmaster-support-large-text .svn-tab, .mathmaster-support-large-text .svn-prow { font-size: calc(17 * var(--mm-px)); }
-html[data-student-layout] .mathmaster-support-large-text .svn-chip, .mathmaster-support-large-text .svn-chip,
-html[data-student-layout] .mathmaster-support-large-text .svn-eyebrow, .mathmaster-support-large-text .svn-table thead th { font-size: calc(15 * var(--mm-px)); }
-.mathmaster-support-large-text .svn-h1 { font-size: calc(24 * var(--mm-px)); }
-.mathmaster-support-large-text .svn-h2, .mathmaster-support-large-text .svn-prow .svn-title { font-size: calc(19 * var(--mm-px)); }
+/* ------------------------------------------------------------ Accommodations: high contrast, on the page itself. Larger text
+   is the page's root (platform/layout/largerText.js), which every size here follows. */
 .mathmaster-support-high-contrast .svn-card, .mathmaster-support-high-contrast .svn-chip { border-color: var(--mm-text-strong); }
 /* App.css gives that class's buttons a black edge, which a dark page hides: the theme's own strong colour instead. */
 .mathmaster-support-high-contrast .svn-button, .mathmaster-support-high-contrast .svn-tab, .mathmaster-support-high-contrast .svn-input { border-color: var(--mm-text-strong) !important; }

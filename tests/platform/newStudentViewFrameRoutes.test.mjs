@@ -382,6 +382,44 @@ test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the li
   }, { wide: true });
 });
 
+test('on a phone the top bar is silent while work is saved, and says so the moment it is not', async () => {
+  await withChrome(async ({ draw, container }) => {
+    const said = async (saveStatus) => {
+      await draw(frameWith(routesFor('save', {}), { account: account(), saveStatus }));
+      return find(container.querySelectorAll('header')[0], (element) => element.getAttribute('role') === 'status').map((element) => element.textContent);
+    };
+    assert.deepEqual(await said({ tone: 'saved', text: 'All work saved' }), []);
+    assert.deepEqual(await said({ tone: 'offline', text: 'Offline' }), ['Offline']);
+    assert.deepEqual(await said({ tone: 'attention', text: 'Not saved yet' }), ['Not saved yet']);
+  });
+});
+
+test('Log Out leaves full screen, and keeps the choice for the next time this student signs in', async () => {
+  await withChrome(async ({ draw, press, container, server }) => {
+    const React = (await import('react')).default;
+    const { useStudentFrameAccount } = await server.ssrLoadModule('/src/app/student/next/studentFrameAccount.js');
+    const { readStudentFullScreen } = await server.ssrLoadModule('/src/platform/student/nextView/studentFullScreen.js');
+    const heard = new Set();
+    const { addEventListener, removeEventListener } = document;
+    document.addEventListener = (type, fn, ...rest) => { if (type === 'fullscreenchange') heard.add(fn); else addEventListener?.call(document, type, fn, ...rest); };
+    document.removeEventListener = (type, fn, ...rest) => { if (type === 'fullscreenchange') heard.delete(fn); else removeEventListener?.call(document, type, fn, ...rest); };
+    // The browser tells the page after it has changed.
+    const change = (element) => { document.fullscreenElement = element; for (const fn of [...heard]) fn({ type: 'fullscreenchange' }); };
+    document.fullscreenEnabled = true;
+    document.fullscreenElement = null;
+    document.documentElement.requestFullscreen = async () => change(document.documentElement);
+    document.exitFullscreen = async () => change(null);
+    let told = null;
+    const Strip = () => { told = useStudentFrameAccount(); return null; };
+    const out = [];
+    await draw(frameWith(routesFor('out', {}), { account: account({ onLogout: () => out.push('logged out') }) }), React.createElement(Strip));
+    await press(find(container, (element) => element.hasAttribute('data-student-full-screen'))[0]);
+    assert.deepEqual([document.fullscreenElement !== null, readStudentFullScreen('910004')], [true, true], 'in full screen, by the button');
+    await React.act(async () => { told.onLogout(); });
+    assert.deepEqual([out, document.fullscreenElement === null, readStudentFullScreen('910004')], [['logged out'], true, true]);
+  }, { wide: true });
+});
+
 test('a grade open inside Grades is one level down in the frame (slice 2b): Up and its crumb close it, and Grades stays the place', async () => {
   await withVite(async ({ server }) => {
     const React = (await import('react')).default;
@@ -423,6 +461,36 @@ test('Up from an open grade closes it and goes nowhere else', async () => {
     assert.deepEqual([closed, routes.calls], [2, []]);
     await draw(null);
     assert.equal(ups().length, 0, 'the screen closed it: Grades is the place again');
+    await React.act(async () => { reactRoot.unmount(); });
+  });
+});
+
+test('a Test Cycle card, which has its own way out, gets a real Up place only when it hands that over (slice 2d)', async () => {
+  await withVite(async ({ server }) => {
+    const React = (await import('react')).default;
+    const { createRoot } = await import('react-dom/client');
+    const { default: Chrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+    const { useTellFrameInside } = await server.ssrLoadModule('/src/platform/student/nextView/studentFrameInside.js');
+    const routes = routesFor('cycle', { studentDashboardMode: 'testCycle', activeTestCycleOrigin: 'assignments' });
+    let left = 0;
+    const Screen = (inside) => { useTellFrameInside({ level: LEVEL.TEST_CYCLE, onUp: () => { left += 1; }, ...inside }); return null; };
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    document.querySelector = () => null;
+    const reactRoot = createRoot(container);
+    const draw = (inside) => React.act(async () => { reactRoot.render(React.createElement('div', null, React.createElement(Chrome, { frame: frameWith(routes) }), React.createElement(Screen, inside))); });
+    const up = () => find(container, (element) => element.hasAttribute('data-student-up')).map((element) => [element.localName, element.textContent, element.getAttribute('aria-label')]);
+    await draw({ title: null });
+    assert.deepEqual(up(), [['span', 'Assignments', null]], 'nothing handed over: the place\'s name, as before');
+    await draw({ title: 'Corrections' });
+    assert.deepEqual(up(), [['button', 'Assignments', 'Up to Assignments']]);
+    const [button] = find(container, (element) => element.localName === 'button' && element.hasAttribute('data-student-up'));
+    await React.act(async () => { button[Object.keys(button).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
+    assert.deepEqual([left, routes.calls], [1, []], 'the screen\'s own way out, and nothing else');
+    await draw({ title: 'Recovery', upLabel: 'Unit 3 Review' });
+    assert.deepEqual(up(), [['button', 'Unit 3 Review', 'Up to Unit 3 Review']]);
+    await draw({ title: 'Recovery', upLabel: 'Unit 4 Review' });
+    assert.deepEqual(up(), [['button', 'Unit 4 Review', 'Up to Unit 4 Review']], 'the next one\'s, under the same title');
     await React.act(async () => { reactRoot.unmount(); });
   });
 });

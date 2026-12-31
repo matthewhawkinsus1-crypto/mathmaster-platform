@@ -65,8 +65,8 @@ const APP_SCREEN_LINES = [
 // Slice 4: Home's, between the list's and the page's.
 const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
 
-// Slice 2b: Grades', between the list's and the page's.
-const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user } } : null)}';
+// Slices 2b and 2c: Grades', between the list's and the page's.
+const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}';
 
 const walk = (node, visit, parents = []) => {
   if (!node || typeof node.type !== 'string') return;

@@ -252,6 +252,41 @@ test('the grade that is open tells the frame, whose Up place closes it; a press 
   });
 });
 
+test('Continue opens the question the button means, not only its assignment', async () => {
+  await withGrades('wide', async ({ show, container, press }) => {
+    const { gradeCenter } = buildNewStudentGrades();
+    const entry = gradeCenter.entriesByAssignmentId.recovery;
+    const at = (questionIndex) => ({ ...entry, actions: { ...entry.actions, start: { ...entry.actions.start, questionIndex } } });
+    const withEntry = (changed) => ({ ...gradeCenter, entriesByAssignmentId: { ...gradeCenter.entriesByAssignmentId, recovery: changed }, periodGroups: gradeCenter.periodGroups.map((group) => ({ ...group, entries: group.entries.map((one) => (one === entry ? changed : one)) })) });
+    const went = [];
+    const onStart = (...args) => went.push(args);
+    for (const questionIndex of [2, 0, undefined]) {
+      await show({ gradeCenter: withEntry(at(questionIndex)), onStart });
+      if (!one(container, 'data-grade-panel')) await press(one(container, 'data-open-grade', 'recovery'));
+      await press(buttonSaying(one(container, 'data-grade-panel'), 'Continue'));
+    }
+    assert.deepEqual(went, [['recovery', 2], ['recovery', 0], ['recovery']]);
+  });
+});
+
+test('a Late Pass is offered on this marking period\'s closed work, never on a past one\'s', async () => {
+  const { gradeCenter } = buildNewStudentGrades();
+  const closed = gradeCenter.entriesByAssignmentId.closed;
+  const moved = {
+    ...gradeCenter,
+    periodGroups: gradeCenter.periodGroups.map((group) => ({ ...group, entries: group.entries.filter((entry) => entry !== closed) })),
+    pastPeriodGroups: [{ period: { id: 'mp1', label: 'Marking period 1' }, summary: { ...gradeCenter.currentSummary, score: 77 }, entries: [closed] }],
+  };
+  for (const [center, offered] of [[gradeCenter, true], [moved, false]]) {
+    await withGrades('wide', async ({ show, container, press }) => {
+      await show({ gradeCenter: center, latePass: { onCheck: async () => ({}), onUse: async () => ({}) }, latePassesHeld: 2 });
+      if (!offered) await press(tab(container, 'past'));
+      await press(one(container, 'data-open-grade', 'closed'));
+      assert.equal(/Late Pass/.test(words(one(container, 'data-grade-panel'))), offered);
+    });
+  }
+});
+
 test('one Grades is drawn: the new one where the frame is, today\'s on a page without it', async () => {
   await withVite(async ({ server, React, draw, settle, container }) => {
     const { StudentNextScreen } = await server.ssrLoadModule('/src/app/student/next/studentNextScreen.js');
