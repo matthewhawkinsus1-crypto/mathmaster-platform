@@ -180,3 +180,17 @@ All files squashed to one commit on the base, then `node scripts/switch-ledger.m
 | the same, LC5, Conduct, Restore | the fourth step's end `d2941fbe7e47` | `73c6b4d9a7a2` |
 
 No records-only file is needed. Not tried: together with lane B's files or lane A's later ones.
+
+**Conduct's whole suites on the fourth step's end, tree `2883ab2a7710`,** ended 09:01 UTC, 31 December: `tests/platform` 26,186 tests, 26,184 pass, 0 fail, 2 skipped; `tests/tools` 2,175 of 2,175. (The platform suite was started again from the beginning after the machine restarted.) `75bf83ade041` is READY there too, NOT APPLIED, waiting for CF1.
+
+## Where the lane stands, 09:02 UTC, 31 December
+
+Every piece has its audit's TAKE, and no whole suite is owed.
+
+| Piece | Waits for |
+| --- | --- |
+| C1, C3 to C7 (switched off), C7B, C7C (tests only) | nothing; to switch on, the owner's PH1, LC3, LC4 |
+| C8 (switched off) | the integrator's word on `src/TeacherHome.jsx`; to switch on, PH1 and LC1 |
+| LC5, Conduct, Restore (no switch, NOT APPLIED) | the owner's LC5, CF1, CF2 |
+
+LC2 (Files with each class folded) is asked and not built. Live Challenge's Class box is with the integrator. When the integrator posts the new main, Conduct and Restore are to be checked on it again.
