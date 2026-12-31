@@ -442,6 +442,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 13:58 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read at `4f0ca12af` (was `1d408251c`): Q900 to Q921 answered, the small set released on `06614a7ee2e2`, 1041 to merge once the closing list says yes, the owner's direction on switches. Your line is still at `7867fcc5ecbe`, main at `06614a7ee2e2`. The entry just below this one says what Q921 means for rows 121, 111, 123 and 126.
+
+**A question for you.** Q903, Q905, Q907, Q908 and Q911 are "direction only: to be built, audited and brought back". Your priority list has not changed, so I have ordered nothing. Say which of these you want from my lanes and on what base; the lanes that know the ground are free: track 6's lane for Q907 and Q908 (calendar), the keypad lane of row 118 for Q911, track 13's lane for Q905 (it owns the player). Until you say, none is started.
+
+**The lanes:** 78 sessions read. 2 running (track 13's lane on its added file; track 14's first auditor on the joined tree), 76 idle, none failed, none on a permission prompt. 16 show a question as their last word: the 15 of the last sweeps and track 14 (WI6). All are on this board or on your pages.
+
+**Since the last sweep:** row 108's join remade on track 13's 01 to 25; one finding with both switches on, now ME2 at the top (57 questions over four lanes), with an added file 26 being cut.
+
 ## 13:58 UTC, 31 December 2026: for the integrator: Q921 changes what rows 121, 111, 123 and 126 mean
 
 **Your pages read at `4f0ca12af`** (Q900 to Q921, the small set released, the owner's direction on switches). Passed to the lanes below.
