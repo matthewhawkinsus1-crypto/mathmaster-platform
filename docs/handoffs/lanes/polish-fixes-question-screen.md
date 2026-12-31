@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 12:00 UTC: track 13: 25 cut once more, the walk only
+
+- **The auditor of track 13, 11:31 UTC, in short:** the same one change, and where the lesson of the two cases cannot be read they are left out with a printed line. The whole suite may go on: if only the walk's file moves, its counts are good, with the tests that read that file run again on the new end.
+- **25 `7a7b07934fee`,** to `0b36847ce1fd`, `fe21c58b1ed9` with the workflow file. It takes back `11140d6af8ad`. NOT READY.
+- **Running:** the whole suite on `48a86eac203a`; then the walk with no unit, with one of my others, and with a folder that lacks the lesson.
+
 ## 31 December, 11:46 UTC: track 13: 25 cut again, one change in the browser walk
 
 - **The auditor of track 13, 11:12 UTC, in short:** TAKE on 25 as first cut. The player is the better place for it.

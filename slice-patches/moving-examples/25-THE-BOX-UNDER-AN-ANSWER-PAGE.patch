@@ -1,6 +1,6 @@
-From 3a98ea71a6dcf2ffd4fd219be9bc1673b3f0aa6e Mon Sep 17 00:00:00 2001
+From 87cb2d1575c6064e73a6720d880fabcd4b0a8392 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 11:41:01 +0000
+Date: Thu, 31 Dec 2026 11:53:20 +0000
 Subject: [PATCH] Moving examples: the box under an answer page
 
 The box under an answer page stays closed after a written example where today's
@@ -13,9 +13,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  ...026-12-30-moving-examples-writers-guide.md |  1 +
  .../WorkedExamplePlayer.jsx.json              |  1 +
  .../workedExample/WorkedExamplePlayer.jsx     |  3 +-
- tests/browser/movingExamplesWritten.mjs       | 26 +++++++++++++-
+ tests/browser/movingExamplesWritten.mjs       | 31 ++++++++++++++--
  .../movingExamplesInThePlayer.test.mjs        | 35 ++++++++++++++++++-
- 5 files changed, 63 insertions(+), 3 deletions(-)
+ 5 files changed, 67 insertions(+), 4 deletions(-)
 
 diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
 index b48d75842a..278a7cb02b 100644
@@ -56,10 +56,10 @@ index a81525d3fa..3bc68f59ea 100644
            MathText={MathText}
            SupportedTextActions={SupportedTextActions}
 diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
-index 583d3b8c74..09ebe89f0d 100644
+index 583d3b8c74..95c3395767 100644
 --- a/tests/browser/movingExamplesWritten.mjs
 +++ b/tests/browser/movingExamplesWritten.mjs
-@@ -6,7 +6,7 @@
+@@ -6,10 +6,10 @@
  // The switch is on in that server and nowhere else. Without --lessons it watches two examples of one lesson, named below.
  // For every plan, on a laptop (1366 by 768) and a 360 px phone: the
  // question it was written for shows it, each step moves and ends on its line, every bracket drawn has its other half, nothing goes sideways, and the problem and the answer are whole on their pages. Then the edges:
@@ -67,7 +67,11 @@ index 583d3b8c74..09ebe89f0d 100644
 +// a changed question, an exit ticket, a file that comes late, reduce motion, Spanish, and the box under the answer page.
  //
  // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/movingExamplesWritten (every step with --shots).
- import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+-import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
++import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ 
 @@ -23,6 +23,9 @@ const asked = process.argv.find((word) => word.startsWith('--unit='))?.slice('--
  const ONE = 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json';
  const folder = process.argv.find((word) => word.startsWith('--lessons='))?.slice('--lessons='.length);
@@ -78,13 +82,16 @@ index 583d3b8c74..09ebe89f0d 100644
  const everyShot = process.argv.includes('--shots');
  const pages = Number(process.argv.find((word) => word.startsWith('--pages='))?.slice('--pages='.length)) || 3;
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -251,6 +254,27 @@ const offered = async (page) => {
+@@ -251,6 +254,30 @@ const offered = async (page) => {
    await page.screenshot({ path: path.join(ARTIFACTS, 'spanish-laptop.png') });
    await context.close();
  }
 +// The box under the answer page: with a written example it is there where today's app has an example too, and only there.
-+for (const id of BOXES) {
-+  const at = { lesson: ONE.slice(ONE.indexOf('/') + 1), id, role: 'practice' };
++const boxLesson = ONE.slice(ONE.indexOf('/') + 1);
++const canRead = existsSync(fileOf(boxLesson));
++if (!canRead) console.log(`The box under the answer page was not looked at: ${boxLesson} is not in the folder named.`);
++for (const id of canRead ? BOXES : []) {
++  const at = { lesson: boxLesson, id, role: 'practice' };
 +  const { page: without, context: today } = await open(LAPTOP, at, { before: noFiles });
 +  await without.waitForTimeout(1900);
 +  const hasOne = await offered(without);
@@ -102,7 +109,7 @@ index 583d3b8c74..09ebe89f0d 100644
 +  boxes.add(hasOne);
 +  await context.close();
 +}
-+check(boxes.size === 2, 'both cases of the box were met', [...boxes].join(', '));
++if (canRead) check(boxes.size === 2, 'both cases of the box were met', [...boxes].join(', '));
  await browser.close();
  console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
  process.exit(failures.length ? 1 : 0);
