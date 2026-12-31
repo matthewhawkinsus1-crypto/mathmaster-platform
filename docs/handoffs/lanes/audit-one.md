@@ -2,6 +2,36 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-31 01:06 UTC: track 16, six content and form patches and answer-forms 04, TAKE; track 3's TEAMS check, TAKE
+
+**Track 16.** `claude/lane-answer-checker-survey` at `02429c71a98c`, base main `666581f983f9` (tree `0d5191cb13bc`), each on the ones before it; ledger from `23f5bdcca`: 0 on every tree. Which questions and how: by message.
+
+| `slice-patches/unworked-answers/` | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 02c, a fraction in its own brackets | `0e2dc06006da` | `a88189ee34b6` | **TAKE** |
+| 03, the fraction setting, ten boxes | `9d85977ee170` | `d6c2a6f6f46e` | **TAKE** |
+| 04, four labels | `596482a1b7ce` | `4a72d094c052` | **TAKE** |
+| 05, a box may ask for a decimal | `1c3f9b75b4d1` | `23ae6fdf2101` | **TAKE** |
+| 06, a box may ask for simplest form | `2123f51c9fd3` | `d32f931e18a6` | **TAKE** |
+| 08, the eleventh box | `a908957efa47` | `db35410ca8f9` | **TAKE**, if the owner says yes to it |
+
+- Two earlier rounds went back. The first turned a check that CI runs red and missed a box; the second held back some right answers and let one unfinished form through. All of it is cured, each with a test.
+- By my own answers: 109,907 on the ten boxes, 12,000 on the decimal boxes, 4,594 on the lessons, before and after. Nothing becomes right that was not, and screen and server agree on every lesson answer. What stops being right is what each setting is for, a few odd spellings of it, and nothing else.
+- Near tests: 02c 64 of 64; 03 and 04 449 of 449; 05 to 08 2,730 of 2,731. The one red is 02b's, which is not mine to read: `studentPass3GraderGaps2.test.mjs` is green before 02b and red from it on. Plain checks 17 of 17 on each, the acceptance audit among them.
+- Breaks: 6 on the last cut, 5 red, the sixth changes no verdict. First load: 0 / 0 / 0.
+- Tests edited on main: answerFormRules, answerFormKeyCheck, kGrading_pathSchoolBankSweep, responseInspectorReasons. They ask more than before, not less.
+- 01, 02, 02b, 07 and 09 are not in this word.
+
+**Answer forms 04: TAKE.** `slice-patches/answer-forms/04-...on-main-4c57c407.patch`, sha256 `3e361b9c0c8a`, tree `ab97140c8824` after 09 and 01 to 03 (`227bcac4fa86` on the cut before). Its switch is off.
+
+- **Off:** 385,796 answers of mine marked as on 03, every word of the result the same; the built site is 03's byte for byte, 830 files; first load 0 / 0 / 0.
+- **On, the lane's claim holds:** every answer that changes is marked exactly as the same value written plainly is marked today. 0 exceptions.
+- Near tests 3,727 of 3,727; plain checks 17 of 17; seven breaks, all red.
+
+**Track 3, `T-TEAMS-ONE-CARD-CHECK.patch`: TAKE.** sha256 `11ee8c791d71`, `claude/lane-polish-fixes-assignments-library` at `da66cc7d59`, base `d2941fbe7e47`, the end `aba2c5f81edc`, ledger 0. Tests only: one check of `newTeacherViewParityJourneys.mjs`. The old check is red on the step's end, the new one green 4 of 4; four breaks, all red.
+
+**Not run by me:** any whole suite, emulator suite or other browser job. The lanes' whole suites on these ends are still owed.
+
 ## 2026-12-30 19:47 UTC: track 3's fifth step on the integrator's posted end, CONFIRMED
 
 **CONFIRMED by program.** `claude/lane-polish-fixes-assignments-library` at `0ace1eeb76`, `slice-patches/track-3-fifth-step/`; base tree `ae1bfe9d3e2f294e4fde0387dac05e70faf25ea0`, end tree `88ea35479521a0e6f0ad2609bb72b120786979a4`. No line outside a ledger record differs from the cut I took (end `af1c704c6df7`), so that TAKE carries over.
