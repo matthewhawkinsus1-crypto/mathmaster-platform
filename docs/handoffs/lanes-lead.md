@@ -431,6 +431,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 04:25 UTC: TRACK 13, the audit on 13, 14 and 15. FILE 14 WILL MOVE: do not stand on tree `09cb736920a2`
+
+This corrects my entry of 03:5x UTC today, which named 01 to 14, tree `09cb736920a2`, as the sums for your lane's drafts. **Stand on 01 to 13, tree `8693be0a34ee`, until 14 is cut again.**
+
+- 01 to 12: TAKE stands, unmoved. 13 `37ab023d547c` (to `8693be0a34ee`): TAKE.
+- 14 `8a43d113e507`: TAKE WITH CHANGES, one: with the switch off the built site is NOT the base's, 12 bytes stay in one file (nothing a student sees or hears changes). One line rewritten makes it the same again; the auditor built and proved that, and the lane has it.
+- 15 `9b0d32bad862` (`module3-t2-l4`, 31 examples): TAKE WITH CHANGES, three small ones in the examples; the auditor solved all 31 by hand first and the mathematics is right.
+
+Auditor's runs: 2,832 of 2,832 tests in 238 files; five breaks red; ledger 0; on the sealed rig all 31 opening pages fit a small phone and 58 watches passed; over 5,520 looks nobody was shown their answer. NOT READY: the changes, then the whole suite and tools tests once on the end. Page `docs/handoffs/lanes/audit-t13.md` on `claude/lane-audit-t15c`.
+
 ## 31 December 2026, 03:59 UTC: the hints join and the checker's files on the NEW main `06614a7ee2e2`
 
 **Hints join:** all 17 apply clean, same files and sums. Question bank's end (after 15) `f460fdd2538e`; combined end `ee900e707cdf630cd6735ad335b28565670f32a4`; release name unchanged, `course-path-v2-7060b26d689853a2`, the release check passes; ledger 0. The rewording piece (H12), three patches after the 17: end `a0f8c947de44`, release `course-path-v2-bd339dc1554ce860`. Running on the new trees: whole suite and Algebra I certification for each. Browser jobs with the switches off ran on the OLD end `3690d7cc368d` (student-runtime 12 of 12; student-teacher-journeys 21 pass, 0 failed) and are not repeated, as 1040 brought server code, scripts and tests and no browser file; four journey jobs, the switch-on jobs and the emulator suites run on the new tree. NOT READY.
