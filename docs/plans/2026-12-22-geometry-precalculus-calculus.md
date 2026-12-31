@@ -117,7 +117,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2C | represent as a composite | **In part** | Choices only. A typed answer has many right forms, and the checker knows one | E |
 | P.2D | describe | Suits | Choices |  |
 | P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table | questions |
-| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, tangent, cotangent, secant, cosecant, arcsine, arccosine, arctangent, step and piecewise graphs with π on the axis. | F |
+| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, tangent, cotangent, secant, cosecant, arcsine, arccosine, arctangent, step and piecewise graphs, with π on the axis or x² in a piece. | F |
 | P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine, cosine, arcsine and arccosine. | F |
 | P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis. Built, off: drawing an arcsine or arccosine graph with π on the axis, and reading its domain. | F |
 | P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, a step or piecewise graph, an arcsine, arccosine or arctangent graph, a tangent or cotangent graph, or a secant or cosecant graph. | F |
@@ -386,7 +386,16 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Reading, after Submit:* "Use an interval such as (−2, 3]."
   - *Printed key:* "A branch opens up from (0, 1) and one opens down from (−π, −1), and each comes again every 2π." "Increasing: (0, π/2), or any other whole stretch like it, with a round or a square bracket at the turning point."
 
-**Not built for P.2F to P.2I:** curved pieces in a piecewise graph.
+**Built, not turned on: curved pieces in a piecewise graph (P.2F to draw, P.2I to read).** A piece can now have x² in its rule, such as y = x² − 4 when x < 2. To draw one, the student places its two ends as before, presses Curve, and places one more point of the rule. The curve is drawn through the three points.
+
+- **What counts.** Any third point of the rule will do, even one past an end of the piece. A graph to read can ask everything a piecewise graph asks now: the turn of a curve is a relative maximum or minimum, and the graph changes there between increasing and decreasing.
+- **Only parabolas.** No square root, cubic or other curve can be a piece. A curve must turn where the grid shows it. To be read, it must turn where two grid lines meet. Zeros can be asked only when each falls where a grid line meets the x-axis.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes. A question with no curve looks as it did. New:
+  - *On the screen:* "Straight", "Curve", "Point on the curve". "When a rule has x² in it, press Curve, and place one more point of that rule. It may be past an end of the piece."
+  - *Hint:* "A rule with x² in it makes a curve. Choose an x-value, put it into the rule, and place that point. Any one but the two ends will do."
+  - *After Submit:* "Place both ends of every piece first, and the point on every curve." "Two points of piece 1 are one above the other. Move one left or right." "Check the lines and curves. The rest is right."
+
+**Not built for P.2F to P.2I:** other curves as pieces, such as √x or x³.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 

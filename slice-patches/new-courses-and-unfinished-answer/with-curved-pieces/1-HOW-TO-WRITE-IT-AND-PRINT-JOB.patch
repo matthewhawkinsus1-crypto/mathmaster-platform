@@ -1,0 +1,155 @@
+From 60bda7d56e7eafb27aeb121895a72b9b21dd6ad8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:02:42 +0000
+Subject: [PATCH] Beside an arctangent, a zero is asked for as a plain number;
+ the print check has a job of its own
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     | 24 +++++++++++++++----
+ .../src/tools/pieceGraph/ReadGraph.jsx.json   |  2 ++
+ .../tools/waveGraph/DescribeInverse.jsx.json  |  4 +++-
+ src/tools/pieceGraph/ReadGraph.jsx            |  8 ++++---
+ src/tools/waveGraph/DescribeInverse.jsx       |  6 ++---
+ tests/browser/arctanGraph.mjs                 |  8 +++++--
+ 6 files changed, 38 insertions(+), 14 deletions(-)
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index 6adca6da3372552ab322a74cd4f168794f91d926..1d053bff408574f7019522efef74a40a67ec22e2 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -2,7 +2,7 @@ name: New Courses Browser Checks
+ 
+ # Geometry and Precalculus tools in real Chromium with their switches ON
+ # (functions/shared/newCoursesSwitch.mjs ships them off, so no other browser
+-# workflow opens them). Two jobs side by side, about six minutes each:
++# workflow opens them). Three jobs side by side:
+ #
+ #   planeFigures        Shapes on the Plane by keyboard alone: place an image or
+ #                       a pre-image, name the moves, write the rule; an
+@@ -100,13 +100,29 @@ jobs:
+           npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/new-courses-vite.log 2>&1 &
+           for i in {1..60}; do curl -fsS http://127.0.0.1:5198/tests/browser/diagramLooks.html >/dev/null && exit 0; sleep 1; done
+           cat /tmp/new-courses-vite.log; exit 1
+-      - name: Printed worksheet
+-        run: node tests/browser/newCourseWorksheet.mjs
+       - name: Geometry diagrams in every theme and on paper
+-        if: ${{ !cancelled() }}
+         run: node tests/browser/diagramLooks.mjs
+       - name: The first load, with the courses on
+         if: ${{ !cancelled() }}
+         run: |
+           npx vite build --config tests/browser/newCoursesOn.vite.config.mjs
+           node scripts/check-first-load-budget.mjs
++
++  # A job of its own: it prints every kind of question three times over, about eleven minutes.
++  new-courses-print:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 20
++    env:
++      PLAYWRIGHT_MODULE: playwright
++      AUDIT_ORIGIN: http://127.0.0.1:5198
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the harness server, with the switches on
++        run: |
++          npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/new-courses-vite.log 2>&1 &
++          for i in {1..60}; do curl -fsS http://127.0.0.1:5198/tests/browser/newCourseWorksheet.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/new-courses-vite.log; exit 1
++      - name: Printed worksheet
++        run: node tests/browser/newCourseWorksheet.mjs
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+index 9a96c461f08d64130b1931f86b22acb648585d5a..7e329b6487bc7f5110a376c3a4fb66f0504d85a3 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"8cbea37137891e82","at":"+103,3","box":"b","what":"How to write an answer is told by its box, behind NEW_COURSES, off as shipped"},
++{"key":"b6b19ab844b45ed3","at":"+34,2","box":"b","what":"How to write an answer is told by its box, behind NEW_COURSES, off as shipped"},
+ {"key":"f4e7c4f982fb5c69","at":"+1,164 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
+index 5c76ed37a4d25c76a72d9596a4c9dd357d16b845..b7d80a9ac0bb4026fc8971973faa99978688b6b4 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"7ea6c8c1ca0a1df0","at":"+1,76 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"751318a3e5e5d5b4","at":"+67","box":"b","what":"How to write an answer is told by its box, behind NEW_COURSES, off as shipped"},
++{"key":"7ea6c8c1ca0a1df0","at":"+1,76 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
++{"key":"d4af084a5e7fce56","at":"+73","box":"b","what":"How to write an answer is told by its box, behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/src/tools/pieceGraph/ReadGraph.jsx b/src/tools/pieceGraph/ReadGraph.jsx
+index b0992e758f8722a54ce091f87e91d8021983deec..3293e8b055ae87f55e2969aef46ba1e429a243e1 100644
+--- a/src/tools/pieceGraph/ReadGraph.jsx
++++ b/src/tools/pieceGraph/ReadGraph.jsx
+@@ -31,7 +31,8 @@ import useGridText from './useGridText.js';
+  *
+  *   nameWidth              the room for the names beside the boxes, when 100 is too little
+  *   brackets, written, always(ask)   where they are not the piecewise graphs': the hint about
+- *                          brackets, how to write a kind of answer, and which can never be "none"
++ *                          brackets, how to write an answer, by its ask or by its kind, and which can never
++ *                          be "none"
+  *
+  * Every verdict is the shared grader's, the one the server runs.
+  */
+@@ -99,8 +100,9 @@ export default function ReadGraph({ questionData, read, onAction, kind }) {
+     if (!metadata?.isComplete) {
+       const unread = asks.filter((ask) => kind.readAnswer(read, ask, answers[ask]) === null);
+       if (unread.some((ask) => !(answers[ask] || '').trim())) return `Answer every part first. Still to do: ${joined(unread.filter((ask) => !(answers[ask] || '').trim()).map(askLabel))}.`;
+-      const kinds = [...new Set(unread.map(kindOf))];
+-      return `Check how you wrote ${joined(unread.map(askLabel))}. Use ${joined(kinds.map((name) => kind.written?.[name] || WRITTEN[name]))}${unread.every(kind.always || ((ask) => kindOf(ask) === 'set')) ? '' : ', or none'}.`;
++      // One way of writing for each kind, from the first box of that kind.
++      const firsts = unread.filter((ask, index) => unread.findIndex((other) => kindOf(other) === kindOf(ask)) === index);
++      return `Check how you wrote ${joined(unread.map(askLabel))}. Use ${joined(firsts.map((ask) => kind.written?.[ask] || kind.written?.[kindOf(ask)] || WRITTEN[kindOf(ask)]))}${unread.every(kind.always || ((ask) => kindOf(ask) === 'set')) ? '' : ', or none'}.`;
+     }
+     const list = metadata.parts || [];
+     const off = list.filter((part) => !part.isCorrect).map((part) => askLabel(part.id));
+diff --git a/src/tools/waveGraph/DescribeInverse.jsx b/src/tools/waveGraph/DescribeInverse.jsx
+index e436d15b4e28f31a9f3ca7f30078f4d38b1b2980..1d0ac0b832772539487794183b8ead5f80990fb4 100644
+--- a/src/tools/waveGraph/DescribeInverse.jsx
++++ b/src/tools/waveGraph/DescribeInverse.jsx
+@@ -64,13 +64,11 @@ const ARCTANGENT = {
+     horizontalAsymptotes: 'A horizontal asymptote is a level line the graph gets close to and never meets. Give the y-value of each dashed line.',
+   },
+   brackets: 'The graph never reaches an asymptote or ∞, so each takes a round bracket.',
+-  written: { set: 'intervals such as (−2, 3)' },
++  written: { set: 'intervals such as (−2, 3)', horizontalAsymptotes: 'numbers such as 0, π' },
+   always: (ask) => NEVER_NONE.includes(ask),
+   different: 'Not yet. Start with the two dashed lines.',
+ };
+ 
+ export default function DescribeInverse(props) {
+-  const { curve, asks } = props.read;
+-  if (!curve.flat) return <ReadGraph {...props} kind={INVERSE} />;
+-  return <ReadGraph {...props} kind={asks.includes('horizontalAsymptotes') ? { ...ARCTANGENT, written: { ...ARCTANGENT.written, list: 'numbers such as 0, π' } } : ARCTANGENT} />;
++  return <ReadGraph {...props} kind={props.read.curve.flat ? ARCTANGENT : INVERSE} />;
+ }
+diff --git a/tests/browser/arctanGraph.mjs b/tests/browser/arctanGraph.mjs
+index 0788dea66d7c8f3d42104fe8026009a371508a15..0d794fce82f2828b8afbcaa261b989567c492ef6 100644
+--- a/tests/browser/arctanGraph.mjs
++++ b/tests/browser/arctanGraph.mjs
+@@ -165,12 +165,16 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+   {
+     const view = await open('read-every'); const { page } = view;
+     await matches(page, (x) => -2 * atan(x - 1) + PI / 2, [-PI / 2, (3 * PI) / 2], where);
+-    for (const [ask, typed] of Object.entries({ domain: 'all real numbers', range: '(-π/2, 3π/2)', horizontalAsymptotes: '-π/2, 3π/2', increasing: 'none', decreasing: '(-∞, ∞)', zeros: '2', maximum: '3π/2', minimum: 'none' })) await box(page, ask).fill(typed);
++    for (const [ask, typed] of Object.entries({ domain: 'all real numbers', range: '(-π/2, 3π/2)', horizontalAsymptotes: '-π/2, 3π/2', increasing: 'none', decreasing: '(-∞, ∞)', zeros: '2 or 3', maximum: '3π/2', minimum: 'none' })) await box(page, ask).fill(typed);
+     await page.locator('[data-piece-choice="neither"]').click();
+     assert.equal((await check(page, 1)).isCorrect, false, where);
++    // Beside horizontal asymptotes, a zero is still a plain number.
++    await says(page, 'Check how you wrote Zeros. Use numbers such as −3, 1, or none.');
++    await box(page, 'zeros').fill('2');
++    assert.equal((await check(page, 2)).isCorrect, false, where);
+     await says(page, 'Check: Maximum. The rest is right.');
+     await box(page, 'maximum').fill('none');
+-    assert.equal((await check(page, 2)).isCorrect, true, where);
++    assert.equal((await check(page, 3)).isCorrect, true, where);
+     await view.shot('every-right');
+     await close(view);
+   }
+-- 
+2.43.0
+

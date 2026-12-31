@@ -1,8 +1,9 @@
-# Geometry and Precalculus: 59 patches, in order
+# Geometry and Precalculus: 62 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 59. Applied in order, they give the last tree below.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 62. Applied in order, they give the last tree below.
+- **60 to 62 are new, and not ready for audit yet** (items 28 and 29 below): the last full run is going.
 - **58 and 59 are new, and ready for audit** (item 27 below).
 - **56 and 57 are new** (item 26 below). Audits eight and ten: TAKE, nothing owed.
 - **54 and 55** (item 25 below). Audits eight and ten: TAKE, nothing owed.
@@ -79,6 +80,9 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 57 | New courses: the switch ledger with arctangent graphs | `d36bc1042c08f471a84c0d9e6bc16d2f37e8689b` | `f5e3f1bf37d6262526a7545b1df9f9e4f406eec3` | `e77c6f53639ccf06469f8463b1c903f428a5194c6bbf8bcf698002d3a9a75875` |
 | 58 | Secant and cosecant graphs, to draw and to read (P.2F, P.2I) | `bd728bd23b532945ad68687a0a8a4fef8dbb7623` | `5050e522eb6a8e8f12e65cf546574345d6649cf8` | `06f1a5a8c810b159073dc39aa2818d56275301b7756a93407e71e3be9ee52521` |
 | 59 | New courses: the switch ledger with secant and cosecant graphs | `8a77b3f19c8e26953bc8c98b40d3f292de5408a0` | `ff8d728bdf375f8079ae890ce144fb1dcbec7f82` | `41f5525419320778d8dcc5a64d538caeed099a4ea5700a8a270b22f9a98216b1` |
+| 60 | Beside an arctangent, a zero is asked for as a plain number; the print check has a job of its own | `ba1a5038edf592a028bfbd8994539414fc1d3408` | `43b12de6deed8eddaa11219a8622a4099fc50939` | `9cc52ee490cb738de5841fbc61809f1cf0687294fbb7f582c65c40118caae3c6` |
+| 61 | Curved pieces in a piecewise graph, to draw and to read (P.2F, P.2I) | `f81d452325bc1aa931e55034ab790841bf0d1317` | `ce99059e4bf2cef62ac445f13f0d4e6af847f4b8` | `ff5af0d5c9f3de29791d787bb5035435c8aa5ad21bb268bec9b1a7fcea571b9b` |
+| 62 | New courses: the switch ledger with curved pieces | `98b8503fc335ffe276188a0d09892fa9b199cee5` | `a9c308a16c8cfad09955dfcef18f2bd364ccd3a9` | `10ec5a8a6c3052ddcce194112ea6f012eb2ecd652faa783d16df14508a9b72eb` |
 
 ## What is not as the audits read it
 
@@ -128,6 +132,12 @@ Everything not named here is the audited code, moved.
     - Asymptotes can be asked only when six or fewer are on the grid. The domain is never asked.
     - The tangent and the secant share one drawing of branches and dashed lines, on the screen (`WaveLines.jsx`) and on paper.
     - The browser checks for reading a tangent and an arctangent now hold the hint about round brackets (audit eight's one uncaught fault on 54). It opens after a try, so the test page takes `&tries=1`.
+28. **Two ideas of audit eight's on 56** (60). Beside an arctangent's horizontal asymptotes, "Check how you wrote Zeros" no longer suggests π: `written` may name an ask, not only a kind of answer. The printed worksheet's check has a job of its own, `new-courses-print`.
+29. **Curved pieces in a piecewise graph** (61, and 62 its ledger): `"square"` beside `slope` and `intercept` makes a piece part of a parabola.
+    - The student places a third point, `c`, on the piece. Three points make one parabola, so any point of the rule is right, and the marking is exact. A piece without a `c` is straight, as before.
+    - The copy the server sends of one to draw says `curves: true`, so that the screen has Straight and Curve to choose from. A question with no curve is sent and shown as it was.
+    - To read one, `oneWay` cuts a curve in two where it turns, and the rules for reading lines then hold. It must turn at a crossing of the grid.
+    - A printed table with ten or eleven rows was put on the page after its graph, for straight pieces too. Its rows are now as tall as fits.
 
 ## Checks
 
@@ -151,6 +161,13 @@ Everything not named here is the audited code, moved.
 | Patch 44: browser | `inverseReading.mjs` (new), `pieceReading.mjs`, `waveReading.mjs` and `inverseGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 57 questions, student 55 pages, answer key 54, teacher copy 54, nothing cut off |
 | Patches 44 and 45: switch ledger, lint, builds | ledger exit 0 for 44 from the tree under it and over the whole set with 45; lint 0; switches off, built, the same as the base, file by file; switches on, student Home 651.3 KB, teacher Home 774.7 KB |
 | Patches 41 to 45: full platform suite, tool tests, `polish-screens` | run on the tree joined with the unfinished-answer set: [the joining folder](../new-courses-and-unfinished-answer/README.md) |
+| Patch 60: browser | `arctanGraph`, `inverseReading`, `pieceReading` and `tangentReading` pass at every size, and with the question issued by the server |
+| Patch 61: planted faults | 44 planted: 32 red at once, 11 more after checks were added. The last changes nothing: a curve that turns exactly at its end turns at a crossing already |
+| Patch 61: tests | thousands of curves drawn at random and judged by their heights at 245 places; more than 700 made graphs read, against their rules close by; six imported questions worked by hand |
+| Patch 61: browser | `pieceGraph.mjs` and `pieceReading.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 83 questions, student 81 pages, answer key 80, teacher 80, nothing cut off |
+| Patches 60 to 62: switch ledger, lint | ledger exit 0 for 60 and 61 from the tree under each, and over the whole set with 62; lint 0 |
+| Patches 60 to 62: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
+| Patches 60 to 62: full platform suite, tool tests, `polish-screens`, switches-off build | the last run is going, on the joined tree |
 | Patch 58: planted faults | 59 planted: 58 red at once, and the last after a check was added |
 | Patch 58: tests | every pair of points on the grid for eight graphs, 312 functions made and compared with `Math.sin` and `Math.cos`, and six imported questions worked by hand |
 | Patch 58: browser | `secantGraph.mjs` (new), `tangentReading.mjs` and `arctanGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 78 questions, student 76 pages, answer key 75, teacher 75, nothing cut off |

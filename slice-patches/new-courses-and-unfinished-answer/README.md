@@ -76,6 +76,16 @@ On that last tree: the planted fault in the rule red, ledger 0, lint 0. Full run
 
 On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangent's reader in place of the secant's, stays green because it changes nothing: the rule asks only whether an answer can be read, and the two readers differ only in the units they count in. Ledger 0, lint 0. Full run: 25,940 tests, 25,937 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 602 of 602.
 
+**With 60 and 61 too** (curved pieces), after those: the three in [`with-curved-pieces/`](with-curved-pieces/), not 60 to 62.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | 60, on this tree; the same code | `60bda7d56e7eafb27aeb121895a72b9b21dd6ad8` | `3a01432543daee9810d0775ad0e46d7d8d3cc051` | `b3ae8950a3619edf45d54277cf79c91fe564c0cb55835b208272154fad67a2e7` |
+| 2 | 61, on this tree; its code is the same, with switch-ledger files joined | `66b402597df6ff104832cb3b9a3f6b0d935ff8c6` | `56360a047845171f2d3a648195311790c015cdeb` | `acacd938e6c3c4e534c2ec6c56c663ac11925a0ef788d377de820e1f2f2776d8` |
+| 3 | A curve's missing point is named, and the switch ledger | `10f670c1e70e3b2c91ca056435e5841c06c52c59` | `94fad63f01008370b77280042c6adc0d5fbe1cce` | `e402eb44d03e300f1affe093ceda0e51221c38b3f7168f108a180311ad2504f6` |
+
+On that last tree: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the last full run is going.
+
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 
 **With 49 too** (tangent and cotangent graphs), after those: `git am` 1 of [`with-tangent-graphs/`](with-tangent-graphs/) in place of 49, then 50 as it is, then 2 in place of 51, 3 in place of 52 and 4 in place of 53.

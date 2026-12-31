@@ -1,0 +1,2042 @@
+From f81d452325bc1aa931e55034ab790841bf0d1317 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:39:33 +0000
+Subject: [PATCH] Curved pieces in a piecewise graph, to draw and to read
+ (P.2F, P.2I)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../Piecewise_Graphs_with_Curves.json         | 213 ++++++++++++++++++
+ .../new-courses/teacher-import/README.md      |   1 +
+ .../shared/pathPieceGraphGrading.mjs.json     |   4 +-
+ .../declarations/pieceGraph.mjs.json          |   1 +
+ .../toolMath/pieceGraph/pieceMarks.mjs.json   |   7 +-
+ .../toolMath/pieceGraph/pieceMath.mjs.json    |  22 +-
+ .../toolMath/pieceGraph/pieceReading.mjs.json |   8 +-
+ .../contract/pieceGraphIntent.js.json         |   4 +-
+ .../assignmentWorksheetVisuals.js.json        |   2 +
+ .../resources/newCourseWorksheet.js.json      |   3 +-
+ .../tools/pieceGraph/DescribePieces.jsx.json  |   6 +-
+ .../src/tools/pieceGraph/PieceGraph.jsx.json  |  26 ++-
+ .../src/tools/pieceGraph/PieceLines.jsx.json  |   5 +-
+ .../src/tools/pieceGraph/pieceDrawing.js.json |  11 +-
+ functions/shared/pathPieceGraphGrading.mjs    |   4 +-
+ .../serverGrading/declarations/pieceGraph.mjs |   3 +-
+ .../shared/toolMath/pieceGraph/pieceMarks.mjs |  12 +-
+ .../shared/toolMath/pieceGraph/pieceMath.mjs  |  84 ++++---
+ .../toolMath/pieceGraph/pieceReading.mjs      |  35 ++-
+ src/platform/contract/pieceGraphIntent.js     |   3 +-
+ .../resources/assignmentWorksheetVisuals.js   |   9 +-
+ src/platform/resources/newCourseWorksheet.js  |   4 +-
+ src/tools/pieceGraph/DescribePieces.jsx       |  10 +-
+ src/tools/pieceGraph/PieceGraph.jsx           |  71 +++---
+ src/tools/pieceGraph/PieceLines.jsx           |  10 +-
+ src/tools/pieceGraph/pieceDrawing.js          |  62 ++++-
+ tests/browser/newCourseWorksheet.mjs          |  17 +-
+ tests/browser/newCourseWorksheetMain.jsx      |   1 +
+ tests/browser/pieceGraph.mjs                  | 118 +++++++++-
+ tests/browser/pieceGraphItems.mjs             |  10 +
+ tests/browser/pieceReading.mjs                |  30 ++-
+ .../platform/fixtures/capturedPieceGraph.json | 109 +++++++++
+ .../fixtures/capturedPieceReading.json        |  31 +++
+ tests/platform/newCourseWorksheet.test.mjs    |   6 +-
+ tests/platform/pieceCurves.test.mjs           | 145 ++++++++++++
+ tests/platform/pieceGraph.test.mjs            |  51 +++--
+ tests/platform/pieceReading.test.mjs          |  23 +-
+ 37 files changed, 1028 insertions(+), 133 deletions(-)
+ create mode 100644 docs/plans/new-courses/teacher-import/Piecewise_Graphs_with_Curves.json
+ create mode 100644 tests/platform/pieceCurves.test.mjs
+
+diff --git a/docs/plans/new-courses/teacher-import/Piecewise_Graphs_with_Curves.json b/docs/plans/new-courses/teacher-import/Piecewise_Graphs_with_Curves.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e15e81151654555bee74a7caf9c77d9960b27201
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/Piecewise_Graphs_with_Curves.json
+@@ -0,0 +1,213 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Precalculus — Piecewise graphs with curves",
++    "courseId": "precalculus",
++    "folder": "Precalculus/Step and piecewise graphs",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "pc-01",
++          "studentActions": [
++            "drawPieces"
++          ],
++          "standard": "P.2F",
++          "prompt": "Graph the function: y = x² when x ≤ 1, and y = −2 when x > 1.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "pieces": [
++            {
++              "square": 1,
++              "intercept": 0,
++              "to": 1
++            },
++            {
++              "intercept": -2,
++              "from": 1,
++              "open": "from"
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pc-02",
++          "studentActions": [
++            "describePieces"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of a piecewise function is shown. Describe it.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "pieces": [
++            {
++              "square": 1,
++              "slope": 4,
++              "intercept": 1,
++              "from": -5,
++              "to": 0,
++              "open": "to"
++            },
++            {
++              "intercept": 3,
++              "from": 0,
++              "to": 6
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "pc-03",
++          "studentActions": [
++            "drawPieces"
++          ],
++          "standard": "P.2F",
++          "prompt": "Graph the function: y = −x² + 4 when −3 ≤ x < 1, and y = x − 5 when x ≥ 1.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "pieces": [
++            {
++              "square": -1,
++              "intercept": 4,
++              "from": -3,
++              "to": 1,
++              "open": "to"
++            },
++            {
++              "slope": 1,
++              "intercept": -5,
++              "from": 1
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pc-04",
++          "studentActions": [
++            "drawPieces"
++          ],
++          "standard": "P.2F",
++          "prompt": "A ball leaves the ground at 0 seconds. Its height in feet is y = −16x² + 64x until it lands at 4 seconds. Then it stays on the ground until 7 seconds. Graph its height.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "pieces": [
++            {
++              "square": -16,
++              "slope": 64,
++              "intercept": 0,
++              "from": 0,
++              "to": 4
++            },
++            {
++              "intercept": 0,
++              "from": 4,
++              "to": 7
++            }
++          ],
++          "grid": {
++            "xFrom": 0,
++            "yStep": 8,
++            "yFrom": -16,
++            "xLabel": "Seconds",
++            "yLabel": "Height (feet)"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pc-05",
++          "studentActions": [
++            "describePieces"
++          ],
++          "standard": "P.2I",
++          "prompt": "Use the graph of f to answer each part.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "pieces": [
++            {
++              "square": -1,
++              "slope": -4,
++              "intercept": 0,
++              "to": 0
++            },
++            {
++              "square": 1,
++              "slope": -4,
++              "intercept": 0,
++              "from": 0,
++              "open": "from"
++            }
++          ],
++          "asks": [
++            "increasing",
++            "decreasing",
++            "zeros",
++            "relativeMaximum",
++            "relativeMinimum",
++            "symmetry"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pc-06",
++          "studentActions": [
++            "describePieces"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph shows the height of a diver above the water. Describe it.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "pieces": [
++            {
++              "square": -1,
++              "slope": 2,
++              "intercept": 3,
++              "from": 0,
++              "to": 3
++            },
++            {
++              "slope": -1,
++              "intercept": 3,
++              "from": 3,
++              "to": 5
++            }
++          ],
++          "asks": [
++            "domain",
++            "range",
++            "increasing",
++            "decreasing",
++            "zeros",
++            "maximum"
++          ],
++          "grid": {
++            "xStep": 0.5,
++            "xFrom": 0,
++            "yFrom": -6,
++            "xLabel": "Seconds",
++            "yLabel": "Height (meters)"
++          },
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+index 52557a9fecbcdaef96ec66d5fdc985618c06c6de..cce3892f7883f29dee7120b3595f423765327e8a 100644
+--- a/docs/plans/new-courses/teacher-import/README.md
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -6,6 +6,7 @@
+ - `Unit_Circle.json`: ten Precalculus questions, four for Classwork and six for Practice: turn to an angle in degrees or radians, show the turn of a wheel or a clock hand, mark every angle with a trig value or a reference angle. Marked by `tests/platform/unitCircleAssign.test.mjs`.
+ - `Step_and_Piecewise_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: graph a step or piecewise function from its rule, from words, or from a parking price or a water tank. Marked by `tests/platform/pieceGraph.test.mjs`.
+ - `Reading_a_Piecewise_Graph.json`: eight Precalculus questions, two for Classwork and six for Practice: read the domain, range, where the graph goes up, down or stays level, zeros, greatest and least values, relative maximums and minimums, and symmetry. Marked by `tests/platform/pieceReading.test.mjs`.
++- `Piecewise_Graphs_with_Curves.json`: six Precalculus questions, two for Classwork and four for Practice: graph a piecewise function with x² in its rule, or read one. Marked by `tests/platform/pieceCurves.test.mjs`.
+ - `Sine_and_Cosine_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: graph a wave from its equation, from a description, or from a Ferris wheel. Marked by `tests/platform/waveGraph.test.mjs`.
+ - `Arcsine_and_Arccosine_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph an arcsine or an arccosine from its equation. Marked by `tests/platform/inverseGraph.test.mjs`.
+ - `Tangent_and_Cotangent_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph a tangent or a cotangent from its equation. Marked by `tests/platform/tangentGraph.test.mjs`.
+diff --git a/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json
+index c0bc6301b17c15f6e50af125ea93fecba31c0bcf..921d845ba216cb2bcfb74ac4d21634a84ddaf4d4 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"035785c76713b579","at":"+1,37 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"035785c76713b579","at":"+1,37 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"9c1fdf2596fa9e21","at":"+16","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"a75644b753c072ba","at":"+8","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/pieceGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/pieceGraph.mjs.json
+index 773943e741f43a329c2c1f1dd1f4589e9be0cd01..acf5c2ba4e648d5bc18d952f9501d8ed2f5743ae 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/pieceGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/pieceGraph.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"5122c48e95758f95","at":"+18,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"d18f24c5acd6e40a","at":"+1,27 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMarks.mjs.json
+index abc169aa336104357759c05214314e88fb57331d..e4cb74986fd6b959956ce841b2a3175f013f229c 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMarks.mjs.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"864f3b319fdb7c1c","at":"+1,30 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"}
++{"key":"0b794c028d5053ac","at":"+23","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"48c81cee96afbb82","at":"+4","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"864f3b319fdb7c1c","at":"+1,30 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"},
++{"key":"9ce7710027f23aeb","at":"+26","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"e9d45b671571d92b","at":"+14","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"f1fbdc0fd842255b","at":"+19,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
+index 78c862739ef513b87f3a8f41afdb4fddbc9090e5..1a6e1bd8f8dbbf7aa5453de2f548d99303f16fa0 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
+@@ -1,3 +1,23 @@
+ [
+-{"key":"99660554bfba2178","at":"+1,220 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"11678d95554955af","at":"+11,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"206c4b09abe1e07d","at":"+215,3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"24376d307361f667","at":"+5","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"329285032cc5698d","at":"+237","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"36550072c448db31","at":"+224,8","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"47b059d755e1f4c3","at":"+121","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"5ff9e0cf541e9fe2","at":"+148","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"6805e85d5357a22f","at":"+17,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"6f07c5a701660d6f","at":"+177","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"70ee7a188f48eb62","at":"+213","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"7b3acb2456a6bc7b","at":"+242","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"99660554bfba2178","at":"+1,220 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"a0d0e799927a9072","at":"+219","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"a14b0ae7b4faa0ac","at":"+154,7","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"ad7971c2a2aa57cb","at":"+131","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b6819bd2163f0acd","at":"+77,12","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b6e5782cddd1cde7","at":"+193,3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"dc14654ff590402d","at":"+137,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"e360de681b6e2d04","at":"+204,8","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"f2c00488afd9bb88","at":"+123","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"fe72794ee231218e","at":"+116","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index 19a9810b38f091b893cc99de74bbcb5e7fcd95ca..c0f471a73aade9493bb9d890a4b7bdb8289b328f 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"3680e2ee4f1c39dc","at":"+1,241 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"07913159f69985b7","at":"+124","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"1e3da1239aa1b001","at":"+61,4","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"210dec5804460a72","at":"+129","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"3680e2ee4f1c39dc","at":"+1,241 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"4adba7f2d3bbdd58","at":"+109","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"5247eb617adc7692","at":"+66,20","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"6ea345f5827a83b8","at":"+88,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/pieceGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/pieceGraphIntent.js.json
+index 3684261cf411a2b08171f48cc03decd22249ae9a..412ac4f5bf6b284a51b6074653a1a4ff14dc92ec 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/pieceGraphIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/pieceGraphIntent.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"b424fd3507804618","at":"+1,28 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"8ed7b13f7f90308e","at":"+23","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b424fd3507804618","at":"+1,28 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"dd0e2f4696da1507","at":"+19","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index bc48774f56da1f571967099c1eb0e53a6a3f3957..ba0533715fa0ab0df392c43d24cf2ccfc8c555be 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -19,6 +19,7 @@
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
++{"key":"5e5bb31def9de867","at":"+20","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6e06ebe033a8bb70","at":"+518,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+@@ -44,6 +45,7 @@
+ {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
++{"key":"b506c01646462c93","at":"+745,4","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 24a03493174870d773d483b768efd7fccd6c9fcf..3c34f64f935e4c01345a7d0872450c8c94d8c06f 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"52f1dc54103b0cb5","at":"+1,234 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"52f1dc54103b0cb5","at":"+1,234 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"f4fb28595423e9b1","at":"+57,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
+index 47172a33c4b4a680e2aa5f1b61938e61e46cf6c2..6db5a3537ae354ba59715a752bfc777474ef3c33 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"265476cbe5e9fbe2","at":"+1,58 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
++{"key":"265476cbe5e9fbe2","at":"+1,58 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
++{"key":"3b6000c695d353ee","at":"+21,3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"4b7d82f399e15666","at":"+27","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"a5c082cbda978afa","at":"+3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"c8d19dd9757a782b","at":"+5","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+index 837731ef4d1b946e0083cc7bf179f1e6ef631936..df522d47faf8d228bcdc42621e087d2e10d601da 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+@@ -1,3 +1,27 @@
+ [
+-{"key":"e1b1b9224a7193eb","at":"+1,191 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"05c0beff08849d36","at":"+74","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"06743ce16fe344f7","at":"+196","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"20d48e89f8042731","at":"+11","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"23b132d477bf6146","at":"+173,6","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"2442b01f2a1ace2e","at":"+180","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"24f96535f78bc0e3","at":"+161","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"321f9dd411ba7f5c","at":"+119,3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"3b5ec729ad1e5863","at":"+64,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"433a616192e51535","at":"+36","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"4eed614725361ffe","at":"+87,3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"5a8095a8f191a9e9","at":"+68,4","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"7183f8db8d90734c","at":"+20,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"7191d54c46c52b9b","at":"+203","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"838ec946c18139be","at":"+127","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"891ceba365bb5eb3","at":"+28","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"8a57d3c9841caba2","at":"+133","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"8d45cca2391f98e5","at":"+190","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"a82795f1b225f5c6","at":"+91","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"a9621c3ee9eacf2e","at":"+123,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b003a85314892ee6","at":"+13","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b51ad1ba0876a069","at":"+105,7","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"bdd9784d57b1c5f4","at":"+188","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"dbd4a4170aa67b3b","at":"+139","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"e1b1b9224a7193eb","at":"+1,191 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"f4265a238fd1e3a1","at":"+38","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceLines.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceLines.jsx.json
+index dfbdecdb69be37b808e9f646917123eebbb30e41..8dadf6938cc35ae46357c61cc42ba2d1e1882040 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceLines.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceLines.jsx.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"54d91bd2b57a2f12","at":"+1,39 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"0febe83efb6851f4","at":"+30,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"2968474e6716eadc","at":"+41,5","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"54d91bd2b57a2f12","at":"+1,39 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"56648cefb6cd8743","at":"+26","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+index 2f002ff98de2166ccb82fdb715171a48d847250c..5a4d8a1912ddfc7ed18f5324deebd5346c67bd1c 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+@@ -1,3 +1,12 @@
+ [
+-{"key":"60ac96a28537b1c9","at":"+1,73 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"}
++{"key":"0a0839ebc2c495a2","at":"+104,3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"4b828f4b00032f42","at":"+88,0","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"60ac96a28537b1c9","at":"+1,73 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"},
++{"key":"7cae4e4fc2bc97b1","at":"+41,37","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"a5e420e0812f79f7","at":"+101,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"aa3bda53ac88df3a","at":"+97,3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b1e341ba9b700c16","at":"+6","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"e09f9c03d0db1494","at":"+112,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"ea939be0de8fbbdb","at":"+108,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"eedc0a0538753192","at":"+79","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/functions/shared/pathPieceGraphGrading.mjs b/functions/shared/pathPieceGraphGrading.mjs
+index 9e9f7a091f7305222725b37f0e416ed9014298ae..75b71c5841cc6d5ece28a1ea9b4886fd57c960a6 100644
+--- a/functions/shared/pathPieceGraphGrading.mjs
++++ b/functions/shared/pathPieceGraphGrading.mjs
+@@ -5,7 +5,7 @@
+  * The browser gets issuedPieces's named fields: the prompt and the grid, and of a graph to
+  * describe what is drawn and what is asked. The server keeps the pieces, and marks with the marks every other screen uses.
+  */
+-import { ENDS, MOST_PIECES, issuedPieces, readPieces } from './toolMath/pieceGraph/pieceMath.mjs';
++import { ENDS, MOST_PIECES, isCurvePoint, issuedPieces, readPieces } from './toolMath/pieceGraph/pieceMath.mjs';
+ import { pieceParts } from './toolMath/pieceGraph/pieceMarks.mjs';
+ import { PIECE_ASKS, pieceReadingParts } from './toolMath/pieceGraph/pieceReading.mjs';
+ import { marksOf } from './toolMath/partMarks.mjs';
+@@ -13,7 +13,7 @@ import { marksOf } from './toolMath/partMarks.mjs';
+ const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'pieces', 'grid', 'asks']);
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+ const isPlace = (place) => place === null || (isObject(place) && Number.isInteger(place.x) && Number.isInteger(place.y) && ENDS.includes(place.end));
+-const isWork = (raw) => isObject(raw) && Array.isArray(raw.pieces) && raw.pieces.length > 0 && raw.pieces.length <= MOST_PIECES && raw.pieces.every((piece) => isObject(piece) && isPlace(piece.a) && isPlace(piece.b));
++const isWork = (raw) => isObject(raw) && Array.isArray(raw.pieces) && raw.pieces.length > 0 && raw.pieces.length <= MOST_PIECES && raw.pieces.every((piece) => isObject(piece) && isPlace(piece.a) && isPlace(piece.b) && (piece.c == null || isCurvePoint(piece.c)));
+ 
+ const ANSWER_MOST = 80;
+ const areAnswers = (answers) => isObject(answers) && Object.entries(answers).every(([ask, typed]) => PIECE_ASKS.includes(ask) && typeof typed === 'string' && typed.length <= ANSWER_MOST);
+diff --git a/functions/shared/serverGrading/declarations/pieceGraph.mjs b/functions/shared/serverGrading/declarations/pieceGraph.mjs
+index 21b6e813fb4064e65cbc9ecdcc0106509983b5a5..d476ba006b9702a89611f8a5b09d759864f1cc98 100644
+--- a/functions/shared/serverGrading/declarations/pieceGraph.mjs
++++ b/functions/shared/serverGrading/declarations/pieceGraph.mjs
+@@ -15,7 +15,8 @@ export const pieceGraphDeclaration = () => {
+     built = declareTool({
+       // Work shape v1, in grid steps from the origin (toolMath/pieceGraph/pieceMath.mjs):
+       //   { pieces: [{ a: { x: -2, y: 0, end: 'arrow' }, b: { x: 1, y: 3, end: 'open' } }] }
+-      // each end null until the student places it; end is 'closed', 'open' or 'arrow'.
++      // each end null until the student places it; end is 'closed', 'open' or 'arrow'. A curved
++      // piece also has c, one more of its points, { x: 0, y: 1 }, null until it is placed.
+       // describePieces (toolMath/pieceGraph/pieceReading.mjs), as typed:
+       //   { answers: { domain: '[-5, 8)', zeros: '-3, 1', symmetry: 'neither' } }
+       contractVersion: 1,
+diff --git a/functions/shared/toolMath/pieceGraph/pieceMarks.mjs b/functions/shared/toolMath/pieceGraph/pieceMarks.mjs
+index ae97857ef758f8e0376a98c6402bd4fc25d6f661..33899d975bcdd133d45962b34c3a6ea1852580a8 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceMarks.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceMarks.mjs
+@@ -1,7 +1,7 @@
+ /*
+  * STEP AND PIECEWISE GRAPHS: WHAT IS RIGHT, PART BY PART.
+  *
+- *   lines   the lines the pieces lie on, from left to right
++ *   lines   the lines and curves the pieces lie on, from left to right
+  *   reach   where each piece starts and stops, and which go on forever
+  *   ends    which dots are open and which are filled
+  *
+@@ -11,19 +11,19 @@
+  *
+  * The parts are the same three for every question: they do not say how many pieces it has.
+  */
+-import { graphOf, onGrid, spanOf, xText, yText } from './pieceMath.mjs';
++import { graphOf, isPieceOnGrid, spanOf, xText, yText } from './pieceMath.mjs';
+ 
+ const SAID = { closed: 'filled', open: 'open', arrow: 'arrow' };
+ 
+ export const pieceParts = (read, work) => {
+-  const begun = (Array.isArray(work?.pieces) ? work.pieces : []).filter((piece) => piece?.a != null || piece?.b != null);
+-  const spans = begun.map((piece) => (onGrid(read, piece.a) && onGrid(read, piece.b) ? spanOf(piece) : null));
++  const begun = (Array.isArray(work?.pieces) ? work.pieces : []).filter((piece) => piece?.a != null || piece?.b != null || piece?.c != null);
++  const spans = begun.map((piece) => (isPieceOnGrid(read, piece) ? spanOf(piece) : null));
+   const isComplete = spans.length > 0 && spans.every(Boolean);
+   const drawn = isComplete ? graphOf(spans) : [];
+-  const response = isComplete ? begun.map(({ a, b }) => [a, b].map(({ x, y, end }) => `(${xText(read, x)}, ${yText(read, y)}) ${SAID[end]}`).join(' to ')).join('; ') : '';
++  const response = isComplete ? begun.map(({ a, b, c }) => `${[a, b].map(({ x, y, end }) => `(${xText(read, x)}, ${yText(read, y)}) ${SAID[end]}`).join(' to ')}${c ? `, a curve through (${xText(read, c.x)}, ${yText(read, c.y)})` : ''}`).join('; ') : '';
+   const part = (id, label, seen) => ({ id, label, isComplete, isCorrect: isComplete && JSON.stringify(drawn.map(seen)) === JSON.stringify(read.key.map(seen)), response });
+   return [
+-    part('lines', 'The lines', ({ slope, rise }) => [slope.top, slope.under, rise.top, rise.under]),
++    part('lines', read.curves ? 'The lines and curves' : 'The lines', ({ bend, slope, rise }) => [bend?.top, bend?.under, slope.top, slope.under, rise.top, rise.under]),
+     part('reach', 'Where each piece starts and stops', ({ lo, hi }) => [lo, hi]),
+     part('ends', 'Open and filled dots', ({ loFilled, hiFilled }) => [loFilled, hiFilled]),
+   ];
+diff --git a/functions/shared/toolMath/pieceGraph/pieceMath.mjs b/functions/shared/toolMath/pieceGraph/pieceMath.mjs
+index 5278ef9d3265e7567a32b5bc521333e86646f832..29d6bebd85679e2b186043be3664b9d1ab82a009 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceMath.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceMath.mjs
+@@ -2,17 +2,20 @@
+  * STEP AND PIECEWISE GRAPHS: THE MATHEMATICS (registry tool `pieceGraph`: P.2F),
+  * behind NEW_COURSES (newCoursesSwitch.mjs).
+  *
+- * A graph is up to six straight pieces on a grid 16 steps wide and 12 tall. Each piece has
++ * A graph is up to six pieces on a grid 16 steps wide and 12 tall, straight or curved. Each piece has
+  * two ends, and an end is a filled dot, an open dot, or an arrow: the piece goes on forever.
+  *
+  *   pieces  [{ slope: 1, intercept: 2, to: 1, open: 'to' }, { intercept: 3, from: 1 }]
+  *           is y = x + 2 when x < 1, and y = 3 when x ≥ 1. No `from` or no `to`: it goes on
+  *           forever that way. `open` is 'from', 'to' or 'both'; slope left out is 0.
++ *           { square: 1, slope: -4, intercept: 3, from: 0 } is y = x² − 4x + 3 when x ≥ 0: a
++ *           curved piece is part of a parabola, and nothing else.
+  *   grid    { xStep: 1, xFrom: -8, yStep: 1, yFrom: -6, xLabel, yLabel }, all optional
+  *
+  * Two graphs are the same when they are the same set of points, however they were drawn: a
+  * piece drawn in two halves is one piece, and an open dot that another piece's filled dot
+- * covers is not open. Exact: places are whole grid steps, slopes are fractions.
++ * covers is not open. Exact: places are whole grid steps, slopes are fractions. A curve is
++ * drawn through its two ends and one more of its points: three points make one parabola.
+  *
+  * `describePieces` draws the graph for the student to read; `asks` (pieceReading.mjs) says what.
+  *
+@@ -71,9 +74,18 @@ const readGrid = (grid) => {
+ const inGrid = (grid, x, y) => x >= grid.left && x <= grid.left + COLUMNS && y >= grid.bottom && y <= grid.bottom + ROWS;
+ 
+ /* A SPAN is a stretch of one line: { slope, rise, lo, hi, loFilled, hiFilled } in grid steps,
+-   where y = slope · x + rise, and lo or hi is null where it goes on forever. */
+-const heightOf = ({ slope, rise }, x) => plus(times(slope, ratio(x)), rise);
+-const lineOf = ({ slope, rise }) => [slope.top, slope.under, rise.top, rise.under].join();
++   where y = slope · x + rise, and lo or hi is null where it goes on forever. A curved one has
++   `bend` too, never 0: y = bend · x² + slope · x + rise. */
++const heightAcross = ({ bend, slope, rise }, x) => plus(times(bend ? plus(times(bend, x), slope) : slope, x), rise);
++const heightOf = (span, x) => heightAcross(span, ratio(x));
++const lineOf = ({ bend, slope, rise }) => [slope.top, slope.under, rise.top, rise.under, ...(bend ? [bend.top, bend.under] : [])].join();
++/** Where a curved span turns, { x, y } as fractions, when that is inside it; or null. */
++export const turnOf = (span) => {
++  if (!span.bend) return null;
++  const x = over(span.slope, times(span.bend, ratio(-2)));
++  const at = x.top / x.under;
++  return at > from(span.lo) && at < upTo(span.hi) ? { x, y: heightAcross(span, x) } : null;
++};
+ const from = (value) => value ?? -Infinity;
+ const upTo = (value) => value ?? Infinity;
+ const covers = (span, x, y) => (x > from(span.lo) || (x === span.lo && span.loFilled)) && (x < upTo(span.hi) || (x === span.hi && span.hiFilled)) && same(heightOf(span, x), y);
+@@ -101,14 +113,14 @@ export const graphOf = (spans) => {
+  */
+ export const twoHeightsAt = (graph) => {
+   // In quarters of a step, so that a place between two crossings of the grid is exact too.
+-  const heightNear = ({ slope, rise }, x) => plus(times(slope, ratio(x * 4, 4)), rise);
++  const heightNear = (span, x) => heightAcross(span, ratio(x * 4, 4));
+   const isOn = (span, x) => (x > from(span.lo) || (x === span.lo && span.loFilled)) && (x < upTo(span.hi) || (x === span.hi && span.hiFilled));
+   for (const [index, a] of graph.entries()) {
+     for (const b of graph.slice(index + 1)) {
+       const [start, stop] = [Math.max(from(a.lo), from(b.lo)), Math.min(upTo(a.hi), upTo(b.hi))];
+-      // Two lines cross once at most, so of two places inside both pieces one will do.
++      // Two lines cross once at most, and two parabolas twice, so of three places inside both pieces one will do.
+       const [near, way] = Number.isFinite(start) ? [start, 1] : [Number.isFinite(stop) ? stop : 0, -1];
+-      const found = [0, 1, 2, 0.5, 0.25].map((far) => near + way * far).find((x) => isOn(a, x) && isOn(b, x) && !same(heightNear(a, x), heightNear(b, x)));
++      const found = [0, 1, 2, 0.5, 0.25, 0.75].map((far) => near + way * far).find((x) => isOn(a, x) && isOn(b, x) && !same(heightNear(a, x), heightNear(b, x)));
+       if (found !== undefined) return found;
+     }
+   }
+@@ -116,14 +128,14 @@ export const twoHeightsAt = (graph) => {
+ };
+ 
+ const isRatio = (value) => isObject(value) && Number.isInteger(value.top) && Number.isInteger(value.under) && value.under > 0;
+-const isSpan = (span) => isObject(span) && isRatio(span.slope) && isRatio(span.rise) && [span.lo, span.hi].every((end) => end === null || Number.isInteger(end)) && [span.loFilled, span.hiFilled].every((filled) => typeof filled === 'boolean');
++const isSpan = (span) => isObject(span) && (span.bend === undefined || (isRatio(span.bend) && span.bend.top !== 0)) && isRatio(span.slope) && isRatio(span.rise) && [span.lo, span.hi].every((end) => end === null || Number.isInteger(end)) && [span.loFilled, span.hiFilled].every((filled) => typeof filled === 'boolean');
+ 
+ const OPEN = { from: [true, false], to: [false, true], both: [true, true] };
+ /** One authored piece as a span, or the first thing wrong with it. */
+ const readPiece = (piece, grid) => {
+   if (!isObject(piece)) return 'has a piece that is not an object';
+-  const [slope, intercept] = [readRatio(piece.slope ?? 0), readRatio(piece.intercept)];
+-  if (!slope || !intercept) return 'has a piece whose slope or intercept it cannot read. Use a number or a fraction such as "1/2"';
++  const [square, slope, intercept] = [readRatio(piece.square ?? 0), readRatio(piece.slope ?? 0), readRatio(piece.intercept)];
++  if (!square || !slope || !intercept) return 'has a piece whose square, slope or intercept it cannot read. Use a number or a fraction such as "1/2"';
+   const ends = [piece.from, piece.to].map((end) => (end == null ? null : typeof end === 'number' ? end / grid.xStep : NaN));
+   if (ends.some((end) => end !== null && !Number.isInteger(end))) return 'has a piece whose from or to is not on the grid';
+   const [lo, hi] = ends.map((end) => (end === null ? null : end + 0));
+@@ -133,13 +145,19 @@ const readPiece = (piece, grid) => {
+   const [loOpen, hiOpen] = OPEN[piece.open] || [false, false];
+   if ((loOpen && lo === null) || (hiOpen && hi === null)) return 'has a piece that is open at an end it does not have';
+   const [across, up] = [ratio(grid.xStep * 2, 2), ratio(grid.yStep * 2, 2)];
+-  const span = { slope: over(times(slope, across), up), rise: over(intercept, up), lo, hi, loFilled: lo !== null && !loOpen, hiFilled: hi !== null && !hiOpen };
++  const span = { ...(square.top === 0 ? {} : { bend: over(times(square, times(across, across)), up) }), slope: over(times(slope, across), up), rise: over(intercept, up), lo, hi, loFilled: lo !== null && !loOpen, hiFilled: hi !== null && !hiOpen };
+   const isPlace = (x) => { const y = heightOf(span, x); return y.under === 1 && inGrid(grid, x, y.top); };
+   if ([lo, hi].some((x) => x !== null && !isPlace(x))) return 'has a piece with an end that is not where two lines of the grid cross. Change the grid\'s steps or its start';
+   // A piece that goes on forever is drawn from its end through another crossing of the grid.
+   const beyond = lo === null ? Array.from({ length: COLUMNS }, (_, index) => hi - 1 - index) : hi === null ? Array.from({ length: COLUMNS }, (_, index) => lo + 1 + index) : [];
+   if (beyond.length > 0 && !beyond.some(isPlace)) return 'has a piece that goes on forever and meets no second crossing of the grid';
+-  return { span, said: { slope, intercept, from: piece.from ?? null, to: piece.to ?? null, loOpen, hiOpen } };
++  if (span.bend) {
++    // Its two ends and one more point are what the student places, and its turn must be seen.
++    if (Array.from({ length: COLUMNS + 1 }, (_, index) => grid.left + index).filter(isPlace).length < 3) return 'has a curve that meets fewer than three crossings of the grid. Change the grid\'s steps or its start';
++    const turn = turnOf(span);
++    if (turn && !inGrid(grid, turn.x.top / turn.x.under, turn.y.top / turn.y.under)) return 'has a curve that turns off the grid. Change the grid\'s steps or its start';
++  }
++  return { span, said: { square, slope, intercept, from: piece.from ?? null, to: piece.to ?? null, loOpen, hiOpen } };
+ };
+ 
+ /**
+@@ -156,7 +174,7 @@ export const readPieces = (question = {}, { issued = false } = {}) => {
+   const grid = readGrid(question.grid);
+   if (issued && question.pieces === undefined) {
+     if (typeof grid === 'string' || !isObject(question.grid)) return fail('did not arrive whole');
+-    if (mode === 'drawPieces') return { ok: true, mode, grid };
++    if (mode === 'drawPieces') return { ok: true, mode, grid, ...(question.curves === true ? { curves: true } : {}) };
+     const { curve } = question;
+     const asks = Array.isArray(curve) && curve.length > 0 && curve.length <= MOST_PIECES && curve.every(isSpan) ? asksOf(question.asks, { grid, key: curve }) : null;
+     return Array.isArray(asks) ? { ok: true, mode, grid, asks, curve } : fail('did not arrive whole');
+@@ -172,7 +190,9 @@ export const readPieces = (question = {}, { issued = false } = {}) => {
+   if (inOrder.slice(1).some((span, index) => from(span.lo) < upTo(inOrder[index].hi))) return fail('has two pieces over the same x');
+   const key = graphOf(spans);
+   if (twoHeightsAt(key) !== null) return fail('has two filled ends at the same x, so it is not a function. Make one of them open');
+-  const whole = { ok: true, mode, grid, key, said: read.map((piece) => piece.said) };
++  // Its turn is told from the picture alone, so it is where two lines cross.
++  if (mode === 'describePieces' && key.map(turnOf).some((turn) => turn && (turn.x.under !== 1 || turn.y.under !== 1))) return fail('has a curve that turns between two lines of the grid. Move it, or change the grid\'s steps');
++  const whole = { ok: true, mode, grid, ...(key.some(({ bend }) => bend) ? { curves: true } : {}), key, said: read.map((piece) => piece.said) };
+   if (mode === 'drawPieces') return whole;
+   const asks = asksOf(question.asks, whole);
+   return typeof asks === 'string' ? fail(asks) : { ...whole, asks, curve: key };
+@@ -181,33 +201,45 @@ export const readPieces = (question = {}, { issued = false } = {}) => {
+ const isPlace = (place) => isObject(place) && Number.isInteger(place.x) && Number.isInteger(place.y) && ENDS.includes(place.end);
+ export const onGrid = ({ grid }, place) => isPlace(place) && inGrid(grid, place.x, place.y);
+ 
+-/** The span between a student's two ends, whichever of them is on the left; null when they make none. */
+-export const spanOf = ({ a, b } = {}) => {
++/** The third point a curved piece goes through. It has no end of its own. */
++export const isCurvePoint = (point) => isObject(point) && Number.isInteger(point.x) && Number.isInteger(point.y);
++/** Is every point of a student's piece placed? One with a `c` is a curve, null until its third point is there. */
++export const isPlaced = ({ a, b, c } = {}) => Boolean(a && b && c !== null);
++export const isPieceOnGrid = (read, { a, b, c }) => onGrid(read, a) && onGrid(read, b) && (c === undefined || (isCurvePoint(c) && inGrid(read.grid, c.x, c.y)));
++
++/** The span between a student's two ends, whichever of them is on the left, through its third point if it is a curve; null when they make none. */
++export const spanOf = ({ a, b, c } = {}) => {
+   if (!isPlace(a) || !isPlace(b) || a.x === b.x) return null;
++  if (c !== undefined && (!isCurvePoint(c) || c.x === a.x || c.x === b.x)) return null;
+   const [low, high] = a.x < b.x ? [a, b] : [b, a];
+-  const slope = ratio(high.y - low.y, high.x - low.x);
++  const straight = ratio(high.y - low.y, high.x - low.x);
++  const bend = c ? over(plus(ratio(c.y - low.y, c.x - low.x), times(straight, ratio(-1))), ratio(c.x - high.x)) : ratio(0);
++  const slope = plus(straight, times(bend, ratio(-low.x - high.x)));
+   return {
+-    slope, rise: plus(ratio(low.y), times(slope, ratio(-low.x))),
++    ...(bend.top === 0 ? {} : { bend }), slope, rise: plus(ratio(low.y), times(plus(times(bend, ratio(low.x)), slope), ratio(-low.x))),
+     lo: low.end === 'arrow' ? null : low.x, hi: high.end === 'arrow' ? null : high.x, loFilled: low.end === 'closed', hiFilled: high.end === 'closed',
+   };
+ };
+ 
+-/** The rules, as a book writes them: ["y = x + 2 when x < 1", "y = 3 when x ≥ 1"]. */
+-export const ruleTexts = ({ said }) => said.map(({ slope, intercept, from: start, to: stop, loOpen, hiOpen }) => {
+-  const size = { ...slope, top: Math.abs(slope.top) };
+-  const rate = size.top === size.under ? '' : size.under === 1 || size.decimal ? numberText(size) : `(${numberText(size)})`;
+-  const line = slope.top === 0 ? numberText(intercept) : `${slope.top < 0 ? '−' : ''}${rate}x${intercept.top === 0 ? '' : ` ${intercept.top < 0 ? '−' : '+'} ${numberText({ ...intercept, top: Math.abs(intercept.top) })}`}`;
++/** The rules, as a book writes them: ["y = x + 2 when x < 1", "y = x² − 4x + 3 when x ≥ 1"]. */
++export const ruleTexts = ({ said }) => said.map(({ square, slope, intercept, from: start, to: stop, loOpen, hiOpen }) => {
++  const terms = [[square, 'x²'], [slope, 'x'], [intercept, '']].filter(([number]) => number.top !== 0).map(([number, letter]) => {
++    const size = { ...number, top: Math.abs(number.top) };
++    const rate = !letter || size.under === 1 || size.decimal ? numberText(size) : `(${numberText(size)})`;
++    return [number.top < 0 ? '−' : '+', `${letter && size.top === size.under ? '' : rate}${letter}`];
++  });
++  const line = terms.length ? terms.map(([sign, term], index) => (index ? ` ${sign} ${term}` : `${sign === '−' ? sign : ''}${term}`)).join('') : '0';
+   const [low, high] = [start, stop].map((end) => String(end).replace('-', '−'));
+   const where = start === null ? `x ${hiOpen ? '<' : '≤'} ${high}` : stop === null ? `x ${loOpen ? '>' : '≥'} ${low}` : `${low} ${loOpen ? '<' : '≤'} x ${hiOpen ? '<' : '≤'} ${high}`;
+   return `y = ${line} when ${where}`;
+ });
+ 
+-/** What the server sends of a question, by name: the prompt and the grid, never the pieces or how many there are. Of one to describe, also what is drawn and what is asked. */
++/** What the server sends of a question, by name: the prompt and the grid, never the pieces or how many there are, and `curves` when one is curved, so that the screen has a curve to choose. Of one to describe, also what is drawn and what is asked. */
+ export const issuedPieces = (question = {}) => {
+   const read = readPieces(question);
+   if (!read.ok) return {};
+   const { xStep, yStep, left, bottom, xLabel, yLabel } = read.grid;
+-  return { prompt: String(question.prompt || ''), mode: read.mode, grid: { xStep, xFrom: left * xStep, yStep, yFrom: bottom * yStep, xLabel, yLabel }, ...(read.mode === 'describePieces' ? { asks: read.asks, curve: read.curve } : {}) };
++  return { prompt: String(question.prompt || ''), mode: read.mode, grid: { xStep, xFrom: left * xStep, yStep, yFrom: bottom * yStep, xLabel, yLabel }, ...(read.mode === 'describePieces' ? { asks: read.asks, curve: read.curve } : read.curves ? { curves: true } : {}) };
+ };
+ 
+ /** Problems with an authored question, in words its author can act on. */
+diff --git a/functions/shared/toolMath/pieceGraph/pieceReading.mjs b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+index 3c74bdf611729e9bcbb3ca349f0dd71f6dd59508..2b7eeb5d50c9dc96682bfcb550d8a6764a3737d7 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceReading.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+@@ -58,12 +58,35 @@ const sameSet = (a, b) => a.length === b.length && a.every((part, index) => ['lo
+ 
+ /* ---------- what the graph shows ---------- */
+ const worth = ({ top, under }) => top / under + 0;
+-const heightAt = ({ slope, rise }, x) => (slope.top * x * rise.under + rise.top * slope.under) / (slope.under * rise.under) + 0;
+-const way = ({ slope }) => Math.sign(slope.top);
++const straightAt = ({ slope, rise }, x) => (slope.top * x * rise.under + rise.top * slope.under) / (slope.under * rise.under) + 0;
++const heightAt = ({ bend, ...line }, x) => (bend ? (bend.top * x * x * line.slope.under * line.rise.under + (line.slope.top * x * line.rise.under + line.rise.top * line.slope.under) * bend.under) / (bend.under * line.slope.under * line.rise.under) + 0 : straightAt(line, x));
++/** Up (1), down (−1) or level (0) from left to right. A curved span goes one way only once oneWay has cut it. */
++const way = ({ goes, slope }) => goes ?? Math.sign(slope.top);
+ const ends = ({ lo, hi }) => [lo ?? -Infinity, hi ?? Infinity];
++/** The spans, with every curve in two where it turns, so that each goes one way. The turn is a whole step (readPieces). */
++const oneWay = (key) => key.flatMap((span) => {
++  if (!span.bend) return [span];
++  const turn = -worth(span.slope) / (2 * worth(span.bend)) + 0;
++  const up = Math.sign(span.bend.top);
++  const [from, to] = ends(span);
++  if (to <= turn) return [{ ...span, goes: -up }];
++  if (from >= turn) return [{ ...span, goes: up }];
++  return [{ ...span, hi: turn, hiFilled: true, goes: -up }, { ...span, lo: turn, loFilled: true, goes: up }];
++});
++/** Where a span that rises or falls meets the x-axis, as far as its line or curve goes. */
++const crossingsOf = (span) => {
++  const { bend, slope, rise } = span;
++  if (!bend) return [worth({ top: -rise.top * slope.under * Math.sign(slope.top), under: rise.under * Math.abs(slope.top) })];
++  // Whole numbers throughout, so that a square under the root is seen to be one.
++  const by = bend.under * slope.under * rise.under;
++  const [a, b, c] = [bend, slope, rise].map(({ top, under }) => (top * by) / under);
++  const under = b * b - 4 * a * c;
++  return under < 0 ? [] : [-1, 1].map((sign) => (-b + sign * Math.sqrt(under)) / (2 * a) + 0);
++};
+ 
+ /** What each ask is, from the graph as graphOf gives it: spans in grid steps, from left to right. */
+-export const featuresOf = ({ grid: { xStep, yStep, left, bottom }, key }) => {
++export const featuresOf = ({ grid: { xStep, yStep, left, bottom }, key: drawn }) => {
++  const key = oneWay(drawn);
+   const heights = key.map((span) => {
+     const low = span.lo === null ? -way(span) * Infinity : heightAt(span, span.lo) * yStep;
+     const high = span.hi === null ? way(span) * Infinity : heightAt(span, span.hi) * yStep;
+@@ -83,7 +106,7 @@ export const featuresOf = ({ grid: { xStep, yStep, left, bottom }, key }) => {
+     else list.push({ lo: from, hi: to, hiIn: span.hiFilled, first: Number.isFinite(from) ? heightAt(span, from) : null, top: Number.isFinite(to) ? heightAt(span, to) : null });
+     return list;
+   }, []).map(({ lo, hi, first, top }) => ({ lo: lo * xStep, hi: hi * xStep, loIn: holds(sign, lo, first, -1), hiIn: holds(sign, hi, top, 1) }));
+-  const crossings = key.filter((span) => way(span) !== 0).map((span) => [span, worth({ top: -span.rise.top * span.slope.under * Math.sign(span.slope.top), under: span.rise.under * Math.abs(span.slope.top) })])
++  const crossings = key.filter((span) => way(span) !== 0).flatMap((span) => crossingsOf(span).map((x) => [span, x]))
+     .filter(([{ lo, hi, loFilled, hiFilled }, x]) => (lo === null || x > lo || (x === lo && loFilled)) && (hi === null || x < hi || (x === hi && hiFilled))).map(([, x]) => x);
+   /* The heights of the relative maximums (`sign` 1) or minimums (−1), between two parts of the graph
+      and at its ends, where it has one side alone. The graph near `x` is told by where each side
+@@ -98,12 +121,12 @@ export const featuresOf = ({ grid: { xStep, yStep, left, bottom }, key }) => {
+     const list = (heights) => [...new Set(heights)].sort((a, b) => a - b);
+     return { counted: list(found.inside), withEnds: list([...found.inside, ...found.atEnds]) };
+   };
+-  const isOn = (span) => [span.lo, span.hi, span.loFilled, span.hiFilled, worth(span.slope), worth(span.rise)].join();
++  const isOn = (span) => [span.lo, span.hi, span.loFilled, span.hiFilled, span.bend ? worth(span.bend) : 0, worth(span.slope), worth(span.rise)].join();
+   const picture = (spans) => spans.map(isOn).sort().join(' ');
+   const flip = (value) => (value === null ? null : -value + 0);
+   const turned = (rise, slope) => picture(key.map((span) => ({
+     lo: flip(span.hi), hi: flip(span.lo), loFilled: span.hiFilled, hiFilled: span.loFilled,
+-    slope: { ...span.slope, top: slope * span.slope.top + 0 }, rise: { ...span.rise, top: rise * span.rise.top + 0 },
++    ...(span.bend ? { bend: { ...span.bend, top: rise * span.bend.top } } : {}), slope: { ...span.slope, top: slope * span.slope.top + 0 }, rise: { ...span.rise, top: rise * span.rise.top + 0 },
+   })));
+   const itself = picture(key);
+   const [folds, spins] = [turned(1, -1) === itself, turned(-1, 1) === itself];
+diff --git a/src/platform/contract/pieceGraphIntent.js b/src/platform/contract/pieceGraphIntent.js
+index b82bf53bc74b07dc1dbc42bae9b6147d9cc13b0a..b0db9f5e9314b9368962e97972d1859ef989a6df 100644
+--- a/src/platform/contract/pieceGraphIntent.js
++++ b/src/platform/contract/pieceGraphIntent.js
+@@ -16,10 +16,11 @@ export const pieceFields = (q, actions) => {
+ export const pieceContractLines = () => [
+   '## Step and Piecewise Graphs (Precalculus P.2D, P.2F, P.2I — the student draws each piece, or reads the graph)',
+   '- `drawPieces`: the student places the two ends of every piece and makes each end a filled dot, an open dot or an arrow. Any way of drawing the same graph is right.',
+-  '- `"pieces": [{ "slope": 1, "intercept": 2, "to": 1, "open": "to" }, { "intercept": 3, "from": 1 }]` is y = x + 2 when x < 1, and y = 3 when x ≥ 1. From 1 to 6 straight pieces. No curves.',
++  '- `"pieces": [{ "slope": 1, "intercept": 2, "to": 1, "open": "to" }, { "intercept": 3, "from": 1 }]` is y = x + 2 when x < 1, and y = 3 when x ≥ 1. From 1 to 6 pieces.',
+   '- `from` and `to` are the x values where a piece starts and stops. Leave one out when the piece goes on forever that way. `open` is "from", "to" or "both": the ends that are not on the graph. `slope` may be a fraction such as "1/2"; left out, it is 0.',
+   '- `describePieces` (P.2I, P.2D): the graph is drawn, and the student types what they read off it. Same `pieces` and `grid`. `"asks": ["domain", "range", "increasing", "decreasing", "constant", "zeros", "maximum", "minimum", "symmetry"]`, any of them in any order; the first five when left out. Answers are intervals such as (−2, 3] ∪ [5, ∞), numbers, or none; symmetry is a choice (y-axis, origin, neither). `maximum` and `minimum` are of the whole graph, and are none when the graph only comes near them at an open dot. Never write the rule or the answers in the prompt.',
+   '- For `describePieces`: two pieces that both rise, or both fall, may not meet at a jump when that is asked, and every zero must be where a line of the grid meets the x-axis.',
++  '- A curved piece is part of a parabola: add `"square"`, the number in front of x². `{ "square": 1, "slope": -4, "intercept": 3, "from": 0 }` is y = x² − 4x + 3 when x ≥ 0. No other curve can be drawn. The curve must turn on the grid and meet at least three crossings of the grid; for `describePieces` it must turn at a crossing.',
+   '- For `drawPieces` the screen never says the rule, so the prompt must: give the rule for each piece and its x values, or describe the situation in full.',
+   '- `grid` is optional. It is 16 steps wide and 12 tall: `"xStep"` (default 1), `"xFrom"` (default −8 steps), `"yStep"` (default 1) and `"yFrom"` (default −6 steps). Every end of every piece must be where two lines of the grid cross.',
+   '- A step function from the real world, with axis labels. Parking is $4 for up to 1 hour, $6 for up to 2 hours and $8 for up to 3: `"pieces": [{ "intercept": 4, "from": 0, "to": 1, "open": "from" }, { "intercept": 6, "from": 1, "to": 2, "open": "from" }, { "intercept": 8, "from": 2, "to": 3, "open": "from" }], "grid": { "xFrom": 0, "yFrom": 0, "xLabel": "Hours", "yLabel": "Cost (dollars)" }`.',
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index 2cb983516b60d21bb1ca7a22e838676fdb00031f..e2d73860a690203e0b5f1f58718b93b48dc7d317 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -17,7 +17,7 @@ import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSw
+ import { inverseEnds, inversePoints, levelAsymptotes, secantAsymptotes, secantCurves, tangentAsymptotes, tangentBranches, waveGridParts, wavePoints } from '../../tools/waveGraph/waveDrawing.js';
+ import { MIDDLE, RADIUS, SIZE, at, labelPlace, turnPath } from '../../tools/unitCircle/circleDrawing.js';
+ import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
+-import { BOTTOM, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, gridParts, pieceOf, pieceShape, placeAt } from '../../tools/pieceGraph/pieceDrawing.js';
++import { BOTTOM, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, gridParts, placeAt, spanShape } from '../../tools/pieceGraph/pieceDrawing.js';
+ 
+ // A dashed line on paper (N38): the screen's 10 6, at the printed plot's scale.
+ const PRINT_DASH = '7 4';
+@@ -742,9 +742,10 @@ const pieceGridVisual = ({ grid, key }) => drawingGrid({
+   name: 'Grid for a piecewise graph', grid, parts: gridParts({ grid }), mark: 'data-piece-number',
+   draw: (svg, line) => {
+     const ink = '#202124';
+-    const shapes = (key || []).map((span) => pieceShape(grid, pieceOf(span)));
+-    shapes.forEach(({ line: [[x1, y1], [x2, y2]], heads }) => {
+-      line(x1, y1, x2, y2, { stroke: ink, 'stroke-width': 3, 'data-piece-line': '' });
++    const shapes = (key || []).map((span) => spanShape(grid, span));
++    shapes.forEach(({ line: straight, curves = [], heads }) => {
++      if (straight) line(...straight[0], ...straight[1], { stroke: ink, 'stroke-width': 3, 'data-piece-line': '' });
++      curves.forEach((curve) => addSvg(svg, 'polyline', { points: curve.map((place) => place.join(',')).join(' '), fill: 'none', stroke: ink, 'stroke-width': 3, 'stroke-linejoin': 'round', 'data-piece-curve': '' }));
+       heads.forEach((head) => addSvg(svg, 'polygon', { points: head.map((corner) => corner.join(',')).join(' '), fill: ink, 'data-piece-head': '' }));
+     });
+     shapes.flatMap(({ dots }) => dots).forEach(({ at: [cx, cy], open }) => addSvg(svg, 'circle', { cx, cy, r: 5.5, fill: open ? '#fff' : ink, stroke: ink, 'stroke-width': 2.5, 'data-piece-dot': open ? 'open' : 'filled' }));
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index da82f8eefb58c932196a9a3c9a09f4f29993933a..97ce2f580d866d006bc06f15c311e06d3948b2a6 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -54,8 +54,8 @@ const WRITING_ROW = 34;
+ /* A proof's table: one with words to read is tighter than one with lines to write on. */
+ const table = (columns, rows, rowHeight = 26) => ({ kind: 'table', table: { rowHeight, columns: columns.map((label, index) => ({ key: `c${index + 1}`, label, width: WIDTHS[label] || 'auto' })), rows } });
+ 
+-/* Under a graph to read: a row for each answer, tall enough to write in. Nine are a little lower, so that they stay on the page with their graph. */
+-const answerTable = (rows) => ({ kind: 'table', table: { rowHeight: rows.length > 8 ? 30 : WRITING_ROW, columns: [{ key: 'c1', label: 'Read the graph', width: '40%' }, { key: 'c2', label: 'Your answer', width: 'auto' }], rows } });
++/* Under a graph to read: a row for each answer, tall enough to write in. Nine are a little lower, and so on, so that they stay on the page with their graph. */
++const answerTable = (rows) => ({ kind: 'table', table: { rowHeight: rows.length > 8 ? Math.floor(270 / rows.length) : WRITING_ROW, columns: [{ key: 'c1', label: 'Read the graph', width: '40%' }, { key: 'c2', label: 'Your answer', width: 'auto' }], rows } });
+ /** The rows of a piecewise graph to read, or an arcsine, an arccosine, an arctangent, a tangent or a cotangent. */
+ const pieceAnswerTable = (asks, label = pieceAskLabel) => answerTable(asks.map((ask) => (ask === 'symmetry' ? [`${pieceAskLabel(ask)} (circle one)`, Object.values(SYMMETRIES).map((name) => name.toLowerCase()).join(' / ')] : [label(ask), ' '])));
+ 
+diff --git a/src/tools/pieceGraph/DescribePieces.jsx b/src/tools/pieceGraph/DescribePieces.jsx
+index e892c2e96c80ff0856c758ded68840bf9f57075e..25908cf7a0ee41709b6c2ed022341708f7f71561 100644
+--- a/src/tools/pieceGraph/DescribePieces.jsx
++++ b/src/tools/pieceGraph/DescribePieces.jsx
+@@ -1,8 +1,8 @@
+ import React from 'react';
+ import { pieceGraphGrader } from '../../../functions/shared/serverGrading/tools/pieceGraph.mjs';
+-import { xText, yText } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
++import { turnOf, xText, yText } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
+ import { isRelative, kindOf, readPieceAnswer } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
+-import { gridParts, pieceOf, pieceShape } from './pieceDrawing.js';
++import { gridParts, pieceOf, spanShape } from './pieceDrawing.js';
+ import PieceLines, { PieceDot, PieceInk } from './PieceLines.jsx';
+ import ReadGraph, { isInterval } from './ReadGraph.jsx';
+ 
+@@ -18,11 +18,13 @@ const inWords = (read) => `A graph on a grid. ${read.curve.map((span, index) =>
+   const where = a.end === 'arrow' && b.end === 'arrow' ? `goes through ${place(a)} and ${place(b)}, and on forever both ways`
+     : a.end === 'arrow' ? `comes from the left forever, through ${place(a)}, to ${says(b)}`
+       : b.end === 'arrow' ? `goes from ${says(a)}, through ${place(b)}, and on to the right forever` : `goes from ${says(a)}, to ${says(b)}`;
+-  return `Piece ${index + 1} ${where}.`;
++  if (!span.bend) return `Piece ${index + 1} ${where}.`;
++  const turn = turnOf(span);
++  return `Piece ${index + 1} is a curve. It ${where}.${turn ? ` It turns at ${place({ x: turn.x.top, y: turn.y.top })}.` : ''}`;
+ }).join(' ')}`;
+ 
+ function Drawing({ read, parts, numbers }) {
+-  const shapes = read.curve.map((span) => pieceShape(read.grid, pieceOf(span)));
++  const shapes = read.curve.map((span) => spanShape(read.grid, span));
+   return (
+     <>
+       <PieceLines parts={parts} numbers={numbers} />
+diff --git a/src/tools/pieceGraph/PieceGraph.jsx b/src/tools/pieceGraph/PieceGraph.jsx
+index 1883988a8b6e5d8e403d81c9c491f66dba93f18d..655517944631987b096546d41ebc987d5ea08a41 100644
+--- a/src/tools/pieceGraph/PieceGraph.jsx
++++ b/src/tools/pieceGraph/PieceGraph.jsx
+@@ -8,23 +8,24 @@ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { pieceGraphGrader } from '../../../functions/shared/serverGrading/tools/pieceGraph.mjs';
+-import { COLUMNS, MOST_PIECES, ROWS, graphOf, readPieces, spanOf, twoHeightsAt, xText, yText } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
++import { COLUMNS, MOST_PIECES, ROWS, graphOf, isPlaced, readPieces, spanOf, twoHeightsAt, xText, yText } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
+ import { BOTTOM, CELL, HEIGHT, LEFT, WIDTH, gridParts, pieceShape, placeAt } from './pieceDrawing.js';
+-import PieceLines, { PieceDot, PieceInk } from './PieceLines.jsx';
++import PieceLines, { CurvePoint, PieceDot, PieceInk } from './PieceLines.jsx';
+ import DescribePieces from './DescribePieces.jsx';
+ import useGridText from './useGridText.js';
+ 
+ /*
+  * STEP AND PIECEWISE GRAPHS (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
+  * piece F). The student places the two ends of each piece, and says of each end whether it
+- * is a filled dot, an open dot, or an arrow that goes on forever. A graph to
++ * is a filled dot, an open dot, or an arrow that goes on forever. Where a rule has x² in it,
++ * a piece can be a curve, which goes through one more point. A graph to
+  * read instead is DescribePieces.jsx.
+  *
+  * Every verdict is the shared grader's, the one the server runs.
+  */
+ const onAxis = s.required(s.number({ integer: true, min: -200, max: 200 }));
+ const place = s.nullable(s.record({ x: onAxis, y: onAxis, end: s.required(s.oneOf(['closed', 'open', 'arrow'])) }));
+-const normalizePieces = draftNormalizer(s.list(s.record({ a: s.required(place), b: s.required(place) }), { min: 1, max: MOST_PIECES }));
++const normalizePieces = draftNormalizer(s.list(s.record({ a: s.required(place), b: s.required(place), c: s.nullable(s.record({ x: onAxis, y: onAxis })) }), { min: 1, max: MOST_PIECES }));
+ 
+ const plainButton = { minHeight: 44, minWidth: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
+ const faded = (off) => (off ? { ...plainButton, opacity: 0.5, cursor: 'default' } : plainButton);
+@@ -32,9 +33,9 @@ const chosen = { ...plainButton, background: 'var(--mm-primary)', color: 'var(--
+ const checkButton = { ...plainButton, marginTop: 14, padding: '10px 16px', border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
+ const row = { display: 'flex', flexWrap: 'wrap', gap: 8 };
+ const EMPTY = { a: null, b: null };
+-const END_NAMES = { a: 'first end', b: 'second end' };
++const END_NAMES = { a: 'first end', b: 'second end', c: 'point on the curve' };
+ const KINDS = { closed: 'Filled dot', open: 'Open dot', arrow: 'Arrow' };
+-const PART_NAMES = { lines: 'the lines', reach: 'where each piece starts and stops', ends: 'which dots are open and which are filled' };
++const partNames = (curves) => ({ lines: curves ? 'the lines and curves' : 'the lines', reach: 'where each piece starts and stops', ends: 'which dots are open and which are filled' });
+ 
+ export default function PieceGraph({ questionData = {}, onAction }) {
+   const read = readPieces(questionData, { issued: true });
+@@ -60,13 +61,17 @@ function DrawPieces({ questionData, read, onAction }) {
+ 
+   // An Undo can take away the piece that was held.
+   const index = Math.min(holding.piece, pieces.length - 1);
+-  const { end } = holding;
++  // An Undo can make the held piece straight again, and then it has no third point.
++  const end = pieces[index][holding.end] === undefined ? 'b' : holding.end;
+   const held = pieces[index][end];
+   const kind = held ? held.end : nextKind;
+-  const isWhole = ({ a, b }) => Boolean(a && b);
++  const isCurve = (piece) => piece.c !== undefined;
++  // The points of a piece, in the order they are placed.
++  const pointsOf = (piece) => (isCurve(piece) ? ['a', 'b', 'c'] : ['a', 'b']);
++  const after = (which) => pointsOf(pieces[index])[pointsOf(pieces[index]).indexOf(which) + 1];
+   const hold = (piece, which) => { setHolding({ piece, end: which }); setNextKind('closed'); };
+   const change = (next) => { clearFeedback(); setPieces(next); };
+-  const put = (x, y, as = kind) => change(pieces.map((piece, at) => (at === index ? { ...piece, [end]: { x: between(x, grid.left, grid.left + COLUMNS), y: between(y, grid.bottom, grid.bottom + ROWS), end: as } } : piece)));
++  const put = (x, y, as = kind) => change(pieces.map((piece, at) => (at === index ? { ...piece, [end]: { x: between(x, grid.left, grid.left + COLUMNS), y: between(y, grid.bottom, grid.bottom + ROWS), ...(end === 'c' ? {} : { end: as }) } } : piece)));
+   // Until an end is placed, its first move starts from the piece's other end, or from the origin.
+   const start = held || pieces[index].a || pieces[index].b || { x: between(0, grid.left, grid.left + COLUMNS), y: between(0, grid.bottom, grid.bottom + ROWS) };
+   const move = (x, y) => put(start.x + x, start.y + y);
+@@ -79,10 +84,11 @@ function DrawPieces({ questionData, read, onAction }) {
+     const x = Math.round((((event.clientX - box.left) / box.width) * drawnWidth - numbers.room - LEFT) / CELL);
+     const y = Math.round((BOTTOM - ((event.clientY - box.top) / box.height) * drawnHeight) / CELL);
+     put(grid.left + x, grid.bottom + y);
+-    // The first press places a piece's first end; the next is for its second.
+-    if (end === 'a' && !pieces[index].b) hold(index, 'b');
++    // The first press places a piece's first end; the next is for its second, and then for a curve's third point.
++    const next = after(end);
++    if (next && !pieces[index][next]) hold(index, next);
+   };
+-  const goOn = () => (end === 'a' ? hold(index, 'b') : hold((index + 1) % pieces.length, 'a'));
++  const goOn = () => (after(end) ? hold(index, after(end)) : hold((index + 1) % pieces.length, 'a'));
+   const KEYS = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+   const onKeyDown = (event) => {
+     if (event.altKey || event.ctrlKey || event.metaKey) return;
+@@ -96,6 +102,13 @@ function DrawPieces({ questionData, read, onAction }) {
+   };
+   const setKind = (as) => (held ? put(held.x, held.y, as) : setNextKind(as));
+   // Both buttons can switch themselves off, which would drop the keyboard's place; the grid is where the work goes on.
++  const bendIt = (toCurve) => {
++    if (toCurve === isCurve(pieces[index])) return;
++    change(pieces.map((piece, at) => (at !== index ? piece : toCurve ? { ...piece, c: null } : { a: piece.a, b: piece.b })));
++    // Once both ends are there, what is left to place is the curve's point.
++    if (toCurve && pieces[index].a && pieces[index].b) hold(index, 'c');
++    else if (end === 'c') hold(index, 'b');
++  };
+   const add = () => { change([...pieces, EMPTY]); hold(pieces.length, 'a'); gridRef.current?.focus(); };
+   const remove = () => { change(pieces.length > 1 ? pieces.filter((_, at) => at !== index) : [EMPTY]); hold(Math.max(0, index - 1), 'a'); gridRef.current?.focus(); };
+ 
+@@ -103,27 +116,27 @@ function DrawPieces({ questionData, read, onAction }) {
+     const result = gradeToolCheck(pieceGraphGrader(), questionData, work);
+     submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode: read.mode, parts: result.parts, isComplete: result.isComplete });
+   };
+-  const says = (at) => (at ? `(${xText(read, at.x)}, ${yText(read, at.y)}) ${KINDS[at.end].toLowerCase()}` : 'not placed yet');
+-  const upright = pieces.findIndex((piece) => isWhole(piece) && !spanOf(piece));
+-  const noPiece = upright === -1 ? '' : `The two ends of piece ${upright + 1} are one above the other. Move one left or right.`;
++  const says = (at) => (at ? `(${xText(read, at.x)}, ${yText(read, at.y)})${at.end ? ` ${KINDS[at.end].toLowerCase()}` : ''}` : 'not placed yet');
++  const upright = pieces.findIndex((piece) => isPlaced(piece) && !spanOf(piece));
++  const noPiece = upright === -1 ? '' : `${isCurve(pieces[upright]) ? 'Two points' : 'The two ends'} of piece ${upright + 1} are one above the other. Move one left or right.`;
+   const wrong = ({ metadata }) => {
+-    if (!metadata?.isComplete) return noPiece || 'Place both ends of every piece first.';
+-    const twice = twoHeightsAt(graphOf(pieces.filter(isWhole).map(spanOf)));
++    if (!metadata?.isComplete) return noPiece || (pieces.some(isCurve) ? 'Place both ends of every piece first, and the point on every curve.' : 'Place both ends of every piece first.');
++    const twice = twoHeightsAt(graphOf(pieces.filter(isPlaced).map(spanOf)));
+     if (twice !== null) return `Your graph has two heights at x = ${xText(read, twice)}. A function has only one.`;
+     const parts = metadata.parts || [];
+-    const off = parts.filter((part) => !part.isCorrect).map((part) => PART_NAMES[part.id]);
++    const off = parts.filter((part) => !part.isCorrect).map((part) => partNames(read.curves)[part.id]);
+     return off.length === parts.length ? 'That is a different graph. Take the rule one piece at a time.' : `Check ${off.join(' and ')}. The rest is right.`;
+   };
+ 
+   const drawn = pieces.map((piece) => (spanOf(piece) ? pieceShape(grid, piece) : null));
+   const nudge = (label, name, x, y) => <button type="button" aria-label={`Move ${name}`} data-piece-move={name} onClick={() => move(x, y)} style={plainButton}>{label}</button>;
+-  const empty = pieces.length === 1 && !pieces[0].a && !pieces[0].b;
++  const empty = pieces.length === 1 && !pieces[0].a && !pieces[0].b && !pieces[0].c;
+   return (
+     <ToolShell title="Step and Piecewise Graphs" subtitle="Draw the graph one piece at a time.">
+       <TaskCard
+         question={questionData}
+         task="Place the two ends of each piece. Choose a filled dot, an open dot or an arrow for each end."
+-        steps={['Press the grid to place one end of the piece. Press again to place the other end.', 'Choose how each end looks. An arrow means the piece goes on forever that way.', 'Press Add a piece for the next one. To change an end, choose it from the list.', 'From the keyboard: focus the grid. The arrow keys move the end you chose, and Space goes on to the next end.']}
++        steps={['Press the grid to place one end of the piece. Press again to place the other end.', ...(read.curves ? ['When a rule has x² in it, press Curve, and place one more point of that rule. It may be past an end of the piece.'] : []), 'Choose how each end looks. An arrow means the piece goes on forever that way.', 'Press Add a piece for the next one. To change an end, choose it from the list.', 'From the keyboard: focus the grid. The arrow keys move the end you chose, and Space goes on to the next end.']}
+       />
+       <ToolSplit>
+         <div data-piece-frame="" style={{ width: '100%', maxWidth: 'min(560px, max(300px, 70vh))', margin: '0 auto' }}>
+@@ -145,6 +158,7 @@ function DrawPieces({ questionData, read, onAction }) {
+               {held ? <circle cx={placeAt(grid, held)[0]} cy={placeAt(grid, held)[1]} r="13" fill="none" strokeWidth="2" strokeDasharray="4 3" style={{ stroke: 'var(--mm-text-strong)' }} data-piece-held="" data-mm-plane-part="ring" /> : null}
+               <PieceInk shapes={drawn} />
+               {/* Filled dots are drawn over open ones, as the point is then on the graph. */}
++              {pieces.map(({ c }, at) => (c ? <CurvePoint key={at} at={placeAt(grid, c)} name={`${at + 1}`} /> : null))}
+               {[true, false].map((hollow) => pieces.map((piece, at) => ['a', 'b'].filter((which) => piece[which] && (drawn[at] ? piece[which].end !== 'arrow' : true) && (piece[which].end === 'open') === hollow).map((which) => <PieceDot key={`${at + 1}${which}`} at={placeAt(grid, piece[which])} open={hollow} name={`${at + 1}${which}`} />)))}
+             </g>
+           </svg>
+@@ -156,9 +170,14 @@ function DrawPieces({ questionData, read, onAction }) {
+               <p style={{ margin: 0 }}>Piece {index + 1}, {END_NAMES[end]}: {says(held)}.</p>
+               {noPiece ? <p style={{ margin: '6px 0 0' }}>{noPiece}</p> : null}
+             </div>
+-            <div role="group" aria-label={`How the ${END_NAMES[end]} of piece ${index + 1} looks`} style={{ ...row, marginBottom: 8 }}>
++            {read.curves ? (
++              <div role="group" aria-label={`The shape of piece ${index + 1}`} style={{ ...row, marginBottom: 8 }}>
++                {[['line', 'Straight', false], ['curve', 'Curve', true]].map(([shape, name, curved]) => <button key={shape} type="button" aria-pressed={isCurve(pieces[index]) === curved} data-piece-shape={shape} onClick={() => bendIt(curved)} style={isCurve(pieces[index]) === curved ? chosen : plainButton}>{name}</button>)}
++              </div>
++            ) : null}
++            {end === 'c' ? null : <div role="group" aria-label={`How the ${END_NAMES[end]} of piece ${index + 1} looks`} style={{ ...row, marginBottom: 8 }}>
+               {Object.entries(KINDS).map(([as, name]) => <button key={as} type="button" aria-pressed={kind === as} data-piece-kind={as} onClick={() => setKind(as)} style={kind === as ? chosen : plainButton}>{name}</button>)}
+-            </div>
++            </div>}
+             <div role="group" aria-label={`Move the ${END_NAMES[end]} of piece ${index + 1}`} style={{ ...row, marginBottom: 14 }}>
+               {nudge('←', 'left', -1, 0)}{nudge('→', 'right', 1, 0)}{nudge('↑', 'up', 0, 1)}{nudge('↓', 'down', 0, -1)}
+             </div>
+@@ -166,22 +185,22 @@ function DrawPieces({ questionData, read, onAction }) {
+               <div key={at} role="group" aria-label={`Piece ${at + 1}`} style={{ marginBottom: 8 }}>
+                 <p style={{ margin: '0 0 4px', fontWeight: 700 }}>Piece {at + 1}</p>
+                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+-                  {['a', 'b'].map((which) => {
++                  {pointsOf(piece).map((which) => {
+                     const isHeld = at === index && which === end;
+-                    return <button key={which} type="button" aria-pressed={isHeld} aria-label={`Piece ${at + 1}, ${END_NAMES[which]}: ${says(piece[which])}`} data-piece-hold={`${at + 1}${which}`} onClick={() => hold(at, which)} style={isHeld ? chosen : plainButton}>{piece[which] ? says(piece[which]) : which === 'a' ? 'First end' : 'Second end'}</button>;
++                    return <button key={which} type="button" aria-pressed={isHeld} aria-label={`Piece ${at + 1}, ${END_NAMES[which]}: ${says(piece[which])}`} data-piece-hold={`${at + 1}${which}`} onClick={() => hold(at, which)} style={{ ...(isHeld ? chosen : plainButton), ...(which === 'c' ? { gridColumn: '1 / -1' } : {}) }}>{piece[which] ? `${which === 'c' ? 'Point on the curve: ' : ''}${says(piece[which])}` : { a: 'First end', b: 'Second end', c: 'Point on the curve' }[which]}</button>;
+                   })}
+                 </div>
+               </div>
+             ))}
+             <div style={row}>
+-              <button type="button" data-piece-add="" disabled={pieces.length === MOST_PIECES || !pieces.every(isWhole)} onClick={add} style={faded(pieces.length === MOST_PIECES || !pieces.every(isWhole))}>Add a piece</button>
++              <button type="button" data-piece-add="" disabled={pieces.length === MOST_PIECES || !pieces.every(isPlaced)} onClick={add} style={faded(pieces.length === MOST_PIECES || !pieces.every(isPlaced))}>Add a piece</button>
+               <button type="button" data-piece-remove="" disabled={empty} onClick={remove} style={faded(empty)}>Remove piece {index + 1}</button>
+             </div>
+           </div>
+           <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
+           {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'That is the graph.' : wrong(feedback)}</ResultPill></div> : null}
+           <HintPanel
+-            hints={['Find both ends of a piece: put each end of its x values into its rule.', '< and > leave the end out, so its dot is open. ≤ and ≥ keep it, so its dot is filled.', 'When a rule has only one end, such as x > 2, the piece goes on forever the other way.']}
++            hints={['Find both ends of a piece: put each end of its x values into its rule.', '< and > leave the end out, so its dot is open. ≤ and ≥ keep it, so its dot is filled.', 'When a rule has only one end, such as x > 2, the piece goes on forever the other way.', ...(read.curves ? ['A rule with x² in it makes a curve. Choose an x-value, put it into the rule, and place that point. Any one but the two ends will do.'] : [])]}
+             onHintUsed={() => onAction?.('HINT_USED')}
+           />
+         </Panel>
+diff --git a/src/tools/pieceGraph/PieceLines.jsx b/src/tools/pieceGraph/PieceLines.jsx
+index aa3eb6fe60810c128652246a80fc06ef1efe9f80..a035c806569e9cd958e52e77b8339c4e01030036 100644
+--- a/src/tools/pieceGraph/PieceLines.jsx
++++ b/src/tools/pieceGraph/PieceLines.jsx
+@@ -23,11 +23,12 @@ export default function PieceLines({ parts, numbers }) {
+   );
+ }
+ 
+-/** The lines of the pieces and their arrowheads; a piece without a shape yet is null. */
++/** The lines and curves of the pieces and their arrowheads; a piece without a shape yet is null. */
+ export function PieceInk({ shapes }) {
+   return (
+     <>
+-      {shapes.map((shape, at) => (shape ? <line key={at} x1={shape.line[0][0]} y1={shape.line[0][1]} x2={shape.line[1][0]} y2={shape.line[1][1]} strokeWidth="4" style={ink} data-piece-line={at + 1} data-mm-plane-part="line" /> : null))}
++      {shapes.map((shape, at) => (shape?.line ? <line key={at} x1={shape.line[0][0]} y1={shape.line[0][1]} x2={shape.line[1][0]} y2={shape.line[1][1]} strokeWidth="4" style={ink} data-piece-line={at + 1} data-mm-plane-part="line" /> : null))}
++      {shapes.map((shape, at) => shape?.curves?.map((curve, which) => <polyline key={`${at}-${which}`} points={curve.map((place) => place.join(',')).join(' ')} fill="none" strokeWidth="4" strokeLinejoin="round" style={ink} data-piece-curve={at + 1} data-mm-plane-part="line" />))}
+       {shapes.map((shape, at) => shape?.heads.map((head, which) => <polygon key={`${at}-${which}`} points={head.map((corner) => corner.join(',')).join(' ')} strokeWidth="1" style={{ fill: 'var(--mm-primary)', ...ink }} data-piece-head={at + 1} data-mm-plane-part="closed" />))}
+     </>
+   );
+@@ -37,3 +38,8 @@ export function PieceInk({ shapes }) {
+ export function PieceDot({ at: [cx, cy], open, name }) {
+   return <circle cx={cx} cy={cy} r="7" strokeWidth="3" style={{ fill: open ? 'var(--mm-graph-bg)' : 'var(--mm-primary)', ...ink }} data-piece-dot={name} data-mm-plane-part={open ? 'open' : 'closed'} />;
+ }
++
++/** The third point a student's curve goes through: a diamond, so that it is not taken for an end. */
++export function CurvePoint({ at: [x, y], name }) {
++  return <polygon points={`${x},${y - 8} ${x + 8},${y} ${x},${y + 8} ${x - 8},${y}`} strokeWidth="3" style={{ fill: 'var(--mm-graph-bg)', ...ink }} data-piece-through={name} data-mm-plane-part="open" />;
++}
+diff --git a/src/tools/pieceGraph/pieceDrawing.js b/src/tools/pieceGraph/pieceDrawing.js
+index 99896fd138e6a787ea427d4784569d67115d382f..aa7a65f2a2dee04ee177b7e903db810585c9b8bf 100644
+--- a/src/tools/pieceGraph/pieceDrawing.js
++++ b/src/tools/pieceGraph/pieceDrawing.js
+@@ -3,7 +3,7 @@
+  * worksheet (assignmentWorksheetVisuals.js), so the two cannot differ. In the units of a
+  * drawing WIDTH by HEIGHT. Pure: no React.
+  */
+-import { COLUMNS, ROWS, xText, yText } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
++import { COLUMNS, ROWS, spanOf, xText, yText } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
+ 
+ export const CELL = 24;
+ export const LEFT = 58;
+@@ -38,8 +38,45 @@ export const gridParts = (read, { xSays = xText, ySays = yText } = {}) => {
+ };
+ 
+ const HEAD = 13;
++/** An arrowhead with its tip at one place, seen from another behind it. */
++const head = ([x, y], [backX, backY]) => {
++  const long = Math.hypot(x - backX, y - backY) || 1;
++  const [ux, uy] = [(x - backX) / long, (y - backY) / long];
++  return [[x, y], [x - HEAD * ux - (HEAD / 2) * uy, y - HEAD * uy + (HEAD / 2) * ux], [x - HEAD * ux + (HEAD / 2) * uy, y - HEAD * uy - (HEAD / 2) * ux]];
++};
++const SMOOTH = 16; // straight bits to a step of the grid
++/**
++ * A curved span as { curves: [[[x, y], …], …], dots, heads }: only what is inside the grid, in more
++ * than one part when a student's curve leaves it and comes back.
++ */
++const curveShape = (grid, { bend, slope, rise, lo, hi, loFilled, hiFilled }) => {
++  const [a, b, c] = [bend, slope, rise].map(({ top, under }) => top / under);
++  const height = (x) => (a * x + b) * x + c;
++  const [left, right, low, high] = [grid.left, grid.left + COLUMNS, grid.bottom, grid.bottom + ROWS];
++  const [start, stop] = [lo ?? left, hi ?? right];
++  const edges = [low, high].flatMap((edge) => { const under = b * b - 4 * a * (c - edge); return under < 0 ? [] : [-1, 1].map((sign) => (-b + sign * Math.sqrt(under)) / (2 * a)); });
++  const cuts = [start, ...edges.filter((x) => x > start && x < stop), stop].sort((x, y) => x - y);
++  const runs = cuts.slice(1).map((to, index) => [cuts[index], to]).filter(([from, to]) => { const mid = height((from + to) / 2); return to > from && mid > low && mid < high; })
++    // Touching an edge at a turn is not leaving the grid.
++    .reduce((list, [from, to]) => { if (list.at(-1)?.[1] === from) list.at(-1)[1] = to; else list.push([from, to]); return list; }, []);
++  const place = (x) => placeAt(grid, { x, y: height(x) });
++  const curves = runs.map(([from, to]) => { const count = Math.max(2, Math.ceil((to - from) * SMOOTH)); return Array.from({ length: count + 1 }, (_, index) => place(from + ((to - from) * index) / count)); });
++  const heads = [];
++  // The curve stops inside its arrowhead, which points the way the curve goes there.
++  const point = (curve, atEnd) => {
++    if (!curve) return;
++    const tip = atEnd ? curve.at(-1) : curve[0];
++    const far = ([x, y]) => Math.hypot(x - tip[0], y - tip[1]);
++    while (curve.length > 2 && far(atEnd ? curve.at(-1) : curve[0]) < HEAD - 3) { if (atEnd) curve.pop(); else curve.shift(); }
++    heads.push(head(tip, atEnd ? curve.at(-1) : curve[0]));
++  };
++  if (lo === null) point(curves[0], false);
++  if (hi === null) point(curves.at(-1), true);
++  return { curves, heads, dots: [[lo, loFilled], [hi, hiFilled]].filter(([x]) => x !== null).map(([x, filled]) => ({ at: place(x), open: !filled })) };
++};
++
+ /** A piece as { line: [[x, y], [x, y]], dots: [{ at, open }], heads: [three corners] }. An arrow's tip reaches the edge of the grid, and its line stops inside the arrowhead. */
+-export const pieceShape = (grid, { a, b }) => {
++const lineShape = (grid, { a, b }) => {
+   const reach = (start, end) => {
+     if (end.end !== 'arrow') return placeAt(grid, end);
+     const [dx, dy] = [end.x - start.x, end.y - start.y];
+@@ -49,11 +86,6 @@ export const pieceShape = (grid, { a, b }) => {
+     return placeAt(grid, { x: start.x + far * dx, y: start.y + far * dy });
+   };
+   const ends = [reach(b, a), reach(a, b)];
+-  const head = ([x, y], [backX, backY]) => {
+-    const long = Math.hypot(x - backX, y - backY) || 1;
+-    const [ux, uy] = [(x - backX) / long, (y - backY) / long];
+-    return [[x, y], [x - HEAD * ux - (HEAD / 2) * uy, y - HEAD * uy + (HEAD / 2) * ux], [x - HEAD * ux + (HEAD / 2) * uy, y - HEAD * uy - (HEAD / 2) * ux]];
+-  };
+   const short = ([x, y], [backX, backY]) => { const part = (HEAD - 3) / (Math.hypot(x - backX, y - backY) || 1); return [x - part * (x - backX), y - part * (y - backY)]; };
+   return {
+     line: [a, b].map((end, index) => (end.end === 'arrow' ? short(ends[index], ends[1 - index]) : ends[index])),
+@@ -62,12 +94,20 @@ export const pieceShape = (grid, { a, b }) => {
+   };
+ };
+ 
++/** What a student's piece looks like. Three points in a line make a line. */
++export const pieceShape = (grid, piece) => { const span = spanOf(piece); return span?.bend ? curveShape(grid, span) : lineShape(grid, piece); };
++
+ /** A span of the key (pieceMath.mjs graphOf) as a piece with two ends, to draw. */
+-export const pieceOf = ({ slope, rise, lo, hi, loFilled, hiFilled }) => {
+-  const height = (x) => (slope.top / slope.under) * x + rise.top / rise.under;
++export const pieceOf = ({ bend = { top: 0, under: 1 }, slope, rise, lo, hi, loFilled, hiFilled }) => {
++  const height = (x) => (((bend.top / bend.under) * x) + slope.top / slope.under) * x + rise.top / rise.under;
+   const end = (x, filled) => ({ x, y: height(x), end: filled ? 'closed' : 'open' });
++  // A curve that has no end at all is said by the points beside its turn.
++  const middle = lo === null && hi === null && bend.top !== 0 ? -(slope.top / slope.under) / (2 * (bend.top / bend.under)) : 0;
++  const [before, after] = [(hi ?? middle) - 1, (lo ?? middle) + 1];
+   return {
+-    a: lo === null ? { x: hi - 1, y: height(hi - 1), end: 'arrow' } : end(lo, loFilled),
+-    b: hi === null ? { x: lo + 1, y: height(lo + 1), end: 'arrow' } : end(hi, hiFilled),
++    a: lo === null ? { ...end(before), end: 'arrow' } : end(lo, loFilled),
++    b: hi === null ? { ...end(after), end: 'arrow' } : end(hi, hiFilled),
+   };
+ };
++/** What a span of the key looks like. */
++export const spanShape = (grid, span) => (span.bend ? curveShape(grid, span) : lineShape(grid, pieceOf(span)));
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index 0d7dade1481fb4ffab43b3fa7190042a5a3eadb6..1be1c3bca3d836c86ddf2073993d21d59f026522 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -43,11 +43,16 @@ const GRAPHS = {
+   'Parking costs $4': { drawn: [[[0, 4], [1, 4]], [[1, 6], [2, 6]], [[2, 8], [3, 8]]], dots: [[0, 4, 'open'], [1, 4, 'filled'], [1, 6, 'open'], [2, 6, 'filled'], [2, 8, 'open'], [3, 8, 'filled']], heads: [] },
+   'y = −x − 2 when x ≤ 1, and y = x − 4 when x > 1.': { drawn: [[[-8, 6], [1, -3]], [[1, -3], [8, 4]]], dots: [[1, -3, 'filled'], [1, -3, 'filled']], heads: [[-8, 6, -1], [8, 4, 1]] },
+   'y = −5000 when −7 ≤ x ≤ −2.': { drawn: [[[-7, -5000], [-2, -5000]]], dots: [[-7, -5000, 'filled'], [-2, -5000, 'filled']], heads: [] },
++  'y = x² − 4 when x < 2, and y = 3 when x ≥ 2': { drawn: [[[2, 3], [8, 3]]], curves: [[(x) => x * x - 4, -3.16, 2]], dots: [[2, 0, 'open'], [2, 3, 'filled']], heads: [[-3.16, 6, -1], [8, 3, 1]] },
++  'y = x² when 0 ≤ x < 1': { drawn: [[[1, 1], [6, -4]]], curves: [[(x) => x * x, 0, 1]], dots: [[0, 0, 'filled'], [1, 1, 'filled'], [1, 1, 'filled'], [6, -4, 'filled']], heads: [] },
++  'y = x² − 21x + 108 when 9 < x ≤ 12': { drawn: [], curves: [[(x) => 4 * x - (x * x) / 2, 0, 8], [(x) => x * x - 21 * x + 108, 9, 12]], dots: [[0, 0, 'filled'], [8, 0, 'filled'], [9, 0, 'open'], [12, 0, 'filled']], heads: [] },
+ };
+ // Drawn on every copy: the student reads it.
+ const DESCRIBED = {
+   'The graph of a piecewise function is shown.': { drawn: [[[-6, -3], [-1, 2]], [[-1, 4], [2, 4]], [[2, 2], [6, -6]]], dots: [[-6, -3, 'filled'], [-1, 2, 'open'], [-1, 4, 'filled'], [2, 4, 'filled'], [2, 2, 'open']], heads: [[6, -6, 1]] },
+   'Use the graph of f to answer each part.': { drawn: [[[-5, 2], [0, -3]], [[0, -3], [5, 2]]], dots: [[-5, 2, 'filled'], [0, -3, 'filled'], [0, -3, 'filled'], [5, 2, 'filled']], heads: [] },
++  'The graph of h is a curve and a line.': { drawn: [[[1, 2], [8, -5]]], curves: [[(x) => x * x - 4, -3, 1]], dots: [[-3, 5, 'filled'], [1, -3, 'open'], [1, 2, 'filled']], heads: [[8, -5, 1]] },
++  'The graph of y = f(x) is one curve.': { drawn: [], curves: [[(x) => 4 - x * x, -3.16, 3.16]], dots: [], heads: [[-3.16, -6, -1], [3.16, -6, 1]] },
+   'The graph of g is in two pieces.': { drawn: [[[-5, -6], [0, -1]], [[0, 1], [5, 6]]], dots: [[0, -1, 'open'], [0, 1, 'open']], heads: [[-5, -6, -1], [5, 6, 1]] },
+   'The graph shows what parking costs.': { drawn: [[[0, 4], [1, 4]], [[1, 6], [2, 6]], [[2, 8], [3, 8]]], dots: [[0, 4, 'open'], [1, 4, 'filled'], [1, 6, 'open'], [2, 6, 'filled'], [2, 8, 'open'], [3, 8, 'filled']], heads: [] },
+   'Read the relative maximums and minimums of f': { drawn: [[[-7, 1], [-4, 4]], [[-4, 4], [1, -1]], [[1, -1], [4, 2]], [[4, 5], [8, 1]]], dots: [[-7, 1, 'filled'], [-4, 4, 'filled'], [-4, 4, 'filled'], [1, -1, 'filled'], [1, -1, 'filled'], [4, 2, 'open'], [4, 5, 'filled'], [8, 1, 'filled']], heads: [] },
+@@ -162,8 +167,16 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+     }
+   }
+   for (const [prompt, wanted] of Object.entries({ ...GRAPHS, ...DESCRIBED })) {
+-    const { drawn, dots, heads } = showing(prompt);
+-    assert.deepEqual({ drawn, dots, heads }, mode === 'student' && !DESCRIBED[prompt] ? { drawn: [], dots: [], heads: [] } : wanted, `${mode}: ${prompt}`);
++    const { drawn, dots, heads, curves } = showing(prompt);
++    const { curves: rules = [], ...straight } = wanted;
++    const isEmpty = mode === 'student' && !DESCRIBED[prompt];
++    assert.deepEqual({ drawn, dots, heads }, isEmpty ? { drawn: [], dots: [], heads: [] } : straight, `${mode}: ${prompt}`);
++    assert.equal(curves.length, isEmpty ? 0 : rules.length, `${mode}: ${prompt}`);
++    curves.forEach((points, index) => {
++      const [rule, from, to] = rules[index];
++      points.forEach(([x, y]) => assert.ok(Math.abs(y - rule(x)) < 0.1, `${mode}: the curve is at (${x}, ${y}): ${prompt}`));
++      assert.ok(Math.abs(points[0][0] - from) < 0.25 && Math.abs(points.at(-1)[0] - to) < 0.25, `${mode}: it goes from ${points[0][0]} to ${points.at(-1)[0]}: ${prompt}`);
++    });
+   }
+   for (const [prompt, f] of Object.entries({ ...WAVES, ...READ })) {
+     const { wave } = showing(prompt);
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+index cf3b52a3d296065d92da01335c4566389e1ff075..6526e6f2d9046a0e96ce3324dcf1eb78a3360a1e 100644
+--- a/tests/browser/newCourseWorksheetMain.jsx
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -64,6 +64,7 @@ const questions = new URLSearchParams(window.location.search).get('part') === '2
+     const end = (line, one, two) => { const place = [at(line, one), at(line, two)]; const [tip] = heads.find(([point]) => Math.hypot(point[0] - place[0], point[1] - place[1]) < 13) || [place]; return [x(tip[0]), y(tip[1])]; };
+     return {
+       drawn: [...svg.querySelectorAll('[data-piece-line]')].map((line) => [end(line, 'x1', 'y1'), end(line, 'x2', 'y2')]),
++      curves: [...svg.querySelectorAll('[data-piece-curve]')].map((curve) => curve.getAttribute('points').split(' ').map((place) => place.split(',').map(Number)).map(([across, up]) => [x(across), y(up)])),
+       dots: [...svg.querySelectorAll('[data-piece-dot]')].map((dot) => [x(at(dot, 'cx')), y(at(dot, 'cy')), dot.getAttribute('fill') === '#202124' ? 'filled' : 'open']),
+       // An arrowhead's tip, and which way it points along x.
+       heads: heads.map(([tip, ...back]) => [x(tip[0]), y(tip[1]), Math.sign(tip[0] - (back[0][0] + back[1][0]) / 2)]),
+diff --git a/tests/browser/pieceGraph.mjs b/tests/browser/pieceGraph.mjs
+index 57287346bd1f51d046f75dd10fde2c10af19e276..5b4ede4c3b47ba55335f6a31256bad98192daa22 100644
+--- a/tests/browser/pieceGraph.mjs
++++ b/tests/browser/pieceGraph.mjs
+@@ -69,6 +69,7 @@ const shown = async (page) => {
+     const spotOf = (x, y) => { const point = new DOMPoint(Number(x), Number(y)).matrixTransform(at); return [point.x, point.y]; };
+     const get = (node, ...names) => names.map((name) => node.getAttribute(name));
+     return {
++      curves: [...svg.querySelectorAll('[data-piece-curve]')].map((curve) => curve.getAttribute('points').split(' ').map((place) => spotOf(...place.split(',')))),
+       lines: [...svg.querySelectorAll('[data-piece-line]')].map((line) => [spotOf(...get(line, 'x1', 'y1')), spotOf(...get(line, 'x2', 'y2'))]),
+       dots: [...svg.querySelectorAll('[data-piece-dot]')].map((dot) => [spotOf(...get(dot, 'cx', 'cy')), getComputedStyle(dot).fill === getComputedStyle(svg).backgroundColor ? 'open' : 'filled']),
+       heads: [...svg.querySelectorAll('[data-piece-head]')].map((head) => spotOf(...head.getAttribute('points').split(' ')[0].split(','))),
+@@ -77,7 +78,9 @@ const shown = async (page) => {
+   const read = ([x, y]) => [Math.round(((x - x0) / dx) * 10) / 10 + 0, Math.round(((y0 - y) / dy) * 10) / 10 + 0];
+   // A line stops inside its arrowhead, so it is said to reach the tip.
+   const toTip = (place) => raw.heads.find((tip) => Math.hypot(tip[0] - place[0], tip[1] - place[1]) < 0.55 * dx) || place;
+-  return { lines: raw.lines.map((line) => line.map((place) => read(toTip(place)))), dots: raw.dots.map(([place, look]) => [...read(place), look]).sort(), heads: raw.heads.map(read) };
++  // Every point of every curve, not rounded.
++  const curves = raw.curves.map((curve) => curve.map(([x, y]) => [(x - x0) / dx, (y0 - y) / dy]));
++  return { ...(curves.length ? { curves } : {}), lines: raw.lines.map((line) => line.map((place) => read(toTip(place)))), dots: raw.dots.map(([place, look]) => [...read(place), look]).sort(), heads: raw.heads.map(read) };
+ };
+ 
+ const captured = {};
+@@ -108,7 +111,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+   };
+   const close = async ({ page, errors }, name) => {
+     if (issued) {
+-      assert.deepEqual(await page.evaluate(() => Object.keys(window.__mmIssued.tool).sort()), ['grid', 'mode', 'prompt'], `${where} ${name}: only the named fields travel`);
++      assert.deepEqual(await page.evaluate(() => Object.keys(window.__mmIssued.tool).sort()), [...(['bowl', 'short', 'arcs'].includes(name) ? ['curves'] : []), 'grid', 'mode', 'prompt'], `${where} ${name}: only the named fields travel`);
+       captured[name] = { pathToolId: 'pieceGraph', rawWork: await page.evaluate(() => window.__mmGraded.at(-1).raw) };
+     }
+     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+@@ -303,6 +306,117 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await view.shot('thousands-right');
+     await close(view, 'thousands');
+   }
++  /** One curve is drawn, it is this rule's at every point, and it goes from one x to the other. */
++  const isCurve = (curve, rule, from, to, name) => {
++    curve.forEach(([x, y]) => assert.ok(Math.abs(y - rule(x)) < 0.12, `${where} ${name}: the curve is at (${x.toFixed(2)}, ${y.toFixed(2)})`));
++    assert.ok(Math.abs(curve[0][0] - from) < 0.25 && Math.abs(curve.at(-1)[0] - to) < 0.25, `${where} ${name}: from ${curve[0][0].toFixed(2)} to ${curve.at(-1)[0].toFixed(2)}`);
++  };
++  const shape = (page, name) => page.locator(`[data-piece-shape="${name}"]`);
++  // y = x² − 4 when x < 2, by the keyboard alone: straight first, then a curve with its point in the wrong place. Then y = 3.
++  {
++    const view = await open('bowl'); const { page } = view;
++    const back = async (selector) => { await page.evaluate(() => { document.activeElement?.blur(); }); await tabTo(page, selector); };
++    await page.getByText('When a rule has x² in it, press Curve, and place one more point of that rule. It may be past an end of the piece.').first().waitFor({ state: 'attached' });
++    assert.equal(await shape(page, 'line').getAttribute('aria-pressed'), 'true', `${where}: a piece starts straight`);
++    await tabTo(page, GRID);
++    await pressMany(page, 'ArrowRight', 2);
++    await page.keyboard.press('Space');
++    await pressMany(page, 'ArrowLeft', 5);
++    await pressMany(page, 'ArrowUp', 5);
++    await back('[data-piece-kind="arrow"]');
++    await page.keyboard.press('Enter');
++    await back('[data-piece-hold="1a"]');
++    await page.keyboard.press('Enter');
++    await tabTo(page, '[data-piece-kind="open"]');
++    await page.keyboard.press('Enter');
++    assert.equal((await shown(page)).curves, undefined, where);
++    await back('[data-piece-shape="curve"]');
++    await page.keyboard.press('Enter');
++    assert.deepEqual(await words(page), ['Piece 1, point on the curve: not placed yet.'], where);
++    assert.equal(await page.locator('[data-piece-kind]').count(), 0, `${where}: a point on a curve is no dot or arrow`);
++    assert.equal(await page.locator('[data-piece-add]').isDisabled(), true, `${where}: the curve is not drawn yet`);
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    if (!issued) await page.getByText('Place both ends of every piece first, and the point on every curve.').first().waitFor();
++    await back(GRID);
++    // From (2, 0), as every new point starts from the piece's first end.
++    await pressMany(page, 'ArrowDown', 3);
++    assert.deepEqual(await words(page), ['Piece 1, point on the curve: (2, −3).', 'Two points of piece 1 are one above the other. Move one left or right.'], where);
++    await pressMany(page, 'ArrowLeft', 2);
++    assert.deepEqual(await words(page), ['Piece 1, point on the curve: (0, −3).'], where);
++    assert.equal(await page.locator('[data-piece-through="1"]').count(), 1, where);
++    await back('[data-piece-add]');
++    await page.keyboard.press('Enter');
++    await pressMany(page, 'ArrowRight', 2);
++    await pressMany(page, 'ArrowUp', 3);
++    await page.keyboard.press('Space');
++    await pressMany(page, 'ArrowRight', 3);
++    await tabTo(page, '[data-piece-kind="arrow"]');
++    await page.keyboard.press('Enter');
++    assert.equal((await check(page, 2)).isCorrect, false, where);
++    if (!issued) await page.getByText('Check the lines and curves. The rest is right.').first().waitFor();
++    await view.shot('bowl-slip');
++    await back('[data-piece-hold="1c"]');
++    await page.keyboard.press('Enter');
++    await back(GRID);
++    await page.keyboard.press('ArrowDown');
++    const seen = await shown(page);
++    assert.deepEqual([seen.curves.length, seen.lines, seen.dots, seen.heads.length], [1, [[[2, 3], [8, 3]]], [[2, 0, 'open'], [2, 3, 'filled']], 2], where);
++    isCurve(seen.curves[0], (x) => x * x - 4, -3.16, 2, 'bowl');
++    assert.equal((await check(page, 3)).isCorrect, true, where);
++    await view.shot('bowl-right');
++    await page.emulateMedia({ forcedColors: 'active' });
++    const inks = await page.evaluate(() => ['[data-piece-curve]', '[data-piece-through]'].map((name) => { const node = document.querySelector(name); return [getComputedStyle(node).stroke, getComputedStyle(node.ownerSVGElement).backgroundColor]; }));
++    assert.ok(inks.every(([ink, paper]) => ink !== paper), `${where}: the curve and its point are seen in a contrast theme`);
++    await view.shot('bowl-contrast');
++    await page.emulateMedia({ forcedColors: 'none' });
++    await close(view, 'bowl');
++  }
++  // y = x² from 0 to 1, by pressing the grid: Curve first, then three presses, the last one past an end. Straight again drops the point, and back.
++  {
++    const view = await open('short'); const { page } = view;
++    await shape(page, 'curve').click();
++    assert.deepEqual(await words(page), ['Piece 1, first end: not placed yet.'], where);
++    await place(page, 0, 0);
++    await choose(page, 'open');
++    await place(page, 1, 1);
++    assert.equal(await held(page), '1c', `${where}: the next press is for the curve's point`);
++    await place(page, 2, 4);
++    isCurve((await shown(page)).curves[0], (x) => x * x, 0, 1, 'short');
++    await shape(page, 'line').click();
++    assert.deepEqual([await held(page), await page.locator('[data-piece-through]').count(), (await shown(page)).lines], ['1b', 0, [[[0, 0], [1, 1]]]], `${where}: straight again`);
++    await shape(page, 'curve').click();
++    await place(page, -1, 1);
++    await add(page);
++    assert.equal(await shape(page, 'line').getAttribute('aria-pressed'), 'true', `${where}: a new piece starts straight`);
++    await place(page, 1, 1);
++    await place(page, 6, -4);
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await view.shot('short-right');
++    await close(view, 'short');
++  }
++  // Two curves on a grid of its own, one of them wider than x², and one that turns between two lines.
++  {
++    const view = await open('arcs'); const { page } = view;
++    for (const [index, [a, b, c]] of [[[0, 0], [8, 0], [4, 8]], [[9, 0], [12, 0], [10, -2]]].entries()) {
++      if (index) await add(page);
++      await shape(page, 'curve').click();
++      if (index) await choose(page, 'open');
++      for (const [x, y] of [a, b, c]) await place(page, x, y);
++    }
++    const { curves } = await shown(page);
++    isCurve(curves[0], (x) => 4 * x - (x * x) / 2, 0, 8, 'arcs');
++    isCurve(curves[1], (x) => x * x - 21 * x + 108, 9, 12, 'arcs');
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await view.shot('arcs-right');
++    await close(view, 'arcs');
++  }
++  // A graph with no curve in it has nothing to say about curves.
++  {
++    const view = await open('rays'); const { page } = view;
++    assert.equal(await page.locator('[data-piece-shape]').count(), 0, where);
++    assert.equal(await page.getByText('Curve').count(), 0, where);
++    await page.close();
++  }
+   console.log(`${where}: pieces by keyboard, press, finger and buttons: pass`);
+ }
+ await browser.close();
+diff --git a/tests/browser/pieceGraphItems.mjs b/tests/browser/pieceGraphItems.mjs
+index 845dd5fbef38c3831b16bbda2c217e94b3564ce3..c11d584ec8a6b4d3a2fdd02289bf92a07c2becb5 100644
+--- a/tests/browser/pieceGraphItems.mjs
++++ b/tests/browser/pieceGraphItems.mjs
+@@ -17,6 +17,12 @@ export const PIECE_ITEMS = {
+   corner: { ...base, questionId: 'pg-corner', pieces: [{ slope: -1, intercept: -2, to: 1 }, { slope: 1, intercept: -4, from: 1, open: 'from' }], prompt: 'Graph the function: y = −x − 2 when x ≤ 1, and y = x − 4 when x > 1.' },
+   // Thousands up the side: on a phone the drawing needs the most room beside its grid.
+   thousands: { ...base, questionId: 'pg-thousands', pieces: [{ intercept: -5000, from: -7, to: -2 }], grid: { yStep: 1000 }, prompt: 'Graph the function: y = −5000 when −7 ≤ x ≤ −2.' },
++  // A curve that turns and goes on forever, up to an open dot, and a level ray.
++  bowl: { ...base, questionId: 'pg-bowl', pieces: [{ square: 1, intercept: -4, to: 2, open: 'to' }, { intercept: 3, from: 2 }], prompt: 'Graph the function: y = x² − 4 when x < 2, and y = 3 when x ≥ 2.' },
++  // A curve with no crossing of the grid between its ends: its third point is past one of them.
++  short: { ...base, questionId: 'pg-short', pieces: [{ square: 1, intercept: 0, from: 0, to: 1, open: 'to' }, { slope: -1, intercept: 2, from: 1, to: 6 }], prompt: 'Graph the function: y = x² when 0 ≤ x < 1, and y = −x + 2 when 1 ≤ x ≤ 6.' },
++  // Two curves, each a fraction of x², and one of them turns between two lines of the grid.
++  arcs: { ...base, questionId: 'pg-arcs', pieces: [{ square: '-1/2', slope: 4, intercept: 0, from: 0, to: 8 }, { square: 1, slope: -21, intercept: 108, from: 9, to: 12, open: 'from' }], grid: { xFrom: -2, yFrom: -3, xLabel: 'Meters', yLabel: 'Height (meters)' }, prompt: 'Graph the function: y = −(1/2)x² + 4x when 0 ≤ x ≤ 8, and y = x² − 21x + 108 when 9 < x ≤ 12.' },
+ };
+ /* Graphs to read (P.2I, P.2D), one of each kind of answer: for pieceReading.mjs and tests/platform/pieceReading.test.mjs. */
+ const reading = { ...base, mode: 'describePieces' };
+@@ -31,4 +37,8 @@ export const PIECE_READING_ITEMS = {
+   parking: { ...reading, questionId: 'pr-parking', pieces: PIECE_ITEMS.parking.pieces, grid: PIECE_ITEMS.parking.grid, asks: ['domain', 'range', 'constant', 'maximum'], prompt: 'The graph shows what parking costs. Describe it.' },
+   // Up to 4, down to −1, up again to an open dot at 2, then down from a filled one at 5: high points 4 and 5, one low point inside.
+   turns: { ...reading, questionId: 'pr-turns', pieces: [{ slope: 1, intercept: 8, from: -7, to: -4 }, { slope: -1, intercept: 0, from: -4, to: 1 }, { slope: 1, intercept: -2, from: 1, to: 4, open: 'to' }, { slope: -1, intercept: 9, from: 4, to: 8 }], asks: ['relativeMaximum', 'relativeMinimum'], prompt: 'Read the relative maximums and minimums of f off its graph.' },
++  // A curve down and up again to an open dot, then a line down: everything that can be asked.
++  bowl: { ...reading, questionId: 'pr-bowl', pieces: [{ square: 1, intercept: -4, from: -3, to: 1, open: 'to' }, { slope: -1, intercept: 3, from: 1 }], asks: ['domain', 'range', 'increasing', 'decreasing', 'constant', 'zeros', 'maximum', 'minimum', 'relativeMaximum', 'relativeMinimum', 'symmetry'], prompt: 'The graph of h is a curve and a line. Describe it.' },
++  // y = −x² + 4 forever both ways, in two pieces that meet at its top.
++  hill: { ...reading, questionId: 'pr-hill', pieces: [{ square: -1, intercept: 4, to: 0 }, { square: -1, intercept: 4, from: 0, open: 'from' }], asks: ['domain', 'range', 'increasing', 'zeros', 'maximum', 'symmetry'], prompt: 'The graph of y = f(x) is one curve. Describe it.' },
+ };
+diff --git a/tests/browser/pieceReading.mjs b/tests/browser/pieceReading.mjs
+index 7be8604876ec88adac4391b0db86f4eff79de1a8..a5199e4d4d8d672d7497bbd418af0c2ef22bc02b 100644
+--- a/tests/browser/pieceReading.mjs
++++ b/tests/browser/pieceReading.mjs
+@@ -49,11 +49,14 @@ const drawn = (page) => page.locator(GRID).evaluate((svg) => {
+     dots: [...svg.querySelectorAll('[data-piece-dot]')].map((node) => [...place(get(node, 'cx'), get(node, 'cy')).map((number) => Math.round(number * 10) / 10 + 0), node.dataset.mmPlanePart === 'open' ? 'open' : 'filled'].join(' ')).sort(),
+     lines: [...svg.querySelectorAll('[data-piece-line]')].map((node) => [place(get(node, 'x1'), get(node, 'y1')), place(get(node, 'x2'), get(node, 'y2'))]),
+     heads: svg.querySelectorAll('[data-piece-head]').length,
++    curves: [...svg.querySelectorAll('[data-piece-curve]')].map((node) => node.getAttribute('points').split(' ').map((spot) => place(...spot.split(',').map(Number)))),
+   };
+ });
+-const matches = async (page, { dots, rules, heads }, where) => {
++const matches = async (page, { dots, rules, heads, curves = [] }, where) => {
+   const found = await drawn(page);
+   assert.deepEqual([found.dots, found.heads, found.lines.length], [[...dots].sort(), heads, rules.length], where);
++  assert.equal(found.curves.length, curves.length, where);
++  found.curves.forEach((points, index) => points.forEach(([x, y]) => assert.ok(Math.abs(y - curves[index](x)) < 0.12, `${where}: curve ${index + 1} is at (${x.toFixed(2)}, ${y.toFixed(2)})`)));
+   found.lines.forEach((ends, index) => ends.forEach(([x, y]) => assert.ok(Math.abs(y - rules[index](x)) < 0.12, `${where}: piece ${index + 1} is at (${x.toFixed(2)}, ${y.toFixed(2)})`)));
+ };
+ 
+@@ -208,6 +211,31 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     assert.equal((await check(page, 3)).isCorrect, true, where);
+     await close(view);
+   }
++  // A curve and a line: everything that can be asked.
++  {
++    const view = await open('bowl'); const { page } = view;
++    await matches(page, { dots: ['-3 5 filled', '1 -3 open', '1 2 filled'], rules: [(x) => 3 - x], curves: [(x) => x * x - 4], heads: 1 }, where);
++    assert.equal(await page.locator(GRID).getAttribute('aria-label'), 'A graph on a grid. Piece 1 is a curve. It goes from (−3, 5), filled dot, to (1, −3), open dot. It turns at (0, −4). Piece 2 goes from (1, 2), filled dot, through (2, 1), and on to the right forever.');
++    for (const [ask, typed] of Object.entries({ domain: '[-3, inf)', range: '(-inf, 5]', increasing: '(-4, 1)', decreasing: '(-3, 0) and (1, inf)', constant: 'none', zeros: '-2, 3', maximum: '5', minimum: 'none', relativeMaximum: '2', relativeMinimum: '-4' })) await box(page, ask).fill(typed);
++    await page.locator('[data-piece-choice="neither"]').click();
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Check: Increasing. The rest is right.');
++    await box(page, 'increasing').fill('[0, 1]');
++    assert.equal((await check(page, 2)).isCorrect, true, where);
++    await view.shot('bowl-right');
++    await close(view);
++  }
++  // One curve that goes on forever both ways.
++  {
++    const view = await open('hill'); const { page } = view;
++    await matches(page, { dots: [], rules: [], curves: [(x) => 4 - x * x], heads: 2 }, where);
++    assert.equal(await page.locator(GRID).getAttribute('aria-label'), 'A graph on a grid. Piece 1 is a curve. It goes through (−1, 3) and (1, 3), and on forever both ways. It turns at (0, 4).');
++    for (const [ask, typed] of Object.entries({ domain: 'all real numbers', range: '(-inf, 4]', increasing: '(-inf, 0)', zeros: '-2, 2', maximum: '4' })) await box(page, ask).fill(typed);
++    await page.locator('[data-piece-choice="y-axis"]').click();
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await view.shot('hill-right');
++    await close(view);
++  }
+   console.log(`${where}: piecewise graphs read by keyboard, finger and the ∞ and ∪ buttons: pass`);
+ }
+ await browser.close();
+diff --git a/tests/platform/fixtures/capturedPieceGraph.json b/tests/platform/fixtures/capturedPieceGraph.json
+index 4528137895d329811d9c4d5d352031112fe474e7..305f58baf3610f70a963bb31d3637715ad380b70 100644
+--- a/tests/platform/fixtures/capturedPieceGraph.json
++++ b/tests/platform/fixtures/capturedPieceGraph.json
+@@ -165,5 +165,114 @@
+         }
+       ]
+     }
++  },
++  "bowl": {
++    "pathToolId": "pieceGraph",
++    "rawWork": {
++      "pieces": [
++        {
++          "a": {
++            "x": 2,
++            "y": 0,
++            "end": "open"
++          },
++          "b": {
++            "x": -3,
++            "y": 5,
++            "end": "arrow"
++          },
++          "c": {
++            "x": 0,
++            "y": -4
++          }
++        },
++        {
++          "a": {
++            "x": 2,
++            "y": 3,
++            "end": "closed"
++          },
++          "b": {
++            "x": 5,
++            "y": 3,
++            "end": "arrow"
++          }
++        }
++      ]
++    }
++  },
++  "short": {
++    "pathToolId": "pieceGraph",
++    "rawWork": {
++      "pieces": [
++        {
++          "a": {
++            "x": 0,
++            "y": 0,
++            "end": "closed"
++          },
++          "b": {
++            "x": 1,
++            "y": 1,
++            "end": "open"
++          },
++          "c": {
++            "x": -1,
++            "y": 1
++          }
++        },
++        {
++          "a": {
++            "x": 1,
++            "y": 1,
++            "end": "closed"
++          },
++          "b": {
++            "x": 6,
++            "y": -4,
++            "end": "closed"
++          }
++        }
++      ]
++    }
++  },
++  "arcs": {
++    "pathToolId": "pieceGraph",
++    "rawWork": {
++      "pieces": [
++        {
++          "a": {
++            "x": 0,
++            "y": 0,
++            "end": "closed"
++          },
++          "b": {
++            "x": 8,
++            "y": 0,
++            "end": "closed"
++          },
++          "c": {
++            "x": 4,
++            "y": 8
++          }
++        },
++        {
++          "a": {
++            "x": 9,
++            "y": 0,
++            "end": "open"
++          },
++          "b": {
++            "x": 12,
++            "y": 0,
++            "end": "closed"
++          },
++          "c": {
++            "x": 10,
++            "y": -2
++          }
++        }
++      ]
++    }
+   }
+ }
+diff --git a/tests/platform/fixtures/capturedPieceReading.json b/tests/platform/fixtures/capturedPieceReading.json
+index 852152ff497659c47c158df99e2434d795be1d41..dc0614f6adb728b868b9e14f478cf5777a1d56e4 100644
+--- a/tests/platform/fixtures/capturedPieceReading.json
++++ b/tests/platform/fixtures/capturedPieceReading.json
+@@ -54,5 +54,36 @@
+         "relativeMinimum": "-1"
+       }
+     }
++  },
++  "bowl": {
++    "pathToolId": "pieceGraph",
++    "rawWork": {
++      "answers": {
++        "domain": "[-3, inf)",
++        "range": "(-inf, 5]",
++        "increasing": "[0, 1]",
++        "decreasing": "(-3, 0) and (1, inf)",
++        "constant": "none",
++        "zeros": "-2, 3",
++        "maximum": "5",
++        "minimum": "none",
++        "relativeMaximum": "2",
++        "relativeMinimum": "-4",
++        "symmetry": "neither"
++      }
++    }
++  },
++  "hill": {
++    "pathToolId": "pieceGraph",
++    "rawWork": {
++      "answers": {
++        "domain": "all real numbers",
++        "range": "(-inf, 4]",
++        "increasing": "(-inf, 0)",
++        "zeros": "-2, 2",
++        "maximum": "4",
++        "symmetry": "y-axis"
++      }
++    }
+   }
+ }
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 3405329cb10511ff2ad1c3db6bfddba9388cd974..001d0c5b37a49c845c5a51b6b1ed167c0e20e3a6 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -193,13 +193,13 @@ test('naming the moves and writing the rule: both figures, and only the key has
+ });
+ 
+ test('a piecewise graph: a student\'s copy has the empty grid and nothing of the answer; the key has its pieces and its rule', () => {
+-  const found = run(ON, 'return ["rays", "three", "parking", "corner"].map((name) => [student(G[name]), key(G[name])]);');
+-  const says = ['y = x + 2 when x < 1; y = −1 when x ≥ 1.', 'y = −2x − 5 when −5 ≤ x < −2; y = (1/2)x + 2 when −2 ≤ x ≤ 4; y = −x + 8 when 4 < x < 8.', 'y = 4 when 0 < x ≤ 1; y = 6 when 1 < x ≤ 2; y = 8 when 2 < x ≤ 3.', 'y = −x − 2 when x ≤ 1; y = x − 4 when x > 1.'];
++  const found = run(ON, 'return ["rays", "three", "parking", "corner", "bowl"].map((name) => [student(G[name]), key(G[name])]);');
++  const says = ['y = x + 2 when x < 1; y = −1 when x ≥ 1.', 'y = −2x − 5 when −5 ≤ x < −2; y = (1/2)x + 2 when −2 ≤ x ≤ 4; y = −x + 8 when 4 < x < 8.', 'y = 4 when 0 < x ≤ 1; y = 6 when 1 < x ≤ 2; y = 8 when 2 < x ≤ 3.', 'y = −x − 2 when x ≤ 1; y = x − 4 when x > 1.', 'y = x² − 4 when x < 2; y = 3 when x ≥ 2.'];
+   found.forEach(([paper, full], index) => {
+     assert.deepEqual(Object.keys(paper.visuals[0]).sort(), ['grid', 'kind'], 'only the grid travels to a student\'s copy');
+     assert.deepEqual([paper.visuals.length, 'answerLines' in paper, paper.givens], [1, false, ['Draw every piece. Use a filled dot, an open dot or an arrow at each end.']]);
+     assert.deepEqual(full.visuals[0].grid, paper.visuals[0].grid);
+-    assert.equal(full.visuals[0].key.length, [2, 3, 3, 2][index]);
++    assert.equal(full.visuals[0].key.length, [2, 3, 3, 2, 2][index]);
+     assert.deepEqual(full.answerLines, [says[index]]);
+   });
+ });
+diff --git a/tests/platform/pieceCurves.test.mjs b/tests/platform/pieceCurves.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b1b89dfb24f4a8417605c190e23e850f3f1da90
+--- /dev/null
++++ b/tests/platform/pieceCurves.test.mjs
+@@ -0,0 +1,145 @@
++/*
++ * CURVED PIECES IN A PIECEWISE GRAPH (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
++ * piece F: P.2F, P.2I), WITH NEW_COURSES ON. What is drawn and marked is judged at many places in
++ * pieceGraph.test.mjs and pieceReading.test.mjs; here are curves made at random to read, how a
++ * curve is drawn, and six questions worked by hand.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__NEW_COURSES__ = true;
++const { featuresOf } = await import('../../functions/shared/toolMath/pieceGraph/pieceReading.mjs');
++const { pieceQuestionProblems, readPieces, ruleTexts, spanOf } = await import('../../functions/shared/toolMath/pieceGraph/pieceMath.mjs');
++const { pieceGraphGrader } = await import('../../functions/shared/serverGrading/tools/pieceGraph.mjs');
++const { BOTTOM, LEFT, RIGHT, TOP, pieceShape, placeAt, spanShape } = await import('../../src/tools/pieceGraph/pieceDrawing.js');
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++const { createRng } = await import('../../functions/shared/seededRandom.mjs');
++
++const IMPORT = readFileSync(new URL('../../docs/plans/new-courses/teacher-import/Piecewise_Graphs_with_Curves.json', import.meta.url), 'utf8');
++const near = (a, b) => Math.abs(a - b) < 1e-9;
++
++test('GENERATED: what is read off a curve and a line is what their rules give close by', () => {
++  const rng = createRng('curves to read');
++  const seen = { graphs: 0, turns: 0, zeros: 0, folds: 0, none: 0 };
++  for (let round = 0; round < 3000; round += 1) {
++    const [a, h, k] = [rng.pick([1, -1, 2, -2]), rng.pick([0, 0, 1, 2, 3, -1, -2, -4]), rng.int(-5, 5)];
++    // y = a(x − h)² + k from one x to another, and perhaps a line after it.
++    const [from, to] = [h + rng.int(-3, 1), h + rng.int(-1, 3)].sort((x, y) => x - y);
++    if (from === to) continue;
++    const [first, last] = [rng.pick([undefined, 'from']), rng.chance(0.3)];
++    const line = rng.chance(0.6) ? { slope: rng.pick([1, -1]), at: rng.int(-3, 3), to: to + rng.int(1, 3) } : null;
++    const forever = !line && last;
++    const pieces = [
++      { square: a, slope: -2 * a * h, intercept: a * h * h + k, from, ...(forever ? {} : { to }), ...(first ? { open: 'from' } : {}) },
++      ...(line ? [{ slope: line.slope, intercept: line.at - line.slope * to, from: to, to: line.to, open: 'from' }] : []),
++    ];
++    const question = { type: 'pieceGraph', toolId: 'pieceGraph', mode: 'describePieces', pieces, asks: ['domain'], prompt: 'Read it.' };
++    if (pieceQuestionProblems(question).length) continue;
++    seen.graphs += 1;
++    const where = JSON.stringify(pieces);
++    const f = (x) => (x > from || (x === from && !first) ? (forever || x <= to ? a * (x - h) ** 2 + k : line && x <= line.to ? line.at + line.slope * (x - to) : null) : null);
++    const says = featuresOf(readPieces(question));
++    const stop = forever ? 60 : line ? line.to : to;
++    const xs = Array.from({ length: (stop - from) * 64 + 1 }, (_, index) => from + index / 64);
++    // Which way it goes on each little step.
++    xs.slice(1).forEach((x, index) => {
++      const before = xs[index];
++      if (f(before) === null || (line && before <= to && x > to)) return;
++      const mid = (before + x) / 2;
++      const inside = (ask) => says[ask].some(({ lo, hi }) => mid > lo && mid < hi);
++      const up = f(mid + 1e-4) > f(mid - 1e-4);
++      if (inside('increasing') !== up || inside('decreasing') !== !up) assert.fail(`${where}: which way at ${mid}`);
++    });
++    const [low, high] = [says.range[0], says.range.at(-1)];
++    const ys = xs.map(f).filter((y) => y !== null);
++    assert.ok(ys.every((y) => says.range.some(({ lo, hi, loIn, hiIn }) => (y > lo || (y === lo && loIn)) && (y < hi || (y === hi && hiIn)))), `${where}: a value left out of the range`);
++    if (!forever) assert.ok(Math.abs(Math.min(...ys) - low.lo) < 0.2 && Math.abs(Math.max(...ys) - high.hi) < 0.2, `${where}: the ends of the range`);
++    assert.deepEqual(says.zeros.filter(Number.isInteger), xs.filter((x) => Number.isInteger(x) && f(x) === 0), `${where}: zeros`);
++    seen.zeros += says.zeros.length; seen.none += Number(!says.zeros.length);
++    // A turn inside the curve is a high point or a low one.
++    if (h > from && (forever || h < to)) { seen.turns += 1; assert.ok(says[a > 0 ? 'relativeMinimum' : 'relativeMaximum'].counted.includes(k), `${where}: its turn`); }
++    const folds = [...xs, stop + 1, from - 1].every((x) => (forever ? false : f(x) === null ? f(-x) === null : f(-x) !== null && near(f(x), f(-x))));
++    if (!forever) { assert.equal(says.symmetry === 'y-axis', folds, `${where}: symmetry`); seen.folds += Number(folds); }
++  }
++  assert.ok(seen.graphs > 700 && seen.turns > 300 && seen.zeros > 300 && seen.folds > 5 && seen.none > 50, JSON.stringify(seen));
++});
++
++test('a zero that no line of the grid meets stops the question, and a curve that never meets the axis has none', () => {
++  const problems = (piece, asks) => pieceQuestionProblems({ type: 'pieceGraph', mode: 'describePieces', prompt: 'Read it.', pieces: [piece], asks }).join(' ');
++  assert.match(problems({ square: 1, intercept: -2, from: -2, to: 2 }, ['zeros']), /falls between two lines of the grid/);
++  assert.equal(problems({ square: 1, intercept: -2, from: -2, to: 2 }, ['minimum']), '');
++  assert.deepEqual(featuresOf(readPieces({ pieces: [{ square: 1, intercept: 1, from: -2, to: 2 }] })).zeros, []);
++  assert.deepEqual(featuresOf(readPieces({ pieces: [{ square: -1, slope: 2, intercept: -1, from: -1, to: 3 }] })).zeros, [1], 'one that only touches it');
++  // A curve twice as steep on one side is not the same on both.
++  const sides = (left, right) => featuresOf(readPieces({ pieces: [{ square: left, intercept: 0, from: -2, to: 0 }, { square: right, intercept: 0, from: 0, to: 2, open: 'from' }], grid: { yFrom: -5, yStep: 1, xFrom: -8 } })).symmetry;
++  assert.deepEqual([sides(1, 1), sides(1, '1/2'), sides(1, -1)], ['y-axis', 'neither', 'origin']);
++  // Past the edge of the grid, where an arrow would meet the axis.
++  assert.match(pieceQuestionProblems({ type: 'pieceGraph', mode: 'describePieces', prompt: 'Read it.', pieces: [{ square: 1, intercept: -9, from: 0 }], grid: { xFrom: -14, yFrom: -9 }, asks: ['zeros'] }).join(), /past the edge of the grid/);
++});
++
++test('three points make the one curve through them, in any order; three in a line make a line', () => {
++  const rng = createRng('three points');
++  const ends = ['closed', 'open'];
++  for (let round = 0; round < 2000; round += 1) {
++    const xs = [rng.int(-8, 8), rng.int(-8, 8), rng.int(-8, 8)];
++    if (new Set(xs).size < 3) continue;
++    const [a, b, c] = xs.map((x) => ({ x, y: rng.int(-6, 6) }));
++    const [one, two] = [{ ...a, end: rng.pick(ends) }, { ...b, end: rng.pick(ends) }];
++    const span = spanOf({ a: one, b: two, c });
++    assert.deepEqual(spanOf({ a: two, b: one, c }), span);
++    const height = (x) => (((span.bend ? span.bend.top / span.bend.under : 0) * x) + span.slope.top / span.slope.under) * x + span.rise.top / span.rise.under;
++    [a, b, c].forEach(({ x, y }) => assert.ok(near(height(x), y), JSON.stringify([a, b, c])));
++    const isLine = (c.y - a.y) * (b.x - a.x) === (b.y - a.y) * (c.x - a.x);
++    assert.equal(span.bend === undefined, isLine);
++    // Nothing is drawn outside the grid, and every point drawn is on the curve; what is inside is all there.
++    const grid = { left: -8, bottom: -6 };
++    const shape = pieceShape(grid, { a: one, b: two, c });
++    if (isLine) { assert.equal(shape.curves, undefined); continue; }
++    const drawn = shape.curves.flat();
++    drawn.forEach(([x, y]) => {
++      assert.ok(x >= LEFT - 1e-6 && x <= RIGHT + 1e-6 && y >= TOP - 1e-6 && y <= BOTTOM + 1e-6, 'inside the grid');
++      assert.ok(Math.abs(placeAt(grid, { x: 0, y: height((x - LEFT) / 24 - 8) })[1] - y) < 1e-6, 'on the curve');
++    });
++    const [lo, hi] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
++    for (let x = lo + 0.125; x < hi; x += 0.25) if (Math.abs(height(x)) < 5.9) assert.ok(drawn.some(([at]) => Math.abs((at - LEFT) / 24 - 8 - x) < 0.13), `x = ${x} is drawn: ${JSON.stringify([a, b, c])}`);
++  }
++});
++
++test('an arrow is at the edge of the grid, where the curve leaves it, and points the way the curve goes', () => {
++  const read = readPieces({ pieces: [{ square: 1, intercept: -4, to: 2, open: 'to' }, { square: -1, slope: 4, intercept: -5, from: 2 }] });
++  assert.equal(read.ok, true, read.reason);
++  const [left, right] = read.key.map((span) => spanShape(read.grid, span));
++  const at = ([x, y]) => [(x - LEFT) / 24 - 8, (BOTTOM - y) / 24 - 6];
++  const [[tip, ...corners], [other, ...others]] = [left.heads[0], right.heads[0]];
++  assert.ok(near(at(tip)[0], -Math.sqrt(10)) && near(at(tip)[1], 6), String(at(tip)));
++  assert.ok(near(at(other)[0], 2 + Math.sqrt(5)) && near(at(other)[1], -6), String(at(other)));
++  // One that leaves by the side: its arrow is there.
++  const wide = readPieces({ pieces: [{ square: '1/8', intercept: -4, from: 0 }] });
++  const [side] = wide.key.map((span) => spanShape(wide.grid, span).heads[0][0]).map(at);
++  assert.ok(near(side[0], 8) && near(side[1], 4), String(side));
++  // Its other two corners are behind the tip: below one that goes up, above one that goes down.
++  assert.ok(corners.every(([, y]) => y > tip[1]) && others.every(([, y]) => y < other[1]));
++  assert.deepEqual([left.dots.map(({ open }) => open), right.dots.map(({ open }) => open)], [[true], [false]]);
++});
++
++test('assigned: six questions import with no error and are marked; the answers are worked by hand', () => {
++  const { model, questions, semantic } = compileTeacherImport(IMPORT);
++  assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
++  const end = (x, y, look) => ({ x, y, end: look });
++  const RIGHT = {
++    'pc-01': { pieces: [{ a: end(-2, 4, 'arrow'), b: end(1, 1, 'closed'), c: { x: 0, y: 0 } }, { a: end(1, -2, 'open'), b: end(4, -2, 'arrow') }] },
++    'pc-02': { answers: { domain: '[-5, 6]', range: '[-3, 6]', increasing: '(-2, 0)', decreasing: '(-5, -2)', constant: '(0, 6)' } },
++    'pc-03': { pieces: [{ a: end(-3, -5, 'closed'), b: end(1, 3, 'open'), c: { x: 0, y: 4 } }, { a: end(1, -4, 'closed'), b: end(2, -3, 'arrow') }] },
++    // Eight feet to a step: 48 feet at 1 second and at 3, 64 at 2.
++    'pc-04': { pieces: [{ a: end(0, 0, 'closed'), b: end(4, 0, 'closed'), c: { x: 1, y: 6 } }, { a: end(4, 0, 'closed'), b: end(7, 0, 'closed') }] },
++    'pc-05': { answers: { increasing: '(-∞, -2) and (2, ∞)', decreasing: '(-2, 2)', zeros: '-4, 0, 4', relativeMaximum: '4', relativeMinimum: '-4', symmetry: 'origin' } },
++    'pc-06': { answers: { domain: '[0, 5]', range: '[-2, 4]', increasing: '(0, 1)', decreasing: '(1, 5)', zeros: '3', maximum: '4' } },
++  };
++  assert.deepEqual(questions.map((question) => question.questionId), Object.keys(RIGHT));
++  questions.forEach((question) => {
++    const found = pieceGraphGrader().grade(question, RIGHT[question.questionId]);
++    assert.deepEqual([found.isCorrect, found.score], [true, 1], `${question.questionId}: ${JSON.stringify(found.parts.filter((part) => !part.isCorrect))}`);
++    if (question.mode === 'drawPieces') ruleTexts(readPieces(question)).slice(0, 1).forEach((rule) => assert.ok(question.prompt.includes(/^y = .*(?= when)/.exec(rule)[0]), `${question.questionId} says ${rule}`));
++  });
++});
+diff --git a/tests/platform/pieceGraph.test.mjs b/tests/platform/pieceGraph.test.mjs
+index e507fa60debe41929523a50cf38d782596050621..d4066533d6604a9260c04962b103fd7bfb9de1a1 100644
+--- a/tests/platform/pieceGraph.test.mjs
++++ b/tests/platform/pieceGraph.test.mjs
+@@ -51,10 +51,10 @@ const PINNED = [
+   'Graph the function: y = x + 4 when x < −2, and y = −2 when −2 ≤ x ≤ 1.',
+   'Graph the function: y = −2x + 3 when x ≤ 2, and y = (1/2)x + 1 when x > 2.',
+ ];
+-/* An end as [x, y, how it looks]; a piece as two of them; work as pieces. */
++/* An end as [x, y, how it looks]; a piece as two of them, and a curve as a third, [x, y]; work as pieces. */
+ const LOOK = { '●': 'closed', '○': 'open', '→': 'arrow' };
+ const end = ([x, y, look]) => ({ x, y, end: LOOK[look] });
+-const draw = (...pieces) => ({ pieces: pieces.map(([a, b]) => ({ a: a && end(a), b: b && end(b) })) });
++const draw = (...pieces) => ({ pieces: pieces.map(([a, b, c]) => ({ a: a && end(a), b: b && end(b), ...(c ? { c: { x: c[0], y: c[1] } } : {}) })) });
+ /** The lesson's verdict, once the server and My Math Path have given the same one for the same work. */
+ const mark = (question, work) => {
+   const browser = pieceGraphGrader().grade(question, work);
+@@ -73,12 +73,14 @@ const value = (said) => { const [top, under = 1] = String(said ?? 0).split('/').
+ /** The heights asked for at x (in steps), in steps. */
+ const asked = ({ pieces, grid: { xStep = 1, yStep = 1 } = {} }) => (step) => {
+   const x = step * xStep;
+-  return heights(pieces.filter(({ from = -Infinity, to = Infinity, open }) => (x > from || (x === from && open !== 'from' && open !== 'both')) && (x < to || (x === to && open !== 'to' && open !== 'both'))).map(({ slope, intercept }) => (value(slope) * x + value(intercept)) / yStep));
++  return heights(pieces.filter(({ from = -Infinity, to = Infinity, open }) => (x > from || (x === from && open !== 'from' && open !== 'both')) && (x < to || (x === to && open !== 'to' && open !== 'both'))).map(({ square, slope, intercept }) => (value(square) * x * x + value(slope) * x + value(intercept)) / yStep));
+ };
+ /** The heights a student drew there. */
+-const drawn = ({ pieces }) => (x) => heights(pieces.filter(({ a, b }) => a && b).flatMap(({ a, b }) => {
++const drawn = ({ pieces }) => (x) => heights(pieces.filter(({ a, b }) => a && b).flatMap(({ a, b, c }) => {
+   const [p, q] = a.x < b.x ? [a, b] : [b, a];
+   const inside = (x > p.x || p.end === 'arrow' || (x === p.x && p.end === 'closed')) && (x < q.x || q.end === 'arrow' || (x === q.x && q.end === 'closed'));
++  // Three points make one parabola (Lagrange).
++  if (inside && c) return [[a, b, c].reduce((sum, at, index, all) => sum + all.reduce((height, other, which) => (which === index ? height : (height * (x - other.x)) / (at.x - other.x)), at.y), 0)];
+   return inside ? [p.y + ((q.y - p.y) * (x - p.x)) / (q.x - p.x)] : [];
+ }));
+ const sameGraph = (f, g) => LOOKED_AT.every((x) => f(x) === g(x));
+@@ -89,6 +91,9 @@ const RIGHT = {
+   parking: draw([[0, 4, '○'], [1, 4, '●']], [[1, 6, '○'], [2, 6, '●']], [[2, 8, '○'], [3, 8, '●']]),
+   corner: draw([[1, -3, '●'], [0, -2, '→']], [[1, -3, '○'], [2, -2, '→']]),
+   thousands: draw([[-7, -5, '●'], [-2, -5, '●']]),
++  bowl: draw([[-3, 5, '→'], [2, 0, '○'], [0, -4]], [[2, 3, '●'], [4, 3, '→']]),
++  short: draw([[0, 0, '●'], [1, 1, '○'], [2, 4]], [[1, 1, '●'], [6, -4, '●']]),
++  arcs: draw([[0, 0, '●'], [8, 0, '●'], [4, 8]], [[9, 0, '○'], [12, 0, '●'], [10, -2]]),
+ };
+ 
+ test('the verdict is right exactly when the two graphs have the same heights everywhere, whatever is drawn', () => {
+@@ -105,22 +110,26 @@ test('the verdict is right exactly when the two graphs have the same heights eve
+       for (let count = 0; count < times; count += 1) {
+         const piece = rng.pick(pieces);
+         const which = rng.pick(['a', 'b']);
+-        const change = rng.pick(['swap', 'mix', 'look', 'move', 'split', 'slide', 'copy', 'drop']);
++        const change = rng.pick(['swap', 'mix', 'look', 'move', 'split', 'slide', 'copy', 'drop', ...(piece.c ? ['through', 'along', 'straight'] : [])]);
++        // A curve's third point: beside itself, or somewhere else on the same curve, which changes nothing.
++        if (change === 'through') piece.c = { x: piece.c.x + rng.pick([-1, 0, 1]), y: piece.c.y + rng.pick([-1, 0, 1]) };
++        if (change === 'along') { const x = rng.int(grid.left, grid.left + 16); const y = Number(drawn({ pieces: [{ a: { ...piece.a, end: 'arrow' }, b: { ...piece.b, end: 'arrow' }, c: piece.c }] })(x) || NaN); if (Number.isInteger(y) && y >= grid.bottom && y <= grid.bottom + 12) piece.c = { x, y }; }
++        if (change === 'straight') delete piece.c;
+         if (change === 'swap') [piece.a, piece.b] = [piece.b, piece.a];
+         if (change === 'mix') pieces.reverse();
+         if (change === 'look') piece[which].end = rng.pick(['closed', 'open', 'arrow']);
+         if (change === 'move') piece[which] = onto({ ...piece[which], x: piece[which].x + rng.pick([-1, 0, 1]), y: piece[which].y + rng.pick([-1, 0, 1]) });
+         // Farther along its own line: the same graph only when that end is an arrow.
+-        if (change === 'slide') { const [dx, dy] = [piece.b.x - piece.a.x, piece.b.y - piece.a.y]; const to = { ...piece.b, x: piece.b.x + dx, y: piece.b.y + dy }; if (JSON.stringify(onto(to)) === JSON.stringify(to)) piece.b = to; }
++        if (change === 'slide' && !piece.c) { const [dx, dy] = [piece.b.x - piece.a.x, piece.b.y - piece.a.y]; const to = { ...piece.b, x: piece.b.x + dx, y: piece.b.y + dy }; if (JSON.stringify(onto(to)) === JSON.stringify(to)) piece.b = to; }
+         // In two halves: the same graph unless both halves leave the middle out.
+-        if (change === 'split' && pieces.length < 6) {
++        if (change === 'split' && !piece.c && pieces.length < 6) {
+           const middle = { x: (piece.a.x + piece.b.x) / 2, y: (piece.a.y + piece.b.y) / 2 };
+           if (Number.isInteger(middle.x) && Number.isInteger(middle.y) && piece.a.x !== piece.b.x) { pieces.push({ a: { ...middle, end: rng.pick(['closed', 'open']) }, b: piece.b }); piece.b = { ...middle, end: rng.pick(['closed', 'open']) }; }
+         }
+         if (change === 'copy' && pieces.length < 6) pieces.push(structuredClone(piece));
+         if (change === 'drop' && pieces.length > 1) pieces.splice(pieces.indexOf(piece), 1);
+       }
+-      const whole = pieces.every(({ a, b }) => a.x !== b.x);
++      const whole = pieces.every(({ a, b, c }) => a.x !== b.x && (!c || (c.x !== a.x && c.x !== b.x && c.x >= grid.left && c.x <= grid.left + 16 && c.y >= grid.bottom && c.y <= grid.bottom + 12)));
+       const isRight = whole && sameGraph(wanted, drawn({ pieces }));
+       const { isCorrect, isComplete } = grader.grade(question, { pieces });
+       if (isCorrect !== isRight || isComplete !== whole) assert.fail(`${name}: ${JSON.stringify(pieces)} is ${isRight ? 'right' : 'wrong'}, marked ${isCorrect}`);
+@@ -139,6 +148,11 @@ test('each part is read by itself', () => {
+   assert.equal(right(question, draw([[-2, 0, '→'], [2, 4, '○']], [[2, -1, '●'], [4, -1, '→']])), 'lines ends', 'they change over at 2');
+   assert.equal(right(question, draw([[-2, 1, '→'], [1, 4, '○']], [[1, -1, '●'], [4, -1, '→']])), 'reach ends', 'a line too high');
+   assert.equal(right(question, draw([[-2, 0, '→'], [1, 3, '○']])), '', 'one piece of two');
++  // y = 2x² − 4, not x² − 4: what stands after the x² is the same.
++  const level = [[2, 3, '●'], [4, 3, '→']];
++  assert.equal(right(ITEMS.bowl, draw([[-1, -2, '→'], [2, 4, '○'], [0, -4]], level)), 'reach ends', 'a curve too narrow');
++  assert.deepEqual([ITEMS.bowl, question].map((item) => mark(item, RIGHT.rays).parts[0].label), ['The lines and curves', 'The lines']);
++  assert.equal(mark(ITEMS.bowl, RIGHT.bowl).parts[0].response, '(−3, 5) arrow to (2, 0) open, a curve through (0, −4); (2, 3) filled to (4, 3) arrow');
+   assert.equal(mark(question, draw([[-2, 1, '→'], [1, 4, '○']], [[1, -1, '●'], [4, -1, '→']])).score, 2 / 3);
+   // y = |x − 1| − 3: whichever piece keeps the corner, or both, it is on the graph; with neither there is a hole.
+   const corner = (one, two) => right(ITEMS.corner, draw([[1, -3, one], [0, -2, '→']], [[1, -3, two], [2, -2, '→']]));
+@@ -161,6 +175,10 @@ test('a piece with one end, or with its ends one above the other, is not an answ
+   });
+   assert.equal(mark(question, { pieces: [...RIGHT.rays.pieces, { a: null, b: null }] }).isCorrect, true);
+   const [piece] = RIGHT.rays.pieces;
++  // A curve's point alone is a piece begun.
++  const [bowl, level] = RIGHT.bowl.pieces;
++  [[bowl, level, { a: null, b: null, c: { x: 1, y: 1 } }], [{ ...bowl, c: null }, level], [{ ...bowl, c: { x: 2, y: 1 } }, level], [{ ...bowl, c: { x: 0, y: -9 } }, level]].forEach((pieces) => assert.deepEqual([mark(ITEMS.bowl, { pieces }).isComplete, mark(ITEMS.bowl, { pieces }).score], [false, 0], JSON.stringify(pieces)));
++  [{ x: 0.5, y: 1 }, { x: 1 }, 3, 'x', []].forEach((c) => assert.equal(gradePathResponse({ privateGrading: buildPrivateToolGrading(ITEMS.bowl), raw: { pieces: [{ ...bowl, c }, level] } }).rejected, true, JSON.stringify(c)));
+   [null, 3, [], {}, { pieces: [] }, { pieces: {} }, { pieces: [null] }, { pieces: [{ a: piece.a }] }, { pieces: [{ a: { x: 1, y: 2 }, b: null }] }, { pieces: [{ a: { ...piece.a, x: 1.5 }, b: piece.b }] }, { pieces: [{ a: { ...piece.a, end: 'filled' }, b: piece.b }] }, { pieces: Array(7).fill(piece) }].forEach((work) => {
+     assert.notEqual(pieceGraphGrader().grade(question, work).isCorrect, true, JSON.stringify(work));
+     assert.equal(gradePathResponse({ privateGrading: buildPrivateToolGrading(question), raw: work }).rejected, true, JSON.stringify(work));
+@@ -179,11 +197,13 @@ test('a graph with two heights at one x is found, so the student can be told', (
+   // The x named is where the student has two heights, not an open dot beside it or a place where the pieces cross.
+   assert.equal(at([[1, 3, '○'], [2, 4, '→']], [[1, -1, '●'], [2, -1, '→']]), 2);
+   assert.equal(at([[0, 0, '●'], [2, 2, '●']], [[0, 2, '○'], [2, 0, '○']]), 0.5, 'they cross at the only whole step');
++  // Two curves that cross twice between the only two whole steps they share.
++  assert.equal(at([[0, -3, '○'], [1, -2, '○'], [-1, 4]], [[0, -4, '○'], [1, -5, '○'], [-1, -11]]), 0.75);
+   const rng = createRng('two heights');
+   let twice = 0;
+   for (let round = 0; round < 4000; round += 1) {
+     const one = () => ({ x: rng.int(-4, 4), y: rng.int(-3, 3), end: rng.pick(['closed', 'open', 'arrow']) });
+-    const pieces = Array.from({ length: rng.int(2, 4) }, () => ({ a: one(), b: one() })).filter(({ a, b }) => a.x !== b.x);
++    const pieces = Array.from({ length: rng.int(2, 4) }, () => ({ a: one(), b: one(), ...(rng.chance(0.4) ? { c: one() } : {}) })).filter(({ a, b, c }) => a.x !== b.x && (!c || (c.x !== a.x && c.x !== b.x)));
+     const seen = drawn({ pieces });
+     const named = twoHeightsAt(graphOf(pieces.map(spanOf)));
+     if (named === null) LOOKED_AT.forEach((x) => assert.equal(seen(x).includes(','), false, `${JSON.stringify(pieces)} has two heights at ${x}`));
+@@ -201,7 +221,7 @@ test('numbers and rules are written as a book writes them, and a rule means its
+   Object.values(ITEMS).forEach((question) => ruleTexts(readPieces(question)).forEach((rule, index) => {
+     // The rule read back by JavaScript has the piece's height and says when, at every place looked at.
+     const [, line, when] = /^y = (.*) when (.*)$/.exec(rule.replace(/−/g, '-'));
+-    const f = new Function('x', `return ${line.replace(/([\d)])x/g, '$1*x').replace(/^-\(/, '-1*(')};`);
++    const f = new Function('x', `return ${line.replace(/x²/g, 'x*x').replace(/([\d)])x/g, '$1*x').replace(/^-\(/, '-1*(').replace(/^-x/, '-1*x')};`);
+     const inside = new Function('x', `return ${when.replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/^(\S+) (\S+) x (\S+) (\S+)$/, '$1 $2 x && x $3 $4')};`);
+     const piece = asked({ pieces: [question.pieces[index]] });
+     LOOKED_AT.forEach((x) => assert.equal(inside(x) ? heights([f(x)]) : '', piece(x), `${rule} at ${x}`));
+@@ -215,9 +235,10 @@ test('a question that cannot be asked is refused, with the reason, and never mar
+   const [one, two] = rays.pieces;
+   const cases = [
+     [{ ...rays, pieces: undefined }, /needs `pieces`: from 1 to 6/], [pieces(), /from 1 to 6/], [pieces(...Array.from({ length: 7 }, (_, at) => ({ intercept: at, from: at, to: at + 1, open: 'to' }))), /from 1 to 6/], [pieces(null), /a piece that is not an object/],
+-    [pieces({ ...one, slope: 'x' }), /slope or intercept it cannot read/], [pieces({ from: 0, to: 2 }), /slope or intercept it cannot read/], [pieces({ ...one, to: 1.5 }), /from or to is not on the grid/], [pieces({ ...one, to: '1' }), /from or to is not on the grid/],
++    [pieces({ ...one, slope: 'x' }), /slope or intercept it cannot read/], [pieces({ ...one, square: 'x' }), /square, slope or intercept it cannot read/], [pieces({ from: 0, to: 2 }), /slope or intercept it cannot read/], [pieces({ ...one, to: 1.5 }), /from or to is not on the grid/], [pieces({ ...one, to: '1' }), /from or to is not on the grid/],
+     [pieces({ slope: 1, intercept: 0 }), /no from and no to/], [pieces({ intercept: 0, from: 2, to: 2 }), /from is not less than its to/], [pieces({ ...one, open: 'right' }), /open is not "from", "to" or "both"/], [pieces({ ...one, open: 'both' }), /open at an end it does not have/],
+     [pieces({ slope: '1/2', intercept: 0, from: 1, to: 4 }), /not where two lines of the grid cross/], [pieces({ intercept: 7, from: 0 }), /not where two lines of the grid cross/], [pieces({ slope: 10, intercept: 0, from: 0 }), /meets no second crossing/],
++    [{ ...pieces({ square: 5, intercept: 0, from: 0, to: 1 }), grid: { xFrom: 0 } }, /curve that meets fewer than three crossings/], [pieces({ square: 1, intercept: -8, from: -3, to: 3 }), /curve that turns off the grid/], [{ ...ITEMS.arcs, mode: 'describePieces', asks: ['domain'] }, /curve that turns between two lines of the grid/],
+     [pieces(one, { ...two, from: 0 }), /two pieces over the same x/], [pieces({ ...one, open: undefined }, two), /two filled ends at the same x/],
+     [{ ...rays, grid: { xStep: 0.3 } }, /0\.5 or a whole number/], [{ ...rays, grid: { yStep: '1' } }, /0\.5 or a whole number/], [{ ...rays, grid: { xStep: 2, xFrom: 3 } }, /not on its own grid/], [{ ...parking, grid: { yFrom: null } }, /not on its own grid/], [{ ...parking, grid: { yStep: 1000, yFrom: 0 } }, /numbers past 9999/], [{ ...rays, grid: { xLabel: 'x'.repeat(31) } }, /axis label/], [{ ...rays, grid: [] }, /grid that is not an object/],
+     [{ ...rays, mode: 'draw' }, /mode must be/],
+@@ -231,10 +252,10 @@ test('a question that cannot be asked is refused, with the reason, and never mar
+ test('issued: the prompt and the grid travel, never the pieces or how many there are; a copy is never marked', () => {
+   Object.entries(ITEMS).forEach(([name, item]) => {
+     const { tool } = buildPublicToolPayload({ ...item, answer: 'SECRET', explanation: 'SECRET', key: 'SECRET', grid: { ...item.grid, note: 'SECRET' } });
+-    assert.doesNotMatch(JSON.stringify(tool), /SECRET|slope|intercept|"pieces"|"open"/, name);
+-    assert.deepEqual([Object.keys(tool).sort(), Object.keys(tool.grid).sort()], [['grid', 'mode', 'prompt'], ['xFrom', 'xLabel', 'xStep', 'yFrom', 'yLabel', 'yStep']], name);
++    assert.doesNotMatch(JSON.stringify(tool), /SECRET|square|slope|intercept|"pieces"|"open"/, name);
++    assert.deepEqual([Object.keys(tool).sort(), Object.keys(tool.grid).sort()], [[...(['bowl', 'short', 'arcs'].includes(name) ? ['curves'] : []), 'grid', 'mode', 'prompt'], ['xFrom', 'xLabel', 'xStep', 'yFrom', 'yLabel', 'yStep']], name);
+     const seen = readPieces(tool, { issued: true });
+-    assert.deepEqual([seen.ok, seen.grid, seen.key], [true, readPieces(item).grid, undefined], name);
++    assert.deepEqual([seen.ok, seen.grid, seen.key, seen.curves], [true, readPieces(item).grid, undefined, readPieces(item).curves], name);
+     assert.equal(pieceGraphGrader().grade({ type: 'pieceGraph', ...tool }, RIGHT[name]).reason, 'invalid-question', name);
+     assert.ok(pieceQuestionProblems(tool).length > 0, name);
+     assert.deepEqual([isPathEligible(item), isPathEligible({ type: 'pieceGraph', ...tool })], [true, false], name);
+@@ -293,6 +314,8 @@ test('Pre-Flight stops a question that cannot be marked or belongs to a DOL; eve
+   assert.match(own, /Not on a DOL, a quiz or a test yet\./);
+   const examples = [...own.matchAll(/`("pieces": \[[^`]*)`/g)].map(([, said]) => JSON.parse(`{${said}}`));
+   assert.equal(examples.length, 2);
++  const [, curve, says] = /`(\{ "square"[^`]*)` is ([^.]*)\./.exec(own);
++  assert.deepEqual(ruleTexts(readPieces({ pieces: [JSON.parse(curve)] })), [says], 'and so does its curve');
+   examples.forEach((question) => assert.equal(readPieces(question).ok, true, readPieces(question).reason));
+   assert.ok(own.includes(`is ${ruleTexts(readPieces(examples[0])).join(', and ')}.`), 'and the first says its own rule');
+   assert.deepEqual(ruleTexts(readPieces(examples[1])), ['y = 4 when 0 < x ≤ 1', 'y = 6 when 1 < x ≤ 2', 'y = 8 when 2 < x ≤ 3']);
+diff --git a/tests/platform/pieceReading.test.mjs b/tests/platform/pieceReading.test.mjs
+index 29b347000182879d7b0c8fbf07a4b41634973547..f3c5829758105e48b5579168b9f5a03f23c41408 100644
+--- a/tests/platform/pieceReading.test.mjs
++++ b/tests/platform/pieceReading.test.mjs
+@@ -37,13 +37,15 @@ const USUAL = { domain: '[-6, inf)', range: '(-∞, 2) ∪ {4}', increasing: '(-
+ const VEE = { decreasing: '(-5, 0)', zeros: '-3, 3', maximum: '2', minimum: '-3', symmetry: 'y-axis' };
+ const RAYS = { domain: '(-∞, 0) U (0, ∞)', increasing: '(-∞, 0) and (0, ∞)', zeros: 'none', maximum: 'none', symmetry: 'origin' };
+ const TURNS = { relativeMaximum: '4, 5', relativeMinimum: '-1' };
++const BOWL = { domain: '[-3, ∞)', range: '(-∞, 5]', increasing: '(0, 1)', decreasing: '(-3, 0) and (1, ∞)', constant: 'none', zeros: '-2, 3', maximum: '5', minimum: 'none', relativeMaximum: '2', relativeMinimum: '-4', symmetry: 'neither' };
++const HILL = { domain: 'all real numbers', range: '(-∞, 4]', increasing: '(-∞, 0)', zeros: '-2, 2', maximum: '4', symmetry: 'y-axis' };
+ const PARKING = { domain: '(0, 3]', range: '{4, 6, 8}', constant: '(0, 1), (1, 2), and (2, 3)', maximum: '8' };
+ 
+ test('each answer is marked by itself, and all of them make a right answer', () => {
+-  for (const [name, answers] of [['usual', USUAL], ['vee', VEE], ['rays', RAYS], ['parking', PARKING], ['turns', TURNS]]) {
++  for (const [name, answers] of [['usual', USUAL], ['vee', VEE], ['rays', RAYS], ['parking', PARKING], ['turns', TURNS], ['bowl', BOWL], ['hill', HILL]]) {
+     const { isCorrect, isComplete, score } = mark(ITEMS[name], answers);
+     assert.deepEqual([isComplete, isCorrect, score], [true, true, 1], name);
+-    Object.keys(answers).forEach((ask) => assert.equal(right(ITEMS[name], { ...answers, [ask]: ask === 'symmetry' ? 'neither' : ['zeros', 'maximum', 'minimum', 'relativeMaximum', 'relativeMinimum'].includes(ask) ? '7' : '(7, 8)' }), Object.keys(answers).filter((other) => other !== ask).join(' '), `${name}: ${ask}`));
++    Object.keys(answers).forEach((ask) => assert.equal(right(ITEMS[name], { ...answers, [ask]: ask === 'symmetry' ? (answers.symmetry === 'neither' ? 'origin' : 'neither') : ['zeros', 'maximum', 'minimum', 'relativeMaximum', 'relativeMinimum'].includes(ask) ? '7' : '(7, 8)' }), Object.keys(answers).filter((other) => other !== ask).join(' '), `${name}: ${ask}`));
+   }
+ });
+ 
+@@ -51,12 +53,13 @@ test('each answer is marked by itself, and all of them make a right answer', ()
+ const value = (said) => { const [top, under = 1] = String(said ?? 0).split('/').map(Number); return top / under; };
+ const ruleOf = (pieces) => (x) => {
+   const on = pieces.find(({ from = -Infinity, to = Infinity, open }) => (x > from || (x === from && !['from', 'both'].includes(open))) && (x < to || (x === to && !['to', 'both'].includes(open))));
+-  return on && value(on.slope) * x + value(on.intercept);
++  return on && value(on.square) * x * x + value(on.slope) * x + value(on.intercept);
+ };
+ const near = (a, b) => Math.abs(a - b) < 1e-9;
+ 
+ test('what is right agrees with the rule, tried at a thousand values of x', () => {
+-  const graphs = [...Object.values(ITEMS), ...Object.values(PIECE_ITEMS).filter(({ questionId }) => questionId !== 'pg-thousands'), ...compileTeacherImport(IMPORT).questions];
++  // One turns at x = 10.5: a graph to draw may, and one to read may not (pieceCurves.test.mjs).
++  const graphs = [...Object.values(ITEMS), ...Object.values(PIECE_ITEMS).filter(({ questionId }) => !['pg-thousands', 'pg-arcs'].includes(questionId)), ...compileTeacherImport(IMPORT).questions];
+   let seen = 0;
+   graphs.forEach((item) => {
+     const f = ruleOf(item.pieces);
+@@ -70,7 +73,7 @@ test('what is right agrees with the rule, tried at a thousand values of x', () =
+       if (f(x) !== undefined && !holds(says.range, f(x))) assert.fail(`${item.questionId}: ${f(x)} is a value`);
+       // Which way it goes right around x, with x inside its stretch.
+       const [before, at, after] = [f(x - 1 / 64), f(x), f(x + 1 / 64)];
+-      const way = [before, at, after].includes(undefined) || Math.max(Math.abs(at - before), Math.abs(after - at)) > 0.2 ? null
++      const way = [before, at, after].includes(undefined) || Math.max(Math.abs(at - before), Math.abs(after - at)) > 0.9 ? null
+         : after > at && at > before ? 'increasing' : after < at && at < before ? 'decreasing' : near(after, at) && near(at, before) ? 'constant' : null;
+       ['increasing', 'decreasing', 'constant'].forEach((ask) => {
+         const inside = says[ask].some(({ lo, hi }) => x > lo && x < hi);
+@@ -80,11 +83,11 @@ test('what is right agrees with the rule, tried at a thousand values of x', () =
+       if (!says.onAxis && says.zeros.includes(x) !== (f(x) !== undefined && near(f(x), 0))) assert.fail(`${item.questionId}: a zero at ${x}`);
+     });
+     // Every value the range has inside the picture is reached, and none that it leaves out.
+-    for (let y = -6; y <= 12; y += 0.5) if (Math.abs(y) < 10 && holds(says.range, y) !== ys.some((found) => near(found, y)) && !item.pieces.some((piece) => ![0, 1, -1, 2, -2].includes(value(piece.slope)))) assert.fail(`${item.questionId}: range at ${y}`);
+-    const goesUp = item.pieces.some(({ from, to, slope }) => (to === undefined && value(slope) > 0) || (from === undefined && value(slope) < 0));
+-    const goesDown = item.pieces.some(({ from, to, slope }) => (to === undefined && value(slope) < 0) || (from === undefined && value(slope) > 0));
++    for (let y = -6; y <= 12; y += 0.5) if (Math.abs(y) < 10 && holds(says.range, y) !== ys.some((found) => near(found, y)) && !item.pieces.some((piece) => piece.square || ![0, 1, -1, 2, -2].includes(value(piece.slope)))) assert.fail(`${item.questionId}: range at ${y}`);
++    const goesUp = item.pieces.some(({ from, to, square, slope }) => (square ? (to === undefined || from === undefined) && value(square) > 0 : (to === undefined && value(slope) > 0) || (from === undefined && value(slope) < 0)));
++    const goesDown = item.pieces.some(({ from, to, square, slope }) => (square ? (to === undefined || from === undefined) && value(square) < 0 : (to === undefined && value(slope) < 0) || (from === undefined && value(slope) > 0)));
+     // The least upper bound of the ends, on the graph or not.
+-    const ends = item.pieces.flatMap((piece) => [piece.from, piece.to].filter((x) => x !== undefined).map((x) => value(piece.slope) * x + value(piece.intercept)));
++    const ends = item.pieces.flatMap((piece) => [piece.from, piece.to, ...(piece.square ? [-value(piece.slope) / (2 * value(piece.square))] : [])].filter((x) => x !== undefined && x >= (piece.from ?? -Infinity) && x <= (piece.to ?? Infinity)).map((x) => value(piece.square) * x * x + value(piece.slope) * x + value(piece.intercept)));
+     [['maximum', Math.max, goesUp], ['minimum', Math.min, goesDown]].forEach(([ask, most, forever]) => {
+       const best = most(...ends);
+       assert.deepEqual(says[ask], !forever && ys.some((y) => near(y, best)) ? [best + 0] : [], `${item.questionId}: ${ask}`);
+@@ -300,7 +303,7 @@ test('issued: what is drawn and what is asked travel; the rule and any key do no
+     const [seen, own] = [readPieces(tool, { issued: true }), readPieces(item)];
+     assert.deepEqual([seen.ok, seen.grid, seen.asks, seen.curve, seen.key], [true, own.grid, own.asks, own.key, undefined], name);
+     assert.equal(pieceGraphGrader().grade({ type: 'pieceGraph', ...tool }, { answers: USUAL }).reason, 'invalid-question', name);
+-    [{ curve: undefined }, { curve: [] }, { curve: [null] }, { curve: [{ ...tool.curve[0], lo: 0.5 }] }, { curve: [{ ...tool.curve[0], slope: { top: 1, under: 0 } }] }, { asks: ['period'] }, { grid: undefined }].forEach((change) => assert.equal(readPieces({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
++    [{ curve: undefined }, { curve: [] }, { curve: [null] }, { curve: [{ ...tool.curve[0], lo: 0.5 }] }, { curve: [{ ...tool.curve[0], slope: { top: 1, under: 0 } }] }, { curve: [{ ...tool.curve[0], bend: { top: 0, under: 1 } }] }, { curve: [{ ...tool.curve[0], bend: { top: 1, under: 0 } }] }, { asks: ['period'] }, { grid: undefined }].forEach((change) => assert.equal(readPieces({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
+   });
+   // A graph to draw still travels without one.
+   assert.deepEqual(Object.keys(buildPublicToolPayload(PIECE_ITEMS.rays).tool).sort(), ['grid', 'mode', 'prompt']);
+-- 
+2.43.0
+
