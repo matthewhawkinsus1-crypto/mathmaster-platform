@@ -1,8 +1,8 @@
 # Track 12: a low-memory Chromebook. Status
 
-As of 2026-12-31 04:58 UTC. Lane `claude/lane-review-student-chromebook-day`; auditor: track 12's own. Base `225bf1b91d64`, tree `73912a073639` (the tip has moved to `78bd469b42b6`; the patches apply there too).
+As of 2026-12-31 05:50 UTC. Lane `claude/lane-review-student-chromebook-day`; auditor: track 12's own. Base `225bf1b91d64`, tree `73912a073639` (the tip has moved to `78bd469b42b6`; the patches apply there too).
 
-**Step 1 is done. Step 2: five patches cut for four of the five heaviest screens. The auditor says TAKE for all five and for the two over the trial; all 60 chosen browser jobs passed. Not READY yet: the line has moved to `293a25167`, file 4's ledger record was put on it again (the auditor says TAKE), the whole unit suite is running there, and 27 of the 60 browser jobs run there after it.** A sixth file, a test only, came out of the audit: TAKE as well. They are in `slice-patches/low-memory-chromebook/`; its README has the trees, the before and after, and what was not measured. No owner question yet.
+**Step 1 is done. Step 2: five patches cut for four of the five heaviest screens. The auditor says TAKE for all five and for the two over the trial; all 60 chosen browser jobs passed. Not READY yet: the line has moved to `293a25167`, file 4's ledger record was put on it again (the auditor says TAKE), the whole unit suite passed there with all six (25,749 and 2,165 passed, 0 failed), and 27 of the 60 browser jobs are running there.** A sixth file, a test only, came out of the audit: TAKE as well. They are in `slice-patches/low-memory-chromebook/`; its README has the trees, the before and after, and what was not measured. No owner question yet.
 
 ## The five heaviest
 

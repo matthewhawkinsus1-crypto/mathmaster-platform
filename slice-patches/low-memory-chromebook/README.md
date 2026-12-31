@@ -86,7 +86,17 @@ The line moved after these were cut. Its tip is `293a25167` (tree `fed0db34ca8d`
 
 - `4-ON-THE-TIP-293a25167` is new. Its app and test lines are file 4's, line for line; only the place of its rows in the shared ledger record differs. The auditor says TAKE, and got the same six trees on the tip by its own build; it did not rebuild the order over the trial.
 - Ledger: exit 0 on the tip after each step, and over the trial from the trial's own base, `23f5bdcca`. (From the tip, the trial by itself is not clean, with or without these.)
-- The tests named here pass on both, 44 of 44; lint exit 0 on both. The whole unit suite is running on the tip with the six. The browser jobs below were run on the first base, not on this tip.
+- The tests named here pass on both, 44 of 44; lint exit 0 on both. **Whole unit suite on the tip with the six (`e42ced6aff76`): `tests/platform` exit 0, 25,751 tests, 25,749 passed, 0 failed, 2 skipped (the same two); `tests/tools` exit 0, 2,165 passed.**
+- The browser jobs below were run on the first base. 27 of the 60 are being run again on the tip: those whose page loads `src/App.jsx` or `src/TeacherHome.jsx`, the two app files changed both here and on the line.
+
+### The built site, with and without the six
+
+| | Files | First load, sign-in / student Home / teacher Home | Whole site, bytes | Whole site, gzip |
+| --- | --- | --- | --- | --- |
+| Old base, the five (`a1a788f586fc`) | 829, 0 more | 0 / -110 / -99 | -97 | +68 |
+| The tip, the six (`e42ced6aff76`) | 743, 0 more | 0 / -54 / -2 | -76 | +100 |
+
+Near each other, not the same. The tip joins small files into shared ones. A shared file that changes gives its parts new short names, so there 134 files differ by name or content; 125 of them only in those machine-made names of one to three letters. On the old base 8 files differ, all in content.
 
 ## Suites and browser jobs, tree `a1a788f586fc`
 
