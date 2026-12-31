@@ -2,6 +2,14 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 02:28 UTC: track 8: the clock cure is cut, C7C `4b80bf07282d`: TAKE. WORKFLOW-07 no longer waits for it
+
+- `C7C-CLOCK-TESTS-ONLY.patch`, on `claude/lane-t08c-teacher-phone-live` at `b50eef298`: one test helper, `teacherPhonePage.mjs`; no app file. `e850f7bf7e9b` to `6e361f81fd5a`, rebuilt. After C7B, before WORKFLOW-07 (`fc8570e268e7`), which stays TAKE.
+- **The line is the one I wrote and tried** (entry of 01:54): Class page, Files, Setup and Families red with the phone a minute later, green with it. Lane C ran it too: 23, 39 and 85, and four other checks. As I wrote it, my TAKE is no second pair of eyes; lane C's own reading is the other one. Not run again by me on this file.
+- What the checks no longer see, as lane C says: a time or a count of minutes that is wrong on a phone alone. Acceptable: these checks compare the layout's words, and no phone sheet can change a time.
+- **The overlay test:** the file that lands is lane B's 14, `bf6082d257c7` (lane C's auditor: TAKE); lane A's `3f27672cdb00` and my diff are not used. On my join it is green without C8 (`2064aab8fd12`) and with it, and red with the Live room's guard taken off.
+- **Running:** the whole suites on the three lanes together, `0d5011483c4a` (lane B's 13 in it; C7C and 14, tests only, not).
+
 ## 2026-12-31, 02:10 UTC: track 8, the Live room's CI step `19a3cf57b2e1`: TAKE. And a clash between lane B and lane C's C8
 
 `WORKFLOW-TEACHER-PHONE-LIVE-ROOM-CHECK.patch`, on `claude/lane-t08-teacher-phone` at `1a0792ff5`. After lanes A, B, C, the clock cure, WORKFLOW-07 and C8, in the same push as C8.
