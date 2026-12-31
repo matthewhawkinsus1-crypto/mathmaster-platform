@@ -38,7 +38,7 @@ Pieces 2 and 3 were cut again at the auditor's asking (02 as `ce95df562566`, `bb
 
 **What was seen, both widths.** Off: the example, and "Practice one like this", as today. On: a note card's "Watch it" plays a system drawn for everyone to its crossing point, which fits the grid, and Close brings the card back; the worked example plays to its answer and closes; one asked for on Practice opens; a practice problem stays the same after an answer is checked, and "Another one like this" gives a new one. Where a lesson's own example is the only one there is and may not play, no "Try a similar one" button shows; where it may, the button shows and plays it. No page error, nothing scrolls sideways. On this cut the worked example was opened, not stepped to its end; that was seen on the cut before.
 
-**Not measured again on this cut:** the time on a slowed processor; the auditor measured it once more, and found no more than before. **Not run**, agreed with the lanes lead: CI's other 84 browser jobs and the emulator suites. With the switches off the built site is the same byte for byte, and no server function, rule or index is touched.
+**Not measured again on this cut:** the time on a slowed processor; the auditor timed the first opening in one lesson on it: 0 to 0.4 s more, on about 3 s. **Not run**, agreed with the lanes lead: CI's other 84 browser jobs and the emulator suites. With the switches off the built site is the same byte for byte, and no server function, rule or index is touched.
 
 ## Questions for the owner
 
