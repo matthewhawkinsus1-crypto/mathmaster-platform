@@ -334,6 +334,12 @@ All sums and trees are the same as the lane's. 199 examples for 200 questions of
 
 **Not run by me:** the whole suite, Safari and Firefox, a Spanish-speaking teacher's read.
 
+### 05: TAKE (31 December 2026, 09:08 UTC)
+
+`4c07ef047022`, switch off. The lane's whole suite on `c0077e796f91`, by its own word: 26,209 tests, 26,207 passed, 0 failed, 2 skipped; `tests/tools` 2,174 of 2,174. The files on its branch are the ones I read. So lane 13d is TAKE as a whole: 01 to 05, and 06 only for one landing.
+
+**A word on the patches, not on showing them to students.** Still owed for that: the owner's own yes, a Spanish-speaking teacher's read, Safari and Firefox.
+
 ## Track 13's own Algebra I lesson, by value: NOTHING GIVEN AWAY (31 December 2026)
 
 Asked for by the lanes lead. `slice-patches/moving-examples/` at `dd9d9f109`, my own rebuild: tree `24137b721f5d` after 05 and `bbfc6333b9b3` after 10, both as the lane says. 360 made-up students over 120 assignments, 23,760 looks on each tree.
