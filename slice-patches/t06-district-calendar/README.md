@@ -3,7 +3,7 @@
 Lane `claude/lane-t06-district-calendar`. Base `ad2e1ba374aa`. Apply with `git apply --index`, in the order A, B with the workflow file, D1, C1, C2, D2-AFTER-C, C3.
 **B and the workflow file land in one step:** a unit test asks that CI runs every emulator suite, and is red with B alone. On the integrator's trial use the two `-OVER-THE-TRIAL` files in place of A, D1, C1 and C2; the others are the same on both. `D2-SAVE-CLASS-ASKS-THE-LIST` is for D2 landing before C1; never both D2 files.
 
-## ON THE LAUNCH LINE, 31 December 2026: use these there. NOT READY
+## ON THE LAUNCH LINE, 31 December 2026: use these there
 
 The line has moved to `745b83aa9f33`, and A, D1 and C2 as cut for the base or the trial do not apply on it. In this order:
 
@@ -16,13 +16,13 @@ The line has moved to `745b83aa9f33`, and A, D1 and C2 as cut for the base or th
 | `C1-CALENDAR-CALLABLE.patch` | `906de80a4bd1855a8f5e20e0e2004aebfa565c09d0dae19d8b2709dc7e296d54` | D1 | `717e0e157866` | `dbeb3b582257` |
 | `C2-ON-THE-LINE.patch` | `4e9bc396e23a0db2488f630555404623c8ef19fff6f8fc0fe1bf7dab999d7d3c` | C1 | `dbeb3b582257` | `c8b0b700908f` |
 | `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 | `c8b0b700908f` | `12c8b464c7cc` |
-| `C3-OVER-THE-TRIAL.patch` | `37156326faaea8031b7dfcd0ff2ad3d6be1dba4e02b54c342c4ad2c5e70977a0` | D2 | `12c8b464c7cc` | `99cc7ca78f7e` |
+| `C3-ON-THE-LINE.patch` | `e11940983348627ab2a8c50a5aa721472888520f46df19261b3e2c6f298ec5e2` | D2 | `12c8b464c7cc` | `6cb62fc7263b` |
 
 - What was joined by hand: neighbouring lines of the switches page and of ledger records, and one count of functions in a test. No code was changed for it.
 - Switch ledger 0 at every step, measured from the line itself. Near tests 158 of 158 on the end tree. The built site with the switch off is the line's, file for file.
-- First load (sign-in / student Home / teacher Home): the line 133,820 / 628,908 / 758,421; with these, switch off, the same; switch on 134,011 / 629,625 / 759,532.
+- First load (sign-in / student Home / teacher Home): the line 133,820 / 628,908 / 758,421; with these, switch off, the same; switch on, C3 with them, 134,099 / 629,913 / 759,823.
 - Without C3, on `12c8b464c7cc`: the whole suites are green, tests/platform 25,757 (2 skipped) and tests/tools 2,165, none red; this track's emulator suite 20 of 20; lint 0. They apply on `a3d74e2c1dcc` too.
-- **Not ready:** A to D2 wait for the auditor's word on the joins. **The C3 file here is WITHDRAWN** (`37156326faae`, and `b6fae62d3717` on the first base): it is being cut again.
+- **A to D2: the auditor says TAKE, nothing owed.** C2 waits for the owner's yes to its words, D2 for the integrator. **C3 is with the auditor, not READY;** on this line it has its near tests, ledger 0 and the same built site, and its whole suites on the first base.
 - They do not apply on main alone, which lacks the line's changes to the same files.
 
 ## On the first base and on the trial
@@ -36,7 +36,7 @@ The line has moved to `745b83aa9f33`, and A, D1 and C2 as cut for the base or th
 | `C1-CALENDAR-CALLABLE.patch` | `906de80a4bd1855a8f5e20e0e2004aebfa565c09d0dae19d8b2709dc7e296d54` | D1 | `c8bb7049c0c8` | `45e5906b0520` |
 | `C2-CLOSED-DAYS-PAGE.patch` | `4223f4e86e1f49658740958a2a2498d4cab6c51680caa6b010842cfc8bcf104a` | C1 | `45e5906b0520` | `0f33d6431c4b` |
 | `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 | `0f33d6431c4b` | `0ab49328edc7` |
-| `C3-EACH-BROWSER-FROM-THE-SIGN-IN.patch` | `b6fae62d3717b02aa80674eb44b63df85f6fc7427d02180c340a30a5f3341b18` | D2-AFTER-C | `0ab49328edc7` | `31fc64fa4527` |
+| `C3-EACH-BROWSER-FROM-THE-SIGN-IN.patch` | `e183a7866439cb0e5ebe3471d3833ecb883e63b52e229f55e5bfb7d6d7a86684` | D2-AFTER-C | `0ab49328edc7` | `243fb25519ca` |
 | `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1, if D2 lands before C1 | `c8bb7049c0c8` | `1755a38d1e4b` |
 | `A-OVER-THE-TRIAL.patch` | `3fa0bd0ce105695d7c53e1f89f391e55c981b4a0b34f70440385db93934837a7` | the trial, 02 to 60 | `49ded93b210f` | `d0c7a6f2edf7` |
 | `B-THE-CALENDAR-STORE.patch` | `d18b4fbad0fa43db9010badd30b2b6ad6e41292c275f65d361b98279e681c230` | A over the trial | `d0c7a6f2edf7` | `d72f227ef0fd` |
@@ -45,9 +45,9 @@ The line has moved to `745b83aa9f33`, and A, D1 and C2 as cut for the base or th
 | `C1-OVER-THE-TRIAL.patch` | `417bef817624fa2db1d840cd0b1ef5b4437ddbd5c0be390223cc7b7a6f5c05f3` | D1 over the trial | `74c3f9406d84` | `6ddd95c94830` |
 | `C2-OVER-THE-TRIAL.patch` | `c0246194ea7fd952b9ade10ee052e46b7c9bd2952bec9d855242392e7d12b2b6` | C1 over the trial | `6ddd95c94830` | `9fd742860c06` |
 | `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 over the trial | `9fd742860c06` | `a8bbb4160161` |
-| `C3-OVER-THE-TRIAL.patch` | `37156326faaea8031b7dfcd0ff2ad3d6be1dba4e02b54c342c4ad2c5e70977a0` | D2 over the trial | `a8bbb4160161` | `141b448ef832` |
+| `C3-OVER-THE-TRIAL.patch` | `efb81ed70371127e9b4e5e162d0c64bdb2f61ab8c00ab3fa12092046d1b6c793` | D2 over the trial | `a8bbb4160161` | `b0ca7cc93c6c` |
 
-**Withdrawn, do not use:** A `3c295d7604f4`, over the trial `6a3a452ae957` (with the switch off, the weekly planner's copy lacked a file); C2 `dd4fd00bc17b`, over the trial `6541b2c10f61`; C3 `e0cf08e14cc2`, over the trial `945887513a24`. The other files are the same bytes as before, on new trees.
+**Withdrawn, do not use:** A `3c295d7604f4`, over the trial `6a3a452ae957` (with the switch off, the weekly planner's copy lacked a file); C2 `dd4fd00bc17b`, over the trial `6541b2c10f61`; C3 `e0cf08e14cc2` and `b6fae62d3717`, over the trial `945887513a24` and `37156326faae`. The other files are the same bytes as before, on new trees.
 
 One switch, `OWN_CALENDAR` (`functions/shared/closedDays.mjs`), **off**. Off, the built site is the base's, file for file, at the end of the whole order, on the base and on the trial, and after each of A, B, D1 and C2.
 
@@ -61,10 +61,12 @@ One switch, `OWN_CALENDAR` (`functions/shared/closedDays.mjs`), **off**. Off, th
 - **C2. OWNER-GATED WORDS.** The page "Closed days & courses", a tab of Administration after Classes. Over the trial, patch 11's district
   administrator has the tab too. Pictures, on the made-up school: `pictures/`.
 - **D2.** `saveClass` refuses such a course for a new class or a changed one. It changes `functions/accountsFunctions.js`, which is with the integrator.
-- **C3. WITHDRAWN, being cut again.** As a person signs in, their browser asks the callable for their own district's calendar and holds it before any screen is
-  drawn. The server says whose it is. It is kept on the device by district for an hour, so only the first opening on a device waits, 5 seconds at
-  most. With no answer the sign-in goes on and the calendar is "not known yet": what is worked out from it is shown and not saved (an attendance
-  extension, a grade sent as final, "everybody has finished" before feedback is released, whether an answer was given in class).
+- **C3. With the auditor, not READY.** As a person signs in, their browser asks the callable for their own district's calendar and holds it before any
+  screen is drawn. The server says whose it is. It is kept on the device by district for an hour, so only the first opening on a device waits, 5
+  seconds at most. With no answer the sign-in goes on and the calendar is "not known yet": what is worked out from it is shown and not saved as
+  final (an attendance extension, an exported grade, the principal's report, "everybody has finished", whether a student was late). When it comes,
+  the open page follows it.
+- **C4, to come, needed before the switch goes on:** while the calendar is not known, a lesson stays open to a student with extra days.
 - **WORKFLOW.** One CI step for `npm run test:own-calendar:emulator`, and its line in the test that lists those steps. With B, never after it.
 
 **Do not turn the switch on with these alone:** the functions that work out due dates do not load a district's calendar yet, so those would be refused. The boxes and the reasons: `docs/plans/switch-ledger/notes/own-closed-days.md`.

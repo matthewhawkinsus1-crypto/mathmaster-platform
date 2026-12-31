@@ -4,8 +4,8 @@
 **This branch** stands on the lanes lead's tip `50263f6e0`, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
 
 **State, 30 December 2026.** **The auditor says TAKE for A, B, the workflow file, D1, C1, C2 and D2-AFTER-C, nothing owed.** Ready to land: A, B with the workflow file, D1, C1. C2 waits for the owner's yes to its words, D2 for the integrator. The whole unit suite is green on A alone and on the end tree, on this lane's machine and, on the end tree, on the auditor's.
-**C3**, each browser holding its own district's calendar from the sign-in: the files here are withdrawn. The auditor's 22 and 23 are made (a page already open follows the calendar when it comes; two more things wait for it). Its whole suites are running on `283c676b548f`; not READY.
-**On the launch line** the pieces are cut again too; the table is in the patch folder's README. Row 99's files do not apply there. A to D2 there, tree `12c8b464c7cc`: whole suites green, tests/platform 25,757 (2 skipped) and tests/tools 2,165; they wait for the auditor's word on the joins.
+**C3**, each browser holding its own district's calendar from the sign-in, tree `243fb25519ca`: whole suites green, sent to the auditor. Not READY until it says so. **C4**, a lesson stays open to a student with extra days while the days are not known, is built; its whole suites run now.
+**On the launch line** the pieces are cut again too; the table is in the patch folder's README. Row 99's files do not apply there. A to D2 there, tree `12c8b464c7cc`: whole suites green, tests/platform 25,757 (2 skipped) and tests/tools 2,165; **the auditor says TAKE on all seven, nothing owed.**
 
 - **A:** also mends the script that copies the weekly planner to the server at deploy, which missed A's new file. **C2:** a save that worked is never called "Not saved"; one with no answer says "This may not have been saved."; the kinds of closed day are no longer cut off; its tab leaves the reset tab's line as it was. The other files are the same bytes.
 - **B and the workflow file land in one step.** A unit test is red with B alone.
@@ -20,7 +20,7 @@
 | `C1-CALENDAR-CALLABLE.patch` | `906de80a4bd1855a8f5e20e0e2004aebfa565c09d0dae19d8b2709dc7e296d54` | D1 | `c8bb7049c0c8` | `45e5906b0520` |
 | `C2-CLOSED-DAYS-PAGE.patch` | `4223f4e86e1f49658740958a2a2498d4cab6c51680caa6b010842cfc8bcf104a` | C1 | `45e5906b0520` | `0f33d6431c4b` |
 | `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 | `0f33d6431c4b` | `0ab49328edc7` |
-| `C3-EACH-BROWSER-FROM-THE-SIGN-IN.patch` | `b6fae62d3717b02aa80674eb44b63df85f6fc7427d02180c340a30a5f3341b18` | D2-AFTER-C | `0ab49328edc7` | `31fc64fa4527` |
+| `C3-EACH-BROWSER-FROM-THE-SIGN-IN.patch` | `e183a7866439cb0e5ebe3471d3833ecb883e63b52e229f55e5bfb7d6d7a86684` | D2-AFTER-C | `0ab49328edc7` | `243fb25519ca` |
 | `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1, if D2 lands before C1 | `c8bb7049c0c8` | `1755a38d1e4b` |
 | `A-OVER-THE-TRIAL.patch` | `3fa0bd0ce105695d7c53e1f89f391e55c981b4a0b34f70440385db93934837a7` | the trial, 02 to 60 | `49ded93b210f` | `d0c7a6f2edf7` |
 | `B-THE-CALENDAR-STORE.patch` | `d18b4fbad0fa43db9010badd30b2b6ad6e41292c275f65d361b98279e681c230` | A over the trial | `d0c7a6f2edf7` | `d72f227ef0fd` |
@@ -29,9 +29,9 @@
 | `C1-OVER-THE-TRIAL.patch` | `417bef817624fa2db1d840cd0b1ef5b4437ddbd5c0be390223cc7b7a6f5c05f3` | D1 over the trial | `74c3f9406d84` | `6ddd95c94830` |
 | `C2-OVER-THE-TRIAL.patch` | `c0246194ea7fd952b9ade10ee052e46b7c9bd2952bec9d855242392e7d12b2b6` | C1 over the trial | `6ddd95c94830` | `9fd742860c06` |
 | `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 over the trial | `9fd742860c06` | `a8bbb4160161` |
-| `C3-OVER-THE-TRIAL.patch` | `37156326faaea8031b7dfcd0ff2ad3d6be1dba4e02b54c342c4ad2c5e70977a0` | D2 over the trial | `a8bbb4160161` | `141b448ef832` |
+| `C3-OVER-THE-TRIAL.patch` | `efb81ed70371127e9b4e5e162d0c64bdb2f61ab8c00ab3fa12092046d1b6c793` | D2 over the trial | `a8bbb4160161` | `b0ca7cc93c6c` |
 
-**Withdrawn, do not use:** A `3c295d7604f4`, over the trial `6a3a452ae957` (with the switch off, the weekly planner's copy lacked a file); C2 `dd4fd00bc17b`, over the trial `6541b2c10f61`; C3 `e0cf08e14cc2`, over the trial `945887513a24`. The other files are the same bytes as before, on new trees.
+**Withdrawn, do not use:** A `3c295d7604f4`, over the trial `6a3a452ae957` (with the switch off, the weekly planner's copy lacked a file); C2 `dd4fd00bc17b`, over the trial `6541b2c10f61`; C3 `e0cf08e14cc2` and `b6fae62d3717`, over the trial `945887513a24` and `37156326faae`. The other files are the same bytes as before, on new trees.
 
 **Run:**
 - The whole unit suite: on A alone 25,582 tests, on the end tree 25,602. None red; 2 skipped in each, not by this track. The trees between, and the trial's, had their near tests and the ledger only.
@@ -43,19 +43,21 @@
 
 - The other 39 emulator suites the planner names, on the end tree: all green (callable isolation among them).
 
-**C3, on `31fc64fa4527`:**
-- tests/tools 2,165 of 2,165. tests/platform is running. On the tree before the last small change it ended with 2 red of 25,628: two tests that hold how the sign-in
-  is read and how the app is fetched ahead, on lines this piece had changed. The tests are as they were; the lines are put back.
-- On that earlier tree: this track's emulator suite 22 of 22, callable isolation 5, callable boundaries 168, first sign-in 39, two districts 28, all green.
-- Breaks 48 of 48 red. The walk in Chromium on the sealed rig, 84 of 84, a student's sign-in with the switch on among them, was before the auditor's 21; it is walked again before this is READY.
-- Off, the built site is the base's, file for file; first load change 0 / 0 / 0.
+**C3, on `243fb25519ca`:**
+- tests/platform 25,638, none red, 2 skipped; tests/tools 2,165, none red. This track's emulator suite 22, callable isolation 5, callable boundaries 168, first
+  sign-in 39, two districts 28, all green. Lint 0. Switch ledger 0 on the first base, over the trial and on the line.
+- Every break made on purpose is red. The walk in Chromium on the sealed rig ("proved"), on this tree, 86 of 86: a student's sign-in, a calendar that comes late on an
+  open page, and a file that cannot come, among them.
+- Off, the built site is the base's and the line's, file for file; first load change 0 / 0 / 0.
+- **Not run:** its whole suites over the trial and on the line; the planner's other emulator suites; CI's browser jobs; Firefox and WebKit.
 
-**New words a teacher would read, all with the switch on only** (CAL9 and CAL10 answered yes, by the lanes lead's word; 3 and 4 wait):
+**New words a teacher would read, all with the switch on only** (CAL9 and CAL10 answered yes, by the lanes lead's word; 3, 4 and 6 wait: CAL11, CAL12, CAL14):
 1. An absence is marked: "Attendance saved; extension update pending" (as today), then "Your district's closed days have not reached this device yet, so the new due date is not worked out. Check the connection, wait a minute, then try again."
 2. "Keep" or "Shorten it" pressed then: "Not changed yet", and the same sentence.
 3. The same buttons, when the calendar has moved the date since it was shown: "Not changed yet. Your district's closed days have changed this date since it was shown. Look at the date again, then choose."
 4. Releasing feedback, for each class: "your district's closed days have not reached this device yet, so extra time could not be checked".
 5. Grade Export: no new words; the student is among those "held for extensions".
+6. The principal's report: "Your district's closed days have not reached this device yet, so this report may leave a student out. Check the connection and wait a minute: the buttons to send it come back then."
 
 **Not run:** the rules suite on the end tree by this lane (no rules file changes in these pieces); CI's browser jobs; Firefox and WebKit; the whole unit suite over the trial; the district administrator's own tab over the trial, in a browser.
 
