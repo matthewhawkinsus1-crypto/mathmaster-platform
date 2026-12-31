@@ -39,6 +39,6 @@
 - **The whole suite:** `tests/platform` 26,207 tests, 26,205 pass, 0 fail, 2 skipped; `tests/tools` 2,174 of 2,174.
 - Lint: no error, and nothing said of these files.
 - **Switch off: the built site is the base's, byte for byte,** 746 files. The build's own time and commit stamps were held the same for both.
-- **The walk with movement, laptop and phone:** the auditor played all 303 on the sealed rig, 606 of 606 watches passed. The first lane's walk, run here as a second look: the first four lessons passed; the other four are still running.
+- **The walk with movement, laptop and phone:** the auditor played all 303 on the sealed rig, 606 of 606 watches passed. The first lane's walk, run here as a second look: all eight lessons passed, 606 of 606 again, with the real fonts loaded and nothing drawn from outside.
 - **Not run:** Safari, Firefox, the other browser jobs, the emulator suites, the launch line's posted end. No Spanish-speaking teacher has read the Spanish.
 - **Withdrawn:** the sums pushed at `b932816ef`, `026d7d8bd`, `695435d97`, `95961547a`, `b0348c118` and `c607feb09`.
