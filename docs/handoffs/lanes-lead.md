@@ -406,6 +406,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:12 UTC: THE CHECKER: its whole suite was RED (two tests, the lane's own); mended; two sums and both ends change
+
+Lane's branch at `73d38992ba65`. The whole suite on `0db2d72b518f` had two reds, both in `typedEntryScreens.test.mjs` and both from 02b: they pin the exact wording of a source line that 02b added to; by the lane's word no student would have met a fault. It was missed earlier because that file was not among the lane's near tests. Mended: one line is back as on main, and two pins are updated in 02b, as exact as before; audit two is asked to read those two test edits (a test changed to pass is what I want read before anything else).
+
+**Use these: 02b `1208a725ad79` (not `b0a9ff4f64ba`); 07 `4df393925955` (tests only; not `61731b0816fe`).** All other sums stand. **New ends on main `666581f983f9`: 00 to 08 `6c9f4b7822d2`; answer forms `227bcac4fa86`** (they replace `242d6acb8827` and `d30dc958371b`; the middle trees in my table of 23:55 from 02b on no longer hold). Ledger 0; lint 0. Breaks on purpose: 05 and 06, 23 of 23 seen; 02b, 02c and 07 were 17 of 23, tests added, now 23 of 23. Next: the whole suite and tools tests on `6c9f4b7822d2`, then on `227bcac4fa86`, then the browser check for AC9 and AC10. NOT READY.
+
 ## 31 December 2026, 00:12 UTC: TRACK 3'S FIFTH STEP: the three things owed are in, nothing of its own is red. New end `aba2c5f81edc`. ONE AUDIT READ FROM READY
 
 **The end is now `aba2c5f81edcc58ab8735f674b4ef0b52805ee3e`**: one tests-only patch on `48cb80b8d047`. Lane's `slice-patches/track-3-fifth-step/README.md`; its status page at `da66cc7d59`.
