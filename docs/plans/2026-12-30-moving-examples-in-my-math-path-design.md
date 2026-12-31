@@ -1,6 +1,6 @@
 # After two misses in My Math Path: the hint, then an example
 
-**Date:** 30 December 2026. **Status:** a design. Ten examples are written. Nothing shows them, and nothing is switched on. It covers the 11 quadratics and polynomials standards that no lesson file has Practice for.
+**Date:** 30 December 2026. **Status:** built, and **off.** The owner said yes to the card (Q890, Q891) on 30 December. The examples themselves still wait for his look. It covers 10 of the 11 quadratics and polynomials standards that no lesson file has Practice for.
 
 ## The short answer
 
@@ -18,30 +18,40 @@
 
 Nothing opens by itself. **Neither help gives way:** the hint is one thing to think about, and the example shows how. A student may use one, both or neither.
 
-**The card shows only where the server sent a hint.** So it is never on a quick check without one, and no try is ever helped without being counted as helped. No try is lost and no score changes.
+**The card shows only where the server sent a hint,** on ordinary practice. A retention check, an exam-style set and a placement question never have it. No try is lost and no score changes.
+
+**One limit:** the server's record says a hint was given. It does not say an example was watched. In Practice a teacher sees that; here they see "hint".
 
 ## How an example stays safe
 
-A My Math Path page never holds its question's answers, so it cannot check an example itself. But each question family draws its numbers from a small, fixed range. **Our examples use numbers outside that range.** A test draws each family 1,500 times and fails if an example shares its answer with any of them.
+A My Math Path page never holds its question's answers, so it cannot check an example itself. But each question family has a small, fixed set of answers. **No example's answer shares a number with any of them.** A test draws each family 1,500 times and fails if one does. We also drew each 30,000 times once.
 
 A form that asks the student to choose what went wrong gets no example, because one would show which case it is.
 
 ## The switch, and the bytes
 
-- **A switch of its own, off.** Not the moving examples switch, which may go on at launch: these would then show before the owner has seen them. Its card needs patch 13 in place first.
-- **Bytes:** the ten examples are 5 KB compressed, fetched only when a student presses "Watch one like this". The card's own cost at first load is **not measured, because it is not built.** I will measure it before asking for a yes.
+- **A switch of its own, off:** `PATH_MOVING_EXAMPLES`. The moving examples switch may go on at launch; these would then show before the owner has seen them. It also needs that switch on, because these are moving steps.
+- **A website release only,** on or off again.
+- **Bytes at first load, off:** none. **On:** 109 bytes more on student Home and on teacher Home, none on sign-in. The card itself is about 1 KB and an example file 4 to 6 KB, fetched after a first miss.
+- **After a first miss** the card and its examples are fetched, so that they are there by the second. If they cannot be fetched there is no card, and the question goes on.
 
-## The first ten
+## The 37 examples
 
-**A.8A, solving quadratics:** by factoring, by square roots, by completing the square, by the formula, finding every solution. **A.10E, factoring trinomials:** a trinomial, a perfect square, sides from an area, mending the signs, factors from zeros. They reach all 10 question families of those two standards.
+| Standard | Examples | What they show |
+|---|---|---|
+| A.6B | 3 | vertex form, from a point, to standard form |
+| A.6C | 3 | an equation from its zeros |
+| A.7B | 5 | zeros, factors, the constant term |
+| A.8A | 5 | the four ways to solve, and every solution |
+| A.10A | 4 | adding, subtracting, a missing polynomial, perimeter |
+| A.10B | 4 | multiplying |
+| A.10C | 3 | dividing |
+| A.10D | 2 | the distributive property, a common factor |
+| A.10E | 5 | factoring trinomials |
+| A.10F | 3 | the difference of two squares |
 
-**Next:** A.7C, once a parabola can be drawn on the board. Then A.6B, A.6C, A.7B, then A.10A, A.10B, A.10C, A.10D, A.10F.
+**No example yet:** the two kinds of question that show a graph to read (A.6B, A.6C), and all of A.7C. The board cannot draw a parabola yet.
 
-**Before any student sees one:** an audit lane works each problem by hand, the owner sees them and says yes, and a Spanish-speaking teacher reads the Spanish.
+**Before any student sees one:** an audit lane works each problem by hand, the owner sees them and says yes, and a Spanish-speaking teacher reads the Spanish. Until then the Spanish is held back by a setting of its own.
 
-## Questions for the owner
-
-1. **After a second miss in My Math Path, may the same card stand under the hint?** I recommend yes. Both screens then teach the same habit.
-2. **May it start with "Back to mine" only, and offer a new question later?** I recommend yes. The student still has the last try, and no server release is needed.
-
-**Not checked:** the card is not built, so nothing was tried in My Math Path itself. I read this from the code. How often students meet these families is in live records, which I did not open.
+**Not checked:** the card was tried on the real My Math Path screen with a made-up server behind it, not in a whole signed-in session. How often students meet these questions is in live records, which I did not open.

@@ -1,0 +1,843 @@
+diff --git a/docs/plans/switch-ledger/notes/moving-examples-my-math-path.md b/docs/plans/switch-ledger/notes/moving-examples-my-math-path.md
+new file mode 100644
+index 0000000000..d5466f041a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/moving-examples-my-math-path.md
+@@ -0,0 +1,3 @@
++# Moving examples for My Math Path (lane: moving explanations and guided notes)
++
++`src/platform/supports/workedExample/pathExamples/` (new): 37 written examples for ten Algebra 1 standards (A.6B, A.6C, A.7B, A.8A, A.10A to A.10F). **On their own nothing loads them.** The design is `docs/plans/2026-12-30-moving-examples-in-my-math-path-design.md`. Held by `tests/platform/pathMovingExamples.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js.json
+new file mode 100644
+index 0000000000..3676812a08
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4aa8b984b93b7186","at":"+1,243 (added)","box":"b","what":"Moving examples for My Math Path; loaded by nothing on their own"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js.json
+new file mode 100644
+index 0000000000..7d6e920fa1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"858b99744dd7b169","at":"+1,169 (added)","box":"b","what":"Moving examples for My Math Path; loaded by nothing on their own"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js.json
+new file mode 100644
+index 0000000000..82aac28a84
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4f603b6cc1948a18","at":"+1,160 (added)","box":"b","what":"Moving examples for My Math Path; loaded by nothing on their own"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/planWords.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/planWords.js.json
+new file mode 100644
+index 0000000000..8b2fafa39f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/planWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4694e05b34169479","at":"+1,10 (added)","box":"b","what":"Moving examples for My Math Path; loaded by nothing on their own"}
++]
+diff --git a/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js b/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js
+new file mode 100644
+index 0000000000..fe0e5a60a4
+--- /dev/null
++++ b/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js
+@@ -0,0 +1,243 @@
++/*
++ * MOVING EXAMPLES FOR MY MATH PATH: polynomials. Adding and subtracting
++ * (A.10A), multiplying (A.10B), dividing (A.10C), the distributive property
++ * (A.10D) and the difference of two squares (A.10F). Nothing loads this yet.
++ * Written as algebra1Quadratics.js says.
++ */
++import { family, w } from './planWords.js';
++
++const multiplyBack = (doing, gives) => ({ line: { doing, gives }, keeps: 'value', ...w('Check. Multiply the factors.', 'You should get back what you started with.', 'Comprueba. Multiplica los factores.', 'Debes volver a lo que tenías al principio.') });
++// A result tried at x = 1, where every power of x is 1: `parts` is the problem there, `whole` the answer.
++const checkAtOne = (parts, whole) => ({ line: { from: 'x = 1', doing: parts, gives: whole }, keeps: 'true', ...w('Check. Put 1 in for x in the problem and in the answer.', 'Both must come out the same.', 'Comprueba. Pon 1 en lugar de x en el problema y en la respuesta.', 'Los dos deben dar lo mismo.') });
++
++export default {
++  courseId: 'algebra1',
++  plans: [
++    {
++      id: 'add-two-polynomials',
++      covers: [family('A.10A:v2-add-quadratics', 'Add the polynomials and write the complete simplified result'), family('A.10A:v2-reverse-missing-polynomial', 'Add the polynomials and report each combined coefficient')],
++      problem: 'Add: $(14x^2 - 9x + 17) + (8x^2 - 16x + 13)$.',
++      es: { problem: 'Suma: $(14x^2 - 9x + 17) + (8x^2 - 16x + 13)$.' },
++      start: '(14x^2 - 9x + 17) + (8x^2 - 16x + 13)',
++      steps: [
++        { line: { from: ['14x^2 - 9x + 17', '8x^2 - 16x + 13'], doing: '14x^2 + 8x^2', gives: '22x^2' }, keeps: 'words', because: '14 + 8 is 22', ...w('Add the $x^2$ terms.', 'Only like terms can be put together.', 'Suma los términos con $x^2$.', 'Solo se pueden juntar términos semejantes.') },
++        { line: { from: ['14x^2 - 9x + 17', '8x^2 - 16x + 13'], doing: '-9x - 16x', gives: '-25x' }, keeps: 'words', because: '-9 - 16 is -25', ...w('Add the x terms.', 'The sign in front of a term goes with it.', 'Suma los términos con x.', 'El signo delante de un término va con él.') },
++        { line: { from: ['14x^2 - 9x + 17', '8x^2 - 16x + 13'], doing: '17 + 13', gives: '30' }, keeps: 'words', because: '17 + 13 is 30', ...w('Add the plain numbers.', 'They are like terms too.', 'Suma los números solos.', 'También son términos semejantes.') },
++        { line: { from: ['22x^2', '-25x', '30'], doing: '22x^2 + (-25x) + 30', gives: '22x^2 - 25x + 30' }, keeps: 'words', because: 'the three sums, written as one polynomial', ...w('Write the three parts together.', 'The highest power goes first.', 'Escribe juntas las tres partes.', 'La potencia más alta va primero.') },
++        checkAtOne('(14 - 9 + 17) + (8 - 16 + 13) = 27', '22 - 25 + 30 = 27'),
++      ],
++      answer: '22x^2 - 25x + 30',
++    },
++    {
++      id: 'subtract-a-polynomial',
++      covers: [family('A.10A:v2-subtract-quadratics', 'Subtract and simplify completely'), family('A.10A:v2-error-analysis-subtraction', 'changes the sign of only the first term of the second polynomial')],
++      problem: 'Subtract: $(30x^2 + 9x - 14) - (7x^2 - 16x + 12)$.',
++      es: { problem: 'Resta: $(30x^2 + 9x - 14) - (7x^2 - 16x + 12)$.' },
++      start: '(30x^2 + 9x - 14) - (7x^2 - 16x + 12)',
++      steps: [
++        { line: { from: '-(7x^2 - 16x + 12)', doing: '-1(7x^2 - 16x + 12)', gives: '-7x^2 + 16x - 12' }, keeps: 'value', ...w('Change the sign of every term you take away.', 'The minus sign belongs to the whole group.', 'Cambia el signo de cada término que restas.', 'El signo menos es de todo el grupo.') },
++        { line: { from: ['30x^2 + 9x - 14', '-7x^2 + 16x - 12'], doing: ['30x^2 - 7x^2', '9x + 16x', '-14 - 12'], gives: ['23x^2', '25x', '-26'] }, keeps: 'words', because: '30 - 7 is 23, 9 + 16 is 25, and -14 - 12 is -26', ...w('Put like terms together.', 'The same power of x goes with the same power of x.', 'Junta los términos semejantes.', 'Cada potencia de x va con la misma potencia de x.') },
++        { line: { doing: '23x^2 + 25x + (-26)', gives: '23x^2 + 25x - 26' }, keeps: 'words', because: 'the three results, written as one polynomial', ...w('Write the three parts together.', 'The highest power goes first.', 'Escribe juntas las tres partes.', 'La potencia más alta va primero.') },
++        checkAtOne('(30 + 9 - 14) - (7 - 16 + 12) = 22', '23 + 25 - 26 = 22'),
++      ],
++      answer: '23x^2 + 25x - 26',
++    },
++    {
++      id: 'find-the-missing-polynomial',
++      covers: [family('A.10A:v2-reverse-missing-polynomial', 'Write the complete polynomial $Q(x)$.')],
++      problem: 'A polynomial is added to $5x^2 - 8x + 4$. The sum is $26x^2 + 3x - 20$. Find the polynomial.',
++      es: { problem: 'Se suma un polinomio a $5x^2 - 8x + 4$. La suma es $26x^2 + 3x - 20$. Encuentra el polinomio.' },
++      start: '(26x^2 + 3x - 20) - (5x^2 - 8x + 4)',
++      steps: [
++        { line: { from: '5x^2 - 8x + 4 + ? = 26x^2 + 3x - 20', doing: '(26x^2 + 3x - 20) - (5x^2 - 8x + 4)', gives: '26x^2 + 3x - 20 - 5x^2 + 8x - 4' }, keeps: 'words', because: 'the missing part is the sum minus the known part, and every sign of the known part changes', ...w('Take the part you know away from the sum.', 'What is left is the missing part. Every sign you take away changes.', 'Resta de la suma la parte que conoces.', 'Lo que queda es la parte que falta. Cada signo que restas cambia.') },
++        { line: { from: ['26x^2 + 3x - 20', '-5x^2 + 8x - 4'], doing: ['26x^2 - 5x^2', '3x + 8x', '-20 - 4'], gives: ['21x^2', '11x', '-24'] }, keeps: 'words', because: '26 - 5 is 21, 3 + 8 is 11, and -20 - 4 is -24', ...w('Put like terms together.', 'The same power of x goes with the same power of x.', 'Junta los términos semejantes.', 'Cada potencia de x va con la misma potencia de x.') },
++        { line: { doing: '21x^2 + 11x + (-24)', gives: '21x^2 + 11x - 24' }, keeps: 'words', because: 'the three results, written as one polynomial', ...w('Write the three parts together.', 'This is the missing polynomial.', 'Escribe juntas las tres partes.', 'Este es el polinomio que falta.') },
++        { line: { from: ['5x^2 - 8x + 4', '21x^2 + 11x - 24'], doing: ['5x^2 + 21x^2', '-8x + 11x', '4 - 24'], gives: ['26x^2', '3x', '-20'] }, keeps: 'words', because: '5 + 21 is 26, -8 + 11 is 3, and 4 - 24 is -20', ...w('Check. Add the two polynomials.', 'You should get back the sum.', 'Comprueba. Suma los dos polinomios.', 'Debes volver a la suma.') },
++      ],
++      answer: '21x^2 + 11x - 24',
++    },
++    {
++      id: 'perimeter-of-a-rectangle',
++      covers: [family('A.10A:v2-perimeter-polynomials', 'Write a simplified polynomial for its perimeter.')],
++      problem: 'A rectangle has length $15x + 9$ and width $8x + 13$. Write its perimeter.',
++      es: { problem: 'Un rectángulo tiene largo $15x + 9$ y ancho $8x + 13$. Escribe su perímetro.' },
++      start: '2(15x + 9) + 2(8x + 13)',
++      steps: [
++        { line: { from: ['15x + 9', '8x + 13'], doing: ['15x + 8x', '9 + 13'], gives: ['23x', '22'] }, keeps: 'words', because: '15 + 8 is 23, and 9 + 13 is 22', ...w('Add the length and the width.', 'Together they go halfway around the rectangle.', 'Suma el largo y el ancho.', 'Juntos recorren la mitad del rectángulo.') },
++        { line: { from: '23x + 22', doing: '2(23x + 22)', gives: '46x + 44' }, keeps: 'words', because: 'the perimeter is 2 times the length plus the width: 2 times 23x is 46x, and 2 times 22 is 44', ...w('Multiply both terms by 2.', 'A rectangle has 2 lengths and 2 widths.', 'Multiplica los dos términos por 2.', 'Un rectángulo tiene 2 largos y 2 anchos.') },
++        checkAtOne('24 + 21 + 24 + 21 = 90', '46 + 44 = 90'),
++      ],
++      answer: '46x + 44',
++    },
++    {
++      id: 'multiply-two-binomials',
++      covers: [family('A.10B:v2-binomial-product', 'Multiply and write the complete expanded polynomial'), family('A.10B:v2-error-analysis-missing-middle', 'has omitted the middle terms')],
++      problem: 'Multiply: $(x - 11)(x - 18)$.',
++      es: { problem: 'Multiplica: $(x - 11)(x - 18)$.' },
++      start: '(x - 11)(x - 18)',
++      steps: [
++        { line: { doing: 'x(x - 18) - 11(x - 18)', gives: 'x^2 - 18x - 11x + 198' }, keeps: 'value', ...w('Multiply each term of the first group by all of the second.', 'That makes four products, and two of them are middle terms.', 'Multiplica cada término del primer grupo por todo el segundo.', 'Salen cuatro productos, y dos de ellos son términos del medio.') },
++        { line: { doing: '-18x - 11x = -29x', gives: 'x^2 - 29x + 198' }, keeps: 'words', because: '-18 - 11 is -29, and nothing else in the line changes', ...w('Put the two middle terms together.', 'They are like terms: both have x.', 'Junta los dos términos del medio.', 'Son términos semejantes: los dos tienen x.') },
++        checkAtOne('(1 - 11)(1 - 18) = 170', '1 - 29 + 198 = 170'),
++      ],
++      answer: 'x^2 - 29x + 198',
++    },
++    {
++      id: 'area-of-a-rectangle',
++      covers: [family('A.10B:v2-area-binomial-product', 'Write a complete expanded polynomial for its area.'), family('A.10B:v2-linear-times-quadratic', 'Write and expand the polynomial area.')],
++      problem: 'A rectangle has sides $x + 14$ and $x + 17$. Write its area as a polynomial.',
++      es: { problem: 'Un rectángulo tiene lados $x + 14$ y $x + 17$. Escribe su área como un polinomio.' },
++      start: '(x + 14)(x + 17)',
++      steps: [
++        { line: { from: ['x + 14', 'x + 17'], doing: '(x + 14)(x + 17)', gives: '(x + 14)(x + 17)' }, keeps: 'words', because: 'the area of a rectangle is one side times the other', ...w('Write the area as a product.', 'Area is one side times the other.', 'Escribe el área como un producto.', 'El área es un lado por el otro.') },
++        { line: { doing: 'x(x + 17) + 14(x + 17)', gives: 'x^2 + 17x + 14x + 238' }, keeps: 'value', ...w('Multiply each term of the first side by all of the second.', 'The rectangle is cut into four parts, one for each product.', 'Multiplica cada término del primer lado por todo el segundo.', 'El rectángulo queda en cuatro partes, una por cada producto.') },
++        { line: { doing: '17x + 14x = 31x', gives: 'x^2 + 31x + 238' }, keeps: 'words', because: '17 + 14 is 31, and nothing else in the line changes', ...w('Put the two middle terms together.', 'They are like terms: both have x.', 'Junta los dos términos del medio.', 'Son términos semejantes: los dos tienen x.') },
++        checkAtOne('(1 + 14)(1 + 17) = 270', '1 + 31 + 238 = 270'),
++      ],
++      answer: 'x^2 + 31x + 238',
++    },
++    {
++      id: 'one-term-times-a-trinomial',
++      covers: [family('A.10B:v2-monomial-times-quadratic', 'Multiply and simplify completely'), family('A.10D:v2-distribute-monomial', 'Use the distributive property to rewrite'), family('A.10D:v2-error-missed-term', "Correct the student's rewrite")],
++      problem: 'Multiply: $11x(6x^2 - 9x + 7)$.',
++      es: { problem: 'Multiplica: $11x(6x^2 - 9x + 7)$.' },
++      start: '11x(6x^2 - 9x + 7)',
++      steps: [
++        { line: { from: '11x(6x^2 - 9x + 7)', doing: '11x \\cdot 6x^2', gives: '66x^3' }, keeps: 'words', because: '11 times 6 is 66, and x times x squared is x cubed', ...w('Multiply the first term by $11x$.', 'Multiply the numbers, and add the powers of x.', 'Multiplica el primer término por $11x$.', 'Multiplica los números y suma las potencias de x.') },
++        { line: { from: '11x(6x^2 - 9x + 7)', doing: '11x(-9x)', gives: '-99x^2' }, keeps: 'words', because: '11 times -9 is -99, and x times x is x squared', ...w('Multiply the second term by $11x$.', 'The minus sign goes with the term.', 'Multiplica el segundo término por $11x$.', 'El signo menos va con el término.') },
++        { line: { from: '11x(6x^2 - 9x + 7)', doing: '11x(7)', gives: '77x' }, keeps: 'words', because: '11 times 7 is 77, and the x stays', ...w('Multiply the last term by $11x$ too.', 'Every term in the group gets multiplied.', 'Multiplica también el último término por $11x$.', 'Se multiplica cada término del grupo.') },
++        { line: { from: ['66x^3', '-99x^2', '77x'], doing: '66x^3 + (-99x^2) + 77x', gives: '66x^3 - 99x^2 + 77x' }, keeps: 'words', because: 'the three products, written as one polynomial', ...w('Write the three products together.', 'Their powers are different, so they stay apart.', 'Escribe juntos los tres productos.', 'Sus potencias son distintas, así que quedan separados.') },
++        checkAtOne('11(6 - 9 + 7) = 44', '66 - 99 + 77 = 44'),
++      ],
++      answer: '66x^3 - 99x^2 + 77x',
++    },
++    {
++      id: 'binomial-times-a-trinomial',
++      covers: [family('A.10B:v2-linear-times-quadratic', 'Keep the answer in descending powers of $x$.'), family('A.10B:v2-linear-times-quadratic', 'write the complete degree-3 product in descending powers')],
++      problem: 'Multiply: $(x + 10)(x^2 + 55x - 7)$.',
++      es: { problem: 'Multiplica: $(x + 10)(x^2 + 55x - 7)$.' },
++      start: '(x + 10)(x^2 + 55x - 7)',
++      steps: [
++        { line: { from: '(x + 10)(x^2 + 55x - 7)', doing: 'x(x^2 + 55x - 7)', gives: 'x^3 + 55x^2 - 7x' }, keeps: 'words', because: 'x times each of the three terms', ...w('Multiply the trinomial by x.', 'Each term goes up one power.', 'Multiplica el trinomio por x.', 'Cada término sube una potencia.') },
++        { line: { from: '(x + 10)(x^2 + 55x - 7)', doing: '10(x^2 + 55x - 7)', gives: '10x^2 + 550x - 70' }, keeps: 'words', because: '10 times each of the three terms', ...w('Multiply the trinomial by 10.', 'The second term of the group needs its turn too.', 'Multiplica el trinomio por 10.', 'Al segundo término del grupo también le toca.') },
++        { line: { from: ['x^3 + 55x^2 - 7x', '10x^2 + 550x - 70'], doing: ['55x^2 + 10x^2', '-7x + 550x'], gives: ['65x^2', '543x'] }, keeps: 'words', because: '55 + 10 is 65, and -7 + 550 is 543', ...w('Put like terms together.', 'The same power of x goes with the same power of x.', 'Junta los términos semejantes.', 'Cada potencia de x va con la misma potencia de x.') },
++        { line: { doing: 'x^3 + 65x^2 + 543x + (-70)', gives: 'x^3 + 65x^2 + 543x - 70' }, keeps: 'words', because: 'x cubed and -70 have no like terms, so they stay as they are', ...w('Write it all, highest power first.', 'The first and last terms had no like terms.', 'Escríbelo todo, con la potencia más alta primero.', 'El primer término y el último no tenían términos semejantes.') },
++        checkAtOne('(1 + 10)(1 + 55 - 7) = 539', '1 + 65 + 543 - 70 = 539'),
++      ],
++      answer: 'x^3 + 65x^2 + 543x - 70',
++    },
++    {
++      id: 'divide-by-one-term',
++      covers: [
++        family('A.10C:v2-divide-by-monomial', 'Write the complete quotient.'),
++        family('A.10C:v2-error-divide-every-term', "Correct the student's work by writing the complete quotient."),
++        family('A.10C:v2-reverse-quotient-structure', 'to model an amount per unit'),
++      ],
++      problem: 'Divide $99x^3 - 108x^2 + 117x$ by $9x$.',
++      es: { problem: 'Divide $99x^3 - 108x^2 + 117x$ entre $9x$.' },
++      start: '\\frac{99x^3 - 108x^2 + 117x}{9x}',
++      steps: [
++        { line: { doing: ['99x^3 \\div 9x', '-108x^2 \\div 9x', '117x \\div 9x'], gives: ['11x^2', '-12x', '13'] }, keeps: 'words', because: '99, -108 and 117 divided by 9 are 11, -12 and 13, and each power of x goes down by one', ...w('Divide every term by $9x$.', 'Divide the numbers, and take 1 from each power of x.', 'Divide cada término entre $9x$.', 'Divide los números y quita 1 a cada potencia de x.') },
++        { line: { doing: '11x^2 + (-12x) + 13', gives: '11x^2 - 12x + 13' }, keeps: 'words', because: 'the three results, written as one polynomial', ...w('Write the three parts together.', 'Their powers are different, so they stay apart.', 'Escribe juntas las tres partes.', 'Sus potencias son distintas, así que quedan separadas.') },
++        { line: { doing: '9x(11x^2 - 12x + 13)', gives: '99x^3 - 108x^2 + 117x' }, keeps: 'words', because: '9x times each of the three terms gives back the start', ...w('Check. Multiply by $9x$.', 'You should get back what you started with.', 'Comprueba. Multiplica por $9x$.', 'Debes volver a lo que tenías al principio.') },
++      ],
++      answer: '11x^2 - 12x + 13',
++    },
++    {
++      id: 'cost-for-each-item',
++      covers: [family('A.10C:v2-context-cost-per-unit', 'to write the complete cost-per-item expression.'), family('A.10C:v2-reverse-quotient-structure', 'Divide to write the cost per item')],
++      problem: 'It costs $340x^2 + 380x$ dollars to make $20x$ shirts. Write the cost of one shirt.',
++      es: { problem: 'Cuesta $340x^2 + 380x$ dólares hacer $20x$ camisetas. Escribe el costo de una camiseta.' },
++      start: '\\frac{340x^2 + 380x}{20x}',
++      steps: [
++        { line: { from: ['340x^2 + 380x', '20x'], doing: '\\frac{340x^2 + 380x}{20x}', gives: '\\frac{340x^2}{20x} + \\frac{380x}{20x}' }, keeps: 'words', because: 'the cost of one is the total divided by how many, and a sum is divided term by term', ...w('Divide the total cost by the number of shirts.', 'Every term on top is divided by $20x$.', 'Divide el costo total entre el número de camisetas.', 'Cada término de arriba se divide entre $20x$.') },
++        { line: { doing: ['340x^2 \\div 20x', '380x \\div 20x'], gives: ['17x', '19'] }, keeps: 'words', because: '340 divided by 20 is 17 and one x is left, and 380 divided by 20 is 19 and no x is left', ...w('Work out each part.', 'Divide the numbers, and take 1 from each power of x.', 'Calcula cada parte.', 'Divide los números y quita 1 a cada potencia de x.') },
++        { line: { doing: '17x + 19', gives: '17x + 19' }, keeps: 'words', because: 'the two results, written as one expression', ...w('Write the two parts together.', 'They are not like terms, so they stay apart.', 'Escribe juntas las dos partes.', 'No son términos semejantes, así que quedan separadas.') },
++        { line: { doing: '20x(17x + 19)', gives: '340x^2 + 380x' }, keeps: 'words', because: '20x times 17x is 340x squared, and 20x times 19 is 380x', ...w('Check. Multiply by $20x$.', 'You should get back the total cost.', 'Comprueba. Multiplica por $20x$.', 'Debes volver al costo total.') },
++      ],
++      answer: '17x + 19',
++    },
++    {
++      id: 'divide-by-a-shared-factor',
++      covers: [family('A.10C:v2-cancel-known-factor', 'Write the complete quotient.')],
++      problem: 'Divide $(x + 15)(x - 12)$ by $(x + 15)$.',
++      es: { problem: 'Divide $(x + 15)(x - 12)$ entre $(x + 15)$.' },
++      start: '\\frac{(x + 15)(x - 12)}{x + 15}',
++      steps: [
++        { line: { from: ['(x + 15)(x - 12)', '(x + 15)'], doing: '\\frac{(x + 15)(x - 12)}{x + 15}', gives: '\\frac{x + 15}{x + 15} \\cdot (x - 12)' }, keeps: 'words', because: 'a factor on top can be divided first', ...w('Write the division as a fraction.', 'The same factor is on top and on the bottom.', 'Escribe la división como una fracción.', 'El mismo factor está arriba y abajo.') },
++        { line: { doing: '1 \\cdot (x - 12)', gives: 'x - 12' }, keeps: 'value', ...w('Divide the shared factor by itself.', 'It makes 1, as long as the factor is not 0.', 'Divide el factor compartido entre sí mismo.', 'Da 1, siempre que el factor no sea 0.') },
++        { line: { doing: '(x + 15)(x - 12)', gives: '(x + 15)(x - 12)' }, keeps: 'words', because: 'the quotient times the divisor is what was divided', ...w('Check. Multiply by $(x + 15)$.', 'You should get back what you started with.', 'Comprueba. Multiplica por $(x + 15)$.', 'Debes volver a lo que tenías al principio.') },
++      ],
++      answer: 'x - 12',
++    },
++    {
++      id: 'area-with-one-term-wide',
++      covers: [family('A.10D:v2-area-distribute', 'Use distribution to write its area')],
++      problem: 'A rectangle is $14x$ wide and $9x + 11$ long. Write its area as a polynomial.',
++      es: { problem: 'Un rectángulo mide $14x$ de ancho y $9x + 11$ de largo. Escribe su área como un polinomio.' },
++      start: '14x(9x + 11)',
++      steps: [
++        { line: { from: ['14x', '9x + 11'], doing: '14x(9x + 11)', gives: '14x(9x) + 14x(11)' }, keeps: 'words', because: 'the area is the width times the length, and the width multiplies both terms', ...w('Multiply the width by each term of the length.', 'Area is width times length, and both terms are part of the length.', 'Multiplica el ancho por cada término del largo.', 'El área es ancho por largo, y los dos términos son parte del largo.') },
++        { line: { doing: ['14x(9x) = 126x^2', '14x(11) = 154x'], gives: '126x^2 + 154x' }, keeps: 'words', because: '14 times 9 is 126 and x times x is x squared, and 14 times 11 is 154', ...w('Work out each product.', 'Their powers are different, so they stay apart.', 'Calcula cada producto.', 'Sus potencias son distintas, así que quedan separados.') },
++        checkAtOne('14(9 + 11) = 280', '126 + 154 = 280'),
++      ],
++      answer: '126x^2 + 154x',
++    },
++    {
++      id: 'take-out-a-common-factor',
++      covers: [
++        family('A.10D:v2-factor-gcf', 'by factoring out the common monomial'),
++        family('A.10D:v2-reverse-factor-from-expanded', 'Factor the common monomial'),
++        family('A.10D:v2-reverse-factor-from-expanded', 'Write the complete factored expression.'),
++      ],
++      problem: 'Factor $11x$ out of $99x^3 - 143x^2 + 110x$.',
++      es: { problem: 'Saca el factor $11x$ de $99x^3 - 143x^2 + 110x$.' },
++      start: '99x^3 - 143x^2 + 110x',
++      steps: [
++        { line: { doing: ['99x^3 \\div 11x', '-143x^2 \\div 11x', '110x \\div 11x'], gives: ['9x^2', '-13x', '10'] }, keeps: 'words', because: '99, -143 and 110 divided by 11 are 9, -13 and 10, and each power of x goes down by one', ...w('Divide every term by $11x$.', 'This finds what goes inside the group.', 'Divide cada término entre $11x$.', 'Así se encuentra lo que va dentro del grupo.') },
++        { line: { doing: '11x(9x^2 + (-13x) + 10)', gives: '11x(9x^2 - 13x + 10)' }, keeps: 'words', because: 'the common factor in front, and the three results inside', ...w('Write $11x$ in front and the three results inside.', 'Nothing is lost: every term still has its $11x$.', 'Escribe $11x$ delante y los tres resultados dentro.', 'No se pierde nada: cada término todavía tiene su $11x$.') },
++        multiplyBack('11x(9x^2) + 11x(-13x) + 11x(10)', '99x^3 - 143x^2 + 110x'),
++      ],
++      answer: '11x(9x^2 - 13x + 10)',
++    },
++    {
++      id: 'difference-of-two-squares',
++      covers: [family('A.10F:v2-factor-basic-difference-squares', 'Factor the difference of squares'), family('A.10F:v2-error-repeated-binomial', "Correct the student's factorization.")],
++      problem: 'Factor $x^2 - 400$ completely.',
++      es: { problem: 'Factoriza $x^2 - 400$ por completo.' },
++      start: 'x^2 - 400',
++      steps: [
++        { line: { doing: '20 \\cdot 20 = 400', gives: 'x^2 - 20^2' }, keeps: 'words', because: '20 squared is 400', ...w('Write both terms as squares.', 'One square minus another is a difference of squares.', 'Escribe los dos términos como cuadrados.', 'Un cuadrado menos otro es una diferencia de cuadrados.') },
++        { line: { from: 'x^2 - 20^2', doing: 'x^2 - 20x + 20x - 20^2', gives: '(x + 20)(x - 20)' }, keeps: 'value', ...w('Write one factor with plus and one with minus.', 'Then the two middle terms add to 0.', 'Escribe un factor con más y otro con menos.', 'Así los dos términos del medio suman 0.') },
++        multiplyBack('x^2 - 20x + 20x - 400', 'x^2 - 400'),
++      ],
++      answer: '(x + 20)(x - 20)',
++    },
++    {
++      id: 'area-left-over',
++      covers: [family('A.10F:v2-area-difference-squares', 'The remaining area is'), family('A.10F:v2-reverse-conjugates-to-factor', 'Factor the remaining area')],
++      problem: 'A square garden has side $x$. A square pond with side $25$ is inside it. Factor the area that is left, $x^2 - 625$.',
++      es: { problem: 'Un jardín cuadrado tiene lado $x$. Dentro hay un estanque cuadrado de lado $25$. Factoriza el área que queda, $x^2 - 625$.' },
++      start: 'x^2 - 625',
++      steps: [
++        { line: { doing: '25 \\cdot 25 = 625', gives: 'x^2 - 25^2' }, keeps: 'words', because: '25 squared is 625', ...w('Write both areas as squares.', 'It is the big square minus the small one.', 'Escribe las dos áreas como cuadrados.', 'Es el cuadrado grande menos el pequeño.') },
++        { line: { from: 'x^2 - 25^2', doing: 'x^2 - 25x + 25x - 25^2', gives: '(x + 25)(x - 25)' }, keeps: 'value', ...w('Write one factor with plus and one with minus.', 'Then the two middle terms add to 0.', 'Escribe un factor con más y otro con menos.', 'Así los dos términos del medio suman 0.') },
++        multiplyBack('x^2 - 25x + 25x - 625', 'x^2 - 625'),
++      ],
++      answer: '(x + 25)(x - 25)',
++    },
++    {
++      id: 'difference-of-squares-with-a-number-in-front',
++      covers: [family('A.10F:v2-factor-coefficient-difference-squares', 'completely as a difference of squares'), family('A.10F:v2-reverse-conjugates-to-factor', 'Write the complete factorization in $x$.')],
++      problem: 'Factor $225x^2 - 289$ completely.',
++      es: { problem: 'Factoriza $225x^2 - 289$ por completo.' },
++      start: '225x^2 - 289',
++      steps: [
++        { line: { doing: ['15 \\cdot 15 = 225', '17 \\cdot 17 = 289'], gives: '(15x)^2 - 17^2' }, keeps: 'words', because: '15x squared is 225x squared, and 17 squared is 289', ...w('Write both terms as squares.', 'The number in front of x is part of the square.', 'Escribe los dos términos como cuadrados.', 'El número delante de x es parte del cuadrado.') },
++        { line: { from: '(15x)^2 - 17^2', doing: '225x^2 - 255x + 255x - 289', gives: '(15x + 17)(15x - 17)' }, keeps: 'value', ...w('Write one factor with plus and one with minus.', 'Then the two middle terms add to 0.', 'Escribe un factor con más y otro con menos.', 'Así los dos términos del medio suman 0.') },
++        multiplyBack('225x^2 - 255x + 255x - 289', '225x^2 - 289'),
++      ],
++      answer: '(15x + 17)(15x - 17)',
++    },
++  ],
++};
+diff --git a/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js b/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js
+new file mode 100644
+index 0000000000..b9305a1a8e
+--- /dev/null
++++ b/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js
+@@ -0,0 +1,169 @@
++/*
++ * MOVING EXAMPLES FOR MY MATH PATH: writing a quadratic from its vertex (A.6B)
++ * or its zeros (A.6C), and zeros and factors (A.7B). Nothing loads this yet.
++ * Written as algebra1Quadratics.js says. The two questions that ask a student
++ * to read a drawn parabola have no example: the board cannot draw one yet.
++ */
++import { checkPoint, family, or, w } from './planWords.js';
++
++export default {
++  courseId: 'algebra1',
++  plans: [
++    {
++      id: 'vertex-form-from-a-and-the-vertex',
++      covers: [family('A.6B:v2-write-from-vertex-a', 'Write the complete quadratic in vertex form with vertex')],
++      problem: 'Write the quadratic with vertex $(9, -12)$ and $a = 10$ in vertex form.',
++      es: { problem: 'Escribe la función cuadrática con vértice $(9, -12)$ y $a = 10$ en forma de vértice.' },
++      start: 'y = 10x^2 - 180x + 798',
++      steps: [
++        { line: { from: 'y = a(x - h)^2 + k', doing: '(h, k) = (9, -12)', gives: ['h = 9', 'k = -12'] }, keeps: 'words', because: 'the vertex of y = a(x - h)^2 + k is (h, k)', ...w('Read h and k from the vertex.', 'In vertex form, the vertex is (h, k).', 'Lee h y k en el vértice.', 'En la forma de vértice, el vértice es (h, k).') },
++        { line: { from: 'y = a(x - h)^2 + k', doing: 'y = 10(x - 9)^2 + (-12)', gives: 'y = 10(x - 9)^2 - 12' }, keeps: 'true', with: { x: 11, y: 28 }, ...w('Put in a, h and k.', 'The form already has a minus sign in front of h.', 'Pon a, h y k.', 'La forma ya tiene un signo menos delante de h.') },
++        checkPoint('9', '-12', 'y = 10(x - 9)^2 - 12'),
++      ],
++      answer: 'y = 10(x - 9)^2 - 12',
++    },
++    {
++      id: 'vertex-form-from-a-point',
++      covers: [
++        family('A.6B:v2-vertex-point-full-equation', 'Write its COMPLETE equation in vertex form.'),
++        family('A.6B:v2-vertex-point-full-equation', 'Determine a and write the complete equation in vertex form.'),
++        family('A.6B:v2-error-forgets-square-offset', 'but FORGETS to divide by'),
++      ],
++      problem: 'A quadratic has vertex $(-12, 15)$ and passes through $(-8, 191)$. Write its equation.',
++      es: { problem: 'Una función cuadrática tiene vértice $(-12, 15)$ y pasa por $(-8, 191)$. Escribe su ecuación.' },
++      start: 'y = 11x^2 + 264x + 1599',
++      steps: [
++        { line: { from: 'y = a(x - h)^2 + k', doing: 'y = a(x - (-12))^2 + 15', gives: 'y = a(x + 12)^2 + 15' }, keeps: 'true', with: { a: 11, x: -8, y: 191 }, ...w('Put the vertex (-12, 15) in for h and k.', 'One letter is still not known.', 'Pon el vértice (-12, 15) en lugar de h y k.', 'Falta conocer una sola letra.') },
++        { line: { doing: '191 = a(-8 + 12)^2 + 15', gives: '191 = 16a + 15' }, keeps: 'true', with: { a: 11 }, ...w('Put the point (-8, 191) in for x and y.', 'The group is 4, and it is squared, so a is multiplied by 16.', 'Pon el punto (-8, 191) en lugar de x y y.', 'El grupo vale 4 y está al cuadrado, así que a se multiplica por 16.') },
++        { line: { doing: '191 - 15 = 16a', gives: '176 = 16a' }, keeps: 'solutions', ...w('Take away 15 from both sides.', 'This leaves $16a$ by itself.', 'Resta 15 a los dos lados.', 'Así queda solo $16a$.') },
++        { line: { doing: '\\frac{176}{16} = a', gives: '11 = a' }, keeps: 'solutions', ...w('Divide both sides by 16.', 'Divide by the squared number, not by 4.', 'Divide los dos lados entre 16.', 'Divide entre el número al cuadrado, no entre 4.') },
++        { line: { from: 'y = a(x + 12)^2 + 15', doing: 'a = 11', gives: 'y = 11(x + 12)^2 + 15' }, keeps: 'true', with: { a: 11, x: -8, y: 191 }, ...w('Put 11 in for a.', 'Now a, h and k are all known.', 'Pon 11 en lugar de a.', 'Ahora se conocen a, h y k.') },
++        checkPoint('-8', '191', 'y = 11(x + 12)^2 + 15'),
++      ],
++      answer: 'y = 11(x + 12)^2 + 15',
++    },
++    {
++      id: 'vertex-form-to-standard-form',
++      covers: [family('A.6B:v2-vertex-to-standard-full', 'to COMPLETE standard form')],
++      problem: 'Write $y = -(x - 40)^2 + 90$ in standard form.',
++      es: { problem: 'Escribe $y = -(x - 40)^2 + 90$ en forma estándar.' },
++      start: 'y = -(x - 40)^2 + 90',
++      steps: [
++        { line: { from: '(x - 40)^2', doing: 'x^2 - 40x - 40x + 1600', gives: 'x^2 - 80x + 1600' }, keeps: 'value', ...w('Square the group first.', 'Squaring means the group times itself, so there are two middle terms.', 'Primero eleva el grupo al cuadrado.', 'Elevar al cuadrado es el grupo por sí mismo, así que hay dos términos del medio.') },
++        { line: { from: 'y = -(x - 40)^2 + 90', doing: 'y = -(x^2 - 80x + 1600) + 90', gives: 'y = -x^2 + 80x - 1600 + 90' }, keeps: 'solutions', ...w('Give the minus sign to every term in the group.', 'The number in front multiplies all of the group.', 'Dale el signo menos a cada término del grupo.', 'El número de adelante multiplica a todo el grupo.') },
++        { line: { doing: '-1600 + 90 = -1510', gives: 'y = -x^2 + 80x - 1510' }, keeps: 'words', because: '-1600 + 90 is -1510, and nothing else in the line changes', ...w('Put the two plain numbers together.', 'They are the only like terms left.', 'Junta los dos números solos.', 'Son los únicos términos semejantes que quedan.') },
++        checkPoint('40', '90', 'y = -x^2 + 80x - 1510'),
++      ],
++      answer: 'y = -x^2 + 80x - 1510',
++    },
++    {
++      id: 'equation-from-two-zeros',
++      covers: [family('A.6C:v2-monic-from-zeros', 'Write the complete MONIC quadratic equation'), family('A.6C:v2-error-signs-from-zeros', 'using the zero signs directly')],
++      problem: 'A quadratic has zeros $16$ and $-13$ and leading coefficient $1$. Write its equation in factored form.',
++      es: { problem: 'Una función cuadrática tiene ceros $16$ y $-13$ y coeficiente principal $1$. Escribe su ecuación en forma factorizada.' },
++      start: 'y = x^2 - 3x - 208',
++      steps: [
++        { line: { from: 'x = 16', doing: 'x - 16 = 16 - 16', gives: 'x - 16 = 0' }, keeps: 'solutions', ...w('Turn the zero 16 into a factor.', 'The factor must be 0 when x is 16, so its sign is the opposite.', 'Convierte el cero 16 en un factor.', 'El factor debe valer 0 cuando x es 16, así que su signo es el opuesto.') },
++        { line: { from: 'x = -13', doing: 'x + 13 = -13 + 13', gives: 'x + 13 = 0' }, keeps: 'solutions', ...w('Turn the zero -13 into a factor.', 'A negative zero gives a plus sign.', 'Convierte el cero -13 en un factor.', 'Un cero negativo da un signo más.') },
++        { line: { from: ['x - 16', 'x + 13'], doing: 'y = 1(x - 16)(x + 13)', gives: 'y = (x - 16)(x + 13)' }, keeps: 'true', with: { x: 17, y: 30 }, ...w('Write the two factors side by side.', 'The leading coefficient is 1, so nothing more goes in front.', 'Escribe los dos factores uno al lado del otro.', 'El coeficiente principal es 1, así que no va nada más delante.') },
++        checkPoint('16', '0', 'y = (x - 16)(x + 13)'), checkPoint('-13', '0', 'y = (x - 16)(x + 13)'),
++      ],
++      answer: 'y = (x - 16)(x + 13)',
++    },
++    {
++      id: 'equation-from-zeros-and-a',
++      covers: [family('A.6C:v2-leading-coefficient-from-zeros', 'and leading coefficient')],
++      problem: 'A quadratic has zeros $-15$ and $11$ and leading coefficient $12$. Write its equation in factored form.',
++      es: { problem: 'Una función cuadrática tiene ceros $-15$ y $11$ y coeficiente principal $12$. Escribe su ecuación en forma factorizada.' },
++      start: 'y = 12x^2 + 48x - 1980',
++      steps: [
++        { line: { from: ['x = -15', 'x = 11'], doing: ['x + 15 = -15 + 15', 'x - 11 = 11 - 11'], gives: ['x + 15 = 0', 'x - 11 = 0'] }, keeps: 'solutions', ...w('Turn each zero into a factor.', 'Each factor is 0 at its own zero, so the signs are opposite.', 'Convierte cada cero en un factor.', 'Cada factor vale 0 en su propio cero, así que los signos son opuestos.') },
++        { line: { from: ['x + 15', 'x - 11'], doing: 'y = a(x + 15)(x - 11)', gives: 'y = 12(x + 15)(x - 11)' }, keeps: 'true', with: { a: 12, x: 12, y: 324 }, ...w('Put the leading coefficient 12 in front.', 'It stretches the graph and does not move the zeros.', 'Pon el coeficiente principal 12 delante.', 'Estira la gráfica y no mueve los ceros.') },
++        checkPoint('-15', '0', 'y = 12(x + 15)(x - 11)'), checkPoint('11', '0', 'y = 12(x + 15)(x - 11)'),
++      ],
++      answer: 'y = 12(x + 15)(x - 11)',
++    },
++    {
++      id: 'height-model-from-zeros-and-a-point',
++      covers: [family('A.6C:v2-projectile-model-from-roots-point', 'Write the COMPLETE quadratic model in factored form.')],
++      problem: 'A rocket takes off at $0$ seconds and lands at $20$ seconds. At $5$ seconds it is $1200$ feet high. Write its equation.',
++      es: { problem: 'Un cohete despega a los $0$ segundos y aterriza a los $20$ segundos. A los $5$ segundos está a $1200$ pies de altura. Escribe su ecuación.' },
++      start: 'y = -16x^2 + 320x',
++      steps: [
++        { line: { from: or('x = 0', 'x = 20'), doing: 'y = a(x - 0)(x - 20)', gives: 'y = ax(x - 20)' }, keeps: 'true', with: { a: -16, x: 5, y: 1200 }, ...w('Write a factor for each zero.', 'The rocket is on the ground when the height is 0.', 'Escribe un factor para cada cero.', 'El cohete está en el suelo cuando la altura es 0.') },
++        { line: { doing: '1200 = a(5)(5 - 20)', gives: '1200 = -75a' }, keeps: 'true', with: { a: -16 }, ...w('Put in the point (5, 1200).', 'The zeros do not tell you a, so use the other point.', 'Pon el punto (5, 1200).', 'Los ceros no te dicen cuánto es a, así que usa el otro punto.') },
++        { line: { doing: '\\frac{1200}{-75} = a', gives: '-16 = a' }, keeps: 'solutions', ...w('Divide both sides by -75.', 'A negative a fits: the rocket goes up and then comes down.', 'Divide los dos lados entre -75.', 'Una a negativa tiene sentido: el cohete sube y luego baja.') },
++        { line: { from: 'y = ax(x - 20)', doing: 'a = -16', gives: 'y = -16x(x - 20)' }, keeps: 'true', with: { a: -16, x: 5, y: 1200 }, ...w('Put -16 in for a.', 'Now the whole equation is known.', 'Pon -16 en lugar de a.', 'Ahora se conoce toda la ecuación.') },
++        checkPoint('5', '1200', 'y = -16x(x - 20)'),
++      ],
++      answer: 'y = -16x(x - 20)',
++    },
++    {
++      id: 'zeros-from-two-factors',
++      covers: [family('A.7B:v2-zeros-from-factors', 'Find the greater zero of')],
++      problem: 'Find the greater zero of $(x + 14)(x - 11) = 0$.',
++      es: { problem: 'Encuentra el cero mayor de $(x + 14)(x - 11) = 0$.', answer: 'El cero mayor es $11$.' },
++      start: '(x + 14)(x - 11) = 0',
++      steps: [
++        { line: { doing: 'x + 14 = 0', gives: 'x = -14' }, keeps: 'words', because: 'x + 14 = 0 gives one of the two solutions, -14', ...w('Set the first factor equal to 0.', 'A product is 0 when one of its factors is 0.', 'Iguala el primer factor a 0.', 'Un producto es 0 cuando uno de sus factores es 0.') },
++        { line: { from: '(x + 14)(x - 11) = 0', doing: 'x - 11 = 0', gives: 'x = 11' }, keeps: 'words', because: 'x - 11 = 0 gives the other solution, 11', ...w('Set the second factor equal to 0.', 'The zero has the opposite sign of the number in the factor.', 'Iguala el segundo factor a 0.', 'El cero tiene el signo opuesto al número del factor.') },
++        { line: { from: ['x = -14', 'x = 11'], doing: '11 > -14', gives: '11' }, keeps: 'words', because: '11 is greater than -14', ...w('Choose the greater of the two.', 'The greater number is farther right on a number line.', 'Elige el mayor de los dos.', 'El número mayor está más a la derecha en la recta numérica.') },
++        { check: { put: { x: '11' } }, ...w('Check. Put 11 in for x.', 'Both sides must come out the same.', 'Comprueba. Pon 11 en lugar de x.', 'Los dos lados deben dar lo mismo.') },
++      ],
++      answer: '11', answerSays: 'The greater zero is $11$.', proof: 'words', because: 'the zeros are -14 and 11, and 11 is the greater',
++    },
++    {
++      id: 'zero-from-one-factor',
++      covers: [family('A.7B:v2-check-factor', 'what zero does the factor actually produce?')],
++      problem: 'Which zero comes from the factor $x + 16$?',
++      es: { problem: '¿Qué cero sale del factor $x + 16$?' },
++      start: 'x + 16 = 0',
++      steps: [
++        { line: { from: 'x + 16', doing: 'x + 16 = 0', gives: 'x + 16 = 0' }, keeps: 'true', with: { x: -16 }, ...w('Set the factor equal to 0.', 'A zero is the x that makes the factor 0.', 'Iguala el factor a 0.', 'Un cero es la x que hace que el factor sea 0.') },
++        { line: { doing: 'x = 0 - 16', gives: 'x = -16' }, keeps: 'solutions', ...w('Take away 16 from both sides.', 'So the sign of the zero is the opposite of the sign you see.', 'Resta 16 a los dos lados.', 'Por eso el signo del cero es el opuesto del signo que ves.') },
++        { check: { put: { x: '-16' } }, ...w('Check. Put -16 in for x.', 'The factor must come out 0.', 'Comprueba. Pon -16 en lugar de x.', 'El factor debe dar 0.') },
++      ],
++      answer: 'x = -16',
++    },
++    {
++      id: 'constant-term-from-zeros',
++      covers: [family('A.7B:v2-factor-from-zeros', 'constant term')],
++      problem: 'A quadratic starts with $x^2$ and has zeros $-13$ and $17$. Find its constant term.',
++      es: { problem: 'Una función cuadrática empieza con $x^2$ y tiene ceros $-13$ y $17$. Encuentra su término constante.', answer: 'El término constante es $-221$.' },
++      start: '(-13)(17)',
++      steps: [
++        { line: { from: ['x = -13', 'x = 17'], doing: ['x + 13 = -13 + 13', 'x - 17 = 17 - 17'], gives: ['x + 13 = 0', 'x - 17 = 0'] }, keeps: 'solutions', ...w('Turn each zero into a factor.', 'Each factor is 0 at its own zero.', 'Convierte cada cero en un factor.', 'Cada factor vale 0 en su propio cero.') },
++        { line: { from: '(x + 13)(x - 17)', doing: 'x^2 - 17x + 13x - 221', gives: 'x^2 - 4x - 221' }, keeps: 'value', ...w('Multiply the two factors.', 'The last term comes from the two plain numbers.', 'Multiplica los dos factores.', 'El último término sale de los dos números solos.') },
++        { line: { from: 'x^2 - 4x - 221', doing: '13(-17)', gives: '-221' }, keeps: 'words', because: 'the constant term of the expanded form is 13 times -17', ...w('Read the term with no x.', 'That is the constant term.', 'Lee el término sin x.', 'Ese es el término constante.') },
++      ],
++      answer: '-221', answerSays: 'The constant term is $-221$.',
++    },
++    {
++      id: 'when-is-it-back-at-zero',
++      covers: [family('A.7B:v2-context-roots', 'At what positive time does the object return to height 0?')],
++      problem: "A ball's height is $-16t(t - 15)$ feet after $t$ seconds. When is it back at height $0$?",
++      es: { problem: 'La altura de una pelota es $-16t(t - 15)$ pies después de $t$ segundos. ¿Cuándo vuelve a la altura $0$?', answer: 'Vuelve a los $15$ segundos.' },
++      start: '-16t(t - 15) = 0',
++      steps: [
++        { line: { from: '-16t(t - 15)', doing: '-16t(t - 15) = 0', gives: '-16t(t - 15) = 0' }, keeps: 'true', with: { t: 15 }, ...w('Set the height equal to 0.', 'You want the time when the ball is on the ground.', 'Iguala la altura a 0.', 'Buscas el momento en que la pelota está en el suelo.') },
++        { line: { doing: or('-16t = 0', 't - 15 = 0'), gives: or('t = 0', 't = 15') }, keeps: 'solutions', ...w('Set each factor equal to 0.', 'A product is 0 only when one of its factors is 0.', 'Iguala cada factor a 0.', 'Un producto es 0 solo cuando uno de sus factores es 0.') },
++        { line: { doing: 't > 0', gives: 't = 15' }, keeps: 'words', because: 't = 0 is the start, so the return is t = 15', ...w('Keep the time that is not the start.', 'The other zero is when the ball leaves the ground.', 'Quédate con el tiempo que no es el inicio.', 'El otro cero es cuando la pelota sale del suelo.') },
++        { check: { put: { t: '15' } }, ...w('Check. Put 15 in for t.', 'The height must come out 0.', 'Comprueba. Pon 15 en lugar de t.', 'La altura debe dar 0.') },
++      ],
++      answer: 't = 15', answerSays: 'It is back after $15$ seconds.', proof: 'words', because: 'the zeros are 0 and 15, and 0 is the start',
++    },
++    {
++      id: 'other-zero-from-the-sum',
++      covers: [family('A.7B:v2-missing-root-from-sum', 'Find the other zero.')],
++      problem: 'The two zeros of a quadratic add to $9$. One zero is $30$. Find the other one, $r$.',
++      es: { problem: 'Los dos ceros de una función cuadrática suman $9$. Un cero es $30$. Encuentra el otro, $r$.' },
++      start: '30 + r = 9',
++      steps: [
++        { line: { from: '? + ? = 9', doing: '30 + r = 9', gives: '30 + r = 9' }, keeps: 'true', with: { r: -21 }, ...w('Write the sum as an equation.', 'Use a letter for the zero you do not know.', 'Escribe la suma como una ecuación.', 'Usa una letra para el cero que no conoces.') },
++        { line: { doing: 'r = 9 - 30', gives: 'r = -21' }, keeps: 'solutions', ...w('Take away 30 from both sides.', 'This leaves the other zero by itself.', 'Resta 30 a los dos lados.', 'Así queda solo el otro cero.') },
++        { check: { put: { r: '-21' } }, ...w('Check. Put -21 in for r.', 'The two zeros must add to 9.', 'Comprueba. Pon -21 en lugar de r.', 'Los dos ceros deben sumar 9.') },
++      ],
++      answer: 'r = -21',
++    },
++  ],
++};
+diff --git a/src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js b/src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js
+new file mode 100644
+index 0000000000..877598cb3d
+--- /dev/null
++++ b/src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js
+@@ -0,0 +1,160 @@
++/*
++ * MOVING EXAMPLES FOR MY MATH PATH: solving quadratics (A.8A) and factoring
++ * trinomials (A.10E). Nothing loads this yet
++ * (docs/plans/2026-12-30-moving-examples-in-my-math-path-design.md).
++ *
++ * The same form as a lesson's plans (../movingExamples/planForm.js). Two things
++ * differ, because a My Math Path question has no lesson and its page never holds
++ * its answers:
++ *   covers   the question family, and words its prompt must hold (`says`): one
++ *            family asks its question in several ways, and one that asks which
++ *            case it is gets no example here.
++ *   answer   shares no number with any answer that family can ask for, so that
++ *            one example is safe for every student. Its problem may share one
++ *            (tests/platform/pathMovingExamples.test.mjs draws them and looks).
++ */
++import { check, family, or, w } from './planWords.js';
++
++export default {
++  courseId: 'algebra1',
++  plans: [
++    {
++      id: 'solve-by-factoring',
++      covers: [family('A.8A:v2-solve-by-factoring', 'by FACTORING. Write the complete solution set.')],
++      problem: 'Solve $x^2 - 25x + 156 = 0$ by factoring.',
++      es: { problem: 'Resuelve $x^2 - 25x + 156 = 0$ por factorización.' },
++      start: 'x^2 - 25x + 156 = 0',
++      steps: [
++        { line: { from: ['?\\cdot ?', '? + ?'], doing: ['(-12)(-13)', '-12 + (-13)'], gives: ['156', '-25'] }, keeps: 'words', because: '-12 times -13 is 156, and -12 plus -13 is -25', ...w('Find two numbers that multiply to 156 and add to -25.', 'Those two numbers build the factors.', 'Busca dos números que multiplicados den 156 y sumados den -25.', 'Esos dos números forman los factores.') },
++        { line: { from: 'x^2 - 25x + 156 = 0', doing: 'x^2 - 12x - 13x + 156 = 0', gives: '(x - 12)(x - 13) = 0' }, keeps: 'solutions', ...w('Write the left side as two factors.', 'Each number goes in its own factor.', 'Escribe el lado izquierdo como dos factores.', 'Cada número va en su propio factor.') },
++        { line: { doing: or('x - 12 = 0', 'x - 13 = 0'), gives: or('x = 12', 'x = 13') }, keeps: 'solutions', ...w('Set each factor equal to 0.', 'A product is 0 only when one of its factors is 0.', 'Iguala cada factor a 0.', 'Un producto es 0 solo cuando uno de sus factores es 0.') },
++        check('12'), check('13'),
++      ],
++      answer: or('x = 12', 'x = 13'),
++    },
++    {
++      id: 'solve-by-square-roots',
++      covers: [family('A.8A:v2-solve-square-root-property', 'using the SQUARE-ROOT PROPERTY')],
++      problem: 'Solve $(x - 30)^2 = 144$ by taking square roots.',
++      es: { problem: 'Resuelve $(x - 30)^2 = 144$ sacando raíz cuadrada.' },
++      start: '(x - 30)^2 = 144',
++      steps: [
++        { line: { doing: ['x - 30 = -\\sqrt{144}', 'x - 30 = \\sqrt{144}'], gives: or('x - 30 = -12', 'x - 30 = 12') }, keeps: 'words', because: 'the square roots of 144 are -12 and 12', ...w('Take the square root of both sides, both ways.', 'Two numbers have the square 144: one negative and one positive.', 'Saca la raíz cuadrada de los dos lados, con los dos signos.', 'Dos números tienen el cuadrado 144: uno negativo y uno positivo.') },
++        { line: { doing: or('x = -12 + 30', 'x = 12 + 30'), gives: or('x = 18', 'x = 42') }, keeps: 'solutions', ...w('Add 30 in each equation.', 'This undoes the 30 that is taken away from x.', 'Suma 30 en cada ecuación.', 'Esto deshace el 30 que se le resta a x.') },
++        check('18'), check('42'),
++      ],
++      answer: or('x = 18', 'x = 42'),
++    },
++    {
++      id: 'solve-by-completing-the-square',
++      covers: [family('A.8A:v2-solve-completing-square', 'by COMPLETING THE SQUARE. Write'), family('A.8A:v2-solve-completing-square', 'First identify the value added to BOTH sides')],
++      problem: 'Solve $x^2 - 50x = -525$ by completing the square.',
++      es: { problem: 'Resuelve $x^2 - 50x = -525$ completando el cuadrado.' },
++      start: 'x^2 - 50x = -525',
++      steps: [
++        { line: { from: '\\frac{-50}{2}', doing: '\\left(\\frac{-50}{2}\\right)^2 = (-25)^2', gives: '625' }, keeps: 'words', because: 'half of -50 is -25, and (-25)^2 = 625', ...w('Take half of -50, then square it.', 'This number makes the left side a perfect square.', 'Toma la mitad de -50 y elévala al cuadrado.', 'Este número hace del lado izquierdo un cuadrado perfecto.') },
++        { line: { from: 'x^2 - 50x = -525', doing: 'x^2 - 50x + 625 = -525 + 625', gives: '(x - 25)^2 = 100' }, keeps: 'solutions', ...w('Add 625 to both sides.', 'What is added to one side must be added to the other.', 'Suma 625 a los dos lados.', 'Lo que se suma a un lado se debe sumar al otro.') },
++        { line: { doing: ['x - 25 = -\\sqrt{100}', 'x - 25 = \\sqrt{100}'], gives: or('x - 25 = -10', 'x - 25 = 10') }, keeps: 'words', because: 'the square roots of 100 are -10 and 10', ...w('Take the square root of both sides, both ways.', 'Two numbers have the square 100: one negative and one positive.', 'Saca la raíz cuadrada de los dos lados, con los dos signos.', 'Dos números tienen el cuadrado 100: uno negativo y uno positivo.') },
++        { line: { doing: or('x = -10 + 25', 'x = 10 + 25'), gives: or('x = 15', 'x = 35') }, keeps: 'solutions', ...w('Add 25 in each equation.', 'This undoes the 25 that is taken away from x.', 'Suma 25 en cada ecuación.', 'Esto deshace el 25 que se le resta a x.') },
++        check('15'), check('35'),
++      ],
++      answer: or('x = 15', 'x = 35'),
++    },
++    {
++      id: 'solve-by-the-formula',
++      covers: [family('A.8A:v2-solve-quadratic-formula', 'using the QUADRATIC FORMULA')],
++      problem: 'Solve $2x^2 - 46x + 264 = 0$ with the quadratic formula.',
++      es: { problem: 'Resuelve $2x^2 - 46x + 264 = 0$ con la fórmula cuadrática.' },
++      start: '2x^2 - 46x + 264 = 0',
++      steps: [
++        { line: { doing: 'ax^2 + bx + c = 0', gives: ['a = 2', 'b = -46', 'c = 264'] }, keeps: 'true', with: { a: 2, b: -46, c: 264, x: 11 }, ...w('Read a, b and c, with their signs.', 'The sign in front of a number goes with it.', 'Lee a, b y c, con sus signos.', 'El signo delante de un número va con él.') },
++        { line: { from: 'b^2 - 4ac', doing: '(-46)^2 - 4(2)(264)', gives: '4' }, keeps: 'value', with: { a: 2, b: -46, c: 264 }, ...w('Work out the part under the square root first.', 'It is the longest part, so do it by itself.', 'Calcula primero la parte de adentro de la raíz.', 'Es la parte más larga, así que hazla sola.') },
++        { line: { from: 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}', doing: ['x = \\frac{46 - \\sqrt{4}}{2(2)}', 'x = \\frac{46 + \\sqrt{4}}{2(2)}'], gives: or('x = 11', 'x = 12') }, keeps: 'words', because: '(46 - 2) / 4 = 11 and (46 + 2) / 4 = 12', ...w('Put the numbers in the formula, once with minus and once with plus.', 'The opposite of b goes on top, and 2 times a goes below.', 'Pon los números en la fórmula, una vez con menos y otra con más.', 'El opuesto de b va arriba, y 2 por a va abajo.') },
++        check('11'), check('12'),
++      ],
++      answer: or('x = 11', 'x = 12'),
++    },
++    {
++      id: 'find-every-solution',
++      covers: [family('A.8A:v2-error-missing-plus-minus', "Correct the student's work by writing the COMPLETE solution set.")],
++      problem: 'Find every solution of $(x + 30)^2 = 169$.',
++      es: { problem: 'Encuentra todas las soluciones de $(x + 30)^2 = 169$.' },
++      start: '(x + 30)^2 = 169',
++      steps: [
++        { line: { from: ['13^2', '(-13)^2'], doing: ['13 \\cdot 13', '(-13)(-13)'], gives: ['169', '169'] }, keeps: 'value', ...w('Ask which numbers have the square 169.', 'Squaring a negative number also gives a positive one.', 'Pregunta qué números tienen el cuadrado 169.', 'Elevar al cuadrado un número negativo también da uno positivo.') },
++        { line: { from: '(x + 30)^2 = 169', doing: ['x + 30 = -\\sqrt{169}', 'x + 30 = \\sqrt{169}'], gives: or('x + 30 = -13', 'x + 30 = 13') }, keeps: 'words', because: 'the square roots of 169 are -13 and 13', ...w('Write one equation for each number.', 'The group $(x + 30)$ could be either one.', 'Escribe una ecuación para cada número.', 'El grupo $(x + 30)$ puede ser cualquiera de los dos.') },
++        { line: { doing: or('x = -13 - 30', 'x = 13 - 30'), gives: or('x = -43', 'x = -17') }, keeps: 'solutions', ...w('Subtract 30 in each equation.', 'This undoes the 30 that is added to x.', 'Resta 30 en cada ecuación.', 'Esto deshace el 30 que se le suma a x.') },
++        check('-43'), check('-17'),
++      ],
++      answer: or('x = -43', 'x = -17'),
++    },
++    {
++      id: 'factor-a-trinomial',
++      covers: [family('A.10E:v2-factor-monic-trinomial', 'completely.')],
++      problem: 'Factor $x^2 + 3x - 180$ completely.',
++      es: { problem: 'Factoriza $x^2 + 3x - 180$ por completo.' },
++      start: 'x^2 + 3x - 180',
++      steps: [
++        { line: { from: ['?\\cdot ?', '? + ?'], doing: ['15(-12)', '15 + (-12)'], gives: ['-180', '3'] }, keeps: 'words', because: '15 times -12 is -180, and 15 plus -12 is 3', ...w('Find two numbers that multiply to -180 and add to 3.', 'The product is negative, so the two numbers have different signs.', 'Busca dos números que multiplicados den -180 y sumados den 3.', 'El producto es negativo, así que los dos números tienen signos distintos.') },
++        { line: { from: 'x^2 + 3x - 180', doing: 'x^2 + 15x - 12x - 180', gives: 'x(x + 15) - 12(x + 15)' }, keeps: 'value', ...w('Split the middle term, then factor each pair.', 'Both pairs now hold the same group.', 'Separa el término del medio y factoriza cada par.', 'Los dos pares tienen ahora el mismo grupo.') },
++        { line: { doing: '(x - 12)(x + 15)', gives: '(x + 15)(x - 12)' }, keeps: 'value', ...w('Take out the group they share.', 'Both parts are multiplied by $(x + 15)$.', 'Saca el grupo que comparten.', 'Las dos partes están multiplicadas por $(x + 15)$.') },
++        { line: { doing: 'x^2 - 12x + 15x - 180', gives: 'x^2 + 3x - 180' }, keeps: 'value', ...w('Check. Multiply the factors.', 'You should get back what you started with.', 'Comprueba. Multiplica los factores.', 'Debes volver a lo que tenías al principio.') },
++      ],
++      answer: '(x + 15)(x - 12)',
++    },
++    {
++      id: 'factor-a-perfect-square',
++      covers: [family('A.10E:v2-factor-perfect-square', 'Factor the perfect-square trinomial')],
++      problem: 'Factor the perfect-square trinomial $x^2 - 26x + 169$.',
++      es: { problem: 'Factoriza el trinomio cuadrado perfecto $x^2 - 26x + 169$.' },
++      start: 'x^2 - 26x + 169',
++      steps: [
++        { line: { from: ['(-13)^2', '2(-13)'], doing: ['(-13)(-13)', '-13 - 13'], gives: ['169', '-26'] }, keeps: 'value', ...w('Find the number with square 169 that doubles to -26.', 'The sign of the middle term tells you which sign it has.', 'Busca el número cuyo cuadrado es 169 y cuyo doble es -26.', 'El signo del término del medio te dice qué signo tiene.') },
++        { line: { from: 'x^2 - 26x + 169', doing: '(x - 13)(x - 13)', gives: '(x - 13)^2' }, keeps: 'value', ...w('Write the same factor twice, then as a square.', 'A perfect square has two equal factors.', 'Escribe el mismo factor dos veces y luego como un cuadrado.', 'Un cuadrado perfecto tiene dos factores iguales.') },
++        { line: { doing: 'x^2 - 13x - 13x + 169', gives: 'x^2 - 26x + 169' }, keeps: 'value', ...w('Check. Multiply the factor by itself.', 'You should get back what you started with.', 'Comprueba. Multiplica el factor por sí mismo.', 'Debes volver a lo que tenías al principio.') },
++      ],
++      answer: '(x - 13)^2',
++    },
++    {
++      id: 'sides-from-an-area',
++      covers: [family('A.10E:v2-area-side-from-trinomial', 'to write the two side-length expressions'), family('A.10E:v2-reverse-factor-from-root-structure', 'The integer side-length constants are positive')],
++      problem: 'A rectangle has area $x^2 + 27x + 180$. Find an expression for each side.',
++      es: { problem: 'Un rectángulo tiene un área de $x^2 + 27x + 180$. Encuentra una expresión para cada lado.', answer: 'Los lados son $x + 12$ y $x + 15$.' },
++      start: 'x^2 + 27x + 180',
++      steps: [
++        { line: { from: ['?\\cdot ?', '? + ?'], doing: ['12 \\cdot 15', '12 + 15'], gives: ['180', '27'] }, keeps: 'words', because: '12 times 15 is 180, and 12 plus 15 is 27', ...w('Find two numbers that multiply to 180 and add to 27.', 'Area is one side times the other, so look for two factors.', 'Busca dos números que multiplicados den 180 y sumados den 27.', 'El área es un lado por el otro, así que busca dos factores.') },
++        { line: { from: 'x^2 + 27x + 180', doing: 'x^2 + 12x + 15x + 180', gives: '(x + 12)(x + 15)' }, keeps: 'value', ...w('Write the area as two factors.', 'Each factor is the length of one side.', 'Escribe el área como dos factores.', 'Cada factor es la longitud de un lado.') },
++        { line: { doing: 'x^2 + 15x + 12x + 180', gives: 'x^2 + 27x + 180' }, keeps: 'value', ...w('Check. Multiply the two sides.', 'You should get back the area.', 'Comprueba. Multiplica los dos lados.', 'Debes volver al área.') },
++      ],
++      answer: '(x + 12)(x + 15)',
++      answerSays: 'The sides are $x + 12$ and $x + 15$.',
++    },
++    {
++      id: 'mend-the-signs',
++      covers: [family('A.10E:v2-error-sign-pair', 'Correct the factorization.')],
++      problem: 'A student writes $x^2 - 4x - 192$ as $(x + 16)(x - 12)$. Test it, then correct it.',
++      es: { problem: 'Un estudiante escribe $x^2 - 4x - 192$ como $(x + 16)(x - 12)$. Pruébalo y corrígelo.' },
++      start: 'x^2 - 4x - 192',
++      steps: [
++        { line: { from: '(x + 16)(x - 12)', doing: 'x^2 - 12x + 16x - 192', gives: 'x^2 + 4x - 192' }, keeps: 'value', ...w("Multiply the student's factors.", 'Multiplying is how you test a factorization.', 'Multiplica los factores del estudiante.', 'Multiplicar es la manera de probar una factorización.') },
++        { line: { from: ['?\\cdot ?', '? + ?'], doing: ['-16(12)', '-16 + 12'], gives: ['-192', '-4'] }, keeps: 'words', because: '-16 times 12 is -192, and -16 plus 12 is -4', ...w('Find two numbers that multiply to -192 and add to -4.', "The student's pair has the right product, but its sum is 4.", 'Busca dos números que multiplicados den -192 y sumados den -4.', 'El par del estudiante tiene el producto correcto, pero su suma es 4.') },
++        { line: { from: 'x^2 - 4x - 192', doing: 'x^2 - 16x + 12x - 192', gives: '(x - 16)(x + 12)' }, keeps: 'value', ...w('Write the factors with the new pair.', 'Now both the sum and the product match.', 'Escribe los factores con el nuevo par.', 'Ahora coinciden la suma y el producto.') },
++        { line: { doing: 'x^2 + 12x - 16x - 192', gives: 'x^2 - 4x - 192' }, keeps: 'value', ...w('Test it. Multiply the new factors.', 'You should get back what you started with.', 'Pruébalo. Multiplica los nuevos factores.', 'Debes volver a lo que tenías al principio.') },
++      ],
++      answer: '(x - 16)(x + 12)',
++    },
++    {
++      id: 'factors-from-zeros',
++      covers: [family('A.10E:v2-reverse-factor-from-root-structure', 'Write its complete factored expression in $x$.')],
++      problem: 'A quadratic starts with $x^2$ and has zeros $14$ and $-11$. Write it in factored form.',
++      es: { problem: 'Una función cuadrática empieza con $x^2$ y tiene ceros $14$ y $-11$. Escríbela en forma factorizada.' },
++      start: 'x^2 - 3x - 154',
++      steps: [
++        { line: { from: 'x = 14', doing: 'x - 14 = 14 - 14', gives: 'x - 14 = 0' }, keeps: 'solutions', ...w('Start from the zero 14. Make one side 0.', 'The left side is now a factor that is 0 when x is 14.', 'Empieza con el cero 14. Haz que un lado sea 0.', 'El lado izquierdo es ahora un factor que vale 0 cuando x es 14.') },
++        { line: { from: 'x = -11', doing: 'x + 11 = -11 + 11', gives: 'x + 11 = 0' }, keeps: 'solutions', ...w('Do the same with the zero -11.', 'This gives the other factor.', 'Haz lo mismo con el cero -11.', 'Esto da el otro factor.') },
++        { line: { from: ['x - 14', 'x + 11'], doing: '1(x - 14)(x + 11)', gives: '(x - 14)(x + 11)' }, keeps: 'words', because: 'the two factors side by side; the quadratic starts with x^2, so its leading coefficient is 1', ...w('Write the two factors side by side.', 'It starts with $x^2$, so no number goes in front.', 'Escribe los dos factores uno al lado del otro.', 'Empieza con $x^2$, así que no va ningún número delante.') },
++      ],
++      answer: '(x - 14)(x + 11)',
++    },
++  ],
++};
+diff --git a/src/platform/supports/workedExample/pathExamples/planWords.js b/src/platform/supports/workedExample/pathExamples/planWords.js
+new file mode 100644
+index 0000000000..5e7f137728
+--- /dev/null
++++ b/src/platform/supports/workedExample/pathExamples/planWords.js
+@@ -0,0 +1,10 @@
++// What every file of My Math Path examples writes the same way (algebra1Quadratics.js says how a plan is written).
++/** The words of a step: what is done and why, then both in Spanish. */
++export const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++/** The last look: a number put in where the problem began. */
++export const check = (x) => ({ check: { put: { x } }, ...w(`Check. Put ${x} in for x.`, 'Both sides must come out the same.', `Comprueba. Pon ${x} en lugar de x.`, 'Los dos lados deben dar lo mismo.') });
++/** The same for an equation in x and y. */
++export const checkPoint = (x, y, on) => ({ check: { put: { x, y }, in: on }, ...w(`Check. Put the point (${x}, ${y}) in the equation.`, 'Both sides must come out the same.', `Comprueba. Pon el punto (${x}, ${y}) en la ecuación.`, 'Los dos lados deben dar lo mismo.') });
++export const or = (...parts) => parts.join(' \\text{ or } ');
++/** The questions an example is for: a family, and words the question must hold. */
++export const family = (id, says) => ({ family: `mathmaster:${id}`, says });
+diff --git a/tests/browser/pathMovingExamples.html b/tests/browser/pathMovingExamples.html
+new file mode 100644
+index 0000000000..21d600c151
+--- /dev/null
++++ b/tests/browser/pathMovingExamples.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Moving examples for My Math Path</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/pathMovingExamplesMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/pathMovingExamples.mjs b/tests/browser/pathMovingExamples.mjs
+new file mode 100644
+index 0000000000..22cf77c3ac
+--- /dev/null
++++ b/tests/browser/pathMovingExamples.mjs
+@@ -0,0 +1,57 @@
++// THE MOVING EXAMPLES FOR MY MATH PATH, EACH PLAYED TO ITS END (1366x768 and 360x740).
++//
++//   npx vite --config tests/browser/helpAfterTwoMisses.vite.config.mjs --host 127.0.0.1 --port 5263 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5263 node tests/browser/pathMovingExamples.mjs
++//
++// WHAT HOLDS. Next goes through every screen to the answer. On each, the mathematics is drawn (no raw LaTeX, no error)
++// and fits its board from side to side. Exits 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5263';
++const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/pathMovingExamples');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const browser = await chromium.launch({ args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label) => { if (!ok) { failures.push(label); console.log(`FAIL ${label}`); } };
++let screens = 0;
++for (const device of [{ name: 'laptop', viewport: { width: 1366, height: 768 } }, { name: 'phone', viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }]) {
++  const context = await browser.newContext({ ...device, serviceWorkers: 'block' });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${device.name}: ${error.message}`));
++  const open = (id) => page.goto(`${ORIGIN}/tests/browser/pathMovingExamples.html?plan=${id}`, { timeout: 180000 });
++  await open('');
++  const plans = await page.waitForFunction(() => window.__plans, null, { timeout: 60000 }).then((handle) => handle.jsonValue());
++  // PLANS=<id>,<id> plays only those.
++  for (const id of plans.filter((one) => !process.env.PLANS || process.env.PLANS.split(',').includes(one))) {
++    await open(id);
++    const player = page.locator('[data-worked-example-player]');
++    await player.waitFor({ timeout: 60000 });
++    const count = Number(await player.getAttribute('data-example-slide-count'));
++    for (let at = 1; at <= count; at += 1) {
++      const label = `${device.name} ${id} ${at}/${count}`;
++      check(await player.getAttribute('data-example-slide-number') === String(at), `${label}: the screen after Next`);
++      await page.waitForTimeout(4600);
++      const seen = await player.evaluate((element) => {
++        const wide = [...element.querySelectorAll('*')].filter((node) => node.clientWidth > 2 && node.scrollWidth > node.clientWidth + 2 && getComputedStyle(node).overflowX !== 'visible').map((node) => `${node.tagName} ${node.className} ${node.scrollWidth}>${node.clientWidth}`);
++        const box = element.getBoundingClientRect();
++        const out = [...element.querySelectorAll('.katex-html')].filter((node) => node.getBoundingClientRect().right > box.right + 1).length;
++        return { wide, out, errors: element.querySelectorAll('.katex-error').length, raw: /\\(frac|text|cdot|sqrt)/.test([...element.querySelectorAll('p, span')].filter((node) => !node.closest('.katex')).map((node) => [...node.childNodes].filter(({ nodeType }) => nodeType === 3).map(({ data }) => data).join('')).join(' ')) };
++      });
++      check(!seen.wide.length, `${label}: wider than its box: ${seen.wide.join('; ')}`);
++      check(!seen.out, `${label}: mathematics past the edge`);
++      check(!seen.errors && !seen.raw, `${label}: mathematics not drawn`);
++      await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-${id}-${at}.png`) });
++      screens += 1;
++      if (at < count) await page.locator('[data-example-next]').click();
++    }
++    check(await player.getAttribute('data-example-slide-kind') === 'answer', `${device.name} ${id}: it ends on the answer`);
++  }
++  await context.close();
++}
++await browser.close();
++console.log(`${screens} screens`);
++if (failures.length) { console.log(`${failures.length} findings`); process.exit(1); }
++console.log('all held');
+diff --git a/tests/browser/pathMovingExamplesMain.jsx b/tests/browser/pathMovingExamplesMain.jsx
+new file mode 100644
+index 0000000000..c1f4b42398
+--- /dev/null
++++ b/tests/browser/pathMovingExamplesMain.jsx
+@@ -0,0 +1,15 @@
++// One moving example written for My Math Path, in the real pop-up (pathMovingExamples.mjs drives it). ?plan=<id>
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import ExampleDialog from '../../src/platform/supports/workedExample/ExampleDialog.jsx';
++import { buildMovingExample } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
++import quadratics from '../../src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js';
++import equations from '../../src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js';
++import polynomials from '../../src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js';
++import '../../src/index.css';
++import '../../src/App.css';
++
++const unit = { plans: [quadratics, equations, polynomials].flatMap(({ plans }) => plans) };
++window.__plans = unit.plans.map(({ id }) => id);
++const plan = unit.plans.find(({ id }) => id === new URLSearchParams(window.location.search).get('plan')) || unit.plans[0];
++createRoot(document.getElementById('root')).render(<ExampleDialog example={buildMovingExample(plan)} onDone={() => {}} />);
+diff --git a/tests/platform/pathMovingExamples.test.mjs b/tests/platform/pathMovingExamples.test.mjs
+new file mode 100644
+index 0000000000..d56bc64d53
+--- /dev/null
++++ b/tests/platform/pathMovingExamples.test.mjs
+@@ -0,0 +1,88 @@
++// MOVING EXAMPLES FOR MY MATH PATH (src/platform/supports/workedExample/pathExamples/): each is true, is written well,
++// and is safe for every student. A My Math Path page never holds its question's answers, so it cannot look for itself:
++// here every version a family can draw is drawn many times over, and the example is held against the answers.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import quadratics from '../../src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js';
++import equations from '../../src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js';
++import polynomials from '../../src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js';
++import { buildMovingExample, givesAway } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
++import { generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { planFaults, sameValue, wordFaults } from './helpers/movingExamplesCheck.mjs';
++
++const bank = JSON.parse(readFileSync(new URL('../../seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const unit = { plans: [quadratics, equations, polynomials].flatMap(({ plans }) => plans) };
++// A sample: the largest families have more different questions than this. Before a file is handed over, 30,000 of each are drawn (PATH_DRAWS).
++const DRAWS = Number(process.env.PATH_DRAWS) || 1500;
++const drawn = new Map();
++const prompts = new Map();
++/** Every different question a family asked in DRAWS draws. */
++const questionsOf = (family) => {
++  if (!drawn.has(family)) {
++    const template = bank.find(({ familyId, active }) => familyId === family && active);
++    const all = template ? Array.from({ length: DRAWS }, (_, index) => generatePathInstanceWithRetries(template, `path-example-${index}`).question).filter(Boolean) : [];
++    prompts.set(family, all.map(({ prompt }) => prompt));
++    drawn.set(family, [...new Map(all.map((question) => [question.prompt, question])).values()]);
++  }
++  return drawn.get(family);
++};
++const asked = ({ family, says }) => questionsOf(family).filter(({ prompt }) => prompt.includes(says));
++const numbers = (text) => new Set((String(text).replace(/\^\{?\d+\}?/g, '').match(/\d+/g) || []).filter((number) => number !== '0'));
++const answersOf = (question) => numbers((question.responseFields || []).map(({ expected }) => expected).join(' '));
++
++test('every example is true, step by step, and written as the writers guide asks', () => {
++  assert.deepEqual(unit.plans.flatMap((plan) => [...planFaults(plan).faults, ...wordFaults(plan)]), []);
++  assert.equal(new Set(unit.plans.map(({ id }) => id)).size, unit.plans.length);
++});
++
++// The checker leaves a line marked `words` to a person. Where what is done and what comes of it are plain expressions, one to one,
++// a program can still say whether they are equal.
++test('a line left to a person still adds up, where it can be worked out', () => {
++  const plain = (line) => !/[=<>?,]|text/.test(line);
++  let worked = 0;
++  for (const plan of unit.plans) plan.steps.forEach(({ keeps, line }, index) => {
++    const [doing, gives] = [line?.doing, line?.gives].map((lines) => [lines ?? []].flat());
++    if (keeps !== 'words' || doing.length !== gives.length || ![...doing, ...gives].every(plain)) return;
++    doing.forEach((one, place) => { worked += 1; assert.ok(sameValue(one, gives[place]), `${plan.id}, step ${index + 1}: ${one} is not ${gives[place]}`); });
++  });
++  assert.ok(worked >= 45, `${worked} lines worked out`);
++});
++
++test('every question it names is asked, and by one example only', () => {
++  const covers = unit.plans.flatMap((plan) => plan.covers.map((cover) => ({ ...cover, plan: plan.id })));
++  for (const cover of covers) {
++    const questions = asked(cover);
++    // Counted by draw, not by different question: one form has only five, and a student meets it as often as another.
++    const met = prompts.get(cover.family).filter((prompt) => prompt.includes(cover.says)).length;
++    assert.ok(met >= DRAWS / 20, `${cover.plan}: ${met} of ${DRAWS} draws say "${cover.says}"`);
++    for (const { prompt } of questions) {
++      assert.deepEqual(covers.filter(({ family, says }) => family === cover.family && prompt.includes(says)).map(({ plan }) => plan), [cover.plan], prompt);
++    }
++  }
++});
++
++test('no example gives any student an answer, or is any student\'s question', () => {
++  for (const plan of unit.plans) {
++    const example = buildMovingExample(plan);
++    const ends = numbers(plan.answer);
++    for (const cover of plan.covers) for (const question of asked(cover)) {
++      assert.equal(givesAway(question, example), null, `${plan.id}: ${question.prompt}`);
++      // Stricter than the player's own look: the example's answer shares no number with the student's.
++      assert.deepEqual([...answersOf(question)].filter((number) => ends.has(number)), [], `${plan.id}: ${question.prompt}`);
++    }
++  }
++});
++
++test('a question that asks which case it is has no example here', () => {
++  const covers = unit.plans.flatMap((plan) => plan.covers);
++  const choosing = [...new Set(covers.map(({ family }) => family))].flatMap((family) => questionsOf(family).filter(({ responseFields }) => (responseFields || []).some((field) => (field.choices || field.options || []).length)));
++  assert.ok(choosing.length >= 30, `${choosing.length} such questions`);
++  for (const question of choosing) assert.equal(covers.some(({ family, says }) => family === question.familyId && question.prompt.includes(says)), false, question.prompt);
++});
++
++test('nothing loads them yet', () => {
++  for (const file of ['src/QuestionEngine.jsx', 'src/components/student/PathSessionPlayer.jsx', 'src/platform/supports/workedExample/movingExamples/loadWritten.js']) {
++    assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /pathExamples/, file);
++  }
++});

@@ -1,0 +1,654 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index f517ab64f2..52ce671695 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -184,6 +184,8 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NOTES_EXAMPLES` | `functions/shared/learningDesignSwitches.mjs` (finish the example, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_EXAMPLES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`; the server reads the two constants) | off | let a teacher type an equation in Pre-Flight, have its steps worked out, and tick what students fill in; show it as a note card; count its blanks in who finished the notes |
+ | `GRADED_NOTES` | `functions/shared/learningDesignSwitches.mjs` (notes graded for finishing, `functions/shared/gradedNotes.mjs`; the server asks `gradedNotesOn`, and the build defines `globalThis.__GRADED_NOTES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | the record's name (`grades.gradedNotesByAssignment`, which no page may write) and, with `LESSON_RULES` on too, a teacher's three choices about it on the starting values page; and the notes' part of a Classwork grade in the gradebook, the Grades page, Classroom and TEAMS, on a lesson marked for it; the server's count of the notes into that record (`functions/lib/gradedNotesStore.js`); the choice in Pre-Flight, its lock once a student has started, and the words for students and teachers | `gradedNotes.test.mjs` ("it ships off", "off, no teacher is offered a choice about it"), `gradedNotesFourWays.test.mjs` ("off, a graded lesson and a record change no grade anywhere"), `gradedNotesRecorded.test.mjs` ("nothing is recorded on a lesson not marked for it") |
+ | `HELP_AFTER_TWO_MISSES` | `functions/shared/learningDesignSwitches.mjs` (help after two misses, `functions/shared/helpAfterTwoMisses.mjs`, design `docs/plans/2026-12-30-help-after-two-misses-design.md`; the server asks `helpAfterTwoMissesOn`, and the build defines `globalThis.__HELP_AFTER_TWO_MISSES__`, `vite.config.js`) | off | a student who missed the same Practice question twice is offered an example like it, and its last screen offers a new question with new numbers and every try, one try sooner than "Request New Question"; the best score is kept, and the answer to it counts as with help for the skill and like any other for the grade; with `LESSON_RULES`, a teacher may turn it off for all classes or one | `helpAfterTwoMisses.test.mjs` ("it ships off, for the server and for the build", "off, nothing is offered, and neither the device nor the server replaces an open question") |
++| `PATH_MOVING_EXAMPLES` | `functions/shared/learningDesignSwitches.mjs` (`src/components/student/PathExampleCard.jsx`, design `docs/plans/2026-12-30-moving-examples-in-my-math-path-design.md`; the build defines `globalThis.__PATH_EXAMPLES__`, `vite.config.js`; the server does not ask) | off | a student who missed the same My Math Path question twice sees, under the hint, a card that offers a moving example with other numbers, whose last screen goes back to their question; only where the server sent the hint and an example was written (37, for ten Algebra 1 standards); the next try counts as with help, as it does today after a hint | `pathExampleCard.test.mjs` ("it is off as shipped, and off means no file of it is built") |
++| `SPANISH_READ` | `src/platform/supports/workedExample/pathExamples/forQuestion.js` (the moving examples for My Math Path; it means nothing while `PATH_MOVING_EXAMPLES` is off) | off | the Spanish written with those examples is shown to a student who has Translate; off, Translate does there what it does on any other text; it goes on only once a Spanish-speaking teacher has read every example | `pathExampleCard.test.mjs` ("the Spanish waits for a Spanish-speaking teacher") |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index 9457bf60a8..eb2c58e1d2 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -7,6 +7,7 @@
+ {"key":"2ed9fed8a662ecd7","at":"+52","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+ {"key":"4885121dfc025d2f","at":"+35","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+ {"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"5bf871fbd317035c","at":"+153,12","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"},
+ {"key":"74ae32098ed953a7","at":"+139,14","box":"b","what":"Help after two misses in Practice, behind HELP_AFTER_TWO_MISSES, off as shipped"},
+ {"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"},
+ {"key":"b627c6f0884621ce","at":"+41","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+diff --git a/docs/plans/switch-ledger/notes/moving-examples-my-math-path.md b/docs/plans/switch-ledger/notes/moving-examples-my-math-path.md
+index d5466f041a..12668b49e0 100644
+--- a/docs/plans/switch-ledger/notes/moving-examples-my-math-path.md
++++ b/docs/plans/switch-ledger/notes/moving-examples-my-math-path.md
+@@ -1,3 +1,17 @@
+ # Moving examples for My Math Path (lane: moving explanations and guided notes)
+ 
+-`src/platform/supports/workedExample/pathExamples/` (new): 37 written examples for ten Algebra 1 standards (A.6B, A.6C, A.7B, A.8A, A.10A to A.10F). **On their own nothing loads them.** The design is `docs/plans/2026-12-30-moving-examples-in-my-math-path-design.md`. Held by `tests/platform/pathMovingExamples.test.mjs`.
++`src/platform/supports/workedExample/pathExamples/` (new): 37 written examples for ten Algebra 1 standards (A.6B, A.6C, A.7B, A.8A, A.10A to A.10F). **On their own nothing loads them.** The card below does, when it is on. The design is `docs/plans/2026-12-30-moving-examples-in-my-math-path-design.md`. Held by `tests/platform/pathMovingExamples.test.mjs`.
++
++## The card (`PATH_MOVING_EXAMPLES`, off as shipped)
++
++It plays moving steps, so it means nothing without `MOVING_EXPLANATIONS`, which is on.
++
++After a second miss in My Math Path, under the hint: "Want to see one like this?" The owner's yes: Q890 and Q891, 30 December 2026.
++
++- `PathExampleCard.jsx` (new) and `pathExamples/forQuestion.js` (new) are fetched after a first miss, so that the example is there by the second. Off, neither is built.
++- `PathSessionPlayer.jsx`: the card shows only where the server sent the hint, on an ordinary practice session, while the question is open.
++- `WorkedExamplePlayer.jsx`: the last button says "Back to mine".
++- **The server is unchanged.** It counts the try after a hint as helped. Its record says a hint was given; it does not say an example was watched.
++- **The Spanish is held back** (`SPANISH_READ`) until a Spanish-speaking teacher has read it.
++
++**Turning it on or off:** the website's release alone. Held by `tests/platform/pathExampleCard.test.mjs`, and on the real screen in `tests/browser/pathExampleCard.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/PathExampleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/PathExampleCard.jsx.json
+new file mode 100644
+index 0000000000..8b8e4348ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathExampleCard.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f656ec16671b9e0a","at":"+1,44 (added)","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index 5653607da3..6df488ab1b 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"08dd6bf69be565d3","at":"+358,6","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): const keptAnswers = useMemo(() => (keepAnswers ? readPathAns"},
+ {"key":"0abb6d06997b26f1","at":"+822","box":"a","what":"THE OWNER'S YES IS Q476. F3: the button, to be measured"},
+ {"key":"0e626fda773c93b5","at":"+647,4","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): [instanceId]: { ...(current[instanceId] || {}), [fieldId]: v"},
++{"key":"149a7bf0135dd1fc","at":"+84,5","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"},
+ {"key":"1b38eacd933e5d46","at":"+700","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"221ae7a133e9c651","at":"+110","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"271d0d655dd4f879","at":"+36","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
+@@ -15,6 +16,7 @@
+ {"key":"65d396dd66cfb157","at":"+524,5","box":"a","what":"THE OWNER'S YES IS Q476. F3: the result is scrolled clear of the button by measuring, since an older Chrome leaves out the room for it"},
+ {"key":"6a84a06819185bdf","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+ {"key":"75f06a8324bba73b","at":"+568","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
++{"key":"851824d5287190f0","at":"+718,7","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"},
+ {"key":"939604f25220e38b","at":"+328","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"988adedf91e97250","at":"+750","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"9dfa48f706e86ce4","at":"+644","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): setResponsesByQuestion((current) => ({"},
+@@ -23,7 +25,9 @@
+ {"key":"caedffcd1b3bde0a","at":"+436,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+ {"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"d39c7e88c0ed47f8","at":"+372","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): a kept choice checked untouched is marked as the server marked it"},
++{"key":"dc0e544c0983d064","at":"+3","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"},
+ {"key":"e271c0502420dc30","at":"+583,9","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"f34a40d6f3d2a37f","at":"+356","box":"a","what":"THE OWNER'S YES IS Q476. F3: the button, to be measured"},
++{"key":"f93e8c10477a5d43","at":"+826,15","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"},
+ {"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+index 4657404359..3459601c52 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"51979669b319862f","at":"+89","box":"c","what":"Moving explanations, on: a comment only, it says on as shipped; notes/moving-explanations.md"},
+ {"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
+ {"key":"661c979240573a03","at":"+239,2","box":"b","what":"MOVING_EXPLANATIONS: -function PlaneFigure({ plane }) {"},
++{"key":"66f268884b6c57ba","at":"+621","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"},
+ {"key":"7e42864b0e15854f","at":"+412","box":"c","what":"Moving explanations, on: a comment only, it says on as shipped; notes/moving-explanations.md"},
+ {"key":"8ce09b28efdba5b6","at":"+274","box":"b","what":"MOVING_EXPLANATIONS: +          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}"},
+ {"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/forQuestion.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/forQuestion.js.json
+new file mode 100644
+index 0000000000..e38fd1888a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/forQuestion.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"185060e819283b16","at":"+1,27 (added)","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"}
++]
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index 48767e4a22..b3bad00f25 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -150,6 +150,18 @@ export const gradedNotesOn = () => (globalThis.__GRADED_NOTES__ ?? (GRADED_NOTES
+ export const HELP_AFTER_TWO_MISSES = false;
+ export const helpAfterTwoMissesOn = () => (globalThis.__HELP_AFTER_TWO_MISSES__ ?? HELP_AFTER_TWO_MISSES) === true;
+ 
++/*
++ * PATH_MOVING_EXAMPLES: after a second miss in My Math Path, under the hint,
++ * a card offers a moving example with other numbers
++ * (src/components/student/PathExampleCard.jsx;
++ * docs/plans/2026-12-30-moving-examples-in-my-math-path-design.md; the owner's
++ * Q890 and Q891). OFF as shipped. The website only: vite.config.js defines
++ * globalThis.__PATH_EXAMPLES__ from it. The server needs no release: it counts
++ * the try after a hint as helped already. On or off again, the website's
++ * release alone. tests/platform/pathExampleCard.test.mjs holds both states.
++ */
++export const PATH_MOVING_EXAMPLES = false;
++
+ export const CALCULATOR_TECHNIQUE_TOOL = 'calculatorTechnique';
+ 
+ /** Is this question a calculator technique item, whatever else it says? */
+diff --git a/src/components/student/PathExampleCard.jsx b/src/components/student/PathExampleCard.jsx
+new file mode 100644
+index 0000000000..8425ae7988
+--- /dev/null
++++ b/src/components/student/PathExampleCard.jsx
+@@ -0,0 +1,44 @@
++import { useEffect, useRef, useState } from 'react';
++import ExampleDialog from '../../platform/supports/workedExample/ExampleDialog.jsx';
++import { pathExampleFor } from '../../platform/supports/workedExample/pathExamples/forQuestion.js';
++import { focusAfterYourTurn } from '../../platform/supports/workedExample/yourTurnFocus.js';
++
++/*
++ * AFTER TWO MISSES IN MY MATH PATH: "Want to see one like this?", under the
++ * hint (PATH_MOVING_EXAMPLES, learningDesignSwitches.mjs; the owner's Q890 and
++ * Q891). The same card and words as Practice has (QuestionEngine.jsx).
++ *
++ * It is on the page from the first miss, so that its example is there by the
++ * second. It shows only once `offered`: the server sent this question's hint,
++ * and so counts the next try as helped whether or not either is opened.
++ * Nothing opens by itself, and no try is used.
++ */
++const BUTTON = { minHeight: 44, padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-primary)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
++
++export default function PathExampleCard({ question, offered = false, roomRef, readAloud = null, translation = null, onSupportEvidence = null, onWatched = null }) {
++  const [example, setExample] = useState(null);
++  const [open, setOpen] = useState(false);
++  const [declined, setDeclined] = useState(false);
++  const asked = useRef(question);
++  useEffect(() => {
++    let here = true;
++    pathExampleFor(asked.current).then((found) => { if (here) setExample(found); }, () => {});
++    return () => { here = false; };
++  }, []);
++  if (!offered || !example || declined) return null;
++  const backToMine = () => {
++    setOpen(false);
++    setDeclined(true);
++    window.requestAnimationFrame(() => focusAfterYourTurn(roomRef?.current));
++  };
++  if (open) return <ExampleDialog example={example} onDone={backToMine} readAloud={readAloud} translation={translation} onSupportEvidence={onSupportEvidence} />;
++  return (
++    <section data-path-example="" aria-label="Help after two misses" style={{ marginTop: 14, boxSizing: 'border-box', padding: '14px 16px', borderRadius: 12, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-text)', textAlign: 'left' }}>
++      <h3 style={{ margin: '0 0 10px', fontSize: 'calc(17 * var(--mm-px))' }}>Want to see one like this?</h3>
++      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
++        <button type="button" data-help-watch="" onClick={() => { setOpen(true); onWatched?.(); }} style={{ ...BUTTON, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' }}>Watch one like this</button>
++        <button type="button" data-help-decline="" onClick={backToMine} style={BUTTON}>Keep trying mine</button>
++      </div>
++    </section>
++  );
++}
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index 3eace12a45..97c07edc45 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -1,6 +1,6 @@
+ // The standards' official wording, which this shows (platform/path/standardsText.js).
+ import '../../texasStandards.js';
+-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import CalculatorPanel from '../CalculatorPanel.jsx';
+ import ProblemUnderstandingPanel from '../ProblemUnderstandingPanel.jsx';
+ import QuestionEngine from '../../QuestionEngine.jsx';
+@@ -81,6 +81,11 @@ const CARD = {
+   boxShadow: '0 3px 14px rgba(0,0,0,.05)',
+ };
+ 
++// After two misses, an example like the question (PathExampleCard.jsx). Off as shipped, and then its file is not built. If it
++// cannot be fetched there is no card, and the question goes on. WATCHED: the questions whose example was opened.
++const PathExampleCard = globalThis.__PATH_EXAMPLES__ ? lazy(() => import('./PathExampleCard.jsx').catch(() => ({ default: () => null }))) : null;
++const WATCHED = globalThis.__PATH_EXAMPLES__ ? new Set() : null;
++
+ const DECISION_TONE = {
+   support: { background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', border: 'var(--mm-warning-border-soft)' },
+   return: { background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: 'var(--mm-primary-border)' },
+@@ -710,6 +715,13 @@ export const PathSessionPlayer = ({
+         // ever narrow what gets recorded, never widen it.
+         supportsPresented: supportDelivery.presented,
+         supportsUsed: supportDelivery.used,
++        // The example's own Read aloud and Translate are reported as a tool's are.
++        ...(globalThis.__PATH_EXAMPLES__ && WATCHED.has(instanceId) ? {
++          workedExampleUsed: true,
++          isMathematicallyIndependent: false,
++          supportsPresented: [...new Set([...supportDelivery.presented, ...engineSupports.presented])],
++          supportsUsed: [...new Set([...supportDelivery.used, ...engineSupports.used])],
++        } : {}),
+       },
+     );
+   };
+@@ -811,6 +823,21 @@ export const PathSessionPlayer = ({
+           </div>
+         )}
+ 
++        {globalThis.__PATH_EXAMPLES__ && lastGradingResult && !finalized && universalDesignRole ? (
++          <Suspense fallback={null}>
++            <PathExampleCard
++              key={instanceId}
++              question={questionInstance}
++              offered={Boolean(lastSupport?.hint)}
++              roomRef={workspaceRef}
++              readAloud={engineSupportTools.tools.includes('read-aloud') ? { language: 'en' } : null}
++              translation={engineSupportTools.tools.includes('translate') ? { language: engineSupportTools.language } : null}
++              onSupportEvidence={(supportId, eventType) => onEngineSupportEvidence({ supportId, eventType })}
++              onWatched={() => WATCHED.add(instanceId)}
++            />
++          </Suspense>
++        ) : null}
++
+         {(lastFeedback || lastGradingResult) && (
+           <div
+             ref={feedbackRef}
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index 63a422a1fb..d15a8cf69e 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -618,7 +618,7 @@ export default function WorkedExamplePlayer({
+           <MovingPlay moving={moving} slides={slides} onNext={next} onRestart={() => { setDirection('next'); setPosition(0); }} buttonStyle={button} />
+         ) : null}
+         {/* After two misses in Practice (helpAfterTwoMisses.mjs) the way back is the quieter of two, on the same button, so focus stays. */}
+-        {globalThis.__HELP_AFTER_TWO_MISSES__ && onTryNew && slide.last ? <button ref={nextRef} type="button" data-example-next="" data-example-your-turn="" onClick={next} style={button}>Back to mine</button> : <button ref={nextRef} type="button" data-example-next="" data-example-your-turn={slide.last ? '' : undefined} onClick={next} style={primaryButton}>
++        {globalThis.__HELP_AFTER_TWO_MISSES__ && onTryNew && slide.last ? <button ref={nextRef} type="button" data-example-next="" data-example-your-turn="" onClick={next} style={button}>Back to mine</button> : globalThis.__PATH_EXAMPLES__ && example?.onPath && slide.last ? <button ref={nextRef} type="button" data-example-next="" data-example-your-turn="" onClick={next} style={primaryButton}>Back to mine</button> : <button ref={nextRef} type="button" data-example-next="" data-example-your-turn={slide.last ? '' : undefined} onClick={next} style={primaryButton}>
+           {slide.last ? (globalThis.__NOTES_WATCH_IT__ && example?.onNote ? 'Back to the note' : EXAMPLE_YOUR_TURN_LABEL) : 'Next'}
+         </button>}
+         {/* Beside the way back, never in its place: a second press of Next must not give up the question. */}
+diff --git a/src/platform/supports/workedExample/pathExamples/forQuestion.js b/src/platform/supports/workedExample/pathExamples/forQuestion.js
+new file mode 100644
+index 0000000000..f24be1f1ea
+--- /dev/null
++++ b/src/platform/supports/workedExample/pathExamples/forQuestion.js
+@@ -0,0 +1,27 @@
++/*
++ * THE MOVING EXAMPLE FOR ONE MY MATH PATH QUESTION, or null
++ * (docs/plans/2026-12-30-moving-examples-in-my-math-path-design.md).
++ *
++ * Loaded on demand (components/student/PathExampleCard.jsx), and it loads the
++ * one file its standard is in. A question no example was written for, and a
++ * file that cannot be fetched, give null: the student sees what they see today.
++ */
++import { movingExampleFor } from '../movingExamples/planForm.js';
++
++const FILES = [
++  [/:A\.(?:8A|10E):/, () => import('./algebra1Quadratics.js')],
++  [/:A\.(?:6B|6C|7B):/, () => import('./algebra1QuadraticEquations.js')],
++  [/:A\.10[A-DF]:/, () => import('./algebra1Polynomials.js')],
++];
++
++// The Spanish written with the examples waits for a Spanish-speaking teacher to read it (the owner's rule, Q884). Until
++// then Translate does here what it does on any other text of the page.
++export const SPANISH_READ = false;
++
++export const pathExampleFor = async (question) => {
++  const file = FILES.find(([standard]) => standard.test(String(question?.familyId || '')))?.[1];
++  if (!file) return null;
++  const { default: { plans } } = await file();
++  const example = movingExampleFor(question, plans.filter(({ covers }) => covers.some(({ family, says }) => family === question.familyId && String(question.prompt || '').includes(says))));
++  return example && { ...example, onPath: true, ...(SPANISH_READ ? {} : { wordsFor: null }) };
++};
+diff --git a/tests/browser/pathExampleCard.html b/tests/browser/pathExampleCard.html
+new file mode 100644
+index 0000000000..ab0ab191b4
+--- /dev/null
++++ b/tests/browser/pathExampleCard.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Moving examples for My Math Path</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/pathExampleCardMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/pathExampleCard.mjs b/tests/browser/pathExampleCard.mjs
+new file mode 100644
+index 0000000000..aa5f73b9bb
+--- /dev/null
++++ b/tests/browser/pathExampleCard.mjs
+@@ -0,0 +1,142 @@
++// AFTER TWO MISSES IN MY MATH PATH: THE HINT, THEN A CARD THAT OFFERS AN EXAMPLE (1366x768 and 360x740).
++//
++//   npx vite --config tests/browser/pathExampleCard.vite.config.mjs --host 127.0.0.1 --port 5265 --strictPort &
++//   PATH_EXAMPLES=off npx vite --config tests/browser/pathExampleCard.vite.config.mjs --host 127.0.0.1 --port 5266 --strictPort &
++//   node tests/browser/pathExampleCard.mjs
++//
++// WHAT HOLDS. No card after one miss; after two, the card stands under the hint, and nothing opens by itself. The example
++// plays to its end, whose one button is "Back to mine"; focus then goes to the answer box, the typed answer is still
++// there, and the try is still left. No card on a retention check, where no hint was sent, where no example was written, or
++// once the question is closed. If its file cannot be fetched the question goes on. Off, no card. Exits 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5265';
++const OFF = process.env.OFF_ORIGIN || 'http://127.0.0.1:5266';
++const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/pathExampleCard');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const browser = await chromium.launch({ args: ['--no-sandbox'] });
++const failures = [];
++let passed = 0;
++const check = (ok, label) => { if (ok) passed += 1; else { failures.push(label); console.log(`FAIL ${label}`); } };
++
++for (const device of [{ name: 'laptop', viewport: { width: 1366, height: 768 } }, { name: 'phone', viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }]) {
++  const context = await browser.newContext({ ...device, serviceWorkers: 'block' });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${device.name}: ${error.message}`));
++  const say = (what) => `${device.name}: ${what}`;
++  const card = page.locator('[data-path-example]');
++  const hint = page.getByRole('button', { name: 'Show me something to think about' });
++  const checkAnswer = page.getByRole('button', { name: 'Check my answer' });
++  const answer = async (value) => {
++    const boxes = page.locator('math-field, input[type="text"], input:not([type])');
++    for (let at = 0; at < await boxes.count(); at += 1) await boxes.nth(at).evaluate((box, typed) => {
++      if (box.tagName === 'MATH-FIELD') { box.setValue ? box.setValue(typed) : (box.value = typed); } else { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, typed); }
++      box.dispatchEvent(new Event('input', { bubbles: true }));
++    }, value);
++    await checkAnswer.click();
++    await page.waitForTimeout(500);
++  };
++  const open = async (query = '', origin = ORIGIN) => {
++    await page.goto(`${origin}/tests/browser/pathExampleCard.html?${query}`, { timeout: 180000 });
++    await checkAnswer.waitFor({ timeout: 60000 });
++    await page.locator('math-field, input').first().waitFor({ timeout: 60000 });
++    await page.waitForTimeout(600);
++  };
++  const twoMisses = async (query, origin) => { await open(query, origin); await answer('1'); await answer('2'); await page.waitForTimeout(1500); };
++
++  await open();
++  await answer('1');
++  await page.waitForTimeout(1500);
++  check(await card.count() === 0 && await hint.count() === 0, say('one miss: no hint and no card'));
++  await answer('2');
++  await card.waitFor({ timeout: 30000 }).catch(() => {});
++  check(await hint.count() === 1 && await card.count() === 1, say('two misses: the hint and the card'));
++  check(await page.locator('[role="dialog"]').count() === 0, say('nothing opens by itself'));
++  const [hintBox, cardBox] = [await hint.boundingBox(), await card.boundingBox()];
++  check(hintBox && cardBox && hintBox.y + hintBox.height <= cardBox.y, say('the card is under the hint'));
++  check(cardBox && cardBox.x >= 0 && cardBox.x + cardBox.width <= device.viewport.width + 1, say('the card fits from side to side'));
++  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-card.png`), fullPage: true });
++  await card.locator('[data-help-watch]').scrollIntoViewIfNeeded();
++  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-card-in-view.png`) });
++  const covered = await card.locator('button').evaluateAll((buttons) => buttons.filter((button) => { const box = button.getBoundingClientRect(); return !button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)); }).length);
++  check(covered === 0, say('nothing covers the card\'s buttons once they are scrolled to'));
++
++  // By keyboard: from the hint, Tab goes to Watch.
++  await hint.focus();
++  await page.keyboard.press('Tab');
++  check(await page.evaluate(() => document.activeElement?.hasAttribute('data-help-watch')), say('Tab goes from the hint to Watch one like this'));
++  await page.keyboard.press('Enter');
++  const player = page.locator('[data-worked-example-player]');
++  await player.waitFor({ timeout: 60000 });
++  const slides = Number(await player.getAttribute('data-example-slide-count'));
++  for (let at = 1; at < slides; at += 1) { await page.locator('[data-example-next]').click(); await page.waitForTimeout(200); }
++  check((await page.locator('[data-example-next]').innerText()).trim() === 'Back to mine', say('the last button is Back to mine'));
++  check(await page.evaluate(() => document.activeElement?.hasAttribute('data-example-next')), say('the keyboard is still on it'));
++  check(await page.locator('[data-example-try-new]').count() === 0, say('no new question is offered'));
++  await page.waitForTimeout(600);
++  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-last.png`) });
++  await page.locator('[data-example-next]').click();
++  await page.waitForTimeout(500);
++  check(await page.locator('[role="dialog"]').count() === 0 && await card.count() === 0, say('Back to mine closes it, and the card has done its work'));
++  check(await page.evaluate(() => ['MATH-FIELD', 'INPUT'].includes(document.activeElement?.tagName)), say('focus is in the answer box'));
++  check(await page.locator('math-field, input').first().evaluate((box) => String(box.value)) === '2', say('the answer they had is still there'));
++  check((await page.locator('body').innerText()).includes('1 try left'), say('the last try is still theirs'));
++  await answer('3');
++  const third = await page.evaluate(() => window.__sent.at(-1));
++  check(third.attemptNumber === 3 && third.supportUsage.workedExampleUsed === true && third.supportUsage.isMathematicallyIndependent === false, say('the third try says an example was watched'));
++  check(await card.count() === 0 && await hint.count() === 0, say('closed: no hint and no card'));
++
++  await twoMisses('');
++  await card.locator('[data-help-decline]').click();
++  await page.waitForTimeout(400);
++  check(await card.count() === 0 && await hint.count() === 1, say('Keep trying mine: the card goes, the hint stays'));
++  check(await page.evaluate(() => ['MATH-FIELD', 'INPUT'].includes(document.activeElement?.tagName)), say('Keep trying mine: focus is in the answer box'));
++  await answer('3');
++  check(await page.evaluate(() => window.__sent.at(-1).supportUsage.workedExampleUsed) === false, say('not watched, not said'));
++
++  for (const [query, why, hinted] of [['kind=retentionProbe', 'a retention check', 1], ['nohint=1', 'no hint was sent', 0], ['family=A.6B:v2-error-forgets-square-offset&says=horizontal offset', 'a form that asks what went wrong', 1]]) {
++    await twoMisses(query);
++    check(await card.count() === 0, say(`no card: ${why}`));
++    check(await hint.count() === hinted, say(`the hint as today: ${why}`));
++  }
++
++  await twoMisses('', OFF);
++  check(await hint.count() === 1 && await card.count() === 0, say('switched off: the hint as today, and no card'));
++
++  // The file cannot be fetched (a tab left open across a release).
++  await page.route('**/pathExamples/**', (route) => route.abort());
++  await twoMisses('');
++  check(await hint.count() === 1 && await card.count() === 0 && await checkAnswer.count() === 1, say('its file cannot be fetched: the hint as today, and the question goes on'));
++  await page.unroute('**/pathExamples/**');
++  await page.route('**/PathExampleCard.jsx*', (route) => route.abort());
++  await twoMisses('');
++  check(await hint.count() === 1 && await card.count() === 0 && await checkAnswer.count() === 1, say('the card cannot be fetched: the same'));
++  await page.unroute('**/PathExampleCard.jsx*');
++
++  // A student with Translate: the example's own Spanish waits for a teacher's read, so none of it shows.
++  await twoMisses('supports=translation,textToSpeech');
++  await card.locator('[data-help-watch]').click();
++  await player.waitFor({ timeout: 60000 });
++  await page.waitForTimeout(800);
++  await page.locator('[data-example-next]').click();
++  await page.waitForTimeout(800);
++  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-supports.png`) });
++  check(!(await page.locator('[role="dialog"]').innerText()).includes('Resuelve'), say('the unread Spanish is not shown'));
++  check(await page.locator('[role="dialog"]').getByRole('button', { name: /read|listen/i }).count() >= 1, say('Read aloud is in the example'));
++  // A device set to less motion: the same step, still, and never with an equation's words ("The same move on both sides").
++  await page.emulateMedia({ reducedMotion: 'reduce' });
++  await twoMisses('family=A.10C:v2-divide-by-monomial');
++  await card.locator('[data-help-watch]').click();
++  await player.waitFor({ timeout: 60000 });
++  await page.locator('[data-example-next]').click();
++  await page.waitForTimeout(800);
++  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-less-motion.png`) });
++  check(!(await page.locator('[role="dialog"]').innerText()).includes('The same move on both sides'), say('less motion: the step has its own words'));
++  await context.close();
++}
++await browser.close();
++console.log(`${passed} checks held`);
++if (failures.length) { console.log(`${failures.length} findings`); process.exit(1); }
+diff --git a/tests/browser/pathExampleCard.vite.config.mjs b/tests/browser/pathExampleCard.vite.config.mjs
+new file mode 100644
+index 0000000000..157b3f61a3
+--- /dev/null
++++ b/tests/browser/pathExampleCard.vite.config.mjs
+@@ -0,0 +1,5 @@
++// The app's own dev server with PATH_MOVING_EXAMPLES (functions/shared/learningDesignSwitches.mjs, off as shipped) on. PATH_EXAMPLES=off: as shipped.
++import base from './emulator/vite.config.mjs';
++
++const resolved = typeof base === 'function' ? await base({ command: 'serve', mode: 'development' }) : base;
++export default { ...resolved, define: { ...resolved.define, 'globalThis.__PATH_EXAMPLES__': process.env.PATH_EXAMPLES === 'off' ? 'false' : 'true', 'globalThis.__MOVING_EXPLANATIONS__': 'true' } };
+diff --git a/tests/browser/pathExampleCardMain.jsx b/tests/browser/pathExampleCardMain.jsx
+new file mode 100644
+index 0000000000..acaeca0c0b
+--- /dev/null
++++ b/tests/browser/pathExampleCardMain.jsx
+@@ -0,0 +1,59 @@
++// The page of pathExampleCard.mjs: the real My Math Path screen on a real bank question, with a made-up server behind it
++// that sends what the real one sends after a miss (pathSolutionSupport.mjs).
++//
++//   ?family=A.8A:v2-solve-by-factoring   the question family (its first draw that an example covers, or ?draw=<n>)
++//   ?kind=practice|retentionProbe        the session
++//   ?nohint=1                            a question whose bank entry has no hint
++//   ?supports=translation                what this student is allowed
++import React, { useState } from 'react';
++import { createRoot } from 'react-dom/client';
++import { MathfieldElement } from 'mathlive';
++import { PathSessionPlayer } from '../../src/components/student/PathSessionPlayer.jsx';
++import { generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { buildAttemptSupportPayload, buildPrivateSupport } from '../../functions/shared/pathSolutionSupport.mjs';
++import bank from '../../seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json';
++import '../../src/index.css';
++import '../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++MathfieldElement.soundsDirectory = null;
++
++const params = new URLSearchParams(window.location.search);
++const template = bank.documents.find(({ familyId }) => familyId === `mathmaster:${params.get('family') || 'A.8A:v2-solve-by-factoring'}`);
++const says = params.get('says') || '';
++const drawn = Array.from({ length: 200 }, (_, at) => generatePathInstanceWithRetries(template, `card-${at}`).question).filter((one) => one?.prompt.includes(says))[0];
++const support = buildPrivateSupport(params.get('nohint') ? { ...drawn, supportHints: [] } : drawn);
++const supports = (params.get('supports') || '').split(',').filter(Boolean);
++const issued = {
++  questionInstanceId: 'made-up-question-1', familyId: drawn.familyId, prompt: drawn.prompt, activityRole: 'practice', attemptsAllowed: 3, attemptsUsed: 0,
++  choices: [], formulaLatex: drawn.formulaLatex || null, stimulus: null, applicableSupports: supports, supportLanguage: supports.includes('translation') ? 'es' : null,
++  // As the server sends them: never what a box expects. A choice is a box here, so that the driver can answer it.
++  responseFields: drawn.responseFields.map(({ id, label, inputProfile }) => ({ id, label, inputProfile: inputProfile && inputProfile !== 'choice' ? inputProfile : 'text' })),
++};
++window.__sent = [];
++
++function Host() {
++  const [state, setState] = useState({ used: 0, last: null });
++  const { used, last } = state;
++  const submit = async (payload, supportUsage) => {
++    const attemptNumber = used + 1;
++    const isCorrect = Object.values(payload.responses).some((value) => String(value).includes('77'));
++    const questionFinalized = isCorrect || attemptNumber >= 3;
++    window.__sent.push({ attemptNumber, supportUsage });
++    setState({ used: attemptNumber, last: { grading: { isCorrect, attemptNumber, attemptsUsed: attemptNumber, attemptsAllowed: 3, questionFinalized, finalized: questionFinalized }, ...buildAttemptSupportPayload({ support, attemptNumber, attemptsAllowed: 3, isCorrect, questionFinalized, responsePayload: payload }) } });
++  };
++  return (
++    <PathSessionPlayer
++      session={{ sessionId: 'made-up-session', sessionKind: params.get('kind') || 'practice', requiredQuestions: 5, summary: { completedQuestions: 0 }, skillName: 'Made-up skill' }}
++      questionInstance={{ ...issued, attemptsUsed: used }}
++      lastGradingResult={last?.grading || null}
++      lastFeedback={last?.feedback || null}
++      lastSupport={last?.support || null}
++      solutionReview={last?.solutionReview || null}
++      studentProfile={{}}
++      onSubmitAnswer={submit}
++      onContinue={last?.grading.questionFinalized ? () => {} : null}
++    />
++  );
++}
++createRoot(document.getElementById('root')).render(<Host />);
+diff --git a/tests/platform/pathExampleCard.test.mjs b/tests/platform/pathExampleCard.test.mjs
+new file mode 100644
+index 0000000000..372d6d0285
+--- /dev/null
++++ b/tests/platform/pathExampleCard.test.mjs
+@@ -0,0 +1,87 @@
++// AFTER TWO MISSES IN MY MATH PATH: THE CARD UNDER THE HINT (PATH_MOVING_EXAMPLES; the owner's Q890 and Q891). OFF as
++// shipped. tests/browser/pathExampleCard.mjs drives it as a student does.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync, readdirSync } from 'node:fs';
++import * as switches from '../../functions/shared/learningDesignSwitches.mjs';
++import { generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { buildAttemptSupportPayload, buildPrivateSupport } from '../../functions/shared/pathSolutionSupport.mjs';
++import { SPANISH_READ, pathExampleFor } from '../../src/platform/supports/workedExample/pathExamples/forQuestion.js';
++
++const { buildSanitizedQuestion, pathAttemptSupport } = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const bank = JSON.parse(read('seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json')).documents.filter(({ active }) => active);
++const HAS_EXAMPLES = /:A\.(6B|6C|7B|8A|10[A-F]):/;
++const folder = 'src/platform/supports/workedExample/pathExamples';
++const units = await Promise.all(readdirSync(new URL(`../../${folder}`, import.meta.url)).filter((name) => name.startsWith('algebra1')).map(async (name) => (await import(`../../${folder}/${name}`)).default));
++/** One question as the student's page is given it by the server. */
++const sent = (template, seed) => { const { question } = generatePathInstanceWithRetries(template, seed); return question && { question, page: buildSanitizedQuestion(question, { questionInstanceId: seed, attemptsAllowed: 3 }) }; };
++
++test('it is off as shipped, and off means no file of it is built', () => {
++  assert.equal(switches.PATH_MOVING_EXAMPLES, false, "turning it on is the owner's decision");
++  assert.match(read('vite.config.js'), /'globalThis\.__PATH_EXAMPLES__': JSON\.stringify\(PATH_MOVING_EXAMPLES && MOVING_EXPLANATIONS\)/, 'its steps are drawn as moving ones: a still step has words for equations only');
++  const player = read('src/components/student/PathSessionPlayer.jsx');
++  assert.match(player, /const PathExampleCard = globalThis\.__PATH_EXAMPLES__ \? lazy\(\(\) => import\('\.\/PathExampleCard\.jsx'\)\.catch\(\(\) => \(\{ default: \(\) => null \}\)\)\) : null;/);
++  assert.equal(player.match(/PathExampleCard\.jsx'/g).length, 1, 'loaded in that one place');
++  for (const file of ['src/QuestionEngine.jsx', 'src/platform/supports/workedExample/movingExamples/loadWritten.js']) assert.doesNotMatch(read(file), /pathExamples/, file);
++});
++
++test('it is offered only where the server sent the hint, on ordinary practice, while the question is open', () => {
++  const player = read('src/components/student/PathSessionPlayer.jsx');
++  assert.match(player, /\{globalThis\.__PATH_EXAMPLES__ && lastGradingResult && !finalized && universalDesignRole \? \(/);
++  assert.match(player, /offered=\{Boolean\(lastSupport\?\.hint\)\}/);
++  assert.ok(player.indexOf('Show me something to think about') < player.indexOf('<PathExampleCard'), 'under the hint');
++  assert.match(read('src/components/student/PathExampleCard.jsx'), /if \(!offered \|\| !example \|\| declined\) return null;/);
++});
++
++test('the try after it is counted as helped, by the server, whether or not it was opened', () => {
++  let families = 0;
++  for (const template of bank.filter(({ familyId }) => HAS_EXAMPLES.test(familyId))) {
++    const made = sent(template, 'counted-1');
++    if (!made) continue;
++    families += 1;
++    const support = buildPrivateSupport(made.question);
++    const after = (attemptNumber) => buildAttemptSupportPayload({ support, attemptNumber, attemptsAllowed: 3 });
++    assert.equal(after(1).support, null, `${template.familyId}: no hint after one miss`);
++    const second = after(2);
++    assert.ok(second.support?.hint, `${template.familyId}: a hint after two`);
++    const { released } = pathAttemptSupport({ priorSupport: {}, attemptSupport: second });
++    assert.equal(pathAttemptSupport({ priorSupport: released, attemptSupport: {} }).used.hintUsed, true, template.familyId);
++  }
++  assert.equal(families, 50);
++});
++
++test('each question gets its own example, from what the page is sent, and the page is sent no answer', async () => {
++  const met = new Set();
++  let without = 0;
++  for (const template of bank.filter(({ familyId }) => HAS_EXAMPLES.test(familyId))) for (let at = 0; at < 60; at += 1) {
++    const made = sent(template, `card-${at}`);
++    if (!made) continue;
++    assert.equal(made.page.responseFields.some((field) => 'expected' in field), false);
++    const example = await pathExampleFor(made.page);
++    const plan = units.flatMap(({ plans }) => plans).find(({ covers }) => covers.some(({ family, says }) => family === template.familyId && made.page.prompt.includes(says)));
++    assert.equal(example?.id ?? null, plan?.id ?? null, made.page.prompt);
++    if (!example) { without += 1; continue; }
++    met.add(example.id);
++    assert.equal(example.onPath, true);
++  }
++  assert.equal(met.size, units.flatMap(({ plans }) => plans).length, 'every example is reached');
++  assert.ok(without > 0);
++});
++
++test('no example for a question of another standard, or for none', async () => {
++  for (const question of [null, {}, { familyId: 'mathmaster:A.5A:v2-one-step', prompt: 'x' }, { familyId: 'mathmaster:A.8A:v2-solve-by-factoring', prompt: 'Something else' }]) assert.equal(await pathExampleFor(question), null);
++});
++
++test('the Spanish waits for a Spanish-speaking teacher', async () => {
++  assert.equal(SPANISH_READ, false, 'true only once a Spanish-speaking teacher has read every example');
++  const made = sent(bank.find(({ familyId }) => familyId === 'mathmaster:A.10A:v2-add-quadratics'), 'spanish-1');
++  assert.equal((await pathExampleFor(made.page)).wordsFor, null);
++});
++
++test('it has the words Practice has', () => {
++  const [card, engine] = [read('src/components/student/PathExampleCard.jsx'), read('src/QuestionEngine.jsx')];
++  for (const words of ['>Want to see one like this?<', '>Watch one like this<', '>Keep trying mine<', 'aria-label="Help after two misses"']) { assert.ok(card.includes(words), words); assert.ok(engine.includes(words), words); }
++  assert.match(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx'), /globalThis\.__PATH_EXAMPLES__ && example\?\.onPath && slide\.last \? <button ref=\{nextRef\} [^>]*onClick=\{next\} style=\{primaryButton\}>Back to mine</);
++});
+diff --git a/tests/platform/pathMovingExamples.test.mjs b/tests/platform/pathMovingExamples.test.mjs
+index d56bc64d53..e878946a0a 100644
+--- a/tests/platform/pathMovingExamples.test.mjs
++++ b/tests/platform/pathMovingExamples.test.mjs
+@@ -81,8 +81,3 @@ test('a question that asks which case it is has no example here', () => {
+   for (const question of choosing) assert.equal(covers.some(({ family, says }) => family === question.familyId && question.prompt.includes(says)), false, question.prompt);
+ });
+ 
+-test('nothing loads them yet', () => {
+-  for (const file of ['src/QuestionEngine.jsx', 'src/components/student/PathSessionPlayer.jsx', 'src/platform/supports/workedExample/movingExamples/loadWritten.js']) {
+-    assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /pathExamples/, file);
+-  }
+-});
+diff --git a/vite.config.js b/vite.config.js
+index bc5fee69df..f746002d15 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -14,7 +14,7 @@ import { NOTES_WATCH_IT } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_PROGRESS } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_EXAMPLES } from './functions/shared/learningDesignSwitches.mjs'
+ import { GRADED_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+-import { HELP_AFTER_TWO_MISSES } from './functions/shared/learningDesignSwitches.mjs'
++import { HELP_AFTER_TWO_MISSES, PATH_MOVING_EXAMPLES } from './functions/shared/learningDesignSwitches.mjs'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+@@ -134,6 +134,9 @@ export default defineConfig(() => {
+       'globalThis.__GRADED_NOTES__': JSON.stringify(GRADED_NOTES && CLASSWORK_NOTES),
+       // An example and a new question after two misses in Practice (the same module), OFF as shipped: folded out.
+       'globalThis.__HELP_AFTER_TWO_MISSES__': JSON.stringify(HELP_AFTER_TWO_MISSES),
++      // A moving example after two misses in My Math Path (the same module), OFF as shipped: folded out, and its
++      // files are not built. It plays a moving example, so it needs both.
++      'globalThis.__PATH_EXAMPLES__': JSON.stringify(PATH_MOVING_EXAMPLES && MOVING_EXPLANATIONS),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+       // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), ON as shipped.
