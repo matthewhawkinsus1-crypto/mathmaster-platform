@@ -1,0 +1,20 @@
+diff --git a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+index de6e23d3e..55f05e8cc 100644
+--- a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+@@ -374,12 +374,13 @@ for (const viewport of VIEWPORTS) {
+   } catch (error) {
+     const where = await card(page).innerText({ timeout: 2000 }).catch(() => '(no class card)');
+     // What else is on the screen at the stop: a question, or a notice that stays, can lie over the button at phone width.
+-    const over = await page.locator('[role="alertdialog"], [role="alert"], [role="status"]').evaluateAll((nodes) => nodes
++    // Two seconds at most: a page that no longer answers must not hold the stop's report (the job's limit would end it).
++    const over = await Promise.race([page.locator('[role="alertdialog"], [role="alert"], [role="status"]').evaluateAll((nodes) => nodes
+       .filter((node) => (node.innerText || '').trim())
+       .map((node) => {
+         const box = node.getBoundingClientRect();
+         return `${node.getAttribute('role')} at ${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)}: ${(node.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 200)}`;
+-      })).catch(() => []);
++      })).catch(() => []), new Promise((done) => { setTimeout(done, 2000, []); })]);
+     // The whole error, not its first line: Playwright's call log names the button and what took the click instead.
+     const whole = error.message.split('\n').slice(1).map((line) => `      ${line}`).join('\n');
+     findings.push({

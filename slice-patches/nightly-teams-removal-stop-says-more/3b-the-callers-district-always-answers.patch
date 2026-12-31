@@ -1,0 +1,48 @@
+diff --git a/tests/platform/callerDistrictAlwaysAnswers.test.mjs b/tests/platform/callerDistrictAlwaysAnswers.test.mjs
+new file mode 100644
+index 000000000..3e39cd019
+--- /dev/null
++++ b/tests/platform/callerDistrictAlwaysAnswers.test.mjs
+@@ -0,0 +1,42 @@
++// WHEN THE CALLER'S DISTRICT IS KNOWN, AND WHEN IT NEVER IS.
++//
++// Since the district's own settings are read (OWN_SETTINGS, ownSettingsSwitch.js),
++// every read, watch and save of the seven settings first waits on
++// db.callerDistrictReady() (src/platform/district/districtSettings.js, placesFor).
++// A wait that never ended would leave every settings screen waiting with no
++// notice. These tests hold the carrier (browserCarriesDistrict.js) to its
++// promise: each sign-in, sign-out, change of user and failed token read
++// answers the wait. The four "waits" tests write down the only three ways it does not, none
++// of which the app can reach by itself: before Firebase's first sign-in event,
++// a user changed with no event (Firebase sends one for every change), and a
++// token read that never returns (then Firestore's own reads wait on the same
++// token). Written after the nightly of 2026-12-31, when this wait was
++// suspected and cleared.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT, carryCallerDistrict } from '../../src/platform/district/browserCarriesDistrict.js';
++import { OWN_SETTINGS } from '../../src/platform/district/ownSettingsSwitch.js';
++const tick = () => new Promise((r) => setTimeout(r, 5));
++const settled = async (p) => Promise.race([p.then(() => 'resolved'), tick().then(() => tick()).then(() => 'PENDING')]);
++const rig = () => {
++  const auth = { currentUser: null }; let fire; const db = {};
++  carryCallerDistrict(db, auth, (_a, cb) => { fire = cb; }, () => 'w');
++  const user = (uid, district) => { let done; let fail; const p = new Promise((res, rej) => { done = () => res({ claims: { district } }); fail = () => rej(new Error('x')); }); return { uid, getIdTokenResult: () => p, done, fail }; };
++  return { auth, db, fire: (u) => { auth.currentUser = u; fire(u); }, user };
++};
++test('sign-in, token returns: ready', async () => { const r = rig(); const a = r.user('a', 'd1'); r.fire(a); const w = r.db.callerDistrictReady(); a.done(); assert.equal(await settled(w), 'resolved'); assert.deepEqual(r.db.callerDistrictField(), { district: 'd1' }); });
++test('sign-in, sign-out before the token returns: ready', async () => { const r = rig(); const a = r.user('a', 'd1'); r.fire(a); const w = r.db.callerDistrictReady(); r.fire(null); a.done(); assert.equal(await settled(w), 'resolved'); assert.equal(r.db.callerDistrictField(), null); });
++test('sign-in A, then B before A returns, A returns, B returns: ready with B', async () => { const r = rig(); const a = r.user('a', 'd1'); const b = r.user('b', 'd2'); r.fire(a); const w = r.db.callerDistrictReady(); r.fire(b); a.done(); assert.equal(await settled(w), 'PENDING', 'waits for B'); b.done(); assert.equal(await settled(w), 'resolved'); assert.deepEqual(r.db.callerDistrictField(), { district: 'd2' }); });
++test('A\'s token already read, then B signs in: B waits for B\'s own token and carries nothing of A meanwhile', async () => { const r = rig(); const a = r.user('a', 'd1'); const b = r.user('b', 'd2'); r.fire(a); a.done(); assert.equal(await settled(r.db.callerDistrictReady()), 'resolved'); r.fire(b); assert.equal(r.db.callerDistrictField(), null, 'nothing of A is carried for B'); const w = r.db.callerDistrictReady(); assert.equal(await settled(w), 'PENDING', 'B waits'); b.done(); assert.equal(await settled(w), 'resolved'); assert.deepEqual(r.db.callerDistrictField(), { district: 'd2' }); });
++test('token read fails: ready, nothing carried', async () => { const r = rig(); const a = r.user('a', 'd1'); r.fire(a); const w = r.db.callerDistrictReady(); a.fail(); assert.equal(await settled(w), 'resolved'); });
++test('before any event (auth not yet restored): waits', async () => { const r = rig(); assert.equal(await settled(r.db.callerDistrictReady()), 'PENDING'); });
++test('SAME uid, a NEW user object replaces currentUser with NO event, old token returns: waits', async () => { const r = rig(); const a = r.user('a', 'd1'); r.fire(a); const w = r.db.callerDistrictReady(); r.auth.currentUser = r.user('a', 'd1'); a.done(); assert.equal(await settled(w), 'PENDING'); });
++test('currentUser set to null with NO event, token returns: waits', async () => { const r = rig(); const a = r.user('a', 'd1'); r.fire(a); const w = r.db.callerDistrictReady(); r.auth.currentUser = null; a.done(); assert.equal(await settled(w), 'PENDING'); });
++test('a token read that never returns: waits for ever', async () => { const r = rig(); const a = r.user('a', 'd1'); r.fire(a); assert.equal(await settled(r.db.callerDistrictReady()), 'PENDING'); });
++
++// src/firebase.js hangs the carrier on `db` only when one of its two switches is on. With both off and the
++// own settings on, db.callerDistrictReady would not exist and every settings read would throw.
++test('the own settings are never on with both of the carrier\'s switches off', () => {
++  assert.ok(OWN_SETTINGS === 'off' || BROWSER_CARRIES_DISTRICT || QUERIES_ASK_BY_DISTRICT,
++    `OWN_SETTINGS is '${OWN_SETTINGS}' with BROWSER_CARRIES_DISTRICT and QUERIES_ASK_BY_DISTRICT both off: db.callerDistrictReady would be missing`);
++});
