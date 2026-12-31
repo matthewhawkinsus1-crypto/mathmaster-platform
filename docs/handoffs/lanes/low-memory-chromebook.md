@@ -1,8 +1,8 @@
 # Track 12: a low-memory Chromebook. Status
 
-As of 2026-12-31 05:50 UTC. Lane `claude/lane-review-student-chromebook-day`; auditor: track 12's own. Base `225bf1b91d64`, tree `73912a073639` (the tip has moved to `78bd469b42b6`; the patches apply there too).
+As of 2026-12-31 11:25 UTC. Lane `claude/lane-review-student-chromebook-day`; auditor: track 12's own. Base `225bf1b91d64`, tree `73912a073639` (the tip has moved to `78bd469b42b6`; the patches apply there too).
 
-**Step 1 is done. Step 2: five patches cut for four of the five heaviest screens. The auditor says TAKE for all five and for the two over the trial; all 60 chosen browser jobs passed. Not READY yet: the line has moved to `293a25167`, file 4's ledger record was put on it again (the auditor says TAKE), the whole unit suite passed there with all six (25,749 and 2,165 passed, 0 failed), and 27 of the 60 browser jobs are running there.** A sixth file, a test only, came out of the audit: TAKE as well. They are in `slice-patches/low-memory-chromebook/`; its README has the trees, the before and after, and what was not measured. No owner question yet.
+**READY. Step 1 is done; step 2 is five patches for four of the five heaviest screens, and a sixth file, a test only. The auditor says TAKE for all of them, nothing owed.** On the line's newest tip `4d25218b4` apply 1, 2, 3, `4-ON-THE-TIP-293a25167`, `5-OVER-THE-TRIAL`, 6: end tree `b7598a0b8ed6`, one landing passes the ledger. Whole unit suite on `e42ced6aff76` (the tip before, `293a25167`, with the six): 25,749 and 2,165 passed, 0 failed. Browser jobs: 60 passed on `a1a788f586fc`, 27 of them again on `e42ced6aff76`, 0 red. They are in `slice-patches/low-memory-chromebook/`; its README has the trees, the before and after, and what was not measured. No owner question yet.
 
 ## The five heaviest
 
@@ -47,5 +47,5 @@ The middle run, then the lowest and highest. Times with the CPU slowed 6 times. 
 | Lint | exit 0 |
 | First load | 0 / -110 / -99 on the base; 0 / -21 / -30 over the trial |
 | Whole unit suite | `tests/platform` exit 0: 25,591 passed, 0 failed, 2 skipped (they need the database emulator). `tests/tools` exit 0: 2,165 passed |
-| CI's browser jobs for these files | 60 of 84 chosen: all 60 passed, 0 red; the other 24 not run, named in the README |
+| CI's browser jobs for these files | 60 of 84 chosen: all 60 passed, 0 red; 27 of them passed again on `e42ced6aff76`; the other 24 not run, named in the README |
 | Emulator suites | not run; none of these files is server code |

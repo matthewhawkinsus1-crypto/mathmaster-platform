@@ -73,6 +73,12 @@ The shared rig `8590bdb9345e`, "proved" before any page. The built demo school (
 
 ## Which files to apply now
 
+**The newest tip, `4d25218b4` (tree `5e08a99e2313`), the trial's second step on it: apply 1, 2, 3, `4-ON-THE-TIP-293a25167`, `5-OVER-THE-TRIAL`, 6.** Trees `532afe4c721a`, `c87086d5c5b4`, `2e89148024ea`, `ac17e88042c4`, `a43013563646`, **`b7598a0b8ed6`**. One landing of all six there, `node scripts/switch-ledger.mjs --base 4d25218b4`: exit 0. Lint exit 0; the 518 test files that name one of the changed files: 5,486 of 5,486. The whole unit suite and the browser jobs were not run on this tip.
+Over what is left of the trial there (54 to 61, 42 files, tree `4b8a1f409089`): the same, but `4-OVER-THE-TRIAL` for 4. End tree `1753963bc42c`, one landing exit 0.
+
+The rest of this part is about the tip before it.
+
+
 The line moved after these were cut. Its tip is `293a25167` (tree `fed0db34ca8d`), with the trial's first step on it.
 
 | Step | On the tip | Tree after | Over the trial's 34 to 61, all 72 on the tip (`aa6bf0cc8267`) | Tree after |
@@ -90,7 +96,8 @@ The line moved after these were cut. Its tip is `293a25167` (tree `fed0db34ca8d`
   - over the trial's 34 to 61, `--base` the trial's end `aa6bf0cc8267`, tree `35e04280973e`: **exit 0**. From `23f5bdcca`, the base the trial's page names: **exit 0**.
   - the trial and these six landed together on the tip, `--base 293a25167`: exit 1, 19 with no box and 13 gone. The same 32 without these six, and none is in a file of theirs: it is the trial's own.
 - The tests named here pass on both, 44 of 44; lint exit 0 on both. **Whole unit suite on the tip with the six (`e42ced6aff76`): `tests/platform` exit 0, 25,751 tests, 25,749 passed, 0 failed, 2 skipped (the same two); `tests/tools` exit 0, 2,165 passed.**
-- The browser jobs below were run on the first base. 27 of the 60 are being run again on the tip: those whose page loads `src/App.jsx` or `src/TeacherHome.jsx`, the two app files changed both here and on the line.
+- **Browser jobs, which ran on which tree.** All 60: the first base with the five, `a1a788f586fc`, 60 passed, 0 red. 27 of them again on this tip with the six, `e42ced6aff76`, 27 passed, 0 red: those whose page loads `src/App.jsx` or `src/TeacherHome.jsx`, the two app files changed both here and on the line. The other 33 did not run on this tip. On both trees `node_modules` was a real folder and "outside of Vite" counts 0, so the mathematics was drawn in its own fonts.
+  The 27: `accessibility-certification`: `browser-accessibility-keyboard-and-names`, `browser-focus-not-obscured`, `browser-accessibility-new-teacher-view`; `student-runtime-browser-gates`: `student-runtime`, `student-runtime-4`, `pass3-student-screens`, `pass3-student-screens-2`; `student-teacher-journeys`: `teacher`, `teacher-case-review`, `teacher-drafts`, `question-editor`, `district-id`, `honors-ccmr`, `radical-server-grading`, `submit-and-finish`, `private-controls`, `restored-draft-focus`, `step-algebra-operand`, `polish-screens`, `polish-screens-2`, `app-urls`, `student-teaching`, `student-grade-journeys`, `pass3-student-journeys`, `pass3-student-journeys-2`, `teacher-new-view`; `work-view-browser-matrix`: `work-view-opener-cover`.
 
 ### The built site, with and without the six
 
