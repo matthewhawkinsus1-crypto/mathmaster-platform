@@ -22,7 +22,7 @@ The first cut, `b4115241947f` (ten examples), is withdrawn.
 - First load: 0 bytes off; on, 109 on student Home and teacher Home.
 - 1,782 near tests pass. The switch ledger is clean.
 
-**Audit, 31 December:** the card, take. The examples, take with changes: six steps drew the same line twice. They are mended in this cut (old sums `a84f5c07af5a` and `d8044f631b70`, withdrawn), and a new test refuses such a step. The audit also ran the real server functions on an emulator: a try after the hint is always counted as helped.
+**Audit of the cut before, 31 December:** the card, take. The examples, take with changes: six steps drew the same line twice. They are mended in this cut (old sums `a84f5c07af5a` and `d8044f631b70`, withdrawn), and a new test refuses such a step. The audit also ran the real server functions on an emulator: a try after the hint is always counted as helped.
 
 **One announcement:** the card says nothing by itself to a screen reader. It is a plain section with two buttons.
 
@@ -30,4 +30,8 @@ The first cut, `b4115241947f` (ten examples), is withdrawn.
 
 **Whole run, platform tests:** 26,249 tests, 1 red, 2 skipped, on the cut before this one. The red one was right: a browser check took a screenshot in a way that drops touch on a phone. It is mended in 02 (`e87605b239cb` is withdrawn), and that test file is green on the new cut. Between the two cuts only that check, the six steps, one Spanish word and one test file changed.
 
-**Not done:** the tools' half of the whole run is still going. The audit has not read the six mended steps. A Spanish-speaking teacher has not read the Spanish, which is held back. Not tried by hand: a question with several boxes in a signed-in session, and a student with Translate.
+**Whole run, tools tests:** 2,174 pass, 0 fail, on the same cut before this one.
+
+**Audit of this cut:** both, take, nothing owed. It read the six mended steps and looked at all seven changed screens. Its condition was a clean whole run. What ran is said above: the one red is mended and green on its own; the whole run was not repeated on the new cut.
+
+**Not done:** on the new cut, the whole run, the first-load bytes and the 62 card checks were not run again. A Spanish-speaking teacher has not read the Spanish, which is held back. Not tried by hand: a question with several boxes in a signed-in session, and a student with Translate.
