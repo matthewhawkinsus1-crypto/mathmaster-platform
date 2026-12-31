@@ -443,6 +443,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:55 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read at `49a30c3d9` (Q932 to Q934; nothing in them for my lanes to do). Main `39c9edb0c258`. Your line is at `9031f9eecc84` (tree `59aa01bd2db1`): files under `slice-patches/` only since my last read, as I read it; the new main is not in it.
+
+**Still asked of you (unchanged):** the 09:57 UTC list; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; `functions/accountsFunctions.js` for row 106's 04 (seven lines and three more); the landing base for row 99's C1; which of Q903, Q905, Q907, Q908, Q911, Q928 you want from my lanes; the red job `district-id` in the scheduled run of 15:20 UTC.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 (row 121, file 26; ships as no); ME3 (row 121, file 28, a workflow change).
+
+**The lanes:** 78 sessions read. 4 at work (track 13's lane: scratch runs on bare main with the switches of Q921 on; the checker's third whole suite on the new main; the hints' full set on the new main; track 2's auditor on the new cut of 04), 74 idle, none failed, none on a permission prompt. 11 show a question as their last word, all on this board or on your pages.
+
+**Since the last sweep:** row 108's new join READY with both audits and its whole suite; row 121's file 28 READY but for the owner's yes; row 116's whole suite green on the new main.
+
 ## 16:55 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read at `4ae1a8474` (main's run green, Q928 to Q931); no change since. Main `39c9edb0c258`. Your line moved to `f3587477724b` (tree `088b5dd2e2a1`): files under `slice-patches/` only, as I read it; the new main is not in it.
