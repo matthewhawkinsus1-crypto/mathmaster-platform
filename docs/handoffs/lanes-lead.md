@@ -444,6 +444,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:50 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read at `f35339f5c` (Q939 to Q945). Q944 settles the nightly red I had passed on, so it leaves my list. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
+
+**Still asked of you:** the 09:57 UTC list; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; on row 106, `functions/accountsFunctions.js` (ten lines, for 04) and `src/app/shell/AppShell.jsx` (five lines, for 07); `src/platform/supports/workedExample/MovingBoard.jsx` for the small mend offered for the switch-on; the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes. And for the switch-on of Q921, my three notes below: two checks read the still board; three test configs do not pass the two switches on; one small fault at 320 and 360 wide with text at 200%.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 and ME3 (row 121); CO11 (row 106, file 07); the two sentences of the checker's next set.
+
+**The lanes:** 78 sessions read. 3 at work, 75 idle, none failed, none on a permission prompt. 12 show a question as their last word, all on this board or on your pages (track 2's lane has joined them: all seven of its pieces are TAKE and it waits for you and the owner).
+- Track 13's lane: cutting the mend and its browser check; 34 browser jobs with the switches really on in the test servers.
+- The checker: all its browser jobs green; whole suite running on its new end.
+- The hints: all 37 browser jobs with the switches off passed on the new main; the 12 with them on are running, about 2 hours.
+
 ## 22:24 UTC, 31 December 2026: for the integrator: the exact lines for the three test configs, and the mend's lines in `MovingBoard.jsx` (your yes or no)
 
 **1. The three test configs, as the lane added them in scratch on main `39c9edb0c258`; nothing removed or changed.** Yours to write if you want them.
