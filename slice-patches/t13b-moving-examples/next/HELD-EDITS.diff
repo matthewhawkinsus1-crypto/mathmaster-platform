@@ -99,7 +99,7 @@ index 80cbfd7cd..7d6d2448f 100644
        id,
        covers,
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
-index aa7d6d0fc..116c1467b 100644
+index aa7d6d0fc..b3fb5222c 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
 @@ -119,7 +119,7 @@ export default {
@@ -111,6 +111,15 @@ index aa7d6d0fc..116c1467b 100644
      {
        id: 'one-point-two-changes',
        covers: of('cw-9'),
+@@ -128,7 +128,7 @@ export default {
+       steps: [
+         line('\\frac{2}{3} \\cdot 6', '\\frac{2 \\cdot 6}{3}', '4', 'value', w('Output change: keep the input, multiply the output.', 'The new point has the same input, 6.', 'Cambio en el resultado: conserva la entrada y multiplica el resultado.', 'El nuevo punto tiene la misma entrada, 6.')),
+         line('\\frac{3}{2} \\cdot 6', '\\frac{3 \\cdot 6}{2}', '9', 'value', w('Input change: keep the output, multiply the input.', 'The new point has the same output, 6.', 'Cambio en la entrada: conserva el resultado y multiplica la entrada.', 'El nuevo punto tiene el mismo resultado, 6.')),
+-        { plane: { bounds: { xMin: -1, xMax: 11, yMin: -1, yMax: 11 }, points: [[6, 6], [6, 4], [9, 6]], on: ['y = x', 'y = \\frac{2}{3}x', 'y = \\frac{2}{3}x'], lines: ['y = x'], arrows: [[[6, 6], [6, 4]], [[6, 6], [9, 6]]] }, ...w('Plot both new points.', 'One change goes straight down. The other goes straight across.', 'Marca los dos nuevos puntos.', 'Un cambio va directo hacia abajo. El otro va directo hacia un lado.') },
++        { plane: { bounds: { xMin: -1, xMax: 13, yMin: -1, yMax: 11 }, points: [[6, 6], [6, 4], [9, 6]], on: ['y = x', 'y = \\frac{2}{3}x', 'y = \\frac{2}{3}x'], lines: ['y = x'], arrows: [[[6, 6], [6, 4]], [[6, 6], [9, 6]]] }, ...w('Plot both new points.', 'One change goes straight down. The other goes straight across.', 'Marca los dos nuevos puntos.', 'Un cambio va directo hacia abajo. El otro va directo hacia un lado.') },
+       ],
+       proof: 'words',
+       because: 'two thirds of 6 is 4; three halves of 6 is 9',
 @@ -168,16 +168,16 @@ export default {
      {
        id: 'from-a-graph-to-its-rule',
@@ -186,9 +195,27 @@ index 635439704..7c90ca794 100644
        id,
        covers: both('wu-3'),
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
-index f89852f61..4f19374fd 100644
+index f89852f61..2cd9a51d1 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
+@@ -17,7 +17,7 @@ export default {
+       problem: 'Is the relation $(1, 4), (2, 7), (3, 4), (5, 0)$ a function?',
+       es: { problem: '¿Es una función la relación $(1, 4), (2, 7), (3, 4), (5, 0)$?', answer: 'Pasa la prueba: ninguna entrada sale dos veces.' },
+       steps: [
+-        { plane: { points: [[1, 4], [2, 7], [3, 4], [5, 0]], on: ['x = 1', 'x = 2', 'x = 3', 'x = 5'] }, ...w('Plot each pair: the input across, the output up.', 'The first number is the input and the second is the output.', 'Marca cada par: la entrada hacia el lado, el resultado hacia arriba.', 'El primer número es la entrada y el segundo es el resultado.') },
++        { plane: { bounds: { xMin: -1, xMax: 8, yMin: -1, yMax: 8 }, points: [[1, 4], [2, 7], [3, 4], [5, 0]], on: ['x = 1', 'x = 2', 'x = 3', 'x = 5'] }, ...w('Plot each pair: the input across, the output up.', 'The first number is the input and the second is the output.', 'Marca cada par: la entrada hacia el lado, el resultado hacia arriba.', 'El primer número es la entrada y el segundo es el resultado.') },
+         { plane: { arrows: [[[1, 0], [1, 4]], [[2, 0], [2, 7]], [[3, 0], [3, 4]]] }, ...w('From each input go up to its output.', 'The inputs 1, 2, 3 and 5 each come once.', 'Desde cada entrada sube hasta su resultado.', 'Las entradas 1, 2, 3 y 5 salen una vez cada una.') },
+         { plane: { arrows: [[[1, 4], [3, 4]]] }, ...w('Inputs 1 and 3 share the output 4. That is allowed.', 'They are two different inputs, side by side.', 'Las entradas 1 y también 3 comparten el resultado 4. Eso se permite.', 'Son dos entradas distintas, una al lado de la otra.') },
+       ],
+@@ -33,7 +33,7 @@ export default {
+       problem: 'Decide whether each relation is a function. Table P: $x = 1, 2, 3$ with $y = 6, 6, 8$. Table Q: $x = 4, 4, 5$ with $y = 1, 2, 3$. Equation R: $x = 7$.',
+       es: { problem: 'Decide si cada relación es una función. Tabla P: $x = 1, 2, 3$ con $y = 6, 6, 8$. Tabla Q: $x = 4, 4, 5$ con $y = 1, 2, 3$. Ecuación R: $x = 7$.', answer: 'P es una función. Q y R no lo son.' },
+       steps: [
+-        { plane: { points: [[1, 6], [2, 6], [3, 8]], on: ['x = 1', 'x = 2', 'x = 3'] }, ...w('Plot Table P. Each input comes once.', 'The output 6 repeats, and that is allowed. P is a function.', 'Marca la tabla P. Cada entrada aparece una vez.', 'El resultado 6 se repite, y eso se permite. P es una función.') },
++        { plane: { bounds: { xMin: 0, xMax: 8, yMin: 0, yMax: 9 }, points: [[1, 6], [2, 6], [3, 8]], on: ['x = 1', 'x = 2', 'x = 3'] }, ...w('Plot Table P. Each input comes once.', 'The output 6 repeats, and that is allowed. P is a function.', 'Marca la tabla P. Cada entrada aparece una vez.', 'El resultado 6 se repite, y eso se permite. P es una función.') },
+         { plane: { points: [[4, 1], [4, 2], [5, 3]], on: ['x = 4', 'x = 4', 'x = 5'], arrows: [[[4, 1], [4, 2]]] }, ...w('Plot Table Q. The input 4 comes twice.', 'It has the outputs 1 and then 2, so Q is not a function.', 'Marca la tabla Q. La entrada 4 aparece dos veces.', 'Tiene los resultados 1 y luego 2, así que Q no es una función.') },
+         { plane: { lines: ['x = 7'] }, ...w('Draw $x = 7$. Every point has the input 7.', 'One input with many outputs, so R is not a function.', 'Dibuja $x = 7$. Todos los puntos tienen la entrada 7.', 'Una entrada con muchos resultados, así que R no es una función.') },
+       ],
 @@ -49,12 +49,12 @@ export default {
        problem: 'A line crosses the $x$-axis at $-3$ and the $y$-axis at $6$. Name its $x$-intercept, its zero and its $y$-intercept.',
        es: { problem: 'Una recta cruza el eje $x$ en $-3$ y el eje $y$ en $6$. Nombra su intersección con el eje $x$, su cero y su intersección con el eje $y$.', answer: '$(-3, 0)$, el cero $-3$, y $(0, 6)$.' },
@@ -205,6 +232,15 @@ index f89852f61..4f19374fd 100644
        answer: '(-3, 0), -3, (0, 6)',
        answerSays: '$(-3, 0)$, the zero $-3$, and $(0, 6)$.',
      },
+@@ -246,7 +246,7 @@ export default {
+       problem: 'The parent function is $f(x) = x$. Find the images of $(-1, -1)$, $(1, 1)$ and $(3, 3)$ under $g(x) = 3f(x)$.',
+       es: { problem: 'La función madre es $f(x) = x$. Halla las imágenes de $(-1, -1)$, $(1, 1)$ y $(3, 3)$ con $g(x) = 3f(x)$.', answer: '$(-1, -3)$, $(1, 3)$ y $(3, 9)$.' },
+       steps: [
+-        { plane: { points: [[-1, -1], [1, 1], [3, 3]], on: ['y = x', 'y = x', 'y = x'], lines: ['y = x'] }, ...w('Draw $f$ and the three points.', 'The 3 is in front, so it multiplies the outputs.', 'Dibuja $f$ y los tres puntos.', 'El 3 está delante, así que multiplica los resultados.') },
++        { plane: { bounds: { xMin: -4, xMax: 8, yMin: -4, yMax: 10 }, points: [[-1, -1], [1, 1], [3, 3]], on: ['y = x', 'y = x', 'y = x'], lines: ['y = x'] }, ...w('Draw $f$ and the three points.', 'The 3 is in front, so it multiplies the outputs.', 'Dibuja $f$ y los tres puntos.', 'El 3 está delante, así que multiplica los resultados.') },
+         { plane: { points: [[-1, -3], [1, 3], [3, 9]], on: ['y = 3x', 'y = 3x', 'y = 3x'], arrows: [[[-1, -1], [-1, -3]], [[1, 1], [1, 3]], [[3, 3], [3, 9]]] }, ...w('Keep each input. Make each output 3 times as big.', 'Points far from the $x$-axis move more than points near it.', 'Conserva cada entrada. Haz cada resultado 3 veces mayor.', 'Los puntos lejos del eje $x$ se mueven más que los cercanos.') },
+         { plane: { lines: ['y = 3x'] }, ...w('Draw $g$ through the new points.', 'It is steeper than $f$.', 'Dibuja $g$ por los nuevos puntos.', 'Es más inclinada que $f$.') },
+       ],
 @@ -278,9 +278,9 @@ export default {
        problem: 'Line $p$ is parallel to $y = 3x - 4$ and passes through $(4, 1)$. Graph line $p$.',
        es: { problem: 'La recta $p$ es paralela a $y = 3x - 4$ y pasa por $(4, 1)$. Dibuja la recta $p$.', answer: 'La recta por $(4, 1)$ y $(5, 4)$.' },
@@ -226,3 +262,17 @@ index f89852f61..4f19374fd 100644
        ],
        proof: 'words',
        because: 'both lines have slope 2, with intercepts 1 and -3',
+@@ -414,11 +414,11 @@ export default {
+         line('x', 'x + 4y', 'x + 4y \\ge 12', 'words', w('Each price times its own fruit. Then the symbol.', 'At least 12 means 12 or more.', 'Cada precio por su propia fruta. Luego el símbolo.', 'Al menos 12 significa 12 o más.'), { because: 'x apples bring in x dollars and y melons 4y; the total is 12 or more' }),
+         { plane: { bounds: { xMin: -2, xMax: 14, yMin: -4, yMax: 12 }, points: [[12, 0], [0, 3]], on: ['x + 4y = 12', 'x + 4y = 12'], lines: ['x + 4y = 12'] }, ...w('Draw the edge: apples only, then melons only.', 'Exactly 12 dollars counts, so the line is solid.', 'Dibuja el borde: solo manzanas y luego solo melones.', 'Justo 12 dólares también cuenta, así que la línea es continua.') },
+         line('x + 4y \\ge 12', '0 + 4(0) \\overset{?}{\\ge} 12', '0 < 12', 'true', w('Test the origin: nothing sold.', 'It does not reach 12, so the origin is on the wrong side.', 'Prueba el origen: nada vendido.', 'No llega a 12, así que el origen está en el lado equivocado.')),
+-        { plane: { shade: ['x + 4y >= 12'] }, ...w('Shade the other side.', 'Every point there brings in enough money.', 'Sombrea el otro lado.', 'Todos los puntos de ahí reúnen suficiente dinero.') },
++        { plane: { shade: ['x + 4y \\ge 12'] }, ...w('Shade the other side.', 'Every point there brings in enough money.', 'Sombrea el otro lado.', 'Todos los puntos de ahí reúnen suficiente dinero.') },
+       ],
+       proof: 'words',
+       because: '12 apples or 3 melons make exactly 12; nothing sold makes 0',
+-      answer: 'x + 4y >= 12',
++      answer: 'x + 4y \\ge 12',
+       answerSays: '$x + 4y \\ge 12$, shaded on the side without the origin.',
+     },
+   ],
