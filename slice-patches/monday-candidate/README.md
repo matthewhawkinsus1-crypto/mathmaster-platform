@@ -6,6 +6,8 @@
 
 **Without 0009** (and so without 0011b), if audit seven does not take it: **`04376e83b934`**, also with no clash and a clean ledger. First load +340 / +1,664 / -27,967 bytes (measured by the release page's author, who built both end trees to the same sums). Its platform suite and browser checks run after those of the tree above.
 
+**This list is out of date** (31 December, 20:02 UTC). The student view has a new 12b and new patches 15 to 19, which wait for audit six, and two of them for the owner. The trees above are what the runs below are made on; new end trees come once those patches are taken.
+
 Apply each with `git apply -3 --index`, in this order. Apply `0012` only where the keypad set is, as here.
 
 ## `claude/lane-tool-sample-never-graded`, `docs/handoffs/lanes/after-release-set/`
