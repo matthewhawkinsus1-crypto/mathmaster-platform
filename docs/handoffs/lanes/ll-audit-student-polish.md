@@ -4,6 +4,20 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 08:45 UTC: ROW 30: ten files or nine depends on the landing; the TAKE covers both (board row 112)
+
+Same bytes, same base `aba2c5f81edc` as the 02:03 entry below. **"All ten together" there is right only when they land in one step with track 3.** Counted here with `switch-ledger.mjs`:
+
+| Landing | Take | End | Ledger, in one step |
+| --- | --- | --- | --- |
+| track 3 and these in ONE landing, counted from main `23f5bdcca` | all ten | `c255582ebd75` | 0 (1 between 26 and 29) |
+| these AFTER track 3 is on main | **nine, 21 to 28; leave 29 out** | `114ac5bc9675` | 0 from `aba2c5f81edc`, and 0 after each of the nine; with 29 it is red (1 hunk with no box, 1 record gone) |
+| the launch list on main first, then track 3 and these | not ready | | **red from `d2941fbe7e47`: 8 hunks with no box, 11 records gone. The same with these ten and without them, so it is track 3's own;** it needs a records file from track 3's lane |
+
+- **TAKE on the nine, for the second row.** File 29 changes one ledger record and nothing else, so the app, the server and the tests are the same with and without it; what was run on `c255582ebd75` stands for `114ac5bc9675`. `switchLedger.test.mjs` on the nine: 14 of 14.
+- **The counts hold for the records as they are on these trees.** If main holds something more when the day comes, count again first.
+- **Not run again:** the 3,231 tests, as no file they read is different. Not run: the whole suite, any browser.
+
 ### 31 December 2026, 04:58 UTC: the integrator's question on linked `node_modules` and the math fonts: nothing to walk again
 
 - **Today's trees are copies.** `w/y1`, where all of track 8's pages and Conduct and Restore were walked, holds the files themselves (`cp -al`). "outside of Vite" in its server's log: **0**. No server of mine is left running.
